@@ -1161,6 +1161,16 @@ A valid prelaunch offer must still match the selected operation and target at re
 
 The same test probes three live offers after a valid prelaunch match. Removing a required host feature or adding an unadvertised revision returns capability-mismatch. Adding a requirement the host cannot meet returns unavailable. Both hosts retain both capability records and send only describe in all three cases.
 
+### Plan search roots for the discovery draft
+
+The offline example takes folder paths resolved by the host and reports the proposed order, starting with the user root, followed by user-registered roots and system roots. The example compares path names without accessing the filesystem. Actual directory discovery and deduplication of aliases such as symbolic links belong to the scan.
+
+```sh
+python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/demo --additional /work/tools
+```
+
+For Windows, supply LocalAppData and ProgramData resolved by the host. For macOS, supply the user home directory. The test test_plan_discovery_roots.py uses synthetic inputs for all three systems.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

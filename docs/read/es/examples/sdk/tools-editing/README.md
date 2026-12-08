@@ -1208,6 +1208,17 @@ Una oferta válida debe admitir la operación y el objetivo seleccionados en la 
 
 La misma prueba comprueba tres respuestas en ejecución tras una oferta previa compatible. Eliminar una función obligatoria del host o añadir una revisión no anunciada devuelve capability-mismatch. Añadir un requisito que el host no puede cumplir devuelve unavailable. En los tres casos, ambos hosts conservan las dos declaraciones y solo envían describe.
 
+<a id="plan-search-roots-for-the-discovery-draft"></a>
+### Preparar rutas de búsqueda para el borrador de detección
+
+El ejemplo sin conexión recibe las rutas resueltas por el host y muestra el orden propuesto: primero la ruta del usuario, después las rutas adicionales registradas y, por último, las rutas del sistema. Compara los nombres de las rutas sin acceder al sistema de archivos. La búsqueda de directorios y la deduplicación de alias, como los enlaces simbólicos, corresponden al escaneo.
+
+```sh
+python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/demo --additional /work/tools
+```
+
+En Windows, indique LocalAppData y ProgramData tal como las resuelve el host. En macOS, indique el directorio de inicio del usuario. La prueba test_plan_discovery_roots.py usa datos simulados de los tres sistemas.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

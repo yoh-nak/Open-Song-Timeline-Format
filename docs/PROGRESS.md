@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの検索先案を3つのOSの入力で確認
+
+発見仕様案の参考例で、利用者の標準フォルダ、登録した追加先、システム共通フォルダの順に検索先を組み立てる。Windowsの既知フォルダ、macOSのApplication Support、LinuxのXDGを模した入力を確認した。
+
 ## 起動後に変わった能力で編集を要求しない場合を検証
 
 Toolが事前に必須としたホスト機能を取り下げる場合と、未宣言のリビジョンを加える場合を拒否する。Toolが必要条件を追加できる場合でも、ホストがその条件を満たさなければ編集を求めない。両方の能力宣言を保持し、プロジェクトとUndo履歴を照合する。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2689
+[All entries](PROGRESS.md) · 2601–2690
+
+<a id="ostf-toolsの検索先案を3つのosの入力で確認"></a>
+## Check proposed OSTF Tools search roots with inputs for three platforms
+
+The discovery draft example builds its search order from the user root, the registered additional roots and the system roots. The test uses synthetic Windows known folders, macOS Application Support and Linux XDG inputs.
 
 <a id="起動後に変わった能力で編集を要求しない場合を検証"></a>
 ## Verify when a change to live capabilities prevents an edit request

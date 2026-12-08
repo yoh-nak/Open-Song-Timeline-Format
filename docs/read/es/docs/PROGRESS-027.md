@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2689
+[Todos los registros](PROGRESS.md) · 2601–2690
+
+<a id="ostf-toolsの検索先案を3つのosの入力で確認"></a>
+## Comprobar las rutas de búsqueda de OSTF Tools con datos de tres sistemas
+
+El ejemplo del borrador ordena las rutas empezando por la del usuario, seguida de las rutas adicionales registradas y las del sistema. La prueba simula las carpetas conocidas de Windows, Application Support de macOS y las rutas XDG de Linux.
 
 <a id="起動後に変わった能力で編集を要求しない場合を検証"></a>
 ## Comprobar cuándo un cambio de capacidades en ejecución impide solicitar una edición

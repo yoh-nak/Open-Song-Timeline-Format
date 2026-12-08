@@ -31,6 +31,8 @@ jobs:
           python-version: '3.12'
       - name: Check offline Editing Profile capability preflight
         run: python examples/sdk/tools-editing/test_preflight_editing_profile.py
+      - name: Check the draft Tool search order for each platform
+        run: python examples/sdk/tools-editing/test_plan_discovery_roots.py
       - name: Build the TypeScript host dependency
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund

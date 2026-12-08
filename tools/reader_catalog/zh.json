@@ -1,4 +1,9 @@
 {
+  "For Windows, supply LocalAppData and ProgramData resolved by the host. For macOS, supply the user home directory. The test test_plan_discovery_roots.py uses synthetic inputs for all three systems.": "在 Windows 上，传入宿主已解析的 LocalAppData 和 ProgramData。在 macOS 上，传入用户主目录。测试 test_plan_discovery_roots.py 使用三种系统的模拟输入。",
+  "Plan search roots for the discovery draft": "为发现草案规划搜索目录",
+  "The offline example takes folder paths resolved by the host and reports the proposed order, starting with the user root, followed by user-registered roots and system roots. The example compares path names without accessing the filesystem. Actual directory discovery and deduplication of aliases such as symbolic links belong to the scan.": "离线示例读取宿主已经解析的目录，并按建议顺序列出用户目录、用户登记的附加目录和系统目录。示例仅比较路径名称，无需访问文件系统。实际目录扫描和符号链接等别名的去重由扫描阶段处理。",
+  "OSTF Toolsの検索先案を3つのOSの入力で確認": "用三种系统的输入验证 OSTF Tools 搜索目录草案",
+  "発見仕様案の参考例で、利用者の標準フォルダ、登録した追加先、システム共通フォルダの順に検索先を組み立てる。Windowsの既知フォルダ、macOSのApplication Support、LinuxのXDGを模した入力を確認した。": "发现草案例程按用户标准目录、登记的附加目录、系统共用目录的顺序生成搜索路径。测试模拟了 Windows 已知文件夹、macOS Application Support 和 Linux XDG 的输入。",
   "The same test probes three live offers after a valid prelaunch match. Removing a required host feature or adding an unadvertised revision returns capability-mismatch. Adding a requirement the host cannot meet returns unavailable. Both hosts retain both capability records and send only describe in all three cases.": "同一测试还覆盖预启动声明匹配后收到的三种实际声明。取消宿主必备功能或加入未声明的修订版，均返回 capability-mismatch。加入宿主无法满足的要求，则返回 unavailable。三种情况下，两种宿主都保留两份能力声明，并且只发送 describe。",
   "Toolが事前に必須としたホスト機能を取り下げる場合と、未宣言のリビジョンを加える場合を拒否する。Toolが必要条件を追加できる場合でも、ホストがその条件を満たさなければ編集を求めない。両方の能力宣言を保持し、プロジェクトとUndo履歴を照合する。": "宿主拒绝工具撤回预先声明的宿主要求或添加未声明的修订版。工具可以添加要求，但当宿主无法满足该要求时，宿主不会请求编辑。测试保留两份能力声明并核对项目及撤销历史。",
   "起動後に変わった能力で編集を要求しない場合を検証": "验证何时因工具启动后能力变化而停止请求编辑",

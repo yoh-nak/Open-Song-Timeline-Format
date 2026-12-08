@@ -1208,6 +1208,17 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 同一测试还覆盖预启动声明匹配后收到的三种实际声明。取消宿主必备功能或加入未声明的修订版，均返回 capability-mismatch。加入宿主无法满足的要求，则返回 unavailable。三种情况下，两种宿主都保留两份能力声明，并且只发送 describe。
 
+<a id="plan-search-roots-for-the-discovery-draft"></a>
+### 为发现草案规划搜索目录
+
+离线示例读取宿主已经解析的目录，并按建议顺序列出用户目录、用户登记的附加目录和系统目录。示例仅比较路径名称，无需访问文件系统。实际目录扫描和符号链接等别名的去重由扫描阶段处理。
+
+```sh
+python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/demo --additional /work/tools
+```
+
+在 Windows 上，传入宿主已解析的 LocalAppData 和 ProgramData。在 macOS 上，传入用户主目录。测试 test_plan_discovery_roots.py 使用三种系统的模拟输入。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

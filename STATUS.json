@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftSearchRoots": {
+    "status": "draft-reference-root-order-verified-with-three-platform-inputs",
+    "branch": "develop",
+    "baseCommit": "10e049a280f1694489afba1804a52cfd22cdf3ac",
+    "source": [
+      "examples/sdk/tools-editing/plan_discovery_roots.py",
+      "examples/sdk/tools-editing/test_plan_discovery_roots.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Five Windows-run tests used synthetic Windows Known Folder, macOS home and Linux XDG values. They covered root priority, registration and XDG ordering, unset defaults, duplicate path names and exclusion of relative roots. The Linux CLI example printed the expected four paths without consulting the filesystem.",
+    "documentation": "Four-language Editing Profile example and progress record explain how to run the draft root planner.",
+    "pending": "Host-native folder resolution, physical directory alias deduplication, installed manifest scanning and connection still need separate evidence. Draft only. Formal release held.",
+    "next": "Exercise entry enumeration at the proposed toolId/version/ostf-tool.json depth with temporary roots, without creating or starting installed tools."
+  },
   "toolsEditingLiveRequirementEvidence": {
     "status": "live-required-feature-and-revision-changes-verified-on-windows",
     "branch": "develop",
@@ -6,7 +20,7 @@
     "source": ["examples/sdk/tools-editing/test_advertised_host_gate.py", ".github/workflows/sdk-distribution.yml"],
     "verification": "Twelve Windows outcomes covered removal of an advertised host requirement, addition of an unadvertised revision, and an additional requirement that the host cannot fulfill. Both reference hosts used only describe, preserved exact advertised and live bytes, wrote no request or proposal, and retained the project and Undo for standalone Core and OSTFP. Both positive narrowing fixtures, the 28 prelaunch refusals and seven offline checks passed.",
     "documentation": "Four-language Editing Profile reference example and progress record describe the new runtime probes.",
-    "pending": "Hosted verification of the new probes and independent DAW integration remain pending. Formal release held.",
+    "pending": "Run 48113429696 passed the new probes and replay on Windows and Ubuntu. macOS was queued. Independent DAW integration remains pending. Formal release held.",
     "next": "Check the standard-I/O matrix step for prelaunch refusals, live capability changes and compatible narrowing."
   },
   "toolsEditingPrelaunchSelection": {

@@ -1208,6 +1208,17 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 同じ試験では、事前照合を通過した後の3種類の応答を確認する。必須ホスト機能の取り下げと未宣言リビジョンの追加では capability-mismatch を返す。ホストが満たせない条件を追加した場合は unavailable を返す。3種類とも両ホストが2つの能力宣言を保持し、describe だけを送る。
 
+<a id="plan-search-roots-for-the-discovery-draft"></a>
+### 発見仕様案の検索先を組み立てる
+
+オフラインの参考例は、ホストが解決したパスからユーザー標準、登録した追加先、システム共通の順に検索先を示す。ファイルシステムへアクセスせず、パス名を比較する。実際のフォルダの探索や、シンボリックリンクなどが指す同一フォルダの重複排除はスキャン時に行う。
+
+```sh
+python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/demo --additional /work/tools
+```
+
+Windowsではホストが解決したLocalAppDataとProgramDataを指定する。macOSではユーザーのホームディレクトリを指定する。test_plan_discovery_roots.py は3つのOSを模した入力を使う。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 
