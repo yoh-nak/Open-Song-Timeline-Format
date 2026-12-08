@@ -1661,6 +1661,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 時間ごとの変化を見るには、`--frames-per-window 2400` を追加するか、MCPで `framesPerWindow` に `2400` を指定します。48 kHzでは50 msごとの測定になります。`windows` にはフレーム0から連続する区間が最大256件入り、端数があれば最後の区間だけ短くなります。ファイル全体の値も同じ結果に入ります。
 
+`--include-clipping` を追加するか、MCPで `includeClipping` を `true` にすると、出力のクリップ数 `clippedSamples` をチャンネル別に返します。ファイル全体と指定した各区間で確認できます。丸めた値が符号付きPCMの範囲外にあり、書き出し時に上下限へ収められたサンプルだけを数えます。
+
 単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

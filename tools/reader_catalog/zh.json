@@ -1,4 +1,7 @@
 {
+  "ゲインプレビューでクリップしたサンプルを数える": "在增益预览中统计削波样本",
+  "ゲインプレビューに、PCM書き出し時に範囲外だったサンプル数をチャンネル別に返すオプションを追加した。全体と各区間で数えられる。WindowsのPCM16・PCM24で限界値に収まるサンプルは0件となり、増幅によって上下限へ収められたサンプルだけを数えることを確認した。": "增益预览可以按声道返回超出 PCM 范围的样本数，包括整个文件和每个区间。Windows 的 PCM16 和 PCM24 测试对范围内的样本返回零，并统计放大后被限制到上下限的样本。",
+  "Gain preview optionally counts rounded output samples that require clamping to signed PCM bounds. Counts are per channel for the whole file and each requested window. Windows verified full-scale samples and actual clipping for PCM16 and PCM24.": "增益预览可统计舍入后超出有符号 PCM 范围并被限制的输出样本。结果按声道提供整个文件及各区间的计数。Windows 验证了 PCM16 和 PCM24 的满量程样本与实际削波样本。",
   "ゲインプランの測定を時間区間ごとに表示する": "按时间区间显示增益计划测量结果",
   "ゲインプランのプレビューに固定フレーム幅の区間を追加した。曲全体のピークとRMSに加えて、指定間隔ごとの各チャンネルの値を返す。WindowsのPCM16・PCM24で最後の短い区間も計測し、再生用WAVから独立に測った値と照合した。1回の応答は最大256区間とする。": "增益计划预览除了整个文件的峰值和 RMS，还可返回固定帧宽下各声道的分段结果。Windows 的 PCM16 和 PCM24 测试将最后较短的区间也与导出 WAV 的独立测量值进行比对。单次响应最多包含 256 个区间。",
   "Gain-plan preview can report up to 256 consecutive source-frame windows in addition to whole-file levels. Windows compared PCM16 and PCM24 windows, including a short final window, against rendered samples.": "增益计划预览在整个文件的电平之外，最多返回 256 个连续源帧区间。Windows 将 PCM16 和 PCM24 的区间结果与渲染后的样本进行了比较，包括最后较短的区间。",

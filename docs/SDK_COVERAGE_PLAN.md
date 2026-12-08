@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+Gain preview optionally counts rounded output samples that require clamping to signed PCM bounds. Counts are per channel for the whole file and each requested window. Windows verified full-scale samples and actual clipping for PCM16 and PCM24.
+
 Gain-plan preview can report up to 256 consecutive source-frame windows in addition to whole-file levels. Windows compared PCM16 and PCM24 windows, including a short final window, against rendered samples.
 
 Gain-plan preview runs native processing without producing a file. Its per-channel peak and RMS reflect the WAV writer's PCM rounding and clipping. Windows tests matched the preview against rendered PCM16 and PCM24 samples.

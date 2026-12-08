@@ -78,7 +78,8 @@ class GainPlanWavTests(unittest.TestCase):
             with self.subTest(width=width):
                 self.write_wav(width)
                 original = self.source.read_bytes()
-                measured = preview_gain_plan_wav(library_path, self.source, plan=plan, block_frames=3, frames_per_window=4)
+                measured = preview_gain_plan_wav(library_path, self.source, plan=plan, block_frames=3,
+                                                 frames_per_window=4, include_clipping=True)
                 self.assertEqual(set(self.root.iterdir()), {self.source})
                 self.assertEqual(self.source.read_bytes(), original)
                 process_gain_plan_wav(library_path, self.source, self.output, plan=plan, block_frames=7)
@@ -100,7 +101,17 @@ class GainPlanWavTests(unittest.TestCase):
                         self.assertEqual(row["afterRmsLinear"][channel],
                                          math.sqrt(sum(value ** 2 for value in values) / count) / scale)
                 self.assertEqual(measured["afterPeakLinear"], [(scale - 1) / scale, 1.0])
+                self.assertEqual(measured["clippedSamples"], [3, 3])
+                self.assertEqual([row["clippedSamples"] for row in measured["windows"]], [[3, 3], [0, 0], [0, 0]])
                 self.output.unlink()
+                with wave.open(str(self.source), "wb") as wav:
+                    wav.setparams((2, width, 48000, 0, "NONE", "not compressed"))
+                    wav.writeframes((scale - 1).to_bytes(width, "little", signed=True) +
+                                    (-scale).to_bytes(width, "little", signed=True))
+                full_scale = preview_gain_plan_wav(library_path, self.source, include_clipping=True,
+                                                   plan={"initialGain": 1, "events": []})
+                self.assertEqual(full_scale["afterPeakLinear"], [(scale - 1) / scale, 1.0])
+                self.assertEqual(full_scale["clippedSamples"], [0, 0])
 
         with wave.open(str(self.source), "wb") as wav:
             wav.setparams((1, 2, 48000, 0, "NONE", "not compressed"))

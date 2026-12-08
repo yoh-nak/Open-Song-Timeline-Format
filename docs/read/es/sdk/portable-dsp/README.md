@@ -1661,6 +1661,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 Para un desglose temporal, añade `--frames-per-window 2400` o configura `framesPerWindow` en `2400` en MCP. A 48 kHz son ventanas de 50 ms. `windows` devuelve hasta 256 intervalos consecutivos desde el fotograma cero y el último puede ser más corto. El resultado también incluye los niveles de todo el archivo.
 
+Añade `--include-clipping` o establece `includeClipping` en `true` en MCP para obtener `clippedSamples` por canal de salida, tanto para el archivo entero como para cada ventana. Se cuenta cada muestra cuyo valor redondeado se limita al intervalo PCM con signo. Una muestra cuyo valor ya está en uno de los extremos queda fuera del recuento.
+
 La herramienta independiente conserva la longitud y la profundidad PCM16 o PCM24. Si el plan incluye `sampleRateHz`, `channels` o `frames`, deben coincidir con la entrada. Un evento o una rampa final que salgan del intervalo impiden crear el WAV. Los datos de procedencia de un plan derivado de la partitura pueden acompañar los ajustes de DSP.
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

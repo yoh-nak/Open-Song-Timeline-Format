@@ -1,4 +1,6 @@
 {
+  "ゲインプレビューでクリップしたサンプルを数える": "Count clipped samples in the gain preview",
+  "ゲインプレビューに、PCM書き出し時に範囲外だったサンプル数をチャンネル別に返すオプションを追加した。全体と各区間で数えられる。WindowsのPCM16・PCM24で限界値に収まるサンプルは0件となり、増幅によって上下限へ収められたサンプルだけを数えることを確認した。": "Gain preview can return counts of out-of-range PCM samples per channel for the whole file and for each window. Windows PCM16 and PCM24 tests returned zero for samples already within the limits and counted the samples clamped after amplification.",
   "ゲインプランの測定を時間区間ごとに表示する": "Report gain-plan measurements in time windows",
   "ゲインプランのプレビューに固定フレーム幅の区間を追加した。曲全体のピークとRMSに加えて、指定間隔ごとの各チャンネルの値を返す。WindowsのPCM16・PCM24で最後の短い区間も計測し、再生用WAVから独立に測った値と照合した。1回の応答は最大256区間とする。": "Gain-plan preview now offers fixed source-frame windows alongside whole-file peak and RMS values. The Windows PCM16 and PCM24 tests also checked a shorter final window against measurements made independently from the rendered WAV. Each response allows up to 256 windows.",
   "ゲインプランの適用結果を保存前に測る": "Measure gain-plan results before saving",

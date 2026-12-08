@@ -704,6 +704,20 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
         ], timeout=30))
         assert [(row["startFrame"], row["frames"]) for row in windows["windows"]] == [(0, 2), (2, 1)]
         assert {name: value for name, value in windows.items() if name not in ("framesPerWindow", "windows")} == levels
+        clipping = await call("tools/call", {"name": preview["name"], "arguments": preview_args | {
+            "gainPlan": plan | {"initialGain": 2}, "framesPerWindow": 2, "includeClipping": True,
+        }})
+        assert not clipping.get("isError"), clipping
+        clipped = clipping["structuredContent"]
+        Draft202012Validator(preview["outputSchema"]).validate(clipped)
+        assert clipped["clippedSamples"] == [1, 1]
+        assert [row["clippedSamples"] for row in clipped["windows"]] == [[1, 1], [0, 0]]
+        assert "clippedSamples" not in levels
+        cli_plan.write_text(json.dumps(plan | {"initialGain": 2}), encoding="utf-8")
+        assert clipped == json.loads(subprocess.check_output([
+            sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
+            "--frames-per-window", "2", "--include-clipping",
+        ], timeout=30))
         assert set(directory.iterdir()) == before
     for overrides, code in (({"frames": 4}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"rampFrames": 3}]}, "invalid_input"),

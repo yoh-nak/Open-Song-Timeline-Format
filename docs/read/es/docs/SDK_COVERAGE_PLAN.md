@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La vista previa de ganancia puede contar las muestras de salida redondeadas que se limitan al intervalo PCM con signo. Los recuentos son por canal, para todo el archivo y para cada ventana. En Windows se verificaron la escala completa y el recorte real en PCM16 y PCM24.
+
 La vista previa del plan de ganancia puede devolver hasta 256 ventanas consecutivas además de los valores globales. En Windows se compararon las ventanas de PCM16 y PCM24, incluida una última ventana más corta, con las muestras renderizadas.
 
 La vista previa ejecuta el procesamiento nativo sin crear un archivo. El pico y el RMS por canal reflejan el redondeo y el recorte PCM del escritor WAV. En Windows coincidieron con las muestras renderizadas en PCM16 y PCM24.

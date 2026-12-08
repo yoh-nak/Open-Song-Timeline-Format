@@ -358,11 +358,20 @@ def _measure_pcm_peaks(samples, peaks):
         yield value
 
 
-def quantize_pcm_samples(block, full_scale, sample_limit):
+def quantize_pcm_samples(block, full_scale, sample_limit, *, clipped_counts=None):
     # Round to nearest with ties away from zero, then apply the signed PCM bounds.
     upper = min(full_scale - 1, sample_limit)
-    return (max(-sample_limit, min(upper, math.trunc(value * full_scale + math.copysign(0.5, value))))
-            for value in block)
+    rounded = (math.trunc(value * full_scale + math.copysign(0.5, value)) for value in block)
+    if clipped_counts is not None:
+        rounded = _count_clipped_samples(rounded, -sample_limit, upper, clipped_counts)
+    return (max(-sample_limit, min(upper, value)) for value in rounded)
+
+
+def _count_clipped_samples(samples, lower, upper, counts):
+    for index, value in enumerate(samples):
+        if value < lower or value > upper:
+            counts[index % len(counts)] += 1
+        yield value
 
 
 def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observe=None):

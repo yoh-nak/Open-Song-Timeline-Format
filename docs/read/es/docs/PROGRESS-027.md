@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2654
+[Todos los registros](PROGRESS.md) · 2601–2655
+
+<a id="ゲインプレビューでクリップしたサンプルを数える"></a>
+## Contar muestras recortadas en la vista previa de ganancia
+
+La vista previa indica cuántas muestras PCM por canal excedieron el intervalo, tanto para el archivo entero como para cada ventana. Las pruebas de PCM16 y PCM24 en Windows devolvieron cero para las muestras dentro del intervalo y contaron las limitadas tras amplificar.
 
 <a id="ゲインプランの測定を時間区間ごとに表示する"></a>
 ## Mostrar las mediciones del plan de ganancia por ventanas

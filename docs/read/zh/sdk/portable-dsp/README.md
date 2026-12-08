@@ -1661,6 +1661,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 要查看随时间的变化，可添加 `--frames-per-window 2400`，或在 MCP 中将 `framesPerWindow` 设为 `2400`。在 48 kHz 下，每段为 50 ms。`windows` 从第 0 帧起返回最多 256 个连续区间，余下不足一段时最后一个区间较短。结果也包含整个文件的电平数据。
 
+添加 `--include-clipping`，或在 MCP 中设置 `includeClipping: true`，即可获取每个输出声道的 `clippedSamples`，包括整个文件和各个请求区间。仅当舍入后的样本超出有符号 PCM 范围并被限制到上下限时计数。原本就在边界上的样本无需计数。
+
 独立工具保留 WAV 长度及 PCM16 或 PCM24 位深。如果计划包含 `sampleRateHz`、`channels` 或 `frames`，这些值须与输入匹配。事件或最后一段斜坡超出输入时，工具不会创建 WAV。从乐曲生成的计划可以附带来源信息。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

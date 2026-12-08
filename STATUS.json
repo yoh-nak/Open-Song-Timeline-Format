@@ -1,4 +1,14 @@
 {
+  "portableDspGainPreviewClipping": {
+    "status": "gain-preview-clipping-counts-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d3009445ec7dd6655cc2a26044ecb90e706ed24a",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Six Windows native gain-plan tests passed, distinguishing samples already at PCM16 and PCM24 endpoints from samples clamped after rounding. CLI and live MCP agreed on exact per-channel clipping counts for the whole WAV and each window.",
+    "regression": "The Windows WAV MCP adapter suite and four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted WAV jobs and the latest cross-platform distribution evidence."
+  },
   "portableDspGainPreviewWindows": {
     "status": "gain-preview-windows-verified-on-windows",
     "branch": "develop",

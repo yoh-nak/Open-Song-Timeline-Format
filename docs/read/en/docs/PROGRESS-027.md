@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2654
+[All entries](PROGRESS.md) · 2601–2655
+
+<a id="ゲインプレビューでクリップしたサンプルを数える"></a>
+## Count clipped samples in the gain preview
+
+Gain preview can return counts of out-of-range PCM samples per channel for the whole file and for each window. Windows PCM16 and PCM24 tests returned zero for samples already within the limits and counted the samples clamped after amplification.
 
 <a id="ゲインプランの測定を時間区間ごとに表示する"></a>
 ## Report gain-plan measurements in time windows
