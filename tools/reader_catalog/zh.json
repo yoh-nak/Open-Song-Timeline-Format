@@ -1,4 +1,7 @@
 {
+  "An exact half-sample in the audition clock rounds to the nearest even frame. The reference test compares explicit even-frame output and checks diagnostics for two changes on the same frame and for a change that rounds to the exclusive WAV end.": "试听时钟恰好落在两个采样帧中间时，舍入到最近的偶数帧。参考测试比较直接指定偶数帧的结果，并检查两个变更映射到同一帧和变更舍入到 WAV 排他结束帧时的诊断。",
+  "カットオフ変更を音声フレームへ丸める境界を確認する": "检查截止频率切换在帧舍入边界的行为",
+  "フレームの中間にある2.5と7.5は、それぞれ偶数の2と8に丸める。異なるSource Tickが同じフレームに重なる場合と、変更がWAVの終端に丸められる場合は、該当する位置を示して書き出し前に拒否する。": "2.5 和 7.5 帧分别舍入到偶数帧 2 和 8。不同 Source Tick 映射到同一帧，或变更舍入到 WAV 结束位置时，客户端会报告具体位置并在渲染前拒绝导出。",
   "A Score-tick export regression creates a competing WAV after the low-pass render and before publishing its output. The client reports a failure, preserves the competing WAV byte for byte and removes its temporary files.": "按 Source Tick 导出的回归测试在低通渲染之后、输出发布之前创建一个同名 WAV。客户端报告失败，逐字节保留先写入的 WAV，并清理临时文件。",
   "ローパス処理後、出力確定の直前に同名のWAVが保存される状況を再現した。先に保存されたWAVはバイト単位で保持され、試聴の書き出しは失敗として報告される。一時ファイルも残らないことを確認した。": "试听导出发生冲突时保留先写入的 WAV",
   "試聴WAVの保存先が処理中に競合しても先着ファイルを保持する": "测试在滤波后、发布输出前，在目标路径创建另一个同名 WAV。导出报告失败，逐字节保留先写入的 WAV，并清理临时文件。",

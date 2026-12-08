@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## カットオフ変更を音声フレームへ丸める境界を確認する
+
+フレームの中間にある2.5と7.5は、それぞれ偶数の2と8に丸める。異なるSource Tickが同じフレームに重なる場合と、変更がWAVの終端に丸められる場合は、該当する位置を示して書き出し前に拒否する。
+
 ## 試聴WAVの保存先が処理中に競合しても先着ファイルを保持する
 
 ローパス処理後、出力確定の直前に同名のWAVが保存される状況を再現した。先に保存されたWAVはバイト単位で保持され、試聴の書き出しは失敗として報告される。一時ファイルも残らないことを確認した。

@@ -266,8 +266,10 @@ def prepare_cutoff_plan(plan_path, clock, render_frames):
         index = bisect_right(ticks, tick) - 1
         frame = round(frames[index] + (tick - ticks[index]) *
                       (frames[index + 1] - frames[index]) / (ticks[index + 1] - ticks[index]))
-        if frame >= render_frames or (changes and frame <= changes[-1]["frame"]):
-            raise ValueError("Cutoff changes must map to distinct frames inside the rendered WAV.")
+        if frame >= render_frames:
+            raise ValueError(f"Cutoff at Source Tick {tick} rounds to frame {frame} at the exclusive WAV end.")
+        if changes and frame == changes[-1]["frame"]:
+            raise ValueError(f"Cutoffs at Source Ticks {last_tick} and {tick} round to the same WAV frame {frame}.")
         changes.append({"sourceTick": tick, "frame": frame, "cutoffHz": cutoff(change["cutoffHz"])})
         last_tick = tick
     return {"cutoffHz": initial, "changes": changes}

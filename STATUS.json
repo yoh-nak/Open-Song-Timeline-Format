@@ -1,4 +1,14 @@
 {
+  "scoreCutoffPlanFrameRounding": {
+    "status": "half-frame-rounding-and-cutoff-collisions-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "10d7ff9e660ccb6593322306c749daf3b025456f",
+    "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_render_phrase_excerpt_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows rendered a Core audition with a 5/8-frame Source Tick at 48 kHz. Exact positions 2.5 and 7.5 produced a PCM16 WAV byte-identical to an independent cutoff plan at frames 2 and 8. Source Ticks 1 and 2 both mapped to WAV frame 1, and Source Tick 1921 rounded to the exclusive frame 1201 despite being inside the Source Tick interval. The two invalid saves reported the relevant positions, produced no WAV and preserved the Score and successful file.",
+    "readerAndPriorCI": "The reader link audit and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft. The preceding commit's hosted run 47965241050 passed the standalone and Windows WAV jobs, including the publication race and legacy-library checks.",
+    "pending": "Hosted checks of the frame-rounding fixture and macOS coverage remain pending. Formal release held.",
+    "next": "Check hosted WAV jobs. Verify a later Source Tick excerpt whose exact origin has a nonzero fractional frame, so subtracting the origin before rounding remains distinguishable from subtracting independently rounded frames."
+  },
   "scoreCutoffPlanWavRace": {
     "status": "late-wav-publication-conflict-verified-on-japanese-windows",
     "branch": "develop",

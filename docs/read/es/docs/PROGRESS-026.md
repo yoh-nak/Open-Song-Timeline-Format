@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2542
+[Todos los registros](PROGRESS.md) · 2501–2543
+
+<a id="カットオフ変更を音声フレームへ丸める境界を確認する"></a>
+## Comprobar los cambios de corte en los límites de redondeo
+
+Las posiciones 2,5 y 7,5 se redondean a las tramas pares 2 y 8. Si distintos Source Ticks caen en la misma trama o un cambio se redondea al final del WAV, el cliente informa de la posición y rechaza la exportación antes de renderizar.
 
 <a id="試聴wavの保存先が処理中に競合しても先着ファイルを保持する"></a>
 ## La prueba crea otro WAV en el destino después del filtrado y justo antes de publicar la salida. La exportación informa del fallo, conserva el primer WAV byte por byte y elimina los archivos temporales.

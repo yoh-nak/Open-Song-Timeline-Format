@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2501–2542](PROGRESS-026.md) | — | La prueba crea otro WAV en el destino después del filtrado y justo antes de publicar la salida. La exportación informa del fallo, conserva el primer WAV byte por byte y elimina los archivos temporales. |
+| [2501–2543](PROGRESS-026.md) | — | Comprobar los cambios de corte en los límites de redondeo |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |
 | [2301–2400](PROGRESS-024.md) | — | Guardar la ganancia de la conexión de cadena lateral desde el SDK |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |

@@ -592,6 +592,55 @@ main()
     print("Score-tick WAV export preserved another writer's complete WAV and left no staged output.")
 
 
+def check_cutoff_frame_rounding(library, directory):
+    score = directory / "fine-tick-score.ostf"
+    core = json.loads((HERE / "composition-mixed-meter.ostf").read_bytes())
+    # At 120 BPM and 48 kHz this gives exactly 5/8 frame per Source Tick.
+    core["ppq"] = 38400
+    core["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 120}]
+    score_bytes = json.dumps(core).encode("utf-8")
+    score.write_bytes(score_bytes)
+    plan = directory / "cutoffs-by-tick.json"
+    dry = directory / "dry.wav"
+    filtered = directory / "filtered.wav"
+    command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score]
+    options = ["--source-ticks", "0", "1922", "--part", "lead"]
+    initial = 12000
+    planned_changes = [{"sourceTick": 4, "cutoffHz": 6000}, {"sourceTick": 12, "cutoffHz": 200}]
+    plan.write_text(json.dumps({"cutoffHz": initial, "changes": planned_changes}), encoding="utf-8")
+    subprocess.run([*command, dry, *options], check=True, capture_output=True, timeout=45)
+    result = json.loads(subprocess.check_output([*command, filtered, *options, "--low-pass-plan", plan], timeout=45))
+    frame_changes = [{"frame": 2, "cutoffHz": 6000}, {"frame": 8, "cutoffHz": 200}]
+    assert result["lowPassPlan"] == {"cutoffHz": initial, "changes": [
+        tick | frame for tick, frame in zip(planned_changes, frame_changes, strict=True)
+    ]}
+    assert result["audioResult"]["outputFrames"] == 1201
+
+    frame_plan = directory / "cutoffs-by-frame.json"
+    reference = directory / "reference.wav"
+    frame_plan.write_text(json.dumps(frame_changes), encoding="utf-8")
+    subprocess.run([sys.executable, RENDERER.with_name("portable_dsp_low_pass_wav.py"),
+                    library, dry, reference, "--cutoff-plan", frame_plan, "--cutoff-hz", str(initial)],
+                   check=True, capture_output=True, timeout=30)
+    filtered_bytes = filtered.read_bytes()
+    assert filtered_bytes == reference.read_bytes() != dry.read_bytes()
+
+    rejected = directory / "rejected.wav"
+    for ticks, reason in (
+        ((1, 2), b"Source Ticks 1 and 2 round to the same WAV frame 1"),
+        ((1921,), b"Source Tick 1921 rounds to frame 1201 at the exclusive WAV end"),
+    ):
+        plan.write_text(json.dumps({"cutoffHz": initial, "changes": [
+            {"sourceTick": tick, "cutoffHz": 200} for tick in ticks
+        ]}), encoding="utf-8")
+        refused = subprocess.run([*command, rejected, *options, "--low-pass-plan", plan],
+                                 capture_output=True, timeout=45)
+        assert refused.returncode == 1 and not refused.stdout and reason in refused.stderr, refused
+        assert not rejected.exists()
+    assert score.read_bytes() == score_bytes and filtered.read_bytes() == filtered_bytes
+    print("Half-frame cutoffs matched explicit even frames 2 and 8; collapsed changes and EOF rounding were rejected.")
+
+
 def check(library, directory, inspector=None):
     score = directory / "composed.ostf"
     program = directory / "second-bar.json"
@@ -999,6 +1048,8 @@ if __name__ == "__main__":
             check_meter_plot_markers(directory)
             with TemporaryDirectory(dir=directory) as race_directory:
                 check_concurrent_score_audition_export(library, Path(race_directory))
+            with TemporaryDirectory(dir=directory) as rounding_directory:
+                check_cutoff_frame_rounding(library, Path(rounding_directory))
             inspector = args.inspector.resolve(strict=True) if args.inspector is not None else None
             check(library, directory, inspector)
             check_composed_routing_audition(library, directory)
