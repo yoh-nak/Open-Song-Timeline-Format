@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2774
+[Todos los registros](PROGRESS.md) · 2701–2775
+
+<a id="保存付きのパイプとmcpで一括操作と競合を検証"></a>
+## Verificar lotes guardados y conflictos mediante el canal y MCP
+
+Procesos independientes ejecutaron Apply y Undo por lotes y comprobaron el estado guardado de VST3 y CLAP en Windows. Si otra conexión guardaba primero, el lote posterior restauraba los dos dispositivos y conservaba el OSTFP ganador. El próximo paso carga el guardado más reciente en ambos dispositivos.
 
 <a id="global-mixの一括applyとundoをostfp保存に接続"></a>
 ## Conectar Apply y Undo por lotes de Global Mix con el guardado de OSTFP

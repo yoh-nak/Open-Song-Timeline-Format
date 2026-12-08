@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchSavedTransport": {
+    "status": "saved-batch-and-competing-writer-verified-over-pipe-and-mcp-on-windows",
+    "branch": "develop",
+    "baseCommit": "9ac885c49b823975b0b94cc12d7aa9c1fd28b412",
+    "source": ["examples/sdk/tools-editing/check_global_mix_batch_transport.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Independent pipe and MCP stdio clients checked native Windows VST3 and CLAP at saved revisions 1, 2 and 3. A declined Apply stayed at 1, Apply saved both devices at 2, and Undo restored the exact original archive at 3. A competing SQLite connection then published revision 4. The next confirmed batch restored both live devices after a stale save, exposed no receipt and preserved the winner's exact archive. Existing no-storage pipe and MCP replays passed.",
+    "pending": "The reference host retains its previous live view after a known conflict. Reloading both devices from an external winner and publishing a coherent Project Sync update, saved transport interruption, AU and independent DAW integration remain open. Formal release held.",
+    "next": "Add a trusted multi-device checkpoint reload in saved_global_mix.py and verify it against the saved transport competing-writer scenario before testing pre-commit cancellation from the wire."
+  },
   "toolsGlobalMixBatchHostSave": {
     "status": "native-batch-host-durable-apply-undo-and-reply-recovery-verified-on-windows",
     "branch": "develop",

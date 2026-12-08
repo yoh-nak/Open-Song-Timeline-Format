@@ -1,4 +1,6 @@
 {
+  "保存付きのパイプとMCPで一括操作と競合を検証": "Verify saved batch operations and conflicts over the pipe and MCP",
+  "別プロセスから一括ApplyとUndoを行い、WindowsのVST3・CLAPで保存結果を照合した。別の接続が先に保存した場合は、後続の一括変更を両機器で取り消し、先に保存されたOSTFPを維持した。次は、新しい保存内容を両機器に再読込する処理をつなぐ。": "Separate processes ran batch Apply and Undo and checked saved native VST3 and CLAP states on Windows. When another connection saved first, the later batch restored both live devices and preserved the winning OSTFP. The next step reloads the newer saved state into both devices.",
   "Global Mixの一括ApplyとUndoをOSTFP保存に接続": "Connect Global Mix batch Apply and Undo to OSTFP saving",
   "参考ホストは2台分の状態を保存してからライブの改訂を確定する。WindowsのVST3とCLAPで、保存前に中断すると両機器を復元し、保存後に応答を失うとSQLiteの確定記録から結果を回収できることを確認した。保存結果を照合できない場合はセッションを閉じる。次は保存付きのパイプとMCPを検証する。": "The reference host saves both device states before publishing the live revision. On Windows, VST3 and CLAP recovered their original state after a pre-commit interruption. SQLite receipts recovered lost responses after a save. The host closes the session when it cannot verify the save outcome. The next check covers the saved host over the pipe and MCP.",
   "Global Mixの一括変更を1つのOSTFP改訂に保存": "Save a Global Mix batch to one OSTFP revision",

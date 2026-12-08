@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存付きのパイプとMCPで一括操作と競合を検証
+
+別プロセスから一括ApplyとUndoを行い、WindowsのVST3・CLAPで保存結果を照合した。別の接続が先に保存した場合は、後続の一括変更を両機器で取り消し、先に保存されたOSTFPを維持した。次は、新しい保存内容を両機器に再読込する処理をつなぐ。
+
 ## Global Mixの一括ApplyとUndoをOSTFP保存に接続
 
 参考ホストは2台分の状態を保存してからライブの改訂を確定する。WindowsのVST3とCLAPで、保存前に中断すると両機器を復元し、保存後に応答を失うとSQLiteの確定記録から結果を回収できることを確認した。保存結果を照合できない場合はセッションを閉じる。次は保存付きのパイプとMCPを検証する。

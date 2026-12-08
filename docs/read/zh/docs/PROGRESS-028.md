@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2774
+[全部记录](PROGRESS.md) · 2701–2775
+
+<a id="保存付きのパイプとmcpで一括操作と競合を検証"></a>
+## 通过启用保存的管道和 MCP 验证批量操作与冲突
+
+独立进程执行批量 Apply 和 Undo，并核对了 Windows 上 VST3 和 CLAP 的保存结果。若另一连接先完成保存，后续批量操作会恢复两台设备并保留先保存的 OSTFP。接下来将最新保存内容重新载入两个设备。
 
 <a id="global-mixの一括applyとundoをostfp保存に接続"></a>
 ## 将 Global Mix 批量 Apply 和 Undo 接入 OSTFP 保存

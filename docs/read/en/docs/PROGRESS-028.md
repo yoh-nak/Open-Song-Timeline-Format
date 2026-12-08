@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2774
+[All entries](PROGRESS.md) · 2701–2775
+
+<a id="保存付きのパイプとmcpで一括操作と競合を検証"></a>
+## Verify saved batch operations and conflicts over the pipe and MCP
+
+Separate processes ran batch Apply and Undo and checked saved native VST3 and CLAP states on Windows. When another connection saved first, the later batch restored both live devices and preserved the winning OSTFP. The next step reloads the newer saved state into both devices.
 
 <a id="global-mixの一括applyとundoをostfp保存に接続"></a>
 ## Connect Global Mix batch Apply and Undo to OSTFP saving
