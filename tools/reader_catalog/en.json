@@ -1,4 +1,6 @@
 {
+  "第三者のインストーラーとDAWが同じ記述子を作成・検査できるよう、JSON SchemaとToolの記入例を追加した。スキャンでは、記述子の構造に加え、フォルダとのID・版の一致、操作・起動先の重複、実行ファイルの配置を検査する。": "A JSON Schema and sample Tool descriptor help third-party installers and DAWs create and inspect the same descriptor. The scan checks its structure, the ID and version against the directory, duplicate operations and entry points, and the executable location.",
+  "起動前記述子の草案スキーマと記入例を追加": "Add a draft schema and example for the prelaunch descriptor",
   "2か所に同じ配布物がある場合は、優先する検索先から起動し、編集・再読込・Undoまでを照合する。優先順位の低い検索先にある配布物だけを変更した場合は、競合として起動を見送ることを確認した。": "When two locations have the same package, the test launches from the preferred search root and checks edit, reopen and Undo. If only the package in the lower-ranked root changes, the test checks that discovery reports a conflict and withholds launch.",
   "外部DAWアダプター試験で同一コピーと変更コピーを比較": "Compare identical and changed Tool copies in the DAW adapter test",
   "内容が同じToolの複製を自動選択で一つとして扱う": "Treat identical Tool copies as one for automatic selection",

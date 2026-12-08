@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftDescriptorSchema": {
+    "status": "draft-targeted-descriptor-schema-and-example-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "f90d2934c547330af8034cd0dafd2add08e71060",
+    "source": ["examples/sdk/tools-editing/ostf-tool.schema.json", "examples/sdk/tools-editing/ostf-tool.example.json", "examples/sdk/tools-editing/test_scan_discovery_layout.py"],
+    "verification": "Ajv validated seventeen structural cases on Windows. Seven scanner tests passed, including the example descriptor staged with a Windows fixture executable. The symbolic-link case skipped because the Windows account lacks link creation permission.",
+    "pending": "The schema is a reference draft. Cross-platform installers and independent DAW integration remain pending. Formal release held.",
+    "next": "Define the portable saved Tool reference schema and check its existing version and compatibility rules against the selector."
+  },
   "toolsDiscoveryDraftAdapterCopyEvidence": {
     "status": "draft-adapter-identical-copy-and-changed-copy-evidence-verified-on-windows",
     "branch": "develop",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 起動前記述子の草案スキーマと記入例を追加
+
+第三者のインストーラーとDAWが同じ記述子を作成・検査できるよう、JSON SchemaとToolの記入例を追加した。スキャンでは、記述子の構造に加え、フォルダとのID・版の一致、操作・起動先の重複、実行ファイルの配置を検査する。
+
 ## 外部DAWアダプター試験で同一コピーと変更コピーを比較
 
 2か所に同じ配布物がある場合は、優先する検索先から起動し、編集・再読込・Undoまでを照合する。優先順位の低い検索先にある配布物だけを変更した場合は、競合として起動を見送ることを確認した。

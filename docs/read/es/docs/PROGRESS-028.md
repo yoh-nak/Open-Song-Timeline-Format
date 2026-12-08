@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2728
+[Todos los registros](PROGRESS.md) · 2701–2729
+
+<a id="起動前記述子の草案スキーマと記入例を追加"></a>
+## Añadir un esquema provisional y un ejemplo para el descriptor previo al inicio
+
+Un esquema JSON y un descriptor de ejemplo permiten que instaladores y DAW externos creen y comprueben el mismo descriptor. La búsqueda comprueba su estructura, la coincidencia del ID y la versión con el directorio, las operaciones y entradas duplicadas, y la ubicación del ejecutable.
 
 <a id="外部dawアダプター試験で同一コピーと変更コピーを比較"></a>
 ## Comparar copias idénticas y modificadas en la prueba del adaptador de la DAW

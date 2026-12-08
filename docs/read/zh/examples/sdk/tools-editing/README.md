@@ -1222,6 +1222,8 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 <a id="scan-temporary-roots-for-draft-tool-descriptors"></a>
 ### 在临时目录中查找工具描述文件
 
+该架构描述指定目标环境进行扫描时的 ostf-tool.json 结构。宿主还要检查原始 JSON 字节、工具 ID 和版本是否匹配目录名、操作和入口键是否唯一，以及选中的可执行文件的位置。示例列出 Windows 和 Linux 的软件包相对路径。 [描述符草案架构](../../../../../../examples/sdk/tools-editing/ostf-tool.schema.json) · [描述符示例](../../../../../../examples/sdk/tools-editing/ostf-tool.example.json)
+
 运行 python examples/sdk/tools-editing/scan_discovery_layout.py ROOT，按优先顺序传入一个或多个绝对目录。示例列出 toolId/version/ostf-tool.json，检查清单版本、工具 ID 和安装包版本。遇到不可读取的目录或无效描述文件时会报告并继续扫描。输出供审查使用。能力匹配、版本选择和启动分别处理。
 
 运行 python examples/sdk/tools-editing/test_scan_discovery_layout.py -v，使用临时目录验证发现流程。符号链接用例需要操作系统允许创建测试链接。

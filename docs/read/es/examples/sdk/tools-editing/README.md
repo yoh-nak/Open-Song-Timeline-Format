@@ -1222,6 +1222,8 @@ En Windows, indique LocalAppData y ProgramData tal como las resuelve el host. En
 <a id="scan-temporary-roots-for-draft-tool-descriptors"></a>
 ### Buscar descriptores de herramientas en directorios temporales
 
+El esquema describe la estructura de ostf-tool.json para una búsqueda orientada a un destino. El anfitrión comprueba además los bytes JSON originales, el ID y la versión con los nombres de directorio, la unicidad de las claves de operación y de punto de entrada, y la ubicación del ejecutable seleccionado. El ejemplo incluye rutas relativas al paquete para Windows y Linux. [Esquema provisional del descriptor](../../../../../../examples/sdk/tools-editing/ostf-tool.schema.json) · [Ejemplo de descriptor](../../../../../../examples/sdk/tools-editing/ostf-tool.example.json)
+
 Ejecute python examples/sdk/tools-editing/scan_discovery_layout.py ROOT con una o más rutas absolutas en orden de prioridad. El ejemplo enumera los descriptores en toolId/version/ostf-tool.json y comprueba la versión del manifiesto, el ID y la versión del paquete. Informa de las rutas ilegibles y de los descriptores incorrectos sin interrumpir el escaneo. El inventario queda disponible para revisión. La compatibilidad, la elección de versión y el arranque se comprueban en pasos separados.
 
 Ejecute python examples/sdk/tools-editing/test_scan_discovery_layout.py -v para probar la detección con directorios temporales. El caso de enlaces simbólicos requiere que el sistema permita crearlos.

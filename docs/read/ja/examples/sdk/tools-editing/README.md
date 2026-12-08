@@ -1222,6 +1222,8 @@ Windowsではホストが解決したLocalAppDataとProgramDataを指定する�
 <a id="scan-temporary-roots-for-draft-tool-descriptors"></a>
 ### 一時フォルダからToolの記述子を探す
 
+このスキーマは、対象環境を指定して検索するときの ostf-tool.json の構造を示します。ホストは、元のJSONバイト、フォルダ名とTool ID・版の一致、操作と起動先のキーの重複、選択した実行ファイルの配置も確認します。例にはWindowsとLinuxのパッケージ内相対パスを載せています。 [起動前記述子の草案スキーマ](../../../../../../examples/sdk/tools-editing/ostf-tool.schema.json) · [記述子の記入例](../../../../../../examples/sdk/tools-editing/ostf-tool.example.json)
+
 python examples/sdk/tools-editing/scan_discovery_layout.py ROOT に検索先の絶対パスを優先順で渡す。参考例は toolId/version/ostf-tool.json を列挙し、Manifestの版、Tool ID、配布版を確認する。読めない検索先や不正な記述子を報告して走査を続ける。結果はレビュー用の一覧であり、能力の照合、版の選択、起動は別の工程で行う。
 
 python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フォルダを使った探索を検証できる。シンボリックリンクの試験にはOSがリンクの作成を許可していることが必要。

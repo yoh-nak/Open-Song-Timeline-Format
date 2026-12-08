@@ -1169,6 +1169,8 @@ For Windows, supply LocalAppData and ProgramData resolved by the host. For macOS
 
 ### Scan temporary roots for draft Tool descriptors
 
+The schema describes the ostf-tool.json structure for a targeted scan. A host also checks the original JSON bytes, the Tool ID and version against the directory names, uniqueness of operation and entry point keys, and the location of the selected executable. The sample lists package-relative paths for Windows and Linux. [Draft descriptor schema](ostf-tool.schema.json) · [Sample descriptor](ostf-tool.example.json)
+
 Run python examples/sdk/tools-editing/scan_discovery_layout.py ROOT with one or more absolute roots in priority order. The example lists descriptors at toolId/version/ostf-tool.json and checks the manifest version, tool ID and package version. It reports unreadable roots and malformed descriptors while continuing the scan. The result is an inventory for review. Capability matching, selection between versions and launch stay in separate steps.
 
 Run python examples/sdk/tools-editing/test_scan_discovery_layout.py -v to exercise discovery with temporary folders. The symbolic-link case requires the OS to permit creating test links.

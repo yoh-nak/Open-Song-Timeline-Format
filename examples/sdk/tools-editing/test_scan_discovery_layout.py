@@ -36,6 +36,21 @@ def entry(path="bin/velocity-editor", *, platform="windows", arch="x86_64", tran
 
 
 class DiscoveryLayoutTests(unittest.TestCase):
+    def test_documented_descriptor_matches_a_staged_target(self):
+        source = Path(__file__).with_name("ostf-tool.example.json").read_bytes()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            descriptor = make_descriptor(root, "1.2.0", source=source)
+            executable = descriptor.parent / "bin" / "velocity-editor.exe"
+            executable.parent.mkdir()
+            executable.write_bytes(b"fixture for discovery only")
+            result = scan_roots([root], target=TARGET)
+            self.assertEqual(result["diagnostics"], [])
+            self.assertEqual(len(result["candidates"]), 1)
+            candidate = result["candidates"][0]
+            self.assertEqual((candidate["toolId"], candidate["version"], candidate["entryPoint"]),
+                             (TOOL, "1.2.0", "bin/velocity-editor.exe"))
+
     def test_matches_target_without_running_the_executable(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

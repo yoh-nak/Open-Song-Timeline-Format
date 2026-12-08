@@ -1,4 +1,9 @@
 {
+  "Draft descriptor schema": "描述符草案架构",
+  "Sample descriptor": "描述符示例",
+  "The schema describes the ostf-tool.json structure for a targeted scan. A host also checks the original JSON bytes, the Tool ID and version against the directory names, uniqueness of operation and entry point keys, and the location of the selected executable. The sample lists package-relative paths for Windows and Linux.": "该架构描述指定目标环境进行扫描时的 ostf-tool.json 结构。宿主还要检查原始 JSON 字节、工具 ID 和版本是否匹配目录名、操作和入口键是否唯一，以及选中的可执行文件的位置。示例列出 Windows 和 Linux 的软件包相对路径。",
+  "第三者のインストーラーとDAWが同じ記述子を作成・検査できるよう、JSON SchemaとToolの記入例を追加した。スキャンでは、記述子の構造に加え、フォルダとのID・版の一致、操作・起動先の重複、実行ファイルの配置を検査する。": "新增 JSON Schema 和工具描述符示例，以便第三方安装程序与 DAW 创建和检查相同的描述符。扫描还会检查结构、ID 和版本是否匹配目录、操作和入口是否重复，以及可执行文件的位置。",
+  "起動前記述子の草案スキーマと記入例を追加": "为启动前描述符添加草案架构和示例",
   "Add --require-identical-copies to compare two identical installations against a pair where only the lower-ranked package has changed. The identical pair must select the preferred root and complete the edit. The changed pair must report conflict and leave the project, saved reference and Undo untouched.": "添加 --require-identical-copies 可比较两个相同的安装包与仅低优先级软件包发生变化的一对安装包。相同软件包应选择优先根目录并完成编辑。内容存在差异的一对应报告 conflict，并保留项目、保存的引用和撤销记录。",
   "2か所に同じ配布物がある場合は、優先する検索先から起動し、編集・再読込・Undoまでを照合する。優先順位の低い検索先にある配布物だけを変更した場合は、競合として起動を見送ることを確認した。": "两个位置包含相同软件包时，测试从优先搜索根目录启动，并检查编辑、重新打开和撤销。只有较低优先级根目录的软件包变更时，测试检查发现流程是否报告冲突并阻止启动。",
   "外部DAWアダプター試験で同一コピーと変更コピーを比較": "在 DAW 适配器测试中比较相同和变更后的工具副本",

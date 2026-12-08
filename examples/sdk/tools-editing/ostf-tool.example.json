@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "toolId": "org.example.velocity",
+  "version": "1.2.0",
+  "settingsSchemas": ["velocity-style/1"],
+  "capabilities": {
+    "revisions": [1],
+    "operations": [
+      {
+        "operation": "edit-note-velocity",
+        "target": "note-selection",
+        "requiredHostFeatures": ["edit-transaction"]
+      }
+    ]
+  },
+  "entryPoints": [
+    {
+      "os": "windows",
+      "arch": "x86_64",
+      "transport": "framed-json-stdio-v1",
+      "executable": "bin/velocity-editor.exe"
+    },
+    {
+      "os": "linux",
+      "arch": "x86_64",
+      "transport": "framed-json-stdio-v1",
+      "executable": "bin/velocity-editor"
+    }
+  ]
+}

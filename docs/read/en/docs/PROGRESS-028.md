@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2728
+[All entries](PROGRESS.md) · 2701–2729
+
+<a id="起動前記述子の草案スキーマと記入例を追加"></a>
+## Add a draft schema and example for the prelaunch descriptor
+
+A JSON Schema and sample Tool descriptor help third-party installers and DAWs create and inspect the same descriptor. The scan checks its structure, the ID and version against the directory, duplicate operations and entry points, and the executable location.
 
 <a id="外部dawアダプター試験で同一コピーと変更コピーを比較"></a>
 ## Compare identical and changed Tool copies in the DAW adapter test
