@@ -1641,6 +1641,12 @@ python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR inpu
 python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav output.wav --gain-plan gain.json
 ```
 
+MCPでは `portable_dsp_wav_gain_plan` を呼び、同じJSONオブジェクトを `gainPlan` に渡します。インストール済みCライブラリが `gain-ramp` に対応しているときに一覧へ表示されます。CLIの `--describe` では、ライブラリをロードせずにパラメーターの構造を確認できます。
+
+```json
+{"source":"input.wav","destination":"output.wav","gainPlan":{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}}
+```
+
 単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

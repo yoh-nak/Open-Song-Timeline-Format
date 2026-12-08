@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2650
+[All entries](PROGRESS.md) · 2601–2651
+
+<a id="フレーム単位のゲインプランをmcpからレンダーする"></a>
+## Render frame-addressed gain plans through MCP
+
+Portable DSP gain plans can now be supplied through MCP. On Windows, a two-frame ramp starting at frame 1 produced the same WAV in one-frame MCP blocks and three-frame CLI blocks. A mismatched file length, a ramp beyond the end and a fractional frame position were rejected without an output.
 
 <a id="配布用の再現試験で曲線チェックサムを必須にする"></a>
 ## Require curve checksums in distribution replay tests

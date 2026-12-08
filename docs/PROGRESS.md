@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーム単位のゲインプランをMCPからレンダーする
+
+Portable DSPのゲインプランをMCPで指定できるようにした。Windowsでフレーム1から2フレームのランプを適用し、1フレームずつ処理したMCP出力が3フレームずつ処理したCLI出力と一致した。長さの不一致、末尾を越えるランプ、小数のフレーム位置を指定した場合は出力を作らずに拒否する。
+
 ## 配布用の再現試験で曲線チェックサムを必須にする
 
 配布用のサイドチェイン比較に、すべての曲線付きレポートでSHA-256を必須にするオプションを追加した。独立した各OSの配布試験と横断比較で有効にする。従来の記録は既定の比較で検証できる。

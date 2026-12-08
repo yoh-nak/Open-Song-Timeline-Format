@@ -5,14 +5,38 @@ from argparse import ArgumentParser
 from contextlib import contextmanager
 import json
 from pathlib import Path
+import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, process_pcm16_or_pcm24_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_gain_smoother import GainEvent, GainSmoother
-from portable_dsp_native import native_size
+from portable_dsp_native import ABI_VERSION, native_size
 
 
 MAX_FLOAT32 = float.fromhex("0x1.fffffep+127")
+
+
+def describe_gain_plan_wav():
+    gain = {"type": "number", "minimum": -MAX_FLOAT32, "maximum": MAX_FLOAT32}
+    frames = {"type": "integer", "minimum": 0}
+    event = {
+        "type": "object", "additionalProperties": False, "required": ["frame", "linearGain", "rampFrames"],
+        "properties": {"frame": frames, "linearGain": gain, "rampFrames": frames},
+    }
+    plan = {
+        "type": "object", "required": ["initialGain", "events"],
+        "description": "Linear gains and ordered zero-based source frame events. Optional dimensions must match the WAV.",
+        "properties": {
+            "initialGain": gain, "events": {"type": "array", "items": event}, "frames": frames,
+            "sampleRateHz": {"type": "integer", "minimum": 1}, "channels": {"type": "integer", "enum": [1, 2]},
+        },
+    }
+    return describe_pcm16_or_pcm24_wav(
+        "portable_dsp_wav_gain_plan", "Apply frame-addressed gain steps and ramps to a WAV.",
+        {"abiVersion": ABI_VERSION, "requires": "gain-ramp"},
+        required={"gainPlan": plan}, optional={},
+        output={"initialGain": gain, "eventCount": frames, "tailFrames": {"const": 0}},
+    )
 
 
 def _gain(value):
@@ -100,7 +124,10 @@ def process_gain_plan_wav(library_path, source, destination, *, plan, block_fram
 
 
 def main():
-    parser = ArgumentParser(description=__doc__)
+    if sys.argv[1:] == ["--describe"]:
+        print(json.dumps(describe_gain_plan_wav(), allow_nan=False))
+        return
+    parser = ArgumentParser(description=__doc__, epilog="Run with --describe alone to print the JSON schema.")
     parser.add_argument("library", type=Path)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)

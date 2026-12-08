@@ -1,4 +1,7 @@
 {
+  "フレーム単位のゲインプランをMCPからレンダーする": "通过 MCP 渲染逐帧增益计划",
+  "Portable DSPのゲインプランをMCPで指定できるようにした。Windowsでフレーム1から2フレームのランプを適用し、1フレームずつ処理したMCP出力が3フレームずつ処理したCLI出力と一致した。長さの不一致、末尾を越えるランプ、小数のフレーム位置を指定した場合は出力を作らずに拒否する。": "Portable DSP 的增益计划现在可通过 MCP 传入。在 Windows 上，从第 1 帧开始的两帧渐变，在 MCP 每块 1 帧和 CLI 每块 3 帧时生成了相同的 WAV。长度不符、渐变超出文件末尾或帧位置为小数时，操作会拒绝且不生成输出。",
+  "The standalone WAV MCP adapter exposes frame-addressed gain steps and ramps when the gain smoother is available. Windows verified matching CLI and MCP output and rejection of invalid frame dimensions or schedules.": "独立 WAV MCP 适配器在增益平滑器可用时提供逐帧的增益跳变和渐变。Windows 上的 CLI 和 MCP 输出一致，且拒绝无效的帧数和调度位置。",
   "配布用の再現試験で曲線チェックサムを必須にする": "发行重放测试要求曲线校验值",
   "配布用のサイドチェイン比較に、すべての曲線付きレポートでSHA-256を必須にするオプションを追加した。独立した各OSの配布試験と横断比較で有効にする。従来の記録は既定の比較で検証できる。": "侧链比较现在可要求每份带曲线的报告包含 SHA-256。工作流在各平台和跨平台比较中都启用此检查。默认比较仍可验证较早的记录。",
   "Distribution jobs require curve digests for all automated sidechain measurement reports, including nested bit-depth, detector handoff and gain captures. The default comparator still accepts historical reports without the digest.": "发行测试要求所有带曲线的侧链测量报告提供校验值，包括嵌套的位深、检测输入切换和增益记录。默认比较仍接受没有曲线校验值的历史报告。",

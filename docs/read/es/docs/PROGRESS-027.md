@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2650
+[Todos los registros](PROGRESS.md) · 2601–2651
+
+<a id="フレーム単位のゲインプランをmcpからレンダーする"></a>
+## Renderizar planes de ganancia por fotogramas mediante MCP
+
+Los planes de ganancia de Portable DSP se pueden enviar por MCP. En Windows, una rampa de dos fotogramas iniciada en el fotograma 1 produjo el mismo WAV en bloques de uno mediante MCP y de tres mediante CLI. Se rechazaron sin salida una longitud distinta, una rampa fuera del archivo y una posición fraccionaria.
 
 <a id="配布用の再現試験で曲線チェックサムを必須にする"></a>
 ## Exigir sumas de comprobación de las curvas en las pruebas de distribución

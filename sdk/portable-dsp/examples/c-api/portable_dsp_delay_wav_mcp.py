@@ -23,6 +23,8 @@ from portable_dsp_compressor_wav import (
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
+from portable_dsp_gain_plan_wav import describe_gain_plan_wav, process_gain_plan_wav
+from portable_dsp_gain_smoother import supports_gain_smoother
 from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
 from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
@@ -56,6 +58,9 @@ def available_operations(library):
         "delay_frames": "delayFrames", "block_frames": "blockFrames", "include_tail": "includeTail",
     })]
     backend = load_library(library)
+    if supports_gain_smoother(library):
+        operations.append((describe_gain_plan_wav(), process_gain_plan_wav,
+                           {"plan": "gainPlan", "block_frames": "blockFrames"}))
     for symbol, describe, processor in (
         ("portable_dsp_c_process_hard_clip", describe_hard_clip_wav, process_hard_clip_wav),
         ("portable_dsp_c_process_tanh_saturation", describe_tanh_wav, process_tanh_wav),
@@ -236,6 +241,13 @@ async def serve(library, directory):
                     value = int(value)
                 elif field == "curvePlan":
                     value = normalize_sidechain_curve_frames(value)
+                elif field == "gainPlan":
+                    dimensions = {name: int(value[name]) for name in ("sampleRateHz", "channels", "frames")
+                                  if name in value}
+                    value = value | dimensions | {"events": [
+                        event | {"frame": int(event["frame"]), "rampFrames": int(event["rampFrames"])}
+                        for event in value["events"]
+                    ]}
                 options[key] = value
             positional = [paths[key] for key in ("source", "destination") if key in paths]
             result = await asyncio.to_thread(processor, library, *positional, **options)

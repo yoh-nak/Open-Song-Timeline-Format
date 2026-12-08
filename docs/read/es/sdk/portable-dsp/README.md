@@ -1641,6 +1641,12 @@ Usa un objeto JSON con `initialGain` y `events` en orden estricto. Cada evento i
 python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav output.wav --gain-plan gain.json
 ```
 
+En MCP, llama a `portable_dsp_wav_gain_plan` y pasa el mismo objeto JSON en `gainPlan`. La herramienta aparece si la biblioteca C instalada admite `gain-ramp`. Usa `--describe` en la CLI para consultar el esquema sin cargar la biblioteca.
+
+```json
+{"source":"input.wav","destination":"output.wav","gainPlan":{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}}
+```
+
 La herramienta independiente conserva la longitud y la profundidad PCM16 o PCM24. Si el plan incluye `sampleRateHz`, `channels` o `frames`, deben coincidir con la entrada. Un evento o una rampa final que salgan del intervalo impiden crear el WAV. Los datos de procedencia de un plan derivado de la partitura pueden acompañar los ajustes de DSP.
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

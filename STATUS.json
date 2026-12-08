@@ -1,4 +1,14 @@
 {
+  "portableDspMcpGainPlan": {
+    "status": "gain-plan-mcp-render-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a51b38a77bef5b52a024ea8c2ea6d0192ce887e9",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows native gain-plan tests passed five cases. The real MCP gain-plan render matched CLI bytes at a different block length and refused mismatched dimensions, overlong ramps and fractional event offsets without publishing a WAV.",
+    "documentation": "Four-language reader checks passed. The existing measured gain plot illustrates the same renderer used by the MCP tool.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check gain-plan capability discovery and rendering in the hosted WAV suite. Observe macOS sidechain capture availability."
+  },
   "portableDspDistributionCurveDigest": {
     "status": "required-curve-digests-verified-in-fresh-windows-capture",
     "branch": "develop",

@@ -1,4 +1,6 @@
 {
+  "フレーム単位のゲインプランをMCPからレンダーする": "Render frame-addressed gain plans through MCP",
+  "Portable DSPのゲインプランをMCPで指定できるようにした。Windowsでフレーム1から2フレームのランプを適用し、1フレームずつ処理したMCP出力が3フレームずつ処理したCLI出力と一致した。長さの不一致、末尾を越えるランプ、小数のフレーム位置を指定した場合は出力を作らずに拒否する。": "Portable DSP gain plans can now be supplied through MCP. On Windows, a two-frame ramp starting at frame 1 produced the same WAV in one-frame MCP blocks and three-frame CLI blocks. A mismatched file length, a ramp beyond the end and a fractional frame position were rejected without an output.",
   "配布用の再現試験で曲線チェックサムを必須にする": "Require curve checksums in distribution replay tests",
   "配布用のサイドチェイン比較に、すべての曲線付きレポートでSHA-256を必須にするオプションを追加した。独立した各OSの配布試験と横断比較で有効にする。従来の記録は既定の比較で検証できる。": "The sidechain comparison can now require SHA-256 in every automated report. The workflow enables it both on individual platforms and in the cross-platform comparison. The default comparison can still verify older captures.",
   "保存した測定レポートで曲線も照合する": "Verify the curve in the saved measurement report",
