@@ -1264,6 +1264,8 @@ Un escritor de Core independiente tendría que publicar juntos el nuevo Score y 
 
 Para comprobar la recuperación en modo de solo lectura, añada --previous OLD_SCORE OLD_REFERENCE y --intended NEW_SCORE NEW_REFERENCE. Ambos pares conservados deben superar la comprobación del hash. Cuando un archivo actual es nuevo y el otro sigue siendo el anterior, el comando indica cuál falta reemplazar. Los bytes inesperados generan un conflicto. Un escritor debe bloquear y volver a comprobar ambos archivos actuales antes de aplicar el plan.
 
+Ejecute python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v para probar el enfoque de SQLite local al host. El host guarda el Score y su documento complementario en una sola revisión. La prueba vuelve a abrir la base de datos, reintenta por ID de operación un guardado completado, comprueba guardados concurrentes y deshacer desde una revisión obsoleta, y restaura exactamente el par anterior con un deshacer vigente. La publicación de los dos archivos portables desde ese punto de control sigue siendo una decisión del borrador.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

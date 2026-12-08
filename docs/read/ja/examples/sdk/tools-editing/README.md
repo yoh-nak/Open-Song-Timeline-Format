@@ -1264,6 +1264,8 @@ python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE に
 
 読み取り専用の復旧診断には --previous OLD_SCORE OLD_REFERENCE と --intended NEW_SCORE NEW_REFERENCE を追加する。保存しておいた2組はいずれもハッシュ照合を通る必要がある。片方だけが新しく、もう片方が保存前のままなら、差し替えが必要なファイルを表示する。想定外のバイト列は競合として扱う。実際に復旧を適用するライターでは、両方の現在ファイルをロックして再確認する必要がある。
 
+python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v で、ホスト内のSQLiteに保存する方式を試せる。ホストはScoreと参照文書を一つのチェックポイント改訂に格納する。再接続、操作IDによる保存の再送、競合する保存、古い改訂からのUndo、現在の改訂からのUndoによる原本の復元を検証する。このチェックポイントから持ち運び用の2ファイルを書き出す方法は草案の別の判断事項。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

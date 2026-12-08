@@ -1264,6 +1264,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 如需进行只读恢复检查，请添加 --previous OLD_SCORE OLD_REFERENCE 和 --intended NEW_SCORE NEW_REFERENCE。保留的两对文件均须通过哈希校验。若当前一份文件已更新而另一份仍为旧版，命令会指出余下需要替换的文件。出现意外字节时会报告冲突。实际应用恢复计划前，写入器需要锁定并重新核对两个当前文件。
 
+运行 python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v，验证宿主内部的 SQLite 方案。宿主在同一个检查点修订中保存 Score 及其附属文档。测试覆盖重新打开数据库、按操作 ID 重试已提交的保存、并发保存、拒绝过期撤销以及从当前修订撤销并精确恢复上一对文件。如何从该检查点发布两个可移植文件仍是单独的草案决策。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

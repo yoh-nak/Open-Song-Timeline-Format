@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2699
+[Todos los registros](PROGRESS.md) · 2601–2700
+
+<a id="coreとtool参照をホスト内で同じ改訂として保存"></a>
+## Guardar Core y su referencia en la misma revisión del host
+
+El prototipo guarda juntos los bytes de Core y su JSON complementario en el punto de control SQLite existente. La prueba cubre guardados concurrentes, deshacer desde una revisión obsoleta, reintentar la misma solicitud y recuperar ambos archivos al volver a abrir.
 
 <a id="coreとtool参照の保存が途中で止まった場合を検証"></a>
 ## Comprobar un guardado interrumpido de Core y su referencia de herramienta

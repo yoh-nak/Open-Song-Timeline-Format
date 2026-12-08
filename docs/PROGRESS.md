@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CoreとTool参照をホスト内で同じ改訂として保存
+
+既存のSQLiteチェックポイントにCoreと付随JSONのバイト列を一組で保存する試作を追加した。保存の競合、古い改訂からのUndo、同じ保存要求の再送、再読込で両方の内容がそろうことを確認した。
+
 ## CoreとTool参照の保存が途中で止まった場合を検証
 
 現在の2ファイルを保存前と保存予定の版に照合する。片方だけが更新され、もう片方が保存前と一致する場合は不足する更新を示す。両方の版に一致しない内容があれば競合として扱う。試験では候補の判定だけを行い、元のファイルを保持した。

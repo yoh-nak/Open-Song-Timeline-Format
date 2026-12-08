@@ -1,4 +1,6 @@
 {
+  "CoreとTool参照をホスト内で同じ改訂として保存": "Save Core and its Tool reference in the same host revision",
+  "既存のSQLiteチェックポイントにCoreと付随JSONのバイト列を一組で保存する試作を追加した。保存の競合、古い改訂からのUndo、同じ保存要求の再送、再読込で両方の内容がそろうことを確認した。": "The prototype stores Core bytes and their companion JSON together in the existing SQLite checkpoint. The test covers competing saves, Undo from an outdated revision, retrying the same request and reopening both members of the saved pair.",
   "CoreとTool参照の保存が途中で止まった場合を検証": "Compare the current files with the previous and intended pairs. If only one file was changed and the other still matches the previous pair, report the pending replacement. Bytes outside both versions produce a conflict. This check classifies the candidates and preserves the input files.",
   "現在の2ファイルを保存前と保存予定の版に照合する。片方だけが更新され、もう片方が保存前と一致する場合は不足する更新を示す。両方の版に一致しない内容があれば競合として扱う。試験では候補の判定だけを行い、元のファイルを保持した。": "Check an interrupted save of Core and its Tool reference",
   "単体Coreのバイト列のSHA-256を試験用の参照文書に記録する。ファイルの組を移動・改名しても一致し、同名のCoreを差し替えると参照を使う前に不一致を報告する。OSTFPの正式な付随文書の役割と、保存時の更新契約は草案の判断事項とする。": "Test the link between an adjacent Tool reference and standalone Core",

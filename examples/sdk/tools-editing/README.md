@@ -1207,6 +1207,8 @@ A standalone writer would need to publish the new Score and updated pin together
 
 For a read-only recovery check, add --previous OLD_SCORE OLD_REFERENCE and --intended NEW_SCORE NEW_REFERENCE. Both retained pairs must pass the byte-pin check. If one current file is already new and the other is still old, the command names the remaining replacement. Unexpected bytes produce a conflict. A writer would need to lock and recheck both current files before applying a plan.
 
+Run python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v to compare a host-local SQLite approach. The host stores the Score and its companion in one checkpoint revision. The test reopens the database, retries a completed save by operation ID, checks competing saves and stale Undo, and restores the exact previous pair with a current Undo. Publishing the two portable files from that checkpoint remains a separate draft decision.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

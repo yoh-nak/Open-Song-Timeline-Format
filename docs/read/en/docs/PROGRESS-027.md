@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2699
+[All entries](PROGRESS.md) · 2601–2700
+
+<a id="coreとtool参照をホスト内で同じ改訂として保存"></a>
+## Save Core and its Tool reference in the same host revision
+
+The prototype stores Core bytes and their companion JSON together in the existing SQLite checkpoint. The test covers competing saves, Undo from an outdated revision, retrying the same request and reopening both members of the saved pair.
 
 <a id="coreとtool参照の保存が途中で止まった場合を検証"></a>
 ## Compare the current files with the previous and intended pairs. If only one file was changed and the other still matches the previous pair, report the pending replacement. Bytes outside both versions produce a conflict. This check classifies the candidates and preserves the input files.

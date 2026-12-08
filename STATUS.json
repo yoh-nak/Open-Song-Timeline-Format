@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftReferenceCheckpoint": {
+    "status": "host-local-atomic-reference-pair-checkpoint-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "df62cd7cedacfe70f4af19e27414484428a8223d",
+    "source": [
+      "examples/sdk/tools-editing/draft_reference_checkpoint.py",
+      "examples/sdk/tools-editing/test_draft_reference_checkpoint.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Three Windows SQLite checks and six companion checks passed. The prototype reused the SDK checkpoint revision and operation receipt, reopened the exact pair, returned the original receipt on retry without undoing a newer commit, rejected a stale Undo and a mismatched pair, and restored the previous pair via current Undo. Two concurrent contenders produced one saved pair and one conflict.",
+    "documentation": "Four-language example documents a host-local checkpoint and the remaining portable export decision.",
+    "pending": "Hosted results, exporting two separate files with recoverable publication, and adoption of an OSTFP companion role remain pending. Formal release held.",
+    "next": "Inspect hosted paired-checkpoint tests and compare the host-local commit with the declared portable export recovery scenarios."
+  },
   "toolsDiscoveryDraftReferenceRecovery": {
     "status": "read-only-interrupted-companion-save-planning-verified-on-windows",
     "branch": "develop",
@@ -10,7 +24,7 @@
     ],
     "verification": "Six Windows companion tests passed. The new cases used previous and intended pairs with valid score pins, observed both publication orders, a settings-only update, content outside both pairs and invalid saved snapshots. The CLI reported the remaining replacement without modifying any of the six input files.",
     "documentation": "Four-language reference example describes read-only recovery classification and the lock and recheck requirement for an actual writer.",
-    "pending": "Hosted results for the new recovery check, a persisted journal, actual recovery writes and an adopted OSTFP role remain pending. Formal release held.",
+    "pending": "Run 48121418200 passed the interrupted-save check on Windows and Ubuntu. macOS was queued. Recovery writes for portable files and an adopted OSTFP role remain pending. Formal release held.",
     "next": "Check the new hosted recovery cases and review a host-owned checkpoint design that can commit both standalone bytes together without permitting stale writes."
   },
   "toolsDiscoveryDraftReferenceBinding": {
