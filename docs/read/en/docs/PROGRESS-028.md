@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2725
+[All entries](PROGRESS.md) · 2701–2726
+
+<a id="第三者daw向けにtool連携の検証手順をまとめる"></a>
+## Gather Tool integration verification steps for independent DAW developers
+
+Added a diagram connecting discovery, local approval and editing through the Editing Profile. The guide includes commands to generate and replay reference evidence and lists the records needed to verify actual Save and Undo in an independent DAW.
 
 <a id="選択したtoolが変わったら再許可を求める"></a>
 ## Changing the executable after an explicit choice blocks launch under the original approval. After reviewing and approving the changed package, the host resumes edit, Save, reopen and Undo with the same saved reference.

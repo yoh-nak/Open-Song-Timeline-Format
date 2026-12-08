@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftIndependentHostHandoff": {
+    "status": "draft-host-integration-evidence-handoff-documented",
+    "branch": "develop",
+    "baseCommit": "b0be5fcb2860efe5fed436f0ce207bfbed61e9af",
+    "source": ["examples/sdk/tools-editing/README.md", "docs/PROGRESS.md"],
+    "verification": "The guide maps DAW scanning, approval, live negotiation, preview and project transactions to the reference checks. The reference command in the guide produced and replayed all twenty-two cases on Windows. Hosted run 48142711975 passed the full Windows Editing Profile job and the draft capture and replay step on Ubuntu. macOS was queued when inspected.",
+    "pending": "An independent DAW run and OS installer and publisher trust evidence remain pending. Formal release held.",
+    "next": "Verify the complete hosted workflow and assess which draft contracts can be adopted with the present evidence."
+  },
   "toolsDiscoveryDraftRenewedExplicitApproval": {
     "status": "draft-explicit-tool-selection-requires-renewed-approval-after-byte-change",
     "branch": "develop",

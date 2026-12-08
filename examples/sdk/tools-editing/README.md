@@ -1211,6 +1211,50 @@ Add --require-restart with --require-conflicts to start a new host process after
 
 ### Verify a DAW integration against a recorded source revision
 
+Keep the DAW scan, Tool connection and project transaction separate. The scan returns descriptor inventory and diagnostics. The connection starts after the user chooses a compatible package and the host confirms local approval. The transaction uses the DAW's own project revision, Save and Undo.
+
+```mermaid
+flowchart LR
+    A[ostf-tool.json] --> B[toolId / version]
+    B --> C[local approval]
+    C --> D[initialize]
+    D --> E[Editing Profile proposal]
+    E --> F[Preview]
+    F --> G[Apply / Save / Reopen]
+    G --> H[Undo]
+```
+
+When starting a new integration, run the same test in three stages.
+
+1. Use the DAW's scanner to record ordered roots, discovery diagnostics and the chosen Tool ID and version. Check missing and conflicting candidates and retry an explicit choice after approval.
+2. Record the actual runtime capability agreement and both the request and proposal. Keep the project reference and settings portable across reopen. Keep the chosen path and approval in the host's local settings.
+3. Exercise preview, Apply, reopen and Undo against the DAW's project model. On a competing Save, preserve the newer project through both a stale Apply and a stale Undo. Keep the host's revision and transaction records with its exports.
+
+### Reproduce the reference reports
+
+Run from the repository root after building the TypeScript SDK. This command creates a fresh report directory on each run and uses the Python reference adapter for comparison with the JavaScript reference host.
+
+```powershell
+$repoCommit = (git rev-parse HEAD).Trim()
+$python = (Get-Command python).Source
+$run = Join-Path 'artifacts' ('ostf-tools-handoff-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $run | Out-Null
+$report = Join-Path $run 'report.json'
+$exports = Join-Path $run 'exports'
+$harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
+$checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
+  '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
+  '--require-renewed-approval')
+& $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
+  --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
+  --source-commit $repoCommit --evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
+```
+
+Use a clean checkout of the recorded commit to replay on another machine. For an independent DAW report, substitute the DAW adapter command and actual build name. Apply the optional SQLite check only if the adapter exposes the reference checkpoint schema. Preserve the adapter fingerprint, DAW build and host logs together with report.json and exports.
+
 Pass the full checkout commit with --source-commit when recording and verifying the report. The report includes fingerprints of the checker, framed reference host, startup resolver and Tool fixture. Fingerprints normalize CRLF to LF in these source files. CI sets the commit from the checkout and puts the report and retained artifacts in the Editing Profile artifact.
 
 Add --require-discovery to pass ordered search roots and a saved Tool reference without a preselected candidate to the adapter. Report the selected Tool ID, version, root rank and candidate count in discoverySelection. The checker expects the highest compatible version in the first eligible root and checks the subsequent launch, edit, Save, reopen and Undo.

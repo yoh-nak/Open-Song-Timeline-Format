@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2725
+[Todos los registros](PROGRESS.md) · 2701–2726
+
+<a id="第三者daw向けにtool連携の検証手順をまとめる"></a>
+## Reunir los pasos de verificación de herramientas para desarrolladores de DAW independientes
+
+Se añadió un diagrama que conecta la búsqueda, la autorización y la edición mediante el perfil de edición. La guía incluye comandos para generar y volver a verificar los informes de referencia y los registros necesarios para comprobar el guardado y la opción de deshacer reales de una DAW independiente.
 
 <a id="選択したtoolが変わったら再許可を求める"></a>
 ## Si el ejecutable cambia después de una elección explícita, la autorización anterior bloquea el inicio. Tras revisar y autorizar el paquete modificado, el anfitrión reanuda la edición, el guardado, la reapertura y la opción de deshacer con la misma referencia guardada.

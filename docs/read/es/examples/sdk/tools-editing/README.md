@@ -1267,6 +1267,51 @@ Añada --require-restart junto con --require-conflicts para iniciar un nuevo pro
 <a id="verify-a-daw-integration-against-a-recorded-source-revision"></a>
 ### Verificar la integración con una DAW contra una revisión de código registrada
 
+Separe la búsqueda de la DAW, la conexión de la herramienta y la transacción del proyecto. La búsqueda devuelve el inventario de descriptores y los diagnósticos. La conexión comienza cuando el usuario elige un paquete compatible y el anfitrión confirma la autorización local. La transacción usa la revisión, el guardado y la opción de deshacer de la DAW.
+
+```mermaid
+flowchart LR
+    A[ostf-tool.json] --> B[toolId / version]
+    B --> C[local approval]
+    C --> D[initialize]
+    D --> E[Editing Profile proposal]
+    E --> F[Preview]
+    F --> G[Apply / Save / Reopen]
+    G --> H[Undo]
+```
+
+Al iniciar una integración nueva, ejecute la misma prueba en tres etapas.
+
+1. Use la búsqueda de la DAW para registrar las raíces ordenadas, los diagnósticos y el ID y la versión de la herramienta elegida. Compruebe los candidatos ausentes y en conflicto, y vuelva a intentar una elección explícita después de autorizarla.
+2. Registre el acuerdo real de capacidades en ejecución, la solicitud y la propuesta. Mantenga la referencia del proyecto y los ajustes portátiles al reabrir. Guarde la ruta elegida y la autorización en la configuración local del anfitrión.
+3. Pruebe la vista previa, la aplicación, la reapertura y la opción de deshacer en el modelo de proyecto de la DAW. Si se produce un guardado concurrente, conserve el proyecto más reciente ante una aplicación o una acción de deshacer obsoletas. Guarde los registros de revisiones y transacciones con los archivos exportados.
+
+<a id="reproduce-the-reference-reports"></a>
+### Reproducir los informes de referencia
+
+Ejecute el comando desde la raíz del repositorio después de compilar el SDK de TypeScript. Cada ejecución crea un directorio nuevo y usa el adaptador de referencia de Python para compararlo con el anfitrión de referencia de JavaScript.
+
+```powershell
+$repoCommit = (git rev-parse HEAD).Trim()
+$python = (Get-Command python).Source
+$run = Join-Path 'artifacts' ('ostf-tools-handoff-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $run | Out-Null
+$report = Join-Path $run 'report.json'
+$exports = Join-Path $run 'exports'
+$harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
+$checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
+  '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
+  '--require-renewed-approval')
+& $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
+  --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
+  --source-commit $repoCommit --evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
+```
+
+Para repetir la verificación en otra máquina, use una copia limpia del commit registrado. Para el informe de una DAW independiente, indique su comando de adaptador y la versión real. Use la comprobación opcional de SQLite solo si el adaptador expone el esquema de puntos de control de referencia. Conserve la huella del adaptador, la versión de la DAW y los registros del anfitrión junto con report.json y exports.
+
 Indique el commit completo de la copia de trabajo con --source-commit al registrar y verificar el informe. El informe incluye huellas del comprobador, el anfitrión de referencia por tramas, el verificador de inicio y la herramienta de prueba. Para calcularlas se normalizan los finales CRLF a LF en estos archivos. CI toma el commit de la copia de trabajo y guarda el informe y los archivos en el artefacto del perfil de edición.
 
 Añada --require-discovery para pasar al adaptador raíces de búsqueda ordenadas y una referencia guardada, sin candidato preseleccionado. Informe en discoverySelection del ID, la versión, la prioridad de la raíz y el número de candidatos. El comprobador espera la versión compatible más alta de la primera raíz apta y valida el inicio, la edición, el guardado, la reapertura y deshacer.

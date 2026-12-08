@@ -1267,6 +1267,51 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 <a id="verify-a-daw-integration-against-a-recorded-source-revision"></a>
 ### 記録したソースの版でDAW連携を検証する
 
+DAWのスキャン、Toolとの接続、プロジェクトの編集処理は段階を分けます。スキャンは記述子の一覧と診断を返します。利用者が互換性のある配布物を選び、ホストがローカル許可を確認してから接続します。確定時はDAW自身の改訂番号、保存、Undoを使います。
+
+```mermaid
+flowchart LR
+    A[ostf-tool.json] --> B[toolId / version]
+    B --> C[local approval]
+    C --> D[initialize]
+    D --> E[Editing Profile proposal]
+    E --> F[Preview]
+    F --> G[Apply / Save / Reopen]
+    G --> H[Undo]
+```
+
+新しく連携を実装する場合は、次の3段階で同じ試験を実行します。
+
+1. DAWのスキャナーを使い、順序付きの検索先、発見時の診断、選択したTool IDと版を記録します。候補がない場合と候補が競合する場合を確認し、許可後に明示選択で再試行します。
+2. 実行時に合意した能力と、実際に送受信した要求と提案を記録します。プロジェクトのTool参照と設定は再読込しても持ち運べる形で保持します。選択したパスと起動許可はホストのローカル設定に置きます。
+3. DAW自身のプロジェクトモデルでプレビュー、確定、再読込、Undoを試します。別の保存が入った場合は、古い確定やUndoを試しても新しいプロジェクトを保持します。書き出し結果と共にホストの改訂とトランザクションの記録を保存します。
+
+<a id="reproduce-the-reference-reports"></a>
+### 参考実装の報告書を再現する
+
+TypeScript SDKをビルドしてから、リポジトリのルートで実行します。実行するたびに新しい報告書のフォルダを作り、Python参考アダプターとJavaScript参考ホストを比較します。
+
+```powershell
+$repoCommit = (git rev-parse HEAD).Trim()
+$python = (Get-Command python).Source
+$run = Join-Path 'artifacts' ('ostf-tools-handoff-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $run | Out-Null
+$report = Join-Path $run 'report.json'
+$exports = Join-Path $run 'exports'
+$harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
+$checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
+  '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
+  '--require-renewed-approval')
+& $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
+  --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
+  --source-commit $repoCommit --evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
+```
+
+別のPCで再検証する場合は、記録したコミットを変更のない状態でチェックアウトします。第三者DAWの報告書を作る場合は、そのDAWのアダプターコマンドと実際のビルド名を指定します。SQLiteの任意チェックは、アダプターが参考チェックポイントのスキーマを使う場合に指定します。アダプターのハッシュ、DAWのビルド情報、ホストのログを report.json と exports と一緒に保存します。
+
 報告書の作成と再検証の両方で --source-commit にチェックアウトの完全なコミットIDを指定します。報告書は検証ツール、フレーム接続の参考ホスト、起動時の照合処理、試験用Toolのハッシュを記録します。これらのソースの改行はCRLFからLFにそろえてハッシュを計算します。CIではチェックアウトのコミットを使い、報告書と保存ファイルをEditing Profileの成果物に含めます。
 
 --require-discovery を追加すると、選択済み候補の代わりに、順序付きの検索先と保存済みTool参照をアダプターに渡します。選択したTool ID、版、検索先の順位、候補数を discoverySelection に記録します。検証ツールは、最初に適合した検索先で最大の互換版が選ばれ、その後に起動・編集・保存・再読込・Undoが行われることを確認します。

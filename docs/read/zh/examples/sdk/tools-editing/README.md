@@ -1267,6 +1267,51 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 <a id="verify-a-daw-integration-against-a-recorded-source-revision"></a>
 ### 按记录的源码修订验证 DAW 集成
 
+分别处理 DAW 扫描、工具连接和项目事务。扫描返回描述符清单与诊断。用户选择兼容的软件包且宿主确认本地授权后，再建立连接。项目事务使用 DAW 自身的修订、保存与撤销。
+
+```mermaid
+flowchart LR
+    A[ostf-tool.json] --> B[toolId / version]
+    B --> C[local approval]
+    C --> D[initialize]
+    D --> E[Editing Profile proposal]
+    E --> F[Preview]
+    F --> G[Apply / Save / Reopen]
+    G --> H[Undo]
+```
+
+启动新的集成开发时，按三个阶段运行同一套测试。
+
+1. 使用 DAW 的扫描器记录有序搜索根目录、发现诊断以及选中的工具 ID 和版本。测试候选项缺失和候选项冲突，并在授权后通过明确选择重试。
+2. 记录运行时实际协商的能力以及请求和提案。重新打开后，项目中的工具引用和设置应能随项目移植。选定路径和授权保存到宿主的本地设置。
+3. 使用 DAW 自身的项目模型测试预览、应用、重新打开和撤销。发生竞争保存时，过时的应用和撤销都应保留较新的项目。将宿主的修订和事务记录与导出的文件一起保留。
+
+<a id="reproduce-the-reference-reports"></a>
+### 复现参考报告
+
+构建 TypeScript SDK 后，在仓库根目录执行。命令每次都会创建新的报告目录，并将 Python 参考适配器与 JavaScript 参考宿主比较。
+
+```powershell
+$repoCommit = (git rev-parse HEAD).Trim()
+$python = (Get-Command python).Source
+$run = Join-Path 'artifacts' ('ostf-tools-handoff-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $run | Out-Null
+$report = Join-Path $run 'report.json'
+$exports = Join-Path $run 'exports'
+$harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
+$checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
+  '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
+  '--require-renewed-approval')
+& $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
+  --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
+  --source-commit $repoCommit --evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
+```
+
+要在另一台机器上重新验证，请检出记录的提交并保持工作区干净。生成独立 DAW 的报告时，使用该 DAW 的适配器命令和实际构建名称。仅当适配器提供参考检查点结构时才使用可选的 SQLite 检查。将适配器哈希、DAW 构建和宿主日志与 report.json、exports 一起保留。
+
 生成和验证报告时，通过 --source-commit 指定当前检出的完整提交标识。报告包含检查器、参考宿主、启动检查和测试工具的源文件哈希。这些源文件中的 CRLF 会先转换为 LF 再计算哈希。CI 使用检出的提交，并把报告和保留的文件放入 Editing Profile 工件。
 
 添加 --require-discovery 时，将有序搜索根目录和已保存的工具引用交给适配器，不提供预选候选项。通过 discoverySelection 报告选中的工具 ID、版本、根目录优先顺序和候选项数量。检查器要求选中首个符合条件的根目录中的最高兼容版本，然后验证启动、编辑、保存、重新打开和撤销。

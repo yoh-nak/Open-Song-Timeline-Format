@@ -1,4 +1,6 @@
 {
+  "発見・起動許可・Editing Profileでの編集をつなぐ図を掲載した。参考実装の報告書を生成して再検証するコマンドと、第三者DAWの実際の保存・Undoを確認するために残す記録を追加した。": "Added a diagram connecting discovery, local approval and editing through the Editing Profile. The guide includes commands to generate and replay reference evidence and lists the records needed to verify actual Save and Undo in an independent DAW.",
+  "第三者DAW向けにTool連携の検証手順をまとめる": "Gather Tool integration verification steps for independent DAW developers",
   "競合後に明示選択したToolの実行ファイルを変更すると、元の許可では起動を見送ることを確認した。変更後の配布物を確認して許可し直すと、同じ保存済み参照で編集・保存・再読込・Undoを再開できる。": "Changing a selected Tool requires renewed approval",
   "選択したToolが変わったら再許可を求める": "Changing the executable after an explicit choice blocks launch under the original approval. After reviewing and approving the changed package, the host resumes edit, Save, reopen and Undo with the same saved reference.",
   "Tool候補の競合をホストで明示的に解消": "Resolve conflicting Tool candidates with an explicit host choice",
