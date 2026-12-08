@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2577
+[Todos los registros](PROGRESS.md) · 2501–2578
+
+<a id="試聴前にミュートとセンド無効の区間を確認する"></a>
+## Consultar silencio y envíos desactivados antes de escuchar
+
+Los intervalos de silencio de pista, bus y máster y los de envíos desactivados pueden consultarse por separado en la misma cuadrícula que los clips. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="事前検証でクリップの配置とwavの読み取り範囲を確認する"></a>
 ## Consultar la colocación y la lectura del WAV antes de exportar

@@ -1,4 +1,7 @@
 {
+  "For selected mixer stages the same preflight reports frame ranges where channel mute applies and where a Send is disabled. Both reports use the render's step automation and share the timeline frame grid with the clip spans.": "Para las etapas seleccionadas, la comprobación informa cuándo actúa el silencio de canal y cuándo un envío está desactivado. Ambos informes usan la automatización escalonada del render y la misma cuadrícula que los clips.",
+  "トラック、バス、マスターのミュートと、センド自体が無効な区間を、クリップ配置と同じフレーム位置で別々に確認できる。": "Los intervalos de silencio de pista, bus y máster y los de envíos desactivados pueden consultarse por separado en la misma cuadrícula que los clips.",
+  "試聴前にミュートとセンド無効の区間を確認する": "Consultar silencio y envíos desactivados antes de escuchar",
   "The mix preflight reports per-clip timeline and source WAV frame ranges, including exact fractional start positions. It also marks clips excluded by mute and shows gaps in track clip placement before the mixer.": "La comprobación previa informa por clip de los intervalos de la línea de tiempo y del WAV de origen, incluida la posición inicial fraccionaria exacta. Marca los clips excluidos por silencio y los huecos antes del mezclador.",
   "事前検証でクリップの配置とWAVの読み取り範囲を確認する": "Consultar la colocación y la lectura del WAV antes de exportar",
   "各トラックについて、クリップが入るタイムラインの範囲、元のWAVの読み取り範囲、分数フレーム位置、ミキサー処理前にクリップが入らない区間を報告する。": "El informe muestra por pista dónde se colocan los clips, qué fotogramas del WAV se leen, la posición fraccionaria y los intervalos sin cobertura antes de mezclar.",

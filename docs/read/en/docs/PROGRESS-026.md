@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2577
+[All entries](PROGRESS.md) · 2501–2578
+
+<a id="試聴前にミュートとセンド無効の区間を確認する"></a>
+## Inspect mute and disabled Send intervals before previewing
+
+Track, Bus and Master mute ranges and disabled Send ranges can be inspected separately on the same frame grid as clip placement. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="事前検証でクリップの配置とwavの読み取り範囲を確認する"></a>
 ## Inspect clip placement and source WAV reads in preflight

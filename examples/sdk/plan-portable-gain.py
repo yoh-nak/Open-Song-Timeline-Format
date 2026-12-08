@@ -393,8 +393,8 @@ def channel_automation_curve(lane, initial, ticks, exact):
     return curve
 
 
-def automation_curves(owner, lanes, score, plan, source_ticks):
-    if lanes:
+def automation_curves(owner, lanes, score, plan, source_ticks, *, report_spans=False):
+    if lanes or report_spans:
         first, last = source_ticks
         ticks = sorted({first, last, *(point["atTick"] for lane in lanes.values() for point in lane["points"]
                                      if first < point["atTick"] < last), *(
@@ -409,17 +409,29 @@ def automation_curves(owner, lanes, score, plan, source_ticks):
             return channel_automation_curve(lanes[parameter], initial, ticks, exact)
         return lambda frame: initial
 
-    return curve_for
+    def ranges_for(curve, target):
+        ranges = []
+        frames = [ceil(frame) for frame in exact]
+        for start, end in zip(frames[:-1], frames[1:], strict=True):
+            if start == end or curve(start) != target:
+                continue
+            if ranges and ranges[-1][1] == start:
+                ranges[-1][1] = end
+            else:
+                ranges.append([start, end])
+        return ranges
+
+    return curve_for, ranges_for
 
 
-def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
+def prepare_channel_levels(production, channel_id, score, plan, source_ticks, *, report_spans=False):
     channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected mixer channel")
     lanes = {lane["target"]["parameter"]: lane for lane in production.get("automation", [])
              if lane["target"]["kind"] == "channel" and lane["target"]["channelId"] == channel_id}
     channels = plan["channels"]
     if channels == 1 and (channel["pan"] or any(point["value"] for point in lanes.get("pan", {}).get("points", []))):
         raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo channels.")
-    curve_for = automation_curves(channel, lanes, score, plan, source_ticks)
+    curve_for, ranges_for = automation_curves(channel, lanes, score, plan, source_ticks, report_spans=report_spans)
     gain_db, pan, mute = (curve_for(parameter) for parameter in ("gainDb", "pan", "mute"))
 
     def levels(frame):
@@ -433,13 +445,15 @@ def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
 
     tap = {"tapPoint": "postFader", "channelGainDb": channel["gainDb"], "channelPan": channel["pan"],
            "channelMute": channel["mute"], "channelAutomationLaneIds": [lane["id"] for lane in lanes.values()]}
+    if report_spans:
+        tap["mutedTimelineFrameRanges"] = ranges_for(mute, True)
     if not lanes:
         fixed = levels(0)
         return lambda frame: fixed, tap
     return levels, tap
 
 
-def prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks):
+def prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks, *, report_spans=False):
     channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
     send = only([row for row in channel.get("sends", []) if row["id"] == send_id], "saved Send on the selected Audio Track")
     target = only([row for row in production["channels"] if row["id"] == send["targetChannelId"]
@@ -451,18 +465,21 @@ def prepare_send_levels(production, channel_id, send_id, score, plan, source_tic
     if send["preFader"]:
         mute_lanes = {"mute": lane for lane in automation if lane["target"]["kind"] == "channel"
                       and lane["target"]["channelId"] == channel_id and lane["target"]["parameter"] == "mute"}
-        mute = automation_curves(channel, mute_lanes, score, plan, source_ticks)("mute")
+        curve_for, ranges_for = automation_curves(channel, mute_lanes, score, plan, source_ticks, report_spans=report_spans)
+        mute = curve_for("mute")
 
         def source_levels(frame):
             return (0 if mute(frame) else 1,) * channels
 
         tap = {"tapPoint": "preFader", "channelMute": channel["mute"],
                "channelAutomationLaneIds": [lane["id"] for lane in mute_lanes.values()]}
+        if report_spans:
+            tap["mutedTimelineFrameRanges"] = ranges_for(mute, True)
     else:
-        source_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
+        source_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks, report_spans=report_spans)
     lanes = {lane["target"]["parameter"]: lane for lane in automation
              if lane["target"]["kind"] == "send" and lane["target"]["sendId"] == send_id}
-    curve_for = automation_curves(send, lanes, score, plan, source_ticks)
+    curve_for, ranges_for = automation_curves(send, lanes, score, plan, source_ticks, report_spans=report_spans)
     gain_db, enabled = curve_for("gainDb"), curve_for("enabled")
 
     def levels(frame):
@@ -471,17 +488,20 @@ def prepare_send_levels(production, channel_id, send_id, score, plan, source_tic
         gain = 10 ** (gain_db(frame) / 20)
         return tuple(value * gain for value in source_levels(frame))
 
+    if report_spans:
+        tap["disabledTimelineFrameRanges"] = ranges_for(enabled, False)
     return levels, tap | {"sendId": send_id, "targetChannelId": target["id"],
                           "directOutputChannelId": channel.get("outputChannelId"), "sendGainDb": send["gainDb"],
                           "sendEnabled": send["enabled"], "sendAutomationLaneIds": [lane["id"] for lane in lanes.values()]}
 
 
-def prepare_bus_input_levels(production, channel_id, bus_id, score, plan, source_ticks, *, sends=True, direct=False):
+def prepare_bus_input_levels(production, channel_id, bus_id, score, plan, source_ticks, *, sends=True, direct=False,
+                             report_spans=False):
     channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
     paths = []
     report = {"tapPoint": "busInput", "targetChannelId": bus_id, "directOutputChannelId": channel.get("outputChannelId")}
     if sends:
-        paths = [prepare_send_levels(production, channel_id, row["id"], score, plan, source_ticks)
+        paths = [prepare_send_levels(production, channel_id, row["id"], score, plan, source_ticks, report_spans=report_spans)
                  for row in channel.get("sends", []) if row["targetChannelId"] == bus_id]
         if not paths:
             raise ValueError("The selected Audio Track has no saved Sends to the target Bus.")
@@ -493,7 +513,7 @@ def prepare_bus_input_levels(production, channel_id, bus_id, score, plan, source
                    "target Bus for the saved direct output")
         if bus["audioChannels"] != plan["channels"]:
             raise ValueError("Direct output preview requires matching Audio Track and Bus widths.")
-        evaluate, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
+        evaluate, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks, report_spans=report_spans)
         paths.append((evaluate, tap))
         report["directOutput"] = tap
 
@@ -546,11 +566,11 @@ def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post
     if send_bus_id is not None or direct_bus_id is not None:
         channel_levels, tap = prepare_bus_input_levels(
             production, channel_id, send_bus_id if send_bus_id is not None else direct_bus_id, score, plan, source_ticks,
-            sends=send_bus_id is not None, direct=direct_bus_id is not None)
+            sends=send_bus_id is not None, direct=direct_bus_id is not None, report_spans=report_spans)
     elif send_id is not None:
-        channel_levels, tap = prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks)
+        channel_levels, tap = prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks, report_spans=report_spans)
     elif post_fader:
-        channel_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
+        channel_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks, report_spans=report_spans)
     if production.get("audioModel") or any(group["channelId"] == channel_id
                                           for group in production.get("audioTakeGroups", [])):
         raise ValueError("Audio Track preview requires ordinary native regions without Audio Model or Take Groups.")
@@ -671,7 +691,8 @@ def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, rema
     if post_fader:
         score = project.score.original.copy_bytes()
         bus_levels, mixer = prepare_channel_levels(production, bus_id, score,
-                                                   {"sampleRateHz": rate, "channels": channels}, source_ticks)
+                                                   {"sampleRateHz": rate, "channels": channels}, source_ticks,
+                                                   report_spans=report_spans)
         tap |= mixer | {"tapPoint": "busOutput", "outputChannelId": bus.get("outputChannelId")}
     tap["sources"] = [report for report, _, _ in tracks]
     return (tap, grid, bus_levels, tracks), remaining_bytes
@@ -700,7 +721,7 @@ def mix_aligned_blocks(blocks):
     return blocks[0] if len(blocks) == 1 else [fsum(values) for values in zip(*blocks, strict=True)]
 
 
-def prepare_master_levels(project, buses, grid, source_ticks, master_gain_lane):
+def prepare_master_levels(project, buses, grid, source_ticks, master_gain_lane, *, report_spans=False):
     rate, channels, _, _ = grid
     production = read_gain_document(project, "productionSession")
     master = only([row for row in production["channels"] if row["kind"] == "master"], "saved master channel")
@@ -711,7 +732,8 @@ def prepare_master_levels(project, buses, grid, source_ticks, master_gain_lane):
     if master_gain_lane is None and master["deviceIds"]:
         raise ValueError("Select the saved Master device gain lane with --master-gain-lane.")
     levels, mixer = prepare_channel_levels(production, master["id"], project.score.original.copy_bytes(),
-                                           {"sampleRateHz": rate, "channels": channels}, source_ticks)
+                                           {"sampleRateHz": rate, "channels": channels}, source_ticks,
+                                           report_spans=report_spans)
     report = {"tapPoint": "masterOutput", "masterChannelId": master["id"], "masterMixer": mixer}
     if master_gain_lane is not None:
         report["masterGainPlan"] = prepare_mixer_gain(project, master, master_gain_lane, source_ticks, grid)
@@ -770,7 +792,8 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
     bus, _ = prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, LIMITS.max_expanded_bytes,
                              post_fader=post_fader or master_output, bus_gain_lane=bus_gain_lane, native_rate=native_rate,
                              report_spans=destination is None)
-    master_levels, master_report = (prepare_master_levels(project, [bus], bus[1], source_ticks, master_gain_lane)
+    master_levels, master_report = (prepare_master_levels(project, [bus], bus[1], source_ticks, master_gain_lane,
+                                                          report_spans=destination is None)
                                     if master_output else (None, {}))
     return bus[0] | master_report | write_mixer_outputs(
         library, destination, [bus], bus[1], master_levels, master_report.get("masterGainPlan"))
@@ -854,7 +877,7 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
         grid = track_grid
         master_tracks.append((report | {"outputChannelId": master["id"]}, contributions, levels))
     master_levels, master_report = prepare_master_levels(project, [buses[bus_id] for bus_id in order if bus_id in roots],
-                                                         grid, source_ticks, master_gain_lane)
+                                                         grid, source_ticks, master_gain_lane, report_spans=destination is None)
     prepared = list(buses.values())
     if master_tracks:
         master_report["directSources"] = [report for report, _, _ in master_tracks]

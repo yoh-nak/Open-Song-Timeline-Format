@@ -707,6 +707,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 選んだトラックごとの `clipSpans` で、クリップがタイムラインに入る範囲と、元のWAVから実際に読む範囲を確認できます。どちらも0始まりで、終端を含みません。WAVの読み取り範囲には補間に使う隣接フレームも含まれ、最初の小数フレーム位置は `firstWavFramePosition` に分数で載ります。ミュートしたクリップや読み取れるフレームがないクリップは状態で分かり、`uncoveredTimelineFrameRanges` にはミキサー処理前にクリップが入らない区間が載ります。
 
+選択した経路にチャンネルのミュートが効く区間は `mutedTimelineFrameRanges` に載ります。プリフェーダーのセンドにも送信元トラックのミュートが反映されます。センド自体が無効な区間は `disabledTimelineFrameRanges` で確認できます。いずれも `clipSpans` と同じ0始まりで、終端を含みません。有効な経路でも、クリップの空白、音量ゼロ、上流のミュートによって無音になる場合があります。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

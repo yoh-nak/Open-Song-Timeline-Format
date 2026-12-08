@@ -1,4 +1,7 @@
 {
+  "For selected mixer stages the same preflight reports frame ranges where channel mute applies and where a Send is disabled. Both reports use the render's step automation and share the timeline frame grid with the clip spans.": "同一事前检查还报告选定混音级的通道静音区间与发送关闭区间。两者使用与渲染相同的阶跃自动化，并与片段范围共用时间线帧网格。",
+  "トラック、バス、マスターのミュートと、センド自体が無効な区間を、クリップ配置と同じフレーム位置で別々に確認できる。": "可在片段使用的同一帧网格上分别查看轨道、总线、主控静音区间和发送关闭区间。",
+  "試聴前にミュートとセンド無効の区間を確認する": "试听前检查静音和发送关闭区间",
   "The mix preflight reports per-clip timeline and source WAV frame ranges, including exact fractional start positions. It also marks clips excluded by mute and shows gaps in track clip placement before the mixer.": "事前检查按片段报告时间线上和源 WAV 的帧范围，并记录精确的分数帧起点。它还标记被静音排除的片段，以及混音前轨道上没有片段覆盖的区间。",
   "事前検証でクリップの配置とWAVの読み取り範囲を確認する": "在事前检查中查看片段位置和 WAV 读取范围",
   "各トラックについて、クリップが入るタイムラインの範囲、元のWAVの読み取り範囲、分数フレーム位置、ミキサー処理前にクリップが入らない区間を報告する。": "报告按轨道显示片段的时间线范围、源 WAV 读取范围、分数帧位置以及混音前无片段覆盖的区间。",

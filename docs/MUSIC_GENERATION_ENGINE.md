@@ -697,6 +697,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 Each selected track reports `clipSpans`. For an included clip, `timelineFrameRange` gives its placed frames and `wavFrameRange` gives the source frames actually read, including any interpolation neighbor. Both ranges are zero-based and half-open. `firstWavFramePosition` preserves the exact fractional position as text. Muted clips and crops with no usable frames have their own states. `uncoveredTimelineFrameRanges` identifies gaps in clip placement before track and mixer processing.
 
+The report also shows `mutedTimelineFrameRanges` where a selected channel mute applies, including the source channel of a pre-fader Send. A Send’s `disabledTimelineFrameRanges` shows when its own enable control is off. These are separate zero-based, half-open ranges on the same frame grid as `clipSpans`. An open route can still carry silence from a clip gap, zero level or an upstream stage.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

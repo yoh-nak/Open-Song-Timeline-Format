@@ -1,4 +1,5 @@
 {
+  "For selected mixer stages the same preflight reports frame ranges where channel mute applies and where a Send is disabled. Both reports use the render's step automation and share the timeline frame grid with the clip spans.": "同じ事前検証で、選択したミキサー段のチャンネルミュート区間とセンド無効区間を報告する。どちらも書き出しと共通のステップオートメーションを使い、クリップ範囲と同じフレーム位置で示す。",
   "The mix preflight reports per-clip timeline and source WAV frame ranges, including exact fractional start positions. It also marks clips excluded by mute and shows gaps in track clip placement before the mixer.": "事前検証はクリップごとにタイムラインと元のWAVの範囲を返し、正確な分数フレームの開始位置も示す。ミュートで除外したクリップと、ミキサーに入る前にクリップがない区間も確認できる。",
   "in place of a WAV destination to prepare a selected interval with the same clip, PCM crop and mixer checks used for rendering and initialize the selected gain devices. The report lists planned output frames and format before processing audio.": "をWAVの出力先の代わりに指定すると、実際の書き出しと同じクリップ、PCM範囲、ミキサー経路を検証し、選んだゲインデバイスを初期化できる。音声処理前に予定フレーム数と形式を返す。",
   "Mixer preview guide": "ミキサー試聴ガイド",

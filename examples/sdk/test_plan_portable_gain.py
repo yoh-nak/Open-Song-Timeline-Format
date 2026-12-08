@@ -1334,6 +1334,8 @@ def check_multi_source_bus(library, directory, lane):
     assert "audioResult" not in preflight and preflight["plannedAudio"] == report["audioResult"]
     assert preflight["preflight"] == {"requiresLibrary": False, "preparedGainDevices": 0, "sourceTicks": [1, 100]}
     assert [preflight[key] for key in ("timelineStartFrame", "timelineEndFrame")] == [54, 4329]
+    assert preflight["masterMixer"]["mutedTimelineFrameRanges"] == [[258, 4286]]
+    assert preflight["directSources"][0]["mutedTimelineFrameRanges"] == []
     direct_plan = json.loads(subprocess.check_output([*production_base, "-", "--audio-track-id", "other-track",
                                                       "--post-fader", "--check-mix"], timeout=40))
     assert direct_plan["plannedAudio"] == preflight["plannedAudio"] and direct_plan["tapPoint"] == "postFader"
@@ -1357,10 +1359,24 @@ def check_multi_source_bus(library, directory, lane):
     processed_project = [sys.executable, script, master_device, "--source-ticks", "1", "100"]
     processed_route = ["--bus-mix-id", "cue-bus", "--bus-direct-source", "recording-track", lane,
                        "--bus-gain-lane", "cue-envelope", "--master-output", "--master-gain-lane", "master-envelope"]
-    plan = json.loads(subprocess.check_output([*processed_project, *processed_route, "--library", library,
+    sends = ["--bus-source", "recording-track", lane]
+    plan = json.loads(subprocess.check_output([*processed_project, *processed_route, *sends, "--library", library,
                                                "--check-mix"], timeout=40))
     assert plan["preflight"] == {"requiresLibrary": True, "preparedGainDevices": 3, "sourceTicks": [1, 100]}
     assert plan["plannedAudio"] == preflight["plannedAudio"] and len(plan["masterGainPlan"]["events"]) == 2
+    assert plan["mutedTimelineFrameRanges"] == [[54, 108], [343, 4158]]
+    source, = plan["sources"]
+    assert source["directOutput"]["mutedTimelineFrameRanges"] == [[54, 108], [343, 386]]
+    assert [(row["sendId"], row["mutedTimelineFrameRanges"], row["disabledTimelineFrameRanges"])
+            for row in source["sends"]] == [
+        ("cue-pre", [[54, 108], [343, 386]], [[54, 161], [258, 300]]),
+        ("cue-post", [[54, 108], [343, 386]], []),
+        ("cue-off", [[54, 108], [343, 386]], [[54, 4329]]),
+    ]
+    short = json.loads(subprocess.check_output([*processed_project[:-2], "3", "8", *processed_route, *sends,
+                                                "--library", library, "--check-mix"], timeout=40))
+    assert short["masterMixer"]["mutedTimelineFrameRanges"] == [[258, 386]]
+    assert short["sources"][0]["sends"][0]["disabledTimelineFrameRanges"] == [[258, 300]]
     for arguments, message in (
         ([*processed_project, *processed_route, "--check-mix"], b"--library is required"),
         ([*processed_project, *processed_route, "--check-mix", "--library", str(directory / "missing.dll")], b"missing.dll"),
@@ -1373,7 +1389,7 @@ def check_multi_source_bus(library, directory, lane):
         result = subprocess.run(arguments, capture_output=True, timeout=40)
         assert result.returncode and message in result.stderr and not rejected.exists(), result
     assert production_only.read_bytes() == original
-    print("Mixer preflight matched the frame grid, fractional WAV crop, and uncovered intervals without writing audio.")
+    print("Mixer preflight matched clip ranges and saved Track, Send, Bus and Master mute windows without writing audio.")
 
 
 def check(library, inspector):

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴前にミュートとセンド無効の区間を確認する
+
+トラック、バス、マスターのミュートと、センド自体が無効な区間を、クリップ配置と同じフレーム位置で別々に確認できる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 事前検証でクリップの配置とWAVの読み取り範囲を確認する
 
 各トラックについて、クリップが入るタイムラインの範囲、元のWAVの読み取り範囲、分数フレーム位置、ミキサー処理前にクリップが入らない区間を報告する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

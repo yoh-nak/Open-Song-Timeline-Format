@@ -674,6 +674,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 Cada pista seleccionada incluye `clipSpans`. Para un clip incluido, `timelineFrameRange` indica su posición y `wavFrameRange` los fotogramas leídos del WAV, incluido cualquier vecino de interpolación. Ambos intervalos empiezan en cero y excluyen el final. `firstWavFramePosition` conserva la posición fraccionaria exacta como texto. Los clips silenciados y los recortes sin fotogramas utilizables tienen estados propios. `uncoveredTimelineFrameRanges` indica los huecos de colocación antes del mezclador.
 
+El informe muestra `mutedTimelineFrameRanges` para los intervalos en que actúa el silencio de un canal, incluido el canal de origen de un envío prefader. `disabledTimelineFrameRanges` indica cuándo el propio envío está desactivado. Los intervalos empiezan en cero y excluyen el final, en la misma cuadrícula que `clipSpans`. Una ruta activa puede llevar silencio por huecos de clips, nivel cero o silencio en una etapa anterior.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

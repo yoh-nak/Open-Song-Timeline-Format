@@ -674,6 +674,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 每条选定轨道的 `clipSpans` 提供片段的放置范围 `timelineFrameRange` 和实际读取的 WAV 范围 `wavFrameRange`，后者包含插值需要的邻帧。两个范围均从零计数且不含结束帧。`firstWavFramePosition` 用分数字符串记录精确起始位置。静音片段或没有可用帧的片段有独立状态，`uncoveredTimelineFrameRanges` 标出混音处理前没有片段覆盖的区间。
 
+`mutedTimelineFrameRanges` 标记所选路由受到通道静音影响的区间，包括推子前发送的源通道。`disabledTimelineFrameRanges` 标记发送本身关闭的区间。两者与 `clipSpans` 使用同一帧网格，从零计数且不含结束帧。已开启的路由仍可能因片段空隙、电平为零或上游静音而没有声音。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

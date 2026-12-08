@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewMuteSpans": {
+    "status": "preflight-route-mute-and-send-enable-spans-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "416c8fffa85f023534c8f4f82c999f522be5a505",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows preflight reported exact mute boundaries for the Audio Track, Bus and Master, plus distinct disabled intervals for the automated, always enabled and always disabled Sends. It used the same Source Tick automation curves as the render. The four-language guides document the half-open ranges.",
+    "priorCI": "Run 47996356145 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. The per-stage intervals describe mute and enable controls before considering clip contents, gain and upstream signal. Formal release held.",
+    "next": "Combine clip coverage and selected route gates into a per-route eligibility view, preserving the distinction between possible source contribution and measured audio signal."
+  },
   "savedMixerPreviewClipSpans": {
     "status": "preflight-clip-and-source-wav-spans-verified-on-windows",
     "branch": "develop",

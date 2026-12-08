@@ -705,6 +705,8 @@ Use `--check-mix` in place of a WAV destination to prepare a selected interval w
 
 The mix preflight reports per-clip timeline and source WAV frame ranges, including exact fractional start positions. It also marks clips excluded by mute and shows gaps in track clip placement before the mixer. [Mixer preview guide](../../../MUSIC_GENERATION_ENGINE.md#mix-sends-from-multiple-audio-tracks)
 
+For selected mixer stages the same preflight reports frame ranges where channel mute applies and where a Send is disabled. Both reports use the render's step automation and share the timeline frame grid with the clip spans. [Mixer preview guide](../../../MUSIC_GENERATION_ENGINE.md#mix-sends-from-multiple-audio-tracks)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)
