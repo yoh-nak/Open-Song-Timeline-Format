@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローパスの測定を配布ジョブで保存・再現する
+
+配布検証はローパスの入力WAV、計画、照合結果を3環境で保存し、別ビルドのLinuxライブラリで再検証する。Windowsでは別ビルドで4区間の測定値と書き出しハッシュが一致し、RMSを書き換えた記録は拒否した。
+
 ## ローパス区間と全体レンダーを独立して照合する
 
 ローパスの区間を書き出し、別に処理した全体レンダーの同じPCMと比較する実行例を追加した。プレビューのピーク・RMSをWAVから再計算し、測定値とハッシュをJSONで返す。WindowsではPCMと区間RMSの改変を検出した。

@@ -1,4 +1,17 @@
 {
+  "portableDspLowPassExcerptEvidence": {
+    "status": "low-pass-cutoff-evidence-capture-and-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "ef97d2833f50093c3033fe5776a466d87a1f0e85",
+    "source": [
+      "sdk/portable-dsp/examples/c-api/low_pass_excerpt_evidence.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows capture and independent Debug C ABI replay matched all four measured windows and both WAV hashes. Altered preview window RMS was rejected. Bash and PowerShell workflow step syntax was checked locally.",
+    "documentation": "Four-language Portable DSP manual documents replay of the retained CI folders with an installed library.",
+    "pending": "Hosted artifact capture and cross-platform replay are pending. Formal release held.",
+    "next": "Inspect the SDK distribution jobs and the low-pass excerpt verification artifact for all three platforms."
+  },
   "portableDspLowPassExcerptComparison": {
     "status": "standalone-low-pass-excerpt-comparison-verified-on-windows",
     "branch": "develop",

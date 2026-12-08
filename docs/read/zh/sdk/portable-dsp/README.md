@@ -1635,6 +1635,12 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
 ```
 
+SDK 分发验证会为 Linux、Windows 和 macOS 保存 `source.wav`、`plan.json` 与 `comparison.json`。下载 `portable-dsp-low-pass-excerpt-*` 目录后，可用本地安装的库重放验证。重放会检查两份 WAV 的哈希以及每个测量窗口的峰值和均方根。
+
+```sh
+python examples/c-api/low_pass_excerpt_evidence.py replay SHARED_LIBRARY portable-dsp-low-pass-excerpt-linux
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### 测量并绘制截止频率计划的效果

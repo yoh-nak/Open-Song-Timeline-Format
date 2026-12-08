@@ -1,4 +1,7 @@
 {
+  "ローパスの測定を配布ジョブで保存・再現する": "在分发任务中保存和重放低通测量",
+  "配布検証はローパスの入力WAV、計画、照合結果を3環境で保存し、別ビルドのLinuxライブラリで再検証する。Windowsでは別ビルドで4区間の測定値と書き出しハッシュが一致し、RMSを書き換えた記録は拒否した。": "分发任务在三个操作系统上保存低通输入 WAV、计划及比对报告，并用独立构建的 Linux 库进行验证。Windows 本地使用另一份构建复现了四个窗口及两份渲染哈希，并拒绝被修改的均方根值。",
+  "SDK distribution jobs retain the low-pass cutoff input WAV, plan and comparison report for replay. The independent Linux build checks all three platform reports against re-rendered PCM and recomputed levels.": "SDK 分发任务保留低通截止频率计划的输入 WAV、计划和比对报告。独立构建的 Linux 库重新渲染 PCM 并计算电平，验证三个平台的报告。",
   "ローパス区間と全体レンダーを独立して照合する": "用单独渲染的完整 WAV 验证低通片段",
   "ローパスの区間を書き出し、別に処理した全体レンダーの同じPCMと比較する実行例を追加した。プレビューのピーク・RMSをWAVから再計算し、測定値とハッシュをJSONで返す。WindowsではPCMと区間RMSの改変を検出した。": "新增示例生成低通片段，并与单独完整渲染中的相同 PCM 比对。示例从 WAV 样本重新计算峰值和均方根，并输出包含测量值与哈希的 JSON。Windows 测试发现了被修改的 PCM 和区间均方根。",
   "The standalone low-pass excerpt comparison recomputes preview levels from WAV samples and verifies that the selected PCM matches a separate full render. An alternate C ABI build can supply the full render.": "独立的低通片段比较示例从 WAV 样本重新计算预览电平，并核对所选 PCM 是否与单独完整渲染的对应区间一致。完整渲染可使用另一份 C ABI 构建。",

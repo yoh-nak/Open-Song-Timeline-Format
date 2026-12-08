@@ -1635,6 +1635,12 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
 ```
 
+SDKの配布検証は、Linux・Windows・macOSで `source.wav`、`plan.json`、`comparison.json` を保存します。ダウンロードした `portable-dsp-low-pass-excerpt-*` のフォルダーを、手元のライブラリで再検証できます。再検証では2つの書き出しのハッシュと、各区間のピーク・RMSを照合します。
+
+```sh
+python examples/c-api/low_pass_excerpt_evidence.py replay SHARED_LIBRARY portable-dsp-low-pass-excerpt-linux
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### カットオフ変更前後の音量を図にする

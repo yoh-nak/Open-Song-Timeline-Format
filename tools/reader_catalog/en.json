@@ -1,4 +1,6 @@
 {
+  "ローパスの測定を配布ジョブで保存・再現する": "Capture and replay low-pass measurements in distribution jobs",
+  "配布検証はローパスの入力WAV、計画、照合結果を3環境で保存し、別ビルドのLinuxライブラリで再検証する。Windowsでは別ビルドで4区間の測定値と書き出しハッシュが一致し、RMSを書き換えた記録は拒否した。": "Distribution jobs save the cutoff plan, input WAV and comparison report on three platforms, then verify them with an independent Linux build. Windows replay with a separate build matched four measurement windows and both render hashes and rejected a modified RMS value.",
   "ローパス区間と全体レンダーを独立して照合する": "Verify a low-pass excerpt against a separate full render",
   "ローパスの区間を書き出し、別に処理した全体レンダーの同じPCMと比較する実行例を追加した。プレビューのピーク・RMSをWAVから再計算し、測定値とハッシュをJSONで返す。WindowsではPCMと区間RMSの改変を検出した。": "A new example renders a low-pass excerpt and compares it with the same PCM from a separate full render. It recomputes the preview peak and RMS from WAV samples and returns measurements and hashes as JSON. Windows tests detected altered PCM and an altered window RMS.",
   "24ビットWAVのローパス測定と書き出しを照合する": "Compare low-pass measurements and exports for two 24-bit WAV encodings",

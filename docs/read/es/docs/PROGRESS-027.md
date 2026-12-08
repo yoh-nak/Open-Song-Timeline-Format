@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2668
+[Todos los registros](PROGRESS.md) · 2601–2669
+
+<a id="ローパスの測定を配布ジョブで保存再現する"></a>
+## Guardar y reproducir las mediciones de paso bajo en la distribución
+
+Los trabajos guardan el WAV de entrada, el plan de corte y el informe en tres plataformas, y los verifican con una compilación independiente de Linux. En Windows otra compilación reprodujo cuatro ventanas y ambos hashes y rechazó un RMS alterado.
 
 <a id="ローパス区間と全体レンダーを独立して照合する"></a>
 ## Verificar un extracto de paso bajo con una exportación completa separada

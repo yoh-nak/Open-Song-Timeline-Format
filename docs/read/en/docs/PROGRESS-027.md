@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2668
+[All entries](PROGRESS.md) · 2601–2669
+
+<a id="ローパスの測定を配布ジョブで保存再現する"></a>
+## Capture and replay low-pass measurements in distribution jobs
+
+Distribution jobs save the cutoff plan, input WAV and comparison report on three platforms, then verify them with an independent Linux build. Windows replay with a separate build matched four measurement windows and both render hashes and rejected a modified RMS value.
 
 <a id="ローパス区間と全体レンダーを独立して照合する"></a>
 ## Verify a low-pass excerpt against a separate full render

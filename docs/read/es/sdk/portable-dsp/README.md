@@ -1635,6 +1635,12 @@ Para verificar un extracto, ejecuta la comparación siguiente. Comprueba el PCM 
 python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
 ```
 
+Las comprobaciones de distribución del SDK guardan `source.wav`, `plan.json` y `comparison.json` para Linux, Windows y macOS. Puedes reproducir una carpeta descargada `portable-dsp-low-pass-excerpt-*` con una biblioteca instalada. Se verifican los hashes de ambos WAV y los valores de pico y RMS de cada ventana.
+
+```sh
+python examples/c-api/low_pass_excerpt_evidence.py replay SHARED_LIBRARY portable-dsp-low-pass-excerpt-linux
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Medir y dibujar el efecto del plan de cortes
