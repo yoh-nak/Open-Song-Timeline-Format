@@ -536,6 +536,23 @@ A native clip plays at the recording's original rate. The WAV stops at the earli
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
 ```
 
+<a id="mix-native-clips-before-the-track-device"></a>
+
+### Mix native clips before the track device
+
+Use the Production Audio Track channel ID to preview a range as PCM24. The example reads each active clip at its original source phase, applies its saved level and fades, then sums the clips in floating point before running the track’s saved device gain. It keeps silence in the selected range, including the 375-frame gap after the overlap. The result is a pre-fader preview of ordinary native clips. The DAW remains responsible for Take Groups, Audio Model, other devices and downstream routing. [Open the Audio Track example](../examples/sdk/portable-gain-audio-track-mix.ostfp)
+
+```mermaid
+flowchart LR
+    a["Clip A · saved level"] --> mix["Float sum · gaps are silent"]
+    b["Clip B · saved fade"] --> mix
+    mix --> device["Saved device gain"] --> output["PCM24 WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

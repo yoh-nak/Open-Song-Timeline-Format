@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2558
+[Todos los registros](PROGRESS.md) · 2501–2559
+
+<a id="同じオーディオトラックのクリップを重ねて試聴する"></a>
+## Escuchar varios clips juntos en una pista de audio
+
+Se sumaron en coma flotante los clips nativos antes de aplicar la ganancia del dispositivo y exportar a PCM24. Se compararon los 2250 fotogramas, incluidos el solapamiento y un hueco de 375 fotogramas, con un cálculo independiente. La selección de 750 fotogramas coincidió con la sección correspondiente de la renderización completa.
 
 <a id="ネイティブクリップを先に来る終点まで書き出す"></a>
 ## Exportar el clip nativo hasta su primer extremo

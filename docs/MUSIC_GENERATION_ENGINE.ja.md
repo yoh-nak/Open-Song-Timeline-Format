@@ -546,6 +546,23 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fade
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
 ```
 
+<a id="mix-native-clips-before-the-track-device"></a>
+
+### 同じトラックのクリップを重ねてからゲインを適用する
+
+ProductionのAudio TrackチャンネルIDを指定すると、選択範囲をPCM24で試聴できます。各クリップを元の素材位置から読み、保存済みの音量とフェードを適用して、浮動小数点のまま合算します。その後、トラックのデバイスのゲインを適用します。この例では、クリップが重なる区間に続く375フレームの無音も残ります。これは通常のネイティブクリップのプリフェーダー試聴です。Take Groups、Audio Model、他のデバイスや後段のルーティングはDAWが担当します。 [オーディオトラックのサンプル](../examples/sdk/portable-gain-audio-track-mix.ostfp)
+
+```mermaid
+flowchart LR
+    a["クリップA · 保存済み音量"] --> mix["浮動小数点で合算 · 隙間は無音"]
+    b["クリップB · 保存済みフェード"] --> mix
+    mix --> device["保存済みデバイスゲイン"] --> output["PCM24 WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

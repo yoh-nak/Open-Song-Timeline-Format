@@ -1,4 +1,8 @@
 {
+  "Mix native clips before the track device": "先混合原生片段，再处理轨道设备",
+  "The Audio Track preview sums ordinary native clips with their individual source phases, gains and fades in floating point. A single saved device gain stage processes the sum, including the silent gaps, before PCM24 export.": "音频轨道试听按各片段的素材插值相位、增益和淡化，以浮点数混合普通原生片段。保存的一级设备增益会处理混音及静音空隙，然后导出 PCM24。",
+  "同じオーディオトラックのクリップを重ねて試聴する": "在同一音频轨道上试听多个片段",
+  "複数のネイティブクリップを合算してから保存済みのトラックデバイスのゲインを適用し、PCM24で書き出した。重なりと375フレームの無音を含む出力2250フレームを独立計算と照合した。750フレームの区間出力も全体の対応部分と一致した。": "以浮点数混合多个原生片段，再应用已保存的轨道设备增益并导出 PCM24。独立计算核对了全部 2250 帧，包括重叠和 375 帧静音。750 帧选区也与完整输出的对应部分一致。",
   "Stop at the earlier clip or source endpoint": "在片段或素材较早结束的位置停止",
   "The native clip export ends at the earlier of the timeline boundary and the end of the saved source crop. The receipt reports both boundaries and the actual exported end.": "原生片段在时间线与已保存素材裁剪中较早到达的结束位置停止导出。结果同时提供这两个边界和实际导出的结束位置。",
   "タイムラインが先に終わるクリップを696フレーム、素材の切り出し範囲が先に終わるクリップを750フレーム書き出した。両方を独立計算と照合し、区間が素材の終点をまたぐ場合も同じ位置で止まることを確認した。": "时间线先结束时导出 696 帧，素材裁剪先结束时导出 750 帧。两种情况均通过独立计算核对。选区跨越素材结束位置时也在同一帧停止。",

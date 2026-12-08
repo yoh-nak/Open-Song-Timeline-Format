@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じオーディオトラックのクリップを重ねて試聴する
+
+複数のネイティブクリップを合算してから保存済みのトラックデバイスのゲインを適用し、PCM24で書き出した。重なりと375フレームの無音を含む出力2250フレームを独立計算と照合した。750フレームの区間出力も全体の対応部分と一致した。
+
 ## ネイティブクリップを先に来る終点まで書き出す
 
 タイムラインが先に終わるクリップを696フレーム、素材の切り出し範囲が先に終わるクリップを750フレーム書き出した。両方を独立計算と照合し、区間が素材の終点をまたぐ場合も同じ位置で止まることを確認した。

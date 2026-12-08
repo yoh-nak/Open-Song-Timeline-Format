@@ -513,6 +513,23 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fade
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
 ```
 
+<a id="mix-native-clips-before-the-track-device"></a>
+
+### 先混合原生片段，再处理轨道设备
+
+使用 Production 音频轨道的通道 ID，即可将所选范围试听为 PCM24。示例按原始素材位置读取各个有效片段，应用已保存的电平和淡化，以浮点数混合后再处理保存的轨道设备增益。所选范围中的静音得以保留，包括重叠段之后的 375 帧空隙。这是普通原生片段的推子前试听。Take Groups、Audio Model、其他设备和下游路由由 DAW 负责。 [打开音频轨道示例](../examples/sdk/portable-gain-audio-track-mix.ostfp)
+
+```mermaid
+flowchart LR
+    a["片段 A · 已保存电平"] --> mix["浮点混合 · 空隙保持静音"]
+    b["片段 B · 已保存淡化"] --> mix
+    mix --> device["已保存的设备增益"] --> output["PCM24 WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

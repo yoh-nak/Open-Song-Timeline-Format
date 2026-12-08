@@ -28,7 +28,7 @@ def encode(value):
 
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
-                 region_ticks=14, region_width=2, region_gain_db=0, fades=None):
+                 region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -109,6 +109,16 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                                                "gainDb": region_gain_db, "mute": False})
             if fades is not None:
                 production["audioRegions"][-1].update(fadeInTicks=fades[0], fadeOutTicks=fades[1])
+        if track_mix:
+            manifest["projectId"] = "portable-gain-audio-track-mix"
+            manifest["title"] = "Overlapping clips and a gap before a saved device gain lane"
+            template = production["audioRegions"][0]
+            production["audioRegions"].extend([
+                template | {"id": "overlap", "startTick": 14, "gainDb": 12.041199826559248, "fadeInTicks": 4},
+                template | {"id": "after-gap", "startTick": 35, "durationTicks": 7, "gainDb": 0},
+                template | {"id": "muted-on-track", "startTick": 28, "mute": True},
+            ])
+            values = ((0, 0), (14, 0.5), (21, 1))
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
                                  "points": [{"atTick": tick, "value": value} for tick, value in values]}]
@@ -543,6 +553,51 @@ def check_audio_region_gain(library, directory, lane):
     print("Native clips stopped at 696 frames on the shorter timeline and at 750 on the shorter crop, with original fades.")
 
 
+def check_audio_track_gain(library, directory, lane):
+    project = HERE / "portable-gain-audio-track-mix.ostfp"
+    original = project.read_bytes()
+    assert original == make_fixture(region_start=7, region_gain_db=6.020599913279624, track_mix=True)
+
+    def command(channel, first, last, output):
+        return [sys.executable, HERE / "plan-portable-gain.py", project, lane, "--audio-track-id", channel,
+                "--source-ticks", str(first), str(last), "--library", library, "--output-wav", output]
+
+    def samples(wav_path, frames):
+        with wave.open(str(wav_path), "rb") as wav:
+            assert wav.getparams()[:4] == (2, 3, 48000, frames)
+            data = wav.readframes(frames)
+        return [int.from_bytes(data[i:i + 3], sys.byteorder, signed=True) for i in range(0, len(data), 3)]
+
+    output = directory / "mix-before-fader.wav"
+    report = json.loads(subprocess.check_output(command("recording-track", 0, 42, output), timeout=40))
+    assert report["audioRegionIds"] == ["recording-track-clip", "overlap", "after-gap"]
+    assert (report["timelineStartFrame"], report["timelineEndFrame"]) == (0, 2250)
+    observed = samples(output, 2250)
+    for frame in range(2250):
+        tick = Fraction(frame * 7, 375)
+        mix = 2 if 375 <= frame < 1125 else 0
+        if 750 <= frame < 1500:
+            mix += 4 * min(1, (tick - 14) / 4)
+        if 1875 <= frame < 2250:
+            mix += 1
+        gain = Fraction(1, 4) if frame < 750 else Fraction(5, 8) if frame < 1125 else 1
+        expected = (256 * 4096 * mix * gain, 256 * -8192 * mix * gain)
+        assert all(abs(value - sample) <= 1 for value, sample in
+                   zip(observed[2 * frame:2 * frame + 2], expected, strict=True)), frame
+    assert observed[2 * 1000 + 1] == -7864320  # The pre-device sum exceeds full scale at this frame.
+    assert not any(observed[2 * 1500:2 * 1875])
+    selection = directory / "mix-selection.wav"
+    selected = json.loads(subprocess.check_output(command("recording-track", 10, 24, selection), timeout=40))
+    assert selected["audioRegionIds"] == ["recording-track-clip", "overlap"]
+    assert (selected["timelineStartFrame"], selected["timelineEndFrame"]) == (536, 1286)
+    assert samples(selection, 750) == observed[2 * 536:2 * 1286]
+    no_match = directory / "wrong-audio-track.wav"
+    denied = subprocess.run(command("other-track", 0, 42, no_match), capture_output=True, timeout=30)
+    assert denied.returncode and b"must belong to the selected Audio Track" in denied.stderr, denied
+    assert not no_match.exists() and project.read_bytes() == original
+    print("The Audio Track mixed overlapping clips before device gain, preserved a 375-frame gap, and matched the 750-frame slice.")
+
+
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
@@ -557,6 +612,7 @@ def check(library, inspector):
         assert project.read_bytes() == original
         check_linear(library, lane, Path(directory))
         check_audio_region_gain(library, Path(directory), lane)
+        check_audio_track_gain(library, Path(directory), lane)
         check_saved_gain_audition(library, Path(directory), lane, inspector)
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,

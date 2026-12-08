@@ -3082,7 +3082,7 @@ read_core_source_frame_positions(source: bytes | bytearray, source_ticks: Sequen
 
 **戻り値** `tuple[CoreSourceFramePosition, ...]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1776) · [操作の契約](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [実際の呼び出し](../../../../../../examples/sdk/plan-portable-gain.py#L149)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1776) · [操作の契約](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [実際の呼び出し](../../../../../../examples/sdk/plan-portable-gain.py#L153)
 
 ## read_ostfp_document_bytes
 

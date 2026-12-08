@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioTrackMix": {
+    "status": "native-track-overlap-and-gap-before-device-gain-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "e4d0d2fe7204e87c28362bf79466b51496702b6f",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audio-track-mix.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows passed the gain-plan regression. All 2250 stereo PCM24 frames matched an independent rational witness within one PCM unit. The overlap exceeded full scale before device gain without an intermediate clip, the 375-frame gap was silent, and the 750-frame subrange matched the complete render exactly. The muted Region and other channel contributed no audio. Using another channel with the same lane was rejected. JavaScript validation reported zero diagnostics for the fixture.",
+    "priorCI": "Run 47980746903 passed standalone and macOS WAV at the observed checkpoint. Windows WAV and the three distribution jobs were in progress.",
+    "pending": "Hosted verification of the native-track preview is pending. The reference renders ordinary native clips before the fader through one device gain stage. Formal release held.",
+    "next": "Check hosted results. Then offer a post-fader preview for this same Audio Track with its saved fader and pan, using the established stereo balance reference and keeping one final PCM conversion. Verify pre-fader versus post-fader output, including a centered reference and an asymmetric stereo case."
+  },
   "savedPortableGainAudioRegionEndpoints": {
     "status": "native-clip-ends-at-the-first-saved-boundary-verified-on-windows",
     "branch": "develop",

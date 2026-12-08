@@ -513,6 +513,23 @@ Un clip nativo se reproduce a la velocidad de la grabación. El WAV se detiene e
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
 ```
 
+<a id="mix-native-clips-before-the-track-device"></a>
+
+### Mezclar clips nativos antes del dispositivo de pista
+
+Usa el ID de canal de la pista de audio de Production para escuchar un intervalo en PCM24. El ejemplo lee cada clip activo en su posición original, aplica su nivel y sus fundidos, y combina las señales en coma flotante antes de aplicar la ganancia guardada del dispositivo. Conserva los silencios, incluido el hueco de 375 fotogramas tras el solapamiento. Es una escucha prefader de clips nativos ordinarios. El DAW se encarga de Take Groups, Audio Model, otros dispositivos y el enrutamiento posterior. [Abrir el ejemplo de pista de audio](../examples/sdk/portable-gain-audio-track-mix.ostfp)
+
+```mermaid
+flowchart LR
+    a["Clip A · nivel guardado"] --> mix["Suma en coma flotante · huecos en silencio"]
+    b["Clip B · fundido guardado"] --> mix
+    mix --> device["Ganancia guardada del dispositivo"] --> output["WAV PCM24"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

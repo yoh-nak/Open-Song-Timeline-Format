@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2558
+[All entries](PROGRESS.md) · 2501–2559
+
+<a id="同じオーディオトラックのクリップを重ねて試聴する"></a>
+## Audition clips together on one Audio Track
+
+Summed the native clips in floating point before applying the saved track device gain and writing PCM24. An independent calculation checked all 2250 output frames, including the overlap and a 375-frame gap. The 750-frame selection matched that section of the full render.
 
 <a id="ネイティブクリップを先に来る終点まで書き出す"></a>
 ## Export the native clip up to its earlier endpoint
