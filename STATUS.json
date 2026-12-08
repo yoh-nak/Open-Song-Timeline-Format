@@ -1,4 +1,13 @@
 {
+  "portableDspCenteredFilterWavPreviews": {
+    "status": "notch-band-pass-and-peaking-eq-previews-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a4010a1dd885152e6665995aa4e114a038b988e0",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_band_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_notch_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_peaking_eq_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows passed the stdio MCP WAV suite, eight high-pass tests and fifteen low-pass tests with one runtime-specific skip. For all three filters, CLI and MCP returned identical read-only previews without writing a file. Post-filter peak and RMS matched the rendered PCM24 across a 37-frame excerpt and two windows. The PCM16 peaking EQ preview matched the clipping count in the render. The three preview descriptors also worked without loading a library.",
+    "pending": "GitHub distribution run 48162253593 for the preceding milestone was queued. Linux and macOS results for these previews remain unverified. Formal release held.",
+    "next": "Check hosted WAV jobs and evaluate whether centered-filter previews need a retained input identity for later export."
+  },
   "portableDspCenteredFilterWavRanges": {
     "status": "notch-band-pass-and-peaking-eq-excerpts-verified-on-windows",
     "branch": "develop",

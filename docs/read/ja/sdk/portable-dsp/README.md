@@ -288,6 +288,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 バンドパス、ノッチ、ピーキングEQでは、入力WAVの指定区間だけを書き出せます。CLIは `--start-frame` と `--frame-count`、Pythonは `start_frame` と `frame_count`、MCPは `startFrame` と `frameCount` を使います。区間より前のフレームも処理するため、全体処理から切り出した区間と一致します。CLIでは `--include-clipping` でクリップ数を報告し、`--reject-clipping` でクリップ時の書き出しを止めます。Pythonでは `include_clipping` と `reject_clipping`、MCPでは `includeClipping` と `rejectClipping` を使います。
 
+測定だけ行う場合は、出力先の代わりに `--preview` を指定します。`--frames-per-window` で測定窓を分け、`--describe-preview` でJSON契約を確認できます。Pythonでは `preview_band_pass_wav`、`preview_notch_wav`、`preview_peaking_eq_wav` を使います。ローカルMCPでは `portable_dsp_wav_preview_band_pass`、`portable_dsp_wav_preview_notch`、`portable_dsp_wav_preview_peaking_eq` を使います。入出力のピークとRMSに加え、書き出し時にクリップするサンプル数も任意で取得できます。
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### 32ビット枠に格納された24ビットWAVを処理する
 

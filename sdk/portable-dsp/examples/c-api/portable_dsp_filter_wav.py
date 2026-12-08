@@ -90,6 +90,20 @@ def process_designed_biquad_wav(library_path, source, destination, *, design, se
                                      reject_clipping=reject_clipping, include_clipping=include_clipping)
 
 
+def describe_centered_preview(renderer, *, name, effect, accepts_gain=False):
+    fields = ("centerHz", "qualityFactor", "gainDb") if accepts_gain else ("centerHz", "qualityFactor")
+    return describe_pcm_plan_preview(renderer, name=name, plan_fields=fields,
+                                     description=f"Measure WAV peak and RMS before and after {effect}.")
+
+
+def preview_designed_biquad_wav(library_path, source, *, design, settings, block_frames,
+                                start_frame, frame_count, frames_per_window, include_clipping):
+    prepare = prepare_designed_biquad(library_path, design=design, settings=settings)
+    return measure_pcm_plan(source, prepare=prepare, block_frames=operator.index(block_frames),
+                            frames_per_window=frames_per_window, include_clipping=include_clipping,
+                            start_frame=start_frame, frame_count=frame_count)
+
+
 def describe_fixed_cutoff_preview(renderer, *, name, filter_name):
     descriptor = describe_pcm_plan_preview(renderer, name=name, plan_fields=("cutoffHz",),
                                              description=f"Measure WAV peak and RMS before and after a fixed {filter_name} filter.")
@@ -139,16 +153,20 @@ def preview_fixed_cutoff(source, *, prepare, filter_name, cutoff_hz, block_frame
     return result
 
 
-def run_centered_wav_cli(description, describe, process, argv=None, *, accepts_gain=False):
+def run_centered_wav_cli(description, describe, process, argv=None, *, preview, accepts_gain=False):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
+    if argv == ["--describe-preview"]:
+        print(json.dumps(preview[0]()))
+        return
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
+    parser.add_argument("--describe-preview", action="store_true", help="Print the read-only preview descriptor.")
     parser.add_argument("library")
     parser.add_argument("source")
-    parser.add_argument("destination")
+    parser.add_argument("destination", nargs="?")
     parser.add_argument("--center-hz", type=float, required=True)
     parser.add_argument("--quality-factor", type=float, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
@@ -156,18 +174,30 @@ def run_centered_wav_cli(description, describe, process, argv=None, *, accepts_g
     parser.add_argument("--frame-count", type=int, help="Number of source frames to write.")
     parser.add_argument("--reject-clipping", action="store_true", help="Fail instead of clamping during export.")
     parser.add_argument("--include-clipping", action="store_true", help="Report clamped samples by output channel.")
+    parser.add_argument("--preview", action="store_true", help="Measure the filter without writing a WAV.")
+    parser.add_argument("--frames-per-window", type=int)
     if accepts_gain:
         parser.add_argument("--gain-db", type=float, required=True)
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
-    gain = {"gain_db": options.gain_db} if accepts_gain else {}
+    if options.describe_preview:
+        parser.error("--describe-preview must be used on its own")
+    if options.preview and (options.destination is not None or options.reject_clipping):
+        parser.error("--preview takes no destination or --reject-clipping")
+    if not options.preview and (options.destination is None or options.frames_per_window is not None):
+        parser.error("Rendering requires a destination. --frames-per-window requires --preview.")
+    settings = {"center_hz": options.center_hz, "quality_factor": options.quality_factor,
+                "block_frames": options.block_frames, "start_frame": options.start_frame,
+                "frame_count": options.frame_count, "include_clipping": options.include_clipping}
+    if accepts_gain:
+        settings["gain_db"] = options.gain_db
     try:
-        result = process(options.library, options.source, options.destination,
-                         center_hz=options.center_hz, quality_factor=options.quality_factor,
-                         block_frames=options.block_frames, start_frame=options.start_frame,
-                         frame_count=options.frame_count, reject_clipping=options.reject_clipping,
-                         include_clipping=options.include_clipping, **gain)
+        if options.preview:
+            result = preview[1](options.library, options.source, frames_per_window=options.frames_per_window, **settings)
+        else:
+            result = process(options.library, options.source, options.destination,
+                             reject_clipping=options.reject_clipping, **settings)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))

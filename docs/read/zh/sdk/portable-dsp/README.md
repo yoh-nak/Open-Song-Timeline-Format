@@ -288,6 +288,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 带通、陷波和峰值均衡均可导出源 WAV 中的指定区间。CLI 使用 `--start-frame` 和 `--frame-count`，Python 使用 `start_frame` 和 `frame_count`，MCP 使用 `startFrame` 和 `frameCount`。滤波器也会处理区间之前的帧，因此导出片段与完整渲染中的对应区间一致。CLI 用 `--include-clipping` 报告削波数，或用 `--reject-clipping` 在发生削波时停止导出。Python 对应 `include_clipping` 和 `reject_clipping`，MCP 对应 `includeClipping` 和 `rejectClipping`。
 
+仅测量时，用 `--preview` 代替输出路径。`--frames-per-window` 可指定测量窗口，`--describe-preview` 显示 JSON 契约。Python 提供 `preview_band_pass_wav`、`preview_notch_wav` 和 `preview_peaking_eq_wav`。本地 MCP 提供 `portable_dsp_wav_preview_band_pass`、`portable_dsp_wav_preview_notch` 和 `portable_dsp_wav_preview_peaking_eq`。返回输入和输出的峰值及 RMS，也可报告导出时会削波的采样数。
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### 处理 32 位容器中的 24 位 WAV
 

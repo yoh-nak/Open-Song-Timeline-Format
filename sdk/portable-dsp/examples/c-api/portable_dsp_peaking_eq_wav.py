@@ -3,7 +3,10 @@
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES
 from portable_dsp_biquad import design_peaking_eq
-from portable_dsp_filter_wav import describe_centered_biquad_wav, process_designed_biquad_wav, run_centered_wav_cli
+from portable_dsp_filter_wav import (
+    describe_centered_biquad_wav, describe_centered_preview, preview_designed_biquad_wav,
+    process_designed_biquad_wav, run_centered_wav_cli,
+)
 
 
 def describe_peaking_eq_wav():
@@ -27,8 +30,22 @@ def process_peaking_eq_wav(library_path, source, destination, *, center_hz, qual
     return result | {"centerHz": center_hz, "qualityFactor": quality_factor, "gainDb": gain_db}
 
 
+def describe_peaking_eq_preview():
+    return describe_centered_preview(describe_peaking_eq_wav(), name="portable_dsp_wav_preview_peaking_eq",
+                                     effect="peaking EQ", accepts_gain=True)
+
+
+def preview_peaking_eq_wav(library_path, source, *, center_hz, quality_factor, gain_db, block_frames=DEFAULT_BLOCK_FRAMES,
+                       start_frame=None, frame_count=None, frames_per_window=None, include_clipping=False):
+    settings = {"center_hz": float(center_hz), "quality_factor": float(quality_factor), "gain_db": float(gain_db)}
+    return preview_designed_biquad_wav(library_path, source, design=design_peaking_eq, settings=settings,
+                                       block_frames=block_frames, start_frame=start_frame, frame_count=frame_count,
+                                       frames_per_window=frames_per_window, include_clipping=include_clipping)
+
+
 def main(argv=None):
-    run_centered_wav_cli(__doc__, describe_peaking_eq_wav, process_peaking_eq_wav, argv, accepts_gain=True)
+    run_centered_wav_cli(__doc__, describe_peaking_eq_wav, process_peaking_eq_wav, argv,
+                         preview=(describe_peaking_eq_preview, preview_peaking_eq_wav), accepts_gain=True)
 
 
 if __name__ == "__main__":

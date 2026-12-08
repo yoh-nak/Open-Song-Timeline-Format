@@ -104,13 +104,13 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.update((high_pass, "portable_dsp_wav_preview_high_pass"))
         peaking_eq = "portable_dsp_wav_peaking_eq"
         if not without_peaking_eq:
-            expected_tools.add(peaking_eq)
+            expected_tools.update((peaking_eq, "portable_dsp_wav_preview_peaking_eq"))
         notch = "portable_dsp_wav_notch"
         if not without_notch:
-            expected_tools.add(notch)
+            expected_tools.update((notch, "portable_dsp_wav_preview_notch"))
         band_pass = "portable_dsp_wav_band_pass"
         if not without_band_pass:
-            expected_tools.add(band_pass)
+            expected_tools.update((band_pass, "portable_dsp_wav_preview_band_pass"))
         if not without_fir:
             expected_tools.add("portable_dsp_wav_fir")
         if not without_compressor:
@@ -203,8 +203,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             else:
                 expected_files.update(await check_centered_filter(call, tools[name], library, directory))
         if not without_band_pass:
-            expected_files.update(await check_pcm24_filters(call, tools[band_pass], tools[peaking_eq],
-                                                            tools[notch], library, directory))
+            expected_files.update(await check_pcm24_filters(call, tools, library, directory))
         if not (without_hard_clip and without_tanh):
             saturation_source = directory / "saturation-pcm24.wav"
             samples_24 = (2097152, -2097152, 128, -128)
@@ -1332,7 +1331,8 @@ async def check_centered_filter(call, tool, library, directory):
     return {source.name, output.name, direct.name}
 
 
-async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, directory):
+async def check_pcm24_filters(call, tools, library, directory):
+    band_pass, peaking_eq, notch = (tools[f"portable_dsp_wav_{name}"] for name in ("band_pass", "peaking_eq", "notch"))
     source = directory / "small-pcm24.wav"
     output = directory / "band-pass-pcm24.wav"
     direct = directory / "band-pass-pcm24-direct.wav"
@@ -1409,15 +1409,40 @@ async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, direc
         assert cli.read_bytes() == mcp.read_bytes()
         with wave.open(str(full), "rb") as complete, wave.open(str(cli), "rb") as excerpt:
             complete.setpos(118)
-            assert excerpt.readframes(37) == complete.readframes(37)
+            pcm = excerpt.readframes(37)
+            assert pcm == complete.readframes(37)
+        preview = tools[f"portable_dsp_wav_preview_{effect}"]
+        assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
+        measure = {key: value for key, value in request.items() if key not in {"destination", "rejectClipping"}}
+        measure["framesPerWindow"] = 20
+        Draft202012Validator(preview["inputSchema"]).validate(measure)
+        before = set(directory.iterdir())
+        result = await call("tools/call", {"name": preview["name"], "arguments": measure})
+        assert not result.get("isError"), result
+        levels = result["structuredContent"]
+        Draft202012Validator(preview["outputSchema"]).validate(levels)
+        command = Path(__file__).with_name(program)
+        cli_measurement = subprocess.check_output([
+            sys.executable, "-B", command, library, source, *flags, "--preview", "--start-frame", "118",
+            "--frame-count", "37", "--block-frames", "7", "--frames-per-window", "20", "--include-clipping",
+        ])
+        assert levels == json.loads(cli_measurement) and before == set(directory.iterdir())
+        assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (118, 37, [0])
+        assert [(window["startFrame"], window["frames"]) for window in levels["windows"]] == [(118, 20), (138, 17)]
+        output_samples = [int.from_bytes(pcm[i:i + 3], "little", signed=True) for i in range(0, len(pcm), 3)]
+        for row, values in ((levels, output_samples), (levels["windows"][0], output_samples[:20]),
+                            (levels["windows"][1], output_samples[20:])):
+            assert row["afterPeakLinear"] == [max(map(abs, values)) / 8388608]
+            rms = math.sqrt(sum(sample * sample for sample in values) / len(values)) / 8388608
+            assert math.isclose(row["afterRmsLinear"][0], rms, rel_tol=1e-15)
         files.update((full.name, cli.name, mcp.name))
-    files.update(await check_centered_eq_clipping(call, peaking_eq, directory))
+    files.update(await check_centered_eq_clipping(call, peaking_eq, tools["portable_dsp_wav_preview_peaking_eq"], directory))
     print("Centered WAV filters: range outputs matched whole renders, and EQ clipping was reported and refused.")
     print("Packed PCM24: CLI and MCP matched, retaining sub-PCM16 samples and odd data-chunk alignment.")
     return files | {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
 
 
-async def check_centered_eq_clipping(call, tool, directory):
+async def check_centered_eq_clipping(call, tool, preview, directory):
     source = directory / "boost-input.wav"
     destination = directory / "boost-counted.wav"
     blocked = directory / "boost-rejected.wav"
@@ -1432,6 +1457,9 @@ async def check_centered_eq_clipping(call, tool, directory):
     payload = result["structuredContent"]
     Draft202012Validator(tool["outputSchema"]).validate(payload)
     assert 0 < payload["audioResult"]["clippedSamples"][0] < 40
+    measured = await call("tools/call", {"name": preview["name"], "arguments": arguments})
+    assert not measured.get("isError"), measured
+    assert payload["audioResult"]["clippedSamples"] == measured["structuredContent"]["clippedSamples"]
     result = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
         "destination": blocked.name, "rejectClipping": True,
     }})

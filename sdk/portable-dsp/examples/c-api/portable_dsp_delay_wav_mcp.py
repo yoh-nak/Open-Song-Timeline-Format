@@ -15,7 +15,9 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from pcm16_wav import PcmClippingError
-from portable_dsp_band_pass_wav import describe_band_pass_wav, process_band_pass_wav
+from portable_dsp_band_pass_wav import (
+    describe_band_pass_preview, describe_band_pass_wav, preview_band_pass_wav, process_band_pass_wav,
+)
 from portable_dsp_compressor_wav import (
     check_sidechain_curve_wav, describe_compressor_wav, describe_sidechain_curve_check, process_compressor_wav,
     check_sidechain_wav, describe_sidechain_check,
@@ -39,8 +41,10 @@ from portable_dsp_low_pass_wav import (
     describe_low_pass_preview, preview_low_pass_plan_wav, preview_low_pass_wav, process_low_pass_plan_wav,
     process_low_pass_retune_wav, process_low_pass_wav,
 )
-from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
-from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
+from portable_dsp_notch_wav import describe_notch_preview, describe_notch_wav, preview_notch_wav, process_notch_wav
+from portable_dsp_peaking_eq_wav import (
+    describe_peaking_eq_preview, describe_peaking_eq_wav, preview_peaking_eq_wav, process_peaking_eq_wav,
+)
 from portable_dsp_planar_chain_wav import (
     describe_planar_chain_wav, describe_planar_chain_wav_budget, inspect_planar_chain_wav_budget,
     process_planar_chain_wav,
@@ -91,9 +95,11 @@ def available_operations(library):
     fixed_cutoff_fields = cutoff_fields | range_fields
     render_clipping_fields = {"reject_clipping": "rejectClipping", "include_clipping": "includeClipping"}
     fixed_render_fields = fixed_cutoff_fields | render_clipping_fields | {"expected_input_identities": "expectedInputIdentities"}
-    preview_fields = fixed_cutoff_fields | {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",
-                                          "include_input_identities": "includeInputIdentities"}
-    center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"} | range_fields | render_clipping_fields
+    measurement_fields = {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping"}
+    preview_fields = fixed_cutoff_fields | measurement_fields | {"include_input_identities": "includeInputIdentities"}
+    center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"} | range_fields
+    center_render_fields = center_fields | render_clipping_fields
+    center_preview_fields = center_fields | measurement_fields
     for processor, extra_symbols, describe, process, fields in (
         ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_render_fields),
         ("low_pass", (), describe_low_pass_preview, preview_low_pass_wav, preview_fields),
@@ -102,9 +108,14 @@ def available_operations(library):
         ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_preview, preview_high_pass_wav,
          preview_fields),
         ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,
-         center_fields | {"gain_db": "gainDb"}),
-        ("biquad", ("portable_dsp_c_design_notch",), describe_notch_wav, process_notch_wav, center_fields),
-        ("biquad", ("portable_dsp_c_design_band_pass",), describe_band_pass_wav, process_band_pass_wav, center_fields),
+         center_render_fields | {"gain_db": "gainDb"}),
+        ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_preview, preview_peaking_eq_wav,
+         center_preview_fields | {"gain_db": "gainDb"}),
+        ("biquad", ("portable_dsp_c_design_notch",), describe_notch_wav, process_notch_wav, center_render_fields),
+        ("biquad", ("portable_dsp_c_design_notch",), describe_notch_preview, preview_notch_wav, center_preview_fields),
+        ("biquad", ("portable_dsp_c_design_band_pass",), describe_band_pass_wav, process_band_pass_wav, center_render_fields),
+        ("biquad", ("portable_dsp_c_design_band_pass",), describe_band_pass_preview, preview_band_pass_wav,
+         center_preview_fields),
     ):
         symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
         if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):

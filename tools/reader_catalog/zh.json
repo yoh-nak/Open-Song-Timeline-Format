@@ -1,4 +1,7 @@
 {
+  "Read-only previews for these three filters measure quantized peak and RMS over a selected range or its windows. Optional clipping counts predict how many samples the corresponding export would clamp.": "三种滤波器的只读预览可测量选区及各窗口内量化后的峰值和 RMS。可选削波计数可预估导出时会被限制到 PCM 范围的采样数。",
+  "3種類のフィルターのピークとRMSを、WAVを作成せずに測定できるようにした。CLI、Python、ローカルMCPで、フレーム範囲や測定窓、クリップ数の報告を指定できる。": "三种滤波器无需创建 WAV 即可测量峰值和 RMS。CLI、Python 和本地 MCP 支持指定帧范围、测量窗口和可选削波计数。",
+  "ノッチ・バンドパス・ピーキングEQで書き出し前に測定": "在导出前预览陷波、带通和峰值均衡",
   "The standalone notch, band-pass and peaking EQ now accept source-frame ranges and both clipping options through the CLI, Python and local MCP. Filter history is retained over the preceding source frames.": "独立的陷波、带通和峰值均衡现在可通过 CLI、Python 和本地 MCP 指定源帧范围并使用两种削波选项。滤波器会处理选区之前的源帧以保留状态。",
   "3種類のフィルターで、CLI、Python、ローカルMCPから書き出し範囲を指定できるようにした。区間より前の音声も処理して状態を引き継ぐ。書き出し区間について、クリップ数の報告とクリップ時の書き出し拒否にも対応する。": "三种滤波器都可以从 CLI、Python 和本地 MCP 指定导出区间。处理选区前的源帧可保留滤波器状态。还可以报告选区内的削波数，或在削波时拒绝导出。",
   "ノッチ・バンドパス・ピーキングEQでWAVの範囲出力に対応": "为陷波、带通和峰值均衡添加 WAV 区间导出",

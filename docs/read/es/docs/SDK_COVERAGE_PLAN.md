@@ -745,6 +745,8 @@ Las mismas exportaciones pueden informar cuántas muestras se limitaron al rango
 
 Los filtros de rechazo de banda, pasabanda y ecualizador de campana admiten intervalos de la fuente y ambas opciones de recorte en la CLI, Python y MCP local. El filtro conserva su estado procesando los fotogramas anteriores.
 
+Las vistas previas de solo lectura de los tres filtros miden el pico y RMS cuantizados en el intervalo seleccionado o en sus ventanas. Los recuentos opcionales indican cuántas muestras se limitarían al exportar.
+
 La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco. [Escuchar una pista con su curva de ganancia guardada](../../../MUSIC_GENERATION_ENGINE.es.md#audition-a-track-with-its-saved-gain-lane)

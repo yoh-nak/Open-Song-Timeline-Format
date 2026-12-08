@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノッチ・バンドパス・ピーキングEQで書き出し前に測定
+
+3種類のフィルターのピークとRMSを、WAVを作成せずに測定できるようにした。CLI、Python、ローカルMCPで、フレーム範囲や測定窓、クリップ数の報告を指定できる。
+
 ## ノッチ・バンドパス・ピーキングEQでWAVの範囲出力に対応
 
 3種類のフィルターで、CLI、Python、ローカルMCPから書き出し範囲を指定できるようにした。区間より前の音声も処理して状態を引き継ぐ。書き出し区間について、クリップ数の報告とクリップ時の書き出し拒否にも対応する。

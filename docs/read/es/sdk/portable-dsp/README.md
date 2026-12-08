@@ -288,6 +288,8 @@ La herramienta aparece si la biblioteca incluye el diseñador y el Biquad. La CL
 
 El filtro pasabanda, el de rechazo de banda y el ecualizador de campana también pueden exportar un intervalo de la fuente. En la CLI usa `--start-frame` y `--frame-count`. En Python usa `start_frame` y `frame_count`, y en MCP usa `startFrame` y `frameCount`. El filtro procesa los fotogramas anteriores para que el fragmento coincida con el renderizado completo. Usa `--include-clipping` para contar el recorte o `--reject-clipping` para detener la exportación. En Python son `include_clipping` y `reject_clipping`, y en MCP son `includeClipping` y `rejectClipping`.
 
+Para medir sin escribir un archivo, usa `--preview` en lugar del destino. `--frames-per-window` define las ventanas y `--describe-preview` muestra el contrato JSON. En Python usa `preview_band_pass_wav`, `preview_notch_wav` y `preview_peaking_eq_wav`. En MCP local usa `portable_dsp_wav_preview_band_pass`, `portable_dsp_wav_preview_notch` y `portable_dsp_wav_preview_peaking_eq`. Devuelven el pico y RMS de la entrada y salida, y opcionalmente el número de muestras que se recortarían al exportar.
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### Filtrar grabaciones de 24 bits en un WAV de 32 bits
 

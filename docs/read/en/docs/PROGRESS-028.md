@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2748
+[All entries](PROGRESS.md) · 2701–2749
+
+<a id="ノッチバンドパスピーキングeqで書き出し前に測定"></a>
+## Preview notch, band-pass and peaking EQ before export
+
+Measure peak and RMS for the three filters without creating a WAV. The CLI, Python and local MCP accept a frame range, measurement windows and optional clipping counts.
 
 <a id="ノッチバンドパスピーキングeqでwavの範囲出力に対応"></a>
 ## Add WAV range exports to notch, band-pass and peaking EQ

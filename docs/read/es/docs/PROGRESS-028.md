@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2748
+[Todos los registros](PROGRESS.md) · 2701–2749
+
+<a id="ノッチバンドパスピーキングeqで書き出し前に測定"></a>
+## Previsualizar el rechazo de banda, pasabanda y ecualizador de campana antes de exportar
+
+Los tres filtros pueden medir el pico y RMS sin crear un WAV. La CLI, Python y MCP local aceptan un intervalo, ventanas de medición y recuentos opcionales de recorte.
 
 <a id="ノッチバンドパスピーキングeqでwavの範囲出力に対応"></a>
 ## Añadir exportaciones WAV por intervalo al rechazo de banda, pasabanda y ecualizador de campana

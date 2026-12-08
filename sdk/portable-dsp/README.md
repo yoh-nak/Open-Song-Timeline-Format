@@ -271,6 +271,8 @@ The adapter advertises the operation when the library exposes the band-pass desi
 
 Band-pass, notch and peaking EQ also support writing a selected source-frame range. In the CLI, pass `--start-frame` and `--frame-count`. Python uses `start_frame` and `frame_count`, and MCP uses `startFrame` and `frameCount`. The filter processes the preceding frames so the excerpt matches the same range from a full render. Use `--include-clipping` to report clamped samples or `--reject-clipping` to stop export. The equivalent options are `include_clipping` and `reject_clipping` in Python and `includeClipping` and `rejectClipping` in MCP.
 
+For a read-only preview, add `--preview` instead of the destination. Use `--frames-per-window` for per-window measurements and `--describe-preview` for the JSON contract. Python exposes `preview_band_pass_wav`, `preview_notch_wav` and `preview_peaking_eq_wav`. Local MCP exposes `portable_dsp_wav_preview_band_pass`, `portable_dsp_wav_preview_notch` and `portable_dsp_wav_preview_peaking_eq`. The results report input and output peak and RMS, plus optional counts of samples that would clip at export.
+
 #### Filter 24-bit recordings stored in a 32-bit WAV
 
 With Python 3.12 or later, the band-pass, notch, bell EQ, high-pass and low-pass file examples also accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. The same commands and MCP requests write packed PCM24 with the original channel count, sample rate and frame count. The result reports `sampleBits: 24` and `sourceContainerBits: 32`. Each input sample must have zero padding in its lowest eight bits. A full-width 32-bit PCM source is outside this input profile.
