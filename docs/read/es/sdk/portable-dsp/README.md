@@ -1199,6 +1199,12 @@ Añade `--verify-levels` para recalcular el pico, RMS y sus diferencias por vent
 
 La misma comprobación verifica que la frecuencia de muestreo y el número de tramas del detector coincidan con los de la entrada, que la salida use la profundidad PCM esperada y que los metadatos del informe coincidan con los archivos.
 
+Usa `--replay-library` para volver a renderizar con los ajustes y la curva guardados mediante una biblioteca Portable DSP instalada. Primero verifica los niveles y después compara byte por byte el WAV recreado en un directorio temporal.
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY
+```
+
 La prueba de distribución WAV reproduce 8.201 tramas mono en ambos contenedores PCM24, en dos ventanas de 4.100 tramas y una trama final. El PCM24 empaquetado de salida debe coincidir byte por byte. El verificador debe rechazar un RMS modificado o la omisión de la última trama.
 
 Para reproducir la medición, crea un directorio con una entrada estéreo de tres tramas y un detector mono. En la segunda trama, de índice 1, el pico y el RMS del canal izquierdo bajan de 0.5 a 0.0625.

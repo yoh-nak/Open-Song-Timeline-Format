@@ -1,11 +1,21 @@
 {
+  "portableDspNativeSidechainReportReplay": {
+    "status": "saved-sidechain-renders-recreated-byte-for-byte-on-windows",
+    "branch": "develop",
+    "baseCommit": "3508b77389ee9eebf73cd2887d5f30cdc5c3ce8b",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "A Windows installed MSVC library recreated the fixed and automated PCM16 WAVs in the retained Linux and Windows CI artifacts. All four WAVs matched exactly and existing files remained unchanged. It also recreated packed PCM24 from the 8201-frame 24-in-32 source. The level check accepted a structurally valid one-frame curve shift but native replay rejected the changed output. Offline validation also rejected an event outside the WAV, a wrong event count and malformed settings.",
+    "pending": "Hosted replay of this change and the queued macOS measurements remain pending. Independent DAW testing remains pending. Formal release held.",
+    "next": "Check the Linux and Windows distribution logs for native report replay and reconcile the macOS measurement when its job completes."
+  },
   "portableDspOfflineSidechainStreamAccounting": {
     "status": "detector-alignment-and-stream-metadata-verified-on-windows",
     "branch": "develop",
     "baseCommit": "aa0478bf6c4c0406dfffbf16bff9a244cb9ca98d",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "The Windows installed MSVC compressor and independent inspector recorded a packed PCM24 program and a 24-in-32 PCM detector at 44.1 kHz. Offline replay verified the detector format and full frame accounting. It rejected a changed reported output frame count or detector precision. It also rejected a replacement detector with a wrong rate, truncated frame count or nonzero padding even after all detector fingerprints were updated. The previously downloaded Linux and Windows captures still matched.",
-    "pending": "Hosted checks for stream accounting and independent DAW testing are pending. Formal release held.",
+    "hostedVerification": "Linux standalone job 147395619114 and Windows WAV job 147395619213 passed in run 48042636782.",
+    "pending": "macOS WAV verification and independent DAW testing are pending. Formal release held.",
     "next": "Check hosted replay for the new detector-accounting checks and independently compare the macOS capture when the queued job completes."
   },
   "portableDspPcm24SidechainReplayConformance": {
@@ -14,7 +24,8 @@
     "baseCommit": "913e9f8f1a58819de6902fe20c23ce3c0718c9f1",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "The current MSVC library and independent native inspector rendered and measured 8201 mono frames from packed PCM24 and 24-in-32 inputs at 44.1 kHz. Both outputs were byte-identical packed PCM24. The standalone verifier validated two 4100-frame windows and the final frame and refused a modified RMS, a mismatched detector digest and a report omitting the final frame. The retained PCM16 reports also passed.",
-    "pending": "The new distribution test has not yet run in hosted CI. macOS WAV jobs remained queued in runs 48038623847 and 48041390185. Independent DAW testing remains pending. Formal release held.",
+    "hostedVerification": "Run 48042085100 passed the Linux standalone job 147393723376 and Windows WAV job 147393723498; both logged the PCM24 replay over two full windows and a one-frame tail.",
+    "pending": "macOS WAV jobs remained queued. Independent DAW testing remains pending. Formal release held.",
     "next": "Check hosted WAV replay results and macOS artifacts. Review verification of the detector stream settings and render frame accounting against the report."
   },
   "portableDspOfflineSidechainLevels": {

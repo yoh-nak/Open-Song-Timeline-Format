@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2619
+[All entries](PROGRESS.md) · 2601–2620
+
+<a id="保存した設定からサイドチェインwavを再生成して照合する"></a>
+## Recreate and verify sidechain WAVs from saved settings
+
+Added an option to replay the saved settings and curve in a temporary directory and compare the audio byte for byte with the saved output. A Windows run recreated four outputs from Linux and Windows CI reports exactly, and rejected a report whose automation event moved by one frame. Formal release held.
 
 <a id="検出用wavと書き出し情報もオフラインで照合する"></a>
 ## Verify the detector WAV and render metadata offline

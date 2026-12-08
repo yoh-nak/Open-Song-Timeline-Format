@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2619
+[Todos los registros](PROGRESS.md) · 2601–2620
+
+<a id="保存した設定からサイドチェインwavを再生成して照合する"></a>
+## Recrear y verificar WAV de cadena lateral con los ajustes guardados
+
+Se añadió una opción para repetir los ajustes y la curva guardados en un directorio temporal y comparar cada byte con la salida guardada. Una ejecución en Windows reconstruyó exactamente cuatro salidas de informes CI de Linux y Windows y rechazó un informe que desplazaba un evento de automatización una trama. La publicación formal sigue en pausa.
 
 <a id="検出用wavと書き出し情報もオフラインで照合する"></a>
 ## Verificar sin conexión el WAV detector y los metadatos de salida

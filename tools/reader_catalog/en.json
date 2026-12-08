@@ -1,4 +1,6 @@
 {
+  "保存した設定からサイドチェインWAVを再生成して照合する": "Recreate and verify sidechain WAVs from saved settings",
+  "同じ設定と変化計画を使って一時フォルダへ再レンダーし、保存済みの出力とバイト単位で照合するオプションを追加した。WindowsでLinuxとWindowsのCIレポートから4つの出力を正確に再生成でき、自動化イベントを1フレームずらしたレポートは拒否された。正式リリースは保留。": "Added an option to replay the saved settings and curve in a temporary directory and compare the audio byte for byte with the saved output. A Windows run recreated four outputs from Linux and Windows CI reports exactly, and rejected a report whose automation event moved by one frame. Formal release held.",
   "検出用WAVと書き出し情報もオフラインで照合する": "Verify the detector WAV and render metadata offline",
   "サイドチェインのレポートをオフラインで照合する際、検出用WAVのサンプルレート・フレーム数・PCM形式と、書き出し結果の音声情報も確認するようにした。Windowsの実測で24-in-32 PCMの検出音を確認し、ハッシュを合わせた検出音でもサンプルレート、長さ、パディングの異常を拒否した。正式リリースは保留。": "Offline sidechain comparison now verifies the detector WAV's sample rate, frame count and PCM format and checks the render stream metadata. A Windows run verified a 24-in-32 PCM detector and rejected an incorrect rate, length or padding even when the detector hash matched the report. Formal release held.",
   "2種類のPCM24で複数区間の測定を配布試験に加える": "Test multiple measurement windows in both PCM24 layouts",

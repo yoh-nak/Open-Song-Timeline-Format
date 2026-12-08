@@ -1730,6 +1730,11 @@ def check_saved_sidechain_report(report, directory, *, expected_levels=None):
         mismatched.write_text(json.dumps(report | {"audioResult": wrong_audio}), encoding="utf-8")
         rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
         assert rejected.returncode == 1 and not rejected.stdout and f"audioResult {field}".encode() in rejected.stderr
+    if "curvePlan" in report["sidechain"]:
+        wrong_audio = report["audioResult"] | {"eventCount": report["audioResult"]["eventCount"] + 1}
+        mismatched.write_text(json.dumps(report | {"audioResult": wrong_audio}), encoding="utf-8")
+        rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
+        assert rejected.returncode == 1 and not rejected.stdout and b"eventCount does not match" in rejected.stderr
 
 
 def check_compression_chain(command, directory):

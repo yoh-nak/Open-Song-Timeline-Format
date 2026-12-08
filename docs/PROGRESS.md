@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存した設定からサイドチェインWAVを再生成して照合する
+
+同じ設定と変化計画を使って一時フォルダへ再レンダーし、保存済みの出力とバイト単位で照合するオプションを追加した。WindowsでLinuxとWindowsのCIレポートから4つの出力を正確に再生成でき、自動化イベントを1フレームずらしたレポートは拒否された。正式リリースは保留。
+
 ## 検出用WAVと書き出し情報もオフラインで照合する
 
 サイドチェインのレポートをオフラインで照合する際、検出用WAVのサンプルレート・フレーム数・PCM形式と、書き出し結果の音声情報も確認するようにした。Windowsの実測で24-in-32 PCMの検出音を確認し、ハッシュを合わせた検出音でもサンプルレート、長さ、パディングの異常を拒否した。正式リリースは保留。

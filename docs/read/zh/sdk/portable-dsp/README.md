@@ -1199,6 +1199,12 @@ python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 
 同一检查还确认检测用 WAV 的采样率和帧数与处理用 WAV 一致、输出为预期的紧凑 PCM 位宽，并核对报告中的音频元数据与实际文件。
 
+使用 `--replay-library` 可用已安装的 Portable DSP 库按保存的压缩器设置和曲线计划重新渲染。核对保存的电平后，工具会将渲染写入临时目录，并逐字节比较重新生成的 WAV。
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY
+```
+
 WAV 分发测试用两种 PCM24 容器处理相同的 8,201 帧单声道音频，核对两个各 4,100 帧的窗口及最后一帧。输出的紧凑 PCM24 必须逐字节一致，验证器必须拒绝改动 RMS 或省略最后一帧的报告。
 
 要复现测量，请在新目录中创建三帧立体声输入与单声道检测音频。在第二帧（编号 1），左声道峰值与 RMS 均从 0.5 降至 0.0625。

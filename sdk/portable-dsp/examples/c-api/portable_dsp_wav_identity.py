@@ -9,9 +9,11 @@ import os
 from pathlib import Path, PureWindowsPath
 import re
 import stat
+from tempfile import TemporaryDirectory
 import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, _read_pcm_frame_bytes
+from portable_dsp_compressor_wav import _read_curve_events, describe_compressor_wav, process_compressor_wav
 
 
 def audio_name(name):
@@ -131,6 +133,18 @@ def _check_level_field(row, field, expected, *, tolerance=0.0):
         raise ValueError(f"Frame {row['startFrame']}: {field} does not match the saved PCM samples.")
 
 
+def _verify_curve_plan(sidechain, audio, frames):
+    if "curvePlan" not in sidechain:
+        if "eventCount" in audio:
+            raise ValueError("A fixed sidechain report must not declare curve events.")
+        return
+    events = _read_curve_events(sidechain["curvePlan"])
+    if _comparison_integer(audio, "eventCount", 1) != len(events):
+        raise ValueError("audioResult eventCount does not match the saved sidechain curve.")
+    if events[-1].frame_offset >= frames:
+        raise ValueError("A sidechain curve event lies outside the saved WAVs.")
+
+
 def verify_sidechain_levels(report, directory, identities):
     """Verify stream accounting and recompute the saved peak and RMS windows."""
     comparison = report.get("comparison")
@@ -176,6 +190,7 @@ def verify_sidechain_levels(report, directory, identities):
                 value is not None and (type(actual) is not int or actual != value)
             ):
                 raise ValueError(f"audioResult {field} does not match the saved WAVs.")
+        _verify_curve_plan(report["sidechain"], audio, frames)
         for _ in _read_pcm_frame_bytes(detector, frames, key_width, key_channels, DEFAULT_BLOCK_FRAMES):
             pass
         for prefix, width in (("before", dry_width), ("after", wet_width)):
@@ -206,19 +221,52 @@ def verify_sidechain_levels(report, directory, identities):
     return {"sampleRateHz": rate, "channels": channels, "startFrame": start, "frames": frames, "windows": len(windows)}
 
 
+def replay_sidechain_output(report, directory, identities, library):
+    """Render from the saved settings and compare the output file bytes."""
+    audio = report["audioResult"]
+    controls = describe_compressor_wav()["outputSchema"]["properties"]
+    settings = {}
+    for wire_name, argument in (("thresholdDb", "threshold_db"), ("ratio", "ratio"), ("kneeDb", "knee_db"),
+                                ("attackFrames", "attack_frames"), ("releaseFrames", "release_frames"),
+                                ("makeupDb", "makeup_db")):
+        field = controls[wire_name]
+        value = audio.get(wire_name)
+        valid_types = (int,) if field["type"] == "integer" else (int, float)
+        if type(value) not in valid_types or not field["minimum"] <= value <= field["maximum"]:
+            raise ValueError(f"Invalid saved compressor setting {wire_name}.")
+        settings[argument] = value
+    source = directory / identities["program"]["name"]
+    detector = directory / identities["detector"]["name"]
+    expected = identities["output"]
+    with TemporaryDirectory(prefix="portable-dsp-sidechain-replay-") as folder:
+        destination = Path(folder) / expected["name"]
+        replayed = process_compressor_wav(library, source, destination, sidechain=detector,
+                                          curve_plan=report["sidechain"].get("curvePlan"), **settings)
+        _, output = wav_snapshot(destination)
+        if output != expected:
+            raise ValueError("The replayed WAV bytes differ from the saved output.")
+        if any(audio.get(field) != value for field, value in replayed.items()):
+            raise ValueError("The replayed compressor metadata differs from the saved report.")
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("audio_directory", type=Path)
     parser.add_argument("--verify-levels", action="store_true", help="Also recompute the reported peak and RMS windows")
+    parser.add_argument("--replay-library", type=Path,
+                        help="Recreate the output with this installed Portable DSP C library and check its bytes")
     args = parser.parse_args()
     try:
         report = read_measurement_json(args.report)
         identities = verify_sidechain_wavs(report, args.audio_directory)
         result = {"verifiedFileIdentities": identities}
-        if args.verify_levels:
+        if args.verify_levels or args.replay_library is not None:
             result["verifiedLevels"] = verify_sidechain_levels(report, args.audio_directory, identities)
-    except (OSError, ValueError, RuntimeError, wave.Error, EOFError) as error:
+        if args.replay_library is not None:
+            result["replayedOutput"] = replay_sidechain_output(report, args.audio_directory, identities, args.replay_library)
+    except (OSError, ValueError, RuntimeError, AttributeError, wave.Error, EOFError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, ensure_ascii=True))
 
