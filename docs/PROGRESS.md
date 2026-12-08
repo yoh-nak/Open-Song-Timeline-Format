@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolの編集確定とUndoが別の保存と競合する場合を照合
+
+外部アダプター試験に、Toolの編集確定前とUndo前に別の保存が入るケースを追加した。単体CoreとOSTFPで、ファイル保存の参考ホストとSQLiteの参考アダプターが、どちらも新しい改訂を保持することを照合する。
+
 ## SQLiteで管理するプロジェクトの保存とUndoを照合
 
 Python参考アダプターがOSTF Toolの編集をホスト内のSQLiteへ保存し、再読込とUndoを同じデータベースで行う。単体CoreとOSTFPの両方で、Undo後のプロジェクト、改訂番号、同じデータベースにある別プロジェクトを確認する。

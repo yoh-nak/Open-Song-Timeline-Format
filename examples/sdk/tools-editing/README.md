@@ -1205,6 +1205,8 @@ Add --artifacts with a new directory to retain the project inputs, host observat
 
 To exercise the Python reference adapter with a host-local SQLite project store, pass --adapter-arg=--sqlite and --require-sqlite-checkpoint. The test checks that the exported file matches the database after Undo and that an unrelated project in the same database stays intact. Use --require-sqlite-checkpoint with --verify-evidence to require the same check during offline verification.
 
+Add --require-conflicts to test a competing save before Apply and before Undo. The case JSON supplies the competing project at concurrent or concurrentUndo. Return stale when Apply conflicts and undo-stale when Undo conflicts. The final project export must match the competing project and the failed Undo keeps the existing Undo entry. The offline checker also checks the retained competing input and final export.
+
 ### Stage and publish a Tool in a discovery root
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.

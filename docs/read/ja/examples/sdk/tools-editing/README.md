@@ -1260,6 +1260,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 ホスト内のSQLiteでプロジェクトを管理するPython参考アダプターを試すには、--adapter-arg=--sqlite と --require-sqlite-checkpoint を指定します。試験では、Undo後の書き出しファイルがデータベースと一致し、同じデータベース内の別プロジェクトが保持されることを確認します。--verify-evidence に --require-sqlite-checkpoint を併用すると、オフラインでも同じ確認を必須にできます。
 
+--require-conflicts を追加すると、確定前とUndo前に別の保存が入るケースを検証します。試験ケースのJSONは concurrent または concurrentUndo で別の保存のプロジェクトを指定します。確定時に競合した場合は stale、Undo時に競合した場合は undo-stale を返します。最終書き出しは別の保存と一致し、Undoに失敗した場合は既存のUndo項目を保持します。オフライン検証でも保存しておいた競合入力と最終書き出しを照合します。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

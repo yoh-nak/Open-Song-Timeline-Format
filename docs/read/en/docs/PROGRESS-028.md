@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2717
+[All entries](PROGRESS.md) · 2701–2718
+
+<a id="toolの編集確定とundoが別の保存と競合する場合を照合"></a>
+## Compare competing saves before Tool Apply and Undo
+
+The external adapter test now covers saves made before applying a Tool edit and before Undo. For standalone Core and OSTFP, both the file-based reference host and the SQLite reference adapter must preserve the newer revision.
 
 <a id="sqliteで管理するプロジェクトの保存とundoを照合"></a>
 ## The Python reference adapter saves OSTF Tool edits to a host-local SQLite database and uses the same database for reopen and Undo. For standalone Core and OSTFP, the test verifies the restored project, final revision and an unrelated project in the same database.

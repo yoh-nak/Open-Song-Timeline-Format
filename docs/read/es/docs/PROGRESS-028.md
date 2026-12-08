@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2717
+[Todos los registros](PROGRESS.md) · 2701–2718
+
+<a id="toolの編集確定とundoが別の保存と競合する場合を照合"></a>
+## Comparar guardados concurrentes antes de aplicar la edición y antes de deshacer
+
+La prueba del adaptador externo ahora cubre un guardado antes de aplicar una edición de la herramienta y otro antes de deshacer. Para Core independiente y OSTFP, tanto el anfitrión de archivos como el adaptador SQLite de referencia deben conservar la revisión más reciente.
 
 <a id="sqliteで管理するプロジェクトの保存とundoを照合"></a>
 ## El adaptador de referencia de Python guarda las ediciones de OSTF Tools en una base de datos SQLite del anfitrión y usa la misma base de datos para reabrir y deshacer. Para Core independiente y OSTFP, la prueba comprueba el proyecto restaurado, la revisión final y otro proyecto de la misma base de datos.

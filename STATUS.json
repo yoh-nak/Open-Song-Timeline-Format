@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterSaveConflicts": {
+    "status": "draft-framed-adapter-save-and-undo-conflicts-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d1e255f3b2d52ef2ba36032f43a9b31f808d1822",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Sixteen paired cases passed on Windows with the JavaScript file host and Python SQLite adapter. In both formats, the competing save remained exact when it arrived before Apply or before Undo. The retained inputs, requests, saved outputs and SQLite checkpoints passed offline verification. An earlier twelve-case report also replayed successfully.",
+    "pending": "Hosted runs and validation inside an independent DAW remain pending. Formal release held.",
+    "next": "Review the hosted conflict artifacts and check restart behavior for saved references and active Tool revision conflicts."
+  },
   "toolsDiscoveryDraftSqliteCommandAdapter": {
     "status": "draft-framed-adapter-sqlite-save-and-reopen-verified-on-windows",
     "branch": "develop",

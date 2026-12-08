@@ -1260,6 +1260,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 要测试使用宿主本地 SQLite 项目存储的 Python 参考适配器，请指定 --adapter-arg=--sqlite 和 --require-sqlite-checkpoint。测试检查撤销后导出的文件与数据库一致，并确认同一数据库中的另一个项目保持原样。将 --require-sqlite-checkpoint 与 --verify-evidence 一起使用，可要求离线验证执行相同检查。
 
+添加 --require-conflicts 可测试应用前和撤销前发生的竞争保存。用例 JSON 通过 concurrent 或 concurrentUndo 指定竞争项目。应用发生冲突时返回 stale，撤销发生冲突时返回 undo-stale。最终导出的项目必须与竞争项目一致，撤销失败时保留已有撤销记录。离线检查也会核对保留的竞争输入及最终导出。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

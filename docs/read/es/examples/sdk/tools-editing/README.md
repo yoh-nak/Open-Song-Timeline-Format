@@ -1260,6 +1260,8 @@ Añada --artifacts con un directorio nuevo para conservar las entradas del proye
 
 Para probar el adaptador de referencia de Python con un almacén SQLite local del anfitrión, indique --adapter-arg=--sqlite y --require-sqlite-checkpoint. La prueba comprueba que el archivo exportado coincide con la base de datos después de deshacer y que otro proyecto de la misma base de datos queda intacto. Use --require-sqlite-checkpoint con --verify-evidence para exigir esta comprobación también sin conexión.
 
+Añada --require-conflicts para probar un guardado concurrente antes de aplicar y antes de deshacer. El JSON del caso indica el proyecto concurrente en concurrent o concurrentUndo. Devuelva stale si el conflicto ocurre al aplicar y undo-stale si ocurre al deshacer. La exportación final debe coincidir con el proyecto concurrente y el intento fallido de deshacer conserva su entrada. La verificación sin conexión también comprueba la entrada concurrente conservada y la exportación final.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 

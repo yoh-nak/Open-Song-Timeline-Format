@@ -1,4 +1,6 @@
 {
+  "Toolの編集確定とUndoが別の保存と競合する場合を照合": "Compare competing saves before Tool Apply and Undo",
+  "外部アダプター試験に、Toolの編集確定前とUndo前に別の保存が入るケースを追加した。単体CoreとOSTFPで、ファイル保存の参考ホストとSQLiteの参考アダプターが、どちらも新しい改訂を保持することを照合する。": "The external adapter test now covers saves made before applying a Tool edit and before Undo. For standalone Core and OSTFP, both the file-based reference host and the SQLite reference adapter must preserve the newer revision.",
   "Python参考アダプターがOSTF Toolの編集をホスト内のSQLiteへ保存し、再読込とUndoを同じデータベースで行う。単体CoreとOSTFPの両方で、Undo後のプロジェクト、改訂番号、同じデータベースにある別プロジェクトを確認する。": "Check Save and Undo for projects stored in SQLite",
   "SQLiteで管理するプロジェクトの保存とUndoを照合": "The Python reference adapter saves OSTF Tool edits to a host-local SQLite database and uses the same database for reopen and Undo. For standalone Core and OSTFP, the test verifies the restored project, final revision and an unrelated project in the same database.",
   "DAWアダプター試験を保存済みファイルから再検証": "Recheck the DAW adapter test from retained artifacts",
