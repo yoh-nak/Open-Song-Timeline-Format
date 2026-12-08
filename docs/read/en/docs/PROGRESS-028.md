@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2776
+[All entries](PROGRESS.md) · 2701–2777
+
+<a id="保存前後のmcpキャンセルを一括applyとundoで検証"></a>
+## Verify MCP cancellation before and after saving batch Apply and Undo
+
+Cancellation before commit restored VST3 and CLAP to their prior states and preserved the OSTFP and revision. After commit, the originating connection could look up the receipt. Neither Apply nor Undo repeated a write on retry.
 
 <a id="保存済みの次の改訂を両機器へ再読込"></a>
 ## Reload both devices from the next saved revision

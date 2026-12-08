@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2776
+[Todos los registros](PROGRESS.md) · 2701–2777
+
+<a id="保存前後のmcpキャンセルを一括applyとundoで検証"></a>
+## Verificar la cancelación por MCP antes y después de guardar Apply y Undo por lotes
+
+Cancelar antes de confirmar restauró VST3 y CLAP al estado anterior y conservó el OSTFP y su revisión. Tras confirmar, la conexión original pudo consultar el recibo. Los reintentos de Apply y Undo no repitieron la escritura.
 
 <a id="保存済みの次の改訂を両機器へ再読込"></a>
 ## Recargar ambos dispositivos desde la siguiente revisión guardada

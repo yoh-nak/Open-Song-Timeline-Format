@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存前後のMCPキャンセルを一括ApplyとUndoで検証
+
+保存前のキャンセルではVST3とCLAPを直前の状態に戻し、OSTFPと改訂を維持した。保存後のキャンセルでは、元の接続から確定結果を照会できた。ApplyもUndoも再送による二重書き込みは発生しなかった。
+
 ## 保存済みの次の改訂を両機器へ再読込
 
 別の接続が保存したOSTFPをWindowsのVST3とCLAPに再読込し、2つの参照先にProject Syncで同じ改訂を届けた。途中で機器の復元に失敗した場合、ライブ状態を更新前に戻した。通知だけが失敗した場合は、保存済みの状態を保ったまま通知を再試行できる。

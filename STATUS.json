@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchSavedMcpCancellation": {
+    "status": "saved-batch-mcp-cancellation-before-and-after-commit-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "6fd93f98bc7f7ad625a2b917b5b5b1d4ef436204",
+    "source": ["examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "A separate JSON-RPC client cancelled saved Apply and Undo before the SQLite write and after the write. The Windows VST3 and CLAP fixtures restored live values on pre-commit cancellation and retained the byte-identical prior OSTFP with no receipt. After commit, the originating connection recovered the receipt without duplicate writes. Undo restored the original ZIP, and closing the connection revoked receipt lookup.",
+    "pending": "Saved batch reopen into a fresh reference session, superseded checkpoints during reload, AU, independent DAW integration and formal release remain open.",
+    "next": "Provide trusted saved batch reopen that restores bound native states before establishing Project Sync. Replay a fresh process after a committed batch and verify that earlier connection receipts are inaccessible."
+  },
   "toolsGlobalMixBatchReload": {
     "status": "trusted-multi-device-checkpoint-reload-and-project-sync-verified-on-windows",
     "branch": "develop",

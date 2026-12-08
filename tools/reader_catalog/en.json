@@ -1,4 +1,6 @@
 {
+  "保存前のキャンセルではVST3とCLAPを直前の状態に戻し、OSTFPと改訂を維持した。保存後のキャンセルでは、元の接続から確定結果を照会できた。ApplyもUndoも再送による二重書き込みは発生しなかった。": "Cancellation before commit restored VST3 and CLAP to their prior states and preserved the OSTFP and revision. After commit, the originating connection could look up the receipt. Neither Apply nor Undo repeated a write on retry.",
+  "保存前後のMCPキャンセルを一括ApplyとUndoで検証": "Verify MCP cancellation before and after saving batch Apply and Undo",
   "保存済みの次の改訂を両機器へ再読込": "Reload both devices from the next saved revision",
   "別の接続が保存したOSTFPをWindowsのVST3とCLAPに再読込し、2つの参照先にProject Syncで同じ改訂を届けた。途中で機器の復元に失敗した場合、ライブ状態を更新前に戻した。通知だけが失敗した場合は、保存済みの状態を保ったまま通知を再試行できる。": "The Windows reference host reloaded the OSTFP saved by a separate connection into VST3 and CLAP. Two scoped Project Sync readers received the same revision. A device restoration failure rolled back the live mix. A publication failure could be retried while retaining the reloaded state.",
   "保存付きのパイプとMCPで一括操作と競合を検証": "Verify saved batch operations and conflicts over the pipe and MCP",
