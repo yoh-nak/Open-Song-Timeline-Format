@@ -28,7 +28,7 @@ def _evaluate(host, tool, operation, target, features):
     return {"status": "eligible", "agreement": agreement}
 
 
-def _index_operations(description, stage):
+def index_description_operations(description, stage):
     index = {}
     for row in description["operations"]:
         key = row["operation"], row["target"]
@@ -39,8 +39,8 @@ def _index_operations(description, stage):
 
 
 def check_description_subset(advertised, runtime):
-    before = _index_operations(advertised, "prelaunch")
-    live = _index_operations(runtime, "runtime")
+    before = index_description_operations(advertised, "prelaunch")
+    live = index_description_operations(runtime, "runtime")
     added_revisions = sorted(set(runtime["revisions"]) - set(advertised["revisions"]))
     added_operations = [{"operation": operation, "target": target} for operation, target in sorted(live.keys() - before.keys())]
     relaxed_requirements = []

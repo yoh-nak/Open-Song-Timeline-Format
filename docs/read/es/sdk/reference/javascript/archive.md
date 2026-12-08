@@ -1556,7 +1556,7 @@ await writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedId
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5758) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L154)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5758) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L164)
 
 ## writeOstfpNoteVelocities
 
@@ -1580,7 +1580,7 @@ await writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5664) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L147)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5664) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L157)
 
 ## writeOstfpScaleAdditions
 
@@ -1600,7 +1600,7 @@ await writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, pro
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5706) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L158)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5706) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L168)
 
 ## writeOstfpVelocityBatch
 

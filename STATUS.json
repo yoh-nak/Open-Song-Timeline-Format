@@ -1,4 +1,19 @@
 {
+  "toolsEditingPrelaunchValidation": {
+    "status": "invalid-advertised-capabilities-refused-before-launch-on-windows",
+    "branch": "develop",
+    "baseCommit": "b4412bc6cb25afd7d41e37562e750bd3dd71b5e4",
+    "source": [
+      "examples/sdk/tools-editing/host.mjs", "examples/sdk/tools-editing/host.py",
+      "examples/sdk/tools-editing/preflight_editing_profile.py",
+      "examples/sdk/tools-editing/test_advertised_host_gate.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Twelve Windows outcomes covered a missing required field, a 65537-byte offer and a repeated operation-target pair, using both reference hosts and standalone Core and OSTFP. The launch probe was never called and project bytes and Undo depth stayed intact. The compatible narrowing case, seven offline preflight checks and 66 paired cases with saved evidence replay passed. The API index and 616 reader pages passed.",
+    "documentation": "Four-language Editing Profile guide and progress record cover the prelaunch checks. The generated API references link to the moved example calls.",
+    "pending": "Hosted checks and independently implemented DAW integration remain pending. Installation decisions are in draft. Formal release held.",
+    "next": "Inspect the standard-I/O matrix step that rejects invalid prelaunch offers and verifies compatible narrowing."
+  },
   "apiReferenceCheckDiagnostics": {
     "status": "generated-api-reference-diagnostics-verified-on-windows",
     "branch": "develop",
@@ -17,7 +32,7 @@
       "docs/read", "examples/sdk/test_render_phrase_excerpt_mcp.py"
     ],
     "verification": "TypeScript 5.9.3 API index generation and check passed. Six source pages and twenty-four reader pages received updated example links. The reader check passed for 616 pages, 6080 localized API entries, 86155 links and 195 illustrations, excluding the local unpublished draft. Windows rebuilt the current C ABI with Clang 23.1.6 and passed examples/sdk/test_render_phrase_excerpt_mcp.py with the retained WAV inspector. It verified zero-window rejection, PCM16/24 parity, competing-file preservation and mixed-meter Core/OSTFP parity over 308571 frames.",
-    "pending": "Hosted distribution and WAV checks for this repair are pending. Formal release held.",
+    "pending": "Run 48110417234 passed SDK distribution on Windows and Ubuntu, standalone Portable DSP on Ubuntu, and Portable DSP WAV on Windows. macOS was queued. Formal release held.",
     "next": "Inspect SDK distribution conformance and the portable-dsp-standalone and portable-dsp-wav jobs on the pushed repair."
   },
   "toolsEditingAdvertisedExpansion": {

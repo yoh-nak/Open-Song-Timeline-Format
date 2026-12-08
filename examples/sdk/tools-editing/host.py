@@ -10,7 +10,7 @@ from tempfile import NamedTemporaryFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
 import ostf_sdk as sdk
-from preflight_editing_profile import check_description_subset
+from preflight_editing_profile import check_description_subset, index_description_operations
 
 
 LIMIT = 1_000_000
@@ -174,9 +174,15 @@ def run(path, selection, output, observation, database=None):
     expected = database.prepare(original) if database is not None else None
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
-    advertised = None
+    declared = None
     if selection.get("advertisedDescription"):
-        advertised = Path(selection["advertisedDescription"]).read_bytes()
+        with Path(selection["advertisedDescription"]).open("rb") as offer:
+            advertised = offer.read(65537)
+        declared = sdk.parse_draft_tool_description(advertised)
+        try:
+            index_description_operations(declared, "prelaunch")
+        except ValueError:
+            return "capability-mismatch"
         with (output / "advertised-description.json").open("xb") as evidence:
             evidence.write(advertised)
     description = tool("describe", selection, output)
@@ -184,8 +190,7 @@ def run(path, selection, output, observation, database=None):
         with (output / "description.json").open("xb") as evidence:
             evidence.write(description)
     descriptor = sdk.parse_draft_tool_description(description)
-    if advertised is not None:
-        declared = sdk.parse_draft_tool_description(advertised)
+    if declared is not None:
         try:
             subset = check_description_subset(declared, descriptor)
         except ValueError:

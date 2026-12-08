@@ -1202,6 +1202,8 @@ Usa --check-runtime-subset con --runtime-description para comprobar la regla pro
 
 Añade --require-advertised-expansion para probar la regla propuesta con ambos anfitriones. La herramienta mantiene la edición de velocidad declarada y añade una edición de escala no anunciada. Los anfitriones devuelven capability-mismatch antes de pedir una propuesta y conservan el proyecto y Deshacer. Un control retira una revisión, conserva la revisión 1 y verifica que la edición de velocidad pueda aplicarse y deshacerse.
 
+Los hosts de referencia leen como máximo 65 537 bytes del archivo de capacidades anunciado. Antes de iniciar la herramienta, rechazan la falta de un campo obligatorio, las declaraciones de más de 64 KiB y los pares de operación y objetivo duplicados. Tras compilar el SDK de TypeScript, se puede ejecutar test_advertised_host_gate.py para comprobar ambos hosts y formatos de proyecto. Una herramienta instrumentada registra toda invocación, incluida la consulta de capacidades.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -1202,6 +1202,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 使用 --require-advertised-expansion 可在两个参考宿主上测试拟议规则。运行时工具保留已声明的力度编辑，却增加未声明的音阶编辑。宿主在请求提案前返回 capability-mismatch，同时保留项目和撤销状态。对照测试撤回一个修订版本但保留修订版本 1，用于确认仍可应用和撤销力度编辑。
 
+参考宿主最多从事先声明的能力文件中读取 65,537 字节。若缺少必填字段、声明超过 64 KiB，或操作与目标的组合重复，宿主会在启动工具前拒绝。构建 TypeScript SDK 后，可运行 test_advertised_host_gate.py 来验证两种宿主和两种项目格式。测试工具会记录每次调用，包括能力查询。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

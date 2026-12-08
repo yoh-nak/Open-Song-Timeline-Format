@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2686
+[Todos los registros](PROGRESS.md) · 2601–2687
+
+<a id="不正な事前の能力宣言をtool起動前に拒否"></a>
+## Rechazar declaraciones de capacidades inválidas antes de iniciar la herramienta
+
+Ambos hosts de referencia rechazan antes del arranque las declaraciones con campos obligatorios ausentes, de más de 64 KiB o con pares de operación y objetivo duplicados. Tanto Core independiente como OSTFP conservan el proyecto y el historial de deshacer.
 
 <a id="apiリファレンスの生成差分を一度に報告"></a>
 ## Mostrar juntos los cambios en la referencia de la API

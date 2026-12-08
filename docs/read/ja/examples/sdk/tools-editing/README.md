@@ -1202,6 +1202,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 --require-advertised-expansion を指定すると、この草案のルールを両参照ホストで試せます。実行時のToolは宣言済みのベロシティ編集に加えて、未宣言のスケール編集も提供します。ホストは提案を要求する前に capability-mismatch を返し、プロジェクトとUndoを保持します。対照試験ではリビジョンを絞りつつリビジョン1を維持し、ベロシティ編集を適用・Undoできることを確認します。
 
+参考ホストは、事前の能力ファイルを最大65,537バイトまで読み取る。必須項目の欠落、64 KiBを超える宣言、操作と対象の組の重複をToolの起動前に拒否する。TypeScript SDKのビルド後に test_advertised_host_gate.py を実行すると、両方のホストと両方のプロジェクト形式を検証できる。試験用のToolは能力照会を含むすべての呼び出しを記録する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

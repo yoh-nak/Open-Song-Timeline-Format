@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 不正な事前の能力宣言をTool起動前に拒否
+
+両方の参考ホストで、必須項目が欠けた宣言、64 KiBを超える宣言、操作と対象の組が重複する宣言をToolの起動前に拒否する。単体CoreとOSTFPの両方で、プロジェクトとUndo履歴の保持を確認した。
+
 ## APIリファレンスの生成差分を一度に報告
 
 生成済みAPIリファレンスの変更、欠落、不要になったファイルを一度の検査にまとめる。修正対象のファイル名と再生成コマンドを表示する。

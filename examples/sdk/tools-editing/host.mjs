@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createReadStream } from "node:fs";
 import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,14 +72,23 @@ function allowsRuntimeDescription(advertised, runtime) {
 }
 
 async function run() {
-  const advertised = selection.advertisedDescription ? await readFile(selection.advertisedDescription) : null;
-  if (advertised) await writeFile(join(outputDir, "advertised-description.json"), advertised, { flag: "wx" });
+  let declared;
+  if (selection.advertisedDescription) {
+    const chunks = [];
+    for await (const chunk of createReadStream(selection.advertisedDescription, { start: 0, end: 65536 })) {
+      chunks.push(chunk);
+    }
+    const advertised = Buffer.concat(chunks);
+    declared = sdk.parseDraftToolDescription(advertised);
+    if (!indexCapabilities(declared)) return "capability-mismatch";
+    await writeFile(join(outputDir, "advertised-description.json"), advertised, { flag: "wx" });
+  }
   const description = call("describe");
   if (selection.recordDescription) {
     await writeFile(join(outputDir, "description.json"), description, { flag: "wx" });
   }
   const descriptor = sdk.parseDraftToolDescription(description);
-  if (advertised && !allowsRuntimeDescription(sdk.parseDraftToolDescription(advertised), descriptor)) {
+  if (declared && !allowsRuntimeDescription(declared, descriptor)) {
     return "capability-mismatch";
   }
   const agreement = sdk.negotiateDraftTool(host, descriptor, targetKind, features);

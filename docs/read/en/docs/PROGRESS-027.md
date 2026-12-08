@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2686
+[All entries](PROGRESS.md) · 2601–2687
+
+<a id="不正な事前の能力宣言をtool起動前に拒否"></a>
+## Reject invalid capability declarations before starting the Tool
+
+Both reference hosts reject offers with missing fields, declarations larger than 64 KiB and duplicate operation-target pairs before starting the Tool. Both standalone Core and OSTFP retain the project and Undo history.
 
 <a id="apiリファレンスの生成差分を一度に報告"></a>
 ## Report generated API reference differences together

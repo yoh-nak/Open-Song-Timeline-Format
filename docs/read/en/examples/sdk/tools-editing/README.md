@@ -1155,6 +1155,8 @@ Use --check-runtime-subset with --runtime-description to evaluate the proposed n
 
 Add --require-advertised-expansion to test the proposed rule against both reference hosts. The live fixture still offers the declared velocity edit but adds an undeclared scale edit. The hosts return capability-mismatch before requesting a proposal and preserve the project and Undo. A control run removes a revision while retaining revision 1 and confirms that a velocity edit can still be applied and undone.
 
+The reference hosts read at most 65,537 bytes from an advertised capability file. They reject a missing required field, a declaration larger than 64 KiB or a duplicate operation and target before starting the Tool. Run test_advertised_host_gate.py after building the TypeScript SDK to verify this with both hosts and both project formats. An instrumented Tool records any invocation, even a capability query.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

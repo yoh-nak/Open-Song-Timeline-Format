@@ -1,4 +1,7 @@
 {
+  "The reference hosts read at most 65,537 bytes from an advertised capability file. They reject a missing required field, a declaration larger than 64 KiB or a duplicate operation and target before starting the Tool. Run test_advertised_host_gate.py after building the TypeScript SDK to verify this with both hosts and both project formats. An instrumented Tool records any invocation, even a capability query.": "参考宿主最多从事先声明的能力文件中读取 65,537 字节。若缺少必填字段、声明超过 64 KiB，或操作与目标的组合重复，宿主会在启动工具前拒绝。构建 TypeScript SDK 后，可运行 test_advertised_host_gate.py 来验证两种宿主和两种项目格式。测试工具会记录每次调用，包括能力查询。",
+  "不正な事前の能力宣言をTool起動前に拒否": "启动工具前拒绝无效的能力声明",
+  "両方の参考ホストで、必須項目が欠けた宣言、64 KiBを超える宣言、操作と対象の組が重複する宣言をToolの起動前に拒否する。単体CoreとOSTFPの両方で、プロジェクトとUndo履歴の保持を確認した。": "两种参考宿主都会在启动工具之前拒绝缺少必填字段、超过 64 KiB 或操作与目标组合重复的能力声明。独立 Core 与 OSTFP 的项目及撤销历史均得以保留。",
   "APIリファレンスの生成差分を一度に報告": "一次报告 API 参考文档的生成差异",
   "生成済みAPIリファレンスの変更、欠落、不要になったファイルを一度の検査にまとめる。修正対象のファイル名と再生成コマンドを表示する。": "一次检查即可列出有差异、缺失和已过时的 API 参考生成文件，并显示受影响的文件名和重新生成命令。",
   "SDK配布検証の実例リンクとWAV引数試験を修正": "修正 SDK 分发验证中的示例链接和 WAV 参数测试",
