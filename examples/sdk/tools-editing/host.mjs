@@ -22,6 +22,7 @@ const targetKind = operation === "edit-scale" ? "harmony-range" : "note-selectio
 const toolPath = selection.stdioTool ?? fileURLToPath(new URL("./tool.mjs", import.meta.url));
 const requestPath = join(outputDir, "request.json");
 const adapter = fileURLToPath(new URL("./vst3-transport.mjs", import.meta.url));
+const startupResolver = fileURLToPath(new URL("./resolve_approved_tool_startup.py", import.meta.url));
 function call(command, input) {
   if (selection.native) {
     const args = [adapter, ...selection.native, ...(command === "describe" ? [] : [requestPath])];
@@ -83,7 +84,7 @@ function supportsSavedEdit(description, reference) {
       sdk.negotiateDraftTool(host, description, target, features)?.operations.includes(operation));
 }
 
-function checkFramedStartup({ candidate, reference }) {
+function resolveFramedStartup({ candidate, reference, approval, interpreter, fixtureArgs = [] }) {
   if (!features.has("edit-transaction")) {
     throw new DraftConnectionError("host cannot commit edits");
   }
@@ -92,6 +93,10 @@ function checkFramedStartup({ candidate, reference }) {
       !supportsSavedEdit(candidate.capabilities, reference) || !supportsEdit(candidate.capabilities)) {
     throw new DraftConnectionError("candidate does not support the saved reference and requested edit");
   }
+  const input = JSON.stringify({ candidate, reference, approval, host, features: [...features] });
+  const result = JSON.parse(execFileSync(interpreter, [startupResolver], { input, maxBuffer: 65536, timeout: 15000 }));
+  if (!result.entryPoint) throw new DraftConnectionError(result.reason);
+  return [interpreter, result.entryPoint, ...fixtureArgs];
 }
 
 async function initializeFramedTool(exchange) {
@@ -239,8 +244,7 @@ async function edit(reply, ids, requestInput) {
 }
 
 try {
-  if (selection.framedTool) checkFramedStartup(selection.framedTool);
-  const status = selection.framedTool ? await withFramedTool(selection.framedTool.command, run) : await run();
+  const status = selection.framedTool ? await withFramedTool(resolveFramedStartup(selection.framedTool), run) : await run();
   console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
 } catch (error) {
   if (error instanceof DraftConnectionError) {

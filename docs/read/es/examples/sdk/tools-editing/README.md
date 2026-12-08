@@ -1246,6 +1246,8 @@ Ejecute python examples/sdk/tools-editing/test_discovered_tool_approval.py -v. E
 
 La referencia del proyecto es portable y el host aporta la aprobación por separado. La autenticación del proveedor y los controles del sistema operativo durante el inicio siguen en borrador.
 
+Los dos anfitriones de referencia usan el mismo comprobador antes de iniciar la herramienta para verificar la restricción de versión guardada y los bytes autorizados del paquete. El anfitrión de Python lo llama directamente. El de JavaScript lo ejecuta con el intérprete local de Python de la prueba. La prueba de tramas confirma que un descriptor modificado requiere una nueva búsqueda, un ejecutable modificado requiere autorización y una versión fuera del intervalo guardado se rechaza.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 

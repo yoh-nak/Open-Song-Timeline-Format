@@ -12,10 +12,11 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from check import HOSTS, check_project_outputs, fixture_selection, load_fixture_inputs
-from check_discovered_tool_approval import check_local_approval, identify_selected_tool
+from check_discovered_tool_approval import identify_selected_tool
 from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
 from host import open_score, run
 from publish_staged_tool import begin_stage, publish_stage, review_stage
+from resolve_approved_tool_startup import APPROVAL_BOUNDS, resolve_approved_entry_point
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
 from select_discovered_tool import select_tool
 from test_scan_discovery_layout import VELOCITY, entry
@@ -27,7 +28,6 @@ FIXTURE = Path(__file__).with_name("tool-framed-initialize.py")
 TARGET_PLATFORM = {"win32": "windows", "darwin": "macos", "linux": "linux"}[sys.platform]
 TARGET_ARCH = {"amd64": "x86_64", "aarch64": "arm64"}.get(platform.machine().lower(), platform.machine().lower())
 TARGET = TARGET_PLATFORM, TARGET_ARCH, STDIO_TRANSPORT
-APPROVAL_BOUNDS = {"max_members": 32, "max_bytes": 65536}
 
 
 class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
@@ -65,8 +65,9 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
 
             core, _, package = load_fixture_inputs()
             marker = root / "started"
-            command = [sys.executable, "-c",
-                       "from pathlib import Path; import sys; Path(sys.argv[1]).touch()", str(marker)]
+            executable = Path(candidate["descriptor"]).parent / candidate["entryPoint"]
+            executable.write_text("from pathlib import Path\nimport sys\nPath(sys.argv[1]).touch()\n", encoding="utf-8")
+            approval = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
             for extension, source in ((".ostf", json_bytes(core)), (".ostfp", package)):
                 with self.subTest(extension=extension):
                     project = root / ("working" + extension)
@@ -74,7 +75,8 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                     output = root / ("output" + extension)
                     output.mkdir()
                     case = root / "case.json"
-                    framed = {"candidate": candidate, "reference": saved, "command": command}
+                    framed = {"candidate": candidate, "reference": saved, "approval": approval,
+                              "interpreter": sys.executable, "fixtureArgs": [str(marker)]}
                     selection = fixture_selection("edit-note-velocity", "unavailable", False)
                     case.write_bytes(json_bytes(selection | {"framedTool": framed}))
                     stdout = await asyncio.to_thread(
@@ -86,6 +88,49 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(marker.exists())
                     self.assertEqual(project.read_bytes(), source)
                     self.assertEqual(list(output.iterdir()), [])
+
+    async def test_startup_rechecks_saved_version_and_approved_bytes(self):
+        core, _, _ = load_fixture_inputs()
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            saved = reference()
+            manifest = install(root, "1.2.0", target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            candidate = self.select_fixture([root], saved)["candidate"]
+            entry_point = manifest.parent / candidate["entryPoint"]
+            entry_point.write_text("from pathlib import Path\nimport sys\nPath(sys.argv[1]).touch()\n", encoding="utf-8")
+            approval = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
+            marker = root / "started"
+            output = root / "output"
+            output.mkdir()
+            project = root / "working.ostf"
+            original = json_bytes(core)
+            project.write_bytes(original)
+            case = root / "case.json"
+
+            async def check_blocked(saved_reference, reason):
+                with self.assertRaisesRegex(ValueError, reason):
+                    resolve_approved_entry_point(candidate, saved_reference, HOST, FEATURES, approval)
+                framed = {"candidate": candidate, "reference": saved_reference, "approval": approval,
+                          "interpreter": sys.executable, "fixtureArgs": [str(marker)]}
+                selection = fixture_selection("edit-note-velocity", "preview-apply", False)
+                case.write_bytes(json_bytes(selection | {"framedTool": framed}))
+                stdout = await asyncio.to_thread(
+                    subprocess.check_output, [*HOSTS["js"], str(project), str(case), str(output)], timeout=25,
+                )
+                self.assertEqual(json.loads(stdout), {
+                    "status": "connection-failed", "reason": reason, "undoDepth": [0, 0, 0],
+                })
+                self.assertFalse(marker.exists())
+                self.assertEqual(list(output.iterdir()), [])
+                self.assertEqual(project.read_bytes(), original)
+
+            await check_blocked(reference({"exact": "1.3.0"}), "selected package no longer satisfies the saved reference")
+            descriptor = manifest.read_bytes()
+            manifest.write_bytes(descriptor + b"\n")
+            await check_blocked(saved, "selected descriptor changed after scanning")
+            manifest.write_bytes(descriptor)
+            entry_point.write_bytes(entry_point.read_bytes() + b"\n")
+            await check_blocked(saved, "selected package requires local approval")
 
     async def test_preview_cancel_and_apply_undo_on_the_framed_connection(self):
         for extension in (".ostf", ".ostfp"):
@@ -155,7 +200,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(observation["undoDepth"], [0, 0, 0])
         return source, core, observation | {"status": status}, files
 
-    async def compare_js_transaction(self, candidate, saved, executable, approval, root, mode, edit, previous):
+    async def compare_js_transaction(self, candidate, saved, approval, root, mode, edit, previous):
         extension, apply_mode = edit
         source, core, python_result, python_files = previous
         operation = "edit-note-velocity"
@@ -164,9 +209,9 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         output = root / "js-transaction"
         output.mkdir()
         case = root / "js-case.json"
-        local = {"candidate": candidate, "reference": saved, "command": [sys.executable, str(executable), mode]}
+        local = {"candidate": candidate, "reference": saved, "approval": approval,
+                 "interpreter": sys.executable, "fixtureArgs": [mode]}
         case.write_bytes(json_bytes(fixture_selection(operation, apply_mode, False) | {"framedTool": local}))
-        self.assertEqual(check_local_approval(candidate, approval, **APPROVAL_BOUNDS)["status"], "matched")
         child = await asyncio.create_subprocess_exec(
             *HOSTS["js"], str(project), str(case), str(output),
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -260,9 +305,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             selection = self.select_fixture([discovery], saved)
             candidate = selection["candidate"]
             self.assertEqual(Path(candidate["descriptor"]), package / source.name)
-            executable = package / candidate["entryPoint"]
-            self.assertEqual(identify_selected_tool(candidate, **APPROVAL_BOUNDS), approval)
-            self.assertEqual(check_local_approval(candidate, approval, **APPROVAL_BOUNDS)["status"], "matched")
+            executable = resolve_approved_entry_point(candidate, saved, HOST, FEATURES, approval)
             child = await asyncio.create_subprocess_exec(
                 sys.executable, str(executable), mode, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             )
@@ -282,7 +325,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                 child.stdin.close()
                 self.assertEqual(await asyncio.wait_for(child.wait(), timeout=2), 0)
                 if edit:
-                    await self.compare_js_transaction(candidate, saved, executable, approval, root, mode, edit, previous)
+                    await self.compare_js_transaction(candidate, saved, approval, root, mode, edit, previous)
                 return result
             finally:
                 if child.returncode is None:

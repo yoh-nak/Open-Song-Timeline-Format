@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2710
+[Todos los registros](PROGRESS.md) · 2701–2711
+
+<a id="toolの版条件と配布物を起動直前に再確認"></a>
+## Volver a comprobar la versión y el paquete de la herramienta antes de iniciarla
+
+Los anfitriones de referencia de Python y JavaScript comparten un comprobador que verifica la restricción de versión guardada y la autorización local antes de iniciar una herramienta. Las pruebas confirmaron que se deniega el inicio si la versión es incompatible, el descriptor cambió o el ejecutable difiere del autorizado.
 
 <a id="javascript参考ホストがtool起動前に編集機能を照合"></a>
 ## El anfitrión de referencia de JavaScript comprueba la capacidad de edición antes de iniciar una herramienta

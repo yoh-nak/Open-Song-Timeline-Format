@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolの版条件と配布物を起動直前に再確認
+
+PythonとJavaScriptの参考ホストが同じ照合処理を使い、保存済みの版条件とローカル許可を確認してからToolを起動する。版条件に合わない場合、記述子が変わった場合、実行ファイルが許可時と異なる場合に起動を見送ることを試験した。
+
 ## JavaScript参考ホストがTool起動前に編集機能を照合
 
 別のホストで選択した候補を受け取っても、JavaScript参考ホストは自身に編集確定機能がなければToolを起動しない。単体CoreとOSTFPで、起動、編集要求、プロジェクトの変更、Undoの追加が発生しないことを確認した。

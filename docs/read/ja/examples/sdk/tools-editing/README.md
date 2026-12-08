@@ -1246,6 +1246,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 プロジェクト参照は持ち運べる形式とし、許可はホストが別に供給する。発行元の認証と、起動中に配布物が変更される場合のOS側の対策は草案の判断事項。
 
+両参考ホストは、起動前に同じ照合処理で保存済みの版条件と許可済み配布物の内容を再確認します。Pythonホストは照合処理を直接呼び出し、JavaScriptホストは試験用Toolに使うローカルのPythonで呼び出します。記述子の変更時には再スキャン、実行ファイルの変更時には再許可が必要で、保存済みの版条件に合わない場合は起動を拒否することを試験で確認します。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

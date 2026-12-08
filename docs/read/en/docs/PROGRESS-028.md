@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2710
+[All entries](PROGRESS.md) · 2701–2711
+
+<a id="toolの版条件と配布物を起動直前に再確認"></a>
+## Recheck the Tool version constraint and package before launch
+
+The Python and JavaScript reference hosts share a resolver that checks the saved version constraint and local approval before launching a Tool. Tests confirmed that launch is withheld when the version is incompatible, the descriptor has changed, or the executable differs from what was approved.
 
 <a id="javascript参考ホストがtool起動前に編集機能を照合"></a>
 ## The JavaScript reference host checks editing capabilities before launching a Tool

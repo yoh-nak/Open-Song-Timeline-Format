@@ -1246,6 +1246,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 项目引用仍然可移植，许可由宿主单独提供。发布者认证和启动期间防止变更的操作系统措施仍是草案决策。
 
+两个参考宿主在启动工具前共用一套检查流程，重新核对保存的版本约束和已授权的软件包字节。Python 宿主直接调用检查流程，JavaScript 宿主用测试工具所用的本地 Python 解释器调用它。帧协议测试验证了描述符变更时需重新扫描，可执行文件变更时需重新授权，版本不满足保存的约束时将被拒绝。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

@@ -1,4 +1,7 @@
 {
+  "Both reference hosts use the same startup resolver to recheck the saved version constraint and approved package bytes before launch. The Python host calls the resolver directly. The JavaScript host invokes it with the local Python interpreter used for the test fixture. The framed test verifies that a changed descriptor needs a fresh scan, changed executable bytes need approval, and a version outside the saved constraint is refused.": "两个参考宿主在启动工具前共用一套检查流程，重新核对保存的版本约束和已授权的软件包字节。Python 宿主直接调用检查流程，JavaScript 宿主用测试工具所用的本地 Python 解释器调用它。帧协议测试验证了描述符变更时需重新扫描，可执行文件变更时需重新授权，版本不满足保存的约束时将被拒绝。",
+  "PythonとJavaScriptの参考ホストが同じ照合処理を使い、保存済みの版条件とローカル許可を確認してからToolを起動する。版条件に合わない場合、記述子が変わった場合、実行ファイルが許可時と異なる場合に起動を見送ることを試験した。": "Python 和 JavaScript 参考宿主共用一套检查流程，在启动工具前核对保存的版本约束与本地授权。测试确认版本不兼容、描述符已变更或可执行文件与授权时不一致时均会阻止启动。",
+  "Toolの版条件と配布物を起動直前に再確認": "启动前重新核对工具的版本约束和软件包",
   "The JavaScript reference host rechecks edit-transaction before starting a Tool supplied as an already selected candidate. The test provides the candidate from a host that can commit edits and verifies that the receiving host with no such capability leaves the Tool process, score and Undo untouched.": "JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 edit-transaction。测试将具备提交能力的宿主选中的候选项交给缺少该能力的宿主，验证后者不会启动工具进程，也不会修改乐曲或撤销历史。",
   "JavaScript参考ホストがTool起動前に編集機能を照合": "JavaScript 参考宿主在启动工具前检查编辑能力",
   "別のホストで選択した候補を受け取っても、JavaScript参考ホストは自身に編集確定機能がなければToolを起動しない。単体CoreとOSTFPで、起動、編集要求、プロジェクトの変更、Undoの追加が発生しないことを確認した。": "即使候选项由另一个宿主选出，JavaScript 参考宿主仍会检查自己是否有提交编辑的能力。独立 Core 和 OSTFP 测试确认，缺少该能力时不会启动进程、发出编辑请求、修改项目或增加撤销记录。",
