@@ -123,12 +123,30 @@ def verify_sidechain_wavs(report, directory):
         entry = report.get(field)
         if not isinstance(entry, dict) or entry.get(key) != identities[role]["name"]:
             raise ValueError(f"The report refers to a different {role} WAV.")
+    if "curvePlanSha256" in report:
+        _verify_curve_identity(report)
     for role in roles:
         expected = identities[role]
         _, actual = wav_snapshot(directory / expected["name"])
         if actual != expected:
             raise ValueError(f"WAV identity does not match for {role}: {expected['name']}")
     return identities
+
+
+def _verify_curve_identity(report):
+    from portable_dsp_compressor_wav import _curve_plan_sha256
+
+    plan = report["sidechain"].get("curvePlan")
+    digest = report.get("curvePlanSha256")
+    if "curvePlanSha256" in report:
+        if plan is None or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError("Expected a saved sidechain curve and its SHA-256.")
+    if plan is None:
+        return None
+    actual = _curve_plan_sha256(plan)
+    if digest is not None and digest != actual:
+        raise ValueError("The saved sidechain curve does not match its SHA-256.")
+    return actual
 
 
 def _comparison_integer(record, field, minimum=0):
@@ -258,7 +276,7 @@ def verify_sidechain_levels(report, directory, identities):
 
 def replay_sidechain_output(report, directory, identities, library, *, block_frames=DEFAULT_BLOCK_FRAMES):
     """Render from the saved settings and compare the output file bytes."""
-    from portable_dsp_compressor_wav import _curve_plan_sha256, describe_compressor_wav, process_compressor_wav
+    from portable_dsp_compressor_wav import describe_compressor_wav, process_compressor_wav
 
     audio = report["audioResult"]
     controls = describe_compressor_wav()["outputSchema"]["properties"]
@@ -276,9 +294,10 @@ def replay_sidechain_output(report, directory, identities, library, *, block_fra
     detector = directory / identities["detector"]["name"]
     expected = identities["output"]
     curve_plan = report["sidechain"].get("curvePlan")
+    curve_digest = _verify_curve_identity(report)
     expected_inputs = {role: identities[role] for role in ("program", "detector")}
-    if curve_plan is not None:
-        expected_inputs["curvePlanSha256"] = _curve_plan_sha256(curve_plan)
+    if curve_digest is not None:
+        expected_inputs["curvePlanSha256"] = curve_digest
     with TemporaryDirectory(prefix="portable-dsp-sidechain-replay-") as folder:
         destination = Path(folder) / expected["name"]
         replayed = process_compressor_wav(library, source, destination, sidechain=detector,

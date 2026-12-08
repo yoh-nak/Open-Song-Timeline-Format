@@ -1,4 +1,7 @@
 {
+  "保存した測定レポートで曲線も照合する": "在已保存的测量报告中核对曲线",
+  "サイドチェインの曲線付き測定レポートに曲線のSHA-256を保存するようにした。保存したイベントだけを変更した場合は再レンダーの前に拒否する。曲線のチェックサムがない旧レポートでも、LinuxとWindowsの採取記録58件を再現できた。": "带曲线的侧链测量报告现在保存曲线的 SHA-256。单独更改已保存的事件会在重新渲染前被拒绝。使用没有曲线校验值的旧报告，仍复现了 Linux 和 Windows 的全部 58 个记录。",
+  "New automated sidechain measurements include the SHA-256 of the ordered curve plan. Verification rejects a curve changed independently of that checksum. Legacy reports still verify and replay against their saved WAVs.": "新的自动侧链测量包含按原顺序排列的曲线计划的 SHA-256。曲线变化而校验值未随之改变时，验证会拒绝。旧报告仍可使用对应的 WAV 进行验证和重放。",
   "測定レポートの入力WAVをレンダーにも引き継ぐ": "将测量输入的 WAV 标识传给渲染器",
   "サイドチェイン測定クライアントが、処理対象と検出WAVのチェックサムをレンダーへ渡すようにした。固定設定と曲線付きの両方で、レンダー前に検出WAVを差し替えると出力を作らずに拒否することをWindowsのMCP接続で確認した。": "侧链测量客户端现在会将主输入和检测 WAV 的校验值交给渲染器。Windows 上的 MCP 测试在渲染前替换检测 WAV。固定设置和曲线测量均拒绝变更，且没有发布 WAV。",
   "The sidechain measurement client passes the original WAV identities to the renderer for both fixed and curve measurements. In a Windows MCP test, replacing the detector before rendering prevented output publication.": "侧链测量客户端在固定和曲线测量中都将原始 WAV 标识传给渲染器。Windows 上的 MCP 测试在渲染前替换检测 WAV，输出没有发布。",

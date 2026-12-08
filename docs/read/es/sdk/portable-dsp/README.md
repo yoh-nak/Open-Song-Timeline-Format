@@ -1213,6 +1213,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 El informe de cadena lateral incluye `fileIdentities` para la entrada, el detector y la salida. Cada entrada contiene el nombre del WAV, el tamaño en bytes y el SHA-256 de todo el archivo. El cliente pasa las identidades de entrada al motor y vuelve a comprobar los tres archivos después de medir. El motor comprueba las sumas antes de procesar y comprueba los cambios antes de publicar el WAV. Si detecta un cambio, no se devuelve el informe.
 
+Los informes automatizados también incluyen `curvePlanSha256`. La suma abarca los eventos ordenados de `sidechain.curvePlan` con claves JSON ordenadas y codificación UTF-8 compacta. Cambiar el formato del informe conserva la suma. El verificador la comprueba antes de repetir el renderizado. Los informes anteriores todavía se pueden verificar con sus WAV.
+
 Verifica un informe guardado y los tres WAV con la biblioteca estándar de Python. Pasa el directorio de los WAV como segundo argumento. La comprobación evalúa la identidad de los archivos byte por byte.
 
 ```sh

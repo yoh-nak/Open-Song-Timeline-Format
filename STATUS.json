@@ -1,4 +1,14 @@
 {
+  "portableDspSavedCurveDigest": {
+    "status": "saved-curve-digest-and-legacy-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "abcbe02bdbadd4433989fd8acdedfe74d2d01a03",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "The Windows MCP measurement and CLI verifier agreed on the curve digest. Editing only the saved event values was rejected before replay. The sidechain measurement and replay suite passed; older Linux and Windows captures without the field still matched in 58 independent re-renders.",
+    "regression": "The four-language reader checks passed. The previous measurement handoff commit passed the complete Windows WAV/MCP suite.",
+    "pending": "Hosted verification, the macOS capture and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the new commit's standalone and WAV workflow jobs, then compare retained Linux, Windows and macOS evidence when available."
+  },
   "portableDspGuardedSidechainMeasurement": {
     "status": "guarded-measurement-handoff-verified-on-windows",
     "branch": "develop",

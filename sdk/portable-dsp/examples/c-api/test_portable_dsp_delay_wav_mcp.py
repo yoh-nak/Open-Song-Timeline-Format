@@ -1752,6 +1752,7 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
         *command, source.name, "sidechain-measured.wav", *settings, "--sidechain", key.name,
     ], timeout=60))
     assert fixed["sidechain"] == {"detector": key.name}
+    assert "curvePlanSha256" not in fixed
     assert fixed["comparison"]["windows"][1]["afterPeakLinear"][0] == 0.25
     reports = [fixed]
     path = directory / "curve.json"
@@ -1762,6 +1763,8 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
             "--sidechain", key.name, "--curve-plan", path,
         ], timeout=60))
         assert result["sidechain"] == {"detector": key.name, "curvePlan": plan}
+        digest = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        assert result["curvePlanSha256"] == digest
         assert result["audioResult"]["eventCount"] == 1
         reports.append(result)
         first, changed, last = result["comparison"]["windows"]
@@ -2097,6 +2100,12 @@ def check_saved_sidechain_report(report, directory, *, expected_levels=None):
         mismatched.write_text(json.dumps(report | {"audioResult": wrong_audio}), encoding="utf-8")
         rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
         assert rejected.returncode == 1 and not rejected.stdout and b"eventCount does not match" in rejected.stderr
+        events = report["sidechain"]["curvePlan"]["events"]
+        replaced = [events[0] | {"ratio": 3.5 if events[0].get("ratio") == 3 else 3}, *events[1:]]
+        wrong_curve = report["sidechain"] | {"curvePlan": {"events": replaced}}
+        mismatched.write_text(json.dumps(report | {"sidechain": wrong_curve}), encoding="utf-8")
+        rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
+        assert rejected.returncode == 1 and not rejected.stdout and b"curve does not match its SHA-256" in rejected.stderr
 
 
 def check_compression_chain(command, directory):

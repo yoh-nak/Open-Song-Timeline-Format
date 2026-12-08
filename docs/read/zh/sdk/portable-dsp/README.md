@@ -1213,6 +1213,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 侧链报告的 `fileIdentities` 记录主输入、检测输入和输出 WAV 的名称、字节数及整个文件的 SHA-256。客户端将两个输入标识交给渲染器，并在测量后再次核对三个文件。渲染器先验证校验值，发布 WAV 前再次检查文件是否变化。检测到变更时，客户端不会返回报告。
 
+带曲线的报告还记录 `curvePlanSha256`。校验值涵盖 `sidechain.curvePlan` 中按原顺序排列的事件，按键排序并使用紧凑的 UTF-8 JSON，因此重排报告格式不会改变校验值。验证器会在重新渲染前检查它。旧报告仍可使用对应的 WAV 进行验证。
+
 仅使用 Python 标准库即可核对保存的报告和三个 WAV。第二个参数指定 WAV 所在目录。该检查验证 WAV 的字节标识。
 
 ```sh

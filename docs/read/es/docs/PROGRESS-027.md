@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2648
+[Todos los registros](PROGRESS.md) · 2601–2649
+
+<a id="保存した測定レポートで曲線も照合する"></a>
+## Comprobar la curva en el informe de medición guardado
+
+Los informes automatizados ahora guardan el SHA-256 de la curva. Si se modifican solo los eventos guardados, se rechaza el informe antes de repetir el renderizado. Se reprodujeron los 58 registros de Linux y Windows con informes anteriores sin esa suma.
 
 <a id="測定レポートの入力wavをレンダーにも引き継ぐ"></a>
 ## Pasar al motor las identidades WAV de una medición

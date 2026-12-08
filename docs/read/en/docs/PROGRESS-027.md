@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2648
+[All entries](PROGRESS.md) · 2601–2649
+
+<a id="保存した測定レポートで曲線も照合する"></a>
+## Verify the curve in the saved measurement report
+
+Automated sidechain reports now record the curve SHA-256. Changing the saved events alone is rejected before replay. All 58 retained Linux and Windows renders were reproduced from older reports that lack the curve checksum.
 
 <a id="測定レポートの入力wavをレンダーにも引き継ぐ"></a>
 ## Pass measurement input WAV identities to the renderer

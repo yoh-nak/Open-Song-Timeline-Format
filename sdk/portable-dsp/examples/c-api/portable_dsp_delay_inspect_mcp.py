@@ -229,6 +229,8 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
         for role, snapshot in snapshots.items():
             if await asyncio.to_thread(wav_snapshot, paths[role]) != snapshot:
                 raise RuntimeError(f"The WAV changed during the sidechain measurement: {paths[role].name}")
+    if curve_plan is not None:
+        result["curvePlanSha256"] = expected_inputs["curvePlanSha256"]
     return result | {"sidechain": sidechain_info, "fileIdentities": {
         role: identity for role, (_, identity) in snapshots.items()
     }}
