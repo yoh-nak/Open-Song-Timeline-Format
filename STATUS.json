@@ -14,8 +14,9 @@
     "baseCommit": "42d400d23814a45751bb92146ae1d7b95c22bc06",
     "source": [".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/README.md"],
     "verification": "Ran three real local Windows replays of retained fixed/automated PCM16 and long PCM24 WAVs with the recorded native library. Independent offline comparison verified their producer hash, replay block lengths, waveform measurements and output identities. It rejected changed library, block-length and output fields, as well as a missing replay result. Earlier artifacts remain readable without requiring these files.",
-    "pending": "Hosted receipt uploads and comparison, macOS scheduling, and independent DAW testing remain pending. Formal release held.",
-    "next": "Download the next Linux and Windows artifacts and check the three retained replay receipts against the producer metadata. Inspect the macOS job before verifying three-platform agreement."
+    "hostedVerification": "Downloaded Linux artifact 16163390491 and Windows artifact 16163255284 from run 48049066818. Python -S checked all six replay receipts against checkout a82896a2134a3227c7bb6a5480bbddf5f4f6d563 and each platform's producer library. All fixed PCM16, automated PCM16 and automated PCM24 outputs matched byte for byte. The 8201-frame output SHA-256 was 03a65a60536c17026c9f266d0906c004393224eb1ec1be7ea3f4b0c3e980d3ec.",
+    "pending": "macOS scheduling and independent DAW testing remain pending. Formal release held.",
+    "next": "Compare the macOS artifact and automatic three-platform summary when the macOS job completes."
   },
   "portableDspSidechainReplayProducerLibrary": {
     "status": "recorded-native-library-identity-verified-before-windows-replay",

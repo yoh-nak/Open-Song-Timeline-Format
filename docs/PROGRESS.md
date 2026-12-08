@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## LinuxとWindowsの再レンダー記録6件を照合する
+
+GitHub ActionsからLinuxとWindowsの成果物を取得し、各3件の再レンダー記録を実ファイルと照合した。同じGitコミットで各環境のライブラリ情報が一致し、固定PCM16、自動化PCM16、自動化PCM24の出力WAVは環境間でバイト単位で一致した。macOSの結果は確認待ち。正式リリースは保留。
+
 ## ステレオ検出信号の左右を切り替えて同じゲインを確認する
 
 パックされたPCM24のステレオ検出信号で、最大振幅のパルスを右から左へ切り替える配布試験を追加した。Windowsで、同じピークを持つモノ検出信号とWAV全体が一致し、ブロック長を変えた再レンダーでも一致した。正式リリースは保留。

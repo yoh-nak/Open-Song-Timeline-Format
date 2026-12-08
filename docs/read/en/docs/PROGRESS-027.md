@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2626
+[All entries](PROGRESS.md) · 2601–2627
+
+<a id="linuxとwindowsの再レンダー記録6件を照合する"></a>
+## Verify six Linux and Windows replay receipts
+
+Downloaded Linux and Windows artifacts from GitHub Actions and checked each of their three replay receipts against the saved files. Both used the same Git commit and matched their own library identities. Fixed PCM16, automated PCM16 and automated PCM24 WAVs were byte-identical across the two platforms. macOS results are pending. Formal release held.
 
 <a id="ステレオ検出信号の左右を切り替えて同じゲインを確認する"></a>
 ## Verify linked stereo detector peaks when pulses switch channels

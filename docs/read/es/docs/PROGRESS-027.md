@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2626
+[Todos los registros](PROGRESS.md) · 2601–2627
+
+<a id="linuxとwindowsの再レンダー記録6件を照合する"></a>
+## Verificar seis registros de repetición de Linux y Windows
+
+Se descargaron de GitHub Actions los artefactos de Linux y Windows y se comprobaron los tres registros de cada uno con los archivos guardados. Ambos usaron el mismo commit y cada biblioteca coincidió con su identidad. Los WAV PCM16 fijos, PCM16 automatizados y PCM24 automatizados fueron idénticos byte por byte. Queda por comprobar macOS. La publicación formal sigue en pausa.
 
 <a id="ステレオ検出信号の左右を切り替えて同じゲインを確認する"></a>
 ## Verificar el detector estéreo enlazado al cambiar los pulsos de canal
