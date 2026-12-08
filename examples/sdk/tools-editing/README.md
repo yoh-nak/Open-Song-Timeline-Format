@@ -1203,6 +1203,8 @@ To reproduce the two-language comparison, supply your Python executable as --hos
 
 Add --artifacts with a new directory to retain the project inputs, host observations, Tool launch markers and case outputs alongside --evidence. To check them without launching a host or Tool, pass the same directory with --artifacts and the report with --verify-evidence. The checker revalidates startup diagnostics, request and proposal contents, preview and saved projects, reopened Scores and exact Undo. Undo counts still come from the host observations.
 
+To exercise the Python reference adapter with a host-local SQLite project store, pass --adapter-arg=--sqlite and --require-sqlite-checkpoint. The test checks that the exported file matches the database after Undo and that an unrelated project in the same database stays intact. Use --require-sqlite-checkpoint with --verify-evidence to require the same check during offline verification.
+
 ### Stage and publish a Tool in a discovery root
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.

@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2701–2716](PROGRESS-028.md) | — | Volver a verificar la prueba del adaptador de la DAW con los archivos conservados |
+| [2701–2717](PROGRESS-028.md) | — | El adaptador de referencia de Python guarda las ediciones de OSTF Tools en una base de datos SQLite del anfitrión y usa la misma base de datos para reabrir y deshacer. Para Core independiente y OSTFP, la prueba comprueba el proyecto restaurado, la revisión final y otro proyecto de la misma base de datos. |
 | [2601–2700](PROGRESS-027.md) | — | Guardar Core y su referencia en la misma revisión del host |
 | [2501–2600](PROGRESS-026.md) | — | Reproducir en Linux proyectos de cadena lateral de otros sistemas |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |

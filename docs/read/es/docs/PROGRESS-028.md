@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2716
+[Todos los registros](PROGRESS.md) · 2701–2717
+
+<a id="sqliteで管理するプロジェクトの保存とundoを照合"></a>
+## El adaptador de referencia de Python guarda las ediciones de OSTF Tools en una base de datos SQLite del anfitrión y usa la misma base de datos para reabrir y deshacer. Para Core independiente y OSTFP, la prueba comprueba el proyecto restaurado, la revisión final y otro proyecto de la misma base de datos.
+
+Comprobar el guardado y deshacer de proyectos gestionados en SQLite
 
 <a id="dawアダプター試験を保存済みファイルから再検証"></a>
 ## Volver a verificar la prueba del adaptador de la DAW con los archivos conservados

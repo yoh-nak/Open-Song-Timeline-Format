@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SQLiteで管理するプロジェクトの保存とUndoを照合
+
+Python参考アダプターがOSTF Toolの編集をホスト内のSQLiteへ保存し、再読込とUndoを同じデータベースで行う。単体CoreとOSTFPの両方で、Undo後のプロジェクト、改訂番号、同じデータベースにある別プロジェクトを確認する。
+
 ## DAWアダプター試験を保存済みファイルから再検証
 
 試験の入力、ホストの観測値、編集要求と提案、保存・再読込・Undo後のファイルを報告書と一緒に保持できるようにした。再検証はホストやToolを起動せずに行い、報告書の結果と保存ファイル、期待する編集内容を照合する。

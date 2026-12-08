@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2701–2716](PROGRESS-028.md) | — | Recheck the DAW adapter test from retained artifacts |
+| [2701–2717](PROGRESS-028.md) | — | The Python reference adapter saves OSTF Tool edits to a host-local SQLite database and uses the same database for reopen and Undo. For standalone Core and OSTFP, the test verifies the restored project, final revision and an unrelated project in the same database. |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |

@@ -89,10 +89,10 @@ jobs:
           $report = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio/startup-diagnostics.json'
           $retained = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio/startup-artifacts'
           & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --host-adapter $python `
-            --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --host-build 'Python SDK reference adapter (fixture)' `
-            --evidence $report --artifacts $retained
+            --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --host-build 'Python SQLite SDK reference adapter (fixture)' `
+            --adapter-arg=--sqlite --require-sqlite-checkpoint --evidence $report --artifacts $retained
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --verify-evidence $report --artifacts $retained
+          & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --verify-evidence $report --artifacts $retained --require-sqlite-checkpoint
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}

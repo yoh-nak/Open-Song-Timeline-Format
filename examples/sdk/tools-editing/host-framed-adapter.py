@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 
 from draft_stdio import initialize_tool, json_bytes, propose_edit
-from host import FEATURE, HOST, run, sdk
+from host import FEATURE, HOST, SqliteProject, replace, run, sdk
 from resolve_approved_tool_startup import ToolStartupError, resolve_approved_entry_point
 
 
-async def run_adapter(project, selection, output, observation):
+async def run_adapter(project, selection, output, observation, *, sqlite=False):
     framed = selection["framedTool"]
     candidate, reference = framed["candidate"], framed["reference"]
     features = set() if selection["mode"] == "unavailable" else {FEATURE}
@@ -29,7 +29,12 @@ async def run_adapter(project, selection, output, observation):
             proposal = propose_edit(child.stdout, child.stdin, request, reference.get("settings"))
             return asyncio.run_coroutine_threadsafe(proposal, loop).result()
 
-        status = await asyncio.to_thread(run, project, selection, output, observation, exchange=exchange)
+        database = SqliteProject(output) if sqlite else None
+        status = await asyncio.to_thread(run, project, selection, output, observation, database, exchange=exchange)
+        if database is not None:
+            final_project = database.read().bytes.copy_bytes()
+            if project.read_bytes() != final_project:
+                replace(project, final_project)
         child.stdin.close()
         if await asyncio.wait_for(child.wait(), timeout=2) != 0:
             raise ValueError("Tool process returned an error")
@@ -42,6 +47,7 @@ async def run_adapter(project, selection, output, observation):
 
 def main():
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--sqlite", action="store_true", help="Save and Undo through the host-local project database")
     parser.add_argument("working_file", type=Path)
     parser.add_argument("case_file", type=Path)
     parser.add_argument("output_dir", type=Path)
@@ -49,7 +55,9 @@ def main():
     selection = json.loads(args.case_file.read_bytes())
     observation = {"undoDepth": [0, 0, 0]}
     try:
-        observation["status"] = asyncio.run(run_adapter(args.working_file, selection, args.output_dir, observation))
+        observation["status"] = asyncio.run(run_adapter(
+            args.working_file, selection, args.output_dir, observation, sqlite=args.sqlite,
+        ))
     except ToolStartupError as error:
         observation.update(status="connection-failed", reason=str(error), diagnostic=error.diagnostic)
     except sdk.SdkError as error:

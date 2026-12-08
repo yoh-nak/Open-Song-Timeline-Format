@@ -1258,6 +1258,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 为 --artifacts 指定一个新目录，可以将项目输入、宿主观测、工具启动标记和用例输出与 --evidence 报告一起保留。要在不启动宿主或工具的情况下复核，请使用 --artifacts 指向同一目录，并用 --verify-evidence 指向报告。检查器重新验证启动诊断、请求与提案、预览与保存的项目、重新打开的乐曲，以及撤销后的字节一致性。撤销记录数仍来自宿主观测。
 
+要测试使用宿主本地 SQLite 项目存储的 Python 参考适配器，请指定 --adapter-arg=--sqlite 和 --require-sqlite-checkpoint。测试检查撤销后导出的文件与数据库一致，并确认同一数据库中的另一个项目保持原样。将 --require-sqlite-checkpoint 与 --verify-evidence 一起使用，可要求离线验证执行相同检查。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

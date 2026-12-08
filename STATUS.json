@@ -1,4 +1,17 @@
 {
+  "toolsDiscoveryDraftSqliteCommandAdapter": {
+    "status": "draft-framed-adapter-sqlite-save-and-reopen-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "bcc64da462229e60321a064a925b12dddf920e33",
+    "source": [
+      "examples/sdk/tools-editing/host-framed-adapter.py",
+      "examples/sdk/tools-editing/check_draft_startup_adapter.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "The JavaScript file-based host and Python SQLite adapter passed twelve paired cases on Windows, including preview, commit, reopen and Undo for standalone Core and OSTFP. Offline verification checked the final database revision, restored bytes, final export and unrelated namespace.",
+    "pending": "Hosted results and validation inside an independent DAW remain pending. Formal release held.",
+    "next": "Compare stale edit and stale Undo outcomes when a newer project revision reaches the host during an active Tool session."
+  },
   "toolsDiscoveryDraftAdapterOfflineEvidence": {
     "status": "draft-startup-and-edit-adapter-evidence-replayed-on-windows",
     "branch": "develop",

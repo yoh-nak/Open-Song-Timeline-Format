@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2716
+[All entries](PROGRESS.md) · 2701–2717
+
+<a id="sqliteで管理するプロジェクトの保存とundoを照合"></a>
+## The Python reference adapter saves OSTF Tool edits to a host-local SQLite database and uses the same database for reopen and Undo. For standalone Core and OSTFP, the test verifies the restored project, final revision and an unrelated project in the same database.
+
+Check Save and Undo for projects stored in SQLite
 
 <a id="dawアダプター試験を保存済みファイルから再検証"></a>
 ## Recheck the DAW adapter test from retained artifacts
