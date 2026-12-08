@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2572
+[All entries](PROGRESS.md) · 2501–2573
+
+<a id="デバイスのないトラックをミックスに加える"></a>
+## Include a device-free track in the mix
+
+The preview uses the track’s saved clip levels, fades, fader and routing. It can mix with tracks that have devices at the source WAV rate. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="マスターでトラックの直接出力とバス出力を合わせる"></a>
 ## Combine track and Bus outputs at the master

@@ -1,4 +1,10 @@
 {
+  "Device-free track example": "Ejemplo de pista sin dispositivos",
+  "Select a device-free mono or stereo Audio Track with": "Selecciona una pista de audio mono o estéreo sin dispositivos con",
+  "for the source WAV rate. The preview preserves saved clip and mixer controls and can mix native and processed tracks on the same frame grid.": "para indicar la frecuencia del WAV de origen. La escucha conserva los controles guardados de clips y mezclador y combina pistas nativas y procesadas en una cuadrícula común.",
+  "in place of a gain lane and supply": "en lugar de una pista de ganancia y usa",
+  "デバイスのないトラックをミックスに加える": "Incluir una pista sin dispositivos en la mezcla",
+  "デバイスチェーンが空のトラックを選んで、保存済みのクリップ音量、フェード、フェーダー、ルーティングを反映する。元のWAVと同じサンプルレートで、デバイス付きトラックと合わせて試聴できる。": "La escucha aplica los niveles de clip guardados, los fundidos, el fader y las rutas. Puede combinarse con pistas que usan dispositivos a la frecuencia del WAV original.",
   "Master routing example": "Ejemplo de rutas al máster",
   "to include the saved post-fader direct output of an Audio Track to the master. It can be heard on its own or alongside selected Bus routes from the same or different tracks.": "para incluir la salida directa posfader guardada de una pista hacia el máster. Se puede escuchar sola o junto a rutas de bus de la misma pista o de otras.",
   "マスターでトラックの直接出力とバス出力を合わせる": "Sumar las salidas de pista y de bus en el máster",

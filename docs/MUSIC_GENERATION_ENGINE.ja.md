@@ -681,6 +681,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-devi
 
 同じ例に `--master-track-source other-track secondary-envelope` を追加すると、バスへのセンドに加え、トラックからマスターへの保存済み直接出力も聴けます。直接出力にはトラックのフェーダー、左右バランス、ミュートが反映されます。直接出力だけを聴くときは、トラックの指定を残し、バスの入力とゲインレーンの指定を省きます。
 
+デバイスチェーンが空のトラックは、レーンIDの代わりに `-` を指定し、`--native-sample-rate` に元のWAVのサンプルレートを渡します。リサンプリングせず、保存済みのクリップ音量・フェード・ミキサー経路を反映します。この例では、デバイスのないトラックの直接出力とセンドに、保存済みゲインデバイスを使う別のトラックを合わせます。 [デバイスなしトラックのサンプル](../examples/sdk/portable-gain-master-native-track.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -1,4 +1,6 @@
 {
+  "デバイスのないトラックをミックスに加える": "Include a device-free track in the mix",
+  "デバイスチェーンが空のトラックを選んで、保存済みのクリップ音量、フェード、フェーダー、ルーティングを反映する。元のWAVと同じサンプルレートで、デバイス付きトラックと合わせて試聴できる。": "The preview uses the track’s saved clip levels, fades, fader and routing. It can mix with tracks that have devices at the source WAV rate.",
   "マスターでトラックの直接出力とバス出力を合わせる": "Combine track and Bus outputs at the master",
   "マスターへの保存済み直接出力を選び、トラックのフェーダー後の信号をバス出力と合算できる。合算した信号にマスターデバイスとフェーダーを適用する。": "Select the saved direct route to the master and mix the track’s post-fader signal with Bus outputs. The combined signal passes through the master device and fader.",
   "マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。": "Sum the signals reaching the master, apply the saved Portable DSP gain device, then apply master fader, stereo balance and mute.",

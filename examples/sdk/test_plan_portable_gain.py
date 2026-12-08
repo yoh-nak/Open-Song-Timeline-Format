@@ -31,7 +31,7 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
                  automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
                  direct_bus=False, automate_master=False, nested_bus=False, second_master_bus=False,
-                 return_to_cue=False, master_device=False):
+                 return_to_cue=False, master_device=False, native_secondary=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -244,6 +244,11 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                                              "gainDb": -12.041199826559248, "pan": 0, "mute": False})
         secondary["sends"].append({"id": "parallel-send", "targetChannelId": "parallel-bus", "gainDb": 0,
                                    "preFader": True, "enabled": True})
+    if native_secondary:
+        manifest.update(projectId="portable-gain-master-native-track", title="Mix a device-free Audio Track with a processed Bus")
+        secondary.update(deviceIds=[], gainDb=-6.020599913279624, pan=0.25)
+        production["devices"] = [device for device in production["devices"] if device["id"] != "secondary-gain"]
+        production["automation"] = [lane for lane in production["automation"] if lane["id"] != "secondary-envelope"]
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -264,7 +269,7 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                             "maximum": 1, "scale": "linear", "quantization": "continuous"}],
         }],
     }
-    if multi_source:
+    if multi_source and not native_secondary:
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "secondary-stage", "name": "Secondary track gain"})
     if bus_device:
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "cue-stage", "name": "Bus gain"})
@@ -1199,6 +1204,47 @@ def check_multi_source_bus(library, directory, lane):
         assert failure.returncode and message in failure.stderr and not rejected.exists(), failure
     assert master_device.read_bytes() == original
     print("A direct track matched 4275 master frames with and without its Bus sends, and incorrect or duplicate routes were rejected.")
+
+    native_project = HERE / "portable-gain-master-native-track.ostfp"
+    original = native_project.read_bytes()
+    assert original == make_fixture(**fixture_settings, second_master_bus=True, return_to_cue=True,
+                                    master_device=True, native_secondary=True)
+    native_base = [native_project if argument == master_device else argument for argument in base]
+    native_args = ["--native-sample-rate", "48000"]
+    lead = [*local_routes, *parent_options, "--master-output", "--master-gain-lane", "master-envelope"]
+    lead_wav, native_wav, native_mix = (directory / name for name in ("native-lead.wav", "native-only.wav", "native-mix.wav"))
+    subprocess.check_output([*native_base, *lead, "--output-wav", lead_wav], timeout=40)
+    report = json.loads(subprocess.check_output([*native_base, *native_args, "-", "--audio-track-id", "other-track",
+                                                 "--post-fader", "--output-wav", native_wav], timeout=40))
+    assert report["nativePlan"] == {"sampleRateHz": 48000, "channels": 2, "frames": 4275} and "gainPlan" not in report
+    report = json.loads(subprocess.check_output([*native_base, *lead, *native_args, "--master-track-source", "other-track", "-",
+                                                 "--master-bus-source", "parallel-bus", "other-track", "-",
+                                                 "--output-wav", native_mix], timeout=40))
+    assert "nativePlan" in report["directSources"][0] and len(report["buses"]) == 2
+    lead_pcm, native_pcm, mix_pcm = (pcm(path, 4275) for path in (lead_wav, native_wav, native_mix))
+    for frame in range(54, 4329):
+        tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+        progress = float(min(1, max(0, (tick - 2) / 4)))
+        master_gain = (0 if 5 <= tick < 99 else 2 ** (progress - 1)) * (0.75 if tick < 3 else 0.25 if tick < 99 else 0.625)
+        pan = 0.5 - progress
+        source = None
+        if frame < 429:
+            source = frame - 54 + (Fraction(3, 7) if frame < 428 else 0)
+        elif frame >= 3986:
+            source = frame - 3986 + Fraction(2, 7)
+        samples = (0, 0) if source is None else (128 * (4096 + 7 * source), 128 * (-8192 + 14 * source))
+        i = 2 * (frame - 54)
+        for j, (sample, track_pan, master_pan) in enumerate(zip(samples, (0.75, 1), (1 - max(0, pan), 1 + min(0, pan))), i):
+            direct = sample * 0.5 * track_pan
+            assert abs(native_pcm[j] - direct) <= 0.5, frame
+            assert abs(mix_pcm[j] - lead_pcm[j] - (direct + sample * 0.25) * master_gain * master_pan) <= 1.5, frame
+    for route, rate, error in (("recording-track", "48000", b"empty device chain"),
+                               ("other-track", "44100", b"source sample rate")):
+        result = subprocess.run([*native_base, "--native-sample-rate", rate, "-", "--audio-track-id", route,
+                                 "--output-wav", rejected], capture_output=True, timeout=40)
+        assert result.returncode and error in result.stderr and not rejected.exists(), result
+    assert native_project.read_bytes() == original
+    print("A device-free track matched 4275 frames on both its fader and its mixed master routes.")
 
 
 def check(library, inspector):

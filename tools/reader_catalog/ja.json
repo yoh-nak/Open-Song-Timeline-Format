@@ -1,4 +1,8 @@
 {
+  "Device-free track example": "デバイスなしトラックのサンプル",
+  "Select a device-free mono or stereo Audio Track with": "モノまたはステレオのデバイスなしトラックは",
+  "for the source WAV rate. The preview preserves saved clip and mixer controls and can mix native and processed tracks on the same frame grid.": "に元のWAVのサンプルレートを指定する。保存済みのクリップとミキサーの設定を保ち、デバイス付きトラックと同じフレーム位置で合算できる。",
+  "in place of a gain lane and supply": "をゲインレーンの代わりに使い、",
   "Master routing example": "マスターのルーティング例",
   "to include the saved post-fader direct output of an Audio Track to the master. It can be heard on its own or alongside selected Bus routes from the same or different tracks.": "で、マスターへの保存済み直接出力をフェーダー後から取り出せる。単独でも、同じトラックや別のトラックのバス経路と一緒でも試聴できる。",
   "Master device example": "マスターデバイスのサンプル",

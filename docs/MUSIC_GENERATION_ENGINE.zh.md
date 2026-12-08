@@ -648,6 +648,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-devi
 
 在该示例中添加 `--master-track-source other-track secondary-envelope`，即可在总线发送之外加入轨道保存的主控直连输出。直连信号包含轨道推子、立体声平衡和静音设置。若只试听直连，请保留轨道选项并省略总线输入和增益选项。
 
+若轨道的设备链为空，请用 `-` 代替增益轨道 ID，并用 `--native-sample-rate` 指定原始 WAV 的采样率。试听会应用已保存的片段电平、淡化和混音路由，不做重采样。示例将无设备轨道的直连和发送信号与另一条使用已保存增益设备的轨道混合。 [无设备轨道示例](../examples/sdk/portable-gain-master-native-track.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

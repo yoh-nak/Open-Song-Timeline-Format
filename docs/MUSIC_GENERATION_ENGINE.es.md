@@ -648,6 +648,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-devi
 
 Añade `--master-track-source other-track secondary-envelope` a ese ejemplo para incluir la salida guardada directa al máster junto con los envíos de la pista. La salida directa incluye el fader, balance y silencio de la pista. Para escuchar solo esa salida, conserva la opción de pista y omite las opciones de fuentes y ganancia de bus.
 
+Para una pista con la cadena de dispositivos vacía, usa `-` en lugar del ID de automatización y especifica la frecuencia del WAV con `--native-sample-rate`. Se conservan los niveles de clip, fundidos y rutas del mezclador sin remuestrear. El ejemplo combina la salida directa y el envío de esa pista con otra que usa su dispositivo de ganancia guardado. [Ejemplo de pista sin dispositivos](../examples/sdk/portable-gain-master-native-track.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

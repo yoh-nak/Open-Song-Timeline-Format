@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2572
+[Todos los registros](PROGRESS.md) · 2501–2573
+
+<a id="デバイスのないトラックをミックスに加える"></a>
+## Incluir una pista sin dispositivos en la mezcla
+
+La escucha aplica los niveles de clip guardados, los fundidos, el fader y las rutas. Puede combinarse con pistas que usan dispositivos a la frecuencia del WAV original. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="マスターでトラックの直接出力とバス出力を合わせる"></a>
 ## Sumar las salidas de pista y de bus en el máster

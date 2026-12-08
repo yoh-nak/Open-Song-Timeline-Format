@@ -1,4 +1,14 @@
 {
+  "savedPortableGainDeviceFreeTracks": {
+    "status": "device-free-and-processed-audio-track-mix-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "109e2499c78de96ea6b47e615e7ff55e39d0bb30",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-master-native-track.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows reference compared 4275 stereo PCM24 frames for a device-free track after its fader and for its direct output and Send mixed with a separate processed track at the master. The independent calculation used unprocessed WAV samples and saved gain and pan. A nonempty chain and a mismatched WAV rate produced no output. The candidate package validator reported zero diagnostics, the guide command rendered, and localized reader link checks passed.",
+    "priorCI": "Run 47992683861 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Device-free tracks use the native source rate and share the selected mix frame grid. Formal release held.",
+    "next": "Enable a device-free mix to run without a Portable DSP shared library when every selected path has an empty device chain, and test a Production-only project."
+  },
   "savedPortableGainMasterDirectTracks": {
     "status": "selected-direct-audio-tracks-at-master-verified-on-windows",
     "branch": "develop",

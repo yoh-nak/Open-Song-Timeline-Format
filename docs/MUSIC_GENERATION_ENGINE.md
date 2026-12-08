@@ -671,6 +671,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-devi
 
 Add `--master-track-source other-track secondary-envelope` to that example to include the track’s saved direct output to the master alongside its Bus Sends. The direct signal includes the track’s fader, stereo balance and mute. To audition only the direct route, keep the track option and omit the Bus source and Bus gain options.
 
+For a track with an empty device chain, use `-` in place of the lane ID and supply `--native-sample-rate` for its WAV rate. The preview uses saved clip levels, fades and mixer routes at that rate without resampling. This example combines the device-free track’s direct output and Send with a separate track that still uses its saved gain device. [Device-free track example](../examples/sdk/portable-gain-master-native-track.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time
