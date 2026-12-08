@@ -253,11 +253,17 @@ async def check_inventory(call, catalogs, *, restricted=False):
     }
     tracks = {track["trackId"]: track for track in inventory["tracks"]}
     assert tracks.keys() == ({"vocal", "sum", "main"} if restricted else {"vocal", "bass", "room", "sum", "main"})
+    assert tracks["vocal"]["trackRole"] == {"id": "vocal", "source": "user"}
+    assert tracks["vocal"]["ports"] == [{"portId": "main-out", "direction": "output", "media": "audio", "channelCount": 1}]
     devices = {plugin["instanceId"]: plugin["catalog"] for track in tracks.values() for plugin in track["plugins"]}
     assert devices == catalogs
-    edges = {row["connectionId"] for row in inventory["routingGraph"]["connections"]}
-    assert edges == ({"vocal-sum", "sum-main"} if restricted else
+    edges = {row["connectionId"]: row for row in inventory["routingGraph"]["connections"]}
+    assert edges.keys() == ({"vocal-sum", "sum-main"} if restricted else
                      {"vocal-sum", "bass-sum", "vocal-room", "room-sum", "sum-main"})
+    assert edges["vocal-sum"]["sourcePortId"] == "main-out"
+    if not restricted:
+        assert edges["vocal-room"]["destinationPortId"] == "send-in"
+        assert tracks["bass"]["trackRole"] == {"id": "bass", "source": "score"}
 
 
 async def check_revoked_writes(call):

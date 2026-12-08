@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlにトラックの役割とポートを追加
+
+宣言済みの役割と情報源、トラックの入出力ポート、経路が使うポートを一覧に追加した。楽器やトラック名から役割を推定せず、ポートは同じトラック内のIDと入出力方向で照合する。
+
 ## Global Mix Controlの一覧をMCPから読み取る
 
 任意のMCPツールで、パラメーターパイプと同じ応答スキーマと認可済み一覧を取得できるようにした。WindowsのVST3とCLAPで、ApplyとUndoの前後の照合、アクセス範囲外のトラックと経路の除外を確認した。

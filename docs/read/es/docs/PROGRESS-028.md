@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2761
+[Todos los registros](PROGRESS.md) · 2701–2762
+
+<a id="global-mix-controlにトラックの役割とポートを追加"></a>
+## Añadir roles de pista y puertos a Global Mix Control
+
+El inventario incluye roles declarados y sus fuentes, puertos de entrada y salida y los puertos usados por cada conexión. El anfitrión aporta los roles. Las referencias se comprueban por pista y dirección.
 
 <a id="global-mix-controlの一覧をmcpから読み取る"></a>
 ## Leer el inventario de Global Mix Control a través de MCP

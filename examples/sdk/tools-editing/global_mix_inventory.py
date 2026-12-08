@@ -9,6 +9,7 @@ TRACK_TYPES = {
     "instrument", "midi", "audio", "return", "bus", "submix", "master", "auxiliary", "host-defined",
 }
 CONNECTION_TYPES = {"input", "output", "send", "receive", "sidechain"}
+ROLE_SOURCES = ("user", "host", "score")
 
 
 def _index(rows, key):
@@ -19,6 +20,52 @@ def _index(rows, key):
             raise ValueError(f"Expected a unique nonempty {key}")
         result[identity] = row
     return result
+
+
+def _nonempty(value):
+    return isinstance(value, str) and bool(value)
+
+
+def _track_role(role):
+    if not isinstance(role, dict) or not _nonempty(role.get("id")) or role.get("source") not in ROLE_SOURCES:
+        raise ValueError("Invalid declared track role")
+    return {key: role[key] for key in ("id", "source")}
+
+
+def _track_ports(ports):
+    if not isinstance(ports, list) or any(not isinstance(port, dict) for port in ports):
+        raise ValueError("Invalid track ports")
+    result = {}
+    for port_id, port in _index(ports, "portId").items():
+        direction, media = port.get("direction"), port.get("media")
+        if direction not in ("input", "output") or media not in ("audio", "midi"):
+            raise ValueError("Invalid track port direction or media")
+        row = {"portId": port_id, "direction": direction, "media": media}
+        if "channelCount" in port:
+            count = port["channelCount"]
+            if media != "audio" or type(count) is not int or not 1 <= count <= MAX_SAFE_INTEGER:
+                raise ValueError("Invalid audio port channel count")
+            row["channelCount"] = count
+        result[port_id] = row
+    return result
+
+
+def _route_ports(edge, source_ports, destination_ports):
+    projected = {}
+    media = set()
+    for key, direction, ports in (("sourcePortId", "output", source_ports),
+                                  ("destinationPortId", "input", destination_ports)):
+        if key not in edge:
+            continue
+        port_id = edge[key]
+        port = ports.get(port_id) if _nonempty(port_id) else None
+        if port is None or port["direction"] != direction:
+            raise ValueError("Invalid routing port reference")
+        projected[key] = port_id
+        media.add(port["media"])
+    if len(media) > 1:
+        raise ValueError("Routing ports use different media")
+    return projected
 
 
 def build_global_plugin_inventory(snapshot, *, visible_tracks, visible_instances):
@@ -36,6 +83,7 @@ def build_global_plugin_inventory(snapshot, *, visible_tracks, visible_instances
         raise ValueError("Scope contains an unknown track or instance")
 
     rows = {}
+    ports_by_track = {}
     for track_id, track in tracks.items():
         if track_id not in visible_tracks:
             continue
@@ -43,10 +91,16 @@ def build_global_plugin_inventory(snapshot, *, visible_tracks, visible_instances
             raise ValueError("Invalid track type or name")
         if any(type(track[field]) is not bool for field in ("enabled", "mute", "solo")):
             raise ValueError("Invalid track flags")
-        rows[track_id] = {
+        row = {
             **{field: track[field] for field in ("trackId", "trackType", "name", "enabled", "mute", "solo")},
             "plugins": [],
         }
+        if "trackRole" in track:
+            row["trackRole"] = _track_role(track["trackRole"])
+        if "ports" in track:
+            ports_by_track[track_id] = _track_ports(track["ports"])
+            row["ports"] = list(ports_by_track[track_id].values())
+        rows[track_id] = row
 
     for instance_id, instance in instances.items():
         track_id = instance["trackId"]
@@ -79,7 +133,10 @@ def build_global_plugin_inventory(snapshot, *, visible_tracks, visible_instances
         if source not in tracks or destination not in tracks or edge["kind"] not in CONNECTION_TYPES:
             raise ValueError("Invalid routing connection")
         if source in rows and destination in rows:
-            edges.append({field: edge[field] for field in ("connectionId", "sourceTrackId", "destinationTrackId", "kind")})
+            edges.append({
+                **{field: edge[field] for field in ("connectionId", "sourceTrackId", "destinationTrackId", "kind")},
+                **_route_ports(edge, ports_by_track.get(source, {}), ports_by_track.get(destination, {})),
+            })
 
     return {
         "revision": 1, "projectId": project_id, "projectRevision": revision,

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2761
+[全部记录](PROGRESS.md) · 2701–2762
+
+<a id="global-mix-controlにトラックの役割とポートを追加"></a>
+## 为 Global Mix Control 添加轨道角色和端口
+
+清单中加入已声明的轨道角色及其来源、轨道输入输出端口，以及路由所用的端口。角色由宿主提供。端口引用按所属轨道和方向进行验证。
 
 <a id="global-mix-controlの一覧をmcpから読み取る"></a>
 ## 通过 MCP 读取 Global Mix Control 清单

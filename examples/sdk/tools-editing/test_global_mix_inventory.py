@@ -82,6 +82,46 @@ def wire_request(method, **fields):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_routes_preserve_port_endpoints_and_declared_role_sources(self):
+        snapshot = sample_snapshot()
+        keys = snapshot["tracks"][0]
+        keys["trackRole"] = {"id": "lead", "source": "user", "privateName": "private"}
+        keys["ports"] = [
+            {"portId": "main-out", "direction": "output", "media": "audio", "channelCount": 2},
+            {"portId": "aux-out", "direction": "output", "media": "audio", "channelCount": 1,
+             "driverName": "private"},
+        ]
+        room, band = snapshot["tracks"][2:4]
+        room["ports"] = [{"portId": "effect-in", "direction": "input", "media": "audio"}]
+        band["ports"] = [{"portId": "main-in", "direction": "input", "media": "audio", "channelCount": 2}]
+        main, aux = snapshot["connections"][:2]
+        main.update(sourcePortId="main-out", destinationPortId="main-in")
+        aux.update(sourcePortId="aux-out", destinationPortId="effect-in")
+        snapshot["connections"][-1]["sourcePortId"] = "hidden-out"
+        inventory = view(snapshot)
+        tracks = {track["trackId"]: track for track in inventory["tracks"]}
+        edges = {edge["connectionId"]: edge for edge in inventory["routingGraph"]["connections"]}
+        self.assertEqual(tracks["keys"]["trackRole"], {"id": "lead", "source": "user"})
+        self.assertEqual([port["channelCount"] for port in tracks["keys"]["ports"]], [2, 1])
+        self.assertNotIn("trackRole", tracks["band"])
+        self.assertNotIn("ports", tracks["mix"])
+        self.assertEqual(edges["main"], main)
+        self.assertEqual(edges["aux"], aux)
+        self.assertNotIn("sourcePortId", edges["return"])
+        self.assertNotIn("hidden-out", json.dumps(inventory))
+        self.assertNotIn("private", json.dumps(inventory))
+
+        with self.assertRaisesRegex(ValueError, "routing port reference"):
+            aux["sourcePortId"] = "main-in"
+            view(snapshot)
+        aux["sourcePortId"] = "aux-out"
+        room["ports"][0]["media"] = "midi"
+        with self.assertRaisesRegex(ValueError, "different media"):
+            view(snapshot)
+        room["ports"][0]["channelCount"] = 2
+        with self.assertRaisesRegex(ValueError, "audio port channel count"):
+            view(snapshot)
+
     def test_pipe_client_reads_live_catalogs_before_and_after_edit(self):
         opening_catalog = {"projectId": "song-session", "projectRevision": 1, "instanceId": "keys-eq",
                            "catalogRevision": 1, "parameters": [{"id": "wet", "value": 35, "unit": "percent"}]}

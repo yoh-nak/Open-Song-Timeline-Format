@@ -49,9 +49,32 @@
         "enabled": {"type": "boolean"},
         "mute": {"type": "boolean"},
         "solo": {"type": "boolean"},
+        "trackRole": {
+          "type": "object",
+          "properties": {
+            "id": {"$ref": "#/$defs/id"},
+            "source": {"enum": ["user", "host", "score"]}
+          },
+          "required": ["id", "source"],
+          "additionalProperties": false
+        },
+        "ports": {"type": "array", "items": {"$ref": "#/$defs/port"}},
         "plugins": {"type": "array", "items": {"$ref": "#/$defs/plugin"}}
       },
       "required": ["trackId", "trackType", "name", "enabled", "mute", "solo", "plugins"],
+      "additionalProperties": false
+    },
+    "port": {
+      "type": "object",
+      "properties": {
+        "portId": {"$ref": "#/$defs/id"},
+        "direction": {"enum": ["input", "output"]},
+        "media": {"enum": ["audio", "midi"]},
+        "channelCount": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      },
+      "required": ["portId", "direction", "media"],
+      "if": {"properties": {"media": {"const": "midi"}}},
+      "then": {"not": {"required": ["channelCount"]}},
       "additionalProperties": false
     },
     "plugin": {
@@ -75,6 +98,8 @@
         "connectionId": {"$ref": "#/$defs/id"},
         "sourceTrackId": {"$ref": "#/$defs/id"},
         "destinationTrackId": {"$ref": "#/$defs/id"},
+        "sourcePortId": {"$ref": "#/$defs/id"},
+        "destinationPortId": {"$ref": "#/$defs/id"},
         "kind": {"enum": ["input", "output", "send", "receive", "sidechain"]}
       },
       "required": ["connectionId", "sourceTrackId", "destinationTrackId", "kind"],

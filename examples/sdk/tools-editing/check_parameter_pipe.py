@@ -395,13 +395,22 @@ def native_inventory_layout():
     kinds = {"vocal": "audio", "bass": "instrument", "room": "return", "sum": "bus", "main": "master"}
     routes = (("vocal", "sum", "output"), ("bass", "sum", "output"), ("vocal", "room", "send"),
               ("room", "sum", "output"), ("sum", "main", "output"))
+    tracks = [{"trackId": key, "trackType": kind, "name": key, "enabled": True, "mute": False, "solo": False}
+              for key, kind in kinds.items()]
+    tracks[0].update(trackRole={"id": "vocal", "source": "user"}, ports=[
+        {"portId": "main-out", "direction": "output", "media": "audio", "channelCount": 1},
+    ])
+    tracks[1]["trackRole"] = {"id": "bass", "source": "score"}
+    tracks[2]["ports"] = [{"portId": "send-in", "direction": "input", "media": "audio", "channelCount": 2}]
+    connections = [{"connectionId": f"{source}-{destination}", "sourceTrackId": source,
+                    "destinationTrackId": destination, "kind": kind} for source, destination, kind in routes]
+    connections[0]["sourcePortId"] = "main-out"
+    connections[2].update(sourcePortId="main-out", destinationPortId="send-in")
     return {
-        "tracks": [{"trackId": key, "trackType": kind, "name": key, "enabled": True, "mute": False, "solo": False}
-                   for key, kind in kinds.items()],
+        "tracks": tracks,
         "instances": [{"instanceId": key, "trackId": key, "kind": "effect", "bypass": False, "position": 0}
                       for key in ("vocal", "bass")],
-        "connections": [{"connectionId": f"{source}-{destination}", "sourceTrackId": source,
-                         "destinationTrackId": destination, "kind": kind} for source, destination, kind in routes],
+        "connections": connections,
     }
 
 

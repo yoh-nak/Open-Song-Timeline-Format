@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2761
+[All entries](PROGRESS.md) · 2701–2762
+
+<a id="global-mix-controlにトラックの役割とポートを追加"></a>
+## Add declared track roles and ports to Global Mix Control
+
+The inventory includes declared roles and their sources, track input and output ports and the ports used by each connection. Roles are supplied by the host. Port references are checked against the track and direction.
 
 <a id="global-mix-controlの一覧をmcpから読み取る"></a>
 ## Read Global Mix Control inventory through MCP

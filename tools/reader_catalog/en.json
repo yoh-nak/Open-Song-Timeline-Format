@@ -1,4 +1,6 @@
 {
+  "Global Mix Controlにトラックの役割とポートを追加": "Add declared track roles and ports to Global Mix Control",
+  "宣言済みの役割と情報源、トラックの入出力ポート、経路が使うポートを一覧に追加した。楽器やトラック名から役割を推定せず、ポートは同じトラック内のIDと入出力方向で照合する。": "The inventory includes declared roles and their sources, track input and output ports and the ports used by each connection. Roles are supplied by the host. Port references are checked against the track and direction.",
   "Global Mix Controlの一覧をMCPから読み取る": "Read Global Mix Control inventory through MCP",
   "任意のMCPツールで、パラメーターパイプと同じ応答スキーマと認可済み一覧を取得できるようにした。WindowsのVST3とCLAPで、ApplyとUndoの前後の照合、アクセス範囲外のトラックと経路の除外を確認した。": "The optional MCP tool returns the same schema and authorized inventory as the parameter pipe. Windows VST3 and CLAP tests verified results before and after Apply and Undo and omitted tracks and routes outside the grant.",
   "Global Mix Controlの応答スキーマを実機器で検証": "Verify the Global Mix Control reply schema with live devices",

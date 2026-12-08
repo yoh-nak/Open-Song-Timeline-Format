@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixTrackRolesAndPorts": {
+    "status": "declared-track-roles-and-routing-ports-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "048abd533fa008003c21b73fe482530691adb623",
+    "source": ["examples/sdk/tools-editing/global_mix_inventory.py", "examples/sdk/tools-editing/global-mix-inventory-reply.schema.json", "examples/sdk/tools-editing/test_global_mix_inventory.py", "examples/sdk/tools-editing/check_parameter_pipe.py", "examples/sdk/tools-editing/check_parameter_mcp.py"],
+    "verification": "Six inventory tests and the native Windows VST3/CLAP pipe and MCP replays passed. Source-tagged roles, port directions and channel counts, multiple outputs, backward-compatible omission and scoped edge filtering were exercised. Unknown port references, conflicting media and a MIDI port carrying an audio channel count were refused.",
+    "pending": "The reference host supplies the role and port facts. DAW-native discovery, host-declared vendor and state capabilities, external I/O endpoints, AU inventory and typed client integration remain pending. Formal release held.",
+    "next": "Add host-declared plug-in metadata and state capabilities to the existing scoped inventory contract, then verify them against native adapters that provide those facts."
+  },
   "toolsGlobalMixInventoryMcp": {
     "status": "authorized-mcp-inventory-verified-with-live-vst3-and-clap",
     "branch": "develop",
