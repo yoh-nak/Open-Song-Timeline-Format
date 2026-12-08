@@ -710,11 +710,11 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
     filenames.update((output.name, cli_output.name))
 
     if curve_tool is not None:
-        plan = {"events": [{"frame": 1, "detectorGainDb": gain_db}]}
+        plan = {"events": [{"frame": 1, "detectorGainDb": gain_db}, {"frame": 1, "thresholdDb": -24.082399653118497}]}
         path = directory / "sidechain-curve.json"
         path.write_text(json.dumps(plan), encoding="utf-8")
         # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
-        supplied_plan = {"events": [plan["events"][0] | {"frame": 1.0}]}
+        supplied_plan = {"events": [event | {"frame": 1.0} for event in plan["events"]]}
         arguments = common | {"destination": "sidechain-curve.wav", "blockFrames": 1, "curvePlan": supplied_plan}
         Draft202012Validator(curve_tool["inputSchema"]).validate(arguments)
         result = await call("tools/call", {"name": curve_tool["name"], "arguments": arguments})
@@ -722,12 +722,12 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         Draft202012Validator(curve_tool["outputSchema"]).validate(result["structuredContent"])
         direct = directory / "sidechain-curve-cli.wav"
         expected = await render_cli(command, library, source, direct, *flags, "--curve-plan", path, "--block-frames", "2")
-        assert result["structuredContent"]["audioResult"] == expected and expected["eventCount"] == 1
+        assert result["structuredContent"]["audioResult"] == expected and expected["eventCount"] == 2
         rendered = directory / arguments["destination"]
         encoded = rendered.read_bytes()
         assert encoded == direct.read_bytes()
         with wave.open(str(rendered), "rb") as audio:
-            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 11585, -849)
+            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 5793, -424)
         for overrides, code in (
             ({"sidechain": "../key.wav"}, "invalid_audio_name"),
             ({"sidechain": "C:\\key.wav"}, "invalid_audio_name"),
@@ -736,6 +736,7 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
             ({"curvePlan": {"events": [plan["events"][0] | {"frame": False}]}}, "invalid_request"),
             ({"curvePlan": {"events": [plan["events"][0] | {"detectorGainDb": 25}]}}, "invalid_request"),
             ({"curvePlan": {"events": [{"frame": 1}]}}, "invalid_request"),
+            ({"curvePlan": {"events": [plan["events"][0]] * 2}}, "invalid_input"),
         ):
             reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
                                arguments | {"destination": "sidechain-rejected.wav"} | overrides})
@@ -1763,6 +1764,31 @@ def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
         capture.mkdir()
         for path in directory.iterdir():
             copyfile(path, capture / path.name)
+    events = sparse["events"]
+    split = {"events": [*events[:2], {"frame": 3, "detectorGainDb": events[2]["detectorGainDb"]},
+                        {"frame": 3, "thresholdDb": events[2]["thresholdDb"]}, events[3]]}
+    split_plan = directory / "split-curve.json"
+    split_plan.write_text(json.dumps(split), encoding="utf-8")
+    split_receipt = directory / "split-report.json"
+    split_receipt.write_bytes(subprocess.check_output([
+        *command[:-1], directory, source.name, "split-rendered.wav", *settings, "--sidechain", detector.name,
+        "--detector-gain-db=6.020599913279624", "--curve-plan", split_plan,
+    ], timeout=60))
+    split_report = json.loads(split_receipt.read_bytes())
+    assert split_report["sidechain"]["curvePlan"] == split
+    assert split_report["audioResult"]["eventCount"] == 5
+    assert (directory / "split-rendered.wav").read_bytes() == (directory / output).read_bytes()
+    split_replay = json.loads(subprocess.check_output([
+        sys.executable, "-S", verifier, split_receipt, directory, "--replay-library", library,
+        "--replay-block-frames", "1", "--replay-block-frames", "5",
+    ], timeout=30))
+    assert split_replay["replayedOutput"] == split_report["fileIdentities"]["output"]
+    bad_count = directory / "split-wrong-count.json"
+    split_report["audioResult"]["eventCount"] = 4
+    bad_count.write_text(json.dumps(split_report), encoding="utf-8")
+    refused = subprocess.run([sys.executable, "-S", verifier, "--verify-levels", bad_count, directory],
+                             capture_output=True, timeout=30)
+    assert refused.returncode == 1 and b"eventCount does not match" in refused.stderr
     print("Replayed detector gain changes from the saved sidechain curve.")
 
 

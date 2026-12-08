@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2638
+[All entries](PROGRESS.md) · 2601–2639
+
+<a id="同じフレームの異なるサイドチェイン変更をまとめて適用する"></a>
+## Apply separate sidechain changes together at the same frame
+
+Threshold, ratio and detector gain changes can be specified as separate events at the same frame when each changes a different control. On Windows, events from separate lanes produced the same WAV as a combined event. Duplicate changes to the same control in a frame were rejected. The measurement report retains the input event count.
 
 <a id="省略形式と全項目を明示した曲線のwavを配布試験で照合する"></a>
 ## Compare sparse and explicit automation WAVs in distribution tests

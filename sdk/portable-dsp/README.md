@@ -1079,7 +1079,7 @@ PCM16, packed PCM24 and, with Python 3.12 or later, 24 valid bits in a 32-bit PC
 
 #### Apply a sidechain curve to a WAV
 
-Pass `--curve-plan` with absolute input frame numbers. The initial threshold and ratio come from the command line. At frame 2, the compressor applies the new pair before processing that sample and retains it until the next event. Use a strictly increasing list of frames inside the WAV. The descriptor lists the required C ABI capability, and a successful render reports `eventCount`.
+Pass `--curve-plan` with absolute input frame numbers in ascending order. Separate events may share a frame when they update different controls. For example, `{"frame":2,"thresholdDb":-18}` and `{"frame":2,"detectorGainDb":-6}` are applied together before frame 2. Repeated assignments to the same control in a frame are rejected. The descriptor lists the required C ABI capability. `eventCount` counts the input entries before merging.
 
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}

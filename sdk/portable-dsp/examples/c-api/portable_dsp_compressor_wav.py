@@ -71,14 +71,14 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
             inputs["properties"]["curvePlan"] = {
                 "type": "object", "required": ["events"], "additionalProperties": False,
                 "properties": {"events": {"type": "array", "minItems": 1,
-                    "description": "Order by strictly increasing frame inside the source WAV. Omitted controls retain their current value.",
+                    "description": "Order by nondecreasing frame inside the source WAV. Each control may be set once per frame. Omitted controls retain their current value.",
                     "items": {
                     "type": "object", "required": ["frame"], "minProperties": 2, "additionalProperties": False,
                     "properties": {"frame": {"type": "integer", "minimum": 0}, **_CURVE_CONTROLS},
                 }}},
             }
             result["required"].append("eventCount")
-            result["properties"]["eventCount"] = {"type": "integer", "minimum": 1}
+            result["properties"]["eventCount"] = {"type": "integer", "minimum": 1, "description": "Number of input events before merging a frame."}
     return descriptor
 
 
@@ -101,14 +101,23 @@ def _read_curve_events(plan):
         if type(point["frame"]) is not int:
             raise ValueError("Sidechain curve frames must be integers.")
         frame = native_size(point["frame"])
-        if events and frame <= events[-1].frame_offset:
-            raise ValueError("Sidechain curve frames must be strictly increasing.")
+        if events and frame < events[-1].frame_offset:
+            raise ValueError("Sidechain curve frames must be in nondecreasing order.")
         threshold, ratio = point.get("thresholdDb"), point.get("ratio")
         if "thresholdDb" in point and (type(threshold) not in (int, float) or not -120 <= threshold <= 24):
             raise ValueError("Sidechain curve thresholdDb must be a number between -120 and 24.")
         if "ratio" in point and (type(ratio) not in (int, float) or not 1 <= ratio <= 1000):
             raise ValueError("Sidechain curve ratio must be a number between 1 and 1000.")
         gain = detector_gain_linear(point["detectorGainDb"]) if "detectorGainDb" in point else None
+        if events and frame == events[-1].frame_offset:
+            previous = events.pop()
+            if ((threshold is not None and previous.threshold_db is not None)
+                    or (ratio is not None and previous.ratio is not None)
+                    or (gain is not None and previous.detector_gain is not None)):
+                raise ValueError("A sidechain curve control may only be set once per frame.")
+            threshold = previous.threshold_db if threshold is None else threshold
+            ratio = previous.ratio if ratio is None else ratio
+            gain = previous.detector_gain if gain is None else gain
         events.append(_WavCurveEvent(frame, threshold, ratio, gain))
     return events
 
@@ -202,7 +211,7 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
         result = process_pcm16_or_pcm24_wav_with_sidechain(
             source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames,
         )
-        fields["eventCount"] = len(events)
+        fields["eventCount"] = len(curve_plan["events"])
     elif sidechain is None:
         result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
     else:

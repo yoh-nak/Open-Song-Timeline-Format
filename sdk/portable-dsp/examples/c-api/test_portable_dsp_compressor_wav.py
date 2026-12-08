@@ -216,6 +216,8 @@ class CompressorWavTests(unittest.TestCase):
         event = {"frame": 1, "thresholdDb": -24.082399653118497, "ratio": 4}
         originals = self.source.read_bytes(), key.read_bytes()
         for events in ([], [event, event], [event | {"frame": True}], [event | {"ratio": 0}], [{"frame": 0}],
+                       [event, {"frame": 0, "ratio": 2}],
+                       [{"frame": 1, "detectorGainDb": 0}, {"frame": 1, "detectorGainDb": 0}],
                        [{"frame": 0, "thresholdDb": None}], [{"frame": 0, "ratio": None}],
                        [event | {"detectorGainDb": None}], [event | {"detectorGainDb": True}],
                        [event | {"detectorGainDb": 25}],
@@ -271,12 +273,17 @@ class CompressorWavTests(unittest.TestCase):
             sparse["events"][4],
         ]}
         expected = (11585, -5793, 8192, -4096, 5793, -2896, 2048, -1024, 8192, -4096)
-        for name, plan in (("explicit", explicit), ("sparse", sparse)):
+        lanes = sparse["events"][:4] + [{"frame": 4, "ratio": 2}, {"frame": 4, "detectorGainDb": 0},
+                                         {"frame": 4, "thresholdDb": THRESHOLD}]
+        reversed_lanes = [*lanes[:4], *reversed(lanes[4:])]
+        plans = (("explicit", explicit), ("sparse", sparse), ("lanes", {"events": lanes}),
+                 ("reversed-lanes", {"events": reversed_lanes}))
+        for name, plan in plans:
             for block_frames in (1, 2, 5):
                 self.destination = self.root / f"{name}-{block_frames}.wav"
                 report = process_compressor_wav(library_path, self.source, self.destination, threshold_db=THRESHOLD,
                                                 ratio=2, sidechain=key, curve_plan=plan, block_frames=block_frames)
-                self.assertEqual(report["eventCount"], 5)
+                self.assertEqual(report["eventCount"], len(plan["events"]))
                 self.read_output(self.destination, expected)
 
     def test_sidechain_refuses_different_clock_truncation_and_existing_output(self):

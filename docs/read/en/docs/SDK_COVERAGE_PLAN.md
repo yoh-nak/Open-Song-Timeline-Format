@@ -1054,6 +1054,8 @@ The optional local PCM16 MCP server exposes the installed standalone compressor 
 
 The standalone Portable DSP sidechain WAV tools accept detector gain before linked peak detection. CLI, MCP and saved-measurement replay share the setting. Windows tests cover attenuation, unclipped packed PCM24 detector boost, and replay with threshold and ratio automation.
 
+Standalone WAV sidechain events may share a frame when they change different controls. The WAV adapter merges them before calling the native compressor. It rejects repeated changes to the same control in one frame and preserves the number of input events in the measurement report.
+
 The standalone WAV sidechain curve can change detector gain at an absolute frame alongside threshold and ratio. Old events keep the previous detector gain. Windows checks cover a packed PCM24 stereo detector, gain replacement and hold, and exact CLI, MCP and saved-measurement replay.
 
 Standalone WAV sidechain automation accepts events that update only the controls that change. Each absolute frame requires at least one of threshold, ratio or detector gain. Existing explicit events and sparse events produce identical WAVs when the effective values are the same.

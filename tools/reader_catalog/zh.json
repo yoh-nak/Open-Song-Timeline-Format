@@ -1,4 +1,7 @@
 {
+  "同じフレームの異なるサイドチェイン変更をまとめて適用する": "同时应用同一帧的不同侧链参数变更",
+  "しきい値・圧縮比・検出ゲインの変更は、異なる項目であれば同じフレームに別々のイベントとして指定できる。Windowsで、複数のレーンから分けて渡したイベントと1件にまとめたイベントが同じWAVになることを確認した。同一フレームで同じ項目が重複した場合は拒否し、測定レポートのeventCountには入力の件数を保持する。": "阈值、压缩比和检测增益可以作为同一帧的独立事件，只要更改的参数不同。在 Windows 上，独立自动化轨道传入的事件与合并事件生成相同 WAV。同帧重复更改同一参数会被拒绝，测量报告保留输入事件数量。",
+  "Standalone WAV sidechain events may share a frame when they change different controls. The WAV adapter merges them before calling the native compressor. It rejects repeated changes to the same control in one frame and preserves the number of input events in the measurement report.": "独立 WAV 侧链事件更改不同参数时可以共用帧号。WAV 适配器会在调用原生压缩器前合并这些事件，拒绝同帧重复更改同一参数，并在测量报告中保留输入事件数量。",
   "省略形式と全項目を明示した曲線のWAVを配布試験で照合する": "在分发测试中比较部分参数曲线与完整曲线的 WAV",
   "変更項目だけを書いた曲線と測定レポートを、全項目を明示した例と一緒に保存する。Windowsで両形式のWAVが一致し、別ビルドのライブラリで省略形式も1・5フレームの分割で再現できた。先行するLinuxとWindowsの検出ゲイン曲線の成果物も取得し、計50回の再レンダーで一致した。": "产物同时保存只填写变动参数的曲线、测量报告以及完整参数示例。Windows 上两个 WAV 一致；另行构建的库按一帧和五帧分块也重现了部分参数曲线的输出。此前 Linux 和 Windows 的检测增益曲线产物在 50 次重新渲染中全部一致。",
   "サイドチェイン自動化で変更する項目だけを指定する": "侧链自动化只需指定变动的参数",

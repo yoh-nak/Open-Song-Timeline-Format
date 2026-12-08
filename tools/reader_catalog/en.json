@@ -1,4 +1,6 @@
 {
+  "同じフレームの異なるサイドチェイン変更をまとめて適用する": "Apply separate sidechain changes together at the same frame",
+  "しきい値・圧縮比・検出ゲインの変更は、異なる項目であれば同じフレームに別々のイベントとして指定できる。Windowsで、複数のレーンから分けて渡したイベントと1件にまとめたイベントが同じWAVになることを確認した。同一フレームで同じ項目が重複した場合は拒否し、測定レポートのeventCountには入力の件数を保持する。": "Threshold, ratio and detector gain changes can be specified as separate events at the same frame when each changes a different control. On Windows, events from separate lanes produced the same WAV as a combined event. Duplicate changes to the same control in a frame were rejected. The measurement report retains the input event count.",
   "省略形式と全項目を明示した曲線のWAVを配布試験で照合する": "Compare sparse and explicit automation WAVs in distribution tests",
   "変更項目だけを書いた曲線と測定レポートを、全項目を明示した例と一緒に保存する。Windowsで両形式のWAVが一致し、別ビルドのライブラリで省略形式も1・5フレームの分割で再現できた。先行するLinuxとWindowsの検出ゲイン曲線の成果物も取得し、計50回の再レンダーで一致した。": "The capture keeps the sparse curve and its measurement report alongside the explicit example. Both WAVs matched on Windows, and a separately built library reproduced the sparse form in blocks of one and five frames. The earlier Linux and Windows detector gain curve artifacts also matched in all 50 fresh renders.",
   "サイドチェイン自動化で変更する項目だけを指定する": "Specify only the changed controls in sidechain automation",

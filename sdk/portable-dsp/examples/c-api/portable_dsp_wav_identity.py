@@ -169,8 +169,9 @@ def _verify_curve_plan(sidechain, audio, frames):
         if "eventCount" in audio:
             raise ValueError("A fixed sidechain report must not declare curve events.")
         return
-    events = _read_curve_events(sidechain["curvePlan"])
-    if _comparison_integer(audio, "eventCount", 1) != len(events):
+    plan = sidechain["curvePlan"]
+    events = _read_curve_events(plan)
+    if _comparison_integer(audio, "eventCount", 1) != len(plan["events"]):
         raise ValueError("audioResult eventCount does not match the saved sidechain curve.")
     if events[-1].frame_offset >= frames:
         raise ValueError("A sidechain curve event lies outside the saved WAVs.")

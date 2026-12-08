@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2638
+[Todos los registros](PROGRESS.md) · 2601–2639
+
+<a id="同じフレームの異なるサイドチェイン変更をまとめて適用する"></a>
+## Aplicar juntos los cambios de cadena lateral de una misma trama
+
+Los cambios de umbral, relación y ganancia del detector se pueden especificar como eventos separados en la misma trama si afectan controles diferentes. En Windows, los eventos de carriles separados produjeron el mismo WAV que un evento combinado. Los cambios repetidos al mismo control en una trama se rechazaron. El informe conserva el número de eventos de entrada.
 
 <a id="省略形式と全項目を明示した曲線のwavを配布試験で照合する"></a>
 ## Comparar los WAV de curvas parciales y explícitas en la distribución

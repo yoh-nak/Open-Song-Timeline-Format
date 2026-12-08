@@ -1132,7 +1132,7 @@ Las entradas pueden combinar PCM16, PCM24 empaquetado y, desde Python 3.12, PCM 
 
 #### Aplicar una curva de cadena lateral a un WAV
 
-Pasa `--curve-plan` con números de fotograma absolutos del WAV de entrada. El umbral y la relación iniciales se toman de la línea de comandos. En el fotograma 2, el compresor aplica el nuevo par antes de procesar esa muestra y lo mantiene hasta el siguiente evento. Ordena los fotogramas de forma estrictamente creciente dentro del WAV. El descriptor indica la capacidad C ABI necesaria y el resultado incluye `eventCount`.
+Pasa `--curve-plan` con números de trama absolutos en orden ascendente. Distintos eventos pueden compartir una trama si actualizan controles diferentes. Por ejemplo, `{"frame":2,"thresholdDb":-18}` y `{"frame":2,"detectorGainDb":-6}` se aplican juntos antes de la trama 2. Se rechazan asignaciones repetidas al mismo control dentro de una trama. El descriptor indica la capacidad C ABI necesaria. `eventCount` cuenta las entradas antes de agruparlas.
 
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}

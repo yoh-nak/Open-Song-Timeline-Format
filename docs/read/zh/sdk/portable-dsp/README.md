@@ -1132,7 +1132,7 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 #### 将侧链曲线应用于 WAV
 
-通过 `--curve-plan` 指定从输入 WAV 起点计算的绝对帧号。初始阈值和压缩比由命令行参数指定。处理第 2 帧之前，压缩器切换到新的设置并保持到下一个事件。帧号须在 WAV 范围内严格递增。描述符列出所需的 C ABI 功能，成功渲染的结果包含 `eventCount`。
+通过 `--curve-plan` 按升序指定相对输入 WAV 起点的绝对帧号。不同事件可以共用帧号，只要它们更新的参数不同。例如 `{"frame":2,"thresholdDb":-18}` 和 `{"frame":2,"detectorGainDb":-6}` 会在处理帧 2 前一并应用。同一帧内重复设置同一参数会被拒绝。描述符列出所需的 C ABI 功能，`eventCount` 按合并前的输入条目计数。
 
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}

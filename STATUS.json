@@ -1,4 +1,14 @@
 {
+  "portableDspCoincidentCurveControls": {
+    "status": "same-frame-distinct-controls-merged-in-standalone-wav-automation",
+    "branch": "develop",
+    "baseCommit": "a2e36b1e48f1a3f6b39fbbdc8e0bf8f134b124ad",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "The Windows WAV tests matched separately supplied controls and one explicit event, including reversed same-frame lane order, at block lengths 1, 2 and 5. Duplicate controls and decreasing frames were rejected. Real MCP stdio and CLI matched a same-frame gain and threshold update with two input events. The native C ABI continues to receive at most one event per frame.",
+    "replayVerification": "Replayed an unchanged five-entry report in one- and five-frame blocks, and rejected its eventCount after replacing the input count with the distinct-frame count. All 27 renders from the previous local capture still matched. The complete Windows WAV/MCP suite and four-language reader checks passed.",
+    "pending": "Hosted coverage and independent DAW testing remain pending. Formal release held.",
+    "next": "Inspect the hosted grouped-frame WAV/MCP comparison and preserve the original same-frame entries in retained replay evidence. The earlier sparse-capture workflow is run 48061781734."
+  },
   "portableDspSparseDetectorCurveArtifacts": {
     "status": "sparse-and-explicit-detector-curves-replayed-on-windows",
     "branch": "develop",

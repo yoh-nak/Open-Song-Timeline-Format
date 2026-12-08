@@ -1132,7 +1132,7 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 #### WAVにサイドチェインの設定変更を適用する
 
-`--curve-plan` に入力WAVの先頭を基準にしたフレーム番号を指定します。初期のしきい値とレシオはコマンド引数で指定します。この例では、フレーム2を処理する直前に設定が切り替わり、次の変更まで維持されます。フレーム番号はWAVの範囲内で昇順に指定します。必要なC ABI機能は記述子で確認でき、書き出し結果には `eventCount` が含まれます。
+`--curve-plan` には入力WAVの先頭から数えたフレーム番号を昇順に指定します。変更する項目が異なれば、同じフレームのイベントを分けて書けます。たとえば `{"frame":2,"thresholdDb":-18}` と `{"frame":2,"detectorGainDb":-6}` は、フレーム番号2の処理前にまとめて適用されます。同じフレームで同じ項目を複数回指定すると拒否されます。必要なC ABI機能は記述子で確認でき、`eventCount` はまとめる前の入力件数です。
 
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
