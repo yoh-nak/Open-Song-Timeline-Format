@@ -41,7 +41,7 @@ def matches_version(version_range):
     raise ValueError("expected an exact version or a nonempty minInclusive/maxExclusive range")
 
 
-def select_tool(candidates, reference, host, features):
+def select_tool(candidates, reference, host, features, *, preferred_descriptor=None):
     if not isinstance(reference, dict):
         raise ValueError("expected a saved Tool reference object")
     tool_id = reference.get("toolId")
@@ -88,6 +88,11 @@ def select_tool(candidates, reference, host, features):
                 "requiredHostFeature": "edit-transaction"}
     eligible = [candidate for candidate in matching
                 if "edit-transaction" in features and supports(candidate, features)]
+    if preferred_descriptor is not None:
+        preferred = [candidate for candidate in eligible if candidate["descriptor"] == preferred_descriptor]
+        if len(preferred) == 1:
+            return {"status": "selected", "instanceId": instance_id, "candidate": preferred[0]}
+        return {"status": "selection-unavailable", "instanceId": instance_id}
     if not eligible:
         return {"status": "unavailable", "instanceId": instance_id}
 

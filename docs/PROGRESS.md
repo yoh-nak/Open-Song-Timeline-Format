@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Tool候補の競合をホストで明示的に解消
+
+同じTool IDと版の配布物が競合した場合に、ホストのローカル選択で適合する候補を指定できるようにした。保存済みの版条件と参照は保持し、選択した配布物の内容を起動許可と照合してから編集を行う。
+
 ## Toolが未導入または候補が競合する場合は起動を見送る
 
 外部アダプターの発見試験に、候補がない場合と、優先度が同じ互換版が競合する場合を追加した。単体CoreとOSTFPで、診断を区別し、起動やUndoの追加を行わず、保存済み参照とプロジェクトを保持することを確認した。

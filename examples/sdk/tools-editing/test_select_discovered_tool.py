@@ -40,6 +40,24 @@ def install(root, version, *, tool_id=TOOL, offered=None, schemas=(SCHEMA,), tar
 
 
 class SelectionTests(unittest.TestCase):
+    def test_explicit_selection_requires_a_current_compatible_descriptor(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            user = install(root / "user", "1.2.0")
+            shared = install(root / "shared", "1.2.0")
+            incompatible = install(root / "user", "2.0.0")
+            inventory = scan_roots([root / "user", root / "shared"], target=TARGET)["candidates"]
+            saved = reference()
+            original = copy.deepcopy(saved)
+            self.assertEqual(select_tool(inventory, saved, HOST, FEATURES)["status"], "conflict")
+            selected = select_tool(inventory, saved, HOST, FEATURES, preferred_descriptor=str(shared))
+            self.assertEqual(selected["candidate"]["descriptor"], str(shared))
+            self.assertEqual(selected["candidate"]["rootRank"], 1)
+            for candidate in (incompatible, user.with_name("missing.json")):
+                result = select_tool(inventory, saved, HOST, FEATURES, preferred_descriptor=str(candidate))
+                self.assertEqual(result["status"], "selection-unavailable")
+            self.assertEqual(saved, original)
+
     def test_installed_tool_requires_host_edit_transaction(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

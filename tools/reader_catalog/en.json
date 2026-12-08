@@ -1,4 +1,6 @@
 {
+  "Tool候補の競合をホストで明示的に解消": "Resolve conflicting Tool candidates with an explicit host choice",
+  "同じTool IDと版の配布物が競合した場合に、ホストのローカル選択で適合する候補を指定できるようにした。保存済みの版条件と参照は保持し、選択した配布物の内容を起動許可と照合してから編集を行う。": "The host can now choose a compatible candidate when packages with the same Tool ID and version conflict. The saved version constraint and reference are preserved, and the host checks the chosen package against local approval before editing.",
   "Toolが未導入または候補が競合する場合は起動を見送る": "Withhold launch when the Tool is missing or its candidates conflict",
   "外部アダプターの発見試験に、候補がない場合と、優先度が同じ互換版が競合する場合を追加した。単体CoreとOSTFPで、診断を区別し、起動やUndoの追加を行わず、保存済み参照とプロジェクトを保持することを確認した。": "The external adapter discovery test now covers a missing Tool and conflicting compatible builds with equal precedence. For standalone Core and OSTFP, it distinguishes the diagnostics and checks that the project and saved reference are preserved without a launch or new Undo entry.",
   "DAWアダプター側でToolを発見して編集を確定": "Discover a Tool in the DAW adapter and apply an edit",

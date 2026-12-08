@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftExplicitConflictChoice": {
+    "status": "draft-adapter-resolves-tool-conflict-with-explicit-local-choice-on-windows",
+    "branch": "develop",
+    "baseCommit": "8410a19c7abeb3f0837b0bc1918c096b2ff2023f",
+    "source": ["examples/sdk/tools-editing/select_discovered_tool.py", "examples/sdk/tools-editing/host-framed-adapter.py", "examples/sdk/tools-editing/check_draft_startup_adapter.py"],
+    "verification": "Six selector tests and twenty-two adapter cases passed on Windows. In both file formats the Python reference adapter first reported a same-version conflict, then honored the explicit choice of a compatible package in the lower-ranked root with its local approval. Preview, Apply, reopen and Undo passed, and the same reference was retained for offline verification.",
+    "pending": "Hosted runs and user-driven selection in an independent DAW remain pending. Formal release held.",
+    "next": "Verify that changed package bytes after explicit selection require renewed approval before a restart or edit."
+  },
   "toolsDiscoveryDraftAdapterDiscoveryRefusals": {
     "status": "draft-adapter-reports-missing-and-conflicting-tools-on-windows",
     "branch": "develop",

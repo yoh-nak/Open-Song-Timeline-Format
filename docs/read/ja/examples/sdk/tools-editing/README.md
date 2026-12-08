@@ -1273,6 +1273,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 --require-discovery-refusals を追加すると、Toolが見つからない場合と、同じ優先度の互換ビルドが2つある場合を試験します。アダプター自身が検索し、診断は unavailable または conflict を返します。保存済みのインスタンスID、結果、候補数を discoveryResolution に記録します。検証ツールは保存済み参照とプロジェクトが保持され、Toolの起動、出力、Undoの追加がないことを確認します。
 
+--require-discovery-refusals と --require-explicit-choice を指定すると、競合時にホストで確認済み配布物を選ぶ経路を検証できます。ローカルの preferredDescriptor は現在適合する候補を指定します。ホストは起動前にローカル許可を照合します。指定した候補が非互換または見つからない場合は selection-unavailable を返します。プロジェクトは元の保存済みTool参照を保持します。
+
 第三者DAWで検証する場合は、DAW自身の記述子スキャン・起動許可・プロセス起動を行い、実行時に能力を合意できるか確認します。その上でDAW自身のプレビュー・保存・再読込・Undoを使い、DAWのビルド情報とトランザクション記録を報告書と一緒に残します。コマンド試験では報告された選択と書き出し結果を照合します。OS用インストーラーと配布元の本人性は、それぞれ別の検証が必要です。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>

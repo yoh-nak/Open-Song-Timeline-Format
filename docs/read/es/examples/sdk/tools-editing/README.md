@@ -1273,6 +1273,8 @@ Añada --require-discovery para pasar al adaptador raíces de búsqueda ordenada
 
 Añada --require-discovery-refusals para comprobar una herramienta ausente y dos compilaciones compatibles de igual prioridad. Estos casos prueban la búsqueda del propio adaptador. Devuelva unavailable o conflict en el diagnóstico e indique el ID de instancia guardado, el resultado y el número de candidatos en discoveryResolution. El comprobador verifica que la referencia guardada y el proyecto se conservan y que el adaptador no registra inicio, resultados ni entradas de deshacer.
 
+Añada --require-explicit-choice junto con --require-discovery-refusals para resolver un conflicto eligiendo un paquete revisado en el anfitrión. preferredDescriptor es un ajuste local y debe identificar un candidato que siga siendo apto. El anfitrión verifica la autorización local antes de iniciarlo. Un candidato preferido incompatible o ausente devuelve selection-unavailable. El proyecto conserva su referencia guardada original.
+
 Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba comprueba la selección declarada y los resultados exportados. Los instaladores del sistema y la identidad del editor requieren pruebas propias.
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>

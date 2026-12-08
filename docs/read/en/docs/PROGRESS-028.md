@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2723
+[All entries](PROGRESS.md) · 2701–2724
+
+<a id="tool候補の競合をホストで明示的に解消"></a>
+## Resolve conflicting Tool candidates with an explicit host choice
+
+The host can now choose a compatible candidate when packages with the same Tool ID and version conflict. The saved version constraint and reference are preserved, and the host checks the chosen package against local approval before editing.
 
 <a id="toolが未導入または候補が競合する場合は起動を見送る"></a>
 ## Withhold launch when the Tool is missing or its candidates conflict

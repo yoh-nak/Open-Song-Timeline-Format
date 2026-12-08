@@ -30,7 +30,7 @@ DIAGNOSTICS = (
     "approval-required",
     "package-unavailable",
 )
-FIXTURE = b"from pathlib import Path\nimport sys\nPath(sys.argv[1]).touch()\n"
+FIXTURE = b"from pathlib import Path\nimport sys\nPath(sys.argv[-1]).touch()\n"
 OPERATION = "edit-note-velocity"
 APPLY = "preview-apply"
 DISCOVER = "discover-and-apply"
@@ -50,9 +50,10 @@ def source_fingerprints():
 
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
-                 sqlite=False, competitor=None, restart=False):
+                 sqlite=False, competitor=None, restart=False, explicit_choice=False):
     if scenario in DISCOVERY_REFUSALS:
-        return observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained)
+        return observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained,
+                                         sqlite=sqlite, explicit_choice=explicit_choice)
     diagnostic = scenario if scenario in DIAGNOSTICS else None
     accepted = diagnostic is None
     root.mkdir()
@@ -112,11 +113,21 @@ def run_host(command, project, case, output):
     return {key: result[key] for key in fields if key in result}
 
 
-def observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained):
+def observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained, *,
+                              sqlite=False, explicit_choice=False):
     root.mkdir()
     discovery = root / "installed"
     discovery.mkdir()
-    if scenario == "discover-conflict":
+    roots = [discovery]
+    chosen = None
+    if scenario == "discover-conflict" and explicit_choice:
+        for location, payload in (("installed", FIXTURE), ("shared", FRAMED_FIXTURE.read_bytes())):
+            manifest = install(root / location, "1.2.0",
+                               target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            (manifest.parent / "bin" / "tool.py").write_bytes(payload)
+        chosen = str(manifest)
+        roots.append(root / "shared")
+    elif scenario == "discover-conflict":
         for version in ("1.2.0+one", "1.2.0+two"):
             manifest = install(discovery, version, target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
             (manifest.parent / "bin" / "tool.py").write_bytes(FIXTURE)
@@ -124,7 +135,7 @@ def observe_discovery_refusal(command, root, project_name, project_bytes, scenar
     saved = reference()
     selection = fixture_selection(OPERATION, APPLY, False) | {
         "framedTool": {"reference": saved, "interpreter": sys.executable, "fixtureArgs": [str(marker)]},
-        "toolDiscovery": {"roots": [str(discovery)], "target": TARGET},
+        "toolDiscovery": {"roots": [str(path) for path in roots], "target": TARGET},
     }
     case = root / "case.json"
     case_bytes = json_bytes(selection)
@@ -140,7 +151,47 @@ def observe_discovery_refusal(command, root, project_name, project_bytes, scenar
     if retained is not None:
         retain_case(retained, project, output, marker, result)
         (retained / "tool-reference.json").write_bytes(json_bytes(saved))
+    if chosen is not None:
+        observed["afterChoice"] = observe_explicit_choice(
+            command, root / "choice", project, project_bytes, selection, chosen, roots, retained, sqlite=sqlite,
+        )
     return observed
+
+
+def observe_explicit_choice(command, root, project, source, selection, chosen, roots, retained, *, sqlite=False):
+    root.mkdir()
+    previous = selection["framedTool"]
+    candidates = scan_roots(roots, target=TARGET)["candidates"]
+    candidate = next(item for item in candidates if item["descriptor"] == chosen)
+    approval = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
+    marker = root / "tool-started"
+    case_bytes = json_bytes(selection | {
+        "framedTool": previous | {"approval": approval, "fixtureArgs": ["propose", str(marker)]},
+        "toolDiscovery": selection["toolDiscovery"] | {"preferredDescriptor": chosen},
+    })
+    case = root / "case.json"
+    case.write_bytes(case_bytes)
+    output = root / "output"
+    output.mkdir()
+    result = run_host(command, project, case, output)
+    if read_artifact(case) != case_bytes:
+        raise ValueError("explicit selection changed the saved Tool reference")
+    observed = check_explicit_choice(project, source, output, marker, result, sqlite=sqlite)
+    if retained is not None:
+        chosen_output = retained / "choice"
+        retain_case(chosen_output, project, output, marker, result)
+        (chosen_output / "tool-reference.json").write_bytes(json_bytes(previous["reference"]))
+    return observed
+
+
+def check_explicit_choice(project, source, output, marker, result, *, sqlite=False):
+    selection = result.get("discoverySelection")
+    expected = {"toolId": reference()["toolId"], "version": "1.2.0", "rootRank": 1, "candidateCount": 2}
+    if selection != expected:
+        raise ValueError(f"{project.name}: unexpected explicit Tool choice {selection!r}")
+    return check_case(project, source, output, marker, result, APPLY, "adapter", sqlite=sqlite) | {
+        "discoverySelection": selection,
+    }
 
 
 def observe_restart(command, root, project, prior_case, host, conflict, *, sqlite=False, retained=None):
@@ -287,6 +338,14 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
             observed = check_case(directory / f"working.{extension}", original, directory / "output",
                                   directory / "tool-started", result, scenario, host,
                                   sqlite=sqlite and side == "adapter", competitor=competitor)
+            if scenario == "discover-conflict" and report.get("explicitDiscoveryChoice") is True:
+                choice = directory / "choice"
+                if read_artifact(choice / "tool-reference.json") != json_bytes(reference()):
+                    raise ValueError("retained Tool reference after explicit choice differs from the fixture")
+                observed["afterChoice"] = check_explicit_choice(
+                    choice / f"working.{extension}", original, choice / "output", choice / "tool-started",
+                    json.loads(read_artifact(choice / "observation.json")), sqlite=sqlite,
+                )
             if restart and scenario in CONFLICTS:
                 reopened = directory / "restart"
                 saved = read_artifact(directory / "tool-reference.json")
@@ -319,6 +378,7 @@ def main():
     parser.add_argument("--require-restart", action="store_true")
     parser.add_argument("--require-discovery", action="store_true")
     parser.add_argument("--require-discovery-refusals", action="store_true")
+    parser.add_argument("--require-explicit-choice", action="store_true")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
@@ -342,6 +402,8 @@ def main():
             parser.error("the report does not cover discovery by the adapter")
         if args.require_discovery_refusals and report.get("discoveryRefusals") is not True:
             parser.error("the report does not cover unresolved discovery by the adapter")
+        if args.require_explicit_choice and report.get("explicitDiscoveryChoice") is not True:
+            parser.error("the report does not cover an explicit choice after a discovery conflict")
         restart = report.get("restartAfterConflict") is True
         if restart and report.get("conflictCases") is not True:
             parser.error("restart evidence requires conflict cases in the report")
@@ -353,6 +415,8 @@ def main():
         parser.error("--evidence requires --host-adapter and --host-build")
     if args.require_restart and not args.require_conflicts:
         parser.error("--require-restart requires --require-conflicts when generating evidence")
+    if args.require_explicit_choice and not args.require_discovery_refusals:
+        parser.error("--require-explicit-choice requires --require-discovery-refusals")
     projects, competitors = fixture_projects(args.require_conflicts)
     scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery,
                                discovery_refusals=args.require_discovery_refusals)
@@ -379,7 +443,8 @@ def main():
                     retained = args.artifacts / folder_name if args.artifacts else None
                     row[side] = observe_case(command, root / folder_name, project, data, scenario, host, retained,
                                              sqlite=args.require_sqlite_checkpoint and side == "adapter",
-                                             competitor=competitors.get(extension), restart=args.require_restart)
+                                             competitor=competitors.get(extension), restart=args.require_restart,
+                                             explicit_choice=args.require_explicit_choice)
                 results.append(row)
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
               "adapterSha256": sha256(adapter[0].read_bytes()), "cases": results}
@@ -396,6 +461,8 @@ def main():
         report["discoveryCases"] = True
     if args.require_discovery_refusals:
         report["discoveryRefusals"] = True
+    if args.require_explicit_choice:
+        report["explicitDiscoveryChoice"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:

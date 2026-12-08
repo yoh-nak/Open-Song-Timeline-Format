@@ -21,7 +21,8 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
     if discovery is not None:
         roots = [Path(root) for root in discovery["roots"]]
         inventory = scan_roots(roots, target=tuple(discovery["target"]))
-        selected = select_tool(inventory["candidates"], reference, HOST, features)
+        selected = select_tool(inventory["candidates"], reference, HOST, features,
+                               preferred_descriptor=discovery.get("preferredDescriptor"))
         if selected["status"] != "selected":
             observation["discoveryResolution"] = {
                 "instanceId": selected["instanceId"], "status": selected["status"],

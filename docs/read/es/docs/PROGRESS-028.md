@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2723
+[Todos los registros](PROGRESS.md) · 2701–2724
+
+<a id="tool候補の競合をホストで明示的に解消"></a>
+## Resolver candidatos de herramienta en conflicto con una elección explícita del anfitrión
+
+El anfitrión puede elegir un candidato compatible cuando hay paquetes en conflicto con el mismo ID y versión de herramienta. Se conservan la referencia y la restricción de versión guardadas. Antes de editar, el anfitrión coteja el paquete elegido con la autorización local.
 
 <a id="toolが未導入または候補が競合する場合は起動を見送る"></a>
 ## Omitir el inicio cuando falta la herramienta o hay candidatos en conflicto
