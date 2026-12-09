@@ -31,6 +31,8 @@ La vista previa de inserción usa el catálogo del host filtrado por los permiso
 
 La prueba de inserción guardada en Windows cubre la cancelación desde un cliente MCP independiente justo antes y después de guardar tanto la inserción como Undo. Antes de guardar, el proyecto y el paquete conservan su revisión. Después, la conexión original puede recuperar el resultado. La prueba se ejecuta en los modos DELETE y WAL de SQLite.
 
+La prueba de Windows procesa cuatro muestras Float32 en el orden publicado de los efectos. La salida de VST3 alimenta los canales izquierdo y derecho del CLAP insertado. Se comparan las muestras antes de insertar, después de guardar, en un host MCP nuevo y después de Undo. La prueba cubre una cadena de ganancia de mono a estéreo.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.

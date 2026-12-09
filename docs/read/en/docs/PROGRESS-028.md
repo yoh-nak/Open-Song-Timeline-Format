@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2793
+[All entries](PROGRESS.md) · 2701–2794
+
+<a id="エフェクト挿入の前後とundo後のpcmを比較"></a>
+## Compare PCM around effect insertion and Undo
+
+The Windows reference host processed the same four samples through VST3 at 50% gain. After saving the CLAP insertion, it duplicated the VST3 output to both inputs of CLAP at 75% gain and verified that every output sample was 0.375 times the input. Reopening in a fresh MCP host produced the same values. Undo restored the original mono output. Next, inspect dependent data before removing an existing effect. Formal release remains on hold.
 
 <a id="エフェクト挿入とundoを保存前後でキャンセル"></a>
 ## Cancel effect insertion and Undo around the save

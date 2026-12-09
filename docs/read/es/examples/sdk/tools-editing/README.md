@@ -1634,4 +1634,6 @@ Ejecute python examples/sdk/tools-editing/check_native_effect_insert.py --saved 
 
 La prueba --saved también inicia un host MCP separado con los módulos VST3 y CLAP de prueba locales. Compara el formato y el ID del plug-in guardados con las entradas locales aprobadas y restaura del paquete la ganancia 75 de CLAP. La conexión nueva ve el mismo orden y el mismo ID de instancia. La propuesta original, el resultado y Undo pertenecen a la sesión anterior.
 
+La misma prueba envía cuatro muestras Float32 a un VST3 con una ganancia del 50%. Tras la inserción copia la salida mono a ambas entradas de un CLAP con una ganancia del 75%. Una entrada de -0.5 produce -0.25 antes de insertar, -0.1875 por canal tras insertar y reabrir, y -0.25 en mono tras Undo.
+
 Ejecute python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE para probar la cancelación desde un cliente MCP independiente antes y después de guardar la inserción y Undo. Compruebe que el paquete se conserva si se cancela antes de guardar y recupere el resultado original si se cancela después. La prueba usa los modos DELETE y WAL de SQLite.

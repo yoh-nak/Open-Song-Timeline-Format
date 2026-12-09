@@ -16,6 +16,7 @@ from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSessi
 
 
 CLAP_GAIN = "org.ostf.portable-dsp.gain-preview"
+CHAIN_INPUT = [-0.5, 0.375, 0.25, -0.125]
 
 
 def initial_layout():
@@ -39,11 +40,28 @@ def configure_gain(backend, after):
     }
 
 
+def render_reference_chain(chain, backends):
+    """Process a fixture block in the host's published chain order."""
+    block = [CHAIN_INPUT]
+    for device in chain["effects"]:
+        if device["bypass"]:
+            continue
+        native = backends[device["instanceId"]]
+        # The reference VST3 has one channel and the CLAP has two. Duplicate mono before CLAP.
+        if native.format == "clap" and len(block) == 1:
+            block = [block[0], block[0]]
+        block = native.process_pcm(block)
+    return block
+
+
 @contextmanager
-def native_insert_fixture(paths, *, fail_readback, confirm, save=None, before_save=None):
+def native_insert_fixture(paths, *, fail_readback, confirm, save=None, before_save=None, native_devices=None):
     with open_native(paths[:2], clap=False) as vst, ExitStack() as leases:
         layout = initial_layout()
         original = deepcopy(layout)
+        if native_devices is not None:
+            configure_gain(vst, 50)
+            native_devices["vst"] = vst
         vst_state = vst.capture_state()
         discarded = []
         staged = []
@@ -62,10 +80,14 @@ def native_insert_fixture(paths, *, fail_readback, confirm, save=None, before_sa
             if save is not None:
                 configure_gain(backend, 75)
             staged.append(key)
+            if native_devices is not None:
+                native_devices[key] = backend
 
             def discard():
                 lease.close()
                 discarded.append(key)
+                if native_devices is not None:
+                    del native_devices[key]
 
             return StagedEffect(backend, discard)
 
@@ -166,18 +188,32 @@ def check_saved(paths):
                 return saved
 
             original = None
-            with native_insert_fixture(paths, fail_readback=lambda: False, confirm=lambda *_: True, save=seed) as fixture:
+            natives = {}
+            with native_insert_fixture(paths, fail_readback=lambda: False, confirm=lambda *_: True,
+                                       save=seed, native_devices=natives) as fixture:
                 client, _, layout, staged, discarded = fixture
                 request = insertion_request().encode()
+                assert natives["vst"]._send("process-pcm 1 0 0 0") == ["invalid"]
+                assert natives["vst"]._send("process-pcm 2 0 0 0 0 0 0 0 0") == ["invalid"]
+                starting = client.read_effect_chain("vocal", 1)["chain"]
+                mono = [sample * 0.5 for sample in CHAIN_INPUT]
+                assert render_reference_chain(starting, natives) == [mono]
                 faults.fault = "before"
                 assert client.apply_effect_insertion(request, request_id="insert") == {"status": "stale"}
                 assert store.read(project).bytes.identify() == original.identify()
                 assert discarded == staged and len(staged) == 1
+                assert render_reference_chain(client.read_effect_chain("vocal", 1)["chain"], natives) == [mono]
                 faults.fault = "after"
                 result = client.apply_effect_insertion(request, request_id="insert")
                 assert result["status"] == "applied" and result["revision"] == 2, result
                 assert client.apply_effect_insertion(request, request_id="insert") == result
                 key = result["instanceId"]
+                inserted = client.read_effect_chain("vocal", 2)["chain"]
+                stereo = [sample * 0.75 for sample in mono]
+                assert render_reference_chain(inserted, natives) == [stereo, stereo]
+                clap = natives[key]
+                assert clap._send("process-pcm 1 0 0 0 0") == ["invalid"]
+                assert clap.process_pcm([mono, mono[::-1]]) == [stereo, stereo[::-1]]
                 checkpoint = peer.read(project)
                 assert checkpoint.revision == "2"
                 package = inspect_edition_ostfp(checkpoint.bytes.copy_bytes(), LIMITS)
@@ -201,6 +237,7 @@ def check_saved(paths):
                 restored = peer.read(project)
                 assert restored.revision == "3" and restored.bytes.copy_bytes() == original.copy_bytes()
                 assert client.read_effect_chain("vocal", 3)["chain"]["effects"][0]["instanceId"] == layout["instances"][0]["instanceId"]
+                assert render_reference_chain(client.read_effect_chain("vocal", 3)["chain"], natives) == [mono]
                 assert client.read_catalog(key) is None and discarded == staged
                 faults.fault = None
                 assert peer.replace(project, restored.revision, checkpoint.bytes, "peer").revision == "4"
@@ -210,7 +247,7 @@ def check_saved(paths):
                 assert conflict == {"status": "stale"}, conflict
                 assert store.read(project).bytes.identify() == checkpoint.bytes.identify()
                 assert len(staged) == 3 and discarded == staged
-    print("Native effect insert save: state binding, reply recovery, exact ZIP Undo and competing writer verified")
+    print("Native effect insert save: processed PCM, state binding, reply recovery, exact ZIP Undo and competing writer verified")
 
 
 async def serve_reopened_mcp(paths, database):
@@ -258,6 +295,9 @@ async def serve_reopened_mcp(paths, database):
             session, lambda _: True, lambda *_: True, lambda *_: False,
             allows_inventory_track=lambda _: True, allows_effect_insert=lambda *_: True,
         )
+        chain = client.read_effect_chain("vocal", 1)["chain"]
+        processed = [sample * 0.5 * 0.75 for sample in CHAIN_INPUT]
+        assert render_reference_chain(chain, backends) == [processed, processed]
         await serve_parameter_mcp(client)
 
 

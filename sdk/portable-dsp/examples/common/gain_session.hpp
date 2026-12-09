@@ -9,6 +9,7 @@
 #include <iostream>
 #include <limits>
 #include <locale>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -20,6 +21,9 @@ struct Reading {
     std::array<float, 4> right{};
     unsigned channels{1};
 };
+
+using PcmChannels = std::array<std::array<float, 4>, 2>;
+using ProcessPcm = std::function<std::optional<Reading>(const PcmChannels&, unsigned)>;
 
 struct BlockPlan {
     struct Point { unsigned frame; double percent; };
@@ -85,13 +89,35 @@ inline std::string read_seek_state(std::istream& commands, std::int64_t& sample)
     return from_hex(hex);
 }
 
+inline void write_pcm(std::ostream& replies, const Reading& block) {
+    replies << "parameter pcm " << block.channels << ' ' << block.left.size()
+            << std::setprecision(std::numeric_limits<float>::max_digits10);
+    for (const auto sample : block.left) replies << ' ' << sample;
+    if (block.channels == 2) {
+        for (const auto sample : block.right) replies << ' ' << sample;
+    }
+    replies << std::endl;
+}
+
+inline bool read_pcm(std::istream& command, PcmChannels& input, unsigned& channels) {
+    if (!(command >> channels) || channels < 1 || channels > input.size()) return false;
+    for (unsigned index = 0; index < channels; ++index) {
+        for (auto& sample : input[index]) {
+            if (!(command >> sample) || !std::isfinite(sample)) return false;
+        }
+    }
+    std::string extra;
+    return !(command >> extra);
+}
+
 template <class Read, class CanSet, class Set, class Capture, class Restore>
 const char* run(std::istream& commands, std::ostream& replies, unsigned id, std::string_view format,
                 std::string_view plugin_id,
                 Read read, CanSet can_set, Set set, Capture capture, Restore restore, double maximum = 100,
-                const unsigned* value_notices = nullptr, std::function<std::string()> parameter_info = {}) {
+                const unsigned* value_notices = nullptr, std::function<std::string()> parameter_info = {},
+                ProcessPcm process_pcm = {}) {
     replies << "parameter ready " << id << ' ' << format << ' ' << plugin_id << std::endl;
-    char line[128]{};
+    char line[256]{};
     while (commands.getline(line, sizeof(line))) {
         std::istringstream command(line);
         command.imbue(std::locale::classic());
@@ -120,6 +146,14 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
             replies << (!state.empty() && restore(state) ? "parameter restored" : "parameter invalid") << std::endl;
             continue;
         }
+        if (verb == "process-pcm" && process_pcm) {
+            PcmChannels input{};
+            unsigned channels{};
+            const auto output = read_pcm(command, input, channels) ? process_pcm(input, channels) : std::nullopt;
+            if (output) write_pcm(replies, *output);
+            else replies << "parameter invalid" << std::endl;
+            continue;
+        }
         const auto current = read();
         if (!current) return "controller and audio gain differ on read";
         if (verb == "read" && !(command >> extra)) {
@@ -128,13 +162,7 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
             continue;
         }
         if (verb == "render-pcm" && !(command >> extra)) {
-            replies << "parameter pcm " << current->channels << ' ' << current->left.size()
-                    << std::setprecision(std::numeric_limits<float>::max_digits10);
-            for (const auto sample : current->left) replies << ' ' << sample;
-            if (current->channels == 2) {
-                for (const auto sample : current->right) replies << ' ' << sample;
-            }
-            replies << std::endl;
+            write_pcm(replies, *current);
             continue;
         }
         double before{}, after{};

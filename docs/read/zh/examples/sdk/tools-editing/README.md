@@ -1634,4 +1634,6 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 
 --saved 测试还会使用本地 VST3 和 CLAP 测试模块启动独立的 MCP 宿主。它将已保存的格式与插件 ID 对照本地许可清单，并从包中恢复 CLAP 增益 75。新连接可看到相同的效果器顺序和实例 ID。原提案、操作回执与 Undo 属于先前的会话。
 
+同一测试将四个 Float32 采样送入增益为 50% 的 VST3。插入后，将单声道输出复制到增益为 75% 的 CLAP 的两个输入。例如输入为 -0.5 时，插入前为 -0.25，插入后与重新打开后每声道为 -0.1875，Undo 后恢复为单声道 -0.25。
+
 运行 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，即可用独立 MCP 客户端在插入与 Undo 的保存前后测试取消。保存前取消时检查包保持原样，保存后取消时读取原操作回执。测试使用 SQLite 的 DELETE 和 WAL 两种模式。

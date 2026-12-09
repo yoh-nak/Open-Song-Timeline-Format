@@ -129,7 +129,18 @@ class NativeGain:
         return bytes.fromhex(state)
 
     def render_pcm(self):
-        status, channel_count, frame_count, *values = self._send("render-pcm")
+        return self._read_pcm("render-pcm")
+
+    def process_pcm(self, frames_by_channel):
+        channels = 2 if self.format == "clap" else 1
+        require(len(frames_by_channel) == channels and all(len(frames) == 4 for frames in frames_by_channel),
+                "native input must have four samples per channel")
+        samples = [value for frames in frames_by_channel for value in frames]
+        require(all(map(math.isfinite, samples)), "native input contains a non-finite sample")
+        return self._read_pcm(" ".join(["process-pcm", str(channels), *(format(value, ".9g") for value in samples)]))
+
+    def _read_pcm(self, command):
+        status, channel_count, frame_count, *values = self._send(command)
         channels = 2 if self.format == "clap" else 1
         require((status, channel_count, frame_count) == ("pcm", str(channels), "4") and len(values) == channels * 4,
                 "native PCM block has an unexpected layout")

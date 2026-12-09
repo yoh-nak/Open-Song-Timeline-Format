@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## エフェクト挿入の前後とUndo後のPCMを比較
+
+Windowsの参考ホストで、同じ4サンプルをゲイン50%のVST3で処理した。CLAPを挿入して保存した後はVST3の出力を左右に複製してゲイン75%のCLAPへ渡し、各サンプルが入力の0.375倍になることを確認した。新しいMCPホストで再読込しても同じ値になり、Undo後は最初のモノ出力に戻った。次は既存エフェクトの削除前に参照関係を検査する。正式リリースは保留。
+
 ## エフェクト挿入とUndoを保存前後でキャンセル
 
 Windowsで独立したMCPクライアントから、CLAPの挿入とUndoを保存直前・直後にキャンセルした。保存前なら改訂、チェーン、OSTFPを維持し、確定結果は残らなかった。保存後なら元の接続で確定結果を回収でき、再送による二重適用は起きなかった。SQLiteのDELETE・WALで検証した。次は挿入前後とUndo後の実音声を比較する。正式リリースは保留。

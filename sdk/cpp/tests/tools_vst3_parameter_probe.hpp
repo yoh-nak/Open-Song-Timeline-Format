@@ -120,6 +120,13 @@ public:
                 return a * static_cast<Sample32>(gain) == b;
             });
     }
+    bool renderInput(const std::array<Sample32, 4>& input) {
+        const auto previous = input_;
+        input_ = input;
+        const auto result = render(nullptr);
+        input_ = previous;
+        return result == kResultOk;
+    }
     std::array<Sample32, 4> output{};
     void useUnitInput() { input_.fill(1); }
 
@@ -337,7 +344,12 @@ const char* session(IComponent& component, std::istream& commands, std::ostream&
         }
         const auto error = gain_session::run(commands, replies, id, "vst3", pluginId, read, canSet, set, capture,
                                  [&](const std::string& state) { return restore(controller, state); },
-                                 steps == 2 ? 200 : 100, nullptr, readInfo);
+                                 steps == 2 ? 200 : 100, nullptr, readInfo,
+                                 [&](const gain_session::PcmChannels& input, unsigned channels)
+                                     -> std::optional<gain_session::Reading> {
+                                     if (channels != 1 || !block.renderInput(input[0])) return std::nullopt;
+                                     return gain_session::Reading{0, block.output};
+                                 });
         if (metadata && controller.setComponentHandler(nullptr) != kResultOk) return "could not detach title callback";
         return error;
     }, steps);

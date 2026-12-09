@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2793
+[Todos los registros](PROGRESS.md) · 2701–2794
+
+<a id="エフェクト挿入の前後とundo後のpcmを比較"></a>
+## Comparar PCM durante la inserción de un efecto y Undo
+
+El host de referencia de Windows procesó las mismas cuatro muestras con un VST3 al 50% de ganancia. Tras guardar la inserción de CLAP, duplicó la salida de VST3 a ambas entradas del CLAP al 75% y comprobó que cada muestra de salida era 0.375 veces la entrada. Un host MCP nuevo produjo los mismos valores al reabrir. Undo restauró la salida mono original. El siguiente paso consiste en inspeccionar las dependencias antes de eliminar un efecto existente. El lanzamiento formal sigue en pausa.
 
 <a id="エフェクト挿入とundoを保存前後でキャンセル"></a>
 ## Cancelar la inserción de un efecto y Undo antes o después de guardar

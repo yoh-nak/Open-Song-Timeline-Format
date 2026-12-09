@@ -378,8 +378,10 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         }
     }
 
-    const auto process = [&](const clap_input_events_t* events, double expected) -> std::optional<gain_session::Reading> {
-        std::array<float, 4> left{1, -.5f, .25f, 0}, right{-1, .5f, -.25f, 0};
+    const auto process = [&](const clap_input_events_t* events, double expected,
+                             gain_session::PcmChannels samples = {{{1, -.5f, .25f, 0}, {-1, .5f, -.25f, 0}}})
+                             -> std::optional<gain_session::Reading> {
+        auto& [left, right] = samples;
         std::array<float, 4> out_left{}, out_right{};
         float* inputs[]{left.data(), right.data()};
         float* outputs[]{out_left.data(), out_right.data()};
@@ -444,7 +446,14 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
     };
     if (const auto error = gain_session::run(std::cin, std::cout, info.id, "clap", plugin->desc->id,
                                              read, can_set, set, capture, restore, level_choice ? 200 : 100,
-                                             &notices.values, read_info)) {
+                                             &notices.values, read_info,
+                                             [&](const gain_session::PcmChannels& input, unsigned channels)
+                                                 -> std::optional<gain_session::Reading> {
+                                                 double gain{};
+                                                 if (channels != 2 || !params.get_value(plugin, info.id, &gain))
+                                                     return std::nullopt;
+                                                 return process(nullptr, gain, input);
+                                             })) {
         std::fprintf(stderr, "CLAP gain session failed: %s\n", error);
         return false;
     }

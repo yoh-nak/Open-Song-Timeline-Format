@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertAudio": {
+    "status": "saved-effect-insertion-live-and-reopened-pcm-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "503f9b2e50047433de216905b4fae1d5ed25a4ba",
+    "source": ["sdk/portable-dsp/examples/common/gain_session.hpp", "sdk/portable-dsp/examples/clap/host_test.cpp", "sdk/cpp/tests/tools_vst3_parameter_probe.hpp", "examples/sdk/tools-editing/check_native_parameter.py", "examples/sdk/tools-editing/check_native_effect_insert.py"],
+    "verification": "Rebuilt the Windows VST3 and CLAP fixture hosts. The saved insertion replay processed four Float32 samples through a mono VST3 at 50 percent and passed its output to a stereo CLAP at 75 percent with explicit mono duplication. It matched the sample values before insertion, after committed insertion, after fresh MCP host reopen and after exact archive Undo. Incomplete and wrong-width PCM requests were rejected. Native MCP insertion, saved reordering on reopen and insertion cancellation (SQLite DELETE and WAL) passed.",
+    "pending": "PCM forwarding is a bounded reference fixture and does not establish general DAW routing, multitrack effect placement, arbitrary plug-in processing or AU. Existing effect removal and formal release remain open.",
+    "next": "Design and implement a host-scoped preview for removing an existing effect by stable instance ID and exact current chain. Report dependencies that block lossless removal, including device automation and sidechain routes."
+  },
   "toolsGlobalMixEffectInsertCancel": {
     "status": "saved-native-insertion-and-undo-mcp-cancellation-verified-on-windows",
     "branch": "develop",

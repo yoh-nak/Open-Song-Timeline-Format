@@ -1634,4 +1634,6 @@ python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOS
 
 --saved の再現試験は、ローカルのVST3とCLAPの試験モジュールを使って別のMCPホストも起動します。保存した形式とプラグインIDをローカルで許可された項目と照合し、OSTFPからCLAPのゲイン75を復元します。新しい接続から同じエフェクト順とインスタンスIDを確認できます。元の編集案、確定結果、Undoは以前のセッションに属します。
 
+同じ再現試験で、4個のFloat32サンプルをゲイン50%のVST3に通します。挿入後はモノ出力をゲイン75%のCLAPの左右両方へ渡します。入力が-0.5なら、挿入前は-0.25、挿入後と再読込後は左右それぞれ-0.1875、Undo後はモノの-0.25になります。
+
 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行すると、別のMCPクライアントから挿入とUndoの保存前後でキャンセルできます。保存前にキャンセルした場合はパッケージが変わらないことを確認し、保存後の場合は確定結果を回収します。SQLiteのDELETEとWALの両方で再現します。

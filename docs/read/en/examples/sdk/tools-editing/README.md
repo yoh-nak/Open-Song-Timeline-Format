@@ -1561,4 +1561,6 @@ Run python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3
 
 The --saved replay also starts a separate MCP host with the test's local VST3 and CLAP modules. It matches the saved format and plug-in ID to the approved local entries and restores CLAP gain 75 from the archive. The new connection sees the same effect order and instance ID. The original proposal, receipt and Undo belong to the earlier session.
 
+The same replay sends four Float32 samples through VST3 at 50% gain. After insertion it copies the mono output to both inputs of CLAP at 75% gain. For example, input -0.5 produces -0.25 before insertion, -0.1875 per channel after insertion and reopen, and -0.25 in mono after Undo.
+
 Run python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE to exercise cancellation from an independent MCP client around both the insertion and Undo save. Check the unchanged archive after a pre-commit cancellation and recover the original receipt after a post-commit cancellation. The replay uses both SQLite DELETE and WAL modes.

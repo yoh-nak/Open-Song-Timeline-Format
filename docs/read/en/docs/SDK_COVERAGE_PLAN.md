@@ -30,6 +30,8 @@ The insertion preview uses a host-offered catalog filtered by track grants. It m
 
 The Windows saved-insertion replay covers independent MCP cancellation immediately before and after both insertion and Undo commit. Before commit the project and archive stay at their current revision. After commit the originating connection can recover the receipt. The replay runs in SQLite DELETE and WAL modes.
 
+The Windows fixture processes four Float32 samples in the published effect order. The VST3 output becomes the left and right channel input of the inserted CLAP. The replay compares the samples before insertion, after the save, in a fresh MCP host and after Undo. This evidence covers one mono-to-stereo gain chain.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.
