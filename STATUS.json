@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertApply": {
+    "status": "confirmed-native-effect-insertion-and-staged-cleanup-verified",
+    "branch": "develop",
+    "baseCommit": "143287c253077f80fac9357127f4ed6e83e8841a",
+    "source": ["examples/sdk/tools-editing/effect_chain_insert.py", "examples/sdk/tools-editing/effect_chain_reorder.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/check_native_effect_insert.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "Thirty-five focused unit tests passed. The in-process host allocated an ID, rechecked the authorized offer before writing, verified the new backend catalog and published one revision after complete layout readback. It hid the new catalog from an ungranted connection. The Windows fixture opened a native CLAP effect beside a live VST3, and a forced readback mismatch restored the original layout and disposed of the staged CLAP. The native insertion and established MCP and pipe replays passed.",
+    "pending": "Insertion is opt-in on the Python reference host. The wire offers candidate discovery and preview. Insertion Undo, durable insertion, audio processing through the inserted effect, AU, independent DAWs and formal release remain open.",
+    "next": "Keep the successful insertion lease in the host and add single-revision Undo that removes and disposes only the inserted instance. Verify existing effect state and registration of connected Tools across Undo."
+  },
   "toolsGlobalMixEffectInsertPreview": {
     "status": "host-offered-effect-insertion-discovery-and-preview-verified",
     "branch": "develop",

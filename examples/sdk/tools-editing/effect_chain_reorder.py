@@ -68,7 +68,11 @@ def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview
     positions = [slots[key]["position"] for key in preview["before"]]
     for key, position in zip(preview["after"], positions, strict=True):
         slots[key]["position"] = position
+    return apply_effect_layout(capture_layout, replace_layout, original, candidate, before_commit)
 
+
+def apply_effect_layout(capture_layout, replace_layout, original, candidate, before_commit):
+    """Compare and replace the layout, then read it back before publication."""
     def rollback():
         try:
             observed = capture_layout()

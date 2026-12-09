@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 参考ホストでネイティブCLAPを挿入
+
+承認された挿入案に対して、ホストがインスタンスIDを発行し、チェーンを読み戻してから改訂を確定する。Windowsの参考ホストでVST3の後ろにCLAPを挿入した。読み戻しが一致しない場合は元のチェーンに戻し、作成途中のCLAPを破棄した。
+
 ## 挿入候補の取得とエフェクト挿入プレビューを追加
 
 ホストが許可した候補を形式とプラグインIDで指定し、チェーン順とプロジェクト・候補一覧の改訂を照合できる。先頭への挿入と、既存エフェクトの直後への挿入を確認した。実際のインスタンス作成は次の工程になる。

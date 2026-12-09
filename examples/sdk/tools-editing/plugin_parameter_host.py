@@ -4,16 +4,19 @@ from copy import deepcopy
 from dataclasses import dataclass
 from functools import partial
 from hashlib import sha256
+import json
 from math import isfinite
 from threading import RLock
+from uuid import uuid4
 
 from ostf_sdk import (
-    MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
+    MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_parameter_catalog,
+    parse_draft_tool_proposal_request,
     preview_draft_global_mix_batch,
 )
-from effect_chain_insert import preview_effect_insert, public_effect_candidates, read_effect_insert
+from effect_chain_insert import StagedEffect, insert_effect_layout, preview_effect_insert, public_effect_candidates, read_effect_insert
 from effect_chain_reorder import (
-    EffectLayoutGuardRejected, apply_effect_chain_reorder, guarded_layout_replace,
+    EffectLayoutGuardRejected, apply_effect_chain_reorder, apply_effect_layout, guarded_layout_replace,
     preview_effect_chain_reorder, read_effect_chain_reorder,
 )
 from global_mix_inventory import build_global_plugin_inventory
@@ -371,19 +374,24 @@ class ReferencePluginSession:
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
                  capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
-                 replace_effect_layout=None, commit_effect_layout=None, capture_effect_insert_candidates=None):
+                 replace_effect_layout=None, commit_effect_layout=None, capture_effect_insert_candidates=None,
+                 stage_effect_insert=None):
         if replace_effect_layout is not None and commit_effect_layout is not None:
             raise ValueError("Select one effect layout writer")
         if (replace_effect_layout is not None or commit_effect_layout is not None) and (
             capture_inventory_layout is None or commit_global_mix is not None or reconcile_checkpoint is not None
         ):
             raise ValueError("Effect layout replacement requires a live inventory without independent checkpoint writers")
+        if stage_effect_insert is not None and (replace_effect_layout is None or capture_effect_insert_candidates is None):
+            raise ValueError("Effect insertion requires a live layout writer and a host candidate catalog")
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
+        self._allows_parameter = allows_parameter
         self._reconcile_checkpoint = reconcile_checkpoint
         self._capture_inventory_layout = capture_inventory_layout
         self._capture_effect_insert_candidates = capture_effect_insert_candidates
+        self._stage_effect_insert = stage_effect_insert
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
         self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
@@ -396,16 +404,15 @@ class ReferencePluginSession:
         self._sync = None
         self._published_revision = 1
 
-        def route(instance_id, backend):
-            def allows(access, parameter_id):
-                return allows_instance(instance_id) and allows_parameter(instance_id, access, parameter_id)
+        self._instances = {key: self._build_instance(key, backend) for key, backend in backends.items()}
+        self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None, {}, lambda *_: None)}
 
-            return ReferenceParameterHost(project_id, instance_id, backend, allows, project_state=self._state)
+    def _build_instance(self, instance_id, backend):
+        def allows(access, parameter_id):
+            return self._allows_instance(instance_id) and self._allows_parameter(instance_id, access, parameter_id)
 
-        self._instances = {instance_id: (
-            {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
-        ) for instance_id, backend in backends.items()}
-        self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None, {})}
+        host = ReferenceParameterHost(self._project_id, instance_id, backend, allows, project_state=self._state)
+        return {"format": backend.format, "pluginId": backend.plugin_id}, host
 
     def reconcile_saved_checkpoint(self):
         """Reload an external checkpoint on the trusted host control path."""
@@ -503,7 +510,7 @@ class ReferencePluginSession:
                 raise SdkError("SDK.STALE_ARTIFACT", "The saved plug-in session must be reopened.")
             self._clients[client] = (visible, {
                 instance_id: bind(instance_id, host) for instance_id, (_, host) in self._instances.items()
-            }, active, {})
+            }, active, {}, bind)
         return client
 
     def close_client(self, client):
@@ -660,10 +667,11 @@ class ReferencePluginSession:
         track = next(track for track in inventory["tracks"] if track["trackId"] == request["trackId"])
         return preview_effect_chain_reorder(self._effect_chain_view(inventory, track), request)
 
-    def _effect_insert_context(self, track_id, revision, allows_track, allows_insert, caller_scope):
+    def _effect_insert_context(self, track_id, revision, allows_track, allows_insert, caller_scope, *, layout=None):
         if not self.supports_effect_insert_preview or allows_insert is None:
             return {"status": "unsupported"}, None
-        captured = self.read_global_inventory(allows_track, caller_scope=caller_scope, complete_effect_track=track_id)
+        captured = self.read_global_inventory(allows_track, caller_scope=caller_scope, complete_effect_track=track_id,
+                                              layout=layout)
         if captured["status"] != "ok":
             return captured, None
         inventory = captured["inventory"]
@@ -696,11 +704,108 @@ class ReferencePluginSession:
         if request is None:
             return {"status": "invalid-proposal"}
         with self._state.lock:
-            offer, chain = self._effect_insert_context(request["trackId"], request["projectRevision"], allows_track,
-                                                       allows_insert, caller_scope)
-            if chain is None:
-                return offer
-            return preview_effect_insert(chain, offer, request)
+            return self._preview_effect_insert(request, allows_track, allows_insert, caller_scope)
+
+    def _preview_effect_insert(self, request, allows_track, allows_insert, caller_scope, *, layout=None):
+        offer, chain = self._effect_insert_context(request["trackId"], request["projectRevision"], allows_track,
+                                                   allows_insert, caller_scope, layout=layout)
+        return offer if chain is None else preview_effect_insert(chain, offer, request)
+
+    def apply_effect_insertion(self, source, allows_track, allows_insert, *, caller_scope, confirmed=False,
+                               before_write=None):
+        if self._stage_effect_insert is None:
+            return {"status": "unsupported"}
+        request = read_effect_insert(source)
+        if request is None:
+            return {"status": "invalid-proposal"}
+        with self._state.lock:
+            try:
+                layout = deepcopy(self._capture_inventory_layout())
+            except OSError:
+                return {"status": "inventory-unavailable"}
+            preview = self._preview_effect_insert(request, allows_track, allows_insert, caller_scope, layout=layout)
+            if preview["status"] != "checked" or not confirmed:
+                return preview
+            if (blocked := self._mix_transaction_blocked()) is not None:
+                return blocked
+            instance_id = "effect." + uuid4().hex
+            if instance_id in self._instances:
+                return {"status": "factory-unavailable"}
+            grant = self._client(caller_scope)
+            if grant is None or not grant[0](instance_id):
+                return {"status": "denied"}
+            candidate = insert_effect_layout(layout, preview, instance_id)
+            if candidate is None:
+                return {"status": "unsupported"}
+            return self._insert_staged_effect(request, preview, layout, candidate, instance_id,
+                                              allows_track, allows_insert, caller_scope, before_write)
+
+    def _insert_staged_effect(self, request, preview, layout, candidate, instance_id,
+                              allows_track, allows_insert, caller_scope, before_write):
+        def guard():
+            if before_write is not None:
+                before_write()
+            current = self._preview_effect_insert(request, allows_track, allows_insert, caller_scope)
+            if current != preview:
+                raise EffectLayoutGuardRejected(current["status"] if current["status"] != "checked" else "stale")
+            grant = self._client(caller_scope)
+            if grant is None or not grant[0](instance_id):
+                raise EffectLayoutGuardRejected("denied")
+
+        if before_write is not None:
+            before_write()
+        try:
+            staged = self._stage_effect_insert(instance_id, deepcopy(preview))
+        except (OSError, RuntimeError, ValueError):
+            return {"status": "factory-unavailable"}
+        if staged is None:
+            return {"status": "factory-unavailable"}
+        if not isinstance(staged, StagedEffect) or not callable(staged.discard):
+            return self._mix_failed({"status": "rollback-incomplete"})
+        try:
+            result = self._commit_staged_effect(staged.backend, preview["plugin"], layout, candidate, instance_id, guard)
+        except BaseException:
+            try:
+                unchanged = self._capture_inventory_layout() == layout
+            except (OSError, RuntimeError, ValueError):
+                unchanged = False
+            if unchanged:
+                self._discard_staged_effect(staged)
+            else:
+                self._mix_failed({"status": "rollback-incomplete"})
+            raise
+        if result["status"] not in {"applied", "rollback-incomplete"} and not self._discard_staged_effect(staged):
+            return {"status": "rollback-incomplete"}
+        if result["status"] != "applied":
+            return self._mix_failed(result)
+        self.flush_project_sync()
+        return self._with_sync_status(result)
+
+    def _discard_staged_effect(self, staged):
+        try:
+            staged.discard()
+        except (OSError, RuntimeError, ValueError):
+            self._mix_failed({"status": "rollback-incomplete"})
+            return False
+        return True
+
+    def _commit_staged_effect(self, backend, plugin, layout, candidate, instance_id, guard):
+        if (getattr(backend, "format", None), getattr(backend, "plugin_id", None)) != (plugin["format"], plugin["pluginId"]):
+            return {"status": "factory-unavailable"}
+        try:
+            instance = self._build_instance(instance_id, backend)
+            catalog = instance[1]._typed_catalog(lambda *_: True)
+            parse_draft_tool_parameter_catalog(json.dumps(catalog, allow_nan=False).encode())
+        except (OSError, RuntimeError, ValueError, KeyError, AttributeError, TypeError):
+            return {"status": "factory-unavailable"}
+        result = apply_effect_layout(self._capture_inventory_layout, self._replace_effect_layout, layout, candidate, guard)
+        if result["status"] != "applied":
+            return result
+        self._instances[instance_id] = instance
+        for entry in self._clients.values():
+            entry[1][instance_id] = entry[4](instance_id, instance[1])
+        self._state.revision += 1
+        return {"status": "applied", "revision": self._state.revision, "instanceId": instance_id}
 
     def read_effect_chain_receipt(self, request_id, allows_track, allows_reorder, *, caller_scope, identity=None):
         if self._replace_effect_layout is None or allows_reorder is None:
@@ -1031,7 +1136,7 @@ class ReferencePluginSession:
             entry = self._client(caller_scope)
             if entry is None or caller_scope is None:
                 return {"status": "closed"}
-            visible, scopes, _, previous = entry
+            visible, scopes, _, previous, _ = entry
             current = {}
             updated = []
             for instance_id, scope in scopes.items():
@@ -1196,6 +1301,15 @@ class ReferenceParameterClient:
     def preview_effect_insertion(self, source):
         return self._session.preview_effect_insertion(source, self._allows_inventory_track, self._allows_effect_insert,
                                                       caller_scope=self._scope)
+
+    def apply_effect_insertion(self, source, *, before_write=None):
+        args = (source, self._allows_inventory_track, self._allows_effect_insert)
+        preview = self._session.apply_effect_insertion(*args, caller_scope=self._scope)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("insert-effect", preview["trackId"], preview) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.apply_effect_insertion(*args, caller_scope=self._scope, confirmed=True, before_write=before_write)
 
     @property
     def supports_global_mix_transactions(self):

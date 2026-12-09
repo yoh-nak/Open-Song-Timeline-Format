@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2787
+[Todos los registros](PROGRESS.md) · 2701–2788
+
+<a id="参考ホストでネイティブclapを挿入"></a>
+## Insertar un efecto CLAP nativo en el host de referencia
+
+El host asignó un ID de instancia a la propuesta aprobada y publicó la revisión tras leer la cadena resultante. En Windows insertó CLAP después de VST3. Ante una discrepancia restauró la cadena original y descartó el CLAP preparado.
 
 <a id="挿入候補の取得とエフェクト挿入プレビューを追加"></a>
 ## Añadir descubrimiento y previsualización de inserción de efectos

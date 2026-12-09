@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdk" / "python" / "src"))
 
 from global_mix_inventory import build_global_plugin_inventory
+from effect_chain_insert import StagedEffect
 from immediate_parameter_replay import make_typed_request
 from ostf_sdk import ByteSequence
 from parameter_pipe import (
@@ -66,7 +67,7 @@ def view(snapshot):
 
 
 def reference_session(*, capture=True, layout=None, replace_effect_layout=None, commit_effect_layout=None,
-                      capture_effect_insert_candidates=None):
+                      capture_effect_insert_candidates=None, stage_effect_insert=None):
     layout = sample_snapshot() if layout is None else layout
     backends = {}
     for row in layout["instances"]:
@@ -76,7 +77,8 @@ def reference_session(*, capture=True, layout=None, replace_effect_layout=None, 
     return ReferencePluginSession("song-session", backends, lambda _: True, lambda *_: True,
                                   capture_inventory_layout=(lambda: layout) if capture else None,
                                   replace_effect_layout=replace_effect_layout, commit_effect_layout=commit_effect_layout,
-                                  capture_effect_insert_candidates=capture_effect_insert_candidates)
+                                  capture_effect_insert_candidates=capture_effect_insert_candidates,
+                                  stage_effect_insert=stage_effect_insert)
 
 
 def reference_client(session, *, enabled=True):
@@ -128,6 +130,81 @@ def insert_fixture_request(**overrides):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_insert_registers_an_instance_and_publishes_after_readback(self):
+        layout, _ = reorder_fixture()
+        discarded = []
+
+        def replace(expected, candidate):
+            self.assertEqual(layout, expected)
+            layout.update(candidate)
+            return True
+
+        def stage(key, preview):
+            self.assertEqual(preview["plugin"]["pluginId"], "fixture.echo")
+            backend = SimulatedReverb()
+            backend.format, backend.plugin_id = "clap", "fixture.echo"
+            return StagedEffect(backend, lambda: discarded.append(key))
+
+        session = reference_session(layout=layout, replace_effect_layout=replace,
+                                    capture_effect_insert_candidates=insert_fixture_offer, stage_effect_insert=stage)
+        client = reorder_client(session, allows_insert=lambda *_: True)
+        observer = ReferenceParameterClient(session, lambda key: not key.startswith("effect."), lambda *_: True,
+                                            lambda *_: True, allows_inventory_track=lambda _: True)
+        sync = session.enable_project_sync(lambda: {"all": ByteSequence.capture(json.dumps(layout).encode(), 65536)})
+        result = client.apply_effect_insertion(insert_fixture_request().encode())
+        self.assertEqual(result["status"], "applied")
+        key = result["instanceId"]
+        self.assertTrue(key.startswith("effect."))
+        self.assertEqual(sync.project_revision, 2)
+        self.assertEqual([row["instanceId"] for row in client.read_effect_chain("keys", 2)["chain"]["effects"]],
+                         ["bus-eq", key, "keys-eq"])
+        self.assertEqual(client.read_catalog(key)["plugin"], {"format": "clap", "pluginId": "fixture.echo"})
+        self.assertIsNone(observer.read_catalog(key))
+        self.assertNotIn(key, {row["instanceId"] for row in observer.list_instances()})
+        self.assertEqual(client.apply_effect_insertion(insert_fixture_request().encode()), {"status": "stale"})
+        self.assertEqual(discarded, [])
+        client.close()
+        observer.close()
+
+    def test_failed_or_revoked_insertion_discards_staged_backend(self):
+        for mode in ("readback", "grant", "factory"):
+            with self.subTest(mode=mode):
+                layout, _ = reorder_fixture()
+                original = deepcopy(layout)
+                allowed = True
+                discarded = []
+                writes = []
+
+                def replace(expected, candidate):
+                    self.assertEqual(layout, expected)
+                    layout.update(candidate)
+                    writes.append(True)
+                    if len(writes) == 1:
+                        layout["instances"][-1]["bypass"] = True
+                    return True
+
+                def stage(key, _preview):
+                    nonlocal allowed
+                    if mode == "grant":
+                        allowed = False
+                    backend = SimulatedReverb()
+                    backend.format, backend.plugin_id = "clap", "wrong" if mode == "factory" else "fixture.echo"
+                    return StagedEffect(backend, lambda: discarded.append(key))
+
+                session = reference_session(layout=layout, replace_effect_layout=replace,
+                                            capture_effect_insert_candidates=insert_fixture_offer,
+                                            stage_effect_insert=stage)
+                client = reorder_client(session, allows_insert=lambda *_: allowed)
+                result = client.apply_effect_insertion(insert_fixture_request().encode())
+                expected = {"readback": "rolled-back", "grant": "unavailable", "factory": "factory-unavailable"}
+                self.assertEqual(result["status"], expected[mode])
+                self.assertEqual(len(discarded), 1)
+                self.assertEqual(len(writes), 2 if mode == "readback" else 0)
+                self.assertEqual(layout, original)
+                self.assertEqual(session.catalog("keys-eq")["projectRevision"], 1)
+                self.assertIsNone(client.read_catalog(discarded[0]))
+                client.close()
+
     def test_effect_insert_preview_binds_offered_identity_chain_and_revision(self):
         layout, _ = reorder_fixture()
         offer = insert_fixture_offer("keys")

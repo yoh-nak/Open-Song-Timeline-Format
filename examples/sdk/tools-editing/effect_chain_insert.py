@@ -1,12 +1,22 @@
 """Validate offered effect factories and prepare a revision-bound insertion."""
 
-from ostf_sdk import parse_draft_tool_proposal_request
+from collections.abc import Callable
+from copy import deepcopy
+from dataclasses import dataclass
+
+from ostf_sdk import MAX_SAFE_INTEGER, parse_draft_tool_proposal_request
 from ostf_sdk._tool_global_inventory import _integer
 
 
 EFFECT_INSERT_OPERATION = "insert-effect"
 EFFECT_INSERT_TARGET = "effect-chain"
 FORMATS = {"vst3", "clap", "au", "portable-dsp"}
+
+
+@dataclass(frozen=True)
+class StagedEffect:
+    backend: object
+    discard: Callable[[], None]
 
 
 def _text(value):
@@ -70,3 +80,26 @@ def preview_effect_insert(chain, offer, request):
     return {"status": "checked", "trackId": chain["trackId"], "projectRevision": chain["projectRevision"],
             "catalogRevision": offer["catalogRevision"], "plugin": plugin, "afterInstanceId": anchor,
             "effectIndex": 0 if anchor is None else current.index(anchor) + 1}
+
+
+def insert_effect_layout(original, preview, instance_id):
+    """Place a host-issued instance at an effect index without reordering other slots."""
+    candidate = deepcopy(original)
+    track_id = preview["trackId"]
+    track = [row for row in candidate["instances"] if row["trackId"] == track_id]
+    effects = sorted(row["position"] for row in track if row["kind"] == "effect")
+    index = preview["effectIndex"]
+    if index < len(effects):
+        position = effects[index]
+    elif effects:
+        position = effects[-1] + 1
+    else:
+        position = max((row["position"] for row in track), default=-1) + 1
+    if position > MAX_SAFE_INTEGER or any(row["position"] == MAX_SAFE_INTEGER for row in track):
+        return None
+    for row in track:
+        if row["position"] >= position:
+            row["position"] += 1
+    candidate["instances"].append({"instanceId": instance_id, "trackId": track_id,
+                                   "kind": "effect", "position": position, "bypass": False})
+    return candidate

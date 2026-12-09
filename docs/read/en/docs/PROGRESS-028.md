@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2787
+[All entries](PROGRESS.md) · 2701–2788
+
+<a id="参考ホストでネイティブclapを挿入"></a>
+## Insert a native CLAP effect in the reference host
+
+The host issued an instance ID for an approved proposal and published the revision after reading back the chain. The Windows reference host inserted CLAP after VST3. A readback mismatch restored the original chain and disposed of the staged CLAP.
 
 <a id="挿入候補の取得とエフェクト挿入プレビューを追加"></a>
 ## Add effect insertion catalog discovery and preview

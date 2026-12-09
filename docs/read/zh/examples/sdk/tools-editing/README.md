@@ -1613,4 +1613,9 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 
 启用功能的主机提供 capture_effect_insert_candidates，客户端需获准对目标轨道与插件标识使用 allows_effect_insert。传入 trackId 和 projectRevision，在管道调用 list-effect-insert-candidates 或在 MCP 调用 ostf_list_effect_insert_candidates。响应包含 catalogRevision，以及每个已授权效果的格式、插件 ID 和显示名称。
 
-向 preview-effect-insert 或 ostf_preview_effect_insert 发送修订 1 的提案，operation 为 insert-effect，target 为 effect-chain。input 包含 projectId、projectRevision、catalogRevision、trackId、按顺序列出所有已有效果实例 ID 的 before，以及带有 format 和 pluginId 的 plugin。afterInstanceId 为现有效果 ID，填 null 表示插入第一个效果插槽。checked 响应返回效果间的插入索引。预览不会修改效果链，当前参考实现也不创建插件实例。
+向 preview-effect-insert 或 ostf_preview_effect_insert 发送修订 1 的提案，operation 为 insert-effect，target 为 effect-chain。input 包含 projectId、projectRevision、catalogRevision、trackId、按顺序列出所有已有效果实例 ID 的 before，以及带有 format 和 pluginId 的 plugin。afterInstanceId 为现有效果 ID，填 null 表示插入第一个效果插槽。checked 响应返回效果间的插入索引。远程预览不会修改效果链。
+
+<a id="apply-an-insertion-inside-the-reference-host"></a>
+### 在参考主机中应用插入
+
+为 stage_effect_insert 提供目录项对应的可信工厂及实时布局写入器。主机分配新实例 ID。工厂返回包含后端和丢弃回调的 StagedEffect。客户端调用 apply_effect_insertion 后，主机确认、重新核对候选及后端标识，并验证布局回读，再发布新修订。确认已回滚后通过丢弃回调释放暂存效果。若无法验证回滚，主机关闭会话并将恢复交给宿主适配器。运行 python examples/sdk/tools-editing/check_native_effect_insert.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE 可复现原生示例。
