@@ -26,7 +26,7 @@ The saved reference adapter reorders effect slots in one bound Production channe
 
 A fresh MCP host can now load the saved Production order and bound native states before serving a new live project. It uses new session grants, receipts and Undo. The Windows replay verifies the reopened order and a new Apply and Undo.
 
-The insertion preview uses a host-offered catalog filtered by track grants. It matches an exact format and plug-in ID at the catalog revision and verifies the full chain order at the project revision. The pipe and MCP now support confirmed insertion and Undo with a live reference adapter. A native CLAP was created once, registered beside VST3 and released once on Undo. Receipts remain connection scoped. Persistence remains open.
+The insertion preview uses a host-offered catalog filtered by track grants. It matches an exact format and plug-in ID at the catalog revision and verifies the full chain order at the project revision. The pipe and MCP support confirmed insertion and Undo with a live reference adapter and connection-scoped receipts. A separate Windows reference test saves a native CLAP beside a VST3 in one bound OSTFP channel and restores the exact archive on Undo. Fresh-process recovery of the inserted device and independent DAW support remain open.
 
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 

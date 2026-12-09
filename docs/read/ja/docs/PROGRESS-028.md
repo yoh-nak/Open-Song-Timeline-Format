@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2701–2790
+[記録一覧](PROGRESS.md) · 2701–2791
+
+## 挿入したエフェクトをOSTFPに保存しUndo
+
+Windowsの参考ホストで、VST3の後ろに追加したCLAPを、Production Sessionの順序・ネイティブ状態・Manifestの対応付けとともに保存した。スコア・WAV・既存の機器状態とルーティングを保持し、Undoで元のOSTFPをバイト単位で復元した。保存応答の消失と別接続の先行保存も検証した。次は新しいMCPホストでパッケージを開き、許可済みのファクトリーで追加済みの機器を復元する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)
 
 ## パイプとMCPからエフェクトを挿入しUndo
 

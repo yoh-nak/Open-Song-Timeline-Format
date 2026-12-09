@@ -1,12 +1,14 @@
 """Insert a live CLAP effect through the reference host's checked factory."""
 
 import asyncio
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from copy import deepcopy
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from check_native_parameter import open_native
 from effect_chain_insert import StagedEffect
@@ -17,7 +19,7 @@ CLAP_GAIN = "org.ostf.portable-dsp.gain-preview"
 
 
 @contextmanager
-def native_insert_fixture(paths, *, fail_readback, confirm):
+def native_insert_fixture(paths, *, fail_readback, confirm, save=None):
     with open_native(paths[:2], clap=False) as vst, ExitStack() as leases:
         layout = {
             "tracks": [{"trackId": "vocal", "trackType": "audio", "name": "Vocal",
@@ -49,13 +51,17 @@ def native_insert_fixture(paths, *, fail_readback, confirm):
 
             return StagedEffect(backend, discard)
 
+        writer = {"capture_inventory_layout": lambda: layout, "replace_effect_layout": replace}
+        if save is not None:
+            saved = save(layout, vst)
+            writer = {"capture_inventory_layout": saved.capture, "commit_effect_layout": saved.replace,
+                      "commit_effect_insertion": saved.insert}
         session = ReferencePluginSession(
             "native-insert", {"vst": vst}, lambda _: True, lambda *_: True,
-            capture_inventory_layout=lambda: layout, replace_effect_layout=replace,
             capture_effect_insert_candidates=lambda _: {
                 "catalogRevision": 1, "effects": [{"format": "clap", "pluginId": CLAP_GAIN, "displayName": "Gain"}],
             },
-            stage_effect_insert=stage,
+            stage_effect_insert=stage, **writer,
         )
         client = ReferenceParameterClient(
             session, lambda _: True, lambda *_: True, confirm,
@@ -100,6 +106,73 @@ def check(paths):
         assert client.read_catalog(key) is None
         assert {row["instanceId"] for row in client.list_instances()} == {"vst"}
     print("Native effect insert and Undo: CLAP was registered then released; original VST3 state was preserved")
+
+
+def check_saved(paths):
+    from check_global_mix_batch_saved import SaveFaults
+    from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package
+    from native_state_checkpoint import _store
+    from ostf_sdk import ByteSequence, inspect_edition_ostfp
+    from saved_effect_layout import SavedEffectLayout
+
+    project = "native-insert"
+    with TemporaryDirectory() as directory:
+        db = Path(directory) / "native-effect-insert.sqlite"
+        with closing(_store(db)) as store, closing(_store(db)) as peer:
+            faults = SaveFaults(store)
+
+            def seed(layout, vst):
+                nonlocal original
+                state = NativeState(vst.format, vst.plugin_id, vst.capture_state())
+                package = build_package((state,), bindings=(DeviceBinding("vocal", "vst-gain"),))
+                original = ByteSequence.capture(package, LIMITS.max_archive_bytes)
+                assert store.replace(project, None, original, "seed").revision == "1"
+                return SavedEffectLayout(faults, project, layout, "vocal", "vocal", {"vst": "vst-gain"})
+
+            original = None
+            with native_insert_fixture(paths, fail_readback=lambda: False, confirm=lambda *_: True, save=seed) as fixture:
+                client, _, layout, staged, discarded = fixture
+                request = insertion_request().encode()
+                faults.fault = "before"
+                assert client.apply_effect_insertion(request, request_id="insert") == {"status": "stale"}
+                assert store.read(project).bytes.identify() == original.identify()
+                assert discarded == staged and len(staged) == 1
+                faults.fault = "after"
+                result = client.apply_effect_insertion(request, request_id="insert")
+                assert result["status"] == "applied" and result["revision"] == 2, result
+                assert client.apply_effect_insertion(request, request_id="insert") == result
+                key = result["instanceId"]
+                checkpoint = peer.read(project)
+                assert checkpoint.revision == "2"
+                package = inspect_edition_ostfp(checkpoint.bytes.copy_bytes(), LIMITS)
+                slots = package.inspect_production_device_chain("vocal")
+                assert [slot.device_id for slot in slots] == ["vst-gain", key]
+                with open_native(paths[2:], clap=True) as fresh:
+                    assert slots[1].state_bytes.copy_bytes() == fresh.capture_state()
+                member = f"assets/{key}-state.bin"
+                with ZipFile(BytesIO(original.copy_bytes())) as before, ZipFile(BytesIO(checkpoint.bytes.copy_bytes())) as after:
+                    assert set(after.namelist()) - set(before.namelist()) == {member}
+                    for path in set(before.namelist()) - {"manifest.json", PRODUCTION}:
+                        assert before.read(path) == after.read(path), path
+                    changed = json.loads(after.read(PRODUCTION))
+                    assert changed["channels"][0]["deviceIds"].pop() == key
+                    assert changed["devices"].pop()["id"] == key
+                    assert changed["assets"].pop()["uri"] == member
+                    assert changed == json.loads(before.read(PRODUCTION))
+                assert client.undo_effect_insertion(2, request_id="undo") == {"status": "applied", "revision": 3}
+                restored = peer.read(project)
+                assert restored.revision == "3" and restored.bytes.copy_bytes() == original.copy_bytes()
+                assert client.read_effect_chain("vocal", 3)["chain"]["effects"][0]["instanceId"] == layout["instances"][0]["instanceId"]
+                assert client.read_catalog(key) is None and discarded == staged
+                faults.fault = None
+                assert peer.replace(project, restored.revision, checkpoint.bytes, "peer").revision == "4"
+                retry = json.loads(request)
+                retry["input"]["projectRevision"] = 3
+                conflict = client.apply_effect_insertion(json.dumps(retry).encode())
+                assert conflict == {"status": "stale"}, conflict
+                assert store.read(project).bytes.identify() == checkpoint.bytes.identify()
+                assert len(staged) == 3 and discarded == staged
+    print("Native effect insert save: state binding, reply recovery, exact ZIP Undo and competing writer verified")
 
 
 async def serve_mcp(paths):
@@ -162,7 +235,9 @@ if __name__ == "__main__":
         asyncio.run(serve_mcp(sys.argv[2:]))
     elif len(sys.argv) == 6 and sys.argv[1] == "--mcp":
         asyncio.run(check_mcp(sys.argv[2:]))
+    elif len(sys.argv) == 6 and sys.argv[1] == "--saved":
+        check_saved(sys.argv[2:])
     elif len(sys.argv) == 5:
         check(sys.argv[1:])
     else:
-        raise SystemExit("Usage: check_native_effect_insert.py [--mcp] VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
+        raise SystemExit("Usage: check_native_effect_insert.py [--mcp | --saved] VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")

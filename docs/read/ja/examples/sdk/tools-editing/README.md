@@ -1626,3 +1626,8 @@ revision 1、operationがinsert-effect、targetがeffect-chainの提案を previ
 ### 外部クライアントから挿入とUndoを行う
 
 対応ホストとトラック権限があるとき、パイプでは apply-effect-insert、undo-effect-insert、read-effect-insert-receipt を使います。MCPでは ostf_apply_effect_insert、ostf_undo_effect_insert、ostf_read_effect_insert_receipt を使います。対象トラックの supportedOperations に insert が必要です。ApplyにはproposalとrequestIdを渡し、成功するとホストが発行したinstanceIdが返ります。Undoには確定済みのprojectRevisionとUndo用のrequestIdを渡します。確定結果の照会にはrequestIdを指定します。同じ要求IDと同じ提案バイト列またはUndoの改訂を指定すれば、最初の結果を回収できます。別プロセスの試験は、任意のMCP依存関係を入れてネイティブ挿入例を --mcp 付きで実行します。
+
+<a id="save-an-inserted-effect-and-undo-in-ostfp"></a>
+### 挿入したエフェクトをOSTFPに保存しUndoする
+
+python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。Pythonの参考ホストは1本のトラックをProductionチャンネルに対応付けます。承認後、機器の新しい順序と状態を1回の条件付きSQLite書き込みで保存します。Manifestで状態リソースとパッケージ内のバイト列を結び付けます。Undoは元のOSTFPを完全に復元し、追加したインスタンスを解放します。この例では保存応答の消失、保存の競合、ルーティング・スコア・WAVの維持を確認します。

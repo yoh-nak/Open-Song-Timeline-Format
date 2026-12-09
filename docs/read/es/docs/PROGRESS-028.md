@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2790
+[Todos los registros](PROGRESS.md) · 2701–2791
+
+<a id="挿入したエフェクトをostfpに保存しundo"></a>
+## Guardar un efecto insertado en OSTFP y deshacerlo
+
+El host de referencia de Windows guardó un CLAP insertado tras un VST3 con su posición en Production Session, su estado nativo y su vinculación en el Manifest. Se conservaron el Score, el WAV, el estado de los dispositivos anteriores y el enrutamiento. Undo restauró el OSTFP original byte por byte. También se probaron una respuesta de guardado perdida y un guardado concurrente. El siguiente paso es abrir el paquete en un nuevo host MCP y restaurar el dispositivo con una factoría autorizada. El lanzamiento formal sigue en pausa. [Pasos para reproducir](../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)
 
 <a id="パイプとmcpからエフェクトを挿入しundo"></a>
 ## Insertar y deshacer efectos mediante el canal y MCP

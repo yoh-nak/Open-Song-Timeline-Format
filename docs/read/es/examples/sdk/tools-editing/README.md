@@ -1626,3 +1626,8 @@ La conexión que solicitó la inserción puede llamar a undo_effect_insertion co
 ### Insertar y deshacer desde un cliente externo
 
 Con un host habilitado y permiso para la pista, usa apply-effect-insert, undo-effect-insert y read-effect-insert-receipt por el canal. MCP usa ostf_apply_effect_insert, ostf_undo_effect_insert y ostf_read_effect_insert_receipt. La pista debe incluir insert en supportedOperations. Apply recibe proposal y requestId y devuelve un instanceId asignado por el host. Undo recibe el projectRevision confirmado y su propio requestId. La consulta recibe requestId. Un reintento con el mismo ID y los mismos bytes de propuesta o la misma revisión de Undo recupera el resultado original. Ejecuta la prueba nativa con --mcp y las dependencias opcionales de MCP para verificar un cliente separado.
+
+<a id="save-an-inserted-effect-and-undo-in-ostfp"></a>
+### Guardar un efecto insertado y deshacerlo en OSTFP
+
+Ejecute python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. El host de referencia en Python vincula una pista a un canal de Production. Tras la confirmación, guarda el nuevo orden de dispositivos y su estado con una escritura condicional en SQLite. El Manifest vincula el nuevo recurso de estado a sus bytes en el paquete. Undo restaura el OSTFP anterior byte por byte y libera la instancia añadida. El ejemplo comprueba la pérdida de una respuesta, un guardado concurrente y la conservación del enrutamiento, el Score y el WAV.

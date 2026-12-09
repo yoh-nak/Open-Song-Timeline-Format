@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2790
+[All entries](PROGRESS.md) · 2701–2791
+
+<a id="挿入したエフェクトをostfpに保存しundo"></a>
+## Save an inserted effect and undo it in OSTFP
+
+The Windows reference host saved a CLAP inserted after a VST3, including its order in Production Session, native state and Manifest binding. The Score, WAV, existing device state and routing were preserved. Undo restored the original OSTFP byte for byte. The test also covered a lost save reply and a competing save. Next, reopen the package in a fresh MCP host and restore the inserted device with an approved factory. Formal release remains on hold. [Reproduction steps](../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)
 
 <a id="パイプとmcpからエフェクトを挿入しundo"></a>
 ## Insert and Undo an effect over the pipe and MCP

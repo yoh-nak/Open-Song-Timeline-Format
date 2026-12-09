@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2790
+[全部记录](PROGRESS.md) · 2701–2791
+
+<a id="挿入したエフェクトをostfpに保存しundo"></a>
+## 将插入的效果器保存到 OSTFP 并撤销
+
+Windows 参考宿主将插在 VST3 之后的 CLAP 与其在 Production Session 中的顺序、原生状态和 Manifest 绑定一并保存。Score、WAV、现有设备状态和路由得以保留。Undo 逐字节恢复了原 OSTFP。测试还覆盖了保存应答丢失和另一连接抢先保存的情况。接下来将在新的 MCP 宿主中打开该包，并使用获准的工厂恢复插入的设备。正式发布仍暂缓。 [复现步骤](../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)
 
 <a id="パイプとmcpからエフェクトを挿入しundo"></a>
 ## 通过管道和 MCP 插入效果并撤销

@@ -4,11 +4,12 @@ from copy import deepcopy
 from sqlite3 import Error as SqliteError
 from uuid import uuid4
 
+from effect_chain_insert import insert_effect_layout
 from effect_chain_reorder import EffectLayoutSaveUnresolved
 from global_mix_transaction import restore_mix_checkpoint
 from native_plugin_state_package import LIMITS
 from ostf_sdk import EfficientCheckpointRecord, SdkError, inspect_edition_ostfp
-from ostf_sdk._package import _stage_ostfp_effect_chain_reorder
+from ostf_sdk._package import _stage_ostfp_effect_chain_reorder, _stage_ostfp_native_effect_insert
 
 
 class SavedEffectLayout:
@@ -91,18 +92,47 @@ class SavedEffectLayout:
             receipt = self._store.read_save_receipt(self._project, expected.revision, source, operation)
             active = self._store.read(self._project)
         except (OSError, SqliteError, SdkError) as error:
-            raise EffectLayoutSaveUnresolved("Could not verify saved effect order") from error
+            raise EffectLayoutSaveUnresolved("Could not verify the saved effect chain") from error
         if receipt is not None and active is not None and receipt.revision == active.revision:
             if active.bytes.identify() == source.identify():
                 return active.revision
         if (receipt is None and active is not None and active.revision == expected.revision
                 and active.bytes.identify() == expected.bytes.identify()):
             return None
-        raise EffectLayoutSaveUnresolved("Saved effect order and active checkpoint are uncertain")
+        raise EffectLayoutSaveUnresolved("Saved effect chain and active checkpoint are uncertain")
+
+    def insert(self, expected, candidate, before_commit, instance_id, plugin, backend):
+        if expected != self._layout or instance_id in self._device_ids:
+            return False
+        order = self._order(candidate)
+        if instance_id not in order:
+            return False
+        at = order.index(instance_id)
+        preview = {"trackId": self._track_id, "effectIndex": at}
+        if at > len(self._device_ids) or insert_effect_layout(expected, preview, instance_id) != candidate:
+            return False
+        base = self._checkpoint.bytes
+        try:
+            descriptor = {"format": plugin["format"], "pluginId": plugin["pluginId"], "name": plugin["displayName"]}
+            capture_state = getattr(backend, "capture_state", None)
+            if not callable(capture_state):
+                return False
+            source = _stage_ostfp_native_effect_insert(
+                base.copy_bytes(), base.identify(), LIMITS, self._channel_id, self._saved_order(expected),
+                at, instance_id, descriptor, capture_state(),
+            )
+        except (OSError, RuntimeError, ValueError):
+            return False
+        return self._save(candidate, source, {**self._device_ids, instance_id: instance_id}, before_commit)
 
     def replace(self, expected, candidate, before_commit=None):
         if expected != self._layout:
             return False
+        # The confirmed inverse can restore the original ZIP and remove the inserted device binding.
+        if (self._previous is not None and candidate == self._previous[0]
+                and self._previous[2].keys() <= self._device_ids.keys()):
+            _, source, bindings = self._previous
+            return self._save(candidate, source, bindings, before_commit)
         changed = deepcopy(expected)
         positions = {row["instanceId"]: row["position"] for row in candidate["instances"]
                      if row["trackId"] == self._track_id and row["kind"] == "effect"}
@@ -116,17 +146,17 @@ class SavedEffectLayout:
         if changed != candidate:
             return False
 
-        base = self._checkpoint
         try:
             source = self._stage(self._saved_order(expected), self._saved_order(candidate))
         except SdkError:
             return False
-        # Forward reorders stage a new archive. The inverse can use the exact prior archive.
-        if self._previous is not None and candidate == self._previous[0]:
-            source = self._previous[1]
+        return self._save(candidate, source, self._device_ids, before_commit)
+
+    def _save(self, candidate, source, bindings, before_commit):
+        base = self._checkpoint
         if source.identify() == base.bytes.identify():
             return False
-        operation = "effect-order:" + uuid4().hex
+        operation = "effect-layout:" + uuid4().hex
         if before_commit is not None:
             before_commit()
         try:
@@ -140,8 +170,9 @@ class SavedEffectLayout:
         if revision is None:
             return False
         if revision != str(int(base.revision) + 1):
-            raise EffectLayoutSaveUnresolved("Unexpected saved effect-order revision")
+            raise EffectLayoutSaveUnresolved("Unexpected saved effect-chain revision")
         self._checkpoint = EfficientCheckpointRecord(revision, source)
-        self._previous = (deepcopy(expected), base.bytes)
+        self._previous = (self._layout, base.bytes, self._device_ids)
         self._layout = deepcopy(candidate)
+        self._device_ids = dict(bindings)
         return True

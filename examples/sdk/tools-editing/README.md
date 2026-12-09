@@ -1550,3 +1550,7 @@ The originating client can call undo_effect_insertion with the committed revisio
 ### Insert and undo from an external client
 
 With an enabled host and track grant, use apply-effect-insert, undo-effect-insert and read-effect-insert-receipt on the pipe. MCP uses ostf_apply_effect_insert, ostf_undo_effect_insert and ostf_read_effect_insert_receipt. The track must offer insert in supportedOperations. Apply takes proposal and requestId and returns a host-issued instanceId on success. Undo takes the committed projectRevision and its own requestId. Receipt lookup takes requestId. Reusing the same request ID and proposal bytes or Undo revision recovers the original result. Run the native insertion example with --mcp and the optional MCP dependencies to reproduce the separate client.
+
+### Save an inserted effect and Undo in OSTFP
+
+Run python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. The Python reference host binds one track to a Production channel. After confirmation it saves the new device order and state in one conditional SQLite write. The Manifest links the new state resource to its archived bytes. Undo restores the exact previous OSTFP and releases the inserted instance. The example checks a lost reply and a competing save as well as the preserved routing, Score and WAV.

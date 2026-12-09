@@ -401,15 +401,19 @@ class ReferencePluginSession:
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
                  capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
                  replace_effect_layout=None, commit_effect_layout=None, capture_effect_insert_candidates=None,
-                 stage_effect_insert=None):
+                 stage_effect_insert=None, commit_effect_insertion=None):
         if replace_effect_layout is not None and commit_effect_layout is not None:
             raise ValueError("Select one effect layout writer")
         if (replace_effect_layout is not None or commit_effect_layout is not None) and (
             capture_inventory_layout is None or commit_global_mix is not None or reconcile_checkpoint is not None
         ):
             raise ValueError("Effect layout replacement requires a live inventory without independent checkpoint writers")
-        if stage_effect_insert is not None and (replace_effect_layout is None or capture_effect_insert_candidates is None):
-            raise ValueError("Effect insertion requires a live layout writer and a host candidate catalog")
+        if commit_effect_insertion is not None and (commit_effect_layout is None or stage_effect_insert is None):
+            raise ValueError("Saved insertion requires a staged factory and guarded layout writer for Undo")
+        if stage_effect_insert is not None and (
+            (replace_effect_layout is None and commit_effect_insertion is None) or capture_effect_insert_candidates is None
+        ):
+            raise ValueError("Effect insertion requires a layout writer and a host candidate catalog")
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
@@ -418,6 +422,7 @@ class ReferencePluginSession:
         self._capture_inventory_layout = capture_inventory_layout
         self._capture_effect_insert_candidates = capture_effect_insert_candidates
         self._stage_effect_insert = stage_effect_insert
+        self._commit_effect_insertion = commit_effect_insertion
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
         self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
@@ -878,7 +883,12 @@ class ReferencePluginSession:
             parse_draft_tool_parameter_catalog(json.dumps(catalog, allow_nan=False).encode())
         except (OSError, RuntimeError, ValueError, KeyError, AttributeError, TypeError):
             return {"status": "factory-unavailable"}
-        result = apply_effect_layout(self._capture_inventory_layout, self._replace_effect_layout, layout, candidate, guard)
+        def write(expected, updated, before_commit):
+            if self._commit_effect_insertion is not None and updated == candidate:
+                return self._commit_effect_insertion(expected, updated, before_commit, instance_id, plugin, backend)
+            return self._replace_effect_layout(expected, updated, before_commit)
+
+        result = apply_effect_layout(self._capture_inventory_layout, write, layout, candidate, guard)
         if result["status"] != "applied":
             return result
         self._instances[instance_id] = instance

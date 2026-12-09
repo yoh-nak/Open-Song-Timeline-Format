@@ -1626,3 +1626,8 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 ### 通过外部客户端插入和撤销效果
 
 主机已启用且具有轨道权限时，可在管道使用 apply-effect-insert、undo-effect-insert 和 read-effect-insert-receipt。MCP 使用 ostf_apply_effect_insert、ostf_undo_effect_insert 和 ostf_read_effect_insert_receipt。轨道的 supportedOperations 必须包含 insert。Apply 接收 proposal 与 requestId，成功时返回主机分配的 instanceId。Undo 接收已提交的 projectRevision 和自己的 requestId。查询结果接收 requestId。使用相同请求 ID 及相同提案字节或 Undo 修订号，可获取原结果。安装可选 MCP 依赖后，为原生插入示例添加 --mcp 可验证独立客户端。
+
+<a id="save-an-inserted-effect-and-undo-in-ostfp"></a>
+### 在 OSTFP 中保存已插入的效果器并撤销
+
+运行 python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。Python 参考宿主将一条轨道绑定到一个 Production 通道。确认后，它通过一次有条件的 SQLite 写入保存设备顺序和状态。Manifest 将新状态资源绑定到包中的字节。Undo 逐字节恢复原 OSTFP，并释放插入的实例。示例验证了保存应答丢失、并发保存以及路由、Score 和 WAV 的保留情况。

@@ -6822,45 +6822,92 @@ def _stage_ostfp_effect_chain_reorder(source, expected, limits, channel_id, befo
     """Stage a permutation of all effect devices in one saved Production channel."""
     if (not isinstance(channel_id, str) or not channel_id
             or not isinstance(before, (tuple, list)) or not isinstance(after, (tuple, list))
-            or not 1 <= len(before) <= 256 or len(after) != len(before)
+            or len(before) > 256 or len(after) != len(before)
             or not all(isinstance(key, str) and key for order in (before, after) for key in order)
             or len(set(before)) != len(before) or set(before) != set(after)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and two orders of the same distinct effect IDs.")
+    project, manifest, path, production, index, slots = _load_effect_edit(source, expected, limits, channel_id, before)
+    if tuple(before) == tuple(after):
+        return project.original
+    replacements = iter(after)
+    order = [next(replacements) if slot.role == "effect" else slot.device_id for slot in slots]
+    updated = _replace_validated_nested_string_array(production, "channels", index, "deviceIds", order, limits.max_expanded_bytes)
+    return _write_effect_edit(project, manifest, path, updated, limits)
+
+
+def _load_effect_edit(source, expected, limits, channel_id, before):
     project = inspect_edition_ostfp(source, limits)
     if project.original.identify() != expected:
-        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the effect reorder.")
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the effect edit.")
     manifest = project.read_member("manifest.json")
     value = _record(parse_json(manifest.copy_bytes()))
     documents = _records(value["documents"])
     if (len(documents) != 1 or documents[0]["role"] != "productionSession"
             or _manifest_needs_score_review(value) or "history" in value):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Effect reorder requires only a Production companion without opaque dependencies.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Effect editing requires only a Production companion without opaque dependencies.")
     path = _string(documents[0]["path"])
     production = project.read_member(path).copy_bytes()
     data = _record(parse_json(production))
     if "audioModel" in data or _records(data.get("hostExtensions", [])):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Effect reorder cannot verify Audio Model or host extension dependencies.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Effect editing cannot verify Audio Model or host extension dependencies.")
     routing = project.production_routing
     if routing is None or routing.issues or routing.cycle_status != "not-detected":
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Effect reorder requires resolved acyclic Production routing.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Effect editing requires resolved acyclic Production routing.")
     slots = project.inspect_production_device_chain(channel_id)
     if tuple(slot.device_id for slot in slots if slot.role == "effect") != tuple(before):
         raise SdkError("SDK.STALE_ARTIFACT", "Saved effect IDs or their order differ from the proposed before order.")
-    if tuple(before) == tuple(after):
-        return project.original
     index = next(i for i, channel in enumerate(_records(data["channels"])) if channel["id"] == channel_id)
-    replacements = iter(after)
-    order = [next(replacements) if slot.role == "effect" else slot.device_id for slot in slots]
-    limit = limits.max_expanded_bytes
-    updated = _replace_validated_nested_string_array(production, "channels", index, "deviceIds", order, limit)
+    return project, manifest, path, production, index, slots
+
+
+def _write_effect_edit(project, manifest, path, updated, limits, added_members=()):
     updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
-                                                       updated.identify().sha256, limit, index=0)
+                                                       updated.identify().sha256, limits.max_expanded_bytes, index=0)
     reserved = {"mimetype", "manifest.json", project.score_path}
     trailing = [(member, updated if member == path else project.read_member(member))
                 for member in project.member_paths if member not in reserved]
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
-                               project.score.original, trailing, limits)
+                               project.score.original, [*trailing, *added_members], limits)
     return inspect_edition_ostfp(output.copy_bytes(), limits).original
+
+
+def _stage_ostfp_native_effect_insert(source, expected, limits, channel_id, before, at, device_id, plugin, state):
+    """Stage a single bound native effect and its opaque state in an OSTFP."""
+    limit = limits.max_expanded_bytes
+    if (type(at) is not int or len(before) >= 256 or not 0 <= at <= len(before)
+            or not re.fullmatch(r"effect\.[a-f0-9]{32}", device_id)
+            or plugin["format"] not in ("vst3", "clap", "au")
+            or not isinstance(state, bytes) or not 0 < len(state) <= limit):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a new reference effect instance and bounded native state.")
+    project, manifest, path, production, index, slots = _load_effect_edit(source, expected, limits, channel_id, before)
+    resource_id = device_id + "-state"
+    asset_id = "package-" + resource_id
+    member = "assets/" + resource_id + ".bin"
+    data = _record(parse_json(production))
+    inventory = _record(parse_json(manifest.copy_bytes()))
+    if (member in project.member_paths or any(row["id"] == device_id for row in _records(data["devices"]))
+            or any(row["id"] == resource_id for row in _records(data["assets"]))
+            or any(row["id"] == asset_id for row in _records(inventory["assets"]))):
+        raise SdkError("SDK.STALE_ARTIFACT", "The new effect or native state identity already exists.")
+    positions = [i for i, slot in enumerate(slots) if slot.role == "effect"]
+    position = positions[at] if at < len(positions) else positions[-1] + 1 if positions else len(slots)
+    order = [slot.device_id for slot in slots]
+    order.insert(position, device_id)
+    state_bytes = ByteSequence.capture(state, limit)
+    digest = state_bytes.identify().sha256
+    media = {"purpose": "pluginState", "mediaType": "application/octet-stream", "sha256": digest}
+    device = {"id": device_id, "role": "effect", "enabled": True, "bypass": False, "plugin": plugin,
+              "stateAssetId": resource_id, "onUnavailable": "preserveAndBypass"}
+    updated = _replace_validated_nested_string_array(production, "channels", index, "deviceIds", order, limit)
+    updated = _append_validated_root_array_member(updated.copy_bytes(), "devices", device, limit)
+    updated = _append_validated_root_array_member(updated.copy_bytes(), "assets",
+                                                  {"id": resource_id, "uri": member, "byteLength": len(state), **media}, limit)
+    manifest = _append_validated_root_array_member(manifest.copy_bytes(), "assets",
+                                                   {"id": asset_id, "path": member, "sizeBytes": len(state), **media}, limit)
+    manifest = _append_validated_root_array_member(manifest.copy_bytes(), "bindings",
+                                                   {"documentPath": path, "resourceKind": "productionAsset",
+                                                    "resourceId": resource_id, "assetId": asset_id}, limit)
+    return _write_effect_edit(project, manifest, path, updated, limits, [(member, state_bytes)])
 
 
 def replace_ostfp_sidechain_gain(
