@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectRemovePreview": {
+    "status": "saved-native-removal-dependency-preview-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "337aa92ae565094f9849ec5861b08534295854db",
+    "source": ["sdk/python/src/ostf_sdk/_package.py", "examples/sdk/tools-editing/effect_chain_remove.py", "examples/sdk/tools-editing/saved_effect_layout.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/check_saved_effect_layout.py"],
+    "verification": "The Windows native VST3 and CLAP fixture reported both an automation binding and a disabled saved sidechain for VST3 and returned the proposed remaining order for CLAP. A hidden chain, malformed request, wrong order or stale project revision was rejected. A peer SQLite revision invalidated the preview even with identical archive bytes. Native device state and the archive were preserved. Saved reorder DELETE and WAL runs, the effect-chain MCP regression and 33 Global Mix unit tests passed.",
+    "pending": "The removal preview is an in-process Python reference host operation for one bound Production channel. Applying removal, Undo, external transports, opaque or cross-document dependencies, independent DAWs and formal release remain open.",
+    "next": "Stage removal of one dependency-free native device from its single Production slot. Preserve unrelated manifest members and shared state assets, then verify conditional save and exact archive Undo before exposing Apply."
+  },
   "toolsGlobalMixEffectInsertAudio": {
     "status": "saved-effect-insertion-live-and-reopened-pcm-verified-on-windows",
     "branch": "develop",

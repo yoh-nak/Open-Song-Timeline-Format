@@ -9,7 +9,9 @@ from effect_chain_reorder import EffectLayoutSaveUnresolved
 from global_mix_transaction import restore_mix_checkpoint
 from native_plugin_state_package import LIMITS
 from ostf_sdk import EfficientCheckpointRecord, SdkError, inspect_edition_ostfp
-from ostf_sdk._package import _stage_ostfp_effect_chain_reorder, _stage_ostfp_native_effect_insert
+from ostf_sdk._package import (
+    _inspect_ostfp_effect_removal, _stage_ostfp_effect_chain_reorder, _stage_ostfp_native_effect_insert,
+)
 
 
 class SavedEffectLayout:
@@ -85,6 +87,29 @@ class SavedEffectLayout:
         source = self._checkpoint.bytes
         return _stage_ostfp_effect_chain_reorder(source.copy_bytes(), source.identify(), LIMITS,
                                                 self._channel_id, before, after)
+
+    def inspect_removal(self, track_id, before, instance_id):
+        if track_id != self._track_id:
+            return {"status": "unsupported"}
+        if before != self._order(self._layout) or instance_id not in self._device_ids:
+            return {"status": "stale"}
+        base = self._checkpoint
+        identity = base.bytes.identify()
+        try:
+            blockers = _inspect_ostfp_effect_removal(
+                base.bytes.copy_bytes(), identity, LIMITS, self._channel_id,
+                self._saved_order(self._layout), self._device_ids[instance_id],
+            )
+            active = self._store.read(self._project)
+        except SdkError as error:
+            if error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT":
+                return {"status": "unsupported"}
+            return {"status": "inventory-unavailable"}
+        except (OSError, SqliteError):
+            return {"status": "inventory-unavailable"}
+        if active is None or active.revision != base.revision or active.bytes.identify() != identity:
+            return {"status": "stale"}
+        return {"status": "blocked", "dependencyKinds": blockers} if blockers else {"status": "checked"}
 
     def _recover(self, source, operation):
         expected = self._checkpoint

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存エフェクトの削除前に参照を検査
+
+Windowsの参考ホストで、VST3へのオートメーションと無効状態のサイドチェーンを削除の阻害理由として返した。同じチェーンのCLAPには参照がなく、削除後の並びを確認できた。見えない機器があるチェーン、古い並び、別接続が先に保存した改訂は拒否した。プレビューでOSTFPと機器状態は変わらない。次は依存のないエフェクトの条件付き保存とUndoを実装する。正式リリースは保留。
+
 ## エフェクト挿入の前後とUndo後のPCMを比較
 
 Windowsの参考ホストで、同じ4サンプルをゲイン50%のVST3で処理した。CLAPを挿入して保存した後はVST3の出力を左右に複製してゲイン75%のCLAPへ渡し、各サンプルが入力の0.375倍になることを確認した。新しいMCPホストで再読込しても同じ値になり、Undo後は最初のモノ出力に戻った。次は既存エフェクトの削除前に参照関係を検査する。正式リリースは保留。

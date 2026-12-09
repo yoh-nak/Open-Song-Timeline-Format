@@ -6860,6 +6860,25 @@ def _load_effect_edit(source, expected, limits, channel_id, before):
     return project, manifest, path, production, index, slots
 
 
+def _inspect_ostfp_effect_removal(source, expected, limits, channel_id, before, device_id):
+    """Report standard Production dependencies that must survive device removal."""
+    if device_id not in before:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Select an effect in the expected saved chain.")
+    _, _, _, production, _, slots = _load_effect_edit(source, expected, limits, channel_id, before)
+    slot = next(slot for slot in slots if slot.device_id == device_id)
+    data = _record(parse_json(production))
+    device = next(row for row in _records(data["devices"]) if row["id"] == device_id)
+    if (slot.plugin is None or slot.plugin.get("format") not in ("vst3", "clap", "au")
+            or "portableDspGraphId" in device):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Removal preview requires a native effect.")
+    blockers = []
+    if any(_record(lane["target"]).get("deviceId") == device_id for lane in _records(data.get("automation", []))):
+        blockers.append("automation")
+    if any(route["targetDeviceId"] == device_id for route in _records(data.get("sidechainConnections", []))):
+        blockers.append("sidechain")
+    return blockers
+
+
 def _write_effect_edit(project, manifest, path, updated, limits, added_members=()):
     updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
                                                        updated.identify().sha256, limits.max_expanded_bytes, index=0)

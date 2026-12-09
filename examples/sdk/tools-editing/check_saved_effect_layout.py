@@ -39,10 +39,10 @@ def assert_preserved(original, edited):
         assert before_manifest == after_manifest
 
 
-def saved_layout_fixture(store, backends):
+def saved_layout_fixture(store, backends, **package_options):
     states = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in backends.values())
     bindings = tuple(DeviceBinding("vocal", f"{state.format}-gain") for state in states)
-    original = ByteSequence.capture(build_package(states, bindings=bindings), LIMITS.max_archive_bytes)
+    original = ByteSequence.capture(build_package(states, bindings=bindings, **package_options), LIMITS.max_archive_bytes)
     assert store.replace(PROJECT, None, original, "seed").revision == "1"
     return SavedEffectLayout(store, PROJECT, effect_layout(backends), "vocal", "vocal", EFFECT_BINDINGS), original, states
 
@@ -58,10 +58,12 @@ def effect_client(backends, saved, commit=None, *, project_id=PROJECT):
     session = ReferencePluginSession(
         project_id, backends, lambda _: True, lambda _, access, _parameter: access == "read",
         capture_inventory_layout=saved.capture, commit_effect_layout=saved.replace if commit is None else commit,
+        inspect_effect_removal=saved.inspect_removal,
     )
     client = ReferenceParameterClient(
         session, lambda _: True, lambda _, access, _parameter: access == "read", lambda *_: True,
         allows_inventory_track=lambda _: True, allows_effect_reorder=lambda track: track == "vocal",
+        allows_effect_remove=lambda track, _: track == "vocal",
     )
     return session, client
 
@@ -116,9 +118,57 @@ def check(paths, database, journal):
     print(f"{journal}: saved effect order and exact Undo; state assets, routing and competing archive preserved")
 
 
+def check_removal_preview(paths, database):
+    def request(instance, **options):
+        fields = {"projectId": PROJECT, "projectRevision": 1, "trackId": "vocal",
+                  "before": ["vocal", "bass"], "instanceId": instance}
+        return json.dumps({"revision": 1, "operation": "remove-effect", "target": "effect-chain",
+                           "input": fields | options}).encode()
+
+    sidechain = {"id": "detector-input", "sourceChannelId": "key-track", "targetDeviceId": "vst3-gain",
+                 "targetPortId": "vst3-input.1", "tapPoint": "preFader", "followMute": False,
+                 "gainDb": 0, "enabled": False}
+    with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
+          closing(_store(database)) as store, closing(_store(database)) as peer):
+        backends = {"vocal": vocal, "bass": bass}
+        parameter_id = vocal.snapshot()["parameters"][0]["id"]
+        lane = {"id": "vocal-automation",
+                "target": {"kind": "device", "deviceId": "vst3-gain", "parameterId": parameter_id},
+                "valueType": "number", "interpolation": "step", "points": [{"atTick": 0, "value": 0.5}]}
+        saved, original, states = saved_layout_fixture(store, backends, automation=[lane], sidechain=sidechain)
+        session, client = effect_client(backends, saved)
+        hidden = ReferenceParameterClient(
+            session, lambda key: key == "vocal", lambda *_: True, lambda *_: True,
+            allows_inventory_track=lambda _: True, allows_effect_remove=lambda *_: True,
+        )
+        try:
+            assert client.preview_effect_removal(request("vocal")) == {
+                "status": "blocked", "dependencyKinds": ["automation", "sidechain"],
+            }
+            assert client.preview_effect_removal(request("bass")) == {
+                "status": "checked", "projectRevision": 1, "trackId": "vocal",
+                "instanceId": "bass", "before": ["vocal", "bass"], "after": ["vocal"],
+            }
+            assert hidden.preview_effect_removal(request("vocal")) == {"status": "denied"}
+            assert client.preview_effect_removal(request("bass", projectRevision=2)) == {"status": "stale"}
+            assert client.preview_effect_removal(request("bass", before=["bass", "vocal"])) == {"status": "stale"}
+            assert client.preview_effect_removal(request("bass", before=["vocal"])) == {"status": "invalid-proposal"}
+            assert client.preview_effect_removal(b"{}") == {"status": "invalid-proposal"}
+            current = store.read(PROJECT)
+            assert current.revision == "1" and current.bytes.copy_bytes() == original.copy_bytes()
+            assert peer.replace(PROJECT, "1", original, "peer").revision == "2"
+            assert client.preview_effect_removal(request("vocal")) == {"status": "stale"}
+            assert all(device.capture_state() == state.data for device, state in zip(backends.values(), states, strict=True))
+        finally:
+            hidden.close()
+            client.close()
+    print("Saved effect removal preview: automation and inactive sidechain detected; stale or hidden chains rejected")
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 5:
         raise SystemExit("Usage: check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
     with TemporaryDirectory() as directory:
         for mode in ("delete", "wal"):
             check(sys.argv[1:], Path(directory) / f"chain-{mode}.sqlite", mode)
+        check_removal_preview(sys.argv[1:], Path(directory) / "removal.sqlite")

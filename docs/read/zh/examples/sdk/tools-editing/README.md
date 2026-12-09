@@ -1637,3 +1637,8 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 同一测试将四个 Float32 采样送入增益为 50% 的 VST3。插入后，将单声道输出复制到增益为 75% 的 CLAP 的两个输入。例如输入为 -0.5 时，插入前为 -0.25，插入后与重新打开后每声道为 -0.1875，Undo 后恢复为单声道 -0.25。
 
 运行 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，即可用独立 MCP 客户端在插入与 Undo 的保存前后测试取消。保存前取消时检查包保持原样，保存后取消时读取原操作回执。测试使用 SQLite 的 DELETE 和 WAL 两种模式。
+
+<a id="preview-removal-of-an-existing-effect"></a>
+### 预览现有效果器的移除
+
+运行 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。Python 参考宿主接受以 effect-chain 为目标的 remove-effect 提案，参数包括 projectId、projectRevision、trackId、instanceId 以及准确的当前顺序 before。连接需要获得预览移除与查看整条效果链的权限。对于被引用的 VST3，测试返回 automation 和 sidechain 依赖，已禁用的侧链也会被检测。对于没有这些引用的 CLAP，返回建议的剩余顺序。两种结果均保持工程不变。预览覆盖一个受支持的 Production 配套文档。执行移除和 Undo 尚待实现。

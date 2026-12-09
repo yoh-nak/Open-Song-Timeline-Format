@@ -1637,3 +1637,8 @@ La prueba --saved también inicia un host MCP separado con los módulos VST3 y C
 La misma prueba envía cuatro muestras Float32 a un VST3 con una ganancia del 50%. Tras la inserción copia la salida mono a ambas entradas de un CLAP con una ganancia del 75%. Una entrada de -0.5 produce -0.25 antes de insertar, -0.1875 por canal tras insertar y reabrir, y -0.25 en mono tras Undo.
 
 Ejecute python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE para probar la cancelación desde un cliente MCP independiente antes y después de guardar la inserción y Undo. Compruebe que el paquete se conserva si se cancela antes de guardar y recupere el resultado original si se cancela después. La prueba usa los modos DELETE y WAL de SQLite.
+
+<a id="preview-removal-of-an-existing-effect"></a>
+### Previsualizar la eliminación de un efecto existente
+
+Ejecute python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. El host de referencia en Python acepta una propuesta remove-effect sobre effect-chain con projectId, projectRevision, trackId, instanceId y el orden exacto before. La conexión debe tener permiso para previsualizar la eliminación y ver toda la cadena. La prueba devuelve automation y sidechain para un VST3 con referencias guardadas, incluso una cadena lateral deshabilitada. Si un CLAP carece de esas referencias, devuelve el orden restante propuesto. Ambas respuestas conservan el proyecto. La vista previa abarca un único documento de Production compatible. La aplicación de la eliminación y Undo siguen pendientes.

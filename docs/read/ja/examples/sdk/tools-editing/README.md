@@ -1637,3 +1637,8 @@ python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOS
 同じ再現試験で、4個のFloat32サンプルをゲイン50%のVST3に通します。挿入後はモノ出力をゲイン75%のCLAPの左右両方へ渡します。入力が-0.5なら、挿入前は-0.25、挿入後と再読込後は左右それぞれ-0.1875、Undo後はモノの-0.25になります。
 
 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行すると、別のMCPクライアントから挿入とUndoの保存前後でキャンセルできます。保存前にキャンセルした場合はパッケージが変わらないことを確認し、保存後の場合は確定結果を回収します。SQLiteのDELETEとWALの両方で再現します。
+
+<a id="preview-removal-of-an-existing-effect"></a>
+### 既存エフェクトの削除をプレビューする
+
+python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。Pythonの参考ホストは、effect-chain を対象に、projectId、projectRevision、trackId、instanceId と現在の順序 before を含む remove-effect の提案を受け付けます。接続には削除をプレビューする権限とチェーン全体の閲覧権限が必要です。参考試験では、参照のあるVST3について automation と sidechain が返ります。無効状態のサイドチェーンも検出します。参照のないCLAPについては、削除後の並びを返します。プレビューではプロジェクトの内容は変わりません。対応するProduction文書1件が対象です。削除の適用とUndoは今後の範囲です。

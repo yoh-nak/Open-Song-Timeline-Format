@@ -15,6 +15,7 @@ from ostf_sdk import (
     preview_draft_global_mix_batch,
 )
 from effect_chain_insert import StagedEffect, insert_effect_layout, preview_effect_insert, public_effect_candidates, read_effect_insert
+from effect_chain_remove import read_effect_removal
 from effect_chain_reorder import (
     EffectLayoutGuardRejected, apply_effect_chain_reorder, apply_effect_layout, guarded_layout_replace,
     preview_effect_chain_reorder, read_effect_chain_reorder,
@@ -401,7 +402,7 @@ class ReferencePluginSession:
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
                  capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
                  replace_effect_layout=None, commit_effect_layout=None, capture_effect_insert_candidates=None,
-                 stage_effect_insert=None, commit_effect_insertion=None):
+                 stage_effect_insert=None, commit_effect_insertion=None, inspect_effect_removal=None):
         if replace_effect_layout is not None and commit_effect_layout is not None:
             raise ValueError("Select one effect layout writer")
         if (replace_effect_layout is not None or commit_effect_layout is not None) and (
@@ -423,6 +424,7 @@ class ReferencePluginSession:
         self._capture_effect_insert_candidates = capture_effect_insert_candidates
         self._stage_effect_insert = stage_effect_insert
         self._commit_effect_insertion = commit_effect_insertion
+        self._inspect_effect_removal = inspect_effect_removal
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
         self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
@@ -715,6 +717,39 @@ class ReferencePluginSession:
         inventory = captured["inventory"]
         track = next(track for track in inventory["tracks"] if track["trackId"] == request["trackId"])
         return preview_effect_chain_reorder(self._effect_chain_view(inventory, track), request)
+
+    def preview_effect_removal(self, source, allows_track, allows_remove, *, caller_scope):
+        if self._inspect_effect_removal is None or allows_remove is None:
+            return {"status": "unsupported"}
+        request = read_effect_removal(source)
+        if request is None:
+            return {"status": "invalid-proposal"}
+        track_id, instance_id = request["trackId"], request["instanceId"]
+        with self._state.lock:
+            grant = self._client(caller_scope)
+            if grant is None or not allows_remove(track_id, instance_id):
+                return {"status": "denied"}
+            captured = self.read_global_inventory(allows_track, caller_scope=caller_scope, complete_effect_track=track_id)
+            if captured["status"] != "ok":
+                return captured
+            inventory = captured["inventory"]
+            if inventory["projectId"] != request["projectId"]:
+                return {"status": "wrong-target"}
+            track = next(track for track in inventory["tracks"] if track["trackId"] == track_id)
+            chain = self._effect_chain_view(inventory, track)
+            before = [row["instanceId"] for row in chain["effects"]]
+            if chain["projectRevision"] != request["projectRevision"] or request["before"] != before:
+                return {"status": "stale"}
+            decision = self._inspect_effect_removal(track_id, before, instance_id)
+            if (self._client(caller_scope) is not grant or not allows_track(track_id)
+                    or not allows_remove(track_id, instance_id) or not all(grant[0](key) for key in before)):
+                return {"status": "denied"}
+            if chain["projectRevision"] != self._state.revision or self._state.reopen_required:
+                return {"status": "stale"}
+            if decision["status"] != "checked":
+                return decision
+            return {"status": "checked", "projectRevision": chain["projectRevision"], "trackId": track_id,
+                    "instanceId": instance_id, "before": before, "after": [key for key in before if key != instance_id]}
 
     def _effect_insert_context(self, track_id, revision, allows_track, allows_insert, caller_scope, *, layout=None):
         if not self.supports_effect_insert_preview or allows_insert is None:
@@ -1364,7 +1399,7 @@ class ReferenceParameterClient:
 
     def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None,
                  allows_inventory_track=None, allows_inventory_endpoint=None, allows_effect_reorder=None,
-                 allows_effect_insert=None):
+                 allows_effect_insert=None, allows_effect_remove=None):
         self._session = session
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
@@ -1373,6 +1408,7 @@ class ReferenceParameterClient:
         self._allows_inventory_endpoint = allows_inventory_endpoint
         self._allows_effect_reorder = allows_effect_reorder
         self._allows_effect_insert = allows_effect_insert
+        self._allows_effect_remove = allows_effect_remove
         self._timed_audio = TimedAudioResult()
 
     @property
@@ -1466,6 +1502,10 @@ class ReferenceParameterClient:
     def preview_effect_insertion(self, source):
         return self._session.preview_effect_insertion(source, self._allows_inventory_track, self._allows_effect_insert,
                                                       caller_scope=self._scope)
+
+    def preview_effect_removal(self, source):
+        return self._session.preview_effect_removal(source, self._allows_inventory_track, self._allows_effect_remove,
+                                                    caller_scope=self._scope)
 
     def apply_effect_insertion(self, source, *, before_write=None, request_id=None):
         args = (source, self._allows_inventory_track, self._allows_effect_insert)

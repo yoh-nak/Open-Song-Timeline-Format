@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2794
+[All entries](PROGRESS.md) · 2701–2795
+
+<a id="既存エフェクトの削除前に参照を検査"></a>
+## Check references before removing an existing effect
+
+The Windows reference host reported automation and a disabled sidechain targeting VST3 as blockers for removal. It previewed the remaining order for a CLAP without those references. It rejected a chain with hidden devices, a stale order and a revision superseded by another connection. The preview preserved OSTFP and native device state. Next, implement conditional save and Undo for a dependency-free effect. Formal release remains on hold.
 
 <a id="エフェクト挿入の前後とundo後のpcmを比較"></a>
 ## Compare PCM around effect insertion and Undo

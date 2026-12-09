@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2794
+[Todos los registros](PROGRESS.md) · 2701–2795
+
+<a id="既存エフェクトの削除前に参照を検査"></a>
+## Comprobar las referencias antes de eliminar un efecto existente
+
+El host de referencia de Windows informó que la automatización y una cadena lateral deshabilitada dirigida a VST3 impedían eliminarlo. Presentó el orden restante para un CLAP sin esas referencias. Rechazó una cadena con dispositivos ocultos, un orden obsoleto y una revisión superada por otra conexión. La vista previa conservó el OSTFP y el estado nativo. El siguiente paso es implementar el guardado condicional y Undo para un efecto sin dependencias. El lanzamiento formal sigue en pausa.
 
 <a id="エフェクト挿入の前後とundo後のpcmを比較"></a>
 ## Comparar PCM durante la inserción de un efecto y Undo

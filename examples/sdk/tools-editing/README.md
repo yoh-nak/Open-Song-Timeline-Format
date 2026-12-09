@@ -1560,3 +1560,7 @@ The --saved replay also starts a separate MCP host with the test's local VST3 an
 The same replay sends four Float32 samples through VST3 at 50% gain. After insertion it copies the mono output to both inputs of CLAP at 75% gain. For example, input -0.5 produces -0.25 before insertion, -0.1875 per channel after insertion and reopen, and -0.25 in mono after Undo.
 
 Run python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE to exercise cancellation from an independent MCP client around both the insertion and Undo save. Check the unchanged archive after a pre-commit cancellation and recover the original receipt after a post-commit cancellation. The replay uses both SQLite DELETE and WAL modes.
+
+### Preview removal of an existing effect
+
+Run python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. The Python reference host accepts a remove-effect proposal on effect-chain with projectId, projectRevision, trackId, instanceId and the exact before order. The caller must be allowed to preview removal and see the complete effect chain. The fixture reports automation and sidechain as dependency kinds for a VST3 with saved references, including a disabled sidechain. A CLAP without those references returns its proposed remaining order. Both replies leave the project intact. The preview covers a single supported Production companion. Apply and Undo remain open.
