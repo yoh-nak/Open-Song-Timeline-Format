@@ -67,6 +67,14 @@ class _MixBatchReceipt:
     changed: int
 
 
+@dataclass(frozen=True)
+class _EffectReorderReceipt:
+    request: tuple[str, bytes | int]
+    track_id: str
+    instances: frozenset[str]
+    revision: int
+
+
 class ReferenceParameterHost:
     """Bind one open project and plug-in to an atomic parameter backend."""
 
@@ -373,6 +381,7 @@ class ReferencePluginSession:
         self._commit_global_mix = commit_global_mix
         self._replace_effect_layout = replace_effect_layout
         self._effect_reorder_undo = None
+        self._effect_reorder_receipts = {}
         self._mix_batch_undo = None
         self._mix_batch_receipts = {}
         self._closed = False
@@ -417,6 +426,7 @@ class ReferencePluginSession:
     def _invalidate_session(self):
         self._closed = True
         self._effect_reorder_undo = None
+        self._effect_reorder_receipts.clear()
         self._mix_batch_undo = None
         self._mix_batch_receipts.clear()
         self._clients.clear()
@@ -494,6 +504,7 @@ class ReferencePluginSession:
                 entry = self._clients.pop(client, None)
                 if entry is not None:
                     self._mix_batch_receipts.pop(client, None)
+                    self._effect_reorder_receipts.pop(client, None)
                     for instance_id, scope in entry[1].items():
                         self._instances[instance_id][1].revoke_typed_scope(scope)
                     if self._mix_batch_undo is not None and self._mix_batch_undo[0] is client:
@@ -532,6 +543,10 @@ class ReferencePluginSession:
     @property
     def supports_global_inventory(self):
         return self._capture_inventory_layout is not None
+
+    @property
+    def supports_effect_reorder(self):
+        return self._replace_effect_layout is not None
 
     def read_global_inventory(self, allows_track, *, caller_scope, allows_endpoint=None, complete_effect_track=None,
                               layout=None):
@@ -586,7 +601,7 @@ class ReferencePluginSession:
                 return {"status": "inventory-unavailable"}
             return {"status": "ok", "inventory": inventory}
 
-    def read_effect_chain(self, track_id, revision, allows_track, *, caller_scope):
+    def read_effect_chain(self, track_id, revision, allows_track, *, caller_scope, allows_reorder=None):
         """Read ordered, visible effects at the requested project revision."""
         captured = self.read_global_inventory(allows_track, caller_scope=caller_scope)
         if captured["status"] != "ok":
@@ -597,7 +612,15 @@ class ReferencePluginSession:
             return {"status": "denied"}
         if type(revision) is not int or inventory["projectRevision"] != revision:
             return {"status": "stale"}
-        return {"status": "ok", "chain": self._effect_chain_view(inventory, track)}
+        chain = self._effect_chain_view(inventory, track)
+        if self.supports_effect_reorder and allows_reorder is not None and allows_reorder(track_id):
+            complete = self.read_global_inventory(allows_track, caller_scope=caller_scope, complete_effect_track=track_id)
+            if (complete["status"] == "ok" and complete["inventory"]["projectRevision"] == revision
+                    and allows_reorder(track_id)):
+                chain["supportedOperations"] = ["reorder"]
+            if self._client(caller_scope) is None:
+                return {"status": "denied"}
+        return {"status": "ok", "chain": chain}
 
     @staticmethod
     def _effect_chain_view(inventory, track):
@@ -625,28 +648,72 @@ class ReferencePluginSession:
         track = next(track for track in inventory["tracks"] if track["trackId"] == request["trackId"])
         return preview_effect_chain_reorder(self._effect_chain_view(inventory, track), request)
 
-    def apply_effect_chain(self, source, allows_track, allows_reorder, *, caller_scope, confirmed=False):
-        request = read_effect_chain_reorder(source)
-        if request is None:
-            return {"status": "invalid-proposal"}
+    def read_effect_chain_receipt(self, request_id, allows_track, allows_reorder, *, caller_scope, identity=None):
+        if self._replace_effect_layout is None or allows_reorder is None:
+            return {"status": "unsupported"}
+        if not isinstance(request_id, str) or not request_id:
+            return {"status": "invalid-request-id"}
         with self._state.lock:
-            return self._reorder_effect_chain(request, allows_track, allows_reorder, caller_scope,
-                                              confirmed=confirmed, undo=False)
+            if caller_scope is None or self._client(caller_scope) is None:
+                return {"status": "denied"}
+            receipt = self._effect_reorder_receipts.get(caller_scope, {}).get(request_id)
+            if receipt is None:
+                return {"status": "not-found"}
+            if not allows_reorder(receipt.track_id):
+                return {"status": "denied"}
+            captured = self.read_global_inventory(allows_track, caller_scope=caller_scope,
+                                                  complete_effect_track=receipt.track_id)
+            if captured["status"] != "ok":
+                return captured
+            track = next(track for track in captured["inventory"]["tracks"] if track["trackId"] == receipt.track_id)
+            visible = {plugin["instanceId"] for plugin in track["plugins"] if plugin["kind"] == "effect"}
+            if not receipt.instances <= visible or not allows_reorder(receipt.track_id) or self._client(caller_scope) is None:
+                return {"status": "denied"}
+            if identity is not None and identity != receipt.request:
+                return {"status": "request-id-conflict"}
+            return self._with_sync_status({"status": "applied", "revision": receipt.revision})
 
-    def undo_effect_chain(self, revision, allows_track, allows_reorder, *, caller_scope, confirmed=False):
+    def apply_effect_chain(self, source, allows_track, allows_reorder, *, caller_scope, confirmed=False, request_id=None,
+                           before_write=None):
+        identity = ("reorder", sha256(source).digest()) if request_id is not None else None
+        with self._state.lock:
+            if request_id is not None:
+                prior = self.read_effect_chain_receipt(request_id, allows_track, allows_reorder,
+                                                       caller_scope=caller_scope, identity=identity)
+                if prior["status"] != "not-found":
+                    return prior
+            request = read_effect_chain_reorder(source)
+            if request is None:
+                return {"status": "invalid-proposal"}
+            return self._reorder_effect_chain(request, allows_track, allows_reorder, caller_scope,
+                                              confirmed=confirmed, undo=False, request_id=request_id,
+                                              identity=identity, before_write=before_write)
+
+    def undo_effect_chain(self, revision, allows_track, allows_reorder, *, caller_scope, confirmed=False, request_id=None,
+                          before_write=None):
+        source = _undo_source(revision)
+        if source is None:
+            return {"status": "invalid-revision"}
         with self._state.lock:
             if self._client(caller_scope) is None or caller_scope is None:
                 return {"status": "denied"}
+            if request_id is not None:
+                prior = self.read_effect_chain_receipt(request_id, allows_track, allows_reorder,
+                                                       caller_scope=caller_scope, identity=source)
+                if prior["status"] != "not-found":
+                    return prior
             entry = self._effect_reorder_undo
             if entry is None or entry[0] is not caller_scope:
                 return {"status": "no-undo"}
             _, request = entry
-            if type(revision) is not int or revision != self._state.revision or revision != request["projectRevision"]:
+            if revision != self._state.revision or revision != request["projectRevision"]:
                 return {"status": "stale"}
             return self._reorder_effect_chain(request, allows_track, allows_reorder, caller_scope,
-                                              confirmed=confirmed, undo=True)
+                                              confirmed=confirmed, undo=True, request_id=request_id,
+                                              identity=source, before_write=before_write)
 
-    def _reorder_effect_chain(self, request, allows_track, allows_reorder, caller_scope, *, confirmed, undo):
+    def _reorder_effect_chain(self, request, allows_track, allows_reorder, caller_scope, *,
+                              confirmed, undo, request_id, identity, before_write):
         if self._replace_effect_layout is None or allows_reorder is None:
             return {"status": "unsupported"}
         track_id = request["trackId"]
@@ -659,7 +726,11 @@ class ReferencePluginSession:
         preview = self._preview_effect_chain(request, allows_track, caller_scope, layout=layout)
         if preview["status"] != "checked" or not confirmed:
             return preview
-        if not allows_reorder(track_id) or self._client(caller_scope) is None:
+        if before_write is not None:
+            before_write()
+        grant = self._client(caller_scope)
+        if (grant is None or not allows_track(track_id) or not allows_reorder(track_id)
+                or not all(grant[0](key) for key in request["before"]) or self._client(caller_scope) is not grant):
             return {"status": "denied"}
         if self._state.revision != request["projectRevision"]:
             return {"status": "stale"}
@@ -672,6 +743,10 @@ class ReferencePluginSession:
         self._effect_reorder_undo = None if undo else (caller_scope, {
             **request, "projectRevision": self._state.revision, "before": request["after"], "after": request["before"],
         })
+        if request_id is not None:
+            self._effect_reorder_receipts.setdefault(caller_scope, {})[request_id] = _EffectReorderReceipt(
+                identity, track_id, frozenset(request["before"]), self._state.revision,
+            )
         self.flush_project_sync()
         return self._with_sync_status({"status": "applied", "revision": self._state.revision})
 
@@ -1045,6 +1120,11 @@ class ReferenceParameterClient:
         return self._allows_inventory_track is not None and self._session.supports_global_inventory
 
     @property
+    def supports_effect_reorder(self):
+        return (self.supports_global_inventory and self._allows_effect_reorder is not None
+                and self._session.supports_effect_reorder)
+
+    @property
     def supports_global_mix_transactions(self):
         return self.supports_global_inventory and self._session.supports_global_mix_transactions
 
@@ -1053,28 +1133,36 @@ class ReferenceParameterClient:
                                                    allows_endpoint=self._allows_inventory_endpoint)
 
     def read_effect_chain(self, track_id, revision):
-        return self._session.read_effect_chain(track_id, revision, self._allows_inventory_track, caller_scope=self._scope)
+        return self._session.read_effect_chain(track_id, revision, self._allows_inventory_track, caller_scope=self._scope,
+                                               allows_reorder=self._allows_effect_reorder)
 
     def preview_effect_chain(self, source):
         return self._session.preview_effect_chain(source, self._allows_inventory_track, caller_scope=self._scope)
 
-    def apply_effect_chain(self, source):
+    def read_effect_chain_receipt(self, request_id):
+        return self._session.read_effect_chain_receipt(
+            request_id, self._allows_inventory_track, self._allows_effect_reorder, caller_scope=self._scope,
+        )
+
+    def apply_effect_chain(self, source, *, request_id=None, before_write=None):
         args = (source, self._allows_inventory_track, self._allows_effect_reorder)
-        before = self._session.apply_effect_chain(*args, caller_scope=self._scope)
+        options = {"caller_scope": self._scope, "request_id": request_id}
+        before = self._session.apply_effect_chain(*args, **options)
         if before["status"] != "checked":
             return before
         if self._confirm("reorder-effect-chain", before["trackId"], before) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.apply_effect_chain(*args, caller_scope=self._scope, confirmed=True)
+        return self._session.apply_effect_chain(*args, **options, confirmed=True, before_write=before_write)
 
-    def undo_effect_chain(self, revision):
+    def undo_effect_chain(self, revision, *, request_id=None, before_write=None):
         args = (revision, self._allows_inventory_track, self._allows_effect_reorder)
-        before = self._session.undo_effect_chain(*args, caller_scope=self._scope)
+        options = {"caller_scope": self._scope, "request_id": request_id}
+        before = self._session.undo_effect_chain(*args, **options)
         if before["status"] != "checked":
             return before
         if self._confirm("undo-effect-chain", before["trackId"], before) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.undo_effect_chain(*args, caller_scope=self._scope, confirmed=True)
+        return self._session.undo_effect_chain(*args, **options, confirmed=True, before_write=before_write)
 
     def preview_global_mix_batch(self, source):
         return self._session.preview_global_mix_batch(source, self._allows_inventory_track, caller_scope=self._scope,

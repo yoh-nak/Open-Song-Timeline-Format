@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2782
+[Todos los registros](PROGRESS.md) · 2701–2783
+
+<a id="パイプとmcpから並べ替えundo確定結果を扱う"></a>
+## Cambiar el orden, deshacer y consultar recibos mediante el canal y MCP
+
+Con la escritura habilitada, los clientes externos pueden solicitar un cambio de orden o Undo confirmado. Al reenviar la misma solicitud, la conexión original recibe el resultado confirmado sin otra aplicación. Las demás conexiones y las que perdieron acceso no reciben el recibo. La prueba usa una disposición en memoria.
 
 <a id="参考ホストでエフェクトの並べ替えとundoを検証"></a>
 ## Verificar el orden de efectos y Undo en el host de referencia

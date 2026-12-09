@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## パイプとMCPから並べ替え、Undo、確定結果を扱う
+
+書き込みを有効にした参考ホストでは、承認済みの並べ替えとUndoを外部から行える。同じ要求を再送しても再適用せず、元の接続に確定結果を返す。別の接続や権限を失った接続には結果を返さない。試験はメモリ内のレイアウトで行った。
+
 ## 参考ホストでエフェクトの並べ替えとUndoを検証
 
 ホストの承認後、同じエフェクトを既存のスロット間で入れ替え、Undoで元のチェーンに戻した。読み戻しが提案と一致しない場合は復元し、復元できない場合は接続を閉じた。今回はプロセス内の参考ホストで検証した。

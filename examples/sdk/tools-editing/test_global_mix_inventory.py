@@ -14,7 +14,8 @@ from global_mix_inventory import build_global_plugin_inventory
 from immediate_parameter_replay import make_typed_request
 from ostf_sdk import ByteSequence
 from parameter_pipe import (
-    EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD,
+    EFFECT_CHAIN_APPLY_METHOD, EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, EFFECT_CHAIN_RECEIPT_METHOD,
+    EFFECT_CHAIN_UNDO_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD,
     dispatch_parameter_frame, serve_parameter_pipe,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -103,6 +104,53 @@ def reorder_client(session, *, confirm=lambda *_: True, allows_reorder=lambda _:
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_effect_reorder_receipts_bind_requests_and_current_grants(self):
+        layout, request = reorder_fixture()
+        approvals = []
+        writable = True
+
+        def replace(expected, candidate):
+            self.assertEqual(expected, layout)
+            layout.update(candidate)
+            return True
+
+        session = reference_session(layout=layout, replace_effect_layout=replace)
+        client = reorder_client(session, confirm=lambda *prompt: approvals.append(prompt) or True,
+                                allows_reorder=lambda _: writable)
+        other = reference_client(session)
+
+        def call(method, **fields):
+            return dispatch_parameter_frame(client, wire_request(method, **fields))
+
+        offer = call("describe")
+        advertised = {method["name"]: method for method in offer["methods"]}
+        self.assertTrue(advertised[EFFECT_CHAIN_APPLY_METHOD]["hostConfirmation"])
+        self.assertTrue(advertised[EFFECT_CHAIN_UNDO_METHOD]["hostConfirmation"])
+        self.assertFalse(advertised[EFFECT_CHAIN_RECEIPT_METHOD]["hostConfirmation"])
+        self.assertEqual(call(EFFECT_CHAIN_METHOD, trackId="keys", projectRevision=1)["chain"]["supportedOperations"],
+                         ["reorder"])
+        self.assertEqual(dispatch_parameter_frame(other, wire_request(EFFECT_CHAIN_APPLY_METHOD,
+                                                                     proposal=request.decode(), requestId="apply")),
+                         {"status": "invalid-request"})
+        applied = {"status": "applied", "revision": 2}
+        self.assertEqual(call(EFFECT_CHAIN_APPLY_METHOD, proposal=request.decode(), requestId="apply"), applied)
+        self.assertEqual(call(EFFECT_CHAIN_APPLY_METHOD, proposal=request.decode(), requestId="apply"), applied)
+        self.assertEqual(call(EFFECT_CHAIN_APPLY_METHOD, proposal=request.decode() + " ", requestId="apply"),
+                         {"status": "request-id-conflict"})
+        self.assertEqual(call(EFFECT_CHAIN_UNDO_METHOD, projectRevision=2, requestId="apply"),
+                         {"status": "request-id-conflict"})
+        self.assertEqual(reorder_client(session).read_effect_chain_receipt("apply"), {"status": "not-found"})
+        writable = False
+        self.assertEqual(call(EFFECT_CHAIN_RECEIPT_METHOD, requestId="apply"), {"status": "denied"})
+        writable = True
+        undone = {"status": "applied", "revision": 3}
+        self.assertEqual(call(EFFECT_CHAIN_UNDO_METHOD, projectRevision=2, requestId="undo"), undone)
+        self.assertEqual(call(EFFECT_CHAIN_UNDO_METHOD, projectRevision=2, requestId="undo"), undone)
+        self.assertEqual(call(EFFECT_CHAIN_RECEIPT_METHOD, requestId="undo"), undone)
+        self.assertEqual(len(approvals), 2)
+        client.close()
+        self.assertEqual(call(EFFECT_CHAIN_RECEIPT_METHOD, requestId="undo"), {"status": "denied"})
+
     def test_reorder_and_undo_use_the_same_slots_and_publish_one_revision(self):
         layout, request = reorder_fixture()
         original = deepcopy(layout)

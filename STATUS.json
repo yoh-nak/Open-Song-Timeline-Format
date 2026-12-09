@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainWire": {
+    "status": "reference-effect-chain-apply-undo-and-scoped-receipts-verified-over-pipe-and-mcp",
+    "branch": "develop",
+    "baseCommit": "fc3b5a73d832a0f66d31129285eb4afc7ea20f4d",
+    "source": ["examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/parameter_pipe.py", "examples/sdk/tools-editing/parameter_mcp.py", "examples/sdk/tools-editing/parameter_reply_schema.py", "examples/sdk/tools-editing/check_effect_chain_mcp.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "Thirty-one focused tests passed. The pipe omitted write tools for a client lacking a chain grant. An opted-in client reordered once and undid once under host approval; retries matched the original proposal bytes or Undo revision. Changed content and operation reuse conflicted, and other or revoked connections received no receipts. A separate MCP client validated the response schemas and end-to-end receipt lookup with an in-memory layout adapter. The existing Windows VST3 and CLAP parameter batch transports passed.",
+    "pending": "Effect-chain edits still target in-memory host layout. OSTFP topology persistence, audio-graph integration, AU and independent DAWs remain open. Formal release held.",
+    "next": "Map complete effect-order changes onto saved Production Session device lists using stable device bindings, then verify OSTFP conditional save and exact Undo without dropping routing or native state assets."
+  },
   "toolsGlobalMixEffectChainTransaction": {
     "status": "confirmed-effect-reorder-and-undo-verified-on-reference-host",
     "branch": "develop",

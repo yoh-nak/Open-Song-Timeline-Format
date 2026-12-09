@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2782
+[All entries](PROGRESS.md) · 2701–2783
+
+<a id="パイプとmcpから並べ替えundo確定結果を扱う"></a>
+## Reorder, undo and read receipts over the pipe and MCP
+
+When writes are enabled, external clients can request a confirmed reorder or Undo. Resending the same request returns the committed result to the originating connection without applying it again. Other connections and connections that lost access receive no receipt. The test uses an in-memory layout.
 
 <a id="参考ホストでエフェクトの並べ替えとundoを検証"></a>
 ## Verify effect reorder and Undo in the reference host

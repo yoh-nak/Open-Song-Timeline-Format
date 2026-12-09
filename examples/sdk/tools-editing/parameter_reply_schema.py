@@ -44,6 +44,23 @@ def _transaction_reply(status, *, required=None, optional=None):
     }
 
 
+def effect_chain_transaction_output_schema():
+    schema = effect_chain_preview_output_schema()
+    schema["title"] = "Draft effect-chain reorder transaction reply"
+    schema["oneOf"][1]["properties"]["status"]["enum"].extend([
+        "confirmation-declined", "invalid-request-id", "invalid-revision", "no-undo",
+        "not-found", "request-id-conflict", "revision-exhausted", "rollback-incomplete",
+    ])
+    revision = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
+    schema["oneOf"].extend([
+        _transaction_reply({"const": "applied"}, required={"revision": revision},
+                           optional={"sync": {"const": "pending"}}),
+        _transaction_reply({"const": "sync-pending"}, required={"revision": revision}),
+        _transaction_reply({"const": "rolled-back"}, required={"cause": {"const": "topology-readback"}}),
+    ])
+    return schema
+
+
 def global_batch_transaction_output_schema():
     schema = global_batch_preview_output_schema()
     schema["title"] = "Draft Global Mix batch transaction reply"

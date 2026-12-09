@@ -5,6 +5,9 @@ from copy import deepcopy
 from ostf_sdk import parse_draft_tool_proposal_request
 from ostf_sdk._tool_global_inventory import _integer
 
+EFFECT_REORDER_OPERATION = "reorder-effect-chain"
+EFFECT_REORDER_TARGET = "effect-chain"
+
 
 def _effect_ids(value):
     return (isinstance(value, list) and 1 <= len(value) <= 256
@@ -15,8 +18,8 @@ def read_effect_chain_reorder(source):
     """Return checked input fields, or None when the operation input is invalid."""
     request = parse_draft_tool_proposal_request(source)
     fields = request["input"]
-    if (request["revision"] != 1 or request["operation"] != "reorder-effect-chain"
-            or request["target"] != "effect-chain" or not isinstance(fields, dict)
+    if (request["revision"] != 1 or request["operation"] != EFFECT_REORDER_OPERATION
+            or request["target"] != EFFECT_REORDER_TARGET or not isinstance(fields, dict)
             or fields.keys() != {"projectId", "projectRevision", "trackId", "before", "after"}):
         return None
     revision = fields["projectRevision"]
