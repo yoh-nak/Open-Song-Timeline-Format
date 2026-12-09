@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2789
+[All entries](PROGRESS.md) · 2701–2790
+
+<a id="パイプとmcpからエフェクトを挿入しundo"></a>
+## Insert and Undo an effect over the pipe and MCP
+
+Approval created one CLAP instance and Undo removed it. Resending the same request returned the original instance ID and revision without creating it again. Other connections and those with revoked grants could not read the receipt.
 
 <a id="挿入のundoで追加したエフェクトを取り外す"></a>
 ## Remove the added effect with insertion Undo

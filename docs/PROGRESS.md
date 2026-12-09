@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## パイプとMCPからエフェクトを挿入しUndo
+
+承認後にCLAPを1台だけ作成し、Undoで取り外した。同じ要求を再送しても、最初に確定したインスタンスIDと改訂が返り、再作成されない。別の接続や権限を失った接続には確定結果を返さない。
+
 ## 挿入のUndoで追加したエフェクトを取り外す
 
 参考ホストは元の順序を読み戻した後、挿入したCLAPだけを解放する。接続済みのクライアントからもそのカタログは消え、既存のVST3の状態は同じバイト列のままだった。読み戻しの失敗時は挿入済みの状態に戻し、Undoを再試行できた。

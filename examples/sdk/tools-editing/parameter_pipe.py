@@ -5,10 +5,11 @@ import json
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 from ostf_sdk._tool_global_batch import _BATCH_OPERATION, _BATCH_TARGET
 
+from effect_chain_insert import EFFECT_INSERT_OPERATION, EFFECT_INSERT_TARGET
 from effect_chain_reorder import EFFECT_REORDER_OPERATION, EFFECT_REORDER_TARGET
 from parameter_reply_schema import (
     effect_chain_output_schema, effect_chain_preview_output_schema, effect_chain_transaction_output_schema,
-    effect_insert_output_schemas,
+    effect_insert_output_schemas, effect_insert_transaction_output_schema,
     global_batch_preview_output_schema,
     global_batch_transaction_output_schema,
     global_inventory_output_schema, parameter_output_schemas,
@@ -45,6 +46,9 @@ EFFECT_CHAIN_UNDO_METHOD = "undo-effect-chain"
 EFFECT_CHAIN_RECEIPT_METHOD = "read-effect-chain-receipt"
 EFFECT_INSERT_CANDIDATES_METHOD = "list-effect-insert-candidates"
 EFFECT_INSERT_PREVIEW_METHOD = "preview-effect-insert"
+EFFECT_INSERT_APPLY_METHOD = "apply-effect-insert"
+EFFECT_INSERT_UNDO_METHOD = "undo-effect-insert"
+EFFECT_INSERT_RECEIPT_METHOD = "read-effect-insert-receipt"
 GLOBAL_BATCH_PREVIEW_METHOD = "preview-global-mix-batch"
 GLOBAL_BATCH_APPLY_METHOD = "apply-global-mix-batch"
 GLOBAL_BATCH_UNDO_METHOD = "undo-global-mix-batch"
@@ -68,14 +72,20 @@ EFFECT_INSERT_FIELDS = {
     EFFECT_INSERT_CANDIDATES_METHOD: {"trackId", "projectRevision"},
     EFFECT_INSERT_PREVIEW_METHOD: {"proposal"},
 }
+EFFECT_INSERT_TRANSACTION_FIELDS = {
+    EFFECT_INSERT_APPLY_METHOD: {"proposal", "requestId"},
+    EFFECT_INSERT_UNDO_METHOD: {"projectRevision", "requestId"},
+    EFFECT_INSERT_RECEIPT_METHOD: {"requestId"},
+}
 REQUIRED_REVISION_METHODS = {
     GLOBAL_BATCH_UNDO_METHOD, EFFECT_CHAIN_METHOD, EFFECT_CHAIN_UNDO_METHOD, EFFECT_INSERT_CANDIDATES_METHOD,
+    EFFECT_INSERT_UNDO_METHOD,
 }
 REVISION_SCHEMA = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
 
 
 def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, global_mix_transactions=False,
-                            effect_transactions=False, effect_insert_preview=False):
+                            effect_transactions=False, effect_insert_preview=False, effect_insert_transactions=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
     operations = [{"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []}]
@@ -91,6 +101,12 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, gl
         if effect_insert_preview:
             fields_by_method.update(EFFECT_INSERT_FIELDS)
             output_schemas.update(zip(EFFECT_INSERT_FIELDS, effect_insert_output_schemas(), strict=True))
+            if effect_insert_transactions:
+                fields_by_method.update(EFFECT_INSERT_TRANSACTION_FIELDS)
+                output_schemas.update((method, effect_insert_transaction_output_schema())
+                                      for method in EFFECT_INSERT_TRANSACTION_FIELDS)
+                operations.append({"operation": EFFECT_INSERT_OPERATION, "target": EFFECT_INSERT_TARGET,
+                                   "requiredHostFeatures": []})
         if effect_transactions:
             fields_by_method.update(EFFECT_TRANSACTION_FIELDS)
             output_schemas.update((method, effect_chain_transaction_output_schema()) for method in EFFECT_TRANSACTION_FIELDS)
@@ -124,6 +140,7 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, gl
             "hostConfirmation": method in {
                 "apply-change", "undo-change", "render-timed", GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_UNDO_METHOD,
                 EFFECT_CHAIN_APPLY_METHOD, EFFECT_CHAIN_UNDO_METHOD,
+                EFFECT_INSERT_APPLY_METHOD, EFFECT_INSERT_UNDO_METHOD,
             },
             "inputSchema": schema,
         }
@@ -156,7 +173,7 @@ def decode_parameter_json(frame):
 
 
 def _decode(frame, *, timed_discovery, global_inventory, global_mix_transactions, effect_transactions,
-            effect_insert_preview):
+            effect_insert_preview, effect_insert_transactions):
     request = decode_parameter_json(frame)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
@@ -171,6 +188,8 @@ def _decode(frame, *, timed_discovery, global_inventory, global_mix_transactions
             fields = EFFECT_TRANSACTION_FIELDS.get(request["method"])
         if fields is None and effect_insert_preview:
             fields = EFFECT_INSERT_FIELDS.get(request["method"])
+            if fields is None and effect_insert_transactions:
+                fields = EFFECT_INSERT_TRANSACTION_FIELDS.get(request["method"])
     if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
         revision = request.get("projectRevision")
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
@@ -211,6 +230,14 @@ def _dispatch(client, request, before_write, **capabilities):
         return client.list_effect_insert_candidates(request["trackId"], request["projectRevision"])
     if method == EFFECT_INSERT_PREVIEW_METHOD:
         return client.preview_effect_insertion(request["proposal"].encode("utf-8"))
+    if method == EFFECT_INSERT_APPLY_METHOD:
+        return client.apply_effect_insertion(request["proposal"].encode("utf-8"), request_id=request["requestId"],
+                                             before_write=before_write)
+    if method == EFFECT_INSERT_UNDO_METHOD:
+        return client.undo_effect_insertion(request["projectRevision"], request_id=request["requestId"],
+                                            before_write=before_write)
+    if method == EFFECT_INSERT_RECEIPT_METHOD:
+        return client.read_effect_insert_receipt(request["requestId"])
     if method == EFFECT_CHAIN_APPLY_METHOD:
         return client.apply_effect_chain(request["proposal"].encode("utf-8"), request_id=request["requestId"],
                                          before_write=before_write)
@@ -271,6 +298,7 @@ def dispatch_parameter_frame(client, frame, before_write=None):
         "global_mix_transactions": getattr(client, "supports_global_mix_transactions", False),
         "effect_transactions": getattr(client, "supports_effect_reorder", False),
         "effect_insert_preview": getattr(client, "supports_effect_insert_preview", False),
+        "effect_insert_transactions": getattr(client, "supports_effect_insert_transactions", False),
     }
     try:
         request = _decode(frame, **capabilities)

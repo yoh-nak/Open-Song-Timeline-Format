@@ -27,7 +27,7 @@ El adaptador de referencia con persistencia reordena los efectos de un canal de 
 
 Un host MCP nuevo puede cargar el orden guardado de Production y los estados nativos vinculados antes de servir el proyecto activo. Usa permisos, recibos y Undo de la sesión nueva. La prueba en Windows verifica el orden reabierto y una nueva operación Apply con Undo.
 
-La previsualización utiliza el catálogo del host filtrado según los permisos de pista. Comprueba la combinación exacta de formato e ID de complemento en la revisión del catálogo y el orden completo de la cadena en la revisión del proyecto. El host de referencia en proceso puede insertar un CLAP junto a un VST3 y deshacer la inserción conservando el estado del dispositivo original. Quedan pendientes la inserción remota y la persistencia.
+La previsualización utiliza el catálogo del host filtrado según los permisos de pista. Comprueba la combinación exacta de formato e ID de complemento en la revisión del catálogo y el orden completo de la cadena en la revisión del proyecto. El canal y MCP permiten inserción confirmada y Undo mediante un adaptador de referencia en vivo. La instancia CLAP nativa se creó una vez, se registró junto a VST3 y se liberó una vez con Undo. Los recibos pertenecen a cada conexión. La persistencia sigue pendiente.
 
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 

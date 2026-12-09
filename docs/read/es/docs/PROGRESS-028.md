@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2789
+[Todos los registros](PROGRESS.md) · 2701–2790
+
+<a id="パイプとmcpからエフェクトを挿入しundo"></a>
+## Insertar y deshacer efectos mediante el canal y MCP
+
+La aprobación creó una instancia CLAP y Undo la retiró. Reenviar la misma solicitud devolvió su ID y revisión originales sin crearla de nuevo. Las otras conexiones y las que habían perdido el permiso no pudieron consultar el recibo.
 
 <a id="挿入のundoで追加したエフェクトを取り外す"></a>
 ## Retirar el efecto añadido con Undo de la inserción

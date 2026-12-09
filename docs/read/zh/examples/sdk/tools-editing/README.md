@@ -1621,3 +1621,8 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 为 stage_effect_insert 提供目录项对应的可信工厂及实时布局写入器。主机分配新实例 ID。工厂返回包含后端和丢弃回调的 StagedEffect。客户端调用 apply_effect_insertion 后，主机确认、重新核对候选及后端标识，并验证布局回读，再发布新修订。确认已回滚后通过丢弃回调释放暂存效果。若无法验证回滚，主机关闭会话并将恢复交给宿主适配器。运行 python examples/sdk/tools-editing/check_native_effect_insert.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE 可复现原生示例。
 
 原连接可传入已提交的修订并调用 undo_effect_insertion。主机核对插入后的布局，恢复原先的顺序并完成回读，随后从已连接客户端移除新实例并释放后端。如果撤销失败且被回滚，已插入的效果仍保持活动，可重试。原生测试确认插入和撤销后 VST3 原状态的字节保持一致。
+
+<a id="insert-and-undo-from-an-external-client"></a>
+### 通过外部客户端插入和撤销效果
+
+主机已启用且具有轨道权限时，可在管道使用 apply-effect-insert、undo-effect-insert 和 read-effect-insert-receipt。MCP 使用 ostf_apply_effect_insert、ostf_undo_effect_insert 和 ostf_read_effect_insert_receipt。轨道的 supportedOperations 必须包含 insert。Apply 接收 proposal 与 requestId，成功时返回主机分配的 instanceId。Undo 接收已提交的 projectRevision 和自己的 requestId。查询结果接收 requestId。使用相同请求 ID 及相同提案字节或 Undo 修订号，可获取原结果。安装可选 MCP 依赖后，为原生插入示例添加 --mcp 可验证独立客户端。

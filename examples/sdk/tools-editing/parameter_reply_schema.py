@@ -77,6 +77,22 @@ def effect_insert_output_schemas():
     )
 
 
+def effect_insert_transaction_output_schema():
+    revision = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "oneOf": [
+        _transaction_reply({"const": "applied"}, required={"revision": revision},
+                           optional={"instanceId": {"type": "string", "minLength": 1}, "sync": {"const": "pending"}}),
+        _transaction_reply({"const": "sync-pending"}, required={"revision": revision}),
+        _transaction_reply({"const": "rolled-back"}, required={"cause": {"enum": ["topology-readback", "save-unresolved"]}}),
+        _transaction_reply({"const": "sdk-error"}, required={"code": {"type": "string", "minLength": 1}}),
+        _transaction_reply({"enum": [
+            "unsupported", "denied", "inventory-unavailable", "catalog-unavailable", "factory-unavailable",
+            "stale", "wrong-target", "invalid-proposal", "invalid-request", "invalid-request-id",
+            "invalid-revision", "unavailable", "response-too-large", "no-undo", "confirmation-declined",
+            "not-found", "request-id-conflict", "revision-exhausted", "rollback-incomplete",
+        ]}),
+    ]}
+
 def effect_chain_transaction_output_schema():
     schema = effect_chain_preview_output_schema()
     schema["title"] = "Draft effect-chain reorder transaction reply"

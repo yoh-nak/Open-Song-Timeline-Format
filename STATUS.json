@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertWire": {
+    "status": "native-effect-insert-and-undo-with-scoped-wire-receipts-verified",
+    "branch": "develop",
+    "baseCommit": "43636b5b256a0f9fade2cdfc69318ea6de5f4016",
+    "source": ["examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/parameter_pipe.py", "examples/sdk/tools-editing/parameter_mcp.py", "examples/sdk/tools-editing/parameter_reply_schema.py", "examples/sdk/tools-editing/check_native_effect_insert.py"],
+    "verification": "Thirty-seven focused unit tests passed. Pipe replies bound request IDs to exact proposal bytes or Undo revision and did not expose another connection's receipt. A separate MCP client verified declined approval, one native CLAP factory call, one release on Undo, and successful retries and receipt lookups before and after Undo. Reorder and direct native insertion replays also passed.",
+    "pending": "These insertion methods use the live reference layout. Saved insertion, removal of preexisting effects, audio-graph integration, AU, independent DAWs and formal release remain open.",
+    "next": "Stage insertion of one native effect slot and state asset into a bound Production channel without changing unrelated members, then verify conditional OSTFP save and exact Undo."
+  },
   "toolsGlobalMixEffectInsertUndo": {
     "status": "native-effect-insertion-undo-releases-only-the-inserted-instance",
     "branch": "develop",

@@ -93,6 +93,21 @@ class _EffectInsertUndo:
     staged: StagedEffect
 
 
+@dataclass(frozen=True)
+class _EffectInsertReceipt:
+    identity: tuple[str, bytes | int]
+    track_id: str
+    instance_id: str
+    plugin: tuple[str, str]
+    revision: int
+
+    def result(self):
+        reply = {"status": "applied", "revision": self.revision}
+        if self.identity[0] == "insert":
+            reply["instanceId"] = self.instance_id
+        return reply
+
+
 class ReferenceParameterHost:
     """Bind one open project and plug-in to an atomic parameter backend."""
 
@@ -409,6 +424,7 @@ class ReferencePluginSession:
                                        if replace_effect_layout is not None else commit_effect_layout)
         self._effect_reorder_undo = None
         self._effect_insert_undo = None
+        self._effect_insert_receipts = {}
         self._effect_reorder_receipts = {}
         self._mix_batch_undo = None
         self._mix_batch_receipts = {}
@@ -454,6 +470,7 @@ class ReferencePluginSession:
         self._closed = True
         self._effect_reorder_undo = None
         self._effect_insert_undo = None
+        self._effect_insert_receipts.clear()
         self._effect_reorder_receipts.clear()
         self._mix_batch_undo = None
         self._mix_batch_receipts.clear()
@@ -533,6 +550,7 @@ class ReferencePluginSession:
                 if entry is not None:
                     self._mix_batch_receipts.pop(client, None)
                     self._effect_reorder_receipts.pop(client, None)
+                    self._effect_insert_receipts.pop(client, None)
                     for instance_id, scope in entry[1].items():
                         self._instances[instance_id][1].revoke_typed_scope(scope)
                     if self._mix_batch_undo is not None and self._mix_batch_undo[0] is client:
@@ -581,6 +599,10 @@ class ReferencePluginSession:
     @property
     def supports_effect_insert_preview(self):
         return self._capture_effect_insert_candidates is not None and self.supports_global_inventory
+
+    @property
+    def supports_effect_insert_transactions(self):
+        return self._stage_effect_insert is not None
 
     def read_global_inventory(self, allows_track, *, caller_scope, allows_endpoint=None, complete_effect_track=None,
                               layout=None):
@@ -635,7 +657,7 @@ class ReferencePluginSession:
                 return {"status": "inventory-unavailable"}
             return {"status": "ok", "inventory": inventory}
 
-    def read_effect_chain(self, track_id, revision, allows_track, *, caller_scope, allows_reorder=None):
+    def read_effect_chain(self, track_id, revision, allows_track, *, caller_scope, allows_reorder=None, allows_insert=None):
         """Read ordered, visible effects at the requested project revision."""
         captured = self.read_global_inventory(allows_track, caller_scope=caller_scope)
         if captured["status"] != "ok":
@@ -652,6 +674,13 @@ class ReferencePluginSession:
             if (complete["status"] == "ok" and complete["inventory"]["projectRevision"] == revision
                     and allows_reorder(track_id)):
                 chain["supportedOperations"] = ["reorder"]
+            if self._client(caller_scope) is None:
+                return {"status": "denied"}
+        if self.supports_effect_insert_transactions and allows_insert is not None:
+            offer = self.list_effect_insert_candidates(track_id, revision, allows_track, allows_insert,
+                                                       caller_scope=caller_scope)
+            if offer["status"] == "ok" and offer["effects"]:
+                chain["supportedOperations"].append("insert")
             if self._client(caller_scope) is None:
                 return {"status": "denied"}
         return {"status": "ok", "chain": chain}
@@ -726,14 +755,45 @@ class ReferencePluginSession:
                                                    allows_insert, caller_scope, layout=layout)
         return offer if chain is None else preview_effect_insert(chain, offer, request)
 
+    def read_effect_insert_receipt(self, request_id, allows_track, allows_insert, *, caller_scope, identity=None):
+        if not self.supports_effect_insert_transactions or allows_track is None or allows_insert is None:
+            return {"status": "unsupported"}
+        if not isinstance(request_id, str) or not request_id:
+            return {"status": "invalid-request-id"}
+        with self._state.lock:
+            grant = self._client(caller_scope)
+            if caller_scope is None or grant is None:
+                return {"status": "denied"}
+            receipt = self._effect_insert_receipts.get(caller_scope, {}).get(request_id)
+            if receipt is None:
+                return {"status": "not-found"}
+            if (not allows_track(receipt.track_id) or not allows_insert(receipt.track_id, *receipt.plugin)
+                    or not grant[0](receipt.instance_id) or self._client(caller_scope) is not grant):
+                return {"status": "denied"}
+            if identity is not None and identity != receipt.identity:
+                return {"status": "request-id-conflict"}
+            return self._with_sync_status(receipt.result())
+
+    def _remember_effect_insert_result(self, request_id, identity, caller_scope, track_id, instance_id, plugin):
+        if request_id is not None:
+            self._effect_insert_receipts.setdefault(caller_scope, {})[request_id] = _EffectInsertReceipt(
+                identity, track_id, instance_id, (plugin["format"], plugin["pluginId"]), self._state.revision,
+            )
+
     def apply_effect_insertion(self, source, allows_track, allows_insert, *, caller_scope, confirmed=False,
-                               before_write=None):
+                               before_write=None, request_id=None):
         if self._stage_effect_insert is None:
             return {"status": "unsupported"}
-        request = read_effect_insert(source)
-        if request is None:
-            return {"status": "invalid-proposal"}
         with self._state.lock:
+            identity = ("insert", sha256(source).digest()) if request_id is not None else None
+            if request_id is not None:
+                prior = self.read_effect_insert_receipt(request_id, allows_track, allows_insert,
+                                                        caller_scope=caller_scope, identity=identity)
+                if prior["status"] != "not-found":
+                    return prior
+            request = read_effect_insert(source)
+            if request is None:
+                return {"status": "invalid-proposal"}
             try:
                 layout = deepcopy(self._capture_inventory_layout())
             except OSError:
@@ -753,10 +813,10 @@ class ReferencePluginSession:
             if candidate is None:
                 return {"status": "unsupported"}
             return self._insert_staged_effect(request, preview, layout, candidate, instance_id,
-                                              allows_track, allows_insert, caller_scope, before_write)
+                                              allows_track, allows_insert, caller_scope, before_write, request_id, identity)
 
     def _insert_staged_effect(self, request, preview, layout, candidate, instance_id,
-                              allows_track, allows_insert, caller_scope, before_write):
+                              allows_track, allows_insert, caller_scope, before_write, request_id, identity):
         def guard():
             if before_write is not None:
                 before_write()
@@ -796,6 +856,8 @@ class ReferencePluginSession:
         self._effect_insert_undo = _EffectInsertUndo(
             caller_scope, result["revision"], preview["trackId"], instance_id, layout, candidate, staged,
         )
+        self._remember_effect_insert_result(request_id, identity, caller_scope,
+                                            preview["trackId"], instance_id, preview["plugin"])
         self.flush_project_sync()
         return self._with_sync_status(result)
 
@@ -826,14 +888,20 @@ class ReferencePluginSession:
         return {"status": "applied", "revision": self._state.revision, "instanceId": instance_id}
 
     def undo_effect_insertion(self, revision, allows_track, allows_insert, *, caller_scope, confirmed=False,
-                              before_write=None):
+                              before_write=None, request_id=None):
         if self._stage_effect_insert is None or allows_insert is None:
             return {"status": "unsupported"}
-        if _undo_source(revision) is None:
+        identity = _undo_source(revision)
+        if identity is None:
             return {"status": "invalid-revision"}
         with self._state.lock:
             if caller_scope is None or self._client(caller_scope) is None:
                 return {"status": "denied"}
+            if request_id is not None:
+                prior = self.read_effect_insert_receipt(request_id, allows_track, allows_insert,
+                                                        caller_scope=caller_scope, identity=identity)
+                if prior["status"] != "not-found":
+                    return prior
             undo = self._effect_insert_undo
             if undo is None or undo.owner is not caller_scope:
                 return {"status": "no-undo"}
@@ -863,6 +931,8 @@ class ReferencePluginSession:
             if not self._discard_staged_effect(undo.staged):
                 return {"status": "rollback-incomplete"}
             self._state.revision += 1
+            self._remember_effect_insert_result(request_id, identity, caller_scope, undo.track_id,
+                                                undo.instance_id, instance[0])
             self.flush_project_sync()
             return self._with_sync_status({"status": "applied", "revision": self._state.revision})
 
@@ -1370,6 +1440,15 @@ class ReferenceParameterClient:
         return (self.supports_global_inventory and self._allows_effect_insert is not None
                 and self._session.supports_effect_insert_preview)
 
+    @property
+    def supports_effect_insert_transactions(self):
+        return self.supports_effect_insert_preview and self._session.supports_effect_insert_transactions
+
+    def read_effect_insert_receipt(self, request_id):
+        return self._session.read_effect_insert_receipt(
+            request_id, self._allows_inventory_track, self._allows_effect_insert, caller_scope=self._scope,
+        )
+
     def list_effect_insert_candidates(self, track_id, revision):
         return self._session.list_effect_insert_candidates(track_id, revision, self._allows_inventory_track,
                                                             self._allows_effect_insert, caller_scope=self._scope)
@@ -1378,23 +1457,25 @@ class ReferenceParameterClient:
         return self._session.preview_effect_insertion(source, self._allows_inventory_track, self._allows_effect_insert,
                                                       caller_scope=self._scope)
 
-    def apply_effect_insertion(self, source, *, before_write=None):
+    def apply_effect_insertion(self, source, *, before_write=None, request_id=None):
         args = (source, self._allows_inventory_track, self._allows_effect_insert)
-        preview = self._session.apply_effect_insertion(*args, caller_scope=self._scope)
+        options = {"caller_scope": self._scope, "request_id": request_id}
+        preview = self._session.apply_effect_insertion(*args, **options)
         if preview["status"] != "checked":
             return preview
         if self._confirm("insert-effect", preview["trackId"], preview) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.apply_effect_insertion(*args, caller_scope=self._scope, confirmed=True, before_write=before_write)
+        return self._session.apply_effect_insertion(*args, **options, confirmed=True, before_write=before_write)
 
-    def undo_effect_insertion(self, revision, *, before_write=None):
+    def undo_effect_insertion(self, revision, *, before_write=None, request_id=None):
         args = (revision, self._allows_inventory_track, self._allows_effect_insert)
-        preview = self._session.undo_effect_insertion(*args, caller_scope=self._scope)
+        options = {"caller_scope": self._scope, "request_id": request_id}
+        preview = self._session.undo_effect_insertion(*args, **options)
         if preview["status"] != "checked":
             return preview
         if self._confirm("undo-effect-insert", preview["trackId"], preview) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.undo_effect_insertion(*args, caller_scope=self._scope, confirmed=True, before_write=before_write)
+        return self._session.undo_effect_insertion(*args, **options, confirmed=True, before_write=before_write)
 
     @property
     def supports_global_mix_transactions(self):
@@ -1406,7 +1487,8 @@ class ReferenceParameterClient:
 
     def read_effect_chain(self, track_id, revision):
         return self._session.read_effect_chain(track_id, revision, self._allows_inventory_track, caller_scope=self._scope,
-                                               allows_reorder=self._allows_effect_reorder)
+                                               allows_reorder=self._allows_effect_reorder,
+                                               allows_insert=self._allows_effect_insert)
 
     def preview_effect_chain(self, source):
         return self._session.preview_effect_chain(source, self._allows_inventory_track, caller_scope=self._scope)

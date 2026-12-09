@@ -17,7 +17,8 @@ from ostf_sdk import ByteSequence
 from parameter_pipe import (
     EFFECT_CHAIN_APPLY_METHOD, EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, EFFECT_CHAIN_RECEIPT_METHOD,
     EFFECT_CHAIN_UNDO_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD,
-    EFFECT_INSERT_CANDIDATES_METHOD, EFFECT_INSERT_PREVIEW_METHOD,
+    EFFECT_INSERT_APPLY_METHOD, EFFECT_INSERT_CANDIDATES_METHOD, EFFECT_INSERT_PREVIEW_METHOD,
+    EFFECT_INSERT_RECEIPT_METHOD, EFFECT_INSERT_UNDO_METHOD,
     dispatch_parameter_frame, serve_parameter_pipe,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -130,6 +131,59 @@ def insert_fixture_request(**overrides):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_effect_insert_wire_receipts_bind_origin_and_request_identity(self):
+        layout, _ = reorder_fixture()
+        staged = []
+        discarded = []
+        allowed = True
+
+        def replace(expected, candidate):
+            self.assertEqual(layout, expected)
+            layout.update(candidate)
+            return True
+
+        def stage(key, _):
+            staged.append(key)
+            backend = SimulatedReverb()
+            backend.format, backend.plugin_id = "clap", "fixture.echo"
+            return StagedEffect(backend, lambda: discarded.append(key))
+
+        session = reference_session(layout=layout, replace_effect_layout=replace,
+                                    capture_effect_insert_candidates=insert_fixture_offer, stage_effect_insert=stage)
+        client = reorder_client(session, allows_insert=lambda *_: allowed)
+        peer = reorder_client(session, allows_insert=lambda *_: True)
+        read_only = reorder_client(session)
+
+        def call(method, **fields):
+            return dispatch_parameter_frame(client, wire_request(method, **fields))
+
+        self.assertIn("insert-effect", {row["operation"] for row in call("describe")["proposalCapabilities"]["operations"]})
+        denied_offer = dispatch_parameter_frame(read_only, wire_request("describe"))
+        self.assertNotIn(EFFECT_INSERT_APPLY_METHOD, {row["name"] for row in denied_offer["methods"]})
+        request = insert_fixture_request()
+        applied = call(EFFECT_INSERT_APPLY_METHOD, proposal=request, requestId="apply")
+        self.assertEqual(applied, {"status": "applied", "revision": 2, "instanceId": staged[0]})
+        self.assertEqual(call(EFFECT_INSERT_APPLY_METHOD, proposal=request, requestId="apply"), applied)
+        self.assertEqual(call(EFFECT_INSERT_APPLY_METHOD, proposal=request + " ", requestId="apply"),
+                         {"status": "request-id-conflict"})
+        self.assertEqual(call(EFFECT_INSERT_UNDO_METHOD, projectRevision=2, requestId="apply"),
+                         {"status": "request-id-conflict"})
+        self.assertEqual(peer.read_effect_insert_receipt("apply"), {"status": "not-found"})
+        allowed = False
+        self.assertEqual(call(EFFECT_INSERT_RECEIPT_METHOD, requestId="apply"), {"status": "denied"})
+        allowed = True
+        undone = {"status": "applied", "revision": 3}
+        self.assertEqual(call(EFFECT_INSERT_UNDO_METHOD, projectRevision=2, requestId="undo"), undone)
+        self.assertEqual(call(EFFECT_INSERT_UNDO_METHOD, projectRevision=2, requestId="undo"), undone)
+        self.assertEqual(call(EFFECT_INSERT_RECEIPT_METHOD, requestId="undo"), undone)
+        self.assertEqual(call(EFFECT_INSERT_RECEIPT_METHOD, requestId="apply"), applied)
+        self.assertEqual(staged, discarded)
+        self.assertEqual(len(staged), 1)
+        client.close()
+        self.assertEqual(call(EFFECT_INSERT_RECEIPT_METHOD, requestId="undo"), {"status": "denied"})
+        peer.close()
+        read_only.close()
+
     def test_insert_registers_an_instance_and_publishes_after_readback(self):
         layout, _ = reorder_fixture()
         original = deepcopy(layout)
