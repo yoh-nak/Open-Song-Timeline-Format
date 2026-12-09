@@ -1,4 +1,6 @@
 {
+  "参考ホストは元の順序を読み戻した後、挿入したCLAPだけを解放する。接続済みのクライアントからもそのカタログは消え、既存のVST3の状態は同じバイト列のままだった。読み戻しの失敗時は挿入済みの状態に戻し、Undoを再試行できた。": "The reference host released only the inserted CLAP after reading back the original order. Its catalog disappeared for connected clients and the VST3 state bytes were unchanged. A readback failure restored the inserted chain so Undo could be retried.",
+  "挿入のUndoで追加したエフェクトを取り外す": "Remove the added effect with insertion Undo",
   "参考ホストでネイティブCLAPを挿入": "Insert a native CLAP effect in the reference host",
   "承認された挿入案に対して、ホストがインスタンスIDを発行し、チェーンを読み戻してから改訂を確定する。Windowsの参考ホストでVST3の後ろにCLAPを挿入した。読み戻しが一致しない場合は元のチェーンに戻し、作成途中のCLAPを破棄した。": "The host issued an instance ID for an approved proposal and published the revision after reading back the chain. The Windows reference host inserted CLAP after VST3. A readback mismatch restored the original chain and disposed of the staged CLAP.",
   "ホストが許可した候補を形式とプラグインIDで指定し、チェーン順とプロジェクト・候補一覧の改訂を照合できる。先頭への挿入と、既存エフェクトの直後への挿入を確認した。実際のインスタンス作成は次の工程になる。": "The host offers effects by format and plug-in ID. The preview checks the current chain, project revision and catalog revision. Tests covered inserting first or after an existing effect. Creating a new effect instance is the next milestone.",

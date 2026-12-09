@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertUndo": {
+    "status": "native-effect-insertion-undo-releases-only-the-inserted-instance",
+    "branch": "develop",
+    "baseCommit": "13489ff370c7a870e7a9f8fe2f386ffe454cb6f3",
+    "source": ["examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/test_global_mix_inventory.py", "examples/sdk/tools-editing/check_native_effect_insert.py"],
+    "verification": "Thirty-six focused unit tests passed. One owner-scoped Undo restored the earlier chain at one revision and removed the inserted instance from both an existing and a peer client's catalog. A failed readback restored the inserted chain without disposing of its backend, so Undo could be retried. Windows native replay inserted and released a CLAP instance while retaining the existing VST3 state bytes. Existing MCP reorder and receipts passed.",
+    "pending": "Insertion and insertion Undo are in-process reference operations. Remote writes and scoped insertion receipts, OSTFP persistence, native audio path integration, AU, independent DAWs and formal release remain open.",
+    "next": "Expose approved insertion and its Undo via pipe and MCP with request receipts. Verify origin scope, replay without duplicate native creation, refusal and host identity allocation."
+  },
   "toolsGlobalMixEffectInsertApply": {
     "status": "confirmed-native-effect-insertion-and-staged-cleanup-verified",
     "branch": "develop",

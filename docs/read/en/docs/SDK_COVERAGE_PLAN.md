@@ -26,7 +26,7 @@ The saved reference adapter reorders effect slots in one bound Production channe
 
 A fresh MCP host can now load the saved Production order and bound native states before serving a new live project. It uses new session grants, receipts and Undo. The Windows replay verifies the reopened order and a new Apply and Undo.
 
-The insertion preview uses a host-offered catalog filtered by track grants. It matches an exact format and plug-in ID at the catalog revision and verifies the full chain order at the project revision. The in-process reference host can now instantiate a CLAP candidate and verify it beside an existing VST3. Remote insertion, host Undo and persistence remain open.
+The insertion preview uses a host-offered catalog filtered by track grants. It matches an exact format and plug-in ID at the catalog revision and verifies the full chain order at the project revision. The in-process reference host can instantiate a CLAP candidate beside a VST3 and Undo the insertion without changing the original device state. Remote insertion and persistence remain open.
 
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 

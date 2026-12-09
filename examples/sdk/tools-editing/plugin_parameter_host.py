@@ -82,6 +82,17 @@ class _EffectReorderReceipt:
     revision: int
 
 
+@dataclass(frozen=True)
+class _EffectInsertUndo:
+    owner: object
+    revision: int
+    track_id: str
+    instance_id: str
+    original_layout: dict
+    inserted_layout: dict
+    staged: StagedEffect
+
+
 class ReferenceParameterHost:
     """Bind one open project and plug-in to an atomic parameter backend."""
 
@@ -397,6 +408,7 @@ class ReferencePluginSession:
         self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
                                        if replace_effect_layout is not None else commit_effect_layout)
         self._effect_reorder_undo = None
+        self._effect_insert_undo = None
         self._effect_reorder_receipts = {}
         self._mix_batch_undo = None
         self._mix_batch_receipts = {}
@@ -441,6 +453,7 @@ class ReferencePluginSession:
     def _invalidate_session(self):
         self._closed = True
         self._effect_reorder_undo = None
+        self._effect_insert_undo = None
         self._effect_reorder_receipts.clear()
         self._mix_batch_undo = None
         self._mix_batch_receipts.clear()
@@ -526,6 +539,8 @@ class ReferencePluginSession:
                         self._mix_batch_undo = None
                     if self._effect_reorder_undo is not None and self._effect_reorder_undo[0] is client:
                         self._effect_reorder_undo = None
+                    if self._effect_insert_undo is not None and self._effect_insert_undo.owner is client:
+                        self._effect_insert_undo = None
 
     def _client(self, caller_scope):
         if caller_scope is not None and type(caller_scope) is not object:
@@ -778,6 +793,9 @@ class ReferencePluginSession:
             return {"status": "rollback-incomplete"}
         if result["status"] != "applied":
             return self._mix_failed(result)
+        self._effect_insert_undo = _EffectInsertUndo(
+            caller_scope, result["revision"], preview["trackId"], instance_id, layout, candidate, staged,
+        )
         self.flush_project_sync()
         return self._with_sync_status(result)
 
@@ -806,6 +824,64 @@ class ReferencePluginSession:
             entry[1][instance_id] = entry[4](instance_id, instance[1])
         self._state.revision += 1
         return {"status": "applied", "revision": self._state.revision, "instanceId": instance_id}
+
+    def undo_effect_insertion(self, revision, allows_track, allows_insert, *, caller_scope, confirmed=False,
+                              before_write=None):
+        if self._stage_effect_insert is None or allows_insert is None:
+            return {"status": "unsupported"}
+        if _undo_source(revision) is None:
+            return {"status": "invalid-revision"}
+        with self._state.lock:
+            if caller_scope is None or self._client(caller_scope) is None:
+                return {"status": "denied"}
+            undo = self._effect_insert_undo
+            if undo is None or undo.owner is not caller_scope:
+                return {"status": "no-undo"}
+            if revision != self._state.revision or revision != undo.revision:
+                return {"status": "stale"}
+            preview = self._preview_insert_undo(undo, allows_track, allows_insert)
+            if preview["status"] != "checked" or not confirmed:
+                return preview
+            if (blocked := self._mix_transaction_blocked()) is not None:
+                return blocked
+
+            def guard():
+                if before_write is not None:
+                    before_write()
+                current = self._preview_insert_undo(undo, allows_track, allows_insert)
+                if current["status"] != "checked":
+                    raise EffectLayoutGuardRejected(current["status"])
+
+            result = apply_effect_layout(self._capture_inventory_layout, self._replace_effect_layout,
+                                         undo.inserted_layout, undo.original_layout, guard)
+            if result["status"] != "applied":
+                return self._mix_failed(result)
+            instance = self._instances.pop(undo.instance_id)
+            for _, scopes, _, _, _ in self._clients.values():
+                instance[1].revoke_typed_scope(scopes.pop(undo.instance_id))
+            self._effect_insert_undo = None
+            if not self._discard_staged_effect(undo.staged):
+                return {"status": "rollback-incomplete"}
+            self._state.revision += 1
+            self.flush_project_sync()
+            return self._with_sync_status({"status": "applied", "revision": self._state.revision})
+
+    def _preview_insert_undo(self, undo, allows_track, allows_insert):
+        captured = self.read_global_inventory(allows_track, caller_scope=undo.owner, complete_effect_track=undo.track_id)
+        if captured["status"] != "ok":
+            return captured
+        plugin = self._instances[undo.instance_id][0]
+        if not allows_insert(undo.track_id, plugin["format"], plugin["pluginId"]) or self._client(undo.owner) is None:
+            return {"status": "denied"}
+        try:
+            layout = self._capture_inventory_layout()
+        except OSError:
+            return {"status": "inventory-unavailable"}
+        if self._client(undo.owner) is None:
+            return {"status": "denied"}
+        if self._state.revision != undo.revision or layout != undo.inserted_layout:
+            return {"status": "stale"}
+        return {"status": "checked", "revision": undo.revision, "trackId": undo.track_id, "instanceId": undo.instance_id}
 
     def read_effect_chain_receipt(self, request_id, allows_track, allows_reorder, *, caller_scope, identity=None):
         if self._replace_effect_layout is None or allows_reorder is None:
@@ -1310,6 +1386,15 @@ class ReferenceParameterClient:
         if self._confirm("insert-effect", preview["trackId"], preview) is not True:
             return {"status": "confirmation-declined"}
         return self._session.apply_effect_insertion(*args, caller_scope=self._scope, confirmed=True, before_write=before_write)
+
+    def undo_effect_insertion(self, revision, *, before_write=None):
+        args = (revision, self._allows_inventory_track, self._allows_effect_insert)
+        preview = self._session.undo_effect_insertion(*args, caller_scope=self._scope)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("undo-effect-insert", preview["trackId"], preview) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.undo_effect_insertion(*args, caller_scope=self._scope, confirmed=True, before_write=before_write)
 
     @property
     def supports_global_mix_transactions(self):

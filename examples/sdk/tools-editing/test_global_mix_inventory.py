@@ -132,6 +132,7 @@ def insert_fixture_request(**overrides):
 class GlobalMixInventoryTests(unittest.TestCase):
     def test_insert_registers_an_instance_and_publishes_after_readback(self):
         layout, _ = reorder_fixture()
+        original = deepcopy(layout)
         discarded = []
 
         def replace(expected, candidate):
@@ -148,6 +149,7 @@ class GlobalMixInventoryTests(unittest.TestCase):
         session = reference_session(layout=layout, replace_effect_layout=replace,
                                     capture_effect_insert_candidates=insert_fixture_offer, stage_effect_insert=stage)
         client = reorder_client(session, allows_insert=lambda *_: True)
+        peer = reorder_client(session, allows_insert=lambda *_: True)
         observer = ReferenceParameterClient(session, lambda key: not key.startswith("effect."), lambda *_: True,
                                             lambda *_: True, allows_inventory_track=lambda _: True)
         sync = session.enable_project_sync(lambda: {"all": ByteSequence.capture(json.dumps(layout).encode(), 65536)})
@@ -163,8 +165,55 @@ class GlobalMixInventoryTests(unittest.TestCase):
         self.assertNotIn(key, {row["instanceId"] for row in observer.list_instances()})
         self.assertEqual(client.apply_effect_insertion(insert_fixture_request().encode()), {"status": "stale"})
         self.assertEqual(discarded, [])
+        self.assertEqual(peer.undo_effect_insertion(2), {"status": "no-undo"})
+        self.assertEqual(client.undo_effect_insertion(1), {"status": "stale"})
+        self.assertEqual(client.undo_effect_insertion(2), {"status": "applied", "revision": 3})
+        self.assertEqual(discarded, [key])
+        self.assertEqual(layout, original)
+        self.assertEqual(sync.project_revision, 3)
+        self.assertIsNone(client.read_catalog(key))
+        self.assertIsNone(peer.read_catalog(key))
+        self.assertNotIn(key, {row["instanceId"] for row in peer.list_instances()})
+        self.assertEqual(client.undo_effect_insertion(3), {"status": "no-undo"})
         client.close()
+        peer.close()
         observer.close()
+
+    def test_failed_insert_undo_keeps_backend_and_can_retry(self):
+        layout, _ = reorder_fixture()
+        discarded = []
+        refuse = False
+
+        def replace(expected, candidate):
+            self.assertEqual(layout, expected)
+            layout.update(candidate)
+            if refuse and len(expected["instances"]) > len(candidate["instances"]):
+                layout["instances"][-1]["bypass"] = True
+            return True
+
+        def stage(key, _):
+            backend = SimulatedReverb()
+            backend.format, backend.plugin_id = "clap", "fixture.echo"
+            return StagedEffect(backend, lambda: discarded.append(key))
+
+        session = reference_session(layout=layout, replace_effect_layout=replace,
+                                    capture_effect_insert_candidates=insert_fixture_offer, stage_effect_insert=stage)
+        allowed = True
+        client = reorder_client(session, allows_insert=lambda *_: allowed)
+        key = client.apply_effect_insertion(insert_fixture_request().encode())["instanceId"]
+        inserted = deepcopy(layout)
+        allowed = False
+        self.assertEqual(client.undo_effect_insertion(2), {"status": "denied"})
+        allowed = True
+        refuse = True
+        self.assertEqual(client.undo_effect_insertion(2), {"status": "rolled-back", "cause": "topology-readback"})
+        self.assertEqual(layout, inserted)
+        self.assertEqual(discarded, [])
+        self.assertIsNotNone(client.read_catalog(key))
+        refuse = False
+        self.assertEqual(client.undo_effect_insertion(2), {"status": "applied", "revision": 3})
+        self.assertEqual(discarded, [key])
+        client.close()
 
     def test_failed_or_revoked_insertion_discards_staged_backend(self):
         for mode in ("readback", "grant", "factory"):

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2788
+[All entries](PROGRESS.md) · 2701–2789
+
+<a id="挿入のundoで追加したエフェクトを取り外す"></a>
+## Remove the added effect with insertion Undo
+
+The reference host released only the inserted CLAP after reading back the original order. Its catalog disappeared for connected clients and the VST3 state bytes were unchanged. A readback failure restored the inserted chain so Undo could be retried.
 
 <a id="参考ホストでネイティブclapを挿入"></a>
 ## Insert a native CLAP effect in the reference host

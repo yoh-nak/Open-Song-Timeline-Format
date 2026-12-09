@@ -22,6 +22,7 @@ def check(paths):
             "connections": [],
         }
         original = deepcopy(layout)
+        vst_state = vst.capture_state()
         discarded = []
         staged = []
         fail_readback = True
@@ -77,9 +78,14 @@ def check(paths):
             catalog = client.read_catalog(key)
             assert catalog["plugin"] == {"format": "clap", "pluginId": CLAP_GAIN}
             assert catalog["parameters"][0]["value"] == 100
+            assert client.undo_effect_insertion(2) == {"status": "applied", "revision": 3}
+            assert layout == original and discarded == staged
+            assert client.read_catalog(key) is None
+            assert {row["instanceId"] for row in client.list_instances()} == {"vst"}
+            assert vst.capture_state() == vst_state
         finally:
             client.close()
-    print("Native effect insert: a CLAP factory was staged, disposed on rollback, and registered after successful readback")
+    print("Native effect insert and Undo: CLAP was registered then released; original VST3 state was preserved")
 
 
 if __name__ == "__main__":

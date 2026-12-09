@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 挿入のUndoで追加したエフェクトを取り外す
+
+参考ホストは元の順序を読み戻した後、挿入したCLAPだけを解放する。接続済みのクライアントからもそのカタログは消え、既存のVST3の状態は同じバイト列のままだった。読み戻しの失敗時は挿入済みの状態に戻し、Undoを再試行できた。
+
 ## 参考ホストでネイティブCLAPを挿入
 
 承認された挿入案に対して、ホストがインスタンスIDを発行し、チェーンを読み戻してから改訂を確定する。Windowsの参考ホストでVST3の後ろにCLAPを挿入した。読み戻しが一致しない場合は元のチェーンに戻し、作成途中のCLAPを破棄した。

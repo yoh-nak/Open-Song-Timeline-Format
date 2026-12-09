@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2788
+[Todos los registros](PROGRESS.md) · 2701–2789
+
+<a id="挿入のundoで追加したエフェクトを取り外す"></a>
+## Retirar el efecto añadido con Undo de la inserción
+
+El host de referencia liberó solo el CLAP insertado después de comprobar el orden original. Su catálogo desapareció para los clientes conectados y los bytes de estado del VST3 permanecieron intactos. Un fallo de lectura posterior restauró la cadena con el efecto insertado para poder reintentar Undo.
 
 <a id="参考ホストでネイティブclapを挿入"></a>
 ## Insertar un efecto CLAP nativo en el host de referencia
