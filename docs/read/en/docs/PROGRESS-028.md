@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2781
+[All entries](PROGRESS.md) · 2701–2782
+
+<a id="参考ホストでエフェクトの並べ替えとundoを検証"></a>
+## Verify effect reorder and Undo in the reference host
+
+After host approval, the reference host swapped the existing effects among their slots and restored the original chain with Undo. A readback mismatch triggered restoration. If restoration failed, the connection closed. The check ran in the in-process reference host.
 
 <a id="エフェクトの並べ替え案を適用前に検証"></a>
 ## Validate an effect-chain reorder before applying it

@@ -1,4 +1,6 @@
-"""Read-only checks for a reorder of one complete, authorized effect chain."""
+"""Validate and apply a reorder on a serialized reference host control path."""
+
+from copy import deepcopy
 
 from ostf_sdk import parse_draft_tool_proposal_request
 from ostf_sdk._tool_global_inventory import _integer
@@ -37,3 +39,35 @@ def preview_effect_chain_reorder(chain, request):
         "projectRevision": chain["projectRevision"], "trackId": chain["trackId"],
         "before": order, "after": request["after"],
     }
+
+
+def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview):
+    """Move existing effects among effect slots and verify the host's readback."""
+    candidate = deepcopy(original)
+    slots = {row["instanceId"]: row for row in candidate["instances"]
+             if row["trackId"] == preview["trackId"] and row["kind"] == "effect"}
+    positions = [slots[key]["position"] for key in preview["before"]]
+    for key, position in zip(preview["after"], positions, strict=True):
+        slots[key]["position"] = position
+
+    def rollback():
+        try:
+            observed = capture_layout()
+            if observed != original:
+                replace_layout(deepcopy(observed), deepcopy(original))
+            if capture_layout() == original:
+                return {"status": "rolled-back", "cause": "topology-readback"}
+        except (OSError, RuntimeError, ValueError):
+            pass
+        return {"status": "rollback-incomplete"}
+
+    try:
+        # False is a guaranteed compare-and-swap rejection with no writes.
+        accepted = replace_layout(deepcopy(original), deepcopy(candidate))
+        if accepted is False:
+            return {"status": "stale"}
+        if accepted is True and capture_layout() == candidate:
+            return {"status": "applied"}
+    except (OSError, RuntimeError, ValueError):
+        return rollback()
+    return rollback()

@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "sdk" / "python" / "src"))
 
 from global_mix_inventory import build_global_plugin_inventory
 from immediate_parameter_replay import make_typed_request
+from ostf_sdk import ByteSequence
 from parameter_pipe import (
     EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD,
     dispatch_parameter_frame, serve_parameter_pipe,
@@ -62,7 +63,7 @@ def view(snapshot):
     )
 
 
-def reference_session(*, capture=True, layout=None):
+def reference_session(*, capture=True, layout=None, replace_effect_layout=None):
     layout = sample_snapshot() if layout is None else layout
     backends = {}
     for row in layout["instances"]:
@@ -70,7 +71,8 @@ def reference_session(*, capture=True, layout=None):
         backend.format, backend.plugin_id = row["format"], row["pluginId"]
         backends[row["instanceId"]] = backend
     return ReferencePluginSession("song-session", backends, lambda _: True, lambda *_: True,
-                                  capture_inventory_layout=(lambda: layout) if capture else None)
+                                  capture_inventory_layout=(lambda: layout) if capture else None,
+                                  replace_effect_layout=replace_effect_layout)
 
 
 def reference_client(session, *, enabled=True):
@@ -84,7 +86,115 @@ def wire_request(method, **fields):
     return json.dumps({"method": method, **fields}).encode() + b"\n"
 
 
+def reorder_fixture():
+    layout = sample_snapshot()
+    next(row for row in layout["instances"] if row["instanceId"] == "bus-eq").update(trackId="keys", position=1)
+    request = {
+        "revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
+        "input": {"projectId": "song-session", "projectRevision": 1, "trackId": "keys",
+                  "before": ["bus-eq", "keys-eq"], "after": ["keys-eq", "bus-eq"]},
+    }
+    return layout, json.dumps(request).encode()
+
+
+def reorder_client(session, *, confirm=lambda *_: True, allows_reorder=lambda _: True):
+    return ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
+                                    allows_inventory_track=lambda _: True, allows_effect_reorder=allows_reorder)
+
+
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_reorder_and_undo_use_the_same_slots_and_publish_one_revision(self):
+        layout, request = reorder_fixture()
+        original = deepcopy(layout)
+        prompts = []
+        writes = []
+
+        def replace(expected, after):
+            self.assertEqual(layout, expected)
+            writes.append(after)
+            layout.update(after)
+            return True
+
+        session = reference_session(layout=layout, replace_effect_layout=replace)
+        sync = session.enable_project_sync(
+            lambda: {"all": ByteSequence.capture(json.dumps(layout).encode(), 65536)},
+        )
+        client = reorder_client(session, confirm=lambda *prompt: prompts.append(prompt) or True)
+        other = reorder_client(session)
+        self.assertEqual(client.apply_effect_chain(request), {"status": "applied", "revision": 2})
+        published = sync.subscribe("all")
+        self.assertEqual(published.project_revision, 2)
+        self.assertEqual(json.loads(published.view.copy_bytes()), layout)
+        self.assertEqual([row["instanceId"] for row in client.read_effect_chain("keys", 2)["chain"]["effects"]],
+                         ["keys-eq", "bus-eq"])
+        for row, before in zip(layout["instances"], original["instances"], strict=True):
+            if row["instanceId"] in {"keys-eq", "bus-eq"}:
+                self.assertEqual({**row, "position": before["position"]}, before)
+            else:
+                self.assertEqual(row, before)
+        self.assertEqual(other.undo_effect_chain(2), {"status": "no-undo"})
+        self.assertEqual(client.undo_effect_chain(1), {"status": "stale"})
+        self.assertEqual(client.undo_effect_chain(2), {"status": "applied", "revision": 3})
+        self.assertEqual(layout, original)
+        self.assertEqual(sync.project_revision, 3)
+        self.assertEqual(len(writes), 2)
+        self.assertEqual([prompt[0] for prompt in prompts], ["reorder-effect-chain", "undo-effect-chain"])
+
+    def test_effect_reorder_rolls_back_wrong_readback_and_closes_on_failed_rollback(self):
+        for fail_rollback in (False, True):
+            with self.subTest(fail_rollback=fail_rollback):
+                layout, request = reorder_fixture()
+                original = deepcopy(layout)
+                writes = []
+
+                def replace(expected, after):
+                    self.assertEqual(layout, expected)
+                    writes.append(after)
+                    if len(writes) == 1:
+                        layout.update(after)
+                        # Simulate a host that also altered an unrelated bypass flag.
+                        layout["instances"][-1]["bypass"] = True
+                    elif not fail_rollback:
+                        layout.update(after)
+                    return True
+
+                session = reference_session(layout=layout, replace_effect_layout=replace)
+                client = reorder_client(session)
+                result = client.apply_effect_chain(request)
+                if fail_rollback:
+                    self.assertEqual(result, {"status": "rollback-incomplete"})
+                    self.assertEqual(client.read_effect_chain("keys", 1), {"status": "denied"})
+                else:
+                    self.assertEqual(result, {"status": "rolled-back", "cause": "topology-readback"})
+                    self.assertEqual(layout, original)
+                    self.assertEqual(client.undo_effect_chain(1), {"status": "no-undo"})
+
+    def test_effect_reorder_respects_grants_confirmation_and_compare_and_swap(self):
+        layout, request = reorder_fixture()
+        writes = []
+        allowed = True
+
+        def replace(*args):
+            writes.append(args)
+            return False
+
+        def revoke(*_):
+            nonlocal allowed
+            allowed = False
+            return True
+
+        session = reference_session(layout=layout, replace_effect_layout=replace)
+        self.assertEqual(reference_client(session).apply_effect_chain(request), {"status": "unsupported"})
+        self.assertEqual(reorder_client(session, confirm=lambda *_: False).apply_effect_chain(request),
+                         {"status": "confirmation-declined"})
+        restricted = reorder_client(session, confirm=revoke, allows_reorder=lambda _: allowed)
+        self.assertEqual(restricted.apply_effect_chain(request), {"status": "denied"})
+        self.assertEqual(writes, [])
+        client = reorder_client(session)
+        self.assertEqual(client.apply_effect_chain(request), {"status": "stale"})
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(client.read_effect_chain("keys", 1)["status"], "ok")
+
     def test_previews_only_a_permutation_of_the_complete_effect_chain(self):
         layout = sample_snapshot()
         next(row for row in layout["instances"] if row["instanceId"] == "bus-eq").update(trackId="keys", position=1)

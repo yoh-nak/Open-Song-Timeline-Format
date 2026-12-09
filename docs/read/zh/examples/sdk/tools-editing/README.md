@@ -1594,3 +1594,5 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 ### 预览效果链重新排序
 
 将提案作为 JSON 字符串发送到管道的 preview-effect-chain 或 MCP 的 ostf_preview_effect_chain。草案使用修订 1、操作 reorder-effect-chain 和目标 effect-chain。input 包含 projectId、projectRevision、trackId 及实例 ID 的 before 与 after 数组。两个数组包含相同且不重复的效果 ID。主机检查当前完整顺序，返回 checked 或 unchanged。连接不能读取轨道的全部效果时返回 denied。预览成功时实时效果链和修订号保持不变。
+
+进程内的 ReferencePluginSession 可提供 replace_effect_layout，在串行化控制路径上更新完整布局。适配器提交目标布局后返回 True，比较失败且未写入时返回 False。调用 apply_effect_chain 和 undo_effect_chain 需要明确的轨道 allows_effect_reorder 权限和主机确认。主机会核对完整回读，发现不一致时恢复原布局，恢复失败则关闭会话。Apply 与 Undo 各发布一个修订。参考测试验证的是内存布局，管道和 MCP 写入以及项目保存仍待实现。

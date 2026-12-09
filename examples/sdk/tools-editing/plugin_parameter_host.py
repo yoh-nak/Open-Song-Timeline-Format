@@ -11,7 +11,7 @@ from ostf_sdk import (
     MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
     preview_draft_global_mix_batch,
 )
-from effect_chain_reorder import preview_effect_chain_reorder, read_effect_chain_reorder
+from effect_chain_reorder import apply_effect_chain_reorder, preview_effect_chain_reorder, read_effect_chain_reorder
 from global_mix_inventory import build_global_plugin_inventory
 from global_mix_transaction import MixBatchState, apply_mix_batch, undo_mix_batch
 from timed_audio_result import AUDIO_RESULT_BYTES, TimedAudioResult
@@ -358,7 +358,12 @@ class ReferencePluginSession:
     """Route authorized clients across the loaded instances of an open project."""
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
-                 capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None):
+                 capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
+                 replace_effect_layout=None):
+        if replace_effect_layout is not None and (
+            capture_inventory_layout is None or commit_global_mix is not None or reconcile_checkpoint is not None
+        ):
+            raise ValueError("Effect layout replacement requires a live inventory without independent checkpoint writers")
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
@@ -366,6 +371,8 @@ class ReferencePluginSession:
         self._capture_inventory_layout = capture_inventory_layout
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
+        self._replace_effect_layout = replace_effect_layout
+        self._effect_reorder_undo = None
         self._mix_batch_undo = None
         self._mix_batch_receipts = {}
         self._closed = False
@@ -409,6 +416,7 @@ class ReferencePluginSession:
 
     def _invalidate_session(self):
         self._closed = True
+        self._effect_reorder_undo = None
         self._mix_batch_undo = None
         self._mix_batch_receipts.clear()
         self._clients.clear()
@@ -490,6 +498,8 @@ class ReferencePluginSession:
                         self._instances[instance_id][1].revoke_typed_scope(scope)
                     if self._mix_batch_undo is not None and self._mix_batch_undo[0] is client:
                         self._mix_batch_undo = None
+                    if self._effect_reorder_undo is not None and self._effect_reorder_undo[0] is client:
+                        self._effect_reorder_undo = None
 
     def _client(self, caller_scope):
         if caller_scope is not None and type(caller_scope) is not object:
@@ -523,7 +533,8 @@ class ReferencePluginSession:
     def supports_global_inventory(self):
         return self._capture_inventory_layout is not None
 
-    def read_global_inventory(self, allows_track, *, caller_scope, allows_endpoint=None, complete_effect_track=None):
+    def read_global_inventory(self, allows_track, *, caller_scope, allows_endpoint=None, complete_effect_track=None,
+                              layout=None):
         """Capture layout and the connection's parameter grants under the project lock."""
         if not self.supports_global_inventory or allows_track is None:
             return {"status": "unsupported"}
@@ -535,7 +546,8 @@ class ReferencePluginSession:
                 return {"status": "inventory-unavailable"}
             revision = self._state.revision
             try:
-                layout = self._capture_inventory_layout()
+                if layout is None:
+                    layout = self._capture_inventory_layout()
             except OSError:
                 return {"status": "inventory-unavailable"}
             if self._client(caller_scope) is not grant:
@@ -602,13 +614,66 @@ class ReferencePluginSession:
         request = read_effect_chain_reorder(source)
         if request is None:
             return {"status": "invalid-proposal"}
+        return self._preview_effect_chain(request, allows_track, caller_scope)
+
+    def _preview_effect_chain(self, request, allows_track, caller_scope, *, layout=None):
         captured = self.read_global_inventory(allows_track, caller_scope=caller_scope,
-                                              complete_effect_track=request["trackId"])
+                                              complete_effect_track=request["trackId"], layout=layout)
         if captured["status"] != "ok":
             return captured
         inventory = captured["inventory"]
         track = next(track for track in inventory["tracks"] if track["trackId"] == request["trackId"])
         return preview_effect_chain_reorder(self._effect_chain_view(inventory, track), request)
+
+    def apply_effect_chain(self, source, allows_track, allows_reorder, *, caller_scope, confirmed=False):
+        request = read_effect_chain_reorder(source)
+        if request is None:
+            return {"status": "invalid-proposal"}
+        with self._state.lock:
+            return self._reorder_effect_chain(request, allows_track, allows_reorder, caller_scope,
+                                              confirmed=confirmed, undo=False)
+
+    def undo_effect_chain(self, revision, allows_track, allows_reorder, *, caller_scope, confirmed=False):
+        with self._state.lock:
+            if self._client(caller_scope) is None or caller_scope is None:
+                return {"status": "denied"}
+            entry = self._effect_reorder_undo
+            if entry is None or entry[0] is not caller_scope:
+                return {"status": "no-undo"}
+            _, request = entry
+            if type(revision) is not int or revision != self._state.revision or revision != request["projectRevision"]:
+                return {"status": "stale"}
+            return self._reorder_effect_chain(request, allows_track, allows_reorder, caller_scope,
+                                              confirmed=confirmed, undo=True)
+
+    def _reorder_effect_chain(self, request, allows_track, allows_reorder, caller_scope, *, confirmed, undo):
+        if self._replace_effect_layout is None or allows_reorder is None:
+            return {"status": "unsupported"}
+        track_id = request["trackId"]
+        if caller_scope is None or self._client(caller_scope) is None or not allows_reorder(track_id):
+            return {"status": "denied"}
+        try:
+            layout = deepcopy(self._capture_inventory_layout())
+        except OSError:
+            return {"status": "inventory-unavailable"}
+        preview = self._preview_effect_chain(request, allows_track, caller_scope, layout=layout)
+        if preview["status"] != "checked" or not confirmed:
+            return preview
+        if not allows_reorder(track_id) or self._client(caller_scope) is None:
+            return {"status": "denied"}
+        if self._state.revision != request["projectRevision"]:
+            return {"status": "stale"}
+        if (blocked := self._mix_transaction_blocked()) is not None:
+            return blocked
+        result = apply_effect_chain_reorder(self._capture_inventory_layout, self._replace_effect_layout, layout, preview)
+        if result["status"] != "applied":
+            return self._mix_failed(result)
+        self._state.revision += 1
+        self._effect_reorder_undo = None if undo else (caller_scope, {
+            **request, "projectRevision": self._state.revision, "before": request["after"], "after": request["before"],
+        })
+        self.flush_project_sync()
+        return self._with_sync_status({"status": "applied", "revision": self._state.revision})
 
     def preview_global_mix_batch(self, source, allows_track, *, caller_scope, allows_endpoint=None):
         request = parse_draft_tool_proposal_request(source)
@@ -904,13 +969,14 @@ class ReferenceParameterClient:
     """Bind a local caller to one host grant and a host-owned confirmation prompt."""
 
     def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None,
-                 allows_inventory_track=None, allows_inventory_endpoint=None):
+                 allows_inventory_track=None, allows_inventory_endpoint=None, allows_effect_reorder=None):
         self._session = session
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
         self._find_timed_offer = find_timed_offer
         self._allows_inventory_track = allows_inventory_track
         self._allows_inventory_endpoint = allows_inventory_endpoint
+        self._allows_effect_reorder = allows_effect_reorder
         self._timed_audio = TimedAudioResult()
 
     @property
@@ -991,6 +1057,24 @@ class ReferenceParameterClient:
 
     def preview_effect_chain(self, source):
         return self._session.preview_effect_chain(source, self._allows_inventory_track, caller_scope=self._scope)
+
+    def apply_effect_chain(self, source):
+        args = (source, self._allows_inventory_track, self._allows_effect_reorder)
+        before = self._session.apply_effect_chain(*args, caller_scope=self._scope)
+        if before["status"] != "checked":
+            return before
+        if self._confirm("reorder-effect-chain", before["trackId"], before) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.apply_effect_chain(*args, caller_scope=self._scope, confirmed=True)
+
+    def undo_effect_chain(self, revision):
+        args = (revision, self._allows_inventory_track, self._allows_effect_reorder)
+        before = self._session.undo_effect_chain(*args, caller_scope=self._scope)
+        if before["status"] != "checked":
+            return before
+        if self._confirm("undo-effect-chain", before["trackId"], before) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.undo_effect_chain(*args, caller_scope=self._scope, confirmed=True)
 
     def preview_global_mix_batch(self, source):
         return self._session.preview_global_mix_batch(source, self._allows_inventory_track, caller_scope=self._scope,

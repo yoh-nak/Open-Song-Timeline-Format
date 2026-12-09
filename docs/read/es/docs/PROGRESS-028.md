@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2781
+[Todos los registros](PROGRESS.md) · 2701–2782
+
+<a id="参考ホストでエフェクトの並べ替えとundoを検証"></a>
+## Verificar el orden de efectos y Undo en el host de referencia
+
+Con la aprobación del host, se intercambiaron los efectos existentes en sus ranuras y Undo restauró la cadena original. Una discrepancia en la lectura posterior activó la restauración. Si esta fallaba, se cerraba la conexión. Se probó en el host de referencia en proceso.
 
 <a id="エフェクトの並べ替え案を適用前に検証"></a>
 ## Validar un cambio de orden antes de aplicarlo

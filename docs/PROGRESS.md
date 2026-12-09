@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 参考ホストでエフェクトの並べ替えとUndoを検証
+
+ホストの承認後、同じエフェクトを既存のスロット間で入れ替え、Undoで元のチェーンに戻した。読み戻しが提案と一致しない場合は復元し、復元できない場合は接続を閉じた。今回はプロセス内の参考ホストで検証した。
+
 ## エフェクトの並べ替え案を適用前に検証
 
 並べ替え案のインスタンスIDと変更前の順序を、指定改訂のチェーン全体と照合する。権限で一部のエフェクトが非表示の場合は案を拒否する。パイプとMCPで読み取り専用のプレビューを確認した。

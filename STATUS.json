@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainTransaction": {
+    "status": "confirmed-effect-reorder-and-undo-verified-on-reference-host",
+    "branch": "develop",
+    "baseCommit": "a6d4c50c749c0efe9627f776503852447d2453c4",
+    "source": ["examples/sdk/tools-editing/effect_chain_reorder.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "The in-process layout fixture swapped two authorized effects using their existing slots, preserved the instrument and unrelated device entries, and published one Project Sync revision for Apply and one for Undo. A separate connection could not use the Undo. Tests covered declined confirmation, revocation during confirmation, CAS rejection, wrong readback, exact rollback, and session closure after incomplete rollback. Thirty focused unit tests passed and the Windows VST3 and CLAP pipe and MCP regression replays passed.",
+    "pending": "Chain writes are implemented for the opted-in Python reference host interface and verified against an in-memory layout fixture. Write discovery, remote receipt and transport contracts, OSTFP persistence, native processing chain integration, independent DAWs and formal release remain open.",
+    "next": "Add connection-scoped request receipts and advertise the supported reorder write operation on the pipe and MCP when the host adapter and track grant are both present."
+  },
   "toolsGlobalMixEffectChainPreview": {
     "status": "complete-authorized-effect-chain-reorder-preview-verified",
     "branch": "develop",

@@ -1,4 +1,6 @@
 {
+  "ホストの承認後、同じエフェクトを既存のスロット間で入れ替え、Undoで元のチェーンに戻した。読み戻しが提案と一致しない場合は復元し、復元できない場合は接続を閉じた。今回はプロセス内の参考ホストで検証した。": "After host approval, the reference host swapped the existing effects among their slots and restored the original chain with Undo. A readback mismatch triggered restoration. If restoration failed, the connection closed. The check ran in the in-process reference host.",
+  "参考ホストでエフェクトの並べ替えとUndoを検証": "Verify effect reorder and Undo in the reference host",
   "エフェクトの並べ替え案を適用前に検証": "Validate an effect-chain reorder before applying it",
   "並べ替え案のインスタンスIDと変更前の順序を、指定改訂のチェーン全体と照合する。権限で一部のエフェクトが非表示の場合は案を拒否する。パイプとMCPで読み取り専用のプレビューを確認した。": "The host checks the proposal's instance IDs and previous order against the complete chain at the requested revision. It rejects the proposal when any effect is hidden by the connection's grants. The read-only preview was verified over the pipe and MCP.",
   "パイプとMCPから、指定した改訂で参照権限のあるエフェクトを順番に取得できる。別の改訂を指定すると古い要求として拒否される。参考ホストはチェーンの変更操作を公開していない。": "The pipe and MCP return authorized effects in order at the requested revision. A request for a different revision is rejected as stale. The reference host offers no chain editing operations.",
