@@ -11,6 +11,7 @@ from ostf_sdk import (
     MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
     preview_draft_global_mix_batch,
 )
+from effect_chain_insert import preview_effect_insert, public_effect_candidates, read_effect_insert
 from effect_chain_reorder import (
     EffectLayoutGuardRejected, apply_effect_chain_reorder, guarded_layout_replace,
     preview_effect_chain_reorder, read_effect_chain_reorder,
@@ -370,7 +371,7 @@ class ReferencePluginSession:
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
                  capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
-                 replace_effect_layout=None, commit_effect_layout=None):
+                 replace_effect_layout=None, commit_effect_layout=None, capture_effect_insert_candidates=None):
         if replace_effect_layout is not None and commit_effect_layout is not None:
             raise ValueError("Select one effect layout writer")
         if (replace_effect_layout is not None or commit_effect_layout is not None) and (
@@ -382,6 +383,7 @@ class ReferencePluginSession:
         self._allows_instance = allows_instance
         self._reconcile_checkpoint = reconcile_checkpoint
         self._capture_inventory_layout = capture_inventory_layout
+        self._capture_effect_insert_candidates = capture_effect_insert_candidates
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
         self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
@@ -554,6 +556,10 @@ class ReferencePluginSession:
     def supports_effect_reorder(self):
         return self._replace_effect_layout is not None
 
+    @property
+    def supports_effect_insert_preview(self):
+        return self._capture_effect_insert_candidates is not None and self.supports_global_inventory
+
     def read_global_inventory(self, allows_track, *, caller_scope, allows_endpoint=None, complete_effect_track=None,
                               layout=None):
         """Capture layout and the connection's parameter grants under the project lock."""
@@ -653,6 +659,48 @@ class ReferencePluginSession:
         inventory = captured["inventory"]
         track = next(track for track in inventory["tracks"] if track["trackId"] == request["trackId"])
         return preview_effect_chain_reorder(self._effect_chain_view(inventory, track), request)
+
+    def _effect_insert_context(self, track_id, revision, allows_track, allows_insert, caller_scope):
+        if not self.supports_effect_insert_preview or allows_insert is None:
+            return {"status": "unsupported"}, None
+        captured = self.read_global_inventory(allows_track, caller_scope=caller_scope, complete_effect_track=track_id)
+        if captured["status"] != "ok":
+            return captured, None
+        inventory = captured["inventory"]
+        if type(revision) is not int or inventory["projectRevision"] != revision:
+            return {"status": "stale"}, None
+        try:
+            offer = public_effect_candidates(self._capture_effect_insert_candidates(track_id))
+        except (OSError, ValueError):
+            offer = None
+        if offer is None:
+            return {"status": "catalog-unavailable"}, None
+        offer["effects"] = [row for row in offer["effects"] if allows_insert(track_id, row["format"], row["pluginId"])]
+        track = next(track for track in inventory["tracks"] if track["trackId"] == track_id)
+        grant = self._client(caller_scope)
+        if (grant is None or not allows_track(track_id)
+                or not all(grant[0](row["instanceId"]) for row in track["plugins"] if row["kind"] == "effect")
+                or self._client(caller_scope) is not grant):
+            return {"status": "denied"}, None
+        if self._state.revision != revision:
+            return {"status": "stale"}, None
+        return {"status": "ok", "trackId": track_id, "projectRevision": revision, **offer}, self._effect_chain_view(inventory, track)
+
+    def list_effect_insert_candidates(self, track_id, revision, allows_track, allows_insert, *, caller_scope):
+        with self._state.lock:
+            result, _ = self._effect_insert_context(track_id, revision, allows_track, allows_insert, caller_scope)
+            return result
+
+    def preview_effect_insertion(self, source, allows_track, allows_insert, *, caller_scope):
+        request = read_effect_insert(source)
+        if request is None:
+            return {"status": "invalid-proposal"}
+        with self._state.lock:
+            offer, chain = self._effect_insert_context(request["trackId"], request["projectRevision"], allows_track,
+                                                       allows_insert, caller_scope)
+            if chain is None:
+                return offer
+            return preview_effect_insert(chain, offer, request)
 
     def read_effect_chain_receipt(self, request_id, allows_track, allows_reorder, *, caller_scope, identity=None):
         if self._replace_effect_layout is None or allows_reorder is None:
@@ -1054,7 +1102,8 @@ class ReferenceParameterClient:
     """Bind a local caller to one host grant and a host-owned confirmation prompt."""
 
     def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None,
-                 allows_inventory_track=None, allows_inventory_endpoint=None, allows_effect_reorder=None):
+                 allows_inventory_track=None, allows_inventory_endpoint=None, allows_effect_reorder=None,
+                 allows_effect_insert=None):
         self._session = session
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
@@ -1062,6 +1111,7 @@ class ReferenceParameterClient:
         self._allows_inventory_track = allows_inventory_track
         self._allows_inventory_endpoint = allows_inventory_endpoint
         self._allows_effect_reorder = allows_effect_reorder
+        self._allows_effect_insert = allows_effect_insert
         self._timed_audio = TimedAudioResult()
 
     @property
@@ -1133,6 +1183,19 @@ class ReferenceParameterClient:
     def supports_effect_reorder(self):
         return (self.supports_global_inventory and self._allows_effect_reorder is not None
                 and self._session.supports_effect_reorder)
+
+    @property
+    def supports_effect_insert_preview(self):
+        return (self.supports_global_inventory and self._allows_effect_insert is not None
+                and self._session.supports_effect_insert_preview)
+
+    def list_effect_insert_candidates(self, track_id, revision):
+        return self._session.list_effect_insert_candidates(track_id, revision, self._allows_inventory_track,
+                                                            self._allows_effect_insert, caller_scope=self._scope)
+
+    def preview_effect_insertion(self, source):
+        return self._session.preview_effect_insertion(source, self._allows_inventory_track, self._allows_effect_insert,
+                                                      caller_scope=self._scope)
 
     @property
     def supports_global_mix_transactions(self):

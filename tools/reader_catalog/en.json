@@ -1,4 +1,6 @@
 {
+  "ホストが許可した候補を形式とプラグインIDで指定し、チェーン順とプロジェクト・候補一覧の改訂を照合できる。先頭への挿入と、既存エフェクトの直後への挿入を確認した。実際のインスタンス作成は次の工程になる。": "The host offers effects by format and plug-in ID. The preview checks the current chain, project revision and catalog revision. Tests covered inserting first or after an existing effect. Creating a new effect instance is the next milestone.",
+  "挿入候補の取得とエフェクト挿入プレビューを追加": "Add effect insertion catalog discovery and preview",
   "保存したOSTFPからエフェクトの順序とVST3・CLAPの状態を復元し、新しい接続で並べ替えとUndoを確認した。以前の編集案と確定結果は引き継がない。機器の復元に失敗すると、すでに復元した機器を元に戻して起動を中止した。": "The saved OSTFP restored the effect order and VST3 and CLAP states. A new connection could reorder and Undo without prior proposals or receipts. If a device failed to restore, the host restored the devices already touched and aborted startup.",
   "新しいMCPホストでエフェクト順と状態を再読込": "Reload the effect order and state in a fresh MCP host",
   "エフェクト順の保存前後でMCPキャンセルを検証": "Verify MCP cancellation around an effect-order save",

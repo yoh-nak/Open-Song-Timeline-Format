@@ -16,6 +16,7 @@ from ostf_sdk import ByteSequence
 from parameter_pipe import (
     EFFECT_CHAIN_APPLY_METHOD, EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, EFFECT_CHAIN_RECEIPT_METHOD,
     EFFECT_CHAIN_UNDO_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD,
+    EFFECT_INSERT_CANDIDATES_METHOD, EFFECT_INSERT_PREVIEW_METHOD,
     dispatch_parameter_frame, serve_parameter_pipe,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -64,7 +65,8 @@ def view(snapshot):
     )
 
 
-def reference_session(*, capture=True, layout=None, replace_effect_layout=None, commit_effect_layout=None):
+def reference_session(*, capture=True, layout=None, replace_effect_layout=None, commit_effect_layout=None,
+                      capture_effect_insert_candidates=None):
     layout = sample_snapshot() if layout is None else layout
     backends = {}
     for row in layout["instances"]:
@@ -73,7 +75,8 @@ def reference_session(*, capture=True, layout=None, replace_effect_layout=None, 
         backends[row["instanceId"]] = backend
     return ReferencePluginSession("song-session", backends, lambda _: True, lambda *_: True,
                                   capture_inventory_layout=(lambda: layout) if capture else None,
-                                  replace_effect_layout=replace_effect_layout, commit_effect_layout=commit_effect_layout)
+                                  replace_effect_layout=replace_effect_layout, commit_effect_layout=commit_effect_layout,
+                                  capture_effect_insert_candidates=capture_effect_insert_candidates)
 
 
 def reference_client(session, *, enabled=True):
@@ -98,12 +101,73 @@ def reorder_fixture():
     return layout, json.dumps(request).encode()
 
 
-def reorder_client(session, *, confirm=lambda *_: True, allows_reorder=lambda _: True):
+def reorder_client(session, *, confirm=lambda *_: True, allows_reorder=lambda _: True, allows_insert=None):
     return ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
-                                    allows_inventory_track=lambda _: True, allows_effect_reorder=allows_reorder)
+                                    allows_inventory_track=lambda _: True, allows_effect_reorder=allows_reorder,
+                                    allows_effect_insert=allows_insert)
+
+
+def insert_fixture_offer(_track):
+    return {
+        "catalogRevision": 4,
+        "effects": [
+            {"format": "clap", "pluginId": "fixture.echo", "displayName": "Echo", "path": "/internal/plugin.clap"},
+            {"format": "vst3", "pluginId": "fixture.echo", "displayName": "Other Echo"},
+            {"format": "portable-dsp", "pluginId": "fixture.filter", "displayName": "Filter"},
+        ],
+    }
+
+
+def insert_fixture_request(**overrides):
+    return json.dumps({
+        "revision": 1, "operation": "insert-effect", "target": "effect-chain",
+        "input": {"projectId": "song-session", "projectRevision": 1, "catalogRevision": 4,
+                  "trackId": "keys", "before": ["bus-eq", "keys-eq"], "afterInstanceId": "bus-eq",
+                  "plugin": {"format": "clap", "pluginId": "fixture.echo"}, **overrides},
+    })
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_effect_insert_preview_binds_offered_identity_chain_and_revision(self):
+        layout, _ = reorder_fixture()
+        offer = insert_fixture_offer("keys")
+        session = reference_session(layout=layout, capture_effect_insert_candidates=lambda _: offer)
+        client = reorder_client(session, allows_insert=lambda _, fmt, _id: fmt != "vst3")
+
+        def call(method, **kwargs):
+            return dispatch_parameter_frame(client, wire_request(method, **kwargs))
+
+        def preview(**overrides):
+            return call(EFFECT_INSERT_PREVIEW_METHOD, proposal=insert_fixture_request(**overrides))
+
+        offered = call(EFFECT_INSERT_CANDIDATES_METHOD, trackId="keys", projectRevision=1)
+        self.assertEqual(offered["effects"], [{"format": "clap", "pluginId": "fixture.echo", "displayName": "Echo"},
+                                              {"format": "portable-dsp", "pluginId": "fixture.filter", "displayName": "Filter"}])
+        self.assertEqual(preview(), {"status": "checked", "trackId": "keys", "projectRevision": 1,
+                                     "catalogRevision": 4, "plugin": offered["effects"][0], "afterInstanceId": "bus-eq",
+                                     "effectIndex": 1})
+        self.assertEqual(preview(trackId="vocal", before=[], afterInstanceId=None)["effectIndex"], 0)
+        self.assertEqual(preview(before=["keys-eq"]), {"status": "stale"})
+        self.assertEqual(preview(projectRevision=2), {"status": "stale"})
+        self.assertEqual(preview(afterInstanceId="piano"), {"status": "invalid-proposal"})
+        self.assertEqual(preview(plugin={"format": "vst3", "pluginId": "fixture.echo"}), {"status": "unavailable"})
+        self.assertEqual(preview(plugin={"format": "clap", "pluginId": "fixture.echo", "path": "/x"}),
+                         {"status": "invalid-proposal"})
+        offer["catalogRevision"] = 5
+        self.assertEqual(preview(), {"status": "stale"})
+        offer["effects"].append(offer["effects"][0])
+        self.assertEqual(call(EFFECT_INSERT_CANDIDATES_METHOD, trackId="keys", projectRevision=1),
+                         {"status": "catalog-unavailable"})
+        hidden = ReferenceParameterClient(session, lambda key: key != "bus-eq", lambda *_: True, lambda *_: True,
+                                          allows_inventory_track=lambda _: True, allows_effect_insert=lambda *_: True)
+        self.assertEqual(hidden.preview_effect_insertion(insert_fixture_request().encode()), {"status": "denied"})
+        disabled = reorder_client(session)
+        names = {row["name"] for row in dispatch_parameter_frame(disabled, wire_request("describe"))["methods"]}
+        self.assertNotIn(EFFECT_INSERT_PREVIEW_METHOD, names)
+        self.assertNotIn(EFFECT_INSERT_CANDIDATES_METHOD, names)
+        self.assertEqual(client.read_effect_chain("keys", 1)["chain"]["supportedOperations"], [])
+        self.assertEqual(session.catalog("keys-eq")["projectRevision"], 1)
+
     def test_staged_effect_reorder_rechecks_write_grant_before_committing(self):
         layout, request = reorder_fixture()
         original = deepcopy(layout)

@@ -8,7 +8,9 @@ from tempfile import TemporaryDirectory
 
 from check_parameter_mcp_saved import connect
 from parameter_mcp import serve_parameter_mcp
-from test_global_mix_inventory import reference_session, reorder_client, reorder_fixture
+from test_global_mix_inventory import (
+    insert_fixture_offer, insert_fixture_request, reference_session, reorder_client, reorder_fixture,
+)
 
 
 async def serve():
@@ -27,8 +29,9 @@ async def serve():
         approvals.append((action, track))
         return len(approvals) > 1
 
-    session = reference_session(layout=layout, replace_effect_layout=replace)
-    client = reorder_client(session, confirm=confirm)
+    session = reference_session(layout=layout, replace_effect_layout=replace,
+                                capture_effect_insert_candidates=insert_fixture_offer)
+    client = reorder_client(session, confirm=confirm, allows_insert=lambda _, fmt, _id: fmt != "vst3")
     await serve_parameter_mcp(client)
     assert approvals == [("reorder-effect-chain", "keys"), ("reorder-effect-chain", "keys"), ("undo-effect-chain", "keys")]
     assert len(commits) == 2 and layout == original
@@ -45,6 +48,16 @@ async def check():
             call, _ = await connect(process, Path(directory))
             chain = (await call("read_effect_chain", trackId="keys", projectRevision=1))["chain"]
             assert chain["supportedOperations"] == ["reorder"]
+            offered = await call("list_effect_insert_candidates", trackId="keys", projectRevision=1)
+            assert offered["catalogRevision"] == 4
+            assert offered["effects"][0] == {"format": "clap", "pluginId": "fixture.echo", "displayName": "Echo"}
+            checked = await call("preview_effect_insert", proposal=insert_fixture_request())
+            assert checked == {"status": "checked", "trackId": "keys", "projectRevision": 1,
+                               "catalogRevision": 4, "plugin": offered["effects"][0], "afterInstanceId": "bus-eq",
+                               "effectIndex": 1}
+            assert await call("preview_effect_insert", proposal=insert_fixture_request(catalogRevision=3)) == {
+                "status": "stale",
+            }
             _, request = reorder_fixture()
             args = {"proposal": request.decode(), "requestId": "apply"}
             assert await call("apply_effect_chain", **args) == {"status": "confirmation-declined"}

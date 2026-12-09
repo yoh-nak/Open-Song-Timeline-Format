@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2786
+[Todos los registros](PROGRESS.md) · 2701–2787
+
+<a id="挿入候補の取得とエフェクト挿入プレビューを追加"></a>
+## Añadir descubrimiento y previsualización de inserción de efectos
+
+El host ofrece efectos por formato e ID de complemento. La previsualización verifica el orden de la cadena y las revisiones de proyecto y catálogo. Se probaron las posiciones inicial y posterior a un efecto existente. Crear una instancia nueva es el próximo paso.
 
 <a id="新しいmcpホストでエフェクト順と状態を再読込"></a>
 ## Recargar el orden y el estado de los efectos en un host MCP nuevo

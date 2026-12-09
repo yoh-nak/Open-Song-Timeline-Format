@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ostf_sdk import MAX_SAFE_INTEGER
 
+from effect_chain_insert import FORMATS
 
 _REPLY_SCHEMAS = json.loads(Path(__file__).with_name("parameter-replies.schema.json").read_text(encoding="utf-8"))
 _INVENTORY_SCHEMA = json.loads(
@@ -42,6 +43,38 @@ def _transaction_reply(status, *, required=None, optional=None):
         "required": ["status", *required],
         "additionalProperties": False,
     }
+
+
+def effect_insert_output_schemas():
+    common = {
+        "trackId": {"$ref": "#/$defs/id"},
+        "projectRevision": {"$ref": "#/$defs/revision"},
+        "catalogRevision": {"$ref": "#/$defs/revision"},
+    }
+    definitions = {
+        "id": {"type": "string", "minLength": 1},
+        "revision": {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER},
+        "plugin": {"type": "object", "additionalProperties": False, "required": ["format", "pluginId", "displayName"],
+                   "properties": {"format": {"enum": sorted(FORMATS)}, "pluginId": {"$ref": "#/$defs/id"},
+                                  "displayName": {"$ref": "#/$defs/id"}}},
+    }
+    errors = [
+        _transaction_reply({"enum": ["unsupported", "denied", "inventory-unavailable", "catalog-unavailable",
+                                     "stale", "wrong-target", "invalid-proposal", "unavailable",
+                                     "invalid-request", "response-too-large"]}),
+        _transaction_reply({"const": "sdk-error"}, required={"code": {"$ref": "#/$defs/id"}}),
+    ]
+    base = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": definitions}
+    return (
+        {**base, "oneOf": [_transaction_reply({"const": "ok"}, required={
+            **common, "effects": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/plugin"}},
+        }), *errors]},
+        {**base, "oneOf": [_transaction_reply({"const": "checked"}, required={
+            **common, "plugin": {"$ref": "#/$defs/plugin"},
+            "afterInstanceId": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+            "effectIndex": {"type": "integer", "minimum": 0, "maximum": 255},
+        }), *errors]},
+    )
 
 
 def effect_chain_transaction_output_schema():

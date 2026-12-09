@@ -20,6 +20,8 @@ The saved reference adapter reorders effect slots in one bound Production channe
 
 A fresh MCP host can now load the saved Production order and bound native states before serving a new live project. It uses new session grants, receipts and Undo. The Windows replay verifies the reopened order and a new Apply and Undo.
 
+The insertion preview uses a host-offered catalog filtered by track grants. It matches an exact format and plug-in ID at the catalog revision and verifies the full chain order at the project revision. The read-only fixture does not instantiate a new effect.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.

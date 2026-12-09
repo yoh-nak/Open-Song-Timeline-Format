@@ -1607,3 +1607,10 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 持久化编辑应使用 commit_effect_layout 传入适配器，以便在准备修改后、写入 SQLite 前调用主机的检查。运行 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，可通过独立 MCP 客户端取消 Apply 和 Undo。提交前取消时，归档和实时顺序都保留在之前的修订。提交后取消时，原连接可恢复回执或重试而不会再次写入。
 
 开始新会话前，通过 SavedEffectLayout.reopen 恢复已保存的效果顺序和绑定的原生状态。保留原有存储命名空间，为项目选择新的实例 ID。运行 python examples/sdk/tools-editing/check_saved_effect_reopen.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，可使用两个独立的 MCP 主机进程复现。重新打开的连接可对恢复后的链执行新的 Apply 和 Undo。旧提案指向已关闭的实例，其回执和 Undo 属于原连接。
+
+<a id="preview-inserting-a-host-offered-effect"></a>
+### 预览插入主机提供的效果
+
+启用功能的主机提供 capture_effect_insert_candidates，客户端需获准对目标轨道与插件标识使用 allows_effect_insert。传入 trackId 和 projectRevision，在管道调用 list-effect-insert-candidates 或在 MCP 调用 ostf_list_effect_insert_candidates。响应包含 catalogRevision，以及每个已授权效果的格式、插件 ID 和显示名称。
+
+向 preview-effect-insert 或 ostf_preview_effect_insert 发送修订 1 的提案，operation 为 insert-effect，target 为 effect-chain。input 包含 projectId、projectRevision、catalogRevision、trackId、按顺序列出所有已有效果实例 ID 的 before，以及带有 format 和 pluginId 的 plugin。afterInstanceId 为现有效果 ID，填 null 表示插入第一个效果插槽。checked 响应返回效果间的插入索引。预览不会修改效果链，当前参考实现也不创建插件实例。

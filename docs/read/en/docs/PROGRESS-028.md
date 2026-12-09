@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2786
+[All entries](PROGRESS.md) · 2701–2787
+
+<a id="挿入候補の取得とエフェクト挿入プレビューを追加"></a>
+## Add effect insertion catalog discovery and preview
+
+The host offers effects by format and plug-in ID. The preview checks the current chain, project revision and catalog revision. Tests covered inserting first or after an existing effect. Creating a new effect instance is the next milestone.
 
 <a id="新しいmcpホストでエフェクト順と状態を再読込"></a>
 ## Reload the effect order and state in a fresh MCP host

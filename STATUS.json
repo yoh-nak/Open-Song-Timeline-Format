@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertPreview": {
+    "status": "host-offered-effect-insertion-discovery-and-preview-verified",
+    "branch": "develop",
+    "baseCommit": "246aa1de67cb8a6f5e8679ecc0c15486ce8aa975",
+    "source": ["examples/sdk/tools-editing/effect_chain_insert.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/parameter_pipe.py", "examples/sdk/tools-editing/parameter_mcp.py", "examples/sdk/tools-editing/parameter_reply_schema.py"],
+    "verification": "Thirty-three focused unit tests passed. The optional host catalog disclosed only granted format and plug-in ID pairs and display names. The preview validated the before order, anchor and both project and catalog revisions, rejected hidden chains and ambiguous offers, and changed neither layout nor revision. A separate MCP process validated catalog and preview reply schemas for a fixture offer. The Windows native VST3 and CLAP parameter wire replay passed.",
+    "pending": "Insertion is a read-only draft preview. Host instantiation, committed insertion and Undo, OSTFP persistence, AU and independent DAW evidence remain open. Formal release held.",
+    "next": "Define the opt-in host insertion adapter with host-issued instance IDs. Verify confirmation, exact chain readback and cleanup of staged instances before advertising insert as an applicable operation."
+  },
   "toolsGlobalMixEffectChainReopen": {
     "status": "saved-effect-order-and-native-state-reopened-in-a-fresh-mcp-host",
     "branch": "develop",

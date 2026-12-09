@@ -13,6 +13,7 @@ from mcp.server.stdio import stdio_server
 from parameter_pipe import (
     EFFECT_CHAIN_APPLY_METHOD, EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, EFFECT_CHAIN_RECEIPT_METHOD,
     EFFECT_CHAIN_UNDO_METHOD, GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_PREVIEW_METHOD,
+    EFFECT_INSERT_CANDIDATES_METHOD, EFFECT_INSERT_PREVIEW_METHOD,
     GLOBAL_BATCH_RECEIPT_METHOD,
     GLOBAL_BATCH_UNDO_METHOD, GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame,
     encode_parameter_reply,
@@ -29,6 +30,8 @@ DESCRIPTIONS = {
     EFFECT_CHAIN_APPLY_METHOD: "Request a chain reorder subject to host confirmation.",
     EFFECT_CHAIN_UNDO_METHOD: "Request Undo of a chain reorder subject to host confirmation.",
     EFFECT_CHAIN_RECEIPT_METHOD: "Read this connection's committed reorder or Undo result.",
+    EFFECT_INSERT_CANDIDATES_METHOD: "List host-offered effect identities for the authorized track.",
+    EFFECT_INSERT_PREVIEW_METHOD: "Preview an offered effect at a position in the authorized chain.",
     GLOBAL_BATCH_PREVIEW_METHOD: "Preview explicit parameter changes against the authorized mix snapshot.",
     GLOBAL_BATCH_APPLY_METHOD: "Request a batch change subject to host confirmation.",
     GLOBAL_BATCH_UNDO_METHOD: "Request Undo of the latest eligible batch subject to host confirmation.",
@@ -106,6 +109,7 @@ async def serve_parameter_mcp(client, *, run_on_host=None):
         global_inventory=getattr(client, "supports_global_inventory", False),
         global_mix_transactions=getattr(client, "supports_global_mix_transactions", False),
         effect_transactions=getattr(client, "supports_effect_reorder", False),
+        effect_insert_preview=getattr(client, "supports_effect_insert_preview", False),
     )}
     server = Server("ostf-tools-parameter-reference")
     gate = asyncio.Lock()

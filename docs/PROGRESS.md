@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 挿入候補の取得とエフェクト挿入プレビューを追加
+
+ホストが許可した候補を形式とプラグインIDで指定し、チェーン順とプロジェクト・候補一覧の改訂を照合できる。先頭への挿入と、既存エフェクトの直後への挿入を確認した。実際のインスタンス作成は次の工程になる。
+
 ## 新しいMCPホストでエフェクト順と状態を再読込
 
 保存したOSTFPからエフェクトの順序とVST3・CLAPの状態を復元し、新しい接続で並べ替えとUndoを確認した。以前の編集案と確定結果は引き継がない。機器の復元に失敗すると、すでに復元した機器を元に戻して起動を中止した。

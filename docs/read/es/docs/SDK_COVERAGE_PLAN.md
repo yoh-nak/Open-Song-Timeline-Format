@@ -27,6 +27,8 @@ El adaptador de referencia con persistencia reordena los efectos de un canal de 
 
 Un host MCP nuevo puede cargar el orden guardado de Production y los estados nativos vinculados antes de servir el proyecto activo. Usa permisos, recibos y Undo de la sesión nueva. La prueba en Windows verifica el orden reabierto y una nueva operación Apply con Undo.
 
+La previsualización utiliza el catálogo del host filtrado según los permisos de pista. Comprueba la combinación exacta de formato e ID de complemento en la revisión del catálogo y el orden completo de la cadena en la revisión del proyecto. La prueba de solo lectura no crea una instancia nueva.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.
