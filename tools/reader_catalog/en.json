@@ -1,4 +1,6 @@
 {
+  "エフェクト順の保存前後でMCPキャンセルを検証": "Verify MCP cancellation around an effect-order save",
+  "並べ替えとUndoを外部MCPクライアントからキャンセルした。保存直前ならOSTFPとライブの順序を維持し、保存後なら元の接続から確定結果を回収できた。SQLiteのDELETEとWALで確認した。": "An external MCP client cancelled a reorder and its Undo. Before commit, OSTFP and the live order were preserved. After commit, the original connection recovered the receipt. The replay passed in SQLite DELETE and WAL modes.",
   "VST3とCLAPの並べ替えをProduction Sessionに保存し、SQLiteのDELETEとWALで再読込とUndoを確認した。スコア、WAV、プラグイン状態の各ファイルを維持し、Undoで元のOSTFP全体を復元した。先に別の接続が保存した場合は、そのOSTFPを維持した。": "The VST3 and CLAP reorder was stored in Production Session. Reopening and Undo passed with SQLite DELETE and WAL. The Score, WAV and plug-in state members were preserved, and Undo restored the original OSTFP. A save from another connection took precedence when it committed first.",
   "エフェクトの並べ替えをOSTFPへ保存": "Save effect reorders in OSTFP",
   "パイプとMCPから並べ替え、Undo、確定結果を扱う": "Reorder, undo and read receipts over the pipe and MCP",

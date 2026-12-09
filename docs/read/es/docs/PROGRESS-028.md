@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2784
+[Todos los registros](PROGRESS.md) · 2701–2785
+
+<a id="エフェクト順の保存前後でmcpキャンセルを検証"></a>
+## Verificar la cancelación por MCP antes y después del guardado del orden de efectos
+
+Un cliente MCP externo canceló el cambio de orden y su Undo. Antes de confirmar se conservaron el OSTFP y el orden activo. Tras la confirmación, la conexión original recuperó el recibo. La prueba pasó con SQLite DELETE y WAL.
 
 <a id="エフェクトの並べ替えをostfpへ保存"></a>
 ## Guardar cambios de orden de efectos en OSTFP

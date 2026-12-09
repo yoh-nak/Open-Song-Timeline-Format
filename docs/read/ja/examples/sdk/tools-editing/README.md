@@ -1603,3 +1603,5 @@ check_global_mix_batch_transport.py に --saved を付けると、パイプとMC
 ### 新しい順序をOSTFPへ保存
 
 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。参考実装は1トラックのエフェクトのインスタンスIDを、Productionチャンネルに保存されたデバイスIDに対応付けます。チャンネルのdeviceIdsを変更し、Manifest内のProductionのダイジェストを更新します。ネイティブ状態、ルーティング、スコア、WAVは保持されます。Undoは直前のアーカイブ全体を復元します。別のSQLite接続が先に保存した場合は、古い改訂からのApplyよりその保存を優先します。試験では保存された順序とバイト列の一致を確認します。新しい順序での音声処理は別工程です。
+
+保存を伴う編集ではアダプターを commit_effect_layout として渡し、保存内容の準備後、SQLiteへ書き込む直前にホストの確認処理を呼び出せるようにします。別のMCPクライアントからApplyとUndoをキャンセルして確認するには、python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。確定前なら、アーカイブとライブの順序は直前の改訂に留まります。確定後なら、元の接続から確定結果を回収でき、再送による追加の書き込みも発生しません。

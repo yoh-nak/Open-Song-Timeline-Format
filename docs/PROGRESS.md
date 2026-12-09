@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## エフェクト順の保存前後でMCPキャンセルを検証
+
+並べ替えとUndoを外部MCPクライアントからキャンセルした。保存直前ならOSTFPとライブの順序を維持し、保存後なら元の接続から確定結果を回収できた。SQLiteのDELETEとWALで確認した。
+
 ## エフェクトの並べ替えをOSTFPへ保存
 
 VST3とCLAPの並べ替えをProduction Sessionに保存し、SQLiteのDELETEとWALで再読込とUndoを確認した。スコア、WAV、プラグイン状態の各ファイルを維持し、Undoで元のOSTFP全体を復元した。先に別の接続が保存した場合は、そのOSTFPを維持した。

@@ -11,7 +11,10 @@ from ostf_sdk import (
     MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
     preview_draft_global_mix_batch,
 )
-from effect_chain_reorder import apply_effect_chain_reorder, preview_effect_chain_reorder, read_effect_chain_reorder
+from effect_chain_reorder import (
+    EffectLayoutGuardRejected, apply_effect_chain_reorder, guarded_layout_replace,
+    preview_effect_chain_reorder, read_effect_chain_reorder,
+)
 from global_mix_inventory import build_global_plugin_inventory
 from global_mix_transaction import MixBatchState, apply_mix_batch, undo_mix_batch
 from timed_audio_result import AUDIO_RESULT_BYTES, TimedAudioResult
@@ -367,8 +370,10 @@ class ReferencePluginSession:
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
                  capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
-                 replace_effect_layout=None):
-        if replace_effect_layout is not None and (
+                 replace_effect_layout=None, commit_effect_layout=None):
+        if replace_effect_layout is not None and commit_effect_layout is not None:
+            raise ValueError("Select one effect layout writer")
+        if (replace_effect_layout is not None or commit_effect_layout is not None) and (
             capture_inventory_layout is None or commit_global_mix is not None or reconcile_checkpoint is not None
         ):
             raise ValueError("Effect layout replacement requires a live inventory without independent checkpoint writers")
@@ -379,7 +384,8 @@ class ReferencePluginSession:
         self._capture_inventory_layout = capture_inventory_layout
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
-        self._replace_effect_layout = replace_effect_layout
+        self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
+                                       if replace_effect_layout is not None else commit_effect_layout)
         self._effect_reorder_undo = None
         self._effect_reorder_receipts = {}
         self._mix_batch_undo = None
@@ -726,17 +732,21 @@ class ReferencePluginSession:
         preview = self._preview_effect_chain(request, allows_track, caller_scope, layout=layout)
         if preview["status"] != "checked" or not confirmed:
             return preview
-        if before_write is not None:
-            before_write()
-        grant = self._client(caller_scope)
-        if (grant is None or not allows_track(track_id) or not allows_reorder(track_id)
-                or not all(grant[0](key) for key in request["before"]) or self._client(caller_scope) is not grant):
-            return {"status": "denied"}
-        if self._state.revision != request["projectRevision"]:
-            return {"status": "stale"}
         if (blocked := self._mix_transaction_blocked()) is not None:
             return blocked
-        result = apply_effect_chain_reorder(self._capture_inventory_layout, self._replace_effect_layout, layout, preview)
+
+        def before_commit():
+            if before_write is not None:
+                before_write()
+            grant = self._client(caller_scope)
+            if (grant is None or not allows_track(track_id) or not allows_reorder(track_id)
+                    or not all(grant[0](key) for key in request["before"]) or self._client(caller_scope) is not grant):
+                raise EffectLayoutGuardRejected("denied")
+            if self._state.revision != request["projectRevision"]:
+                raise EffectLayoutGuardRejected("stale")
+
+        result = apply_effect_chain_reorder(self._capture_inventory_layout, self._replace_effect_layout,
+                                           layout, preview, before_commit)
         if result["status"] != "applied":
             return self._mix_failed(result)
         self._state.revision += 1

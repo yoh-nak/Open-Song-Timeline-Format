@@ -37,38 +37,47 @@ def assert_preserved(original, edited):
         assert before_manifest == after_manifest
 
 
+def saved_layout_fixture(store, backends):
+    states = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in backends.values())
+    bindings = tuple(DeviceBinding("vocal", f"{state.format}-gain") for state in states)
+    original = ByteSequence.capture(build_package(states, bindings=bindings), LIMITS.max_archive_bytes)
+    assert store.replace(PROJECT, None, original, "seed").revision == "1"
+    layout = prepare_native_inventory_capture(backends)()
+    for row in layout["instances"]:
+        row.update(trackId="vocal", position=0 if row["instanceId"] == "vocal" else 1)
+    visible = {"vocal": "vst3-gain", "bass": "clap-gain"}
+    return SavedEffectLayout(store, PROJECT, layout, "vocal", "vocal", visible), original, states
+
+
+def effect_client(backends, saved, commit=None):
+    session = ReferencePluginSession(
+        PROJECT, backends, lambda _: True, lambda _, access, _parameter: access == "read",
+        capture_inventory_layout=saved.capture, commit_effect_layout=saved.replace if commit is None else commit,
+    )
+    client = ReferenceParameterClient(
+        session, lambda _: True, lambda _, access, _parameter: access == "read", lambda *_: True,
+        allows_inventory_track=lambda _: True, allows_effect_reorder=lambda track: track == "vocal",
+    )
+    return session, client
+
+
+def proposal(revision):
+    return json.dumps({
+        "revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
+        "input": {"projectId": PROJECT, "projectRevision": revision, "trackId": "vocal",
+                  "before": ["vocal", "bass"], "after": ["bass", "vocal"]},
+    }).encode()
+
+
 def check(paths, database, journal):
     with closing(sqlite3.connect(database)) as connection:
         assert connection.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
     with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
           closing(_store(database)) as store, closing(_store(database)) as peer):
         backends = {"vocal": vocal, "bass": bass}
-        states = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in backends.values())
-        bindings = tuple(DeviceBinding("vocal", f"{state.format}-gain") for state in states)
-        original = ByteSequence.capture(build_package(states, bindings=bindings), LIMITS.max_archive_bytes)
-        assert store.replace(PROJECT, None, original, "seed").revision == "1"
-        layout = prepare_native_inventory_capture(backends)()
-        for row in layout["instances"]:
-            row.update(trackId="vocal", position=0 if row["instanceId"] == "vocal" else 1)
-        visible = {"vocal": "vst3-gain", "bass": "clap-gain"}
         faults = SaveFaults(store)
-        saved = SavedEffectLayout(faults, PROJECT, layout, "vocal", "vocal", visible)
-        session = ReferencePluginSession(
-            PROJECT, backends, lambda _: True, lambda _, access, _parameter: access == "read",
-            capture_inventory_layout=saved.capture, replace_effect_layout=saved.replace,
-        )
-        client = ReferenceParameterClient(
-            session, lambda _: True, lambda _, access, _parameter: access == "read", lambda *_: True,
-            allows_inventory_track=lambda _: True, allows_effect_reorder=lambda track: track == "vocal",
-        )
-
-        def proposal(revision):
-            return json.dumps({
-                "revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
-                "input": {"projectId": PROJECT, "projectRevision": revision, "trackId": "vocal",
-                          "before": ["vocal", "bass"], "after": ["bass", "vocal"]},
-            }).encode()
-
+        saved, original, states = saved_layout_fixture(faults, backends)
+        session, client = effect_client(backends, saved)
         try:
             faults.fault = "before"
             assert client.apply_effect_chain(proposal(1), request_id="apply") == {"status": "stale"}

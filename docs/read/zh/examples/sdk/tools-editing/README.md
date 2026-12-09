@@ -1603,3 +1603,5 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 ### 将新顺序保存到 OSTFP
 
 运行 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。参考实现将一条实时轨道的效果实例 ID 绑定到 Production 通道中保存的设备 ID。它修改通道的 deviceIds，并更新 Manifest 中 Production 的摘要。保存时保留原生插件状态、路由、Score 和 WAV。Undo 写回完全一致的上一版归档。另一个 SQLite 连接先保存时，旧修订的 Apply 不会覆盖它。测试核对保存顺序及字节一致性，新顺序下的音频处理另行集成。
+
+持久化编辑应使用 commit_effect_layout 传入适配器，以便在准备修改后、写入 SQLite 前调用主机的检查。运行 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，可通过独立 MCP 客户端取消 Apply 和 Undo。提交前取消时，归档和实时顺序都保留在之前的修订。提交后取消时，原连接可恢复回执或重试而不会再次写入。

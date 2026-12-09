@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainSaveCancellation": {
+    "status": "saved-chain-mcp-cancellation-at-commit-boundary-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "abe37718a2c64c84d84780ef54d962faa04e9f00",
+    "source": ["examples/sdk/tools-editing/saved_effect_layout.py", "examples/sdk/tools-editing/effect_chain_reorder.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py"],
+    "verification": "A separate MCP process cancelled staged Apply and Undo before SQLite replace and after commit in DELETE and WAL modes. Pre-commit cancellation left the OSTFP bytes, authorized chain and revision unchanged with no receipt. Post-commit cancellation kept the saved order and the original connection recovered each receipt without another write. Undo restored the original ZIP and native VST3 and CLAP state bytes were unchanged. A focused test revoked the track grant during staging. Existing saved and in-memory reorder replays passed.",
+    "pending": "Saved effect-chain reopen in a new host, multiple bound channels, audio-graph integration, AU, independent DAWs and formal release remain open.",
+    "next": "Reopen the saved effect order in a new reference host using the stored Production slots as authoritative, and verify a fresh MCP connection can independently reorder and Undo without access to old receipts."
+  },
   "toolsGlobalMixEffectChainSave": {
     "status": "saved-production-effect-order-and-exact-ostfp-undo-verified-on-windows",
     "branch": "develop",

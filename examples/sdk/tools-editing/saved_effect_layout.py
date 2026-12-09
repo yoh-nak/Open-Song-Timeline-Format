@@ -58,7 +58,7 @@ class SavedEffectLayout:
             return None
         raise EffectLayoutSaveUnresolved("Saved effect order and active checkpoint are uncertain")
 
-    def replace(self, expected, candidate):
+    def replace(self, expected, candidate, before_commit=None):
         if expected != self._layout:
             return False
         changed = deepcopy(expected)
@@ -85,6 +85,8 @@ class SavedEffectLayout:
         if source.identify() == base.bytes.identify():
             return False
         operation = "effect-order:" + uuid4().hex
+        if before_commit is not None:
+            before_commit()
         try:
             result = self._store.replace(self._project, base.revision, source, operation)
         except (OSError, SqliteError, SdkError):

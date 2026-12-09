@@ -64,7 +64,7 @@ def view(snapshot):
     )
 
 
-def reference_session(*, capture=True, layout=None, replace_effect_layout=None):
+def reference_session(*, capture=True, layout=None, replace_effect_layout=None, commit_effect_layout=None):
     layout = sample_snapshot() if layout is None else layout
     backends = {}
     for row in layout["instances"]:
@@ -73,7 +73,7 @@ def reference_session(*, capture=True, layout=None, replace_effect_layout=None):
         backends[row["instanceId"]] = backend
     return ReferencePluginSession("song-session", backends, lambda _: True, lambda *_: True,
                                   capture_inventory_layout=(lambda: layout) if capture else None,
-                                  replace_effect_layout=replace_effect_layout)
+                                  replace_effect_layout=replace_effect_layout, commit_effect_layout=commit_effect_layout)
 
 
 def reference_client(session, *, enabled=True):
@@ -104,6 +104,26 @@ def reorder_client(session, *, confirm=lambda *_: True, allows_reorder=lambda _:
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_staged_effect_reorder_rechecks_write_grant_before_committing(self):
+        layout, request = reorder_fixture()
+        original = deepcopy(layout)
+        allowed = True
+
+        def commit(expected, candidate, before_commit):
+            nonlocal allowed
+            self.assertEqual(layout, expected)
+            self.assertNotEqual(candidate, layout)
+            allowed = False
+            before_commit()
+            self.fail("The adapter proceeded past the revoked track grant")
+
+        session = reference_session(layout=layout, commit_effect_layout=commit)
+        client = reorder_client(session, allows_reorder=lambda _: allowed)
+        self.assertEqual(client.apply_effect_chain(request, request_id="reorder"), {"status": "denied"})
+        self.assertEqual(layout, original)
+        self.assertEqual(client.read_effect_chain_receipt("reorder"), {"status": "not-found"})
+        self.assertEqual(session.catalog("keys-eq")["projectRevision"], 1)
+
     def test_effect_reorder_receipts_bind_requests_and_current_grants(self):
         layout, request = reorder_fixture()
         approvals = []

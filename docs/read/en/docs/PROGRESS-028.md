@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2784
+[All entries](PROGRESS.md) · 2701–2785
+
+<a id="エフェクト順の保存前後でmcpキャンセルを検証"></a>
+## Verify MCP cancellation around an effect-order save
+
+An external MCP client cancelled a reorder and its Undo. Before commit, OSTFP and the live order were preserved. After commit, the original connection recovered the receipt. The replay passed in SQLite DELETE and WAL modes.
 
 <a id="エフェクトの並べ替えをostfpへ保存"></a>
 ## Save effect reorders in OSTFP

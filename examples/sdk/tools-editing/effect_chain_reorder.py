@@ -13,6 +13,18 @@ class EffectLayoutSaveUnresolved(RuntimeError):
     """A host write may have committed and its receipt could not be verified."""
 
 
+class EffectLayoutGuardRejected(Exception):
+    """The host guard rejected a staged topology change before any write."""
+
+
+def guarded_layout_replace(replace_layout):
+    """Keep the synchronous live-layout comparator compatible with the commit guard."""
+    def replace(expected, desired, before_commit):
+        before_commit()
+        return replace_layout(expected, desired)
+    return replace
+
+
 def _effect_ids(value):
     return (isinstance(value, list) and 1 <= len(value) <= 256
             and all(isinstance(key, str) and key for key in value) and len(set(value)) == len(value))
@@ -48,7 +60,7 @@ def preview_effect_chain_reorder(chain, request):
     }
 
 
-def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview):
+def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview, before_commit):
     """Move existing effects among effect slots and verify the host's readback."""
     candidate = deepcopy(original)
     slots = {row["instanceId"]: row for row in candidate["instances"]
@@ -61,7 +73,7 @@ def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview
         try:
             observed = capture_layout()
             if observed != original:
-                replace_layout(deepcopy(observed), deepcopy(original))
+                replace_layout(deepcopy(observed), deepcopy(original), lambda: None)
             if capture_layout() == original:
                 return {"status": "rolled-back", "cause": "topology-readback"}
         except (OSError, RuntimeError, ValueError):
@@ -70,11 +82,13 @@ def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview
 
     try:
         # False is a guaranteed compare-and-swap rejection with no writes.
-        accepted = replace_layout(deepcopy(original), deepcopy(candidate))
+        accepted = replace_layout(deepcopy(original), deepcopy(candidate), before_commit)
         if accepted is False:
             return {"status": "stale"}
         if accepted is True and capture_layout() == candidate:
             return {"status": "applied"}
+    except EffectLayoutGuardRejected as error:
+        return {"status": str(error)}
     except EffectLayoutSaveUnresolved:
         return {"status": "rolled-back", "cause": "save-unresolved"}
     except (OSError, RuntimeError, ValueError):
