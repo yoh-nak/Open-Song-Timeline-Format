@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2785
+[Todos los registros](PROGRESS.md) · 2701–2786
+
+<a id="新しいmcpホストでエフェクト順と状態を再読込"></a>
+## Recargar el orden y el estado de los efectos en un host MCP nuevo
+
+El OSTFP guardado restauró el orden de efectos y los estados de VST3 y CLAP. Una conexión nueva pudo cambiar el orden y deshacerlo sin acceso a propuestas ni recibos previos. Si fallaba la restauración de un dispositivo, el host devolvía los dispositivos ya modificados a su estado anterior y cancelaba el inicio.
 
 <a id="エフェクト順の保存前後でmcpキャンセルを検証"></a>
 ## Verificar la cancelación por MCP antes y después del guardado del orden de efectos

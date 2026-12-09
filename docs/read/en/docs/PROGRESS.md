@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2701–2785](PROGRESS-028.md) | — | Verify MCP cancellation around an effect-order save |
+| [2701–2786](PROGRESS-028.md) | — | Reload the effect order and state in a fresh MCP host |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |

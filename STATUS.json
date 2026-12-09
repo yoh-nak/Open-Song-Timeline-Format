@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainReopen": {
+    "status": "saved-effect-order-and-native-state-reopened-in-a-fresh-mcp-host",
+    "branch": "develop",
+    "baseCommit": "56d021adb36dc7e9b32e8515e92c581c5fe47136",
+    "source": ["examples/sdk/tools-editing/saved_effect_layout.py", "examples/sdk/tools-editing/check_saved_effect_layout.py", "examples/sdk/tools-editing/check_saved_effect_reopen.py"],
+    "verification": "Two Windows MCP subprocesses shared one SQLite project. A fresh host matched Production device IDs to the live instances, restored the saved CLAP/VST3 order and native states, and refused the old proposal and receipt. A forced failure on the second native restore restored both devices to their startup state and prevented the session from opening. The new connection reordered and undid independently, restoring its reopened ZIP exactly. Thirty-two focused unit tests passed.",
+    "pending": "Reference reopen handles one trusted bound effect chain with bound native state. Rendering through a reordered chain, effect insertion/removal, multiple bound channels, AU, independent DAWs and formal release remain open.",
+    "next": "Begin host capability and proposal support for selecting and inserting an effect by stable plug-in identity under a verified track revision. Preserve the reorder and Undo contracts."
+  },
   "toolsGlobalMixEffectChainSaveCancellation": {
     "status": "saved-chain-mcp-cancellation-at-commit-boundary-verified-on-windows",
     "branch": "develop",

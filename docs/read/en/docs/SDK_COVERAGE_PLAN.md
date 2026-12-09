@@ -24,6 +24,8 @@ The reorder preview compares an explicit before and after order with the complet
 
 The saved reference adapter reorders effect slots in one bound Production channel, reopens the resulting device order and restores the exact archive on Undo. The Windows fixture uses native VST3 and CLAP state assets and observes SQLite storage. Audio processing through the reordered chain is pending.
 
+A fresh MCP host can now load the saved Production order and bound native states before serving a new live project. It uses new session grants, receipts and Undo. The Windows replay verifies the reopened order and a new Apply and Undo.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.

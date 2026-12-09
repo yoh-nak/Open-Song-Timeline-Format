@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2785
+[All entries](PROGRESS.md) · 2701–2786
+
+<a id="新しいmcpホストでエフェクト順と状態を再読込"></a>
+## Reload the effect order and state in a fresh MCP host
+
+The saved OSTFP restored the effect order and VST3 and CLAP states. A new connection could reorder and Undo without prior proposals or receipts. If a device failed to restore, the host restored the devices already touched and aborted startup.
 
 <a id="エフェクト順の保存前後でmcpキャンセルを検証"></a>
 ## Verify MCP cancellation around an effect-order save

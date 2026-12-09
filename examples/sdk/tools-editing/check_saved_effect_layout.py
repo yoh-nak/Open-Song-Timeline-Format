@@ -19,6 +19,8 @@ from ostf_sdk import ByteSequence, inspect_edition_ostfp
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from saved_effect_layout import SavedEffectLayout
 
+EFFECT_BINDINGS = {"vocal": "vst3-gain", "bass": "clap-gain"}
+
 
 def assert_preserved(original, edited):
     with ZipFile(BytesIO(original)) as before, ZipFile(BytesIO(edited)) as after:
@@ -42,16 +44,19 @@ def saved_layout_fixture(store, backends):
     bindings = tuple(DeviceBinding("vocal", f"{state.format}-gain") for state in states)
     original = ByteSequence.capture(build_package(states, bindings=bindings), LIMITS.max_archive_bytes)
     assert store.replace(PROJECT, None, original, "seed").revision == "1"
+    return SavedEffectLayout(store, PROJECT, effect_layout(backends), "vocal", "vocal", EFFECT_BINDINGS), original, states
+
+
+def effect_layout(backends):
     layout = prepare_native_inventory_capture(backends)()
     for row in layout["instances"]:
         row.update(trackId="vocal", position=0 if row["instanceId"] == "vocal" else 1)
-    visible = {"vocal": "vst3-gain", "bass": "clap-gain"}
-    return SavedEffectLayout(store, PROJECT, layout, "vocal", "vocal", visible), original, states
+    return layout
 
 
-def effect_client(backends, saved, commit=None):
+def effect_client(backends, saved, commit=None, *, project_id=PROJECT):
     session = ReferencePluginSession(
-        PROJECT, backends, lambda _: True, lambda _, access, _parameter: access == "read",
+        project_id, backends, lambda _: True, lambda _, access, _parameter: access == "read",
         capture_inventory_layout=saved.capture, commit_effect_layout=saved.replace if commit is None else commit,
     )
     client = ReferenceParameterClient(
@@ -61,11 +66,11 @@ def effect_client(backends, saved, commit=None):
     return session, client
 
 
-def proposal(revision):
+def proposal(revision, *, project_id=PROJECT, before=("vocal", "bass")):
     return json.dumps({
         "revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
-        "input": {"projectId": PROJECT, "projectRevision": revision, "trackId": "vocal",
-                  "before": ["vocal", "bass"], "after": ["bass", "vocal"]},
+        "input": {"projectId": project_id, "projectRevision": revision, "trackId": "vocal",
+                  "before": list(before), "after": list(reversed(before))},
     }).encode()
 
 

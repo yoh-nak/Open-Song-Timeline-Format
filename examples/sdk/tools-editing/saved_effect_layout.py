@@ -5,15 +5,16 @@ from sqlite3 import Error as SqliteError
 from uuid import uuid4
 
 from effect_chain_reorder import EffectLayoutSaveUnresolved
+from global_mix_transaction import restore_mix_checkpoint
 from native_plugin_state_package import LIMITS
-from ostf_sdk import EfficientCheckpointRecord, SdkError
+from ostf_sdk import EfficientCheckpointRecord, SdkError, inspect_edition_ostfp
 from ostf_sdk._package import _stage_ostfp_effect_chain_reorder
 
 
 class SavedEffectLayout:
     """Reference adapter for exactly one trusted track-to-Production binding."""
 
-    def __init__(self, store, project, layout, track_id, channel_id, device_ids):
+    def __init__(self, store, project, layout, track_id, channel_id, device_ids, *, _restore_backends=None):
         self._store = store
         self._project = project
         self._layout = deepcopy(layout)
@@ -25,8 +26,16 @@ class SavedEffectLayout:
         if (self._checkpoint is None or set(self._order(self._layout)) != self._device_ids.keys()
                 or len(set(self._device_ids.values())) != len(self._device_ids)):
             raise ValueError("Expected a saved checkpoint and a unique device binding for every effect on the track")
-        order = self._saved_order(self._layout)
-        self._stage(order, order)
+        if _restore_backends is None:
+            order = self._saved_order(self._layout)
+            self._stage(order, order)
+        else:
+            self._restore_saved_track(_restore_backends)
+
+    @classmethod
+    def reopen(cls, store, project, layout, track_id, channel_id, device_ids, backends):
+        """Restore bound slots and native state before creating a fresh session."""
+        return cls(store, project, layout, track_id, channel_id, device_ids, _restore_backends=backends)
 
     def capture(self):
         return deepcopy(self._layout)
@@ -37,6 +46,39 @@ class SavedEffectLayout:
 
     def _saved_order(self, layout):
         return [self._device_ids[key] for key in self._order(layout)]
+
+    def _restore_saved_track(self, backends):
+        if backends.keys() != self._device_ids.keys():
+            raise ValueError("Every saved effect requires its bound native adapter")
+        opened = self._checkpoint
+        package = inspect_edition_ostfp(opened.bytes.copy_bytes(), LIMITS)
+        effects = [slot for slot in package.inspect_production_device_chain(self._channel_id) if slot.role == "effect"]
+        ids = {device: instance for instance, device in self._device_ids.items()}
+        order = [slot.device_id for slot in effects]
+        if set(order) != ids.keys() or len(order) != len(ids):
+            raise ValueError("The saved chain differs from its live effect bindings")
+        self._stage(order, order)
+
+        state = {}
+        rows = {row["instanceId"]: row for row in self._layout["instances"] if row["instanceId"] in backends}
+        positions = [rows[key]["position"] for key in self._order(self._layout)]
+        for slot, position in zip(effects, positions, strict=True):
+            key = ids[slot.device_id]
+            native = backends[key]
+            if (slot.plugin is None or slot.state_bytes is None
+                    or (slot.plugin.get("format"), slot.plugin.get("pluginId")) != (native.format, native.plugin_id)):
+                raise ValueError("A saved effect requires matching native identity and bound state")
+            state[key] = slot.state_bytes.copy_bytes()
+            rows[key].update(position=position, bypass=slot.bypass)
+
+        def is_current():
+            active = self._store.read(self._project)
+            return (active is not None and active.revision == opened.revision
+                    and active.bytes.identify() == opened.bytes.identify())
+
+        result = restore_mix_checkpoint(backends, state, is_current)
+        if result["status"] != "reconciled":
+            raise RuntimeError(f"Cannot reopen saved effect chain: {result}")
 
     def _stage(self, before, after):
         source = self._checkpoint.bytes

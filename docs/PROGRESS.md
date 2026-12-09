@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 新しいMCPホストでエフェクト順と状態を再読込
+
+保存したOSTFPからエフェクトの順序とVST3・CLAPの状態を復元し、新しい接続で並べ替えとUndoを確認した。以前の編集案と確定結果は引き継がない。機器の復元に失敗すると、すでに復元した機器を元に戻して起動を中止した。
+
 ## エフェクト順の保存前後でMCPキャンセルを検証
 
 並べ替えとUndoを外部MCPクライアントからキャンセルした。保存直前ならOSTFPとライブの順序を維持し、保存後なら元の接続から確定結果を回収できた。SQLiteのDELETEとWALで確認した。

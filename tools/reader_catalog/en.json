@@ -1,4 +1,6 @@
 {
+  "保存したOSTFPからエフェクトの順序とVST3・CLAPの状態を復元し、新しい接続で並べ替えとUndoを確認した。以前の編集案と確定結果は引き継がない。機器の復元に失敗すると、すでに復元した機器を元に戻して起動を中止した。": "The saved OSTFP restored the effect order and VST3 and CLAP states. A new connection could reorder and Undo without prior proposals or receipts. If a device failed to restore, the host restored the devices already touched and aborted startup.",
+  "新しいMCPホストでエフェクト順と状態を再読込": "Reload the effect order and state in a fresh MCP host",
   "エフェクト順の保存前後でMCPキャンセルを検証": "Verify MCP cancellation around an effect-order save",
   "並べ替えとUndoを外部MCPクライアントからキャンセルした。保存直前ならOSTFPとライブの順序を維持し、保存後なら元の接続から確定結果を回収できた。SQLiteのDELETEとWALで確認した。": "An external MCP client cancelled a reorder and its Undo. Before commit, OSTFP and the live order were preserved. After commit, the original connection recovered the receipt. The replay passed in SQLite DELETE and WAL modes.",
   "VST3とCLAPの並べ替えをProduction Sessionに保存し、SQLiteのDELETEとWALで再読込とUndoを確認した。スコア、WAV、プラグイン状態の各ファイルを維持し、Undoで元のOSTFP全体を復元した。先に別の接続が保存した場合は、そのOSTFPを維持した。": "The VST3 and CLAP reorder was stored in Production Session. Reopening and Undo passed with SQLite DELETE and WAL. The Score, WAV and plug-in state members were preserved, and Undo restored the original OSTFP. A save from another connection took precedence when it committed first.",

@@ -25,6 +25,8 @@ La previsualización compara el orden anterior y posterior con la cadena autoriz
 
 El adaptador de referencia con persistencia reordena los efectos de un canal de Production vinculado, reabre el orden guardado y restaura el archivo anterior exacto con Undo. La prueba de Windows usa estados nativos de VST3 y CLAP y verifica el almacenamiento SQLite. Queda pendiente el procesamiento de audio con el orden nuevo.
 
+Un host MCP nuevo puede cargar el orden guardado de Production y los estados nativos vinculados antes de servir el proyecto activo. Usa permisos, recibos y Undo de la sesión nueva. La prueba en Windows verifica el orden reabierto y una nueva operación Apply con Undo.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.
