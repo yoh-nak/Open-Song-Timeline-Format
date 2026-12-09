@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectRemoveSaved": {
+    "status": "saved-native-effect-removal-and-exact-archive-undo-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "b42fcf250ee962c58361f3b1b060c318174a08a4",
+    "source": ["sdk/python/src/ostf_sdk/_package.py", "examples/sdk/tools-editing/effect_chain_remove.py", "examples/sdk/tools-editing/saved_effect_layout.py", "examples/sdk/tools-editing/check_saved_effect_layout.py"],
+    "verification": "Verified removal at the saved-layout adapter boundary using a native VST3 and CLAP fixture. The stager rechecked persisted dependencies, rejected the referenced VST3, and removed only the CLAP channel slot and device declaration. Kept all asset inventory and bindings, other member bytes, and the existing route and automation. Verified pre-write failure, lost save response after commit, exact archive Undo and rejection of a competing SQLite save. Removing the only effect left an empty channel and restored exactly on Undo. Reorder, saved insertion and its native PCM replay, and 33 Global Mix unit tests passed.",
+    "pending": "The saved-layout adapter has a reversible removal writer. Host approval and publication of a removal, reattaching the live instance on Undo, external transports, independent DAWs and formal release remain open.",
+    "next": "Connect the saved removal writer and exact inverse to the reference session. Require host confirmation and recheck the connection grant, publish one layout revision, and validate instance visibility and native state after Undo."
+  },
   "toolsGlobalMixEffectRemovePreview": {
     "status": "saved-native-removal-dependency-preview-verified-on-windows",
     "branch": "develop",

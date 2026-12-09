@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存エフェクトをOSTFPから外し、Undoで復元
+
+Windowsの参考保存アダプターで、依存のないCLAPをチャンネルのスロットと機器一覧から外した。ネイティブ状態のファイルとManifestの素材登録は保持した。保存時にも参照を確認し、VST3のオートメーションとサイドチェーンを維持した。保存応答の消失、別接続による先行保存、UndoでのOSTFP完全復元を検証した。次はホストの承認と稼働中のインスタンス管理につなぐ。正式リリースは保留。
+
 ## 既存エフェクトの削除前に参照を検査
 
 Windowsの参考ホストで、VST3へのオートメーションと無効状態のサイドチェーンを削除の阻害理由として返した。同じチェーンのCLAPには参照がなく、削除後の並びを確認できた。見えない機器があるチェーン、古い並び、別接続が先に保存した改訂は拒否した。プレビューでOSTFPと機器状態は変わらない。次は依存のないエフェクトの条件付き保存とUndoを実装する。正式リリースは保留。

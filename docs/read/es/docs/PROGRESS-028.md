@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2795
+[Todos los registros](PROGRESS.md) · 2701–2796
+
+<a id="既存エフェクトをostfpから外しundoで復元"></a>
+## Retirar un efecto existente de OSTFP y restaurarlo con Undo
+
+El adaptador de guardado de referencia en Windows retiró un CLAP sin dependencias de la ranura y la lista de dispositivos. Conservó los archivos de estado nativo y sus registros en el Manifest. El guardado volvió a comprobar las referencias y conservó la automatización y la cadena lateral de VST3. Las pruebas verificaron una respuesta de guardado perdida, un guardado concurrente y la restauración exacta de OSTFP con Undo. El siguiente paso es conectar la confirmación del host y la gestión de instancias activas. El lanzamiento formal sigue en pausa.
 
 <a id="既存エフェクトの削除前に参照を検査"></a>
 ## Comprobar las referencias antes de eliminar un efecto existente

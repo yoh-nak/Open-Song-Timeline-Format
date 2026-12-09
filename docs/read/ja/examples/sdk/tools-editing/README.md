@@ -1641,4 +1641,6 @@ python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --inser
 <a id="preview-removal-of-an-existing-effect"></a>
 ### 既存エフェクトの削除をプレビューする
 
-python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。Pythonの参考ホストは、effect-chain を対象に、projectId、projectRevision、trackId、instanceId と現在の順序 before を含む remove-effect の提案を受け付けます。接続には削除をプレビューする権限とチェーン全体の閲覧権限が必要です。参考試験では、参照のあるVST3について automation と sidechain が返ります。無効状態のサイドチェーンも検出します。参照のないCLAPについては、削除後の並びを返します。プレビューではプロジェクトの内容は変わりません。対応するProduction文書1件が対象です。削除の適用とUndoは今後の範囲です。
+python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。Pythonの参考ホストは、effect-chain を対象に、projectId、projectRevision、trackId、instanceId と現在の順序 before を含む remove-effect の提案を受け付けます。接続には削除をプレビューする権限とチェーン全体の閲覧権限が必要です。参考試験では、参照のあるVST3について automation と sidechain が返ります。無効状態のサイドチェーンも検出します。参照のないCLAPについては、削除後の並びを返します。プレビューではプロジェクトの内容は変わりません。対応するProduction文書1件が対象です。
+
+同じ試験で保存アダプターを直接実行します。CLAPのスロットと機器宣言を外す直前に、参照がないことをもう一度確認します。すべての状態ファイルと対応付けをパッケージに残すので、共有データを保持でき、Undoで元のパッケージを完全に復元できます。ホストの承認と稼働中のインスタンスの取り外しは次の工程です。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2795
+[All entries](PROGRESS.md) · 2701–2796
+
+<a id="既存エフェクトをostfpから外しundoで復元"></a>
+## Remove an existing effect from OSTFP and restore it with Undo
+
+The Windows reference save adapter removed the dependency-free CLAP from its channel slot and device list. The native state files and Manifest asset registrations were retained. Save rechecked references and preserved the VST3 automation and sidechain. Tests verified a lost save response, a competing save and byte-exact OSTFP restoration on Undo. Next, connect host confirmation and live instance management. Formal release remains on hold.
 
 <a id="既存エフェクトの削除前に参照を検査"></a>
 ## Check references before removing an existing effect

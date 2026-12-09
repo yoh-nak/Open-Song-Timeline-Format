@@ -5,12 +5,14 @@ from sqlite3 import Error as SqliteError
 from uuid import uuid4
 
 from effect_chain_insert import insert_effect_layout
+from effect_chain_remove import remove_effect_layout
 from effect_chain_reorder import EffectLayoutSaveUnresolved
 from global_mix_transaction import restore_mix_checkpoint
 from native_plugin_state_package import LIMITS
 from ostf_sdk import EfficientCheckpointRecord, SdkError, inspect_edition_ostfp
 from ostf_sdk._package import (
     _inspect_ostfp_effect_removal, _stage_ostfp_effect_chain_reorder, _stage_ostfp_native_effect_insert,
+    _stage_ostfp_native_effect_remove,
 )
 
 
@@ -149,6 +151,31 @@ class SavedEffectLayout:
         except (OSError, RuntimeError, ValueError):
             return False
         return self._save(candidate, source, {**self._device_ids, instance_id: instance_id}, before_commit)
+
+    def remove(self, expected, candidate, before_commit, instance_id):
+        if (expected != self._layout or instance_id not in self._device_ids
+                or candidate != remove_effect_layout(expected, self._track_id, instance_id)):
+            return False
+        source = self._checkpoint.bytes
+        try:
+            updated = _stage_ostfp_native_effect_remove(
+                source.copy_bytes(), source.identify(), LIMITS, self._channel_id,
+                self._saved_order(expected), self._device_ids[instance_id],
+            )
+        except SdkError:
+            return False
+        bindings = {key: device for key, device in self._device_ids.items() if key != instance_id}
+        return self._save(candidate, updated, bindings, before_commit)
+
+    def restore_removed_effect(self, expected, candidate, before_commit, instance_id):
+        if expected != self._layout or self._previous is None:
+            return False
+        layout, source, bindings = self._previous
+        if (candidate != layout or bindings.keys() - self._device_ids.keys() != {instance_id}
+                or any(bindings.get(key) != device for key, device in self._device_ids.items())
+                or remove_effect_layout(layout, self._track_id, instance_id) != expected):
+            return False
+        return self._save(candidate, source, bindings, before_commit)
 
     def replace(self, expected, candidate, before_commit=None):
         if expected != self._layout:

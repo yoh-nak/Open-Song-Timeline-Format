@@ -1641,4 +1641,6 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 <a id="preview-removal-of-an-existing-effect"></a>
 ### 预览现有效果器的移除
 
-运行 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。Python 参考宿主接受以 effect-chain 为目标的 remove-effect 提案，参数包括 projectId、projectRevision、trackId、instanceId 以及准确的当前顺序 before。连接需要获得预览移除与查看整条效果链的权限。对于被引用的 VST3，测试返回 automation 和 sidechain 依赖，已禁用的侧链也会被检测。对于没有这些引用的 CLAP，返回建议的剩余顺序。两种结果均保持工程不变。预览覆盖一个受支持的 Production 配套文档。执行移除和 Undo 尚待实现。
+运行 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。Python 参考宿主接受以 effect-chain 为目标的 remove-effect 提案，参数包括 projectId、projectRevision、trackId、instanceId 以及准确的当前顺序 before。连接需要获得预览移除与查看整条效果链的权限。对于被引用的 VST3，测试返回 automation 和 sidechain 依赖，已禁用的侧链也会被检测。对于没有这些引用的 CLAP，返回建议的剩余顺序。两种结果均保持工程不变。预览覆盖一个受支持的 Production 配套文档。
+
+同一测试直接运行保存适配器。适配器在移除 CLAP 插槽及设备声明前再次检查引用。包中保留所有状态资源及绑定，因此可保留共享数据并通过 Undo 原样恢复之前的包。宿主确认和运行中实例的移除是后续工作。

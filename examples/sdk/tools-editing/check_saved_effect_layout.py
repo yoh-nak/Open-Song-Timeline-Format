@@ -13,6 +13,7 @@ from check_global_mix_batch_saved import SaveFaults
 from check_global_mix_batch_transport import PROJECT
 from check_native_parameter import open_native
 from check_parameter_pipe import prepare_native_inventory_capture
+from effect_chain_remove import remove_effect_layout
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package
 from native_state_checkpoint import _store
 from ostf_sdk import ByteSequence, inspect_edition_ostfp
@@ -118,7 +119,7 @@ def check(paths, database, journal):
     print(f"{journal}: saved effect order and exact Undo; state assets, routing and competing archive preserved")
 
 
-def check_removal_preview(paths, database):
+def check_removal(paths, database):
     def request(instance, **options):
         fields = {"projectId": PROJECT, "projectRevision": 1, "trackId": "vocal",
                   "before": ["vocal", "bass"], "instanceId": instance}
@@ -135,7 +136,8 @@ def check_removal_preview(paths, database):
         lane = {"id": "vocal-automation",
                 "target": {"kind": "device", "deviceId": "vst3-gain", "parameterId": parameter_id},
                 "valueType": "number", "interpolation": "step", "points": [{"atTick": 0, "value": 0.5}]}
-        saved, original, states = saved_layout_fixture(store, backends, automation=[lane], sidechain=sidechain)
+        faults = SaveFaults(store)
+        saved, original, states = saved_layout_fixture(faults, backends, automation=[lane], sidechain=sidechain)
         session, client = effect_client(backends, saved)
         hidden = ReferenceParameterClient(
             session, lambda key: key == "vocal", lambda *_: True, lambda *_: True,
@@ -156,13 +158,67 @@ def check_removal_preview(paths, database):
             assert client.preview_effect_removal(b"{}") == {"status": "invalid-proposal"}
             current = store.read(PROJECT)
             assert current.revision == "1" and current.bytes.copy_bytes() == original.copy_bytes()
-            assert peer.replace(PROJECT, "1", original, "peer").revision == "2"
+            layout = saved.capture()
+            remaining = remove_effect_layout(layout, "vocal", "bass")
+            without_vst = remove_effect_layout(layout, "vocal", "vocal")
+
+            def must_not_write():
+                raise AssertionError("The save guard should never run for an invalid stage")
+
+            assert not saved.remove(layout, without_vst, must_not_write, "vocal")
+            assert not saved.remove(layout, without_vst, must_not_write, "bass")
+            faults.fault = "before"
+            assert not saved.remove(layout, remaining, lambda: None, "bass")
+            assert saved.capture() == layout and peer.read(PROJECT) == current
+            faults.fault = "after"
+            assert saved.remove(layout, remaining, lambda: None, "bass")
+            assert saved.capture() == remaining
+            committed = peer.read(PROJECT)
+            assert committed.revision == "2"
+            package = inspect_edition_ostfp(committed.bytes.copy_bytes(), LIMITS)
+            slots = package.inspect_production_device_chain("vocal")
+            assert [slot.device_id for slot in slots] == ["vst3-gain"]
+            with ZipFile(BytesIO(original.copy_bytes())) as before, ZipFile(BytesIO(committed.bytes.copy_bytes())) as after:
+                assert set(before.namelist()) == set(after.namelist())
+                for member in set(before.namelist()) - {"manifest.json", PRODUCTION}:
+                    assert before.read(member) == after.read(member), member
+                production = json.loads(before.read(PRODUCTION))
+                assert production["channels"][0]["deviceIds"].pop() == "clap-gain"
+                assert production["devices"].pop()["id"] == "clap-gain"
+                assert production == json.loads(after.read(PRODUCTION))
+                manifest = json.loads(before.read("manifest.json"))
+                updated_manifest = json.loads(after.read("manifest.json"))
+                manifest["documents"][0]["sha256"] = updated_manifest["documents"][0]["sha256"]
+                assert manifest == updated_manifest
+
+            assert not saved.restore_removed_effect(remaining, layout, must_not_write, "vocal")
+            assert not saved.replace(remaining, layout, must_not_write)
+            assert saved.restore_removed_effect(remaining, layout, lambda: None, "bass")
+            restored = peer.read(PROJECT)
+            assert restored.revision == "3" and restored.bytes.copy_bytes() == original.copy_bytes()
+            assert saved.capture() == layout
+            faults.fault = None
+            assert peer.replace(PROJECT, "3", original, "peer").revision == "4"
+            assert not saved.remove(layout, remaining, lambda: None, "bass")
             assert client.preview_effect_removal(request("vocal")) == {"status": "stale"}
+            assert peer.read(PROJECT).revision == "4" and saved.capture() == layout
             assert all(device.capture_state() == state.data for device, state in zip(backends.values(), states, strict=True))
+
+            single = ByteSequence.capture(
+                build_package((states[1],), bindings=(DeviceBinding("vocal", "clap-gain"),)), LIMITS.max_archive_bytes,
+            )
+            assert store.replace("single-effect", None, single, "seed").revision == "1"
+            one = SavedEffectLayout(store, "single-effect", without_vst, "vocal", "vocal", {"bass": "clap-gain"})
+            empty = remove_effect_layout(without_vst, "vocal", "bass")
+            assert one.remove(without_vst, empty, lambda: None, "bass")
+            archive = peer.read("single-effect").bytes.copy_bytes()
+            assert inspect_edition_ostfp(archive, LIMITS).inspect_production_device_chain("vocal") == ()
+            assert one.restore_removed_effect(empty, without_vst, lambda: None, "bass")
+            assert peer.read("single-effect").bytes.copy_bytes() == single.copy_bytes()
         finally:
             hidden.close()
             client.close()
-    print("Saved effect removal preview: automation and inactive sidechain detected; stale or hidden chains rejected")
+    print("Saved effect removal: blocked dependencies, conditional save, retained assets and exact Undo verified")
 
 
 if __name__ == "__main__":
@@ -171,4 +227,4 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         for mode in ("delete", "wal"):
             check(sys.argv[1:], Path(directory) / f"chain-{mode}.sqlite", mode)
-        check_removal_preview(sys.argv[1:], Path(directory) / "removal.sqlite")
+        check_removal(sys.argv[1:], Path(directory) / "removal.sqlite")

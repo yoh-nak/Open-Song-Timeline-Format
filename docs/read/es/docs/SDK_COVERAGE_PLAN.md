@@ -33,7 +33,7 @@ La prueba de inserción guardada en Windows cubre la cancelación desde un clien
 
 La prueba de Windows procesa cuatro muestras Float32 en el orden publicado de los efectos. La salida de VST3 alimenta los canales izquierdo y derecho del CLAP insertado. Se comparan las muestras antes de insertar, después de guardar, en un host MCP nuevo y después de Undo. La prueba cubre una cadena de ganancia de mono a estéreo.
 
-El host de referencia en Python puede previsualizar la eliminación de un efecto nativo mediante el ID de instancia en la revisión actual de un canal de Production vinculado. La vista previa informa de dependencias de automatización y cadena lateral y conserva el paquete. La aplicación de la eliminación y Undo siguen pendientes.
+El host de referencia en Python puede previsualizar la eliminación de un efecto nativo mediante el ID de instancia en la revisión actual de un canal de Production vinculado. La vista previa informa de dependencias de automatización y cadena lateral y conserva el paquete. El adaptador de guardado retira una ranura sin dependencias y su declaración de dispositivo, conserva todos los recursos y sus vínculos y permite restaurar con Undo el paquete exacto. Quedan pendientes la aplicación confirmada por el host y Undo de la instancia activa.
 
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 

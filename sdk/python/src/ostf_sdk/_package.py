@@ -6862,12 +6862,19 @@ def _load_effect_edit(source, expected, limits, channel_id, before):
 
 def _inspect_ostfp_effect_removal(source, expected, limits, channel_id, before, device_id):
     """Report standard Production dependencies that must survive device removal."""
-    if device_id not in before:
-        raise SdkError("SDK.INVALID_ARGUMENT", "Select an effect in the expected saved chain.")
     _, _, _, production, _, slots = _load_effect_edit(source, expected, limits, channel_id, before)
-    slot = next(slot for slot in slots if slot.device_id == device_id)
+    _, _, blockers = _effect_removal_target(production, slots, device_id)
+    return blockers
+
+
+def _effect_removal_target(production, slots, device_id):
+    match = next(((i, slot) for i, slot in enumerate(slots)
+                  if slot.device_id == device_id and slot.role == "effect"), None)
+    if match is None:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Select an effect in the expected saved chain.")
+    slot_index, slot = match
     data = _record(parse_json(production))
-    device = next(row for row in _records(data["devices"]) if row["id"] == device_id)
+    device_index, device = next((i, row) for i, row in enumerate(_records(data["devices"])) if row["id"] == device_id)
     if (slot.plugin is None or slot.plugin.get("format") not in ("vst3", "clap", "au")
             or "portableDspGraphId" in device):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Removal preview requires a native effect.")
@@ -6876,7 +6883,22 @@ def _inspect_ostfp_effect_removal(source, expected, limits, channel_id, before, 
         blockers.append("automation")
     if any(route["targetDeviceId"] == device_id for route in _records(data.get("sidechainConnections", []))):
         blockers.append("sidechain")
-    return blockers
+    return slot_index, device_index, blockers
+
+
+def _stage_ostfp_native_effect_remove(source, expected, limits, channel_id, before, device_id):
+    """Remove one native Production device while retaining all archived state assets."""
+    project, manifest, path, production, channel_index, slots = _load_effect_edit(
+        source, expected, limits, channel_id, before,
+    )
+    slot_index, device_index, blockers = _effect_removal_target(production, slots, device_id)
+    if blockers:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Effect removal would leave a Production dependency unresolved.")
+    limit = limits.max_expanded_bytes
+    updated = _omit_validated_root_array_items(production, "deviceIds", {slot_index}, limit,
+                                               owner_key="channels", owner_index=channel_index)
+    updated = _omit_validated_root_array_items(updated.copy_bytes(), "devices", {device_index}, limit)
+    return _write_effect_edit(project, manifest, path, updated, limits)
 
 
 def _write_effect_edit(project, manifest, path, updated, limits, added_members=()):

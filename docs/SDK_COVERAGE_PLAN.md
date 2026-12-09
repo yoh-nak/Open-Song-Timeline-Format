@@ -26,7 +26,7 @@ The Windows saved-insertion replay covers independent MCP cancellation immediate
 
 The Windows fixture processes four Float32 samples in the published effect order. The VST3 output becomes the left and right channel input of the inserted CLAP. The replay compares the samples before insertion, after the save, in a fresh MCP host and after Undo. This evidence covers one mono-to-stereo gain chain.
 
-The Python reference host can preview removal of a native effect by instance ID at the current revision of one bound Production channel. The preview reports automation and sidechain dependencies and preserves the archive. Removal Apply and Undo remain open.
+The Python reference host can preview removal of a native effect by instance ID at the current revision of one bound Production channel. The preview reports automation and sidechain dependencies and preserves the archive. The saved layout adapter can remove a dependency-free slot and device declaration, retain every asset and binding, and restore the exact earlier archive on Undo. Host-confirmed Apply and live-instance Undo are pending.
 
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
