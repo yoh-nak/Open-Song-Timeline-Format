@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2783
+[全部记录](PROGRESS.md) · 2701–2784
+
+<a id="エフェクトの並べ替えをostfpへ保存"></a>
+## 将效果重新排序保存到 OSTFP
+
+VST3 和 CLAP 的新顺序已保存到 Production Session，并在 SQLite DELETE 与 WAL 模式下验证重新载入与 Undo。Score、WAV 和插件状态文件均被保留，Undo 恢复了原始 OSTFP。另一个连接先保存时，保留其 OSTFP。
 
 <a id="パイプとmcpから並べ替えundo確定結果を扱う"></a>
 ## 通过管道和 MCP 重新排序、撤销及查询回执

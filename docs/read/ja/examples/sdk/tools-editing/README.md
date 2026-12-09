@@ -1598,3 +1598,8 @@ check_global_mix_batch_transport.py に --saved を付けると、パイプとMC
 プロセス内の ReferencePluginSession には、直列化されたホストの制御処理で取得済みのレイアウト全体を変更する replace_effect_layout を渡せます。アダプターはレイアウトの確定後にTrueを返し、書き込み前の比較で一致しなかった場合は書き込まずFalseを返します。apply_effect_chain と undo_effect_chain には、トラックごとの allows_effect_reorder 権限とホストの承認が必要です。ホストは読み戻した全体を照合し、不一致なら前のレイアウトへ戻します。復元に失敗するとセッションを終了します。ApplyとUndoはそれぞれ1つの改訂を公開します。参考試験で検証したのはメモリ内のレイアウトです。
 
 パイプでは apply-effect-chain、undo-effect-chain、read-effect-chain-receipt を使います。MCPでは ostf_apply_effect_chain、ostf_undo_effect_chain、ostf_read_effect_chain_receipt を使います。対象トラックの supportedOperations で reorder の有無を確認します。ApplyにはproposalとrequestId、Undoには確定済み編集のprojectRevisionと新しいrequestIdを渡します。照会にはrequestIdを渡します。再送では提案のバイト列またはUndoの改訂、そして要求IDを最初と同じにします。任意のMCP依存関係を導入し、python examples/sdk/tools-editing/check_effect_chain_mcp.py を実行すると、外部クライアントから再現できます。
+
+<a id="save-the-new-order-in-ostfp"></a>
+### 新しい順序をOSTFPへ保存
+
+python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。参考実装は1トラックのエフェクトのインスタンスIDを、Productionチャンネルに保存されたデバイスIDに対応付けます。チャンネルのdeviceIdsを変更し、Manifest内のProductionのダイジェストを更新します。ネイティブ状態、ルーティング、スコア、WAVは保持されます。Undoは直前のアーカイブ全体を復元します。別のSQLite接続が先に保存した場合は、古い改訂からのApplyよりその保存を優先します。試験では保存された順序とバイト列の一致を確認します。新しい順序での音声処理は別工程です。

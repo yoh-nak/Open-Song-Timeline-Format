@@ -668,6 +668,7 @@ jobs:
           & $mcpPython examples/sdk/tools-editing/check_global_mix_batch_transport.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_batch_transport.py --saved @fixtures
           & $mcpPython examples/sdk/tools-editing/check_effect_chain_mcp.py
+          & $mcpPython examples/sdk/tools-editing/check_saved_effect_layout.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_batch_reopen.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_batch_saved.py @fixtures

@@ -23,6 +23,8 @@ La referencia de fase 3 permite leer los efectos visibles en una pista para una 
 
 La previsualización compara el orden anterior y posterior con la cadena autorizada completa de una revisión. Rechaza permisos incompletos, un orden obsoleto o cambios de integrantes. Un adaptador opcional verifica Apply, lectura posterior, reversión y Undo. El canal y MCP ofrecen la edición cuando el host proporciona el adaptador y concede acceso. La referencia comprueba los recibos limitados a una conexión con una disposición en memoria. La persistencia y el procesamiento de audio se verifican por separado.
 
+El adaptador de referencia con persistencia reordena los efectos de un canal de Production vinculado, reabre el orden guardado y restaura el archivo anterior exacto con Undo. La prueba de Windows usa estados nativos de VST3 y CLAP y verifica el almacenamiento SQLite. Queda pendiente el procesamiento de audio con el orden nuevo.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.

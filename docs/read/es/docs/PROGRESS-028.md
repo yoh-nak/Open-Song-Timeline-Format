@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2783
+[Todos los registros](PROGRESS.md) · 2701–2784
+
+<a id="エフェクトの並べ替えをostfpへ保存"></a>
+## Guardar cambios de orden de efectos en OSTFP
+
+Se guardó el cambio de orden de VST3 y CLAP en Production Session y se verificaron la reapertura y Undo con SQLite DELETE y WAL. Se conservaron el score, el WAV y los estados de complementos. Undo restauró el OSTFP original. Si otra conexión guardaba primero, se conservaba ese OSTFP.
 
 <a id="パイプとmcpから並べ替えundo確定結果を扱う"></a>
 ## Cambiar el orden, deshacer y consultar recibos mediante el canal y MCP

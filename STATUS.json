@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainSave": {
+    "status": "saved-production-effect-order-and-exact-ostfp-undo-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8a18932627769e2fa4b1b6541d3b1e14e54f56c6",
+    "source": ["sdk/python/src/ostf_sdk/_json.py", "sdk/python/src/ostf_sdk/_package.py", "examples/sdk/tools-editing/saved_effect_layout.py", "examples/sdk/tools-editing/check_saved_effect_layout.py"],
+    "verification": "Windows VST3 and CLAP native state assets were saved in one Production channel. SQLite DELETE and WAL each restored the reordered device slots from OSTFP, preserved Score, WAV and native state member bytes and matched all other Production fields. Simulated lost save replies were recovered. Undo restored the exact prior ZIP; a competing SQLite writer's archive was preserved. Thirty-one focused unit tests and the separate in-memory MCP reorder replay passed.",
+    "pending": "The bounded save adapter is reference-only and handles one trusted track-to-channel binding. The test does not process audio through the reordered chain. Saved wire interruption and restart, multiple bound channels, native audio-graph integration, AU, independent DAWs and formal release remain open.",
+    "next": "Verify saved effect-chain Apply and Undo from an external MCP client, including cancellation immediately before and after the SQLite commit."
+  },
   "toolsGlobalMixEffectChainWire": {
     "status": "reference-effect-chain-apply-undo-and-scoped-receipts-verified-over-pipe-and-mcp",
     "branch": "develop",

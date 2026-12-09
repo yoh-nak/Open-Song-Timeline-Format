@@ -1598,3 +1598,8 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 进程内的 ReferencePluginSession 可提供 replace_effect_layout，在串行化控制路径上更新完整布局。适配器提交目标布局后返回 True，比较失败且未写入时返回 False。调用 apply_effect_chain 和 undo_effect_chain 需要明确的轨道 allows_effect_reorder 权限和主机确认。主机会核对完整回读，发现不一致时恢复原布局，恢复失败则关闭会话。Apply 与 Undo 各发布一个修订。
 
 在管道使用 apply-effect-chain、undo-effect-chain 和 read-effect-chain-receipt。在 MCP 使用 ostf_apply_effect_chain、ostf_undo_effect_chain 和 ostf_read_effect_chain_receipt。在目标轨道的 supportedOperations 中检查 reorder。Apply 接收 proposal 和 requestId。Undo 接收已提交编辑的 projectRevision 和新的 requestId。查询回执需传入 requestId。重试时沿用同一提案字节或 Undo 修订，以及原请求 ID。安装可选 MCP 依赖后，运行 python examples/sdk/tools-editing/check_effect_chain_mcp.py 验证外部客户端。
+
+<a id="save-the-new-order-in-ostfp"></a>
+### 将新顺序保存到 OSTFP
+
+运行 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。参考实现将一条实时轨道的效果实例 ID 绑定到 Production 通道中保存的设备 ID。它修改通道的 deviceIds，并更新 Manifest 中 Production 的摘要。保存时保留原生插件状态、路由、Score 和 WAV。Undo 写回完全一致的上一版归档。另一个 SQLite 连接先保存时，旧修订的 Apply 不会覆盖它。测试核对保存顺序及字节一致性，新顺序下的音频处理另行集成。

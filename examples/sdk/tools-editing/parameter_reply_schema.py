@@ -56,7 +56,7 @@ def effect_chain_transaction_output_schema():
         _transaction_reply({"const": "applied"}, required={"revision": revision},
                            optional={"sync": {"const": "pending"}}),
         _transaction_reply({"const": "sync-pending"}, required={"revision": revision}),
-        _transaction_reply({"const": "rolled-back"}, required={"cause": {"const": "topology-readback"}}),
+        _transaction_reply({"const": "rolled-back"}, required={"cause": {"enum": ["topology-readback", "save-unresolved"]}}),
     ])
     return schema
 

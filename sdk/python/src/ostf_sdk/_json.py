@@ -349,6 +349,19 @@ def _replace_validated_array_scalars(
     return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
 
 
+def _replace_validated_nested_string_array(source, array_key, index, field, values, max_byte_length):
+    """Replace a string array in a validated object row, preserving surrounding bytes."""
+    decoded = source.decode("utf-8")
+    container = _object_field_token(decoded, 0, array_key)
+    owner = _array_item_token(decoded, container, index)
+    old = _object_field_token(decoded, owner.start(), field)
+    if owner[0] != "{" or old[0] != "[":
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a nested array for scoped edit.")
+    end = _json_value_end(decoded, old)
+    replacement = json.dumps(values, ensure_ascii=False, separators=(",", ":"))
+    return ByteSequence.capture((decoded[:old.start()] + replacement + decoded[end:]).encode("utf-8"), max_byte_length)
+
+
 def _replace_validated_nested_array_number(source, array_key, index, nested_key, nested_index,
                                           field, value, max_byte_length):
     decoded = source.decode("utf-8")

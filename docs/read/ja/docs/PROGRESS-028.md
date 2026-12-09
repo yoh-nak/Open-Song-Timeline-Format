@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2701–2783
+[記録一覧](PROGRESS.md) · 2701–2784
+
+## エフェクトの並べ替えをOSTFPへ保存
+
+VST3とCLAPの並べ替えをProduction Sessionに保存し、SQLiteのDELETEとWALで再読込とUndoを確認した。スコア、WAV、プラグイン状態の各ファイルを維持し、Undoで元のOSTFP全体を復元した。先に別の接続が保存した場合は、そのOSTFPを維持した。
 
 ## パイプとMCPから並べ替え、Undo、確定結果を扱う
 

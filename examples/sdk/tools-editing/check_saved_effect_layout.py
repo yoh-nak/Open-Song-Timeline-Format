@@ -1,0 +1,110 @@
+"""Save and Undo an effect reorder with native state assets intact."""
+
+from contextlib import closing
+from io import BytesIO
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from check_global_mix_batch_saved import SaveFaults
+from check_global_mix_batch_transport import PROJECT
+from check_native_parameter import open_native
+from check_parameter_pipe import prepare_native_inventory_capture
+from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package
+from native_state_checkpoint import _store
+from ostf_sdk import ByteSequence, inspect_edition_ostfp
+from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+from saved_effect_layout import SavedEffectLayout
+
+
+def assert_preserved(original, edited):
+    with ZipFile(BytesIO(original)) as before, ZipFile(BytesIO(edited)) as after:
+        assert set(before.namelist()) == set(after.namelist())
+        for member in set(before.namelist()) - {"manifest.json", PRODUCTION}:
+            assert before.read(member) == after.read(member), member
+        baseline = json.loads(before.read(PRODUCTION))
+        updated = json.loads(after.read(PRODUCTION))
+        assert updated["channels"][0]["deviceIds"] == ["clap-gain", "vst3-gain"]
+        updated["channels"][0]["deviceIds"].reverse()
+        assert baseline == updated
+        before_manifest = json.loads(before.read("manifest.json"))
+        after_manifest = json.loads(after.read("manifest.json"))
+        assert after_manifest["documents"][0]["sha256"] != before_manifest["documents"][0]["sha256"]
+        after_manifest["documents"][0]["sha256"] = before_manifest["documents"][0]["sha256"]
+        assert before_manifest == after_manifest
+
+
+def check(paths, database, journal):
+    with closing(sqlite3.connect(database)) as connection:
+        assert connection.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
+    with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
+          closing(_store(database)) as store, closing(_store(database)) as peer):
+        backends = {"vocal": vocal, "bass": bass}
+        states = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in backends.values())
+        bindings = tuple(DeviceBinding("vocal", f"{state.format}-gain") for state in states)
+        original = ByteSequence.capture(build_package(states, bindings=bindings), LIMITS.max_archive_bytes)
+        assert store.replace(PROJECT, None, original, "seed").revision == "1"
+        layout = prepare_native_inventory_capture(backends)()
+        for row in layout["instances"]:
+            row.update(trackId="vocal", position=0 if row["instanceId"] == "vocal" else 1)
+        visible = {"vocal": "vst3-gain", "bass": "clap-gain"}
+        faults = SaveFaults(store)
+        saved = SavedEffectLayout(faults, PROJECT, layout, "vocal", "vocal", visible)
+        session = ReferencePluginSession(
+            PROJECT, backends, lambda _: True, lambda _, access, _parameter: access == "read",
+            capture_inventory_layout=saved.capture, replace_effect_layout=saved.replace,
+        )
+        client = ReferenceParameterClient(
+            session, lambda _: True, lambda _, access, _parameter: access == "read", lambda *_: True,
+            allows_inventory_track=lambda _: True, allows_effect_reorder=lambda track: track == "vocal",
+        )
+
+        def proposal(revision):
+            return json.dumps({
+                "revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
+                "input": {"projectId": PROJECT, "projectRevision": revision, "trackId": "vocal",
+                          "before": ["vocal", "bass"], "after": ["bass", "vocal"]},
+            }).encode()
+
+        try:
+            faults.fault = "before"
+            assert client.apply_effect_chain(proposal(1), request_id="apply") == {"status": "stale"}
+            assert client.read_effect_chain_receipt("apply") == {"status": "not-found"}
+            assert store.read(PROJECT).bytes.identify() == original.identify()
+            assert session.catalog("vocal")["projectRevision"] == 1
+
+            faults.fault = "after"
+            assert client.apply_effect_chain(proposal(1), request_id="apply") == {"status": "applied", "revision": 2}
+            committed = peer.read(PROJECT)
+            assert committed.revision == "2"
+            assert_preserved(original.copy_bytes(), committed.bytes.copy_bytes())
+            reopened = inspect_edition_ostfp(committed.bytes.copy_bytes(), LIMITS)
+            slots = reopened.inspect_production_device_chain("vocal")
+            assert [slot.device_id for slot in slots] == ["clap-gain", "vst3-gain"]
+            assert [slot.state_bytes.copy_bytes() for slot in slots] == [states[1].data, states[0].data]
+
+            assert client.undo_effect_chain(2, request_id="undo") == {"status": "applied", "revision": 3}
+            assert client.undo_effect_chain(2, request_id="undo") == {"status": "applied", "revision": 3}
+            restored = peer.read(PROJECT)
+            assert restored.revision == "3" and restored.bytes.copy_bytes() == original.copy_bytes()
+            assert peer.replace(PROJECT, "3", committed.bytes, "other-host").revision == "4"
+            faults.fault = None
+            assert client.apply_effect_chain(proposal(3), request_id="conflict") == {"status": "stale"}
+            assert client.read_effect_chain_receipt("conflict") == {"status": "not-found"}
+            assert session.catalog("vocal")["projectRevision"] == 3
+            assert peer.read(PROJECT).bytes.copy_bytes() == committed.bytes.copy_bytes()
+            assert all(device.capture_state() == state.data for device, state in zip(backends.values(), states, strict=True))
+        finally:
+            client.close()
+    print(f"{journal}: saved effect order and exact Undo; state assets, routing and competing archive preserved")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 5:
+        raise SystemExit("Usage: check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
+    with TemporaryDirectory() as directory:
+        for mode in ("delete", "wal"):
+            check(sys.argv[1:], Path(directory) / f"chain-{mode}.sqlite", mode)

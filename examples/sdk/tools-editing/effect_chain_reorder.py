@@ -9,6 +9,10 @@ EFFECT_REORDER_OPERATION = "reorder-effect-chain"
 EFFECT_REORDER_TARGET = "effect-chain"
 
 
+class EffectLayoutSaveUnresolved(RuntimeError):
+    """A host write may have committed and its receipt could not be verified."""
+
+
 def _effect_ids(value):
     return (isinstance(value, list) and 1 <= len(value) <= 256
             and all(isinstance(key, str) and key for key in value) and len(set(value)) == len(value))
@@ -71,6 +75,8 @@ def apply_effect_chain_reorder(capture_layout, replace_layout, original, preview
             return {"status": "stale"}
         if accepted is True and capture_layout() == candidate:
             return {"status": "applied"}
+    except EffectLayoutSaveUnresolved:
+        return {"status": "rolled-back", "cause": "save-unresolved"}
     except (OSError, RuntimeError, ValueError):
         return rollback()
     return rollback()

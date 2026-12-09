@@ -17,6 +17,7 @@ from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkE
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
 from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_array_scalars, _replace_validated_nested_array_number, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
 from ._json import _insert_validated_array_members, _remove_validated_array_member, _validated_decimal_array_field_ratios
+from ._json import _replace_validated_nested_string_array
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
@@ -6811,6 +6812,51 @@ def replace_ostfp_plugin_state(
     member_path = _string(asset["path"])
     reserved = {"mimetype", "manifest.json", project.score_path}
     trailing = [(member, replacement if member == member_path else updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                               project.score.original, trailing, limits)
+    return inspect_edition_ostfp(output.copy_bytes(), limits).original
+
+
+def _stage_ostfp_effect_chain_reorder(source, expected, limits, channel_id, before, after):
+    """Stage a permutation of all effect devices in one saved Production channel."""
+    if (not isinstance(channel_id, str) or not channel_id
+            or not isinstance(before, (tuple, list)) or not isinstance(after, (tuple, list))
+            or not 1 <= len(before) <= 256 or len(after) != len(before)
+            or not all(isinstance(key, str) and key for order in (before, after) for key in order)
+            or len(set(before)) != len(before) or set(before) != set(after)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and two orders of the same distinct effect IDs.")
+    project = inspect_edition_ostfp(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the effect reorder.")
+    manifest = project.read_member("manifest.json")
+    value = _record(parse_json(manifest.copy_bytes()))
+    documents = _records(value["documents"])
+    if (len(documents) != 1 or documents[0]["role"] != "productionSession"
+            or _manifest_needs_score_review(value) or "history" in value):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Effect reorder requires only a Production companion without opaque dependencies.")
+    path = _string(documents[0]["path"])
+    production = project.read_member(path).copy_bytes()
+    data = _record(parse_json(production))
+    if "audioModel" in data or _records(data.get("hostExtensions", [])):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Effect reorder cannot verify Audio Model or host extension dependencies.")
+    routing = project.production_routing
+    if routing is None or routing.issues or routing.cycle_status != "not-detected":
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Effect reorder requires resolved acyclic Production routing.")
+    slots = project.inspect_production_device_chain(channel_id)
+    if tuple(slot.device_id for slot in slots if slot.role == "effect") != tuple(before):
+        raise SdkError("SDK.STALE_ARTIFACT", "Saved effect IDs or their order differ from the proposed before order.")
+    if tuple(before) == tuple(after):
+        return project.original
+    index = next(i for i, channel in enumerate(_records(data["channels"])) if channel["id"] == channel_id)
+    replacements = iter(after)
+    order = [next(replacements) if slot.role == "effect" else slot.device_id for slot in slots]
+    limit = limits.max_expanded_bytes
+    updated = _replace_validated_nested_string_array(production, "channels", index, "deviceIds", order, limit)
+    updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
+                                                       updated.identify().sha256, limit, index=0)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
                 for member in project.member_paths if member not in reserved]
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
                                project.score.original, trailing, limits)

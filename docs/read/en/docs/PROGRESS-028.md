@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2783
+[All entries](PROGRESS.md) · 2701–2784
+
+<a id="エフェクトの並べ替えをostfpへ保存"></a>
+## Save effect reorders in OSTFP
+
+The VST3 and CLAP reorder was stored in Production Session. Reopening and Undo passed with SQLite DELETE and WAL. The Score, WAV and plug-in state members were preserved, and Undo restored the original OSTFP. A save from another connection took precedence when it committed first.
 
 <a id="パイプとmcpから並べ替えundo確定結果を扱う"></a>
 ## Reorder, undo and read receipts over the pipe and MCP
