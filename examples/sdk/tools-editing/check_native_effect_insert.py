@@ -11,22 +11,38 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from check_native_parameter import open_native
-from effect_chain_insert import StagedEffect
+from effect_chain_insert import StagedEffect, insert_effect_layout
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
 CLAP_GAIN = "org.ostf.portable-dsp.gain-preview"
 
 
+def initial_layout():
+    return {
+        "tracks": [{"trackId": "vocal", "trackType": "audio", "name": "Vocal",
+                    "enabled": True, "mute": False, "solo": False}],
+        "instances": [{"instanceId": "vst", "trackId": "vocal", "kind": "effect", "position": 0, "bypass": False}],
+        "connections": [],
+    }
+
+
+def candidate_catalog(_):
+    return {"catalogRevision": 1, "effects": [{"format": "clap", "pluginId": CLAP_GAIN, "displayName": "Gain"}]}
+
+
+def configure_gain(backend, after):
+    catalog = backend.snapshot()
+    parameter = catalog["parameters"][0]
+    assert backend.compare_and_set(catalog["catalogRevision"], parameter["id"], parameter["value"], after) == {
+        "status": "applied", "value": after,
+    }
+
+
 @contextmanager
 def native_insert_fixture(paths, *, fail_readback, confirm, save=None):
     with open_native(paths[:2], clap=False) as vst, ExitStack() as leases:
-        layout = {
-            "tracks": [{"trackId": "vocal", "trackType": "audio", "name": "Vocal",
-                        "enabled": True, "mute": False, "solo": False}],
-            "instances": [{"instanceId": "vst", "trackId": "vocal", "kind": "effect", "position": 0, "bypass": False}],
-            "connections": [],
-        }
+        layout = initial_layout()
         original = deepcopy(layout)
         vst_state = vst.capture_state()
         discarded = []
@@ -43,6 +59,8 @@ def native_insert_fixture(paths, *, fail_readback, confirm, save=None):
             assert review["plugin"]["pluginId"] == CLAP_GAIN
             lease = leases.enter_context(ExitStack())
             backend = lease.enter_context(open_native(paths[2:], clap=True))
+            if save is not None:
+                configure_gain(backend, 75)
             staged.append(key)
 
             def discard():
@@ -58,9 +76,7 @@ def native_insert_fixture(paths, *, fail_readback, confirm, save=None):
                       "commit_effect_insertion": saved.insert}
         session = ReferencePluginSession(
             "native-insert", {"vst": vst}, lambda _: True, lambda *_: True,
-            capture_effect_insert_candidates=lambda _: {
-                "catalogRevision": 1, "effects": [{"format": "clap", "pluginId": CLAP_GAIN, "displayName": "Gain"}],
-            },
+            capture_effect_insert_candidates=candidate_catalog,
             stage_effect_insert=stage, **writer,
         )
         client = ReferenceParameterClient(
@@ -148,7 +164,9 @@ def check_saved(paths):
                 slots = package.inspect_production_device_chain("vocal")
                 assert [slot.device_id for slot in slots] == ["vst-gain", key]
                 with open_native(paths[2:], clap=True) as fresh:
+                    configure_gain(fresh, 75)
                     assert slots[1].state_bytes.copy_bytes() == fresh.capture_state()
+                asyncio.run(check_reopened_mcp(paths, db, key))
                 member = f"assets/{key}-state.bin"
                 with ZipFile(BytesIO(original.copy_bytes())) as before, ZipFile(BytesIO(checkpoint.bytes.copy_bytes())) as after:
                     assert set(after.namelist()) - set(before.namelist()) == {member}
@@ -173,6 +191,79 @@ def check_saved(paths):
                 assert store.read(project).bytes.identify() == checkpoint.bytes.identify()
                 assert len(staged) == 3 and discarded == staged
     print("Native effect insert save: state binding, reply recovery, exact ZIP Undo and competing writer verified")
+
+
+async def serve_reopened_mcp(paths, database):
+    from native_plugin_state_package import LIMITS
+    from native_state_checkpoint import _store
+    from ostf_sdk import inspect_edition_ostfp
+    from parameter_mcp import serve_parameter_mcp
+    from saved_effect_layout import SavedEffectLayout
+
+    with closing(_store(database)) as store, ExitStack() as leases:
+        checkpoint = store.read("native-insert")
+        package = inspect_edition_ostfp(checkpoint.bytes.copy_bytes(), LIMITS)
+        slots = package.inspect_production_device_chain("vocal")
+        vst = leases.enter_context(open_native(paths[:2], clap=False))
+        # The local fixture allowlist appoints the factory by exact identity. The package supplies no module path.
+        expected_plugins = [("vst3", vst.plugin_id), ("clap", CLAP_GAIN)]
+        if len(slots) != 2 or any(
+            slot.role != "effect" or slot.state_bytes is None or slot.plugin is None
+            or (slot.plugin["format"], slot.plugin["pluginId"]) != expected
+            for slot, expected in zip(slots, expected_plugins, strict=True)
+        ):
+            raise ValueError("Saved chain contains an unapproved or unbound effect")
+        assert slots[0].device_id == "vst-gain"
+        key = slots[1].device_id
+        clap = leases.enter_context(open_native(paths[2:], clap=True))
+        assert clap.snapshot()["parameters"][0]["value"] == 100
+        backends = {"vst": vst, key: clap}
+        layout = insert_effect_layout(initial_layout(), {"trackId": "vocal", "effectIndex": 1}, key)
+        saved = SavedEffectLayout.reopen(
+            store, "native-insert", layout, "vocal", "vocal", {"vst": "vst-gain", key: key}, backends,
+        )
+        assert clap.capture_state() == slots[1].state_bytes.copy_bytes()
+
+        def stage(_, review):
+            lease = leases.enter_context(ExitStack())
+            assert review["plugin"]["pluginId"] == CLAP_GAIN
+            return StagedEffect(lease.enter_context(open_native(paths[2:], clap=True)), lease.close)
+
+        session = ReferencePluginSession(
+            "native-reopen", backends, lambda _: True, lambda *_: True, capture_inventory_layout=saved.capture,
+            commit_effect_layout=saved.replace, commit_effect_insertion=saved.insert,
+            capture_effect_insert_candidates=candidate_catalog, stage_effect_insert=stage,
+        )
+        client = ReferenceParameterClient(
+            session, lambda _: True, lambda *_: True, lambda *_: False,
+            allows_inventory_track=lambda _: True, allows_effect_insert=lambda *_: True,
+        )
+        await serve_parameter_mcp(client)
+
+
+async def check_reopened_mcp(paths, database, instance_id):
+    from check_parameter_mcp_saved import connect
+
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, str(Path(__file__).resolve()), "--serve-reopened-mcp", str(database), *paths,
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        call, _ = await connect(process, database.parent)
+        chain = (await call("read_effect_chain", trackId="vocal", projectRevision=1))["chain"]
+        assert [effect["instanceId"] for effect in chain["effects"]] == ["vst", instance_id]
+        catalog = (await call("read_catalog", instanceId=instance_id))["catalog"]
+        assert catalog["parameters"][0]["value"] == 75
+        assert await call("read_effect_insert_receipt", requestId="insert") == {"status": "not-found"}
+        assert await call("undo_effect_insert", projectRevision=1, requestId="old-undo") == {"status": "no-undo"}
+        assert await call("preview_effect_insert", proposal=insertion_request()) == {"status": "wrong-target"}
+        process.stdin.close()
+        assert await asyncio.wait_for(process.wait(), timeout=10) == 0
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    print("Fresh MCP host restored the saved effect order and gain; prior connection receipt and Undo were absent")
 
 
 async def serve_mcp(paths):
@@ -231,7 +322,9 @@ async def check_mcp(paths):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 6 and sys.argv[1] == "--serve-mcp":
+    if len(sys.argv) == 7 and sys.argv[1] == "--serve-reopened-mcp":
+        asyncio.run(serve_reopened_mcp(sys.argv[3:], Path(sys.argv[2])))
+    elif len(sys.argv) == 6 and sys.argv[1] == "--serve-mcp":
         asyncio.run(serve_mcp(sys.argv[2:]))
     elif len(sys.argv) == 6 and sys.argv[1] == "--mcp":
         asyncio.run(check_mcp(sys.argv[2:]))

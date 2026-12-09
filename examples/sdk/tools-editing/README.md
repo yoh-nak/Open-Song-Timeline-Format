@@ -1554,3 +1554,5 @@ With an enabled host and track grant, use apply-effect-insert, undo-effect-inser
 ### Save an inserted effect and Undo in OSTFP
 
 Run python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. The Python reference host binds one track to a Production channel. After confirmation it saves the new device order and state in one conditional SQLite write. The Manifest links the new state resource to its archived bytes. Undo restores the exact previous OSTFP and releases the inserted instance. The example checks a lost reply and a competing save as well as the preserved routing, Score and WAV.
+
+The --saved replay also starts a separate MCP host with the test's local VST3 and CLAP modules. It matches the saved format and plug-in ID to the approved local entries and restores CLAP gain 75 from the archive. The new connection sees the same effect order and instance ID. The original proposal, receipt and Undo belong to the earlier session.

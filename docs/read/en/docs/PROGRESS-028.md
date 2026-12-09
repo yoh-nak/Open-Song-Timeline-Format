@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2791
+[All entries](PROGRESS.md) · 2701–2792
+
+<a id="保存した挿入エフェクトを新しいmcpホストで復元"></a>
+## Restore a saved inserted effect in a fresh MCP host
+
+A separate Windows MCP host restored the effect order and instance ID from the saved OSTFP. The CLAP gain returned from its startup value of 100 to the stored value of 75. The reference host checks the format and plug-in ID against locally approved pairs. The earlier proposal, receipt and Undo were unavailable to the new connection. Next is MCP cancellation before and after the save. Formal release remains on hold.
 
 <a id="挿入したエフェクトをostfpに保存しundo"></a>
 ## Save an inserted effect and undo it in OSTFP

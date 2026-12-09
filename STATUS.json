@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertReopen": {
+    "status": "saved-native-effect-reopened-by-a-fresh-windows-mcp-host",
+    "branch": "develop",
+    "baseCommit": "1a0bc85c9486a5194a98e70a7636a4b45fb228a1",
+    "source": ["examples/sdk/tools-editing/check_native_effect_insert.py"],
+    "verification": "The existing Windows saved insertion fixture now launches a separate MCP subprocess from the committed OSTFP. The fixture checks the Production state binding, same device order and instance ID, and restored CLAP gain 75 instead of the startup value 100. The earlier proposal, connection receipt, and Undo are unavailable in the reopened session.",
+    "pending": "The fixture uses explicit native module paths and an exact local identity allowlist for one bound channel. General catalog-based host recovery, saved insertion cancellation, audio graph integration, AU, independent DAWs and formal release remain open.",
+    "next": "Use a separate MCP client to cancel saved insertion immediately before and after the conditional write. Verify the resulting native instance, archive, revision and scoped receipt in each case."
+  },
   "toolsGlobalMixEffectInsertSaved": {
     "status": "single-bound-channel-native-effect-insert-and-exact-undo-verified-on-windows",
     "branch": "develop",

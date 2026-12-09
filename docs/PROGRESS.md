@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存した挿入エフェクトを新しいMCPホストで復元
+
+Windowsで別プロセスのMCPホストを起動し、保存済みOSTFPからエフェクトの順序とインスタンスIDを復元した。CLAPのゲインは起動時の100から保存値の75に戻った。参考ホストは形式とプラグインIDをローカルで許可した組と照合する。以前の編集案・確定結果・Undoを別の接続から使えないことも確認した。次は保存直前と直後のMCPキャンセルを検証する。正式リリースは保留。
+
 ## 挿入したエフェクトをOSTFPに保存しUndo
 
 Windowsの参考ホストで、VST3の後ろに追加したCLAPを、Production Sessionの順序・ネイティブ状態・Manifestの対応付けとともに保存した。スコア・WAV・既存の機器状態とルーティングを保持し、Undoで元のOSTFPをバイト単位で復元した。保存応答の消失と別接続の先行保存も検証した。次は新しいMCPホストでパッケージを開き、許可済みのファクトリーで追加済みの機器を復元する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2791
+[Todos los registros](PROGRESS.md) · 2701–2792
+
+<a id="保存した挿入エフェクトを新しいmcpホストで復元"></a>
+## Restaurar un efecto insertado y guardado en un nuevo host MCP
+
+En Windows, un host MCP en otro proceso restauró el orden y el ID de instancia desde el OSTFP guardado. La ganancia de CLAP pasó del 100 inicial al 75 guardado. El host de referencia compara el formato y el ID del plug-in con las parejas aprobadas localmente. La conexión nueva no pudo usar la propuesta anterior, el resultado ni Undo. El siguiente paso es comprobar la cancelación de MCP antes y después del guardado. El lanzamiento formal sigue en pausa.
 
 <a id="挿入したエフェクトをostfpに保存しundo"></a>
 ## Guardar un efecto insertado en OSTFP y deshacerlo

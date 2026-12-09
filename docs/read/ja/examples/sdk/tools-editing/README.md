@@ -1631,3 +1631,5 @@ revision 1、operationがinsert-effect、targetがeffect-chainの提案を previ
 ### 挿入したエフェクトをOSTFPに保存しUndoする
 
 python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。Pythonの参考ホストは1本のトラックをProductionチャンネルに対応付けます。承認後、機器の新しい順序と状態を1回の条件付きSQLite書き込みで保存します。Manifestで状態リソースとパッケージ内のバイト列を結び付けます。Undoは元のOSTFPを完全に復元し、追加したインスタンスを解放します。この例では保存応答の消失、保存の競合、ルーティング・スコア・WAVの維持を確認します。
+
+--saved の再現試験は、ローカルのVST3とCLAPの試験モジュールを使って別のMCPホストも起動します。保存した形式とプラグインIDをローカルで許可された項目と照合し、OSTFPからCLAPのゲイン75を復元します。新しい接続から同じエフェクト順とインスタンスIDを確認できます。元の編集案、確定結果、Undoは以前のセッションに属します。
