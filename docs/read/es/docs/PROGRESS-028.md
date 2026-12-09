@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2792
+[Todos los registros](PROGRESS.md) · 2701–2793
+
+<a id="エフェクト挿入とundoを保存前後でキャンセル"></a>
+## Cancelar la inserción de un efecto y Undo antes o después de guardar
+
+En Windows, un cliente MCP independiente canceló la inserción de CLAP y Undo justo antes y después de guardar. Si se canceló antes, se conservaron la revisión, la cadena y el OSTFP y no se registró ningún resultado. Si se canceló después, la conexión original recuperó el resultado y el reintento no repitió el cambio. La prueba pasó en los modos DELETE y WAL de SQLite. El siguiente paso es comparar el audio nativo antes de insertar, tras insertar y tras Undo. El lanzamiento formal sigue en pausa.
 
 <a id="保存した挿入エフェクトを新しいmcpホストで復元"></a>
 ## Restaurar un efecto insertado y guardado en un nuevo host MCP

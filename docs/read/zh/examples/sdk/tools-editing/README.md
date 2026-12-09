@@ -1633,3 +1633,5 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 运行 python examples/sdk/tools-editing/check_native_effect_insert.py --saved VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。Python 参考宿主将一条轨道绑定到一个 Production 通道。确认后，它通过一次有条件的 SQLite 写入保存设备顺序和状态。Manifest 将新状态资源绑定到包中的字节。Undo 逐字节恢复原 OSTFP，并释放插入的实例。示例验证了保存应答丢失、并发保存以及路由、Score 和 WAV 的保留情况。
 
 --saved 测试还会使用本地 VST3 和 CLAP 测试模块启动独立的 MCP 宿主。它将已保存的格式与插件 ID 对照本地许可清单，并从包中恢复 CLAP 增益 75。新连接可看到相同的效果器顺序和实例 ID。原提案、操作回执与 Undo 属于先前的会话。
+
+运行 python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，即可用独立 MCP 客户端在插入与 Undo 的保存前后测试取消。保存前取消时检查包保持原样，保存后取消时读取原操作回执。测试使用 SQLite 的 DELETE 和 WAL 两种模式。

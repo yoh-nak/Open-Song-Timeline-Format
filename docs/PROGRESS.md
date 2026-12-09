@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## エフェクト挿入とUndoを保存前後でキャンセル
+
+Windowsで独立したMCPクライアントから、CLAPの挿入とUndoを保存直前・直後にキャンセルした。保存前なら改訂、チェーン、OSTFPを維持し、確定結果は残らなかった。保存後なら元の接続で確定結果を回収でき、再送による二重適用は起きなかった。SQLiteのDELETE・WALで検証した。次は挿入前後とUndo後の実音声を比較する。正式リリースは保留。
+
 ## 保存した挿入エフェクトを新しいMCPホストで復元
 
 Windowsで別プロセスのMCPホストを起動し、保存済みOSTFPからエフェクトの順序とインスタンスIDを復元した。CLAPのゲインは起動時の100から保存値の75に戻った。参考ホストは形式とプラグインIDをローカルで許可した組と照合する。以前の編集案・確定結果・Undoを別の接続から使えないことも確認した。次は保存直前と直後のMCPキャンセルを検証する。正式リリースは保留。

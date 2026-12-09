@@ -22,6 +22,8 @@ A fresh MCP host can now load the saved Production order and bound native states
 
 The insertion preview uses a host-offered catalog filtered by track grants. It matches an exact format and plug-in ID at the catalog revision and verifies the full chain order at the project revision. The pipe and MCP support confirmed insertion and Undo with a live reference adapter and connection-scoped receipts. The Windows reference test saves a native CLAP beside a VST3 in one bound OSTFP channel. A fresh MCP host restores its order and gain using a local identity allowlist. The original session restores the exact archive on Undo. General plug-in recovery and independent DAW support remain open.
 
+The Windows saved-insertion replay covers independent MCP cancellation immediately before and after both insertion and Undo commit. Before commit the project and archive stay at their current revision. After commit the originating connection can recover the receipt. The replay runs in SQLite DELETE and WAL modes.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.

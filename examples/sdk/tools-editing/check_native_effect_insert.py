@@ -40,7 +40,7 @@ def configure_gain(backend, after):
 
 
 @contextmanager
-def native_insert_fixture(paths, *, fail_readback, confirm, save=None):
+def native_insert_fixture(paths, *, fail_readback, confirm, save=None, before_save=None):
     with open_native(paths[:2], clap=False) as vst, ExitStack() as leases:
         layout = initial_layout()
         original = deepcopy(layout)
@@ -72,8 +72,19 @@ def native_insert_fixture(paths, *, fail_readback, confirm, save=None):
         writer = {"capture_inventory_layout": lambda: layout, "replace_effect_layout": replace}
         if save is not None:
             saved = save(layout, vst)
-            writer = {"capture_inventory_layout": saved.capture, "commit_effect_layout": saved.replace,
-                      "commit_effect_insertion": saved.insert}
+
+            def guarded(writer, action):
+                def commit(expected, candidate, guard, *state):
+                    def before_commit():
+                        if before_save is not None:
+                            before_save(action)
+                        guard()
+
+                    return writer(expected, candidate, before_commit, *state)
+                return commit
+
+            writer = {"capture_inventory_layout": saved.capture, "commit_effect_layout": guarded(saved.replace, "undo"),
+                      "commit_effect_insertion": guarded(saved.insert, "apply")}
         session = ReferencePluginSession(
             "native-insert", {"vst": vst}, lambda _: True, lambda *_: True,
             capture_effect_insert_candidates=candidate_catalog,
@@ -124,12 +135,24 @@ def check(paths):
     print("Native effect insert and Undo: CLAP was registered then released; original VST3 state was preserved")
 
 
+def seed_saved_insert(store, layout, vst):
+    from native_plugin_state_package import LIMITS, DeviceBinding, NativeState, build_package
+    from ostf_sdk import ByteSequence
+    from saved_effect_layout import SavedEffectLayout
+
+    state = NativeState(vst.format, vst.plugin_id, vst.capture_state())
+    package = build_package((state,), bindings=(DeviceBinding("vocal", "vst-gain"),))
+    original = ByteSequence.capture(package, LIMITS.max_archive_bytes)
+    assert store.replace("native-insert", None, original, "seed").revision == "1"
+    saved = SavedEffectLayout(store, "native-insert", layout, "vocal", "vocal", {"vst": "vst-gain"})
+    return saved, original
+
+
 def check_saved(paths):
     from check_global_mix_batch_saved import SaveFaults
-    from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package
+    from native_plugin_state_package import LIMITS, PRODUCTION
     from native_state_checkpoint import _store
-    from ostf_sdk import ByteSequence, inspect_edition_ostfp
-    from saved_effect_layout import SavedEffectLayout
+    from ostf_sdk import inspect_edition_ostfp
 
     project = "native-insert"
     with TemporaryDirectory() as directory:
@@ -139,11 +162,8 @@ def check_saved(paths):
 
             def seed(layout, vst):
                 nonlocal original
-                state = NativeState(vst.format, vst.plugin_id, vst.capture_state())
-                package = build_package((state,), bindings=(DeviceBinding("vocal", "vst-gain"),))
-                original = ByteSequence.capture(package, LIMITS.max_archive_bytes)
-                assert store.replace(project, None, original, "seed").revision == "1"
-                return SavedEffectLayout(faults, project, layout, "vocal", "vocal", {"vst": "vst-gain"})
+                saved, original = seed_saved_insert(faults, layout, vst)
+                return saved
 
             original = None
             with native_insert_fixture(paths, fail_readback=lambda: False, confirm=lambda *_: True, save=seed) as fixture:

@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectInsertCancel": {
+    "status": "saved-native-insertion-and-undo-mcp-cancellation-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "b1f135913e79e84401be7c590a943c3810cb60d6",
+    "source": ["examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py", "examples/sdk/tools-editing/check_native_effect_insert.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "An independent MCP client cancelled CLAP insertion and Undo immediately before and after the conditional OSTFP write in SQLite DELETE and WAL modes. A pre-write interruption retained the archive, revision and chain and produced no receipt. A post-write interruption let the original client recover and replay the receipt without repeating the edit. The aborted staging lease and the one committed instance were both released at the expected times. Saved reorder and fresh-process insertion reopen regressions passed.",
+    "pending": "This is reference evidence for a single bound Windows VST3 and CLAP chain. Actual audio through the inserted chain, multiple tracks, AU, independent DAWs and formal release remain open.",
+    "next": "Inspect the native fixture processing bridge and connect audio blocks to the published effect order. Check the actual VST3 and CLAP output before insertion, after saved insertion and after Undo."
+  },
   "toolsGlobalMixEffectInsertReopen": {
     "status": "saved-native-effect-reopened-by-a-fresh-windows-mcp-host",
     "branch": "develop",

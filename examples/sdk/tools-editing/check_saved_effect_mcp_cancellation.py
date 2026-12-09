@@ -1,4 +1,4 @@
-"""Cancel an effect reorder at the saved OSTFP commit boundary."""
+"""Cancel a saved effect reorder or insertion at the OSTFP commit boundary."""
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -10,14 +10,17 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from unittest.mock import patch
 
+from check_native_effect_insert import insertion_request, native_insert_fixture, seed_saved_insert
 from check_native_parameter import open_native
 from check_parameter_mcp_saved import connect
 from check_saved_effect_layout import PROJECT, assert_preserved, effect_client, proposal, saved_layout_fixture
 from native_state_checkpoint import _store
+from native_plugin_state_package import LIMITS
+from ostf_sdk import inspect_edition_ostfp
 from parameter_mcp import serve_parameter_mcp
 
 
-async def serve(directory, journal, paths):
+async def serve(directory, journal, paths, *, insertion):
     with ThreadPoolExecutor(max_workers=1) as owner:
         stack = ExitStack()
         cancelled = None
@@ -46,11 +49,25 @@ async def serve(directory, journal, paths):
             with closing(sqlite3.connect(database)) as connection:
                 assert connection.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
             store = stack.enter_context(closing(_store(database)))
-            backends = {
-                "vocal": stack.enter_context(open_native(paths[:2], clap=False)),
-                "bass": stack.enter_context(open_native(paths[2:], clap=True)),
-            }
-            saved, original, states = saved_layout_fixture(store, backends)
+            def before_save(action):
+                phase = f"before-{action}"
+                if not (directory / phase).exists():
+                    wait_for_cancellation(phase)
+
+            if insertion:
+                def seed(layout, vst):
+                    return seed_saved_insert(store, layout, vst)[0]
+
+                client, _, _, staged, discarded = stack.enter_context(native_insert_fixture(
+                    paths, fail_readback=lambda: False, confirm=lambda *_: True, save=seed, before_save=before_save,
+                ))
+                original = store.read("native-insert").bytes
+            else:
+                backends = {
+                    "vocal": stack.enter_context(open_native(paths[:2], clap=False)),
+                    "bass": stack.enter_context(open_native(paths[2:], clap=True)),
+                }
+                saved, original, states = saved_layout_fixture(store, backends)
             replace = store.replace
 
             def observe_save(project, revision, candidate, operation):
@@ -63,19 +80,22 @@ async def serve(directory, journal, paths):
                 action = "apply" if store.read(PROJECT).revision == "1" else "undo"
 
                 def guard_after_staging():
-                    phase = f"before-{action}"
-                    if not (directory / phase).exists():
-                        wait_for_cancellation(phase)
+                    before_save(action)
                     guard()
 
                 return saved.replace(expected, candidate, guard_after_staging)
 
             stack.enter_context(patch.object(store, "replace", side_effect=observe_save))
-            session, client = effect_client(backends, saved, commit_layout)
+            if not insertion:
+                session, client = effect_client(backends, saved, commit_layout)
 
             def verify():
-                active = store.read(PROJECT)
+                active = store.read("native-insert" if insertion else PROJECT)
                 assert active.revision == "3" and active.bytes.copy_bytes() == original.copy_bytes()
+                if insertion:
+                    assert len(set(staged)) == 2 and discarded == staged
+                    assert client.read_effect_insert_receipt("undo") == {"status": "denied"}
+                    return
                 assert session.catalog("vocal")["projectRevision"] == 3
                 assert client.read_effect_chain_receipt("undo") == {"status": "denied"}
                 assert all(device.capture_state() == state.data
@@ -132,28 +152,79 @@ async def check_client(process, directory):
     assert final["effects"] == chain["effects"] and archive(3) == original
 
 
-async def check(paths):
+async def check_insertion_client(process, directory):
+    call, interrupt = await connect(process, directory)
+    chain = (await call("read_effect_chain", trackId="vocal", projectRevision=1))["chain"]
+    assert "insert" in chain["supportedOperations"]
+    apply = {"proposal": insertion_request(), "requestId": "apply"}
+    undo = {"projectRevision": 2, "requestId": "undo"}
+
+    def archive(revision):
+        with closing(_store(directory / "session.sqlite")) as reader:
+            active = reader.read("native-insert")
+            assert active.revision == str(revision)
+            return active.bytes.copy_bytes()
+
+    original = archive(1)
+    await interrupt("before-apply", "apply_effect_insert", **apply)
+    assert await call("read_effect_insert_receipt", requestId="apply") == {"status": "not-found"}
+    assert (await call("read_effect_chain", trackId="vocal", projectRevision=1))["chain"] == chain
+    assert archive(1) == original
+
+    await interrupt("after-apply", "apply_effect_insert", **apply)
+    applied = await call("read_effect_insert_receipt", requestId="apply")
+    assert applied["status"] == "applied" and applied["revision"] == 2
+    assert await call("apply_effect_insert", **apply) == applied
+    key = applied["instanceId"]
+    edited = (await call("read_effect_chain", trackId="vocal", projectRevision=2))["chain"]
+    assert [slot["instanceId"] for slot in edited["effects"]] == ["vst", key]
+    changed = archive(2)
+    slots = inspect_edition_ostfp(changed, LIMITS).inspect_production_device_chain("vocal")
+    assert [slot.device_id for slot in slots] == ["vst-gain", key] and slots[1].state_bytes is not None
+    assert (await call("read_catalog", instanceId=key))["catalog"]["parameters"][0]["value"] == 75
+
+    await interrupt("before-undo", "undo_effect_insert", **undo)
+    assert await call("read_effect_insert_receipt", requestId="undo") == {"status": "not-found"}
+    assert (await call("read_effect_chain", trackId="vocal", projectRevision=2))["chain"] == edited
+    assert (await call("read_catalog", instanceId=key))["catalog"]["parameters"][0]["value"] == 75
+    assert archive(2) == changed
+
+    await interrupt("after-undo", "undo_effect_insert", **undo)
+    result = {"status": "applied", "revision": 3}
+    assert await call("read_effect_insert_receipt", requestId="undo") == result
+    assert await call("undo_effect_insert", **undo) == result
+    assert (await call("read_effect_chain", trackId="vocal", projectRevision=3))["chain"]["effects"] == chain["effects"]
+    assert [item["instanceId"] for item in (await call("list_instances"))["instances"]] == ["vst"]
+    assert archive(3) == original
+
+
+async def check(paths, *, insertion=False):
     for journal in ("delete", "wal"):
         with TemporaryDirectory() as path:
             process = await asyncio.create_subprocess_exec(
-                sys.executable, str(Path(__file__).resolve()), "--serve", path, journal, *paths,
+                sys.executable, str(Path(__file__).resolve()), "--serve", path, journal,
+                "insert" if insertion else "reorder", *paths,
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             )
             try:
-                await check_client(process, Path(path))
+                verify = check_insertion_client if insertion else check_client
+                await verify(process, Path(path))
                 process.stdin.close()
                 assert await asyncio.wait_for(process.wait(), timeout=10) == 0
             finally:
                 if process.returncode is None:
                     process.kill()
                     await process.wait()
-        print(f"{journal}: saved chain Apply and Undo cancel before commit; receipts survive after commit")
+        action = "insert" if insertion else "reorder"
+        print(f"{journal}: saved effect {action} and Undo cancel before commit; receipts survive after commit")
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--serve"]:
-        asyncio.run(serve(Path(sys.argv[2]), sys.argv[3], sys.argv[4:]))
+        asyncio.run(serve(Path(sys.argv[2]), sys.argv[3], sys.argv[5:], insertion=sys.argv[4] == "insert"))
+    elif len(sys.argv) == 6 and sys.argv[1] == "--insert":
+        asyncio.run(check(sys.argv[2:], insertion=True))
     elif len(sys.argv) == 5:
         asyncio.run(check(sys.argv[1:]))
     else:
-        raise SystemExit("Usage: check_saved_effect_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
+        raise SystemExit("Usage: check_saved_effect_mcp_cancellation.py [--insert] VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")

@@ -673,6 +673,7 @@ jobs:
           & $mcpPython examples/sdk/tools-editing/check_native_effect_insert.py --saved @fixtures
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_layout.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py @fixtures
+          & $mcpPython examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert @fixtures
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_reopen.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_batch_reopen.py @fixtures

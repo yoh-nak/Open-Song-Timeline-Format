@@ -29,6 +29,8 @@ Un host MCP nuevo puede cargar el orden guardado de Production y los estados nat
 
 La vista previa de inserción usa el catálogo del host filtrado por los permisos de pista. Comprueba el formato y el ID exactos en la revisión del catálogo y el orden completo en la revisión del proyecto. El canal de comunicación y MCP admiten inserción confirmada y Undo con un adaptador de referencia activo y resultados limitados a cada conexión. La prueba de Windows guarda un CLAP nativo junto a un VST3 en un canal vinculado de OSTFP. Un host MCP nuevo restaura el orden y la ganancia mediante una lista local de identidades aprobadas. La sesión original restaura el paquete exacto con Undo. Quedan pendientes la recuperación general de plug-ins y el soporte en DAW independientes.
 
+La prueba de inserción guardada en Windows cubre la cancelación desde un cliente MCP independiente justo antes y después de guardar tanto la inserción como Undo. Antes de guardar, el proyecto y el paquete conservan su revisión. Después, la conexión original puede recuperar el resultado. La prueba se ejecuta en los modos DELETE y WAL de SQLite.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.

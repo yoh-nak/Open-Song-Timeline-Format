@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2792
+[All entries](PROGRESS.md) · 2701–2793
+
+<a id="エフェクト挿入とundoを保存前後でキャンセル"></a>
+## Cancel effect insertion and Undo around the save
+
+An independent MCP client on Windows cancelled CLAP insertion and Undo immediately before and after saving. Before the save, the revision, chain and OSTFP stayed the same and no receipt was recorded. After the save, the originating connection recovered the receipt and replay did not repeat the edit. The test passed in SQLite DELETE and WAL modes. Next, compare native audio before insertion, after insertion and after Undo. Formal release remains on hold.
 
 <a id="保存した挿入エフェクトを新しいmcpホストで復元"></a>
 ## Restore a saved inserted effect in a fresh MCP host
