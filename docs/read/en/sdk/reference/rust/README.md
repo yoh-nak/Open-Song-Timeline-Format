@@ -14,6 +14,29 @@ Publications and members are published in the Preview. The range of responses fo
 
 [OSTF ecosystem map](../../../../../OVERVIEW.md) · [Browse by area](#by-area) · [A–Z](#公開名一覧--az)
 
+<a id="coreとvalidationから呼び出す"></a>
+## Import from Core and Validation
+
+| Import path | Operations |
+| --- | --- |
+| `ostf_sdk_development::core` | Retain original bytes, read Core and OSTFP and calculate time |
+| `ostf_sdk_development::validation` | Verify Manifest bindings, ZIP members and explicitly supplied resources |
+
+The functions and types can still be imported from the crate root. This example uses Core to retain the original score and recording bytes and Validation to check them for a specified resource ID. [Resource check arguments and diagnostics](score.md#inspect_supplied_core_resource)
+
+~~~rust
+use ostf_sdk_development::{
+    core::ByteSequence,
+    validation::{inspect_supplied_core_resource, ByteError, SuppliedCoreResource},
+};
+
+fn check_take(score: &[u8], wav: &[u8], max_bytes: u64) -> Result<SuppliedCoreResource, ByteError> {
+    let score = ByteSequence::capture(score, max_bytes)?;
+    let recording = ByteSequence::capture(wav, max_bytes)?;
+    inspect_supplied_core_resource(&score, "daybreak.preview", &recording)
+}
+~~~
+
 <a id="原本の範囲をコピーする--copy-a-bounded-range"></a>
 ## Copy a bounded range
 

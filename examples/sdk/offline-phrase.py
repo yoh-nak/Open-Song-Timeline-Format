@@ -2,9 +2,11 @@ from argparse import ArgumentParser
 import json
 from pathlib import Path
 
-from ostf_sdk import (BassGenerationRequest, MelodyGenerationRequest, OstfpLimits, PhraseGenerationRequest,
-                      RhythmGenerationRequest, generate_phrase, materialize_ostfp_phrase_candidate,
-                      materialize_phrase_candidate, open_project, read_core_note_window)
+from ostf_sdk.core import OstfpLimits, open_project, read_core_note_window
+from ostf_sdk.generation import (
+    BassGenerationRequest, MelodyGenerationRequest, PhraseGenerationRequest, RhythmGenerationRequest,
+    generate_phrase, materialize_ostfp_phrase_candidate, materialize_phrase_candidate,
+)
 
 parser = ArgumentParser(description="Generate and inspect one bar of lead, bass and drums.")
 parser.add_argument("--waltz", action="store_true")

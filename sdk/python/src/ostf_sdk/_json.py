@@ -26,6 +26,15 @@ def parse_json(source: bytes, *, require_number_round_trip: bool = False) -> obj
     return value
 
 
+def _parse_exact_json(source: bytes) -> object:
+    """Decode decimals without rounding after the package reader checks size and number bounds."""
+    def number(token):
+        # Zero remains exact even when its exponent exceeds Decimal's range.
+        return Decimal(token) if token.lower().partition("e")[0].strip("-0.") else Decimal(0)
+
+    return json.loads(source, parse_int=number, parse_float=number, object_pairs_hook=_unique_object)
+
+
 def _round_trip_number(token: str) -> float:
     value = _number(token)
     if value and Decimal(token) != Decimal(str(value)):

@@ -2,8 +2,53 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.12.0",
-  "pythonPackageVersion": "0.12.0",
+  "sdkVersion": "0.13.0",
+  "pythonPackageVersion": "0.13.0",
+  "musicXmlConversion": {
+    "status": "develop",
+    "group": "conversion",
+    "input": "Uncompressed MusicXML 4.0",
+    "operations": {
+      "openingTempo": {
+        "destination": "Standalone Core 6.0.0",
+        "typescript": ["previewMusicXmlInitialTempo", "stageMusicXmlInitialTempo"],
+        "python": ["preview_musicxml_initial_tempo", "stage_musicxml_initial_tempo"],
+        "distributionEvidence": "installedMusicXmlTempoCases"
+      },
+      "coreRepeat": {
+        "destination": "Standalone Core 6.0.0 with an explicit measure map",
+        "typescript": [],
+        "python": ["preview_musicxml_repeat", "stage_musicxml_repeat"],
+        "distributionEvidence": "installedMusicXmlRepeatCases"
+      },
+      "ostfpRepeat": {
+        "destination": "Bounded OSTFP 2.0 with an explicit measure map and optional native PCM WAVE review",
+        "typescript": [],
+        "python": ["preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"],
+        "distributionEvidence": "installedMusicXmlRepeatCases"
+      }
+    },
+    "unsupported": ["general MusicXML conversion", "compressed MXL", "MusicXML export", "TypeScript repeat authoring"],
+    "example": "examples/sdk/musicxml-playback/README.md"
+  },
+  "coreToLiteConversionResult": {
+    "status": "develop",
+    "typescript": "convertCoreToLiteResult",
+    "python": "convert_core_to_lite_result",
+    "source": "Standalone Core supported by exact Lite collapse",
+    "outcomes": ["complete", "partial", "rejected"],
+    "report": "OSTF-Lite-Conversion-Report 1.0.0",
+    "examples": ["examples/sdk/lite-projection/result.mjs", "examples/sdk/lite-projection/result.py"]
+  },
+  "ostfpToLiteConversionResult": {
+    "status": "develop",
+    "typescript": "convertOstfpToLiteResult",
+    "python": "convert_ostfp_to_lite_result",
+    "source": "OSTFP supported by existing strict collapse or explicit Song projection",
+    "outcomes": ["complete", "partial", "rejected"],
+    "report": "OSTF-Lite-Conversion-Report 1.0.0 with member paths and archive identity",
+    "examples": ["examples/sdk/lite-projection/result.mjs", "examples/sdk/lite-projection/result.py"]
+  },
   "pcmRecordingComparison": {
     "capability": "wave-pcm-comparison",
     "reportVersion": "1.0.0",

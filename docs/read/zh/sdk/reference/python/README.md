@@ -58,8 +58,8 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [跟踪生成输入、候选与采用](generation.md) | 129 |
 | [解释演奏表情与处理音频](audio.md) | 5 |
 | [检查能力与可复现性](evidence.md) | 22 |
-| [读取 Lite 并转换格式](migrate.md) | 93 |
-| [打开工程并解析资源](archive.md) | 158 |
+| [读取 Lite 并转换格式](migrate.md) | 106 |
+| [打开工程并解析资源](archive.md) | 160 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 52 |
 | [保留原始字节并查看诊断](bytes.md) | 6 |
 
@@ -76,9 +76,12 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | API | 使用场景 | 可以获得什么 |
 |---|---|---|
 | [collapse_to_lite](migrate.md#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [ConversionResult](migrate.md#conversionresult) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
 | [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | 查看 OSTFP 转换为 Lite 时无法保留的内容 | 获取转换结果和原始归档身份。拒绝时可区分 Manifest 和内部 Score 的问题。 |
 | [expand_lite](migrate.md#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [LiteCollapseError](migrate.md#litecollapseerror) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
@@ -109,8 +112,11 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [BassProvider](generation.md#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [BassProviderResult](generation.md#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [collapse_to_lite](migrate.md#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [ConversionResult](migrate.md#conversionresult) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | 查看 OSTFP 转换为 Lite 时无法保留的内容 | 获取转换结果和原始归档身份。拒绝时可区分 Manifest 和内部 Score 的问题。 |
 | [CoreInspection](score.md#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [CoreLyricWindow](score.md#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
@@ -184,6 +190,10 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
+| [MusicXmlTempoError](migrate.md#musicxmltempoerror) | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 |
 | [NativeCoreMigration](migrate.md#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
 | [open_project](archive.md#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
 | [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
@@ -218,6 +228,9 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [preview_core_title_edit](score.md#preview_core_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [preview_musicxml_initial_tempo](migrate.md#preview_musicxml_initial_tempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [preview_musicxml_repeat](migrate.md#preview_musicxml_repeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -265,6 +278,9 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
+| [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 |
+| [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validate_core_interchange](score.md#validate_core_interchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validate_core_resource_structure](score.md#validate_core_resource_structure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -312,6 +328,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
 | [clear_ostfp_audio_visit_comp_selection](archive.md#clear_ostfp_audio_visit_comp_selection) | 让某个 Visit 恢复使用 Take Group 的默认 Comp | 生成移除一个 Visit 覆盖的保存候选，保留其他 Visit 的选择。 |
 | [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | 查看 OSTFP 转换为 Lite 时无法保留的内容 | 获取转换结果和原始归档身份。拒绝时可区分 Manifest 和内部 Score 的问题。 |
 | [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
@@ -334,6 +351,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 |
 | [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
+| [EditionOstfpValidationReport](archive.md#editionostfpvalidationreport) | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 |
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
 | [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
 | [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
@@ -373,6 +391,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
 | [NativeHistoryEntry](score.md#nativehistoryentry) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
 | [NativeHistoryValidation](score.md#nativehistoryvalidation) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
 | [NativeOstfpMigration](migrate.md#nativeostfpmigration) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
@@ -423,6 +442,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [package_score](archive.md#package_score) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -461,6 +481,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
+| [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |
 | [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move) | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 |
@@ -470,6 +491,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
 | [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [validate_edition_ostfp](archive.md#validate_edition_ostfp) | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 |
 | [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
 | [validate_ostfp](archive.md#validate_ostfp) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
 | [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
@@ -1041,9 +1063,12 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
 | [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
 | [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [ConversionResult](migrate.md#conversionresult) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
 | [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | 查看 OSTFP 转换为 Lite 时无法保留的内容 | 获取转换结果和原始归档身份。拒绝时可区分 Manifest 和内部 Score 的问题。 |
 | [CoreInspection](score.md#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [CoreLyricWindow](score.md#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
@@ -1123,6 +1148,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [DraftVelocityChange](tools.md#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [EditionOstfpValidationReport](archive.md#editionostfpvalidationreport) | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 |
 | [EfficientBlobChunk](exchange.md#efficientblobchunk) | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 |
 | [EfficientBlobRequest](exchange.md#efficientblobrequest) | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 |
 | [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
@@ -1296,6 +1322,10 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
+| [MusicXmlTempoError](migrate.md#musicxmltempoerror) | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 |
 | [NativeCoreMigration](migrate.md#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
 | [NativeHistoryEntry](score.md#nativehistoryentry) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
 | [NativeHistoryValidation](score.md#nativehistoryvalidation) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
@@ -1399,6 +1429,9 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [preview_core_title_edit](score.md#preview_core_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
 | [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
+| [preview_musicxml_initial_tempo](migrate.md#preview_musicxml_initial_tempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [preview_musicxml_repeat](migrate.md#preview_musicxml_repeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -1496,6 +1529,9 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
+| [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 |
+| [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |
 | [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move) | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 |
@@ -1519,6 +1555,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [validate_draft_audio_model](archive.md#validate_draft_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [validate_edition_ostfp](archive.md#validate_edition_ostfp) | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 |
 | [validate_generation_candidate](generation.md#validate_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
 | [validate_ostfp](archive.md#validate_ostfp) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |

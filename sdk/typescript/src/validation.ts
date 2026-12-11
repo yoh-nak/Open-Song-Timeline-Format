@@ -579,7 +579,8 @@ export function inspectResourceRows(resources: unknown[], family: keyof typeof r
       } else if (field === "dependencies") {
         if (!Array.isArray(item)) report(path, "type");
         else {
-          if (new Set(item).size !== item.length) report(path, "uniqueItems");
+          const ids = item.filter((entry): entry is string => typeof entry === "string");
+          if (new Set(ids).size !== ids.length) report(path, "uniqueItems");
           for (const [i, id] of item.entries()) {
             if (typeof id !== "string") report(`${path}/${i}`, "type");
             else if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(id)) report(`${path}/${i}`, "pattern");

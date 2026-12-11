@@ -20,8 +20,10 @@ Leer Lite y convertir formatos
 | [authorMigratedReproducibilitySubject](#authormigratedreproducibilitysubject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
 | [collapseToLite](#collapsetolite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
 | [convertCoreToLite](#convertcoretolite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convertCoreToLiteResult](#convertcoretoliteresult) | Mostrar un resultado de Core a Lite en la aplicación | Distinga conversión completa, parcial con omisiones autorizadas y rechazo. Use el informe existente para localizar pérdidas y rechazos. |
 | [convertLiteToCore](#convertlitetocore) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
 | [convertOstfpToLite](#convertostfptolite) | Comprueba si una partitura empaquetada se puede intercambiar como Lite. | Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original. |
+| [convertOstfpToLiteResult](#convertostfptoliteresult) | Consultar qué elementos de OSTFP no pueden conservarse en Lite | Obtenga el resultado y la identidad del archivo original. En caso de rechazo, distinga los hallazgos del Manifest y del Score. |
 | [expandLite](#expandlite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
 | [expandLiteBytes](#expandlitebytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
 | [extractDraftOstfpBaselineBlockedCompanions](#extractdraftostfpbaselineblockedcompanions) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
@@ -39,8 +41,10 @@ Leer Lite y convertir formatos
 | [migrateDraftCoreToCandidate](#migratedraftcoretocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
 | [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
 | [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [MusicXmlTempoError](#musicxmltempoerror) | Identificar por qué falló la importación del tempo MusicXML | Usa el código para distinguir entradas no válidas, cambios tras la vista previa y conflictos de tempo. |
 | [planNativeOstfpMigration](#plannativeostfpmigration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
 | [projectCoreToLite](#projectcoretolite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
@@ -53,6 +57,7 @@ Leer Lite y convertir formatos
 | [restoreCandidateMigrationSource](#restorecandidatemigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | Preparar un candidato Core con el tempo inicial del MusicXML revisado | Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión. |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
 | [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
@@ -100,7 +105,7 @@ await authorBaselineProjectionProvenance(baselineSource, baselineLimits, draftSo
 
 **Devuelve** `Promise<Readonly<{ report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<...>; scoreIdentity: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4214)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4307)
 
 ## authorMigratedGenerationContext
 
@@ -160,7 +165,7 @@ await authorMigratedReproducibilitySubject(source, limits, input)
 
 **Devuelve** `Promise<Readonly<{ migration: Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: ...`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L767) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L623)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L767) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L681)
 
 ## collapseToLite
 
@@ -200,7 +205,27 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5195)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5288)
+
+## convertCoreToLiteResult
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#convertcoretoliteresult) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#convertcoretoliteresult) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#convertcoretoliteresult)
+
+**Cuándo usarla**　Muestra un resultado de Core a Lite en la aplicación.
+
+**Qué se obtiene**　Distinga conversión completa, parcial con omisiones autorizadas y rechazo. Use el informe existente para localizar pérdidas y rechazos.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Devuelve el candidato Lite o el informe de rechazo estructural de una partitura Core.
+
+~~~js
+await convertCoreToLiteResult(source, maxInputBytes, maxOutputBytes, maxEvents, locations, omitSongFields)
+~~~
+
+**Devuelve** `Promise<ConversionResult>`
+
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L732) · [Contrato de la operación](../../API_REFERENCE.md#handle-a-core-to-lite-result) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/result.mjs#L26)
 
 ## convertLiteToCore
 
@@ -220,7 +245,7 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L27) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5161)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L27) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5254)
 
 ## convertOstfpToLite
 
@@ -240,7 +265,27 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 
 **Devuelve** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/lite.ts#L125) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5296)
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L125) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5389)
+
+## convertOstfpToLiteResult
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#convertostfptoliteresult) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#convertostfptoliteresult) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#convertostfptoliteresult)
+
+**Cuándo usarla**　Consulta qué elementos de OSTFP no pueden conservarse en Lite.
+
+**Qué se obtiene**　Obtenga el resultado y la identidad del archivo original. En caso de rechazo, distinga los hallazgos del Manifest y del Score.
+
+**Área de OSTF**　[Lite](../../../../../OVERVIEW.es.md#lite) · [Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Devuelve un candidato Lite o el informe de rechazo estructural del archivo de proyecto.
+
+~~~js
+await convertOstfpToLiteResult(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations, omitSongFields)
+~~~
+
+**Devuelve** `Promise<ConversionResult>`
+
+[Declaración](../../../../../../sdk/typescript/src/lite.ts#L742) · [Contrato de la operación](../../API_REFERENCE.md#handle-an-ostfp-to-lite-result) · [Ejemplo de uso](../../../../../../examples/sdk/lite-projection/result.mjs#L40)
 
 ## expandLite
 
@@ -304,7 +349,7 @@ await extractDraftOstfpBaselineBlockedCompanions(source, limits, maxExtractedByt
 
 **Devuelve** `Promise<Readonly<{ scope: "draft-ostfp-baseline-blocked-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L820) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4272)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L820) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4365)
 
 ## extractOstfpMigrationEvidence
 
@@ -324,7 +369,7 @@ await extractOstfpMigrationEvidence(source, limits)
 
 **Devuelve** `Promise<Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>; evidence:...`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L47) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L604)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L47) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L662)
 
 ## extractOstfpMigrationReviewCompanions
 
@@ -344,7 +389,7 @@ await extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)
 
 **Devuelve** `Promise<Readonly<{ scope: "ostfp-migration-review-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L833) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2217)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L833) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2310)
 
 ## inspectDraftAudioRenderProvenance
 
@@ -364,7 +409,7 @@ await inspectDraftAudioRenderProvenance(draft, renderId, limits)
 
 **Devuelve** `Promise<Readonly<{ status: "baseline" | "unlinked" | "incomplete"; hops: readonly DraftAudioRenderProvenanceHop[]; renderId: string; historyArchiveBytes: number; historyExpandedBytes: number; diagnostic: DraftAudioRenderProvenanceDiagnostic | null; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3874)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3967)
 
 ## inspectDraftHistoryProject
 
@@ -384,7 +429,7 @@ await inspectDraftHistoryProject(draft, historyId, limits)
 
 **Devuelve** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: Readonly<{ original: ByteSequence; archiveIdentity: Readonly<...>; ... 9 more ...; blockers: readonly Readonly<...>[]; }>; evidenceProfiles: readonly Readonly<...>[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L316) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3522)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L316) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3615)
 
 ## inspectDraftHistorySnapshot
 
@@ -402,9 +447,9 @@ Explicitamente abrir un proyecto de proyecto registrado pre-edit bajo los límit
 await inspectDraftHistorySnapshot(draft, historyId, limits)
 ~~~
 
-**Devuelve** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OstfpInspection<"6.0.0-draft.1">; }>>`
+**Devuelve** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OpenedOstfp<"6.0.0-draft.1">; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L353) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3689)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L353) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3782)
 
 ## inspectDraftOstfpBaselineCompanions
 
@@ -424,7 +469,7 @@ await inspectDraftOstfpBaselineCompanions(source, limits)
 
 **Devuelve** ``Promise<Readonly<{ scope: "draft-ostfp-baseline-companions"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; blockers: readonly Readonly<{ code: "generation-subject-reissue-required" | ... 2 more ... | "unsupported-companion"; ... 4 more ...; pointer: `Documentación /$`; }>[]; }>>``
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L815) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4236)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L815) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4329)
 
 ## inspectMigratedGenerationLineage
 
@@ -444,7 +489,7 @@ await inspectMigratedGenerationLineage(source, limits, draft, draftLimits, conte
 
 **Devuelve** `Promise<Readonly<{ historical: Readonly<{ packageIdentity: Readonly<ArtifactIdentity>; documentIdentity: Readonly<ArtifactIdentity>; documentPath: string; ... 4 more ...; snapshotIdentity: ArtifactIdentity; }>; fresh: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L174) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L696)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L174) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L754)
 
 ## LiteCollapseError
 
@@ -488,7 +533,7 @@ await matchesMigrationHistoryMember(member, expected)
 
 **Devuelve** `Promise<boolean>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L417) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4830)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L417) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4923)
 
 ## migrateCoreToNativeDraft
 
@@ -508,7 +553,7 @@ await migrateCoreToNativeDraft(source, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L478) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L528)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L478) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L584)
 
 ## migrateCoreWithSuppliedResources
 
@@ -552,7 +597,7 @@ await migrateDraftCoreToCandidate(source, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L508) · [Contrato de la operación](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L529)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L508) · [Contrato de la operación](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L585)
 
 ## migrateDraftOstfpToCandidate
 
@@ -570,7 +615,7 @@ Convertir un proyecto de OSTFP, manteniendo su ZIP original y los bytes de miemb
 await migrateDraftOstfpToCandidate(source, limits, options)
 ~~~
 
-**Devuelve** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>`
+**Devuelve** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>`
 
 [Declaración](../../../../../../sdk/typescript/src/conversion.ts#L636) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L18)
 
@@ -594,6 +639,30 @@ await migrateOstfpToNativeDraft(source, limits, options)
 
 [Declaración](../../../../../../sdk/typescript/src/conversion.ts#L559) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L17)
 
+## MusicXmlTempoError
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#musicxmltempoerror) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#musicxmltempoerror) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#musicxmltempoerror)
+
+**Cuándo usarla**　Identificar por qué falló la importación del tempo MusicXML.
+
+**Qué se obtiene**　Usa el código para distinguir entradas no válidas, cambios tras la vista previa y conflictos de tempo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Diagnóstico de la operación de tempo inicial de MusicXML.
+
+~~~js
+MusicXmlTempoError
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `new MusicXmlTempoError(code, message)` | — |
+
+[Declaración](../../../../../../sdk/typescript/src/musicxml-tempo.ts#L13) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
 ## planNativeOstfpMigration
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#plannativeostfpmigration) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#plannativeostfpmigration) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#plannativeostfpmigration)
@@ -612,7 +681,7 @@ planNativeOstfpMigration(source, options)
 
 **Devuelve** `Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L28) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L546)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L28) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L602)
 
 ## planOstfpGenerationReissue
 
@@ -634,6 +703,26 @@ await planOstfpGenerationReissue(source, limits, snapshotLimits)
 
 [Declaración](../../../../../../sdk/typescript/src/conversion.ts#L86) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../examples/sdk/generation_from_history.mjs#L22)
 
+## previewMusicXmlInitialTempo
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#previewmusicxmlinitialtempo) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#previewmusicxmlinitialtempo) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#previewmusicxmlinitialtempo)
+
+**Cuándo usarla**　Revisar el tempo inicial de MusicXML antes de importarlo en Core.
+
+**Qué se obtiene**　Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Previsualiza el tempo inicial de MusicXML 4.0 en OSTF Core 6.0.0.
+
+~~~js
+await previewMusicXmlInitialTempo(xml, score, options)
+~~~
+
+**Devuelve** `Promise<MusicXmlInitialTempoPreview>`
+
+[Declaración](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
+
 ## projectCandidateCoreToBaseline
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline)
@@ -652,7 +741,7 @@ await projectCandidateCoreToBaseline(source, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L541) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L527)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L541) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L583)
 
 ## projectCandidateOstfpToBaseline
 
@@ -712,7 +801,7 @@ await projectDraftCoreToBaseline(source, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L522) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L600)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L522) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L658)
 
 ## projectDraftOstfpToBaseline
 
@@ -732,7 +821,7 @@ await projectDraftOstfpToBaseline(source, limits, options)
 
 **Devuelve** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L884) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L805)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L884) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L863)
 
 ## projectOstfpToLite
 
@@ -772,7 +861,7 @@ projectOstfpToScore(packageView)
 
 **Devuelve** `Readonly<{ direction: "OSTFP 1.4.0 / Core 5.4.0 -> Core 5.4.0"; originalPackage: ByteSequence; output: ByteSequence; omittedMemberPaths: readonly string[]; unresolvedExternalAssetIds: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1542) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1542) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.mjs#L19)
 
 ## readLiteNoteWindow
 
@@ -816,7 +905,7 @@ await restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; historyId: string; output: ByteSequence; outputIdentity: Readonly<{ sha256: string; byteLength: number; }>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L393) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L393) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L15)
 
 ## restoreCandidateMigrationSource
 
@@ -878,6 +967,26 @@ await restoreDraftMigrationSource(source, limits, historyLimits)
 
 [Declaración](../../../../../../sdk/typescript/src/conversion.ts#L331) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../examples/sdk/generation_from_history.mjs#L18)
 
+## stageMusicXmlInitialTempo
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#stagemusicxmlinitialtempo) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#stagemusicxmlinitialtempo) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#stagemusicxmlinitialtempo)
+
+**Cuándo usarla**　Preparar un candidato Core con el tempo inicial del MusicXML revisado.
+
+**Qué se obtiene**　Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Prepara el tempo inicial revisado y rechaza las omisiones por defecto.
+
+~~~js
+await stageMusicXmlInitialTempo(xml, score, options)
+~~~
+
+**Devuelve** `Promise<MusicXmlTempoResult>`
+
+[Declaración](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
+
 ## validateBaselineAudioRenderProjections
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#validatebaselineaudiorenderprojections) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#validatebaselineaudiorenderprojections) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#validatebaselineaudiorenderprojections)
@@ -896,7 +1005,7 @@ await validateBaselineAudioRenderProjections(baselineSource, baselineLimits, dra
 
 **Devuelve** `Promise<Readonly<{ scope: "baseline-audio-render-projections"; verified: readonly Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>[]; diagnostics: readonly Readonly<...>[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3492)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3585)
 
 ## validateDraftAudioRenderMigrations
 
@@ -916,7 +1025,7 @@ await validateDraftAudioRenderMigrations(source, limits, historyLimits)
 
 **Devuelve** `Promise<Readonly<{ scope: "draft-audio-render-migrations"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAud...`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3820)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3913)
 
 ## validateDraftAudioRenderScoreEdits
 
@@ -936,7 +1045,7 @@ await validateDraftAudioRenderScoreEdits(source, limits, historyLimits)
 
 **Devuelve** `Promise<Readonly<{ scope: "draft-audio-render-score-edits"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAu...`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3805)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3898)
 
 ## verifyBaselineAudioRenderProjection
 
@@ -956,7 +1065,7 @@ await verifyBaselineAudioRenderProjection(baselineSource, baselineLimits, render
 
 **Devuelve** `Promise<Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L820)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L878)
 
 ## verifyBaselinePreparedSessionProjection
 
@@ -976,7 +1085,7 @@ await verifyBaselinePreparedSessionProjection(baselineSource, baselineLimits, dr
 
 **Devuelve** `Promise<Readonly<{ baselineIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; sessionIdentity: Readonly<ArtifactIdentity>; sourceSessionIdentity: Readonly<...>; scoreIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3781)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3874)
 
 ## verifyCandidateAudioRenderMigration
 
@@ -996,7 +1105,7 @@ await verifyCandidateAudioRenderMigration(source, limits, historyId, historyLimi
 
 **Devuelve** `Promise<Readonly<{ sourceHistoryId: string; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L745) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3450)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L745) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3543)
 
 ## verifyDraftAudioRenderMigration
 
@@ -1016,7 +1125,7 @@ await verifyDraftAudioRenderMigration(draft, renderId, historyLimits)
 
 **Devuelve** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3533)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3626)
 
 ## verifyDraftAudioRenderScoreEdit
 
@@ -1036,4 +1145,4 @@ await verifyDraftAudioRenderScoreEdit(draft, renderId, historyLimits)
 
 **Devuelve** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3703)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3796)

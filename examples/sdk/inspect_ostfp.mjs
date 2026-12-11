@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { inspectOstfp, projectOstfpToScore, validateCoreSongReferences, SdkError } from "../../sdk/typescript/dist/index.js";
+import { inspectOstfp, validateCoreSongReferences, SdkError } from "../../sdk/typescript/dist/index.js";
+import { projectOstfpToScore } from "../../sdk/typescript/dist/conversion-entry.js";
 
 const [input, archiveOutput, scoreOutput] = process.argv.slice(2);
 if (!input || !archiveOutput) {

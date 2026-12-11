@@ -1,6 +1,7 @@
 openProject | core project | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
 packageScore | core project | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 inspectOstfp OstfpInspection | project | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
+OpenedOstfp | project | 読み込んだプロジェクトから音声フレームやサイドチェーンを調べたい | 原本と参照を保持し、読込結果から音声フレームの対応とサイドチェーン経路を調べられる。
 inspectEditionOstfp | project | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
 OstfpNativeSidechainPort OstfpNativeSidechainBindingStatus | project production | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。
 OstfpProductionSidechain | project production | 保存済みのサイドチェーンの信号源とゲイン・パンを取得したい | 接続IDから、送信元チャンネルとパン、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。
@@ -36,6 +37,7 @@ replaceCandidateProductionHostExtension transferReviewedProductionHostExtension 
 replaceCandidatePackageTitleAndReissueEvidence replaceDraftPackageTitleAndReissueEvidence | project assurance | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 replaceDraftScoreTitleAndReissueEvidence setDraftScoreSubtitleAndReissueEvidence DraftScoreMetadataEditOptions | core project assurance | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 validateOstfp OstfpValidationReport | project | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
+validateEditionOstfp EditionOstfpValidationReport | project | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。
 validateOstfpCoreResourceStructure OstfpCoreResourceStructureDiagnostic OstfpCoreResourceStructureInspection | core project | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 validateOstfpResourceStructure OstfpResourceStructureInspection | project | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
 validateOstfpManifestAssetStructure OstfpManifestAssetStructureInspection | project | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { inspectOstfp, renderPortableDspSerial } from "ostf-sdk-development";
+import { inspectOstfp } from "ostf-sdk-development";
+import { renderPortableDspSerial } from "ostf-sdk-development/rendering";
 
 const path = process.argv[2] ?? new URL("./serial-inline-fir.ostfp", import.meta.url);
 const project = await inspectOstfp(await readFile(path),

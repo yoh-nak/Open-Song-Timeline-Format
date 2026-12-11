@@ -3,6 +3,13 @@ import { parseJson } from "./json.js";
 
 export const draftVst3ToolDiscoveryId = "20fda269-4a56-44e5-9749-5ef691965433";
 
+export const draftToolProposalByteLimit = 65536;
+
+export function copyDraftToolProposal(source: Uint8Array): Uint8Array {
+  // Keep one extra byte for the parser's size check without copying an oversized input.
+  return new Uint8Array(source.subarray(0, draftToolProposalByteLimit + 1));
+}
+
 export interface ToolOperation {
   readonly operation: string;
   readonly target: string;

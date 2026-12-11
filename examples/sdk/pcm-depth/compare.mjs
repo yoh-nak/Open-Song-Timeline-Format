@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { recomputeImplementationObservationPcm } from "ostf-sdk-development";
+import { recomputeImplementationObservationPcm } from "ostf-sdk-development/audio-analysis";
 
 const read = name => readFile(new URL(name, import.meta.url));
 const resources = new Map([

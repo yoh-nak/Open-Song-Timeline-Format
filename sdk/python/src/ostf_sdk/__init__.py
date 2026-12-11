@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "0.12.0"
-SDK_VERSION = "0.12.0"
+__version__ = "0.13.0"
+SDK_VERSION = "0.13.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
@@ -487,3 +487,20 @@ __all__ += ["DraftGlobalMixParameterQuery", "DraftGlobalMixParameterSelection", 
 from ._tool_global_batch import DraftGlobalMixBatchPreview, preview_draft_global_mix_batch
 
 __all__ += ["DraftGlobalMixBatchPreview", "preview_draft_global_mix_batch"]
+
+from ._lite import ConversionResult, convert_core_to_lite_result, convert_ostfp_to_lite_result
+
+__all__ += ["ConversionResult", "convert_core_to_lite_result", "convert_ostfp_to_lite_result"]
+
+from ._musicxml import MusicXmlTempoError
+from ._musicxml_tempo import MusicXmlInitialTempoPreview, preview_musicxml_initial_tempo, stage_musicxml_initial_tempo
+from ._musicxml_repeat import MusicXmlRepeatPreview, preview_musicxml_repeat, stage_musicxml_repeat
+from ._musicxml_repeat_package import MusicXmlOstfpRepeatPreview, preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat
+
+__all__ += ["MusicXmlTempoError", "MusicXmlInitialTempoPreview", "preview_musicxml_initial_tempo", "stage_musicxml_initial_tempo"]
+__all__ += ["MusicXmlRepeatPreview", "preview_musicxml_repeat", "stage_musicxml_repeat"]
+__all__ += ["MusicXmlOstfpRepeatPreview", "preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"]
+
+from ._edition_ostfp_validation import EditionOstfpValidationReport, validate_edition_ostfp
+
+__all__ += ["EditionOstfpValidationReport", "validate_edition_ostfp"]

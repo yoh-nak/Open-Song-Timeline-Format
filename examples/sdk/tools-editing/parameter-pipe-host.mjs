@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { closeSync, existsSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import {
+import { sdkModule } from "./reference-sdk.mjs";
+
+const {
   checkDraftToolParameterProposal, parseDraftToolParameterCatalog, parseDraftToolProposalRequest, SdkError,
-} from "../../../sdk/typescript/dist/index.js";
+} = await import(sdkModule("index.js"));
 
 const maxFrameBytes = 128 * 1024;
 const { values: options } = parseArgs({ options: {

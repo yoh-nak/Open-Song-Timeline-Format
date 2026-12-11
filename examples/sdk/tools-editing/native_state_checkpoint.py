@@ -9,10 +9,10 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
+from preflight_editing_profile import sdk
 from ostf_sdk import (
-    ArtifactIdentity, ByteSequence, SqliteEfficientCheckpointStorage, replace_ostfp_plugin_state,
+    ArtifactIdentity, ByteSequence, replace_ostfp_plugin_state,
 )
 from native_plugin_state_package import LIMITS, fixture_binding
 
@@ -25,7 +25,7 @@ def require(condition, message):
 
 
 def _store(database):
-    return SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)
+    return sdk.SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)
 
 
 def _undo_key(operation):

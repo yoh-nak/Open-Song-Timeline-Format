@@ -7,7 +7,7 @@ from . import ByteSequence, SdkError
 
 def inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]:
     """Return a host inventory without downloading or rewriting project content."""
-    manifest = parse_json(project.read_member("manifest.json").copy_bytes(), require_number_round_trip=True)
+    manifest = parse_json(project.read_member("manifest.json").copy_bytes())
     assets = {asset["id"]: asset for asset in manifest["assets"]}
     bindings = []
     for binding in manifest["bindings"]:
@@ -47,7 +47,7 @@ def inspect_supplied_ostfp_external_asset(
     project: OstfpInspection, asset_id: str, source: bytes | bytearray, max_byte_length: int,
 ) -> dict[str, object]:
     """Check bytes supplied by a host after authorization, without fetching the URI."""
-    manifest = parse_json(project.read_member("manifest.json").copy_bytes(), require_number_round_trip=True)
+    manifest = parse_json(project.read_member("manifest.json").copy_bytes())
     declaration = next((asset for asset in manifest.get("externalAssets", []) if asset["id"] == asset_id), None)
     if declaration is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.")

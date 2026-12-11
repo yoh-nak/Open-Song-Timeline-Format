@@ -132,7 +132,7 @@ CoreLyricWindow
 
 **Usado por** [readCoreLyricWindow](score.md#readcorelyricwindow)
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1803)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1804)
 
 ## CoreSubtitleEditPreview
 
@@ -210,7 +210,7 @@ CoreTakeGroupDiagnostic
 
 **Usado por** [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) · [validateCoreTakeGroups](score.md#validatecoretakegroups)
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1324)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1325)
 
 ## CoreTitleEditPreview
 
@@ -271,7 +271,7 @@ CoreVisitNote
 
 **Usado por** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1706) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1707) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowAlignment
 
@@ -302,7 +302,7 @@ CoreWindowAlignment
 | `noteIds: readonly string[]` | — |
 | `voiceId?: string` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1795)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1796)
 
 ## CoreWindowMidiEvent
 
@@ -326,7 +326,7 @@ type CoreWindowMidiEvent = { readonly id: string; readonly clipOffsetTick: numbe
 
 **Usado por** [readCoreMidiEventWindow](score.md#readcoremidieventwindow)
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1924)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1925)
 
 ## CoreWindowNote
 
@@ -358,7 +358,7 @@ CoreWindowNote
 
 **Usado por** [readCoreNoteWindow](score.md#readcorenotewindow)
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1607) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1608) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window)
 
 ## CoreWindowPhoneme
 
@@ -397,7 +397,7 @@ CoreWindowPhoneme
 
 **Usado por** [readCorePhonemeWindow](score.md#readcorephonemewindow)
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1852)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1853)
 
 ## DraftTimeCoordinate
 
@@ -444,7 +444,7 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 
 **Devuelve** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4008)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4101)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -466,7 +466,7 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **Devuelve** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4048)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4141)
 
 ## inspectCore
 
@@ -510,7 +510,7 @@ inspectCoreMigrationSource(source: Uint8Array, maxByteLength: number): Promise<R
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L617) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L539)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L618) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L595)
 
 ## inspectNativeCoreCandidate
 
@@ -554,7 +554,7 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **Devuelve** `CoreInspection<"6.0.0-draft.1">`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3965)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4058)
 
 ## inspectSuppliedCoreResource
 
@@ -694,7 +694,7 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 
 **Devuelve** `CoreLyricWindow`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1810) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1811) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
 
 ## readCoreMidiEventWindow
 
@@ -720,7 +720,7 @@ readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, sta
 
 **Devuelve** `CoreWindowMidiEvent[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1940) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/preview-pitch-bend.mjs#L23)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1941) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/preview-pitch-bend.mjs#L23)
 
 ## readCoreNoteWindow
 
@@ -746,7 +746,7 @@ readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number, maxIn
 
 **Devuelve** `CoreWindowNote[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1620) · [Contrato de la operación](../../API_REFERENCE.md#read-a-core-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1621) · [Contrato de la operación](../../API_REFERENCE.md#read-a-core-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
 ## readCorePhonemeWindow
 
@@ -772,7 +772,7 @@ readCorePhonemeWindow(source: Uint8Array, voiceId: string, clipId: string, start
 
 **Devuelve** `CoreWindowPhoneme[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1866) · [Contrato de la operación](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1867) · [Contrato de la operación](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 
@@ -798,7 +798,7 @@ readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, e
 
 **Devuelve** `CoreVisitNote[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1714) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1715) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L40)
 
 ## removeCoreSubtitle
 
@@ -930,7 +930,7 @@ validateCandidateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxCh
 
 **Devuelve** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1401) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L129)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1402) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L164)
 
 ## validateCoreInterchange
 
@@ -952,7 +952,7 @@ validateCoreInterchange(source: Uint8Array, maxByteLength: number): Readonly<{ c
 
 **Devuelve** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#interchange元資料の参照) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L988)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#interchange元資料の参照) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1046)
 
 ## validateCoreResourceStructure
 
@@ -974,7 +974,7 @@ validateCoreResourceStructure(source: Uint8Array, maxByteLength: number): Readon
 
 **Devuelve** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L230) · [Contrato de la operación](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L887)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L230) · [Contrato de la operación](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L945)
 
 ## validateCoreSongReferences
 
@@ -996,7 +996,7 @@ validateCoreSongReferences(source: Uint8Array, maxByteLength: number): Readonly<
 
 **Devuelve** `Readonly<{ scope: "core-song-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L47) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.mjs#L16)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L47) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp.mjs#L17)
 
 ## validateCoreSpecialTrackReferences
 
@@ -1018,7 +1018,7 @@ validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): R
 
 **Devuelve** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2191)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2284)
 
 ## validateCoreTakeGroups
 
@@ -1040,7 +1040,7 @@ validateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxChecks: num
 
 **Devuelve** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1395) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1396) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validateCoreVocalReferences
 
@@ -1062,7 +1062,7 @@ validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly
 
 **Devuelve** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2169)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2262)
 
 ## validateNativeOstfpHistory
 
@@ -1084,4 +1084,4 @@ validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteS
 
 **Devuelve** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4099)
+[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4192)

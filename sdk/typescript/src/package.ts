@@ -17,10 +17,11 @@ import { auditClipChoiceDependencies, auditTakeIntervals, coreTakeMigrationBlock
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
 import { measureStoredOstfp, readZip, writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
-import { writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch,
+import { copyDraftClipVelocityEdits, copyDraftVelocityChanges, writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch,
   type DraftClipVelocityEdit, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { writeDraftCoreNoteSplits } from "./tool-note-split.js";
+import { copyDraftToolProposal } from "./tool-negotiation.js";
 import { materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGenerationRequest } from "./music-generation.js";
 import { materializeMelodyCandidate, type MelodyCandidate, type MelodyGenerationRequest } from "./melody-generation.js";
 import { materializePhraseCandidate, type PhraseCandidate, type PhraseGenerationRequest } from "./phrase-generation.js";
@@ -391,28 +392,10 @@ export interface OstfpVisitPlaybackInspection {
 }
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
-  /** Read a bound fit Region's exact source frame at an in-range Source Tick. */
-  inspectFitAudioRegionFrame(regionId: string, sourceTick: number, maxChecks: number): OstfpFitAudioRegionFrame;
-  /** Map output frames from the start of an ordered finite Plan to exact original Source Ticks. */
-  inspectPlanSourceTicks(planId: string, outputFrames: readonly number[], sampleRateHz: number, maxChecks: number):
-    readonly OstfpPlanSourceTick[];
-  /** Map ordered integer or rational Source Ticks with one bound Region lookup. */
-  inspectFitAudioRegionFrames(regionId: string,
-    sourceTicks: readonly (number | readonly [number, number] | OstfpPlanSourceTick["sourceTick"])[],
-    maxChecks: number): readonly OstfpFitAudioRegionFrame["sourceFrame"][];
-  /** Map Source Ticks to the native crop, with null for positions without a source frame. */
-  inspectNativeAudioRegionFrames(regionId: string,
-    sourceTicks: readonly (number | readonly [number, number] | OstfpPlanSourceTick["sourceTick"])[],
-    maxChecks: number): readonly (OstfpPlanSourceTick["sourceTick"] | null)[];
-  inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement;
-  inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[];
   inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number;
     route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null;
   inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
   inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[];
-  inspectProductionSidechain(connectionId: string): OstfpProductionSidechain;
-  inspectProductionSidechains(deviceId: string): readonly OstfpProductionSidechain[];
-  inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus;
   inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[];
   inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection;
   inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection;
@@ -438,6 +421,28 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   readonly unresolvedExternalAssetIds: readonly string[];
   readMember(path: string): ByteSequence;
   resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence;
+}
+
+/** Package reader result with source-frame calculations and detector-route inspection. */
+export interface OpenedOstfp<Version extends CoreReadVersion = "5.4.0"> extends OstfpInspection<Version> {
+  /** Read a bound fit Region's exact source frame at an in-range Source Tick. */
+  inspectFitAudioRegionFrame(regionId: string, sourceTick: number, maxChecks: number): OstfpFitAudioRegionFrame;
+  /** Map output frames from the start of an ordered finite Plan to exact original Source Ticks. */
+  inspectPlanSourceTicks(planId: string, outputFrames: readonly number[], sampleRateHz: number, maxChecks: number):
+    readonly OstfpPlanSourceTick[];
+  /** Map ordered integer or rational Source Ticks with one bound Region lookup. */
+  inspectFitAudioRegionFrames(regionId: string,
+    sourceTicks: readonly (number | readonly [number, number] | OstfpPlanSourceTick["sourceTick"])[],
+    maxChecks: number): readonly OstfpFitAudioRegionFrame["sourceFrame"][];
+  /** Map Source Ticks to the native crop, with null for positions without a source frame. */
+  inspectNativeAudioRegionFrames(regionId: string,
+    sourceTicks: readonly (number | readonly [number, number] | OstfpPlanSourceTick["sourceTick"])[],
+    maxChecks: number): readonly (OstfpPlanSourceTick["sourceTick"] | null)[];
+  inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement;
+  inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[];
+  inspectProductionSidechain(connectionId: string): OstfpProductionSidechain;
+  inspectProductionSidechains(deviceId: string): readonly OstfpProductionSidechain[];
+  inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus;
 }
 
 /** A sidechain input observed on one loaded device by a host adapter. */
@@ -480,8 +485,8 @@ export interface OstfpProductionDeviceSlot {
   readonly stateBytes: ByteSequence | null;
 }
 
-function invalid(message: string): never {
-  throw new SdkError("SDK.INVALID_MANIFEST", message);
+function invalid(message: string, pointer?: string): never {
+  throw new SdkError("SDK.INVALID_MANIFEST", message, pointer);
 }
 
 function record(value: unknown): RecordValue {
@@ -632,7 +637,8 @@ function indexResources(kind: string, values: unknown, deferReproducibilityGraph
 
 export function inspectResourceDependencies(index: Map<string, RecordValue>,
   code: "SDK.INVALID_MANIFEST" | "SDK.INVALID_STRUCTURE" = "SDK.INVALID_MANIFEST", subject = "resource",
-  reportCycle: (error: SdkError) => boolean = error => { throw error; }): void {
+  reportCycle: (error: SdkError) => boolean = error => { throw error; },
+  cyclePointer?: (id: string) => string): void {
   const dependants = new Map<string, string[]>();
   const remaining = new Map<string, number>();
   const ready: string[] = [];
@@ -702,7 +708,8 @@ export function inspectResourceDependencies(index: Map<string, RecordValue>,
     if (component.length === 1 && !(index.get(root)!.dependencies as string[]).includes(root)) continue;
     const witness = component.slice(0, 16).map(id => JSON.stringify(id.slice(0, 80))).join(", ");
     const suffix = component.length > 16 ? " (additional members omitted)" : "";
-    if (!reportCycle(new SdkError(code, `Cyclic Reproducibility ${subject} dependencies: ${witness}${suffix}.`))) return;
+    if (!reportCycle(new SdkError(code, `Cyclic Reproducibility ${subject} dependencies: ${witness}${suffix}.`,
+      cyclePointer?.(root)))) return;
   }
 }
 
@@ -3027,7 +3034,7 @@ function audioRegionSourceStatus(
 
 
 /** Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without writing to disk. */
-export async function inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection> {
+export async function inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OpenedOstfp> {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
   const members = await readZip(original, limits);
   return inspectOstfpMembers(original, members, "5.4.0");
@@ -3290,6 +3297,15 @@ export async function inspectEditionOstfp(source: Uint8Array, limits: OstfpLimit
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", { generalEditionReader: true });
 }
 
+/** Internal reader that supplies Score and companion locations to the bounded validator. */
+export async function inspectEditionOstfpForValidation(
+  source: Uint8Array, limits: OstfpLimits, reportMember: (path: string | null, reproducibility?: ByteSequence) => void,
+) {
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0",
+    { generalEditionReader: true, reportMember });
+}
+
 /** Internal opt-in reader for the freeze draft. Other readers keep their published shape checks. */
 export async function openDraftTrackFreezeArchive(source: Uint8Array, limits: OstfpLimits) {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
@@ -3496,7 +3512,9 @@ async function editDraftMetadataAndReissueEvidence(
   const inspect = candidate ? inspectNativeOstfpCandidate : inspectNativeOstfpDraft;
   const project = await inspect(source, limits);
   const originalManifest = project.readMember("manifest.json");
-  const manifest = record(parseJson(originalManifest.copyBytes(), "round-trip"));
+  // Scoped edits preserve untouched tokens. The package reader has already
+  // checked round-trip precision when an embedded evidence subject needs it.
+  const manifest = record(parseJson(originalManifest.copyBytes()));
   const scoreEdit = edit.target === "score-title" || edit.target === "score-subtitle";
   const scoreBytes = scoreEdit ? project.score.original.copyBytes() : undefined;
   const previousSubtitle = edit.target === "score-subtitle" ? record(record(parseJson(scoreBytes!)).song).subtitle ?? null : null;
@@ -3645,22 +3663,30 @@ function checkEditionCompanion(role: string, doc: RecordValue, scoreHash: string
   const activeId = identifier(doc.activeContextId);
   const contexts = records(doc.contexts);
   const ids = contexts.map(row => identifier(row.id));
-  const context = contexts.find(row => row.id === activeId);
-  if (new Set(ids).size !== ids.length || !context || context.scoreSha256 !== scoreHash ||
-      (doc.productionSha256 !== undefined && context.productionSha256 !== doc.productionSha256)) invalid("Invalid active Generation context or pin.");
+  const index = ids.indexOf(activeId);
+  const pinError = "Invalid active Generation context or pin.";
+  if (new Set(ids).size !== ids.length) invalid(pinError, "/contexts");
+  if (index < 0) invalid(pinError, "/activeContextId");
+  const context = contexts[index]!;
+  const pointer = `/contexts/${index}`;
+  if (context.scoreSha256 !== scoreHash) invalid(pinError, `${pointer}/scoreSha256`);
+  if (doc.productionSha256 !== undefined && context.productionSha256 !== doc.productionSha256) {
+    invalid(pinError, `${pointer}/productionSha256`);
+  }
   const resourceId = identifier(context.projectResourceId);
   const resource = records(doc.resources).find(row => row.id === resourceId);
   if (resource?.kind !== "snapshot-project" || resource.mediaType !== "application/vnd.ostf-project+zip") {
-    invalid("Active Generation context requires a snapshot project resource.");
+    invalid("Active Generation context requires a snapshot project resource.", `${pointer}/projectResourceId`);
   }
 }
 
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
-  { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false, draftTrackFreezes = false }:
+  { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false, draftTrackFreezes = false,
+    reportMember }:
     { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean;
-      draftTrackFreezes?: boolean } = {},
-): Promise<OstfpInspection<Version>> {
+      draftTrackFreezes?: boolean; reportMember?: (path: string | null, reproducibility?: ByteSequence) => void } = {},
+): Promise<OpenedOstfp<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
   const scoreVersion = typeof expectedVersion === "function" ? expectedVersion(manifest) : expectedVersion;
@@ -3695,6 +3721,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   }
 
   const scoreMember = await addMember(scoreDescriptor);
+  reportMember?.(scoreMember.path);
   const scoreRoot = record(parseJson(scoreMember.data.copyBytes()));
   const score = inspectCoreVersion(scoreMember.data, scoreRoot, scoreVersion);
   if (candidate) {
@@ -3706,6 +3733,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const registries = new Map<string, { kind: string; resources: Map<string, RecordValue> }>([
     [scoreMember.path, { kind: "coreResource", resources: indexResources("coreResource", scoreRoot.resources) }],
   ]);
+  reportMember?.(null);
   const assets = new Map<string, { data: ByteSequence; descriptor: RecordValue }>();
   const opaque: string[] = [];
   const requiredOpaque: string[] = [];
@@ -3792,7 +3820,14 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     seenRoles.set(role, sha256);
     const doc = record(parseJson(data.copyBytes()));
     if (doc.profile !== family) invalid("Companion profile disagrees with Manifest.");
-    if (full) checkEditionCompanion(role, doc, scoreMember.sha256);
+    if (full) {
+      try {
+        checkEditionCompanion(role, doc, scoreMember.sha256);
+      } catch (error) {
+        if (error instanceof SdkError) reportMember?.(path);
+        throw error;
+      }
+    }
     if (native && !full) {
       validateDraftCompanionShape(role, doc, scoreRoot, candidate && draftTrackFreezes);
       if (companionNeedsScoreReview(role, doc, true, true, candidate)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
@@ -3824,7 +3859,14 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       const values = role === "productionSession"
         ? (doc.assets === undefined ? [] : doc.assets)
         : doc.resources;
-      registries.set(path, { kind: resourceKind, resources: indexResources(resourceKind, values, deferReproducibilityGraph) });
+      try {
+        registries.set(path, { kind: resourceKind, resources: indexResources(resourceKind, values, deferReproducibilityGraph) });
+      } catch (error) {
+        if (full && resourceKind === "reproducibilityResource" && error instanceof SdkError) {
+          reportMember?.(path, data);
+        }
+        throw error;
+      }
     }
   }
   if (productionPins.some((pin) => typeof pin !== "string" || pin !== seenRoles.get("productionSession"))) {
@@ -5660,17 +5702,25 @@ export function removeOstfpScoreSubtitle(
 const removeScoreSubtitle: typeof replaceCoreTitle =
   (score, identity, _value, maxBytes) => removeCoreSubtitle(score, identity, maxBytes);
 
+function copyOstfpEditLimits({ maxArchiveBytes, maxMembers, maxExpandedBytes }: OstfpLimits): OstfpLimits {
+  return { maxArchiveBytes, maxMembers, maxExpandedBytes };
+}
+
 /** Write direct Score Note velocity changes with optional routing-only Production. */
 export async function writeOstfpNoteVelocities(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[],
   changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const bounds = copyOstfpEditLimits(limits);
+  const { trackId, clipId } = target;
+  const selection = [...selectedNoteIds];
+  const proposal = copyDraftVelocityChanges(changes);
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
-  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+  const output = await replaceOstfpScoreString(source, expected, "", bounds, true,
     async (score, _identity, _value, maxBytes) =>
-      writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, "velocity", inspect);
-  await inspect(output.copyBytes(), limits);
+      writeDraftCoreNoteVelocities(score, maxBytes, { trackId, clipId }, selection, proposal).output, "velocity", inspect);
+  await inspect(output.copyBytes(), bounds);
   return output;
 }
 
@@ -5679,11 +5729,13 @@ export async function writeOstfpVelocityBatch(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, edits: readonly DraftClipVelocityEdit[],
   options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const bounds = copyOstfpEditLimits(limits);
+  const proposal = copyDraftClipVelocityEdits(edits);
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
-  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+  const output = await replaceOstfpScoreString(source, expected, "", bounds, true,
     async (score, identity, _value, maxBytes) =>
-      (await writeDraftCoreVelocityBatch(score, identity, maxBytes, edits)).output, "velocity", inspect);
-  await inspect(output.copyBytes(), limits);
+      (await writeDraftCoreVelocityBatch(score, identity, maxBytes, proposal)).output, "velocity", inspect);
+  await inspect(output.copyBytes(), bounds);
   return output;
 }
 
@@ -5693,12 +5745,15 @@ export async function writeOstfpCompOutputVelocities(
   groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[],
   options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const bounds = copyOstfpEditLimits(limits);
+  const selection = [...selectedNoteIds];
+  const proposal = copyDraftVelocityChanges(changes);
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
-  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+  const output = await replaceOstfpScoreString(source, expected, "", bounds, true,
     async (score, identity, _value, maxBytes) =>
-      (await writeDraftCoreCompOutputVelocities(score, identity, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)).output,
+      (await writeDraftCoreCompOutputVelocities(score, identity, maxBytes, maxChecks, groupId, compId, selection, proposal)).output,
     "velocity", inspect);
-  await inspect(output.copyBytes(), limits);
+  await inspect(output.copyBytes(), bounds);
   return output;
 }
 
@@ -5707,11 +5762,13 @@ export async function writeOstfpScaleAdditions(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   startTick: number, endTick: number, proposal: Uint8Array, options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const bounds = copyOstfpEditLimits(limits);
+  const request = copyDraftToolProposal(proposal);
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
-  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+  const output = await replaceOstfpScoreString(source, expected, "", bounds, true,
     async (score, identity, _value, maxBytes) =>
-      (await writeDraftCoreScaleAdditions(score, identity, maxBytes, startTick, endTick, proposal)).output, "scale", inspect);
-  await inspect(output.copyBytes(), limits);
+      (await writeDraftCoreScaleAdditions(score, identity, maxBytes, startTick, endTick, request)).output, "scale", inspect);
+  await inspect(output.copyBytes(), bounds);
   return output;
 }
 
@@ -5760,12 +5817,16 @@ export async function writeOstfpNoteSplits(
   selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[],
   options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const bounds = copyOstfpEditLimits(limits);
+  const selection = [...selectedIds];
+  const request = copyDraftToolProposal(proposal);
+  const additions = [...newNoteIds];
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
-  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+  const output = await replaceOstfpScoreString(source, expected, "", bounds, true,
     async (score, identity, _value, maxBytes) =>
-      (await writeDraftCoreNoteSplits(score, identity, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)).output,
+      (await writeDraftCoreNoteSplits(score, identity, maxBytes, trackId, clipId, selection, request, additions)).output,
     "split", inspect);
-  await inspect(output.copyBytes(), limits);
+  await inspect(output.copyBytes(), bounds);
   return output;
 }
 

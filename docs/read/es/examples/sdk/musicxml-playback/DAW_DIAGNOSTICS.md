@@ -84,3 +84,21 @@ Use esta opción cuando la prueba deba verificar el conflicto de guardado, la op
 | `tempo.musicxml` | MusicXML original utilizado para la aprobación |
 
 Los archivos que faltan se indican juntos. El directorio de salida se conserva para su revisión. El modo predeterminado verifica la evidencia si se proporciona. También acepta una captura que incluya solo los archivos OSTFP y WAV requeridos y los metadatos de captura.
+
+<a id="replay-capture-report"></a>
+
+<a id="replay-a-retained-capture-report"></a>
+## Volver a verificar un informe de captura guardado
+
+Guarde la salida JSON de la verificación o de la ejecución del adaptador junto con los archivos capturados. Al volver a verificar, se repiten las comprobaciones de JavaScript, del historial de guardado y de las aprobaciones de temporización registradas en el informe. Puede indicar explícitamente la nueva ubicación del historial o del archivo de aprobaciones.
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture \
+  --verify-evidence daw-report.json --diagnostics-json
+```
+
+El verificador compara las identidades de los archivos OSTFP y WAV y comprueba los hashes registrados de los metadatos, el historial de guardado, el archivo de aprobaciones y el MusicXML, cuando están disponibles. Si un archivo ha cambiado, emite `capture-report-mismatch` con su ubicación y, para una pista de audio, la etapa y el canal. También se pueden verificar los informes anteriores usando las identidades y las comprobaciones que registraron.
+
+Al comprobar el estado guardado de Manifest, Core y Production, el verificador compara los valores numéricos exactos y conserva los tipos JSON. Acepta representaciones decimales equivalentes e informa de un cambio de booleano a número como una discrepancia del estado del archivo.
+
+Uso `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` para registrar el SHA-256 del ejecutable del DAW y del registro de transacciones facilitados. Use `--source-commit COMMIT` con un SHA completo de Git para registrar la revisión de origen y la identidad del verificador. Ambas opciones funcionan con `verify` y `run-adapter`. Al volver a verificar el informe, repita las opciones utilizadas al crearlo. El operador indica la relación entre los archivos y la captura.

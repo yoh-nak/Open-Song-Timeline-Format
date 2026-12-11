@@ -203,6 +203,26 @@ cmake --build build/ostf-cpp
 ./build/ostf-cpp/inspect_ostfp_read_only PROJECT.ostfp
 ```
 
+<a id="use-the-installed-c-reader"></a>
+### インストールしたC++リーダーを使う
+
+C++のビルドを指定した場所にインストールします。別のCMakeプロジェクトでCMAKE_PREFIX_PATHにその場所を指定し、取り込んだパッケージ読み取りターゲットをリンクします。リンク時にはzlibが必要で、Windows以外ではOpenSSL 3 Cryptoも必要です。jsonconsは読み取りライブラリーのビルド時に使います。
+
+```sh
+cmake --install artifacts/cpp-host --config Release --prefix artifacts/cpp-install
+```
+
+```cmake
+find_package(ostf_cpp CONFIG REQUIRED COMPONENTS package)
+target_link_libraries(my_app PRIVATE ostf::package)
+```
+
+ZIP検査だけを使うなら、zipコンポーネントとostf::zipを選びます。zlibやOpenSSLは不要です。ZIP検査だけをインストールするには、OSTF_CPP_BUILD_PACKAGE_READERとOSTF_CPP_BUILD_READ_ONLY_EXAMPLEを両方OFFにします。
+
+インストールしたライブラリーで既存サンプルを動かすには、sdk/cpp/tests/cmake_consumerをOSTF_CPP_CONSUMER_USE_INSTALLED=ONと同じインストール先で構成します。ostf_cpp_consumerにexamples/6.0/a-path-into-the-chorus.ostfp、2.0.0、6.0.0、曲名「A path into the chorus」を渡します。
+
+渡す `sdk/rust/tests/fixtures/functional-groups.ostf` を同じ実行ファイルの任意の第5引数に渡します。44.1 kHzでは1 tickが正確に441/10サンプルフレームに相当し、渡した素材のバイト列を変更すると保存済みのSHA-256と一致しないことを確認します。
+
 <a id="finite-performance-plans"></a>
 ### 完成実績計画
 

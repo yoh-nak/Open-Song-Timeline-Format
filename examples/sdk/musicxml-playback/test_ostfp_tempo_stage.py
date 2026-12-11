@@ -5,7 +5,7 @@ from io import BytesIO
 import json
 import unittest
 from wave import open as open_wave
-from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from ostf_sdk import OstfpLimits, SdkError, open_project, read_core_note_window
 
@@ -29,7 +29,7 @@ def encode(value):
 
 
 def fixture(*, production=True, matching=False, modify_production=None, modify_score=None, modify_manifest=None,
-            audio_bytes=None, extra_members=()):
+            audio_bytes=None, extra_members=(), compression=ZIP_DEFLATED):
     if audio_bytes is None:
         output = BytesIO()
         with open_wave(output, "wb") as audio:
@@ -74,15 +74,20 @@ def fixture(*, production=True, matching=False, modify_production=None, modify_s
     if modify_manifest is not None:
         modify_manifest(manifest)
     buffer = BytesIO()
-    with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
-        archive.writestr("mimetype", MIME, compress_type=ZIP_STORED)
-        archive.writestr("manifest.json", encode(manifest))
-        archive.writestr(SCORE_PATH, score_bytes)
+    with ZipFile(buffer, "w") as archive:
+        def write(path, content, method=compression):
+            member = ZipInfo(path)
+            member.create_system = 0
+            archive.writestr(member, content, compress_type=method)
+
+        write("mimetype", MIME, ZIP_STORED)
+        write("manifest.json", encode(manifest))
+        write(SCORE_PATH, score_bytes)
         if companion is not None:
-            archive.writestr(PRODUCTION_PATH, companion)
-        archive.writestr(ASSET_PATH, audio_bytes)
+            write(PRODUCTION_PATH, companion)
+        write(ASSET_PATH, audio_bytes)
         for name, content in extra_members:
-            archive.writestr(name, content)
+            write(name, content)
     return buffer.getvalue(), score_bytes, audio_bytes
 
 

@@ -9,7 +9,8 @@ from effect_chain_insert import EFFECT_INSERT_OPERATION, EFFECT_INSERT_TARGET
 from effect_chain_reorder import EFFECT_REORDER_OPERATION, EFFECT_REORDER_TARGET
 from parameter_reply_schema import (
     effect_chain_output_schema, effect_chain_preview_output_schema, effect_chain_transaction_output_schema,
-    effect_insert_output_schemas, effect_insert_transaction_output_schema,
+    effect_insert_output_schemas, effect_insert_transaction_output_schema, effect_removal_preview_output_schema,
+    effect_removal_transaction_output_schema,
     global_batch_preview_output_schema,
     global_batch_transaction_output_schema,
     global_inventory_output_schema, parameter_output_schemas,
@@ -49,6 +50,10 @@ EFFECT_INSERT_PREVIEW_METHOD = "preview-effect-insert"
 EFFECT_INSERT_APPLY_METHOD = "apply-effect-insert"
 EFFECT_INSERT_UNDO_METHOD = "undo-effect-insert"
 EFFECT_INSERT_RECEIPT_METHOD = "read-effect-insert-receipt"
+EFFECT_REMOVAL_PREVIEW_METHOD = "preview-effect-remove"
+EFFECT_REMOVAL_APPLY_METHOD = "apply-effect-remove"
+EFFECT_REMOVAL_UNDO_METHOD = "undo-effect-remove"
+EFFECT_REMOVAL_RECEIPT_METHOD = "read-effect-remove-receipt"
 GLOBAL_BATCH_PREVIEW_METHOD = "preview-global-mix-batch"
 GLOBAL_BATCH_APPLY_METHOD = "apply-global-mix-batch"
 GLOBAL_BATCH_UNDO_METHOD = "undo-global-mix-batch"
@@ -77,15 +82,21 @@ EFFECT_INSERT_TRANSACTION_FIELDS = {
     EFFECT_INSERT_UNDO_METHOD: {"projectRevision", "requestId"},
     EFFECT_INSERT_RECEIPT_METHOD: {"requestId"},
 }
+EFFECT_REMOVAL_TRANSACTION_FIELDS = {
+    EFFECT_REMOVAL_APPLY_METHOD: {"proposal", "requestId"},
+    EFFECT_REMOVAL_UNDO_METHOD: {"projectRevision", "requestId"},
+    EFFECT_REMOVAL_RECEIPT_METHOD: {"requestId"},
+}
 REQUIRED_REVISION_METHODS = {
     GLOBAL_BATCH_UNDO_METHOD, EFFECT_CHAIN_METHOD, EFFECT_CHAIN_UNDO_METHOD, EFFECT_INSERT_CANDIDATES_METHOD,
-    EFFECT_INSERT_UNDO_METHOD,
+    EFFECT_INSERT_UNDO_METHOD, EFFECT_REMOVAL_UNDO_METHOD,
 }
 REVISION_SCHEMA = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
 
 
 def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, global_mix_transactions=False,
-                            effect_transactions=False, effect_insert_preview=False, effect_insert_transactions=False):
+                            effect_transactions=False, effect_insert_preview=False, effect_insert_transactions=False,
+                            effect_removal_preview=False, effect_removal_transactions=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
     operations = [{"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []}]
@@ -98,6 +109,14 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, gl
         output_schemas[EFFECT_CHAIN_METHOD] = effect_chain_output_schema()
         output_schemas[EFFECT_CHAIN_PREVIEW_METHOD] = effect_chain_preview_output_schema()
         output_schemas[GLOBAL_BATCH_PREVIEW_METHOD] = global_batch_preview_output_schema()
+        if effect_removal_preview:
+            fields_by_method[EFFECT_REMOVAL_PREVIEW_METHOD] = {"proposal"}
+            output_schemas[EFFECT_REMOVAL_PREVIEW_METHOD] = effect_removal_preview_output_schema()
+            if effect_removal_transactions:
+                fields_by_method.update(EFFECT_REMOVAL_TRANSACTION_FIELDS)
+                output_schemas.update((method, effect_removal_transaction_output_schema())
+                                      for method in EFFECT_REMOVAL_TRANSACTION_FIELDS)
+                operations.append({"operation": "remove-effect", "target": "effect-chain", "requiredHostFeatures": []})
         if effect_insert_preview:
             fields_by_method.update(EFFECT_INSERT_FIELDS)
             output_schemas.update(zip(EFFECT_INSERT_FIELDS, effect_insert_output_schemas(), strict=True))
@@ -141,6 +160,7 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, gl
                 "apply-change", "undo-change", "render-timed", GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_UNDO_METHOD,
                 EFFECT_CHAIN_APPLY_METHOD, EFFECT_CHAIN_UNDO_METHOD,
                 EFFECT_INSERT_APPLY_METHOD, EFFECT_INSERT_UNDO_METHOD,
+                EFFECT_REMOVAL_APPLY_METHOD, EFFECT_REMOVAL_UNDO_METHOD,
             },
             "inputSchema": schema,
         }
@@ -173,7 +193,8 @@ def decode_parameter_json(frame):
 
 
 def _decode(frame, *, timed_discovery, global_inventory, global_mix_transactions, effect_transactions,
-            effect_insert_preview, effect_insert_transactions):
+            effect_insert_preview, effect_insert_transactions, effect_removal_preview=False,
+            effect_removal_transactions=False):
     request = decode_parameter_json(frame)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
@@ -182,6 +203,10 @@ def _decode(frame, *, timed_discovery, global_inventory, global_mix_transactions
         fields = TIMED_FIELDS.get(request["method"])
     if fields is None and global_inventory:
         fields = GLOBAL_FIELDS.get(request["method"])
+        if fields is None and effect_removal_preview and request["method"] == EFFECT_REMOVAL_PREVIEW_METHOD:
+            fields = {"proposal"}
+        if fields is None and effect_removal_preview and effect_removal_transactions:
+            fields = EFFECT_REMOVAL_TRANSACTION_FIELDS.get(request["method"])
         if fields is None and global_mix_transactions:
             fields = GLOBAL_TRANSACTION_FIELDS.get(request["method"])
         if fields is None and effect_transactions:
@@ -230,6 +255,16 @@ def _dispatch(client, request, before_write, **capabilities):
         return client.list_effect_insert_candidates(request["trackId"], request["projectRevision"])
     if method == EFFECT_INSERT_PREVIEW_METHOD:
         return client.preview_effect_insertion(request["proposal"].encode("utf-8"))
+    if method == EFFECT_REMOVAL_PREVIEW_METHOD:
+        return client.preview_effect_removal(request["proposal"].encode("utf-8"))
+    if method == EFFECT_REMOVAL_APPLY_METHOD:
+        return client.apply_effect_removal(request["proposal"].encode("utf-8"), request_id=request["requestId"],
+                                           before_write=before_write)
+    if method == EFFECT_REMOVAL_UNDO_METHOD:
+        return client.undo_effect_removal(request["projectRevision"], request_id=request["requestId"],
+                                          before_write=before_write)
+    if method == EFFECT_REMOVAL_RECEIPT_METHOD:
+        return client.read_effect_removal_receipt(request["requestId"])
     if method == EFFECT_INSERT_APPLY_METHOD:
         return client.apply_effect_insertion(request["proposal"].encode("utf-8"), request_id=request["requestId"],
                                              before_write=before_write)
@@ -299,6 +334,8 @@ def dispatch_parameter_frame(client, frame, before_write=None):
         "effect_transactions": getattr(client, "supports_effect_reorder", False),
         "effect_insert_preview": getattr(client, "supports_effect_insert_preview", False),
         "effect_insert_transactions": getattr(client, "supports_effect_insert_transactions", False),
+        "effect_removal_preview": getattr(client, "supports_effect_removal_preview", False),
+        "effect_removal_transactions": getattr(client, "supports_effect_removal_transactions", False),
     }
     try:
         request = _decode(frame, **capabilities)
@@ -319,16 +356,31 @@ def encode_parameter_reply(result):
     return encoded if len(encoded) < MAX_FRAME_BYTES else '{"status":"response-too-large"}'
 
 
+class _PipeDisconnected(Exception):
+    pass
+
+
 def serve_parameter_pipe(client, requests, replies, *, connection_open=None):
     """Serve a grant-bound client on blocking, buffered binary streams."""
+    def require_connection():
+        if connection_open is not None and not connection_open():
+            raise _PipeDisconnected
+
+    before_write = require_connection if connection_open is not None else None
     try:
-        while frame := requests.readline(MAX_FRAME_BYTES + 1):
-            result = dispatch_parameter_frame(client, frame)
-            if connection_open is not None and not connection_open():
+        while True:
+            require_connection()
+            frame = requests.readline(MAX_FRAME_BYTES + 1)
+            if not frame:
                 return
+            require_connection()
+            result = dispatch_parameter_frame(client, frame, before_write)
+            require_connection()
             replies.write(encode_parameter_reply(result).encode("ascii") + b"\n")
             replies.flush()
             if result.get("status") == "invalid-frame":
                 return
+    except _PipeDisconnected:
+        return
     finally:
         client.close()

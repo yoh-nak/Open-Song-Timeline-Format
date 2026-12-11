@@ -51,8 +51,8 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 129 |
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
-| [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 93 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 158 |
+| [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 106 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 160 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 52 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -68,9 +68,12 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | API | 使う場面 / When to use | 得られるもの / Outcome |
 |---|---|---|
 | [collapse_to_lite](migrate.md#collapse_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [ConversionResult](migrate.md#conversionresult) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
 | [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | パッケージの譜面をLiteで渡せるか調べたい | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | OSTFPからLiteへの変換で残せない要素を確認したい | 変換結果と元アーカイブの識別を受け取り、拒否時はManifestと内部スコアの指摘を区別できる。 |
 | [expand_lite](migrate.md#expand_lite) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
 | [LiteCollapseError](migrate.md#litecollapseerror) | Liteに変換できなかった譜面の箇所を作者に知らせたい | 表現できない要素と理由をたどり、Coreのまま渡すか判断できる。 |
@@ -101,8 +104,11 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [BassProvider](generation.md#bassprovider) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
 | [BassProviderResult](generation.md#bassproviderresult) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
 | [collapse_to_lite](migrate.md#collapse_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [ConversionResult](migrate.md#conversionresult) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | OSTFPからLiteへの変換で残せない要素を確認したい | 変換結果と元アーカイブの識別を受け取り、拒否時はManifestと内部スコアの指摘を区別できる。 |
 | [CoreInspection](score.md#coreinspection) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [CoreLyricWindow](score.md#corelyricwindow) | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 |
@@ -176,6 +182,10 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
+| [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
+| [MusicXmlTempoError](migrate.md#musicxmltempoerror) | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。 |
 | [NativeCoreMigration](migrate.md#nativecoremigration) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [open_project](archive.md#open_project) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
 | [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 |
@@ -210,6 +220,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [preview_core_title_edit](score.md#preview_core_title_edit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [preview_musicxml_initial_tempo](migrate.md#preview_musicxml_initial_tempo) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
+| [preview_musicxml_repeat](migrate.md#preview_musicxml_repeat) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -257,6 +270,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
+| [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
+| [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
+| [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validate_core_interchange](score.md#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validate_core_resource_structure](score.md#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -304,6 +320,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
 | [clear_ostfp_audio_visit_comp_selection](archive.md#clear_ostfp_audio_visit_comp_selection) | 指定したVisitをTake Groupの既定のCompに戻したい | Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。 |
 | [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | パッケージの譜面をLiteで渡せるか調べたい | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | OSTFPからLiteへの変換で残せない要素を確認したい | 変換結果と元アーカイブの識別を受け取り、拒否時はManifestと内部スコアの指摘を区別できる。 |
 | [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
@@ -326,6 +343,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
 | [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
+| [EditionOstfpValidationReport](archive.md#editionostfpvalidationreport) | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 |
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
 | [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 |
 | [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
@@ -365,6 +383,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 |
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
 | [NativeHistoryEntry](score.md#nativehistoryentry) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [NativeHistoryValidation](score.md#nativehistoryvalidation) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [NativeOstfpMigration](migrate.md#nativeostfpmigration) | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
@@ -415,6 +434,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [package_score](archive.md#package_score) | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
+| [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -453,6 +473,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move) | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 |
@@ -462,6 +483,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
+| [validate_edition_ostfp](archive.md#validate_edition_ostfp) | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 |
 | [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [validate_ostfp](archive.md#validate_ostfp) | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 |
 | [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 |
@@ -1025,9 +1047,12 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
 | [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
 | [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [ConversionResult](migrate.md#conversionresult) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
 | [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | パッケージの譜面をLiteで渡せるか調べたい | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
+| [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) | OSTFPからLiteへの変換で残せない要素を確認したい | 変換結果と元アーカイブの識別を受け取り、拒否時はManifestと内部スコアの指摘を区別できる。 |
 | [CoreInspection](score.md#coreinspection) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [CoreLyricWindow](score.md#corelyricwindow) | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 |
@@ -1107,6 +1132,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [DraftVelocityChange](tools.md#draftvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [EditionOstfpValidationReport](archive.md#editionostfpvalidationreport) | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 |
 | [EfficientBlobChunk](exchange.md#efficientblobchunk) | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 |
 | [EfficientBlobRequest](exchange.md#efficientblobrequest) | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 |
 | [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
@@ -1280,6 +1306,10 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
 | [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
+| [MusicXmlTempoError](migrate.md#musicxmltempoerror) | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。 |
 | [NativeCoreMigration](migrate.md#nativecoremigration) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [NativeHistoryEntry](score.md#nativehistoryentry) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [NativeHistoryValidation](score.md#nativehistoryvalidation) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
@@ -1383,6 +1413,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [preview_core_title_edit](score.md#preview_core_title_edit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
 | [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
+| [preview_musicxml_initial_tempo](migrate.md#preview_musicxml_initial_tempo) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
+| [preview_musicxml_repeat](migrate.md#preview_musicxml_repeat) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -1480,6 +1513,9 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
+| [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
+| [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move) | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 |
@@ -1503,6 +1539,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [validate_draft_audio_model](archive.md#validate_draft_audio_model) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
+| [validate_edition_ostfp](archive.md#validate_edition_ostfp) | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 |
 | [validate_generation_candidate](generation.md#validate_generation_candidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [validate_ostfp](archive.md#validate_ostfp) | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 |

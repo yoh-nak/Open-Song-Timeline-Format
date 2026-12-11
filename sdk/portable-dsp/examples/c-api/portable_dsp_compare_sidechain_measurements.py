@@ -205,7 +205,8 @@ def _read_library_replays(directory, producer, expected):
 def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False,
                  require_detector_handoff=False, require_detector_gain=False, require_detector_gain_curve=False,
                  require_sparse_detector_curve=False, require_split_detector_curve=False,
-                 require_curve_digest=False, replay_handoff_library=None, replay_library=None):
+                 require_curve_digest=False, require_producer_binaries=False,
+                 replay_handoff_library=None, replay_library=None):
     verify_wavs = partial(verify_sidechain_wavs, require_curve_digest=require_curve_digest)
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
@@ -277,6 +278,18 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
     producer = directory / "producer.json"
     if producer.exists():
         summary["producer"] = read_sidechain_producer(producer)
+    retained = directory / "producer-binaries"
+    if require_producer_binaries or retained.exists():
+        if "producer" not in summary:
+            raise ValueError("Retained producer binaries require sidechain producer metadata.")
+        for role, declared in summary["producer"]["binaries"].items():
+            path = retained / role
+            if not path.is_file():
+                raise ValueError(f"Missing retained producer {role}.")
+            actual = native_binary_identity(path)
+            if any(actual[field] != declared[field] for field in ("byteLength", "sha256")):
+                raise ValueError(f"The retained producer {role} differs from its recorded identity.")
+        summary["verifiedProducerBinaries"] = summary["producer"]["binaries"]
     replay_directory = directory / "library-replays"
     if require_library_replays or replay_directory.exists():
         summary["libraryReplays"] = _read_library_replays(replay_directory, summary.get("producer"), expected_replays)
@@ -303,6 +316,7 @@ def main():
     parser.add_argument("captures", type=Path, nargs="+", help="Directories containing retained CI measurements")
     parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
     parser.add_argument("--require-library-replays", action="store_true", help="Require replay receipts using the producer library")
+    parser.add_argument("--require-producer-binaries", action="store_true", help="Require and hash the retained producer library and inspector")
     parser.add_argument("--require-detector-handoff", action="store_true", help="Require the linked stereo detector capture")
     parser.add_argument("--require-detector-gain", action="store_true", help="Require the attenuation and boost capture")
     parser.add_argument("--require-detector-gain-curve", action="store_true", help="Require the frame-addressed detector gain capture")
@@ -343,6 +357,7 @@ def main():
                                     require_sparse_detector_curve=options.require_sparse_detector_curve,
                                     require_split_detector_curve=options.require_split_detector_curve,
                                     require_curve_digest=options.require_curve_digest,
+                                    require_producer_binaries=options.require_producer_binaries,
                                     replay_handoff_library=replay_library if options.replay_handoff_library else None,
                                     replay_library=replay_library if options.replay_library else None)
             producer = observed.get("producer")

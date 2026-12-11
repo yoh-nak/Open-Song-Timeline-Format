@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { ByteSequence, ProjectSyncClient, ProjectSyncHost, writeDraftCoreScaleAdditions } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { ByteSequence, ExternalOstfSession, SdkError, writeDraftCoreScaleAdditions } = await import(sdkModule("index.js"));
+const { ProjectSyncClient, ProjectSyncHost } = await import(sdkModule("tools-entry.js"));
 
 const limit = 1_000_000;
 const encode = data => ByteSequence.capture(Buffer.from(JSON.stringify(data)), limit);
@@ -24,6 +27,21 @@ const proposal = encode([{ id: "sync.scale", start: 480, duration: 480, tonic: {
   intervals: [0, 2, 3, 5, 7, 8, 10] }]);
 const { output } = await writeDraftCoreScaleAdditions(original.copyBytes(), await original.identify(),
   limit, 480, 960, proposal.copyBytes());
+const session = new ExternalOstfSession("open-external", original, views);
+const grant = session.join("score", new Map([["edit-scale", () => output]]));
+const invalidArgument = error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT";
+for (const invalidScope of ["unknown-scope", {}, []]) {
+  assert.throws(() => host.replaceSubscription(noteTool.subscriptionId, invalidScope), invalidArgument);
+  assert.throws(() => session.replaceSubscription(grant.subscriptionId, invalidScope), invalidArgument);
+}
+assert.deepEqual(host.read(noteTool.subscriptionId, 1).view.copyBytes(), original.copyBytes());
+assert.equal(session.revision, 1);
+assert.equal(session.savedRevision, 1);
+assert.equal(session.notice(grant.subscriptionId, 1), undefined);
+assert.equal(await session.apply(grant.subscriptionId, 1, "scope-recovery", "edit-scale", proposal), 2);
+assert.equal(await session.undo(), 3);
+assert.deepEqual(session.read(grant.subscriptionId, 3).view.copyBytes(), original.copyBytes());
+session.close();
 assert.equal(host.publishCommitted(harmonyTool.projectRevision, views(output)), 2);
 assert.throws(() => host.publishCommitted(noteTool.projectRevision, views(original)), /revision changed/i);
 assert.throws(() => other.read(noteTool.subscriptionId, 1), /subscription is not active/i);
@@ -35,6 +53,13 @@ assert.equal(client.notify(update), false);
 assert.equal(client.snapshot, undefined);
 const request = client.readRequest();
 assert.deepEqual(request, update);
+for (const notice of [null, [], {}, { subscriptionId: "", projectRevision: 2 },
+  { subscriptionId: noteTool.subscriptionId, projectRevision: "2" }]) {
+  assert.throws(() => client.notify(notice), invalidArgument);
+}
+assert.equal(client.notify({ subscriptionId: limitedTool.subscriptionId, projectRevision: "2" }), false);
+assert.deepEqual(client.readRequest(), request);
+assert.equal(client.snapshot, undefined);
 const refreshed = host.read(request.subscriptionId, request.projectRevision);
 assert.equal(client.accept(host.read(limitedTool.subscriptionId, 2)), false);
 assert.equal(client.accept(refreshed), true);
@@ -61,6 +86,7 @@ assert.deepEqual(client.snapshot.view.copyBytes(), original.copyBytes());
 client.disconnect();
 assert.equal(client.accept(afterUndo), false);
 assert.equal(client.notify(undoNotice), false);
+assert.equal(client.notify(null), false);
 assert.equal(client.readRequest(), undefined);
 assert.equal(client.snapshot, undefined);
 assert.deepEqual(host.read(noteTool.subscriptionId, 2).view.copyBytes(), original.copyBytes());

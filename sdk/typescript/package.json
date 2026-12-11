@@ -1,6 +1,6 @@
 {
   "name": "ostf-sdk-development",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "description": "Open Song Timeline Format SDK for scoped reading, editing, validation and exchange.",
   "type": "module",
@@ -17,6 +17,38 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./audio-analysis": {
+      "types": "./dist/audio-analysis-entry.d.ts",
+      "import": "./dist/audio-analysis-entry.js"
+    },
+    "./conversion": {
+      "types": "./dist/conversion-entry.d.ts",
+      "import": "./dist/conversion-entry.js"
+    },
+    "./core": {
+      "types": "./dist/core-entry.d.ts",
+      "import": "./dist/core-entry.js"
+    },
+    "./generation": {
+      "types": "./dist/generation-entry.d.ts",
+      "import": "./dist/generation-entry.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin-entry.d.ts",
+      "import": "./dist/plugin-entry.js"
+    },
+    "./rendering": {
+      "types": "./dist/rendering-entry.d.ts",
+      "import": "./dist/rendering-entry.js"
+    },
+    "./tools": {
+      "types": "./dist/tools-entry.d.ts",
+      "import": "./dist/tools-entry.js"
+    },
+    "./validation": {
+      "types": "./dist/validation-entry.d.ts",
+      "import": "./dist/validation-entry.js"
+    },
     "./storage/sqlite": "./storage/sqlite.mjs"
   },
   "files": [
@@ -25,12 +57,16 @@
     "storage",
     "README.md",
     "LICENSE",
-    "UNICODE-LICENSE"
+    "UNICODE-LICENSE",
+    "THIRD-PARTY-NOTICES"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/bytes.test.mjs tests/generation-exchange.test.mjs tests/music-generation.test.mjs tests/tool-negotiation.test.mjs tests/tool-parameter-catalog.test.mjs tests/tool-global-inventory.test.mjs tests/tool-global-batch.test.mjs"
+  },
+  "dependencies": {
+    "saxes": "6.0.0"
   },
   "devDependencies": {
     "typescript": "5.9.3"

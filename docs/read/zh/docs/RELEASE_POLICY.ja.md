@@ -74,7 +74,52 @@ TypeScript `0.1.0-rc.1` 和Python `0.1.0rc1` 隔离分配测试成功在Windows 
 
 分配审计 `installed-cli.log` 和 `verification.json` 在任何原住民测试中使用的VST3模块和流量的长度SHA-256确定。结果验证器确认记录的完整性和原始测试的成功记录。原始输入文件不与审计结果相匹配,记录在重新运行时用于输入文件。
 
+隔离安装后的 Lite 转换测试将两种语言各七个案例保存到 `lite-outcomes-javascript.json` 和 `lite-outcomes-python.json` 保留的。 `installedLiteOutcomeLogs` 记录长度和 SHA-256。制品验证器核对源示例、候选内容、诊断位置及实际输出字节。 `--require-candidate` 要求两个日志都存在。
+
+重新核验候选版本时，`installed-cli.log` 必须包含 npm 和 wheel 的结果。验证器核对迁移源文件和原样提取的 Score、有限 Performance Plan 的行为、失效 Voice 引用的拒绝，以及 6.0 Reproducibility 诊断中的文件和 JSON Pointer 位置。
+
+三个环境的分发检查通过后，汇总作业重新验证制品，比较源提交、SDK 版本、固定运行时、能力声明、公共模式文件身份及包名称和版本。每个平台的包与分发报告 SHA-256 记录在 `distribution-matrix-report.json` 在本地重放时，请检出该次运行的源提交，并保留三个下载目录的原名称。
+
+```sh
+node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH
+```
+
+起始速度转换将独立安装的 npm 和 wheel 的比对结果保存至 `musicxml-tempo-conversion-cases.json` 。分发矩阵核对各运行环境中文件的长度和 SHA-256，并确认三个环境的结果一致。此前的单次分发报告仍可重新验证。
+
+当前 CI 汇总还会核对 Windows 上使用 Node.js 22.0.0 和 Python 3.11.9 的 MusicXML 最低运行时测试。它会确认起始速度和反复段落导入的结果与 Windows 分发报告中的两个文件一致，并确认复测记录指向同一报告的 SHA-256。若要在本地进行此检查，请在上述命令末尾添加解压后的 `ostf-musicxml-windows-runtime-floor` 目录。
+
+开始最低运行版本测试前，将已安装的 npm 包和 wheel 的 Python 模块文件与发行归档内的文件名和内容核对。测试记录保存两个归档的大小和 SHA-256。汇总时将它们与发行报告核对。
+
+在 MusicXML 反复导入检查中，参考实现使用 Python wheel，npm SDK 重新打开它生成的 Core 和 OSTFP 候选结果。检查记录反复时的音符顺序、输入身份核验与拒绝、内置 WAV 的保留情况以及更新后的摘要，见 `musicxml-repeat-conversion-cases.json` 。
+
+OSTF Tools 的发现、启动及编辑证据保存在 `editing-profile-stdio-<runner>` 中。汇总任务读取各运行器的报告与保留的输出，核验记录的采集操作系统、相同的源代码提交、关闭确认、保存、撤销和冲突后的重启。宿主由采集任务运行。 [含关闭确认的核验步骤](../examples/sdk/tools-editing/README.md#check-a-local-approval-before-starting-the-tool)
+
+各操作系统的原生读取测试输出 `ostf-native-reader-evidence-<OS>` 。每份报告记录 C++ 和 Rust 的共用案例数、Rust 常规和样例测试数，以及可执行文件和日志的 SHA-256。npm、wheel 审计及独立 DAW 集成结果由各自的产物记录。
+
+解压后的原生读取验证产物包含日志和六个可执行文件。以下命令从日志重新统计测试数量、核对各文件的标识，并核验其来自指定提交的干净工作树的记录。核验过程无需运行所附的可执行文件。
+
+```sh
+python tools/record_native_reader_evidence.py EVIDENCE_DIRECTORY --verify --source-commit COMMIT
+```
+
+<a id="native-reader-matrix"></a>
+
+<a id="crustプレビューの3環境照合"></a>
+### 在三个平台核验 C++ 和 Rust 预览版
+
+汇总任务会核对三个平台上来自同一提交的日志和分发文件。它验证 C++ 和 Rust 的独立乐曲文件测试、共用用例数，以及 Rust 的常规测试和固定样例测试数量。每份报告的 SHA-256 均记录在 `native-reader-matrix-report.json` 文件中。解压后的三个产物目录应保留下载时的名称。
+
+```sh
+python tools/verify_native_reader_matrix.py EVIDENCE_DIRECTORY COMMIT REPORT_PATH
+```
+
+原生证据包保留了外部项目链接已安装 C++ SDK 的执行日志和可执行文件。核验时， `--require-installed-consumer` 要求同时提供这两项记录。
+
+Rust 检查会解压本地 Cargo 归档、运行测试，再通过独立 Cargo 项目读取曲名和轨道名称。核验时， `--require-rust-crate` 要求提供归档及其执行记录。
+
 分布式会议的分布 `installed-session-checkpoint.json` 在隔离SDK之间交付检查点,从SQLite的竞争和回应损失恢复,顺序逆转的事件的重新交付结果保存。结果物检测器与记录长度和SHA-256相匹配,审计报告 `installedSessionCheckpointInterop` 确保LOG的内容符合。重新交付测试模拟交付顺序,并确认保存后时钟安卡和事件的原件。
+
+当前分发审计会让写入进程在 SQLite 中提交修订 2 之后、响应之前退出。审计在 npm 包与 wheel 之间双向重新读取检查点，确认只保存了一条事件，并验证重发同一事件后修订号和已保存的字节保持不变。
 
 如果 GitHub Actions 的分布审计成功,则将重新审查所需的候选方案、分布试用包、日志和固定试用输入保存为OS的其他执行结果14天。下载的成果,并在其执行的源委员会中部署 `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY --source-commit COMMIT` 运行后,您可以重新验证文件的完整性和记录的接收结果。
 
@@ -86,8 +131,28 @@ node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-DeQL
 
 在此测试中,记录的来源委员会和运行时间,候选人的公开计划,隔离安装后CLI日志。如果在分布审计报告表格1中成功的候选合格考试,则必须列出候选方案、合格日志、公开配置和再生目录、旅行考试记录。在未完成合格考试的报告中,明确同一证据字段 `null` 要做。如果格式版本不符合,或者如果符合候选人的执行状态和证据栏不符合,则将返回错误。没有版本字段的现有报告也可以在当时记录的验证范围内进行调整。目前的CI `--require-current-report` 指定,要求所产生的报告中明确现行格式版本。使用产品的任何相互操作测试都由相关的其他分销记录管理。
 
+当前分发报告须核对隔离安装的 SDK 对 MusicXML 起始速度和反复导入的测试记录。
+
 <a id="公開予定スキーマをローカルで再検証する"></a>
 ### 将公开的计划计划重新在本地检查。
+
+分发 CI 使用 `--require-candidate` 要求记录隔离安装 SDK 后的候选架构合规测试、公开架构目录的重新生成，以及使用公开架构的往返测试。也可以用此选项重新验证包含候选架构合规测试的本地报告。
+
+分发 CI 会读取 npm 的 package.json 和 wheel 的 METADATA 中的包名和版本，并与隔离安装后记录在 verification.json 的 installedPackages 中的值进行比对。Python 分发包版本和 SDK 通用版本分别通过对应字段核验。要在本地重复比对，请在分发产物验证命令末尾添加以下选项。
+
+```text
+--inspect-package-metadata PYTHON
+```
+
+分发产物验证还会核对两份已保存的 Implementation Profile，确认其支持的功能、操作组合和声明的依赖关系一致。
+
+新的分发报告在 runtimePlatform 中记录 Node.js 和 Python 实际运行的操作系统与 CPU 架构，也记录 Python 指针位宽。分发 CI 会验证运行环境是否为 64 位，以及操作系统和架构是否与运行器一致。从其他环境验证已保存的 Windows x64 产物时，也可以在验证命令末尾按下例指定预期平台。
+
+```text
+--runner-platform Windows/X64
+```
+
+原生预览版 CI 已配置为在 Windows、Linux 和 macOS 上运行 Rust 读取测试和示例。C++ 包读取器的 CI 在 Linux 和 macOS 上运行，Windows 本地验证结果记录在进度日志中。
 
 从存储库的路径,未创建的输出目录和固定版本Ajv 8.17.1 `dist/2020.js` 要指定。
 

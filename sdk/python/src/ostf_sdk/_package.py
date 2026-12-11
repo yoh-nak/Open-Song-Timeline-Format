@@ -11,7 +11,7 @@ from math import isfinite
 import re
 from struct import iter_unpack
 from types import MappingProxyType
-from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, TypeVar, cast
+from typing import Callable, Generic, Iterable, Literal, Mapping, NoReturn, Sequence, TypeVar, cast
 
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
@@ -586,6 +586,10 @@ class OstfpProductionDeviceSlot:
     state_bytes: ByteSequence | None
 
 
+def _missing_ostfp_reader_operation(*_args: object) -> NoReturn:
+    raise SdkError("SDK.UNSUPPORTED_FORMAT", "This inspection does not provide the requested package reader operation.")
+
+
 @dataclass(frozen=True, slots=True)
 class OstfpInspection:
     stored_renderers: OstfpStoredRenderersInspection | None
@@ -612,14 +616,22 @@ class OstfpInspection:
     _inspect_audio_visit_overrides: Callable[[int, bool], tuple[OstfpAudioSelectionDiagnostic, ...]] = field(repr=False, compare=False)
     _validate_visit_audio_model: Callable[[str, str, int, int], tuple[int, int]] = field(repr=False, compare=False)
     _inspect_production_device_chain: Callable[[str], tuple[OstfpProductionDeviceSlot, ...]] = field(repr=False, compare=False)
-    _inspect_production_sidechain: Callable[[str], OstfpProductionSidechain] = field(repr=False, compare=False)
-    _inspect_production_sidechains: Callable[[str], tuple[OstfpProductionSidechain, ...]] = field(repr=False, compare=False)
-    _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
-    _inspect_fit_audio_region_frame: Callable[[str, int, int], "OstfpFitAudioRegionFrame"] = field(repr=False, compare=False)
-    _inspect_plan_source_ticks: Callable[[str, Sequence[int], int, int], tuple["OstfpPlanSourceTick", ...]] = field(repr=False, compare=False)
-    _inspect_fit_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction, ...]] = field(repr=False, compare=False)
-    _inspect_native_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction | None, ...]] = field(repr=False, compare=False)
-    _inspect_native_audio_region_placements: Callable[[Sequence[str], int], tuple["OstfpNativeAudioRegionPlacement", ...]] = field(repr=False, compare=False)
+    _inspect_production_sidechain: Callable[[str], OstfpProductionSidechain] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_production_sidechains: Callable[[str], tuple[OstfpProductionSidechain, ...]] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_fit_audio_region_frame: Callable[[str, int, int], "OstfpFitAudioRegionFrame"] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_plan_source_ticks: Callable[[str, Sequence[int], int, int], tuple["OstfpPlanSourceTick", ...]] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_fit_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction, ...]] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_native_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction | None, ...]] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+    _inspect_native_audio_region_placements: Callable[[Sequence[str], int], tuple["OstfpNativeAudioRegionPlacement", ...]] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
 
@@ -738,8 +750,8 @@ class OstfpInspection:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "No explicit package binding for that resource.") from exc
 
 
-def _invalid(message: str) -> SdkError:
-    return SdkError("SDK.INVALID_MANIFEST", message)
+def _invalid(message: str, pointer: str | None = None) -> SdkError:
+    return SdkError("SDK.INVALID_MANIFEST", message, pointer=pointer)
 
 
 def _record(value: object) -> dict[str, object]:
@@ -903,7 +915,8 @@ def _index_resources(kind: str, values: object, defer_reproducibility_graph: boo
 
 
 def _inspect_resource_dependencies(index: dict[str, dict[str, object]], code: str = "SDK.INVALID_MANIFEST",
-                                   subject: str = "resource", report_cycle: Callable[[SdkError], bool] | None = None) -> None:
+                                   subject: str = "resource", report_cycle: Callable[[SdkError], bool] | None = None,
+                                   cycle_pointer: Callable[[str], str] | None = None) -> None:
     dependants: dict[str, list[str]] = {}
     remaining: dict[str, int] = {}
     ready: list[str] = []
@@ -965,7 +978,8 @@ def _inspect_resource_dependencies(index: dict[str, dict[str, object]], code: st
             continue
         witness = ", ".join(json.dumps(key[:80], ensure_ascii=False) for key in component[:16])
         suffix = " (additional members omitted)" if len(component) > 16 else ""
-        error = SdkError(code, f"Cyclic Reproducibility {subject} dependencies: {witness}{suffix}.")
+        error = SdkError(code, f"Cyclic Reproducibility {subject} dependencies: {witness}{suffix}.",
+                         pointer=cycle_pointer(root) if cycle_pointer is not None else None)
         if report_cycle is None:
             raise error
         if not report_cycle(error):
@@ -3878,7 +3892,9 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     inspect = inspect_native_ostfp_candidate if candidate else inspect_native_ostfp_draft
     project = inspect(source, limits)
     old_manifest = project.read_member("manifest.json").copy_bytes()
-    manifest = _record(parse_json(old_manifest, require_number_round_trip=True))
+    # Scoped edits preserve untouched tokens. The package reader has already
+    # checked round-trip precision when an embedded evidence subject needs it.
+    manifest = _record(parse_json(old_manifest))
     score_edit = target in ("score-title", "score-subtitle")
     score_bytes = project.score.original.copy_bytes() if score_edit else None
     previous_subtitle = _record(_record(parse_json(score_bytes))["song"]).get("subtitle") if target == "score-subtitle" else None
@@ -4012,6 +4028,13 @@ def inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> Ost
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", general_edition_reader=True)
 
 
+def _inspect_edition_ostfp_for_validation(source: bytes | bytearray, limits: OstfpLimits,
+                                         report_member: Callable[[str | None, ByteSequence | None], None]) -> OstfpInspection:
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0",
+                                  general_edition_reader=True, report_member=report_member)
+
+
 def _open_draft_track_freeze_archive(source: bytes, limits: OstfpLimits) -> OstfpInspection:
     original = ByteSequence.capture(source, limits.max_archive_bytes)
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", draft_track_freezes=True)
@@ -4043,14 +4066,22 @@ def _check_edition_companion(role: str, doc: dict, score_sha: str) -> None:
     active_id = _identifier(doc["activeContextId"])
     contexts = _records(doc["contexts"])
     ids = [_identifier(row.get("id")) for row in contexts]
-    context = next((row for row in contexts if row["id"] == active_id), None)
-    if (len(set(ids)) != len(ids) or context is None or context.get("scoreSha256") != score_sha
-            or ("productionSha256" in doc and context.get("productionSha256") != doc["productionSha256"])):
-        raise _invalid("Invalid active Generation context or pin.")
+    pin_error = "Invalid active Generation context or pin."
+    if len(set(ids)) != len(ids):
+        raise _invalid(pin_error, "/contexts")
+    if active_id not in ids:
+        raise _invalid(pin_error, "/activeContextId")
+    index = ids.index(active_id)
+    context = contexts[index]
+    pointer = f"/contexts/{index}"
+    if context.get("scoreSha256") != score_sha:
+        raise _invalid(pin_error, f"{pointer}/scoreSha256")
+    if "productionSha256" in doc and context.get("productionSha256") != doc["productionSha256"]:
+        raise _invalid(pin_error, f"{pointer}/productionSha256")
     resource_id = _identifier(context.get("projectResourceId"))
     resource = next((row for row in _records(doc["resources"]) if row.get("id") == resource_id), None)
     if resource is None or resource.get("kind") != "snapshot-project" or resource.get("mediaType") != "application/vnd.ostf-project+zip":
-        raise _invalid("Active Generation context requires a snapshot project resource.")
+        raise _invalid("Active Generation context requires a snapshot project resource.", f"{pointer}/projectResourceId")
 
 
 def _inspect_ostfp_members(
@@ -4058,6 +4089,7 @@ def _inspect_ostfp_members(
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
     defer_reproducibility_graph: bool = False, general_edition_reader: bool = False, draft_track_freezes: bool = False,
+    report_member: Callable[[str | None, ByteSequence | None], None] | None = None,
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
@@ -4098,6 +4130,8 @@ def _inspect_ostfp_members(
         return path, data, sha256
 
     score_path, score_data, score_sha = add_member(score_descriptor)
+    if report_member is not None:
+        report_member(score_path, None)
     score_root = _record(parse_json(score_data.copy_bytes()))
     score = _inspect_core_value(score_data, score_root, score_version)
     if candidate:
@@ -4109,6 +4143,8 @@ def _inspect_ostfp_members(
             _inspect_notation(score_root)
     score_document = _record(score_root.get("document", {}))
     registries = {score_path: ("coreResource", _index_resources("coreResource", score_root.get("resources")))}
+    if report_member is not None:
+        report_member(None, None)
     opaque = []
     required_opaque = []
     seen_roles: dict[str, str] = {}
@@ -4207,7 +4243,12 @@ def _inspect_ostfp_members(
         if doc.get("profile") != family:
             raise _invalid("Companion profile disagrees with Manifest.")
         if full:
-            _check_edition_companion(role, doc, score_sha)
+            try:
+                _check_edition_companion(role, doc, score_sha)
+            except SdkError:
+                if report_member is not None:
+                    report_member(path, None)
+                raise
         if native and not full:
             _validate_draft_companion_shape(role, doc, score_root, draft_track_freezes=candidate and draft_track_freezes)
             if _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True,
@@ -4239,7 +4280,12 @@ def _inspect_ostfp_members(
             dependency_documents.append((path, role, doc))
         if resource_kind is not None:
             values = doc.get("assets", []) if role == "productionSession" else doc.get("resources")
-            registries[path] = (resource_kind, _index_resources(resource_kind, values, defer_reproducibility_graph))
+            try:
+                registries[path] = (resource_kind, _index_resources(resource_kind, values, defer_reproducibility_graph))
+            except SdkError:
+                if full and resource_kind == "reproducibilityResource" and report_member is not None:
+                    report_member(path, data)
+                raise
     if any(not isinstance(pin, str) or pin != seen_roles.get("productionSession") for pin in production_pins):
         raise _invalid("Companion Production pin disagrees with actual Production bytes.")
 
@@ -4884,10 +4930,16 @@ def _inspect_ostfp_members(
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
-        inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding,
-        inspect_fit_audio_region_frame, inspect_plan_source_ticks, inspect_fit_audio_region_frames,
-        inspect_native_audio_region_frames, inspect_native_audio_region_placements, history=history,
+        history=history,
         _prepared_anchor=prepared_anchor,
+        _inspect_production_sidechain=inspect_production_sidechain,
+        _inspect_production_sidechains=inspect_production_sidechains,
+        _inspect_native_sidechain_binding=inspect_native_sidechain_binding,
+        _inspect_fit_audio_region_frame=inspect_fit_audio_region_frame,
+        _inspect_plan_source_ticks=inspect_plan_source_ticks,
+        _inspect_fit_audio_region_frames=inspect_fit_audio_region_frames,
+        _inspect_native_audio_region_frames=inspect_native_audio_region_frames,
+        _inspect_native_audio_region_placements=inspect_native_audio_region_placements,
     )
 
 

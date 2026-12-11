@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+env:
+  SDK_DISTRIBUTION_NODE_VERSION: '22.13.1'
+  SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
+
 jobs:
   tools-editing-stdio:
     strategy:
@@ -95,13 +99,13 @@ jobs:
           & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --host-adapter $python `
             --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --host-build 'Python SQLite SDK reference adapter (fixture)' `
             --adapter-arg=--sqlite --require-sqlite-checkpoint --require-conflicts --require-restart --require-discovery `
-            --require-discovery-refusals --require-explicit-choice --require-renewed-approval --require-identical-copies --source-commit $env:GITHUB_SHA `
+            --require-discovery-refusals --require-explicit-choice --require-renewed-approval --require-identical-copies --require-shutdown --require-initialize-trace --source-commit $env:GITHUB_SHA `
             --evidence $report --artifacts $retained
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --verify-evidence $report --artifacts $retained `
             --verify-adapter-executable $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
             --require-sqlite-checkpoint --require-conflicts --require-restart --require-discovery `
-            --require-discovery-refusals --require-explicit-choice --require-renewed-approval --require-identical-copies --source-commit $env:GITHUB_SHA
+            --require-discovery-refusals --require-explicit-choice --require-renewed-approval --require-identical-copies --require-shutdown --require-initialize-trace --source-commit $env:GITHUB_SHA
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}
@@ -161,6 +165,17 @@ jobs:
               --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
               --adapter-script examples/sdk/tools-editing/host.py \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
+            case "$target" in
+              ubuntu-24.04) capture_platform=Linux ;;
+              windows-2022) capture_platform=Windows ;;
+              macos-15) capture_platform=Darwin ;;
+            esac
+            python examples/sdk/tools-editing/check_draft_startup_adapter.py \
+              --verify-evidence "$evidence/startup-diagnostics.json" --artifacts "$evidence/startup-artifacts" \
+              --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --require-capture-platform "$capture_platform" \
+              --require-sqlite-checkpoint --require-conflicts --require-restart --require-discovery \
+              --require-discovery-refusals --require-explicit-choice --require-renewed-approval --require-identical-copies \
+              --require-shutdown --require-initialize-trace --source-commit "$GITHUB_SHA"
           done
       - name: Recheck the Python Tool evidence
         run: |
@@ -674,6 +689,7 @@ jobs:
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_layout.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --insert @fixtures
+          & $mcpPython examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --remove @fixtures
           & $mcpPython examples/sdk/tools-editing/check_saved_effect_reopen.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_global_mix_batch_reopen.py @fixtures
@@ -757,9 +773,9 @@ jobs:
             --vst3 "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3" `
             --host-adapter $node --adapter-script examples/sdk/tools-editing/project-sync-evidence-host.mjs `
             --host-build 'Windows SDK reference with native Editing Profile VST3 and separate reopen process' `
-            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA
+            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA --require-storage-revisions --require-native-wire
           python examples/sdk/tools-editing/check_project_sync.py `
-            --verify-evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA `
+            --verify-evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA --require-storage-revisions --require-native-wire `
             --verify-adapter-executable $node --adapter-script examples/sdk/tools-editing/project-sync-evidence-host.mjs `
             --verify-native "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3"
       - uses: actions/upload-artifact@v4
@@ -808,7 +824,7 @@ jobs:
           work="$RUNNER_TEMP/sidechain-platforms"
           python -B examples/sdk/tools-editing/compare_clap_sidechain_platforms.py "$work/comparison.json" \
             --require-native-regions --require-tempo-change --require-fractional --require-native-reopen --require-native-44100 \
-            --require-saved-automation \
+            --require-saved-automation --require-reference-binaries \
             --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
       - uses: actions/setup-node@v4
         with:
@@ -980,7 +996,7 @@ jobs:
             --source-commit "$GITHUB_SHA"
           python3 examples/sdk/tools-editing/check_project_sync.py \
             --verify-evidence "$RUNNER_TEMP/windows-project-sync-evidence/project-sync-report.json" \
-            --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports" --source-commit "$GITHUB_SHA"
+            --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports" --source-commit "$GITHUB_SHA" --require-storage-revisions --require-native-wire
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04
@@ -1007,7 +1023,8 @@ jobs:
           cmake --build "$work/build" --config Release
           ctest --test-dir "$work/build" -C Release --output-on-failure
           cmake --install "$work/build" --config Release --prefix "$work/install"
-          cmake -S "$work/source/tests/cmake-package" -B "$work/core-probe" -DCMAKE_PREFIX_PATH="$work/install"
+          cmake -S "$work/source/tests/cmake-package" -B "$work/core-probe" \
+            -DCMAKE_PREFIX_PATH="$work/install" -DEXPECTED_INSTALL_PREFIX="$work/install"
           cp -R "$work/source/examples/standalone" "$work/consumer"
           cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$work/install" -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF \
@@ -1027,17 +1044,42 @@ jobs:
           cmake --build "$work/c-abi-build" --config Release
           cmake --install "$work/c-abi-build" --config Release --prefix "$work/c-abi-install"
           cmake -S "$work/source/tests/cmake-package" -B "$work/c-abi-probe" \
-            -DCMAKE_PREFIX_PATH="$work/c-abi-install" -DEXPECT_C_API=ON
+            -DCMAKE_PREFIX_PATH="$work/c-abi-install" -DEXPECTED_INSTALL_PREFIX="$work/c-abi-install" -DEXPECT_C_API=ON
           cp -R "$work/source/examples/c-api" "$work/c-consumer"
           cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
           cmake --build "$work/c-consumer-build" --config Release
           ctest --test-dir "$work/c-consumer-build" -C Release --output-on-failure
           python -B "$work/consumer/test_chord_wav.py" "$work/consumer-build/portable_dsp_chord" \
             --c-abi "$work/c-consumer/portable_dsp_sine_voice_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
+      - name: Replay a historical C consumer with the installed shared library
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          replay() {
+            local revision="$1" history="$work/$2"
+            mkdir "$history"
+            git fetch --no-tags --depth=1 origin "$revision"
+            git archive "$revision" sdk/portable-dsp | tar -x -C "$history"
+            cmake -S "$history/sdk/portable-dsp" -B "$history/build" \
+              -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
+            cmake --build "$history/build" --config Release
+            cmake --install "$history/build" --config Release --prefix "$history/install"
+            cmake -S "$history/sdk/portable-dsp/examples/c-api" -B "$history/client" \
+              -DCMAKE_PREFIX_PATH="$history/install" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON '-DCMAKE_INSTALL_RPATH=$ORIGIN'
+            cmake --build "$history/client" --config Release
+            python -B "$work/source/examples/c-api/check_abi_replacement.py" "$history/client/portable_dsp_c_example" \
+              "$history/install/lib/libportable_dsp_c.so" "$work/c-abi-install/lib/libportable_dsp_c.so"
+          }
+          replay 10d798f4269d86244501b90219c3e73c95f1ec06 before-smoother
+          replay 81a21015609f5960c40ef38ba0ead04e2b84885b before-sidechain-curve
       - name: Use the installed C ABI through pkg-config
         run: |
           work="$RUNNER_TEMP/portable-dsp"
           cp -a "$work/c-abi-install" "$work/relocated-portable-dsp"
+          cmake -S "$work/source/tests/cmake-package" -B "$work/relocated-probe" \
+            -DCMAKE_PREFIX_PATH="$work/relocated-portable-dsp" \
+            -DEXPECTED_INSTALL_PREFIX="$work/relocated-portable-dsp" -DEXPECT_C_API=ON
           python -B - "$work" <<'PY'
           import ctypes
           import os
@@ -1201,7 +1243,7 @@ jobs:
             --require-pcm24-automation --require-detector-handoff --require-detector-gain --require-library-replays \
             --require-detector-gain-curve --require-sparse-detector-curve --require-split-detector-curve \
             --require-curve-digest \
-            --require-source-commit "$GITHUB_SHA" "$evidence"
+            --require-producer-binaries --require-source-commit "$GITHUB_SHA" "$evidence"
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-sidechain-measurement-linux
@@ -1252,7 +1294,8 @@ jobs:
           $beforeNoteChoke = 'c5acbae071a327c8e9c83606714c7129f70f3067'
           $beforeNoteGain = '16c376105c854231519e952a92ee8420a0b07170'
           $beforeNoteFrequency = 'e1aa94e79982b8123a12796d09048cbcd8ab97a9'
-          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke $beforeNoteGain $beforeNoteFrequency
+          $beforeSidechainCurve = '81a21015609f5960c40ef38ba0ead04e2b84885b'
+          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke $beforeNoteGain $beforeNoteFrequency $beforeSidechainCurve
           function Install-HistoricalAbi([string]$directory, [string]$revision) {
             New-Item -ItemType Directory -Path $directory | Out-Null
             $snapshot = Join-Path $directory 'source.tar'
@@ -1266,10 +1309,12 @@ jobs:
           $chokeHistory = Join-Path $work.FullName 'before-choke'
           $noteGainHistory = Join-Path $work.FullName 'before-note-gain'
           $frequencyHistory = Join-Path $work.FullName 'before-note-frequency'
+          $sidechainHistory = Join-Path $work.FullName 'before-sidechain-curve'
           Install-HistoricalAbi $gainHistory $beforeGainSmoother
           Install-HistoricalAbi $chokeHistory $beforeNoteChoke
           Install-HistoricalAbi $noteGainHistory $beforeNoteGain
           Install-HistoricalAbi $frequencyHistory $beforeNoteFrequency
+          Install-HistoricalAbi $sidechainHistory $beforeSidechainCurve
           $test = Join-Path $source 'examples/c-api/test_portable_dsp_sine_voice_wav.py'
           $voiceLibraries = @(
             (Join-Path "$chokeHistory/install" $env:PORTABLE_DSP_LIBRARY)
@@ -1279,6 +1324,21 @@ jobs:
           python -B $test $library @voiceLibraries
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
+          foreach ($history in $gainHistory, $sidechainHistory) {
+            $historicalClient = Join-Path $history 'client'
+            $previousInstall = Join-Path $history 'install'
+            $clientOptions = @("-DCMAKE_PREFIX_PATH=$previousInstall", '-DCMAKE_BUILD_TYPE=Release')
+            $consumerName = 'Release/portable_dsp_c_example.exe'
+            if ($IsMacOS) {
+              $clientOptions += @('-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON', '-DCMAKE_INSTALL_RPATH=@loader_path')
+              $consumerName = 'portable_dsp_c_example'
+            }
+            cmake -S "$history/sdk/portable-dsp/examples/c-api" -B $historicalClient @clientOptions
+            cmake --build $historicalClient --config Release
+            $checker = Join-Path $source 'examples/c-api/check_abi_replacement.py'
+            $consumer = Join-Path $historicalClient $consumerName
+            python -B $checker $consumer (Join-Path $previousInstall $env:PORTABLE_DSP_LIBRARY) $library
+          }
       - name: Build independent C and C++ consumers of the installed package
         shell: pwsh
         env:
@@ -1290,7 +1350,7 @@ jobs:
           $source = Get-ChildItem -LiteralPath $work -Directory -Filter 'Portable-DSP-source-*'
           $python = python -c 'import sys; print(sys.executable)'
           cmake -S (Join-Path $source.FullName 'tests/cmake-package') -B "$work/cmake-package-probe" `
-            "-DCMAKE_PREFIX_PATH=$work/installed Portable DSP" -DEXPECT_C_API=ON
+            "-DCMAKE_PREFIX_PATH=$work/installed Portable DSP" "-DEXPECTED_INSTALL_PREFIX=$work/installed Portable DSP" -DEXPECT_C_API=ON
           foreach ($example in 'c-api', 'standalone') {
             $consumer = Join-Path $work "$example-consumer"
             $build = Join-Path $work "$example-consumer-build"
@@ -1479,7 +1539,7 @@ jobs:
             --require-pcm24-automation --require-detector-handoff --require-detector-gain --require-library-replays `
             --require-detector-gain-curve --require-sparse-detector-curve --require-split-detector-curve `
             --require-curve-digest `
-            --require-source-commit $env:GITHUB_SHA $directory
+            --require-producer-binaries --require-source-commit $env:GITHUB_SHA $directory
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-sidechain-measurement-${{ matrix.os }}
@@ -1586,6 +1646,7 @@ jobs:
             --require-split-detector-curve \
             --require-curve-digest \
             --require-library-replays \
+            --require-producer-binaries \
             --replay-library "$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so" \
             --require-source-commit "$GITHUB_SHA" \
             --require-platform Linux --require-platform Windows --require-platform Darwin \
@@ -1615,10 +1676,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.13.1'
+          node-version: ${{ env.SDK_DISTRIBUTION_NODE_VERSION }}
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13.9'
+          python-version: ${{ env.SDK_DISTRIBUTION_PYTHON_VERSION }}
       - name: Prepare pinned build and schema tools
         run: |
           npm install --prefix "$RUNNER_TEMP/ostf-tools" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3 ajv@8.17.1
@@ -1644,7 +1705,9 @@ jobs:
           set -- artifacts/sdk-distribution-*
           test "$#" -eq 1
           test -f "$1/verification.json"
-          node tools/verify_sdk_distribution_artifacts.mjs "$1" --source-commit "$GITHUB_SHA" --require-current-report
+          node tools/verify_sdk_distribution_artifacts.mjs "$1" --source-commit "$GITHUB_SHA" --require-current-report \
+            --require-candidate --inspect-package-metadata "$(python -c 'import sys; print(sys.executable, end="")')" \
+            --runner-platform "$RUNNER_OS/$RUNNER_ARCH"
           printf 'directory=%s\n' "$1" >> "$GITHUB_OUTPUT"
 
       - name: Retain verified candidate evidence
@@ -1659,6 +1722,9 @@ jobs:
             ${{ steps.distribution-evidence.outputs.directory }}/installed-cli.log
             ${{ steps.distribution-evidence.outputs.directory }}/installed-audio-model.log
             ${{ steps.distribution-evidence.outputs.directory }}/installed-session-checkpoint.json
+            ${{ steps.distribution-evidence.outputs.directory }}/lite-outcomes-*.json
+            ${{ steps.distribution-evidence.outputs.directory }}/musicxml-tempo-conversion-cases.json
+            ${{ steps.distribution-evidence.outputs.directory }}/musicxml-repeat-conversion-cases.json
             ${{ steps.distribution-evidence.outputs.directory }}/schema-audit.json
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-conformance.log
             ${{ steps.distribution-evidence.outputs.directory }}/draft-schemas/
@@ -1666,6 +1732,42 @@ jobs:
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-public-layout/
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-public-layout-replay/
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-roundtrip-fixture/
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/setup-node@v4
+        if: runner.os == 'Windows'
+        with:
+          node-version: '22.0.0'
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.11.9'
+      - name: Replay installed MusicXML at the runtime floors
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $bundle = (Resolve-Path -LiteralPath $env:SDK_DISTRIBUTION_DIR).Path
+          $python = (Get-Command python).Source
+          $consumer = Join-Path $bundle 'npm-consumer'
+          $site = Join-Path $bundle 'python-site'
+          $package = Join-Path $consumer 'node_modules/ostf-sdk-development'
+          $compiler = Join-Path $env:RUNNER_TEMP 'ostf-tools/node_modules/typescript/bin/tsc'
+          $evidence = Join-Path $env:RUNNER_TEMP 'sdk-musicxml-floor'
+          node --version
+          python --version
+          node tools/check_installed_sdk_api_groups.mjs $compiler $python $consumer $site
+          node tools/check_installed_musicxml.mjs $package $python $site $evidence $bundle
+      - name: Retain MusicXML runtime floor evidence
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-musicxml-windows-runtime-floor
+          path: ${{ runner.temp }}/sdk-musicxml-floor/
           if-no-files-found: error
           retention-days: 14
 
@@ -1704,6 +1806,41 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  distribution-matrix-evidence:
+    needs: distribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.SDK_DISTRIBUTION_NODE_VERSION }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.SDK_DISTRIBUTION_PYTHON_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ostf-candidate-evidence-*
+          path: ${{ runner.temp }}/distribution-matrix
+      - uses: actions/download-artifact@v4
+        with:
+          name: ostf-musicxml-windows-runtime-floor
+          path: ${{ runner.temp }}/sdk-musicxml-floor
+      - name: Recheck and compare candidate distribution evidence
+        run: |
+          node tools/verify_sdk_distribution_matrix.mjs "$RUNNER_TEMP/distribution-matrix" "$GITHUB_SHA" \
+            "$SDK_DISTRIBUTION_NODE_VERSION" "$SDK_DISTRIBUTION_PYTHON_VERSION" \
+            "$(python -c 'import sys; print(sys.executable, end="")')" "$RUNNER_TEMP/distribution-matrix-report.json" \
+            "$RUNNER_TEMP/sdk-musicxml-floor"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ostf-candidate-distribution-matrix
+          path: ${{ runner.temp }}/distribution-matrix-report.json
+          if-no-files-found: error
+          retention-days: 14
+
   tempo-diagnostics:
     strategy:
       fail-fast: false
@@ -1722,6 +1859,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13.9'
+      - name: Verify bounded MusicXML repeat playback
+        if: matrix.sample-rate == 12000
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          python examples/sdk/musicxml-playback/test_repeat_order.py
+          python examples/sdk/musicxml-playback/test_stage_repeat_plan.py
+          python examples/sdk/musicxml-playback/check.py
       - name: Verify offline DAW tempo diagnostics
         id: tempo-diagnostics
         env:
@@ -1733,6 +1878,11 @@ jobs:
           report="$RUNNER_TEMP/ostf-tempo-diagnostic-report.json"
           python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --sample-rate "$CAPTURE_SAMPLE_RATE"
           python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --check > "$report"
+          capture="$RUNNER_TEMP/ostf-tempo-reference"
+          retained="$RUNNER_TEMP/ostf-tempo-reference-report.json"
+          checker="examples/sdk/musicxml-playback/check_daw_tempo_capture.py"
+          python "$checker" self-check --sample-rate "$CAPTURE_SAMPLE_RATE" --output "$capture" > "$retained"
+          python "$checker" verify "$capture" --verify-evidence "$retained" --diagnostics-json
 
       - name: Retain DAW tempo diagnostic report
         if: ${{ !cancelled() && (steps.tempo-diagnostics.outcome == 'success' || steps.tempo-diagnostics.outcome == 'failure') }}
@@ -1747,9 +1897,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1757,6 +1910,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
       - name: Prepare the Rust preview and TypeScript fixture
         run: |
           rustup toolchain install 1.85.1 --profile minimal
@@ -1765,13 +1921,13 @@ jobs:
           node sdk/rust/tests/candidate_interop_fixture.mjs "$RUNNER_TEMP/ostf-candidate.ostfp" "$RUNNER_TEMP/ostf-session-draft.ostfp"
       - name: Test finite Visit boundaries in TypeScript and Python
         run: |
-          python3 tools/bootstrap_baseline.py
+          python tools/bootstrap_baseline.py
           node --test --test-name-pattern '^draft history binds exact archive bytes and rejects conflicting claims$'             sdk/typescript/tests/bytes.test.mjs
-          python3 sdk/python/tests/test_bytes.py ByteContractTests.test_draft_session_replays_exact_events_after_stop
+          python sdk/python/tests/test_bytes.py ByteContractTests.test_draft_session_replays_exact_events_after_stop
 
       - name: Compare Python and TypeScript prepared session routes and check DSP resources
         run: |
-          PYTHONPATH=sdk/python/src python3 - "$RUNNER_TEMP/ostf-candidate.ostfp" <<'PY'
+          PYTHONPATH=sdk/python/src python - "$RUNNER_TEMP/ostf-candidate.ostfp" <<'PY'
           import json
           import sys
           from pathlib import Path
@@ -1831,16 +1987,38 @@ jobs:
 
       - name: Test the Rust preview and cross-SDK candidate reader
         run: |
-          cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml
+          evidence="$RUNNER_TEMP/native-reader-evidence"
+          mkdir "$evidence"
+          cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml | tee "$evidence/rust-unit.log"
           cargo +1.85.1 build --offline --manifest-path sdk/rust/Cargo.toml --example song_summary --example check_recording --example selection_time
-          test "$(sdk/rust/target/debug/examples/selection_time examples/sdk/decimal-clocks.candidate.ostf 0 1920)" = "1.440000 s"
-          python3 tools/check_native_sample_frames.py sdk/rust/target/debug/examples/selection_time
-          python3 tools/check_native_core_resource.py sdk/rust/target/debug/examples/check_recording
-          python3 tools/check_native_score_summary.py sdk/rust/target/debug/examples/song_summary
+          suffix=""
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix=".exe"; fi
+          examples="sdk/rust/target/debug/examples"
+          test "$("$examples/selection_time$suffix" examples/sdk/decimal-clocks.candidate.ostf 0 1920)" = "1.440000 s"
+          python tools/check_native_sample_frames.py "$examples/selection_time$suffix" | tee "$evidence/rust-readers.log"
+          python tools/check_native_core_resource.py "$examples/check_recording$suffix" | tee -a "$evidence/rust-readers.log"
+          python tools/check_native_score_summary.py "$examples/song_summary$suffix" | tee -a "$evidence/rust-readers.log"
+          descriptors="$RUNNER_TEMP/ostf-zip-fixtures"
+          stored="$RUNNER_TEMP/ostf-stored-candidate.ostfp"
+          mkdir "$descriptors"
+          node sdk/cpp/tests/ostfp_score_binding_fixtures.mjs "$descriptors"
+          node --input-type=module - "$stored" <<'JS'
+          import { readFile, writeFile } from "node:fs/promises";
+          import { migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate } from "./sdk/typescript/dist/index.js";
+          const limits = {maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100};
+          const source = await readFile("reference/ostf-5.4.0/examples/04-portable-dsp.ostfp");
+          const draft = await migrateOstfpToNativeDraft(source, limits);
+          const candidate = await migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+          await writeFile(process.argv[2], candidate.output.copyBytes(), {flag: "wx"});
+          JS
           OSTF_TEST_SDK_CANDIDATE="$RUNNER_TEMP/ostf-candidate.ostfp" \
-            cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml reads_typescript_prepared_session_and_evidence -- --ignored
+          OSTF_TEST_DESCRIPTOR_DIR="$descriptors" \
+          OSTF_TEST_STORED_ZIP="$stored" \
+          OSTF_TEST_BASELINE_EXAMPLES="$PWD/reference/ostf-5.4.0/examples" \
+            cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml -- --ignored | tee "$evidence/rust-fixtures.log"
 
       - name: Test C++17 byte storage and candidate ZIP reading
+        if: runner.os != 'Windows'
         run: |
           c++ -std=c++17 -I sdk/cpp/include sdk/cpp/tests/byte_sequence.cpp -o "$RUNNER_TEMP/ostf-byte-sequence"
           "$RUNNER_TEMP/ostf-byte-sequence"
@@ -1856,6 +2034,7 @@ jobs:
           printf 'PKG_CONFIG_PATH=%s/lib/pkgconfig\n' "$prefix" >> "$GITHUB_ENV"
 
       - name: Verify C++ member SHA-256 against the candidate Manifest
+        if: runner.os != 'Windows'
         run: |
           c++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/byte_identity_openssl.cpp \
             sdk/cpp/tests/byte_identity_win.cpp $(pkg-config --cflags --libs libcrypto) -o "$RUNNER_TEMP/ostf-byte-identity"
@@ -1879,17 +2058,40 @@ jobs:
                           str(size), score["sha256"]], check=True)
           PY
 
+      - name: Build pinned zlib for the Windows package reader
+        if: runner.os == 'Windows'
+        run: |
+          git clone --depth 1 --branch v1.3.2 https://github.com/madler/zlib.git "$RUNNER_TEMP/ostf-zlib-src"
+          test "$(git -C "$RUNNER_TEMP/ostf-zlib-src" rev-parse HEAD)" = "da607da739fa6047df13e66a2af6b8bec7c2a498"
+          cmake -S "$RUNNER_TEMP/ostf-zlib-src" -B "$RUNNER_TEMP/ostf-zlib-build" \
+            -G "Visual Studio 17 2022" -A x64 -DZLIB_BUILD_SHARED=OFF \
+            -DZLIB_BUILD_STATIC=ON -DZLIB_BUILD_TESTING=OFF -DZLIB_INSTALL=ON
+          cmake --build "$RUNNER_TEMP/ostf-zlib-build" --config Release --parallel 2
+          cmake --install "$RUNNER_TEMP/ostf-zlib-build" --config Release --prefix "$RUNNER_TEMP/ostf-zlib"
+
       - name: Build and exercise the complete C++ package reader
         run: |
           git clone --depth 1 --branch v1.5.0 https://github.com/danielaparker/jsoncons.git "$RUNNER_TEMP/jsoncons"
           test "$(git -C "$RUNNER_TEMP/jsoncons" rev-parse HEAD)" = "95a220dff2d927f15e1fe0c7dac2821b7134e4c9"
-          cmake -S sdk/cpp -B "$RUNNER_TEMP/ostf-cpp-build" \
+          build="$RUNNER_TEMP/ostf-cpp-build"
+          binaries="$build"
+          suffix=""
+          options=()
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            binaries="$build/Release"
+            suffix=".exe"
+            options=(-G "Visual Studio 17 2022" -A x64
+              "-DZLIB_INCLUDE_DIR=$RUNNER_TEMP/ostf-zlib/include"
+              "-DZLIB_LIBRARY=$RUNNER_TEMP/ostf-zlib/lib/zs.lib")
+          fi
+          cmake -S sdk/cpp -B "$build" "${options[@]}" \
             -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON \
             -DOSTF_CPP_JSONCONS_INCLUDE_DIR="$RUNNER_TEMP/jsoncons/include"
-          cmake --build "$RUNNER_TEMP/ostf-cpp-build" --parallel 2
-          python3 tools/check_native_core_resource.py "$RUNNER_TEMP/ostf-cpp-build/check_recording"
-          python3 tools/check_native_sample_frames.py "$RUNNER_TEMP/ostf-cpp-build/selection_frames"
-          python3 - "$RUNNER_TEMP" <<'PY'
+          cmake --build "$build" --config Release --parallel 2
+          evidence="$RUNNER_TEMP/native-reader-evidence"
+          python -X utf8 tools/check_native_core_resource.py "$binaries/check_recording$suffix" | tee "$evidence/cpp-readers.log"
+          python -X utf8 tools/check_native_sample_frames.py "$binaries/selection_frames$suffix" | tee -a "$evidence/cpp-readers.log"
+          python -X utf8 - "$RUNNER_TEMP" "$binaries/inspect_ostfp_read_only$suffix" <<'PY' | tee "$evidence/cpp-package.log"
           import hashlib
           import json
           import os
@@ -1899,6 +2101,7 @@ jobs:
           from pathlib import Path
 
           directory = Path(sys.argv[1])
+          executable = Path(sys.argv[2])
           original = directory / "ostf-candidate.ostfp"
           compressed = directory / "ostf-candidate-deflate.ostfp"
           with zipfile.ZipFile(original) as source, zipfile.ZipFile(compressed, "x") as output:
@@ -1907,7 +2110,6 @@ jobs:
               for member in source.infolist():
                   method = zipfile.ZIP_STORED if member.filename == "mimetype" else zipfile.ZIP_DEFLATED
                   output.writestr(member.filename, source.read(member), compress_type=method)
-          executable = directory / "ostf-cpp-build" / "inspect_ostfp_read_only"
           expected_resource_hash = hashlib.sha256(bytes([0, 0, 128, 63, 0, 0, 0, 63])).hexdigest()
           for package in (original, compressed):
               resource_hash = subprocess.check_output(
@@ -2618,3 +2820,109 @@ jobs:
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
+
+      - name: Build a detached Rust consumer from the local Cargo package
+        run: |
+          work="$RUNNER_TEMP/ostf-rust-package"
+          evidence="$RUNNER_TEMP/native-reader-evidence"
+          mkdir -p "$work/sdk" "$work/consumer/src"
+          export CARGO_TARGET_DIR="$work/target"
+          cmp sdk/rust/LICENSE LICENSE-CODE
+          cargo +1.85.1 package --offline --locked --manifest-path sdk/rust/Cargo.toml
+          archives=("$CARGO_TARGET_DIR/package/"*.crate)
+          test "${#archives[@]}" = 1
+          test -f "${archives[0]}"
+          tar -xf "${archives[0]}" -C "$work/sdk" --strip-components=1
+          cargo +1.85.1 test --offline --locked --all-targets --manifest-path "$work/sdk/Cargo.toml"
+          cp "$work/sdk/examples/song_summary.rs" "$work/consumer/src/main.rs"
+          cat > "$work/consumer/Cargo.toml" <<'TOML'
+          [package]
+          name = "ostf-preview-consumer"
+          version = "0.0.0"
+          edition = "2021"
+          publish = false
+
+          [dependencies]
+          ostf-sdk-development = { path = "../sdk" }
+          TOML
+          cargo +1.85.1 generate-lockfile --offline --manifest-path "$work/consumer/Cargo.toml"
+          summary="$(cargo +1.85.1 run --quiet --offline --locked --manifest-path "$work/consumer/Cargo.toml" -- \
+            "$work/sdk/tests/fixtures/functional-groups.ostf")"
+          test "$summary" = "$(printf 'Two tempos and a resource\n  Melody')"
+          mkdir -p "$work/consumer/tests/fixtures"
+          cp "$work/sdk/tests/functional_groups.rs" "$work/consumer/tests/"
+          cp "$work/sdk/tests/fixtures/functional-groups.ostf" "$work/consumer/tests/fixtures/"
+          cargo +1.85.1 test --offline --locked --manifest-path "$work/consumer/Cargo.toml" --test functional_groups
+          cp "${archives[0]}" "$evidence/rust-preview.crate"
+          printf '%s\n' "Detached Rust consumer read the expected title and track from the local Cargo package." \
+            "Standalone consumer matched exact sample frames and the saved resource identity." \
+            > "$evidence/rust-package.log"
+
+      - name: Link an external consumer against the installed C++ reader
+        run: |
+          prefix="$RUNNER_TEMP/ostf-cpp-installed"
+          consumer="$RUNNER_TEMP/ostf-cpp-consumer"
+          cmake --install "$RUNNER_TEMP/ostf-cpp-build" --config Release --prefix "$prefix"
+          cmake -E copy_directory sdk/cpp/tests/cmake_consumer "$consumer/source"
+          binaries="$consumer/build"
+          suffix=""
+          options=()
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            binaries="$consumer/build/Release"
+            suffix=".exe"
+            options=(-G "Visual Studio 17 2022" -A x64
+              "-DZLIB_INCLUDE_DIR=$RUNNER_TEMP/ostf-zlib/include"
+              "-DZLIB_LIBRARY=$RUNNER_TEMP/ostf-zlib/lib/zs.lib")
+          fi
+          cmake -S "$consumer/source" -B "$consumer/build" "${options[@]}" \
+            -DOSTF_CPP_CONSUMER_USE_INSTALLED=ON "-DCMAKE_PREFIX_PATH=$prefix"
+          cmake --build "$consumer/build" --config Release --parallel 2
+          "$binaries/ostf_cpp_consumer$suffix" examples/6.0/a-path-into-the-chorus.ostfp \
+            2.0.0 6.0.0 "A path into the chorus" sdk/rust/tests/fixtures/functional-groups.ostf
+          cmake -E copy "$binaries/ostf_cpp_consumer$suffix" \
+            "$RUNNER_TEMP/native-reader-evidence/cpp-installed-consumer$suffix"
+          printf '%s\n' "Installed C++ reader matched the expected OSTFP and Core versions and title." \
+            "Standalone consumer matched exact sample frames and the saved resource identity." \
+            > "$RUNNER_TEMP/native-reader-evidence/cpp-installed.log"
+
+      - name: Record the native reader verification
+        run: |
+          cpp="$RUNNER_TEMP/ostf-cpp-build"
+          if [[ "$RUNNER_OS" == Windows ]]; then cpp="$cpp/Release"; fi
+          python tools/record_native_reader_evidence.py "$RUNNER_TEMP/native-reader-evidence" \
+            "$cpp" sdk/rust/target/debug/examples --retain-binaries --require-installed-consumer --require-rust-crate
+          python tools/record_native_reader_evidence.py "$RUNNER_TEMP/native-reader-evidence" \
+            --verify --source-commit "$GITHUB_SHA" --require-installed-consumer --require-rust-crate \
+            --require-standalone-consumers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ostf-native-reader-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/native-reader-evidence
+          if-no-files-found: error
+          retention-days: 14
+
+  native-reader-matrix-evidence:
+    needs: native-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ostf-native-reader-evidence-*
+          path: ${{ runner.temp }}/native-reader-matrix
+      - name: Recheck and compare the three native reader previews
+        run: |
+          python tools/verify_native_reader_matrix.py "$RUNNER_TEMP/native-reader-matrix" "$GITHUB_SHA" \
+            "$RUNNER_TEMP/native-reader-matrix-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ostf-native-reader-matrix
+          path: ${{ runner.temp }}/native-reader-matrix-report.json
+          if-no-files-found: error
+          retention-days: 14

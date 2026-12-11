@@ -11,6 +11,7 @@ const installedSdk = process.env.OSTF_TEST_INSTALLED_NPM;
 const importSdk = name => installedSdk
   ? import(pathToFileURL(resolve(installedSdk, "dist", name)).href)
   : import(`../dist/${name}`);
+const validation = installedSdk ? await importSdk("validation-entry.js") : await import("ostf-sdk-development/validation");
 const sdk = await importSdk("index.js");
 
 test("packageScore creates a fresh project around the exact standalone Score", async () => {
@@ -35,6 +36,8 @@ test("packageScore creates a fresh project around the exact standalone Score", a
 });
 
 test("openProject reads both editions and retains the exact Score or archive", async () => {
+  const core = installedSdk ? await importSdk("core-entry.js") : await import("ostf-sdk-development/core");
+  for (const [name, value] of Object.entries(core)) assert.equal(value, sdk[name], name);
   const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
   const examples = new URL("../../../reference/ostf-5.4.0/examples/", import.meta.url);
   const score = await readFile(new URL("02-expanded-song.ostf", examples));
@@ -47,18 +50,26 @@ test("openProject reads both editions and retains the exact Score or archive", a
     [candidate.output.copyBytes(), "6.0.0", true],
   ]) {
     const input = Uint8Array.from(data);
-    const pending = sdk.openProject(input, limits);
+    const pending = core.openProject(input, limits);
     input.fill(0);
     const opened = await pending;
     assert.equal("score" in opened, packaged);
     assert.equal((packaged ? opened.score : opened).version, version);
     assert.deepEqual(opened.original.copyBytes(), Uint8Array.from(data));
+    if (packaged) {
+      const document = await core.readOstfpDocumentBytes(data, limits, opened.scorePath);
+      assert.deepEqual(document.member.copyBytes(), opened.score.original.copyBytes());
+      await assert.rejects(core.readOstfpDocumentBytes(data, limits, "missing.ostf"), errorCode("SDK.UNRESOLVED_RESOURCE"));
+    }
   }
-  await assert.rejects(sdk.openProject(fixed, { ...limits, maxMembers: 1 }),
+  const standalone = await readFile(new URL("../../../examples/6.0/a-path-into-the-chorus.ostf", import.meta.url));
+  assert.deepEqual(core.readCoreNoteWindow(standalone, 0, 1, 65536, 1000).map(note => note.pitch), [69]);
+  assert.throws(() => core.readCoreNoteWindow(score, 0, 1, 65536, 1000), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  await assert.rejects(core.openProject(fixed, { ...limits, maxMembers: 1 }),
     error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
-  await assert.rejects(sdk.openProject(draft.output.copyBytes(), limits),
+  await assert.rejects(core.openProject(draft.output.copyBytes(), limits),
     error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
-  await assert.rejects(sdk.openProject(Buffer.from('{"format":"OSTF","version":"7.0.0"}'), limits),
+  await assert.rejects(core.openProject(Buffer.from('{"format":"OSTF","version":"7.0.0"}'), limits),
     error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
 });
 
@@ -90,18 +101,41 @@ test("candidate Source and Performance Tick durations use their own clocks and e
 });
 
 test("Core source frames use original decimal tempo and round ties to even", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/core-source-frame-interop.json", root)));
+  const read = sdk.readCoreSourceFramePositions;
+  for (const entry of fixture.cases) {
+    const { path, replace } = fixture.sources[entry.source];
+    const original = await readFile(new URL(path, root));
+    const source = replace ? Buffer.from(original.toString("utf8").replace(...replace)) : original;
+    const before = Buffer.from(source);
+    const position = () => read(source, [entry.tick], entry.sampleRateHz, 65536, 20);
+    if (entry.bindingError) {
+      assert.throws(position, errorCode(entry.bindingError), entry.name);
+    } else {
+      const [numerator, denominator] = entry.fraction;
+      assert.deepEqual(position(), [
+        { sourceTick: entry.tick, numerator, denominator, sampleFrame: entry.sampleFrame },
+      ], entry.name);
+    }
+    assert.deepEqual(source, before);
+  }
   const source = await readFile(new URL("../../../examples/sdk/decimal-clocks.candidate.ostf", import.meta.url));
   const decimal = Buffer.from(source.toString().replace("62.5", "62.500000000000001"));
-  const read = sdk.readCoreSourceFramePositions;
-  assert.deepEqual(read(decimal, [0, 480, 960], 48000, 65536, 10), [
+  assert.deepEqual(read(decimal, [0, 480, 960, 1440], 48000, 65536, 10), [
     {sourceTick: 0, numerator: "0", denominator: "1", sampleFrame: 0},
     {sourceTick: 480, numerator: "1440000000000000000000", denominator: "62500000000000001", sampleFrame: 23040},
     {sourceTick: 960, numerator: "2880000000000000000000", denominator: "62500000000000001", sampleFrame: 46080},
+    {sourceTick: 1440, numerator: "3600000000000000011520", denominator: "62500000000000001", sampleFrame: 57600},
   ]);
   const tied = Buffer.from(source.toString().replace("62.5", "160"));
   assert.deepEqual(read(tied, [2, 6, 6], 48000, 65536, 10).map(position => position.sampleFrame), [38, 112, 112]);
   const baseline = await readFile(new URL("../../../reference/ostf-5.4.0/examples/02-expanded-song.ostf", import.meta.url));
-  assert.equal(read(baseline, [0], 48000, 65536, 100)[0].sampleFrame, 0);
+  assert.deepEqual(read(baseline, [0, 480, 960], 48000, 65536, 100), [
+    {sourceTick: 0, numerator: "0", denominator: "1", sampleFrame: 0},
+    {sourceTick: 480, numerator: "11250", denominator: "1", sampleFrame: 11250},
+    {sourceTick: 960, numerator: "22500", denominator: "1", sampleFrame: 22500},
+  ]);
   assert.throws(() => read(decimal, [2,1], 48000, 65536, 10), errorCode("SDK.INVALID_ARGUMENT"));
   assert.throws(() => read(decimal, [960], 48000, 65536, 2), errorCode("SDK.RESOURCE_LIMIT"));
   assert.throws(() => read(decimal, [Number.MAX_SAFE_INTEGER], 48000, 65536, 10), errorCode("SDK.RESOURCE_LIMIT"));
@@ -125,8 +159,9 @@ test("candidate Source Frame duration uses the bound production audio clock", as
 });
 
 test("candidate MIDI Take Group diagnostics preserve the Score and enforce the work budget", async () => {
+  for (const [name, operation] of Object.entries(validation)) assert.equal(operation, sdk[name], name);
   const input = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
-  const validate = source => sdk.validateCandidateCoreTakeGroups(source, 10000, 1000);
+  const validate = source => validation.validateCandidateCoreTakeGroups(source, 10000, 1000);
   const clean = validate(input);
   assert.deepEqual(clean.diagnostics, []);
   assert.deepEqual(Buffer.from(clean.core.original.copyBytes()), input);
@@ -139,6 +174,23 @@ test("candidate MIDI Take Group diagnostics preserve the Score and enforce the w
   changed.version = "5.4.0";
   assert.throws(() => validate(Buffer.from(JSON.stringify(changed))),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+
+  const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 3 };
+  const archive = (await sdk.packageScore(invalid, limits, "take-validation", "Take validation")).original.copyBytes();
+  const packaged = await validation.validateEditionOstfp(archive, limits);
+  assert.equal(packaged.error, null);
+  assert.deepEqual(packaged.project.original.copyBytes(), archive);
+  assert.deepEqual(packaged.diagnostics, [
+    { memberPath: "score.ostf", pointer: "/takeGroups/0/activeCompId", keyword: "unresolved-active-comp" },
+  ]);
+  const unreadable = await validation.validateEditionOstfp(Uint8Array.of(1, 2), limits);
+  assert.equal(unreadable.error.code, "SDK.INVALID_PACKAGE_HEADER");
+  assert.equal(unreadable.project, null);
+  assert.equal(unreadable.errorMemberPath, null);
+  assert.deepEqual(unreadable.diagnostics, []);
+  const limited = await validation.validateEditionOstfp(archive, { ...limits, maxArchiveBytes: archive.length - 1 });
+  assert.equal(limited.error.code, "SDK.RESOURCE_LIMIT");
+  assert.equal(limited.project, null);
 });
 
 const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, projectOstfpToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } = sdk;
@@ -269,6 +321,10 @@ test("serial hard clip checks parameter limits and retains the first numerical f
 });
 
 test("serial Portable DSP renders stereo gains, reset delays, tail and partial output", async () => {
+  const {renderPortableDspSerial} = installedSdk
+    ? await importSdk("rendering-entry.js")
+    : await import("ostf-sdk-development/rendering");
+  assert.equal(renderPortableDspSerial, sdk.renderPortableDspSerial);
   const source = await readFile(new URL("../../../examples/sdk/serial-delay.ostfp", import.meta.url));
   const limits = {maxArchiveBytes: 1000000, maxExpandedBytes: 1000000, maxMembers: 25};
   const fixed = await sdk.inspectOstfp(source, limits);
@@ -283,7 +339,7 @@ test("serial Portable DSP renders stereo gains, reset delays, tail and partial o
   const expected = f64([0, 0, 0, 0, -2, 1, -0.5, 2, 0, 0]);
   const options = {channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 5, maxNodeSamples: 20, maxDelaySamples: 4};
   for (const project of [fixed, await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits)]) {
-    const render = (bytes, change) => sdk.renderPortableDspSerial(project, "delayed-inversion", bytes, {...options, ...change});
+    const render = (bytes, change) => renderPortableDspSerial(project, "delayed-inversion", bytes, {...options, ...change});
     const result = await render(input);
     assert.equal(result.status, "complete");
     assert.equal(result.completedFrames, 5);
@@ -565,10 +621,12 @@ const { validateCoreSpecialTrackReferences } = sdk;
 const { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory } = sdk;
 const { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } = sdk;
 const { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
-  pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
-  inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
-  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins,
-  verifyPcmAuditRecord, verifyPcmAuditScope } = sdk;
+  recomputeImplementationObservationEquality, inspectPackagedObservationAvailability, recomputePackagedObservation,
+  validateReproducibilityGraph, verifyImplementationObservationBindings } = sdk;
+const { pcmWaveS16leDecoder, recomputeImplementationObservationPcm, PcmComparisonUnavailableError,
+  verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins, verifyPcmAuditRecord, verifyPcmAuditScope } = installedSdk
+  ? await importSdk("audio-analysis-entry.js")
+  : await import("ostf-sdk-development/audio-analysis");
 const { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } = sdk;
 const { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } = sdk;
 const { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } = sdk;
@@ -1151,6 +1209,9 @@ for (const [role, example] of [
     if (role === "reproducibility") {
       document.resources[0].decodedAudio = { sampleRateHz: 768001, audioChannels: true, frameCount: 0,
         decoderDescription: "test" };
+      document.resources[0].dependencies = [null, null, "source"];
+      document.resources[1].dependencies = ["source", "source"];
+      nested.push(["dependencies/0", "type"], ["dependencies/1", "type"]);
       nested.push(["decodedAudio/sampleConvention", "required"], ["decodedAudio/sampleRateHz", "maximum"],
         ["decodedAudio/frameCount", "minimum"], ["decodedAudio/audioChannels", "enum"]);
     }
@@ -1160,13 +1221,17 @@ for (const [role, example] of [
       [path, path === descriptor.path ? member : project.readMember(path)]);
     const source = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), wrap(manifest),
       project.score.original, members, limits).copyBytes();
-    const result = await validateOstfpResourceStructure(source, limits);
+    const result = role === "reproducibility" ? await sdk.validateOstfp(source, limits) :
+      await validateOstfpResourceStructure(source, limits);
+    if (role === "reproducibility") assert.equal(result.stage, "resources");
     assert.deepEqual(result.project.original.copyBytes(), source);
     assert.deepEqual(result.diagnostics, [
       { memberPath: descriptor.path, pointer: "/resources/0/name", keyword: "additionalProperties" },
       { memberPath: descriptor.path, pointer: "/resources/0/description",
         keyword: requiresDescriptionText ? "minLength" : "type" },
       ...nested.map(([field, keyword]) => ({ memberPath: descriptor.path, pointer: `/resources/0/${field}`, keyword })),
+      ...(role === "reproducibility" ?
+        [{ memberPath: descriptor.path, pointer: "/resources/1/dependencies", keyword: "uniqueItems" }] : []),
     ]);
   });
 }
@@ -1336,6 +1401,34 @@ test("Reproducibility graph reports independent cycle components within the find
   assert.equal(result.findings.length, 1);
   assert.match(result.findings[0].message, /"row-11999"/);
   assert.equal(result.truncated, false);
+});
+
+test("6.0 OSTFP validation locates Reproducibility cycles and caps the findings", async () => {
+  const score = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
+  const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 5 };
+  const project = await sdk.packageScore(score, limits, "validation", "Validation");
+  const manifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  const path = "evidence/report.json";
+  const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limits.maxExpandedBytes);
+  const resources = Array.from({ length: 33 }, (_, i) => ({
+    id: `loop-${i}`, uri: `evidence/${i}.json`, kind: "evidence", mediaType: "application/json",
+    byteLength: 0, sha256: "0".repeat(64), dependencies: [`loop-${i}`],
+  }));
+  const report = capture({ profile: "OSTF-Reproducibility", profileVersion: "1.1.0", id: "validation",
+    score: { formatVersion: "6.0.0", sha256: manifest.score.sha256 }, resources });
+  manifest.documents = [{ id: "report", role: "reproducibility", family: "OSTF-Reproducibility", version: "1.1.0",
+    path, sha256: (await report.identify()).sha256 }];
+  const archive = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), capture(manifest),
+    project.score.original, [[path, report]], limits).copyBytes();
+  await assert.rejects(sdk.inspectEditionOstfp(archive, limits), errorCode("SDK.INVALID_MANIFEST"));
+  const checked = await validation.validateEditionOstfp(archive, limits);
+  assert.equal(checked.error.code, "SDK.INVALID_MANIFEST");
+  assert.equal(checked.errorMemberPath, path);
+  assert.equal(checked.project, null);
+  assert.deepEqual(checked.diagnostics.slice(0, -1), resources.slice(1).reverse().map((_, i) => ({
+    memberPath: path, pointer: `/resources/${32 - i}/dependencies`, keyword: "SDK.INVALID_STRUCTURE",
+  })));
+  assert.deepEqual(checked.diagnostics.at(-1), { memberPath: path, pointer: "", keyword: "SDK.RESOURCE_LIMIT" });
 });
 
 test("Implementation Profile evidence preserves the exact report and distinguishes record types", async () => {
@@ -5300,6 +5393,10 @@ test("strict OSTFP collapse identifies the archive and reports separate document
   assert.deepEqual(result.original.copyBytes(), raw);
   assert.deepEqual(result.sourceIdentity, await identifyBytes(raw, raw.byteLength));
   assert.equal(result.report.source.mediaType, "application/vnd.ostf-project+zip");
+  const outcome = await sdk.convertOstfpToLiteResult(raw, limits, wrapper.projectId, 4096, 16, locations);
+  assert.equal(outcome.status, "complete");
+  assert.deepEqual(outcome.report, result.report);
+  assert.deepEqual(outcome.candidate.copyBytes(), result.output.copyBytes());
   await assert.rejects(convertOstfpToLite(raw, limits, null, 4096, 16, locations), error => {
     assert.ok(error instanceof LiteCollapseError);
     assert.deepEqual(error.report.losses.map(loss => [loss.documentPath, loss.pointer, loss.code]),
@@ -5338,6 +5435,8 @@ test("strict OSTFP collapse identifies the archive and reports separate document
   }
   await assert.rejects(project(nestedProject, []), error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
   await assert.rejects(project(nestedProject, fields, null), error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+  await assert.rejects(sdk.convertOstfpToLiteResult(nestedProject, limits, null, 4096, 16, locations, fields),
+    error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
 
   const changed = structuredClone(core);
   changed.tracks[0].clips[0].notes[0].id = wrapper.differentNoteId;
@@ -5413,6 +5512,54 @@ test("allow-loss projection records each explicitly omitted field and preserves 
     assert.match(report.details, /Requested Song omissions: subtitle\./);
     return true;
   });
+});
+
+test("Core-to-Lite result keeps invalid requests and limits as SDK errors", async () => {
+  const source = new TextEncoder().encode(JSON.stringify(collapseVectors.core));
+  const locations = { sourceUri: "source.ostf", outputUri: "chart.ostfl" };
+  const convert = sdk.convertCoreToLiteResult;
+  await assert.rejects(convert(source, 65536, 4096, 16, locations, []),
+    { diagnostic: { code: "SDK.INVALID_ARGUMENT", message: "Specify distinct Song subtitle, description, or languages fields to omit." } });
+  await assert.rejects(convert(source, 65536, 0, 16, locations),
+    error => error instanceof SdkError && error.diagnostic.code === "SDK.RESOURCE_LIMIT");
+  await assert.rejects(convert(Uint8Array.of(123), 65536, 4096, 16, locations),
+    error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_JSON");
+});
+
+test("installed Lite conversion and package validation enforce edition and precision boundaries", async () => {
+  const { convertOstfpToLiteResult } = await importSdk("conversion-entry.js");
+  const { validateOstfp, validateEditionOstfp } = await importSdk("validation-entry.js");
+  const { core, canonicalLite } = collapseVectors;
+  const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 3 };
+  const locations = { sourceUri: "rehearsal.ostfp", outputUri: "chart.ostfl" };
+  const encode = value => new TextEncoder().encode(value);
+  const pack = async (bytes, title) =>
+    (await sdk.packageScore(bytes, limits, "rehearsal", title)).original.copyBytes();
+  const baseline = await pack(encode(JSON.stringify(core)), core.song.title);
+  const candidateScore = await readFile(new URL("../../../examples/sdk/decimal-clocks.candidate.ostf", import.meta.url));
+  const candidate = await pack(candidateScore, JSON.parse(candidateScore).song.title);
+  const convert = bytes => convertOstfpToLiteResult(bytes, limits, "rehearsal", 4096, 16, locations);
+
+  const baselineReport = await validateOstfp(baseline, limits);
+  const candidateReport = await validateEditionOstfp(candidate, limits);
+  for (const [report, bytes] of [[baselineReport, baseline], [candidateReport, candidate]]) {
+    assert.equal(report.error, null);
+    assert.deepEqual(report.diagnostics, []);
+    assert.deepEqual(Buffer.from(report.project.original.copyBytes()), Buffer.from(bytes));
+  }
+  assert.equal((await validateOstfp(candidate, limits)).error.code, "SDK.UNSUPPORTED_FORMAT");
+  assert.equal((await validateEditionOstfp(baseline, limits)).error.code, "SDK.UNSUPPORTED_FORMAT");
+
+  const complete = await convert(baseline);
+  assert.equal(complete.status, "complete");
+  assert.deepEqual(complete.report.losses, []);
+  assert.deepEqual(JSON.parse(Buffer.from(complete.candidate.copyBytes())), canonicalLite);
+  await assert.rejects(convert(candidate), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+
+  const precise = await pack(encode(JSON.stringify(core).replace('"bpm":120', '"bpm":120.50000000000000001')),
+    core.song.title);
+  assert.equal((await validateOstfp(precise, limits)).error, null);
+  await assert.rejects(convert(precise), error => error.diagnostic.code === "SDK.NUMBER_RANGE");
 });
 
 test("Lite reports use the selected file locations at invocation", async () => {
@@ -5897,6 +6044,34 @@ test("SQLite checkpoint CAS survives a reopen and reconciles uncertain acknowled
     const unavailable = { read: async () => undefined, replace: async () => { throw new Error("unavailable"); } };
     assert.deepEqual(await saveEfficientCheckpoint(unavailable, "session", second.revision, encode("third"), 64),
       { state: "unknown" });
+    const reused = {
+      revision: second.revision,
+      get bytes() {
+        queueMicrotask(() => { this.revision = "other-revision"; });
+        return encode("second");
+      },
+    };
+    let writes = 0;
+    let reads = 0;
+    const reuseAfterRead = {
+      replace: async () => {
+        writes++;
+        throw new Error("lost acknowledgement");
+      },
+      read: async () => {
+        reads++;
+        return reused;
+      },
+    };
+    assert.deepEqual(await saveEfficientCheckpoint(reuseAfterRead, "session", first.revision, encode("second"), 64),
+      { state: "saved", revision: second.revision, reconciled: true });
+    assert.equal(reused.revision, "other-revision");
+    assert.equal(writes, 1);
+    assert.equal(reads, 1);
+    const conflicting = { ...reuseAfterRead, replace: async () => ({ state: "conflict" }) };
+    assert.deepEqual(await saveEfficientCheckpoint(conflicting, "session", first.revision, encode("second"), 64),
+      { state: "conflict" });
+    assert.equal(reads, 1);
     storage.close();
     storage = new SqliteEfficientCheckpointStorage(path, 64);
     const reopened = await storage.read("session");
@@ -5946,11 +6121,21 @@ test("SQLite checkpoint receipts bind a committed operation after later identica
     try {
       failure.exec(`CREATE TRIGGER fail_receipt BEFORE INSERT ON ostf_checkpoint_receipts
         WHEN NEW.operation_id = 'broken' BEGIN SELECT RAISE(ABORT, 'receipt failure'); END`);
+      failure.exec(`CREATE TRIGGER skip_receipt BEFORE INSERT ON ostf_checkpoint_receipts
+        WHEN NEW.operation_id = 'skipped' BEGIN SELECT RAISE(IGNORE); END`);
+      failure.exec(`CREATE TRIGGER remove_receipt AFTER INSERT ON ostf_checkpoint_receipts
+        WHEN NEW.operation_id = 'removed' BEGIN DELETE FROM ostf_checkpoint_receipts
+        WHERE namespace = NEW.namespace AND operation_id = NEW.operation_id; END`);
     } finally {
       failure.close();
     }
     await assert.rejects(storage.replace("session", next.revision, otherData, "broken"), /receipt failure/);
     assert.equal(await storage.readSaveReceipt("session", next.revision, otherData, "broken"), undefined);
+    for (const operationId of ["skipped", "removed"]) {
+      await assert.rejects(storage.replace("session", next.revision, otherData, operationId),
+        errorCode("SDK.INVALID_STRUCTURE"));
+      assert.equal(await storage.readSaveReceipt("session", next.revision, otherData, operationId), undefined);
+    }
     const retained = await storage.read("session");
     assert.equal(retained.revision, next.revision);
     assert.deepEqual(retained.bytes.copyBytes(), data.copyBytes());
@@ -6495,5 +6680,69 @@ test("serial biquad follows ordered float64 arithmetic and preserves complete fr
         assert.deepEqual(Buffer.from(result.output.copyBytes()), f64(variant.output), variant.name);
       }
     }
+  }
+});
+
+test("candidate Score metadata edits retain exact opaque Manifest decimals", async () => {
+  const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 3 };
+  const core = await readFile(new URL("../../../examples/sdk/empty-score.ostf", import.meta.url));
+  const original = await sdk.packageScore(core, limits, "metadata-edit", "Manifest title");
+  const manifestText = Buffer.from(original.readMember("manifest.json").copyBytes()).toString("utf8");
+  const exact = manifestText.slice(0, -1) + ',"metadata":{"amount":0.50000000000000000001,"ready":true}}';
+  const manifest = ByteSequence.capture(Buffer.from(exact), limits.maxExpandedBytes);
+  const archive = writeStoredOstfp(original.scorePath, original.readMember("mimetype"), manifest, original.score.original, [], limits);
+  let project = await sdk.inspectNativeOstfpCandidate(archive.copyBytes(), limits);
+  for (const edit of [
+    bytes => sdk.replaceCandidateScoreTitle(bytes, limits, "Edited title"),
+    bytes => sdk.setCandidateScoreSubtitle(bytes, limits, "Edited subtitle"),
+    bytes => sdk.setCandidateScoreSubtitle(bytes, limits, null),
+  ]) {
+    const edited = await edit(project.original.copyBytes());
+    assert.deepEqual(edited.original.copyBytes(), project.original.copyBytes());
+    const next = await sdk.inspectNativeOstfpCandidate(edited.output.copyBytes(), limits);
+    const before = Buffer.from(project.readMember("manifest.json").copyBytes()).toString("utf8");
+    const after = Buffer.from(next.readMember("manifest.json").copyBytes()).toString("utf8");
+    const oldPin = (await project.score.original.identify()).sha256;
+    const newPin = (await next.score.original.identify()).sha256;
+    assert.notEqual(newPin, oldPin);
+    assert.equal(after, before.replace(oldPin, newPin));
+    assert.deepEqual(next.readMember("mimetype").copyBytes(), project.readMember("mimetype").copyBytes());
+    project = next;
+  }
+  assert.equal(project.score.title, "Edited title");
+  assert.equal(Object.hasOwn(JSON.parse(Buffer.from(project.score.original.copyBytes())).song, "subtitle"), false);
+});
+
+test("OSTFP host inventory and supplied assets tolerate exact opaque Manifest decimals", async () => {
+  const limits = { maxArchiveBytes: 100_000, maxExpandedBytes: 100_000, maxMembers: 3 };
+  const supplied = Buffer.from("verified external media");
+  const external = { id: "remote-media", uri: "https://example.invalid/media.wav", purpose: "audioSource",
+    onMissing: "warn", authorizationRequired: true, sha256: (await identifyBytes(supplied, 100)).sha256 };
+  for (const [path, version] of [
+    ["../../../reference/ostf-5.4.0/examples/02-expanded-song.ostf", "1.4.0"],
+    ["../../../examples/sdk/empty-score.ostf", "2.0.0"],
+  ]) {
+    const score = await readFile(new URL(path, import.meta.url));
+    const packed = await sdk.packageScore(score, limits, "host-inventory", "Host inventory");
+    const raw = Buffer.from(packed.readMember("manifest.json").copyBytes()).toString("utf8");
+    const manifest = Buffer.from(raw.slice(0, -1) + ',"metadata":{"confidence":0.50000000000000000001},' +
+      '"externalAssets":' + JSON.stringify([external]) + "}");
+    const source = writeStoredOstfp(packed.scorePath, packed.readMember("mimetype"),
+      ByteSequence.capture(manifest, limits.maxExpandedBytes), packed.score.original, [], limits);
+    const project = await sdk.openProject(source.copyBytes(), limits);
+    const inventory = await sdk.inspectOstfpHostInventory(project);
+    assert.equal(inventory.packageVersion, version);
+    assert.deepEqual(inventory.externalAssets, [external]);
+    assert.deepEqual(inventory.unresolvedExternalAssetIds, [external.id]);
+    assert.deepEqual(inventory.identity, await source.identify());
+    const checked = await sdk.inspectSuppliedOstfpExternalAsset(project, external.id, supplied, 100);
+    assert.deepEqual(checked.archiveIdentity, inventory.identity);
+    assert.equal(checked.identity.sha256, external.sha256);
+    assert.deepEqual(Buffer.from(checked.bytes.copyBytes()), supplied);
+    await assert.rejects(sdk.inspectSuppliedOstfpExternalAsset(project, external.id, Buffer.from("wrong"), 100),
+      errorCode("SDK.STALE_ARTIFACT"));
+    await assert.rejects(sdk.inspectSuppliedOstfpExternalAsset(project, "undeclared", supplied, 100),
+      errorCode("SDK.UNRESOLVED_RESOURCE"));
+    assert.deepEqual(Buffer.from(project.readMember("manifest.json").copyBytes()), manifest);
   }
 });

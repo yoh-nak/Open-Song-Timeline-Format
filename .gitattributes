@@ -17,6 +17,8 @@ examples/sdk/bass-clip.ostf text eol=lf
 examples/sdk/rhythm-clip.ostf text eol=lf
 examples/sdk/phrase-clips.ostf text eol=lf
 examples/sdk/workshop/**/*.ostf text eol=lf
+examples/sdk/musicxml-playback/repeat-target.ostf text eol=lf
+examples/sdk/musicxml-playback/repeat-order.musicxml text eol=lf
 
 # Editing Profile replay compares the Tool fixtures' bytes across checkouts.
 examples/sdk/tools-editing/tool*.mjs text eol=lf

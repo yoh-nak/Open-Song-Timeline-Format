@@ -158,6 +158,31 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(len(data["captureSha256"]), 30)
         self.assertEqual(data["captureSha256"]["mixed.ostfp"], data["captureSha256"]["undo.ostfp"])
 
+    def test_unfreeze_preserves_the_exact_send_gain(self):
+        archive = (self.root / "unfrozen.ostfp").read_bytes()
+        project = SIGNAL["_open_draft_track_freeze_archive"](archive, SIGNAL["LIMITS"])
+        path = SIGNAL["PATH"]
+        original = project.read_member(path).copy_bytes()
+        prefix, marker, sends = original.partition(b'"sends":[')
+        gain = str(SIGNAL["HALF_DB"]).encode()
+        before = b'"gainDb":' + gain
+        self.assertTrue(marker and before in sends)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+
+        def rebundle(suffix):
+            payload = prefix + marker + sends.replace(before, before + suffix, 1)
+            data = SIGNAL["ByteSequence"].capture(payload, len(payload))
+            next(row for row in manifest["documents"] if row["path"] == path)["sha256"] = data.identify().sha256
+            return SIGNAL["_write_production_archive"](
+                project, path, data, SIGNAL["encode"](manifest), SIGNAL["LIMITS"],
+            ).copy_bytes()
+
+        self.replace("unfrozen.ostfp", rebundle(b"0"))
+        CHECK["verify_capture"](self.root, SIGNAL["CHANNEL"])
+        self.replace("unfrozen.ostfp", rebundle(b"00000000001"))
+        with self.assertRaisesRegex(ValueError, "unfrozen: unexpected Production change"):
+            CHECK["verify_capture"](self.root, SIGNAL["CHANNEL"])
+
     def test_stale_save_must_preserve_current_zip(self):
         # Same musical bytes with an extra ZIP comment are still a different save.
         original = (self.root / "mixed.ostfp").read_bytes()
@@ -202,6 +227,43 @@ class AudioCaptureTest(unittest.TestCase):
         proof = json.loads(evidence.read_bytes())
         self.assertEqual(proof["trackKind"], "audio")
         self.assertEqual(len(proof["captureSha256"]), 30)
+        replay = subprocess.run([sys.executable, CHECKER, self.root, "--channel", "source", "--track-kind", "audio",
+                                 "--verify-evidence", evidence], capture_output=True, text=True, timeout=60)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+
+    def test_capture_report_verifies_host_files_and_source_commit(self):
+        with TemporaryDirectory(prefix="ostf-freeze-host-evidence-") as folder:
+            binary = Path(folder) / "daw.exe"
+            transaction_log = Path(folder) / "transactions.jsonl"
+            evidence = Path(folder) / "report.json"
+            binary.write_bytes(b"fixture build")
+            transaction_log.write_bytes(b'{"stage":"frozen"}\n')
+            commit = "a" * 40
+            command = [sys.executable, CHECKER, self.root, "--channel", "source", "--track-kind", "audio"]
+            bindings = ["--host-evidence", binary, transaction_log, "--source-commit", commit]
+            result = subprocess.run([*command, *bindings, "--host-build", "fixture", "--evidence", evidence],
+                                    capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report_bytes = evidence.read_bytes()
+            report = json.loads(report_bytes)
+            self.assertEqual(report["sourceCommit"], commit)
+            self.assertEqual(report["hostExecutableSha256"], sha256(binary.read_bytes()).hexdigest())
+            self.assertEqual(report["hostTransactionLogSha256"], sha256(transaction_log.read_bytes()).hexdigest())
+            replay = [*command, *bindings, "--verify-evidence", evidence]
+            result = subprocess.run(replay, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+            request = CHECK["capture_request"]("source", "audio", None)
+            with self.assertRaisesRegex(ValueError, "source commit differs"):
+                CHECK["verify_evidence"](report, request, report["captureSha256"], source_commit="b" * 40)
+            with self.assertRaisesRegex(ValueError, "checker differs"):
+                CHECK["verify_evidence"]({**report, "checkerSha256": "0" * 64}, request,
+                                         report["captureSha256"], source_commit=commit)
+            transaction_log.write_bytes(b'{"stage":"mixed"}\n')
+            result = subprocess.run(replay, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("differs from recorded hostTransactionLogSha256", result.stderr)
+            self.assertEqual(evidence.read_bytes(), report_bytes)
 
     def test_adapter_runs_the_base_capture(self):
         result, _, _, evidence = invoke_adapter(self, self.root, "copy")
@@ -298,13 +360,17 @@ class AllTrackCaptureTest(unittest.TestCase):
         return CHECK["verify_capture"](self.root, "source", "audio", all_track_midi="melody")
 
     def test_all_track_profile_collects_both_inputs_with_adapter(self):
-        result, _, _, evidence = invoke_adapter(self, self.root, "copy", all_track_midi="melody")
+        result, _, output, evidence = invoke_adapter(self, self.root, "copy", all_track_midi="melody")
         self.assertEqual(result.returncode, 0, result.stderr)
         proof = json.loads(evidence.read_bytes())
         self.assertEqual(proof["captureVersion"], 4)
         self.assertEqual(proof["midiChannelId"], "melody")
         self.assertEqual(len(proof["captureSha256"]), 73)
         self.assertIn("batch-redo-midi-pre-fader.wav", proof["captureSha256"])
+        replay = subprocess.run([sys.executable, CHECKER, output, "--channel", "source", "--track-kind", "audio",
+                                 "--all-track-unfreeze", "melody", "--verify-evidence", evidence],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
 
     def test_partial_unfreeze_cannot_be_recorded_as_all_live(self):
         partial = stage_draft_track_unfreeze(
@@ -387,12 +453,15 @@ class RerenderCaptureTest(unittest.TestCase):
         path.write_bytes(content)
 
     def test_rerender_adapter_audio(self):
-        result, _, _, evidence = invoke_adapter(self, self.root, "copy", rerender=True)
+        result, _, output, evidence = invoke_adapter(self, self.root, "copy", rerender=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         proof = json.loads(evidence.read_bytes())
         self.assertEqual(proof["captureVersion"], 3)
         self.assertEqual(proof["captureRequest"]["rerenderTrace"], "rerender.json")
         self.assertEqual(len(proof["captureSha256"]), 61)
+        replay = subprocess.run([sys.executable, CHECKER, output, "--channel", "source", "--track-kind", "audio",
+                                 "--rerender", "--verify-evidence", evidence], capture_output=True, text=True, timeout=60)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
 
     def test_rerender_midi(self):
         with TemporaryDirectory(prefix="ostf-midi-rerender-capture-") as folder:
@@ -471,6 +540,30 @@ class DeviceEditCaptureTest(unittest.TestCase):
         self.assertEqual(len(proof["captureSha256"]), 56)
         self.assertEqual(proof["captureSha256"]["compound-edit.ostfp"],
                          sha256((output / "compound-edit.ostfp").read_bytes()).hexdigest())
+
+        replay = [sys.executable, CHECKER, output, "--channel", "source", "--track-kind", "audio",
+                  "--device-edit", POLARITY, "--verify-evidence", evidence]
+        replayed = subprocess.run(replay, capture_output=True, text=True, timeout=60)
+        self.assertEqual(replayed.returncode, 0, replayed.stderr)
+        self.assertIn("11 archive checkpoints and 44 audio captures verified against the report", replayed.stdout)
+        wave_path = output / "live-master.wav"
+        original = wave_path.read_bytes()
+        # An additional RIFF chunk changes the capture bytes without changing its decoded PCM.
+        extension = b"JUNK\x02\x00\x00\x00\x00\x00"
+        changed = original[:4] + (len(original) + len(extension) - 8).to_bytes(4, "little") + original[8:] + extension
+        wave_path.write_bytes(changed)
+        hashes = CHECK["verify_capture"](output, "source", "audio", POLARITY)
+        self.assertNotEqual(hashes[wave_path.name], proof["captureSha256"][wave_path.name])
+        rejected = subprocess.run(replay, capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("live-master.wav: SHA-256 differs from the report.", rejected.stderr)
+        self.assertEqual(json.loads(evidence.read_bytes()), proof)
+
+        request = CHECK["capture_request"]("source", "audio", POLARITY)
+        with self.assertRaisesRegex(ValueError, "capture profile differs"):
+            CHECK["verify_evidence"]({**proof, "deviceId": "other"}, request, proof["captureSha256"])
+        with self.assertRaisesRegex(ValueError, "recorded adapter request differs"):
+            CHECK["verify_evidence"]({**proof, "captureRequestSha256": "0" * 64}, request, proof["captureSha256"])
 
     def test_adapter_nonzero_exit_does_not_write_evidence(self):
         result, _, _, evidence = invoke_adapter(self, self.root, "fail", device_edit=POLARITY)

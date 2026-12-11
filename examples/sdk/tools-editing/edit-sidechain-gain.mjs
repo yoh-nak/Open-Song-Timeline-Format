@@ -1,5 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { inspectEditionOstfp, replaceOstfpSidechainGain } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { inspectEditionOstfp, replaceOstfpSidechainGain } = await import(sdkModule("index.js"));
 
 // The saved connection edit is shared by the CLAP and AU reference tests.
 const [input, output, connectionId, targetDeviceId, gainDb] = process.argv.slice(2);

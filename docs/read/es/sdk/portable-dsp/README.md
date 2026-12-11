@@ -40,6 +40,8 @@ find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
 
 Usa `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)` si tu aplicación necesita la ABI compartida de C. La forma existente `find_package(PortableDSP CONFIG REQUIRED)` también carga los objetivos instalados.
 
+Para una instalación personalizada, asigna a `PortableDSP_DIR` el directorio que contiene `PortableDSPConfig.cmake`. La prueba de `tests/cmake-package` verifica que las cabeceras y los binarios se resuelven dentro de la instalación trasladada. Pasa su raíz como `EXPECTED_INSTALL_PREFIX`.
+
 <a id="call-fixed-gain-through-the-c-abi-preview"></a>
 ## Llamar a la ganancia fija mediante la vista previa de la ABI C
 
@@ -58,6 +60,10 @@ La instalación de la ABI de C incluye un módulo pkg-config llamado `portable-d
 
 Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.
 
+Pase a `check_abi_replacement.py` un ejecutable C enlazado con una biblioteca ABI 1 anterior, esa biblioteca y su sustituta. Configure la búsqueda junto al ejecutable con `$ORIGIN` en Linux o `@loader_path` en macOS. La prueba exige que el ejecutable aislado falle sin la biblioteca compartida, compara la salida del mismo binario con ambas bibliotecas y registra sus hashes SHA-256. La CI de distribución utiliza el ejemplo C anterior a GainSmoother.
+
+En Windows, usa `--stage-replacement-as-imported` para comparar DLL de MSVC y MinGW con nombres distintos. La prueba copia la DLL sustituta con el nombre importado original solo en su directorio temporal y registra ambos nombres.
+
 En las plataformas de Apple, CMake obtiene las exportaciones de la biblioteca compartida de las declaraciones públicas de `c_api.h` durante la configuración.
 
 ```c
@@ -72,6 +78,12 @@ Pasa un búfer escribible de muestras IEEE 754 Float32 nativas. sample_count cue
 PORTABLE_DSP_C_OK vale 0. PORTABLE_DSP_C_INVALID_ARGUMENT vale 1 y deja el búfer de entrada intacto. Este último caso cubre un puntero nulo con recuento distinto de cero o una ganancia no finita. Un puntero nulo con recuento cero es válido si la ganancia es finita. Proporciona muestras finitas y una ganancia que mantenga finito el resultado. La llamada no asigna memoria, no recorta muestras ni realiza E/S de archivos.
 
 La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la biblioteca para tu arquitectura de destino. Carga los puntos de entrada C de la biblioteca compartida con la convención de llamada C y el size_t nativo. El objetivo C++ sigue disponible en la compilación predeterminada.
+
+Un host puede procesar manejadores C distintos en hilos separados con búferes de escritura independientes. Termina el trabajo en cada manejador antes de reiniciarlo, cambiar su configuración o destruirlo. La prueba de retardo de la biblioteca instalada alterna bloques intercalados y planares en tres hilos y comprueba las muestras retardadas de cada flujo.
+
+Para comprobar las llamadas preparadas a través de la DLL de Windows instalada, compila la DLL y el ejemplo C en Debug con el CRT dinámico de depuración de MSVC. Instala la DLL, añade `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` al configurar el ejemplo y ejecuta `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. La prueba comprueba que observa la asignación y liberación del almacenamiento del retardo. Luego mide las llamadas al montón del CRT durante el retardo, la rampa de ganancia, el FIR planar, la compresión con cadena lateral automatizada y el procesamiento y vaciado del limitador con anticipación. La medición se realiza en el hilo de prueba. La duración de las llamadas de audio y el entorno de ejecución Release requieren mediciones separadas.
+
+Para medir el procesamiento con la biblioteca Release instalada, configura el ejemplo C con `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` y ejecuta `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. Mide una cadena estéreo planar a 48 kHz con FIR, compresor automatizado con detector mono separado y limitador con anticipación. Para bloques de 64, 256 y 1024 tramas, realiza 128 bloques de calentamiento y mide 20 000. Informa de la mediana, p95, p99, el máximo y el número de bloques que superaron el período de bloque. La medición incluye la planificación del hilo que llama. La preparación, el llenado de búferes y la E/S del dispositivo quedan fuera de la medición.
 
 Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
 
@@ -149,7 +161,9 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 Ejecute el ejemplo desde el directorio de los módulos ctypes y asigne a `library_path` la biblioteca instalada. El wrapper y el procesador nativo verifican los tamaños y eventos antes de cambiar el audio. Serialice las llamadas de cada objeto y ejecute el wrapper fuera de la función de audio en tiempo real.
 
-Para audio separado por canal en Python, compruebe `gain.supports_planar` y llame a `gain.process_planar(inputs, outputs, events=events)`. Pase un búfer Float32 nativo, contiguo y escribible por canal, todos con el mismo número de cuadros. Omita `outputs` para escribir en las entradas. Python toma prestados los búferes y el procesador C comprueba los solapamientos. Las llamadas entrelazadas y planares pueden compartir el objeto y el estado de la rampa. [Pruebas planares](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+Para audio separado por canal en Python, compruebe `gain.supports_planar` y llame a `gain.process_planar(inputs, outputs, events=events)`. Pase un búfer Float32 nativo, contiguo por canal, todos con el mismo número de cuadros. Omita `outputs` para escribir en las entradas. Python toma prestados los búferes escribibles y el procesador C comprueba los solapamientos. Las llamadas entrelazadas y planares pueden compartir el objeto y el estado de la rampa. [Pruebas planares](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
+Los adaptadores planares de Python aceptan entradas Float32 nativas de solo lectura cuando se proporcionan salidas escribibles. Cada entrada de solo lectura se copia tras comprobar el máximo de fotogramas preparado. Los búferes escribibles se toman prestados. El procesamiento in situ requiere entradas escribibles. La copia se hace en Python.
 
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Procesar un retardo fijo entre bloques de audio en C
@@ -631,7 +645,7 @@ FixedDelay.process actualiza el bloque in situ y devuelve None. Calcula las tram
 
 ##### Procesar el retardo por canales desde Python
 
-Consulta `delay.supports_planar` en la biblioteca cargada. `delay.process_planar(inputs, outputs=None)` recibe un búfer Float32 nativo, contiguo y escribible por canal. Todos deben tener el mismo número de fotogramas. Omite `outputs` para actualizar la entrada. Devuelve `None`, comparte el historial con `process` y produce `ValueError` si la asignación de búferes es inválida. Las bibliotecas ABI 1 anteriores admiten `process` con audio entrelazado.
+Consulta `delay.supports_planar` en la biblioteca cargada. `delay.process_planar(inputs, outputs=None)` recibe un búfer Float32 nativo, contiguo por canal. Todos deben tener el mismo número de fotogramas. Omite `outputs` para actualizar la entrada. Devuelve `None`, comparte el historial con `process` y produce `ValueError` si la asignación de búferes es inválida. Las bibliotecas ABI 1 anteriores admiten `process` con audio entrelazado.
 
 ```python
 from array import array
@@ -698,7 +712,7 @@ Un bloque con una muestra no finita o con un resultado fuera del rango finito de
 
 #### Filtrar canales separados desde Python
 
-Las clases autónomas `OnePoleLowPass`, `Biquad` y `Fir` incorporan `supports_planar` y `process_planar(inputs, outputs=None)`. Pasa un búfer Float32 nativo, contiguo y escribible por canal, con el mismo número de fotogramas en todos. Omite `outputs` para actualizar la entrada. Cada canal conserva su historial al alternar con `process`.
+Las clases autónomas `OnePoleLowPass`, `Biquad` y `Fir` incorporan `supports_planar` y `process_planar(inputs, outputs=None)`. Pasa un búfer Float32 nativo, contiguo por canal, con el mismo número de fotogramas en todos. Omite `outputs` para actualizar la entrada. Cada canal conserva su historial al alternar con `process`.
 
 ```python
 from array import array
@@ -746,7 +760,7 @@ El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, �
 
 ##### Comprimir canales separados desde Python
 
-Consulta `compressor.supports_planar` en la biblioteca cargada. `compressor.process_planar(inputs, outputs=None)` toma prestado un búfer Float32 nativo, contiguo y escribible por canal. Todos deben tener el mismo número de fotogramas. Omite `outputs` para actualizar la entrada. Al cambiar a `process` se conservan el detector y la envolvente de liberación.
+Consulta `compressor.supports_planar` en la biblioteca cargada. `compressor.process_planar(inputs, outputs=None)` recibe un búfer Float32 nativo, contiguo por canal. Todos deben tener el mismo número de fotogramas. Omite `outputs` para actualizar la entrada. Al cambiar a `process` se conservan el detector y la envolvente de liberación.
 
 ```python
 from array import array
@@ -825,7 +839,7 @@ Ejecuta `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` 
 
 ##### Procesar y extraer la cola del limitador por canales desde Python
 
-Ambas clases de limitador en Python ofrecen `supports_planar` y `process_planar(inputs, outputs=None)`. Pasa un búfer Float32 nativo, contiguo y escribible por canal, todos con el mismo número de fotogramas. Omite `outputs` para actualizar los búferes de entrada. Los formatos por canal y entrelazado comparten la latencia y el estado de liberación.
+Ambas clases de limitador en Python ofrecen `supports_planar` y `process_planar(inputs, outputs=None)`. Pasa un búfer Float32 nativo, contiguo por canal, todos con el mismo número de fotogramas. Omite `outputs` para actualizar los búferes de entrada. Los formatos por canal y entrelazado comparten la latencia y el estado de liberación.
 
 ```python
 from array import array
@@ -881,6 +895,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. La frecuencia de corte es un cuarto de la frecuencia de muestreo. Define un techo de −120 a 0 dBFS con `--ceiling-db` o con el argumento de Python `ceiling_db`. El valor predeterminado es −6 dBFS. Al escribir se redondea el techo hacia abajo a una magnitud PCM entera para respetar el límite solicitado. Configura `--lookahead-frames` y `--max-history-bytes` en la CLI, `lookahead_frames` y `max_history_bytes` en Python, o `lookaheadFrames` y `maxHistoryBytes` mediante MCP. Los valores predeterminados son dos cuadros y 1.024 bytes. La compensación conserva la frecuencia de muestreo, los canales y el número de cuadros. El informe incluye `latencyFrames` si la anticipación es distinta del valor predeterminado. Si la consulta nativa está disponible, los errores de CLI y Python incluyen el máximo. El adaptador MCP devuelve `invalid_input`. Las bibliotecas antiguas comprueban el presupuesto al crear el limitador. Python 3.12 o posterior también lee PCM extensible de 24 bits en un contenedor de 32 con bits de relleno a cero y lo escribe como PCM24 empaquetado. El comando imprime un informe JSON y requiere una ruta de salida nueva.
 
 El informe JSON incluye `outputPeakLinear` en el orden de los canales guardados. Cada valor es la mayor magnitud de las muestras escritas tras redondear y limitar, dividida por la escala completa del PCM. Un archivo vacío devuelve cero en cada canal.
+
+El escritor WAV de Python prepara la salida en el directorio de destino y comprueba el número exacto de bytes PCM antes de añadir el relleno RIFF. Solo publica el WAV si la comprobación se supera. Si otro proceso ya ha creado el destino, conserva ese archivo.
 
 Ejecuta `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` para consultar los esquemas de entrada y resultado sin cargar una biblioteca. El [adaptador MCP local para WAV](#run-the-wav-delay-as-a-local-mcp-tool) enumera la cadena si la biblioteca permite el paso bajo por canales y la limitación anticipada con vaciado por canales. Usa nombres WAV del directorio configurado. La respuesta incluye el nuevo nombre y `audioResult.outputPeakLinear`.
 
@@ -4181,6 +4197,8 @@ flowchart LR
 
 Pase un búfer Float32 de escritura por canal. Todos deben contener la misma cantidad de tramas y sus regiones de memoria deben ser disjuntas. Un puntero de canal nulo con un bloque no vacío se rechaza antes de modificar el audio o el estado. Un bloque vacío admite un puntero nulo para el arreglo de canales.
 
+Las llamadas de Gain Smoother y Delay que escriben en el mismo búfer también rechazan los búferes duplicados o parcialmente solapados antes de cambiar el audio, el estado de la rampa o el historial del retardo.
+
 El suavizador de ganancia y el retardo conservan su estado al cambiar la disposición de los búferes. Mantenga el orden de canales si cambia entre bloques. El retardo también requiere el número de canales usado al prepararlo. Las llamadas actúan sobre los búferes originales sin asignar memoria ni reorganizar el audio.
 
 <a id="write-to-separate-output-buffers"></a>
@@ -4215,6 +4233,8 @@ Mantenga los arreglos de punteros y la lista de eventos separados de la memoria 
 
 Compile e instale primero el núcleo con los comandos anteriores. El ejemplo CLAP es un proyecto CMake separado. Usa las cabeceras oficiales de CLAP y el objetivo instalado de Portable DSP. La etiqueta de cabeceras probada es [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
 
+Si copias el ejemplo CLAP a otro espacio de trabajo, conserva también el directorio hermano `examples/common` para las pruebas del anfitrión de referencia.
+
 ```sh
 git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
 cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
@@ -4225,7 +4245,7 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 En Windows, las compilaciones con MinGW enlazan estáticamente el entorno de ejecución del compilador en los módulos CLAP. El anfitrión puede cargarlos sin tener las DLL del compilador en su `PATH`. Al distribuir los binarios, incluye los avisos aplicables del entorno de ejecución.
 
-El anfitrión de referencia compilado con MinGW también enlaza estáticamente el entorno de ejecución del compilador. Una vez compilado, CTest puede ejecutar las pruebas del anfitrión con un `PATH` limitado a los directorios de sistema de Windows. El validador independiente puede ejecutarse en el mismo entorno si se configura con una ruta absoluta.
+El anfitrión de referencia compilado con MinGW también enlaza estáticamente el entorno de ejecución del compilador. CTest limita `PATH` a los directorios de sistema de Windows para las pruebas del anfitrión y el validador independiente. Configura el validador con una ruta absoluta.
 
 El anfitrión de prueba carga el módulo y comprueba el procesamiento estéreo Float32 con búferes de entrada y salida separados y compartidos. El parámetro Gain usa amplitud lineal. La automatización se aplica en su trama. Si coinciden varios cambios en la misma trama, se aplica el último.
 
@@ -4301,7 +4321,9 @@ Compila el SDK de TypeScript con `npm --prefix sdk/typescript run build` y añad
 
 El mismo comando comprueba la colocación nativa a 44,1 kHz. El detector mono empieza en la posición exacta 2,5 y usa su primera muestra interpolada en el fotograma 3. Ambos SDK resuelven el recorte WAV y la curva del dispositivo guardados y comparan byte por byte el detector y el PCM de salida.
 
-Usa `--export-automation DIRECTORY` para guardar las pruebas de reproducción. Las dos carpetas por frecuencia contienen `source.ostfp`, `curve.json` y `output.f32le`. Con `--verify-automation DIRECTORY`, el mismo script usa un host y módulo CLAP para reabrir cada paquete en un proceso nuevo y comparar sus eventos y su PCM. La verificación utiliza el SDK de TypeScript compilado.
+Usa `--export-automation DIRECTORY` para guardar las pruebas de reproducción. Las dos carpetas por frecuencia contienen `source.ostfp`, `curve.json` y `output.f32le`. Con `--verify-automation DIRECTORY`, el mismo script usa un host y módulo CLAP para reabrir cada paquete en un proceso nuevo y comparar sus eventos y su PCM. La sonda debe confirmar la restauración del estado antes de recibir una solicitud de renderizado.
+
+Para verificar los SDK instalados, asigna a `OSTF_TEST_INSTALLED_PYTHON` el directorio aislado del wheel y a `OSTF_TEST_INSTALLED_NPM` el del paquete npm. Si no se definen estas variables, se usan los archivos fuente de Python y la compilación de TypeScript del árbol de trabajo.
 
 La comparación de distribución exige ambas frecuencias. Compara los fotogramas de cambio, el umbral y la relación, y comprueba el PCM con la tolerancia entre plataformas.
 

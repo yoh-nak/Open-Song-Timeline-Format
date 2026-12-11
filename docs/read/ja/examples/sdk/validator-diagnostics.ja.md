@@ -73,9 +73,90 @@ flowchart TD
 
 ## MIDIテイクの選択を確認する
 
+アプリからはValidationの入口を使って、同じ単体Scoreを検査できます。次の例は診断を返し、入力ファイルを編集しません。 [版と検査範囲](../../sdk/API_ARCHITECTURE.ja.md#validation-entry-points)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { validateCandidateCoreTakeGroups } from "ostf-sdk-development/validation";
+
+const score = await readFile("examples/sdk/midi-take-selection.candidate.ostf");
+console.log(validateCandidateCoreTakeGroups(score, 10000, 1000).diagnostics);
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.validation import validate_candidate_core_take_groups
+
+score = Path("examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
+print(validate_candidate_core_take_groups(score, 10000, 1000).diagnostics)
+```
+
 `ostf-validate --auto-core examples/sdk/midi-take-selection.candidate.ostf` で、録音したクリップを保持しつつ、無音のCompを選んだScoreを検査できます。サンプルをコピーして `activeCompId` を `"absent"` に変えると、Validatorは終了コード1と `unresolved-active-comp` を返します。JSON Pointerは `/takeGroups/0/activeCompId` です。同じScoreを格納したOSTFPを `--auto` で検査すると、診断の `memberPath` にはManifestで指定したScoreのパスが入ります。[候補Score](../../../../../examples/sdk/midi-take-selection.candidate.ostf)
 
 同じ選択を持つ固定版OSTFPでは、`ostf-convert plan-migration project.ostfp` で移行可否を調べられます。参照切れの場合は終了コード1となり、`blockers` の各項目から `path` と `pointer` をたどれます。`migrate-draft` もこの段階で終了するので、入力と既存の出力ファイルを保持できます。
+
+<a id="edition-package-validation"></a>
+
+## 6.0 OSTFPの診断をSDKから取得する
+
+SDKとCLIは同じ6.0 OSTFPの検査を使います。検査で判明した問題には、特定できた同梱文書名とJSON Pointerが付きます。
+
+| 項目 | 内容 |
+| --- | --- |
+| `diagnostics` | テイク選択の参照切れなどの検査結果。 |
+| `error` | 検査を続けられなかったときのコードとメッセージ。 |
+| `errorMemberPath` / `errorPointer` | 検査を中断した問題の同梱文書名とJSON Pointer。CLIのJSONでは、特定できた項目が出力されます。 |
+
+例えば、Reproducibilityの `resources[32]` が循環に含まれる場合、診断は同梱文書名と `/resources/32/dependencies` を返します。循環などの検出結果が32件を超えると、同じ文書に `SDK.RESOURCE_LIMIT` が付きます。診断がある場合、CLIの終了コードは1です。
+
+循環や未解決の依存先でパッケージを開けない場合、CLIは公開済みの動作と同じく `"error": { "code": "SDK.INVALID_MANIFEST" }` を返します。位置付きの詳細は `diagnostics` に入ります。拒否したパッケージについて、インベントリーは出力されません。
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { validateEditionOstfp } from "ostf-sdk-development/validation";
+
+const input = await readFile("examples/6.0/a-path-into-the-chorus.ostfp");
+const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
+const report = await validateEditionOstfp(input, limits);
+console.log(report.diagnostics, report.error, report.errorMemberPath, report.errorPointer);
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.validation import OstfpLimits, validate_edition_ostfp
+
+data = Path("examples/6.0/a-path-into-the-chorus.ostfp").read_bytes()
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+report = validate_edition_ostfp(data, limits)
+print(report.diagnostics, report.error, report.error_member_path, report.error_pointer)
+```
+
+<a id="generation-context-validation"></a>
+
+## 同梱した生成スナップショットを確認する
+
+選択したGeneration Contextが存在しない場合は、検査が中断し、同梱の生成文書と選択フィールドを特定できます。
+
+```json
+{
+  "stage": "candidate-package",
+  "error": { "code": "SDK.INVALID_MANIFEST" },
+  "errorMemberPath": "generation.json",
+  "errorPointer": "/activeContextId"
+}
+```
+
+宣言の検査を通過したあとに、スナップショットの束縛が見つからない場合やZIPを開けない場合は、生成文書内の参照位置が診断に入ります。まず同梱文書内の参照を調べ、Manifestの束縛と参照先のZIPを確認してください。
+
+```json
+{
+  "memberPath": "generation.json",
+  "pointer": "/contexts/0/projectResourceId",
+  "keyword": "SDK.UNRESOLVED_RESOURCE"
+}
+```
+
+不完全な入力を確認するときは、実在する正常なサンプルから始められます。 [同梱文書を作るサンプル](../../../../../examples/sdk/full_companions.py)
 
 ## 音声Compの端数フレームを確認する
 

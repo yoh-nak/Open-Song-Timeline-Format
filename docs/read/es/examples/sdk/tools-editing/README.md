@@ -126,7 +126,11 @@ En macOS, el adaptador AUv3 usa una sonda Audio Unit nativa y guarda el estado d
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+<a id="verify-vst3-clap-checkpoints"></a>
+
 En Windows, compila el cargador VST3 y la sonda CLAP siguiendo las instrucciones anteriores. Pasa las rutas de las dos sondas y de los dos módulos de ganancia. El comprobador compara cuatro muestras renderizadas por canal al guardar, reabrir y deshacer.
+
+Para ejecutar esta prueba con los SDK instalados, asigna a OSTF_TEST_INSTALLED_PYTHON el directorio aislado del wheel y a OSTF_TEST_INSTALLED_NPM el directorio aislado del paquete npm. El adaptador nativo usa el wheel y el host de referencia y el lector de estado de JavaScript usan npm.
 
 ```powershell
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
@@ -236,6 +240,8 @@ Cada cliente se vincula a una suscripción de Project Sync. Si el host cambia el
 El host publica las ganancias confirmadas durante Apply y Undo, antes de devolver el resultado. Las vistas previas, las propuestas obsoletas y la recuperación de recibos no reconstruyen la vista. Si la captura de la vista falla temporalmente, el cliente recibe que el cambio nativo se aplicó y la publicación sigue pendiente. El host reintenta publicar antes de confirmar otro cambio.
 
 Si el cliente se desconecta durante una lectura nativa, la referencia descarta la respuesta de catálogo y rechaza la vista previa, Apply, la recuperación del recibo o Undo. La escritura rechazada conserva el estado y la revisión. El host de confianza mantiene su Undo. Las pruebas Windows para ambos formatos inyectan una desconexión después de una lectura, incluida la segunda lectura anterior a Apply.
+
+El adaptador de tuberías JSON comprueba el estado de conexión antes de procesar cada trama y de nuevo justo antes de que el anfitrión escriba. Si detecta una desconexión en cualquiera de esos puntos, descarta la solicitud y revoca los permisos del cliente. Una confirmación completada antes de la desconexión sigue siendo visible. La conexión nueva puede leer el proyecto actual, pero no recuperar el recibo de la anterior ni usar su entrada de Deshacer.
 
 Con una publicación pendiente de Project Sync, repetir el mismo ID y los mismos bytes confirmados devuelve el resultado aplicado con `sync: pending`, sin una segunda escritura. Los cambios nuevos y Undo confirmado esperan la publicación. Tras publicar, el mismo recibo vuelve sin el indicador de espera.
 
@@ -885,6 +891,10 @@ python examples/sdk/tools-editing/project_sync.py
 
 Los dos hosts muestran las mismas revisiones para la confirmación y Undo. El cliente rechaza una respuesta obsoleta y otra dirigida a una suscripción distinta.
 
+Con una actualización pendiente, los ejemplos envían avisos mal formados al cliente y comprueban que la lectura pendiente conserva su suscripción y revisión. La respuesta válida actualiza la vista.
+
+Los ejemplos también rechazan nombres de ámbito desconocidos, objetos y listas al sustituir los permisos. La suscripción original todavía puede aplicar el cambio de escala autorizado y deshacerlo. Configura las rutas de los SDK instalados para ejecutar la prueba con un paquete npm y un wheel.
+
 | Revisión del proyecto | Armonía en segundo plano | Selección de notas |
 |---:|---|---|
 | 1 | Armonía original | Selección inicial |
@@ -916,6 +926,8 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 ```
 
 Después de compilar, ejecuta el caso OSTF independiente y después el caso OSTFP con audio y comparación con Python.
+
+Para comparar los paquetes distribuidos, asigna a OSTF_TEST_INSTALLED_NPM y OSTF_TEST_INSTALLED_PYTHON las mismas instalaciones aisladas que usa el host que captura las pruebas. Los procesos secundarios de escritura y reapertura heredan esa selección.
 
 ```powershell
 node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
@@ -1262,6 +1274,12 @@ La misma prueba del adaptador ejecuta un caso preview-apply exitoso por formato.
 
 Para reproducir la comparación entre lenguajes, especifique su ejecutable de Python en --host-adapter y examples/sdk/tools-editing/host-framed-adapter.py en --adapter-script. El adaptador de Python ejecuta la conexión por tramas de Python y el anfitrión existente del perfil de edición. El comprobador compara sus resultados con los del anfitrión de referencia de JavaScript.
 
+Los adaptadores de referencia que tramitan una propuesta envían `shutdown` cuando la herramienta declara `result.shutdownAcknowledgement: true` durante la inicialización. La herramienta debe confirmar con el mismo identificador de solicitud y `status: "ok"`. Si se omite o vale `false` se usa el fin de la entrada para las herramientas anteriores. Los adaptadores cierran la entrada de la herramienta y exigen que finalice correctamente antes de previsualizar o aplicar la propuesta. Una confirmación ausente o rechazada, un identificador de respuesta inesperado, una propuesta incompleta o una salida con error produce `connection-failed`. El intercambio de cierre y la salida del proceso hijo comparten un plazo de dos segundos. En caso de fallo se conservan los bytes del proyecto, el punto de control SQLite existente y la profundidad de deshacer.
+
+`--require-shutdown` captura y verifica los intercambios de cierre del lado de la herramienta en Core y OSTFP. Con una confirmación válida se comprueba la previsualización, la aplicación, la reapertura y la acción de deshacer. Ante un ID de respuesta incorrecto o un rechazo explícito se comprueban los bytes originales, la ausencia de entradas para deshacer y que no se haya generado una previsualización ni guardado una edición. Si se activa la comprobación de SQLite, también se verifican el punto de control original y el proyecto ajeno. El registro conserva la solicitud recibida y la respuesta preparada por la herramienta. El registro de transacciones de la DAW indica cuándo se aplicó la edición.
+
+Para exigir el sistema de captura registrado al verificar sin conexión, use `--require-capture-platform Windows`, `--require-capture-platform Linux` o `--require-capture-platform Darwin`. El verificador puede ejecutarse en un sistema distinto del que hizo la captura. Los informes anteriores a la incorporación del campo de plataforma se pueden verificar sin esta opción.
+
 Añada --artifacts con un directorio nuevo para conservar las entradas del proyecto, las observaciones del anfitrión, los marcadores de inicio de la herramienta y los resultados junto a --evidence. Para verificarlos sin iniciar un anfitrión ni una herramienta, indique el mismo directorio con --artifacts y el informe con --verify-evidence. El comprobador vuelve a validar los diagnósticos, solicitudes, propuestas, proyectos de vista previa y guardados, partituras reabiertas y la restauración exacta al deshacer. Los recuentos de deshacer proceden de las observaciones del anfitrión.
 
 Para probar el adaptador de referencia de Python con un almacén SQLite local del anfitrión, indique --adapter-arg=--sqlite y --require-sqlite-checkpoint. La prueba comprueba que el archivo exportado coincide con la base de datos después de deshacer y que otro proyecto de la misma base de datos queda intacto. Use --require-sqlite-checkpoint con --verify-evidence para exigir esta comprobación también sin conexión.
@@ -1307,7 +1325,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval', '--require-identical-copies')
+  '--require-renewed-approval', '--require-identical-copies', '--require-initialize-trace')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1319,7 +1337,13 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 
 Para repetir la verificación en otra máquina, use una copia limpia del commit registrado. Para el informe de una DAW independiente, indique su comando de adaptador y la versión real. Use la comprobación opcional de SQLite solo si el adaptador expone el esquema de puntos de control de referencia. Conserve la huella del adaptador, la versión de la DAW y los registros del anfitrión junto con report.json y exports.
 
+Con `--require-initialize-trace`, la prueba guarda la solicitud y la respuesta de inicialización para los casos principales de edición. La reproducción verifica el ID de solicitud, la oferta del anfitrión, la identidad de la herramienta, la operación acordada, el esquema de configuración y el resumen criptográfico del registro. Los informes anteriores se pueden reproducir sin este requisito.
+
 Pasar `--verify-adapter-executable` o `--adapter-script` durante la verificación sin conexión para comparar el archivo local correspondiente con el SHA-256 del informe. La comprobación lee el archivo sin ejecutarlo. El ejecutable y el script del adaptador se verifican byte por byte antes y después de los casos en vivo. En otra plataforma, estas opciones requieren una copia de los archivos originales. Si omites las opciones, se comprueban los resultados guardados sin comparar los archivos locales del adaptador.
+
+Para usar instalaciones aisladas en ambos hosts de referencia, establece `OSTF_TEST_INSTALLED_NPM` en el directorio del paquete npm instalado y `OSTF_TEST_INSTALLED_PYTHON` en el directorio de instalación del wheel. Mantén esas rutas en el entorno durante la captura y la reproducción. Los hosts de referencia fallan si falta una instalación solicitada.
+
+El informe registra cómo se carga cada SDK de referencia. Si está instalado, incluye el nombre y la versión del paquete y el SHA-256 de la lista y el contenido de los archivos instalados. La huella de npm abarca `package.json` y `dist/`. La huella de Python abarca `ostf_sdk/` sin las cachés de bytecode. Usa `--verify-reference-packages` con el entorno de captura para comparar la identidad durante la verificación sin conexión. Omite la opción para reproducir informes anteriores.
 
 Indique el commit completo de la copia de trabajo con --source-commit al registrar y verificar el informe. El informe incluye huellas del comprobador, el anfitrión de referencia por tramas, el verificador de inicio y la herramienta de prueba. Para calcularlas se normalizan los finales CRLF a LF en estos archivos. CI toma el commit de la copia de trabajo y guarda el informe y los archivos en el artefacto del perfil de edición.
 
@@ -1332,6 +1356,8 @@ Añada --require-explicit-choice junto con --require-discovery-refusals para res
 Añada --require-renewed-approval junto con --require-explicit-choice para modificar el ejecutable seleccionado después de autorizarlo. La autorización anterior debe devolver approval-required, conservar el proyecto y dejar la herramienta sin iniciar. El siguiente intento usa una autorización para el paquete modificado y debe completar la edición y la acción de deshacer con la misma referencia guardada.
 
 Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba comprueba la selección declarada y los resultados exportados. Los instaladores del sistema y la identidad del editor requieren pruebas propias.
+
+Pasa --daw-executable y --daw-log juntos para vincular el ejecutable del DAW y el registro de transacciones al informe de arranque. Usa el ejecutable del propio DAW y configura el adaptador para que termine de escribir el registro antes de que finalice la captura. La comprobación compara el ejecutable antes y después de los casos y exige un registro nuevo o modificado con contenido. Durante la reproducción sin conexión, pasa las mismas dos opciones con los archivos conservados. Las huellas identifican los archivos proporcionados. Comprueba las acciones del DAW en el registro de transacciones y en los resultados exportados.
 
 Añada --require-identical-copies para comparar dos instalaciones idénticas con un par en el que solo cambió el paquete de menor prioridad. El par idéntico debe elegir la raíz prioritaria y completar la edición. El par modificado debe devolver conflict y conservar el proyecto, la referencia guardada y la pila de deshacer.
 
@@ -1491,13 +1517,29 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 Añade `--artifacts artifacts/daw-project-sync-exports` al comando de ejecución para conservar la traza exacta y los dos archivos OSTFP en un directorio nuevo. Para verificarlos de nuevo sin iniciar la DAW, indica ese directorio y el informe original. El comprobador coteja los tres SHA-256 y la traza del informe con `project-sync.json`, y repite las comprobaciones de Project Sync y OSTFP.
 
+El verificador compara con exactitud los valores decimales del Score, la sesión de producción y el Manifest guardados. Acepta distintas representaciones del mismo valor, como 128.5 y 128.5000. En esta prueba, que cambia la velocidad, incluso una pequeña variación de tempo se considera una edición inesperada.
+
+La traza y el informe requieren JSON inequívoco. Una clave duplicada o un número alterado durante la decodificación hacen que se rechacen. La posición cero de una nota observada puede escribirse como 0 o 0.0. Un valor booleano no supera la comparación.
+
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+El DAW también puede escribir la traza y los puntos de control desde su propio ejecutor de pruebas y enviar ese directorio al importador sin conexión. Esta ruta usa las mismas pruebas y genera un informe con `captureMode: "imported-exports"`. El operador indica la compilación del DAW. El informe identifica los bytes verificados de la exportación.
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifacts artifacts/daw-project-sync-exports `
+  --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-imported.json `
+  --require-storage-revisions --require-native-wire
+```
+
+Para identificar el ejecutable del DAW y su registro de transacciones en el mismo informe, añada `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` al capturar o importar. Indique los mismos archivos con esa opción en la verificación sin conexión para comprobar sus hashes. Conserve el registro de la ejecución del DAW y sus transacciones junto con los archivos exportados.
+
 Para probar la misma verificación con el host de referencia del SDK, usa `project-sync-evidence-host.mjs`. El VST3 nativo genera la propuesta de edición. Dos clientes del SDK leen las vistas autorizadas y SQLite proporciona el OSTFP guardado y reabierto. Usa el cargador nativo y el VST3 de prueba del perfil de edición compilados con las instrucciones anteriores.
 
 El adaptador edita y guarda en un proceso de Node.js. Cuando ese proceso termina, otro lee el punto de guardado de SQLite, crea suscripciones nuevas para las vistas de notas y alturas y exporta el OSTFP reabierto. El adaptador de referencia comprueba que ambos archivos OSTFP coincidan byte por byte.
+
+Para la prueba de referencia, asigna a OSTF_TEST_INSTALLED_NPM el directorio del paquete npm aislado y a OSTF_TEST_INSTALLED_PYTHON el directorio de instalación del wheel. El adaptador Node y sus procesos auxiliares usan el SDK de JavaScript instalado, y la comprobación usa el SDK de Python instalado. El informe registra las huellas de los paquetes configurados, incluido el almacenamiento SQLite de npm. Usa --verify-reference-packages con las mismas instalaciones durante la reproducción para verificar las huellas registradas.
 
 ```powershell
 $NodeHost = (Get-Command node).Source
@@ -1509,9 +1551,21 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 Uso `--adapter-script` cuando un intérprete ejecuta el adaptador. El informe registra el script por separado del ejecutable. Durante la verificación sin conexión, `--verify-adapter-executable`, `--adapter-script` y `--verify-native LOADER MODULE` comparan los archivos locales con sus hashes registrados sin ejecutarlos. La ejecución comprueba los mismos archivos de nuevo antes de publicar el informe. Los informes archivados se pueden verificar omitiendo estas opciones.
 
-El job de Windows `tools-vst3-project-sync` compila el módulo de prueba del perfil de edición mediante `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` y sube el informe y los tres archivos comprobados como `windows-project-sync-evidence`. El job de Linux `tools-checkpoint-evidence` vuelve a ejecutar la verificación sin conexión sobre esos archivos.
+El trabajo de Windows tools-vst3-project-sync compila el VST3 de prueba de Editing Profile y conserva el informe, la traza y los siete archivos OSTFP verificados como windows-project-sync-evidence. El trabajo de Linux tools-checkpoint-evidence vuelve a ejecutar el verificador sin conexión con la verificación de revisiones almacenadas activada.
+
+Use --require-history en la captura y en la verificación sin conexión para exigir un registro de la versión 2. Añade undone.ostfp, denied.ostfp y redone.ostfp. Guarde y exporte después de Undo y Redo. Tras rechazar la edición, exporte el punto de guardado de Undo sin volver a guardar. El verificador comprueba la velocidad original tras Undo, el archivo idéntico después del rechazo y la velocidad editada después de Redo y de volver a abrir.
+
+Use --require-stale en la captura y en la verificación sin conexión para el registro de versión 3, que incluye las comprobaciones del historial. Después de Undo, envíe la propuesta original desde la revisión 1 con el editor autorizado y un ID nuevo. Registre stale-revision y exporte stale.ostfp sin guardar otra vez. El verificador exige que no haya avisos ni lecturas en esa etapa y compara stale.ostfp y undone.ostfp byte por byte.
+
+Use --require-reopen-isolation durante la captura en vivo y la verificación sin conexión de la traza de versión 4. Cuando el anfitrión vuelva a abrir el proyecto en la revisión 1, envíe una propuesta nueva para cambiar la velocidad guardada de 90 a 80, con la suscripción del editor anterior y la revisión 1 de la sesión nueva. Registre la etapa retired con el resultado stale-subscription. Exporte retired.ostfp desde el punto de guardado existente sin volver a guardar. El verificador exige que no haya nuevas notificaciones ni lecturas y compara retired.ostfp y reopened.ostfp byte por byte.
+
+Use --require-storage-revisions en la captura en vivo y la verificación sin conexión de la traza de versión 5. En el objeto checkpoints, use el nombre de cada archivo OSTFP exportado como clave y registre su revision y sha256 al leer los datos guardados que se exportan. El valor revision es una cadena opaca de 1 a 256 caracteres sin espacios al principio o al final. Use un valor nuevo para cada guardado correcto, incluso si coinciden los bytes. El guardado inicial y los guardados posteriores a Deshacer y Rehacer requieren revisiones distintas. Las exportaciones stale y denied conservan la revisión de Deshacer. Al volver a abrir, se conservan la revisión de Rehacer y los bytes exactos. La propuesta de la suscripción retirada conserva la revisión de la reapertura. El verificador compara los valores por igualdad, así que el anfitrión puede usar su propio esquema de revisión.
 
 La captura y la verificación en CI pasan el SHA completo de Git con `--source-commit`. La verificación sin conexión coteja el commit registrado y el SHA-256 del propio verificador, además de los archivos exportados. Para verificar informes anteriores, omite la opción.
+
+Pasar `--require-native-wire` al capturar y verificar para exigir los JSON originales del descriptor, la solicitud y la propuesta VST3. La herramienta negocia el descriptor registrado, compara la solicitud con las notas de prueba y comprueba que la respuesta coincida con la edición confirmada. Conserve esos archivos junto a los OSTFP exportados. La verificación sin conexión comprueba la evidencia guardada sin iniciar el anfitrión.
+
+Para un Tool con estado, indique `--vst3-state CLASS_ID FILE` para restaurar el estado del componente durante la captura y verificar su identidad durante la repetición. Use `--single-note` durante la captura si el Tool aplica el ajuste a todas las notas seleccionadas. La nota vecina queda sin seleccionar como control.
 
 Usa los mismos argumentos finales que en el verificador de edición, incluidas las opciones `--adapter-arg` cuando correspondan. Exporta `saved.ostfp` al guardar y `reopened.ostfp` después de volver a abrir el proyecto en el DAW. El verificador comprueba el Score, el WAV vinculado y los resúmenes del Manifest y de Production Session.
 
@@ -1643,4 +1697,12 @@ Ejecute python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py
 
 Ejecute python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. El host de referencia en Python acepta una propuesta remove-effect sobre effect-chain con projectId, projectRevision, trackId, instanceId y el orden exacto before. La conexión debe tener permiso para previsualizar la eliminación y ver toda la cadena. La prueba devuelve automation y sidechain para un VST3 con referencias guardadas, incluso una cadena lateral deshabilitada. Si un CLAP carece de esas referencias, devuelve el orden restante propuesto. Ambas respuestas conservan el proyecto. La vista previa abarca un único documento de Production compatible.
 
-La misma prueba ejecuta directamente el adaptador de guardado. Vuelve a comprobar las referencias antes de retirar la ranura y la declaración del CLAP. El paquete conserva todos los recursos de estado y sus vínculos. Así se preservan los datos compartidos y Undo restaura el paquete exacto. La confirmación del host y la retirada de la instancia activa quedan para una etapa posterior.
+La misma prueba utiliza el adaptador de guardado y el cliente de referencia en el proceso. Llame a apply_effect_removal con los bytes de la propuesta y a undo_effect_removal con la revisión en que se aplicó. Ambas operaciones requieren confirmación del host. El adaptador comprueba de nuevo las referencias antes de preparar la retirada y conserva todos los recursos de estado y sus vínculos. El host retira la instancia del catálogo activo y la conserva para Undo desde la conexión original. Undo vuelve a asociar la misma instancia y restaura el paquete exacto.
+
+Cuando el host habilita la comprobación de dependencias, el canal ofrece preview-effect-remove y MCP ofrece ostf_preview_effect_remove. Ambos aceptan la propuesta como texto y muestran la misma vista previa de solo lectura.
+
+Cuando el host habilita la escritura, use apply-effect-remove, undo-effect-remove y read-effect-remove-receipt por el canal. MCP ofrece ostf_apply_effect_remove, ostf_undo_effect_remove y ostf_read_effect_remove_receipt. Apply recibe proposal y requestId, y Undo recibe projectRevision y requestId. Reenvíe exactamente la misma propuesta o revisión de Undo con el mismo ID para recuperar el primer resultado sin repetir la operación. Solo la conexión original puede leer el resultado mientras conserve el acceso.
+
+La prueba de cancelación ejecuta check_saved_effect_mcp_cancellation.py --remove con las mismas cuatro rutas de módulos de prueba. Cancela la retirada y Undo antes y después de la confirmación de SQLite en los modos DELETE y WAL.
+
+La prueba de inserción nativa guardada también retira el CLAP por MCP y reabre ese punto de guardado en otro proceso con solo la factoría VST3. Comprueba que el recurso de estado del CLAP conserva sus bytes y que el VST3 restante recupera la ganancia y el PCM mono.

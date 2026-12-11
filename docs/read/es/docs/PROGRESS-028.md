@@ -5,7 +5,27 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2796
+[Todos los registros](PROGRESS.md) · 2701–2800
+
+<a id="clap削除後のostfpをvst3だけで再読込"></a>
+## Reabrir el OSTFP solo con VST3 tras retirar CLAP
+
+Un proceso independiente de Windows recibió solo las rutas de prueba de VST3 y abrió el OSTFP después de retirar CLAP. Restauró la ganancia del 50% de VST3 y la salida mono sin avanzar la revisión guardada. El recurso de estado de CLAP conservó sus bytes originales. Undo en la conexión MCP original restauró el OSTFP exacto. Los cambios son locales.
+
+<a id="エフェクト削除とundoを保存前後でキャンセル"></a>
+## Cancelar la retirada de un efecto y Undo antes o después de guardar
+
+La prueba MCP de Windows canceló la retirada de CLAP y Undo justo antes y después de guardar. En ambos modos DELETE y WAL de SQLite, cancelar antes de guardar conservó el archivo y la cadena. Tras guardar, fue posible recuperar el resultado original sin repetir la edición. Undo restauró el OSTFP y el estado nativo originales. El siguiente paso es abrir el proyecto guardado en otro host sin el plug-in retirado. Los cambios son locales.
+
+<a id="パイプとmcpから削除undoを再送"></a>
+## Reenviar la retirada de un efecto y Undo por el canal y MCP
+
+El host de referencia de Windows probó la retirada y Undo de un CLAP existente por el canal y desde un proceso MCP separado. Reenviar la solicitud devolvió el resultado original. Se rechazó una propuesta distinta con el mismo ID. Otra conexión y una conexión con permisos revocados no pudieron leer el resultado. Undo restauró el OSTFP byte por byte. El siguiente paso es la cancelación de MCP antes y después de guardar. Los cambios son locales.
+
+<a id="承認したエフェクト削除を参考ホストに反映"></a>
+## Aplicar una retirada de efecto aprobada en el host de referencia
+
+El host de referencia en Python para Windows retiró el CLAP aprobado de la cadena guardada y del catálogo activo. Revocar el permiso antes de guardar impidió la retirada. Undo desde la conexión original restauró el mismo ID y estado. La retirada y Undo avanzaron Project Sync una revisión cada uno, y Undo restauró el OSTFP exacto. Se verificó la vista previa por el canal y MCP. El siguiente paso es conectar las escrituras y recuperar resultados al reintentar. Los cambios son locales.
 
 <a id="既存エフェクトをostfpから外しundoで復元"></a>
 ## Retirar un efecto existente de OSTFP y restaurarlo con Undo

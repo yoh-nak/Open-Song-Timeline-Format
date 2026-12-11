@@ -15,7 +15,7 @@ type Manifest = {
 
 /** Return the saved version combination and local binding targets of an inspected OSTFP. */
 export async function inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>) {
-  const manifest = parseJson(project.readMember("manifest.json").copyBytes(), "round-trip") as Manifest;
+  const manifest = parseJson(project.readMember("manifest.json").copyBytes()) as Manifest;
   const assets = new Map(manifest.assets.map(asset => [asset.id, asset]));
   const bindings = manifest.bindings.map(binding => {
     const asset = assets.get(binding.assetId)!;
@@ -41,7 +41,7 @@ export async function inspectOstfpHostInventory(project: OstfpInspection<CoreRea
 export async function inspectSuppliedOstfpExternalAsset(
   project: OstfpInspection<CoreReadVersion>, assetId: string, source: Uint8Array, maxByteLength: number,
 ) {
-  const manifest = parseJson(project.readMember("manifest.json").copyBytes(), "round-trip") as Manifest;
+  const manifest = parseJson(project.readMember("manifest.json").copyBytes()) as Manifest;
   const declaration = manifest.externalAssets?.find(asset => asset.id === assetId);
   if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.");
   const bytes = ByteSequence.capture(source, maxByteLength);

@@ -82,7 +82,7 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **返回值** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4008)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4101)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -102,7 +102,7 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 **返回值** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4048)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4141)
 
 ## inspectCore
 
@@ -142,7 +142,7 @@ await inspectCoreMigrationSource(source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L539)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L618) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L595)
 
 ## inspectNativeCoreCandidate
 
@@ -182,7 +182,7 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 **返回值** `CoreInspection<"6.0.0-draft.1">`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3965)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4058)
 
 ## inspectSuppliedCoreResource
 
@@ -310,7 +310,7 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 **返回值** `CoreLyricWindow`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1810) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1811) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
 
 ## readCoreMidiEventWindow
 
@@ -334,7 +334,7 @@ readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputByt
 
 **返回值** `CoreWindowMidiEvent[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1940) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/preview-pitch-bend.mjs#L23)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1941) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/preview-pitch-bend.mjs#L23)
 
 ## readCoreNoteWindow
 
@@ -358,7 +358,7 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 **返回值** `CoreWindowNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1620) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1621) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/read.mjs#L4)
 
 ## readCorePhonemeWindow
 
@@ -382,7 +382,7 @@ readCorePhonemeWindow(source, voiceId, clipId, startTick, endTick, maxInputBytes
 
 **返回值** `CoreWindowPhoneme[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1866) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1867) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.mjs#L5)
 
 ## readCoreVisitNoteWindow
 
@@ -406,7 +406,7 @@ readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxCh
 
 **返回值** `CoreVisitNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1714) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/visit-note-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1715) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L40)
 
 ## removeCoreSubtitle
 
@@ -526,7 +526,7 @@ validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"6.0.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1401) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L129)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1402) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L164)
 
 ## validateCoreInterchange
 
@@ -546,7 +546,7 @@ validateCoreInterchange(source, maxByteLength)
 
 **返回值** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L10) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L988)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L10) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1046)
 
 ## validateCoreResourceStructure
 
@@ -566,7 +566,7 @@ validateCoreResourceStructure(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L230) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L887)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L230) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L945)
 
 ## validateCoreSongReferences
 
@@ -586,7 +586,7 @@ validateCoreSongReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-song-references"; core: CoreInspection<"5.4.0">; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L47) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.mjs#L16)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L47) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.mjs#L17)
 
 ## validateCoreSpecialTrackReferences
 
@@ -606,7 +606,7 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2191)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2284)
 
 ## validateCoreTakeGroups
 
@@ -626,7 +626,7 @@ validateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **返回值** `Readonly<{ scope: "core-take-group-identities"; core: CoreInspection<"5.4.0">; diagnostics: readonly CoreTakeGroupDiagnostic[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1395) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1396) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
 
 ## validateCoreVocalReferences
 
@@ -646,7 +646,7 @@ validateCoreVocalReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2169)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2262)
 
 ## validateNativeOstfpHistory
 
@@ -666,4 +666,4 @@ await validateNativeOstfpHistory(manifest, members, activePaths)
 
 **返回值** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4099)
+[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4192)

@@ -57,8 +57,8 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 | [Track generation inputs, candidates and adoption](generation.md) | 60 |
 | [Interpret expression and process audio](audio.md) | 4 |
 | [Check capabilities and reproducibility](evidence.md) | 21 |
-| [Read Lite and convert formats](migrate.md) | 48 |
-| [Open packages and resolve resources](archive.md) | 76 |
+| [Read Lite and convert formats](migrate.md) | 53 |
+| [Open packages and resolve resources](archive.md) | 77 |
 | [Read scores, notes, timing and history](score.md) | 30 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
@@ -75,8 +75,10 @@ You can find in the documents and interoperability contracts that the API deals 
 |---|---|---|
 | [collapseToLite](migrate.md#collapsetolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
 | [convertCoreToLite](migrate.md#convertcoretolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [convertCoreToLiteResult](migrate.md#convertcoretoliteresult) | Show a Core-to-Lite conversion outcome in the application | Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals. |
 | [convertLiteToCore](migrate.md#convertlitetocore) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
 | [convertOstfpToLite](migrate.md#convertostfptolite) | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. |
+| [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult) | Inspect what an OSTFP-to-Lite conversion cannot retain | Get the conversion outcome and original archive identity. On refusal, distinguish findings in the Manifest from those in the Score. |
 | [expandLite](migrate.md#expandlite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expandLiteBytes](migrate.md#expandlitebytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [LiteCollapseError](migrate.md#litecollapseerror) | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. |
@@ -94,7 +96,9 @@ You can find in the documents and interoperability contracts that the API deals 
 | [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
 | [collapseToLite](migrate.md#collapsetolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
 | [convertCoreToLite](migrate.md#convertcoretolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [convertCoreToLiteResult](migrate.md#convertcoretoliteresult) | Show a Core-to-Lite conversion outcome in the application | Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals. |
 | [convertLiteToCore](migrate.md#convertlitetocore) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
+| [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult) | Inspect what an OSTFP-to-Lite conversion cannot retain | Get the conversion outcome and original archive identity. On refusal, distinguish findings in the Manifest from those in the Score. |
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [evaluateDraftCoreTimeMap](score.md#evaluatedraftcoretimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
@@ -125,6 +129,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
+| [MusicXmlTempoError](migrate.md#musicxmltempoerror) | Identify why a MusicXML tempo import failed | Use the code to distinguish invalid inputs, changes after preview, and tempo conflicts. |
 | [openProject](archive.md#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [packageScore](archive.md#packagescore) | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. |
@@ -136,6 +141,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -174,6 +180,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
 | [stageDraftNoteSplits](tools.md#stagedraftnotesplits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
+| [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
 | [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](score.md#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validateCoreResourceStructure](score.md#validatecoreresourcestructure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -212,6 +219,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [clearOstfpAudioVisitCompSelection](archive.md#clearostfpaudiovisitcompselection) | Return a Visit to the default Take Group Comp | Stage a candidate that removes one Visit override and keeps the selections for other Visits. |
 | [convertOstfpToLite](migrate.md#convertostfptolite) | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. |
+| [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult) | Inspect what an OSTFP-to-Lite conversion cannot retain | Get the conversion outcome and original archive identity. On refusal, distinguish findings in the Manifest from those in the Score. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [extractDraftOstfpBaselineBlockedCompanions](migrate.md#extractdraftostfpbaselineblockedcompanions) | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. |
@@ -291,6 +299,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
 | [validateDraftAudioRenderMigrations](migrate.md#validatedraftaudiorendermigrations) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
 | [validateDraftAudioRenderScoreEdits](migrate.md#validatedraftaudiorenderscoreedits) | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. |
+| [validateEditionOstfp](archive.md#validateeditionostfp) | Open a 6.0 project and find issues in takes or companion documents | Use the report to find the package member and JSON Pointer. |
 | [validateNativeOstfpHistory](score.md#validatenativeostfphistory) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
 | [validateOstfp](archive.md#validateostfp) | Explain which step failed when opening a project. | Use diagnostics to see how far ZIP, Manifest and reference inspection progressed. |
 | [validateOstfpCoreResourceStructure](archive.md#validateostfpcoreresourcestructure) | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. |
@@ -633,8 +642,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [compareCandidateSourceDurationLimit](generation.md#comparecandidatesourcedurationlimit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
 | [compareDraftVisitDurationLimit](generation.md#comparedraftvisitdurationlimit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
 | [convertCoreToLite](migrate.md#convertcoretolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [convertCoreToLiteResult](migrate.md#convertcoretoliteresult) | Show a Core-to-Lite conversion outcome in the application | Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals. |
 | [convertLiteToCore](migrate.md#convertlitetocore) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
 | [convertOstfpToLite](migrate.md#convertostfptolite) | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. |
+| [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult) | Inspect what an OSTFP-to-Lite conversion cannot retain | Get the conversion outcome and original archive identity. On refusal, distinguish findings in the Manifest from those in the Score. |
 | [correlateGenerationCandidate](generation.md#correlategenerationcandidate) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [correlateGenerationOffer](generation.md#correlategenerationoffer) | Check a service's offer against a request. | Use the capability match to decide where to send the request. |
 | [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter) | Send an approved Generation Exchange request through a shared AI connection. | Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request. |
@@ -744,6 +755,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
+| [MusicXmlTempoError](migrate.md#musicxmltempoerror) | Identify why a MusicXML tempo import failed | Use the code to distinguish invalid inputs, changes after preview, and tempo conflicts. |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
 | [openProject](archive.md#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
@@ -766,6 +778,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
 | [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
+| [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -850,6 +863,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageDraftTrackRerender](archive.md#stagedrafttrackrerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | Use another take or silence for one repeat of a section | Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices. |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
 | [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | Move a bound Audio Region to another position in the song | Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved. |
@@ -868,6 +882,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [validateDraftAudioModel](archive.md#validatedraftaudiomodel) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [validateDraftAudioRenderMigrations](migrate.md#validatedraftaudiorendermigrations) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
 | [validateDraftAudioRenderScoreEdits](migrate.md#validatedraftaudiorenderscoreedits) | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. |
+| [validateEditionOstfp](archive.md#validateeditionostfp) | Open a 6.0 project and find issues in takes or companion documents | Use the report to find the package member and JSON Pointer. |
 | [validateGenerationCandidate](generation.md#validategenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [validateNativeOstfpHistory](score.md#validatenativeostfphistory) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
 | [validateOstfp](archive.md#validateostfp) | Explain which step failed when opening a project. | Use diagnostics to see how far ZIP, Manifest and reference inspection progressed. |

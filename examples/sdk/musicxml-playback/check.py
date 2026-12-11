@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 
 from ostf_sdk import read_core_visit_note_window
 from read_initial_tempo import read_initial_tempo
+from read_repeat_order import read_repeat_order
 
 
 def check(actual, expected, subject):
@@ -15,7 +16,7 @@ def check(actual, expected, subject):
         raise SystemExit(f"{subject}: expected {expected!r}, got {actual!r}")
 
 
-def read_navigation(part):
+def read_navigation(part, repeat_count):
     measures = part.findall("measure")
     opening = measures[0].find("barline[@location='left']/repeat")
     closing = measures[1].find("barline[@location='right']/repeat")
@@ -34,7 +35,7 @@ def read_navigation(part):
     return {
         "repeatStartMeasure": int(measures[0].get("number")),
         "repeatEndMeasure": int(measures[1].get("number")),
-        "repeatCount": int(closing.get("times")),
+        "repeatCount": repeat_count,
         "endings": endings,
     }
 
@@ -111,11 +112,10 @@ def check_tempo_cases(score, expected):
         check(seconds, Fraction(case["firstMeasureSeconds"]), f"{label} first measure duration")
 
 
-def check_sdk_visits(expected):
-    """Play representative notes at the start of each measure of an authored Core plan."""
+def check_sdk_visits(expected, route, visits):
+    """Play representative notes at the start of each measure in the derived Visit order."""
     ppq = expected["ppq"]
     bar_ticks = 2 * ppq
-    visits = expected["derivedPlayback"]["visits"]
     pitch_by_measure = {1: 72, 2: 76, 3: 77}
     score = {
         "format": "OSTF", "version": "6.0.0", "ppq": ppq,
@@ -138,16 +138,11 @@ def check_sdk_visits(expected):
                 ],
             }],
         }],
-        "performancePlans": [{
-            "id": "endings", "mode": "orderedFinite", "defaultRealization": "fixed",
-            "visits": [
-                {"id": f"visit-{ordinal}", "ordinal": ordinal,
-                 "sourceRange": {"start": visit["sourceTick"], "duration": bar_ticks}, "parts": []}
-                for ordinal, visit in enumerate(visits)
-            ],
-        }],
+        "performancePlans": [route["corePerformancePlan"]],
     }
-    gates = read_core_visit_note_window(json.dumps(score).encode(), "endings", 0, len(visits) * bar_ticks, 65536, 2000)
+    gates = read_core_visit_note_window(
+        json.dumps(score).encode(), route["corePerformancePlan"]["id"], 0, route["performanceDurationTicks"], 65536, 2000,
+    )
     check(
         [(gate.note.id, gate.note.start_tick, gate.performance_start_tick, gate.performance_end_tick) for gate in gates],
         [(f"bar-{visit['measure']}", visit["sourceTick"], visit["performanceTick"], visit["performanceTick"] + ppq)
@@ -172,18 +167,25 @@ def main():
     check_tempo_cases(score, expected)
     check([hairpin["partId"]], playback["affectedPartIds"], "affected parts")
     check(playback["hairpinStatus"], "unresolved", "hairpin playback status")
+    # The released fixture authored times="2" inside a first ending. Use a
+    # separate in-memory copy without that attribute for the strict reader.
+    corrected = deepcopy(score)
+    for closing in corrected.findall("part/measure/barline/repeat[@direction='backward']"):
+        check(closing.attrib.pop("times"), "2", "released fixture repeat count")
+    route = read_repeat_order(ET.tostring(corrected, encoding="utf-8"), ppq=expected["ppq"])
     for part in parts:
-        check(read_navigation(part), notation["navigation"], f"navigation in {part.get('id')}")
-    navigation = notation["navigation"]
-    measure_order = [measure for ending in navigation["endings"]
-                     for measure in (navigation["repeatStartMeasure"], ending["measure"])]
+        check(read_navigation(part, route["repeat"]["count"]), notation["navigation"],
+              f"navigation in {part.get('id')}")
     performance_tick = 0
-    for measure, visit in zip(measure_order, playback["visits"], strict=True):
-        source_tick = sum(lengths[number] for number in range(1, measure))
-        check((measure, source_tick, performance_tick),
-              (visit["measure"], visit["sourceTick"], visit["performanceTick"]), "expected Visit")
-        performance_tick += lengths[measure]
-    check_sdk_visits(expected)
+    visits = []
+    for label, visit in zip(route["playbackMeasureOrder"], route["corePerformancePlan"]["visits"], strict=True):
+        measure = int(label)
+        source_range = visit["sourceRange"]
+        check(source_range["duration"], lengths[measure], f"fixture measure {measure} duration")
+        visits.append({"measure": measure, "sourceTick": source_range["start"], "performanceTick": performance_tick})
+        performance_tick += source_range["duration"]
+    check(visits, playback["visits"], "expected Visits")
+    check_sdk_visits(expected, route, visits)
     print("MusicXML fixture: notation, three tempo cases, scoped hairpin and four Core Visits passed.")
 
 

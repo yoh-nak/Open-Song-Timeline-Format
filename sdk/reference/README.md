@@ -6,6 +6,8 @@
 
 Choose a musical task or the programming language you use. Each entry explains when to use the API, what you get, and how to call it. The overview connects each operation to the part of OSTF it handles. [Overview](../../docs/OVERVIEW.md)
 
+[Functional API groups and the SDK 1.0 plan](../../docs/read/en/sdk/API_ARCHITECTURE.ja.md)
+
 ## Programming languages
 
 | Language | Coverage |

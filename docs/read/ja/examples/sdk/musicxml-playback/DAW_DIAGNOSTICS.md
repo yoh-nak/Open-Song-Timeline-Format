@@ -84,3 +84,21 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tem
 | `tempo.musicxml` | 承認に使った元のMusicXML |
 
 不足しているファイルはまとめて表示されます。確認に使えるよう、出力フォルダは残ります。既定では提出された証跡を照合します。必須のOSTFP、WAV、取得メタデータがそろっていれば、証跡ファイルを省略できます。
+
+<a id="replay-capture-report"></a>
+
+<a id="replay-a-retained-capture-report"></a>
+## 保存済みのキャプチャー報告を再検証する
+
+検証またはアダプター実行のJSON出力を採取ファイルと一緒に保存してください。再検証では、報告に記録されたJavaScript、保存履歴、タイミング承認の検査を繰り返します。保存履歴や承認ファイルを移動した場合は、その場所を指定できます。
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture \
+  --verify-evidence daw-report.json --diagnostics-json
+```
+
+OSTFPとWAVの識別情報を照合し、採取メタデータ、保存履歴、承認ファイル、MusicXMLのハッシュが記録されていれば照合します。ファイルが変わった場合は `capture-report-mismatch` でファイルの位置を知らせます。ステムの場合は段階とチャンネルも付きます。以前の報告では、それぞれに記録された識別情報と検査項目で再検証できます。
+
+保存したManifest、Core、Productionを検査するとき、チェッカーは正確な数値とJSONの型を照合します。等しい十進数の表記は受理し、真偽値が数値に変わるとアーカイブの状態不一致として報告します。
+
+用途 `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` で、指定したDAW実行ファイルと操作ログのSHA-256を記録します。 `--source-commit COMMIT` に完全なGit SHAを指定すると、ソース改訂とチェッカーの識別情報を記録できます。これらのオプションは `verify` そして、 `run-adapter`の両方で使えます。再検証時は報告を作成したときと同じオプションを指定します。ファイルと採取結果の対応は採取者が指定します。

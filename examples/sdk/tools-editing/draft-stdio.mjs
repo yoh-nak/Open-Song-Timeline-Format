@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { parseJson } from "../../../sdk/typescript/dist/json.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { parseJson } = await import(sdkModule("json.js"));
 
 const frameLimit = 1024 * 1024;
 
@@ -44,7 +46,10 @@ export async function withFramedTool([executable, ...args], run) {
     const header = Buffer.alloc(4);
     header.writeUInt32BE(body.length);
     await new Promise((resolve, reject) => {
-      child.stdin.write(Buffer.concat([header, body]), error => error ? reject(error) : resolve());
+      child.stdin.write(Buffer.concat([header, body]), error => {
+        if (error) reject(new DraftConnectionError("Tool input closed before response", { cause: error }));
+        else resolve();
+      });
     });
     const length = (await take(4)).readUInt32BE(0);
     if (length === 0 || length > frameLimit) throw new DraftConnectionError("invalid response frame size");
@@ -55,11 +60,34 @@ export async function withFramedTool([executable, ...args], run) {
     return response;
   }
 
-  try {
-    const result = await run((body, requestId, duration) => withDeadline(sendAndReceive(body, requestId), duration));
+  let completion;
+  let acknowledgedShutdown = false;
+  async function closeConnection() {
+    if (acknowledgedShutdown) {
+      const response = await sendAndReceive(Buffer.from('{"id":"r3","method":"shutdown","params":{}}'), "r3");
+      if (response.status !== "ok") throw new DraftConnectionError("shutdown rejected");
+    }
     child.stdin.end();
-    const outcome = await withDeadline(exit, 2000);
-    if (outcome.error || outcome.code !== 0) throw new DraftConnectionError("Tool did not exit cleanly", { cause: outcome.error });
+    const outcome = await exit;
+    if (outcome.error || outcome.code !== 0) {
+      throw new DraftConnectionError("Tool did not exit cleanly", { cause: outcome.error });
+    }
+  }
+
+  function finish() {
+    completion ??= withDeadline(closeConnection(), 2000);
+    return completion;
+  }
+
+  async function exchange(body, requestId, duration, { final = false } = {}) {
+    const response = await withDeadline(sendAndReceive(body, requestId), duration);
+    if (final) await finish();
+    return response;
+  }
+
+  try {
+    const result = await run(exchange, supported => { acknowledgedShutdown = supported; });
+    await finish();
     return result;
   } finally {
     if (child.exitCode === null && child.signalCode === null) child.kill();

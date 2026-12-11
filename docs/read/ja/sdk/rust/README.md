@@ -9,6 +9,26 @@
 
 Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラック名を取得できます。
 
+<a id="use-the-crate-from-a-separate-application"></a>
+## 別のアプリからクレートを使う
+
+リポジトリのルートからローカル用のCargoアーカイブを作成します。Rustリーダーは開発プレビューです。
+
+```sh
+cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml
+```
+
+生成したクレートアーカイブをソース用のディレクトリーに展開し、アプリのCargo.tomlにそのディレクトリーを指すパス依存を追加します。クレートにはRustソース、ライセンス、オフライン試験用に2つのテンポとハッシュ付きの素材参照を含む小さなスコアが入っています。
+
+独自のCargoプロジェクトで単体スコアを検証するには、crateに入っている `tests/functional_groups.rs` そして、 `tests/fixtures/functional-groups.ostf` をそのプロジェクト内の同じ相対パスにコピーします。 `cargo test --offline --test functional_groups` を実行すると、機能別APIのインポート、サンプルフレームの正確な値、素材の照合を確認できます。
+
+```toml
+[dependencies]
+ostf-sdk-development = { path = "../ostf-rust-preview" }
+```
+
+アプリのエントリーポイントには [曲名・トラック名を読むサンプル](../../../../../sdk/rust/examples/song_summary.rs) を使います。cargo build --offlineでビルドし、Coreファイルを渡すと曲名とトラック名を読み取れます。このアプリでの読取にTypeScriptやPythonのSDKは不要です。
+
 <a id="place-a-selection-on-the-audio-sample-grid"></a>
 ## 選択区間の長さをオーディオのフレーム数で読む
 
@@ -95,7 +115,7 @@ cargo test --manifest-path sdk/rust/Cargo.toml
 
 OSTFP 2.0.0 候補者では、強制読者は同伴の役割のユニークさ、家族/バージョンカップル、強制所有権をチェックします。電話 `verify_candidate_companion_score_pins` スコアピンと生産セッションピンは、候補生産セッション、表現およびポータブルDSPで確認できます。これらの仲間にとって、文書のプロファイルとバージョンはマニフェストと一致しなければならず、スコアピンは宣言しなければならない。 `6.0.0` スコア・ディーゲストに合う。生産依存性の消化は、完全な生産メンバーバイトに対してチェックされます。準備済み配布セッションでは、スコアのアイデンティティ、最終訪問順序とソースランジ、累積パフォーマンスティック制限、および選択的な参加者ロスター、および割り当てられたスコアのトラックをチェックします。利用 `candidate_prepared_route` パフォーマンスの順序で確認された訪問とスナップショットアンカーインデックスを取得するために。各訪問は、スコア ティックのソースポジション、パフォーマンスポジション、および期間を報告します。同じルートのための candidate_prepared_route_details を呼び、再生順序で Visit ごとにすべてのソース インターバルを追加します。電話 `verify_candidate_package_evidence` マニフェストに対する候補者の証拠を検証し、証拠の記述者が無視された。デシマル値はバイナリー回転なしで比較されます。ノンゼロ値の場合、標準化されたエクスポンサーが署名された64ビット範囲を超える場合、同一数のトークンを適合する必要があります。電話 `verify_all_resource_declarations` すべての明示的な宣言がその所有する文書に対して拘束されることを確認すること。電話 `reproducibility_resources` 根とその移行性のための深い最初の宣言順に 5.4 依存を組み込む。すべてのリソースIDが一度に表示されます。欠けているか、不適切な依存性の結びつきが検索アップを失敗させます。
 
-共通のフィクションを実行するには、セット `OSTF_TEST_STORED_ZIP` OSTFPの候補者に、 `OSTF_TEST_DESCRIPTOR_DIR` 作成されたディレクトリは、 `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`そして、 `OSTF_TEST_BASELINE_EXAMPLES` 5.4 例を記録する。Deflate テストでは、Node をホストバックエンドとして使用します。走る `cargo test --manifest-path sdk/rust/Cargo.toml -- --ignored`」Windows チェックは Rust 1.85.1 と MSVC リンクを使用しています。
+共通フィクスチャーを使うには、環境変数 `OSTF_TEST_STORED_ZIP` に、5.4の `04-portable-dsp.ostfp` を草案経由で候補版に移行した無圧縮OSTFPを指定します。 `OSTF_TEST_DESCRIPTOR_DIR` には次のスクリプトで用意したディレクトリーを指定します。 `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`, `OSTF_TEST_BASELINE_EXAMPLES` には展開した5.4のサンプルディレクトリー、 `OSTF_TEST_SDK_CANDIDATE` には後述の準備済みセッションの試験ファイルを指定します。Deflateの試験ではNodeをホスト側の処理に使います。実行コマンドは `cargo test --offline --manifest-path sdk/rust/Cargo.toml -- --ignored`。native-candidateのCIジョブが試験入力を用意します。WindowsではRust 1.85.1とMSVCリンカーで検証しました。
 
 TypeScript SDK を構築した後、実行 `node sdk/rust/tests/candidate_interop_fixture.mjs output.ostfp` リポジトリの根から。セット `OSTF_TEST_SDK_CANDIDATE` この道を歩み、無知な者たちを導く。 `reads_typescript_prepared_session_and_evidence` ラストテストすべての生成された同伴テストファイルを候補者の隣に保管します。ロスターなしのスナップショットは、明確なロスターを持つスナップショットと同じルートで解決しなければなりません。テストは、各アーカイブのメンバーの完全性を確認し、同伴の認証がステールエクスプレッションレビュー、不適切な生産依存性、ステールポータブルDSPプロフィールバージョンを拒否することを確認します。
 `inspect_score_overview` タイトル、メロディー・トラックと主なリリック・ドキュメントの参照、PPQ、ペットとメーターイベント、セクション、オプションの期間とバー出身、トラック、クリップ名、有効な状態とスペース、およびピッチまたは解決されたサウンド・スロットID、速度と有効な状態から限定 5.4 または候補 6.0 スコアでノートプレビューを読む。利用 `score_overview` 確認されたパッケージのリンクでは、マニフェストスコア版もチェックします。

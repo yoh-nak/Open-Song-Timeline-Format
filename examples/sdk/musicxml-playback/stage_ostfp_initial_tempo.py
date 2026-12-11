@@ -6,58 +6,12 @@ import json
 from pathlib import Path
 import sys
 
-from ostf_sdk import ByteSequence, OstfpInspection, OstfpLimits, SdkError, open_project
-from ostf_sdk._package import _prepare_ostfp_score_members
-from ostf_sdk._zip import _write_stored_ostfp
+from ostf_sdk import OstfpLimits, SdkError
+from ostf_sdk._musicxml_package import LIMITS, inspect_package_scope, open_tempo_project, rebuild_tempo_package
 
 from plan_initial_tempo import plan_initial_tempo
 from read_initial_tempo import MAX_BYTES, TempoError
 from stage_initial_tempo import stage_initial_tempo
-
-
-LIMITS = OstfpLimits(max_archive_bytes=16 * 1024 * 1024, max_expanded_bytes=16 * 1024 * 1024, max_members=256)
-MANIFEST_FIELDS = {"packageFormat", "packageVersion", "projectId", "title", "score", "documents", "assets", "bindings"}
-CORE_REVIEW_FIELDS = {"document", "extensions", "generation", "interchange", "provenance"}
-ROUTING_FIELDS = {"profile", "profileVersion", "score", "channels", "notes"}
-EMPTY_ROUTING_FIELDS = {"assets", "automation", "devices", "audioRegions", "audioTakeGroups", "sidechainConnections"}
-
-
-def inspect_package_scope(project, score_bytes, *, native_region_review=False):
-    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
-    if manifest.keys() - MANIFEST_FIELDS:
-        raise TempoError("package-review", "Manifest history, external assets or extension metadata require separate review.")
-    if CORE_REVIEW_FIELDS.intersection(json.loads(score_bytes)):
-        raise TempoError("score-review", "Core revision identities, provenance or extensions require separate review.")
-    documents = manifest["documents"]
-    paths = {"mimetype", "manifest.json", project.score_path}
-    paths.update(item["path"] for item in documents)
-    paths.update(item["path"] for item in manifest["assets"])
-    if set(project.member_paths) != paths:
-        raise TempoError("package-review", "Undeclared ZIP members require separate review.")
-    if len(documents) > 1 or any(item["role"] != "productionSession" for item in documents):
-        raise TempoError("companion-review", "Only one routing-only Production Session companion can be rebound.")
-    production = None
-    if documents:
-        production = json.loads(project.read_member(documents[0]["path"]).copy_bytes())
-        allowed_state = {"assets", "audioRegions"} if native_region_review else set()
-        if (
-            production.keys() - ROUTING_FIELDS - EMPTY_ROUTING_FIELDS
-            or any(production.get(key, []) != [] for key in EMPTY_ROUTING_FIELDS - allowed_state)
-            or production["score"].keys() - {"formatVersion", "sha256"}
-            or any(channel["deviceIds"] or (channel["kind"] == "audioTrack" and not native_region_review)
-                   for channel in production["channels"])
-            or project.production_routing is None
-            or project.production_routing.issues
-        ):
-            raise TempoError("companion-review", "Production contains audio placement, time-dependent state or other bindings.")
-    return documents, production
-
-
-def open_tempo_project(package, limits):
-    project = open_project(package, limits)
-    if not isinstance(project, OstfpInspection) or project.score.version != "6.0.0":
-        raise TempoError("unsupported-package", "Use an OSTFP 2.0 project containing OSTF Core 6.0.")
-    return project
 
 
 def preview_ostfp_initial_tempo(xml, package, *, measure_id=None, mark_id=None, limits=LIMITS):
@@ -92,19 +46,6 @@ def stage_ostfp_initial_tempo(
 
     inspect_package_scope(project, score_bytes)
     return rebuild_tempo_package(project, revised, limits)
-
-
-def rebuild_tempo_package(project, revised, limits):
-    """Rebind and reopen the output after the caller has checked edit scope."""
-    score = ByteSequence.capture(revised, limits.max_expanded_bytes)
-    manifest, score, members, _ = _prepare_ostfp_score_members(project, score, limits)
-    candidate = _write_stored_ostfp(
-        project.score_path, project.read_member("mimetype"), manifest, score, members, limits,
-    ).copy_bytes()
-    reopened = open_project(candidate, limits)
-    if not isinstance(reopened, OstfpInspection) or reopened.score.original.copy_bytes() != revised:
-        raise TempoError("candidate-mismatch", "The reopened OSTFP does not contain the staged score.")
-    return candidate
 
 
 def main():

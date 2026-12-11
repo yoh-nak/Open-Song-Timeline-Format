@@ -3,4 +3,6 @@ name = "ostf-sdk-development"
 version = "0.1.0-dev.0"
 edition = "2021"
 license = "MIT"
+description = "Read-only Open Song Timeline Format score and project inspection preview"
+include = ["/LICENSE", "/README.md", "/src/**", "/examples/*.rs", "/tests/functional_groups.rs", "/tests/fixtures/*.ostf"]
 publish = false

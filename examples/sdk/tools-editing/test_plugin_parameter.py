@@ -4,20 +4,22 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
-import sys
 import unittest
 from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import SdkError, encode_draft_tool_proposal_request
 from check_parameter_pipe import check_descriptor, read_reply, replay_devices
-from parameter_pipe import MAX_FRAME_BYTES, describe_parameter_pipe
-from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
+from ostf_sdk import SdkError, encode_draft_tool_proposal_request
+from immediate_parameter_replay import make_typed_request
+from parameter_pipe import MAX_FRAME_BYTES, describe_parameter_pipe, serve_parameter_pipe
+from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterClient, ReferenceParameterHost, ReferencePluginSession
 
 
 class SimulatedReverb:
+    format = "vst3"
+    plugin_id = "fixture.reverb"
+
     def __init__(self):
         self.controls = {"catalogRevision": 1, "allowed": True, "writable": True}
         self.value = 35
@@ -41,6 +43,85 @@ class SimulatedReverb:
 
 
 class ParameterReferenceTest(unittest.TestCase):
+    def test_pipe_disconnect_is_checked_before_dispatch_and_at_native_write(self):
+        for when in ("buffered-request", "during-confirmation"):
+            with self.subTest(when=when):
+                backend = SimulatedReverb()
+                session = ReferencePluginSession("mix", {"verb": backend}, lambda _: True, lambda *_: True)
+                connected = True
+
+                def disconnect():
+                    nonlocal connected
+                    connected = False
+
+                def confirm(*_args):
+                    disconnect()
+                    return True
+
+                review = Mock(side_effect=confirm)
+                client = ReferenceParameterClient(session, lambda _: True, lambda _key, _access, key: key == "wet",
+                                                  review)
+                original = client.read_catalog("verb")
+                frame = (json.dumps({"method": "apply-change", "instanceId": "verb", "requestId": "apply",
+                                     "proposal": make_typed_request(original, 25).decode()}) + "\n").encode()
+                requests = BytesIO(frame)
+                if when == "buffered-request":
+                    def read_after_disconnect(_size):
+                        disconnect()
+                        return frame
+                    requests = Mock()
+                    requests.readline.side_effect = read_after_disconnect
+                replies = BytesIO()
+                serve_parameter_pipe(client, requests, replies, connection_open=lambda: connected)
+                self.assertEqual(replies.getvalue(), b"")
+                self.assertEqual(backend.value, 35)
+                self.assertEqual(review.call_count, int(when == "during-confirmation"))
+                self.assertEqual(client.read_change_receipt("verb", "apply"), {"status": "denied"})
+                fresh = ReferenceParameterClient(session, lambda _: True, lambda _key, _access, key: key == "wet",
+                                                 lambda *_: True)
+                try:
+                    self.assertEqual(fresh.read_catalog("verb"), original)
+                    self.assertEqual(fresh.read_change_receipt("verb", "apply"), {"status": "not-found"})
+                finally:
+                    fresh.close()
+
+    def test_pipe_disconnect_after_commit_preserves_edit_and_drops_old_receipt(self):
+        backend = SimulatedReverb()
+        session = ReferencePluginSession("mix", {"verb": backend}, lambda _: True, lambda *_: True)
+        connected = True
+        write = backend.compare_and_set
+
+        def write_then_disconnect(*args):
+            nonlocal connected
+            result = write(*args)
+            connected = False
+            return result
+
+        backend.compare_and_set = write_then_disconnect
+        allow_wet = lambda _key, _access, key: key == "wet"
+        client = ReferenceParameterClient(session, lambda _: True, allow_wet, lambda *_: True)
+        original = client.read_catalog("verb")
+        frame = (json.dumps({"method": "apply-change", "instanceId": "verb", "requestId": "apply",
+                             "proposal": make_typed_request(original, 25).decode()}) + "\n").encode()
+        replies = BytesIO()
+        serve_parameter_pipe(client, BytesIO(frame), replies, connection_open=lambda: connected)
+        self.assertEqual(replies.getvalue(), b"")
+        self.assertEqual(backend.value, 25)
+        self.assertEqual(client.read_change_receipt("verb", "apply"), {"status": "denied"})
+        self.assertEqual(client.undo_change("verb"), {"status": "denied"})
+        fresh = ReferenceParameterClient(session, lambda _: True, allow_wet, lambda *_: True)
+        try:
+            current = fresh.read_catalog("verb")
+            self.assertEqual(current["projectRevision"], original["projectRevision"] + 1)
+            self.assertEqual(fresh.read_change_receipt("verb", "apply"), {"status": "not-found"})
+            self.assertEqual(fresh.undo_change("verb"), {"status": "no-undo"})
+            backend.compare_and_set = write
+            result = fresh.apply_change("verb", make_typed_request(current, 30), request_id="apply")
+            self.assertEqual(result, {"status": "applied", "revision": current["projectRevision"] + 1, "value": 30})
+            self.assertEqual(fresh.read_change_receipt("verb", "apply"), result)
+        finally:
+            fresh.close()
+
     def test_replay_rejects_an_inconsistent_discovered_catalog_before_editing(self):
         fixture = HERE.parents[2] / "sdk" / "fixtures" / "tool-parameter-catalog.json"
         catalog = json.loads(fixture.read_text(encoding="utf-8"))["catalog"]

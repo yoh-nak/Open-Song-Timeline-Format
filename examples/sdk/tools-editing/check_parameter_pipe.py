@@ -223,7 +223,7 @@ def run_connection(session, mode, approvals, *, parameter_id=None, review=None):
 
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
                                           lambda _key, access, _parameter: mode != "restricted" or access == "read", confirm,
-                                          active=connection_open)
+                                          active=None if mode == "abandon" else connection_open)
         deadline = Timer(20, process.kill)
         deadline.start()
         try:

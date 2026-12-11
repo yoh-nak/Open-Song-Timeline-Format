@@ -185,6 +185,25 @@ cmake --build build/ostf-cpp
 ./build/ostf-cpp/inspect_ostfp_read_only PROJECT.ostfp
 ```
 
+### Use the installed C++ reader
+
+Install the configured C++ build into a prefix. In a separate CMake project, point CMAKE_PREFIX_PATH at that prefix and link the imported package-reader target. The consumer needs zlib and, outside Windows, OpenSSL 3 Crypto at link time. jsoncons is used when building the reader.
+
+```sh
+cmake --install artifacts/cpp-host --config Release --prefix artifacts/cpp-install
+```
+
+```cmake
+find_package(ostf_cpp CONFIG REQUIRED COMPONENTS package)
+target_link_libraries(my_app PRIVATE ostf::package)
+```
+
+Use the zip component and ostf::zip to install or consume just the ZIP reader without zlib or OpenSSL. Configure the SDK with both OSTF_CPP_BUILD_PACKAGE_READER and OSTF_CPP_BUILD_READ_ONLY_EXAMPLE off for a ZIP-only install.
+
+To run the existing consumer sample against the installed library, configure sdk/cpp/tests/cmake_consumer with OSTF_CPP_CONSUMER_USE_INSTALLED=ON and the same prefix. Pass examples/6.0/a-path-into-the-chorus.ostfp, 2.0.0, 6.0.0 and the title “A path into the chorus” to ostf_cpp_consumer.
+
+Pass `sdk/rust/tests/fixtures/functional-groups.ostf` as an optional fifth argument to the same executable. It checks that one tick projects to exactly 441/10 sample frames at 44.1 kHz and that a change to the supplied resource bytes fails the saved SHA-256 check.
+
 ### Finite performance plans
 
 The read-only Score overview exposes finite plans in document order and their Visits in ordinal order. Each Visit lists source segments in playback order with source and performance start ticks, and Part settings in document order. Part settings contain the Track ID, realization and optional playing role. The optional replacement IDs retain their declared order. An explicitly empty list stays present in the C++ overview and the example CLI JSON.

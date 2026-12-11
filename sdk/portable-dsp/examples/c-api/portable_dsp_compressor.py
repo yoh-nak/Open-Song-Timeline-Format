@@ -131,8 +131,6 @@ class Compressor(PreparedPlanarStream):
         if channels not in (1, 2):
             raise ValueError("The detector must have one or two planes.")
         frames, input_ptrs, output_ptrs = self._planar_block(inputs, outputs)
-        if frames > self._max_block_frames:
-            raise ValueError("The block exceeds the configured maximum frame count.")
         detector_planes = [float_storage(plane, allow_readonly=True, expected_count=frames) for plane in detector]
         detector_ptrs = (_FLOAT_POINTER * channels)(*(storage for _, storage in detector_planes))
         args = handle, input_ptrs, output_ptrs, frames, self._channels, detector_ptrs, channels

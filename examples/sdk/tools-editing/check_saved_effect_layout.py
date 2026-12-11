@@ -17,6 +17,7 @@ from effect_chain_remove import remove_effect_layout
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package
 from native_state_checkpoint import _store
 from ostf_sdk import ByteSequence, inspect_edition_ostfp
+from parameter_pipe import dispatch_parameter_frame
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from saved_effect_layout import SavedEffectLayout
 
@@ -55,16 +56,18 @@ def effect_layout(backends):
     return layout
 
 
-def effect_client(backends, saved, commit=None, *, project_id=PROJECT):
+def effect_client(backends, saved, commit=None, *, project_id=PROJECT, removal=None, confirm=None, removal_grant=None):
+    writers = {} if removal is None else {"commit_effect_removal": removal,
+                                         "restore_effect_removal": saved.restore_removed_effect}
     session = ReferencePluginSession(
         project_id, backends, lambda _: True, lambda _, access, _parameter: access == "read",
         capture_inventory_layout=saved.capture, commit_effect_layout=saved.replace if commit is None else commit,
-        inspect_effect_removal=saved.inspect_removal,
+        inspect_effect_removal=saved.inspect_removal, **writers,
     )
     client = ReferenceParameterClient(
-        session, lambda _: True, lambda _, access, _parameter: access == "read", lambda *_: True,
+        session, lambda _: True, lambda _, access, _parameter: access == "read", confirm or (lambda *_: True),
         allows_inventory_track=lambda _: True, allows_effect_reorder=lambda track: track == "vocal",
-        allows_effect_remove=lambda track, _: track == "vocal",
+        allows_effect_remove=removal_grant or (lambda track, _: track == "vocal"),
     )
     return session, client
 
@@ -119,13 +122,15 @@ def check(paths, database, journal):
     print(f"{journal}: saved effect order and exact Undo; state assets, routing and competing archive preserved")
 
 
-def check_removal(paths, database):
-    def request(instance, **options):
-        fields = {"projectId": PROJECT, "projectRevision": 1, "trackId": "vocal",
-                  "before": ["vocal", "bass"], "instanceId": instance}
-        return json.dumps({"revision": 1, "operation": "remove-effect", "target": "effect-chain",
-                           "input": fields | options}).encode()
+def removal_request(instance, **options):
+    fields = {"projectId": PROJECT, "projectRevision": 1, "trackId": "vocal",
+              "before": ["vocal", "bass"], "instanceId": instance}
+    return json.dumps({"revision": 1, "operation": "remove-effect", "target": "effect-chain",
+                       "input": fields | options}).encode()
 
+
+def check_removal(paths, database):
+    request = removal_request
     sidechain = {"id": "detector-input", "sourceChannelId": "key-track", "targetDeviceId": "vst3-gain",
                  "targetPortId": "vst3-input.1", "tapPoint": "preFader", "followMute": False,
                  "gainDb": 0, "enabled": False}
@@ -147,6 +152,12 @@ def check_removal(paths, database):
             assert client.preview_effect_removal(request("vocal")) == {
                 "status": "blocked", "dependencyKinds": ["automation", "sidechain"],
             }
+            frame = json.dumps({"method": "preview-effect-remove", "proposal": request("vocal").decode()}).encode() + b"\n"
+            assert dispatch_parameter_frame(client, frame) == {
+                "status": "blocked", "dependencyKinds": ["automation", "sidechain"],
+            }
+            assert dispatch_parameter_frame(hidden, frame) == {"status": "denied"}
+            assert dispatch_parameter_frame(object(), frame) == {"status": "invalid-request"}
             assert client.preview_effect_removal(request("bass")) == {
                 "status": "checked", "projectRevision": 1, "trackId": "vocal",
                 "instanceId": "bass", "before": ["vocal", "bass"], "after": ["vocal"],
@@ -221,6 +232,75 @@ def check_removal(paths, database):
     print("Saved effect removal: blocked dependencies, conditional save, retained assets and exact Undo verified")
 
 
+def check_host_removal(paths, database):
+    with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
+          closing(_store(database)) as store):
+        backends = {"vocal": vocal, "bass": bass}
+        saved, original, states = saved_layout_fixture(store, backends)
+        permitted = True
+        approval = False
+        revoke_on_write = False
+
+        def remove(expected, candidate, guard, key):
+            def verify_grant():
+                nonlocal permitted
+                if revoke_on_write:
+                    permitted = False
+                guard()
+
+            return saved.remove(expected, candidate, verify_grant, key)
+
+        session, client = effect_client(backends, saved, removal=remove, confirm=lambda *_: approval,
+                                        removal_grant=lambda *_: permitted)
+        peer = ReferenceParameterClient(
+            session, lambda _: True, lambda *_: True, lambda *_: True,
+            allows_inventory_track=lambda _: True, allows_effect_remove=lambda *_: True,
+        )
+        initial = saved.capture()
+        sync = session.enable_project_sync(
+            lambda: {"all": ByteSequence.capture(json.dumps(saved.capture()).encode(), 65536)}
+        )
+        subscription = sync.subscribe("all").subscription_id
+        request = removal_request("bass")
+        try:
+            assert client.apply_effect_removal(request) == {"status": "confirmation-declined"}
+            approval = True
+            revoke_on_write = True
+            assert client.apply_effect_removal(request) == {"status": "denied"}
+            assert store.read(PROJECT).revision == "1" and saved.capture() == initial
+            assert sync.notice(subscription, 1) is None and peer.read_catalog("bass") is not None
+            permitted = True
+            revoke_on_write = False
+            frame = json.dumps({"method": "apply-effect-remove", "proposal": request.decode(), "requestId": "remove"})
+            applied = {"status": "applied", "revision": 2, "instanceId": "bass"}
+            assert dispatch_parameter_frame(client, frame.encode() + b"\n") == applied
+            assert dispatch_parameter_frame(client, frame.encode() + b"\n") == applied
+            assert client.apply_effect_removal(request) == {"status": "stale"}
+            assert sync.notice(subscription, 1)["projectRevision"] == 2
+            assert peer.read_catalog("bass") is None and client.read_catalog("bass") is None
+            assert peer.undo_effect_removal(2) == {"status": "no-undo"}
+            assert peer.read_effect_removal_receipt("remove") == {"status": "not-found"}
+            permitted = False
+            assert client.read_effect_removal_receipt("remove") == {"status": "denied"}
+            assert client.undo_effect_removal(2) == {"status": "denied"}
+            permitted = True
+            approval = False
+            assert client.undo_effect_removal(2) == {"status": "confirmation-declined"}
+            approval = True
+            assert client.undo_effect_removal(2) == {"status": "applied", "revision": 3}
+            assert client.undo_effect_removal(2) == {"status": "no-undo"}
+            assert sync.notice(subscription, 2)["projectRevision"] == 3
+            assert peer.read_catalog("bass")["projectRevision"] == 3
+            assert client.read_catalog("bass") == peer.read_catalog("bass")
+            assert store.read(PROJECT).bytes.copy_bytes() == original.copy_bytes()
+            assert saved.capture() == initial
+            assert all(device.capture_state() == state.data for device, state in zip(backends.values(), states, strict=True))
+        finally:
+            peer.close()
+            client.close()
+    print("Host removal: approval, commit-time authorization, scoped Undo, sync and native state verified")
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 5:
         raise SystemExit("Usage: check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
@@ -228,3 +308,4 @@ if __name__ == "__main__":
         for mode in ("delete", "wal"):
             check(sys.argv[1:], Path(directory) / f"chain-{mode}.sqlite", mode)
         check_removal(sys.argv[1:], Path(directory) / "removal.sqlite")
+        check_host_removal(sys.argv[1:], Path(directory) / "host-removal.sqlite")

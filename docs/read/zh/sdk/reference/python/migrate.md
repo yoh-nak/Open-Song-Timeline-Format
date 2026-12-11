@@ -26,9 +26,12 @@
 | [CandidateAudioRenderMigrationVerification](#candidateaudiorendermigrationverification) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
 | [CandidateOstfpMigration](#candidateostfpmigration) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
 | [collapse_to_lite](#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [ConversionResult](#conversionresult) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_core_to_lite](#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite_result](#convert_core_to_lite_result) | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 |
 | [convert_lite_to_core](#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
 | [convert_ostfp_to_lite](#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [convert_ostfp_to_lite_result](#convert_ostfp_to_lite_result) | 查看 OSTFP 转换为 Lite 时无法保留的内容 | 获取转换结果和原始归档身份。拒绝时可区分 Manifest 和内部 Score 的问题。 |
 | [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [DraftAudioRenderMigrationValidation](#draftaudiorendermigrationvalidation) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [DraftAudioRenderMigrationVerification](#draftaudiorendermigrationverification) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
@@ -74,6 +77,10 @@
 | [MigratedGenerationContext](#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
 | [MigratedGenerationRequest](#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
+| [MusicXmlTempoError](#musicxmltempoerror) | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 |
 | [NativeCoreMigration](#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
 | [NativeOstfpMigration](#nativeostfpmigration) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
 | [NativeOstfpMigrationPlan](#nativeostfpmigrationplan) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
@@ -84,6 +91,9 @@
 | [OstfpMigrationEvidenceResource](#ostfpmigrationevidenceresource) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
 | [plan_native_ostfp_migration](#plan_native_ostfp_migration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
 | [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [preview_musicxml_initial_tempo](#preview_musicxml_initial_tempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [preview_musicxml_repeat](#preview_musicxml_repeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
 | [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
 | [project_core_to_lite](#project_core_to_lite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
@@ -98,6 +108,9 @@
 | [restore_draft_migration_source](#restore_draft_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
 | [RestoredDraftMigrationSource](#restoreddraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
 | [ScoreProjection](#scoreprojection) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [stage_musicxml_initial_tempo](#stage_musicxml_initial_tempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stage_musicxml_ostfp_repeat](#stage_musicxml_ostfp_repeat) | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 |
+| [stage_musicxml_repeat](#stage_musicxml_repeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [validate_baseline_audio_render_projections](#validate_baseline_audio_render_projections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
 | [validate_draft_audio_render_migrations](#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [validate_draft_audio_render_score_edits](#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
@@ -171,7 +184,7 @@ author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 **返回值** `MigratedGenerationContext`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1203)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1329)
 
 ## author_migrated_generation_request
 
@@ -193,7 +206,7 @@ author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimit
 
 **返回值** `MigratedGenerationRequest`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1237)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1363)
 
 ## author_migrated_reproducibility_subject
 
@@ -215,7 +228,7 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 
 **返回值** `MigratedReproducibilitySubject`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1089)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1215)
 
 ## BaselineAudioRenderProjectionValidation
 
@@ -429,6 +442,34 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L493) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
+## ConversionResult
+
+[EN](../../../../en/sdk/reference/python/migrate.md#conversionresult) · [JA](../../../../ja/sdk/reference/python/migrate.md#conversionresult) · [ES](../../../../es/sdk/reference/python/migrate.md#conversionresult)
+
+**使用场景**　在应用中显示 Core 到 Lite 的转换结果。
+
+**可以获得什么**　区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。
+
+**所属规范领域**　[Lite](../../../../../OVERVIEW.zh.md#lite) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+限定范围的转换结果及该操作的专用报告。
+
+~~~python
+ConversionResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `status: Literal['complete', 'partial', 'rejected']` | — |
+| `candidate: ByteSequence \| None` | — |
+| `report: dict[str, object]` | — |
+
+**使用的** [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) · [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) · [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) · [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) · [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L682) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
 ## convert_core_to_lite
 
 [EN](../../../../en/sdk/reference/python/migrate.md#convert_core_to_lite) · [JA](../../../../ja/sdk/reference/python/migrate.md#convert_core_to_lite) · [ES](../../../../es/sdk/reference/python/migrate.md#convert_core_to_lite)
@@ -449,7 +490,29 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3819)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3956)
+
+## convert_core_to_lite_result
+
+[EN](../../../../en/sdk/reference/python/migrate.md#convert_core_to_lite_result) · [JA](../../../../ja/sdk/reference/python/migrate.md#convert_core_to_lite_result) · [ES](../../../../es/sdk/reference/python/migrate.md#convert_core_to_lite_result)
+
+**使用场景**　在应用中显示 Core 到 Lite 的转换结果。
+
+**可以获得什么**　区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。
+
+**所属规范领域**　[Lite](../../../../../OVERVIEW.zh.md#lite) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+返回 Core 乐曲的 Lite 候选或结构性拒绝报告。
+
+~~~python
+convert_core_to_lite_result(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, locations: LiteConversionLocations, *, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...] | None=None) -> ConversionResult
+~~~
+
+**调用方式** `convert_core_to_lite_result(source, max_input_bytes, max_output_bytes, max_events, locations, omit_song_fields=omit_song_fields)`
+
+**返回值** `ConversionResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L690) · [操作约定](../../API_REFERENCE.md#handle-a-core-to-lite-result) · [调用示例](../../../../../../examples/sdk/lite-projection/result.py#L25)
 
 ## convert_lite_to_core
 
@@ -493,7 +556,29 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **返回值** `LiteCoreConversion`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3916)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作约定](../../API_REFERENCE.md#lite-expansion) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4111)
+
+## convert_ostfp_to_lite_result
+
+[EN](../../../../en/sdk/reference/python/migrate.md#convert_ostfp_to_lite_result) · [JA](../../../../ja/sdk/reference/python/migrate.md#convert_ostfp_to_lite_result) · [ES](../../../../es/sdk/reference/python/migrate.md#convert_ostfp_to_lite_result)
+
+**使用场景**　查看 OSTFP 转换为 Lite 时无法保留的内容。
+
+**可以获得什么**　获取转换结果和原始归档身份。拒绝时可区分 Manifest 和内部 Score 的问题。
+
+**所属规范领域**　[Lite](../../../../../OVERVIEW.zh.md#lite) · [Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+返回项目归档的 Lite 候选或结构性拒绝报告。
+
+~~~python
+convert_ostfp_to_lite_result(source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str | None, max_output_bytes: int, max_events: int, locations: LiteConversionLocations, *, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...] | None=None) -> ConversionResult
+~~~
+
+**调用方式** `convert_ostfp_to_lite_result(source, limits, wrapper_project_id, max_output_bytes, max_events, locations, omit_song_fields=omit_song_fields)`
+
+**返回值** `ConversionResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L704) · [操作约定](../../API_REFERENCE.md#handle-an-ostfp-to-lite-result) · [调用示例](../../../../../../examples/sdk/lite-projection/result.py#L39)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -984,7 +1069,7 @@ extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits)
 
 **返回值** `OstfpMigrationEvidenceExtraction`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1067)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1193)
 
 ## extract_ostfp_migration_review_companions
 
@@ -1006,7 +1091,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **返回值** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3074)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3211)
 
 ## HistoricalGenerationCandidate
 
@@ -1195,7 +1280,7 @@ inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimi
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1215)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1341)
 
 ## LiteCollapseError
 
@@ -1280,7 +1365,7 @@ LiteConversionLocations
 | `source_uri: str` | — |
 | `output_uri: str` | — |
 
-**使用的** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
+**使用的** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L28) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
@@ -1351,7 +1436,7 @@ LiteExpansion
 LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 ~~~
 
-**使用的** [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
+**使用的** [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) · [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L65)
 
@@ -1601,6 +1686,117 @@ MigratedReproducibilitySubject
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320)
 
+## MusicXmlInitialTempoPreview
+
+[EN](../../../../en/sdk/reference/python/migrate.md#musicxmlinitialtempopreview) · [JA](../../../../ja/sdk/reference/python/migrate.md#musicxmlinitialtempopreview) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmlinitialtempopreview)
+
+**使用场景**　在导入 Core 前审阅 MusicXML 起始速度。
+
+**可以获得什么**　查看播放速度、印刷速度、两个文件标识和省略元素的位置。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+审阅数据和两个起始速度输入的确切标识。
+
+~~~python
+MusicXmlInitialTempoPreview
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `baseSha256: str` | — |
+| `sourceSha256: str` | — |
+| `source: dict[str, object]` | — |
+| `diagnostics: list[dict[str, object]]` | — |
+| `playback: dict[str, object]` | — |
+| `notation: dict[str, object]` | — |
+
+**使用的** [preview_musicxml_initial_tempo](migrate.md#preview_musicxml_initial_tempo)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L20)
+
+## MusicXmlOstfpRepeatPreview
+
+[EN](../../../../en/sdk/reference/python/migrate.md#musicxmlostfprepeatpreview) · [JA](../../../../ja/sdk/reference/python/migrate.md#musicxmlostfprepeatpreview) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmlostfprepeatpreview)
+
+**使用场景**　将 MusicXML 反复导入 OSTFP 前进行检查。
+
+**可以获得什么**　检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+检查有限播放顺序、归档及将使用的录音。
+
+~~~python
+MusicXmlOstfpRepeatPreview
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `kind: Literal['MusicXMLRepeatPackagePreview']` | — |
+| `packageSha256: str` | — |
+| `changedMembers: list[str]` | — |
+| `recordingReview: NotRequired[dict[str, list[dict[str, object]]]]` | — |
+
+**使用的** [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) · [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L21)
+
+## MusicXmlRepeatPreview
+
+[EN](../../../../en/sdk/reference/python/migrate.md#musicxmlrepeatpreview) · [JA](../../../../ja/sdk/reference/python/migrate.md#musicxmlrepeatpreview) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmlrepeatpreview)
+
+**使用场景**　导入现有 Core 前先核对 MusicXML 反复。
+
+**可以获得什么**　核对小节映射、Visit 顺序及三项输入的 SHA-256。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+核对拟议的有限演奏计划，以及对应的 XML、Core 和小节映射输入。
+
+~~~python
+MusicXmlRepeatPreview
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `kind: Literal['MusicXMLRepeatImportPreview']` | — |
+
+**使用的** [preview_musicxml_repeat](migrate.md#preview_musicxml_repeat) · [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L31) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+## MusicXmlTempoError
+
+[EN](../../../../en/sdk/reference/python/migrate.md#musicxmltempoerror) · [JA](../../../../ja/sdk/reference/python/migrate.md#musicxmltempoerror) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmltempoerror)
+
+**使用场景**　确定 MusicXML 速度导入失败的原因。
+
+**可以获得什么**　通过代码区分无效输入、预览后的变更和速度冲突。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+MusicXML 起始速度操作的诊断。
+
+~~~python
+MusicXmlTempoError
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `__init__(self, code: str, message: str) -> None` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml.py#L18) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
 ## NativeCoreMigration
 
 [EN](../../../../en/sdk/reference/python/migrate.md#nativecoremigration) · [JA](../../../../ja/sdk/reference/python/migrate.md#nativecoremigration) · [ES](../../../../es/sdk/reference/python/migrate.md#nativecoremigration)
@@ -1839,7 +2035,7 @@ plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_rende
 
 **返回值** `NativeOstfpMigrationPlan`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L511)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L630)
 
 ## plan_ostfp_generation_reissue
 
@@ -1861,7 +2057,73 @@ plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **返回值** `OstfpGenerationReissuePlan`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1087)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1213)
+
+## preview_musicxml_initial_tempo
+
+[EN](../../../../en/sdk/reference/python/migrate.md#preview_musicxml_initial_tempo) · [JA](../../../../ja/sdk/reference/python/migrate.md#preview_musicxml_initial_tempo) · [ES](../../../../es/sdk/reference/python/migrate.md#preview_musicxml_initial_tempo)
+
+**使用场景**　在导入 Core 前审阅 MusicXML 起始速度。
+
+**可以获得什么**　查看播放速度、印刷速度、两个文件标识和省略元素的位置。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+预览将 MusicXML 4.0 起始速度导入 OSTF Core 6.0.0。
+
+~~~python
+preview_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray, *, measure_id: str | None=None, mark_id: str | None=None) -> MusicXmlInitialTempoPreview
+~~~
+
+**调用方式** `preview_musicxml_initial_tempo(xml, score, measure_id=measure_id, mark_id=mark_id)`
+
+**返回值** `MusicXmlInitialTempoPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L41) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py#L39)
+
+## preview_musicxml_ostfp_repeat
+
+[EN](../../../../en/sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat) · [JA](../../../../ja/sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat)
+
+**使用场景**　将 MusicXML 反复导入 OSTFP 前进行检查。
+
+**可以获得什么**　检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+批准前预览反复及 OSTFP 成员的变更。
+
+~~~python
+preview_musicxml_ostfp_repeat(xml: bytes | bytearray, package: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str, review_recordings: bool=False) -> MusicXmlOstfpRepeatPreview
+~~~
+
+**调用方式** `preview_musicxml_ostfp_repeat(xml, package, mapping, plan_id=plan_id, review_recordings=review_recordings)`
+
+**返回值** `MusicXmlOstfpRepeatPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L116) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
+## preview_musicxml_repeat
+
+[EN](../../../../en/sdk/reference/python/migrate.md#preview_musicxml_repeat) · [JA](../../../../ja/sdk/reference/python/migrate.md#preview_musicxml_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#preview_musicxml_repeat)
+
+**使用场景**　导入现有 Core 前先核对 MusicXML 反复。
+
+**可以获得什么**　核对小节映射、Visit 顺序及三项输入的 SHA-256。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+按 MusicXML、Notation 与 Core 中的确切小节范围核对一段有限的反复。
+
+~~~python
+preview_musicxml_repeat(xml: bytes | bytearray, score: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str) -> MusicXmlRepeatPreview
+~~~
+
+**调用方式** `preview_musicxml_repeat(xml, score, mapping, plan_id=plan_id)`
+
+**返回值** `MusicXmlRepeatPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L188) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
 
 ## project_candidate_core_to_baseline
 
@@ -1883,7 +2145,7 @@ project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 
 **返回值** `DraftCoreBaselineProjection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L491)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L610)
 
 ## project_candidate_ostfp_to_baseline
 
@@ -1949,7 +2211,7 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 **返回值** `DraftCoreBaselineProjection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [操作约定](../../API_REFERENCE.md#standalone-draft-core-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1062)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [操作约定](../../API_REFERENCE.md#standalone-draft-core-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1188)
 
 ## project_draft_ostfp_to_baseline
 
@@ -1971,7 +2233,7 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 **返回值** `DraftOstfpBaselineProjection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1361)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1487)
 
 ## project_ostfp_to_lite
 
@@ -2015,7 +2277,7 @@ project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
 
 **返回值** `ScoreProjection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.py#L25)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.py#L26)
 
 ## read_lite_note_window
 
@@ -2085,7 +2347,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **返回值** `RestoredDraftMigrationSource`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3103)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3240)
 
 ## restore_draft_history_snapshot
 
@@ -2129,7 +2391,7 @@ restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, h
 
 **返回值** `RestoredDraftMigrationSource`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1102)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1228)
 
 ## RestoredDraftMigrationSource
 
@@ -2185,6 +2447,72 @@ ScoreProjection
 **使用的** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1346)
+
+## stage_musicxml_initial_tempo
+
+[EN](../../../../en/sdk/reference/python/migrate.md#stage_musicxml_initial_tempo) · [JA](../../../../ja/sdk/reference/python/migrate.md#stage_musicxml_initial_tempo) · [ES](../../../../es/sdk/reference/python/migrate.md#stage_musicxml_initial_tempo)
+
+**使用场景**　从已审阅的 MusicXML 生成包含起始速度的 Core 候选。
+
+**可以获得什么**　核对两个输入，并根据省略策略返回候选和转换报告。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+生成已审阅的起始速度候选，默认拒绝已报告的省略。
+
+~~~python
+stage_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray, *, expected_source_sha256: str, expected_base_sha256: str, measure_id: str | None=None, mark_id: str | None=None, allow_omissions: bool=False) -> ConversionResult
+~~~
+
+**调用方式** `stage_musicxml_initial_tempo(xml, score, expected_source_sha256=expected_source_sha256, expected_base_sha256=expected_base_sha256, measure_id=measure_id, mark_id=mark_id, allow_omissions=allow_omissions)`
+
+**返回值** `ConversionResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L249) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py#L40)
+
+## stage_musicxml_ostfp_repeat
+
+[EN](../../../../en/sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat) · [JA](../../../../ja/sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat)
+
+**使用场景**　将已审查的 MusicXML 反复应用到 OSTFP。
+
+**可以获得什么**　记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+生成包含已批准反复的候选文件，保持输入 OSTFP 原样。
+
+~~~python
+stage_musicxml_ostfp_repeat(xml: bytes | bytearray, package: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str, accepted: MusicXmlOstfpRepeatPreview, review_recordings: bool=False, allow_omissions: bool=False) -> ConversionResult
+~~~
+
+**调用方式** `stage_musicxml_ostfp_repeat(xml, package, mapping, plan_id=plan_id, accepted=accepted, review_recordings=review_recordings, allow_omissions=allow_omissions)`
+
+**返回值** `ConversionResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L126) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [调用示例](../../../../../../examples/sdk/musicxml-playback/emit_repeat_conversion_cases.py#L44)
+
+## stage_musicxml_repeat
+
+[EN](../../../../en/sdk/reference/python/migrate.md#stage_musicxml_repeat) · [JA](../../../../ja/sdk/reference/python/migrate.md#stage_musicxml_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#stage_musicxml_repeat)
+
+**使用场景**　将已审核的 MusicXML 反复应用到 Core 播放顺序。
+
+**可以获得什么**　核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+生成已接受的反复计划，并报告输入与候选结果的标识。
+
+~~~python
+stage_musicxml_repeat(xml: bytes | bytearray, score: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str, accepted: MusicXmlRepeatPreview, allow_omissions: bool=False) -> ConversionResult
+~~~
+
+**调用方式** `stage_musicxml_repeat(xml, score, mapping, plan_id=plan_id, accepted=accepted, allow_omissions=allow_omissions)`
+
+**返回值** `ConversionResult`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L196) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/emit_repeat_conversion_cases.py#L26)
 
 ## validate_baseline_audio_render_projections
 
@@ -2272,7 +2600,7 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 **返回值** `BaselineAudioRenderProjectionVerification`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1378)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1504)
 
 ## verify_baseline_prepared_session_projection
 

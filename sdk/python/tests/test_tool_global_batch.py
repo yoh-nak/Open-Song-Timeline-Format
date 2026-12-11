@@ -1,13 +1,14 @@
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python" / "src"))
+sys.path.insert(0, os.environ.get("OSTF_TEST_INSTALLED_PYTHON") or str(ROOT / "python" / "src"))
 
-from ostf_sdk import parse_draft_global_mix_inventory, preview_draft_global_mix_batch, select_draft_global_mix_parameters
+from ostf_sdk.tools import parse_draft_global_mix_inventory, preview_draft_global_mix_batch, select_draft_global_mix_parameters
 
 
 FIXTURE = json.loads((ROOT / "fixtures" / "tool-global-inventory.json").read_bytes())["inventory"]

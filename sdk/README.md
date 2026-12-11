@@ -18,6 +18,10 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 
 [図解APIリファレンス / Illustrated API reference](reference/README.md)
 
+[機能別API構成とSDK 1.0への移行案](API_ARCHITECTURE.ja.md)
+
+[SDK 0.13.0リリースノート](../docs/releases/SDK-0.13.0.md)
+
 ## 目的別の図解
 
 [SDKをインストールしてバージョンを確認する](../docs/guides/ja/start.md) · [Codex・Claude Codeで開発する](../docs/guides/ja/build.md)
@@ -40,7 +44,7 @@ TypeScriptはNode.js向け、Pythonは標準ライブラリを使用します。
 
 | 対象 | 初期選択 | 理由と状態 |
 |---|---|---|
-| JavaScriptランタイム | Node.js 22以上 | Web Cryptoを使用する。隔離配布CIの固定版は22.13.1。SQLiteを利用するときは `node:sqlite` が必要。 |
+| JavaScriptランタイム | Node.js 22以上 | Web Cryptoを使用する。SQLite用の入口には、Node.js 22系では22.13以上でnode:sqliteを利用できる環境が必要。 |
 | TypeScript | **5.9.3** を開発依存に固定 | Microsoftが公開した実在する版を選択。最新版を意味しません。 |
 | Python | **3.11以上** | 実行コードは標準ライブラリを使用する。隔離配布CIの固定版は3.13.9。 |
 | Pythonビルドバックエンド | **setuptools 77.0.3** | 隔離ビルド時にメタデータの宣言と使用版を照合する。 |
@@ -149,6 +153,14 @@ PCM監査の一括照合では `ostf-validate --pcm-audit [--scope SCOPE] AUDIT.
 ```text
 node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTORY AJV_2020_MODULE_PATH]]
 ```
+
+配布物のAPIグループだけを再確認するときは、インストール済みのnpm利用側ディレクトリとPythonのインストール先を指定する。
+
+```text
+node tools/check_installed_sdk_api_groups.mjs TSC PYTHON NPM_CONSUMER PYTHON_SITE
+```
+
+Windowsの配布CIでは、同じインストール先をNode.js 22.0.0とPython 3.11.9で開き、MusicXMLの冒頭テンポと反復取り込みの試験結果を配布検証時の記録とバイト単位で照合する。
 
 `TSC_JS` は固定コンパイラの `typescript/bin/tsc`、`PYTHON` は準備した環境のPython実行ファイル。通常はPython環境のpipを使い、埋め込み環境では用意した `pip.pyz` を第3引数に指定できる。
 

@@ -2,6 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { extendValidatedScaleTargets, parseJson, replaceValidatedClipNoteRows } from "./json.js";
+import { copyDraftToolProposal, draftToolProposalByteLimit } from "./tool-negotiation.js";
 import { orderedFiniteVisits, requireCoreNoteEditExtensionReview, visitSourceRanges, visitTickRange } from "./validation.js";
 
 export interface DraftSplitNote {
@@ -21,8 +22,12 @@ export async function writeDraftCoreNoteSplits(
   selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[],
 ) {
   const original = ByteSequence.capture(source, maxBytes);
+  const { sha256, byteLength } = expected;
+  const selection = [...selectedIds];
+  const request = copyDraftToolProposal(proposal);
+  const additions = [...newNoteIds];
   const identity = await original.identify();
-  if (identity.sha256 !== expected.sha256 || identity.byteLength !== expected.byteLength) {
+  if (identity.sha256 !== sha256 || identity.byteLength !== byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Note split selection.");
   }
   const bytes = original.copyBytes();
@@ -355,7 +360,7 @@ export async function writeDraftCoreNoteSplits(
       throw new SdkError("SDK.INVALID_STRUCTURE", `Overlapping ${kind} Directions on the edited Track.`);
     }
   }
-  const selected = selectedIds.map(noteId => {
+  const selected = selection.map(noteId => {
     const matches = clip.notes.filter(note => note?.id === noteId);
     if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.");
     const note = matches[0]!;
@@ -378,7 +383,7 @@ export async function writeDraftCoreNoteSplits(
   });
   const reserved = root.tracks.flatMap(track => (track?.clips ?? []).flatMap(clip =>
     (clip?.notes ?? []).flatMap(note => typeof note?.id === "string" ? [note.id] : [])));
-  const plan = planNoteSplits(proposal, selected, [...reserved, ...chordIds, ...harmonyRanges.keys()], newNoteIds);
+  const plan = planNoteSplits(request, selected, [...reserved, ...chordIds, ...harmonyRanges.keys()], additions);
   requireCoreNoteEditExtensionReview(root, bytes.byteLength, trackId, clipId, new Set(plan.map(group => group.sourceNoteId)));
   const replacements = new Map(plan.map(group => {
     const index = clip.notes.findIndex(note => note.id === group.sourceNoteId);
@@ -438,7 +443,7 @@ function planNoteSplits(
 
 /** Check proposed strokes against the host's snapshot of selected Note intervals. */
 export function parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[]): readonly DraftNoteSplit[] {
-  if (source.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "Note split proposal exceeds 65536 bytes.");
+  if (source.byteLength > draftToolProposalByteLimit) throw new SdkError("SDK.RESOURCE_LIMIT", "Note split proposal exceeds 65536 bytes.");
   const selected = new Map<string, DraftSplitNote>();
   for (const note of selectedNotes) {
     if (typeof note.noteId !== "string" || !note.noteId || selected.has(note.noteId) ||

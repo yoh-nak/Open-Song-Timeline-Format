@@ -80,3 +80,20 @@ Use this option when your test must verify the save conflict, Undo and the two t
 | `tempo.musicxml` | Exact MusicXML input used in the approval |
 
 Missing files are reported together. The output directory is retained for inspection. The default mode verifies the evidence files if supplied and also accepts a capture containing only the required OSTFP and WAV files and its capture metadata.
+
+<a id="replay-capture-report"></a>
+
+## Replay a retained capture report
+
+Save the JSON output of verification or the adapter run with the captures. On replay, the checker repeats any JavaScript, Save trace and timing approval checks recorded in the report. A relocated Save trace or approval file can be supplied explicitly.
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture \
+  --verify-evidence daw-report.json --diagnostics-json
+```
+
+The checker compares the archive and WAV identities in the report and checks the recorded hashes of the capture metadata, Save trace, approval file and MusicXML when available. A changed file produces `capture-report-mismatch` with its location, including the stage and channel for a stem. Earlier reports also replay using the identities and checks they recorded.
+
+When checking the saved Manifest, Core and Production state, the checker compares exact numeric values and preserves JSON types. It accepts equivalent decimal spellings and reports a change from a Boolean to a number as an archive state mismatch.
+
+Use `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` to record the SHA-256 of the supplied DAW executable and transaction log. Use `--source-commit COMMIT` with a full Git SHA to record the source revision and the checker identity. Both options work with `verify` and `run-adapter`. Repeat the options used to create the report when replaying it. The operator supplies the relationship between those files and the capture.

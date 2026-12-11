@@ -33,7 +33,7 @@ Windowsの保存済み挿入の再現試験では、別のMCPクライアント�
 
 Windowsの参考試験では、公開されたチェーン順に4個のFloat32サンプルを処理します。VST3の出力は、挿入したCLAPの左右のチャンネルに入ります。挿入前、保存後、新しいMCPホストでの再読込後、Undo後のサンプルを比較します。検証範囲はモノ入力とステレオ出力のゲインチェーン1本です。
 
-Pythonの参考ホストは、1本のProductionチャンネルで、現在の改訂とインスタンスIDを使ってネイティブエフェクトの削除をプレビューできます。プレビューはオートメーションとサイドチェーンの参照を報告し、パッケージを保持します。保存アダプターは、参照のない機器のスロットと宣言を取り除き、すべての素材と対応付けを保持します。Undoで元のパッケージを完全に復元できます。ホストによる削除の承認と、稼働中のインスタンスの復元は今後の範囲です。
+Pythonの参考ホストとパイプ・MCPアダプターは、1本のProductionチャンネルの現在の改訂に対してネイティブエフェクトの削除をプレビューできます。オートメーションとサイドチェーンの参照を報告します。削除を適用すると、参照のないスロットが外れ、稼働中の一覧とProject Syncが更新されます。操作元の接続でUndoすると同じインスタンスと元のパッケージが戻ります。パイプとMCPでは同じ要求ID・提案またはUndoの改訂に元の確定結果を返します。独立DAWでの検証は今後の範囲です。
 
 試聴クライアントはWAVの保存や別の測定ツールを実行せずにMCPから測定値を取得できる。ローパスと保存済みゲインはどちらもフレーム区間を指定できる。
 
@@ -82,6 +82,8 @@ WAVのローパス計画は入力フレーム範囲を指定して書き出せ�
 配布試験では、ビット深度、検出信号の切り替え、検出ゲインの内訳を含め、すべての曲線付き測定レポートに曲線のチェックサムを必須とする。既定の比較はチェックサムを持たない旧レポートにも対応する。
 
 新しい曲線付きサイドチェイン測定では、順序を保持した曲線計画のSHA-256を記録する。曲線だけを変更すると検証で拒否する。旧レポートも保存したWAVを使って照合・再レンダーできる。
+
+新しいサイドチェーンCIの計測には、実際に使用したライブラリとWAV検査ツールが含まれる。複数OSの比較で各バイナリを計測元の記録と照合し、別途ビルドしたローカルC ABIライブラリでWAVを再レンダーする。
 
 サイドチェイン測定クライアントは、固定設定と曲線付きの両方で元のWAVの識別情報をレンダーへ渡す。WindowsのMCP試験では、レンダー前に検出WAVを差し替えると出力が確定されなかった。
 
@@ -240,6 +242,8 @@ Pythonの参照プロジェクトセッション1つで、JavaScriptの提案ク
 
 2デバイスの参照例は、デバイスの照会、編集、Undoの権限をProject Sync購読に結び付け、差し替え、再接続、明示的な切断、プロジェクト終了を確認します。ApplyとUndoはホストの直列化された制御経路で1回だけ通知します。状態取得に失敗しても通知待ちの改訂が1つ残り、実プラグインへの書き込みを繰り返さずに通知できます。 [クライアント接続と復旧](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+JSONパイプのアダプターは、要求の処理前と書き込み直前に接続を確認します。この確認は、パイプに接続状態を渡し、クライアント権限には渡さない呼び出し元にも適用されます。受信済みの要求が残っていた場合も、承認中に切断した場合も、値と改訂は変わりません。切断前に確定した変更は新しい接続から読めます。旧接続の処理結果とUndoは閉じた接続に属します。 [JSONパイプの再現試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 Windowsの保存プロジェクト参照例は、VST3とCLAPを1つずつ共通のOSTFPチェックポイントで開きます。交互に編集した後も両SDKは同じバインディングを解決します。直近のUndoで他方の保存済み状態を含む以前のZIPが完全に戻り、再読込で両方のデバイスが復元されます。 [共通チェックポイント](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
 共通チェックポイントでは、1つのProductionチャンネルに挿した同一VST3製品の2インスタンスも扱います。参照実装はチャンネルIDとデバイスIDで操作先を特定し、同じ保存先への重複割り当てを拒否します。保存・Undo・再読込を通じて、もう一方のインスタンスを保持します。 [同一製品の2インスタンス試験](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
@@ -364,6 +368,8 @@ TypeScriptとPythonは、発行済みブロックに対して別途交渉した�
 
 Portable DSP ABI 1は、状態を保持するインターリーブ音声向けゲインランプを任意機能として公開します。WindowsとLinuxでインストール済みABIを使うC試験は、ブロックをまたぐランプ、不正入力を拒否しても音声と状態が変わらないこと、空入力、リセットを確認しました。WindowsのPythonバインディングは4つの任意シンボルを検出します。新しいC ABIを使ったMCP試聴では511フレームの分割でレンダーし、応答の取り消し後にステレオPCMの全768000バイトを取得しました。動的リンクの固定ゲイン試験は旧版と新版の共有ライブラリで通過しています。 [Cのゲインランプ](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks) · [Pythonのゲインランプ](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
 
+Windowsでは、状態を持つ処理を試験する旧C実行ファイルを、当時のABI 1ライブラリと現在のABI 1ライブラリで動かした。試験はゲイン、ディレイ、プレーナー形式のフィルター、コンプレッサーのサイドチェーン、先読みリミッター、サイン波ボイスの処理を検査した。 [ABIの差し替え手順](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
 任意のプレーナー形式向けCエントリーポイントは、チャンネルごとに入力・出力バッファーを受け取ります。WindowsとLinuxでは、入力と同じ領域への書き込みと別領域への書き込みの混在、インターリーブ入力から続くランプを確認しました。不正な領域の重なりやチャンネル数の不一致では、サンプルとランプ履歴が保たれました。WindowsのPythonラッパーは書き込み可能なFloat32プレーンを借用し、プレーナー用シンボルが利用できない場合を処理しました。参照MCP経路では応答の取り消し後にプレーナーPCMの768000バイトを取得しました。 [Cでの利用例](../../../../sdk/portable-dsp/examples/c-api/main.c) · [Pythonでの利用例](../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
 
 時間指定MCPの参照例では、ホストが供給したステレオ信号もC ABIで処理できます。`--dsp-vary-input` の試験では、無音と正負の振幅を含む繰り返し信号をチャンネルごとに変えます。WindowsとLinuxで、両方の並び順について、取得し直した全768000バイトをゲイン適用後の期待値とサンプル単位で照合しました。 [時間指定MCPの参照例](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py)
@@ -453,6 +459,10 @@ AUv3参照アダプターも同じ直接保存と復旧の操作を公開しま�
 型付き編集の保存参照試験は、動作中のデバイスの数値を1つ変更し、ネイティブ状態をOSTFPに保存してからProject Syncビューを公開します。WindowsのVST3とCLAPの両方で、購読側から読める保存済みゲインとUndo後のZIPの完全一致を確認しました。プレビュー、拒否、確定結果の再取得では新しい通知は出ません。 [保存付き編集の例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
 Tools編集の4言語ガイドに、参照編集と外部DAW向けの9段階の手順を記載しています。閲覧版の生成では証跡のフィールド名とサンプルコマンドを4言語で共通に保ちます。チェッカーの試験は試験用アダプターで証跡の対象範囲と保存済みプロジェクトを確認します。独立DAWでの結果には、実際のホストでの試験が必要です。 [外部DAWの手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+WindowsのSQLite参照試験では、ネイティブVST3の記述子・要求・提案を保存し、確定した編集と照合できる。同じ手順で状態付きVST3と単一ノート選択も検査できる。 [外部DAWの検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+Project Syncの証拠は、DAWが作成した既存のエクスポートディレクトリからも取り込める。チェッカーは同じ試験入力でトレース、保存済みOSTFP、採取した通信データを検証し、報告に取り込み方式を記録する。 [外部DAWの検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 Editing Profileの検証ツールは要求、提案、保存済みプロジェクト、再読込したスコア、最終出力を保持できる。オフライン検証では保存したバイト列のハッシュを照合し、ファイルから編集内容と最終状態を再確認する。 [外部アダプターの検証記録](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
 
@@ -582,11 +592,15 @@ SDK 0.2.0の両言語は、単体Lite 1.0.0で指定区間に重なるノート�
 
 6.0のDistributed Session 0.8、Generation 1.2.0、Reproducibility 1.1.0の読込では、役割・版・Scoreとの結合、生成のアクティブIDと素材宣言、Snapshotの権限者、明示的な素材束縛を確認します。両Validatorの `--auto` と `--candidate` は新しい役割の組み合わせを開き、履歴のない生成用ZIPの音楽状態と再現性の参照グラフを確認します。全イベントを適用するセッションエンジン、生成モデルの実行、全主張の実測は、この読込試験の確認範囲外です。 [独立した作成例](../../../../examples/sdk/full_companions.py)
 
+Generation Contextの宣言またはスナップショットの検査が失敗したときは、特定できた同梱文書とJSON Pointerを返す。 [生成スナップショットの診断例](../examples/sdk/validator-diagnostics.ja.md#generation-context-validation)
+
 C++・Rustの開発プレビューでは、単体Core 5.4.0と6.0.0のリソースを識別できます。ホストはユーザーが指定した録音を保存済みのダイジェストと照合し、ダイジェストがなければ実測した識別情報を保持できます。 [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
 JavaScriptとPythonの開発版SDKは、Portable DSP 1.0.0と1.1.0の固定tanhサチュレーションをレンダーします。11の参照ケースは両版を対象に、伝達曲線、ステレオのチャンネル分離、ドライ・ウェットのミックス、一部フレームの処理を確認します。この処理はオートメーションとオーバーサンプリングを扱いません。 [PCM](../../../guides/ja/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
 TypeScript/JavaScript・Pythonの開発版SDKは、Portable DSP 1.0.0と1.1.0の直列グラフで固定の正規化バイクアッドをレンダーします。共通試験ではインパルス、ステレオ、サブノーマル値、数値異常を対象に、両版のfloat64出力を厳密に比較します。 [インパルス応答](../../../guides/ja/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+両SDKのRendering入口から既存の直列PCMレンダーを呼べる。FIRの例では、隔離インストールしたnpmとwheelから機能別インポートを使い、同じインパルス応答を再現する。 [Renderingの機能別入口](../sdk/API_ARCHITECTURE.ja.md#rendering-entry-points)
 
 同じ直列レンダラーは両プロファイルで、チャンネル間で共有するインラインカーネルを使ったFIR畳み込みに対応します。共通試験ではfloat64出力の完全一致、タップ順、インターリーブされた各チャンネルの履歴、処理上限の境界を確認します。 [FIRのインパルス応答](../../../guides/ja/audio.md#inline-fir) · [テストベクトル](../../../../sdk/fixtures/serial-inline-fir.json)
 
@@ -890,7 +904,7 @@ MCPのフレーズ比較は、ボイスプールを確認した1つの接続で�
 
 サンプルは処理上限を設けてOSTFP 2.0を開き、Manifestが指定するCoreスコアを試聴できます。Windowsでは、既定以外のManifest内のスコアパスを確認し、スコアのバイト列の改変を拒否しました。MCPで試聴したPCM24のWAVは単体Coreの出力と完全に一致しました。 [OSTFP内のスコアを試聴](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
-どちらのオフラインPhrase例も、新しい出力先を指定すると、検証済みのルーティング付きOSTFPを保存できます。Windowsでは、JavaScriptとPythonが同じアーカイブをバイト単位で生成し、制作ルーティングと添付を保持しました。生成したプロジェクトのPCM24試聴は、抽出したスコアの出力と一致しました。 [ルーティング付きフレーズの例](../../../MUSIC_GENERATION_ENGINE.ja.md)
+両方のオフラインPhrase例は、新しい出力先を指定すると、検証済みのルーティング付きOSTFPを保存できる。Windowsでは、JavaScriptとPythonでアーカイブのバイト列が一致し、制作ルーティングと添付ファイルが保持された。生成したプロジェクトのPCM24試聴結果は、抽出したScoreの試聴結果と一致した。 [ルーティング付きPhraseの例](../../../MUSIC_GENERATION_ENGINE.ja.md) · [Generationのインポート先とPhraseの例](../sdk/API_ARCHITECTURE.ja.md#generation-entry-points)
 
 短いノートを選んだときは、試聴処理が共通のアタックとリリースを、換算後の最短ノートのフレーム数に収めます。Windowsでは200フレームのベースノートと、終端後の無音を確認し、直接レンダーとMCPのPCM16が一致しました。3フレーム未満のノートは拒否します。通常のエンベロープに収まる抜粋では、元のWAVの識別情報が保持されました。 [試聴時のエンベロープ](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
@@ -958,6 +972,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN -
 ```
 
 OS間の比較では、各OSのネイティブアダプターで取得した結果も検証します。検証済みの端数フレームの成果物から期待される再オープン要求を再構成し、保存された要求のハッシュと入力の観測を確認して、ステレオPCMを照合します。報告には各OSの要求ハッシュと最大サンプル差を記録します。 [OS間の比較](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
+
+CLAPの配布試験では、ネイティブホスト実行ファイルとモジュールを次の場所に保存する。 `sidechain-replay/reference-binaries`」利用 `--require-reference-binaries` を指定すると、再生記録のサイズとハッシュを照合できる。この照合はホストアダプターの要求とPCM結果とは別に記録される。
 
 44.1 kHzの試験はネイティブWAV素材を使い、CLAP参考コンプレッサーを同じサンプルレートで起動します。主入力の正確な開始位置は367.5フレーム、後から加わる検出リージョンの開始はフレーム735、50 msのリリースは2205フレームです。両参考ホストと別プロセスの再オープン用アダプターがステレオ出力を照合します。このアーカイブの観測記録を48 kHzと記載すると、オフライン検証で拒否されます。OS間の比較では44.1 kHzの再オープン記録も必須とし、Linux・macOS・Windowsで要求、パッケージの内容、ステレオPCMを照合します。
 
@@ -1202,6 +1218,10 @@ Portable DSPの単体WAVツールは、左右を連動させたピーク検出�
 単体C++ライブラリはインターリーブ形式とプレーナー形式のFloat32バッファーに、先読みなしのサンプルピークリミッターを適用できます。全チャンネル共通のゲインとリリース状態は有効なブロック間で引き継ぎます。Windowsのネイティブ試験とインストール済みライブラリの利用試験は、サンプルの上限、異なるブロックの並び、リセット、無効なブロックの拒否を確認します。 [単体リミッターと設定](../sdk/portable-dsp/README.md#sample-peak-limiter)
 
 両SDKはCore 5.4.0または6.0.0の、前の値を下回らないSource Tick列を、既約分数による正確なフレーム位置と、ちょうど中間なら偶数になるよう丸めたサンプル番号に変換します。保存済みの段階的テンポのBPM表記を使い、ネイティブ音声の位相と同じ方法で積算します。Windowsでは小数のBPM、半フレームの丸め、言語バインディング間でのPortable DSP試聴出力の一致を確認しました。 [Source Tickからフレームへ変換するAPI](../sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)
+
+配布試験は、両言語でインストール済みSDKのSource Frame契約を検査する。Core 5.4の非ゼロ位置、Core 6.0のテンポ変更をまたぐ十進BPMの正確な計算、半フレームの丸め、不正なクロックや上限が含まれる。
+
+共通のSource Frameケースでは、同じCoreのバイト列を4言語の実装に渡します。共通範囲の正確な分数、ネイティブ側で分数の成分が64ビットを超えた場合の拒否、TypeScriptとPythonで丸めた位置が安全な整数の範囲を超えた場合の拒否を照合します。 [共通の試験ケース](../../../../sdk/fixtures/core-source-frame-interop.json)
 
 単体C++のハードクリップは、Float32バッファーにドライブ、処理音の対称な振幅上限、ドライとウェットのミックスを適用します。インターリーブ形式とプレーナー形式を受け付け、ストリーム状態を持たず、非有限サンプルを出力への書き込み前に拒否します。Windows試験では正確な閾値、ブロック分割、インストール済みライブラリからの利用を確認します。 [単体ハードクリップ](../sdk/portable-dsp/README.md#standalone-hard-clip)
 
@@ -1612,6 +1632,10 @@ WindowsのSDK参照ホストは、実際のEditing Profile VST3のベロシテ�
 
 Windows CIはEditing Profileの試験モジュールをビルドし、Linuxでのオフライン検証用にProject Syncレポートと出力を公開します。参照アダプターは、編集プロセスの終了後に新しいプロセスでSQLiteを開き直します。CIで取得・再生した証跡から、新しい購読、保存直後と再読込後のOSTFPのバイト単位の一致、ソースコミットとチェッカーの識別情報を確認しました。 [GitHub Actionsの検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/job/145958325014)
 
+Project Syncトレース版4は、閉じたセッションの編集購読で、開き直したセッションを編集できないことを検証します。どちらのセッションも改訂1から始まります。Windows参考ホストは、現在の保存済みノート値と新しい提案IDを使った提案を拒否し、SQLiteの保存内容と表示中のスコアを保持しました。通知や読み取りも発生しませんでした。実行時の採取とオフライン照合はローカルで通過しました。独立DAWでの実行は今後の検証です。 [再読込後の接続分離を検証する手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+トレース版5では、各OSTFP出力のハッシュと、アダプターが読み取った保存改訂を対応付けます。保存、Undo、Redoの保存改訂がそれぞれ異なることを確認し、古い提案、権限外の提案、解除済み接続からの提案を拒否した後に、ファイルのバイト列が同じでも保存改訂が変われば検出します。Windows参考ホストではSQLiteの改訂を読み取りました。検証ツールは、他の保存アダプターが発行した数値以外の改訂も扱えます。 [保存改訂を検証する手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 2つの独立した書き込み元は、両方の準備が整った後、同じ操作ID、期待する保存改訂、OSTFPのバイト列を送ります。保存改訂は1回だけ進み、両者は同じ確定済み改訂を受け取ります。同じIDを別の有効なOSTFPのバイト列に使うと、両SDKで `SDK.IDEMPOTENCY_CONFLICT` が返り、チェックポイントと確定結果は変わりません。
 
 準備済みの書き込み元が、共通の新しい操作IDで異なるOSTFPのバイト列を送ると、保存改訂を進めるのは片方だけです。もう一方は同じ診断で失敗します。拒否されたバイト列での確定結果の照会も失敗し、保存されたZIPは先に確定した要求とバイト単位で一致します。
@@ -1628,6 +1652,10 @@ Windows CIはEditing Profileの試験モジュールをビルドし、Linuxで�
 [編集の相互運用仕様](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)は、DAWに必要な操作と、保存結果が音楽的に等価となる条件を定義します。参照試験は単体CoreとScoreだけのOSTFPを使い、同じToolをJavaScriptとPythonのホストで実行します。Windows試験は実VST3も動かし、Pythonホストで改訂照合付きのSQLite確定、再読込、Undoを試します。外部アダプター試験は、参照ループバックで適合試験のインターフェースを確認します。第三者DAWでは同じケースを実際の保存・Undo経路で実行する必要があります。
 
 VST3に依存しない発見仕様案には、検索先、記述子、インストールの準備、ローカル許可の参考試験があります。フレーム接続のアダプター試験では、起動拒否と編集、保存とUndoの競合、同じSQLiteを使ったホストの再起動を扱います。第三者DAWでは、実際の検索・起動・プロジェクト編集処理の検証が残っています。 [DAW連携の検証記録](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+JavaScriptとPythonの参考アダプターは、1件の編集案を受け取り、ツールの正常終了を確認してから使います。ツールは初期化時に終了応答への対応を宣言できます。従来のツールは入力のEOFで終了します。Windowsでは提案フレームの中断、子プロセスの異常終了、終了要求の拒否、応答IDの不一致、期限切れを検証しました。いずれの失敗でも単体プロジェクトまたは既存のOSTFPの保存状態を保持し、プレビュー・保存・Undoの出力は作成しません。 [フレーム接続アダプターの例](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+外部ホスト用の検証ツールでは、両方のファイル形式について終了要求と応答をツール側で保存し、再検証できます。正常時は保存後の編集とUndoを確認します。応答IDの不一致や拒否の場合は元の状態が維持されたかを確認し、SQLiteの検証が有効な場合はチェックポイントも照合します。 [記録の取得・再検証手順](../examples/sdk/tools-editing/README.md#check-a-local-approval-before-starting-the-tool)
 
 <a id="track-freeze"></a>
 ## トラックフリーズ
@@ -1723,11 +1751,15 @@ JavaScriptのエディターで書き出し中に別の曲を開いても、レ�
 
 [CoreからLiteへ](../../../guides/ja/score.md#lite-projection)
 
+CoreからLiteへの結果APIは、既存の報告付きで完全変換、部分変換、拒否を返します。インストール後の検証では、各結果と損失位置、Liteデータの一致を確認し、各出力ダイジェストを実際に返ったバイト列と照合します。 [結果APIとサンプル](../sdk/API_REFERENCE.md#core-to-lite-result)
+
+同じ結果APIの契約をOSTFPからLiteへの変換にも使えます。拒否箇所が実際のManifestまたはScoreメンバーを指すこと、入力アーカイブの識別情報が元のバイト列と一致することを確認します。 [OSTFP変換の結果API](../sdk/API_REFERENCE.md#ostfp-to-lite-result)
+
 ## 2つの録音の振幅差を照合
 
 束縛の検証引数と比較フレーム数の上限を渡します。各入力にはPCM方式1のRIFF/WAVEファイル全体を渡し、符号付き16ビットまたは3バイト詰め24ビットのリトルエンディアンデコーダーを宣言します。左右のファイルはビット深度が異なっていても比較できます。サンプルレート・チャンネル数・比較フレーム数を一致させ、必要に応じて共通の窓または各入力のフレーム範囲を指定します。
 
-[PCM](../../../guides/ja/audio.md#pcm-depth) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
+[PCM](../../../guides/ja/audio.md#pcm-depth) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json) · [Audio Analysisのインポート先とPCM比較](../sdk/API_ARCHITECTURE.ja.md#audio-analysis-entry-points)
 
 ## SDK 0.9.0のハードクリップ
 
@@ -2096,6 +2128,18 @@ Baseline Special Tracks 1.0 参照検査は両方の SDK で作成され、プ�
 | `basic` | M1は制限インスペクションとオリジナルのビット輸出を開始し、M2は曲参照の認証を開始しました。 | 完全モジュール解釈、正確にサポートされたバージョン、より大きな入力制限。 |
 | `midi` | M2 明確なノート/イベント/タイムの解釈およびスコットされた編集 | MIDI 輸入/輸出方向、パフォーマンス実現および音響エンジン選択。 |
 | `notation` | 変更していないデータと参照を早い段階で保持し、編集に必要な箇所を解釈する。[MusicXML参照ホスト](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)は、単体Coreと静的ルーティングのOSTFPで、保存競合、Undo・Redoでの完全な復元、SQLiteの確定結果が一致することを確認する。[複数リージョンの保存例](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)は、Manifestだけの保存、WAVの差し替え、リージョンの移動の後に再確認できることを検証する。[オフラインDAWキャプチャー検査](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)は、12 kHzまたは48 kHzでOSTFPの5状態と10個のプリフェーダーWAVを使い、PCMサンプルとRIFF構造を確認する。[診断用試験データと4言語のガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)に沿ってUbuntuのdevelop検証を12 kHzと48 kHzで実行し、それぞれのレポートを出力する。ローカルアダプターの実行には `--require-evidence` で保存トレースと2件のタイミング承認を必須にできる。 | 独立DAWでのキャプチャーと音声出力、その他の時間依存のProduction状態、自動MusicXML変換、楽譜表示とレイアウトの実装。 |
+
+TypeScript、JavaScript、PythonのConversion APIは、非圧縮のMusicXML 4.0の冒頭テンポを既存の単体Core 6.0.0に取り込むためのプレビューと候補生成に対応します。配布検査では変換レポート、候補の正確なバイト列、省略箇所を照合します。 [冒頭テンポのAPI](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+インストール済みの両SDKで、同じsound要素にある再生の強弱を厳密変換で拒否し、ペダルの省略を許可した場合はテンポの部分変換候補を返すことを照合します。 [変換手順](../examples/sdk/musicxml-playback/README.md#inspect-the-initial-tempo-before-importing)
+
+Python Conversion APIは小節対応を指定して、単体Coreまたは対応範囲内のOSTFPにMusicXMLの反復を1つプレビューし、候補を作成できます。インストールしたJavaScript SDKがノート順、静的ルーティングやnative PCM録音付きOSTFPの候補を独立して検証します。 [反復取り込みAPI](../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+MusicXMLの繰り返しリーダーは、明示された反復記号1組と任意の第1・第2括弧から、有限の再生順を求めます。作例では、その順序がCore Visitで実際に得られるノートの再生位置と一致することを確認します。複数・入れ子の繰り返し、ジャンプ、一部のパートだけに指示がある場合の変換は今後の実装対象です。 [繰り返しの再生順リーダー](../examples/sdk/musicxml-playback/README.md#repeat-order-reader)
+
+MusicXMLのリーダーは、対象のPPQが指定されると、整数tickで正確なCore Visitプランも作ります。和音と装飾音のカーソル処理、声部間のbackupとforward、小節間のdivisions変更、パート間での一致、整数tickにならない長さを拒否する処理を参考実装で検証しています。 [Core Visitの元tick範囲](../examples/sdk/musicxml-playback/README.md#repeat-order-core-visits)
+
+単体Coreの参考実装は、明示されたNotation小節IDとタイムラインのセクションIDを使って、承認済みの繰り返しプランの候補を作ります。元tick範囲と3つの入力ダイジェストを照合し、スコアのほかのバイト列を保ち、Core Visitリーダーで候補を確認します。 [繰り返しのプレビューと候補生成](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
 | `vocal` | コア文字、音声、特別トラックの参照を保存します。 | リリック/フォネム編集、外部歌唱エンジン、実際の再合成。 |
 | `audio` | ソースバイトや説明書を解読または実行せずに保存します。 | 地域/編集計画の実行、フィッチ作業、ソース隔離および明示的に実行可能なドメイン。 |
 | `production` | チャンネル、デバイス、ルート、自動化、非アクティブな選択肢を保存します。 | Routing-aware 編集、Take/Comp 選択、実際のプロセッサ、およびプレイバック。 |

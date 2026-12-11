@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 
-//! Bounded original-byte storage for Open Song Timeline Format.
+//! Bounded original-byte storage and inspection for Open Song Timeline Format.
+//!
+//! The preview provides functional entry points for [`core`] and [`validation`].
+//! Existing crate-root imports remain available.
 
 mod ostfp;
 pub use ostfp::{inspect_ostfp_prefix, OstfpPrefixInspection};
@@ -23,6 +26,30 @@ mod sha256;
 pub use sha256::sha256;
 mod stored_zip;
 pub use stored_zip::{inspect_ostfp_stored_zip, inspect_ostfp_zip32, inspect_ostfp_zip, OstfpStoredMember, OstfpStoredZipInspection};
+
+/// Capture original bytes, inspect scores and packages, and resolve source time.
+pub mod core {
+    pub use crate::{
+        decode_ostfp_manifest_json, elapsed_sample_frames, elapsed_score_seconds,
+        inspect_ostfp_prefix, inspect_ostfp_stored_zip, inspect_ostfp_zip, inspect_ostfp_zip32,
+        inspect_score_overview, inspect_score_performance_plan_route, ByteError, ByteSequence,
+        OstfpPrefixInspection, OstfpStoredMember, OstfpStoredZipInspection, SampleFrameFraction,
+        ScoreClipOverview, ScoreKeyChangeOverview, ScoreKeyOverview, ScoreKeyState,
+        ScoreMeterOverview, ScoreNoteOverview, ScoreNoteTarget, ScoreOverview,
+        ScorePerformancePlanRoute, ScoreSectionOverview, ScoreSpecialTrackOverview,
+        ScoreSpecialTrackTarget, ScoreTempoOverview, ScoreTrackOverview, ScoreVisitPart,
+    };
+}
+
+/// Check supported Manifest bindings, archive members and explicitly supplied resources.
+pub mod validation {
+    pub use crate::{
+        inspect_ostfp_manifest_bindings, inspect_supplied_core_resource,
+        verify_ostfp_manifest_members, ByteError, OstfpManifestProjection, OstfpMemberDeclaration,
+        OstfpPreparedRoute, OstfpPreparedRouteDetails, OstfpPreparedSegment, OstfpPreparedVisit,
+        OstfpVerifiedBindings, SuppliedCoreResource,
+    };
+}
 
 const MAX_SAFE_COUNT: u64 = 9_007_199_254_740_991;
 

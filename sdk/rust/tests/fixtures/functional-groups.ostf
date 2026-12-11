@@ -1,0 +1,20 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 960,
+  "song": { "title": "Two tempos and a resource" },
+  "timeline": {
+    "duration": 1920,
+    "sections": [{ "id": "a", "name": "A", "start": 0, "duration": 1920 }],
+    "tempoChanges": [{ "at": 0, "bpm": 62.5 }, { "at": 960, "bpm": 125 }],
+    "meterChanges": [{ "at": 0, "numerator": 4, "denominator": 4 }]
+  },
+  "harmony": { "chords": [], "scales": [] },
+  "tracks": [{ "id": "melody", "name": "Melody", "trackType": "melodic", "clips": [] }],
+  "soundSlots": [],
+  "lyrics": { "documents": [], "phrases": [], "units": [], "alignments": [] },
+  "resources": [
+    { "id": "text", "kind": "text", "uri": "notes.txt",
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" }
+  ]
+}

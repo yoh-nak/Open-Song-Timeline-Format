@@ -169,7 +169,7 @@ adoptDraftRenderReplacementCandidate(storage: EfficientCheckpointStorage, namesp
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-adoption.ts#L75) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L831)
+[宣言](../../../../../../sdk/typescript/src/native-adoption.ts#L75) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L889)
 
 ## AiConnectionManager
 
@@ -213,14 +213,14 @@ AiConnectionManager
 新しく作成されたコンテキストと独立したZIPのスナップショットを 5.4 親に結びつける。
 
 ~~~typescript
-attachBaselineGenerationContext(parentSource: Uint8Array, parentLimits: OstfpLimits, snapshotSource: Uint8Array, snapshotLimits: OstfpLimits, input: BaselineGenerationContextInput & { readonly documentPath: string; readonly snapshotPath: string; readonly assetId: string }): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>
+attachBaselineGenerationContext(parentSource: Uint8Array, parentLimits: OstfpLimits, snapshotSource: Uint8Array, snapshotLimits: OstfpLimits, input: BaselineGenerationContextInput & { readonly documentPath: string; readonly snapshotPath: string; readonly assetId: string }): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>
 ~~~
 
 **呼び出し方** `await attachBaselineGenerationContext(parentSource, parentLimits, snapshotSource, snapshotLimits, input)`
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>`
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3302)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3395)
 
 ## authorBaselineGenerationContext
 
@@ -242,7 +242,7 @@ authorBaselineGenerationContext(source: Uint8Array, limits: OstfpLimits, input: 
 
 **戻り値** `Promise<Readonly<{ output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshot: ByteSequence; snapshotIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3282)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3375)
 
 ## authorDraftGenerationCandidate
 
@@ -532,7 +532,7 @@ compareCandidateFrameDurationLimit(archive: Uint8Array, limits: OstfpLimits, off
 
 **戻り値** `Promise<"within-limit" | "incompatible">`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1461) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L119)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1461) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L153)
 
 ## compareCandidateSourceDurationLimit
 
@@ -554,7 +554,7 @@ compareCandidateSourceDurationLimit(score: Uint8Array, offer: Uint8Array, maxDoc
 
 **戻り値** `"within-limit" | "incompatible"`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1436) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L69)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1436) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L80)
 
 ## compareDraftVisitDurationLimit
 
@@ -576,7 +576,7 @@ compareDraftVisitDurationLimit(score: Uint8Array, offer: Uint8Array, maxDocument
 
 **戻り値** `"within-limit" | "incompatible"`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1477) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L71)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1477) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L82)
 
 ## correlateGenerationCandidate
 
@@ -1136,12 +1136,12 @@ initializeDraftAdoption(storage: EfficientCheckpointStorage, namespace: string, 
 アクティブな候補者世代の文脈をチェックし、検証されたパッケージを正確にピンします。
 
 ~~~typescript
-inspectCandidateGenerationInput(source: Uint8Array, limits: OstfpLimits, contextId: string, expectedArchive?: ArtifactIdentity): Promise<Readonly<{ scope: "candidate-generation-input"; project: OstfpInspection<"6.0.0">; contextId: string; contextPath: string; context: ByteSequence; archiveIdentity: Readonly<...>; contextIdentity: Readonly<...>; }>>
+inspectCandidateGenerationInput(source: Uint8Array, limits: OstfpLimits, contextId: string, expectedArchive?: ArtifactIdentity): Promise<Readonly<{ scope: "candidate-generation-input"; project: OpenedOstfp<"6.0.0">; contextId: string; contextPath: string; context: ByteSequence; archiveIdentity: Readonly<...>; contextIdentity: Readonly<...>; }>>
 ~~~
 
 **呼び出し方** `await inspectCandidateGenerationInput(source, limits, contextId, expectedArchive)`
 
-**戻り値** `Promise<Readonly<{ scope: "candidate-generation-input"; project: OstfpInspection<"6.0.0">; contextId: string; contextPath: string; context: ByteSequence; archiveIdentity: Readonly<...>; contextIdentity: Readonly<...>; }>>`
+**戻り値** `Promise<Readonly<{ scope: "candidate-generation-input"; project: OpenedOstfp<"6.0.0">; contextId: string; contextPath: string; context: ByteSequence; archiveIdentity: Readonly<...>; contextIdentity: Readonly<...>; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/native-generation.ts#L27) · [操作の契約](../../API_REFERENCE.md#inspect-an-active-generation-input)
 
@@ -1165,7 +1165,7 @@ inspectDraftCandidateRenderDependencies(source: Uint8Array, limits: OstfpLimits,
 
 **戻り値** `Promise<Readonly<{ scope: "draft-candidate-render-dependencies"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; originalScoreIdentity: Readonly<...>; candidateScoreIdentity: Readonly<...>; dependencies: readonly CandidateRenderDependency[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2954)
+[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3047)
 
 ## inspectEditionGenerationContext
 
@@ -1422,12 +1422,12 @@ inspectGenerationSubmission(message: Uint8Array, maxMessageBytes: number, submit
 凍結したサインバイトと独立して取得されたリクエストプロジェクトをチェックします。
 
 ~~~typescript
-inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, maxRequestBytes: number, projectSource: Uint8Array, limits: OstfpLimits, requestPath: string): Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...
+inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, maxRequestBytes: number, projectSource: Uint8Array, limits: OstfpLimits, requestPath: string): Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OpenedOstfp<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindings: ...
 ~~~
 
 **呼び出し方** `await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, projectSource, limits, requestPath)`
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
+**戻り値** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OpenedOstfp<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindings: ...`
 
 [宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
 
@@ -1791,12 +1791,12 @@ PhraseProviders
 5.4 OSTFP を、独立した歴史のないスコアとその音楽依存性に設計する。
 
 ~~~typescript
-projectOstfpMusicalSnapshot(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ original: ByteSequence; snapshot: OstfpInspection<"5.4.0">; omittedMemberPaths: readonly string[]; }>>
+projectOstfpMusicalSnapshot(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ original: ByteSequence; snapshot: OpenedOstfp<"5.4.0">; omittedMemberPaths: readonly string[]; }>>
 ~~~
 
 **呼び出し方** `await projectOstfpMusicalSnapshot(source, limits)`
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; snapshot: OstfpInspection<"5.4.0">; omittedMemberPaths: readonly string[]; }>>`
+**戻り値** `Promise<Readonly<{ original: ByteSequence; snapshot: OpenedOstfp<"5.4.0">; omittedMemberPaths: readonly string[]; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/musical-snapshot.ts#L28) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../examples/sdk/musical_snapshot.mjs#L6)
 
@@ -2106,7 +2106,7 @@ validateBaselineActiveGenerationContext(source: Uint8Array, limits: OstfpLimits,
 
 **戻り値** `Promise<Readonly<{ scope: "baseline-active-generation-context"; status: "absent"; diagnostics: readonly never[]; }> | Readonly<{ scope: "baseline-active-generation-context"; status: "match"; documentPath: string; contextId: string; snapshotIdentity: Readonly<...>; diagnostics: readonly never[]; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2459)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2552)
 
 ## validateGenerationCandidate
 
@@ -2150,7 +2150,7 @@ verifyDraftCandidateRenderReplacement(source: Uint8Array, sourceLimits: OstfpLim
 
 **戻り値** `Promise<Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2979)
+[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3072)
 
 ## verifyDraftGenerationNoteScope
 
@@ -2172,7 +2172,7 @@ verifyDraftGenerationNoteScope(base: DraftGenerationArtifacts, output: DraftGene
 
 **戻り値** `Promise<Readonly<{ scope: "score-note-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; outcome: ByteSequence; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4603)
+[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4696)
 
 ## verifyDraftGenerationOutcome
 
@@ -2194,7 +2194,7 @@ verifyDraftGenerationOutcome(base: DraftGenerationArtifacts, output: DraftGenera
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Outcome"; profileVersion: "0.1.0-draft.1"; id: string; request: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; baseContext: Readonly<...>; outputContext: Readonly<...>; }>; verifiedRequest: Readonly<...>;...`
 
-[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4588)
+[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4681)
 
 ## verifyDraftGenerationPackageScope
 
@@ -2216,7 +2216,7 @@ verifyDraftGenerationPackageScope(base: DraftGenerationArtifacts, output: DraftG
 
 **戻り値** `Promise<Readonly<{ scope: "draft-package-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; rebound: readonly string[]; archivedExpressionReportPaths: readonly string[]; outcome: ByteSequence; baseIdentity: Readonly<...>; candidateIdentity: Readonly<....`
 
-[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4189)
+[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4282)
 
 ## verifyDraftGenerationRequest
 
@@ -2231,12 +2231,12 @@ verifyDraftGenerationPackageScope(base: DraftGenerationArtifacts, output: DraftG
 供給されたコンテキストとZIPで外部生成リクエストを確認します。
 
 ~~~typescript
-verifyDraftGenerationRequest(source: Uint8Array, limits: OstfpLimits, context: Uint8Array, request: Uint8Array, maxDocumentBytes: number): Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>; project: OstfpInspection<...>; }>>
+verifyDraftGenerationRequest(source: Uint8Array, limits: OstfpLimits, context: Uint8Array, request: Uint8Array, maxDocumentBytes: number): Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>; project: OpenedOstfp<...>; }>>
 ~~~
 
 **呼び出し方** `await verifyDraftGenerationRequest(source, limits, context, request, maxDocumentBytes)`
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>; project: OstfpInspection<...>; }>>`
+**戻り値** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>; project: OpenedOstfp<...>; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/native-generation.ts#L90) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/generation_from_history.mjs#L43)
 
@@ -2260,7 +2260,7 @@ verifyDraftRenderReplacementPackageScope(base: DraftGenerationArtifacts, output:
 
 **戻り値** `Promise<Readonly<{ binding: Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>; scope: "draft-render-replacement-package-difference"; changes...`
 
-[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3004)
+[宣言](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3097)
 
 ## verifyGenerationRequestMember
 

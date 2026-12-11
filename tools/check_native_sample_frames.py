@@ -26,7 +26,7 @@ def frames(changes, start, end, hz, ppq):
 def verify(executable, source):
     count = 0
 
-    def check(text, start=0, end=1, hz=44100, expected=None):
+    def check(text, start=0, end=1, hz=44100, expected=None, diagnostic=None):
         nonlocal count
         source.write_text(text, encoding="utf-8")
         before = source.read_bytes()
@@ -34,6 +34,9 @@ def verify(executable, source):
                                 capture_output=True, text=True, timeout=15)
         if expected is None:
             assert result.returncode != 0 and not result.stdout.strip(), (text, result)
+            if diagnostic is not None:
+                rust_error = {"SDK.RESOURCE_LIMIT": "ResourceLimit", "SDK.INVALID_STRUCTURE": "InvalidStructure"}[diagnostic]
+                assert result.stderr.strip() in (diagnostic, f"Error: {rust_error}"), (diagnostic, result)
         else:
             output = f"{expected.numerator}/{expected.denominator} frames"
             assert result.returncode == 0 and result.stdout.strip() == output, (text, start, end, result, output)
@@ -61,6 +64,17 @@ def verify(executable, source):
     check(good.replace('"ppq":480', '"ppq":480,"ppq":480'))
     check(good.replace('"6.0.0"', '"9.0.0"'))
     check(score([("0", "120")], ppq="960001"))
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads((root / "sdk/fixtures/core-source-frame-interop.json").read_bytes())
+    for entry in fixture["cases"]:
+        item = fixture["sources"][entry["source"]]
+        text = (root / item["path"]).read_bytes().decode("utf-8")
+        if "replace" in item:
+            before, after = item["replace"]
+            text = text.replace(before, after, 1)
+        diagnostic = entry.get("nativeError")
+        expected = None if diagnostic else Fraction(*(int(part) for part in entry["fraction"]))
+        check(text, 0, entry["tick"], entry["sampleRateHz"], expected, diagnostic)
     print(f"{executable.name}: {count} source-clock selections and refusals passed")
 
 

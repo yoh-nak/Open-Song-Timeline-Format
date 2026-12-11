@@ -1,0 +1,281 @@
+# OSTF SDKの機能別公開API設計
+
+[![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/API_ARCHITECTURE.ja.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/API_ARCHITECTURE.ja.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/API_ARCHITECTURE.ja.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/API_ARCHITECTURE.ja.md)
+
+SDK 1.0に向けた設計案。最初の段階では用途別の入口から実在する公開宣言とサンプルを引けるようにする。SDKの安定化対象は言語・操作・入力仕様版・実行環境の組み合わせで決める。
+
+配布検査では、npmとwheelのインストール先からCore、Conversion、Rendering、Audio Analysis、Plugin、Tools、Validation、Generationを読み込み、各グループの実行時の公開名がルートと同じ値を参照することを確認する。Audio Processingの入口は独立したPortable DSPのC++とC ABIであり、配布検査も別に実行する。
+
+## 現在の入口と1.0の候補
+
+| グループ | 現在使える入口と範囲 | 1.0の安定化候補 | 将来の候補 |
+| --- | --- | --- | --- |
+| [Core](reference/python/archive.md#open_project) | `openProject` / `open_project`、ノート・MIDIイベント・歌詞・有限Visitの区間読取、範囲付き編集 | 原本保持、Core・Lite・OSTFPの読取、IDとtick、確認済みの編集契約 | 対応文書と編集操作の拡大 |
+| [Conversion](API_REFERENCE.md#core-to-lite-result) | Lite変換、5.4から6.0への移行、MusicXMLの冒頭テンポと反復の限定取り込み | Lite変換・版移行と診断、冒頭テンポ、Pythonでの反復取り込み | MIDIファイル双方向、MusicXMLの一般変換、SVP書出し、DAWproject |
+| [Rendering](reference/python/audio.md#render_portable_dsp_serial) | `renderPortableDspSerial` / `render_portable_dsp_serial` による対応グラフのPCM生成、WAVの作業例 | 検証済みのグラフ・PCM・CLI契約 | PDF楽譜、譜面画像、楽曲全体のレンダーと書出し |
+| [Audio Analysis](../examples/sdk/pcm-depth/compare.py) | PCM比較、WAVのフレーム・整合確認 | PCM比較の数値と診断 | 音高・ノート・コード・リズムの推定、ステムの特徴量 |
+| [Audio Processing](portable-dsp/README.md) | OSTF非依存のPortable DSP C++・C ABI、ゲイン・フィルター・ダイナミクス等 | バッファー、単位、ハンドル寿命、実測済み処理の互換性 | タイムストレッチ、音程処理、ステム分離 |
+| [Plugin](reference/python/tools.md#parse_draft_tool_parameter_catalog) | `parseDraftToolParameterCatalog` / `parse_draft_tool_parameter_catalog`。参照ホストでVST3・CLAP・AUv3のパラメーター操作と状態保存を検証 | 既存APIの互換維持。形式別の安定化は独立ホストの証拠で判定 | 汎用ロード・状態復元の統一、外部AUv3への対応。AAXは対象外 |
+| [Tools](../examples/sdk/tools-editing/README.md) | 機能合意、対象と改訂の照合、編集案・適用・Undo・同期、一括ミックス操作の草案 | 既存編集契約を維持。同期・操作ごとに独立ホストで証明して安定化 | 全操作への拡張、ホスト能力の標準化 |
+| [Validation](reference/python/archive.md#validate_ostfp) | `validateOstfp` / `validate_ostfp`、Coreの参照・構造検査、`describeCapabilities` / `describe_capabilities` | 診断コード、位置、実際に検査した範囲と未検査範囲 | 追加形式と変換規則の意味検証 |
+| [Generation](reference/python/generation.md#generate_harmony) | オフラインの和声・メロディー・ベース・リズム・フレーズ候補、外部Providerとの接続契約 | 候補と採用の境界、検証済みProvider契約 | 対応する制約、素材、解析結果の拡張 |
+
+公開版の照合はリリース記録を使う。開発版のTypeScriptにはルート、機能別サブパス、SQLiteサブパスがある。Pythonには `ostf_sdk.__all__` と機能別モジュールがある。対応操作と制限は能力宣言で確認できる。Rust・C++の形式SDKはプレビューで、Rustの公開関数とC++ヘッダーから対応する読取・検査を呼ぶ。Portable DSPのC ABIはDSP処理を公開し、独自のABI版を持つ。SDKの版、OSTF規格の版、ABIの版は個別に扱う。 [公開API索引](PUBLIC_API_INDEX.md) · [対応範囲](SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.12.0](../docs/releases/SDK-0.12.0.md)
+
+<a id="sdk-1-0-evidence"></a>
+
+## 安定化候補の検証記録
+
+Windowsの開発用npmとwheelで、Implementation Profileのofferと機能宣言を照合する。MusicXMLの冒頭テンポ取り込みは、対応する入力と範囲を独立したofferで表す。次の表は、安定化に向けた実行記録と追加の検証条件を示す。
+
+| グループ | 確認した範囲 | 追加の検証条件 |
+| --- | --- | --- |
+| Core | 5.4と6.0の読取とバイト保持。ノート、歌詞、MIDIイベント、有限Visit。Source Tickからフレームへの変換も両配布物で確認した。 | 同じ候補コミットの3環境。DAWでは読取と保存の結果を個別に照合する。 |
+| Conversion | Liteの完全変換、部分変換、拒否を単体CoreとOSTFPで照合。5.4から6.0への素材付き変換は原本と出力の識別を確認した。 | MusicXMLのテンポ・反復は参考実装の対応範囲で再生と保存を比較する。 |
+| Rendering | 対応する直列DSPグラフで出力PCMと不正入力の診断を比較した。 | 運用する処理系ごとにグラフ版、PCM形式、許容誤差を指定する。 |
+| Audio Analysis | 比較用PCM16・PCM24の誤差と音声フレームを照合した。 | 対応するPCM入力と拒否条件を環境ごとに確認する。 |
+| Audio Processing | Portable DSPのC ABIを使い、独立した利用側のプログラムでWAV処理を実行した。 | 対象OSごとに導入済みライブラリを読み込み、PCM出力とABIの互換性を確認する。 |
+| Plugin | 参照ホストでVST3・CLAPの状態保存や、AUv3の対応操作を検査した。 | 独立ホストで実インスタンスの発見、パラメーター反映、再読込を照合する。 |
+| Tools | 参照ホストで編集、保存、Undo、同期を検査した。 | 独立DAWで同じ操作を行い、表示、保存、Undo、別ツールへの通知を確認する。 |
+| Validation | 配布CLIでCore・OSTFPの版と参照、ダイジェスト不一致を検査した。 | 候補スキーマとSDKの検証箇所を結び付け、拒否コードと入力位置を照合する。 |
+| Generation | オフラインの和声・フレーズなどの候補生成を隔離インストールで実行した。 | 対象の拍子、制約と候補の採用手順を照合する。外部Providerは接続ごとに確認する。 |
+
+配布パッケージが一致する機能を宣言していても、独立DAWでの保存・再読込・Undoは、そのDAWが出した記録で確認する。 [配布検証の手順](../docs/RELEASE_POLICY.ja.md) · [独立DAWの検証手順](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision) · [SDK対応表](../docs/SDK_COVERAGE_PLAN.md)
+
+<a id="released-api-compatibility"></a>
+
+### 正式配布の公開名を照合する
+
+手元にある正式公開のnpmアーカイブとwheelをリリース記録のSHA-256で照合し、候補版の隔離インストール先と比較する。SDK 0.12.0ではnpmのルートとSQLite入口、JavaScriptの実行時名、TypeScriptの宣言名、Pythonの公開名を確認する。追加の入口と名前は結果JSONに記録される。シグネチャや処理結果、対応する環境は操作ごとの試験で確認する。 [SDK 0.12.0の配布記録](../docs/releases/receipts/SDK-0.12.0.json)
+
+Pythonは公開関数とクラスの引数も照合する。位置引数の順序、キーワードで渡せる名前、引数の種類、省略できるかどうかを確認する。照合した件数と、引数の情報を取得できなかった公開名を結果JSONに記録する。型注釈、既定値の内容、処理結果の互換性は操作ごとの試験で確認する。
+
+TypeScriptは同じ利用側コードを正式版と候補版のnpmルートに対して厳密に型検査する。単体CoreとOSTFPを開き、単体CoreをOSTFPにまとめる。実行結果として、三つの経路で同じノートを取得し、OSTFPに格納したスコアのバイト列が元と一致するかを確認する。
+
+Core 5.4のスコアを格納したOSTFPでは、編集範囲を確認して指定ノートのベロシティを変更し、変更後のアーカイブを開き直す。元のアーカイブが保持され、指定した値だけが変わることを照合する。変更前のアーカイブ識別情報を使った要求と、変更前のベロシティを前提にした要求は、それぞれ拒否されることを確認する。
+
+SQLiteの照合では、編集済みOSTFPを片方の版で保存して接続を閉じ、もう片方の版で読み直す。保存記録、古い改訂への書き込み拒否、元のバイト列への復元を、正式版と候補版の両方向で確認する。実行にはnode:sqliteを利用できるNode.jsが必要になる。
+
+正式版と候補版を比較するときは、npmで保存してwheelで読む経路と、wheelで保存してnpmで読む経路も確認する。Python側は独立したプロセスでSQLiteを開くため、検証はディスクに残ったバイト列と保存記録を使う。
+
+保存の応答が失われる場合は、書き込み側のプロセスをSQLiteの確定直後に終了させる。別のプロセスから、保存前に保持した操作ID・改訂番号・バイト列の識別情報を使って保存記録を照合し、再送時に同じ改訂が返ることを確認する。
+
+```text
+node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE
+```
+
+TypeScriptの読込結果が返す `OpenedOstfp` は、既存の `OstfpInspection` として渡せる。音声フレームやサイドチェーンを調べるときは、読込結果の型をそのまま使う。Pythonで既存のコンストラクターを使う場合も、従来の位置引数を使える。
+
+<a id="installed-functional-api-groups"></a>
+
+### 機能別入口の配布検査
+
+インストール後のJavaScriptとPythonでは、各グループの公開名がルートと同じ実体を指すことを確認する。TypeScriptは型専用の公開名も含め、各グループの公開宣言がルートと同じ宣言を参照することを確認する。
+
+Pythonの機能別入口は、wheelとソースの `__all__` をグループごとに照合する。ソースにある公開名の欠落と、wheelだけにある公開名を報告する。正式版0.12.0のPythonではルートの公開APIを比較対象にする。機能別入口はその後に追加した。
+
+TypeScriptもグループごとにソースと配布物の公開名を照合する。実行時には現れない型専用エクスポートの欠落も報告する。
+
+JavaScriptの検査では、インストール先から各入口を読み込む。ソースのモジュールが実行時に公開する名前を照合し、型宣言に名前が残っていても実行時に欠落していれば報告する。
+
+```text
+node tools/check_installed_sdk_api_groups.mjs TYPESCRIPT_BIN_TSC PYTHON NPM_CONSUMER PYTHON_SITE
+```
+
+## 責務と依存関係
+
+```mermaid
+flowchart TD
+    Apps["DAW / external apps / AI adapters"] --> Tools
+    Apps --> Conversion
+    Apps --> Rendering
+    Apps --> Analysis["Audio Analysis"]
+    Apps --> Generation
+    Tools --> Plugin
+    Tools --> Validation
+    Conversion --> Validation
+    Generation --> Validation
+    Rendering --> Validation
+    Validation --> Core
+    Plugin --> Core
+    Rendering --> DSP["Audio Processing / Portable DSP"]
+    Analysis --> Audio["Shared PCM buffer contract"]
+    DSP --> Audio
+```
+
+Coreが音楽データと時間・ID・バイト識別を定義する。PCMの型は独立した境界で共有し、OSTFデータを持たないアプリもPortable DSPを呼べる。変換は入力形式を読み対象形式に写像し、Validationが対象形式と対応範囲を検査する。Renderingは検証済みのスコアやグラフを出力に変える。Pluginはホスト経由で機器を操作し、Toolsは目的・対象・許可・改訂を確認して適用を依頼する。実際の確定・保存・Undoはホストが担当する。
+
+## 共通の呼び出し契約
+
+| 項目 | 推奨 |
+| --- | --- |
+| 命名 | 操作名は対象と動作を示す。TypeScriptはcamelCase、PythonとRustはsnake_case。C ABIは機能領域の接頭辞と固定のシンボル名を使う。既存名も引き続き使える。 |
+| データ | OSTFは元バイトと解釈結果を分け、位置にクロックと単位を付ける。PCMはレート・チャンネル・フレーム数・配置を宣言する。ネットワークやファイルの取得はアプリの境界に置く。 |
+| 診断 | 既存の `SdkError` と安定したコードを維持する。新規契約は重大度、対象IDまたは入力パス、検査位置、理由を返す。AIは表示文の解析に頼らず、能力とコードを使用する。 |
+| 同期と非同期 | メモリ内の短い操作は既存の同期契約を維持する。長時間の変換・レンダー・解析は必要な段階でジョブ化する。進捗は段階と確定できる単位を通知し、総量不明を表現できるようにする。 |
+| キャンセル | 新規ジョブは処理の境界で中断を確認し、確定前に中断できれば保存を行わない。確定後は保存済みの結果を返す。リアルタイム処理に待機や進捗通知を持ち込まない。 |
+| 互換性 | SDK・文書仕様・アダプター契約・C ABIの版を区別する。対応する操作と制限を照会できるようにし、追加の能力は明示的に合意する。 |
+| RustとC ABI | Rustは型付きの安全なAPIを維持する。DSPを呼ぶRustラッパーが必要になった時点で、別の境界にFFIを置く。C ABIには固定幅値、サイズ付きバッファー、opaque handleと明示的な破棄関数を使い、RustやC++の内部レイアウトをABIに出さない。 |
+
+新規の非同期契約では、ホストがキャンセルと進捗を受け取る。進捗へのコールバックは処理スレッドの外に置き、途中結果が取得できる操作だけが有効な出力範囲を明示する。現行の同期API、Promise、エラーコードはその呼び出し方を維持する。
+
+将来の長時間ジョブでは、受付、処理中、完了、失敗、中断の状態を返す。進捗は段階・処理済みの件数やフレーム数・単位を返し、総量が分からない場合は省略する。キャンセルは呼び出し元の要求として受け、出力確定前に確認する。適用や永続化は呼び出し元の明示操作とする。Rustは型付きの結果と診断を返し、C ABIを追加する操作は個別に選び、値域、所有権、解放、スレッド条件を検証する。
+
+<a id="core-entry-points"></a>
+
+### Coreの機能別入口
+
+| 言語 | インポート先 |
+| --- | --- |
+| TypeScript / JavaScript | `ostf-sdk-development/core` |
+| Python | `ostf_sdk.core` |
+
+| やりたいこと | 対応する入力と操作 |
+| --- | --- |
+| スコアやプロジェクトを開く | CoreとOSTFPの5.4・6.0を読める。 |
+| 単体スコアをプロジェクトにまとめる | 元のCoreをそのまま格納し、対応するManifestを作る。 |
+| 同梱文書の元バイトを読む | Manifestで宣言されたパスとSHA-256を照合する。 |
+| ノート、MIDIイベント、歌詞、発音を区間で読む | Core 6.0のSource Tickを使う。有限Visitのノート読取はPerformance Tickを使う。 |
+| 音声のフレーム位置を求める | Core 5.4・6.0のSource Tickとサンプルレートを指定する。 |
+
+公開ルートと同じ関数を呼ぶ。パッケージ読取と各区間の読取には個別の上限を指定する。 [プロジェクトからノートを読む例](API_REFERENCE.md#core-group-first-note)
+
+<a id="conversion-entry-points"></a>
+
+### Conversionの機能別入口
+
+開発版では、次のインポート先からLite・Core・OSTFP間の既存の変換関数を呼べる。ルートと機能別入口は同じ公開宣言を参照する。
+
+| 言語 | インポート先 |
+| --- | --- |
+| TypeScript / JavaScript | `ostf-sdk-development/conversion` |
+| Python | `ostf_sdk.conversion` |
+
+| 操作 | TypeScript / JavaScript | Python |
+| --- | --- | --- |
+| LiteをCoreに変換 | `convertLiteToCore` | `convert_lite_to_core` |
+| CoreをLiteに厳密変換 | `convertCoreToLite` | `convert_core_to_lite` |
+| OSTFPをLiteに厳密変換 | `convertOstfpToLite` | `convert_ostfp_to_lite` |
+| CoreをLiteに変換して結果を受け取る | `convertCoreToLiteResult` | `convert_core_to_lite_result` |
+| OSTFPをLiteに変換して結果を受け取る | `convertOstfpToLiteResult` | `convert_ostfp_to_lite_result` |
+| OSTFPからスコアを取り出し、除外した同梱ファイルと未解決の外部素材を確認 | `projectOstfpToScore` | `project_ostfp_to_score` |
+| MusicXML 4.0の冒頭テンポを調べ、既存のCoreに適用する候補を作る | `previewMusicXmlInitialTempo` / `stageMusicXmlInitialTempo` | `preview_musicxml_initial_tempo` / `stage_musicxml_initial_tempo` |
+| MusicXMLの反復を小節対応に従って単体Coreへ取り込む | — | `preview_musicxml_repeat` / `stage_musicxml_repeat` |
+| MusicXMLの反復をOSTFPへ取り込む | — | `preview_musicxml_ostfp_repeat` / `stage_musicxml_ostfp_repeat` |
+| 録音素材を保持して単体Core 5.4を6.0に移行 | `migrateCoreWithSuppliedResources` | `migrate_core_with_supplied_resources` |
+
+OSTFPからスコアを取り出す操作は、Coreのスコアを元のバイト列で返し、元のOSTFP、除外された同梱ファイルのパス、未解決の外部素材IDを別に返す。DAWでスコアの単体保存を案内するときは、同梱素材を確認してから候補を保存できる。 [API契約](API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [JavaScriptの例](../examples/sdk/inspect_ostfp.mjs) · [Pythonの例](../examples/sdk/inspect_ostfp.py)
+
+### ConversionResultの実装と拡張案
+
+| Lite変換の実装 | 意味 |
+| --- | --- |
+| `status: complete` | 完全変換。 |
+| `status: partial` | 許可した省略を含む変換。 |
+| `status: rejected` | 構造上の拒否。 |
+| `report` | 元データと変換後の識別情報、対応範囲、損失や拒否の位置。 |
+| `candidate` | 完全変換または部分変換の出力バイト列。 |
+
+引数違反・不正な入力・上限超過は既存のSDKエラー契約で扱う。 [Coreの例](API_REFERENCE.md#core-to-lite-result) · [OSTFPの例](API_REFERENCE.md#ostfp-to-lite-result)
+
+他形式やジョブへ拡張する場合は次のデータ構造を検討する。Liteの実装では既存報告にある項目をその位置から読む。
+
+| 項目 | 意味 |
+| --- | --- |
+| `status` | `complete`、`partial`、`rejected`、キャンセル対応ジョブの `cancelled`。 |
+| `source` / `target` | 形式、仕様版、使用したプロファイル。元バイトを受けたときはサイズとSHA-256も記録する。 |
+| `candidate` | 検証に渡せる出力候補。拒否・中断時は省略する。 |
+| `diagnostics[]` | コード、重大度、元位置、対象位置、理由。 |
+| `losses[]` | 元IDまたはパス、元の単位と値、表現不能・量子化・明示的な省略などの処置。代替表現がある場合は対象位置も示す。 |
+| `validation` | 適用したスキーマ・参照検査、対応範囲、保留項目。 |
+
+既定は厳密変換。例えばMIDIへの書出しで発音歌詞を表現できないプロファイルを選ぶと、損失の位置と理由を示して候補を拒否する。損失を許す設定を選ぶと、同じ損失記録と部分変換候補を返せる。候補確認とプロジェクトへの採用は別操作にする。
+
+TypeScript／JavaScriptとPythonの開発版は、MusicXMLの冒頭テンポを既存Coreに取り込める。印刷用の速度表示は `notation.marks[]` に、再生速度は `timeline.tempoChanges[]` に対応する。Pythonでは、明示した小節対応をもとに反復順を単体Coreへ取り込める。反復のプレビューと候補生成では、元XML、Core、小節対応をSHA-256で照合する。 [MusicXMLの参照例](../examples/sdk/musicxml-playback/README.md#inspect-the-initial-tempo-before-importing)
+
+<a id="validation-entry-points"></a>
+
+## Validationの機能別入口
+
+| 言語 | インポート先 |
+| --- | --- |
+| TypeScript / JavaScript | `ostf-sdk-development/validation` |
+| Python | `ostf_sdk.validation` |
+
+| 入力 | 検査 | TypeScript / JavaScript | Python |
+| --- | --- | --- | --- |
+| Core 5.4 | 資源宣言、Song参照、テイク選択 | `validateCoreResourceStructure`, `validateCoreSongReferences`, `validateCoreTakeGroups` | `validate_core_resource_structure`, `validate_core_song_references`, `validate_core_take_groups` |
+| Core 5.4 / 6.0 | 歌詞と声部の参照 | `validateCoreVocalReferences` | `validate_core_vocal_references` |
+| Core 6.0 | テイク選択 | `validateCandidateCoreTakeGroups` | `validate_candidate_core_take_groups` |
+| OSTFP 5.4 | 段階検査、Manifest、資源と同梱文書 | `validateOstfp`, `validateOstfpManifestStructure`, `validateOstfpResourceStructure` | `validate_ostfp`, `validate_ostfp_manifest_structure`, `validate_ostfp_resource_structure` |
+| OSTFP 6.0 | 同梱文書の照合、テイク選択、Generation Context、Reproducibilityの参照関係 | `validateEditionOstfp` | `validate_edition_ostfp` |
+
+単体Coreの診断位置はScore内のJSON Pointerで示す。OSTFPの診断では、位置を特定できる場合に同梱文書のパスも返す。各操作は既存の上限とエラー契約を適用する。 [診断の実行例](../examples/sdk/validator-diagnostics.ja.md)
+
+### OSTFPの検証とLite変換の対応範囲
+
+| 入力 | Validation | OSTFPからLiteへの変換 |
+| --- | --- | --- |
+| 5.4のスコアだけを含むOSTFPで、Liteの範囲内 | 5.4用のValidatorが同梱データを検査する。 | 明示したラッパーIDが一致する場合、Lite候補を返す。 |
+| 6.0のOSTFP | 6.0用のValidatorが同梱データを検査する。 | 現行の変換は入力版を `SDK.UNSUPPORTED_FORMAT` で拒否する。 |
+| 5.4のOSTFPで、元の十進数のまま往復できないテンポ値を含む | 保存されたパッケージを検査できる場合がある。 | 数値の精度を保てない場合は `SDK.NUMBER_RANGE` を返す。 |
+
+配布検証では、両版のValidatorが対応するOSTFPを受理し、もう一方の版を拒否することを確かめる。Validationの受理後も、変換結果・拒否コードはConversionの契約に従って確認する。
+
+### RustプレビューのCoreとValidation
+
+Rustでは `ostf_sdk_development::core` から原本バイトの保持、CoreとOSTFPの読取、時間計算を呼べる。`ostf_sdk_development::validation` からはManifestの束縛、対応するZIPメンバー、呼び出し元が渡した素材のSHA-256を照合できる。どちらもクレートルートと同じ宣言を公開する。RustのValidationの安定化範囲はこれらの検査単位で判定する。 [RustのAPIと使用例](reference/rust/README.md)
+
+<a id="tools-plugin-entry-points"></a>
+
+## ToolsとPluginの機能別入口
+
+| グループ | TypeScript / JavaScript | Python | この入口で行うこと |
+| --- | --- | --- | --- |
+| Tools | `ostf-sdk-development/tools` | `ostf_sdk.tools` | ホストとToolの操作を合意し、スケール・ノート分割・一括パラメーター変更の候補を作る。Project Syncで許可されたビューと改訂を扱う。 |
+| Plugin | `ostf-sdk-development/plugin` | `ostf_sdk.plugin` | ホストが返したパラメーター宣言を読み、現在の権限、値、改訂、オートメーション区間に対して変更案を検査する。 |
+
+両方の入口は公開ルートと同じ関数を使う。プラグインの検出・ロード、変更の確定とUndo、ホスト間の通知の搬送は、対応するDAWやアダプターが担当する。 [実行例](API_REFERENCE.md#tools-plugin-group-example)
+
+<a id="rendering-entry-points"></a>
+
+## Renderingの機能別入口
+
+TypeScript／JavaScriptは `ostf-sdk-development/rendering` 、Pythonは `ostf_sdk.rendering` から、既存の直列グラフレンダーを呼べる。入力PCMとグラフIDを指定すると出力PCMと処理済みフレーム数が返る。FIRの例では1フレームの入力から3フレームの応答を出力する。 [引数・対応グラフ・実行例](API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+<a id="audio-analysis-entry-points"></a>
+
+## Audio Analysisの機能別入口
+
+TypeScript／JavaScriptは `ostf-sdk-development/audio-analysis` 、Pythonは `ostf_sdk.audio_analysis` からPCMの振幅比較と監査を呼べる。同じレート・チャンネル数・比較フレーム数のPCM16／PCM24 WAVから最大絶対誤差またはRMS誤差を計算する。監査では記録した素材やレポートの識別子と、OSTFP内の束縛を確認できる。 [比較条件と実行例](API_REFERENCE.md#compare-bound-pcm-audio)
+
+<a id="generation-entry-points"></a>
+
+## Generationの機能別入口
+
+TypeScript／JavaScriptは `ostf-sdk-development/generation` 、Pythonは `ostf_sdk.generation` から、和声・メロディー・ベース・リズム・フレーズの生成を呼べる。Providerを省略すると内蔵ルールで候補を作る。候補を採用する操作は入力と照合して新しいCoreを返す。和声・メロディー・フレーズは対応するOSTFPにも反映できる。 [候補生成と採用の実行例](API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
+
+## Studioで確認できた変換と移行順
+
+ローカルのStudioチェックアウト `dfbdc10` を参照し、`ScoreImportData.h` のMusicXML読込、`SongMidi.cpp` のSMF書出し、`DawProject.cpp` のDAWproject書出し、`SynthVExport.cpp` のSVP書出し、`Notation.cpp` のPDF書出し、`AudioExport.cpp` の音声書出しを確認した。これは実装箇所の確認であり、利用可能な全入出力や変換品質は個別に検証する。Studio側の設定・選択・UIは公開SDKの契約から独立させる。
+
+`MediaImport.cpp` にSMF読込、`DawProject.cpp` にDAWproject読込もある。
+
+MusicXMLの書出しもStudioの保存処理にある。SDKへの移行を検討するときは、読込と書出しを別の操作として扱い、音符、拍子、反復、表示記号のどこまでを保持できるかを方向ごとに確認する。
+
+| Studioで確認した経路 | SDK側の受け口と移行条件 |
+| --- | --- |
+| SMF読込と書出し、DAWproject読込と書出し、SVP書出し | Conversion。方向ごとに処理対象の版と損失を定義する。SMFとMIDI 2.0の対応は個別に判定する。SVPは音符・歌詞と歌声エンジン固有の表現を分けて試験する。 |
+| MusicXML／MXL読込とMusicXML書出し | Conversion。SDKの冒頭テンポ取り込みを起点に、残りの音楽要素と圧縮コンテナーは別の操作として検証する。 |
+| PDF楽譜とミックス音声の書出し | Rendering。譜面レイアウトの入力と出力、音声のグラフ・素材・プラグイン状態などの再現条件を定める。アプリ内の表示設定や保存ダイアログはStudioが扱う。 |
+| ピッチやノート・コードの推定とステム分離 | 推定はAudio Analysis、分離した音声を返す処理はAudio Processing。SDKのPCM比較や独立したPortable DSPから、対象アルゴリズムの入出力を個別に検証する。 |
+
+1. 機能グループの入口を公式リファレンスに追加し、既存の宣言・実例を引けるようにする。ランタイムと配布物への影響はない。
+2. 最初は既存のLite変換を題材に損失報告を試し、同一の入出力と診断をTypeScript・Pythonで照合する。公開名や戻り値の変更を伴わない小さな追加から始める。
+3. MusicXMLの限定変換で、元文書・候補・不一致の診断を共通契約に載せる。独立サンプルで譜面と演奏の同一性・損失を確認し、必要な処理ごとに採用する。
+4. 検証済みの操作に機能別入口を追加し、ルートと同じ宣言・実体を参照することを確かめる。Core、Conversion、Validation、Tools、Plugin、Renderingから段階導入し、新しい入口を隔離インストールで実行する。
+5. SDK 1.0の候補ごとに、公開名、依存関係、配布・対応OS、ABI、独立ホストの再現証拠を固定する。Studio専用の処理は独立した相互運用要件と試験例を揃えてから移行を判断する。
+
+最初の工程は資料とリンクの更新で完了できる。共通結果の導入は型と両言語の試験が必要。汎用の外部形式変換、レンダー、プラグイン接続は形式ごとの独立検証を必要とするため、1.0の必須作業と個別に扱う。
+
+MusicXMLの開発中の対応範囲をSCOPE.jsonに記録した。冒頭テンポはTypeScriptとPython、反復取り込みはPythonに対応する。配布試験はこの一覧を使い、公開ルートとConversionの両方から同じ関数を取得できるか確認する。 [SDKの対応範囲](SCOPE.json)

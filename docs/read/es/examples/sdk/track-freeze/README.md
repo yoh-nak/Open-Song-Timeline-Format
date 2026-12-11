@@ -358,6 +358,14 @@ python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --c
 
 El verificador comprueba la revisión de congelación, el WAV vinculado, la partitura y los miembros originales, el cambio previsto del mezclador y las señales de ambos envíos y el máster en todos los fotogramas. Admite hasta dos unidades PCM16 de diferencia por redondeo. Solo escribe los SHA-256 si todas las comprobaciones pasan. El adaptador registra los archivos a partir de operaciones reales. El verificador comprueba su coherencia; la procedencia exige evidencia adicional. Las pruebas automáticas usan archivos sintéticos.
 
+Para volver a verificar la captura, indique el informe guardado y las mismas opciones de canal y perfil. El verificador repite las comprobaciones de audio y del proyecto y compara cada archivo con su SHA-256 registrado. Si se registró la solicitud del adaptador, también la comprueba.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --channel source --track-kind audio --verify-evidence audio-verification.json
+```
+
+Para asociar las capturas con una compilación del DAW, pase `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` al generar el informe y al volver a verificarlo. El verificador registra y compara los SHA-256 de ambos archivos. Use `--source-commit COMMIT` con un SHA de Git completo para registrar la revisión del código fuente y exigir esa revisión y el mismo verificador al volver a comprobar el resultado. El operador indica la relación entre el DAW, el registro de transacciones y las capturas.
+
 <a id="capture-device-edits-while-frozen"></a>
 ### Capturar ediciones de dispositivo durante la congelación
 

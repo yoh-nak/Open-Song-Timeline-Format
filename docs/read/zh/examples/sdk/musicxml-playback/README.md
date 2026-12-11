@@ -41,14 +41,87 @@ flowchart LR
 python examples/sdk/musicxml-playback/check.py
 ```
 
-验证器读取该测试 XML 并与编写的预期结果比较。还会在按预期 Visit 构造的小型 Core 计划中读取有代表性的音符发音区间。检查仅覆盖此乐谱；通用导入、导出和播放渲染仍待开发。[W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+验证程序读取示例的 XML 并与编写好的预期结果比较，也会使用派生的播放顺序构造 Core 播放计划并核对代表性音符的播放位置。通用导入、导出和播放渲染仍待实现。 [W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+
+<a id="repeat-order-reader"></a>
+
+<a id="inspect-the-playback-order-of-written-measures"></a>
+## 查看书写小节的播放顺序
+
+在 MusicXML 4.0 乐谱上运行反复读取器。该示例包含引入小节、一个共用小节、两个分别跨两小节的结尾，以及最后一个收束小节。
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml
+```
+
+结果保留书写编号，播放顺序为 0、1、2、3、1、4、5、6，只有共用小节会重播。读取器支持线性乐谱、一组显式前进和后退反复，以及连续的第一和第二结尾。无结尾的反复默认播放两轮，也可读取后退反复上 1 至 16 轮的次数。输出最多包含 4096 次小节访问。所有声部的小节编号及导航指令必须一致。
+
+读取器会拒绝嵌套或隐式反复、跳转、声部之间不一致，以及超出支持模式的结尾。它使用结尾编号确定各轮的播放。已发布的 two-endings.musicxml 在第一结尾的后退反复标记上带有 times 属性。示例验证先在内存副本中删除该属性，再取得播放顺序并用现有 Core Visit 播放 API 进行核对。 [MusicXML 反复记号](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXML 反复结尾](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-core-visits"></a>
+
+<a id="derive-core-visit-source-ranges"></a>
+### 计算 Core Visit 的源 tick 范围
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml --ppq 480
+```
+
+当 PPQ 为 480 时，第二次访问小节 1 仍指向从 tick 480 开始、长度为 480 tick 的源范围。在此示例中，其播放起点为 tick 1920。结果新增每个小节的源范围、两种总时长和候选 Core orderedFinite Performance Plan。请将候选用于采用同一源时间轴的 Core 乐曲文件。
+
+读取器使用 MusicXML 的 divisions 和 duration 进行精确计算。音符、休止符和 forward 推进光标。backup 将光标移回，最远位置决定小节长度。和弦中的附加音和装饰音不会增加书写时长。divisions 可以在小节间变化。各声部的小节范围必须一致，且在所选 PPQ 下能用整数 tick 精确表达。独立小节线、小节内 divisions 变化以及未对齐 tick 网格的时长会得到诊断。 [MusicXML duration](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/duration/) · [MusicXML divisions](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/divisions/)
+
+<a id="repeat-order-core-stage"></a>
+
+<a id="preview-and-stage-a-repeat-in-an-existing-core-score"></a>
+### 预览并生成现有 Core 乐曲的反复候选
+
+按 MusicXML 的书写顺序，把各小节映射到稳定的 Notation 小节 ID 和 Core 时间线段落 ID。预览会比较三处时长，并按 Core 的 tick 时钟核对各段起点。本例的目标范围在 480 tick 的前奏之后开始。每个 Visit 引用 Core 中的绝对源范围。
+
+```sh
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-preview.json
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-preview.json > repeat-candidate.ostf
+```
+
+生成候选前请查看小节范围、Visit 及操作类型。工具会验证三个输入的摘要并重新计算预览，追加获准的 Performance Plan 或复用相同计划。它重新打开候选并确认 SDK 能读取 Visit 路径。候选写入标准输出。请指定其他输出路径来保留原始文件。 [小节映射](../../../../../../examples/sdk/musicxml-playback/repeat-measure-map.json) · [目标 Core 乐曲文件](../../../../../../examples/sdk/musicxml-playback/repeat-target.ostf)
+
+这些命令调用已安装的独立 Core Python Conversion API。应用可以直接使用预览和 ConversionResult，无需运行参考命令。 [Python API 契约](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+带翼反复记号或第一反复房的自定义文字会生成诊断，指出声部、小节及小节线位置。暂存的 Performance Plan 保留播放顺序。存在此类诊断时，Core 和 OSTFP 的暂存 API 默认拒绝转换。检查诊断并传入 `allow_omissions=True` 即可获得部分候选，损失报告将包含相同的诊断。 [MusicXML 反复记号](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXML 反复结尾](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-ostfp-stage"></a>
+
+<a id="stage-a-repeat-in-an-ostfp-project"></a>
+### 为 OSTFP 项目生成反复候选
+
+[Python API 契约](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
+将同一小节映射用于 OSTFP 内的 Core 乐曲文件。包预览列出变更成员和归档摘要。若项目含纯路由 Production，候选会更新 Manifest 和 Production 的 Score 摘要并原样保留绑定音频。其他附属文档及时间相关的 Production 需要单独审查。
+
+```sh
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-package-preview.json > repeat-candidate.ostfp
+```
+
+预览后若 XML 或小节映射发生变化，暂存会指出具体变化的输入，并拒绝生成候选结果。发行检查使用 Python wheel 生成 Core 和 OSTFP 候选结果。已安装的 JavaScript SDK 会重新打开两者，核对反复处的音符顺序、未变的 WAV 字节和更新后的包摘要。
+
+生成候选文件时，会在打开项目之前核对原始归档的摘要。如果归档已更改，或预览包含无法用 JSON 表示的值，则返回诊断信息，不生成候选文件。如果已存在获批的播放顺序方案，则返回原始归档的字节。
+
+对于包含原速 PCM WAVE 录音的项目，请在两个命令中都加上 `--review-recordings` 。预览显示源帧范围、理想帧位置以及 Visit 是否到达该范围的末尾。暂存时会重新计算录音审核结果，并要求与已接受的预览完全相同。适配播放、淡入淡出、音高策略、Comp 与自动化仍不在此审核范围内。
+
+在录音示例中，两次 Visit 使用相同的源片段与 WAV 帧。演奏时间线的位置表明每遍何时播放。
+
+| Visit | 源 tick | 演奏 tick | WAV 理想帧位置 |
+| --- | --- | --- | --- |
+| 第一遍 | 960–1440 | 480–960 | 4000–8000 |
+| 反复播放 | 960–1440 | 1920–2400 | 4000–8000 |
 
 <a id="initial-tempo-reader"></a>
 
 <a id="inspect-the-initial-tempo-before-importing"></a>
 ## 导入前检查初始速度
 
-Python 参考读取器提取 Source Tick 0 的速度并说明采用了哪条 MusicXML 指令。使用 Python 3.11 或更高版本。
+Python 参考读取器提取源 tick 0 的速度，并说明结果来自哪条 MusicXML 指示。请使用 Python 3.11 或更高版本，并安装 OSTF Python SDK。
 
 ```sh
 python examples/sdk/musicxml-playback/read_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml
@@ -95,6 +168,12 @@ python examples/sdk/musicxml-playback/check_tempo_placement.py
 <a id="preview-an-import-into-an-existing-score"></a>
 ## 预览导入到已有乐曲数据
 
+预览会列出 `direction-element-not-imported` 诊断，涵盖 `direction-type` 中与所选起始速度处于同一指示的其他元素，例如 `words` 或 `dynamics`。每条诊断都标明声部、小节及从 1 开始的 XML 子元素位置。这些元素保留在原始 MusicXML 中。准备候选结果时要求源文件的 SHA-256 一致，应用可据此将诊断对应到确切的输入文件。诊断范围为选定的指示。
+
+预览会报告 `sound-content-not-imported` ，条件是所选指示中的 `sound` 元素还带有播放力度或延音踏板等指示。诊断位置指向 `sound` 元素本身，并标记为 `typeChild: 0`。严格暂存时拒绝生成候选结果。允许省略时，则返回部分转换的速度候选结果与相同诊断。
+
+预览会报告 `metronome-content-not-imported` ，指出所选标记中省略的括号或字体等细节，例如 `per-minute`上的字体设置。严格暂存会拒绝转换。允许省略后，返回数值速度和基本标记，状态为部分转换。显式指定默认值 `parentheses="no"` 和 `print-object="yes"` 本身会保留基本标记，不会产生损失。 [MusicXML metronome 属性](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [MusicXML per-minute 属性](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/per-minute/)
+
 使用源 MusicXML 和目标 Core 6.0.0 运行 Python 预览。源包含谱面速度时，传入映射到 Notation 的开头小节 ID。插入新标记时提供未使用的 Notation ID。
 
 ```sh
@@ -138,6 +217,17 @@ python examples/sdk/musicxml-playback/test_tempo_stage.py
 暂存核对两个原始字节序列、重新检测冲突，只插入缺少的项目。BPM 和谱面速度写为精确 JSON 十进制标记，已有速度事件、记谱内容及无关 JSON 字节均保留。两值均可复用时返回原始 Core 字节。
 
 命令先使用 Python SDK 重新打开候选再输出。源或基准已变更时返回 `source-changed` 或 `base-changed`，以状态码 2 退出，标准输出为空。候选为独立 Core 乐曲数据。
+
+Python 参考函数 `stage_initial_tempo_result` 将候选结果与 `ConversionResult` 报告配对。严格模式会拒绝有省略项的候选结果。传入 `allow_omissions=True` 可获得带有相同损失位置的部分转换候选结果。完整状态仅覆盖起始速度操作。报告记录源 XML、基础 Core 以及输出 Core 的 SHA-256 和字节长度。输入变化或速度冲突仍会报错。该示例调用已安装 Python 包的内部实现。
+
+SDK 分发检查使用已安装的 Python 包生成五种起始速度结果。JavaScript 读取相同的 XML 原始字节，并通过 Conversion API 处理相同的输入。检查比较预览、遗漏位置、结果报告和候选文件的精确字节。其中一个用例使用具有 108.125 BPM 的有效 Core 乐曲，复用播放速度并添加附点四分音符每分钟 90 拍的速度标记。提供架构包时，检查验证该输入和全部生成的 Core 候选文件。检查还覆盖转换为浮点数会损失精度的十进制数。另用一个 NodeNext 项目验证已安装的 Conversion 声明。 [起始速度 API](../../../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+TypeScript 读取器使用 saxes 6.0.0 和其依赖 xmlchars 2.2.0。锁文件记录两个版本，npm SDK 内含许可声明。离线分发检查会打包由锁文件安装的依赖。 [依赖许可声明](../../../../../../sdk/typescript/THIRD-PARTY-NOTICES)
+
+```sh
+python examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py > outcomes.json
+node examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs sdk/typescript/dist/index.js outcomes.json
+```
 
 <a id="tempo-import-save"></a>
 
@@ -537,6 +627,8 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sa
 使用 48 kHz 初始项目，每声道写出 115,200 帧单声道 PCM16。按导出的 `request.json` 将 `capture.json` 配置设为 `OSTF-Native-Tempo-DAW-Capture-2`。时长仍为 2.4 秒。两个源 WAV 本身均为 48 kHz，可直接逐样本比较。保存后的加录可听范围为 `[43200,59200)`。
 
 对于 48 kHz DAW，打开相应 OSTFP 并从开头导出 115,200 帧。按 `request.json` 设置 `capture.json` 配置。仍核验从曲首起的 2.4 秒。
+
+在一次跨实现测试中，SDK 的 SQLite 参考宿主生成了五个归档文件，另一款 DAW 的离线片段引擎渲染了十条独立音轨。验证器测得每条音轨的 PCM 误差均为零。DAW 使用自身项目编辑和导出命令生成的实测文件还有待验证。
 
 自检保存与重做使用 SDK 暂存的 OSTFP。DAW 可重新压缩 ZIP，但须保留项目内容和顺序：`mimetype` 无压缩且为首成员，`manifest.json` 第二。结果分别记录提交 ZIP、各声道原 WAV 和渲染 WAV 的 SHA-256。即使新摘要声明有效，也拒绝替换了源音频的项目。
 

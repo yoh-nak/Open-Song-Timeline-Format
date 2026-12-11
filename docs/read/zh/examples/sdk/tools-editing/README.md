@@ -126,7 +126,11 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter n
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+<a id="verify-vst3-clap-checkpoints"></a>
+
 在 Windows 上，按上面的测试说明构建 VST3 加载器与 CLAP 宿主探针。传入两个探针和两个增益模块的路径。检查器会在保存、重新打开和 Undo 时对比每个声道的四个渲染样本。
+
+要用已安装的 SDK 运行此测试，将 OSTF_TEST_INSTALLED_PYTHON 设为隔离安装的 wheel 目录，将 OSTF_TEST_INSTALLED_NPM 设为隔离安装的 npm 软件包目录。原生适配器使用 wheel，JavaScript 参考宿主和状态读取器使用 npm。
 
 ```powershell
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
@@ -236,6 +240,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidenc
 宿主在 Apply 与 Undo 期间先发布已提交的增益，再返回正常结果。预览、过期提案以及读取回执不会重建视图。如果暂时无法获取视图，客户端会得知原生编辑已应用、发布尚在等待。宿主在接受下一次确认编辑前重试发布。
 
 若客户端在原生读取期间断开，参考实现丢弃目录响应，并拒绝预览、Apply、回执获取或 Undo。被拒写入保留插件状态和工程修订，受信任宿主仍可 Undo。Windows 的 VST3 与 CLAP 重放会在读取后立即断开，包括 Apply 前的第二次读取。
+
+JSON 管道适配器会在分发已接收的帧前，以及宿主即将写入时，检查提供的连接状态。在任一阶段检测到断开时，适配器会丢弃请求并撤销该客户端的授权。断开前已提交的编辑仍然可见。新连接可以读取当前项目，但无法获取旧连接的回执或撤销其操作。
 
 Project Sync 发布尚未完成时，用相同 ID 和字节重发已确认请求，会返回已提交结果及 `sync: pending`，不会再次写入。新的确认编辑和确认 Undo 要等待发布。发布后可获得同一回执，不再带等待标记。
 
@@ -885,6 +891,10 @@ python examples/sdk/tools-editing/project_sync.py
 
 两个宿主报告相同的提交与 Undo 修订。客户端拒绝过期响应和属于其他订阅的响应。
 
+刷新尚未完成时，示例向客户端发送格式错误的通知，并验证待处理的读取保留订阅和修订号。随后，有效响应会刷新视图。
+
+示例还会在替换授权时拒绝未知的范围名称、对象和数组。原有订阅仍可应用获准的音阶编辑并撤销。设置已安装 SDK 的路径即可使用 npm 包和 wheel 运行此检查。
+
 | 工程修订 | 后台和声 | 音符选区 |
 |---:|---|---|
 | 1 | 原始和声 | 初始选区 |
@@ -916,6 +926,8 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 ```
 
 完成上面的构建后，先运行独立 OSTF 用例，再运行带音频的 OSTFP 用例并与 Python 比较。
+
+要使用分发包进行比较，请将 OSTF_TEST_INSTALLED_NPM 和 OSTF_TEST_INSTALLED_PYTHON 设为与证据采集宿主相同的隔离安装位置。写入和重新打开项目的子进程会继承相同的包选择。
 
 ```powershell
 node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
@@ -1262,6 +1274,12 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 要复现两种语言的对比，将 Python 可执行文件作为 --host-adapter，并将 examples/sdk/tools-editing/host-framed-adapter.py 作为 --adapter-script。Python 适配器使用 Python 帧连接和已有的 Python Editing Profile 宿主。检查器将其结果与 JavaScript 参考宿主进行比较。
 
+单提案参考适配器会发送 `shutdown` ，条件是工具声明 `result.shutdownAcknowledgement: true` ，该声明在初始化时提供。工具必须以相同的请求 ID 和 `status: "ok"`。省略或 `false` 时，旧版工具使用输入结束方式。适配器关闭工具输入，并在将提案交给预览或应用前确认工具正常退出。缺少确认、拒绝确认、响应 ID 异常、提案不完整或非零退出均会产生 `connection-failed`。关闭确认与子进程退出共用两秒期限。失败时，项目字节、现有的 SQLite 检查点和撤销深度保持原样。
+
+`--require-shutdown` 采集并核验 Core 和 OSTFP 的工具端关闭交换。收到匹配的确认时，检查预览、应用、重新打开及撤销。响应 ID 不匹配或被明确拒绝时，检查项目原始字节、撤销深度为零，以及未生成预览或保存编辑。启用 SQLite 检查时，还核验原始检查点及无关项目。保留的记录包含工具收到的请求及准备的响应。编辑实际应用的时点由 DAW 自身的事务日志证明。
+
+离线核验时，可通过以下选项要求匹配记录的采集系统： `--require-capture-platform Windows`, `--require-capture-platform Linux` 或 `--require-capture-platform Darwin`。核验可以在与采集不同的系统上运行。未记录平台字段的早期报告仍可在省略该选项时核验。
+
 为 --artifacts 指定一个新目录，可以将项目输入、宿主观测、工具启动标记和用例输出与 --evidence 报告一起保留。要在不启动宿主或工具的情况下复核，请使用 --artifacts 指向同一目录，并用 --verify-evidence 指向报告。检查器重新验证启动诊断、请求与提案、预览与保存的项目、重新打开的乐曲，以及撤销后的字节一致性。撤销记录数仍来自宿主观测。
 
 要测试使用宿主本地 SQLite 项目存储的 Python 参考适配器，请指定 --adapter-arg=--sqlite 和 --require-sqlite-checkpoint。测试检查撤销后导出的文件与数据库一致，并确认同一数据库中的另一个项目保持原样。将 --require-sqlite-checkpoint 与 --verify-evidence 一起使用，可要求离线验证执行相同检查。
@@ -1307,7 +1325,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval', '--require-identical-copies')
+  '--require-renewed-approval', '--require-identical-copies', '--require-initialize-trace')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1319,7 +1337,13 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 
 要在另一台机器上重新验证，请检出记录的提交并保持工作区干净。生成独立 DAW 的报告时，使用该 DAW 的适配器命令和实际构建名称。仅当适配器提供参考检查点结构时才使用可选的 SQLite 检查。将适配器哈希、DAW 构建和宿主日志与 report.json、exports 一起保留。
 
+使用 `--require-initialize-trace`，测试工具会保留主要编辑用例的初始化请求和响应。回放会核对请求 ID、宿主能力、工具身份、协商操作、设置架构和记录摘要。历史报告可以在无此要求时回放。
+
 传入 `--verify-adapter-executable` 或 `--adapter-script` 在离线复核时比较对应的本地文件及报告中的 SHA-256。检查只读取文件，无需运行。实时用例执行前后都会按字节计算适配器可执行文件和脚本的哈希。若在其他平台使用这些选项，需要原始文件的副本。省略这些选项仍可验证保存的结果，无需比对本地适配器文件。
+
+要让两个参考宿主使用隔离安装，请将 `OSTF_TEST_INSTALLED_NPM` 设为已安装 npm 软件包的目录，并将 `OSTF_TEST_INSTALLED_PYTHON` 设为 wheel 的安装目录。采集和回放时保留这些环境变量。如果请求的安装不存在，参考宿主会报错。
+
+报告记录各参考 SDK 的加载方式。对于已安装的 SDK，还记录包名、版本以及已安装文件清单和内容的 SHA-256。npm 指纹覆盖 `package.json` 和 `dist/`. Python 指纹覆盖 `ostf_sdk/` ，其中排除字节码缓存。使用 `--verify-reference-packages` 并使用采集时的环境，即可在离线验证中比较标识。复查旧报告时可省略该选项。
 
 生成和验证报告时，通过 --source-commit 指定当前检出的完整提交标识。报告包含检查器、参考宿主、启动检查和测试工具的源文件哈希。这些源文件中的 CRLF 会先转换为 LF 再计算哈希。CI 使用检出的提交，并把报告和保留的文件放入 Editing Profile 工件。
 
@@ -1332,6 +1356,8 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 将 --require-renewed-approval 与 --require-explicit-choice 一起使用，可测试授权后所选可执行文件发生变更的情况。旧授权必须返回 approval-required，保留项目且不启动工具。下一次尝试使用针对变更后软件包的授权，并使用相同的已保存引用完成编辑和撤销。
 
 在独立 DAW 中测试时，请使用 DAW 实际的描述符扫描、授权与进程启动流程，验证运行时能力协商，再使用 DAW 自身的预览、保存、重新打开和撤销。将 DAW 构建信息与事务日志随报告保留。命令测试检查报告的选择及导出结果。平台安装程序与发布者身份需要另行验证。
+
+同时指定 --daw-executable 和 --daw-log，可将 DAW 可执行文件和事务日志绑定到启动报告。请指定 DAW 本体的可执行文件，并让适配器在采集结束前将日志写入磁盘。检查器比较用例执行前后的可执行文件，并要求日志非空且在本次测试中生成或变更。离线验证时，对保存下来的文件使用同样两个选项。哈希用于标识所提供的文件。请结合事务日志和导出的结果核查 DAW 的操作。
 
 添加 --require-identical-copies 可比较两个相同的安装包与仅低优先级软件包发生变化的一对安装包。相同软件包应选择优先根目录并完成编辑。内容存在差异的一对应报告 conflict，并保留项目、保存的引用和撤销记录。
 
@@ -1491,13 +1517,29 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 在实际运行命令中添加 `--artifacts artifacts/daw-project-sync-exports`，即可将原始跟踪记录和两个 OSTFP 导出文件保存在新目录中。若要在不启动 DAW 的情况下重新核验，请传入该目录和原始报告。检查器会比对三个文件的 SHA-256，将报告中的记录与 `project-sync.json` 核对，并重复执行 Project Sync 和 OSTFP 检查。
 
+验证器精确比较已保存 Score、Production Session 和 Manifest 中的十进制数值。128.5 和 128.5000 等等值表示均可接受。在这项力度编辑测试中，即使很小的速度变化也属于意外编辑。
+
+跟踪与报告必须使用无歧义的 JSON。存在重复键或解码时数值发生变化即拒绝。观察视图中的音符零位置可以写为 0 或 0.0。布尔值无法通过该比较。
+
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+DAW 也可以用自己的测试运行器输出跟踪和检查点文件，再将该目录交给离线导入器。此路径使用同一测试样例，并在报告中记录 `captureMode: "imported-exports"`。操作人员提供 DAW 构建名称。报告记录已验证的导出文件标识。
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifacts artifacts/daw-project-sync-exports `
+  --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-imported.json `
+  --require-storage-revisions --require-native-wire
+```
+
+要在同一份报告中记录 DAW 可执行文件和事务日志的标识，请添加 `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` 进行记录或导入时使用此选项。离线验证时，用同一选项提供相同的文件来核对其哈希值。请将 DAW 的实际运行记录和宿主端事务日志与导出文件一并保留。
+
 要用 SDK 参考主机测试同一条证据核验流程，请使用 `project-sync-evidence-host.mjs`。原生 VST3 生成编辑提案，两个 SDK 客户端读取授权视图，SQLite 提供保存与重新打开的 OSTFP。请指定按前文构建的原生加载器及编辑配置测试 VST3。
 
 适配器在一个 Node.js 进程中完成编辑和保存。该进程退出后，新进程从 SQLite 检查点读取项目，为音符和音高视图建立新的订阅，并导出重新打开的 OSTFP。参考适配器还会逐字节核对保存时和重新打开后导出的 OSTFP。
+
+运行参考宿主时，将 OSTF_TEST_INSTALLED_NPM 指向隔离安装的 npm 包目录，将 OSTF_TEST_INSTALLED_PYTHON 指向 wheel 的安装目录。Node 适配器及其子进程使用已安装的 JavaScript SDK，验证器使用已安装的 Python SDK。运行报告记录所配置包的指纹，包括 npm 中的 SQLite 存储代码。复查时使用相同安装目录并指定 --verify-reference-packages，即可核对所记录的指纹。
 
 ```powershell
 $NodeHost = (Get-Command node).Source
@@ -1509,9 +1551,21 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 用途 `--adapter-script` 用于由解释器运行适配器的情况。报告分别记录脚本和可执行文件。离线复核时， `--verify-adapter-executable`, `--adapter-script` 和 `--verify-native LOADER MODULE` 将本地文件与登记的哈希进行比对，无需执行这些文件。实际运行在发布报告前也会再次检查同一批文件。省略这些参数时，仍可核验以前保存的报告。
 
-Windows CI 作业 `tools-vst3-project-sync` 使用 `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` 构建编辑配置的 VST3 测试组件，并将报告及三个已核验文件上传为 `windows-project-sync-evidence`。Linux CI 作业 `tools-checkpoint-evidence` 下载这些文件并离线复核。
+Windows 的 tools-vst3-project-sync 作业构建 Editing Profile VST3 测试组件，并将报告、跟踪和 7 个已验证的 OSTFP 文件保存为 windows-project-sync-evidence。Linux 的 tools-checkpoint-evidence 作业启用保存修订验证，对这些记录进行离线复核。
+
+采集与离线验证时指定 --require-history，以要求版本 2 的记录。它在现有导出之外增加 undone.ostfp、denied.ostfp 和 redone.ostfp。Undo 与 Redo 后分别保存并导出。编辑被拒绝后直接导出已有的 Undo 保存点。验证工具检查 Undo 后的原始力度、拒绝后逐字节相同的包，以及 Redo 和重新打开后的编辑力度。
+
+采集与离线验证时指定 --require-stale，以使用含历史校验的版本 3 记录。Undo 后，具有权限的编辑连接使用新提案 ID 提交修订号为 1 的原力度提案。记录 stale-revision，直接导出 stale.ostfp。验证工具要求此阶段没有通知或读取，并逐字节比较 stale.ostfp 与 undone.ostfp。
+
+实时采集和离线复核时使用 --require-reopen-isolation，以启用第 4 版跟踪。宿主以修订号 1 重新打开项目后，使用旧编辑器订阅和新会话的修订号 1，提交一份将已保存力度从 90 改为 80 的新提案。在 retired 阶段记录 stale-subscription。直接从现有保存点导出 retired.ostfp，无需再次保存。验证器要求没有新通知或读取，并逐字节比较 retired.ostfp 和 reopened.ostfp。
+
+实时采集和离线复核时使用 --require-storage-revisions，以启用第 5 版跟踪。在 checkpoints 对象中，以每个 OSTFP 导出文件名为键，记录读取导出所用保存点时取得的 revision 和 sha256。revision 是 1 至 256 个字符的字符串，前后不得有空白。即使字节与过去的保存结果相同，每次成功保存也必须使用新值。首次保存、撤销后保存和重做后保存的修订标识各不相同。stale 和 denied 导出保留撤销后的保存修订。重新打开时保留重做后的保存修订及原始字节，拒绝旧订阅的提案后仍保留重新打开时的保存修订。验证器只判断标识是否相等，宿主可以采用自己的保存修订机制。
 
 CI 采集与复核均通过 `--source-commit` 传入完整的 Git SHA。离线复核除检查导出文件外，还核对报告所记录的提交与验证脚本自身的 SHA-256。复核早期报告时可省略此选项。
+
+传入 `--require-native-wire` 在采集和重放时使用此选项，要求保留原始 VST3 描述符、请求和提案 JSON。检查程序依据描述符协商能力，将请求与测试音符核对，并确认响应与跟踪记录中的已提交编辑一致。请与导出的 OSTFP 一起保留这些文件。离线重放无需启动宿主即可核验证据。
+
+对于有状态的 Tool，请使用 `--vst3-state CLASS_ID FILE` 以在采集时恢复组件状态，并在重放时验证其标识。使用 `--single-note` 用于在 Tool 对所有选中音符应用设置时采集。相邻音符保持未选择，作为对照。
 
 使用与编辑检查程序相同的末尾参数和可选的 `--adapter-arg`。保存时导出 `saved.ostfp`，通过 DAW 重新打开后导出 `reopened.ostfp`。检查程序会核对 Score、绑定的 WAV、Manifest 和 Production Session 的摘要。
 
@@ -1643,4 +1697,12 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 
 运行 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE。Python 参考宿主接受以 effect-chain 为目标的 remove-effect 提案，参数包括 projectId、projectRevision、trackId、instanceId 以及准确的当前顺序 before。连接需要获得预览移除与查看整条效果链的权限。对于被引用的 VST3，测试返回 automation 和 sidechain 依赖，已禁用的侧链也会被检测。对于没有这些引用的 CLAP，返回建议的剩余顺序。两种结果均保持工程不变。预览覆盖一个受支持的 Production 配套文档。
 
-同一测试直接运行保存适配器。适配器在移除 CLAP 插槽及设备声明前再次检查引用。包中保留所有状态资源及绑定，因此可保留共享数据并通过 Undo 原样恢复之前的包。宿主确认和运行中实例的移除是后续工作。
+同一测试覆盖保存适配器和进程内参考客户端。调用 apply_effect_removal 时传入提案字节，调用 undo_effect_removal 时传入已应用的工程修订号。两项操作都需要宿主确认。适配器在准备移除前再次检查引用，并保留所有状态资源及绑定。宿主将实例从活动目录移出，并保留实例供原连接执行 Undo。Undo 重新接入同一实例，并原样恢复归档。
+
+如果宿主启用移除依赖检查，管道会提供 preview-effect-remove，MCP 会提供 ostf_preview_effect_remove。两者均接收提案字符串并返回相同的只读预览。
+
+宿主启用移除写入时，管道提供 apply-effect-remove、undo-effect-remove 和 read-effect-remove-receipt。MCP 提供 ostf_apply_effect_remove、ostf_undo_effect_remove 和 ostf_read_effect_remove_receipt。Apply 接收 proposal 与 requestId，Undo 接收 projectRevision 与 requestId。使用相同的请求 ID 和完全相同的提案文本或 Undo 修订号重试，可以取回首次结果且不会重复执行。只有仍有权限的原连接能获取操作回执。
+
+取消测试使用相同的四个原生测试路径运行 check_saved_effect_mcp_cancellation.py --remove，在 SQLite 的 DELETE 和 WAL 模式下测试移除与 Undo 提交前后的取消。
+
+保存插入的原生测试还会通过 MCP 移除 CLAP，并在仅有 VST3 工厂的独立进程中重新打开该保存点。测试确认 CLAP 状态资源逐字节保留，同时剩余 VST3 恢复保存的增益和单声道 PCM。

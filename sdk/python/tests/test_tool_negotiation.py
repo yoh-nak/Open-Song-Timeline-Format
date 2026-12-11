@@ -20,7 +20,7 @@ from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, 
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
-from ostf_sdk import encode_draft_tool_proposal_request, parse_draft_tool_proposal_request
+from ostf_sdk.tools import encode_draft_tool_proposal_request, parse_draft_tool_proposal_request
 
 
 class ToolNegotiationTest(unittest.TestCase):

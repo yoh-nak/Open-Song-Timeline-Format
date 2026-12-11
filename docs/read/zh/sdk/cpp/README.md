@@ -203,6 +203,26 @@ cmake --build build/ostf-cpp
 ./build/ostf-cpp/inspect_ostfp_read_only PROJECT.ostfp
 ```
 
+<a id="use-the-installed-c-reader"></a>
+### 使用已安装的 C++ 读取器
+
+将已配置的 C++ 构建安装到一个前缀目录。另建 CMake 项目，把 CMAKE_PREFIX_PATH 指向该前缀并链接导入的包读取器目标。链接时需要 zlib，Windows 之外还需要 OpenSSL 3 Crypto。jsoncons 用于构建读取器。
+
+```sh
+cmake --install artifacts/cpp-host --config Release --prefix artifacts/cpp-install
+```
+
+```cmake
+find_package(ostf_cpp CONFIG REQUIRED COMPONENTS package)
+target_link_libraries(my_app PRIVATE ostf::package)
+```
+
+只需 ZIP 检查时，可选 zip 组件及 ostf::zip，无需 zlib 或 OpenSSL。若只安装 ZIP 读取器，请将 OSTF_CPP_BUILD_PACKAGE_READER 和 OSTF_CPP_BUILD_READ_ONLY_EXAMPLE 都设为 OFF。
+
+要用已安装的库运行现有示例，请用 OSTF_CPP_CONSUMER_USE_INSTALLED=ON 和同一个前缀配置 sdk/cpp/tests/cmake_consumer。给 ostf_cpp_consumer 传入 examples/6.0/a-path-into-the-chorus.ostfp、2.0.0、6.0.0 及曲名“A path into the chorus”。
+
+传入 `sdk/rust/tests/fixtures/functional-groups.ostf` 作为同一可执行文件的可选第五个参数。它会验证在 44.1 kHz 下一个 tick 恰好对应 441/10 个采样帧，并确认修改素材字节后无法通过已保存的 SHA-256 校验。
+
 <a id="finite-performance-plans"></a>
 ### 完成性能计划
 

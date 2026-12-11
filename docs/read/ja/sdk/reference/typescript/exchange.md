@@ -71,7 +71,7 @@ advanceEfficientProposalStatus(previous: ReturnType<typeof inspectEfficientPropo
 
 **戻り値** `ReturnType<typeof inspectEfficientProposalStatus>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1375) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5624)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1375) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5771)
 
 ## assembleEfficientBlob
 
@@ -115,7 +115,7 @@ checkEfficientProposalResources(source: Uint8Array, maxMessageBytes: number, max
 
 **戻り値** `Promise<Readonly<{ proposalIdentity: Readonly<ArtifactIdentity>; state: "waiting-resources"; missingBlobs: readonly Readonly<{ sha256: string; byteLength: number; }>[]; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1240) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L363)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1240) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L419)
 
 ## EfficientCheckpointRecord
 
@@ -340,7 +340,7 @@ inspectBoundInventory(source: Uint8Array, maxRecordBytes: number, maxInventoryBy
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; projectId: string; kind: "full-project" | "musical-snapshot"; members: readonly Readonly<...>[]; availability: readonly Readonly<...>[]; bindingEvidence: readonly Readonly<...>[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L186) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L458)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L186) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L514)
 
 ## inspectEfficientBlobChunk
 
@@ -362,7 +362,7 @@ inspectEfficientBlobChunk(source: Uint8Array, maxMessageBytes: number, request: 
 
 **戻り値** `Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L404) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5820)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L404) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5967)
 
 ## inspectEfficientBlobRequest
 
@@ -384,7 +384,7 @@ inspectEfficientBlobRequest(source: Uint8Array, maxMessageBytes: number, maxChun
 
 **戻り値** `Readonly<{ blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L392) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5817)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L392) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5964)
 
 ## inspectEfficientCommitRequest
 
@@ -406,7 +406,7 @@ inspectEfficientCommitRequest(source: Uint8Array, maxMessageBytes: number): Read
 
 **戻り値** `Readonly<{ transactionId: string; proposalSha256: string; idempotencyKey: string; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1419) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5718)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1419) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5865)
 
 ## inspectEfficientCommitResult
 
@@ -428,7 +428,7 @@ inspectEfficientCommitResult(source: Uint8Array, maxMessageBytes: number, reques
 
 **戻り値** `Readonly<{ resultInventorySha256?: string; outcome: "unknown" | "applied" | "not-applied"; diagnostics: readonly Readonly<{ pointer?: string; path?: string; code: string; message: string; }>[]; transactionId: string; ... 4 more ...; inReplyTo: string | undefined; }>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1427) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5725)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1427) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5872)
 
 ## inspectEfficientFragmentRequest
 
@@ -450,7 +450,7 @@ inspectEfficientFragmentRequest(source: Uint8Array, maxMessageBytes: number, max
 
 **戻り値** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; inventory: Readonly<{ sha256: string; byteLength: number; }>; maxBytes: number; includeDeclaredDependencies: boolean; selectors: readonly Readonly<...>[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L548) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5503)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L548) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5650)
 
 ## inspectEfficientFragmentResponse
 
@@ -472,7 +472,7 @@ inspectEfficientFragmentResponse(source: Uint8Array, maxMessageBytes: number, re
 
 **戻り値** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L711) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5525)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L711) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5672)
 
 ## inspectEfficientInventoryRequest
 
@@ -516,7 +516,7 @@ inspectEfficientInventoryResponse(source: Uint8Array, maxMessageBytes: number, m
 
 **戻り値** `Promise<Readonly<{ inReplyTo?: string; messageId: string; original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L196) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5496)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L196) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5643)
 
 ## inspectEfficientProposal
 
@@ -538,7 +538,7 @@ inspectEfficientProposal(source: Uint8Array, maxMessageBytes: number, maxProposa
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L944) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L356)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L944) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L412)
 
 ## inspectEfficientProposalStatus
 
@@ -560,7 +560,7 @@ inspectEfficientProposalStatus(source: Uint8Array, maxMessageBytes: number): Rea
 
 **戻り値** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; sequence: number; state: "rejected" | "waiting-resources" | "ready" | "discarded" | "expired" | "applied"; missingBlobs: readonly Readonly<...>[]; diagnostics: readonly Readonly<...>[];...`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1355) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5621)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1355) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5768)
 
 ## inspectEfficientTransactionRequest
 
@@ -582,7 +582,7 @@ inspectEfficientTransactionRequest(source: Uint8Array, maxMessageBytes: number, 
 
 **戻り値** `Readonly<{ original: ByteSequence; operation: "statusRequest" | "discard"; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; }>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1336) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5608)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1336) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5755)
 
 ## InventoryMemberAvailability
 
@@ -644,7 +644,7 @@ makeEfficientCommitResult(request: ReturnType<typeof inspectEfficientCommitReque
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1451) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5723)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1451) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5870)
 
 ## makeEfficientProposal
 
@@ -666,7 +666,7 @@ makeEfficientProposal(baseSource: Uint8Array, resultSource: Uint8Array, intent: 
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L900) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L348)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L900) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L404)
 
 ## makeEfficientProposalStatus
 
@@ -688,7 +688,7 @@ makeEfficientProposalStatus(snapshot: EfficientTransactionSnapshot, messageId: s
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_transactions.ts#L192) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5584)
+[宣言](../../../../../../sdk/typescript/src/efficient_transactions.ts#L192) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5731)
 
 ## makeFullProjectInventory
 
@@ -703,14 +703,14 @@ makeEfficientProposalStatus(snapshot: EfficientTransactionSnapshot, messageId: s
 固定 5.4 OSTFP のための閉鎖されたプロジェクトの効率的な交換リストを書く。
 
 ~~~typescript
-makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number): Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>
+makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number): Promise<Readonly<{ project: OpenedOstfp<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>
 ~~~
 
 **呼び出し方** `await makeFullProjectInventory(source, limits, maxInventoryBytes, maxRecordBytes)`
 
-**戻り値** `Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>`
+**戻り値** `Promise<Readonly<{ project: OpenedOstfp<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L111) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L450)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L111) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L506)
 
 ## makeMusicalSnapshotInventory
 
@@ -725,12 +725,12 @@ makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBy
 効率的な交換取引のための既に歴史のない 5.4 スナップショットを結びつける。
 
 ~~~typescript
-makeMusicalSnapshotInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number): Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>
+makeMusicalSnapshotInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number): Promise<Readonly<{ project: OpenedOstfp<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>
 ~~~
 
 **呼び出し方** `await makeMusicalSnapshotInventory(source, limits, maxInventoryBytes, maxRecordBytes)`
 
-**戻り値** `Promise<Readonly<{ project: OstfpInspection<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>`
+**戻り値** `Promise<Readonly<{ project: OpenedOstfp<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L120) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../examples/sdk/musical_snapshot.mjs#L7)
 
@@ -776,7 +776,7 @@ reconstructEfficientBlobRecipe(source: Uint8Array, maxRecipeBytes: number, maxOu
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L834) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5864)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L834) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6011)
 
 ## resolveEfficientFragment
 
@@ -798,7 +798,7 @@ resolveEfficientFragment(request: ReturnType<typeof inspectEfficientFragmentRequ
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L597) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5516)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L597) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5663)
 
 ## restoreEfficientBlobChunk
 
@@ -842,7 +842,7 @@ saveEfficientCheckpoint(storage: EfficientCheckpointStorage, namespace: string, 
 
 **戻り値** `Promise<EfficientCheckpointWrite>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5885)
+[宣言](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6032)
 
 ## SqliteEfficientCheckpointStorage
 
@@ -890,4 +890,4 @@ verifyEfficientFragmentValues(source: Uint8Array, maxMessageBytes: number, reque
 
 **戻り値** `Promise<Readonly<{ valueEvidence: readonly Readonly<{ selectorId: string; status: string; }>[]; original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L785) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5529)
+[宣言](../../../../../../sdk/typescript/src/efficient_exchange.ts#L785) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5676)

@@ -4,8 +4,10 @@ import { createReadStream } from "node:fs";
 import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as sdk from "../../../sdk/typescript/dist/index.js";
 import { DraftConnectionError, withFramedTool } from "./draft-stdio.mjs";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const sdk = await import(sdkModule("index.js"));
 
 const [workingFile, caseFile, outputDir] = process.argv.slice(2);
 const selection = JSON.parse(await readFile(caseFile));
@@ -106,7 +108,7 @@ function resolveFramedStartup({ candidate, reference, approval, interpreter, fix
   return [interpreter, result.entryPoint, ...fixtureArgs];
 }
 
-async function initializeFramedTool(exchange) {
+async function initializeFramedTool(exchange, setAcknowledgedShutdown) {
   const { candidate, reference } = selection.framedTool;
   const request = { id: "r1", method: "initialize", params: {
     transportVersion: 1,
@@ -130,6 +132,10 @@ async function initializeFramedTool(exchange) {
   if (!allowsRuntimeDescription(candidate.capabilities, descriptor) || !supportsSavedEdit(descriptor, reference)) {
     throw new DraftConnectionError("runtime capabilities do not match the saved reference");
   }
+  if (Object.hasOwn(live, "shutdownAcknowledgement") && typeof live.shutdownAcknowledgement !== "boolean") {
+    throw new DraftConnectionError("invalid shutdown acknowledgement capability");
+  }
+  setAcknowledgedShutdown(live.shutdownAcknowledgement === true);
   return bytes;
 }
 
@@ -140,7 +146,7 @@ async function framedProposal(exchange, request) {
     Buffer.from(request),
     Buffer.from((settings === undefined ? "" : ',"settings":' + JSON.stringify(settings)) + "}}"),
   ]);
-  const response = await exchange(body, "r2", 30000);
+  const response = await exchange(body, "r2", 30000, { final: true });
   if (response.status === "declined") return Buffer.alloc(0);
   if (response.status !== "proposal" || !Array.isArray(response.result)) {
     throw new DraftConnectionError("invalid proposal response");
@@ -150,7 +156,7 @@ async function framedProposal(exchange, request) {
   return bytes;
 }
 
-async function run(exchange) {
+async function run(exchange, setAcknowledgedShutdown) {
   let declared;
   if (selection.advertisedDescription) {
     const chunks = [];
@@ -163,7 +169,7 @@ async function run(exchange) {
     await writeFile(join(outputDir, "advertised-description.json"), advertised, { flag: "wx" });
     if (!supportsEdit(declared)) return "prelaunch-unavailable";
   }
-  const description = exchange ? await initializeFramedTool(exchange) : call("describe");
+  const description = exchange ? await initializeFramedTool(exchange, setAcknowledgedShutdown) : call("describe");
   if (selection.recordDescription) {
     await writeFile(join(outputDir, "description.json"), description, { flag: "wx" });
   }

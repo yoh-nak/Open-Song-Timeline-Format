@@ -5,6 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promis
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
+import { liteOutcomeFiles, verifyLiteConversionOutcomes } from "./verify_lite_conversion_outcomes.mjs";
 
 const [compilerArgument, pythonArgument, pipZipapp, schemas, ajv] = process.argv.slice(2);
 if (!compilerArgument || !pythonArgument || process.argv.length > 7 || Boolean(schemas) !== Boolean(ajv)) {
@@ -53,6 +54,14 @@ const pip = args => run(python, [...(pipZipapp ? [resolve(pipZipapp)] : ["-m", "
 const typescriptVersion = run(process.execPath, [compiler, "--version"]).replace(/^Version /u, "");
 assert.equal(typescriptVersion, metadata.devDependencies.typescript, "Expected the pinned TypeScript compiler");
 const pythonVersion = run(python, ["--version"]);
+const runtimePlatform = {
+  node: { platform: process.platform, architecture: process.arch },
+  python: JSON.parse(run(python, ["-I", "-c", [
+    "import json, platform, struct, sys, sysconfig",
+    "architecture = sysconfig.get_platform() if sys.platform == 'win32' else platform.machine()",
+    "print(json.dumps({'platform': sys.platform, 'architecture': architecture, 'pointerBits': struct.calcsize('P') * 8}))",
+  ].join("\n")])),
+};
 const setuptoolsVersion = run(python, ["-I", "-c",
   "import importlib.metadata as m, sys, tomllib; from pathlib import Path; v=m.version('setuptools'); assert tomllib.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))['build-system']['requires'] == ['setuptools=='+v]; print(v)",
   pythonProject]);
@@ -99,13 +108,29 @@ console.log(run(process.execPath, [compiler, "-p", join(typescript, "tsconfig.js
   || `TypeScript ${typescriptVersion}: build passed`);
 const [archive] = JSON.parse(npm(["pack", staging, "--pack-destination", work, "--ignore-scripts", "--json"]));
 const tarball = join(work, archive.filename);
-npm(["install", "--prefix", npmTarget, "--offline", "--ignore-scripts", "--no-save", "--no-audit", "--no-fund", tarball]);
+const npmLock = JSON.parse(await readFile(join(typescript, "package-lock.json"), "utf8"));
+const runtimeArchiveDirectory = join(work, "npm-runtime-dependencies");
+await mkdir(runtimeArchiveDirectory);
+const runtimeArchives = [];
+for (const [path, entry] of Object.entries(npmLock.packages)) {
+  if (!path.startsWith("node_modules/") || entry.dev) continue;
+  const dependency = join(typescript, path);
+  const dependencyMetadata = JSON.parse(await readFile(join(dependency, "package.json"), "utf8"));
+  assert.equal(dependencyMetadata.version, entry.version, "Install npm dependencies from the SDK lockfile first");
+  const [packed] = JSON.parse(npm(["pack", dependency, "--pack-destination", runtimeArchiveDirectory,
+    "--ignore-scripts", "--json"]));
+  runtimeArchives.push(join(runtimeArchiveDirectory, packed.filename));
+}
+npm(["install", "--prefix", npmTarget, "--offline", "--ignore-scripts", "--no-save", "--no-audit", "--no-fund",
+  tarball, ...runtimeArchives]);
 pip(["wheel", "--no-build-isolation", "--no-deps", "--no-index", "--wheel-dir", work, pythonSource]);
 const [wheelFile] = (await readdir(work)).filter(path => path.endsWith(".whl"));
 assert.ok(wheelFile, "Python build did not emit a wheel");
 const wheel = join(work, wheelFile);
 pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
+console.log(run(process.execPath, [join(root, "tools", "check_installed_sdk_api_groups.mjs"),
+  compiler, python, npmTarget, pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_lite_note_window.mjs"), join(installed, "dist", "index.js")]));
 console.log(run(python, ["-I", join(root, "tools", "check_lite_note_window.py"), pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_core_note_window.mjs"), join(installed, "dist", "index.js")]));
@@ -125,6 +150,27 @@ const installedHardClip = {
 console.log(installedHardClip.javascript);
 console.log(installedHardClip.python);
 const clipExamples = join(root, "examples", "sdk");
+for (const file of ["render-inline-fir.mjs", "serial-inline-fir.ostfp"]) {
+  await cp(join(clipExamples, file), join(npmTarget, file));
+}
+const firOutputs = [
+  run(process.execPath, [join(npmTarget, "render-inline-fir.mjs")]),
+  run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_path(sys.argv.pop(1))",
+    pythonTarget, join(clipExamples, "render-inline-fir.py")]),
+];
+for (const output of firOutputs) assert.deepEqual(JSON.parse(output), [0.5, 0.25, -0.125]);
+console.log("PASS installed Rendering imports reproduce the FIR impulse response");
+const musicXmlExamples = join(clipExamples, "musicxml-playback");
+const tempoTypeExample = join(npmTarget, "tempo-conversion.types.mts");
+await cp(join(musicXmlExamples, "tempo-conversion.types.mts"), tempoTypeExample);
+run(process.execPath, [compiler, "--strict", "--exactOptionalPropertyTypes", "--noEmit", "--module", "NodeNext",
+  "--target", "ES2022", tempoTypeExample]);
+const tempoCaseLogName = "musicxml-tempo-conversion-cases.json";
+const tempoCases = join(work, tempoCaseLogName);
+const repeatCaseLogName = "musicxml-repeat-conversion-cases.json";
+const repeatCases = join(work, repeatCaseLogName);
+console.log(run(process.execPath, [join(root, "tools", "check_installed_musicxml.mjs"),
+  installed, python, pythonTarget, work]));
 const liteProjectionDir = join(npmTarget, "lite-projection");
 await cp(join(clipExamples, "lite-projection"), liteProjectionDir, { recursive: true });
 run(process.execPath, [compiler, "--strict", "--noEmit", "--module", "NodeNext", "--target", "ES2022",
@@ -141,6 +187,19 @@ assert.equal(refusedProjection.policy, "allow-loss");
 assert.deepEqual(refusedProjection.losses.map(row => row.pointer), ["/song/languages"]);
 assert.ok(!Object.hasOwn(refusedProjection, "output"));
 assert.equal(refusedProjection.source.sha256, createHash("sha256").update(await readFile(join(liteProjectionDir, "rehearsal.ostf"))).digest("hex"));
+const liteOutcomeLogs = {
+  javascript: run(process.execPath, [join(liteProjectionDir, "result.mjs")]),
+  python: run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
+    pythonTarget, join(liteProjectionDir, "result.py")]),
+};
+verifyLiteConversionOutcomes(JSON.parse(liteOutcomeLogs.javascript), JSON.parse(liteOutcomeLogs.python),
+  await readFile(join(liteProjectionDir, "rehearsal.ostf")), await readFile(join(liteProjectionDir, "rehearsal.ostfp")));
+const installedLiteOutcomeLogs = {};
+for (const [language, filename] of Object.entries(liteOutcomeFiles)) {
+  const path = join(work, filename);
+  await writeFile(path, liteOutcomeLogs[language] + "\n");
+  installedLiteOutcomeLogs[language] = { filename, ...await identify(path) };
+}
 const wrapperExamples = [
   JSON.parse(run(process.execPath, [join(liteProjectionDir, "project.mjs")])),
   JSON.parse(run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[2])",
@@ -211,23 +270,57 @@ console.log(run(python, ["-I", join(root, "tools", "check_production_wave_bindin
   join(installed, "dist", "index.js"), pythonTarget]));
 const exchangePeers = run(python, ["-I", join(root, "tools", "check_exchange_peer_transfer.py"), process.execPath, npmTarget, pythonTarget]);
 console.log(exchangePeers);
-const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));
-const pythonProfile = run(python, ["-I", "-c", [
-  "import base64,sys,tomllib", "from pathlib import Path", "from importlib import metadata",
+const { describeCapabilities, checkImplementationOffer } = await import(pathToFileURL(join(installed, "dist", "index.js")));
+const installedNpm = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
+assert.equal(installedNpm.name, metadata.name, "Installed npm package name");
+assert.equal(installedNpm.version, metadata.version, "Installed npm package version");
+const installedPython = JSON.parse(run(python, ["-I", "-c", [
+  "import base64,json,sys,tomllib", "from pathlib import Path", "from importlib import metadata",
   "sys.path.insert(0,sys.argv[1])",
-  "from ostf_sdk import __version__, SDK_VERSION, describe_capabilities",
+  "import ostf_sdk",
+  "from ostf_sdk import __version__, SDK_VERSION, check_implementation_offer, describe_capabilities",
   "project = tomllib.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
-  "assert metadata.version(project['project']['name']) == __version__ == project['project']['version']",
+  "distribution = metadata.distribution(project['project']['name'])",
+  "target = Path(sys.argv[1]).resolve()",
+  "assert Path(ostf_sdk.__file__).resolve().is_relative_to(target)",
+  "assert Path(distribution.locate_file('')).resolve() == target",
+  "assert distribution.version == __version__ == project['project']['version']",
   "assert SDK_VERSION == project['tool']['ostf-development']['sdk-semantic-version'] == sys.argv[3]",
-  "print(base64.b64encode(describe_capabilities()).decode('ascii'))",
-].join("\n"), pythonTarget, pythonProject, metadata.version]);
+  "profile = describe_capabilities()",
+  "requirement = {'module': 'notation', 'action': 'convert', 'family': 'MusicXML', 'version': '4.0', 'featureIds': ['org.ostf.sdk.musicxml-opening-tempo.v1']}",
+  "checked = check_implementation_offer(profile, len(profile), 'musicxml-opening-tempo', {'requirements': [requirement], 'limits': {'maxProjectBytes': 8388608}})",
+  "assert checked['status'] == 'unknown' and any(f['code'] == 'bounded-claim-scope' for f in checked['findings'])",
+  "oversized = check_implementation_offer(profile, len(profile), 'musicxml-opening-tempo', {'requirements': [requirement], 'limits': {'maxProjectBytes': 8388609}})",
+  "assert oversized['status'] == 'unsupported' and any(f['code'] == 'limit-not-met' for f in oversized['findings'])",
+  "print(json.dumps({'name': distribution.metadata['Name'], 'version': distribution.version,",
+  "                  'profile': base64.b64encode(profile).decode('ascii')}))",
+].join("\n"), pythonTarget, pythonProject, metadata.version]));
 const implementationProfiles = {};
 const installedDeclarations = [];
-for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python", Buffer.from(pythonProfile, "base64")]]) {
+for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python", Buffer.from(installedPython.profile, "base64")]]) {
   const profile = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   assert.equal(profile.implementation.id, "org.ostf.sdk." + binding);
   assert.equal(profile.implementation.version, metadata.version);
   assert.ok(profile.claims.some(claim => claim.id === "wave-pcm-comparison"), "Missing signed 16/24-bit WAVE comparison declaration");
+  const tempoOfferId = "musicxml-opening-tempo";
+  const tempoFeature = "org.ostf.sdk.musicxml-opening-tempo.v1";
+  const tempo = profile.claims.find(claim => claim.id === tempoOfferId);
+  assert.equal(tempo.module, "notation");
+  assert.equal(tempo.scope, "bounded");
+  assert.deepEqual(tempo.actions, ["convert"]);
+  assert.deepEqual(tempo.families, [{ family: "MusicXML", versions: ["4.0"] }, { family: "OSTF", versions: ["6.0.0"] }]);
+  assert.deepEqual(tempo.featureIds, [tempoFeature]);
+  assert.deepEqual(tempo.limits, { maxProjectBytes: 8388608 });
+  assert.match(tempo.limitations[0], /Uncompressed UTF-8 score-partwise MusicXML up to 1048576 bytes/u);
+  assert.deepEqual(profile.offers.find(offer => offer.id === tempoOfferId).claimIds, [tempoOfferId]);
+  const requirements = [{ module: "notation", action: "convert", family: "MusicXML", version: "4.0", featureIds: [tempoFeature] }];
+  const checked = checkImplementationOffer(bytes, bytes.length, tempoOfferId, { requirements });
+  assert.equal(checked.status, "unknown");
+  assert.ok(checked.findings.some(finding => finding.code === "bounded-claim-scope"));
+  const oversized = checkImplementationOffer(bytes, bytes.length, tempoOfferId,
+    { requirements, limits: { maxProjectBytes: 8388609 } });
+  assert.equal(oversized.status, "unsupported");
+  assert.ok(oversized.findings.some(finding => finding.code === "limit-not-met"));
   for (const [id, family, version] of [
     ["core-song-metadata-to-lite", "OSTF", "5.4.0"],
     ["project-song-metadata-to-lite", "OSTFP", "1.4.0"],
@@ -246,6 +339,7 @@ for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python
   implementationProfiles[binding] = { filename, ...await identify(path) };
 }
 assert.deepEqual(installedDeclarations[0], installedDeclarations[1], "Installed SDK offers disagree on scope");
+console.log("PASS installed MusicXML opening tempo offer and bounded matching in both SDKs");
 const nativeInputs = Object.entries({
   probe: env.OSTF_VST3_PROBE, fixture: env.OSTF_VST3_FIXTURE,
 }).filter(([, path]) => path);
@@ -280,32 +374,54 @@ const sessionCheckpointLog = run(process.execPath, [
 ]);
 const sessionCheckpoint = JSON.parse(sessionCheckpointLog);
 assert.equal(sessionCheckpoint.reorderedLifecycleDelivery, "passed");
+assert.deepEqual(sessionCheckpoint.sqliteInterruptedWriters, {
+  typescriptToPython: "passed", pythonToTypeScript: "passed",
+}, "Installed SQLite checkpoint recovery after writer exit");
 const sessionCheckpointLogName = "installed-session-checkpoint.json";
 await writeFile(join(work, sessionCheckpointLogName), sessionCheckpointLog + "\n");
 console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
+const syncExample = join(root, "examples", "sdk", "tools-editing");
+const jsSync = run(process.execPath, [join(syncExample, "project-sync.mjs")]);
+const pythonSync = run(python, ["-B", join(syncExample, "project_sync.py")]);
+assert.deepEqual(JSON.parse(jsSync), JSON.parse(pythonSync), "Installed Project Sync edit and Undo outcomes");
+console.log("PASS installed Project Sync rejects invalid scope changes and preserves the active grant");
 run(process.execPath, ["--test", join(typescript, "tests", "music-generation.test.mjs")]);
 run(python, ["-I", join(pythonSource, "tests", "test_music_generation.py")]);
 const phraseSequenceFiles = [
   "phrase-two-bars.ostf", "phrase-two-bars-waltz.ostf", "phrase-two-bars-six-eight.ostf",
-  "phrase-routing.ostfp", "phrase-routing-waltz.ostfp", "offline-phrase.mjs", "offline-phrase.py",
+  "phrase-clips.ostf", "phrase-routing.ostfp", "phrase-routing-waltz.ostfp", "offline-phrase.mjs", "offline-phrase.py",
   "composition-four-bars.ostf", "composition-four-bars-six-eight.ostf", "composition-with-intro.ostf",
   "composition-mixed-meter.ostf",
   "offline-phrase-sequence.mjs", "offline-phrase-sequence.py",
   "compose-offline.mjs", "compose-offline.py", "test_offline_phrase_sequence.py",
 ];
 for (const file of phraseSequenceFiles) await cp(join(root, "examples", "sdk", file), join(npmTarget, file));
+const phraseImports = [
+  run(process.execPath, [join(npmTarget, "offline-phrase.mjs"), "--waltz"]),
+  run(python, ["-I", "-c", "import runpy,sys; sys.path.insert(0,sys.argv[1]); sys.argv=sys.argv[2:]; runpy.run_path(sys.argv[0])",
+    pythonTarget, join(npmTarget, "offline-phrase.py"), "--waltz"]),
+];
+for (const output of phraseImports) {
+  assert.deepEqual(output.split(/\r?\n/u), ["lead 1440 3", "bass 1440 2", "drums 1440 9"]);
+}
+console.log("PASS installed Generation imports create and materialize the same three-part phrase");
 env.OSTF_TEST_NODE = process.execPath;
+console.log(run(python, ["-B", join(root, "examples", "sdk", "tools-editing", "check_opaque_plugin_state.py")]));
 run(python, ["-I", join(npmTarget, "test_offline_phrase_sequence.py")]);
 console.log("PASS offline Harmony and Phrase composition using both installed SDKs");
 const installedTests = ["Production send IDs identify a send across the entire mixer",
+  "candidate MIDI Take Group diagnostics preserve the Score and enforce the work budget",
   "strict Lite collapse reports actual output and bounded source-only refusals",
   "openProject reads both editions and retains the exact Score or archive",
   "packageScore creates a fresh project around the exact standalone Score",
+  "candidate Score metadata edits retain exact opaque Manifest decimals",
+  "OSTFP host inventory and supplied assets tolerate exact opaque Manifest decimals",
   "Implementation Profile evidence preserves the exact report and distinguishes record types",
   "strict OSTFP collapse identifies the archive and reports separate document findings",
+  "installed Lite conversion and package validation enforce edition and precision boundaries",
   "allow-loss projection records each explicitly omitted field and preserves original bytes",
   "Lite reports use the selected file locations at invocation",
   "practice chart preserves the first note timing and empty lyric phrase",
@@ -318,6 +434,7 @@ const installedTests = ["Production send IDs identify a send across the entire m
   "musical projections preserve shared bytes and omit only identified history",
   "candidate Source and Performance Tick durations use their own clocks and exact decimal limits",
   "candidate Source Frame duration uses the bound production audio clock",
+  "Core source frames use original decimal tempo and round ties to even",
   "authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit",
   "Expression lane samples retain the declared source clock and bound vocabulary",
   "Expression velocity reports compute proposals and preserve unresolved conflicts",
@@ -340,11 +457,16 @@ const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(
 for (const name of installedTests) assert.ok(installedLog.includes(name), "Missing installed SDK test: " + name);
 run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "MixerRoutingTests.test_send_ids_identify_a_send_across_the_entire_mixer",
+  "ByteContractTests.test_ostfp_inspection_accepts_published_constructor_arguments",
   "ByteContractTests.test_open_project_selects_the_edition_and_preserves_original_bytes",
+  "ByteContractTests.test_candidate_midi_take_selection",
   "ByteContractTests.test_package_score_creates_a_fresh_project_with_exact_score_bytes",
+  "CandidateMetadataPrecisionTests.test_candidate_score_metadata_edits_retain_exact_opaque_manifest_decimals",
+  "HostInventoryPrecisionTests.test_host_inventory_and_supplied_assets_tolerate_exact_opaque_manifest_decimals",
   "ByteContractTests.test_describe_sdk_capabilities", "ByteContractTests.test_selects_only_one_coherent_offer",
   "ByteContractTests.test_candidate_decimal_clocks",
   "ByteContractTests.test_candidate_source_frame_clock",
+  "ByteContractTests.test_core_source_frames_keep_decimal_tempo_and_round_ties_to_even",
   "ByteContractTests.test_author_efficient_proposal",
   "ByteContractTests.test_expression_source_lane",
   "ByteContractTests.test_interpret_expression_velocity",
@@ -370,11 +492,15 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "LiteConversionTests.test_practice_chart_cli_round_trip",
   "LiteFilenameTests.test_filenames_preserve_identity_and_content_selects_format",
   "LiteCollapseReportTests.test_strict_report_and_bounded_refusals",
-  "LiteWrapperAndProjectionTests.test_wrapper_reports_archive_identity_and_separate_document_findings"]);
-console.log("PASS strict Core and OSTFP Lite refusal reports against isolated npm and wheel");
+  "LiteWrapperAndProjectionTests.test_wrapper_reports_archive_identity_and_separate_document_findings",
+  "LiteWrapperAndProjectionTests.test_conversion_and_validation_edition_and_precision_boundaries"]);
+console.log("PASS Lite conversion reports and edition and precision boundaries against isolated npm and wheel");
 console.log("PASS capability snapshots and coherent offer selection against isolated npm and wheel");
-console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-negotiation.test.mjs")]));
-run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
+for (const feature of ["negotiation", "parameter-catalog", "global-batch"]) {
+  console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-" + feature + ".test.mjs")]));
+  run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"),
+    "-p", "test_tool_" + feature.replaceAll("-", "_") + ".py"]);
+}
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
 env.OSTF_TEST_PYTHON = python;
 const audioModelLog = run(process.execPath, ["--test",
@@ -490,6 +616,13 @@ if (validatedSchemas) {
     assert.ok(check, `Missing public schema: ${name}`);
     assert.ok(check(JSON.parse(Buffer.from(bytes))), `${label}: ${validator.errorsText(check.errors)}`);
   };
+  const musicXmlOutcomes = JSON.parse(await readFile(tempoCases, "utf8"));
+  const savedTempo = musicXmlOutcomes.find(row => row.case === "reuse-saved-playback-tempo");
+  assert.ok(savedTempo, "Missing MusicXML case with a saved opening tempo");
+  validate("core", Buffer.from(savedTempo.baseBytes, "base64"), savedTempo.case + " input");
+  for (const { case: label, candidateBytes } of musicXmlOutcomes) {
+    if (candidateBytes !== null) validate("core", Buffer.from(candidateBytes, "base64"), label + " output");
+  }
   for (const [packagePath, scorePath] of [
     [join(acceptance, expected.candidate.filename), join(acceptance, expected.standaloneScore.filename)],
     [editedPackage, editedScore],
@@ -558,8 +691,13 @@ async function identifySchemaFiles(directory) {
 const verification = {
   distributionReportVersion: 2,
   sdkVersion: metadata.version,
+  installedPackages: {
+    typescript: { name: installedNpm.name, version: installedNpm.version },
+    python: { name: installedPython.name, version: installedPython.version },
+  },
   implementationProfiles,
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
+  runtimePlatform,
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
   standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples, packagedPcmDepthExamples, refusedProjection,
@@ -568,6 +706,9 @@ const verification = {
   nativeToolInputs,
   installedToolsEditingTests: "passed",
   installedStrictLiteReports: "passed",
+  installedLiteOutcomeLogs,
+  installedMusicXmlTempoCases: { filename: tempoCaseLogName, ...await identify(tempoCases) },
+  installedMusicXmlRepeatCases: { filename: repeatCaseLogName, ...await identify(repeatCases) },
   installedCandidateRenderCliChecks: "passed",
   installedAudioModelLog: { filename: audioModelLogName, ...await identify(audioModelLogPath) },
   installedGenerationHistoryExample: historyExample,

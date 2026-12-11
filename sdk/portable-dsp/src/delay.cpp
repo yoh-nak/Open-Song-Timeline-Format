@@ -39,12 +39,7 @@ bool Delay::process(float* interleaved, std::size_t frames) noexcept {
 }
 
 bool Delay::process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels) noexcept {
-    const detail::PlanarBlock block{channel_buffers, channel_buffers, channels};
-    if (history_.empty() || frames > max_block_frames_ || channels != channels_ || !block.has_buffers(frames)) {
-        return false;
-    }
-    process_block(block, frames);
-    return true;
+    return process_planar(channel_buffers, channel_buffers, frames, channels);
 }
 
 bool Delay::process_planar(const float* const* inputs, float* const* outputs,

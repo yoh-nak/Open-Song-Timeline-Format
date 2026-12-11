@@ -345,6 +345,14 @@ python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --c
 
 The checker verifies the freeze revision, bound WAV, Score and original members, expected mixer edit, and both send signals and the master across all frames. Independently rounded signals may differ by up to two PCM16 units. It writes SHA-256 identities of the checked files only after every check passes. The adapter is responsible for recording these files from real host operations. The checker tests file consistency and cannot establish capture provenance from the files alone. Its automated tests use synthetic files.
 
+To replay the verification, supply the saved report and the same channel and profile options. The checker repeats the audio and project checks and compares each checked file with its recorded SHA-256. It also checks the recorded adapter request when present.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --channel source --track-kind audio --verify-evidence audio-verification.json
+```
+
+To associate the captures with a DAW build, pass `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` when writing the report and again on replay. The checker records and compares the SHA-256 of both supplied files. Use `--source-commit COMMIT` with a full Git SHA to record the source revision and require that revision and the same checker on replay. The operator supplies the relationship between the DAW, transaction log and captures.
+
 ### Capture device edits while frozen
 
 Add `--device-edit DEVICE_ID` to extend either track profile. Configure the selected device as the last insert, a polarity inversion effect with no latency. Start with the device disabled and bypass off. Give it one boolean `deviceControl.enabled` step point set to `false` at tick zero. In this profile the MIDI chain starts with its active instrument and the audio chain contains just the polarity insert.

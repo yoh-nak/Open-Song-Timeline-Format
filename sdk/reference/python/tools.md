@@ -517,7 +517,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **戻り値 / Returns** `bytes`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L224)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L221)
 
 ## encode_draft_tool_proposal_request
 
@@ -597,7 +597,7 @@ parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
 
 **戻り値 / Returns** `DraftGlobalMixInventory`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_mcp.py#L276)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_mcp.py#L278)
 
 ## parse_draft_note_splits
 
@@ -617,7 +617,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **戻り値 / Returns** `tuple[dict, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L89)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L86)
 
 ## parse_draft_scale_additions
 
@@ -677,7 +677,7 @@ parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_mixer.py#L171)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-tool-operations-and-plug-in-parameters) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_mixer.py#L171)
 
 ## parse_draft_tool_proposal_request
 
@@ -717,7 +717,7 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 **戻り値 / Returns** `tuple[DraftVelocityChange, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L79)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_project_sync.py#L292)
 
 ## plan_draft_velocity_clip_edits
 
@@ -757,7 +757,7 @@ preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: Tool
 
 **戻り値 / Returns** `DraftGlobalMixBatchPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L546)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1305)
 
 ## ProjectSyncClient
 
@@ -856,7 +856,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **戻り値 / Returns** `DraftScaleContext`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L223)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L220)
 
 ## resolve_draft_core_comp_output_notes
 
@@ -1016,7 +1016,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **戻り値 / Returns** `DraftGlobalMixParameterSelection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_global_batch.py#L18)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_global_batch.py#L19)
 
 ## stage_draft_note_splits
 
@@ -1193,7 +1193,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **戻り値 / Returns** `DraftCoreNoteSplitOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L95)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L92)
 
 ## write_draft_core_note_velocities
 
@@ -1217,7 +1217,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **戻り値 / Returns** `DraftCoreVelocityOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L84)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L81)
 
 ## write_draft_core_scale_additions
 
@@ -1237,7 +1237,7 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 **戻り値 / Returns** `DraftCoreScaleOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L74)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L71)
 
 ## write_draft_core_velocity_batch
 

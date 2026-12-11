@@ -40,6 +40,8 @@ find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
 
 C ABIの共有ライブラリが必須の場合は `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)` を使います。既存の `find_package(PortableDSP CONFIG REQUIRED)` でも、インストール済みのターゲットを読み込めます。
 
+独自のディレクトリ構成でインストールした場合は、`PortableDSPConfig.cmake` のあるディレクトリを `PortableDSP_DIR` に指定します。`tests/cmake-package` の検査では、移設先のルートを `EXPECTED_INSTALL_PREFIX` に指定すると、ヘッダーとライブラリがその配下から読み込まれることを確認できます。
+
 <a id="call-fixed-gain-through-the-c-abi-preview"></a>
 ## C ABIプレビューで固定ゲインを呼び出す
 
@@ -58,6 +60,10 @@ C ABIをインストールすると、pkg-config用の `portable-dsp-c` も入�
 
 処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はネイティブインターフェースを表し、SDKの版とは別です。
 
+旧版ABI 1でリンクしたC実行ファイル、リンクに使った共有ライブラリ、入れ替え先の共有ライブラリを `check_abi_replacement.py` に渡します。Linuxでは `$ORIGIN`、macOSでは `@loader_path` をリンク時に指定すると、実行ファイルと同じフォルダを検索します。隔離した場所で共有ライブラリがないと起動できないことを確かめ、同じ実行ファイルで旧版と現行版の出力を比較し、SHA-256を記録します。配布CIではGainSmoother追加前のCサンプルを使います。
+
+Windowsでファイル名が異なるMSVC版とMinGW版のDLLを比較するときは、`--stage-replacement-as-imported` を指定します。検証用の一時フォルダーに限り、交換するDLLを元のインポート名でコピーし、両方のファイル名を記録します。
+
 Appleプラットフォームでは、CMakeが構成時に `c_api.h` の公開宣言から共有ライブラリの公開シンボルを生成します。
 
 ```c
@@ -72,6 +78,12 @@ int32_t portable_dsp_c_process_gain(float* samples, size_t sample_count, float l
 PORTABLE_DSP_C_OK は0です。PORTABLE_DSP_C_INVALID_ARGUMENT は1で、入力バッファーを変更しません。件数が0以外でポインターがnullの場合や、ゲインが有限値でない場合が該当します。ゲインが有限で件数が0なら、nullポインターを渡せます。サンプルは有限値を使い、結果も有限になるゲインを指定してください。呼び出し中のメモリー確保、クリッピング、ファイル入出力はありません。
 
 このライブラリはプレビューです。対象のアーキテクチャー向けにヘッダーとライブラリを同じ版でビルドし、検証してください。共有ライブラリの関数はCの呼び出し規約と環境の size_t を使って呼び出します。既定のビルドでもC++ターゲットを利用できます。
+
+ホストはCハンドルと書き込み先バッファーを分けて、別々のスレッドで処理できます。同じハンドルをリセット、設定変更、破棄するときは、処理を終えてから行ってください。インストール済みライブラリのディレイ試験では、3つのスレッドでインターリーブとチャンネル別バッファーを交互に渡し、それぞれの出力を照合します。
+
+WindowsでDLLをまたぐ処理を確認するには、DLLとCサンプルをMSVCの動的デバッグCRTでDebugビルドします。DLLをインストールし、Cサンプルの構成に `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` を追加して、`ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure` を実行します。DLLがディレイを準備・破棄する際の確保と解放を観測できることを確かめたうえで、ディレイ、ゲインランプ、チャンネル別FIR、オートメーション付きサイドチェーン、先読みリミッターの処理と末尾の取り出しを調べます。測定対象はテストスレッドのCRTヒープ呼び出しです。実機のコールバック時間とReleaseのランタイムは別途測定します。
+
+インストール済みのReleaseライブラリで処理時間を測るには、Cサンプルを `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` で構成し、`ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V` を実行します。48 kHzのチャンネル別ステレオバッファーを、FIR、モノラルの検出信号を使うオートメーション付きサイドチェーンコンプレッサー、先読みリミッターに通します。64、256、1024フレームごとに128ブロックのウォームアップ後、20,000ブロックの中央値、p95、p99、最大値とブロック周期を超えた回数を記録します。測定には呼び出し側スレッドの実行待ちが含まれます。初期化、バッファーへの入力、音声機器との入出力は計測対象外です。
 
 共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。
 
@@ -149,7 +161,9 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 ctypesモジュールのあるディレクトリから実行し、`library_path` にインストール済み共有ライブラリを指定します。ラッパーとネイティブ処理は音声を変更する前にサイズとイベントを検査します。同じハンドルの呼び出しは直列化し、Pythonのラッパーはリアルタイム音声コールバックの外で使います。
 
-Pythonでチャンネル別の音声を扱うときは `gain.supports_planar` を確認し、`gain.process_planar(inputs, outputs, events=events)` を使います。チャンネルごとに、同じフレーム数の書き込み可能で連続したネイティブFloat32バッファーを渡します。`outputs` を省くと入力へ書き戻します。Pythonはバッファーを借用し、Cの処理側が重複を検査します。インターリーブとチャンネル別の処理で、同じハンドルとランプ状態を共有できます。 [チャンネル別の試験](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+Pythonでチャンネル別の音声を扱うときは `gain.supports_planar` を確認し、`gain.process_planar(inputs, outputs, events=events)` を使います。チャンネルごとに、同じフレーム数の連続したネイティブFloat32バッファーを渡します。`outputs` を省くと入力へ書き戻します。Pythonは書き込み可能なバッファーを借用し、Cの処理側が重複を検査します。インターリーブとチャンネル別の処理で、同じハンドルとランプ状態を共有できます。 [チャンネル別の試験](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
+Pythonのチャンネル別処理では、書き込み可能な出力バッファーを渡すと、読み取り専用のネイティブFloat32を入力に使えます。各入力のフレーム数が準備時の上限内であることを確かめてから、読み取り専用の入力をコピーします。書き込み可能なバッファーは借用し、入力へ書き戻す場合は書き込み可能な入力が必要です。このコピーはPython側で行われます。
 
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Cで音声ブロックをまたいで固定ディレイをかける
@@ -631,7 +645,7 @@ FixedDelay.process はブロックをその場で書き換え、None を返し�
 
 ##### Pythonでディレイをチャンネル別に処理する
 
-読み込んだライブラリの対応は `delay.supports_planar` で確認します。`delay.process_planar(inputs, outputs=None)` には、同じフレーム数の、書き込み可能で連続したネイティブFloat32バッファをチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。戻り値は `None` です。`process` と同じ履歴を使い、不正なバッファの割り当てでは `ValueError` が発生します。旧ABI 1では `process` のインターリーブ処理を使えます。
+読み込んだライブラリの対応は `delay.supports_planar` で確認します。`delay.process_planar(inputs, outputs=None)` には、同じフレーム数の、連続したネイティブFloat32バッファをチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。戻り値は `None` です。`process` と同じ履歴を使い、不正なバッファの割り当てでは `ValueError` が発生します。旧ABI 1では `process` のインターリーブ処理を使えます。
 
 ```python
 from array import array
@@ -698,7 +712,7 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 #### Pythonで左右別のバッファをフィルターに通す
 
-独立サンプルの `OnePoleLowPass`、`Biquad`、`Fir` では `supports_planar` と `process_planar(inputs, outputs=None)` が使えます。書き込み可能で連続したネイティブFloat32バッファを同じフレーム数でチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。`process` と切り替えてもチャンネルごとの履歴が続きます。
+独立サンプルの `OnePoleLowPass`、`Biquad`、`Fir` では `supports_planar` と `process_planar(inputs, outputs=None)` が使えます。連続したネイティブFloat32バッファを同じフレーム数でチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。`process` と切り替えてもチャンネルごとの履歴が続きます。
 
 ```python
 from array import array
@@ -746,7 +760,7 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 ##### Pythonで左右別のバッファをコンプレッサーに通す
 
-読み込んだライブラリの対応は `compressor.supports_planar` で確認します。`compressor.process_planar(inputs, outputs=None)` には、同じフレーム数の、書き込み可能で連続したネイティブFloat32バッファをチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。`process` へ切り替えても、左右共通の検出器とリリース状態を引き継ぎます。
+読み込んだライブラリの対応は `compressor.supports_planar` で確認します。`compressor.process_planar(inputs, outputs=None)` には、同じフレーム数の、連続したネイティブFloat32バッファをチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。`process` へ切り替えても、左右共通の検出器とリリース状態を引き継ぎます。
 
 ```python
 from array import array
@@ -825,7 +839,7 @@ Cの実行例のディレクトリで `python portable_dsp_sample_peak_limiter.p
 
 ##### Pythonの先読みリミッターを左右別に処理して末尾を取り出す
 
-Pythonの両リミッタークラスで `supports_planar` と `process_planar(inputs, outputs=None)` が使えます。チャンネルごとに、同じフレーム数の、書き込み可能で連続したネイティブFloat32バッファを渡します。`outputs` を省略すると入力をその場で更新します。出力形式を切り替えても、同じ遅延とリリース状態を引き継ぎます。
+Pythonの両リミッタークラスで `supports_planar` と `process_planar(inputs, outputs=None)` が使えます。チャンネルごとに、同じフレーム数の、連続したネイティブFloat32バッファを渡します。`outputs` を省略すると入力をその場で更新します。出力形式を切り替えても、同じ遅延とリリース状態を引き継ぎます。
 
 ```python
 from array import array
@@ -881,6 +895,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 モノラルまたはステレオのPCM16・3バイトPCM24を読み込みます。ローパスのカットオフ周波数はサンプルレートの4分の1です。`--ceiling-db` またはPythonのキーワード引数 `ceiling_db` で、サンプルピークの上限を−120から0 dBFSの範囲で指定できます。既定値は−6 dBFSです。書き出し時は上限に相当するPCMの絶対値を整数に切り下げ、指定した上限を超えないようにします。CLIでは `--lookahead-frames` と `--max-history-bytes`、Pythonでは `lookahead_frames` と `max_history_bytes`、MCPでは `lookaheadFrames` と `maxHistoryBytes` を指定できます。既定値は2フレームと1,024バイトです。遅延補正後もサンプルレート、チャンネル数、フレーム数は入力と同じです。先読みフレーム数が既定値と異なる場合は、補正したフレーム数を `latencyFrames` に返します。問い合わせに対応するライブラリでは、CLIとPythonのエラーに最大値が含まれます。MCPは `invalid_input` を返します。旧版でも生成時に予算を検証します。Python 3.12以降では、下位のパディングビットがゼロの24-in-32 PCMも読み込めます。出力は3バイトPCM24になります。未作成の出力パスを指定すると、処理後にJSONで結果を表示します。
 
 JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並びます。各値は丸めと上限の適用後、実際に書き込んだPCMサンプルの絶対値の最大をフルスケールで割った値です。空のファイルでは全チャンネルが0になります。
+
+PythonのWAV書き出しは保存先のディレクトリに一時ファイルを作り、RIFFのパディングを加える前にPCMのバイト数を検査します。宣言したバイト数と一致した場合に出力を確定します。その間に別の処理が保存先を作った場合は、そのファイルを保持します。
 
 `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` で、ライブラリを読み込む前に入出力のスキーマを確認できます。[ローカルのWAV用MCPアダプター](#run-the-wav-delay-as-a-local-mcp-tool)は、チャンネル別のローパス処理と、先読みリミッターのチャンネル別処理・末尾取り出しに対応するライブラリで、このツールを一覧に表示します。設定した音声ディレクトリ内のWAVファイル名を指定すると、新しいファイル名と `audioResult.outputPeakLinear` が返ります。
 
@@ -4181,6 +4197,8 @@ flowchart LR
 
 チャンネルごとに書き込み可能なFloat32配列を1つ渡します。各配列のフレーム数は同じにし、メモリ領域は重ねないでください。空でないブロックにnullのチャンネルポインタがある場合は、音声や処理状態を変更する前に失敗します。長さが0のブロックではチャンネル配列をnullにできます。
 
+Gain SmootherとDelayのインプレース処理では、同じバッファーや一部が重なるバッファーを複数チャンネルに渡すと、音声、ランプ状態、ディレイ履歴を更新する前に拒否します。
+
 スムーサーとディレイは、バッファーの並べ方を切り替えても処理状態を引き継ぎます。ブロック間で並べ方を切り替える場合は、チャンネルの順番をそろえてください。ディレイのチャンネル数は準備時の設定と一致させます。音声の並べ替えやメモリの確保を行わず、渡された配列の上で処理します。
 
 <a id="write-to-separate-output-buffers"></a>
@@ -4215,6 +4233,8 @@ flowchart LR
 
 上の手順で先にコアをビルドしてインストールします。CLAPサンプルは別のCMakeプロジェクトで、公式CLAPヘッダーとインストール済みPortable DSPを使います。検証したヘッダーのタグは [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
 
+CLAPサンプルを別の作業フォルダーにコピーするときは、参照ホストの試験が使う `examples/common` も同じ階層に置きます。
+
 ```sh
 git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
 cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
@@ -4225,7 +4245,7 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 WindowsのMinGWビルドでは、コンパイラーのランタイムをCLAPモジュールに静的リンクします。ホストの `PATH` にコンパイラーのDLLがなくても読み込めます。バイナリーを配布する場合は、ツールチェーンのランタイムに適用されるライセンス通知も含めてください。
 
-MinGWでビルドした参照ホストも、コンパイラーのランタイムを静的リンクします。ビルド後、`PATH` をWindows標準ディレクトリに限定した状態でCTestのホスト試験を実行できます。独立バリデーターも絶対パスで指定すれば同じ環境で動かせます。
+MinGWでビルドした参照ホストも、コンパイラーのランタイムを静的リンクします。CTestは、参照ホストと独立バリデーターの実行時に `PATH` をWindowsのシステムディレクトリだけに限定します。バリデーターは絶対パスで指定します。
 
 テストホストはビルド済みモジュールを読み込み、ステレオFloat32の処理、別々の入出力、インプレース処理を確認します。Gainパラメーターは線形振幅です。オートメーションは指定フレームに適用され、同じフレームに複数の変更があると最後の値を使います。
 
@@ -4301,7 +4321,9 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 同じコマンドで44.1 kHzのネイティブ配置も確認します。モノの検出信号は厳密には2.5フレームから始まり、最初の補間サンプルはフレーム3で使います。両SDKで保存済みのWAV切り出しとデバイスのカーブを解決し、検出信号と出力PCMをバイト単位で比較します。
 
-`--export-automation DIRECTORY` で再生証跡を保存できます。サンプルレートごとのフォルダーに `source.ostfp`、`curve.json`、`output.f32le` が入ります。同じスクリプトにCLAP参照ホストとモジュールを渡し、`--verify-automation DIRECTORY` を指定すると、別プロセスでOSTFPを開き直し、イベントの配置とPCMを照合します。検証にはビルド済みのTypeScript SDKを使います。
+`--export-automation DIRECTORY` で再生証跡を保存できます。サンプルレートごとのフォルダーに `source.ostfp`、`curve.json`、`output.f32le` が入ります。同じスクリプトにCLAP参照ホストとモジュールを渡し、`--verify-automation DIRECTORY` を指定すると、別プロセスでOSTFPを開き直し、イベントの配置とPCMを照合します。参照ホストが状態の復元に成功したことを確認してから、レンダーを要求します。
+
+配布SDKで検証するには、`OSTF_TEST_INSTALLED_PYTHON` にwheelを隔離インストールしたディレクトリ、`OSTF_TEST_INSTALLED_NPM` に隔離インストールしたnpmパッケージのディレクトリを指定します。指定を省略すると、作業ツリーのPythonソースとビルド済みTypeScriptを使います。
 
 配布時のプラットフォーム間比較では両方のサンプルレートを必須とします。変更フレーム、しきい値、レシオを照合し、出力PCMはプラットフォーム間の許容誤差内かを確認します。
 

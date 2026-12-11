@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { inspectEditionOstfp, replaceOstfpPluginState } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { inspectEditionOstfp, replaceOstfpPluginState } = await import(sdkModule("index.js"));
 
 const [sourcePath, ...options] = process.argv.slice(2);
 const explicitBindings = options[0] === "--bindings" ? JSON.parse(options[1]) : undefined;

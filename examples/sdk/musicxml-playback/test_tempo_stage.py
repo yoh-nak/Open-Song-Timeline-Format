@@ -6,10 +6,11 @@ import unittest
 from fractions import Fraction
 
 from ostf_sdk import read_core_note_window
+from ostf_sdk.conversion import MusicXmlTempoError, preview_musicxml_initial_tempo, stage_musicxml_initial_tempo
 
 from plan_initial_tempo import plan_initial_tempo
 from read_initial_tempo import TempoError
-from stage_initial_tempo import stage_initial_tempo
+from stage_initial_tempo import stage_initial_tempo, stage_initial_tempo_result
 from test_tempo_plan import MARK_ID, MEASURE, SCORE, XML
 
 
@@ -22,6 +23,70 @@ def stage(xml, score, *, preview_xml=None, preview_score=None):
 
 
 class TempoStageTest(unittest.TestCase):
+    def test_public_api_requires_two_exact_input_digests(self):
+        location = {"measure_id": MEASURE}
+        preview = preview_musicxml_initial_tempo(bytearray(XML), bytearray(SCORE), **location)
+        hashes = {
+            "expected_source_sha256": preview["sourceSha256"],
+            "expected_base_sha256": preview["baseSha256"],
+        }
+        outcome = stage_musicxml_initial_tempo(XML, SCORE, **hashes, **location)
+        self.assertEqual(outcome.status, "complete")
+        self.assertEqual(outcome.candidate.copy_bytes(), SCORE)
+        for xml, score, overrides, code in [
+            (XML + b" ", SCORE, {}, "source-changed"),
+            (XML, SCORE + b" ", {}, "base-changed"),
+            (XML, SCORE, {"expected_base_sha256": "bad"}, "invalid-input"),
+            (XML.decode(), SCORE, {}, "invalid-input"),
+        ]:
+            with self.subTest(code=code), self.assertRaises(MusicXmlTempoError) as failure:
+                stage_musicxml_initial_tempo(xml, score, **(hashes | overrides), **location)
+            self.assertEqual(failure.exception.code, code)
+
+    def test_conversion_result_binds_outputs_and_permission_to_the_originals(self):
+        core = json.loads(SCORE)
+        core["timeline"]["tempoChanges"] = []
+        core["notation"]["marks"] = []
+        base = json.dumps(core).encode()
+        annotated = XML.replace(b"</metronome>", b"</metronome><words>Allegro</words>", 1)
+        options = {
+            "expected_base_sha256": hashlib.sha256(base).hexdigest(),
+            "measure_id": MEASURE,
+            "mark_id": MARK_ID,
+        }
+        complete = stage_initial_tempo_result(
+            XML, base, expected_source_sha256=hashlib.sha256(XML).hexdigest(), **options,
+        )
+        self.assertEqual(complete.status, "complete")
+        self.assertEqual(complete.report["losses"], [])
+        self.assertEqual(complete.candidate.copy_bytes(), stage(XML, base))
+
+        annotated_hash = hashlib.sha256(annotated).hexdigest()
+        rejected = stage_initial_tempo_result(
+            annotated, base, expected_source_sha256=annotated_hash, **options,
+        )
+        self.assertEqual(rejected.status, "rejected")
+        self.assertIsNone(rejected.candidate)
+        self.assertNotIn("output", rejected.report)
+
+        partial = stage_initial_tempo_result(
+            annotated, base, expected_source_sha256=annotated_hash, allow_omissions=True, **options,
+        )
+        self.assertEqual(partial.status, "partial")
+        self.assertEqual(partial.candidate.copy_bytes(), complete.candidate.copy_bytes())
+        self.assertEqual(partial.report["source"]["sha256"], annotated_hash)
+        self.assertEqual(partial.report["base"]["sha256"], options["expected_base_sha256"])
+        self.assertEqual(partial.report["output"]["sha256"], complete.candidate.identify().sha256)
+        self.assertEqual(partial.report["output"]["byteLength"], len(complete.candidate.copy_bytes()))
+        self.assertEqual(partial.report["losses"], rejected.report["losses"])
+        self.assertEqual(partial.report["losses"][0]["sourceLocation"]["element"], "words")
+
+        with self.assertRaises(TempoError) as failure:
+            stage_initial_tempo_result(
+                annotated + b" ", base, expected_source_sha256=annotated_hash, allow_omissions=True, **options,
+            )
+        self.assertEqual(failure.exception.code, "source-changed")
+
     def test_two_insertions_preserve_every_other_byte(self):
         tempo_items = b'[\r\n      { "at": 480, "bpm": 123.2500 } ]'
         before = SCORE.replace(b'[{ "at": 0, "bpm": 108.125 }]', tempo_items)
@@ -35,6 +100,12 @@ class TempoStageTest(unittest.TestCase):
         before = before.replace(b'"ppq": 480', b'"ppq": 480, "extensions":{"test:keep":{"gain":0.12500000000000001}}')
         before = b" \r\n" + before.replace(b'"tempoChanges"', b'"tempo\\u0043hanges"') + b"\r\n"
         candidate = stage(XML, before)
+        annotated = XML.replace(b"</metronome>", b"</metronome><words>Allegro</words>", 1)
+        self.assertNotEqual(annotated, XML)
+        self.assertEqual(stage(annotated, before), candidate)
+        with self.assertRaises(TempoError) as failure:
+            stage(annotated, before, preview_xml=XML)
+        self.assertEqual(failure.exception.code, "source-changed")
         inserted_mark = (b'{"kind":"tempo","code":"ostf:metronome","anchor":{"measureId":"opening-measure",'
                          b'"offsetQuarter":{"numerator":0,"denominator":1}},"id":"imported-tempo",'
                          b'"tempo":{"beatType":"quarter","dots":1,"perMinute":90}},')

@@ -74,7 +74,52 @@ La prueba de distribución de la lista de los candidatos es el registro de las p
 
 Auditoría de distribución. `installed-cli.log` y `verification.json` Identificar el módulo VST3 y los flujos utilizados en cualquier ensayo nativo con SHA-256 de longitud. El verificador de resultados verifica la integridad del registro y el récord de éxito de los ensayos nativos. Los archivos de entrada nativos no se incorporan a los resultados de la auditoría, y los registros se utilizan para el registro de entrada en el momento de la reexecución.
 
+La prueba aislada de conversión Lite guarda siete casos por lenguaje en `lite-outcomes-javascript.json` y `lite-outcomes-python.json` para conservarlo. `installedLiteOutcomeLogs` registra la longitud y el SHA-256. El verificador de artefactos coteja las entradas, el contenido del candidato, las ubicaciones de diagnóstico y los bytes exactos de salida. `--require-candidate` requiere ambos registros.
+
+Para volver a verificar una versión candidata,`installed-cli.log` debe incluir resultados de npm y wheel. El verificador comprueba la conservación del origen y la extracción exacta de Score, los planes de interpretación finitos, el rechazo de referencias Voice sin destino y las ubicaciones de archivo y JSON Pointer en los diagnósticos de Reproducibility 6.0.
+
+Tras superar los tres controles de distribución, el trabajo agregado vuelve a verificar los artefactos. Compara el commit, la versión del SDK, los runtimes fijados, las capacidades, las identidades de los archivos de esquemas públicos y los nombres y versiones de paquete. Registra el SHA-256 de cada paquete e informe de distribución en `distribution-matrix-report.json` Para repetir la verificación en local, use el commit de la ejecución y conserve los nombres originales de los tres directorios descargados.
+
+```sh
+node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH
+```
+
+La conversión del tempo inicial guarda en `musicxml-tempo-conversion-cases.json` los resultados comparados entre las instalaciones aisladas de npm y wheel. La matriz de distribución verifica el tamaño y el SHA-256 del archivo de cada entorno, y comprueba que los resultados coincidan en los tres. Los informes individuales anteriores se pueden volver a verificar.
+
+La agregación actual de CI también verifica las pruebas de MusicXML en Windows con Node.js 22.0.0 y Python 3.11.9. Comprueba que los resultados de tempo inicial y de importación de repeticiones coincidan con los dos archivos del informe de distribución de Windows, y que el registro de repetición identifique ese mismo informe por su SHA-256. Para hacer esta comprobación localmente, añade el directorio extraído `ostf-musicxml-windows-runtime-floor` al final del comando anterior.
+
+Antes de probar con las versiones mínimas, coteja los nombres y contenidos del paquete npm instalado y de los módulos de Python del wheel con los archivos de distribución. El registro conserva el tamaño y el SHA-256 de ambos archivos. El paso de agregación los coteja con el informe de distribución.
+
+La implementación de referencia usa el wheel de Python para importar la repetición. El SDK de npm vuelve a abrir los candidatos Core y OSTFP. La comprobación registra el orden de notas, la verificación y el rechazo de entradas cambiadas, la conservación del WAV y los hashes actualizados en `musicxml-repeat-conversion-cases.json` .
+
+La evidencia de detección, arranque y edición de OSTF Tools se guarda en `editing-profile-stdio-<runner>` . El trabajo de agregación lee el informe y los archivos conservados de cada ejecutor y comprueba el sistema operativo de captura registrado, el mismo commit de origen, las confirmaciones de cierre, el guardado, la acción de deshacer y el reinicio tras un conflicto. Los anfitriones se ejecutan en los trabajos de captura. [Procedimiento de verificación con confirmación de cierre](../examples/sdk/tools-editing/README.md#check-a-local-approval-before-starting-the-tool)
+
+Las pruebas de lectura nativa de cada sistema operativo generan `ostf-native-reader-evidence-<OS>` . Cada informe registra el número de casos compartidos por C++ y Rust, las pruebas de Rust ordinarias y basadas en casos preparados y los hashes SHA-256 de los ejecutables y registros. La auditoría de npm y wheel y los resultados de integración del DAW independiente se consultan en sus propios artefactos.
+
+Las pruebas de lectura nativa extraídas incluyen los registros y seis ejecutables. El siguiente comando vuelve a contar las pruebas a partir de los registros, comprueba la identidad de cada archivo y verifica el registro de un árbol de trabajo limpio en el commit indicado. La verificación puede ejecutarse sin iniciar los ejecutables incluidos.
+
+```sh
+python tools/record_native_reader_evidence.py EVIDENCE_DIRECTORY --verify --source-commit COMMIT
+```
+
+<a id="native-reader-matrix"></a>
+
+<a id="crustプレビューの3環境照合"></a>
+### Verificar las versiones preliminares de C++ y Rust en tres plataformas
+
+El trabajo de agregación comprueba los registros y los archivos de distribución del mismo commit en las tres plataformas. Verifica las pruebas de lectura de archivos de partitura independientes en C++ y Rust, el número de casos compartidos y los recuentos de las pruebas normales y con datos de prueba en Rust. El SHA-256 de cada informe se registra en `native-reader-matrix-report.json` para su posterior verificación. Conserva los nombres originales de los tres directorios de artefactos extraídos.
+
+```sh
+python tools/verify_native_reader_matrix.py EVIDENCE_DIRECTORY COMMIT REPORT_PATH
+```
+
+El paquete de evidencias conserva el registro de ejecución y el ejecutable del proyecto externo que enlaza el SDK C++ instalado. Durante la verificación, `--require-installed-consumer` exige ambos registros.
+
+La comprobación de Rust descomprime el archivo Cargo local, ejecuta sus pruebas y lee los nombres de la canción y las pistas desde otro proyecto Cargo. Durante la verificación, `--require-rust-crate` exige el archivo y el registro de ejecución.
+
 La distribución de las sesiones. `installed-session-checkpoint.json` Para transferir puntos de verificación entre los SDK aislados, SQLite recupera de la pérdida de la competencia y respuesta, y conservar el resultado de la reenviada de los acontecimientos en que se ha convertido la orden. El certificador de resultados se alinea con la longitud del registro y el SHA-256 y el informe de auditoría. `installedSessionCheckpointInterop` Asegúrese de que el contenido del log coincide. El test de reentrega simula la orden de entrega y verifica el ancar del reloj y el origen del evento después de su almacenamiento.
+
+La auditoría de distribución actual termina el proceso de escritura después de que confirma la revisión 2 en SQLite y antes de que responda. Reabre el punto de control de npm a wheel y de wheel a npm, comprueba que haya un solo evento guardado y verifica que su reenvío conserva la revisión y los bytes guardados.
 
 Cuando la evaluación de distribución de GitHub Actions sea exitosa, los esquemas de candidatos necesarios para la revisión, los paquetes de prueba de distribución, los logs y las entradas de prueba fija se almacenarán durante 14 días como otros resultados de ejecución en el sistema operativo. Descarga los resultados que se han desarrollado y realiza su comisión de fuentes. `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY --source-commit COMMIT` Después de ejecutarlo, se puede revisar la integridad del archivo y los resultados registrados.
 
@@ -86,8 +131,28 @@ node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-DeQL
 
 En este examen se combinan los comités de fuente registrados y el tiempo de lanzamiento, el esquema público del candidato y el log CLI después de la instalación de aislamiento. Si el examen de adecuación del candidato ha sido exitoso en el formulario de informe de la revisión de distribución 1, será obligatorio la lista del esquema del candidato, el log de adecuación, el catálogo de la colocación pública y la reproducción, y el registro del examen de regreso. En el caso de que no se haya realizado el examen de conformidad, la misma fila de pruebas `null` Y lo hará. En caso de que la versión formal no sea compatible, o en caso de que el estado de ejecución del candidato no coincida con la barra de pruebas, se devuelve el error. Los informes existentes sin campos de versión también pueden ser revisados en el ámbito de verificación registrado en ese momento. En la actualidad, el `--require-current-report` Indicar y exigir que el informe generado especifique la versión actual de formato. Cualquier prueba de interoperabilidad que utilice el producto se gestiona por otro registro de distribución correspondiente.
 
+Los informes de distribución actuales se comprueban con las pruebas de importación del tempo inicial y de las repeticiones de MusicXML en instalaciones aisladas del SDK.
+
 <a id="公開予定スキーマをローカルで再検証する"></a>
 ### Revisa el plan de la localidad.
+
+La CI de distribución usa `--require-candidate` exige que el SDK instalado supere la conformidad de los esquemas candidatos, que se regenere la estructura de los esquemas públicos y que se registre una prueba de ida y vuelta con esos esquemas. La opción también permite volver a verificar informes locales que incluyan la conformidad de los esquemas candidatos.
+
+La CI de distribución compara los nombres y versiones de package.json en npm y de METADATA en la rueda de Python con los valores de installedPackages registrados en verification.json tras la instalación aislada. Comprueba la versión de la distribución de Python y la versión común del SDK en sus campos respectivos. Para repetir la comparación localmente, añada la siguiente opción al final del comando de verificación de artefactos.
+
+```text
+--inspect-package-metadata PYTHON
+```
+
+La verificación de los artefactos también comprueba que los dos perfiles de implementación registrados coincidan en capacidades, combinaciones de operaciones admitidas y dependencias declaradas.
+
+Los nuevos informes de distribución registran en runtimePlatform el sistema operativo y la arquitectura de CPU donde se ejecutaron Node.js y Python. También registran el ancho de puntero de Python. La CI comprueba que el entorno sea de 64 bits y coincida con el sistema operativo y la arquitectura del ejecutor. Para comprobar desde otro entorno los artefactos conservados de Windows x64, añada la plataforma esperada como se indica a continuación.
+
+```text
+--runner-platform Windows/X64
+```
+
+La CI de las vistas previas nativas está configurada para ejecutar las pruebas y los ejemplos del lector Rust en Windows, Linux y macOS. La CI del lector de paquetes en C++ se ejecuta en Linux y macOS. Los resultados locales de Windows se guardan en el registro de progreso.
 
 Desde la ruta de repositorios, el directorio de salida no creado y la versión fija de AJV 8.17.1 `dist/2020.js` que se designan.
 

@@ -36,13 +36,82 @@ Run after installing the repository's Python SDK.
 python examples/sdk/musicxml-playback/check.py
 ```
 
-The check reads this fixture's XML and compares it with the authored expectations. It also reads representative note gates from a small Core plan constructed from the expected Visits. The check is limited to this score. General import, export, and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+The check reads this fixture's XML and compares it with the authored expectations. It also compares representative note gates from a Core plan built from the derived playback order. General import, export and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+
+<a id="repeat-order-reader"></a>
+
+## Inspect the playback order of written measures
+
+Run the repeat reader on a MusicXML 4.0 score. The example contains a lead-in, one common measure, two two-measure endings and a closing measure.
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml
+```
+
+The result keeps the written labels and returns playback order 0, 1, 2, 3, 1, 4, 5, 6. Only the common measure is revisited. The reader recognizes linear scores, one explicit forward and backward repeat, and successive first and second endings. For a plain repeat it defaults to two passes, or reads a count from 1 to 16 on the backward repeat. Output is bounded to 4,096 measure visits. All parts must agree on measure labels and navigation.
+
+The reader rejects nested or implicit repeats, jumps, conflicting parts and endings outside the supported pattern. It uses ending numbers to choose passes. The released two-endings.musicxml has a times attribute on the backward repeat inside the first ending. The fixture check removes that attribute from an in-memory copy before deriving the order. It then uses that order to exercise the existing Core Visit playback API. [MusicXML repeat](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXML ending](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-core-visits"></a>
+
+### Derive Core Visit source ranges
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml --ppq 480
+```
+
+With PPQ 480, the second visit to measure 1 points to the same source range starting at tick 480 with a duration of 480 ticks. In this example it starts at playback tick 1920. The result adds each measure's source range, both total durations and a Core orderedFinite Performance Plan candidate. Use the candidate with a Core score on the same source clock.
+
+The reader uses MusicXML divisions and duration values for exact arithmetic. Notes, rests and forward elements advance the cursor. Backup moves it back, and the furthest position determines measure length. Additional chord notes and grace notes add no written duration. Divisions may change between measures. All parts must agree on measure ranges, and each range must fit the selected PPQ exactly. Independent barlines, changes of divisions inside a measure and durations off the tick grid produce diagnostics. [MusicXML duration](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/duration/) · [MusicXML divisions](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/divisions/)
+
+<a id="repeat-order-core-stage"></a>
+
+### Preview and stage a repeat in an existing Core score
+
+Use the written MusicXML order to map each measure to its stable Notation measure ID and Core timeline section ID. The preview compares all three durations and checks the section starts on the Core tick clock. In this example the destination span begins after a 480-tick introduction. Each visit uses the absolute source range in Core.
+
+```sh
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-preview.json
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-preview.json > repeat-candidate.ostf
+```
+
+Review the measure ranges, visits and action before staging. Staging verifies the three input digests and recomputes the preview. It appends the approved Performance Plan or reuses the identical plan, reopens the candidate, and checks that the SDK can read the Visit route. The candidate is written to standard output. Use a separate output path to keep the input score intact. [Measure mapping](repeat-measure-map.json) · [Core target](repeat-target.ostf)
+
+The commands call the installed Python Conversion API for standalone Core. It returns a preview and a ConversionResult that an application can use without invoking the reference command. [Python API contract](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+For example, a winged repeat or custom text on a first ending adds a diagnostic at its part, measure, and barline position. The staged Performance Plan retains the playback sequence. Both the Core and OSTFP staging APIs reject the conversion by default when these diagnostics exist. Review them and pass `allow_omissions=True` to receive a partial candidate with the same diagnostics in its loss report. [MusicXML repeat](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXML ending](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-ostfp-stage"></a>
+
+### Stage a repeat in an OSTFP project
+
+[Python API contract](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
+Use the same measure map with the Core score inside the OSTFP. The package preview lists changed members and the archive digest. In a project with routing-only Production, the candidate updates the Score digest in both the Manifest and Production and retains bound audio bytes. Other companion types or time-dependent Production require separate review.
+
+```sh
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-package-preview.json > repeat-candidate.ostfp
+```
+
+If the XML or measure map changes after preview, staging reports which input changed and returns no candidate. The distribution check stages a Core score and a project with the Python wheel. The installed JavaScript SDK reopens both candidates and checks the repeated note order, the unchanged WAV bytes and the updated package digests.
+
+Staging also checks the original archive digest before opening the project. A changed archive or a preview containing non-JSON values produces a diagnostic and no candidate. If the accepted plan already exists, staging returns the original archive bytes.
+
+For a project with native PCM WAVE recordings, pass `--review-recordings` in both commands. The preview includes the source-frame window, ideal frame positions and when a Visit reaches the end of that window. Staging recomputes the recording review and requires the exact accepted preview. Fit playback, fades, pitch policy, Comp and automation remain outside this review.
+
+In the recording fixture, two Visits use the same source segment and the same WAV frames. The performance positions show when each pass plays.
+
+| Visit | Source ticks | Performance ticks | Ideal WAV frames |
+| --- | --- | --- | --- |
+| First pass | 960–1440 | 480–960 | 4000–8000 |
+| Repeated pass | 960–1440 | 1920–2400 | 4000–8000 |
 
 <a id="initial-tempo-reader"></a>
 
 ## Inspect the initial tempo before importing
 
-The Python reference reader extracts the tempo at source tick 0 and explains which MusicXML instruction supplied the result. Run it with Python 3.11 or later.
+The Python reference reader extracts the tempo at source tick 0 and explains which MusicXML instruction supplied the result. Run it with Python 3.11 or later and the OSTF Python SDK installed.
 
 ```sh
 python examples/sdk/musicxml-playback/read_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml
@@ -87,6 +156,12 @@ The reference report carries the MusicXML location and the reason for choosing 1
 
 ## Preview an import into an existing score
 
+The preview lists `direction-element-not-imported` diagnostics for other `direction-type` elements in the selected opening tempo direction, such as `words` or `dynamics`. Each diagnostic identifies the part, measure and one-based XML child positions. The tempo candidate leaves those elements in the original MusicXML. The same source SHA-256 is required at staging so an application can display the diagnostics against the exact input. The list covers the selected direction.
+
+The preview reports `sound-content-not-imported` when a `sound` element in the selected direction carries other instructions, such as playback dynamics or a damper pedal command. Its location points to the `sound` element itself with `typeChild: 0`. Strict staging refuses a candidate. With omissions allowed, staging returns the tempo candidate with partial status and the same diagnostic.
+
+The preview reports `metronome-content-not-imported` at the selected mark when it includes details such as parentheses or a font override on `per-minute`. Strict staging refuses the conversion. Allowing omissions produces the numeric tempo and basic mark with partial status. Explicit default values `parentheses="no"` and `print-object="yes"` preserve the basic mark and produce no loss by themselves. [MusicXML metronome attributes](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [MusicXML per-minute attributes](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/per-minute/)
+
 Run the Python preview with a MusicXML source and a Core 6.0.0 destination. When the source has a printed tempo, pass the ID of its mapped opening measure in Notation. When inserting a new mark, supply an unused Notation ID.
 
 ```sh
@@ -129,6 +204,17 @@ python examples/sdk/musicxml-playback/test_tempo_stage.py
 Staging checks both original byte sequences, repeats conflict detection, and inserts only the missing items. It writes the BPM and printed tempo as exact JSON decimal tokens. The existing tempo events, notation content and unrelated JSON bytes remain intact. When both values can be reused, the output is the original Core byte sequence.
 
 The command reopens the candidate through the Python SDK before emitting it. A changed source or base produces `source-changed` or `base-changed`, exits with status 2, and leaves standard output empty. The candidate is for a standalone Core score.
+
+The Python reference function `stage_initial_tempo_result` pairs the candidate with a `ConversionResult` report. Strict mode rejects a candidate with reported omissions. Pass `allow_omissions=True` to receive a partial candidate with the same loss locations. Complete status covers the opening tempo operation. The report identifies the source XML, base Core and any output Core by SHA-256 and byte length. Freshness and tempo conflicts still raise errors. The example calls an internal implementation from the installed Python package.
+
+The SDK distribution check uses the installed Python package to produce five opening-tempo outcomes. JavaScript parses the same original XML bytes and stages the same inputs through the Conversion API. The check compares the previews, omission locations, result reports and exact candidate bytes. One case starts with a valid Core score at 108.125 BPM, reuses that playback tempo and adds a dotted-quarter mark at 90. When a schema bundle is supplied, the check validates that input and all produced Core candidates. It also checks decimal tokens that would lose precision if rewritten as floating-point values. A NodeNext consumer checks the installed Conversion declarations. [Opening tempo API](../../../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+The TypeScript reader uses saxes 6.0.0 with the resolved xmlchars 2.2.0 dependency. The package lock records both versions and the npm SDK includes their license notices. The offline distribution check packs the dependencies from a lockfile installation. [Dependency notices](../../../sdk/typescript/THIRD-PARTY-NOTICES)
+
+```sh
+python examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py > outcomes.json
+node examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs sdk/typescript/dist/index.js outcomes.json
+```
 
 <a id="tempo-import-save"></a>
 
@@ -512,6 +598,8 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sa
 Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `capture.json`'s profile to `OSTF-Native-Tempo-DAW-Capture-2`, as shown in the exported `request.json`. The capture duration stays at 2.4 seconds. The two source WAVs are authored at 48 kHz, so the checker can compare samples directly. In the saved overdub the audible range is `[43200,59200)` in the capture.
 
 48 kHzで書き出すDAWでは、専用のOSTFPを開き、曲頭から115,200フレームを書き出します。`capture.json` のプロファイル名は同梱の `request.json` に合わせてください。48 kHz版も曲頭から2.4秒を検証します。
+
+In one cross-implementation test, the SDK SQLite reference host produced the five archives and an offline clip engine from a separate DAW rendered the ten isolated stems. The verifier measured zero PCM error for each stem. A submitted capture from the DAW's own project-editing and export commands remains pending.
 
 The self-check uses SDK-staged OSTFPs for Save and Redo. A DAW can compress the ZIP differently while preserving the project content and OSTFP member ordering. It must keep `mimetype` first and uncompressed, with `manifest.json` second. The result records the submitted ZIP SHA-256, original WAV SHA-256 by channel, and rendered WAV SHA-256 separately. A project with replaced source audio is refused even when its updated digest declarations are valid.
 

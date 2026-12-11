@@ -134,4 +134,11 @@ if(BUILD_TESTING)
             COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_sine_native_clap>)
         set_tests_properties(portable_dsp_clap_sine_native_validator PROPERTIES TIMEOUT 120)
     endif()
+
+    if(MINGW AND DEFINED ENV{SystemRoot})
+        # Exercise both the modules and the reference host without compiler DLLs on PATH.
+        get_property(portable_dsp_clap_tests DIRECTORY PROPERTY TESTS)
+        set_tests_properties(${portable_dsp_clap_tests} PROPERTIES ENVIRONMENT
+            "PATH=$ENV{SystemRoot}/System32\\;$ENV{SystemRoot}")
+    endif()
 endif()

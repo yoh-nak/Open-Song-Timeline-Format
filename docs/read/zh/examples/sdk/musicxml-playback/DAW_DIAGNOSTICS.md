@@ -84,3 +84,21 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tem
 | `tempo.musicxml` | 审批时使用的原始 MusicXML |
 
 缺少的文件会一并报告，输出目录会保留以供检查。默认模式会验证已提交的证据文件，也接受仅含必需的 OSTFP、WAV 文件和采集元数据的结果。
+
+<a id="replay-capture-report"></a>
+
+<a id="replay-a-retained-capture-report"></a>
+## 重新验证已保存的采集报告
+
+请将验证或适配器运行的 JSON 输出与采集文件一并保存。再次验证时，验证器会重复报告中记录的 JavaScript、保存记录和时序审批检查。保存记录或审批文件移动后，可以显式指定其路径。
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture \
+  --verify-evidence daw-report.json --diagnostics-json
+```
+
+验证器比对 OSTFP 和 WAV 的标识，并在有记录时核对采集元数据、保存记录、审批文件和 MusicXML 的哈希。文件发生变化时会报告 `capture-report-mismatch` 并给出文件位置，音频分轨还会注明阶段和通道。旧版报告也可以用其记录的标识和检查项再次验证。
+
+检查保存的 Manifest、Core 和 Production 状态时，验证器比较精确数值，并检查 JSON 类型。它接受等值的十进制写法，并将布尔值变为数值的情况报告为归档状态不匹配。
+
+用途 `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` 记录所提供的 DAW 可执行文件与事务日志的 SHA-256。使用 `--source-commit COMMIT` 并提供完整的 Git SHA，可记录源码修订和验证器标识。两个选项均适用于 `verify` 和 `run-adapter`。复核时请使用生成报告时的同一组选项。这些文件与采集结果的对应关系由操作人员提供。

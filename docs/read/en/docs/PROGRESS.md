@@ -7,7 +7,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2701–2796](PROGRESS-028.md) | — | Remove an existing effect from OSTFP and restore it with Undo |
+| [2901–2944](PROGRESS-030.md) | — | Prepare the SDK 0.13.0 release scope |
+| [2801–2900](PROGRESS-029.md) | — | Verify preservation of saved AAX data outside the native operation scope |
+| [2701–2800](PROGRESS-028.md) | — | Reopen the OSTFP with only VST3 after removing CLAP |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |

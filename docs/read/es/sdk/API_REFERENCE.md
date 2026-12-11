@@ -126,6 +126,8 @@ En 6/8 fijo, el bombo va en el paso 0, la caja en el 3 y el charles cerrado en l
 <a id="generate-and-apply-one-three-part-phrase"></a>
 ## Generar y aplicar una frase de tres partes
 
+Importe las funciones de generación y materialización desde `ostf-sdk-development/generation` o `ostf_sdk.generation`. El ejemplo usa Core para leer las notas resultantes.
+
 Usa `generatePhrase` o `generate_phrase` con tres solicitudes en pistas distintas del mismo compás de 3/4, 4/4 o 6/8. `--waltz` relee tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su ID y puede usar un proveedor Melody, Bass o Rhythm propio. El candidato vincula las tres al mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres antes de devolver un Core separado. Una entrada obsoleta, una parte rechazada o el exceso de bytes detiene toda la edición.
 
 Los ejemplos independientes `--six-eight` y `--mixed-meter` releen dos notas de melodía, dos de bajo y ocho golpes de batería cada uno. El PPQ debe ser múltiplo de cuatro. Con `--mixed-meter`, las tres partes comienzan en el Source Tick 1920 en un compás de 6/8 tras una introducción en 4/4. La selección debe comenzar al inicio de un compás según el compás activo. Puede haber un cambio justo en el límite final excluido, el tick 3360 en este ejemplo.
@@ -171,6 +173,13 @@ Uso `replaceSubscription` / `replace_subscription` cuando cambie el ámbito de l
 
 Tras un cambio de suscripción, descarta la vista del cliente anterior e inicia un cliente nuevo a partir de la instantánea devuelta. La suscripción anterior ya no puede leer, consultar avisos ni aplicar ediciones. Un ámbito desconocido produce `SDK.INVALID_ARGUMENT` y conserva activa la suscripción anterior. Si la suscripción ya terminó, devuelve `SDK.STALE_ARTIFACT`. Para retirar el acceso con independencia del cambio, revoca expresamente la suscripción anterior. Las revisiones actuales y guardadas no cambian al modificar los permisos. [Diagrama y ejemplo](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
+Pasa el ámbito como una cadena. Una lista o un objeto provoca el mismo diagnóstico de argumento inválido y conserva los permisos de lectura y edición anteriores.
+
+<a id="read-after-a-project-sync-notice"></a>
+### Leer tras un aviso de Project Sync
+
+Un aviso de Project Sync es un objeto con un ID de suscripción no vacío. Un aviso para la suscripción activa también requiere una revisión expresada como un entero seguro positivo. Los argumentos inválidos conservan la vista actual o la lectura pendiente y devuelven `SDK.INVALID_ARGUMENT`. El cliente ignora los avisos de otras suscripciones y todos los que recibe después de desconectarse. [Ejemplo de Project Sync](../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## Enviar dos canales al mismo bus
 
@@ -213,6 +222,8 @@ Indica un ScoreOverview leído y los ticks de inicio y fin. El cambio de tempo e
 ## Migrar un archivo Core junto con sus grabaciones
 
 Un editor que abre una canción antigua puede conservar la toma junto al archivo actualizado. Esta API en desarrollo convierte archivos Core 5.4.0 independientes a Core 6.0.0 dentro del alcance del conversor.
+
+Importa la misma función de migración desde `ostf-sdk-development/conversion` o `ostf_sdk.conversion`.
 
 `migrateCoreWithSuppliedResources(source, suppliedResources, maxScoreBytes, maxResourceBytes, maxTotalResourceBytes)` · `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
 
@@ -343,6 +354,8 @@ Pasa bytes de Core 5.4.0 o 6.0.0, Source Ticks en orden no decreciente, frecuenc
 
 Los argumentos y los datos de tempo inválidos tienen diagnósticos distintos. Superar el límite de comprobación, precisión o fotograma seguro devuelve `SDK.RESOURCE_LIMIT` sin resultado parcial.
 
+Las vistas previas C++ y Rust devuelven los fotogramas transcurridos como fracción reducida con componentes de 64 bits sin signo. Una selección que empieza en el tick cero mide el mismo intervalo que estas API de posición. Las vistas previas devuelven `SDK.RESOURCE_LIMIT` si el numerador o el denominador reducido supera ese ancho. TypeScript y Python pueden devolver esas fracciones como cadenas decimales dentro de sus límites de precisión y trabajo. También devuelven un índice redondeado, que debe caber en un entero seguro. En las vistas previas el llamador decide cómo redondear a entero. [Casos compartidos](../../../../sdk/fixtures/core-source-frame-interop.json)
+
 [JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
 
 <a id="read-the-consonant-before-a-note"></a>
@@ -442,8 +455,42 @@ En un paquete de edición 6.0, el lector general expone documentos complementari
 
 El límite de byte se aplica antes de la selección de formato. Una entrada que comienza con los dos bytes de firma ZIP `PK` Se encuentra en el lector ZIP. Las entradas restantes se mueven a través del lector JSON Core. Core 5.4.0 y 6.0.0, y sus combinaciones Manifest 1.4.0 y 2.0.0, seleccione las inspecciones existentes específicas de edición. El contenido malformado, una versión no soportada, los datos perdidos o los límites exhaustados elevan el diagnóstico correspondiente de SDK. Los lectores del proyecto explicitamente publicado permanecen disponibles para los archivos experimentales.
 
+<a id="core-group-first-note"></a>
+
+<a id="read-the-first-note-through-the-core-imports"></a>
+### Leer la primera nota mediante las importaciones de Core
+
+Abra el OSTFP de ejemplo y consulte su Score Core 6.0. El intervalo semiabierto incluye el tick 0 y termina en el tick 960, por lo que ambos ejemplos imprimen la altura MIDI 69. Use los bytes del Score conservados por el lector del paquete.
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { openProject, readCoreNoteWindow } from "ostf-sdk-development/core";
+
+const input = await readFile("examples/6.0/a-path-into-the-chorus.ostfp");
+const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
+const project = await openProject(input, limits);
+if (!("score" in project)) throw new Error("Expected an OSTFP package");
+const notes = readCoreNoteWindow(project.score.original.copyBytes(), 0, 960, 65536, 1000);
+console.log(notes.map(note => note.pitch));
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.core import OstfpInspection, OstfpLimits, open_project, read_core_note_window
+
+data = Path("examples/6.0/a-path-into-the-chorus.ostfp").read_bytes()
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+project = open_project(data, limits)
+if not isinstance(project, OstfpInspection):
+    raise ValueError("Expected an OSTFP package")
+notes = read_core_note_window(project.score.original.copy_bytes(), 0, 960, 65536, 1000)
+print([note.pitch for note in notes])
+```
+
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### Render un gráfico portátil DSP
+
+Importe la función de renderizado desde `ostf-sdk-development/rendering` o `ostf_sdk.rendering`. La raíz del paquete también expone la misma función de renderizado.
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. Proporcione cuadros decodificados a la frecuencia del grafo para su entrada principal. La cadena admite ganancia estática, retardo entero, saturación por recorte duro y tanh, biquad, FIR, limitador y compresor.
 
@@ -596,6 +643,8 @@ Cada requisito de suministro `module`, `family`, `version` y `action`. Opcional 
 `validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)` (en el caso de los TIC) y `validate_candidate_core_take_groups(source, max_byte_length, max_checks)` (Python) inspecciona un candidato con el resultado Core 6.0.0. El resultado contiene los bytes de núcleo capturados, el alcance `core-take-group-identities` y las mismas diagnósticas de Take Group y Clip Choice como el validador fijo 5.4. Cada encuentro lleva un código y JSON Pointer. La exhausción del límite de control aumenta `SDK.RESOURCE_LIMIT`· Inputs declarando una versión diferente `SDK.UNSUPPORTED_FORMAT`.
 
 Por ejemplo, un `activeCompId` que el nombre no comp en su grupo produce `unresolved-active-comp` en ese campo. El candidato Validator CLI realiza el cheque en los puntuaciones independientes y en los puntuaciones identificados por un Manifiesto OSTFP. Su JSON incluye el camino de miembro de Score para las entradas envasadas y `null` para la entrada estandarizada. [Exemplos de los candidatos](../../../../examples/sdk/midi-take-selection.candidate.ostf)
+
+Si el validador OSTFP 2.0 puede identificar y leer la partitura indicada por el manifiesto pero rechaza su contenido, informa de la ruta del miembro como `errorMemberPath`en el informe. Si falta la voz referenciada, también incluye el JSON Pointer del campo en `errorPointer`del mismo informe. La API de Python expone las ubicaciones como `error_member_path` para la ruta del miembro y `error_pointer` para el JSON Pointer.
 
 El inventario de migración fijo 5.4.0 aplica estos cheques a un puntuación con `takeGroups` o `clipChoices`. Inspección `blockers` En `inspectCoreMigrationSource` / `inspect_core_migration_source`. Para una entrada OSTFP 1.4.0, `planNativeOstfpMigration` / `plan_native_ostfp_migration` lleva tanto el camino de miembro de la puntuación como el indicador de campo. Un Comp salvado no resuelto impide que el proyecto se escriba. Una Comp silenciosa resuelta mantiene su ID a través de la migración.
 
@@ -848,6 +897,104 @@ Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK in
 | `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
 | `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
 
+<a id="core-to-lite-result"></a>
+
+<a id="handle-a-core-to-lite-result"></a>
+### Gestionar un resultado de Core a Lite
+
+`convertCoreToLiteResult(source, maxInputBytes, maxOutputBytes, maxEvents, locations, omitSongFields?)` y `convert_core_to_lite_result(source, max_input_bytes, max_output_bytes, max_events, locations, *, omit_song_fields=None)` reutilizan la conversión de Core independiente a Lite. De forma predeterminada se comprueba la ida y vuelta estricta. Autorice omisiones de Song con una lista no vacía. El resultado completo o parcial incluye un candidato Lite y el informe existente. El rechazo incluye el informe sin candidato. Los argumentos inválidos, la entrada malformada y los límites conservan sus errores SDK. Las ubicaciones del informe permiten identificar los artefactos. [El ejemplo de JavaScript](../../../../examples/sdk/lite-projection/result.mjs) · [El ejemplo de Python](../../../../examples/sdk/lite-projection/result.py)
+
+Los dos SDK producen datos Lite equivalentes y pueden serializar los números de forma distinta. Compare el resumen de salida con los bytes devueltos por cada SDK.
+
+<a id="ostfp-to-lite-result"></a>
+
+<a id="handle-an-ostfp-to-lite-result"></a>
+### Gestionar un resultado de OSTFP a Lite
+
+`convertOstfpToLiteResult` y `convert_ostfp_to_lite_result` aplican el mismo contrato a un archivo de proyecto. Pase sus bytes, los límites del archivo, el ID de la envoltura prescindible, los límites de salida y las ubicaciones. Sin ID de envoltura, la operación estricta comprueba si puede conservar la identidad del proyecto. Autorizar omisiones de Song requiere el ID. Cada rechazo indica la ruta del miembro y el puntero JSON. La identidad de origen abarca todo el archivo original. [El ejemplo de JavaScript](../../../../examples/sdk/lite-projection/result.mjs) · [El ejemplo de Python](../../../../examples/sdk/lite-projection/result.py)
+
+<a id="import-an-opening-tempo-from-musicxml"></a>
+## Importar el tempo inicial de MusicXML
+
+Usa el grupo Conversion en TypeScript, JavaScript o Python. Proporciona un MusicXML 4.0 score-partwise UTF-8 sin comprimir de hasta 1 MiB y un Core 6.0.0 existente de hasta 8 MiB. Si hay una marca de metrónomo impresa, indica el ID del compás inicial en Notation. Para insertarla, indica también un ID de marca libre.
+
+```ts
+import { previewMusicXmlInitialTempo, stageMusicXmlInitialTempo } from "ostf-sdk-development/conversion";
+
+const location = { measureId: "opening-measure", markId: "imported-tempo" };
+const preview = await previewMusicXmlInitialTempo(xmlBytes, coreBytes, location);
+const result = await stageMusicXmlInitialTempo(xmlBytes, coreBytes, {
+  ...location,
+  expectedSourceSha256: preview.sourceSha256,
+  expectedBaseSha256: preview.baseSha256,
+});
+```
+
+```python
+from ostf_sdk.conversion import preview_musicxml_initial_tempo, stage_musicxml_initial_tempo
+
+location = {"measure_id": "opening-measure", "mark_id": "imported-tempo"}
+preview = preview_musicxml_initial_tempo(xml_bytes, core_bytes, **location)
+result = stage_musicxml_initial_tempo(
+    xml_bytes, core_bytes,
+    expected_source_sha256=preview["sourceSha256"],
+    expected_base_sha256=preview["baseSha256"],
+    **location,
+)
+```
+
+Los hashes identifican el XML previsualizado y el Core que se editará. Usa los mismos IDs de compás y marca al preparar el candidato. La operación conserva las entradas y devuelve un candidato que la aplicación puede revisar y guardar. El BPM de reproducción queda en el tick de origen cero y el tempo impreso en Notation. El candidato conserva los decimales exactos.
+
+Las demás instrucciones de un elemento `sound` del pasaje seleccionado, como dinámica de reproducción u órdenes de pedal, se señalan con `sound-content-not-imported`. La ubicación señala el propio elemento cuando `typeChild` es cero. La preparación estricta rechaza estas omisiones. La política permisiva devuelve un candidato parcial de tempo con el mismo informe de omisión.
+
+La implementación TypeScript y JavaScript usa Web Crypto para SHA-256. El ejemplo del paquete instalado se ejecuta en Node.js.
+
+El Implementation Profile incluye la oferta `musicxml-opening-tempo` con el identificador de función `org.ostf.sdk.musicxml-opening-tempo.v1`Su declaración acotada enumera MusicXML 4.0 y OSTF Core 6.0.0, con `maxProjectBytes` para la base Core y un límite XML separado en el texto de la declaración. Las aplicaciones que reconocen la función pueden ofrecer la importación del tempo inicial. La comprobación general devuelve `unknown` y marca un Core que exceda el límite como `unsupported`.
+
+| Outcome | Significado |
+| --- | --- |
+| `complete` | Hay un candidato sin omisiones dentro del alcance del tempo inicial. |
+| `rejected` | Hay omisiones en la indicación elegida y el modo estricto no devuelve candidato. |
+| `partial` | `allowOmissions: true` en TypeScript y JavaScript o `allow_omissions=True` en Python permite devolver un candidato que conserva las mismas ubicaciones de pérdida en su informe. |
+
+`MusicXmlTempoError.code` identifica restricciones, límites, entradas modificadas y conflictos de edición. Algunos códigos son `unsupported-document`, `tempo-outside-scope`, `source-changed`, `base-changed`, `playback-conflict`y `notation-conflict`Un Core no válido puede producir `SdkError`. [Ejemplo ejecutable y datos de prueba](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="import-one-finite-repeat-from-musicxml"></a>
+### Importar una repetición finita desde MusicXML
+
+La vista previa de Python lee MusicXML 4.0 y un Core 6.0 independiente existente. Proporcione un mapa JSON que relacione cada compás escrito con un compás de Notation y una sección de Core. MusicXmlRepeatPreview contiene los rangos comprobados, el Performance Plan propuesto y las identidades de las tres entradas.
+
+```python
+from ostf_sdk.conversion import preview_musicxml_repeat, stage_musicxml_repeat
+
+preview = preview_musicxml_repeat(xml_bytes, score_bytes, mapping_bytes, plan_id="from-musicxml")
+result = stage_musicxml_repeat(
+    xml_bytes, score_bytes, mapping_bytes, plan_id="from-musicxml", accepted=preview,
+)
+```
+
+Revisa los intervalos de compases y el orden de los Visit antes de preparar el candidato. La operación recalcula la vista previa aprobada. Si hay diagnósticos de formato, el resultado predeterminado es un rechazo sin candidato. Indica `allow_omissions=True` después de revisar los diagnósticos para recibir un resultado parcial con las mismas pérdidas. Si el plan guardado es idéntico, Core conserva todos sus bytes. Las entradas o aprobaciones modificadas y la navegación no compatible generan MusicXmlTempoError con un código de diagnóstico. [Mapa de compases y ejemplo ejecutable](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+
+<a id="import-one-finite-repeat-into-ostfp"></a>
+### Importar una repetición finita en OSTFP
+
+La API de Python admite un archivo OSTFP 2.0 con un Core 6.0, limitado a 16 MiB de archivo, 16 MiB de contenido descomprimido y 256 miembros. Se puede agregar la repetición a un paquete que solo contenga el Core o que tenga una Production Session con enrutamiento estático. Usa review_recordings=True en ambas llamadas para incluir grabaciones PCM WAVE nativas vinculadas. La vista previa enumera los miembros afectados y, para las grabaciones revisadas, los intervalos de muestras de origen y sus posiciones en cada visita. La reproducción ajustada, los fundidos, la política de tono, la selección de tomas, la automatización y otros documentos requieren revisión aparte.
+
+```python
+from ostf_sdk.conversion import preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat
+
+preview = preview_musicxml_ostfp_repeat(
+    xml_bytes, package_bytes, mapping_bytes, plan_id="from-musicxml", review_recordings=True,
+)
+# Review the member changes and recording windows before staging.
+result = stage_musicxml_ostfp_repeat(
+    xml_bytes, package_bytes, mapping_bytes, plan_id="from-musicxml",
+    review_recordings=True, accepted=preview,
+)
+```
+
+ConversionResult registra el archivo, la ruta y la identidad de Core, el XML, la correspondencia de compases y los cambios previstos en los miembros. Si hay un candidato, output registra su identidad. Se aplica la misma política de omisión. Si el plan ya existe y hay un candidato, se devuelven los bytes del archivo original. [Ejemplo ejecutable de OSTFP](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## Eficiente inspección de solicitudes de intercambio
 
@@ -908,7 +1055,11 @@ EfficientCommitHost punto de verificación y restablecimiento pacote las transac
 <a id="sqlite-save-receipts"></a>
 ### Comprobantes de guardado de SQLite
 
+Al conciliar un guardado tras perder la respuesta, TypeScript y JavaScript conservan la revisión y los bytes de la misma lectura. La coincidencia de los bytes acredita el contenido guardado actual. Para confirmar una operación concreta, consultar el recibo correspondiente a su ID.
+
 Para confirmar una operación concreta de guardado en SQLite, pasa un identificador de operación como cuarto argumento de `replace`. SQLite confirma el punto de control y su comprobante juntos. Conserva el espacio de nombres, la revisión de almacenamiento anterior, los bytes inmutables propuestos y el identificador para consultar el comprobante más tarde.
+
+El adaptador SQLite vuelve a leer el recibo antes de confirmar. Si falta el recibo o su revisión difiere de la revisión guardada, el adaptador revierte el guardado y devuelve`SDK.INVALID_STRUCTURE` Devolveremos el.
 
 Si el gestor puede detenerse antes de recibir el resultado, registra antes de escribir el espacio de nombres, la revisión base de almacenamiento, el identificador de operación y la identidad exacta de los bytes propuestos. Para consultar el comprobante, puedes usar esa identidad en lugar de los bytes originales. Incluye SHA-256 y la longitud completa en bytes. [Ejemplo de reinicio del gestor](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
@@ -950,6 +1101,8 @@ if (scope.packageReviewRequired || scope.reviews.length > 0) {
 ```
 
 Utilice el control de revisión del anfitrión cuando persiste el archivo devuelto para gestionar los cambios concurrentes después de `currentBytes` Se ha leído.
+
+TypeScript y JavaScript capturan el objetivo, los ID de las notas seleccionadas, los valores de velocidad y los límites ZIP cuando `writeOstfpNoteVelocities` empieza. Los cambios en los objetos del llamante mientras la Promise está pendiente afectan a una llamada posterior.
 
 <a id="generation-exchange-11-project-artifacts"></a>
 ### Generation Exchange 1.1 Proyectos de artefacto
@@ -1245,6 +1398,8 @@ ValidateOstfpCoreResourceStructure y validate_ostfp_core_resource_structure reci
 
 ValidateOstfpResourceStructure y validate_ostfp_resource_structure están sujetos a los puntuaciones de OSTFP fija 5.4.0, DSP 1.0.0 Portable, Expresión Musical 1.0.0, Reproducibility 1.0.0, Música Generativa 1.1.0 y Sesión de Producción 0.7.0, y devuelven los resultados de la prueba, incluidos los archivos anteriores y las reglas de estructura del pasaporte de miembro JSON Pointer que se ve. En el caso de derivados que añaden un nombre a la línea de recursos DSP en el ejemplo fijo 04, /resources/0/name en dsp.json incluye additionalProperties. Si el test de ZIP/Manifest/Binding no funciona, se devuelve el error.
 
+En la etapa de recursos, el validador informa de uniqueItems en el array dependencies cuando hay ID de texto duplicados. Para cada elemento que no sea texto, informa de type en su posición.
+
 Reproducibility decodedAudio verifica la información necesaria y el rango de números. Reproducibility y las extensiones de la música generativa examinan el espacio de nombre y los datos de versión de cada elemento. Los objetos de vendedor dentro de los datos se mantienen en el trabajo original.
 
 En la línea Production asset se diagnostica /assets: Los elementos de muestreo necesarios para audioSource y los mismos que no son permitidos para otros fines se examinan de acuerdo con la definición de la versión fija.
@@ -1342,7 +1497,11 @@ La igualdad y la recomputación de PCM pueden requerir verificación adicional d
 
 El resultado es `measurementConsistency` comprobar la metrica de la observación de acuerdo separadamente de `matchesReportedStatus`. Una medida de boolean puede dar `match` o `mismatch` con su valor particular. Los otros resultados son `missing` (No se puede utilizar la metáfora) `invalid` (colección malformada o unidad o tipo de valor equivocado), y `ambiguous` (Múltiplos métodos de combinación) Una medición que se ajusta puede coexistir con un estado informado contradictorio.
 
+<a id="compare-bound-pcm-audio"></a>
+
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
+
+Importe las API de comparación y auditoría PCM desde `ostf-sdk-development/audio-analysis` o `ostf_sdk.audio_analysis`. [El ejemplo de JavaScript](../../../../examples/sdk/pcm-depth/compare.mjs) · [El ejemplo de Python](../../../../examples/sdk/pcm-depth/compare.py)
 
 Pasa los argumentos de verificación del vínculo y un límite positivo de fotogramas. Da los dos RIFF/WAVE completos y declara decodificación little endian con signo de 16 bits o empaquetada de 24. Admite PCM estándar y WAVE_FORMAT_EXTENSIBLE con subtipo PCM entero y bits válidos iguales a los del contenedor. Las profundidades pueden diferir. Compara igual número de fotogramas, igual frecuencia y canales. Una ventana compartida o dos selectores explícitos pueden limitar la comparación.
 
@@ -1421,6 +1580,8 @@ Para el candidato OSTFP, pasa `{ candidate: true }` en el tipo de texto o `candi
 
 `writeOstfpNoteSplits(source, expectedIdentity, limits, trackId, clipId, selectedIds, proposal, newNoteIds)` / `write_ostfp_note_splits(...)` aplica el mismo subset a OSTFP 1.4 utilizando la identidad de archivo original. Refrigera el digestión de los puntos y conserva los activos locales. Con la sola sesión de producción de ruta 0.7.0, también refresca el vinculo de puntuación de producción y el digesto del documento Manifiesto. Otros estados compañeros requieren una revisión separada.
 
+La división de notas y la adición de escalas en TypeScript y JavaScript usan los bytes de la propuesta recibida al inicio tanto en Core como en OSTFP. También se capturan la selección y los nuevos ID para la división, y los límites ZIP al guardar OSTFP. El límite de la propuesta es de 65 536 bytes.
+
 `resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds?)` / `resolve_draft_velocity_scope(...)` acepta las notas de la toma activa, con `id`El resultado absoluto `startTick` y opcional `velocity`. Entrega el rango separado abierto resuelto para un Chord, Sección o Take. Una selección explícita abre el rango y puede ser vacía. El resultado mantiene un valor autorizado ausente como `before: null` y los suministros `effectiveVelocity` por separado para el tratamiento.
 
 `resolveDraftVelocityTargetRange(bytes, maxBytes, kind, id, bounds?)` / `resolve_draft_velocity_target_range(...)` resuelve por ID un Chord o una Section a ticks del Score en Core 5.4.0, 6.0.0-draft.1 o el candidato 6.0.0. Los límites opcionales acotan el resultado a la intersección (TypeScript usa `{startTick, endTick}`Python usa una pareja. Un rango desjunto regresa `null` / `None`. El alojador suministra el activo tomando por separado.
@@ -1448,6 +1609,8 @@ El [Adoptar la ficha](../../../../sdk/fixtures/tool-adopted-velocity-cases.json)
 `writeDraftCoreVelocityBatch(source, expectedIdentity, maxBytes, edits)` / `write_draft_core_velocity_batch(...)` Preparar un candidato de un solo núcleo utilizando una edición por propietario distinto de Track/Clip. Cada edición proporciona sus identificadores y cambios de notas seleccionados. Un Clip edit fallido no da ningún candidato.
 
 `writeOstfpVelocityBatch(source, expectedIdentity, limits, edits)` / `write_ostfp_velocity_batch(...)` acepta las mismas ediciones con la identidad de archivo original OSTFP 1.4. Para el candidato OSTFP pas `{ candidate: true }` en el tipo de texto o `candidate=True` En Python. El escritor reutiliza la revisión de compañero de single-Clip, verifica cada edición y reabre el resultado ZIP con el lector seleccionado. Una identidad de archivo de acero o valor de acero en cualquier Clip rechaza el conjunto completo.
+
+En TypeScript y JavaScript, las ediciones por lotes de Core y OSTFP y las ediciones de salidas Comp fijan al inicio la identidad de entrada, la selección y los cambios propuestos, además de los límites ZIP para OSTFP. La aplicación puede cambiar la próxima selección o propuesta mientras espera la Promise sin alterar el guardado en curso.
 
 Para un host VST3, el C++ SDK `readVelocityProposal` Recibe estos bytes del proyecto de propuesta IID. Después de negociar la operación, proporcionar un snapshot como `[{"noteId":"n1","before":60}]`. [Windows Fiksura y control de distribución](cpp/README.md)
 
@@ -1504,6 +1667,8 @@ Para confirmar el almacenamiento, use adopDraftDspFallbackReplacement/adopt_draf
 
 `await inspectOstfpHostInventory(project)` / `inspect_ostfp_host_inventory(project)` toma el resultado de la correspondencia 5.4, el proyecto nativo o la inspección del paquete de candidato. El informe incluye la identidad ZIP original, las versiones salvadas de Manifest y compañeros, los descriptores de activos y los vínculos locales con los caminos y identidades de miembros exactos. Los vínculos de juego por `documentPath`, `resourceKind`y `resourceId` Juntos . Los recursos indefinidos, los ID de activos externos no resueltos y los documentos opacos requeridos permanecen visibles en el informe. `externalAssets` lista los descriptores externos guardados, incluyendo el URI y digestión opcional, y defectos a una lista vacía. La inspección no dirige estos URIs. Un descriptor externo perdido con `onMissing: fail` se rechaza por la inspección del paquete antes de que esta API pueda funcionar. Para los paquetes nativos con historia, el informe también incluye history.sourceHistoryId y history.entries. Cada entrada lleva el camino salvado, tipo, versión, SHA-256 y longitud de byte. El inventario no abre el ZIP nido. La API describe el estado salvado y deja las decisiones de soporte de host y la decodificación de los medios al llamador.
 
+El inventario y la comprobación del recurso externo recibido aceptan un manifiesto inspeccionado con valores de mayor precisión en metadatos ajenos a esas operaciones. Los bytes originales del archivo siguen a disposición de quien llama a la API.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` acepta los bajos ya obtenidos por el anfitrión después de la autorización. Devolve la identidad del paquete, el ID del activo, los bytes capturados y su identidad. Un declarado SHA-256 debe coincidir o la llamada se alza `SDK.STALE_ARTIFACT`. Un nulo `declaredSha256` significa que el Manifiesto no proporcionó digestión para comprobar. Los contenidos de los paquetes, los enlaces y los IDs no resueltos conservan sus valores guardados.
 
 <a id="archive-baseline-generation-during-migration"></a>
@@ -1558,6 +1723,8 @@ El nuevo ZIP de la OSTFP. `restoreCandidateMigrationSource(source, limits, histo
 
 5.4 Proyectos de la Cuerre. `projectCandidateCoreToBaseline(source, maxByteLength)` / `project_candidate_core_to_baseline(source, max_byte_length)`y Si se encuentra en el rango de respuesta de 5.4 fijo y se puede convertir de nuevo en candidato a través del proyecto para reproducir completamente el original, la salida de 5.4 y el identificador original se devolverán. CLI es `ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT`。
 El candidato de la OFP. `setCandidateScoreSubtitle(source, limits, subtitle)` / `set_candidate_score_subtitle(source, limits, subtitle)` Se añade y se sustituye.`null` /`None` Dice la eliminación. Aplicar las condiciones de retención de los documentos de la misma dependencia que la edición del nombre de la canción y el patrimonio histórico.
+
+Las ediciones del título y del subtítulo conservan la escritura JSON original fuera de los campos modificados del manifiesto. Por ejemplo, al actualizar los SHA-256, los decimales de los metadatos se conservan sin redondeo.
 
 Si se especifica el mismo nombre de la canción y el título secundario que se ha guardado, vuelve el ZIP original después del examen.`rebound` Dejarlo vacío. Si no existe un subtitulo, el único OSTF/Candidato OSTFP debe ser eliminado. `SDK.UNSUPPORTED_FORMAT` devolverlo .
 
@@ -1615,6 +1782,8 @@ C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos 
 El escritor prepara un OSTFP 2.0.0 con un solo documento Production. El dispositivo requiere un vínculo local exclusivo `pluginState` con hash y longitud declarados. Actualiza el miembro de estado, ambas declaraciones de hash y longitud, y el hash de Production en el Manifest. Reabre el resultado. Conserva los bytes de los demás miembros y los descriptores de vínculos. Un estado idéntico devuelve el ZIP original.
 
 Un ZIP base cambiado devuelve `SDK.STALE_ARTIFACT`; un ID distinto o estado vacío, `SDK.INVALID_ARGUMENT`; y un dispositivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`. Estado compartido, otras dependencias, historial, recursos externos o dependencias opacas de Production requieren revisión y devuelven `SDK.UNSUPPORTED_FORMAT`. El host autoriza la escritura, captura el estado y controla la confirmación y Undo. [Prueba con dos formatos](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+Los datos de Production guardados de un dispositivo AAX existente pueden leerse. Su declaración de formato y los bytes de estado vinculados se conservan al editar otro dispositivo compatible del mismo paquete. La sustitución de estado AAX mediante esta API devuelve SDK.INVALID_ARGUMENT. [Prueba de conservación](../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
 
 <a id="read-saved-sidechain-controls"></a>
 ## Leer los controles guardados de una cadena lateral
@@ -1744,6 +1913,8 @@ Si el archivo cambió, devuelve `SDK.STALE_ARTIFACT`. Si el recurso falta o ya e
 
 La operación gestiona un WAV PCM nativo enlazado en Production sin dispositivos. Actualiza las huellas de referencias a Production de Expression y Portable DSP cuando solo contienen recursos y listas vacías de vocabularios, pistas o grafos. El resto del contenido adjunto, grupos de tomas, Audio Model, automatización y extensiones requieren un contrato más amplio. Se conservan la ubicación temporal y los bytes WAV. Si el recorte no varía, devuelve los bytes originales. Para evidencia activa aplica la misma revisión que al enlazar el WAV. El archivo previo queda en el historial y la nueva evidencia describe el candidato.
 
+El recorte, el desplazamiento y las ediciones de Comp por Visit conservan la representación decimal original de los metadatos del manifiesto ajenos a la edición al actualizar el SHA-256 de Production.
+
 Una identidad obsoleta devuelve `SDK.STALE_ARTIFACT`. Si no se puede resolver la región o su enlace, devuelve `SDK.UNRESOLVED_RESOURCE`. Si el recorte es inválido o está fuera de rango, devuelve `SDK.INVALID_ARGUMENT`, las dependencias no admitidas devuelven `SDK.UNSUPPORTED_FORMAT`, y si se supera un límite, devuelve `SDK.RESOURCE_LIMIT`. El anfitrión puede volver a abrir el candidato para previsualizar su posición, guardarlo si coincide la revisión actual y vincular la acción de deshacer al cambio confirmado.
 
 ```sh
@@ -1815,6 +1986,40 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 ```
 
 [Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
+<a id="tools-plugin-group-example"></a>
+
+<a id="inspect-tool-operations-and-plug-in-parameters"></a>
+## Consultar las operaciones de Tools y los parámetros del complemento
+
+Tras instalar el SDK, lea los archivos de prueba compartidos desde la raíz del repositorio. La entrada de Tools selecciona la revisión 2 para editar la velocidad de nota. La de Plugin lee el valor de mezcla húmeda del 25,5 % del archivo de CLAP.
+
+```javascript
+import { readFileSync } from "node:fs";
+import { negotiateDraftTool } from "ostf-sdk-development/tools";
+import { parseDraftToolParameterCatalog } from "ostf-sdk-development/plugin";
+
+const fixture = name => JSON.parse(readFileSync("sdk/fixtures/" + name + ".json", "utf8"));
+const { host, tool } = fixture("tool-negotiation-cases");
+const agreement = negotiateDraftTool(host, tool, "note-selection", new Set(["edit-transaction"]));
+const catalog = parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(fixture("tool-parameter-catalog").catalog)));
+console.log(agreement?.revision, catalog.parameters[0].value);
+```
+
+```python
+import json
+from pathlib import Path
+from ostf_sdk.plugin import parse_draft_tool_parameter_catalog
+from ostf_sdk.tools import negotiate_draft_tool
+
+def fixture(name):
+    return json.loads(Path("sdk/fixtures", name + ".json").read_bytes())
+
+roles = fixture("tool-negotiation-cases")
+agreement = negotiate_draft_tool(roles["host"], roles["tool"], "note-selection", {"edit-transaction"})
+catalog = parse_draft_tool_parameter_catalog(json.dumps(fixture("tool-parameter-catalog")["catalog"]).encode())
+print(agreement["revision"], catalog["parameters"][0]["value"])
+```
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## Leer un catálogo tipado de parámetros de plug-ins

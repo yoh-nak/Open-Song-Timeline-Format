@@ -52,7 +52,29 @@ int main() {
 
 `sdk/cpp/include` をインクルードパスに加えてください。各関数のヘッダーは宣言リンクで確認できます。[ByteSequence](bytes.md#bytesequence)
 """,
-    "rust": """## 原本の範囲をコピーする / Copy a bounded range
+    "rust": """## CoreとValidationから呼び出す
+
+| インポート先 | 操作 |
+| --- | --- |
+| `ostf_sdk_development::core` | 原本バイトの保持、CoreとOSTFPの読取、時間計算 |
+| `ostf_sdk_development::validation` | Manifestの束縛とZIPメンバーの照合、指定された素材の照合 |
+
+各関数・型はクレートルートからも引き続きインポートできる。次の例では、スコアと録音の原本をCoreで保持し、Validationで指定した資源IDと照合する。 [素材照合の引数と診断](score.md#inspect_supplied_core_resource)
+
+~~~rust
+use ostf_sdk_development::{
+    core::ByteSequence,
+    validation::{inspect_supplied_core_resource, ByteError, SuppliedCoreResource},
+};
+
+fn check_take(score: &[u8], wav: &[u8], max_bytes: u64) -> Result<SuppliedCoreResource, ByteError> {
+    let score = ByteSequence::capture(score, max_bytes)?;
+    let recording = ByteSequence::capture(wav, max_bytes)?;
+    inspect_supplied_core_resource(&score, "daybreak.preview", &recording)
+}
+~~~
+
+## 原本の範囲をコピーする / Copy a bounded range
 
 ~~~rust
 use ostf_sdk_development::{ByteError, ByteSequence};

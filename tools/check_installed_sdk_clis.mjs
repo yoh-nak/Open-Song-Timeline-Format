@@ -495,12 +495,14 @@ sys.stdout.buffer.write(request)
   const vocalClip = vocalScore.tracks[0].clips[0];
   vocalClip.vocalPerformances = [{ id: "vocal-performance", voiceId: "missing-voice", noteIds: [vocalClip.notes[0].id] }];
   const vocalCases = [];
+  const vocalScorePath = "arrangement/vocal.ostf";
   for (const [scoreVersion, packageVersion] of [["5.4.0", "1.4.0"], ["6.0.0", "2.0.0"]]) {
+    const scorePath = scoreVersion === "6.0.0" ? vocalScorePath : "score.ostf";
     const score = bytes(JSON.stringify({ ...vocalScore, version: scoreVersion }));
     const manifest = { packageFormat: "OSTFP", packageVersion, projectId: "vocal-references",
-      title: "Vocal references", score: { path: "score.ostf", format: "OSTF", version: scoreVersion,
+      title: "Vocal references", score: { path: scorePath, format: "OSTF", version: scoreVersion,
         sha256: (await score.identify()).sha256 }, documents: [], assets: [], bindings: [] };
-    const archive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify(manifest)), score, [], candidateLimits);
+    const archive = writeStoredOstfp(scorePath, mime, bytes(JSON.stringify(manifest)), score, [], candidateLimits);
     vocalCases.push({
       candidate: scoreVersion === "6.0.0",
       core: await store(`vocal-${scoreVersion}.ostf`, score.copyBytes()),
@@ -541,6 +543,32 @@ sys.stdout.buffer.write(request)
     });
   }
   const productionDeclaration = candidateManifestValue.documents.find(doc => doc.role === "productionSession");
+  const reproPath = "evidence/report.json";
+  const reproDocument = {
+    profile: "OSTF-Reproducibility", profileVersion: "1.1.0", id: "validation",
+    score: { formatVersion: "6.0.0", sha256: candidateManifestValue.score.sha256 }, resources: [],
+  };
+  const reproCases = [];
+  const resourceWithDependency = dependency => ({
+    id: "self", kind: "evidence", uri: "result.json", mediaType: "application/json",
+    byteLength: 0, sha256: "0".repeat(64), dependencies: [dependency],
+  });
+  for (const [name, fields, finding] of [
+    ["cycle", { resources: [resourceWithDependency("self")] },
+      { pointer: "/resources/0/dependencies", keyword: "SDK.INVALID_STRUCTURE" }],
+    ["missing-dependency", { resources: [resourceWithDependency("absent")] },
+      { pointer: "/resources/0/dependencies/0", keyword: "SDK.UNRESOLVED_RESOURCE" }],
+    ["invalid-claims", { claims: {} }],
+  ]) {
+    const member = bytes(JSON.stringify({ ...reproDocument, ...fields }));
+    const declaration = { packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "repro-validation",
+      title: "Reproducibility validation", score: candidateManifestValue.score, assets: [], bindings: [],
+      documents: [{ id: "report", role: "reproducibility", family: reproDocument.profile,
+        version: reproDocument.profileVersion, path: reproPath, sha256: (await member.identify()).sha256 }] };
+    const archive = writeStoredOstfp(candidateMembers.scorePath, mime, bytes(JSON.stringify(declaration)),
+      candidateMembers.score.original, [[reproPath, member]], candidateLimits).copyBytes();
+    reproCases.push({ path: await store("repro-" + name + ".ostfp", archive), archive, finding });
+  }
   const originalProduction = JSON.parse(Buffer.from(candidateMembers.readMember(productionDeclaration.path).copyBytes()));
   const autoCases = [];
   for (const [name, changeDeclaration, changeProduction, expectedStage, expectedCode] of [
@@ -1343,6 +1371,26 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
     assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,
       candidateCore: { version: "6.0.0", ...await candidate.inspection.score.original.identify() } });
+    for (const { path, archive, finding } of reproCases) {
+      const result = run("ostf-validate", "--candidate-inventory", path);
+      assert.equal(result.status, 1, result.error?.message ?? result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.stage, "candidate-package");
+      if (finding) {
+        assert.equal(report.error?.code, "SDK.INVALID_MANIFEST");
+        assert.equal(report.errorMemberPath, reproPath);
+        assert.deepEqual(report.diagnostics, [{ memberPath: reproPath, ...finding }]);
+      } else {
+        assert.deepEqual(report.diagnostics, []);
+        assert.equal(report.error.code, "SDK.INVALID_STRUCTURE");
+        assert.equal(report.errorMemberPath, reproPath);
+        assert.equal(report.errorPointer, "/claims");
+      }
+      assert.equal(report.candidatePackage, undefined);
+      assert.equal(report.inventory, undefined);
+      assert.deepEqual(new Uint8Array(await readFile(path)), archive);
+    }
+    console.log(`${label}: 6.0 Reproducibility diagnostics locate the member and JSON Pointer`);
     for (const fixture of referenceCases) {
       for (const [path, stage, mode, autoMode] of [
         [fixture.core, "candidate-core", "--candidate-core", "--auto-core"],
@@ -1372,6 +1420,13 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         const report = JSON.parse(invalid.stdout);
         assert.equal(report.stage, stage);
         assert.equal(report.error?.code, "SDK.UNRESOLVED_RESOURCE");
+        if (stage === "candidate-package") {
+          assert.equal(report.errorMemberPath, vocalScorePath);
+          assert.equal(report.errorPointer, "/tracks/0/clips/0/vocalPerformances/0/voiceId");
+          const automatic = run("ostf-validate", "--auto", fixture.package);
+          assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);
+          assert.deepEqual(JSON.parse(automatic.stdout), report);
+        }
       }
     }
     console.log(`${label}: baseline and candidate Validators rejected dangling Voices without Special Tracks`);

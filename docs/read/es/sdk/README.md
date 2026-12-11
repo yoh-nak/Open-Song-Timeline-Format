@@ -23,6 +23,10 @@ Para leer las notas en orden de reproducción, indica un Performance Plan fijo y
 
 [Referencia ilustrada de las API](../../../../sdk/reference/README.es.md)
 
+[Grupos funcionales de API y migración al SDK 1.0](API_ARCHITECTURE.ja.md)
+
+[Notas de la versión SDK 0.13.0](../docs/releases/SDK-0.13.0.md)
+
 <a id="目的別の図解"></a>
 ## Guías ilustradas por tarea
 
@@ -49,7 +53,7 @@ TypeScript se dirige a Node.js y Python usa su biblioteca estándar. La [tabla d
 
 | Objetivo | La elección inicial | Razón y estado. |
 |---|---|---|
-| El tiempo de JavaScript | Node.js 22 y más | Utilice el Crypto Web. La versión fija de la distribución aislada de CI es 22.13.1. Cuando se utiliza SQLite. `node:sqlite` Necesidad . |
+| El tiempo de JavaScript | Node.js 22 y más | Usa Web Crypto. En la serie Node.js 22, el punto de entrada de SQLite requiere la versión 22.13 o posterior con node:sqlite habilitado. |
 | TypeScript | **5.9.3** Dependencia en el desarrollo. | Seleccione la versión real publicada por Microsoft. No es la versión más reciente. |
 | Python | **3.11 más** | Los códigos de ejecución utilizan una biblioteca estándar. La versión fija de la distribución de ICI es 3.13.9. |
 | Python Edición de vuelta. | **Temas de configuración 77.0.3** | Se alinea con la declaración y la versión de uso de los metadatos en el edificio de aislamiento. |
@@ -166,6 +170,14 @@ Despliegue los materiales fiables 5.4.0 en la ruta de repositorios y prepara Nod
 ```text
 node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTORY AJV_2020_MODULE_PATH]]
 ```
+
+Para verificar solo los grupos de API, indica el directorio del consumidor npm instalado y el directorio de instalación de Python.
+
+```text
+node tools/check_installed_sdk_api_groups.mjs TSC PYTHON NPM_CONSUMER PYTHON_SITE
+```
+
+El flujo de distribución en Windows ejecuta las mismas instalaciones con Node.js 22.0.0 y Python 3.11.9 y compara, byte por byte, las pruebas de importación de tempo inicial y repeticiones de MusicXML con las del paso de distribución.
 
 `TSC_JS` Es un compilador fijo. `typescript/bin/tsc`、`PYTHON` El archivo de Python está preparado para el entorno. Por lo general, se utilizan las pips en el entorno de Python y están disponibles en un entorno integrado. `pip.pyz` Se puede indicar en el tercer argumento.
 

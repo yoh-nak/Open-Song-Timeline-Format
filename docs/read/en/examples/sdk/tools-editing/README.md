@@ -122,7 +122,11 @@ The macOS AUv3 checkpoint adapter uses a native Audio Unit probe and saves plug-
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+<a id="verify-vst3-clap-checkpoints"></a>
+
 On Windows, build the VST3 loader and CLAP host probe with the fixture instructions above. Pass paths to the two probe executables and the two gain modules. The checkpoint checker compares four rendered samples per channel across save, reopen and Undo.
+
+To use the installed SDKs for this check, set OSTF_TEST_INSTALLED_PYTHON to the isolated wheel directory and OSTF_TEST_INSTALLED_NPM to the isolated npm package directory. The native adapter uses the wheel, and the JavaScript reference host and state reader use npm.
 
 ```powershell
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
@@ -230,6 +234,8 @@ The reference also attaches each client to one Project Sync subscription. After 
 The host now publishes committed gains as part of Apply and Undo, before returning their normal results. Preview, stale proposals, and receipt replay do not rebuild the view. If view capture temporarily fails, the client is told that the native edit was applied and publication is pending. The host retries publication before accepting another confirmed edit.
 
 If a client disconnects during a native read, the reference drops the catalog response and denies preview, Apply, receipt recovery or Undo. A refused write leaves the plug-in state and project revision unchanged. The trusted host retains its Undo. The Windows VST3 and CLAP replay injects disconnect immediately after a read, including the second read before Apply.
+
+The JSON-pipe adapter checks the supplied connection state before dispatching a received frame and again at the host's write guard. If the host observes a disconnect at either point, it drops the request and closes the client grant. A commit completed before the disconnect remains visible. A replacement connection can read the current project but cannot recover the old connection's receipt or use its Undo entry.
 
 When Project Sync publication is pending, resending the same confirmed request ID and bytes returns the committed result with `sync: pending`. It performs no second write. A new edit or confirmed Undo waits for publication. After publication, the same receipt is returned without the pending marker.
 
@@ -853,6 +859,10 @@ python examples/sdk/tools-editing/project_sync.py
 
 The hosts report the same committed and Undo revisions. The client rejects an outdated reply and a reply for a different subscription.
 
+While a refresh is pending, the examples pass malformed notices to the client and verify that the outstanding read keeps its subscription and revision. The valid reply then refreshes the view.
+
+The examples also reject unrecognized scope names, objects and arrays during grant replacement. The existing subscription can still apply the authorized scale edit and Undo it. Set the installed SDK paths to run this check against an npm package and a wheel.
+
 | Project revision | Background harmony | Note selection |
 |---:|---|---|
 | 1 | Original harmony | Initial selection |
@@ -882,6 +892,8 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 ```
 
 After the build above, run the standalone OSTF case and then the audio-bearing OSTFP case with the Python comparison.
+
+Set OSTF_TEST_INSTALLED_NPM and OSTF_TEST_INSTALLED_PYTHON to the same isolated installations used by the evidence host to run these comparisons against distribution packages. The writer and reopen workers inherit the same package selections.
 
 ```powershell
 node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
@@ -1211,6 +1223,12 @@ The same adapter check runs a successful preview-apply case for each file format
 
 To reproduce the two-language comparison, supply your Python executable as --host-adapter and examples/sdk/tools-editing/host-framed-adapter.py as --adapter-script. The Python adapter runs the Python framed connection and the existing Python Editing Profile host. The checker compares its results with the JavaScript reference host.
 
+The one-proposal reference adapters send `shutdown` when the Tool declares `result.shutdownAcknowledgement: true` during initialization. The Tool must acknowledge with the same request ID and `status: "ok"`. Omission or `false` uses end of input for older Tools. The adapters close Tool input and require a clean exit before handing the proposal to Preview or Apply. A missing or rejected acknowledgement, an unexpected response ID, an incomplete proposal or a nonzero exit produces `connection-failed`. The shutdown exchange and child exit share a two-second deadline. The project bytes, existing SQLite checkpoint and Undo depth stay unchanged on failure.
+
+`--require-shutdown` captures and verifies Tool-side shutdown exchanges for Core and OSTFP. With a matching acknowledgement, the checker verifies Preview, Apply, reopen and Undo. With a wrong response ID or an explicit rejection, it checks the original project bytes, zero Undo depth and the absence of preview or saved edits. When SQLite checks are enabled, it also verifies the original checkpoint and the unrelated project. The retained trace records the request received and the response prepared by the Tool. The DAW's own transaction log is the evidence for when it applied the edit.
+
+During offline replay, require the recorded capture system with `--require-capture-platform Windows`, `--require-capture-platform Linux` or `--require-capture-platform Darwin`. The verifier can run on a different system from the capture. Reports captured before the platform field was added still replay without this option.
+
 Add --artifacts with a new directory to retain the project inputs, host observations, Tool launch markers and case outputs alongside --evidence. To check them without launching a host or Tool, pass the same directory with --artifacts and the report with --verify-evidence. The checker revalidates startup diagnostics, request and proposal contents, preview and saved projects, reopened Scores and exact Undo. Undo counts still come from the host observations.
 
 To exercise the Python reference adapter with a host-local SQLite project store, pass --adapter-arg=--sqlite and --require-sqlite-checkpoint. The test checks that the exported file matches the database after Undo and that an unrelated project in the same database stays intact. Use --require-sqlite-checkpoint with --verify-evidence to require the same check during offline verification.
@@ -1254,7 +1272,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval', '--require-identical-copies')
+  '--require-renewed-approval', '--require-identical-copies', '--require-initialize-trace')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1266,7 +1284,13 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 
 Use a clean checkout of the recorded commit to replay on another machine. For an independent DAW report, substitute the DAW adapter command and actual build name. Apply the optional SQLite check only if the adapter exposes the reference checkpoint schema. Preserve the adapter fingerprint, DAW build and host logs together with report.json and exports.
 
+With `--require-initialize-trace`, the fixture retains the initialize request and response for the top-level editing cases. Replay checks the request ID, host offer, Tool identity, negotiated operation, settings schema and trace digest. Earlier reports can be replayed without this requirement.
+
 Pass `--verify-adapter-executable` or `--adapter-script` during offline replay to compare the corresponding local file with the SHA-256 recorded in the report. The check reads the file without launching it. The adapter executable and script are hashed byte for byte before and after the live cases. For offline replay on a different platform, these flags require a copy of the original files. Leave the flags out to check the retained results without comparing local adapter files.
+
+To use isolated installations for both reference hosts, set `OSTF_TEST_INSTALLED_NPM` to the installed npm package directory and `OSTF_TEST_INSTALLED_PYTHON` to the wheel's installation directory. Keep these paths in the environment for capture and replay. The reference hosts fail if a requested installation is missing.
+
+The report records each reference SDK's load mode. For an installed SDK it also records the package name, version and SHA-256 of the installed file inventory and contents. The npm fingerprint covers `package.json` and `dist/`. The Python fingerprint covers `ostf_sdk/` without bytecode caches. Use `--verify-reference-packages` with the capture environment to compare this identity during offline verification. Omit the flag to replay older reports.
 
 Pass the full checkout commit with --source-commit when recording and verifying the report. The report includes fingerprints of the checker, framed reference host, startup resolver and Tool fixture. Fingerprints normalize CRLF to LF in these source files. CI sets the commit from the checkout and puts the report and retained artifacts in the Editing Profile artifact.
 
@@ -1279,6 +1303,8 @@ Add --require-explicit-choice with --require-discovery-refusals to resolve a con
 Add --require-renewed-approval with --require-explicit-choice to change the selected executable after approval. The old approval must yield approval-required without launching the Tool or changing the project. The next attempt uses approval for the changed package and must complete the edit and Undo with the same saved reference.
 
 For an independent DAW run, exercise the DAW's actual descriptor scan, approval and process launch, verify its live capability agreement, then use the DAW's own preview, Save, reopen and Undo. Retain the DAW's build identity and transaction log with the report. The command fixture checks the reported selection and exported results. Platform installers and publisher identity require separate evidence.
+
+Pass --daw-executable and --daw-log together to bind the DAW executable and transaction log to the startup report. Use the executable for the DAW itself and point the adapter at a log that it flushes before the capture ends. The checker compares the executable before and after the cases and requires a new or changed nonempty log. For offline replay, pass the same two options with the retained files. The fingerprints identify the supplied files. Verify the DAW actions against the transaction log and exported results.
 
 Add --require-identical-copies to compare two identical installations against a pair where only the lower-ranked package has changed. The identical pair must select the preferred root and complete the edit. The changed pair must report conflict and leave the project, saved reference and Undo untouched.
 
@@ -1428,13 +1454,29 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 Add `--artifacts artifacts/daw-project-sync-exports` to the live command to retain the exact trace and both OSTFP exports in a new directory. To verify them again without launching the DAW, pass that directory and the original report. The checker compares the three SHA-256 hashes, matches the embedded trace to `project-sync.json`, and repeats the Project Sync and OSTFP checks.
 
+The checker compares decimal values in the saved Score, Production Session and Manifest exactly. Different spellings of the same value, such as 128.5 and 128.5000, are accepted. Even a small change to the tempo is an unexpected edit in this velocity-only test.
+
+The trace and report require unambiguous JSON. A duplicate key or a number changed by JSON decoding causes rejection. A Note position of zero may be written as 0 or 0.0 in an observed view. A Boolean fails the same comparison.
+
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+A DAW can also write the trace and checkpoint files from its own test runner and submit that directory to the offline importer. This path checks the same fixture and produces a report with `captureMode: "imported-exports"`. The operator supplies the DAW build name. The report identifies the verified export bytes.
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifacts artifacts/daw-project-sync-exports `
+  --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-imported.json `
+  --require-storage-revisions --require-native-wire
+```
+
+To retain the identity of the DAW executable and its transaction log in the same report, add `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` when recording or importing. Supply the same files with that option during offline verification to check their hashes. Keep the actual DAW run and its host-side transaction record with the exports.
+
 To test the same evidence path with the SDK reference host, use `project-sync-evidence-host.mjs`. The native VST3 generates the edit proposal. Two SDK clients read the host's authorized views, and SQLite supplies the saved and reopened OSTFP. Use the native loader and Editing Profile fixture from the build instructions above.
 
 The adapter runs edit and save in one Node.js process. After that process exits, a fresh process reads the SQLite checkpoint, creates new subscriptions for the note and pitch views, and exports the reopened OSTFP. The reference adapter checks that the saved and reopened OSTFP files match byte for byte.
+
+For the reference run, set OSTF_TEST_INSTALLED_NPM to the isolated npm package directory and OSTF_TEST_INSTALLED_PYTHON to the wheel installation directory. The Node adapter and its workers use the installed JavaScript SDK, and the checker uses the installed Python SDK. The live report records the configured package fingerprints, including SQLite storage from npm. Pass --verify-reference-packages with the same installations on replay to verify the recorded fingerprints.
 
 ```powershell
 $NodeHost = (Get-Command node).Source
@@ -1446,9 +1488,21 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 Use `--adapter-script` when an interpreter runs the adapter. The report records the script separately from the executable. On offline replay, `--verify-adapter-executable`, `--adapter-script` and `--verify-native LOADER MODULE` compare local files with their recorded hashes without executing them. The live run checks the same files again before publishing the report. Archived reports still replay with these options omitted.
 
-The Windows `tools-vst3-project-sync` job builds the Editing Profile fixture using `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` and uploads the report plus the three checked exports as `windows-project-sync-evidence`. The Linux `tools-checkpoint-evidence` job reruns the offline checker against those files.
+The Windows tools-vst3-project-sync job builds the Editing Profile VST3 fixture and uploads the report, trace and seven checked OSTFP files as windows-project-sync-evidence. The Linux tools-checkpoint-evidence job reruns the offline checker with storage revision verification enabled.
+
+Pass --require-history on live capture and offline replay to require trace version 2. It adds undone.ostfp, denied.ostfp and redone.ostfp to the existing exports. Save and export after Undo and Redo. After the rejected edit, export the existing Undo checkpoint without saving again. The checker verifies original velocity after Undo, identical archive bytes after refusal, and edited velocity after Redo and reopen.
+
+Pass --require-stale on live capture and offline replay for trace version 3, which includes the history checks. After Undo, submit the original velocity proposal from revision 1 using the authorized editor and a new proposal ID. Record stale-revision and export stale.ostfp without saving. The checker requires no notices or reads at that stage and compares stale.ostfp byte for byte with undone.ostfp.
+
+Pass --require-reopen-isolation on live capture and offline replay for trace version 4. After the host reopens at revision 1, submit a fresh proposal to change the saved velocity from 90 to 80 using the old editor subscription and the new session's revision 1. Record the retired stage with outcome stale-subscription. Export retired.ostfp from the existing checkpoint without saving. The checker requires no new notices or reads and compares retired.ostfp byte for byte with reopened.ostfp.
+
+Pass --require-storage-revisions on live capture and offline replay for trace version 5. In the trace's checkpoints object, key each observation by its OSTFP export name and record its revision and sha256 from the checkpoint read that supplies the export. The revision is an opaque string of 1 to 256 characters without surrounding whitespace. Use a token that changes for each successful save, even if the bytes happen to match an earlier save. Save, Undo save and Redo save require distinct revisions. The stale and denied exports retain the Undo save revision. Reopening retains the Redo save revision and exact bytes, and the retired proposal retains the reopened revision. The checker compares tokens for equality, so a host can use its own storage revision scheme.
 
 The CI capture and replay both pass `--source-commit` with the full Git SHA. Offline replay checks the recorded commit and the checker's own SHA-256 in addition to the exported files. Earlier reports can still be replayed by omitting the option.
+
+Pass `--require-native-wire` on capture and replay to require the original VST3 descriptor, request and proposal JSON files. The checker negotiates the captured descriptor, compares the request with the fixture notes and checks that the response matches the committed edit in the trace. Keep these files alongside the exported OSTFPs. Offline replay checks the saved evidence without starting the host.
+
+For a stateful Tool, pass `--vst3-state CLASS_ID FILE` to restore its component state during capture and check its identity on replay. Use `--single-note` during capture when the Tool applies its setting to every selected note. The neighboring note then remains an unselected control.
 
 Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.
 
@@ -1569,4 +1623,12 @@ Run python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --i
 
 Run python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE. The Python reference host accepts a remove-effect proposal on effect-chain with projectId, projectRevision, trackId, instanceId and the exact before order. The caller must be allowed to preview removal and see the complete effect chain. The fixture reports automation and sidechain as dependency kinds for a VST3 with saved references, including a disabled sidechain. A CLAP without those references returns its proposed remaining order. Both replies leave the project intact. The preview covers a single supported Production companion.
 
-The same fixture exercises the saved layout adapter directly. It checks the references again before staging removal of the CLAP slot and device declaration. Every state asset and its binding stays in the package. This avoids removing shared data and allows Undo to restore the exact prior archive. Host confirmation and live instance removal are separate integration work.
+The same fixture exercises both the saved layout adapter and the in-process reference client. Call apply_effect_removal with the proposal bytes and undo_effect_removal with the applied project revision. Each operation requires host confirmation. The adapter checks references again before it stages removal and preserves all state assets and their bindings. The host removes the instance from the active catalogue and retains it for Undo by the originating connection. Undo reattaches the same instance and restores the exact archive.
+
+When the host enables removal inspection, the pipe offers preview-effect-remove and MCP offers ostf_preview_effect_remove. Both accept the proposal string and expose the same read-only preview.
+
+When the host also enables removal writes, use apply-effect-remove, undo-effect-remove and read-effect-remove-receipt on the pipe. MCP exposes ostf_apply_effect_remove, ostf_undo_effect_remove and ostf_read_effect_remove_receipt. Apply takes proposal and requestId, and Undo takes projectRevision and requestId. Reuse the exact proposal text or Undo revision with the same request ID to recover the first result without executing again. The receipt is available only to the originating connection while it retains access.
+
+The cancellation fixture uses check_saved_effect_mcp_cancellation.py --remove with the same four native fixture paths. It cancels removal and Undo on either side of the SQLite commit in DELETE and WAL modes.
+
+The saved native insertion replay also removes the CLAP over MCP and reopens that checkpoint in a separate process with only the VST3 factory. It checks that the retained CLAP state asset stays exact while the remaining VST3 restores its saved gain and mono PCM.

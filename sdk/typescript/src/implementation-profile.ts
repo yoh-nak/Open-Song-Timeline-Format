@@ -4,6 +4,7 @@ import { equalJson, parseJson, resolvePointer } from "./json.js";
 import { inspectPcmWave, signedWavePcmReader } from "./generation_exchange.js";
 import { inspectResourceDependencies, type OstfpInspection } from "./package.js";
 import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
+import { musicXmlCoreLimit, musicXmlSourceLimit } from "./musicxml-tempo.js";
 
 type Row = Record<string, unknown>;
 const actions = "read preserve write edit render generate convert exchange".split(" ");
@@ -21,6 +22,13 @@ export function describeCapabilities(): Uint8Array {
   const measured = [
     claim("core-media-migration", "basic", "convert", "OSTF", ["5.4.0"],
       "org.ostf.sdk.core-media-migration.v1", "Standalone 5.4.0 to 6.0.0 with complete host-supplied resources. Preserves saved URIs. No filesystem operations."),
+    {
+      ...claim("musicxml-opening-tempo", "notation", "convert", "MusicXML", ["4.0"],
+        "org.ostf.sdk.musicxml-opening-tempo.v1",
+        `Opening tempo only. Uncompressed UTF-8 score-partwise MusicXML up to ${musicXmlSourceLimit} bytes. Requires an existing standalone Core 6.0.0 base and a mapped opening measure for a printed mark. Returns an unapplied Core candidate.`),
+      families: [{ family: "MusicXML", versions: ["4.0"] }, { family: "OSTF", versions: ["6.0.0"] }],
+      limits: { maxProjectBytes: musicXmlCoreLimit },
+    },
     claim("core-supplied-resource", "basic", "read", "OSTF", ["5.4.0", "6.0.0"],
       "org.ostf.sdk.core-supplied-resource.v1", "Check complete host-supplied bytes for one declared Core resource. No URI fetching or media decoding."),
     claim("core-note-window", "midi", "read", "OSTF", ["6.0.0"],
@@ -607,11 +615,14 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   const resources = registry("resources");
   const resourceIds = new Set(resources.keys());
   const resourceGraph = new Map<string, Row>();
+  const resourcePositions = new Map<string, number>();
   for (const [i, [key, row]] of [...resources].entries()) {
     const { dependencies } = inspectDependencyList(row.dependencies, resourceIds, `/report/resources/${i}/dependencies`, check);
     resourceGraph.set(key, { dependencies });
+    resourcePositions.set(key, i);
   }
-  check(() => inspectResourceDependencies(resourceGraph, "SDK.INVALID_STRUCTURE", "resource", reportFinding));
+  check(() => inspectResourceDependencies(resourceGraph, "SDK.INVALID_STRUCTURE", "resource", reportFinding,
+    key => `/resources/${resourcePositions.get(key)}/dependencies`));
   const environments = registry("environments");
   for (const [i, environment] of [...environments.values()].entries()) {
     check(() => environmentArtifactIds(environment, resourceIds, `/report/environments/${i}`));

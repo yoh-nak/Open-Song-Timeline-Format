@@ -85,6 +85,18 @@ class GainSmootherTests(unittest.TestCase):
                 gain.process(audio)
                 self.assertEqual(list(audio), [.75, -.75])
 
+    def test_readonly_planes_keep_gain_ramp_state(self):
+        with self.open_smoother() as gain:
+            left = memoryview(array("f", [1, 1])).toreadonly()
+            right = memoryview(array("f", [-1, -1])).toreadonly()
+            outputs = array("f", [0, 0]), array("f", [0, 0])
+            gain.process_planar((left, right), outputs, events=[GainEvent(0, .25, 4)])
+            self.assertEqual((list(outputs[0]), list(outputs[1])), ([.625, .5], [-.625, -.5]))
+            self.assertEqual((list(left), list(right)), ([1, 1], [-1, -1]))
+            tail = array("f", [1, -1] * 2)
+            gain.process(tail)
+            self.assertEqual(list(tail), [.375, -.375, .25, -.25])
+
     @unittest.skipUnless(len(sys.argv) == 3, "supply a previous ABI 1 library for compatibility verification")
     def test_previous_library_remains_usable(self):
         self.assertFalse(supports_gain_smoother(previous_library))

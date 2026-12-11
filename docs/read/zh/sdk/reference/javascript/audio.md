@@ -40,7 +40,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 **返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L191)
+[声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L243)
 
 ## renderPortableDspSerial
 
@@ -88,7 +88,7 @@ await sampleExpressionSourceLane(project, laneId, atTick, maxPoints)
 
 **返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[声明](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作约定](../../API_REFERENCE.md#sample-an-expression-source-lane) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L157)
+[声明](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作约定](../../API_REFERENCE.md#sample-an-expression-source-lane) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L209)
 
 ## verifyDraftDspFallbackReplacement
 

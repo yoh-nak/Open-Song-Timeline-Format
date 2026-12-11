@@ -66,7 +66,51 @@ TypeScript `0.1.0-rc.1` とPython `0.1.0rc1` の隔離配布試験は、Windows 
 
 配布監査の `installed-cli.log` と `verification.json` は、任意のネイティブ試験で使用したVST3モジュールとプローブを長さ・SHA-256で特定する。成果物検証器はログの完全性とネイティブ試験の成功記録を確認する。ネイティブ入力ファイルは監査成果物に同梱せず、記録は再実行時の入力照合に使用する。
 
+Lite変換の隔離インストール試験は、両言語で実行した7ケースを `lite-outcomes-javascript.json` と `lite-outcomes-python.json` に保存する。 `installedLiteOutcomeLogs` に長さとSHA-256を記録する。成果物検証器はソースの例と候補の内容、診断位置、各出力のバイト列を照合する。 `--require-candidate` は両方の記録を要求する。
+
+候補版の再検証では、`installed-cli.log` にnpmとwheelそれぞれの操作結果が必要になる。移行入力と抽出したScoreの保持、有限Performance Plan、参照先のないVoiceの拒否、6.0のReproducibility診断のファイル名とJSON Pointerを照合する。
+
+3環境の配布監査が成功すると、集約ジョブが成果物を再検証する。同じソースコミット、SDK版、指定ランタイムに加え、機能宣言、公開スキーマのファイル識別、パッケージ名と版を照合する。環境ごとのパッケージと報告書のSHA-256は `distribution-matrix-report.json` に記録する。ローカルで照合する場合は、実行時のコミットをチェックアウトし、ダウンロードした3つのディレクトリ名を保持する。
+
+```sh
+node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH
+```
+
+MusicXMLの冒頭テンポ変換では、隔離導入したnpmとwheelで照合した結果を `musicxml-tempo-conversion-cases.json` に保存する。配布マトリックスは各ランナーのファイルの長さとSHA-256を照合し、3環境で同じ結果がそろったことを確認する。過去の単体配布報告も引き続き再照合できる。
+
+現行CIの集約では、WindowsでNode.js 22.0.0とPython 3.11.9を使ったMusicXMLの下限試験も照合する。冒頭テンポと反復取り込みの結果がWindows配布報告の2ファイルと一致し、下限試験の記録が同じ配布報告のSHA-256を指すことを確認する。ローカルでこの照合も行う場合は、上のコマンドの末尾に展開済みの `ostf-musicxml-windows-runtime-floor` ディレクトリを追加する。
+
+下限試験を始める前に、インストール先のnpmパッケージとwheelのPythonモジュールを、配布アーカイブ内のファイル名と内容に照合する。下限試験の記録には両アーカイブのサイズとSHA-256を残し、集約時に配布報告の値と照合する。
+
+MusicXMLの反復取り込みでは、wheelを使う参考実装が作ったCoreとOSTFPの候補をnpmから再読込する。反復時のノート順、変更元の照合と拒否、同梱WAVの保持、更新後のダイジェストを `musicxml-repeat-conversion-cases.json` の記録から確かめる。
+
+OSTF Toolsの発見・起動・編集は `editing-profile-stdio-<runner>` に記録する。集約ジョブはランナーごとの報告書と保存済み出力を取り出し、記録された採取OS、同じソースコミット、終了応答、保存とUndo、競合後の再起動を再照合する。ホストの実行は採取ジョブが担当する。 [終了応答を含む検証手順](../examples/sdk/tools-editing/README.md#check-a-local-approval-before-starting-the-tool)
+
+ネイティブ読取試験は各OSから `ostf-native-reader-evidence-<OS>` を出力する。報告にはC++・Rustの共通ケース数、Rustの通常試験とフィクスチャ試験の件数、実行ファイルとログのSHA-256を記録する。npm・wheelの配布監査や独立DAWの統合記録は、対応する成果物から確認する。
+
+展開したネイティブ読取の成果物には、ログと6本の実行ファイルが入る。次のコマンドで試験件数をログから再集計し、各ファイルの識別情報と、指定コミットのクリーンな作業ツリーで作ったことを示す記録を照合する。照合中に同梱の実行ファイルを起動する必要はない。
+
+```sh
+python tools/record_native_reader_evidence.py EVIDENCE_DIRECTORY --verify --source-commit COMMIT
+```
+
+<a id="native-reader-matrix"></a>
+
+### C++・Rustプレビューの3環境照合
+
+集約ジョブは、3環境すべてで同じコミットのログと配布用ファイルを照合する。C++とRustの単体スコア試験、共通ケース数、Rustの通常試験とフィクスチャ試験の件数を確認する。環境ごとの報告書のSHA-256は `native-reader-matrix-report.json` に記録する。展開した3つの成果物ディレクトリはダウンロード時の名前を使う。
+
+```sh
+python tools/verify_native_reader_matrix.py EVIDENCE_DIRECTORY COMMIT REPORT_PATH
+```
+
+C++ SDKをインストールして外部プロジェクトからリンクする試験の結果は、同じ成果物の実行ログと外部サンプルの実行ファイルから確認する。照合時に `--require-installed-consumer` を指定すると、両方の記録を要求する。
+
+RustはローカルのCargoアーカイブを展開してテストし、別のCargoプロジェクトから曲名とトラック名を読み取る。照合時に `--require-rust-crate` を指定すると、そのアーカイブと実行記録を要求する。
+
 分散セッションの配布監査は `installed-session-checkpoint.json` に、隔離SDK間のチェックポイント受け渡し、SQLiteの競合・応答紛失からの復旧、順序が逆転したイベントの再配送結果を保存する。成果物検証器はログの長さとSHA-256を照合し、監査報告の `installedSessionCheckpointInterop` とログの内容が一致することを確認する。再配送試験は配送順を模擬し、保存後の時計アンカーとイベント原本を確認する。
+
+現行の配布監査では、SQLiteに改訂2を確定したプロセスを応答前に終了させる。npmからwheelへ、wheelからnpmへ再読込し、保存したイベントが1件だけ存在すること、同じイベントを再送しても改訂番号と保存バイト列が変わらないことを確認する。
 
 GitHub Actionsの配布監査が成功すると、再検証に必要な候補スキーマ、配布試験用パッケージ、ログ、固定試験入力をOS別の実行成果物として14日間保存する。ダウンロードした成果物を展開し、その実行のソースコミットで `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY --source-commit COMMIT` を実行すると、ファイルの完全性と記録された照合結果を再検証できる。
 
@@ -78,7 +122,27 @@ node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-DeQL
 
 この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。 配布監査の報告形式1で候補適合試験が成功した場合は、候補スキーマ一覧、適合ログ、公開配置と再生成の目録、往復試験の記録が必須となる。候補適合試験を実行しなかった報告では、同じ証拠欄を明示的に `null` とする。形式版が未対応の場合や、候補適合の実行状態と証拠欄が一致しない場合はエラーを返す。版フィールドのない既存報告も、その時点で記録した検証範囲で照合できる。現行CIでは `--require-current-report` を指定して、生成した報告に現在の形式版が明記されていることを要求する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。
 
+現行の配布報告では、MusicXMLの冒頭テンポと反復取り込みの両方について、隔離インストールしたSDKの試験記録を照合する。
+
 ### 公開予定スキーマをローカルで再検証する
+
+配布CIでは `--require-candidate` を指定し、隔離インストールしたSDKでの候補適合試験、公開スキーマ配置の再生成、公開スキーマを使った往復試験の記録を必須にする。ローカルで候補適合試験まで実行した報告を再検証するときも、このオプションを使える。
+
+配布CIは、npmのpackage.jsonとwheelのMETADATAに記載されたパッケージ名と版を、隔離インストール時にverification.jsonのinstalledPackagesに記録した値と照合する。Pythonの配布版とSDKの共通版はそれぞれの項目で確認する。ローカルで同じ照合をするには、配布成果物の検証コマンドの末尾に次のオプションを付ける。
+
+```text
+--inspect-package-metadata PYTHON
+```
+
+配布成果物の検証では、保存した2つのImplementation Profileについて、対応機能、サポートする操作の組み合わせ、依存関係の宣言が一致することも確かめる。
+
+新しい配布報告では、Node.jsとPythonが実際に動いたOSとCPUアーキテクチャをruntimePlatformに記録する。Pythonのポインター幅も記録し、配布CIではランナーのOSとアーキテクチャに合う64ビット実行環境を照合する。Windows x64の保存済み成果物を別の環境から検証する場合も、検証コマンドの末尾に次のように期待値を指定できる。
+
+```text
+--runner-platform Windows/X64
+```
+
+ネイティブプレビューのCIでは、Rustの読取テストとサンプルをWindows、Linux、macOSで実行する構成にした。C++のパッケージ読取テストはLinuxとmacOSのCIで実行し、Windowsでのローカル検証結果は進捗記録で管理する。
 
 リポジトリのルートから、未作成の出力ディレクトリと固定バージョンのAjv 8.17.1の `dist/2020.js` を指定する。
 

@@ -1,7 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { generatePhrase, materializeOstfpPhraseCandidate, materializePhraseCandidate,
-  openProject, readCoreNoteWindow } from "ostf-sdk-development";
+import { openProject, readCoreNoteWindow } from "ostf-sdk-development/core";
+import {
+  generatePhrase, materializeOstfpPhraseCandidate, materializePhraseCandidate,
+} from "ostf-sdk-development/generation";
 
 const { values: options } = parseArgs({ options: {
   waltz: { type: "boolean" },

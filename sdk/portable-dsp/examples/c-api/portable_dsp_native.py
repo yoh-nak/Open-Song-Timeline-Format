@@ -24,13 +24,15 @@ def load_library(library_path):
     return library
 
 
-def float_storage(samples, *, allow_readonly=False, expected_count=None):
+def float_storage(samples, *, allow_readonly=False, expected_count=None, max_count=None):
     view = memoryview(samples)
     if ((view.readonly and not allow_readonly) or not view.c_contiguous or view.ndim != 1
             or view.itemsize != 4 or view.format not in _FLOAT_FORMATS):
         access = "" if allow_readonly else "writable, "
         raise TypeError(f"Expected a {access}contiguous one-dimensional native Float32 buffer.")
     count = len(view)
+    if max_count is not None and count > max_count:
+        raise ValueError("The block exceeds the configured maximum frame count.")
     if expected_count is not None and count != expected_count:
         raise ValueError("The detector and program must have the same frame count.")
     if not count:
@@ -97,8 +99,11 @@ class StreamHandle:
     def _planar_block(self, inputs, outputs):
         if len(inputs) != self._channels or (outputs is not None and len(outputs) != self._channels):
             raise ValueError("The caller must supply one plane per channel.")
-        source = [float_storage(plane) for plane in inputs]
-        destination = source if outputs is None else [float_storage(plane) for plane in outputs]
+        source = [float_storage(plane, allow_readonly=outputs is not None, max_count=self._max_block_frames)
+                  for plane in inputs]
+        destination = source if outputs is None else [
+            float_storage(plane, max_count=self._max_block_frames) for plane in outputs
+        ]
         frames = source[0][0]
         if any(count != frames for count, _ in (*source, *destination)):
             raise ValueError("All planes must contain the same number of frames.")
@@ -223,7 +228,7 @@ class PreparedPlanarStream(PreparedStream):
         return self._process_planar is not None
 
     def process_planar(self, inputs, outputs=None):
-        """Borrow writable Float32 planes. Omit outputs to write in place."""
+        """Process Float32 planes, copying read-only inputs when outputs are supplied."""
         handle = self._open_handle()
         if not self.supports_planar:
             raise RuntimeError(f"The loaded Portable DSP library does not expose planar {self._name} processing.")

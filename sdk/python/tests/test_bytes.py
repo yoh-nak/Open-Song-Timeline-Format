@@ -54,8 +54,11 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
-from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
+from ostf_sdk import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
+from ostf_sdk.audio_analysis import (
+    PCM_WAVE_S16LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm,
+    verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope,
+)
 from ostf_sdk.convert_cli import main as convert_main
 
 VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-cases.json").read_text(encoding="utf-8"))
@@ -64,19 +67,39 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 class ByteContractTests(unittest.TestCase):
     def test_core_source_frames_keep_decimal_tempo_and_round_ties_to_even(self):
         root = Path(__file__).resolve().parents[3]
-        source = (root / "examples/sdk/decimal-clocks.candidate.ostf").read_bytes()
-        decimal = source.replace(b"62.5", b"62.500000000000001")
+        fixture = json.loads((root / "sdk/fixtures/core-source-frame-interop.json").read_bytes())
         read = ostf_sdk.read_core_source_frame_positions
         position = ostf_sdk.CoreSourceFramePosition
-        self.assertEqual(read(decimal, [0, 480, 960], 48000, 65536, 10), (
+        for entry in fixture["cases"]:
+            with self.subTest(name=entry["name"]):
+                item = fixture["sources"][entry["source"]]
+                source = (root / item["path"]).read_bytes()
+                if "replace" in item:
+                    before, after = (value.encode("utf-8") for value in item["replace"])
+                    source = source.replace(before, after, 1)
+                data = bytearray(source)
+                if "bindingError" in entry:
+                    with self.assertRaises(SdkError) as caught:
+                        read(data, [entry["tick"]], entry["sampleRateHz"], 65536, 20)
+                    self.assertEqual(caught.exception.diagnostic.code, entry["bindingError"])
+                else:
+                    self.assertEqual(read(data, [entry["tick"]], entry["sampleRateHz"], 65536, 20),
+                                     (position(entry["tick"], *entry["fraction"], entry["sampleFrame"]),))
+                self.assertEqual(data, source)
+        source = (root / "examples/sdk/decimal-clocks.candidate.ostf").read_bytes()
+        decimal = source.replace(b"62.5", b"62.500000000000001")
+        self.assertEqual(read(decimal, [0, 480, 960, 1440], 48000, 65536, 10), (
             position(0, "0", "1", 0),
             position(480, "1440000000000000000000", "62500000000000001", 23040),
             position(960, "2880000000000000000000", "62500000000000001", 46080),
+            position(1440, "3600000000000000011520", "62500000000000001", 57600),
         ))
         tied = source.replace(b"62.5", b"160")
         self.assertEqual([point.sample_frame for point in read(tied, [2, 6, 6], 48000, 65536, 10)], [38, 112, 112])
         baseline = (root / "reference/ostf-5.4.0/examples/02-expanded-song.ostf").read_bytes()
-        self.assertEqual(read(baseline, [0], 48000, 65536, 100)[0].sample_frame, 0)
+        self.assertEqual(read(baseline, [0, 480, 960], 48000, 65536, 100), (
+            position(0, "0", "1", 0), position(480, "11250", "1", 11250), position(960, "22500", "1", 22500),
+        ))
         missing = source.replace(b'"at": 0, "bpm"', b'"at": 1, "bpm"')
         for data, ticks, max_checks, code in (
             (decimal, [2, 1], 10, "SDK.INVALID_ARGUMENT"),
@@ -110,7 +133,31 @@ class ByteContractTests(unittest.TestCase):
             ostf_sdk.package_score(empty, ostf_sdk.OstfpLimits(200000, 2, 200000), "p", "Song")
         self.assertEqual(error.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
 
+    def test_ostfp_inspection_accepts_published_constructor_arguments(self):
+        examples = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
+        project = ostf_sdk.inspect_ostfp((examples / "04-portable-dsp.ostfp").read_bytes(),
+                                       OstfpLimits(2000000, 100, 2000000))
+        positional_fields = (
+            "stored_renderers", "playback", "production_routing", "portable_device_dependencies",
+            "original", "score", "score_path", "member_paths", "opaque_document_paths",
+            "required_opaque_document_paths", "unresolved_external_asset_ids", "unbound_resources",
+            "resource_uses", "dsp_graph_ids", "_members", "_bindings", "_inspect_visit", "_inspect_live",
+            "_inspect_automation", "_inspect_playback_at", "_inspect_visit_playback", "_inspect_audio_visit_overrides",
+            "_validate_visit_audio_model", "_inspect_production_device_chain", "history", "_prepared_anchor",
+        )
+        restored = ostf_sdk.OstfpInspection(*(getattr(project, name) for name in positional_fields))
+        self.assertEqual(restored.read_member(restored.score_path).copy_bytes(), project.score.original.copy_bytes())
+        with self.assertRaises(SdkError) as failure:
+            restored.inspect_production_sidechains("detector")
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        device = project.portable_device_dependencies[0].device_id
+        self.assertEqual(project.inspect_production_sidechains(device), ())
+
     def test_open_project_selects_the_edition_and_preserves_original_bytes(self):
+        from ostf_sdk import core
+
+        for name in core.__all__:
+            self.assertIs(getattr(core, name), getattr(ostf_sdk, name), name)
         limits = ostf_sdk.OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=100)
         examples = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
         score = (examples / "02-expanded-song.ostf").read_bytes()
@@ -124,13 +171,24 @@ class ByteContractTests(unittest.TestCase):
         ):
             with self.subTest(version=version, packaged=packaged):
                 original = bytearray(data)
-                opened = ostf_sdk.open_project(original, limits)
+                opened = core.open_project(original, limits)
                 original[:] = bytes(len(data))
                 self.assertEqual(isinstance(opened, ostf_sdk.OstfpInspection), packaged)
                 self.assertEqual((opened.score if packaged else opened).version, version)
                 self.assertEqual(opened.original.copy_bytes(), data)
+                if packaged:
+                    document = core.read_ostfp_document_bytes(data, limits, opened.score_path)
+                    self.assertEqual(document.member.copy_bytes(), opened.score.original.copy_bytes())
+                    with self.assertRaises(core.SdkError) as missing:
+                        core.read_ostfp_document_bytes(data, limits, "missing.ostf")
+                    self.assertEqual(missing.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        standalone = (examples.parents[2] / "examples/6.0/a-path-into-the-chorus.ostf").read_bytes()
+        self.assertEqual([note.pitch for note in core.read_core_note_window(standalone, 0, 1, 65536, 1000)], [69])
+        with self.assertRaises(core.SdkError) as unsupported:
+            core.read_core_note_window(score, 0, 1, 65536, 1000)
+        self.assertEqual(unsupported.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         with self.assertRaises(ostf_sdk.SdkError) as too_many:
-            ostf_sdk.open_project(fixed, ostf_sdk.OstfpLimits(max_archive_bytes=len(fixed), max_expanded_bytes=2_000_000, max_members=1))
+            core.open_project(fixed, ostf_sdk.OstfpLimits(max_archive_bytes=len(fixed), max_expanded_bytes=2_000_000, max_members=1))
         self.assertEqual(too_many.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
         with self.assertRaises(ostf_sdk.SdkError) as experimental:
             ostf_sdk.open_project(draft.output.copy_bytes(), limits)
@@ -270,6 +328,9 @@ class ByteContractTests(unittest.TestCase):
                     self.assertEqual(result["output"].copy_bytes(), struct.pack(f"<{len(case['output'])}d", *case["output"]))
 
     def test_render_portable_dsp_serial(self):
+        from ostf_sdk.rendering import render_portable_dsp_serial
+
+        self.assertIs(render_portable_dsp_serial, ostf_sdk.render_portable_dsp_serial)
         root = Path(__file__).resolve().parents[3]
         source = (root / "examples/sdk/serial-delay.ostfp").read_bytes()
         limits = OstfpLimits(max_archive_bytes=1000000, max_expanded_bytes=1000000, max_members=25)
@@ -281,7 +342,7 @@ class ByteContractTests(unittest.TestCase):
         expected = struct.pack("<10d", 0, 0, 0, 0, -2, 1, -0.5, 2, 0, 0)
         for project in (fixed, ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)):
             def render(data, **changes):
-                return ostf_sdk.render_portable_dsp_serial(project, "delayed-inversion", data, {**options, **changes})
+                return render_portable_dsp_serial(project, "delayed-inversion", data, {**options, **changes})
             result = render(samples)
             self.assertEqual(result["status"], "complete")
             self.assertEqual(result["completedFrames"], 5)
@@ -465,7 +526,11 @@ class ByteContractTests(unittest.TestCase):
                                      row["result"])
 
     def test_candidate_midi_take_selection(self):
-        from ostf_sdk import validate_candidate_core_take_groups
+        from ostf_sdk import validation
+        from ostf_sdk.validation import validate_candidate_core_take_groups
+
+        for name in validation.__all__:
+            self.assertIs(getattr(validation, name), getattr(ostf_sdk, name), name)
         source = (Path(__file__).resolve().parents[3] / "examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
         clean = validate_candidate_core_take_groups(source, 10000, 1000)
         self.assertEqual(clean.diagnostics, ())
@@ -482,6 +547,60 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as failure:
             validate_candidate_core_take_groups(json.dumps(changed).encode(), 10000, 1000)
         self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+        changed["version"] = "6.0.0"
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=3)
+        archive = ostf_sdk.package_score(
+            json.dumps(changed).encode(), limits, "take-validation", "Take validation",
+        ).original.copy_bytes()
+        packaged = validation.validate_edition_ostfp(archive, limits)
+        self.assertIsNone(packaged.error)
+        self.assertEqual(packaged.project.original.copy_bytes(), archive)
+        self.assertEqual([(d.member_path, d.pointer, d.keyword) for d in packaged.diagnostics], [
+            ("score.ostf", "/takeGroups/0/activeCompId", "unresolved-active-comp"),
+        ])
+        unreadable = validation.validate_edition_ostfp(b"\x01\x02", limits)
+        self.assertEqual(unreadable.error.code, "SDK.INVALID_PACKAGE_HEADER")
+        self.assertIsNone(unreadable.project)
+        self.assertIsNone(unreadable.error_member_path)
+        self.assertEqual(unreadable.diagnostics, ())
+        limited = validation.validate_edition_ostfp(
+            archive, OstfpLimits(max_archive_bytes=len(archive) - 1, max_expanded_bytes=65536, max_members=3),
+        )
+        self.assertEqual(limited.error.code, "SDK.RESOURCE_LIMIT")
+        self.assertIsNone(limited.project)
+
+    def test_edition_package_reproducibility_cycles(self):
+        score = (Path(__file__).resolve().parents[3] / "examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=5)
+        project = ostf_sdk.package_score(score, limits, "validation", "Validation")
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        path = "evidence/report.json"
+        resources = [
+            {"id": f"loop-{i}", "uri": f"evidence/{i}.json", "kind": "evidence", "mediaType": "application/json",
+             "byteLength": 0, "sha256": "0" * 64, "dependencies": [f"loop-{i}"]}
+            for i in range(33)
+        ]
+        report = ByteSequence.capture(json.dumps({
+            "profile": "OSTF-Reproducibility", "profileVersion": "1.1.0", "id": "validation",
+            "score": {"formatVersion": "6.0.0", "sha256": manifest["score"]["sha256"]}, "resources": resources,
+        }).encode(), limits.max_expanded_bytes)
+        manifest["documents"] = [{"id": "report", "role": "reproducibility", "family": "OSTF-Reproducibility",
+                                  "version": "1.1.0", "path": path, "sha256": report.identify().sha256}]
+        archive = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                                     ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes),
+                                     project.score.original, [(path, report)], limits).copy_bytes()
+        with self.assertRaises(SdkError) as failure:
+            ostf_sdk.inspect_edition_ostfp(archive, limits)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
+        checked = ostf_sdk.validate_edition_ostfp(archive, limits)
+        self.assertEqual(checked.error.code, "SDK.INVALID_MANIFEST")
+        self.assertEqual(checked.error_member_path, path)
+        self.assertIsNone(checked.project)
+        self.assertEqual([(d.member_path, d.pointer, d.keyword) for d in checked.diagnostics], [
+            *((path, f"/resources/{i}/dependencies", "SDK.INVALID_STRUCTURE") for i in range(32, 0, -1)),
+            (path, "", "SDK.RESOURCE_LIMIT"),
+        ])
 
     def test_midi_comp_migration_requires_resolvable_selection(self):
         from ostf_sdk import migrate_draft_core_to_candidate, plan_native_ostfp_migration, project_candidate_core_to_baseline
@@ -865,6 +984,9 @@ class ByteContractTests(unittest.TestCase):
             document["resources"][0]["decodedAudio"] = {
                 "sampleRateHz": 768001, "audioChannels": True, "frameCount": 0, "decoderDescription": "test",
             }
+            document["resources"][0]["dependencies"] = [None, None, "source"]
+            document["resources"][1]["dependencies"] = ["source", "source"]
+            nested.extend([("dependencies/0", "type"), ("dependencies/1", "type")])
             nested.extend([("decodedAudio/sampleConvention", "required"), ("decodedAudio/sampleRateHz", "maximum"),
                            ("decodedAudio/frameCount", "minimum"), ("decodedAudio/audioChannels", "enum")])
         member = wrap(document)
@@ -873,12 +995,16 @@ class ByteContractTests(unittest.TestCase):
                    for item in manifest["documents"] + manifest["assets"]]
         source = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), wrap(manifest),
                                     project.score.original, members, limits).copy_bytes()
-        result = validate_ostfp_resource_structure(source, limits)
+        result = (validate_ostfp(source, limits) if role == "reproducibility"
+                  else validate_ostfp_resource_structure(source, limits))
+        if role == "reproducibility":
+            self.assertEqual(result.stage, "resources")
         self.assertEqual(result.project.original.copy_bytes(), source)
         self.assertEqual([(row.member_path, row.pointer, row.keyword) for row in result.diagnostics], [
             (path, "/resources/0/name", "additionalProperties"),
             (path, "/resources/0/description", "minLength" if requires_description_text else "type"),
             *((path, f"/resources/0/{field}", keyword) for field, keyword in nested),
+            *([(path, "/resources/1/dependencies", "uniqueItems")] if role == "reproducibility" else []),
         ])
 
     def test_staged_ostfp_rejects_stale_expression_and_dsp_dependencies(self):
@@ -2722,11 +2848,22 @@ class ByteContractTests(unittest.TestCase):
                 try:
                     failure.execute("""CREATE TRIGGER fail_receipt BEFORE INSERT ON ostf_checkpoint_receipts
                         WHEN NEW.operation_id = 'broken' BEGIN SELECT RAISE(ABORT, 'receipt failure'); END""")
+                    failure.execute("""CREATE TRIGGER skip_receipt BEFORE INSERT ON ostf_checkpoint_receipts
+                        WHEN NEW.operation_id = 'skipped' BEGIN SELECT RAISE(IGNORE); END""")
+                    failure.execute("""CREATE TRIGGER remove_receipt AFTER INSERT ON ostf_checkpoint_receipts
+                        WHEN NEW.operation_id = 'removed' BEGIN DELETE FROM ostf_checkpoint_receipts
+                        WHERE namespace = NEW.namespace AND operation_id = NEW.operation_id; END""")
                 finally:
                     failure.close()
                 with self.assertRaises(sqlite3.IntegrityError):
                     storage.replace("session", next_save.revision, other_data, "broken")
                 self.assertIsNone(storage.read_save_receipt("session", next_save.revision, other_data, "broken"))
+                for operation_id in ("skipped", "removed"):
+                    with self.subTest(operation_id=operation_id):
+                        with self.assertRaises(SdkError) as missing_receipt:
+                            storage.replace("session", next_save.revision, other_data, operation_id)
+                        self.assertEqual(missing_receipt.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+                        self.assertIsNone(storage.read_save_receipt("session", next_save.revision, other_data, operation_id))
                 self.assertEqual(storage.read("session").revision, next_save.revision)
                 self.assertEqual(storage.read("session").bytes.copy_bytes(), data.copy_bytes())
                 superseded = storage.replace("session", next_save.revision, other_data, "save-3")
@@ -3885,7 +4022,65 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
         )
         cls.locations = LiteConversionLocations(cls.vectors["sourceUri"], cls.vectors["outputUri"])
 
+    def test_core_to_lite_result_preserves_sdk_errors(self):
+        from ostf_sdk import convert_core_to_lite_result
+
+        source = json.dumps(self.vectors["core"]).encode()
+        cases = (
+            (source, 4096, [], "SDK.INVALID_ARGUMENT"),
+            (source, 0, None, "SDK.RESOURCE_LIMIT"),
+            (b"{", 4096, None, "SDK.INVALID_JSON"),
+        )
+        for data, output_limit, omissions, code in cases:
+            with self.subTest(code=code), self.assertRaises(SdkError) as error:
+                convert_core_to_lite_result(data, 65536, output_limit, 16, self.locations, omit_song_fields=omissions)
+            self.assertEqual(error.exception.diagnostic.code, code)
+
+    def test_conversion_and_validation_edition_and_precision_boundaries(self):
+        from ostf_sdk import package_score
+        from ostf_sdk.conversion import convert_ostfp_to_lite_result
+        from ostf_sdk.validation import validate_edition_ostfp, validate_ostfp
+
+        core = self.vectors["core"]
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=3)
+        locations = LiteConversionLocations("rehearsal.ostfp", "chart.ostfl")
+
+        def pack(source, title):
+            return package_score(source, limits, "rehearsal", title).original.copy_bytes()
+
+        def convert(source):
+            return convert_ostfp_to_lite_result(source, limits, "rehearsal", 4096, 16, locations)
+
+        core_bytes = json.dumps(core, separators=(",", ":")).encode("utf-8")
+        baseline = pack(core_bytes, core["song"]["title"])
+        candidate_score = (Path(__file__).resolve().parents[3] /
+                           "examples/sdk/decimal-clocks.candidate.ostf").read_bytes()
+        candidate = pack(candidate_score, json.loads(candidate_score)["song"]["title"])
+        for report, raw in ((validate_ostfp(baseline, limits), baseline),
+                            (validate_edition_ostfp(candidate, limits), candidate)):
+            self.assertIsNone(report.error)
+            self.assertFalse(report.diagnostics)
+            self.assertEqual(report.project.original.copy_bytes(), raw)
+        self.assertEqual(validate_ostfp(candidate, limits).error.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(validate_edition_ostfp(baseline, limits).error.code, "SDK.UNSUPPORTED_FORMAT")
+
+        complete = convert(baseline)
+        self.assertEqual(complete.status, "complete")
+        self.assertFalse(complete.report["losses"])
+        self.assertEqual(json.loads(complete.candidate.copy_bytes()), self.vectors["canonicalLite"])
+        with self.assertRaises(SdkError) as unsupported:
+            convert(candidate)
+        self.assertEqual(unsupported.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+        precise = pack(core_bytes.replace(b'"bpm":120', b'"bpm":120.50000000000000001'), core["song"]["title"])
+        self.assertIsNone(validate_ostfp(precise, limits).error)
+        with self.assertRaises(SdkError) as precision:
+            convert(precise)
+        self.assertEqual(precision.exception.diagnostic.code, "SDK.NUMBER_RANGE")
+
     def test_wrapper_reports_archive_identity_and_separate_document_findings(self):
+        from ostf_sdk import convert_ostfp_to_lite_result
+
         core, wrapper = self.vectors["core"], self.vectors["wrapper"]
         limits = OstfpLimits(262144, 80, 262144)
         mime = "application/vnd.ostf-project+zip"
@@ -3921,6 +4116,10 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
         self.assertEqual(result.original.copy_bytes(), raw)
         self.assertEqual(result.source_identity, identify_bytes(raw, len(raw)))
         self.assertEqual(result.report["source"]["mediaType"], mime)
+        outcome = convert_ostfp_to_lite_result(raw, limits, wrapper["projectId"], 4096, 16, self.locations)
+        self.assertEqual(outcome.status, "complete")
+        self.assertEqual(outcome.report, result.report)
+        self.assertEqual(outcome.candidate.copy_bytes(), result.output.copy_bytes())
         with self.assertRaises(LiteCollapseError) as retained:
             convert_ostfp_to_lite(raw, limits, None, 4096, 16, locations=self.locations)
         self.assertEqual([(loss["documentPath"], loss["pointer"], loss["code"]) for loss in retained.exception.report["losses"]],
@@ -3958,6 +4157,9 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
             with self.assertRaises(SdkError) as caught:
                 project(raw, omissions, project_id)
             self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(SdkError) as caught:
+            convert_ostfp_to_lite_result(raw, limits, None, 4096, 16, self.locations, omit_song_fields=fields)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
 
         changed = deepcopy(core)
         changed["tracks"][0]["clips"][0]["notes"][0]["id"] = wrapper["differentNoteId"]
@@ -4459,6 +4661,76 @@ class MixerRoutingTests(unittest.TestCase):
                          [("/channels/1/sends/0", "duplicate-send-id")])
         self.assertEqual(inspected.production_routing.cycle_status, "indeterminate")
         self.assertEqual(inspected.original.copy_bytes(), edited.copy_bytes())
+
+
+class CandidateMetadataPrecisionTests(unittest.TestCase):
+    def test_candidate_score_metadata_edits_retain_exact_opaque_manifest_decimals(self):
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=3)
+        core = (Path(__file__).resolve().parents[3] / "examples/sdk/empty-score.ostf").read_bytes()
+        source = ostf_sdk.package_score(core, limits, "metadata-edit", "Manifest title")
+        manifest = source.read_member("manifest.json").copy_bytes()
+        exact = manifest[:-1] + b',"metadata":{"amount":0.50000000000000000001,"ready":true}}'
+        buffer = BytesIO()
+        with ZipFile(buffer, "w", compression=ZIP_STORED) as archive:
+            archive.writestr("mimetype", source.read_member("mimetype").copy_bytes())
+            archive.writestr("manifest.json", exact)
+            archive.writestr(source.score_path, source.score.original.copy_bytes())
+        project = ostf_sdk.inspect_native_ostfp_candidate(buffer.getvalue(), limits)
+        for edit, value in (
+            (ostf_sdk.replace_candidate_score_title, "Edited title"),
+            (ostf_sdk.set_candidate_score_subtitle, "Edited subtitle"),
+            (ostf_sdk.set_candidate_score_subtitle, None),
+        ):
+            edited = edit(project.original.copy_bytes(), limits, value)
+            self.assertEqual(edited["original"], project.original)
+            updated = ostf_sdk.inspect_native_ostfp_candidate(edited["output"].copy_bytes(), limits)
+            old_pin = project.score.original.identify().sha256.encode("ascii")
+            new_pin = updated.score.original.identify().sha256.encode("ascii")
+            self.assertNotEqual(new_pin, old_pin)
+            self.assertEqual(updated.read_member("manifest.json").copy_bytes(),
+                             project.read_member("manifest.json").copy_bytes().replace(old_pin, new_pin, 1))
+            self.assertEqual(updated.read_member("mimetype"), project.read_member("mimetype"))
+            project = updated
+        self.assertEqual(project.score.title, "Edited title")
+        self.assertNotIn("subtitle", json.loads(project.score.original.copy_bytes())["song"])
+
+
+class HostInventoryPrecisionTests(unittest.TestCase):
+    def test_host_inventory_and_supplied_assets_tolerate_exact_opaque_manifest_decimals(self):
+        limits = OstfpLimits(max_archive_bytes=100_000, max_expanded_bytes=100_000, max_members=3)
+        supplied = b"verified external media"
+        external = {"id": "remote-media", "uri": "https://example.invalid/media.wav", "purpose": "audioSource",
+                    "onMissing": "warn", "authorizationRequired": True, "sha256": identify_bytes(supplied, 100).sha256}
+        root = Path(__file__).resolve().parents[3]
+        for path, version in (("reference/ostf-5.4.0/examples/02-expanded-song.ostf", "1.4.0"),
+                              ("examples/sdk/empty-score.ostf", "2.0.0")):
+            with self.subTest(package_version=version):
+                packed = ostf_sdk.package_score((root / path).read_bytes(), limits, "host-inventory", "Host inventory")
+                raw = packed.read_member("manifest.json").copy_bytes()
+                manifest = (raw[:-1] + b',"metadata":{"confidence":0.50000000000000000001},"externalAssets":' +
+                            json.dumps([external]).encode("utf-8") + b"}")
+                stream = BytesIO()
+                with ZipFile(stream, "w", compression=ZIP_STORED) as archive:
+                    archive.writestr("mimetype", packed.read_member("mimetype").copy_bytes())
+                    archive.writestr("manifest.json", manifest)
+                    archive.writestr(packed.score_path, packed.score.original.copy_bytes())
+                project = ostf_sdk.open_project(stream.getvalue(), limits)
+                inventory = ostf_sdk.inspect_ostfp_host_inventory(project)
+                self.assertEqual(inventory["packageVersion"], version)
+                self.assertEqual(inventory["externalAssets"], [external])
+                self.assertEqual(inventory["unresolvedExternalAssetIds"], [external["id"]])
+                self.assertEqual(inventory["identity"], identify_bytes(stream.getvalue(), limits.max_archive_bytes).as_dict())
+                check = ostf_sdk.inspect_supplied_ostfp_external_asset
+                checked = check(project, external["id"], supplied, 100)
+                self.assertEqual(checked["archiveIdentity"], inventory["identity"])
+                self.assertEqual(checked["identity"]["sha256"], external["sha256"])
+                self.assertEqual(checked["bytes"].copy_bytes(), supplied)
+                for asset_id, content, code in ((external["id"], b"wrong", "SDK.STALE_ARTIFACT"),
+                                                ("undeclared", supplied, "SDK.UNRESOLVED_RESOURCE")):
+                    with self.assertRaises(SdkError) as error:
+                        check(project, asset_id, content, 100)
+                    self.assertEqual(error.exception.diagnostic.code, code)
+                self.assertEqual(project.read_member("manifest.json").copy_bytes(), manifest)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ from zipfile import ZipFile
 from check_clap_sidechain_evidence import (
     NATIVE_CLAP_RATES, PRODUCTION, identity, read_saved_sidechain_automation_evidence, read_verified_native_detector,
     verify_host_capture_receipt, verify_saved_reopen,
-    verify_native_host_reopen,
+    verify_native_host_reopen, verify_retained_reference_binaries,
 )
 
 NATIVE_CASES = {
@@ -60,7 +60,7 @@ def comparable_members(data):
     return members
 
 
-def read_platform(directory):
+def read_platform(directory, *, require_reference_binaries=False):
     replay = directory / "sidechain-replay"
     host = directory / "sidechain-host-run"
     frames = verify_saved_reopen(replay)
@@ -68,6 +68,9 @@ def read_platform(directory):
                                          host / "routing.json", saved_archive=host / "host-save.ostfp")
     before = json.loads((replay / "receipt.json").read_bytes())
     after = json.loads((replay / "after-save" / "receipt.json").read_bytes())
+    retained = replay / "reference-binaries"
+    verified_binaries = (verify_retained_reference_binaries(retained, before["reference"])
+                         if require_reference_binaries or retained.exists() else None)
     archives = {"before": (replay / "release.ostfp").read_bytes(),
                 "after": (replay / "after-save" / "release.ostfp").read_bytes(),
                 "adapter": (host / "host-save.ostfp").read_bytes()}
@@ -118,7 +121,8 @@ def read_platform(directory):
             automation[stage] = {key: receipt[key] for key in ("sampleRate", "frames", "channelId", "deviceId", "events")}
     return {"frames": frames, "inputs": [before["inputs"], after["inputs"]], "referenceBinaries": before["reference"],
             "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs,
-            "nativeAdapterReceipts": receipts, "savedAutomation": automation}
+            "nativeAdapterReceipts": receipts, "savedAutomation": automation,
+            "verifiedReferenceBinaries": verified_binaries}
 
 
 def compare_pcm(reference, candidate, label):
@@ -132,9 +136,10 @@ def compare_pcm(reference, candidate, label):
 
 
 def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False, require_fractional=False,
-                      require_native_reopen=False, require_native_44100=False, require_saved_automation=False):
+                      require_native_reopen=False, require_native_44100=False, require_saved_automation=False,
+                      require_reference_binaries=False):
     reference_label, reference_dir = platforms[0]
-    reference = read_platform(reference_dir)
+    reference = read_platform(reference_dir, require_reference_binaries=require_reference_binaries)
     native = reference["nativeDetectorInputs"]
     if require_native_regions and "nativeDetector" not in native:
         raise ValueError(f"{reference_label}: missing multi-Region detector evidence")
@@ -151,7 +156,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         raise ValueError(f"{reference_label}: missing saved sidechain automation evidence")
     platforms_evidence = {}
     for label, directory in platforms:
-        candidate = reference if label == reference_label else read_platform(directory)
+        candidate = reference if label == reference_label else read_platform(
+            directory, require_reference_binaries=require_reference_binaries)
         assert candidate["frames"] == reference["frames"] and candidate["inputs"] == reference["inputs"], label
         candidate_native = candidate["nativeDetectorInputs"]
         if candidate_native.keys() != native.keys():
@@ -166,6 +172,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         platforms_evidence[label] = {"host": candidate["host"], "referenceBinaries": candidate["referenceBinaries"],
                                      "archiveIdentities": {stage: identity(data) for stage, data in candidate["archives"].items()},
                                      "audioAgainstReferencePlatform": audio}
+        if candidate["verifiedReferenceBinaries"] is not None:
+            platforms_evidence[label]["verifiedReferenceBinaries"] = candidate["verifiedReferenceBinaries"]
         for stage, receipt in candidate["nativeAdapterReceipts"].items():
             platforms_evidence[label][stage + "Receipt"] = receipt
     result = {"format": "OSTF-CLAP-Sidechain-Platform-Comparison-1", "referencePlatform": reference_label,
@@ -190,6 +198,8 @@ def main():
                         help="require the separate 44.1 kHz native adapter capture from every platform")
     parser.add_argument("--require-saved-automation", action="store_true",
                         help="require saved sidechain automation evidence at 44.1 and 48 kHz from every platform")
+    parser.add_argument("--require-reference-binaries", action="store_true",
+                        help="require and check retained native CLAP probe and module bytes for every export")
     args = parser.parse_args()
     platforms = [(label, Path(path)) for label, path in args.platform]
     if len(platforms) < 2 or len({label for label, _ in platforms}) != len(platforms) or args.output.exists():
@@ -197,7 +207,8 @@ def main():
     result = compare_platforms(platforms, require_native_regions=args.require_native_regions,
                                require_tempo_change=args.require_tempo_change, require_fractional=args.require_fractional,
                                require_native_reopen=args.require_native_reopen, require_native_44100=args.require_native_44100,
-                               require_saved_automation=args.require_saved_automation)
+                               require_saved_automation=args.require_saved_automation,
+                               require_reference_binaries=args.require_reference_binaries)
     with args.output.open("x", encoding="utf-8") as report:
         json.dump(result, report, indent=2)
         report.write("\n")

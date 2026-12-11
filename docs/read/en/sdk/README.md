@@ -22,6 +22,10 @@ To read notes in playback order, specify a fixed, finite Performance Plan and a 
 
 [Illustrated API reference](../../../../sdk/reference/README.md)
 
+[Functional API groups and migration to SDK 1.0](API_ARCHITECTURE.ja.md)
+
+[SDK 0.13.0 release notes](../docs/releases/SDK-0.13.0.md)
+
 <a id="目的別の図解"></a>
 ## Illustrated guides by task
 
@@ -48,7 +52,7 @@ TypeScript targets Node.js. Python uses its standard library. The [contract cove
 
 | Objective | The initial choice. | Reasons and Conditions |
 |---|---|---|
-| JavaScript run time | Node.js 22 or more | Use the Web Crypto. The fixed version of the isolated distribution CI is 22.13.1. When you use SQLite `node:sqlite` need to. |
+| JavaScript run time | Node.js 22 or more | Uses Web Crypto. The SQLite entry point requires Node.js 22.13 or later on the 22.x line, with node:sqlite enabled. |
 | TypeScript | **5.9.3** It is dependent on development. | Select the actual version published by Microsoft. This does not mean the latest version. |
 | Python | **More than 3.11** | Execution code uses a standard library. The fixed version of the isolated distribution CI is 3.13.9. |
 | Python Buildback End | **setuptools 77.0.3** | It complies with the declaration and use version of metadata during the isolation building. |
@@ -164,6 +168,14 @@ Planning fixed 5.4.0 documents on the repository routes and preparing Node/npm, 
 ```text
 node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTORY AJV_2020_MODULE_PATH]]
 ```
+
+To recheck only the API groups, supply the installed npm consumer directory and the Python installation directory.
+
+```text
+node tools/check_installed_sdk_api_groups.mjs TSC PYTHON NPM_CONSUMER PYTHON_SITE
+```
+
+The Windows distribution workflow runs the same installations on Node.js 22.0.0 and Python 3.11.9 and compares the MusicXML opening-tempo and repeat evidence byte for byte against the distribution run.
 
 `TSC_JS` It is a fixed compiler. `typescript/bin/tsc`、`PYTHON` The Python file is a prepared environment. Usually using the Python environment’s pips, which are built-in. `pip.pyz` You can indicate the third argument.
 

@@ -693,16 +693,34 @@ for label, valid, encoded in json.load(sys.stdin):
   const changedSnapshot = writeStoredOstfp(project.scorePath, mime, encode({ ...declaration, bindings: [],
     assets: [], documents: [], score: { ...declaration.score, sha256: jsonHash(changedScore) } }), encode(changedScore), [], limits);
   const auditCases = [{ label: "complete", bytes: generated.stdout, diagnostics: [] }];
+  for (const [label, errorPointer, changeContext] of [
+    ["unknown-generation-context", "/activeContextId", body => { body.activeContextId = "absent"; }],
+    ["stale-generation-pin", "/contexts/0/scoreSha256", body => { body.contexts[0].scoreSha256 = "0".repeat(64); }],
+    ["missing-snapshot-resource", "/contexts/0/projectResourceId", body => { body.contexts[0].projectResourceId = "absent"; }],
+  ]) {
+    const document = structuredClone(bodies.generation);
+    changeContext(document);
+    const next = { ...declaration, documents: rows.map(row =>
+      row.role === "generation" ? { ...row, sha256: jsonHash(document) } : row) };
+    const members = rows.map(row => [row.path, row.role === "generation" ? encode(document) : project.readMember(row.path)]);
+    const bytes = writeStoredOstfp(project.scorePath, mime, encode(next), project.score.original,
+      [...members, [asset.path, project.readMember(asset.path)]], limits).copyBytes();
+    auditCases.push({ label, bytes, diagnostics: [], errorPointer });
+  }
   for (const [label, diagnostic] of [
     ["active-production", null],
+    ["missing-snapshot-binding", { memberPath: "generation.json", pointer: "/contexts/0/projectResourceId", keyword: "SDK.UNRESOLVED_RESOURCE" }],
+    ["invalid-snapshot-zip", { memberPath: "generation.json", pointer: "/contexts/0/projectResourceId", keyword: "SDK.INVALID_PACKAGE_HEADER" }],
     ["changed-snapshot", { memberPath: "generation.json", pointer: "/contexts/0/projectResourceId", keyword: "SDK.STALE_ARTIFACT" }],
     ["dangling-observation", { memberPath: "reproducibility.json", pointer: "/observations/0/claimId", keyword: "SDK.UNRESOLVED_RESOURCE" }],
   ]) {
     const next = structuredClone(declaration);
     const changed = structuredClone(bodies);
     let storedAsset = project.readMember(asset.path);
-    if (label === "active-production" || label === "changed-snapshot") {
-      storedAsset = changedSnapshot;
+    if (label === "missing-snapshot-binding") {
+      next.bindings = next.bindings.filter(row => row.resourceKind !== "generationResource");
+    } else if (label !== "dangling-observation") {
+      storedAsset = label === "invalid-snapshot-zip" ? capture(Uint8Array.of(1, 2)) : changedSnapshot;
       if (label === "active-production") {
         const owner = { ...production, score: { formatVersion: "6.0.0", sha256: declaration.score.sha256 } };
         const row = { ...productionDescriptor, sha256: jsonHash(owner) };
@@ -732,7 +750,7 @@ for label, valid, encoded in json.load(sys.stdin):
   try {
     const cli = npmDirectory ? join(npmDirectory, "bin", "ostf-validate.mjs")
       : fileURLToPath(new URL("../sdk/typescript/bin/ostf-validate.mjs", import.meta.url));
-    for (const { label, bytes, diagnostics } of auditCases) {
+    for (const { label, bytes, diagnostics, errorPointer } of auditCases) {
       const path = join(auditDirectory, label + ".ostfp");
       await writeFile(path, bytes);
       const runs = [
@@ -740,10 +758,14 @@ for label, valid, encoded in json.load(sys.stdin):
         spawnSync(python, ["-I", "-c", 'import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.validate_cli import main; sys.exit(main(sys.argv[1:]))', pythonSource, "--auto", path]),
       ];
       for (const run of runs) {
-        assert.equal(run.status, diagnostics.length ? 1 : 0, String(run.stderr ?? run.error));
+        assert.equal(run.status, errorPointer || diagnostics.length ? 1 : 0, String(run.stderr ?? run.error));
         const report = JSON.parse(run.stdout);
         assert.equal(report.stage, "candidate-package");
-        assert.equal(report.error, null);
+        if (errorPointer) {
+          assert.equal(report.error?.code, "SDK.INVALID_MANIFEST", label);
+          assert.equal(report.errorMemberPath, "generation.json", label);
+          assert.equal(report.errorPointer, errorPointer, label);
+        } else assert.equal(report.error, null, label);
         assert.deepEqual(report.diagnostics, diagnostics, label);
       }
       assert.deepEqual(await readFile(path), Buffer.from(bytes));

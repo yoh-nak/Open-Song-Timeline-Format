@@ -38,6 +38,8 @@ find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
 
 Use `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)` if your application requires the shared C ABI. The existing `find_package(PortableDSP CONFIG REQUIRED)` form also continues to load the installed targets.
 
+When using a custom installation layout, set `PortableDSP_DIR` to the directory containing `PortableDSPConfig.cmake`. The package probe in `tests/cmake-package` can verify that headers and binaries resolve inside the relocated installation. Pass its root as `EXPECTED_INSTALL_PREFIX`.
+
 ## Call fixed gain through the C ABI preview
 
 Build the optional shared library to call Portable DSP from C or a language that can load C libraries. The example uses a C99 compiler and links the installed PortableDSP::portable_dsp_c target. Run the following commands from this directory.
@@ -55,6 +57,10 @@ The C ABI installation also includes a `portable-dsp-c` pkg-config module. Point
 
 Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
 
+Pass a C executable linked against an earlier ABI 1 library, that library and the replacement to `check_abi_replacement.py`. Build the historical client with a lookup path next to the executable (`$ORIGIN` on Linux or `@loader_path` on macOS). The check requires the isolated executable to fail without the shared library, then compares output from the same binary with each library and records their SHA-256 hashes. The distribution workflow uses the C example from the snapshot before GainSmoother.
+
+On Windows, pass `--stage-replacement-as-imported` when comparing MSVC and MinGW DLLs with different file names. The check copies the replacement under the original imported name only in its temporary test directory and records both names.
+
 On Apple platforms, CMake derives the shared library exports from the public declarations in `c_api.h` at configuration time.
 
 ```c
@@ -69,6 +75,12 @@ Pass a writable buffer of native IEEE 754 Float32 samples. sample_count counts i
 PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the input buffer untouched. The latter covers a null pointer with nonzero count or a non-finite gain. A null pointer with zero count is valid when gain is finite. Supply finite samples and a gain that keeps the result finite. The call performs no allocation, clipping or file I/O.
 
 The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
+
+A host can process separate C handles on separate threads with independent writable buffers. Finish work on a handle before resetting it, changing settings, or destroying it. The installed delay test runs three streams on separate threads, alternates interleaved and planar blocks, and checks each stream's delayed samples.
+
+To check prepared calls across the installed Windows DLL, build and install the DLL in Debug with MSVC's dynamic debug CRT. Build the C example in Debug as well. Add `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` when configuring the example, then run `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. The probe first observes the DLL allocating and releasing delay storage. It checks CRT allocation and release during a delay block, a gain ramp, planar FIR, an automated sidechain compressor, and lookahead limiter processing and drain. This measures heap calls on the test thread. Audio callback duration and the release runtime require separate measurement.
+
+To measure block processing with the installed Release library, configure the C example with `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` and run `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. It measures a planar stereo FIR, automated sidechain compressor and lookahead limiter at 48 kHz, with a separate mono detector. For each of 64, 256 and 1024 frames, it warms up for 128 blocks, measures 20,000 blocks, and reports the median, p95, p99, maximum and count exceeding the block period. The measurement includes caller-thread scheduling. It excludes construction, buffer filling and device I/O. The block period is reported for comparison.
 
 If you distribute the shared library, include the Portable DSP MIT notice and the notices required by the toolchain runtimes in your binary.
 
@@ -142,7 +154,9 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 Run the example from the directory containing the ctypes modules and set `library_path` to the installed shared library. The wrapper and native processor validate sizes and events before changing the audio. Serialize calls on each handle and run the Python wrapper outside a realtime audio callback.
 
-For channel-separated Python audio, check `gain.supports_planar` and call `gain.process_planar(inputs, outputs, events=events)`. Supply one writable, contiguous native Float32 buffer per channel, all with the same frame count. Omit `outputs` to write into the input planes. Python borrows the buffers and the C processor checks overlap. Interleaved and planar calls can share the same handle and ramp state. [Planar tests](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+For channel-separated Python audio, check `gain.supports_planar` and call `gain.process_planar(inputs, outputs, events=events)`. Supply one contiguous native Float32 buffer per channel, all with the same frame count. Omit `outputs` to write into the input planes. Python borrows writable buffers and the C processor checks overlap. Interleaved and planar calls can share the same handle and ramp state. [Planar tests](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
+The Python planar adapters accept read-only native Float32 input planes when you supply writable output planes. Each read-only input is copied after its frame count passes the prepared block limit. Writable planes still use borrowed buffers. In-place processing requires writable inputs. The Python adapter performs the copy before calling the C ABI.
 
 ### Process a fixed delay across C audio blocks
 
@@ -604,7 +618,7 @@ FixedDelay.process updates the block in place and returns None. It counts frames
 
 ##### Use separate delay channels from Python
 
-Check `delay.supports_planar` for the loaded library. `delay.process_planar(inputs, outputs=None)` takes one writable, contiguous native Float32 buffer per channel, with the same frame count in every buffer. Omit `outputs` to update the input buffers. The method returns `None`, shares history with `process`, and raises `ValueError` for invalid routing. Older ABI 1 libraries support the interleaved `process` call.
+Check `delay.supports_planar` for the loaded library. `delay.process_planar(inputs, outputs=None)` takes one contiguous native Float32 buffer per channel, with the same frame count in every buffer. Omit `outputs` to update the input buffers. The method returns `None`, shares history with `process`, and raises `ValueError` for invalid routing. Older ABI 1 libraries support the interleaved `process` call.
 
 ```python
 from array import array
@@ -668,7 +682,7 @@ A block with a non-finite sample or a result outside the finite Float32 range ra
 
 #### Filter separate channels from Python
 
-The standalone `OnePoleLowPass`, `Biquad` and `Fir` classes expose `supports_planar` and `process_planar(inputs, outputs=None)`. Pass one contiguous, writable native Float32 buffer per channel, with the same number of frames in each buffer. Omit `outputs` to update the input planes. Each channel keeps its history when switching to or from `process`.
+The standalone `OnePoleLowPass`, `Biquad` and `Fir` classes expose `supports_planar` and `process_planar(inputs, outputs=None)`. Pass one contiguous native Float32 buffer per channel, with the same number of frames in each buffer. Omit `outputs` to update the input planes. Each channel keeps its history when switching to or from `process`.
 
 ```python
 from array import array
@@ -713,7 +727,7 @@ The first pair becomes (2, −1). The second becomes approximately (0.3535534, �
 
 ##### Compress separate channels from Python
 
-Check `compressor.supports_planar` for the loaded library. `compressor.process_planar(inputs, outputs=None)` borrows one writable, contiguous native Float32 buffer per channel. All planes must have the same frame count. Omit `outputs` to update the input buffers. The same detector and release envelope carry over to `process`.
+Check `compressor.supports_planar` for the loaded library. `compressor.process_planar(inputs, outputs=None)` takes one contiguous native Float32 buffer per channel. All planes must have the same frame count. Omit `outputs` to update the input buffers. The same detector and release envelope carry over to `process`.
 
 ```python
 from array import array
@@ -787,7 +801,7 @@ Run `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` in t
 
 ##### Process and drain separate limiter channels from Python
 
-Both Python limiter classes provide `supports_planar` and `process_planar(inputs, outputs=None)`. Pass one writable, contiguous native Float32 buffer per channel, all with the same frame count. Omit `outputs` to update the input planes in place. Planar and interleaved calls share the same release state and latency.
+Both Python limiter classes provide `supports_planar` and `process_planar(inputs, outputs=None)`. Pass one contiguous native Float32 buffer per channel, all with the same frame count. Omit `outputs` to update the input planes in place. Planar and interleaved calls share the same release state and latency.
 
 ```python
 from array import array
@@ -841,6 +855,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate. Set a sample ceiling from −120 to 0 dBFS with `--ceiling-db` or the Python `ceiling_db` keyword. The default is −6 dBFS. The WAV writer rounds the limit down to a whole PCM magnitude so the written samples stay within the requested ceiling. Set `--lookahead-frames` and `--max-history-bytes` on the CLI, `lookahead_frames` and `max_history_bytes` in Python, or `lookaheadFrames` and `maxHistoryBytes` over MCP. The defaults are two frames and 1,024 bytes. Latency compensation preserves the input sample rate, channel count and frame count. The receipt includes `latencyFrames` when the lookahead differs from the default. With the native budget query available, CLI and Python errors include the maximum. The MCP adapter reports `invalid_input`. Libraries without the query still check the budget when creating the limiter. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
 
 The JSON report includes `outputPeakLinear` in stored channel order. Each value is the largest absolute sample actually written after rounding and limiting, divided by the PCM full scale. An empty file reports zero for every channel.
+
+The Python WAV writer stages output in the destination directory and checks the exact PCM byte count before writing any RIFF pad byte. It publishes the WAV only after that check succeeds. If another process has already created the destination, the writer leaves that file intact.
 
 Run `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` to read the request and result schemas without loading a library. The [local MCP WAV adapter](#run-the-wav-delay-as-a-local-mcp-tool) lists the chain when the library supports planar low-pass processing and lookahead limiting with planar draining. Send WAV names from the configured audio directory. The response includes the new file name and `audioResult.outputPeakLinear`.
 
@@ -4028,6 +4044,8 @@ flowchart LR
 
 Pass one writable Float32 array per channel. Each array holds the same number of frames and the arrays must not overlap. A null channel pointer in a nonempty block fails before audio or processing state changes. A zero-length block can use a null channel array.
 
+The in-place Gain Smoother and Delay calls also reject duplicate or partially overlapping channel buffers before changing audio, ramp state or delay history.
+
 Both the gain smoother and the delay share state across buffer layouts. Use the same channel order if you switch layouts between blocks. The delay also requires the channel count from prepare. The calls work in place without allocating or repacking the audio.
 
 ## Write to separate output buffers
@@ -4060,6 +4078,8 @@ Keep pointer arrays and the event list separate from sample storage. Validation 
 
 Build and install the core first with the commands above. The CLAP example is a separate CMake project. It uses the official CLAP headers and the installed Portable DSP target. The tested header tag is [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
 
+If you copy the CLAP example into a separate checkout, keep the sibling `examples/common` directory for the reference host tests.
+
 ```sh
 git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
 cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
@@ -4070,7 +4090,7 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 Windows builds using MinGW link the compiler runtime into the CLAP modules. A host can load the modules without finding the compiler’s DLLs on its `PATH`. Include applicable toolchain runtime notices when distributing the binaries.
 
-The MinGW reference host also links its compiler runtime statically. After building, CTest can run the host tests with `PATH` limited to the Windows system directories. The independent validator can run in the same environment when configured by absolute path.
+The MinGW reference host also links its compiler runtime statically. CTest limits `PATH` to the Windows system directories for the host tests and the independent validator. Configure the validator by absolute path.
 
 The test host loads the built module and checks stereo Float32 processing, separate input and output buffers, and in-place processing. The Gain parameter uses linear amplitude. Automation applies at its frame offset. For multiple gain changes at the same offset, the last one applies.
 
@@ -4143,7 +4163,9 @@ Build the TypeScript SDK with `npm --prefix sdk/typescript run build`, then add 
 
 The same command also checks native placement at 44.1 kHz. The mono detector starts at exact frame 2.5 and uses its first interpolated sample at frame 3. Both SDKs resolve the saved WAV crop and device curve and compare the detector signal and output PCM byte for byte.
 
-Use `--export-automation DIRECTORY` to save replay evidence. The two rate directories contain `source.ostfp`, `curve.json` and `output.f32le`. Run the same script with `--verify-automation DIRECTORY` and a CLAP reference host and module to reopen each archive in a fresh process and compare the event plan and PCM. The TypeScript SDK must be built for verification.
+Use `--export-automation DIRECTORY` to save replay evidence. The two rate directories contain `source.ostfp`, `curve.json` and `output.f32le`. Run the same script with `--verify-automation DIRECTORY` and a CLAP reference host and module to reopen each archive in a fresh process and compare the event plan and PCM. The probe must confirm state restoration before it receives a render request.
+
+For verification against installed SDKs, set `OSTF_TEST_INSTALLED_PYTHON` to the isolated wheel directory and `OSTF_TEST_INSTALLED_NPM` to the isolated npm package directory. With these variables unset, the checker uses the Python sources and the TypeScript build in the checkout.
 
 The distribution comparison requires both sample rates. It compares frame offsets, threshold and ratio values and checks the rendered PCM within the cross-platform tolerance.
 

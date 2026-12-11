@@ -40,6 +40,8 @@ find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
 
 如果应用必须使用共享 C ABI，请使用 `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)`。原有的 `find_package(PortableDSP CONFIG REQUIRED)` 仍可加载已安装的目标。
 
+使用自定义安装布局时，请将 `PortableDSP_DIR` 设为包含 `PortableDSPConfig.cmake` 的目录。向 `tests/cmake-package` 中的检查传入 `EXPECTED_INSTALL_PREFIX`，指定移动后的安装根目录，即可验证头文件和二进制文件均从该目录内解析。
+
 <a id="call-fixed-gain-through-the-c-abi-preview"></a>
 ## 通过 C ABI 预览调用固定增益
 
@@ -58,6 +60,10 @@ C ABI 安装包含名为 `portable-dsp-c` 的 pkg-config 模块。若前缀不�
 
 调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。
 
+将链接到旧版 ABI 1 的 C 可执行文件、链接时使用的共享库和替换库传给 `check_abi_replacement.py`。链接时使用 Linux 的 `$ORIGIN` 或 macOS 的 `@loader_path` 在可执行文件所在目录查找共享库。测试要求隔离后的程序在缺少共享库时无法启动，再对比同一程序使用两份库的输出并记录 SHA-256。分发 CI 使用添加 GainSmoother 前的 C 示例。
+
+在 Windows 上比较文件名不同的 MSVC 和 MinGW DLL 时，请传入 `--stage-replacement-as-imported`。检查会仅在临时测试目录按原导入名称复制替换 DLL，并记录两个文件名。
+
 在 Apple 平台上，CMake 会在配置阶段根据 `c_api.h` 的公开声明生成共享库的导出符号。
 
 ```c
@@ -72,6 +78,12 @@ int32_t portable_dsp_c_process_gain(float* samples, size_t sample_count, float l
 PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输入缓冲区不变。后者包括计数非零但指针为空，以及增益不是有限数的情况。若增益有限，计数为零时允许空指针。请提供有限的采样和能使结果保持有限的增益。调用不会分配内存、执行削波或进行文件读写。
 
 该库为预览版。请针对目标架构使用配套的头文件和库进行构建和测试。使用 C 调用约定和原生 size_t 调用共享库的 C 入口。默认构建仍可使用核心 C++ 目标。
+
+宿主可以在不同线程中处理不同的 C 句柄，并使用独立的可写缓冲区。重置、修改设置或销毁句柄前，请先结束该句柄上的处理。已安装库的延迟测试在三个线程中交替使用交错和分平面音频块，并核对每路音频的延迟采样。
+
+若要验证跨越已安装 Windows DLL 的预备处理调用，请使用 MSVC 的动态调试 CRT 以 Debug 模式构建 DLL 和 C 示例。安装 DLL 后，配置 C 示例时加入 `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON`，再运行 `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`。探针先确认可观察到 DLL 分配和释放延迟缓冲区，再检查延迟、增益渐变、分平面 FIR、自动化侧链压缩，以及前瞻限幅器处理和排空期间的 CRT 堆调用。测量仅涉及测试线程。音频回调耗时和 Release 运行时需要另外测量。
+
+若要测量已安装 Release 库的处理时间，请配置 C 示例时加入 `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON`，再运行 `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`。测试测量 48 kHz 分平面立体声处理链，其中包括 FIR、使用独立单声道检测信号的自动化侧链压缩器和前瞻限幅器。对于 64、256 和 1024 帧的每种块大小，预热 128 块后测量 20,000 块，记录中位数、p95、p99、最大值及超过音频块周期的次数。测量包含调用线程的调度耗时。初始化、填充缓冲区和设备输入输出不在测量范围内。
 
 分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。
 
@@ -149,7 +161,9 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 请在 ctypes 模块所在目录中运行示例，并将 `library_path` 指向已安装的共享库。封装和原生处理器会在更改音频前验证大小与事件。请串行调用同一对象，并在实时音频回调之外使用 Python 封装。
 
-Python 按声道处理时，先检查 `gain.supports_planar`，再调用 `gain.process_planar(inputs, outputs, events=events)`。每个声道提供连续且可写的原生 Float32 缓冲区，各声道帧数相同。省略 `outputs` 会写回输入平面。Python 借用缓冲区，由 C 处理器检查重叠。交错和分声道调用可共享句柄及渐变状态。 [分声道测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+Python 按声道处理时，先检查 `gain.supports_planar`，再调用 `gain.process_planar(inputs, outputs, events=events)`。每个声道提供连续的原生 Float32 缓冲区，各声道帧数相同。省略 `outputs` 会写回输入平面。Python 借用可写缓冲区，由 C 处理器检查重叠。交错和分声道调用可共享句柄及渐变状态。 [分声道测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
+提供可写输出平面时，Python 分声道适配器可以接收只读原生 Float32 输入。适配器先检查每个输入的帧数是否在准备时设置的上限内，再复制只读输入。可写缓冲区仍直接借用。原地处理要求输入可写。复制在 Python 一侧进行。
 
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### 在 C 中跨音频块处理固定延迟
@@ -631,7 +645,7 @@ FixedDelay.process 原地更新音频块并返回 None。帧数由采样数和�
 
 ##### 从 Python 处理分声道延迟
 
-用 `delay.supports_planar` 检查当前加载的库。`delay.process_planar(inputs, outputs=None)` 为每个声道接收一个可写、连续的原生 Float32 缓冲区，所有缓冲区的帧数一致。省略 `outputs` 时原地更新输入。方法返回 `None`，与 `process` 共享历史，并在缓冲区路由无效时抛出 `ValueError`。较早的 ABI 1 库可通过 `process` 执行交错处理。
+用 `delay.supports_planar` 检查当前加载的库。`delay.process_planar(inputs, outputs=None)` 为每个声道接收一个连续的原生 Float32 缓冲区，所有缓冲区的帧数一致。省略 `outputs` 时原地更新输入。方法返回 `None`，与 `process` 共享历史，并在缓冲区路由无效时抛出 `ValueError`。较早的 ABI 1 库可通过 `process` 执行交错处理。
 
 ```python
 from array import array
@@ -698,7 +712,7 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 #### 从 Python 滤波独立声道缓冲区
 
-独立示例中的 `OnePoleLowPass`、`Biquad` 和 `Fir` 提供 `supports_planar` 与 `process_planar(inputs, outputs=None)`。每个声道传入可写、连续、帧数相等的原生 Float32 缓冲区。省略 `outputs` 时原地更新输入。与 `process` 来回切换时，各声道保留自身历史。
+独立示例中的 `OnePoleLowPass`、`Biquad` 和 `Fir` 提供 `supports_planar` 与 `process_planar(inputs, outputs=None)`。每个声道传入连续、帧数相等的原生 Float32 缓冲区。省略 `outputs` 时原地更新输入。与 `process` 来回切换时，各声道保留自身历史。
 
 ```python
 from array import array
@@ -746,7 +760,7 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 ##### 从 Python 压缩分离的声道缓冲区
 
-用 `compressor.supports_planar` 查询加载的库是否支持分声道处理。`compressor.process_planar(inputs, outputs=None)` 为每个声道借用一个可写、连续的原生 Float32 缓冲区。各声道帧数相同。省略 `outputs` 时原地更新输入。切换到 `process` 后仍沿用同一检测器和释放包络。
+用 `compressor.supports_planar` 查询加载的库是否支持分声道处理。`compressor.process_planar(inputs, outputs=None)` 为每个声道接收一个连续的原生 Float32 缓冲区。各声道帧数相同。省略 `outputs` 时原地更新输入。切换到 `process` 后仍沿用同一检测器和释放包络。
 
 ```python
 from array import array
@@ -825,7 +839,7 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 ##### 从 Python 分声道处理限幅并读出尾音
 
-两个 Python 限幅器类均提供 `supports_planar` 和 `process_planar(inputs, outputs=None)`。为各声道传入可写、连续、帧数相同的原生 Float32 缓冲区。省略 `outputs` 时原地更新输入。在分声道和交错处理之间切换时保留延迟和释放状态。
+两个 Python 限幅器类均提供 `supports_planar` 和 `process_planar(inputs, outputs=None)`。为各声道传入连续、帧数相同的原生 Float32 缓冲区。省略 `outputs` 时原地更新输入。在分声道和交错处理之间切换时保留延迟和释放状态。
 
 ```python
 from array import array
@@ -881,6 +895,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 此独立示例读取单声道或立体声 PCM16 和紧凑的 PCM24。低通截止频率为采样率的四分之一。可以用 `--ceiling-db` 或 Python 关键字参数 `ceiling_db` 将采样峰值上限设为 −120 至 0 dBFS，默认值为 −6 dBFS。写入时将上限向下取整到 PCM 整数幅度，确保实际写入的样本不越过指定上限。可在 CLI 指定 `--lookahead-frames` 和 `--max-history-bytes`，在 Python 指定 `lookahead_frames` 和 `max_history_bytes`，或在 MCP 指定 `lookaheadFrames` 和 `maxHistoryBytes`。默认值为两帧和 1,024 字节。延迟补偿保留原采样率、声道数和帧数。前瞻帧数不同于默认值时，报告返回 `latencyFrames`。支持本机预算查询的库会在 CLI 和 Python 错误中给出最大值，MCP 适配器返回 `invalid_input`。旧库仍会在创建限幅器时检查预算。Python 3.12 及以上版本也可读取填充位为零的可扩展 24-in-32 PCM，并输出紧凑的 PCM24。命令打印 JSON 报告，输出路径必须尚不存在。
 
 JSON 报告按 WAV 存储声道的顺序给出 `outputPeakLinear`。每个值是舍入和限幅后实际写入的 PCM 样本绝对值最大值除以满量程。空文件的各声道均报告 0。
+
+Python WAV 写入器在目标目录创建暂存文件，并在添加 RIFF 对齐字节前核对精确的 PCM 字节数。检查通过后才发布 WAV。若另一进程已创建目标文件，写入器会保留该文件。
 
 运行 `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` 可在加载库之前查看请求和结果的 schema。当库支持分声道低通、分声道前瞻限幅和尾部排空时，[本地 WAV MCP 适配器](#run-the-wav-delay-as-a-local-mcp-tool)会列出此工具。请求使用配置的音频目录中的 WAV 文件名，返回新文件名及 `audioResult.outputPeakLinear`。
 
@@ -4181,6 +4197,8 @@ flowchart LR
 
 每个声道传入一个可写 Float32 数组。各数组包含相同的帧数，且内存区域不得重叠。非空块中存在空声道指针时，会在修改音频或处理状态前返回失败。空块可以使用空的声道数组指针。
 
+Gain Smoother 和 Delay 的原地处理在遇到声道缓冲区重复或部分重叠时，也会在修改音频、渐变状态或延迟历史之前拒绝调用。
+
 增益平滑器和延迟在不同缓冲区布局之间共享处理状态。如果在块之间切换布局，请保持声道顺序一致。延迟的声道数还必须与准备时的设置相同。处理会在原缓冲区中完成，无需分配内存或重新排列音频。
 
 <a id="write-to-separate-output-buffers"></a>
@@ -4215,6 +4233,8 @@ flowchart LR
 
 先按上述命令构建和安装核心库。CLAP 示例是独立的 CMake 项目，使用官方 CLAP 头文件与已安装的 Portable DSP 目标。已验证的头文件标签是 [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
 
+如果把 CLAP 示例复制到另一个工作目录，请保留相邻的 `examples/common` 目录，供参考宿主测试使用。
+
 ```sh
 git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
 cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
@@ -4225,7 +4245,7 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 在 Windows 上使用 MinGW 构建时，编译器运行库会静态链接到 CLAP 模块中。宿主的 `PATH` 无需包含编译器的 DLL 即可加载模块。分发二进制文件时，请附上适用的工具链运行库许可声明。
 
-使用 MinGW 构建的参考宿主也会静态链接编译器运行库。构建后，即使 `PATH` 仅包含 Windows 系统目录，CTest 仍可运行宿主测试。使用绝对路径配置独立验证器后，也可在相同环境中运行。
+使用 MinGW 构建的参考宿主也会静态链接编译器运行库。运行参考宿主测试和独立验证器时，CTest 将 `PATH` 限制为 Windows 系统目录。请使用绝对路径配置验证器。
 
 测试宿主加载已构建的模块，并检查立体声 Float32 处理，包括独立输入输出和原地处理。Gain 参数使用线性振幅。自动化在指定帧生效，同一帧有多个变更时采用最后一个值。
 
@@ -4301,7 +4321,9 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 同一命令还检查 44.1 kHz 的原生放置。单声道检测信号从精确的 2.5 帧开始，在第 3 帧使用首个插值样本。两套 SDK 解析已保存的 WAV 裁剪范围和设备曲线，并逐字节核对检测信号与输出 PCM。
 
-用 `--export-automation DIRECTORY` 保存回放证据。两个采样率目录各包含 `source.ostfp`、`curve.json` 和 `output.f32le`。使用同一脚本，传入 CLAP 参考宿主和模块并指定 `--verify-automation DIRECTORY`，即可在新进程中重新打开每个 OSTFP 并核对事件与 PCM。验证使用已构建的 TypeScript SDK。
+用 `--export-automation DIRECTORY` 保存回放证据。两个采样率目录各包含 `source.ostfp`、`curve.json` 和 `output.f32le`。使用同一脚本，传入 CLAP 参考宿主和模块并指定 `--verify-automation DIRECTORY`，即可在新进程中重新打开每个 OSTFP 并核对事件与 PCM。探针须确认状态恢复成功，之后才会收到渲染请求。
+
+使用已安装的 SDK 验证时，将 `OSTF_TEST_INSTALLED_PYTHON` 设为隔离安装的 wheel 目录，将 `OSTF_TEST_INSTALLED_NPM` 设为隔离安装的 npm 软件包目录。未设置时，检查器使用工作树中的 Python 源文件和 TypeScript 构建。
 
 发行验证会比较两种采样率下的变更帧位置、阈值和压缩比，并检查输出 PCM 是否在跨平台容差内。
 

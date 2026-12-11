@@ -49,7 +49,7 @@ author_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, *, kind: L
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1310)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1436)
 
 ## check_implementation_offer
 
@@ -69,7 +69,7 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1387) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1599)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1400) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1725)
 
 ## describe_capabilities
 
@@ -89,7 +89,7 @@ describe_capabilities() -> bytes
 
 **戻り値 / Returns** `bytes`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#describe-this-implementation) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1590)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L21) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#describe-this-implementation) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1716)
 
 ## DraftEvidenceVerification
 
@@ -133,7 +133,7 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L261) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1591)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1717)
 
 ## inspect_implementation_profile_evidence
 
@@ -153,7 +153,7 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L349) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1859)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1985)
 
 ## inspect_packaged_observation_availability
 
@@ -173,7 +173,7 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L434) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1924)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L444) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2050)
 
 ## PCM_WAVE_S16LE_DECODER
 
@@ -187,7 +187,7 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 ~~~
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1042) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1055) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## PCM_WAVE_S24LE_DECODER
 
@@ -203,7 +203,7 @@ Identifies packed signed 24-bit linear PCM in a supported RIFF/WAVE stream.
 PCM_WAVE_S24LE_DECODER = 'ostf-sdk-riff-wave-s24le-v1'
 ~~~
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1043) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1056) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## PcmComparisonUnavailableError
 
@@ -226,7 +226,7 @@ PcmComparisonUnavailableError
 | `__init__(self, message, verified_evidence, field, subject, reference)` | — |
 | `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | 音声比較を実行できなかった条件を監査記録に残す。 Describe this local check without embedding original report or resource bytes. |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1059) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1072) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recompute_implementation_observation_equality
 
@@ -246,7 +246,7 @@ recompute_implementation_observation_equality(source: bytes | bytearray, max_pro
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L928) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1971)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L941) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2097)
 
 ## recompute_implementation_observation_pcm
 
@@ -270,7 +270,7 @@ recompute_implementation_observation_pcm(source: bytes | bytearray, max_profile_
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1266) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare.py#L10)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1279) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare.py#L10)
 
 ## recompute_packaged_observation
 
@@ -290,7 +290,7 @@ recompute_packaged_observation(source: bytes | bytearray, max_profile_bytes: int
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L460) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare-project.py#L10)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L470) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare-project.py#L10)
 
 ## record_packaged_equality_observation
 
@@ -310,7 +310,7 @@ record_packaged_equality_observation(project: OstfpInspection, claim_id: str, ac
 
 **戻り値 / Returns** `dict`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L969) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し / Example](../../../examples/sdk/observe_equality.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し / Example](../../../examples/sdk/observe_equality.py#L16)
 
 ## select_offer
 
@@ -330,7 +330,7 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1398) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1642)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1411) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1768)
 
 ## validate_reproducibility_graph
 
@@ -350,7 +350,7 @@ validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, max_fi
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L665) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1770)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1896)
 
 ## verify_draft_evidence
 
@@ -370,7 +370,7 @@ verify_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, evidence: 
 
 **戻り値 / Returns** `DraftEvidenceVerification`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1091)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1217)
 
 ## verify_implementation_observation_bindings
 
@@ -390,7 +390,7 @@ verify_implementation_observation_bindings(source: bytes | bytearray, max_profil
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L397) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1895)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L407) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2021)
 
 ## verify_packaged_pcm_audit
 
@@ -410,7 +410,7 @@ verify_packaged_pcm_audit(audit: object, source: bytes | bytearray, max_profile_
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2296)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1208) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2422)
 
 ## verify_packaged_pcm_audit_origins
 
@@ -430,7 +430,7 @@ verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, membe
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1162) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2290)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1175) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2416)
 
 ## verify_pcm_audit_record
 
@@ -450,7 +450,7 @@ verify_pcm_audit_record(audit: object, report_source: bytes | bytearray, max_rep
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1136) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2216)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1149) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2342)
 
 ## verify_pcm_audit_scope
 
@@ -470,4 +470,4 @@ verify_pcm_audit_scope(audit: object, source: bytes | bytearray, max_profile_byt
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1218) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2221)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1231) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2347)

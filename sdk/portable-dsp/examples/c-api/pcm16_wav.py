@@ -279,6 +279,11 @@ def _new_pcm_wav(destination, *, channels, rate, frames, width, inspect_staged=N
         with wave.open(str(candidate), "wb") as output:
             output.setparams((channels, width, rate, frames, "NONE", "not compressed"))
             yield output
+        # The wave writer emits a 44-byte PCM header and no alignment byte.
+        # It rewrites the frame count on close, so check the staged file size
+        # against the original declaration before padding or publishing it.
+        if candidate.stat().st_size != 44 + data_bytes:
+            raise ValueError("The staged WAV does not match the declared PCM data size.")
         if pad:
             # wave writes the data bytes without RIFF word alignment.
             with candidate.open("r+b") as container:

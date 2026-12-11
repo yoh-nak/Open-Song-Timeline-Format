@@ -41,14 +41,87 @@ flowchart LR
 python examples/sdk/musicxml-playback/check.py
 ```
 
-検証器は試験用のXMLを読み、作成済みの期待結果と比較します。期待されるVisitから作った小さなCoreのプランで、代表的なノートの発音区間も確認します。対象はこの楽譜です。汎用の読み込み・書き出しと音声レンダーは今後の開発対象です。[W3C MusicXML 4.0リファレンス](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+検証ツールは、この例のXMLを作成時の期待値と比較します。読み取った再生順からCoreの再生プランを組み、ノートの発音位置も照合します。一般的なインポート、書き出し、再生レンダリングは今後の実装対象です。 [W3C MusicXML 4.0リファレンス](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+
+<a id="repeat-order-reader"></a>
+
+<a id="inspect-the-playback-order-of-written-measures"></a>
+## 書かれた小節の再生順を確認する
+
+MusicXML 4.0のスコアを繰り返しリーダーで読みます。この例には導入、共通の1小節、それぞれ2小節の第1・第2括弧、結びの小節があります。
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml
+```
+
+結果は記譜上の小節番号を保持し、再生順を0、1、2、3、1、4、5、6と返します。繰り返すのは共通小節だけです。繰り返しのないスコア、開始と終了が明示された繰り返し1組、連続する第1・第2括弧を扱います。括弧なしの繰り返しは既定で2回とし、終端の反復記号に1〜16回の指定があれば読み取ります。小節の通過数は4,096までです。すべてのパートで小節番号と再生指示が一致している必要があります。
+
+入れ子や暗黙の繰り返し、ジャンプ、パート間の不一致、対応範囲外の括弧は診断します。通過順は括弧番号で判断します。公開済みの two-endings.musicxml には第1括弧の終端にある反復記号に times が書かれています。検証では、作業用のコピーからこの属性を除いたうえで再生順を取得し、既存のCore Visit再生APIで照合します。 [MusicXMLの繰り返し記号](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXMLの第1・第2括弧](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-core-visits"></a>
+
+<a id="derive-core-visit-source-ranges"></a>
+### Core Visitの元tick範囲を求める
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml --ppq 480
+```
+
+PPQ 480では、小節1の2回目の通過も開始tick 480、長さ480 tickの元範囲を指します。この例での再生開始位置は1920 tickです。結果には小節ごとの元範囲、元スコアと再生順の合計tick数、CoreのorderedFinite Performance Plan候補が加わります。同じ元の時間軸を持つCoreスコアで候補を使います。
+
+MusicXMLのdivisionsとdurationを用いて正確に計算します。ノート、休符、forwardでカーソルが進み、backupで戻ります。最も先まで到達した位置を小節の長さとします。和音の追加音と装飾音は記譜上の長さを加えません。小節の境界ではdivisionsを変更できます。全パートの小節範囲が一致し、選んだPPQで各範囲を整数tickとして表せる必要があります。独立した小節線、小節途中でのdivisions変更、整数tickにならない長さは診断します。 [MusicXMLのduration](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/duration/) · [MusicXMLのdivisions](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/divisions/)
+
+<a id="repeat-order-core-stage"></a>
+
+<a id="preview-and-stage-a-repeat-in-an-existing-core-score"></a>
+### 既存Coreの繰り返しをプレビューして候補を作る
+
+MusicXMLの記譜順に、小節を安定したNotation小節IDとCoreタイムラインのセクションIDに対応付けます。プレビューは3者の長さとCoreのtick上のセクション開始位置を照合します。この例の取り込み範囲は480 tickの前奏の後から始まります。各VisitはCore上の絶対tick範囲を参照します。
+
+```sh
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-preview.json
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-preview.json > repeat-candidate.ostf
+```
+
+候補を作る前に小節範囲、Visit、追加か再利用かを確認します。候補の生成時は3つの入力のダイジェストを照合し、プレビューを再計算します。承認済みのPerformance Planを追加するか、同一のプランを再利用します。候補を開き直し、SDKでVisitの経路を読めることを確認します。候補は標準出力に書き出されます。入力スコアを保持するには別の出力先を指定します。 [小節の対応表](../../../../../../examples/sdk/musicxml-playback/repeat-measure-map.json) · [対象Coreスコア](../../../../../../examples/sdk/musicxml-playback/repeat-target.ostf)
+
+参考コマンドは単体Core用のPython Conversion APIを呼び出します。プレビューとConversionResultは、参考コマンドを実行しなくてもアプリから利用できます。 [Python API契約](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+反復記号の装飾や1番括弧の表示文字などは、元のパート・小節・小節線上の位置とともに報告されます。Performance Planには再生順が入ります。単体CoreとOSTFPの両方で、該当する診断があれば既定では候補を返しません。診断を確認して `allow_omissions=True` を渡すと、部分変換候補と、同じ診断を含む損失報告を受け取れます。 [MusicXMLの繰り返し記号](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXMLの第1・第2括弧](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-ostfp-stage"></a>
+
+<a id="stage-a-repeat-in-an-ostfp-project"></a>
+### OSTFPプロジェクトに繰り返しを追加する候補を作る
+
+[Python API契約](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
+OSTFP内のCoreスコアに同じ小節対応表を使います。プレビューは変更するメンバーとアーカイブのダイジェストを示します。ルーティング専用Productionがある場合はManifestとProductionのScoreダイジェストを更新し、束縛済み音声を元のバイト列で保持します。ほかの付随文書や時間依存のProductionは個別の確認が必要です。
+
+```sh
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-package-preview.json > repeat-candidate.ostfp
+```
+
+プレビュー後にXMLや小節対応が変わると、ステージングは変更された入力を報告し、候補を返しません。配布検証ではPythonのwheelを使ってCoreとOSTFPの候補を作ります。インストールしたJavaScript SDKで両方を開き、反復時のノート順、WAVのバイト列、更新後のパッケージのダイジェストを照合します。
+
+候補の生成時には、プロジェクトを開く前に元のアーカイブのダイジェストも照合します。アーカイブが変わった場合や、プレビューにJSONで表せない値がある場合は、診断を返し、候補は作成しません。承認した演奏順プランがすでにあれば、元のアーカイブのバイト列をそのまま返します。
+
+ネイティブ再生のPCM WAV録音を含むプロジェクトでは、 `--review-recordings` を両方のコマンドに指定します。プレビューにはソースフレーム範囲、理想フレーム位置、 Visitが範囲の終端に達するかどうかが表示されます。候補の作成時には録音の確認結果を再計算し、承認したプレビューとの一致を求めます。フィット再生、フェード、ピッチポリシー、Comp、オートメーションは対象外です。
+
+この録音例では、2つのVisitが同じソース区間とWAVフレームを参照します。演奏位置を見ると、それぞれの回がいつ再生されるか分かります。
+
+| Visit | ソースtick | 演奏tick | WAVの理想フレーム位置 |
+| --- | --- | --- | --- |
+| 初回 | 960–1440 | 480–960 | 4000–8000 |
+| 反復後 | 960–1440 | 1920–2400 | 4000–8000 |
 
 <a id="initial-tempo-reader"></a>
 
 <a id="inspect-the-initial-tempo-before-importing"></a>
 ## 読み込み前に先頭のテンポを確認する
 
-Pythonの参照リーダーはSource Tick 0のテンポを抽出し、どのMusicXML指示を採用したかを示します。Python 3.11以降で実行します。
+Pythonの参照リーダーはSource Tick 0のテンポを抽出し、結果の元になったMusicXMLの指示を示します。Python 3.11以降とOSTFのPython SDKをインストールして実行します。
 
 ```sh
 python examples/sdk/musicxml-playback/read_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml
@@ -95,6 +168,12 @@ python examples/sdk/musicxml-playback/check_tempo_placement.py
 <a id="preview-an-import-into-an-existing-score"></a>
 ## 既存スコアへの取り込みをプレビューする
 
+プレビューでは `direction-element-not-imported` の診断を表示します。対象は `direction-type` 内の、選択した冒頭テンポと同じ指示にある要素です。たとえば `words` あるいは `dynamics`。パート、小節、およびXML内で1から数えた子要素の位置を示します。テンポ候補にはこれらの要素を反映せず、元のMusicXMLに保持します。候補の作成時には同じSHA-256を要求するため、アプリは取り込み元のファイルと診断を対応付けられます。診断の対象は選択した指示です。
+
+プレビューは `sound-content-not-imported` を、選択したディレクション内の `sound` 要素に再生の強弱やダンパーペダルなどの指示がある場合に表示します。診断位置は `sound` 要素そのものを指し、 `typeChild: 0`になります。厳密変換では候補を返しません。省略を許可すると、同じ診断とともにテンポの部分変換候補を返します。
+
+プレビューは `metronome-content-not-imported` を対象の記号の位置に報告します。括弧や、 `per-minute`の書体指定などが対象です。既定では候補を返さず、省略を許可すると数値テンポと基本の記号を含む部分変換を返します。既定値の `parentheses="no"` そして、 `print-object="yes"` は基本の記号を保つため、その指定だけでは損失は報告されません。 [MusicXMLのmetronome属性](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [MusicXMLのper-minute属性](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/per-minute/)
+
 Pythonのプレビューに元のMusicXMLと取り込み先のCore 6.0.0を渡します。元に表示テンポがある場合は、Notationで対応する冒頭小節のIDを指定します。記号を追加する場合は未使用のNotation IDを渡します。
 
 ```sh
@@ -138,6 +217,17 @@ python examples/sdk/musicxml-playback/test_tempo_stage.py
 候補作成では両方の元のバイト列を照合し、競合を再検出して不足分だけを挿入します。BPMと表示テンポは正確なJSONの10進表記にし、既存のテンポイベント、記譜内容、無関係なJSONバイトを保持します。両方の値を再利用できれば元のCoreのバイト列をそのまま出力します。
 
 標準出力に書く前にPython SDKで候補を開き直します。元または取り込み先が変わっている場合は `source-changed` または `base-changed` を報告し、終了コード2で標準出力は空になります。候補は単体のCoreスコアです。
+
+Pythonの参照関数 `stage_initial_tempo_result` は候補と `ConversionResult` のレポートを返します。厳密モードでは省略が報告された候補を拒否します。 `allow_omissions=True` を指定すると、同じ省略箇所を記録した部分変換の候補が返ります。完全変換の範囲は冒頭テンポです。レポートには入力XML、編集前のCore、出力CoreのSHA-256とバイト長を記録します。入力の変更やテンポの競合はエラーになります。参照例はインストール済みのPythonパッケージ内の処理を呼び出します。
+
+SDKの配布検査では、インストール済みのPythonパッケージで冒頭テンポの5件の結果を生成します。JavaScriptは同じXMLのバイト列を読み込み、Conversion APIで同じ入力を処理します。プレビュー、除外箇所、結果報告、候補のバイト列を比較します。108.125 BPMを持つ有効なCoreの例では、再生テンポを再利用し、付点四分音符90の速度記号を追加します。スキーマ一式を指定した場合は、この入力と生成したCore候補をすべて検証します。浮動小数点に変換すると精度が落ちる十進数も検査します。NodeNextの利用側コードでインストール済みのConversionの宣言を確認します。 [冒頭テンポのAPI](../../../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+TypeScriptのリーダーはsaxes 6.0.0と依存先のxmlchars 2.2.0を使います。両方の版をロックファイルに記録し、npm SDKにはライセンス表示を同梱します。オフライン配布検査では、ロックファイルに従ってインストールした依存ライブラリをパッケージにして使います。 [依存ライブラリのライセンス表示](../../../../../../sdk/typescript/THIRD-PARTY-NOTICES)
+
+```sh
+python examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py > outcomes.json
+node examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs sdk/typescript/dist/index.js outcomes.json
+```
 
 <a id="tempo-import-save"></a>
 
@@ -537,6 +627,8 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sa
 48 kHzの初期プロジェクトから各チャンネル115,200フレームのモノラルPCM16を出力します。`capture.json` のプロファイルは出力された `request.json` に従い `OSTF-Native-Tempo-DAW-Capture-2` にします。採取時間は2.4秒です。元WAV 2つも48 kHzなのでサンプルを直接比較できます。保存後のオーバーダブの可聴範囲は `[43200,59200)` です。
 
 48 kHzで書き出すDAWでは、専用のOSTFPを開き、曲頭から115,200フレームを書き出します。`capture.json` のプロファイル名は同梱の `request.json` に合わせてください。48 kHz版も曲頭から2.4秒を検証します。
+
+実装間の検証では、SDKのSQLite参照ホストが5つのOSTFPを保存し、別のDAWのオフライン再生処理が10本の分離音声を生成しました。全音声のPCM誤差はゼロでした。DAW自身の編集と書き出し操作を通したキャプチャーは未検証です。
 
 自己検証の保存とRedoはSDKが作ったOSTFPを使います。DAWは内容とメンバー順を保持する限り再圧縮できます。先頭の `mimetype` は無圧縮、`manifest.json` は2番目です。結果に、提出ZIP、チャンネルごとの元WAV、書き出したWAVのSHA-256を別々に記録します。元音声を差し替えたプロジェクトはハッシュ宣言が有効でも拒否します。
 

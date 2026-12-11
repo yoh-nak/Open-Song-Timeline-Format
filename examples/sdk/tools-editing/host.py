@@ -5,12 +5,9 @@ from contextlib import closing
 import json
 from pathlib import Path
 import subprocess
-import sys
 from tempfile import NamedTemporaryFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
-import ostf_sdk as sdk
-from preflight_editing_profile import check_description_subset, index_description_operations
+from preflight_editing_profile import check_description_subset, index_description_operations, sdk
 
 
 LIMIT = 1_000_000

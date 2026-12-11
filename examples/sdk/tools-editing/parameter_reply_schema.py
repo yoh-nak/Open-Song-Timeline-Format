@@ -45,6 +45,40 @@ def _transaction_reply(status, *, required=None, optional=None):
     }
 
 
+def effect_removal_preview_output_schema():
+    identifier = {"type": "string", "minLength": 1}
+    order = {"type": "array", "maxItems": 256, "uniqueItems": True, "items": identifier}
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "oneOf": [
+        _transaction_reply({"const": "checked"}, required={
+            "trackId": identifier, "instanceId": identifier,
+            "projectRevision": {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER},
+            "before": {**order, "minItems": 1}, "after": order,
+        }),
+        _transaction_reply({"const": "blocked"}, required={"dependencyKinds": {
+            "type": "array", "minItems": 1, "uniqueItems": True, "items": {"enum": ["automation", "sidechain"]},
+        }}),
+        _transaction_reply({"const": "sdk-error"}, required={"code": identifier}),
+        _transaction_reply({"enum": ["unsupported", "denied", "inventory-unavailable", "stale", "wrong-target",
+                                     "invalid-proposal", "invalid-request", "response-too-large"]}),
+    ]}
+
+
+def effect_removal_transaction_output_schema():
+    schema = effect_removal_preview_output_schema()
+    schema["oneOf"][3]["properties"]["status"]["enum"].extend([
+        "invalid-request-id", "invalid-revision", "no-undo", "confirmation-declined",
+        "not-found", "request-id-conflict", "revision-exhausted", "rollback-incomplete",
+    ])
+    revision = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
+    schema["oneOf"].extend([
+        _transaction_reply({"const": "applied"}, required={"revision": revision},
+                           optional={"instanceId": {"type": "string", "minLength": 1}, "sync": {"const": "pending"}}),
+        _transaction_reply({"const": "sync-pending"}, required={"revision": revision}),
+        _transaction_reply({"const": "rolled-back"}, required={"cause": {"enum": ["topology-readback", "save-unresolved"]}}),
+    ])
+    return schema
+
+
 def effect_insert_output_schemas():
     common = {
         "trackId": {"$ref": "#/$defs/id"},

@@ -21,9 +21,12 @@ Liteファイルを読み、版や形式を変換する
 | [BaselineAudioRenderReplayOptions](#baselineaudiorenderreplayoptions) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [BaselinePreparedSessionProjection](#baselinepreparedsessionprojection) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。 | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
 | [collapseToLite](#collapsetolite) | 通常の譜面をLiteファイルに変換して共有したい。 | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [ConversionResult](#conversionresult) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convertCoreToLite](#convertcoretolite) | 通常の譜面をLiteファイルに変換して共有したい。 | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convertCoreToLiteResult](#convertcoretoliteresult) | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 |
 | [convertLiteToCore](#convertlitetocore) | Liteの曲をCoreファイルとして他のDAWへ渡したい。 | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
 | [convertOstfpToLite](#convertostfptolite) | パッケージの譜面をLiteで渡せるか調べたい。 | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
+| [convertOstfpToLiteResult](#convertostfptoliteresult) | OSTFPからLiteへの変換で残せない要素を確認したい | 変換結果と元アーカイブの識別を受け取り、拒否時はManifestと内部スコアの指摘を区別できる。 |
 | [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [DraftAudioRenderProvenanceDiagnostic](#draftaudiorenderprovenancediagnostic) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceHop](#draftaudiorenderprovenancehop) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
@@ -52,8 +55,14 @@ Liteファイルを読み、版や形式を変換する
 | [migrateDraftCoreToCandidate](#migratedraftcoretocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい。 | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
 | [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい。 | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
 | [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | 5.4プロジェクトから草案形式のパッケージを作りたい。 | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
+| [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [MusicXmlTempoError](#musicxmltempoerror) | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。 |
+| [MusicXmlTempoOptions](#musicxmltempooptions) | 表示用の速度記号を対応する小節に結び付けたい | 対応する冒頭小節と新しい速度記号のIDを指定できる。 |
+| [MusicXmlTempoResult](#musicxmltemporesult) | 冒頭テンポの取り込みが完了か部分変換かを表示したい | 完了・部分変換・拒否を判別し、候補と省略箇所を確認できる。 |
+| [MusicXmlTempoStageOptions](#musicxmltempostageoptions) | 確認後に元XMLやCoreが変わっていないか確認したい | 2つのSHA-256と省略の許可を指定して候補を確定前に検査できる。 |
 | [planNativeOstfpMigration](#plannativeostfpmigration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。 | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい。 | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
+| [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。 | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
 | [projectCoreToLite](#projectcoretolite) | 曲情報の一部を省略してLiteで交換したい。 | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |
@@ -66,6 +75,7 @@ Liteファイルを読み、版や形式を変換する
 | [restoreCandidateMigrationSource](#restorecandidatemigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい。 | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 過去の編集時点のプロジェクトを取り出したい。 | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい。 | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい。 | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
@@ -117,7 +127,7 @@ authorBaselineProjectionProvenance(baselineSource: Uint8Array, baselineLimits: O
 
 **戻り値** `Promise<Readonly<{ report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<...>; scoreIdentity: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4214)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1191) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4307)
 
 ## authorMigratedGenerationContext
 
@@ -183,7 +193,7 @@ authorMigratedReproducibilitySubject(source: Uint8Array, limits: OstfpLimits, in
 
 **戻り値** `Promise<Readonly<{ migration: Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: ...`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L767) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L623)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L767) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L681)
 
 ## BaselineAudioRenderReplayOptions
 
@@ -256,6 +266,26 @@ collapseToLite(value: unknown, maxEvents: number): Record<string, unknown>
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L548) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
+## ConversionResult
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#conversionresult) · [ES](../../../../es/sdk/reference/typescript/migrate.md#conversionresult) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#conversionresult)
+
+**使う場面**　CoreからLiteへの変換結果をアプリの画面に表示したい。
+
+**得られるもの**　完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。
+
+**関連する仕様分野**　[Lite](../../../../../OVERVIEW.ja.md#lite) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+Liteへの変換結果と既存の変換報告。
+
+~~~typescript
+type ConversionResult = | { readonly status: "complete" | "partial"; readonly candidate: ByteSequence; readonly report: ReturnType<typeof completedReport> } | { readonly status: "rejected"; readonly candidate?: never; readonly report: Readonly<Record<string, unknown>> }
+~~~
+
+**この型を使う操作** [convertCoreToLiteResult](migrate.md#convertcoretoliteresult) · [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult)
+
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L726) · [操作の契約](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
 ## convertCoreToLite
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#convertcoretolite) · [ES](../../../../es/sdk/reference/typescript/migrate.md#convertcoretolite) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#convertcoretolite)
@@ -276,7 +306,29 @@ convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **戻り値** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L38) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5195)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L38) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5288)
+
+## convertCoreToLiteResult
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#convertcoretoliteresult) · [ES](../../../../es/sdk/reference/typescript/migrate.md#convertcoretoliteresult) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#convertcoretoliteresult)
+
+**使う場面**　CoreからLiteへの変換結果をアプリの画面に表示したい。
+
+**得られるもの**　完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。
+
+**関連する仕様分野**　[Lite](../../../../../OVERVIEW.ja.md#lite) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+CoreスコアのLite候補または構造上の拒否報告を返します。
+
+~~~typescript
+convertCoreToLiteResult(source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number, locations: LiteConversionLocations, omitSongFields?: readonly LiteOmittedSongField[]): Promise<ConversionResult>
+~~~
+
+**呼び出し方** `await convertCoreToLiteResult(source, maxInputBytes, maxOutputBytes, maxEvents, locations, omitSongFields)`
+
+**戻り値** `Promise<ConversionResult>`
+
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L732) · [操作の契約](../../API_REFERENCE.md#handle-a-core-to-lite-result) · [実際の呼び出し](../../../../../../examples/sdk/lite-projection/result.mjs#L26)
 
 ## convertLiteToCore
 
@@ -298,7 +350,7 @@ convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **戻り値** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L27) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5161)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L27) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5254)
 
 ## convertOstfpToLite
 
@@ -320,7 +372,29 @@ convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **戻り値** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言](../../../../../../sdk/typescript/src/lite.ts#L125) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5296)
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L125) · [操作の契約](../../API_REFERENCE.md#lite-expansion) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5389)
+
+## convertOstfpToLiteResult
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#convertostfptoliteresult) · [ES](../../../../es/sdk/reference/typescript/migrate.md#convertostfptoliteresult) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#convertostfptoliteresult)
+
+**使う場面**　OSTFPからLiteへの変換で残せない要素を確認したい。
+
+**得られるもの**　変換結果と元アーカイブの識別を受け取り、拒否時はManifestと内部スコアの指摘を区別できる。
+
+**関連する仕様分野**　[Lite](../../../../../OVERVIEW.ja.md#lite) · [Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+プロジェクトアーカイブのLite候補または構造上の拒否報告を返します。
+
+~~~typescript
+convertOstfpToLiteResult(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number, locations: LiteConversionLocations, omitSongFields?: readonly LiteOmittedSongField[]): Promise<ConversionResult>
+~~~
+
+**呼び出し方** `await convertOstfpToLiteResult(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, locations, omitSongFields)`
+
+**戻り値** `Promise<ConversionResult>`
+
+[宣言](../../../../../../sdk/typescript/src/lite.ts#L742) · [操作の契約](../../API_REFERENCE.md#handle-an-ostfp-to-lite-result) · [実際の呼び出し](../../../../../../examples/sdk/lite-projection/result.mjs#L40)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -514,7 +588,7 @@ extractDraftOstfpBaselineBlockedCompanions(source: Uint8Array, limits: OstfpLimi
 
 **戻り値** `Promise<Readonly<{ scope: "draft-ostfp-baseline-blocked-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L820) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4272)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L820) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4365)
 
 ## extractOstfpMigrationEvidence
 
@@ -536,7 +610,7 @@ extractOstfpMigrationEvidence(source: Uint8Array, limits: OstfpLimits): Promise<
 
 **戻り値** `Promise<Readonly<{ plan: Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>; evidence:...`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L47) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L604)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L47) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L662)
 
 ## extractOstfpMigrationReviewCompanions
 
@@ -558,7 +632,7 @@ extractOstfpMigrationReviewCompanions(source: Uint8Array, limits: OstfpLimits, m
 
 **戻り値** `Promise<Readonly<{ scope: "ostfp-migration-review-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L833) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2217)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L833) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2310)
 
 ## inspectDraftAudioRenderProvenance
 
@@ -580,7 +654,7 @@ inspectDraftAudioRenderProvenance(draft: OstfpInspection<"6.0.0-draft.1">, rende
 
 **戻り値** `Promise<Readonly<{ status: "baseline" | "unlinked" | "incomplete"; hops: readonly DraftAudioRenderProvenanceHop[]; renderId: string; historyArchiveBytes: number; historyExpandedBytes: number; diagnostic: DraftAudioRenderProvenanceDiagnostic | null; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3874)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1473) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3967)
 
 ## inspectDraftHistoryProject
 
@@ -602,7 +676,7 @@ inspectDraftHistoryProject(draft: OstfpInspection<"6.0.0-draft.1">, historyId: s
 
 **戻り値** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: Readonly<{ original: ByteSequence; archiveIdentity: Readonly<...>; ... 9 more ...; blockers: readonly Readonly<...>[]; }>; evidenceProfiles: readonly Readonly<...>[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L316) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3522)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L316) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3615)
 
 ## inspectDraftHistorySnapshot
 
@@ -617,14 +691,14 @@ inspectDraftHistoryProject(draft: OstfpInspection<"6.0.0-draft.1">, historyId: s
 独立したZIP制限の下で記録された1つの事前編集プロジェクトを明確に開く。
 
 ~~~typescript
-inspectDraftHistorySnapshot(draft: OstfpInspection<"6.0.0-draft.1">, historyId: string, limits: OstfpLimits): Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OstfpInspection<"6.0.0-draft.1">; }>>
+inspectDraftHistorySnapshot(draft: OstfpInspection<"6.0.0-draft.1">, historyId: string, limits: OstfpLimits): Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OpenedOstfp<"6.0.0-draft.1">; }>>
 ~~~
 
 **呼び出し方** `await inspectDraftHistorySnapshot(draft, historyId, limits)`
 
-**戻り値** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OstfpInspection<"6.0.0-draft.1">; }>>`
+**戻り値** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OpenedOstfp<"6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L353) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3689)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L353) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3782)
 
 ## inspectDraftOstfpBaselineCompanions
 
@@ -646,7 +720,7 @@ inspectDraftOstfpBaselineCompanions(source: Uint8Array, limits: OstfpLimits): Pr
 
 **戻り値** ``Promise<Readonly<{ scope: "draft-ostfp-baseline-companions"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; blockers: readonly Readonly<{ code: "generation-subject-reissue-required" | ... 2 more ... | "unsupported-companion"; ... 4 more ...; pointer: `/ドキュメント/${ナンバー}`; }>[]; }>>``
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L815) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4236)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L815) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4329)
 
 ## inspectMigratedGenerationLineage
 
@@ -668,7 +742,7 @@ inspectMigratedGenerationLineage(source: Uint8Array, limits: OstfpLimits, draft:
 
 **戻り値** `Promise<Readonly<{ historical: Readonly<{ packageIdentity: Readonly<ArtifactIdentity>; documentIdentity: Readonly<ArtifactIdentity>; documentPath: string; ... 4 more ...; snapshotIdentity: ArtifactIdentity; }>; fresh: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L174) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L696)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L174) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L754)
 
 ## LiteCollapseError
 
@@ -755,7 +829,7 @@ LiteConversionLocations
 | `sourceUri: string` | — |
 | `outputUri: string` | — |
 
-**この型を使う操作** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
+**この型を使う操作** [convertCoreToLite](migrate.md#convertcoretolite) · [convertCoreToLiteResult](migrate.md#convertcoretoliteresult) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult)
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L14) · [操作の契約](../../API_REFERENCE.md#lite-expansion)
 
@@ -773,7 +847,7 @@ LiteConversionLocations
 type LiteOmittedSongField = "subtitle" | "description" | "languages"
 ~~~
 
-**この型を使う操作** [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
+**この型を使う操作** [convertCoreToLiteResult](migrate.md#convertcoretoliteresult) · [convertOstfpToLiteResult](migrate.md#convertostfptoliteresult) · [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L49)
 
@@ -826,7 +900,7 @@ matchesMigrationHistoryMember(member: ByteSequence, expected: ArtifactIdentity):
 
 **戻り値** `Promise<boolean>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L417) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4830)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L417) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4923)
 
 ## migrateCoreToNativeDraft
 
@@ -848,7 +922,7 @@ migrateCoreToNativeDraft(source: Uint8Array, maxByteLength: number): Promise<Rea
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L478) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L528)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L478) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L584)
 
 ## migrateCoreWithSuppliedResources
 
@@ -922,7 +996,7 @@ migrateDraftCoreToCandidate(source: Uint8Array, maxByteLength: number): Promise<
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L508) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L529)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L508) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L585)
 
 ## migrateDraftOstfpToCandidate
 
@@ -937,12 +1011,12 @@ migrateDraftCoreToCandidate(source: Uint8Array, maxByteLength: number): Promise<
 オリジナルのZIPと変わらないメンバービートを保管して、OSTFPのスコットされたプロジェクトを変換します。
 
 ~~~typescript
-migrateDraftOstfpToCandidate(source: Uint8Array, limits: OstfpLimits, options: { readonly reissueAudioRenders?: boolean } = {}): Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>
+migrateDraftOstfpToCandidate(source: Uint8Array, limits: OstfpLimits, options: { readonly reissueAudioRenders?: boolean } = {}): Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>
 ~~~
 
 **呼び出し方** `await migrateDraftOstfpToCandidate(source, limits, options)`
 
-**戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OstfpInspection<...>; }>>`
+**戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/conversion.ts#L636) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L18)
 
@@ -968,6 +1042,125 @@ migrateOstfpToNativeDraft(source: Uint8Array, limits: OstfpLimits, options: Ostf
 
 [宣言](../../../../../../sdk/typescript/src/conversion.ts#L559) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L17)
 
+## MusicXmlInitialTempoPreview
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmlinitialtempopreview) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlinitialtempopreview) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmlinitialtempopreview)
+
+**使う場面**　MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい。
+
+**得られるもの**　再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+冒頭テンポ取り込みの確認情報と2つの入力の識別情報。
+
+~~~typescript
+type MusicXmlInitialTempoPreview = ReturnType<typeof preview> & { readonly baseSha256: string; readonly sourceSha256: string; }
+~~~
+
+**この型を使う操作** [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo)
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L33)
+
+## MusicXmlTempoError
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmltempoerror) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmltempoerror) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmltempoerror)
+
+**使う場面**　MusicXMLのテンポ取り込みが失敗した理由を特定したい。
+
+**得られるもの**　コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+MusicXMLの冒頭テンポを取り込むときの診断。
+
+~~~typescript
+MusicXmlTempoError
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `constructor(readonly code: string, message: string): MusicXmlTempoError` | — |
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo.ts#L13) · [操作の契約](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+## MusicXmlTempoOptions
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmltempooptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmltempooptions) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmltempooptions)
+
+**使う場面**　表示用の速度記号を対応する小節に結び付けたい。
+
+**得られるもの**　対応する冒頭小節と新しい速度記号のIDを指定できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+表示用の冒頭テンポ記号を対応付け、追加するためのNotation ID。
+
+~~~typescript
+MusicXmlTempoOptions
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `measureId?: string` | — |
+| `markId?: string` | — |
+
+**この型を使う操作** [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo)
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L20)
+
+## MusicXmlTempoResult
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmltemporesult) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmltemporesult) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmltemporesult)
+
+**使う場面**　冒頭テンポの取り込みが完了か部分変換かを表示したい。
+
+**得られるもの**　完了・部分変換・拒否を判別し、候補と省略箇所を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+冒頭テンポの候補、または省略箇所を含む厳密モードでの拒否。
+
+~~~typescript
+type MusicXmlTempoResult = | { readonly status: "complete" | "partial"; readonly candidate: ByteSequence; readonly report: TempoReport & { readonly output: CoreIdentity } } | { readonly status: "rejected"; readonly candidate?: never; readonly report: TempoReport }
+~~~
+
+**この型を使う操作** [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo)
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L48)
+
+## MusicXmlTempoStageOptions
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmltempostageoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmltempostageoptions) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmltempostageoptions)
+
+**使う場面**　確認後に元XMLやCoreが変わっていないか確認したい。
+
+**得られるもの**　2つのSHA-256と省略の許可を指定して候補を確定前に検査できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+確認済みのXMLとCoreの識別情報、および省略の許可。
+
+~~~typescript
+MusicXmlTempoStageOptions
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `expectedSourceSha256: string` | — |
+| `expectedBaseSha256: string` | — |
+| `allowOmissions?: boolean` | — |
+
+**この型を使う操作** [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo)
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L26)
+
 ## planNativeOstfpMigration
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#plannativeostfpmigration) · [ES](../../../../es/sdk/reference/typescript/migrate.md#plannativeostfpmigration) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#plannativeostfpmigration)
@@ -988,7 +1181,7 @@ planNativeOstfpMigration(source: Awaited<ReturnType<typeof inspectOstfpMigration
 
 **戻り値** `Readonly<{ eligible: boolean; blockers: readonly Readonly<Readonly<{ code: string; path: string; } | { code: string; id: string; } | { diagnostic: Readonly<Diagnostic>; pointer?: string; code: string; path: string; } | { ...; }>>[]; ... 7 more ...; reissueAudioRenders: boolean; }>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L28) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L546)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L28) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L602)
 
 ## planOstfpGenerationReissue
 
@@ -1012,6 +1205,28 @@ planOstfpGenerationReissue(source: Uint8Array, limits: OstfpLimits, snapshotLimi
 
 [宣言](../../../../../../sdk/typescript/src/conversion.ts#L86) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../examples/sdk/generation_from_history.mjs#L22)
 
+## previewMusicXmlInitialTempo
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#previewmusicxmlinitialtempo) · [ES](../../../../es/sdk/reference/typescript/migrate.md#previewmusicxmlinitialtempo) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#previewmusicxmlinitialtempo)
+
+**使う場面**　MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい。
+
+**得られるもの**　再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+MusicXML 4.0の冒頭テンポをOSTF Core 6.0.0へ取り込むプレビュー。
+
+~~~typescript
+previewMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXmlTempoOptions = {}): Promise<MusicXmlInitialTempoPreview>
+~~~
+
+**呼び出し方** `await previewMusicXmlInitialTempo(xml, score, options)`
+
+**戻り値** `Promise<MusicXmlInitialTempoPreview>`
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [操作の契約](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
+
 ## projectCandidateCoreToBaseline
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#projectcandidatecoretobaseline) · [ES](../../../../es/sdk/reference/typescript/migrate.md#projectcandidatecoretobaseline) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#projectcandidatecoretobaseline)
@@ -1032,7 +1247,7 @@ projectCandidateCoreToBaseline(source: Uint8Array, maxByteLength: number): Promi
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L541) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L527)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L541) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L583)
 
 ## projectCandidateOstfpToBaseline
 
@@ -1098,7 +1313,7 @@ projectDraftCoreToBaseline(source: Uint8Array, maxByteLength: number): Promise<R
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; inspection: CoreInspection<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L522) · [操作の契約](../../API_REFERENCE.md#standalone-draft-core-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L600)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L522) · [操作の契約](../../API_REFERENCE.md#standalone-draft-core-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L658)
 
 ## projectDraftOstfpToBaseline
 
@@ -1120,7 +1335,7 @@ projectDraftOstfpToBaseline(source: Uint8Array, limits: OstfpLimits, options: Dr
 
 **戻り値** `Promise<Readonly<{ omittedHistoryIds: readonly string[]; archivedEvidence?: Readonly<{ entries: readonly Readonly<{ blocker: Readonly<{ code: "generation-subject-reissue-required" | "reproducibility-subject-reissue-required" | "distributed-session-state-projection-required" | "unsupported-companion"; ... 4 more ...;...`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L805)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L884) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L863)
 
 ## projectOstfpToLite
 
@@ -1164,7 +1379,7 @@ projectOstfpToScore(packageView: OstfpInspection): Readonly<{ direction: "OSTFP 
 
 **戻り値** `Readonly<{ direction: "OSTFP 1.4.0 / Core 5.4.0 -> Core 5.4.0"; originalPackage: ByteSequence; output: ByteSequence; omittedMemberPaths: readonly string[]; unresolvedExternalAssetIds: readonly string[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1542) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp.mjs#L18)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1542) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp.mjs#L19)
 
 ## readLiteNoteWindow
 
@@ -1212,7 +1427,7 @@ restoreCandidateHistorySnapshot(source: Uint8Array, limits: OstfpLimits, history
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; historyId: string; output: ByteSequence; outputIdentity: Readonly<{ sha256: string; byteLength: number; }>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L393) · [操作の契約](../../API_REFERENCE.md#candidate-ostfp-history-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L393) · [操作の契約](../../API_REFERENCE.md#candidate-ostfp-history-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L15)
 
 ## restoreCandidateMigrationSource
 
@@ -1280,6 +1495,28 @@ restoreDraftMigrationSource(source: Uint8Array, limits: OstfpLimits, historyLimi
 
 [宣言](../../../../../../sdk/typescript/src/conversion.ts#L331) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../examples/sdk/generation_from_history.mjs#L18)
 
+## stageMusicXmlInitialTempo
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#stagemusicxmlinitialtempo) · [ES](../../../../es/sdk/reference/typescript/migrate.md#stagemusicxmlinitialtempo) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#stagemusicxmlinitialtempo)
+
+**使う場面**　確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい。
+
+**得られるもの**　2つの入力を照合し、省略の許可に従って候補と変換報告を返す。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+確認済みの冒頭テンポの候補を作成する。既定では省略が報告されると拒否する。
+
+~~~typescript
+stageMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXmlTempoStageOptions): Promise<MusicXmlTempoResult>
+~~~
+
+**呼び出し方** `await stageMusicXmlInitialTempo(xml, score, options)`
+
+**戻り値** `Promise<MusicXmlTempoResult>`
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [操作の契約](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
+
 ## validateBaselineAudioRenderProjections
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#validatebaselineaudiorenderprojections) · [ES](../../../../es/sdk/reference/typescript/migrate.md#validatebaselineaudiorenderprojections) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#validatebaselineaudiorenderprojections)
@@ -1300,7 +1537,7 @@ validateBaselineAudioRenderProjections(baselineSource: Uint8Array, baselineLimit
 
 **戻り値** `Promise<Readonly<{ scope: "baseline-audio-render-projections"; verified: readonly Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>[]; diagnostics: readonly Readonly<...>[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3492)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1110) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3585)
 
 ## validateDraftAudioRenderMigrations
 
@@ -1322,7 +1559,7 @@ validateDraftAudioRenderMigrations(source: Uint8Array, limits: OstfpLimits, hist
 
 **戻り値** `Promise<Readonly<{ scope: "draft-audio-render-migrations"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAud...`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3820)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1407) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3913)
 
 ## validateDraftAudioRenderScoreEdits
 
@@ -1344,7 +1581,7 @@ validateDraftAudioRenderScoreEdits(source: Uint8Array, limits: OstfpLimits, hist
 
 **戻り値** `Promise<Readonly<{ scope: "draft-audio-render-score-edits"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAu...`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3805)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1412) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3898)
 
 ## verifyBaselineAudioRenderProjection
 
@@ -1366,7 +1603,7 @@ verifyBaselineAudioRenderProjection(baselineSource: Uint8Array, baselineLimits: 
 
 **戻り値** `Promise<Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L820)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1100) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L878)
 
 ## verifyBaselinePreparedSessionProjection
 
@@ -1388,7 +1625,7 @@ verifyBaselinePreparedSessionProjection(baselineSource: Uint8Array, baselineLimi
 
 **戻り値** `Promise<Readonly<{ baselineIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; sessionIdentity: Readonly<ArtifactIdentity>; sourceSessionIdentity: Readonly<...>; scoreIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3781)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1176) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3874)
 
 ## verifyCandidateAudioRenderMigration
 
@@ -1410,7 +1647,7 @@ verifyCandidateAudioRenderMigration(source: Uint8Array, limits: OstfpLimits, his
 
 **戻り値** `Promise<Readonly<{ sourceHistoryId: string; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L745) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3450)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L745) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3543)
 
 ## verifyDraftAudioRenderMigration
 
@@ -1432,7 +1669,7 @@ verifyDraftAudioRenderMigration(draft: OstfpInspection<"6.0.0-draft.1">, renderI
 
 **戻り値** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3533)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1375) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3626)
 
 ## verifyDraftAudioRenderScoreEdit
 
@@ -1454,4 +1691,4 @@ verifyDraftAudioRenderScoreEdit(draft: OstfpInspection<"6.0.0-draft.1">, renderI
 
 **戻り値** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3703)
+[宣言](../../../../../../sdk/typescript/src/conversion.ts#L1380) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3796)

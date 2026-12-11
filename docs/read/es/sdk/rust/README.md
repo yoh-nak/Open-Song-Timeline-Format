@@ -9,6 +9,26 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.
 
+<a id="use-the-crate-from-a-separate-application"></a>
+## Usar el crate desde una aplicación independiente
+
+Prepare un archivo local de Cargo desde la raíz del repositorio. El lector de Rust es una versión preliminar de desarrollo y el archivo está pensado para uso local.
+
+```sh
+cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml
+```
+
+Extraiga el archivo del crate en un directorio de origen. Añada al Cargo.toml de la aplicación una dependencia por ruta a ese directorio. Contiene el código de Rust, la licencia y una partitura pequeña con dos tempos y un recurso identificado por hash para las pruebas sin conexión.
+
+Para repetir las comprobaciones desde tu propio proyecto de Cargo, copia los archivos del paquete `tests/functional_groups.rs` y `tests/fixtures/functional-groups.ostf` en las mismas rutas relativas de ese proyecto. Ejecuta `cargo test --offline --test functional_groups` allí para comprobar las importaciones por grupo funcional, las posiciones exactas en cuadros de muestreo y la validación del recurso.
+
+```toml
+[dependencies]
+ostf-sdk-development = { path = "../ostf-rust-preview" }
+```
+
+Use el [ejemplo del resumen de la canción](../../../../../sdk/rust/examples/song_summary.rs) como punto de entrada. Compile con cargo build --offline y pase un archivo Core para leer el título de la canción y los nombres de las pistas. El proyecto independiente puede leer la partitura sin los SDK de TypeScript o Python.
+
 <a id="place-a-selection-on-the-audio-sample-grid"></a>
 ## Medir una selección en tramas de audio
 
@@ -95,7 +115,7 @@ Uso `inspect_ostfp_manifest_bindings` para la búsqueda de activos locales verif
 
 Para el candidato OSTFP 2.0.0, el lector vinculante verifica la unicidad del papel de compañero, las parejas de familia/versión y la propiedad vinculante. llamadas `verify_candidate_companion_score_pins` para comprobar los pinos de puntuación y cualquier pino de Sesión de Producción en la Sesión de Producción, Expresión y DSP Portable candidato. Para estos compañeros, el perfil y la versión del documento deben corresponder al Manifiesto, y el pin de puntuación debe declarar `6.0.0` y coincide con la digestión de los goles. Cualquier digestión de dependencia de la producción se verifica contra los bytes miembros de la producción completos. Para la Sesión Distribuida Preparada, verifica la identidad de los puntuaciones, la orden de visita final y las ramas de fuente, los límites de puntuación cumulativos, y el roster participante opcional y las pistas de los puntuaciones asignadas. Uso `candidate_prepared_route` para obtener las visitas verificadas en orden de rendimiento y el índice de ancho de snapshot. Cada Visit informa la posición de fuente, la posición de rendimiento y la duración en las fichas de puntuación. Chamate candidate_prepared_route_details para la misma ruta más todos los intervalos de fuente por Visit, en orden de reproducción. llamadas `verify_candidate_package_evidence` para comprobar la evidencia del candidato sujeto contra el Manifiesto con los descriptores de la evidencia omitidos. Los valores decimales se comparan sin rotación binaria. Para valores no cero cuyo exponente normalizado supera el alcance de 64 bits firmado, la combinación requiere tokens de número idéntico. llamadas `verify_all_resource_declarations` para comprobar cada Manifiesto explícito vinculante contra su documento de posesión. llamadas `reproducibility_resources` para la raíz y sus transitivas incorporadas 5.4 dependencias en el orden de declaración profunda-primera. Cada ID de la fuente aparece una vez. Los vínculos de dependencia perdidos o equivocados fallan en la búsqueda.
 
-Para realizar las fiestas compartidas, se `OSTF_TEST_STORED_ZIP` a la ruta de los candidatos de OSTFP, `OSTF_TEST_DESCRIPTOR_DIR` El directorio preparado por `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`y `OSTF_TEST_BASELINE_EXAMPLES` En el directorio de ejemplos 5.4 extraídos. El test Deflate utiliza Node como su backend host. correr `cargo test --manifest-path sdk/rust/Cargo.toml -- --ignored`. Los controles de Windows utilizan Rust 1.85.1 y el linker MSVC.
+Para realizar las fiestas compartidas, se `OSTF_TEST_STORED_ZIP` al archivo candidato sin compresión que resulta de migrar el archivo 5.4 `04-portable-dsp.ostfp` primero al borrador y después a la versión candidata. Indique `OSTF_TEST_DESCRIPTOR_DIR` El directorio preparado por `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`, `OSTF_TEST_BASELINE_EXAMPLES` al directorio de ejemplos 5.4 extraído y `OSTF_TEST_SDK_CANDIDATE` al caso de sesión preparada descrito más abajo. La prueba de Deflate usa Node como entorno anfitrión. Ejecute `cargo test --offline --manifest-path sdk/rust/Cargo.toml -- --ignored`. El trabajo de CI native-candidate prepara estas entradas. Para las comprobaciones de Windows se usaron Rust 1.85.1 y el enlazador de MSVC.
 
 Después de construir el TypeScript SDK, ejecutar `node sdk/rust/tests/candidate_interop_fixture.mjs output.ostfp` de la raíz del repositorio. Sitio `OSTF_TEST_SDK_CANDIDATE` En ese camino y corriendo el ignorado `reads_typescript_prepared_session_and_evidence` El test de Rust. Mantenga todos los archivos de prueba de compañeros generados junto al candidato. El snapshot sin un roster debe resolverse en la misma ruta que el snapshot con un roster explícito. El test verifica la integridad de los miembros en cada archivo y verifica que la validación del compañero rechaza una revisión de la expresión de acero, una dependencia de producción incorrecta y una versión de perfil de la DSP portátil de acero.
 `inspect_score_overview` Lea el título, la pista de melodía y las referencias de documento lírico primario, PPQ, los eventos de ritmo y medición, las secciones, la duración opcional y el origen de la barra, las pistas, los nombres de clip, el estado y los espanos activados, y notas de previstas con los IDs de slot de sonido o resueltos, la velocidad y el estado activado desde un 5.4 limitado o el resultado del candidato 6.0. Uso `score_overview` En los enlaces de paquete verificados también verifique la versión del Manifest Score.

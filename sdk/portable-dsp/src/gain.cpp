@@ -151,12 +151,7 @@ bool GainSmoother::process(float* interleaved, std::size_t frames, std::size_t c
 
 bool GainSmoother::process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels,
                                   const GainRampEvent* events, std::size_t event_count) noexcept {
-    const detail::PlanarBlock block{channel_buffers, channel_buffers, channels};
-    if (!valid_events(frames, channels, events, event_count) || !block.has_buffers(frames)) {
-        return false;
-    }
-    process_block(block, frames, events, event_count);
-    return true;
+    return process_planar(channel_buffers, channel_buffers, frames, channels, events, event_count);
 }
 
 bool GainSmoother::process_planar(const float* const* inputs, float* const* outputs, std::size_t frames,

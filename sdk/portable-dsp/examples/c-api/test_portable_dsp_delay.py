@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 from array import array
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import ctypes
 import sys
+from threading import Barrier
 import unittest
 from unittest.mock import patch
 
@@ -27,6 +29,38 @@ class FixedDelayTests(unittest.TestCase):
             first = array("f", [1, -1])
             delay.process(first)
             self.assertEqual(list(first), [0, 0])
+
+    def test_parallel_handles_keep_independent_history(self):
+        start_block = Barrier(3, timeout=10)
+        block_frames = 4096
+
+        def render(stream_index, delay_frames):
+            with self.open_delay(delay_frames=delay_frames, max_block_frames=block_frames) as delay:
+                stream_base = 1_000_000 * stream_index
+                for block_index in range(16):
+                    start_frame = block_index * block_frames
+                    frames = range(start_frame, start_frame + block_frames)
+                    source = [stream_base + frame for frame in frames]
+                    expected = [
+                        0 if frame < delay_frames else stream_base + frame - delay_frames
+                        for frame in frames
+                    ]
+                    if block_index % 2 == 0:
+                        interleaved = array("f", (sample for value in source for sample in (value, -value)))
+                        start_block.wait()
+                        delay.process(interleaved)
+                        self.assertEqual(list(interleaved), [sample for value in expected for sample in (value, -value)])
+                    else:
+                        left = array("f", source)
+                        right = array("f", (-value for value in source))
+                        start_block.wait()
+                        delay.process_planar((left, right))
+                        self.assertEqual((list(left), list(right)), (expected, [-value for value in expected]))
+
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            workers = [executor.submit(render, stream, frames) for stream, frames in enumerate((1, 2, 4), 1)]
+            for worker in workers:
+                worker.result()
 
     def test_invalid_layout_and_size_preserve_stream(self):
         with self.open_delay() as delay:

@@ -56,7 +56,7 @@ author_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, *, kind: L
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1310)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1436)
 
 ## check_implementation_offer
 
@@ -78,7 +78,7 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1387) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1599)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1400) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1725)
 
 ## describe_capabilities
 
@@ -100,7 +100,7 @@ describe_capabilities() -> bytes
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L20) · [操作约定](../../API_REFERENCE.md#describe-this-implementation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1590)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L21) · [操作约定](../../API_REFERENCE.md#describe-this-implementation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1716)
 
 ## DraftEvidenceVerification
 
@@ -148,7 +148,7 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L261) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1591)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1717)
 
 ## inspect_implementation_profile_evidence
 
@@ -170,7 +170,7 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L349) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1859)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1985)
 
 ## inspect_packaged_observation_availability
 
@@ -192,7 +192,7 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L434) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1924)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L444) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2050)
 
 ## PCM_WAVE_S16LE_DECODER
 
@@ -208,7 +208,7 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 ~~~
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1042) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1055) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## PCM_WAVE_S24LE_DECODER
 
@@ -226,7 +226,7 @@ PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 PCM_WAVE_S24LE_DECODER = 'ostf-sdk-riff-wave-s24le-v1'
 ~~~
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1043) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1056) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## PcmComparisonUnavailableError
 
@@ -251,7 +251,7 @@ PcmComparisonUnavailableError
 | `__init__(self, message, verified_evidence, field, subject, reference)` | — |
 | `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1059) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1072) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recompute_implementation_observation_equality
 
@@ -273,7 +273,7 @@ recompute_implementation_observation_equality(source: bytes | bytearray, max_pro
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L928) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1971)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L941) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2097)
 
 ## recompute_implementation_observation_pcm
 
@@ -299,7 +299,7 @@ recompute_implementation_observation_pcm(source: bytes | bytearray, max_profile_
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1266) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/pcm-depth/compare.py#L10)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1279) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/pcm-depth/compare.py#L10)
 
 ## recompute_packaged_observation
 
@@ -321,7 +321,7 @@ recompute_packaged_observation(source: bytes | bytearray, max_profile_bytes: int
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L460) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/pcm-depth/compare-project.py#L10)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L470) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/pcm-depth/compare-project.py#L10)
 
 ## record_packaged_equality_observation
 
@@ -343,7 +343,7 @@ record_packaged_equality_observation(project: OstfpInspection, claim_id: str, ac
 
 **返回值** `dict`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L969) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.py#L16)
 
 ## select_offer
 
@@ -365,7 +365,7 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1398) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1642)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1411) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1768)
 
 ## validate_reproducibility_graph
 
@@ -387,7 +387,7 @@ validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, max_fi
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L665) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1770)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L675) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1896)
 
 ## verify_draft_evidence
 
@@ -409,7 +409,7 @@ verify_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, evidence: 
 
 **返回值** `DraftEvidenceVerification`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1091)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1217)
 
 ## verify_implementation_observation_bindings
 
@@ -431,7 +431,7 @@ verify_implementation_observation_bindings(source: bytes | bytearray, max_profil
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L397) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1895)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L407) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2021)
 
 ## verify_packaged_pcm_audit
 
@@ -453,7 +453,7 @@ verify_packaged_pcm_audit(audit: object, source: bytes | bytearray, max_profile_
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1195) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2296)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1208) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2422)
 
 ## verify_packaged_pcm_audit_origins
 
@@ -475,7 +475,7 @@ verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, membe
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1162) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2290)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1175) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2416)
 
 ## verify_pcm_audit_record
 
@@ -497,7 +497,7 @@ verify_pcm_audit_record(audit: object, report_source: bytes | bytearray, max_rep
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1136) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2216)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1149) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2342)
 
 ## verify_pcm_audit_scope
 
@@ -519,4 +519,4 @@ verify_pcm_audit_scope(audit: object, source: bytes | bytearray, max_profile_byt
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1218) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2221)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1231) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L2347)

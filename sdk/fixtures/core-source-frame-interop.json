@@ -1,0 +1,32 @@
+{
+  "sources": {
+    "baseline": { "path": "reference/ostf-5.4.0/examples/02-expanded-song.ostf" },
+    "step-tempo": { "path": "examples/sdk/decimal-clocks.candidate.ostf" },
+    "ties": { "path": "examples/sdk/decimal-clocks.candidate.ostf", "replace": ["62.5", "160"] },
+    "precise": { "path": "examples/sdk/decimal-clocks.candidate.ostf", "replace": ["62.5", "62.500000000000001"] },
+    "precise-denominator": { "path": "examples/sdk/decimal-clocks.candidate.ostf", "replace": ["62.5", "62.5000000000000000001"] },
+    "missing-zero": { "path": "examples/sdk/decimal-clocks.candidate.ostf", "replace": ["\"at\": 0, \"bpm\"", "\"at\": 1, \"bpm\""] }
+  },
+  "cases": [
+    { "name": "Core 5.4 nonzero", "source": "baseline", "tick": 480, "sampleRateHz": 48000,
+      "fraction": ["11250", "1"], "sampleFrame": 11250 },
+    { "name": "Core 6.0 crosses saved tempo change", "source": "step-tempo", "tick": 1440, "sampleRateHz": 48000,
+      "fraction": ["57600", "1"], "sampleFrame": 57600 },
+    { "name": "half frame rounds up to even", "source": "ties", "tick": 2, "sampleRateHz": 48000,
+      "fraction": ["75", "2"], "sampleFrame": 38 },
+    { "name": "half frame rounds down to even", "source": "ties", "tick": 6, "sampleRateHz": 48000,
+      "fraction": ["225", "2"], "sampleFrame": 112 },
+    { "name": "exact decimal fits both native integers", "source": "precise", "tick": 1, "sampleRateHz": 1,
+      "fraction": ["62500000000000", "62500000000000001"], "sampleFrame": 0 },
+    { "name": "numerator exceeds native uint64", "source": "precise", "tick": 480, "sampleRateHz": 48000,
+      "fraction": ["1440000000000000000000", "62500000000000001"], "sampleFrame": 23040,
+      "nativeError": "SDK.RESOURCE_LIMIT" },
+    { "name": "denominator exceeds native uint64", "source": "precise-denominator", "tick": 1, "sampleRateHz": 1,
+      "fraction": ["625000000000000000", "625000000000000000001"], "sampleFrame": 0,
+      "nativeError": "SDK.RESOURCE_LIMIT" },
+    { "name": "rounded frame exceeds safe integer", "source": "step-tempo", "tick": 9007199254740991, "sampleRateHz": 48000,
+      "fraction": ["216172782113806824", "1"], "bindingError": "SDK.RESOURCE_LIMIT" },
+    { "name": "missing tempo at source tick zero", "source": "missing-zero", "tick": 480, "sampleRateHz": 48000,
+      "nativeError": "SDK.INVALID_STRUCTURE", "bindingError": "SDK.INVALID_STRUCTURE" }
+  ]
+}

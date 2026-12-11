@@ -36,6 +36,7 @@ class GainSmoother(StreamHandle):
         self._name = "gain smoother"
         self._channels = positive_size(channels)
         capacity = positive_size(max_block_frames)
+        self._max_block_frames = capacity
         max_events = operator.index(max_events)
         if not 0 <= max_events <= capacity:
             raise ValueError("max_events must be between zero and the maximum block size.")
@@ -99,7 +100,7 @@ class GainSmoother(StreamHandle):
         _check_status(self._process(handle, storage, frames, count, self._events, event_count))
 
     def process_planar(self, inputs, outputs=None, *, events=()):
-        """Borrow writable Float32 planes. With no outputs, process each plane in place."""
+        """Process Float32 planes, copying read-only inputs when outputs are supplied."""
         handle = self._open_handle()
         if not self.supports_planar:
             raise RuntimeError("The loaded Portable DSP library does not expose planar gain smoothing.")

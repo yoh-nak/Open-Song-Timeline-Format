@@ -3,11 +3,13 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import {
+import { sdkModule } from "./reference-sdk.mjs";
+
+const {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, inspectNativeOstfpCandidate, replaceCandidateScoreTitle,
   parseDraftVelocityChanges, writeOstfpNoteVelocities,
-} from "../../../sdk/typescript/dist/index.js";
-import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
+} = await import(sdkModule("index.js"));
+const { SqliteEfficientCheckpointStorage } = await import(sdkModule("../storage/sqlite.mjs"));
 
 const [database, key] = process.argv.slice(2);
 const witness = JSON.parse(readFileSync(0, "utf8"));

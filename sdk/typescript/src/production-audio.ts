@@ -3,7 +3,7 @@ import { appendValidatedArrayMembers, appendValidatedRootArrayMember, insertVali
 import { inspectPcmWave } from "./generation_exchange.js";
 import { checkScoreScopedExpressionForVisitEdit } from "./expression.js";
 import { checkDspForVisitEdit } from "./dsp-render.js";
-import { audioMemberIssue, inspectEditionOstfp, type OstfpInspection } from "./package.js";
+import { audioMemberIssue, inspectEditionOstfp, type OpenedOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -179,7 +179,7 @@ async function stageAudioVisitCompChange(
     throw new SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.");
   }
   const manifest = project.readMember("manifest.json").copyBytes();
-  const { documents } = parseJson(manifest, "round-trip") as { documents: EvidenceDescriptor[] };
+  const { documents } = parseJson(manifest) as { documents: EvidenceDescriptor[] };
   const indexOfProduction = documents.findIndex(document => document.role === "productionSession");
   if (indexOfProduction < 0 || documents.some((document, index) =>
     index !== indexOfProduction && document.role !== "expression" && document.role !== "dsp" &&
@@ -294,7 +294,7 @@ async function stageAudioVisitCompChange(
   return reopened.original;
 }
 
-function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
+function checkVisitPortableEffectSlots(project: OpenedOstfp<"6.0.0">,
   channels: { id: string; kind: string }[],
   devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number, activatedSends: ReadonlySet<string>) {
   const sourceGraphs = new Set<string>();
@@ -384,7 +384,7 @@ async function stageNativeAudioRegionChange(
     throw new SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.");
   }
   const manifest = project.readMember("manifest.json");
-  const { documents } = parseJson(manifest.copyBytes(), "round-trip") as { documents: EvidenceDescriptor[] };
+  const { documents } = parseJson(manifest.copyBytes()) as { documents: EvidenceDescriptor[] };
   if (documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role) &&
       !(review && document.family === candidatePackageEvidenceFamily))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit needs supported companions and explicit review of any package evidence.");

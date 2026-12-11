@@ -34,16 +34,23 @@ export async function saveEfficientCheckpoint(
   try {
     const written = await storage.replace(namespace, expectedRevision, bytes);
     if (written.state === "conflict") return Object.freeze({ state: "conflict" });
-    if (written.state === "saved" && typeof written.revision === "string" && written.revision &&
-        written.revision !== expectedRevision) return Object.freeze({ state: "saved", revision: written.revision, reconciled: false });
+    if (written.state === "saved") {
+      const { revision } = written;
+      if (typeof revision === "string" && revision && revision !== expectedRevision) {
+        return Object.freeze({ state: "saved", revision, reconciled: false });
+      }
+    }
   } catch {
     // A failure may have occurred after the storage transaction committed.
   }
   try {
     const read = await storage.read(namespace);
-    if (read && typeof read.revision === "string" && read.revision && read.revision !== expectedRevision &&
-        read.bytes.byteLength === expected.byteLength && (await read.bytes.identify()).sha256 === expected.sha256) {
-      return Object.freeze({ state: "saved", revision: read.revision, reconciled: true });
+    if (read) {
+      const { revision, bytes: storedBytes } = read;
+      if (typeof revision === "string" && revision && revision !== expectedRevision &&
+          storedBytes.byteLength === expected.byteLength && (await storedBytes.identify()).sha256 === expected.sha256) {
+        return Object.freeze({ state: "saved", revision, reconciled: true });
+      }
     }
   } catch {
     // No reliable evidence of either outcome is available.

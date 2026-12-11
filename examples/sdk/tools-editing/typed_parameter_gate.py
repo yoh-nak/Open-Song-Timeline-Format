@@ -3,9 +3,8 @@
 import json
 import sys
 
-from ostf_sdk import (
-    check_draft_tool_parameter_proposal, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
-)
+from ostf_sdk.plugin import check_draft_tool_parameter_proposal, parse_draft_tool_parameter_catalog
+from ostf_sdk.tools import parse_draft_tool_proposal_request
 
 
 if __name__ == "__main__":

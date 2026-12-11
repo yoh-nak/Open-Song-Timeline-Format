@@ -7,7 +7,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2701–2796](PROGRESS-028.md) | — | Retirar un efecto existente de OSTFP y restaurarlo con Undo |
+| [2901–2944](PROGRESS-030.md) | — | Preparar el alcance del SDK 0.13.0 |
+| [2801–2900](PROGRESS-029.md) | — | Verificar la conservación de datos AAX guardados fuera del alcance de operaciones nativas |
+| [2701–2800](PROGRESS-028.md) | — | Reabrir el OSTFP solo con VST3 tras retirar CLAP |
 | [2601–2700](PROGRESS-027.md) | — | Guardar Core y su referencia en la misma revisión del host |
 | [2501–2600](PROGRESS-026.md) | — | Reproducir en Linux proyectos de cadena lateral de otros sistemas |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |

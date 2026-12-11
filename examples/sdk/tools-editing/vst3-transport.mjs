@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-const [loader, module, request] = process.argv.slice(2);
-const args = request ? [module, "--proposal-request", request, "--allow-proposal-decline"] : [module];
+const [loader, module, request, classId, state] = process.argv.slice(2);
+assert.equal(Boolean(classId), Boolean(state), "Component state requires a class ID.");
+const args = [module];
+if (state) args.push("--class-id", classId, "--state", state);
+if (request) args.push("--proposal-request", request, "--allow-proposal-decline");
 const lines = execFileSync(loader, args, { encoding: "utf8", maxBuffer: 512000, timeout: 10000 }).split(/\r?\n/u);
+if (state) assert.ok(lines.includes("VST3 component state applied"));
 const descriptor = lines.filter(line => line.startsWith("OSTF Tools descriptor: "));
 assert.equal(descriptor.length, 1, "Expected exactly one OSTF Tools component in the test module.");
 if (request) {

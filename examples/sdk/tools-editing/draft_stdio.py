@@ -13,6 +13,7 @@ FRAME_LIMIT = 1024 * 1024
 INITIALIZE_TIMEOUT = 5
 PROPOSAL_TIMEOUT = 30
 PROPOSAL_LIMIT = 65536
+SHUTDOWN_TIMEOUT = 2
 
 
 def json_bytes(value):
@@ -77,10 +78,13 @@ async def initialize_tool(reader, writer, candidate, reference, host, features, 
         not isinstance(schema, str) or schema not in candidate["settingsSchemas"] for schema in schemas
     ):
         raise ValueError("runtime settings schemas exceed the selected descriptor")
+    acknowledge_shutdown = payload.get("shutdownAcknowledgement", False)
+    if type(acknowledge_shutdown) is not bool:
+        raise ValueError("invalid shutdown acknowledgement capability")
     live = candidate | {"capabilities": actual, "settingsSchemas": schemas}
     if select_tool([live], reference, host, features)["status"] != "selected":
         raise ValueError("runtime capabilities or settings do not satisfy the saved reference")
-    return live
+    return live | {"shutdownAcknowledgement": acknowledge_shutdown}
 
 
 async def exchange(reader, writer, frame, request_id, timeout):
@@ -110,3 +114,25 @@ async def propose_edit(reader, writer, request, settings=None, *, timeout=PROPOS
     if len(reply) > PROPOSAL_LIMIT:
         raise ValueError("proposal exceeds the Editing Profile byte limit")
     return reply
+
+
+async def close_tool(child, acknowledge_shutdown, *, timeout=SHUTDOWN_TIMEOUT):
+    """Close an initialized reference connection before applying its proposal."""
+    async def close_connection():
+        if acknowledge_shutdown:
+            request = {"id": "r3", "method": "shutdown", "params": {}}
+            child.stdin.write(encode_frame(request))
+            await child.stdin.drain()
+            response = await read_frame(child.stdout)
+            if response.get("id") != request["id"]:
+                raise ValueError("unexpected response ID")
+            if response.get("status") != "ok":
+                raise ValueError("shutdown rejected")
+        child.stdin.close()
+        if await child.wait() != 0:
+            raise ValueError("Tool process returned an error")
+
+    try:
+        await asyncio.wait_for(close_connection(), timeout)
+    except TimeoutError as error:
+        raise TimeoutError("framed connection timed out") from error

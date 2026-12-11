@@ -33,7 +33,7 @@ La prueba de inserción guardada en Windows cubre la cancelación desde un clien
 
 La prueba de Windows procesa cuatro muestras Float32 en el orden publicado de los efectos. La salida de VST3 alimenta los canales izquierdo y derecho del CLAP insertado. Se comparan las muestras antes de insertar, después de guardar, en un host MCP nuevo y después de Undo. La prueba cubre una cadena de ganancia de mono a estéreo.
 
-El host de referencia en Python puede previsualizar la eliminación de un efecto nativo mediante el ID de instancia en la revisión actual de un canal de Production vinculado. La vista previa informa de dependencias de automatización y cadena lateral y conserva el paquete. El adaptador de guardado retira una ranura sin dependencias y su declaración de dispositivo, conserva todos los recursos y sus vínculos y permite restaurar con Undo el paquete exacto. Quedan pendientes la aplicación confirmada por el host y Undo de la instancia activa.
+El host de referencia en Python y sus adaptadores de canal y MCP permiten previsualizar la retirada de un efecto nativo en la revisión actual de un canal de Production vinculado. La vista previa informa de referencias de automatización y cadena lateral. Apply retira una ranura sin dependencias y actualiza el catálogo activo y Project Sync. Undo desde la conexión original recupera la instancia y el paquete exacto. El canal y MCP devuelven el resultado original para el mismo ID y propuesta o revisión de Undo. Queda pendiente la compatibilidad con DAW independientes.
 
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
@@ -82,6 +82,8 @@ El adaptador MCP de WAV ofrece cambios y rampas de ganancia por fotogramas cuand
 Las pruebas de distribución exigen sumas de curva en todos los informes automatizados, incluidas las capturas anidadas de profundidad de bits, cambio de detector y ganancia. La comparación predeterminada sigue aceptando informes históricos sin la suma.
 
 Las nuevas mediciones automatizadas incluyen el SHA-256 del plan de curva en su orden original. La verificación rechaza los cambios de curva que no coinciden con la suma. Los informes anteriores aún se pueden verificar y reproducir con sus WAV guardados.
+
+Las nuevas capturas de cadena lateral de CI conservan la biblioteca y el inspector WAV utilizados. La comparación entre plataformas comprueba cada binario con el registro del productor y vuelve a renderizar los WAV con una biblioteca C ABI local independiente.
 
 El cliente de medición pasa al motor las identidades originales de los WAV en los modos fijo y con curva. En una prueba MCP en Windows, sustituir el detector antes de renderizar impidió que se publicara la salida.
 
@@ -240,6 +242,8 @@ Los clientes locales de una sesión de referencia reciben descubrimiento acotado
 
 La referencia de dos dispositivos vincula descubrimiento, edición y deshacer a suscripciones Project Sync y comprueba reemplazo, reconexión, desconexión explícita y cierre. Apply o deshacer publica una sola vez en el recorrido serializado del host. Un fallo al capturar deja una revisión pendiente que el host puede publicar sin otra escritura nativa. [Conexión de clientes y recuperación](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+El adaptador de tuberías JSON comprueba que la conexión siga activa antes de procesar una solicitud y justo antes de escribir. También lo hace cuando el llamador proporciona el estado a la tubería y deja los permisos del cliente separados. Las solicitudes en búfer y las desconexiones durante la confirmación conservan el valor y la revisión. Una escritura confirmada antes de la desconexión sigue visible para el cliente nuevo, mientras que el recibo y la entrada de Deshacer pertenecen a la conexión cerrada. [Prueba del adaptador de tuberías](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 La referencia Windows abre un VST3 y un CLAP desde un punto de control OSTFP común. Ambos SDK resuelven las mismas asignaciones después de ediciones intercaladas. El último deshacer restaura exactamente el ZIP anterior, incluido el estado guardado del otro dispositivo. La reapertura restaura ambos. [Punto de control compartido](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
 El punto de guardado compartido admite dos instancias del mismo producto VST3 en un canal de Production. La referencia enruta por ID de canal y dispositivo, rechaza vínculos duplicados y conserva la otra instancia al guardar, deshacer y volver a abrir. [Prueba con el mismo producto](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
@@ -364,6 +368,8 @@ La reproducción de rampas del anfitrión usa el ejemplo autónomo C++ GainTimel
 
 La ABI 1 opcional de Portable DSP ofrece rampas de ganancia con estado para audio intercalado. Los consumidores C instalados en Windows y Linux comprobaron una rampa entre bloques, el rechazo sin modificar audio ni estado, la entrada vacía y el reinicio. El enlace Python de Windows detecta los cuatro símbolos opcionales. La ABI C nueva renderizó una preescucha MCP con particiones de 511 fotogramas y recuperó los 768000 bytes PCM estéreo tras cancelar. Las pruebas dinámicas de ganancia fija siguen pasando con ambas bibliotecas compartidas. [Rampa de ganancia en C](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks) · [Rampa de ganancia en Python](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
 
+En Windows se ejecutó el mismo binario C histórico con estado con las bibliotecas ABI 1 original y de sustitución. Sus comprobaciones abarcan ganancia con estado, retardo, filtros planares, cadena lateral del compresor, limitación con anticipación y voces sinusoidales. [Procedimiento de sustitución de la ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
 La entrada C planar opcional acepta un búfer de entrada y otro de salida por canal. Windows y Linux verificaron escrituras en el mismo búfer o en uno separado, incluso combinadas, y una rampa que continúa desde una entrada intercalada. Los solapamientos inválidos y los recuentos de canales incorrectos preservaron las muestras y el historial. En Windows, el adaptador de Python usó planos Float32 escribibles sin copiarlos, gestionó la ausencia del símbolo planar y recuperó 768000 bytes de PCM planar por MCP después de cancelar. [Consumidor en C](../../../../sdk/portable-dsp/examples/c-api/main.c) · [Consumidor en Python](../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
 
 La referencia MCP temporizada acepta una señal estéreo del anfitrión en el renderizador de la ABI C. La prueba `--dsp-vary-input` da a cada canal una señal repetida distinta con silencio y amplitudes de ambos signos. Windows y Linux cotejaron los 768000 bytes recuperados con la ganancia esperada muestra a muestra en ambas disposiciones. [Referencia MCP temporizada](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py)
@@ -453,6 +459,10 @@ La prueba externa permite seleccionar por ID público una ganancia porcentual le
 La referencia de edición tipada aplica un valor numérico a un dispositivo activo y guarda su estado nativo en OSTFP antes de publicar la vista Project Sync. VST3 y CLAP en Windows verificaron las ganancias guardadas vistas por el observador y la restauración exacta del ZIP al deshacer. La vista previa, el rechazo y la repetición de recibos no emiten avisos nuevos. [Ejemplo de edición con guardado](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
 Las cuatro guías de edición de Tools documentan la edición de referencia y los nueve pasos para un DAW externo. El generador conserva los campos de evidencia y los comandos en los cuatro idiomas. Las pruebas del verificador cubren el alcance y la evidencia de guardado con un adaptador de prueba. Para obtener resultados de un DAW independiente hay que ejecutar el anfitrión real. [Procedimiento para un DAW externo](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+La prueba de referencia con SQLite en Windows puede conservar el descriptor, la solicitud y la propuesta nativos de VST3 y cotejarlos con la edición confirmada. El mismo procedimiento comprueba un VST3 con estado y una sola nota seleccionada. [Procedimiento para un DAW externo](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+También se pueden importar evidencias de Project Sync desde un directorio de exportación del DAW. El comprobador valida la traza, los OSTFP guardados y los mensajes capturados con el mismo caso de prueba. El informe registra el modo de captura. [Procedimiento para un DAW externo](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 El verificador del perfil de edición puede conservar solicitudes, propuestas, proyectos guardados, partituras reabiertas y exportaciones finales. La verificación sin conexión contrasta los bytes con sus huellas y revisa la edición y el estado final a partir de los archivos. [Evidencia del adaptador externo](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
 
@@ -582,11 +592,15 @@ Los dos lenguajes del SDK 0.2.0 obtienen las notas de un Lite 1.0.0 independient
 
 La lectura en 6.0 de Distributed Session 0.8, Generation 1.2.0 y Reproducibility 1.1.0 comprueba roles, versiones, vínculos con Score, ID activos de generación, declaraciones de materiales, autoridad de Snapshot y vinculaciones explícitas de materiales. Las opciones `--auto` y `--candidate` de ambos validadores abren nuevas combinaciones de roles y comprueban el estado musical y el grafo de referencias de reproducibilidad en un ZIP de generación sin historial. La prueba de lectura deja fuera un motor que aplique todos los eventos, la ejecución de modelos y la medición de todas las afirmaciones. [Ejemplo independiente de creación](../../../../examples/sdk/full_companions.py)
 
+Si falla la comprobación de una declaración de Generation Context o de una instantánea, el validador devuelve el archivo interno y su JSON Pointer cuando puede identificarlos. [Ejemplos de diagnóstico de instantáneas de generación](../examples/sdk/validator-diagnostics.ja.md#generation-context-validation)
+
 Las versiones de desarrollo preliminares de C++ y Rust identifican recursos de Core 5.4.0 y 6.0.0 independientes. El anfitrión puede cotejar una grabación elegida por el usuario con la huella guardada o conservar la identidad calculada si no hay huella registrada. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
 Las compilaciones de desarrollo de los SDK JavaScript y Python renderizan saturación tanh estática de Portable DSP 1.0.0 y 1.1.0. Once casos cubren ambas ediciones, incluida la curva de transferencia, los canales estéreo separados, la mezcla seca/procesada y el renderizado parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
 Los SDK de desarrollo de TypeScript/JavaScript y Python renderizan biquads normalizados estáticos en grafos en serie de Portable DSP 1.0.0 y 1.1.0. Las pruebas comunes de impulso, estéreo, valores subnormales y fallos numéricos comparan la salida float64 exacta de ambas ediciones. [Respuesta al impulso](../../../guides/es/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+La importación de Rendering de cada SDK ofrece el renderizador PCM en serie existente. El ejemplo FIR usa ambas importaciones y reproduce la misma respuesta al impulso con instalaciones aisladas de npm y wheel. [Puntos de entrada de Rendering](../sdk/API_ARCHITECTURE.ja.md#rendering-entry-points)
 
 Los mismos renderizadores en serie admiten convolución FIR con un núcleo en línea compartido en ambos perfiles. Las pruebas comunes comprueban salida float64 exacta, orden de los coeficientes, historiales por canal intercalado y límites exactos del presupuesto. [Respuesta impulsional FIR](../../../guides/es/audio.md#inline-fir) · [Vectores de prueba](../../../../sdk/fixtures/serial-inline-fir.json)
 
@@ -890,7 +904,7 @@ Los informes por ventanas de frases pueden incluir el Source Tick fraccionario e
 
 El ejemplo abre un OSTFP 2.0 dentro de límites definidos para preescuchar la partitura Core declarada por el Manifest. Windows verificó una ruta de partitura no predeterminada, rechazó bytes de partitura alterados y obtuvo por MCP un WAV PCM24 idéntico al del Core independiente. [Preescucha de la partitura en OSTFP](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
-Ambos ejemplos Phrase sin conexión guardan el OSTFP verificado con enrutamiento si se indica una ruta de salida nueva. Windows cotejó los bytes del archivo de JavaScript y Python, confirmó la conservación de rutas de producción y de un adjunto y verificó la coincidencia de la preescucha PCM24 del proyecto y de la partitura extraída. [Ejemplo de frase con enrutamiento](../../../MUSIC_GENERATION_ENGINE.es.md)
+Ambos ejemplos de Phrase sin conexión pueden guardar el OSTFP verificado con sus rutas si se indica una ruta de salida nueva. En Windows, los archivos de JavaScript y Python coincidieron byte por byte, conservaron las rutas de producción y un adjunto, y la escucha en PCM24 del proyecto generado coincidió con la del Score extraído. [Ejemplo de Phrase con enrutamiento](../../../MUSIC_GENERATION_ENGINE.es.md) · [Importaciones de Generation y ejemplo de Phrase](../sdk/API_ARCHITECTURE.ja.md#generation-entry-points)
 
 Con notas cortas, la preescucha ajusta el ataque y la liberación comunes a los fotogramas proyectados de la nota más corta. Windows verificó la nota de bajo de 200 fotogramas, el silencio después de ella y PCM16 idéntico entre renderizado directo y MCP. Se rechazan las notas de menos de tres fotogramas. Los extractos compatibles con la envolvente habitual conservaron la identidad WAV original. [Envolvente en la preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
@@ -958,6 +972,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN -
 ```
 
 La tarea multiplataforma también verifica la captura del adaptador nativo de cada sistema. Reconstruye la solicitud de reapertura esperada a partir de la exportación fraccionaria verificada, valida el hash de la solicitud guardada y las observaciones de entrada, y compara el PCM estéreo del adaptador. El informe conserva el hash de la solicitud de cada plataforma y registra la diferencia máxima por muestra. [Comparación entre plataformas](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
+
+La prueba de distribución CLAP conserva el ejecutable nativo de prueba y el módulo en `sidechain-replay/reference-binaries`. Uso `--require-reference-binaries` para comprobar su tamaño y sus hashes frente al registro de reproducción. La comparación registra esa verificación por separado de la solicitud del adaptador de host y de los resultados PCM.
 
 La prueba de 44,1 kHz usa WAV nativos y activa el compresor CLAP de referencia a la misma frecuencia. La región principal comienza en la trama exacta 367,5, la región posterior del detector comienza en la trama 735 y la liberación de 50 ms abarca 2205 tramas. Los dos anfitriones de referencia y el adaptador que reabre el archivo comprueban la salida estéreo. El verificador sin conexión rechaza una observación que indique 48 kHz para este archivo. La comparación entre plataformas exige la prueba de reapertura a 44,1 kHz y coteja la solicitud, los miembros del paquete y el PCM estéreo en Linux, macOS y Windows.
 
@@ -1202,6 +1218,10 @@ El cliente del flujo puede pasar el artefacto comprimido al inspector local inde
 La biblioteca C++ autónoma aplica limitación de picos de muestra sin anticipación a búferes Float32 intercalados o planares. La ganancia compartida y la liberación se mantienen entre bloques válidos. Las pruebas nativas y del consumidor instalado en Windows cubren el techo de muestra, distintas disposiciones de bloque, reinicio y rechazo de bloques inválidos. [Limitador autónomo y parámetros](../sdk/portable-dsp/README.md#sample-peak-limiter)
 
 Ambos SDK convierten Source Ticks no decrecientes de Core 5.4.0 o 6.0.0 en fracciones exactas reducidas de fotograma e índices de muestra con empate al par. Usan los valores BPM guardados de tempo por pasos y la misma integración que la fase de audio nativa. Windows verificó BPM fraccionario, empates de medio fotograma e idéntica preescucha Portable DSP en ambos lenguajes. [API de Source Tick a fotograma](../sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)
+
+El verificador de distribución prueba el contrato Source Frame en ambos SDK instalados. Incluye posiciones distintas de cero en Core 5.4, BPM decimal exacto al cruzar un cambio de tempo en Core 6.0, empates de redondeo y relojes o límites inválidos.
+
+Los casos compartidos de Source Frame prueban los cuatro lenguajes con los mismos bytes de Core. Comparan fracciones exactas en el rango común, rechazo de un componente nativo de más de 64 bits y rechazo de posiciones redondeadas fuera del rango de enteros seguros en TypeScript y Python. [Casos compartidos](../../../../sdk/fixtures/core-source-frame-interop.json)
 
 El recorte duro C++ autónomo aplica excitación, techo simétrico a la señal procesada y mezcla seca/procesada a búferes Float32. Acepta búferes intercalados y planares, no conserva estado de flujo y rechaza muestras no finitas antes de escribir. Windows prueba umbrales exactos, particiones e integración con la biblioteca instalada. [Recorte duro autónomo](../sdk/portable-dsp/README.md#standalone-hard-clip)
 
@@ -1612,6 +1632,10 @@ El anfitrión SDK de referencia en Windows completó el escenario del verificado
 
 CI de Windows compila el módulo Editing Profile y publica el informe y las exportaciones de Project Sync para comprobarlos sin conexión en Linux. El adaptador de referencia reabre SQLite en otro proceso al terminar el editor. La captura y reproducción en CI verificaron suscripciones nuevas, exportaciones OSTFP guardadas y reabiertas idénticas byte por byte e identidades del commit de origen y del verificador. [Reproducción en GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/job/145958325014)
 
+La traza de Project Sync versión 4 comprueba que una suscripción de edición de la instancia cerrada no pueda editar la instancia reabierta. Ambas sesiones comienzan en la revisión 1. El anfitrión de referencia en Windows rechazó una propuesta con el valor actual de la nota guardada y un identificador de propuesta nuevo, preservó el punto de guardado de SQLite y la partitura visible, y no emitió notificaciones ni lecturas nuevas. La captura y la verificación sin conexión pasaron localmente. Queda pendiente probar una DAW independiente. [Procedimiento de aislamiento al volver a abrir](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+La traza de versión 5 vincula el hash de cada OSTFP exportado con la revisión de almacenamiento que leyó el adaptador. Comprueba que los puntos de guardado de Guardar, Deshacer y Rehacer sean distintos. También detecta cambios de revisión tras rechazar una propuesta obsoleta, no autorizada o de una suscripción retirada, incluso si el archivo conserva los mismos bytes. El anfitrión de referencia en Windows leyó las revisiones de SQLite. El verificador también acepta identificadores opacos de otros adaptadores de almacenamiento. [Procedimiento de verificación de revisiones almacenadas](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 Dos escritores independientes anuncian su disponibilidad y envían el mismo ID de operación, revisión esperada y bytes OSTFP. La revisión avanza una vez y ambos reciben la misma revisión guardada. Reusar el ID con otros bytes OSTFP válidos devuelve `SDK.IDEMPOTENCY_CONFLICT` en ambos SDK y preserva el punto y su recibo.
 
 Si los escritores preparados envían bytes OSTFP distintos bajo un ID nuevo compartido, exactamente un guardado avanza la revisión. El otro falla con el mismo diagnóstico. También falla consultar el recibo con los bytes rechazados y el ZIP guardado coincide byte por byte con la solicitud ganadora.
@@ -1628,6 +1652,10 @@ El ejercicio opcional entre lenguajes abre en Python el punto de JavaScript. Un 
 La [especificación de interoperabilidad de edición](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) define operaciones requeridas del DAW y equivalencia musical guardada. La referencia ejecuta el mismo Tool en anfitriones JavaScript y Python sobre Core independiente y OSTFP con solo Score. En Windows también usa VST3 nativo y prueba confirmación SQLite con control de revisión, reapertura y deshacer en Python. La prueba de adaptador externo valida la interfaz con una conexión local de referencia. Un DAW de terceros debe ejecutar los mismos casos con sus operaciones reales de guardado y deshacer.
 
 El borrador de descubrimiento independiente de VST3 cuenta con pruebas de rutas de búsqueda, descriptores, preparación de la instalación y autorización local. La prueba del adaptador por tramas incluye rechazos de inicio y edición, conflictos de guardado y deshacer, y reinicio con el mismo almacén SQLite. Una DAW independiente aún debe probar su búsqueda, su inicio de herramientas y sus transacciones reales. [Evidencia de integración con la DAW](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+Los adaptadores de referencia de JavaScript y Python que tramitan una propuesta exigen que la herramienta finalice correctamente antes de usar su respuesta. La herramienta puede declarar durante la inicialización que confirma el cierre. Las herramientas anteriores siguen cerrándose al final de la entrada. Las pruebas de Windows cubren tramas de propuesta interrumpidas, fallos del proceso hijo, rechazo del cierre, identificadores de respuesta que no coinciden y vencimiento del plazo. Estos fallos conservan el proyecto independiente o el punto de control OSTFP existente y no generan artefactos de previsualización, guardado ni de deshacer. [Ejemplo del adaptador con tramas](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+El verificador de arranque externo puede conservar y verificar el intercambio de cierre del lado de la herramienta para ambos formatos. El caso correcto comprueba la edición guardada y la acción de deshacer. Los casos de ID incorrecto y rechazo comprueban que se conserva el estado original, incluido el punto de control si se solicita verificar SQLite. [Captura y verificación posterior](../examples/sdk/tools-editing/README.md#check-a-local-approval-before-starting-the-tool)
 
 <a id="track-freeze"></a>
 ## Congelación de pistas
@@ -1724,12 +1752,16 @@ Si se rechaza la proyección, captura LiteCollapseError y lee su informe. La ide
 
 [De Core a Lite](../../../guides/es/score.md#lite-projection)
 
+La API de Core a Lite devuelve resultados completos, parciales o rechazados con el informe existente. La comprobación de los paquetes instalados compara los resultados, las ubicaciones de pérdidas y los datos Lite y verifica cada resumen con los bytes de salida de su SDK. [API de resultados y ejemplos](../sdk/API_REFERENCE.md#core-to-lite-result)
+
+El mismo contrato de resultados cubre OSTFP a Lite. Las comprobaciones localizan cada rechazo en el miembro real de Manifest o Score y verifican la identidad del archivo de entrada exacto. [API de resultados de OSTFP](../sdk/API_REFERENCE.md#ostfp-to-lite-result)
+
 <a id="2つの録音の振幅差を照合"></a>
 ## Comprobar diferencias de amplitud entre dos grabaciones
 
 Proporciona los argumentos de verificación de enlaces y un límite positivo de cuadros. Entrega cada archivo RIFF/WAVE de formato 1 completo y declara el decodificador little-endian con signo de 16 o 24 bits empaquetados. Los operandos pueden tener profundidades distintas. Compara la misma cantidad de cuadros con idéntica frecuencia y número de canales. Usa una ventana común o dos selectores de cuadros para limitar la comparación.
 
-[PCM](../../../guides/es/audio.md#pcm-depth) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json)
+[PCM](../../../guides/es/audio.md#pcm-depth) · [JSON](../../../../sdk/fixtures/pcm-depth-comparison.json) · [Importaciones de Audio Analysis y comparación PCM](../sdk/API_ARCHITECTURE.ja.md#audio-analysis-entry-points)
 
 <a id="sdk-090のハードクリップ"></a>
 ## Recorte duro en el SDK 0.9.0
@@ -2115,6 +2147,18 @@ El siguiente es un mapa de prioridad de desarrollo, no un informe de capacidades
 | `basic` | M1 limitada inspección y exportación de original-byte; M2 descubierto canción-referencia validación comenzó. | Interpretación de módulo completo, versiones exactas y límites de entrada más grandes. |
 | `midi` | M2 Nota explícita/evento/tempo de interpretación y ediciones descontadas. | MIDI dirección de importación/exportación, realización de rendimiento y selección de sonido-motor. |
 | `notation` | Conservar desde el inicio los datos y referencias intactos e interpretar lo que requiera cada edición. Los [anfitriones de referencia MusicXML](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save) coinciden en guardados en conflicto, deshacer y rehacer exactos y comprobantes SQLite para Core independiente y OSTFP con enrutamiento estático. Los [ejemplos de guardado con varias regiones](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save) verifican una nueva revisión tras guardar solo el manifiesto, sustituir un WAV o mover una región. La [verificación sin conexión de capturas de DAW](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture) comprueba cinco estados OSTFP y diez WAV previos al fader a 12 kHz o 48 kHz, con sus muestras PCM y su estructura RIFF. Los [casos de diagnóstico y la guía en cuatro idiomas](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture) se prueban a 12 kHz y 48 kHz en la verificación de develop para Ubuntu, con un informe por frecuencia. El adaptador local puede exigir el historial de guardado y ambas aprobaciones de temporización con `--require-evidence`. | Captura y salida de audio de una DAW independiente, otros estados de Production dependientes del tiempo, conversión automática de MusicXML y desarrollo de visualización y maquetación de partituras. |
+
+La API Conversion de TypeScript, JavaScript y Python ofrece la vista previa y prepara el tempo inicial de MusicXML 4.0 sin comprimir para un score Core 6.0.0 existente. La prueba de distribución compara los informes, los bytes exactos de los candidatos y las ubicaciones de las omisiones. [API de tempo inicial](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+Los paquetes instalados comparan el rechazo estricto de la dinámica de reproducción y el candidato de tempo parcial cuando se permite omitir el pedal en el elemento sound seleccionado. [Guía de conversión](../examples/sdk/musicxml-playback/README.md#inspect-the-initial-tempo-before-importing)
+
+La API Conversion de Python revisa y prepara una repetición finita de MusicXML en Core independiente o en un OSTFP compatible mediante una correspondencia explícita de compases. El SDK JavaScript instalado comprueba de manera independiente el orden de las notas y los candidatos OSTFP con enrutamiento estático o grabaciones PCM nativas. [API de importación de repeticiones](../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+El lector de repeticiones de MusicXML deriva un orden de reproducción acotado para una repetición explícita con primera y segunda volta opcionales. La prueba comprueba que el orden calculado concuerda con las posiciones de notas reproducidas mediante las visitas de Core. Quedan por convertir las repeticiones múltiples o anidadas, los saltos y la concordancia parcial entre partes. [Lector del orden de repetición](../examples/sdk/musicxml-playback/README.md#repeat-order-reader)
+
+El lector MusicXML también construye un plan de visitas de Core con ticks exactos al indicar el PPQ de destino. La referencia verifica el comportamiento del cursor con acordes y notas de adorno, backup y forward entre voces, cambios de divisions entre compases, la coincidencia de las partes y el rechazo de longitudes de compás en ticks fraccionarios. [Rangos de origen de las visitas de Core](../examples/sdk/musicxml-playback/README.md#repeat-order-core-visits)
+
+La referencia para Core independiente prepara un plan aprobado con los ID explícitos de compás de Notation y sección de la línea de tiempo. Verifica los rangos de origen y los tres resúmenes de entrada, conserva los demás bytes de la partitura y comprueba el resultado con el lector de visitas de Core. [Previsualizar y preparar una repetición](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
 | `vocal` | Conserva las voces, las voces y las referencias de la pista especial. | Ediciones líricas/fonémicas alineadas, motores de canto externos y resíntesis real. |
 | `audio` | Conserva los bajos de fuente y los descriptores sin decodificarlos o ejecutarlos. | Ejecución de la región/plano de edición, operaciones de plazas, aislamiento de fuentes y dominios explícitos ejecutables. |
 | `production` | Conserva los canales, dispositivos, rutas, automatización y alternativas inactivas. | Redes de orientación, selección Take/Comp, procesadores reales y reproducción. |

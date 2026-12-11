@@ -33,6 +33,10 @@ extern "C" {
 #define PORTABLE_DSP_C_INTERNAL_ERROR INT32_C(3)
 #define PORTABLE_DSP_C_NUMERIC_ERROR INT32_C(4)
 
+/* Each stateful handle has one caller at a time. Finish all processing before
+   resetting, changing settings, or destroying that handle. Separate handles
+   can be used by separate threads with independent writable buffers. */
+
 PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void);
 
 /* Additive ABI 1 discovery. Enumerate from index zero until NULL. Each

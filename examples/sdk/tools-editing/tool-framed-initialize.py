@@ -21,7 +21,7 @@ def send_message(outgoing, response):
         time.sleep(0.01)
 
 
-def main(mode):
+def main(mode, marker=None):
     incoming, outgoing = sys.stdin.buffer, sys.stdout.buffer
     request = read_message(incoming)
     assert request.keys() == {"id", "method", "params"} and request["method"] == "initialize"
@@ -42,6 +42,9 @@ def main(mode):
         "settingsSchemas": ["velocity-style/1"],
     }
     response = {"id": request["id"], "status": "ok", "result": payload}
+    explicit_shutdown = mode in {"ack-propose", "decline", "wrong-shutdown-id", "rejected-shutdown", "stall-shutdown"}
+    if explicit_shutdown:
+        payload["shutdownAcknowledgement"] = True
     if mode == "wrong-id":
         response["id"] = "another-request"
     elif mode == "wrong-tool":
@@ -62,9 +65,14 @@ def main(mode):
         response = {"id": request["id"], "status": "error", "error": {"code": "host-unavailable"}}
     elif mode == "stall":
         time.sleep(30)
+    if marker is not None:
+        marker.with_name("initialize.json").write_text(
+            json.dumps({"request": request, "response": response}), encoding="utf-8",
+        )
     send_message(outgoing, response)
 
-    if mode in {"propose", "decline", "wrong-proposal-id"}:
+    if explicit_shutdown or mode in {"propose", "wrong-proposal-id", "exit-proposal",
+                                     "truncate-proposal", "exit-after-proposal"}:
         message = read_message(incoming)
         assert message.keys() == {"id", "method", "params"} and message["method"] == "propose"
         proposal = message["params"]["request"]
@@ -74,16 +82,39 @@ def main(mode):
         assert (proposal["revision"], proposal["operation"], proposal["target"]) == (1, "edit-note-velocity", "note-selection")
         assert [row["noteId"] for row in proposal["input"]] == ["lite.note.2.1", "lite.note.2.2"]
         note = proposal["input"][0]
+        if mode == "exit-proposal":
+            return 7
+        if mode == "truncate-proposal":
+            outgoing.write((128).to_bytes(4, "big") + b'{"id":"r2"')
+            outgoing.flush()
+            return 7
         reply = {"id": message["id"], "status": "declined"} if mode == "decline" else {
-            "id": message["id"] if mode == "propose" else "another-request",
+            "id": "another-request" if mode == "wrong-proposal-id" else message["id"],
             "status": "proposal",
             "result": [{**note, "after": note["before"] - settings["value"]["delta"]}],
         }
         send_message(outgoing, reply)
+    if explicit_shutdown:
+        request = read_message(incoming)
+        assert isinstance(request["id"], str) and request["id"]
+        assert request == {"id": request["id"], "method": "shutdown", "params": {}}
+        if mode == "stall-shutdown":
+            time.sleep(30)
+        response = {
+            "id": request["id"] + "-wrong" if mode == "wrong-shutdown-id" else request["id"],
+            "status": "error" if mode == "rejected-shutdown" else "ok",
+        }
+        if marker is not None:
+            marker.with_name("shutdown.json").write_text(
+                json.dumps({"request": request, "response": response}), encoding="utf-8",
+            )
+        send_message(outgoing, response)
     assert incoming.read(1) == b"", "fixture received another unexpected request"
+    return 7 if mode == "exit-after-proposal" else 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3:
-        Path(sys.argv[2]).touch()
-    main(sys.argv[1])
+    launch_marker = Path(sys.argv[2]) if len(sys.argv) == 3 else None
+    if launch_marker is not None:
+        launch_marker.touch()
+    sys.exit(main(sys.argv[1], launch_marker))

@@ -15,6 +15,29 @@
 
 [OSTF 全景图](../../../../../OVERVIEW.zh.md) · [按规范领域查找](#by-area) · [A–Z](#公開名一覧--az)
 
+<a id="coreとvalidationから呼び出す"></a>
+## 从 Core 和 Validation 导入
+
+| 导入路径 | 操作 |
+| --- | --- |
+| `ostf_sdk_development::core` | 保留原始字节，读取 Core 和 OSTFP，计算时间 |
+| `ostf_sdk_development::validation` | 核验清单绑定、ZIP 成员和显式提供的资源 |
+
+函数和类型仍可从 crate 根模块导入。此示例使用 Core 保留乐曲数据和录音的原始字节，再用 Validation 按资源 ID 核验。 [资源检查参数与诊断](score.md#inspect_supplied_core_resource)
+
+~~~rust
+use ostf_sdk_development::{
+    core::ByteSequence,
+    validation::{inspect_supplied_core_resource, ByteError, SuppliedCoreResource},
+};
+
+fn check_take(score: &[u8], wav: &[u8], max_bytes: u64) -> Result<SuppliedCoreResource, ByteError> {
+    let score = ByteSequence::capture(score, max_bytes)?;
+    let recording = ByteSequence::capture(wav, max_bytes)?;
+    inspect_supplied_core_resource(&score, "daybreak.preview", &recording)
+}
+~~~
+
 <a id="原本の範囲をコピーする--copy-a-bounded-range"></a>
 ## 复制有限范围
 

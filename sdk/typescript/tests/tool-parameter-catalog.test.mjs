@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { parseDraftToolParameterCatalog } from "../dist/index.js";
+
+const installed = process.env.OSTF_TEST_INSTALLED_NPM;
+const plugin = installed
+  ? await import(pathToFileURL(resolve(installed, "dist/plugin-entry.js")))
+  : await import("ostf-sdk-development/plugin");
+const sdk = installed
+  ? await import(pathToFileURL(resolve(installed, "dist/index.js")))
+  : await import("ostf-sdk-development");
+const { parseDraftToolParameterCatalog } = plugin;
 
 const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-parameter-catalog.json", import.meta.url)));
 const parse = value => parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(value)));
 
 test("reads typed plug-in parameters without inferring access or meanings", () => {
+  for (const [name, value] of Object.entries(plugin)) assert.equal(value, sdk[name], name);
   assert.deepEqual(parse(fixture.catalog), fixture.catalog);
   assert.deepEqual(parse({ ...fixture.catalog, parameters: [] }).parameters, []);
 });

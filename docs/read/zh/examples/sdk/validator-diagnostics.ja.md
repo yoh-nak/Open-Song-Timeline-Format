@@ -77,9 +77,92 @@ flowchart TD
 <a id="midiテイクの選択を確認する"></a>
 ## 查看 MIDI take 的選擇
 
+应用可通过 Validation 入口对独立 Score 执行相同检查。下列示例返回诊断并保留源文件。 [版本与检查范围](../../sdk/API_ARCHITECTURE.ja.md#validation-entry-points)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { validateCandidateCoreTakeGroups } from "ostf-sdk-development/validation";
+
+const score = await readFile("examples/sdk/midi-take-selection.candidate.ostf");
+console.log(validateCandidateCoreTakeGroups(score, 10000, 1000).diagnostics);
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.validation import validate_candidate_core_take_groups
+
+score = Path("examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
+print(validate_candidate_core_take_groups(score, 10000, 1000).diagnostics)
+```
+
 `ostf-validate --auto-core examples/sdk/midi-take-selection.candidate.ostf` 因此,保持录制的剪辑,可以检查您选择的无声Comp的Score。复制样本。 `activeCompId` 以 `"absent"` 换到,Validator 将终止代码1。 `unresolved-active-comp` 我将返回。JSON Pointer 是 `/takeGroups/0/activeCompId` 是的。同一分数存储的OSTFP `--auto` 检查一下,诊断一下。 `memberPath` 其中包含在Manifest中指定的Score的路径。[候选人Score](../../../../../examples/sdk/midi-take-selection.candidate.ostf)
 
 在同一选择的固定版本OSTFP中,`ostf-convert plan-migration project.ostfp` 可以检查是否有转移。如果输入结束,则将成为第1代码。`blockers` 从各个项目 `path` 和 `pointer` 打了什么。`migrate-draft` 而且在这个阶段结束,所以你可以保持输入和现有输出文件。
+
+<a id="edition-package-validation"></a>
+
+<a id="60-ostfpの診断をsdkから取得する"></a>
+## 从 SDK 读取 6.0 OSTFP 诊断
+
+SDK 与 CLI 共用 6.0 OSTFP 检查。可确定位置时，报告会给出包内成员名与 JSON Pointer。
+
+| 項目 | 内容 |
+| --- | --- |
+| `diagnostics` | 选段选择引用失效等检查结果。 |
+| `error` | 无法继续检查时的错误代码及消息。 |
+| `errorMemberPath` / `errorPointer` | 导致验证中止的错误所在的包内文件名和 JSON Pointer。CLI 会输出能够确定的字段。 |
+
+例如，如果 Reproducibility 中的 `resources[32]`  属于一个循环，诊断会返回包内文件名和 `/resources/32/dependencies` 。发现的问题超过 32 条时，还会为同一文件报告 `SDK.RESOURCE_LIMIT` 。报告了诊断时，CLI 退出码为 1。
+
+如果循环依赖或未解析的依赖导致无法打开包，CLI 会沿用已发布版本的行为，报告 `"error": { "code": "SDK.INVALID_MANIFEST" }` 。带有位置的详细信息会显示在 `diagnostics` 。如果包被拒绝，则不会输出清单。
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { validateEditionOstfp } from "ostf-sdk-development/validation";
+
+const input = await readFile("examples/6.0/a-path-into-the-chorus.ostfp");
+const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
+const report = await validateEditionOstfp(input, limits);
+console.log(report.diagnostics, report.error, report.errorMemberPath, report.errorPointer);
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.validation import OstfpLimits, validate_edition_ostfp
+
+data = Path("examples/6.0/a-path-into-the-chorus.ostfp").read_bytes()
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+report = validate_edition_ostfp(data, limits)
+print(report.diagnostics, report.error, report.error_member_path, report.error_pointer)
+```
+
+<a id="generation-context-validation"></a>
+
+<a id="同梱した生成スナップショットを確認する"></a>
+## 检查包内的生成快照
+
+如果选定的 Generation Context 不存在，验证会中止，并指出包内的生成文档和选择字段。
+
+```json
+{
+  "stage": "candidate-package",
+  "error": { "code": "SDK.INVALID_MANIFEST" },
+  "errorMemberPath": "generation.json",
+  "errorPointer": "/activeContextId"
+}
+```
+
+声明通过验证后，如果找不到快照绑定或无法打开 ZIP，诊断会指出生成文档中的引用位置。请先检查该引用，然后检查 Manifest 中的绑定及其指向的 ZIP。
+
+```json
+{
+  "memberPath": "generation.json",
+  "pointer": "/contexts/0/projectResourceId",
+  "keyword": "SDK.UNRESOLVED_RESOURCE"
+}
+```
+
+排查不完整的输入时，可以从一个可用的示例开始。 [生成随附文档的示例](../../../../../examples/sdk/full_companions.py)
 
 <a id="音声compの端数フレームを確認する"></a>
 ## 查看音频Comp的端数框

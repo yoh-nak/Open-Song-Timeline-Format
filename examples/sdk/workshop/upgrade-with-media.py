@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-from ostf_sdk import migrate_core_with_supplied_resources
+from ostf_sdk.conversion import migrate_core_with_supplied_resources
 
 folder = Path(__file__).resolve().parent
 score = (folder / "daybreak-legacy.ostf").read_bytes()

@@ -126,6 +126,8 @@ flowchart LR
 <a id="generate-and-apply-one-three-part-phrase"></a>
 ## 3パートのフレーズを生成して適用する
 
+生成と採用の関数のインポート先は `ostf-sdk-development/generation` あるいは `ostf_sdk.generation`。例ではCoreから生成後のノートを読み取る。
+
 `generatePhrase` または `generate_phrase` に、3/4・4/4・6/8の同一小節にある別々のトラックへの3要求を渡します。`--waltz` ではメロディー3音、ベース2音、ドラム9打を読み直します。要求IDはパートごとに持ち、任意のMelody・Bass・Rhythm Providerで対応パートだけを差し替えられます。候補は3結果を同じ元Coreに結び付けます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3つすべてを検証し、別のCoreを1つ返します。古い入力、パートの拒否、バイト上限超過では編集全体が中止されます。
 
 単体の `--six-eight` と `--mixed-meter` の各例ではメロディー2音、ベース2音、ドラム8打を読み直します。PPQは4の倍数が必要です。`--mixed-meter` では4/4のイントロに続く6/8の1小節で、3パートともSource Tick 1920に始まります。選択は有効な拍子の小節頭から始めます。この例のTick 3360のように、選んだ小節の範囲に含まれない終端では拍子を変更できます。
@@ -171,6 +173,13 @@ flowchart LR
 
 差し替えが成功したら、旧クライアントのビューを破棄し、返されたスナップショットから新しいクライアントを開始します。旧購読からの読み取り、通知取得、編集適用は拒否されます。指定した範囲が存在しないときは次のエラーになります `SDK.INVALID_ARGUMENT` 。この場合、旧購読は有効なままです。終了済みの購読を指定したときは次のエラーになります `SDK.STALE_ARTIFACT`。差し替えの成否にかかわらずアクセスを止める場合は、旧購読を明示的に取り消してください。権限の切り替えでプロジェクトや保存済みの改訂は変わりません。 [図解と実行例](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
+読み取り範囲は文字列で指定します。配列やオブジェクトを渡すと同じ引数エラーになり、それまでの読み取りと編集の権限は使い続けられます。
+
+<a id="read-after-a-project-sync-notice"></a>
+### Project Syncの通知を受けて読み取る
+
+Project Syncの通知は、空でない購読IDを持つオブジェクトです。現在の購読に対する通知には、正の安全な整数で表した改訂番号も必要です。不正な引数を渡すと、現在のスナップショットや保留中の読み取りを維持したまま、次のエラーを返します。 `SDK.INVALID_ARGUMENT`。他の購読に対する通知と、切断後に届いた通知は無視します。 [Project Syncの実行例](../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 2つのチャンネルから同じバスへ送る
 
@@ -213,6 +222,8 @@ C++の概要APIはBPMをdoubleで保持し、その格納値に対する正確�
 ## 録音を添えて単体スコアを移行する
 
 旧版の曲を開くエディターは、移行後も同じ録音をスコアの横に置けます。開発版のこのAPIは、変換に対応する曲について、単体のCore 5.4.0を読み取り、Core 6.0.0を返します。
+
+同じ移行関数は次の入口からインポートできる `ostf-sdk-development/conversion` あるいは `ostf_sdk.conversion`.
 
 `migrateCoreWithSuppliedResources(source, suppliedResources, maxScoreBytes, maxResourceBytes, maxTotalResourceBytes)` · `migrate_core_with_supplied_resources(source, supplied_resources, max_score_bytes, max_resource_bytes, max_total_resource_bytes)`
 
@@ -343,6 +354,8 @@ Core 5.4.0または6.0.0のバイト列、非減少順のSource Tick、1〜76800
 
 要求の引数不正とテンポデータの不正は別の診断を返します。検査、精度、安全なフレーム数の上限を超えると `SDK.RESOURCE_LIMIT` を返し、部分結果は返しません。
 
+C++とRustのプレビューは経過フレーム数を、分子と分母が符号なし64ビット整数の既約分数として返します。tick 0から始まる区間は、この位置取得APIと同じ区間を計算します。プレビューは `SDK.RESOURCE_LIMIT` を返します。これは既約分数の分子または分母がその範囲を超えた場合です。TypeScriptとPythonは精度と処理量の上限内でその分数を十進文字列として返せます。丸めた位置も返し、安全な整数の範囲に収まる必要があります。プレビューの整数丸めは呼び出し側が行います。 [共通の試験ケース](../../../../sdk/fixtures/core-source-frame-interop.json)
+
 [JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
 
 <a id="read-the-consonant-before-a-note"></a>
@@ -442,8 +455,42 @@ OSTFP 2.0.0 マニュアルを参照 `inspectEditionOstfp` / `inspect_edition_os
 
 バイト制限は、フォーマットの選択前に適用されます。2 ZIP サインバイトから始まる入力 `PK` ZIP リーダーを制限する。残りの入力は、Core JSON Reader を通過します。Core 5.4.0 と 6.0.0 と Manifest 1.4.0 と 2.0.0 の組み合わせは、既存のエディション特定の検査を選択します。誤ったコンテンツ、サポートされていないバージョン、データが欠けているか、無限の制限が、適切なSDK診断を引き起こします。明示的に編集されたプロジェクトの読者は、実験ファイルのために利用可能である。
 
+<a id="core-group-first-note"></a>
+
+<a id="read-the-first-note-through-the-core-imports"></a>
+### Coreのインポート先から最初のノートを読む
+
+サンプルのOSTFPを開き、内部のCore 6.0スコアを調べます。区間にはtick 0が入り、終端のtick 960は含まれません。どちらの例もMIDI音高69を表示します。パッケージ読取で保持されたスコアのバイト列を使います。
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { openProject, readCoreNoteWindow } from "ostf-sdk-development/core";
+
+const input = await readFile("examples/6.0/a-path-into-the-chorus.ostfp");
+const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
+const project = await openProject(input, limits);
+if (!("score" in project)) throw new Error("Expected an OSTFP package");
+const notes = readCoreNoteWindow(project.score.original.copyBytes(), 0, 960, 65536, 1000);
+console.log(notes.map(note => note.pitch));
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.core import OstfpInspection, OstfpLimits, open_project, read_core_note_window
+
+data = Path("examples/6.0/a-path-into-the-chorus.ostfp").read_bytes()
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+project = open_project(data, limits)
+if not isinstance(project, OstfpInspection):
+    raise ValueError("Expected an OSTFP package")
+notes = read_core_note_window(project.score.original.copy_bytes(), 0, 960, 65536, 1000)
+print([note.pitch for note in notes])
+```
+
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### シリアルポータブル DSP グラフをリリース
+
+レンダー関数のインポート先は `ostf-sdk-development/rendering` あるいは `ostf_sdk.rendering`。パッケージのルートからも同じレンダー関数を呼べる。
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。グラフと同じレートでデコードしたフレームをメイン入力に渡します。静的なゲイン、整数ディレイ、ハードクリップとtanhのサチュレーション、バイクワッド、FIR、リミッター、コンプレッサーを接続できます。
 
@@ -596,6 +643,8 @@ const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
 `validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)` (TypeScript) と `validate_candidate_core_take_groups(source, max_byte_length, max_checks)` (Python) 候補者の Core 6.0.0 スコアを検証します。結果は、キャプチャされたコアバイト、範囲を含みます。 `core-take-group-identities` そして、同じ Take Group と Clip Choice の診断と固定 5.4 認証器と同じです。各発見にはコードとJSON Pointerが含まれています。チェック・リミットの削減 `SDK.RESOURCE_LIMIT`● 異なるバージョンのアップデートを宣言する入力 `SDK.UNSUPPORTED_FORMAT`.
 
 たとえば、一 `activeCompId` 生産グループに含まれる名称がありません。 `unresolved-active-comp` その分野で。候補のCLI認証は、独立したスコアとSTFPマニフェストによって特定されたスコアのチェックを実行します。JSON は、スコアのメンバーパスを含み、パッケージ入力と `null` スタンダード入力 [候補のスコア例](../../../../examples/sdk/midi-take-selection.candidate.ostf)
+
+OSTFP 2.0のValidatorがManifestで指定されたスコアを読み取った後、その内容を拒否した場合は、Manifest上のメンバーパスを `errorMemberPath`に記録します。Voiceへの参照先が存在しない場合は、その項目のJSON Pointerも `errorPointer`に記録します。Python APIでは `error_member_path` でメンバーパスを、 `error_pointer` でJSON Pointerを取得できます。
 
 固定 5.4.0 移行リストは、これらのチェックをスコアに適用します。 `takeGroups` あるいは `clipChoices`」検査 `blockers` で `inspectCoreMigrationSource` / `inspect_core_migration_source`」OSTFP 1.4.0 入力の場合、 `planNativeOstfpMigration` / `plan_native_ostfp_migration` スコアメンバーパスとフィールド指標の両方を運ぶ。解決されていない保存されたコンピュータは、プロジェクトを書くのを妨げます。解決された静かなコンピュータは、移住を通じてそのIDを保持します。
 
@@ -848,6 +897,104 @@ JavaScriptのエディターで書き出し中に別の曲を開いても、レ�
 | `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
 | `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
 
+<a id="core-to-lite-result"></a>
+
+<a id="handle-a-core-to-lite-result"></a>
+### CoreからLiteへの変換結果を扱う
+
+`convertCoreToLiteResult(source, maxInputBytes, maxOutputBytes, maxEvents, locations, omitSongFields?)` そして、 `convert_core_to_lite_result(source, max_input_bytes, max_output_bytes, max_events, locations, *, omit_song_fields=None)` は単体CoreからLiteへの既存の変換処理を使います。既定は厳密な往復検査です。省略を許可するSong項目は空でない一覧で渡します。完全変換と部分変換にはLite候補と変換報告が付きます。拒否では拒否報告を返し、候補はありません。引数違反、不正な入力、上限超過は対応するSDKエラーになります。報告の位置情報は呼び出し側が成果物の識別に使います。 [JavaScript 例](../../../../examples/sdk/lite-projection/result.mjs) · [Python 例](../../../../examples/sdk/lite-projection/result.py)
+
+両SDKは同じ内容のLiteデータを生成しますが、数値の表記は異なる場合があります。報告の出力ダイジェストは、そのSDKが返したバイト列と照合します。
+
+<a id="ostfp-to-lite-result"></a>
+
+<a id="handle-an-ostfp-to-lite-result"></a>
+### OSTFPからLiteへの変換結果を扱う
+
+`convertOstfpToLiteResult` そして、 `convert_ostfp_to_lite_result` は同じ結果契約をプロジェクトアーカイブに適用します。アーカイブのバイト列と上限、省略を許可するラッパーのプロジェクトID、出力バイトとイベントの上限、成果物の位置を指定します。ラッパーIDを指定しない厳密変換では、プロジェクトの識別を保持できるかを確認します。Song項目の省略を許可する場合はラッパーIDが必要です。拒否の項目にはメンバーパスとJSON Pointerが入ります。入力の識別情報は元アーカイブ全体を対象とします。 [JavaScript 例](../../../../examples/sdk/lite-projection/result.mjs) · [Python 例](../../../../examples/sdk/lite-projection/result.py)
+
+<a id="import-an-opening-tempo-from-musicxml"></a>
+## MusicXMLの冒頭テンポを取り込む
+
+TypeScript、JavaScript、PythonのConversionグループを使います。入力は非圧縮のUTF-8 MusicXML 4.0 score-partwise（1 MiB以下）と既存のOSTF Core 6.0.0（8 MiB以下）です。表示用メトロノーム記号がある場合は対応する冒頭小節のNotation IDを渡し、記号を追加する場合は未使用の記号IDも指定します。
+
+```ts
+import { previewMusicXmlInitialTempo, stageMusicXmlInitialTempo } from "ostf-sdk-development/conversion";
+
+const location = { measureId: "opening-measure", markId: "imported-tempo" };
+const preview = await previewMusicXmlInitialTempo(xmlBytes, coreBytes, location);
+const result = await stageMusicXmlInitialTempo(xmlBytes, coreBytes, {
+  ...location,
+  expectedSourceSha256: preview.sourceSha256,
+  expectedBaseSha256: preview.baseSha256,
+});
+```
+
+```python
+from ostf_sdk.conversion import preview_musicxml_initial_tempo, stage_musicxml_initial_tempo
+
+location = {"measure_id": "opening-measure", "mark_id": "imported-tempo"}
+preview = preview_musicxml_initial_tempo(xml_bytes, core_bytes, **location)
+result = stage_musicxml_initial_tempo(
+    xml_bytes, core_bytes,
+    expected_source_sha256=preview["sourceSha256"],
+    expected_base_sha256=preview["baseSha256"],
+    **location,
+)
+```
+
+2つのハッシュは、プレビューしたXMLと編集対象のCoreを識別します。候補の作成時には同じ小節IDと記号IDを使います。入力を保持し、アプリが確認して保存できる候補を返します。再生BPMはSource Tick 0に、表示用テンポはNotationに入ります。候補の十進数表記は保持されます。
+
+選択したディレクション内の `sound` 要素にある再生の強弱やペダルなどの指示は `sound-content-not-imported`として報告します。 `typeChild` が0なら、位置は要素そのものを指します。厳密変換では省略を拒否します。省略を許可すると、同じ診断とともに部分変換候補を返します。
+
+TypeScript／JavaScriptのSHA-256計算にはWeb Cryptoを使います。インストール済みパッケージの例はNode.jsで実行します。
+
+Implementation Profileには `musicxml-opening-tempo` があり、機能IDは `org.ostf.sdk.musicxml-opening-tempo.v1`です。範囲を限定した宣言にMusicXML 4.0とOSTF Core 6.0.0を挙げ、 `maxProjectBytes` をCoreの上限に使います。XMLの上限は宣言の本文に記載します。この機能IDを知るアプリは冒頭テンポの取り込みを案内できます。汎用のoffer照会では限定された範囲に対して `unknown` と返し、Coreが上限を超える場合は `unsupported`.
+
+| Outcome | 意味 |
+| --- | --- |
+| `complete` | 冒頭テンポの対象範囲内に報告された省略がなく、候補があります。 |
+| `rejected` | 選択したテンポ指示内に省略があり、厳密モードでは候補を返しません。 |
+| `partial` | `allowOmissions: true` をTypeScript／JavaScriptで、または `allow_omissions=True` をPythonで指定すると、同じ省略箇所をレポートに記録した候補を受け取れます。 |
+
+`MusicXmlTempoError.code` で、入力形式、上限、入力の変更、編集の競合を識別できます。例は `unsupported-document`, `tempo-outside-scope`, `source-changed`, `base-changed`, `playback-conflict`そして、 `notation-conflict`。Coreが不正な場合は既存の `SdkError`. [実行例と試験データ](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="import-one-finite-repeat-from-musicxml"></a>
+### MusicXMLの有限の反復を取り込む
+
+PythonのプレビューはMusicXML 4.0と既存の単体Core 6.0を読み取ります。MusicXMLの各小節をNotationの小節とCoreのセクションに結び付けるJSONを渡します。MusicXmlRepeatPreviewには、照合した範囲、提案されたPerformance Plan、3つの入力の識別情報が入ります。
+
+```python
+from ostf_sdk.conversion import preview_musicxml_repeat, stage_musicxml_repeat
+
+preview = preview_musicxml_repeat(xml_bytes, score_bytes, mapping_bytes, plan_id="from-musicxml")
+result = stage_musicxml_repeat(
+    xml_bytes, score_bytes, mapping_bytes, plan_id="from-musicxml", accepted=preview,
+)
+```
+
+小節範囲とVisitの順序を確認してから候補を作ります。適用時に承認済みのプレビューを再計算します。書式に関する診断があれば、既定では候補を返しません。診断を確認して `allow_omissions=True` を指定すると、同じ損失を含む部分変換結果を受け取れます。同じプランが保存済みなら元のCoreをバイト単位で保持します。入力や承認内容が変わった場合や、対応外の反復指示がある場合はMusicXmlTempoErrorが診断コードを返します。 [小節対応と実行例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+
+<a id="import-one-finite-repeat-into-ostfp"></a>
+### 1つの有限反復をOSTFPへ取り込む
+
+Python APIはCore 6.0を含むOSTFP 2.0に対応し、ZIPと展開後のデータはそれぞれ最大16 MiB、メンバー数は最大256です。追加できるのはスコアのみのパッケージか、静的ルーティングを持つProduction Sessionが1つあるものです。紐付いたnative PCM WAVE録音を含める場合は両方の呼び出しでreview_recordingsをTrueにします。プレビューには変更メンバー、録音の元フレーム範囲、各Visitでの位置が表示されます。Fit再生、フェード、音程設定、コンピング、オートメーション、その他の付随文書には別途確認が必要です。
+
+```python
+from ostf_sdk.conversion import preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat
+
+preview = preview_musicxml_ostfp_repeat(
+    xml_bytes, package_bytes, mapping_bytes, plan_id="from-musicxml", review_recordings=True,
+)
+# Review the member changes and recording windows before staging.
+result = stage_musicxml_ostfp_repeat(
+    xml_bytes, package_bytes, mapping_bytes, plan_id="from-musicxml",
+    review_recordings=True, accepted=preview,
+)
+```
+
+ConversionResultにはアーカイブ、同梱Coreのパスと識別情報、XML、小節対応、変更予定のメンバーが入ります。候補がある場合はoutputにその識別情報が入ります。この操作にも同じ省略方針が適用されます。同じプランが保存済みで候補を返せる場合は、元のアーカイブのバイト列を返します。 [実行できるOSTFPの例](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 効率的な交換要請検査
 
@@ -908,7 +1055,11 @@ EfficientCommitHost チェックポイントおよび復元パッケージは、
 <a id="sqlite-save-receipts"></a>
 ### SQLiteの保存記録
 
+TypeScriptとJavaScriptでは、応答が途切れた保存を照合するときに、読み取った改訂番号とバイト列を一組として保持します。バイト列の一致は現在の保存内容を確認するために使います。個別の操作を確認する場合は、その操作IDに対応する保存記録を照合します。
+
 SQLiteで特定の保存を確認できるようにするには、操作IDを第4引数として渡します。対象メソッドは `replace`。SQLiteはチェックポイントと保存記録を同時に確定します。後で照会する場合に備え、名前空間、直前の保存先の改訂、書き込む不変のバイト列、操作IDを保持してください。
+
+SQLiteアダプターは確定前に保存記録を読み直します。記録が欠けているか、保存した改訂と一致しない場合は保存をロールバックし、`SDK.INVALID_STRUCTURE` を返します。
 
 結果を受け取る前に管理役が停止する可能性がある場合は、書き込む前に名前空間、保存先の基準改訂、操作ID、保存予定のバイト列の識別情報を記録します。再起動後の照会には、元のバイト列の代わりにこの識別情報を使えます。SHA-256とバイト列の全長が必要です。 [管理役を再起動する例](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
@@ -950,6 +1101,8 @@ if (scope.packageReviewRequired || scope.reviews.length > 0) {
 ```
 
 ホストのレビューチェックを使用して、返還されたアーカイブを継続する際に、後で同期の変更に対処します。 `currentBytes` 読みました。
+
+TypeScriptとJavaScriptでは、対象・選択したノートID・ベロシティの値・ZIP上限を `writeOstfpNoteVelocities` の呼び出し時点で取り込みます。Promiseが処理中に呼び出し元のオブジェクトを変更すると、その変更は次の呼び出しに反映されます。
 
 <a id="generation-exchange-11-project-artifacts"></a>
 ### 1.1 プロジェクトアーティファクト
@@ -1241,6 +1394,8 @@ validateOstfpCoreResourceStructure と validate_ostfp_core_resource_structure �
 
 validateOstfpResourceStructure と validate_ostfp_resource_structure は、固定5.4.0 OSTFPのScore、Portable DSP 1.0.0、Musical Expression 1.0.0、Reproducibility 1.0.0、Generative Music 1.1.0、Production Session 0.7.0を対象とし、元アーカイブを含む検査結果と、各所見のメンバーパス・JSON Pointer・構造規則を返す。固定例04のDSP資源行に name を加えた派生例では、dsp.json の /resources/0/name に additionalProperties が付く。ZIP・Manifest・束縛の既存検査に失敗した場合はエラーを返す。
 
+段階検査の資源ステージでは、Reproducibilityの dependencies 内で文字列IDが重複すると、配列の位置に uniqueItems を報告する。文字列以外の値については、それぞれの要素の位置に type を報告する。
+
 Reproducibilityの decodedAudio は必須情報と数値範囲を検査する。ReproducibilityとGenerative Musicの extensions は名前空間と各項目の version・data を検査する。data 内のベンダー固有項目は元バイトに保持する。
 
 Production素材行では /assets 以下を診断する。audioSource に必要なサンプリング項目と、他用途では許可されない同項目を、固定版の定義に従って検査する。
@@ -1333,7 +1488,11 @@ restoreDraftHistorySnapshot と restore_draft_history_snapshot は試作OSTFPの
 
 結果は `measurementConsistency` 観測の合計メトリックを別々にチェックする `matchesReportedStatus`」1 ボーレンの測定が可能 `match` あるいは `mismatch` 具体的な価値をもって他の結果は、 `missing` (メトリックに合わない) `invalid` (誤った収集または誤った単位または価値タイプ) `ambiguous` (複数のマッチメトリック)合致する測定は、矛盾する ⁇ の状態と共存することができる。
 
+<a id="compare-bound-pcm-audio"></a>
+
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
+
+比較とPCM監査のAPIのインポート先は `ostf-sdk-development/audio-analysis` あるいは `ostf_sdk.audio_analysis`. [JavaScript 例](../../../../examples/sdk/pcm-depth/compare.mjs) · [Python 例](../../../../examples/sdk/pcm-depth/compare.py)
 
 素材の紐付け検証に必要な引数と正のフレーム上限を渡します。両方の完全なRIFF/WAVEを指定し、それぞれ符号付き16ビットまたはパック済み24ビットのリトルエンディアンを指定します。標準PCMと、有効ビット数と格納ビット数が同じ整数PCMのWAVE_FORMAT_EXTENSIBLEに対応します。両側のビット深度は異なっても構いません。フレーム数、サンプルレート、チャンネル数は揃えます。共通の比較範囲か両側のフレーム指定で範囲を制限できます。
 
@@ -1411,6 +1570,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `writeOstfpNoteSplits(source, expectedIdentity, limits, trackId, clipId, selectedIds, proposal, newNoteIds)` / `write_ostfp_note_splits(...)` OSTFP 1.4 に同じサブセットを適用し、オリジナルのアーカイブアイデンティティを使用します。それはスコアの消化を新鮮にし、地元の資産を保存します。ルーティングのみの生産セッション 0.7.0 で、それはまた、生産スコアの結びつきとマニフェストドキュメントの消化を新鮮にします。他の同伴国は別々の審査を必要とします。
 
+TypeScriptとJavaScriptのノート分割・スケール追加は、CoreとOSTFPのどちらでも、呼び出し時点の変更案のバイト列を保存処理に使います。ノート分割では選択と新規ノートID、OSTFPの保存ではZIP上限も呼び出し時に取り込みます。変更案の上限は65,536バイトです。
+
 `resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds?)` / `resolve_draft_velocity_scope(...)` アクティブ・トレイクからノートを受け入れる、 `id`絶対スコア `startTick` オプション `velocity`」解決した半開い範囲を Chord、Section、Take に提供します。明確な選択は範囲を狭め、空っぽになる可能性があります。結果は、欠けている著作価値を保有する。 `before: null` そして供給 `effectiveVelocity` 個別に処理する。
 
 `resolveDraftVelocityTargetRange(bytes, maxBytes, kind, id, bounds?)` / `resolve_draft_velocity_target_range(...)` は Core 5.4.0、6.0.0-draft.1、または候補 6.0.0 で、IDを指定した Chord または Section の範囲を Score の tick に解決します。任意の境界を指定すると重なる範囲を返します（TypeScript では `{startTick, endTick}`Python はカップルを使います。リフレッシュリフレッシュが戻ってくる `null` / `None`」ホストは、アクティブを取るものを別々に供給します。
@@ -1438,6 +1599,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 `writeDraftCoreVelocityBatch(source, expectedIdentity, maxBytes, edits)` / `write_draft_core_velocity_batch(...)` 個別のトレック/クリップオーナーごとに1個の編集を使用して1個の独立したコア候補者を準備します。各編集は、選択したノートIDと変更を提供します。失敗したクリップエディットは候補者を出さない。
 
 `writeOstfpVelocityBatch(source, expectedIdentity, limits, edits)` / `write_ostfp_velocity_batch(...)` オリジナルの OSTFP 1.4 アーカイブアイデンティティと同じ編集を受け入れる。候補者 OSTFP パス `{ candidate: true }` タイプスクリプトまたは `candidate=True` Python で作家は単一クリップの同伴レビューを再開し、それぞれの編集をチェックし、選択した読者と共に生じるZIPを再開します。どのクリップでも、ステンレスアーカイブのアイデンティティまたはステンレス値は、完全なバッチを拒否します。
+
+TypeScriptとJavaScriptのCore・OSTFPの一括編集とComp出力の編集は、呼び出し開始時に入力の識別情報、選択と変更案、OSTFPの場合はZIP上限も確定します。Promiseの待機中にアプリが選択や次の編集案を変更しても、先に開始した保存結果には影響しません。
 
 VST3 ホストの場合、C++ SDK `readVelocityProposal` これらのバイトは、IIDの提案草案から引き出されます。手続きを交渉した後、Snapshotを提供します。 `[{"noteId":"n1","before":60}]`. [Windows フィクションと配布チェック](cpp/README.md)
 
@@ -1492,6 +1655,8 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 ## OSTFP ホストインベント
 
 `await inspectOstfpHostInventory(project)` / `inspect_ostfp_host_inventory(project)` 5.4 合致した本土草案または候補者パッケージ検査の結果を取得します。報告書には、オリジナルのZIPアイデンティティ、保存されたマニフェストと同伴のバージョン、資産説明、正確なメンバーパスとアイデンティティを含む地元の結びつきが含まれています。試合関連 `documentPath`, `resourceKind`そして、 `resourceId` 一緒に。無制限の資源、未解決の外部資産ID、および必要な曖昧な文書は、レポートに表示されます。 `externalAssets` URIとオプション消化を含む保存された外部説明者をリストし、デフォルトを空のリストにリストします。検査はこれらのURIを指示しません。欠けている外部記述 `onMissing: fail` このAPIが実行される前にパッケージ検査によって拒否されます。歴史を含む先住民パッケージの場合、レポートには history.sourceHistoryId と history.entries も含まれています。それぞれの入力は、保存されたコース、タイプ、バージョン、SHA-256およびバイトの長さを持ちます。インベンチャーは、ネズミのZIPを開くことはありません。API は保存された状態を説明し、ホストサポートの決定とメディアの解読を呼び出しに残します。
+
+一覧取得と外部素材の照合は、検査済みManifestの関連しないメタデータに高精度の値があっても使えます。呼び出し元は引き続き元のアーカイブのバイト列を参照できます。
 
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 
@@ -1548,6 +1713,8 @@ Direct Clip スピードは、値を変更すると、現在の文書に基づ�
 単体候補Coreの5.4投影は `projectCandidateCoreToBaseline(source, maxByteLength)` / `project_candidate_core_to_baseline(source, max_byte_length)`。固定5.4の対応範囲にあり、草案経由で候補へ再変換して原本を完全再現できる場合に、5.4の出力と原本の識別子を返す。CLIは `ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT`。
 候補OSTFPの副題は `setCandidateScoreSubtitle(source, limits, subtitle)` / `set_candidate_score_subtitle(source, limits, subtitle)` で追加・置換する。`null` /`None` は削除を指定する。曲名編集と同じ依存文書の再束縛と素材・履歴の保持条件を適用する。
 
+曲名・副題を変えても、Manifestの編集対象外のJSONは元の表記を保持する。例えば、メタデータに保存された十進数はSHA-256の更新時にも丸めずに保持する。
+
 保存済みと同じ曲名・副題を指定すると、検査後に元のZIPを返し、`rebound` を空にする。副題が存在しない単体OSTF・候補OSTFPで削除を指定すると `SDK.UNSUPPORTED_FORMAT` を返す。
 
 単体OSTF・候補OSTFPともに、現在有効な文書全体依存のCore拡張がある場合は、曲名・副題の値の変更を `SDK.UNSUPPORTED_FORMAT` で拒否する。
@@ -1603,6 +1770,8 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 書き込み処理はProduction文書が1つあるOSTFP 2.0.0の候補を作ります。デバイスには専用のローカル `pluginState` 紐付けが必要で、ダイジェストと長さを宣言します。SDKは状態メンバー、両方のダイジェストと長さの宣言、ManifestのProductionダイジェストを更新し、結果を開き直します。他のメンバーと紐付けの記述は保持されます。状態が同一なら元のZIPを返します。
 
 元ZIPの変更は `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、デバイスや状態の紐付けがなければ `SDK.UNRESOLVED_RESOURCE` です。状態の共有、他の付随文書への依存、履歴、外部素材、不透明なProduction依存は別途確認が必要で `SDK.UNSUPPORTED_FORMAT` を返します。ホストが書き込みの許可、ネイティブ状態の取得、確定、Undoを担当します。[2形式の再現試験](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+既存のAAXデバイスは保存済みのProductionデータとして読み取れます。同じパッケージ内の対応デバイスを編集しても、AAXの形式宣言と関連付けられた状態バイト列は保持されます。このAPIでAAXの状態を直接置き換えるとSDK.INVALID_ARGUMENTを返します。 [保持の検証](../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
 
 <a id="read-saved-sidechain-controls"></a>
 ## 保存済みサイドチェーン設定を読む
@@ -1732,6 +1901,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound
 
 デバイスを使わないProductionで束縛済みのネイティブPCM WAVを扱います。資源宣言を持ち、語彙、レーン、グラフの一覧が空のExpressionとPortable DSPでは、既存のProduction参照ハッシュを更新します。それ以外の付随文書、Audio Take Groups、Audio Model、オートメーション、ホスト拡張にはより広い編集契約が必要です。タイムラインの配置とWAVのバイト列を保持します。変更がなければ入力と同じバイト列を返します。アクティブな証拠にはWAV束縛と同じ確認内容を指定します。編集前のアーカイブを履歴に残し、変更後の候補に対応する証拠を作ります。
 
+クロップ、移動、Visit Compの編集では、ProductionのSHA-256を更新するときも編集対象外のManifestメタデータの十進表記を保持します。
+
 編集元の識別子が古い場合は `SDK.STALE_ARTIFACT`。リージョンまたは束縛を解決できない場合は `SDK.UNRESOLVED_RESOURCE`。切り出し範囲が不正または素材範囲外の場合は `SDK.INVALID_ARGUMENT`。対象外の依存関係がある場合は `SDK.UNSUPPORTED_FORMAT`。上限を超えると `SDK.RESOURCE_LIMIT`。ホストは保存候補を開き直して配置をプレビューし、現在の改訂と照合して確定した変更にUndoを結び付けられます。
 
 ```sh
@@ -1803,6 +1974,40 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 ```
 
 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
+<a id="tools-plugin-group-example"></a>
+
+<a id="inspect-tool-operations-and-plug-in-parameters"></a>
+## Toolの対応操作とプラグインのパラメーターを調べる
+
+SDKのインストール後に、リポジトリのルートから共通の試験データを読みます。Toolsの入口ではノートのベロシティー編集にリビジョン2を選びます。Pluginの入口ではCLAPの試験データからウェットミックスの値25.5%を読みます。
+
+```javascript
+import { readFileSync } from "node:fs";
+import { negotiateDraftTool } from "ostf-sdk-development/tools";
+import { parseDraftToolParameterCatalog } from "ostf-sdk-development/plugin";
+
+const fixture = name => JSON.parse(readFileSync("sdk/fixtures/" + name + ".json", "utf8"));
+const { host, tool } = fixture("tool-negotiation-cases");
+const agreement = negotiateDraftTool(host, tool, "note-selection", new Set(["edit-transaction"]));
+const catalog = parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(fixture("tool-parameter-catalog").catalog)));
+console.log(agreement?.revision, catalog.parameters[0].value);
+```
+
+```python
+import json
+from pathlib import Path
+from ostf_sdk.plugin import parse_draft_tool_parameter_catalog
+from ostf_sdk.tools import negotiate_draft_tool
+
+def fixture(name):
+    return json.loads(Path("sdk/fixtures", name + ".json").read_bytes())
+
+roles = fixture("tool-negotiation-cases")
+agreement = negotiate_draft_tool(roles["host"], roles["tool"], "note-selection", {"edit-transaction"})
+catalog = parse_draft_tool_parameter_catalog(json.dumps(fixture("tool-parameter-catalog")["catalog"]).encode())
+print(agreement["revision"], catalog["parameters"][0]["value"])
+```
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む

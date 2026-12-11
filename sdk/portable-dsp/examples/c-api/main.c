@@ -557,6 +557,36 @@ static int check_limiter_lookahead(void) {
     return valid;
 }
 
+static int check_limiter_short_lookahead(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = NULL;
+    if (portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 2, 2, 0, 0, 3, 1024, &limiter) !=
+        PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+
+    float input[] = {2, -1};
+    float left[] = {99, 99};
+    float right[] = {99, 99};
+    float* planes[] = {left, right};
+    float tail[] = {99, 99, 99, 99};
+    size_t written = 99;
+    /* One frame from process and two from drain make up the three-frame latency. */
+    const int valid =
+        portable_dsp_c_sample_peak_limiter_process(limiter, input, 1, 2) == PORTABLE_DSP_C_OK &&
+        input[0] == 0 && input[1] == 0 &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, planes, 2, 1, &written) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        written == 99 && left[0] == 99 && right[0] == 99 &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, planes, 2, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 2 && left[0] == 0 && left[1] == 0 && right[0] == 0 && right[1] == 0 &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail, 2, 4, &written) == PORTABLE_DSP_C_OK &&
+        written == 1 && tail[0] == 1 && tail[1] == -.5f && tail[2] == 99 && tail[3] == 99 &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail, 2, 4, &written) == PORTABLE_DSP_C_OK &&
+        written == 0 && tail[0] == 1 && tail[1] == -.5f;
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    return valid;
+}
+
 static int check_planar_limiter(void) {
     portable_dsp_c_sample_peak_limiter* limiter = NULL;
     if (portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 3, 2, 0, 0, 2, 1024, &limiter) !=
@@ -999,6 +1029,10 @@ int main(void) {
     }
     if (!check_limiter_lookahead_budget() || !check_limiter_lookahead() || !check_planar_limiter()) {
         fputs("Unexpected lookahead limiter latency, tail or lifecycle.\n", stderr);
+        return 1;
+    }
+    if (!check_limiter_short_lookahead()) {
+        fputs("Unexpected lookahead limiter tail for input shorter than its latency.\n", stderr);
         return 1;
     }
     if (!check_sine_voice()) {

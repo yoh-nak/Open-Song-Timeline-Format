@@ -21,6 +21,33 @@ FILTERS = (
 
 
 class PlanarFilterTests(unittest.TestCase):
+    def test_readonly_inputs_require_separate_writable_outputs(self):
+        for processor, settings, response in FILTERS:
+            with self.subTest(processor=processor.__name__), processor(
+                current_library, sample_rate_hz=48000, max_block_frames=2, channels=2, **settings,
+            ) as filter_:
+                left = memoryview(array("f", [1, 0]).tobytes()).cast("f")
+                right = memoryview(array("f", [-2, 0]).tobytes()).cast("f")
+                inputs = left, right
+                outputs = array("f", [99, 98]), array("f", [97, 96])
+                with self.assertRaises(TypeError):
+                    filter_.process_planar(inputs)
+                with self.assertRaises(TypeError):
+                    filter_.process_planar(inputs, (outputs[0], right))
+                with self.assertRaisesRegex(ValueError, "maximum frame count"):
+                    too_long = memoryview(array("f", [0, 0, 0]).tobytes()).cast("f")
+                    filter_.process_planar((too_long, too_long), (array("f", [0] * 3), array("f", [0] * 3)))
+                self.assertEqual((list(outputs[0]), list(outputs[1])), ([99, 98], [97, 96]))
+                filter_.process_planar(inputs, outputs)
+                self.assertEqual((list(left), list(right)), ([1, 0], [-2, 0]))
+                for actual, expected in zip((*outputs[0], *outputs[1]),
+                                            (*response[:2], -2 * response[0], -2 * response[1]), strict=True):
+                    self.assertAlmostEqual(actual, expected, delta=1e-7)
+                tail = array("f", [0, 0])
+                filter_.process(tail)
+                self.assertAlmostEqual(tail[0], response[2], delta=1e-7)
+                self.assertAlmostEqual(tail[1], -2 * response[2], delta=1e-7)
+
     def test_switching_layouts_keeps_each_filter_history(self):
         for processor, settings, response in FILTERS:
             with self.subTest(processor=processor.__name__), processor(

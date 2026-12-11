@@ -12,7 +12,7 @@ import tempfile
 import unittest
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, write_pcm16_samples, write_pcm24_samples
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_planar_chain_wav import inspect_planar_chain_wav_budget, process_planar_chain_wav
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
@@ -29,6 +29,34 @@ class PlanarChainWavTests(unittest.TestCase):
         with wave.open(str(self.source), "wb") as output:
             output.setparams((channels, width, rate, 0, "NONE", "not compressed"))
             output.writeframes(b"".join(value.to_bytes(width, "little", signed=True) for value in samples))
+
+    def test_staged_writer_must_write_exact_pcm_bytes_before_publication(self):
+        for writer, width in ((new_pcm16_wav, 2), (new_pcm24_wav, 3)):
+            for extra_bytes in (-width, -1, 1, width):
+                with self.subTest(width=width, extra_bytes=extra_bytes):
+                    destination = self.root / f"bad-render-{width}-{extra_bytes}.wav"
+                    with self.assertRaisesRegex(ValueError, "declared PCM data size"):
+                        with writer(destination, channels=1, rate=48000, frames=3) as candidate:
+                            candidate.writeframesraw(bytes(3 * width + extra_bytes))
+                    self.assertFalse(destination.exists())
+                    self.assertEqual(list(self.root.glob(".portable-dsp-*")), [])
+
+    def test_late_destination_conflict_preserves_the_other_writer(self):
+        destination = self.root / "already-saved.wav"
+        competing_bytes = b"created while rendering"
+
+        def publish_competing_file(candidate):
+            with wave.open(str(candidate), "rb") as staged:
+                self.assertEqual(staged.readframes(2), b"\x01\x00\x00")
+            with destination.open("xb") as competing:
+                competing.write(competing_bytes)
+
+        with self.assertRaises(FileExistsError):
+            with new_pcm24_wav(destination, channels=1, rate=48000, frames=1,
+                               inspect_staged=publish_competing_file) as candidate:
+                candidate.writeframesraw(b"\x01\x00\x00")
+        self.assertEqual(destination.read_bytes(), competing_bytes)
+        self.assertEqual(list(self.root.glob(".portable-dsp-*")), [])
 
     def test_stereo_matches_interleaved_reference(self):
         rate = 44100

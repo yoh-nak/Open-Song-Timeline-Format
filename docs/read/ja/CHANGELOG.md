@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.13.0
+
+機能別API、限定したMusicXML取り込み、Project Sync、編集処理の復旧、Portable DSPの相互運用検証を対象とします。詳しくは [SDK 0.13.0リリースノート](docs/releases/SDK-0.13.0.md).
+
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## スコアに保存したテンポでオーディオの境界を求める
 

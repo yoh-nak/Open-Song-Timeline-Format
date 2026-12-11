@@ -9,6 +9,26 @@
 
 为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
 
+<a id="use-the-crate-from-a-separate-application"></a>
+## 从独立应用使用 crate
+
+从仓库根目录构建本地 Cargo 归档。Rust 读取器仍处于开发预览阶段，该归档供本地使用。
+
+```sh
+cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml
+```
+
+将 crate 归档解压到源码目录，然后在应用的 Cargo.toml 中添加指向该目录的路径依赖。归档内含 Rust 源码、许可证，以及用于离线测试的一份小型乐曲，其中包含两处速度设置和带哈希的素材引用。
+
+要在自己的 Cargo 项目中重现独立检查，请复制 crate 中的 `tests/functional_groups.rs` 和 `tests/fixtures/functional-groups.ostf` 到该项目中相同的相对路径下。在那里运行 `cargo test --offline --test functional_groups` 即可检查按功能分组的导入、精确的采样帧和素材验证。
+
+```toml
+[dependencies]
+ostf-sdk-development = { path = "../ostf-rust-preview" }
+```
+
+请使用 [曲目概览示例](../../../../../sdk/rust/examples/song_summary.rs) 作为应用入口。运行 cargo build --offline 构建，再传入 Core 文件即可读取曲名和轨道名称。独立项目读取乐曲时无需 TypeScript 或 Python SDK。
+
 <a id="place-a-selection-on-the-audio-sample-grid"></a>
 ## 以音频帧数衡量选区
 
@@ -95,7 +115,7 @@ cargo test --manifest-path sdk/rust/Cargo.toml
 
 对于候选人 OSTFP 2.0.0,强制阅读器检查伴侣角色独特性,家庭/版本对和强制所有权。呼叫 `verify_candidate_companion_score_pins` 要查看在候选人生产会议、表达和可携带DSP中的分数点和任何生产会议点。对于这些同行,文件的个人资料和版本必须符合《宣言》,而得分点必须宣布。 `6.0.0` 和得分相匹配。任何生產依賴性消化器對整個生產成員比特進行檢查。对于准备分布式会议,它检查得分身份、终点访问顺序和源线、累积性能点限制以及可选的参与者投票和分配得分轨道。使用 `candidate_prepared_route` 以性能顺序和Snapshot anchor指数获得验证的访问。每个访问报告源位置、性能位置和时间在评分标签中。呼叫 candidate_prepared_route_details for the same route plus all source intervals per Visit, in playback order。呼叫 `verify_candidate_package_evidence` 要检查候选人对抗宣言的证据与遗忘的证据描述。十数值是没有二进制旋转的比较。对于非零值,其正常曝光率超过签署的64位范围,匹配需要相同的数字代币。呼叫 `verify_all_resource_declarations` 要检查任何明确的宣言对其持有文件的义务。呼叫 `reproducibility_resources` 根和其过渡的嵌入 5.4 依赖在深度第一声明顺序。每个资源 ID 都会出现一次。缺失或不符合的依赖性联系失败了搜索。
 
-以便使用共享的配置,设置 `OSTF_TEST_STORED_ZIP` 到存储的候选人OSTFP路线, `OSTF_TEST_DESCRIPTOR_DIR` 由编制的目录 `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`,和 `OSTF_TEST_BASELINE_EXAMPLES` 5.4 提取的例子目录Deflate 测试使用 Node 作为其主机背景。跑步 `cargo test --manifest-path sdk/rust/Cargo.toml -- --ignored`是的Windows 控制器使用 Rust 1.85.1 和 MSVC 链接器。
+以便使用共享的配置,设置 `OSTF_TEST_STORED_ZIP` 指向将 5.4 的 `04-portable-dsp.ostfp` 经过草案阶段迁移到候选版。将 `OSTF_TEST_DESCRIPTOR_DIR` 由编制的目录 `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`, `OSTF_TEST_BASELINE_EXAMPLES` 指向解压后的 5.4 示例目录，并将 `OSTF_TEST_SDK_CANDIDATE` 指向下文所述的预备会话测试文件。Deflate 测试使用 Node 作为宿主后端。运行 `cargo test --offline --manifest-path sdk/rust/Cargo.toml -- --ignored`。native-candidate CI 任务会准备这些输入。Windows 检查使用 Rust 1.85.1 和 MSVC 链接器。
 
 创建 TypeScript SDK 后,运行 `node sdk/rust/tests/candidate_interop_fixture.mjs output.ostfp` 源于库存根。设置 `OSTF_TEST_SDK_CANDIDATE` 走这条路,走无知的人。 `reads_typescript_prepared_session_and_evidence` 安静测试。保持所有创建的伴侣测试档案在候选人旁边。没有<unk>子的截图必须以同样的路径解决,如用明确的<unk>子的截图。测试验证了每个档案中的会员完整性,并检查了同事验证拒绝了钢表达审查、不符合的生产依赖和钢携带DSP个人资料版本。
 `inspect_score_overview` 阅读标题、旋律轨道和主要歌曲文档参考、PPQ、节奏和测量事件、部分、可选长度和栏目起源、轨道、剪辑名称、启用状态和间隔以及备忘录预览,带有字符或解决的音频插槽 ID、速度和启用状态,从有限 5.4 或候选人 6.0 分数。使用 `score_overview` 在已验证的包装连接上,也可以查看 Manifest Score 版本。

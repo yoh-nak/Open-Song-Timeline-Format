@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { ByteSequence, SdkError } from "../../../sdk/typescript/dist/index.js";
-import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { ByteSequence, SdkError } = await import(sdkModule("index.js"));
+const { SqliteEfficientCheckpointStorage } = await import(sdkModule("../storage/sqlite.mjs"));
 
 const [database, key, expectedRevision, source, operationId] = process.argv.slice(2);
 assert.ok(database && key && expectedRevision && source);

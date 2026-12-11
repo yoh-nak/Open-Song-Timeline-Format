@@ -15,6 +15,7 @@ from parameter_pipe import (
     EFFECT_CHAIN_UNDO_METHOD, GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_PREVIEW_METHOD,
     EFFECT_INSERT_APPLY_METHOD, EFFECT_INSERT_CANDIDATES_METHOD, EFFECT_INSERT_PREVIEW_METHOD,
     EFFECT_INSERT_RECEIPT_METHOD, EFFECT_INSERT_UNDO_METHOD,
+    EFFECT_REMOVAL_APPLY_METHOD, EFFECT_REMOVAL_PREVIEW_METHOD, EFFECT_REMOVAL_RECEIPT_METHOD, EFFECT_REMOVAL_UNDO_METHOD,
     GLOBAL_BATCH_RECEIPT_METHOD,
     GLOBAL_BATCH_UNDO_METHOD, GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame,
     encode_parameter_reply,
@@ -36,6 +37,10 @@ DESCRIPTIONS = {
     EFFECT_INSERT_APPLY_METHOD: "Request effect insertion subject to host confirmation.",
     EFFECT_INSERT_UNDO_METHOD: "Request Undo of insertion subject to host confirmation.",
     EFFECT_INSERT_RECEIPT_METHOD: "Read this connection's committed insertion or Undo result.",
+    EFFECT_REMOVAL_PREVIEW_METHOD: "Check a proposed effect removal and report saved dependencies.",
+    EFFECT_REMOVAL_APPLY_METHOD: "Request removal of an existing effect subject to host confirmation.",
+    EFFECT_REMOVAL_UNDO_METHOD: "Request Undo of effect removal subject to host confirmation.",
+    EFFECT_REMOVAL_RECEIPT_METHOD: "Read this connection's committed removal or Undo result.",
     GLOBAL_BATCH_PREVIEW_METHOD: "Preview explicit parameter changes against the authorized mix snapshot.",
     GLOBAL_BATCH_APPLY_METHOD: "Request a batch change subject to host confirmation.",
     GLOBAL_BATCH_UNDO_METHOD: "Request Undo of the latest eligible batch subject to host confirmation.",
@@ -115,6 +120,8 @@ async def serve_parameter_mcp(client, *, run_on_host=None):
         effect_transactions=getattr(client, "supports_effect_reorder", False),
         effect_insert_preview=getattr(client, "supports_effect_insert_preview", False),
         effect_insert_transactions=getattr(client, "supports_effect_insert_transactions", False),
+        effect_removal_preview=getattr(client, "supports_effect_removal_preview", False),
+        effect_removal_transactions=getattr(client, "supports_effect_removal_transactions", False),
     )}
     server = Server("ostf-tools-parameter-reference")
     gate = asyncio.Lock()

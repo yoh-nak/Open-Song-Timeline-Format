@@ -73,6 +73,8 @@ class SqliteEfficientCheckpointStorage:
                            VALUES (?, ?, ?, ?, ?, ?)""",
                         (namespace, operation_id, expected_revision, result.revision, identity.sha256, identity.byte_length),
                     )
+                    if self._receipt(namespace, expected_revision, operation_id, identity) != result:
+                        raise SdkError("SDK.INVALID_STRUCTURE", "Checkpoint receipt does not match the saved revision.")
                 self._connection.commit()
                 return result
             finally:

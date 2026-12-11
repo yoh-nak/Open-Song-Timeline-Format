@@ -1710,7 +1710,7 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 
 **Returns** `OstfpReadOnlyInspection`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [Usage example](../../../../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L20)
+[Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L29) · [Usage example](../../../../../../sdk/cpp/tests/cmake_consumer/smoke.cpp#L48)
 
 ## SuppliedCoreResource
 

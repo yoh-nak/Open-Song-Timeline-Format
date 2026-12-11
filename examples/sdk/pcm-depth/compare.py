@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from ostf_sdk import recompute_implementation_observation_pcm
+from ostf_sdk.audio_analysis import recompute_implementation_observation_pcm
 
 directory = Path(__file__).resolve().parent
 resources = {

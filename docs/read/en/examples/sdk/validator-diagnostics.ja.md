@@ -77,9 +77,92 @@ Interchange Source of the Single Score. `SDK.UNRESOLVED_RESOURCE` When I go out,
 <a id="midiテイクの選択を確認する"></a>
 ## Check the choice of MIDI take.
 
+Apps can run the same check on a standalone Score through the Validation imports. These examples return diagnostics and leave the source file intact. [Edition and scope](../../sdk/API_ARCHITECTURE.ja.md#validation-entry-points)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { validateCandidateCoreTakeGroups } from "ostf-sdk-development/validation";
+
+const score = await readFile("examples/sdk/midi-take-selection.candidate.ostf");
+console.log(validateCandidateCoreTakeGroups(score, 10000, 1000).diagnostics);
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.validation import validate_candidate_core_take_groups
+
+score = Path("examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
+print(validate_candidate_core_take_groups(score, 10000, 1000).diagnostics)
+```
+
 `ostf-validate --auto-core examples/sdk/midi-take-selection.candidate.ostf` So, while keeping the recorded clip, you can check the scoring that you have chosen for an unsound Comp. Copy the sample. `activeCompId` The `"absent"` If you change the Validator, the end code is 1. `unresolved-active-comp` I return it. The JSON Pointer `/takeGroups/0/activeCompId` is . The same score is stored with the same OTP. `--auto` If you are testing, diagnosis. `memberPath` It includes the score pass that is specified in Manifest.[The candidate score.](../../../../../examples/sdk/midi-take-selection.candidate.ostf)
 
 In a fixed version of OSTFP with the same choice,`ostf-convert plan-migration project.ostfp` You can check the transfer. If the reference is terminated, the code will be 1 .`blockers` From each item. `path` and `pointer` What to do.`migrate-draft` It also ends at this stage, so you can keep the input and existing output files.
+
+<a id="edition-package-validation"></a>
+
+<a id="60-ostfpの診断をsdkから取得する"></a>
+## Read 6.0 OSTFP diagnostics from the SDK
+
+The SDK and CLI use the same 6.0 OSTFP checks. When a location is known, the report identifies the member name and JSON Pointer.
+
+| The item | The content |
+| --- | --- |
+| `diagnostics` | Findings such as an unresolved take selection. |
+| `error` | Code and message when validation cannot continue. |
+| `errorMemberPath` / `errorPointer` | Member name and JSON Pointer for the error that stopped validation. The CLI includes either field when its location is known. |
+
+For example, if the Reproducibility entry `resources[32]` belongs to a cycle, the diagnostic returns the member name and `/resources/32/dependencies` . When the number of findings exceeds 32, the same member gets an additional `SDK.RESOURCE_LIMIT` notice. The CLI exits with status 1 when it reports diagnostics.
+
+When a cycle or unresolved dependency prevents opening the package, the CLI follows the published behavior and reports `"error": { "code": "SDK.INVALID_MANIFEST" }` . Details with locations appear in `diagnostics` . Rejected packages have no inventory output.
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { validateEditionOstfp } from "ostf-sdk-development/validation";
+
+const input = await readFile("examples/6.0/a-path-into-the-chorus.ostfp");
+const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
+const report = await validateEditionOstfp(input, limits);
+console.log(report.diagnostics, report.error, report.errorMemberPath, report.errorPointer);
+```
+
+```python
+from pathlib import Path
+from ostf_sdk.validation import OstfpLimits, validate_edition_ostfp
+
+data = Path("examples/6.0/a-path-into-the-chorus.ostfp").read_bytes()
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+report = validate_edition_ostfp(data, limits)
+print(report.diagnostics, report.error, report.error_member_path, report.error_pointer)
+```
+
+<a id="generation-context-validation"></a>
+
+<a id="同梱した生成スナップショットを確認する"></a>
+## Check the bundled generation snapshot
+
+If the selected Generation Context does not exist, validation stops and identifies the bundled generation document and selection field.
+
+```json
+{
+  "stage": "candidate-package",
+  "error": { "code": "SDK.INVALID_MANIFEST" },
+  "errorMemberPath": "generation.json",
+  "errorPointer": "/activeContextId"
+}
+```
+
+After the declarations pass validation, a missing snapshot binding or an unreadable ZIP produces a diagnostic pointing to the reference in the generation document. Check that reference, then check the binding in the Manifest and the ZIP it points to.
+
+```json
+{
+  "memberPath": "generation.json",
+  "pointer": "/contexts/0/projectResourceId",
+  "keyword": "SDK.UNRESOLVED_RESOURCE"
+}
+```
+
+Start with a working sample when investigating an incomplete input. [Example that builds the companion documents](../../../../../examples/sdk/full_companions.py)
 
 <a id="音声compの端数フレームを確認する"></a>
 ## Check the audio comp end frame.

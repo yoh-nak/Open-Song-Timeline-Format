@@ -130,7 +130,12 @@ export class ProjectSyncClient {
 
   /** Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions. */
   notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean {
-    if (!this.#connected || notice.subscriptionId !== this.#subscriptionId) return false;
+    if (!this.#connected) return false;
+    if (!notice || typeof notice !== "object" || Array.isArray(notice) ||
+      typeof notice.subscriptionId !== "string" || !notice.subscriptionId) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a project update notice with a subscription ID.");
+    }
+    if (notice.subscriptionId !== this.#subscriptionId) return false;
     this.#checkRevision(notice.projectRevision);
     if (notice.projectRevision <= this.#minimumRevision) return false;
     this.#minimumRevision = notice.projectRevision;

@@ -721,3 +721,58 @@ function compareCore(source: unknown, expanded: unknown, pointer: string, issues
   }
   issues.push({ pointer, reason: "different-value" });
 }
+
+/** Outcome of a Lite conversion and its existing conversion report. */
+export type ConversionResult =
+  | { readonly status: "complete" | "partial"; readonly candidate: ByteSequence;
+      readonly report: ReturnType<typeof completedReport> }
+  | { readonly status: "rejected"; readonly candidate?: never; readonly report: Readonly<Record<string, unknown>> };
+
+/** Return the Lite candidate or the structural refusal report for a Core score. */
+export async function convertCoreToLiteResult(
+  source: Uint8Array, maxInputBytes: number, maxOutputBytes: number, maxEvents: number,
+  locations: LiteConversionLocations, omitSongFields?: readonly LiteOmittedSongField[],
+): Promise<ConversionResult> {
+  return liteConversionResult(locations, (capturedLocations) => omitSongFields === undefined
+    ? convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, capturedLocations)
+    : projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, capturedLocations));
+}
+
+/** Return a Lite candidate or the structural refusal report for a project archive. */
+export async function convertOstfpToLiteResult(
+  source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number,
+  locations: LiteConversionLocations, omitSongFields?: readonly LiteOmittedSongField[],
+): Promise<ConversionResult> {
+  return liteConversionResult(locations, (capturedLocations) => {
+    if (omitSongFields === undefined) {
+      return convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents, capturedLocations);
+    }
+    if (wrapperProjectId === null) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Specify the dispensable wrapper project ID.");
+    }
+    return projectOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEvents,
+      omitSongFields, capturedLocations);
+  });
+}
+
+async function liteConversionResult(
+  locations: LiteConversionLocations, convert: (locations: LiteConversionLocations) => ReturnType<typeof convertCoreToLite>,
+): Promise<ConversionResult> {
+  locations = snapshotLocations(locations);
+  if (typeof locations?.sourceUri !== "string" || !locations.sourceUri ||
+      typeof locations?.outputUri !== "string" || !locations.outputUri) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.");
+  }
+  try {
+    const converted = await convert(locations);
+    const { report } = converted;
+    if (report === undefined) throw new SdkError("SDK.INVALID_STRUCTURE", "Missing Lite conversion report.");
+    return Object.freeze({
+      status: report.losses.length ? "partial" : "complete",
+      candidate: converted.output, report,
+    });
+  } catch (error) {
+    if (!(error instanceof LiteCollapseError) || error.report === undefined) throw error;
+    return Object.freeze({ status: "rejected", report: error.report });
+  }
+}

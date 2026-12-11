@@ -1,0 +1,26 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/ostf_cpp_zip_targets.cmake")
+set(ostf_cpp_zip_FOUND TRUE)
+set(ostf_cpp_package_FOUND FALSE)
+
+if("package" IN_LIST ostf_cpp_FIND_COMPONENTS)
+    set(_ostf_cpp_package_targets "${CMAKE_CURRENT_LIST_DIR}/ostf_cpp_package_targets.cmake")
+    if(EXISTS "${_ostf_cpp_package_targets}")
+        find_package(ZLIB QUIET)
+        if(NOT WIN32)
+            find_package(OpenSSL 3 QUIET COMPONENTS Crypto)
+        endif()
+        if(TARGET ZLIB::ZLIB AND (WIN32 OR TARGET OpenSSL::Crypto))
+            include("${_ostf_cpp_package_targets}")
+            set(ostf_cpp_package_FOUND TRUE)
+        else()
+            set(ostf_cpp_NOT_FOUND_MESSAGE "The package reader needs ZLIB and, outside Windows, OpenSSL 3 Crypto.")
+        endif()
+    else()
+        set(ostf_cpp_NOT_FOUND_MESSAGE "This installation only contains the ZIP reader.")
+    endif()
+    unset(_ostf_cpp_package_targets)
+endif()
+
+check_required_components(ostf_cpp)

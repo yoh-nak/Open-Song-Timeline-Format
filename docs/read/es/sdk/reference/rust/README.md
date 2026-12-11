@@ -15,6 +15,29 @@ Publicar las declaraciones y los miembros publicados en la previsión. Se puede 
 
 [Mapa de OSTF](../../../../../OVERVIEW.es.md) · [Buscar por área](#by-area) · [A–Z](#公開名一覧--az)
 
+<a id="coreとvalidationから呼び出す"></a>
+## Importar desde Core y Validation
+
+| Ruta de importación | operaciones |
+| --- | --- |
+| `ostf_sdk_development::core` | Conservar los bytes originales, leer Core y OSTFP y calcular tiempos |
+| `ostf_sdk_development::validation` | Verificar las vinculaciones del manifiesto, los miembros ZIP y los recursos facilitados |
+
+Las funciones y los tipos se pueden seguir importando desde la raíz del crate. El ejemplo usa Core para conservar los bytes originales de la partitura y la grabación, y Validation para cotejarlos mediante el ID de recurso. [Argumentos y diagnósticos de la comprobación de recursos](score.md#inspect_supplied_core_resource)
+
+~~~rust
+use ostf_sdk_development::{
+    core::ByteSequence,
+    validation::{inspect_supplied_core_resource, ByteError, SuppliedCoreResource},
+};
+
+fn check_take(score: &[u8], wav: &[u8], max_bytes: u64) -> Result<SuppliedCoreResource, ByteError> {
+    let score = ByteSequence::capture(score, max_bytes)?;
+    let recording = ByteSequence::capture(wav, max_bytes)?;
+    inspect_supplied_core_resource(&score, "daybreak.preview", &recording)
+}
+~~~
+
 <a id="原本の範囲をコピーする--copy-a-bounded-range"></a>
 ## Copiar una gama limitada
 

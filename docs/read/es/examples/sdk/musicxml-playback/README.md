@@ -41,14 +41,87 @@ Ejecuta la comprobación tras instalar el SDK de Python del repositorio.
 python examples/sdk/musicxml-playback/check.py
 ```
 
-El verificador lee este XML y lo compara con los resultados esperados. Comprueba también duraciones activas de notas representativas en un pequeño plan Core basado en los Visit esperados. Se limita a esta partitura. La importación, exportación y renderización generales quedan pendientes. [Referencia de W3C MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+La comprobación lee el XML del ejemplo y lo compara con los resultados esperados. También compara las posiciones de notas representativas de un plan de Core construido a partir del orden de reproducción extraído. La importación, la exportación y la renderización generales quedan pendientes. [Referencia W3C de MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+
+<a id="repeat-order-reader"></a>
+
+<a id="inspect-the-playback-order-of-written-measures"></a>
+## Consultar el orden de reproducción de los compases escritos
+
+Ejecute el lector en una partitura MusicXML 4.0. El ejemplo incluye una introducción, un compás común, dos voltas de dos compases y un compás final.
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml
+```
+
+El resultado conserva las etiquetas escritas y devuelve el orden 0, 1, 2, 3, 1, 4, 5, 6. Solo se vuelve a tocar el compás común. El lector admite partituras lineales, una repetición con apertura y cierre explícitos, y dos voltas sucesivas. Sin voltas, la repetición se toca dos veces de forma predeterminada, o de 1 a 16 veces si el signo de retorno lo especifica. La salida se limita a 4096 visitas de compás. Las partes deben coincidir en etiquetas e instrucciones de navegación.
+
+El lector rechaza las repeticiones anidadas o implícitas, los saltos, las partes en conflicto y las voltas fuera del patrón compatible. Determina cada pasada por el número de volta. El ejemplo publicado two-endings.musicxml tiene un atributo times en el signo de retorno de la primera volta. La comprobación lo elimina en una copia en memoria antes de calcular el orden y lo usa para probar la API de reproducción de visitas de Core. [Repeticiones de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [Voltas de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-core-visits"></a>
+
+<a id="derive-core-visit-source-ranges"></a>
+### Calcular los rangos de origen de las visitas de Core
+
+```sh
+python examples/sdk/musicxml-playback/read_repeat_order.py examples/sdk/musicxml-playback/repeat-order.musicxml --ppq 480
+```
+
+Con un PPQ de 480, la segunda visita al compás 1 apunta al mismo rango de origen, que comienza en el tick 480 y dura 480 ticks. En el ejemplo comienza en el tick 1920 de reproducción. El resultado añade el rango de origen de cada compás, ambas duraciones totales y un plan de interpretación orderedFinite candidato de Core. Úselo con una partitura de Core que tenga la misma línea de tiempo de origen.
+
+El lector usa los valores divisions y duration de MusicXML para realizar cálculos exactos. Las notas, los silencios y forward avanzan el cursor. Backup lo retrocede, y la posición más lejana determina la duración del compás. Las notas adicionales de un acorde y las notas de adorno no añaden duración escrita. Las divisiones pueden cambiar entre compases. Todas las partes deben coincidir en los rangos de compás. Cada rango debe poder expresarse en ticks enteros con el PPQ seleccionado. Las líneas de compás independientes, los cambios de divisiones dentro de un compás y las duraciones fuera de la cuadrícula producen diagnósticos. [Duración de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/duration/) · [Divisiones de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/divisions/)
+
+<a id="repeat-order-core-stage"></a>
+
+<a id="preview-and-stage-a-repeat-in-an-existing-core-score"></a>
+### Previsualizar y preparar una repetición en una partitura de Core existente
+
+Siga el orden escrito en MusicXML para asociar cada compás con su ID estable de Notation y el ID de sección de la línea de tiempo de Core. La vista previa compara las tres duraciones y comprueba el inicio de cada sección en ticks de Core. El tramo comienza después de una introducción de 480 ticks. Cada visita usa el rango absoluto de origen en Core.
+
+```sh
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-preview.json
+python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml examples/sdk/musicxml-playback/repeat-target.ostf examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-preview.json > repeat-candidate.ostf
+```
+
+Revise los rangos, las visitas y la acción antes de preparar el resultado. La herramienta verifica los tres resúmenes de entrada y recalcula la vista previa. Añade el plan de interpretación aprobado o reutiliza el plan idéntico, vuelve a abrir el resultado y verifica que el SDK pueda leer el recorrido. Escribe el resultado en la salida estándar. Use otra ruta para conservar la partitura de entrada. [Correspondencia de compases](../../../../../../examples/sdk/musicxml-playback/repeat-measure-map.json) · [Partitura de Core de destino](../../../../../../examples/sdk/musicxml-playback/repeat-target.ostf)
+
+Los comandos llaman a la API Conversion de Python instalada para Core independiente. Una aplicación puede usar la vista previa y el ConversionResult sin ejecutar el comando de referencia. [Contrato de la API de Python](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+Un signo de repetición con alas o un texto personalizado de primera casilla genera un diagnóstico que indica la parte, el compás y la posición en la barra de compás. El Performance Plan conserva el orden de reproducción. Por defecto, las API de preparación de Core y OSTFP rechazan la conversión si hay estos diagnósticos. Revísalos e indica `allow_omissions=True` para recibir un candidato parcial con los mismos diagnósticos en el informe de pérdidas. [Repeticiones de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [Voltas de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
+
+<a id="repeat-order-ostfp-stage"></a>
+
+<a id="stage-a-repeat-in-an-ostfp-project"></a>
+### Preparar una repetición en un proyecto OSTFP
+
+[Contrato de la API de Python](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
+Use la misma correspondencia de compases con la partitura de Core incluida en OSTFP. La vista previa enumera los miembros modificados y el resumen del archivo. En proyectos con Production dedicado a enrutamiento, el resultado actualiza el resumen de Score en Manifest y Production y conserva los bytes del audio vinculado. Los demás tipos de documento adjunto y Production con datos dependientes del tiempo requieren una revisión separada.
+
+```sh
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
+python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml --accept-preview repeat-package-preview.json > repeat-candidate.ostfp
+```
+
+Si el XML o el mapa de compases cambia después de la vista previa, la preparación indica qué entrada cambió y no devuelve un candidato. La verificación de distribución crea candidatos Core y OSTFP con el wheel de Python. El SDK de JavaScript instalado vuelve a abrir ambos y comprueba el orden de las notas al repetir, los bytes del WAV y los hashes actualizados.
+
+Al preparar el resultado, se comprueba el hash del archivo original antes de abrir el proyecto. Si el archivo ha cambiado o la vista previa contiene valores que no se pueden representar en JSON, se devuelve un diagnóstico sin generar un candidato. Si el plan aprobado ya existe, se devuelven los bytes originales del archivo.
+
+Para un proyecto con grabaciones PCM WAVE en reproducción nativa, añada `--review-recordings` en ambos comandos. La vista previa muestra la ventana de fotogramas de origen, las posiciones ideales y cuándo una visita llega al final de la ventana. Al preparar el candidato se recalcula la revisión y se exige la vista previa aceptada exacta. La reproducción ajustada, los fundidos, la política de afinación, Comp y la automatización quedan fuera de esta revisión.
+
+En el ejemplo de grabación, dos visitas usan el mismo segmento de origen y los mismos fotogramas WAV. Las posiciones de interpretación indican cuándo suena cada pasada.
+
+| Visit | Ticks de origen | Ticks de interpretación | Fotogramas WAV ideales |
+| --- | --- | --- | --- |
+| Primera pasada | 960–1440 | 480–960 | 4000–8000 |
+| Pasada repetida | 960–1440 | 1920–2400 | 4000–8000 |
 
 <a id="initial-tempo-reader"></a>
 
 <a id="inspect-the-initial-tempo-before-importing"></a>
 ## Inspeccionar el tempo inicial antes de importar
 
-El lector de referencia de Python extrae el tempo del Source Tick 0 e indica qué instrucción MusicXML dio el resultado. Usa Python 3.11 o posterior.
+El lector Python de referencia extrae el tempo en el tick de origen 0 e indica qué instrucción MusicXML produjo el resultado. Requiere Python 3.11 o posterior y el SDK de OSTF para Python instalado.
 
 ```sh
 python examples/sdk/musicxml-playback/read_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml
@@ -95,6 +168,12 @@ El informe lleva la ubicación MusicXML y la razón para elegir 108.125 BPM. El 
 <a id="preview-an-import-into-an-existing-score"></a>
 ## Previsualizar la importación en una partitura existente
 
+La vista previa muestra `direction-element-not-imported` para otros elementos `direction-type` de la indicación de tempo inicial seleccionada, como `words` o `dynamics` Cada diagnóstico indica la parte, el compás y las posiciones de los hijos en el XML, numeradas desde uno. Estos elementos se conservan en el MusicXML original. Al preparar el candidato se exige el mismo SHA-256 de origen para que la aplicación pueda mostrar los diagnósticos sobre la entrada exacta. La lista abarca la indicación seleccionada.
+
+La vista previa informa `sound-content-not-imported` cuando un elemento `sound` del pasaje seleccionado incluye otras instrucciones, como dinámica de reproducción o una orden de pedal de resonancia. La ubicación apunta al propio elemento `sound` y especifica `typeChild: 0`. La preparación estricta rechaza producir un candidato. Si se permiten omisiones, devuelve un candidato parcial de tempo con el mismo diagnóstico.
+
+La vista previa informa `metronome-content-not-imported` en la indicación seleccionada si incluye detalles como paréntesis o una fuente específica en `per-minute`con formato propio. El modo estricto rechaza la conversión. Con omisiones autorizadas, devuelve una conversión parcial con el tempo numérico y la indicación básica. Los valores predeterminados explícitos `parentheses="no"` y `print-object="yes"` conservan la indicación básica sin pérdidas por sí mismos. [Atributos del metrónomo en MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Atributos de per-minute en MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/per-minute/)
+
 Ejecuta la vista previa de Python con MusicXML de origen y Core 6.0.0 de destino. Si el origen tiene un tempo impreso, pasa el ID del compás inicial correspondiente en Notation. Para insertar una marca, indica un ID de Notation libre.
 
 ```sh
@@ -138,6 +217,17 @@ python examples/sdk/musicxml-playback/test_tempo_stage.py
 La preparación verifica ambas secuencias originales, repite la detección de conflictos e inserta solo lo que falta. Escribe el BPM y el tempo impreso como tokens JSON decimales exactos. Conserva eventos, notación y demás bytes JSON. Si reutiliza ambos valores, devuelve exactamente los bytes originales de Core.
 
 El comando reabre el candidato con el SDK de Python antes de emitirlo. Si cambió el origen o la base, devuelve `source-changed` o `base-changed`, termina con código 2 y deja vacía la salida estándar. El candidato es una partitura Core independiente.
+
+La función Python de referencia `stage_initial_tempo_result` vincula el candidato a un informe `ConversionResult`  . El modo estricto rechaza el candidato que contiene omisiones. Usa `allow_omissions=True` para obtener un candidato parcial con las mismas ubicaciones de pérdida. La conversión completa se refiere al tempo inicial. El informe registra el SHA-256 y la longitud en bytes del XML de entrada, el Core de base y el Core de salida si existe. Los cambios en las entradas y los conflictos de tempo siguen produciendo errores. El ejemplo usa la implementación interna del paquete Python instalado.
+
+La prueba de distribución usa el paquete Python instalado para generar cinco resultados de tempo inicial. JavaScript lee los mismos bytes XML y prepara las mismas entradas con la API Conversion. Se comparan las vistas previas, las posiciones de las omisiones, los informes y los bytes exactos de los candidatos. Un caso parte de un score Core válido a 108.125 BPM, reutiliza ese tempo de reproducción y añade una marca de negra con puntillo a 90. Si se proporciona el paquete de esquemas, se validan esa entrada y todos los candidatos Core obtenidos. También se comprueban decimales que perderían precisión al convertirse en números de coma flotante. Un proyecto NodeNext verifica las declaraciones de Conversion instaladas. [API de tempo inicial](../../../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+El lector TypeScript usa saxes 6.0.0 y su dependencia xmlchars 2.2.0. El archivo de bloqueo registra ambas versiones y el SDK de npm incluye sus licencias. La prueba de distribución sin red empaqueta las dependencias instaladas desde el archivo de bloqueo. [Avisos de dependencias](../../../../../../sdk/typescript/THIRD-PARTY-NOTICES)
+
+```sh
+python examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py > outcomes.json
+node examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs sdk/typescript/dist/index.js outcomes.json
+```
 
 <a id="tempo-import-save"></a>
 
@@ -537,6 +627,8 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sa
 Usa el proyecto inicial de 48 kHz y exporta 115 200 fotogramas PCM16 mono por canal. En `capture.json` usa `OSTF-Native-Tempo-DAW-Capture-2`, como indica `request.json`. La duración sigue siendo 2,4 s. Los dos WAV de origen están a 48 kHz y permiten cotejo directo. La sobregrabación guardada suena en `[43200,59200)`.
 
 Para un DAW a 48 kHz abre el OSTFP correspondiente y exporta 115 200 fotogramas. Ajusta el perfil de `capture.json` a `request.json`. Se siguen verificando los primeros 2,4 s.
+
+En una prueba entre dos implementaciones, el host de referencia del SDK basado en SQLite generó los cinco archivos, y el motor de clips sin conexión de otro DAW produjo las diez pistas aisladas. Cada pista obtuvo un error PCM de cero. Queda pendiente verificar una captura generada por los comandos de edición y exportación propios del DAW.
 
 La autocomprobación usa OSTFP preparados por el SDK para Guardar y Rehacer. Se admite otra compresión si conserva el contenido y orden: `mimetype` primero y sin comprimir, `manifest.json` segundo. El resultado separa SHA-256 del ZIP, WAV de origen por canal y WAV renderizado. Se rechaza el audio sustituido aunque sus hashes sean válidos.
 

@@ -10,6 +10,7 @@ from ._generation_exchange import _inspect_pcm_wave, _signed_wave_pcm_samples
 from ._json import _equal_json, _resolve_pointer, parse_json
 from ._package import OstfpInspection, _inspect_resource_dependencies
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
+from ._musicxml import CORE_LIMIT as _MUSICXML_CORE_LIMIT, MAX_BYTES as _MUSICXML_SOURCE_LIMIT
 
 _ACTIONS = "read preserve write edit render generate convert exchange".split()
 _MODULES = "basic midi notation vocal audio production generative expression portable-dsp reproducibility lite efficient-exchange".split()
@@ -26,6 +27,15 @@ def describe_capabilities() -> bytes:
     measured = [
         claim("core-media-migration", "basic", "convert", "OSTF", ["5.4.0"],
           "org.ostf.sdk.core-media-migration.v1", "Standalone 5.4.0 to 6.0.0 with complete host-supplied resources. Preserves saved URIs. No filesystem operations."),
+        {
+            **claim("musicxml-opening-tempo", "notation", "convert", "MusicXML", ["4.0"],
+                    "org.ostf.sdk.musicxml-opening-tempo.v1",
+                    f"Opening tempo only. Uncompressed UTF-8 score-partwise MusicXML up to {_MUSICXML_SOURCE_LIMIT} bytes. "
+                    "Requires an existing standalone Core 6.0.0 base and a mapped opening measure for a printed mark. "
+                    "Returns an unapplied Core candidate."),
+            "families": [{"family": "MusicXML", "versions": ["4.0"]}, {"family": "OSTF", "versions": ["6.0.0"]}],
+            "limits": {"maxProjectBytes": _MUSICXML_CORE_LIMIT},
+        },
         claim("core-supplied-resource", "basic", "read", "OSTF", ["5.4.0", "6.0.0"],
           "org.ostf.sdk.core-supplied-resource.v1", "Check complete host-supplied bytes for one declared Core resource. No URI fetching or media decoding."),
         claim("core-note-window", "midi", "read", "OSTF", ["6.0.0"],
@@ -703,11 +713,14 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
 
     resources = registry("resources")
     resource_graph = {}
+    resource_positions = {}
     for i, (key, row) in enumerate(resources.items()):
         dependencies, _ = _inspect_dependency_list(row.get("dependencies", []), resources,
                                                    f"/report/resources/{i}/dependencies", check)
         resource_graph[key] = {"dependencies": list(dependencies)}
-    check(_inspect_resource_dependencies, resource_graph, "SDK.INVALID_STRUCTURE", "resource", report_finding)
+        resource_positions[key] = i
+    check(_inspect_resource_dependencies, resource_graph, "SDK.INVALID_STRUCTURE", "resource", report_finding,
+          lambda key: f"/resources/{resource_positions[key]}/dependencies")
     environments = registry("environments")
     for i, environment in enumerate(environments.values()):
         check(_environment_artifact_ids, environment, resources, f"/report/environments/{i}")

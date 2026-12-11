@@ -8,12 +8,14 @@ from io import BytesIO
 import json
 from math import isclose
 from pathlib import Path
+from re import fullmatch
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from wave import Error as WaveError, open as open_wave
 
 from ostf_sdk import OstfpLimits, SdkError, inspect_draft_ostfp_track_freezes, open_project
+from ostf_sdk._json import _equal_json, _parse_exact_json
 from ostf_sdk._package import _open_draft_track_freeze_archive
 
 LIMIT = 2_000_000
@@ -29,6 +31,7 @@ RATE = 12000
 CAPTURE_INTERVALS = {"midi": (61440, 360000), "audio": (3840, 22500)}
 TOLERANCE = 2  # PCM16 units, allowing independent quantization at each capture point.
 COMPETING_GAIN = 0.25
+EVIDENCE_KIND = "OSTF-Track-Freeze-Capture-Check"
 
 
 def require(condition, message):
@@ -41,6 +44,11 @@ def read(path):
         data = stream.read(LIMIT + 1)
     require(len(data) <= LIMIT, f"{path.name}: capture exceeds {LIMIT} bytes")
     return data
+
+
+def file_sha256(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
 
 
 def pcm16(data, name, frames=None):
@@ -61,7 +69,7 @@ def compare(actual, expected, name):
 
 
 def production_view(project, path, added_asset=None):
-    production = json.loads(project.read_member(path).copy_bytes())
+    production = _parse_exact_json(project.read_member(path).copy_bytes())
     production.pop("trackFreezes", None)
     production.setdefault("assets", [])
     if added_asset is not None:
@@ -70,7 +78,7 @@ def production_view(project, path, added_asset=None):
 
 
 def manifest_view(project, path, render_id):
-    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    manifest = _parse_exact_json(project.read_member("manifest.json").copy_bytes())
     document = next(row for row in manifest["documents"] if row["path"] == path)
     document.pop("sha256")
     if render_id is not None:
@@ -92,7 +100,7 @@ def check_members(before, after, path, stage, added_asset=None):
     original, _ = manifest_view(before, path, None)
     current, added = manifest_view(after, path, added_asset)
     members = set(before.member_paths)
-    require(current == original and not (added & members)
+    require(_equal_json(current, original) and not (added & members)
             and set(after.member_paths) == members | added, f"{stage}: unexpected Manifest or ZIP members")
     for member in members - {"manifest.json", path}:
         require(after.read_member(member) == before.read_member(member), f"{stage}: original member changed: {member}")
@@ -100,7 +108,7 @@ def check_members(before, after, path, stage, added_asset=None):
 
 def expected_recording(project, path, production, channel_id, frames):
     """Resolve a single native region and map its source offset to the capture clock."""
-    score = json.loads(project.score.original.copy_bytes())
+    score = _parse_exact_json(project.score.original.copy_bytes())
     require(score["ppq"] == 960 and score["timeline"]["tempoChanges"] == [{"at": 0, "bpm": 128}],
             "live: audio capture requires a fixed 128 BPM at 960 PPQ")
     regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
@@ -115,7 +123,8 @@ def expected_recording(project, path, production, channel_id, frames):
             and start + length <= frames, "live: region must map one-to-one to whole frames inside the capture")
     asset = project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
     values = pcm16(asset.copy_bytes(), "original region source")
-    begin = region["sourceStartFrame"]
+    begin = int(region["sourceStartFrame"])
+    start, length = int(start), int(length)
     require(begin + length <= len(values), "live: region exceeds the original WAV")
     return array("h", [0]) * start + values[begin:begin + length] + array("h", [0]) * (frames - start - length)
 
@@ -186,15 +195,18 @@ def capture_request(channel_id, track_kind, device_edit, rerender=False, all_tra
     return request
 
 
+def encode_request(request):
+    return json.dumps(request, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+
+
 def run_adapter(adapter, arguments, directory, request, timeout):
     adapter = adapter.resolve(strict=True)
-    with adapter.open("rb") as stream:
-        identity = file_digest(stream, "sha256").hexdigest()
+    identity = file_sha256(adapter)
     if directory.exists():
         require(directory.is_dir() and not any(directory.iterdir()), "Adapter capture directory must be empty.")
     else:
         directory.mkdir()
-    encoded = json.dumps(request, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+    encoded = encode_request(request)
     command = [sys.executable, str(adapter)] if adapter.suffix.lower() == ".py" else [str(adapter)]
     with TemporaryDirectory(prefix="ostf-freeze-request-") as scratch:
         request_path = Path(scratch) / "case.json"
@@ -293,7 +305,7 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None, r
             edited_mixer = deepcopy(expected_mixer)
             edited_mixer["automation"][lane_index]["points"][0]["value"] = True
         live_edit = stage in ("compound-edit", "compound-redo")
-        require(current == (edited_mixer if live_edit else expected_mixer), f"{stage}: unexpected Production change")
+        require(_equal_json(current, edited_mixer if live_edit else expected_mixer), f"{stage}: unexpected Production change")
         if live_edit:
             require(any(device.device_id == device_edit and device.enabled and not device.bypass
                         for device in project.inspect_playback_at(0).device_states),
@@ -354,7 +366,7 @@ def verify_rerender(capture, stem, hashes, mixed, source):
     channel = next(row for row in after["channels"] if row["id"] == channel_id)
     require(isclose(10 ** (channel["gainDb"] / 20), COMPETING_GAIN), "rerender-winner: expected quarter fader gain")
     next(row for row in expected["channels"] if row["id"] == channel_id)["gainDb"] = channel["gainDb"]
-    require(after == expected, "rerender-winner: expected only the fader to change")
+    require(_equal_json(after, expected), "rerender-winner: expected only the fader to change")
 
     replacement_bytes = capture("rerender-saved.ostfp")
     replaced = _open_draft_track_freeze_archive(replacement_bytes, LIMITS)
@@ -369,7 +381,7 @@ def verify_rerender(capture, stem, hashes, mixed, source):
             "rerender-saved: invalid replacement record or input digest")
     new_id = declaration.render_asset_id
     check_members(winner, replaced, path, "rerender-saved", new_id)
-    require(production_view(replaced, path, new_id) == expected, "rerender-saved: unexpected Production change")
+    require(_equal_json(production_view(replaced, path, new_id), expected), "rerender-saved: unexpected Production change")
     original_wav = winner.resolve_resource(path, "productionAsset", old_id)
     require(replaced.resolve_resource(path, "productionAsset", old_id) == original_wav,
             "rerender-saved: previous render binding or bytes changed")
@@ -419,7 +431,7 @@ def verify_all_track_unfreeze(capture, stem, hashes, mixed, audio_source, midi_i
             "batch-frozen: invalid MIDI freeze or input ZIP digest")
     midi_wav_id = declaration.render_asset_id
     check_members(mixed, both, path, "batch-frozen", midi_wav_id)
-    require(production_view(both, path, midi_wav_id) == production_view(mixed, path),
+    require(_equal_json(production_view(both, path, midi_wav_id), production_view(mixed, path)),
             "batch-frozen: expected only a new MIDI freeze")
     expected = production_view(both, path)
     midi_channels = [row for row in expected["channels"] if row["id"] == midi_id]
@@ -435,13 +447,13 @@ def verify_all_track_unfreeze(capture, stem, hashes, mixed, audio_source, midi_i
     winner_gain = next(row["gainDb"] for row in after["channels"] if row["id"] == audio_id)
     require(isclose(10 ** (winner_gain / 20), COMPETING_GAIN), "batch-winner: expected quarter audio fader gain")
     next(row for row in expected["channels"] if row["id"] == audio_id)["gainDb"] = winner_gain
-    require(after == expected, "batch-winner: expected only the audio fader to change")
+    require(_equal_json(after, expected), "batch-winner: expected only the audio fader to change")
 
     live_bytes = capture("batch-live.ostfp")
     require(not inspect_draft_ostfp_track_freezes(live_bytes, LIMITS).records, "batch-live: expected both tracks live")
     live = open_project(live_bytes, LIMITS)
     check_members(winner, live, path, "batch-live")
-    require(production_view(live, path) == expected, "batch-live: unexpected Production change")
+    require(_equal_json(production_view(live, path), expected), "batch-live: unexpected Production change")
     audio_wav = winner.resolve_resource(path, "productionAsset", audio_wav_id)
     midi_wav = winner.resolve_resource(path, "productionAsset", midi_wav_id)
     require(live.resolve_resource(path, "productionAsset", audio_wav_id) == audio_wav
@@ -481,6 +493,32 @@ def verify_all_track_unfreeze(capture, stem, hashes, mixed, audio_source, midi_i
                 f"all-track trace: wrong reviewed ZIP digest at {stage}")
 
 
+def verify_evidence(report, request, hashes, *, source_commit=None, host_fingerprints=None):
+    require(isinstance(report, dict) and report.get("kind") == EVIDENCE_KIND,
+            "Unsupported track-freeze capture report.")
+    if source_commit is not None:
+        require(report.get("sourceCommit") == source_commit, "Recorded source commit differs from the expected commit.")
+        require(report.get("checkerSha256") == file_sha256(Path(__file__)), "Recorded checker differs from this checkout.")
+    for field, observed in (host_fingerprints or {}).items():
+        require(report.get(field) == observed, f"The supplied file differs from recorded {field}.")
+    version = report.get("captureVersion")
+    midi_id = request.get("allTrackUnfreeze", {}).get("midiChannelId")
+    require(type(version) is int and version == request["captureVersion"]
+            and report.get("channelId") == request["channelId"] and report.get("trackKind") == request["trackKind"]
+            and report.get("deviceId") == request.get("deviceId") and report.get("midiChannelId") == midi_id,
+            "The report's capture profile differs from the selected profile.")
+    if any(field in report for field in ("adapterSha256", "captureRequest", "captureRequestSha256")):
+        encoded = encode_request(request)
+        require(json.dumps(report.get("captureRequest"), sort_keys=True) == json.dumps(request, sort_keys=True)
+                and report.get("captureRequestSha256") == sha256(encoded).hexdigest(),
+                "The recorded adapter request differs from the capture profile.")
+    expected = report.get("captureSha256")
+    require(isinstance(expected, dict) and expected.keys() == hashes.keys(),
+            "The capture file set differs from the report.")
+    for name, digest in hashes.items():
+        require(expected[name] == digest, f"{name}: SHA-256 differs from the report.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -493,10 +531,22 @@ def main():
     parser.add_argument("--host-adapter", type=Path, help="run a DAW adapter before verification")
     parser.add_argument("--adapter-arg", action="append", default=[], help="argument passed before the case and output paths")
     parser.add_argument("--adapter-timeout", type=int, default=900, metavar="SECONDS")
-    parser.add_argument("--host-build", required=True)
-    parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--host-build")
+    parser.add_argument("--host-evidence", nargs=2, type=Path, metavar=("HOST_EXECUTABLE", "TRANSACTION_LOG"),
+                        help="Record or verify exact DAW executable and transaction log fingerprints")
+    parser.add_argument("--source-commit", help="Record a Git SHA or require that SHA and the same checker on replay")
+    evidence = parser.add_mutually_exclusive_group(required=True)
+    evidence.add_argument("--evidence", type=Path, help="Write a new capture report")
+    evidence.add_argument("--verify-evidence", type=Path, help="Replay and compare captures with a retained report")
     args = parser.parse_args()
-    if args.evidence.exists():
+    if args.source_commit is not None and not fullmatch(r"[0-9a-f]{40}", args.source_commit):
+        parser.error("--source-commit requires a 40-digit lowercase Git SHA.")
+    if args.verify_evidence is not None:
+        if args.host_adapter is not None or args.host_build is not None:
+            parser.error("Offline verification does not start an adapter or record a host build.")
+    elif not args.host_build or not args.host_build.strip():
+        parser.error("Writing evidence requires --host-build.")
+    elif args.evidence.exists():
         parser.error("The evidence file must not already exist.")
     if args.adapter_arg and args.host_adapter is None:
         parser.error("--adapter-arg requires --host-adapter.")
@@ -505,20 +555,33 @@ def main():
     if args.all_track_unfreeze is not None and (args.track_kind != "audio" or args.all_track_unfreeze == args.channel):
         parser.error("--all-track-unfreeze requires --track-kind audio and a separate MIDI channel ID.")
     try:
+        host_executable, host_log = args.host_evidence or (None, None)
+        host_fingerprints = {} if host_executable is None else {"hostExecutableSha256": file_sha256(host_executable)}
         request = capture_request(args.channel, args.track_kind, args.device_edit, args.rerender, args.all_track_unfreeze)
         adapter_evidence = run_adapter(args.host_adapter, args.adapter_arg, args.directory, request,
                                        args.adapter_timeout) if args.host_adapter is not None else {}
+        if args.host_adapter is not None and host_executable is not None:
+            require(host_fingerprints["hostExecutableSha256"] == file_sha256(host_executable),
+                    "The DAW executable changed during capture.")
+        if host_log is not None:
+            host_fingerprints["hostTransactionLogSha256"] = file_sha256(host_log)
         hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit, args.rerender,
                                 all_track_midi=args.all_track_unfreeze)
-        with args.evidence.open("x", encoding="utf-8") as output:
-            json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": request["captureVersion"],
-                       "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,
-                       **({"deviceId": args.device_edit} if args.device_edit is not None else {}),
-                       **({"midiChannelId": args.all_track_unfreeze} if args.all_track_unfreeze is not None else {}),
-                       **adapter_evidence,
-                       "checkerSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
-                       "captureSha256": hashes}, output, ensure_ascii=False, indent=2)
-            output.write("\n")
+        if args.verify_evidence is not None:
+            verify_evidence(json.loads(read(args.verify_evidence)), request, hashes,
+                            source_commit=args.source_commit, host_fingerprints=host_fingerprints)
+        else:
+            with args.evidence.open("x", encoding="utf-8") as output:
+                json.dump({"kind": EVIDENCE_KIND, "captureVersion": request["captureVersion"],
+                           "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,
+                           **({"deviceId": args.device_edit} if args.device_edit is not None else {}),
+                           **({"midiChannelId": args.all_track_unfreeze} if args.all_track_unfreeze is not None else {}),
+                           **adapter_evidence,
+                           **host_fingerprints,
+                           **({"sourceCommit": args.source_commit} if args.source_commit is not None else {}),
+                           "checkerSha256": file_sha256(Path(__file__)),
+                           "captureSha256": hashes}, output, ensure_ascii=False, indent=2)
+                output.write("\n")
     except subprocess.CalledProcessError as error:
         parser.exit(1, f"DAW adapter returned exit status {error.returncode}.\n")
     except subprocess.TimeoutExpired:
@@ -527,7 +590,8 @@ def main():
         parser.exit(1, f"{error}\n")
     count = len(request["stages"])
     extra_stems = len(BATCH_STAGES) if args.all_track_unfreeze is not None else 0
-    print(f"{count} archive checkpoints and {count * len(STEMS) + extra_stems} audio captures checked")
+    result = "verified against the report" if args.verify_evidence is not None else "checked"
+    print(f"{count} archive checkpoints and {count * len(STEMS) + extra_stems} audio captures {result}")
 
 
 if __name__ == "__main__":

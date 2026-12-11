@@ -22,6 +22,10 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 
 [图解 API 参考](../../../../sdk/reference/README.zh.md)
 
+[功能 API 分组与 SDK 1.0 迁移](API_ARCHITECTURE.ja.md)
+
+[SDK 0.13.0 发布说明](../docs/releases/SDK-0.13.0.md)
+
 <a id="目的別の図解"></a>
 ## 按任务查阅图解指南
 
@@ -48,7 +52,7 @@ TypeScript 面向 Node.js，Python 使用标准库。[契约覆盖表](../docs/S
 
 | 目标 | 初步选择 | 原因和状态 |
 |---|---|---|
-| JavaScript 运行时间 | Node.js 22 以上 | 使用 Web Crypto。隔离分配CI的固定版本为22.13.1。当使用 SQLite 时 `node:sqlite` 需要的。 |
+| JavaScript 运行时间 | Node.js 22 以上 | 使用 Web Crypto。在 Node.js 22 系列中，SQLite 入口需要 22.13 或更高版本，并启用 node:sqlite。 |
 | TypeScript | **5.9.3** 坚持发展依赖。 | 选择 Microsoft 发布的实用版本。没有最新版本。 |
 | Python | **3.11 以上** | 运行代码使用标准图书馆。隔离分配CI的固定版本是3.13.9。 |
 | Python 构建后端 | **设置工具 77.0.3** | 在隔离建筑时,将Meta数据的声明和使用版本相匹配。 |
@@ -165,6 +169,14 @@ PCM 审查中的一部分 `ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json 
 ```text
 node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTORY AJV_2020_MODULE_PATH]]
 ```
+
+若只需重新检查 API 功能组，请指定已安装的 npm 使用方目录和 Python 安装目录。
+
+```text
+node tools/check_installed_sdk_api_groups.mjs TSC PYTHON NPM_CONSUMER PYTHON_SITE
+```
+
+Windows 分发流程使用 Node.js 22.0.0 和 Python 3.11.9 运行同一套安装，并逐字节比较 MusicXML 起始速度与反复导入的测试记录和分发验证记录。
 
 `TSC_JS` 是固定编辑器。 `typescript/bin/tsc`、`PYTHON` 已准备的环境的Python运行文件。通常使用Python环境的pip,并在内置环境中提供。 `pip.pyz` 可以将其列入第三条。
 

@@ -15,6 +15,28 @@
 
 [OSTFの全体図](../../../../../OVERVIEW.ja.md) · [仕様分野から探す](#by-area) · [A–Z](#公開名一覧--az)
 
+## CoreとValidationから呼び出す
+
+| インポート先 | 操作 |
+| --- | --- |
+| `ostf_sdk_development::core` | 原本バイトの保持、CoreとOSTFPの読取、時間計算 |
+| `ostf_sdk_development::validation` | Manifestの束縛とZIPメンバーの照合、指定された素材の照合 |
+
+各関数・型はクレートルートからも引き続きインポートできる。次の例では、スコアと録音の原本をCoreで保持し、Validationで指定した資源IDと照合する。 [素材照合の引数と診断](score.md#inspect_supplied_core_resource)
+
+~~~rust
+use ostf_sdk_development::{
+    core::ByteSequence,
+    validation::{inspect_supplied_core_resource, ByteError, SuppliedCoreResource},
+};
+
+fn check_take(score: &[u8], wav: &[u8], max_bytes: u64) -> Result<SuppliedCoreResource, ByteError> {
+    let score = ByteSequence::capture(score, max_bytes)?;
+    let recording = ByteSequence::capture(wav, max_bytes)?;
+    inspect_supplied_core_resource(&score, "daybreak.preview", &recording)
+}
+~~~
+
 <a id="原本の範囲をコピーする--copy-a-bounded-range"></a>
 ## 原本の範囲をコピーする
 

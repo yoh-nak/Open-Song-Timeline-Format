@@ -2,6 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { appendValidatedArrayMembers, parseJson } from "./json.js";
+import { copyDraftToolProposal, draftToolProposalByteLimit } from "./tool-negotiation.js";
 
 export interface DraftScaleAddition {
   readonly id: string;
@@ -63,8 +64,10 @@ export async function writeDraftCoreScaleAdditions(
   startTick: number, endTick: number, proposal: Uint8Array,
 ) {
   const original = ByteSequence.capture(source, maxByteLength);
+  const { sha256, byteLength } = expectedIdentity;
+  const request = copyDraftToolProposal(proposal);
   const identity = await original.identify();
-  if (identity.sha256 !== expectedIdentity.sha256 || identity.byteLength !== expectedIdentity.byteLength) {
+  if (identity.sha256 !== sha256 || identity.byteLength !== byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Scale selection.");
   }
   const bytes = original.copyBytes();
@@ -78,7 +81,7 @@ export async function writeDraftCoreScaleAdditions(
   if (!Array.isArray(existing) || existing.some(row => !row || typeof row.id !== "string")) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.");
   }
-  const additions = checkScalePlacements(parseDraftScaleAdditions(proposal, startTick, endTick), existing);
+  const additions = checkScalePlacements(parseDraftScaleAdditions(request, startTick, endTick), existing);
   const output = appendValidatedArrayMembers(bytes, ["harmony", "scales"], additions, maxByteLength);
   return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), version) });
 }
@@ -134,7 +137,7 @@ export function parseDraftScaleAdditions(source: Uint8Array, startTick: number, 
   if (!Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) || startTick < 0 || endTick <= startTick) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonempty score tick range.");
   }
-  if (source.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "Scale proposal exceeds 65536 bytes.");
+  if (source.byteLength > draftToolProposalByteLimit) throw new SdkError("SDK.RESOURCE_LIMIT", "Scale proposal exceeds 65536 bytes.");
   const rows = parseJson(source, "round-trip");
   if (!Array.isArray(rows) || !rows.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected scale additions.");
   const ids = new Set<string>();

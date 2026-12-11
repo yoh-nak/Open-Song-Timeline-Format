@@ -15,10 +15,10 @@ from threading import Barrier, Event, Thread
 from unittest.mock import Mock, patch
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
+from preflight_editing_profile import SdkError
 from ostf_sdk import (
-    ByteSequence, ProjectSyncHost, SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp,
+    ByteSequence, ProjectSyncHost, encode_draft_tool_proposal_request, inspect_edition_ostfp,
     parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state,
 )
 from native_plugin_state_package import (

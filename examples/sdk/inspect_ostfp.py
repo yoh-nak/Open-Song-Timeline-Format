@@ -7,8 +7,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sdk" / "python" / "src"))
 from ostf_sdk import (
-    OstfpLimits, SdkError, inspect_ostfp, project_ostfp_to_score, validate_core_song_references,
+    OstfpLimits, SdkError, inspect_ostfp, validate_core_song_references,
 )
+from ostf_sdk.conversion import project_ostfp_to_score
 
 
 def main() -> int:

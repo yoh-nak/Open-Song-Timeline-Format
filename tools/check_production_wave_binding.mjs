@@ -12,6 +12,18 @@ const { ByteSequence, bindOstfpProductionWave, clearOstfpAudioVisitCompSelection
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 
+const preciseLimits = { maxArchiveBytes: 100_000, maxExpandedBytes: 100_000, maxMembers: 16 };
+const region = ByteSequence.capture(await readFile(join(directory, "precise-region-input.ostfp")), preciseLimits.maxArchiveBytes);
+const cropped = await stageOstfpNativeAudioRegionCrop(region.copyBytes(), await region.identify(), preciseLimits, "take-region", 1, 6, 64);
+const moved = await stageOstfpNativeAudioRegionMove(cropped.copyBytes(), await cropped.identify(), preciseLimits, "take-region", 240, 64);
+assert.deepEqual(Buffer.from(moved.copyBytes()), await readFile(join(directory, "precise-region-result.ostfp")));
+const visit = ByteSequence.capture(await readFile(join(directory, "precise-visit-input.ostfp")), preciseLimits.maxArchiveBytes);
+const selected = await stageOstfpAudioVisitCompSelection(visit.copyBytes(), await visit.identify(), preciseLimits,
+  "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512);
+const cleared = await clearOstfpAudioVisitCompSelection(selected.copyBytes(), await selected.identify(), preciseLimits,
+  "room-group", "fade-plan", "fade-repeat", 512);
+assert.deepEqual(Buffer.from(cleared.copyBytes()), await readFile(join(directory, "precise-visit-result.ostfp")));
+
 function renderReferencePcm(project, placed, limits) {
   const outputRate = 48_000;
   const ticks = [...new Set(placed.map(row => row.start.sourceTick))].sort((a, b) => a - b);

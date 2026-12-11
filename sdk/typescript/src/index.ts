@@ -1,5 +1,5 @@
 /** SDK semantic version, also reported in this binding's Implementation Profile. */
-export const SDK_VERSION = "0.12.0" as const;
+export const SDK_VERSION = "0.13.0" as const;
 export { openProject, packageScore } from "./package.js";
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
@@ -141,6 +141,7 @@ export { addOstfpScoreSubtitle, inspectOstfp, previewOstfpScoreSubtitleAddition,
 export type { OstfpAudioSelectionDiagnostic, OstfpScoreSubtitleEditPreview, OstfpScoreSubtitlePresenceEditPreview, OstfpScoreTitleEditPreview, OstfpScoreTitleImpact } from "./package.js";
 export type { OstfpInspection, OstfpAutomationValue, OstfpAudioVisitInspection, OstfpAudioCropCheck, OstfpAudioVisitSegment, OstfpAudioVisitSlice, OstfpNativePhase, OstfpLiveAudioOptions, OstfpLiveAudioInspection, OstfpPlaybackInspection, OstfpPlaybackAtInspection, OstfpVisitPlaybackInspection, OstfpFixedVisitEvents, OstfpMidiEntryWarning, OstfpMidiEntryOrder, OstfpMidiEntryState, OstfpMidiEntryProgram, OstfpVisitScoreTrackInspection, OstfpPlaybackRouteAt, OstfpPlaybackRoutingAt, OstfpSoloInspection, OstfpPlaybackAtRegion, OstfpPlaybackRegionInspection, OstfpStoredRenderersInspection, OstfpNativeStateInspection, OstfpRenderAlternativeInspection, OstfpPortableDeviceInspection, OstfpProductionRoute, OstfpProductionRoutingInspection, OstfpPortableRoutingInspection, OstfpSidechainInspection, OstfpResourceMetadataIssue, OstfpResourceUseInspection, UnboundOstfpResource } from "./package.js";
 export type { OstfpLimits } from "./zip.js";
+export type { OpenedOstfp } from "./package.js";
 export { inspectOstfpMigrationSource } from "./package.js";
 export type { CoreTakeGroupDiagnostic } from "./validation.js";
 export { inspectSuppliedCoreResource, inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences,
@@ -154,6 +155,7 @@ export {
 } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
+export { validateEditionOstfp, type EditionOstfpValidationReport } from "./edition-ostfp-validation.js";
 export { readCoreSourceFramePositions, type CoreSourceFramePosition, type OstfpFitAudioRegionFrame, type OstfpNativeAudioRegionPlacement, type OstfpPlanSourceTick } from "./package.js";
 export { extractOstfpInterchangeOriginal } from "./package.js";
 export { authorMigratedGenerationContext, authorMigratedGenerationRequest, extractOstfpMigrationEvidence, inspectMigratedGenerationLineage, planOstfpGenerationReissue } from "./conversion.js";
@@ -245,3 +247,9 @@ export { inspectDraftOstfpTrackFreezes, type DraftBoundTrackFreeze, type DraftOs
 export { stageDraftTrackFreeze, stageDraftTrackRerender, type DraftTrackFreezeRequest, type DraftTrackFreezeStaging } from "./track-freeze.js";
 export { stageDraftTrackUnfreeze, stageDraftTrackUnfreezeAll,
   type DraftTrackUnfreezeStaging, type DraftTrackUnfreezeAllStaging } from "./track-freeze.js";
+export { convertCoreToLiteResult, convertOstfpToLiteResult, type ConversionResult } from "./lite.js";
+export { MusicXmlTempoError } from "./musicxml-tempo.js";
+export {
+  previewMusicXmlInitialTempo, stageMusicXmlInitialTempo,
+  type MusicXmlInitialTempoPreview, type MusicXmlTempoOptions, type MusicXmlTempoResult, type MusicXmlTempoStageOptions,
+} from "./musicxml-tempo-stage.js";

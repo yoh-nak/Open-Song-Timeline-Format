@@ -4,7 +4,9 @@ import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { inspectEditionOstfp, readCoreSourceFramePositions } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { inspectEditionOstfp, readCoreSourceFramePositions } = await import(sdkModule("index.js"));
 
 const args = process.argv.slice(2);
 const savedAutomation = args.at(-1) === "--saved-automation";
@@ -210,9 +212,11 @@ try {
   const renderCommand = curve
     ? `render-curve ${frames} ${input.join(" ")} ${curve.length} ${curve.flat().join(" ")}`
     : `render-block ${frames} ${input.join(" ")}`;
-  host.stdin.end(`restore ${state.toString("hex")}\nreset\n${renderCommand}\nquit\n`);
-  assert.equal(await nextLine(), "restored");
+  host.stdin.write(`restore ${state.toString("hex")}\n`);
+  assert.equal(await nextLine(), "restored", "CLAP probe rejected the saved native state");
+  host.stdin.write("reset\n");
   assert.equal(await nextLine(), "reset");
+  host.stdin.end(`${renderCommand}\nquit\n`);
   const [kind, ...output] = (await nextLine()).split(" ");
   assert.equal(kind, "pcm");
   assert.equal(output.length, frames * 2);

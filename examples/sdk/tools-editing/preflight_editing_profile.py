@@ -2,11 +2,21 @@
 
 from argparse import ArgumentParser
 import json
+import os
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
+installed = os.environ.get("OSTF_TEST_INSTALLED_PYTHON")
+sdk_root = Path(installed).resolve() if installed else Path(__file__).resolve().parents[3] / "sdk/python/src"
+sdk_entry = sdk_root / "ostf_sdk" / "__init__.py"
+if installed and not sdk_entry.is_file():
+    raise ImportError(f"Installed OSTF SDK not found: {sdk_entry}")
+sys.path.insert(0, str(sdk_root))
+import ostf_sdk as sdk
 from ostf_sdk import SdkError, negotiate_draft_tool, parse_draft_tool_description
+
+if installed and Path(sdk.__file__).resolve() != sdk_entry.resolve():
+    raise ImportError(f"Expected installed OSTF SDK at {sdk_entry}, got {sdk.__file__}")
 
 
 def read_description(path):

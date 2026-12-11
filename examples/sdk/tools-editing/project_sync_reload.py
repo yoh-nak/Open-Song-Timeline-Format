@@ -10,8 +10,7 @@ from subprocess import run as run_process
 import sys
 from uuid import uuid4
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
-import ostf_sdk as sdk
+from preflight_editing_profile import sdk
 
 
 LIMIT = 1_000_000

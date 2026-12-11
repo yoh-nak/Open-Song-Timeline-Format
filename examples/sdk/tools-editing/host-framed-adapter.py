@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from shutil import copyfile
 
-from draft_stdio import initialize_tool, json_bytes, propose_edit
+from draft_stdio import close_tool, initialize_tool, json_bytes, propose_edit
 from host import FEATURE, HOST, SqliteProject, replace, run, sdk
 from resolve_approved_tool_startup import ToolStartupError, resolve_approved_entry_point
 from scan_discovery_layout import scan_roots
@@ -41,6 +41,20 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
         framed["interpreter"], str(entry), *framed.get("fixtureArgs", []),
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
     )
+    finished = False
+
+    async def finish_tool():
+        nonlocal finished
+        if finished:
+            return
+        await close_tool(child, live["shutdownAcknowledgement"])
+        finished = True
+
+    async def request_proposal(request):
+        proposal = await propose_edit(child.stdout, child.stdin, request, reference.get("settings"))
+        await finish_tool()
+        return proposal
+
     try:
         live = await initialize_tool(child.stdout, child.stdin, candidate, reference, HOST, features)
         loop = asyncio.get_running_loop()
@@ -48,8 +62,7 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
         def exchange(method, _selection, _output, request=None):
             if method == "describe":
                 return json_bytes(live["capabilities"])
-            proposal = propose_edit(child.stdout, child.stdin, request, reference.get("settings"))
-            return asyncio.run_coroutine_threadsafe(proposal, loop).result()
+            return asyncio.run_coroutine_threadsafe(request_proposal(request), loop).result()
 
         existing = selection.get("reopenSqlite") if sqlite else None
         database = SqliteProject(Path(existing).parent if existing else output) if sqlite else None
@@ -58,15 +71,13 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
         status = await asyncio.to_thread(
             run, project, selection, output, observation, database, exchange=exchange, reopen=bool(existing),
         )
+        await finish_tool()
         if database is not None:
             final_project = database.read().bytes.copy_bytes()
             if project.read_bytes() != final_project:
                 replace(project, final_project)
             if existing:
                 copyfile(database.database, output / database.database.name)
-        child.stdin.close()
-        if await asyncio.wait_for(child.wait(), timeout=2) != 0:
-            raise ValueError("Tool process returned an error")
         return status
     finally:
         if child.returncode is None:

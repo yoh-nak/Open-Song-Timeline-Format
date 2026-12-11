@@ -203,6 +203,26 @@ cmake --build build/ostf-cpp
 ./build/ostf-cpp/inspect_ostfp_read_only PROJECT.ostfp
 ```
 
+<a id="use-the-installed-c-reader"></a>
+### Usar el lector C++ instalado
+
+Instale la compilación de C++ en un prefijo. En un proyecto CMake independiente, indique ese prefijo con CMAKE_PREFIX_PATH y enlace el objetivo importado del lector. El enlace requiere zlib y, fuera de Windows, OpenSSL 3 Crypto. jsoncons se usa para compilar el lector.
+
+```sh
+cmake --install artifacts/cpp-host --config Release --prefix artifacts/cpp-install
+```
+
+```cmake
+find_package(ostf_cpp CONFIG REQUIRED COMPONENTS package)
+target_link_libraries(my_app PRIVATE ostf::package)
+```
+
+Use el componente zip y ostf::zip para consumir únicamente el lector ZIP sin zlib ni OpenSSL. Para instalar solo el lector ZIP, configure OSTF_CPP_BUILD_PACKAGE_READER y OSTF_CPP_BUILD_READ_ONLY_EXAMPLE en OFF.
+
+Para ejecutar el ejemplo con la biblioteca instalada, configure sdk/cpp/tests/cmake_consumer con OSTF_CPP_CONSUMER_USE_INSTALLED=ON y el mismo prefijo. Pase a ostf_cpp_consumer examples/6.0/a-path-into-the-chorus.ostfp, 2.0.0, 6.0.0 y el título «A path into the chorus».
+
+Pasar `sdk/rust/tests/fixtures/functional-groups.ostf` como quinto argumento opcional del mismo ejecutable. Comprueba que un tick equivale exactamente a 441/10 cuadros de muestreo a 44,1 kHz y que modificar los bytes del recurso hace fallar la comprobación del SHA-256 guardado.
+
 <a id="finite-performance-plans"></a>
 ### Finalizar los planes de actuación
 

@@ -25,9 +25,12 @@ Read Lite and convert formats
 | [CandidateAudioRenderMigrationVerification](#candidateaudiorendermigrationverification) | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. |
 | [CandidateOstfpMigration](#candidateostfpmigration) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [collapse_to_lite](#collapse_to_lite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [ConversionResult](#conversionresult) | Show a Core-to-Lite conversion outcome in the application | Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals. |
 | [convert_core_to_lite](#convert_core_to_lite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [convert_core_to_lite_result](#convert_core_to_lite_result) | Show a Core-to-Lite conversion outcome in the application | Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals. |
 | [convert_lite_to_core](#convert_lite_to_core) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
 | [convert_ostfp_to_lite](#convert_ostfp_to_lite) | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. |
+| [convert_ostfp_to_lite_result](#convert_ostfp_to_lite_result) | Inspect what an OSTFP-to-Lite conversion cannot retain | Get the conversion outcome and original archive identity. On refusal, distinguish findings in the Manifest from those in the Score. |
 | [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
 | [DraftAudioRenderMigrationValidation](#draftaudiorendermigrationvalidation) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
 | [DraftAudioRenderMigrationVerification](#draftaudiorendermigrationverification) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
@@ -73,6 +76,10 @@ Read Lite and convert formats
 | [MigratedGenerationContext](#migratedgenerationcontext) | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. |
 | [MigratedGenerationRequest](#migratedgenerationrequest) | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. |
 | [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | Carry reproducibility records forward after changing a file version. | Keep the old observation in history and issue a new claim marked unverified. |
+| [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, Visit order, affected members and recording ranges when requested. |
+| [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
+| [MusicXmlTempoError](#musicxmltempoerror) | Identify why a MusicXML tempo import failed | Use the code to distinguish invalid inputs, changes after preview, and tempo conflicts. |
 | [NativeCoreMigration](#nativecoremigration) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
 | [NativeOstfpMigration](#nativeostfpmigration) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [NativeOstfpMigrationPlan](#nativeostfpmigrationplan) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
@@ -83,6 +90,9 @@ Read Lite and convert formats
 | [OstfpMigrationEvidenceResource](#ostfpmigrationevidenceresource) | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. |
 | [plan_native_ostfp_migration](#plan_native_ostfp_migration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
+| [preview_musicxml_initial_tempo](#preview_musicxml_initial_tempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, Visit order, affected members and recording ranges when requested. |
+| [preview_musicxml_repeat](#preview_musicxml_repeat) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. |
 | [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
 | [project_core_to_lite](#project_core_to_lite) | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. |
@@ -97,6 +107,9 @@ Read Lite and convert formats
 | [restore_draft_migration_source](#restore_draft_migration_source) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
 | [RestoredDraftMigrationSource](#restoreddraftmigrationsource) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
 | [ScoreProjection](#scoreprojection) | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. |
+| [stage_musicxml_initial_tempo](#stage_musicxml_initial_tempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
+| [stage_musicxml_ostfp_repeat](#stage_musicxml_ostfp_repeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
+| [stage_musicxml_repeat](#stage_musicxml_repeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
 | [validate_baseline_audio_render_projections](#validate_baseline_audio_render_projections) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
 | [validate_draft_audio_render_migrations](#validate_draft_audio_render_migrations) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
 | [validate_draft_audio_render_score_edits](#validate_draft_audio_render_score_edits) | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. |
@@ -170,7 +183,7 @@ author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 **Returns** `MigratedGenerationContext`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1203)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1329)
 
 ## author_migrated_generation_request
 
@@ -192,7 +205,7 @@ author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimit
 
 **Returns** `MigratedGenerationRequest`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1237)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1363)
 
 ## author_migrated_reproducibility_subject
 
@@ -214,7 +227,7 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 
 **Returns** `MigratedReproducibilitySubject`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1089)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1215)
 
 ## BaselineAudioRenderProjectionValidation
 
@@ -428,6 +441,34 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L493) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
+## ConversionResult
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#conversionresult) · [ES](../../../../es/sdk/reference/python/migrate.md#conversionresult) · [ZH](../../../../zh/sdk/reference/python/migrate.md#conversionresult)
+
+**When to use**　Show a Core-to-Lite conversion outcome in the application.
+
+**What you get**　Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals.
+
+**Relevant part of OSTF**　[Lite](../../../../../OVERVIEW.md#lite) · [Core](../../../../../OVERVIEW.md#core)
+
+Outcome of a scoped conversion and its operation-specific report.
+
+~~~python
+ConversionResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `status: Literal['complete', 'partial', 'rejected']` | — |
+| `candidate: ByteSequence \| None` | — |
+| `report: dict[str, object]` | — |
+
+**Used by** [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) · [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) · [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) · [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) · [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L682) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
 ## convert_core_to_lite
 
 [JA](../../../../ja/sdk/reference/python/migrate.md#convert_core_to_lite) · [ES](../../../../es/sdk/reference/python/migrate.md#convert_core_to_lite) · [ZH](../../../../zh/sdk/reference/python/migrate.md#convert_core_to_lite)
@@ -448,7 +489,29 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3819)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3956)
+
+## convert_core_to_lite_result
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#convert_core_to_lite_result) · [ES](../../../../es/sdk/reference/python/migrate.md#convert_core_to_lite_result) · [ZH](../../../../zh/sdk/reference/python/migrate.md#convert_core_to_lite_result)
+
+**When to use**　Show a Core-to-Lite conversion outcome in the application.
+
+**What you get**　Distinguish complete conversion, partial conversion with authorized omissions and rejection. Use the existing report to locate losses and refusals.
+
+**Relevant part of OSTF**　[Lite](../../../../../OVERVIEW.md#lite) · [Core](../../../../../OVERVIEW.md#core)
+
+Return the Lite candidate or the structural refusal report for a Core score.
+
+~~~python
+convert_core_to_lite_result(source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int, locations: LiteConversionLocations, *, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...] | None=None) -> ConversionResult
+~~~
+
+**Call** `convert_core_to_lite_result(source, max_input_bytes, max_output_bytes, max_events, locations, omit_song_fields=omit_song_fields)`
+
+**Returns** `ConversionResult`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L690) · [Operation contract](../../API_REFERENCE.md#handle-a-core-to-lite-result) · [Usage example](../../../../../../examples/sdk/lite-projection/result.py#L25)
 
 ## convert_lite_to_core
 
@@ -492,7 +555,29 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **Returns** `LiteCoreConversion`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3916)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Operation contract](../../API_REFERENCE.md#lite-expansion) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L4111)
+
+## convert_ostfp_to_lite_result
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#convert_ostfp_to_lite_result) · [ES](../../../../es/sdk/reference/python/migrate.md#convert_ostfp_to_lite_result) · [ZH](../../../../zh/sdk/reference/python/migrate.md#convert_ostfp_to_lite_result)
+
+**When to use**　Inspect what an OSTFP-to-Lite conversion cannot retain.
+
+**What you get**　Get the conversion outcome and original archive identity. On refusal, distinguish findings in the Manifest from those in the Score.
+
+**Relevant part of OSTF**　[Lite](../../../../../OVERVIEW.md#lite) · [Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Return a Lite candidate or the structural refusal report for a project archive.
+
+~~~python
+convert_ostfp_to_lite_result(source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str | None, max_output_bytes: int, max_events: int, locations: LiteConversionLocations, *, omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...] | None=None) -> ConversionResult
+~~~
+
+**Call** `convert_ostfp_to_lite_result(source, limits, wrapper_project_id, max_output_bytes, max_events, locations, omit_song_fields=omit_song_fields)`
+
+**Returns** `ConversionResult`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L704) · [Operation contract](../../API_REFERENCE.md#handle-an-ostfp-to-lite-result) · [Usage example](../../../../../../examples/sdk/lite-projection/result.py#L39)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -983,7 +1068,7 @@ extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits)
 
 **Returns** `OstfpMigrationEvidenceExtraction`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1067)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1193)
 
 ## extract_ostfp_migration_review_companions
 
@@ -1005,7 +1090,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **Returns** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3074)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3211)
 
 ## HistoricalGenerationCandidate
 
@@ -1194,7 +1279,7 @@ inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimi
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1215)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1341)
 
 ## LiteCollapseError
 
@@ -1279,7 +1364,7 @@ LiteConversionLocations
 | `source_uri: str` | — |
 | `output_uri: str` | — |
 
-**Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
+**Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L28) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 
@@ -1350,7 +1435,7 @@ LiteExpansion
 LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 ~~~
 
-**Used by** [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
+**Used by** [convert_core_to_lite_result](migrate.md#convert_core_to_lite_result) · [convert_ostfp_to_lite_result](migrate.md#convert_ostfp_to_lite_result) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L65)
 
@@ -1600,6 +1685,117 @@ MigratedReproducibilitySubject
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320)
 
+## MusicXmlInitialTempoPreview
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#musicxmlinitialtempopreview) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmlinitialtempopreview) · [ZH](../../../../zh/sdk/reference/python/migrate.md#musicxmlinitialtempopreview)
+
+**When to use**　Review MusicXML opening tempo before importing it into Core.
+
+**What you get**　Review playback and printed tempos, both artifact identities, and the locations of omitted elements.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Review data and exact identities for the two opening tempo inputs.
+
+~~~python
+MusicXmlInitialTempoPreview
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `baseSha256: str` | — |
+| `sourceSha256: str` | — |
+| `source: dict[str, object]` | — |
+| `diagnostics: list[dict[str, object]]` | — |
+| `playback: dict[str, object]` | — |
+| `notation: dict[str, object]` | — |
+
+**Used by** [preview_musicxml_initial_tempo](migrate.md#preview_musicxml_initial_tempo)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L20)
+
+## MusicXmlOstfpRepeatPreview
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#musicxmlostfprepeatpreview) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmlostfprepeatpreview) · [ZH](../../../../zh/sdk/reference/python/migrate.md#musicxmlostfprepeatpreview)
+
+**When to use**　Review a MusicXML repeat before importing it into OSTFP.
+
+**What you get**　Review the measure mapping, Visit order, affected members and recording ranges when requested.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Review a finite plan, its archive and the recorded audio it will visit.
+
+~~~python
+MusicXmlOstfpRepeatPreview
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `kind: Literal['MusicXMLRepeatPackagePreview']` | — |
+| `packageSha256: str` | — |
+| `changedMembers: list[str]` | — |
+| `recordingReview: NotRequired[dict[str, list[dict[str, object]]]]` | — |
+
+**Used by** [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) · [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L21)
+
+## MusicXmlRepeatPreview
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#musicxmlrepeatpreview) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmlrepeatpreview) · [ZH](../../../../zh/sdk/reference/python/migrate.md#musicxmlrepeatpreview)
+
+**When to use**　Review a MusicXML repeat before importing it into an existing Core score.
+
+**What you get**　Inspect the measure map, Visit order and SHA-256 values of all three inputs.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Review a proposed finite plan and the exact XML, Core and mapping inputs.
+
+~~~python
+MusicXmlRepeatPreview
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `kind: Literal['MusicXMLRepeatImportPreview']` | — |
+
+**Used by** [preview_musicxml_repeat](migrate.md#preview_musicxml_repeat) · [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L31) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
+
+## MusicXmlTempoError
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#musicxmltempoerror) · [ES](../../../../es/sdk/reference/python/migrate.md#musicxmltempoerror) · [ZH](../../../../zh/sdk/reference/python/migrate.md#musicxmltempoerror)
+
+**When to use**　Identify why a MusicXML tempo import failed.
+
+**What you get**　Use the code to distinguish invalid inputs, changes after preview, and tempo conflicts.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+A diagnostic from the bounded MusicXML opening tempo operation.
+
+~~~python
+MusicXmlTempoError
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `code: str` | — |
+| `__init__(self, code: str, message: str) -> None` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml.py#L18) · [Operation contract](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
 ## NativeCoreMigration
 
 [JA](../../../../ja/sdk/reference/python/migrate.md#nativecoremigration) · [ES](../../../../es/sdk/reference/python/migrate.md#nativecoremigration) · [ZH](../../../../zh/sdk/reference/python/migrate.md#nativecoremigration)
@@ -1838,7 +2034,7 @@ plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_rende
 
 **Returns** `NativeOstfpMigrationPlan`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L511)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L630)
 
 ## plan_ostfp_generation_reissue
 
@@ -1860,7 +2056,73 @@ plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **Returns** `OstfpGenerationReissuePlan`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1087)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1213)
+
+## preview_musicxml_initial_tempo
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#preview_musicxml_initial_tempo) · [ES](../../../../es/sdk/reference/python/migrate.md#preview_musicxml_initial_tempo) · [ZH](../../../../zh/sdk/reference/python/migrate.md#preview_musicxml_initial_tempo)
+
+**When to use**　Review MusicXML opening tempo before importing it into Core.
+
+**What you get**　Review playback and printed tempos, both artifact identities, and the locations of omitted elements.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Preview a MusicXML 4.0 opening tempo edit against OSTF Core 6.0.0.
+
+~~~python
+preview_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray, *, measure_id: str | None=None, mark_id: str | None=None) -> MusicXmlInitialTempoPreview
+~~~
+
+**Call** `preview_musicxml_initial_tempo(xml, score, measure_id=measure_id, mark_id=mark_id)`
+
+**Returns** `MusicXmlInitialTempoPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L41) · [Operation contract](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py#L39)
+
+## preview_musicxml_ostfp_repeat
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat) · [ZH](../../../../zh/sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat)
+
+**When to use**　Review a MusicXML repeat before importing it into OSTFP.
+
+**What you get**　Review the measure mapping, Visit order, affected members and recording ranges when requested.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview a repeat and the OSTFP member changes before approving it.
+
+~~~python
+preview_musicxml_ostfp_repeat(xml: bytes | bytearray, package: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str, review_recordings: bool=False) -> MusicXmlOstfpRepeatPreview
+~~~
+
+**Call** `preview_musicxml_ostfp_repeat(xml, package, mapping, plan_id=plan_id, review_recordings=review_recordings)`
+
+**Returns** `MusicXmlOstfpRepeatPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L116) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+
+## preview_musicxml_repeat
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#preview_musicxml_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#preview_musicxml_repeat) · [ZH](../../../../zh/sdk/reference/python/migrate.md#preview_musicxml_repeat)
+
+**When to use**　Review a MusicXML repeat before importing it into an existing Core score.
+
+**What you get**　Inspect the measure map, Visit order and SHA-256 values of all three inputs.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Review one finite repeat with exact MusicXML, Notation and Core measure ranges.
+
+~~~python
+preview_musicxml_repeat(xml: bytes | bytearray, score: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str) -> MusicXmlRepeatPreview
+~~~
+
+**Call** `preview_musicxml_repeat(xml, score, mapping, plan_id=plan_id)`
+
+**Returns** `MusicXmlRepeatPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L188) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
 
 ## project_candidate_core_to_baseline
 
@@ -1882,7 +2144,7 @@ project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 
 **Returns** `DraftCoreBaselineProjection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L491)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L610)
 
 ## project_candidate_ostfp_to_baseline
 
@@ -1948,7 +2210,7 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 **Returns** `DraftCoreBaselineProjection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [Operation contract](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1062)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [Operation contract](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1188)
 
 ## project_draft_ostfp_to_baseline
 
@@ -1970,7 +2232,7 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Returns** `DraftOstfpBaselineProjection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1361)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1487)
 
 ## project_ostfp_to_lite
 
@@ -2014,7 +2276,7 @@ project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
 
 **Returns** `ScoreProjection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.py#L25)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.py#L26)
 
 ## read_lite_note_window
 
@@ -2084,7 +2346,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **Returns** `RestoredDraftMigrationSource`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3103)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3240)
 
 ## restore_draft_history_snapshot
 
@@ -2128,7 +2390,7 @@ restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, h
 
 **Returns** `RestoredDraftMigrationSource`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1102)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1228)
 
 ## RestoredDraftMigrationSource
 
@@ -2184,6 +2446,72 @@ ScoreProjection
 **Used by** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1346)
+
+## stage_musicxml_initial_tempo
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#stage_musicxml_initial_tempo) · [ES](../../../../es/sdk/reference/python/migrate.md#stage_musicxml_initial_tempo) · [ZH](../../../../zh/sdk/reference/python/migrate.md#stage_musicxml_initial_tempo)
+
+**When to use**　Stage a Core candidate from reviewed MusicXML with its opening tempo.
+
+**What you get**　Check both inputs and return a candidate and conversion report according to the omission policy.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Stage the reviewed opening tempo edit, refusing reported omissions by default.
+
+~~~python
+stage_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray, *, expected_source_sha256: str, expected_base_sha256: str, measure_id: str | None=None, mark_id: str | None=None, allow_omissions: bool=False) -> ConversionResult
+~~~
+
+**Call** `stage_musicxml_initial_tempo(xml, score, expected_source_sha256=expected_source_sha256, expected_base_sha256=expected_base_sha256, measure_id=measure_id, mark_id=mark_id, allow_omissions=allow_omissions)`
+
+**Returns** `ConversionResult`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L249) · [Operation contract](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py#L40)
+
+## stage_musicxml_ostfp_repeat
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat) · [ZH](../../../../zh/sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat)
+
+**When to use**　Apply a reviewed MusicXML repeat to OSTFP.
+
+**What you get**　Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Stage an approved repeat without modifying the input OSTFP archive.
+
+~~~python
+stage_musicxml_ostfp_repeat(xml: bytes | bytearray, package: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str, accepted: MusicXmlOstfpRepeatPreview, review_recordings: bool=False, allow_omissions: bool=False) -> ConversionResult
+~~~
+
+**Call** `stage_musicxml_ostfp_repeat(xml, package, mapping, plan_id=plan_id, accepted=accepted, review_recordings=review_recordings, allow_omissions=allow_omissions)`
+
+**Returns** `ConversionResult`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L126) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [Usage example](../../../../../../examples/sdk/musicxml-playback/emit_repeat_conversion_cases.py#L44)
+
+## stage_musicxml_repeat
+
+[JA](../../../../ja/sdk/reference/python/migrate.md#stage_musicxml_repeat) · [ES](../../../../es/sdk/reference/python/migrate.md#stage_musicxml_repeat) · [ZH](../../../../zh/sdk/reference/python/migrate.md#stage_musicxml_repeat)
+
+**When to use**　Apply a reviewed MusicXML repeat to Core playback order.
+
+**What you get**　Checks all three inputs and returns a candidate containing the new repeat plan and the original score data.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Stage the accepted repeat plan and report the input and candidate identities.
+
+~~~python
+stage_musicxml_repeat(xml: bytes | bytearray, score: bytes | bytearray, mapping: bytes | bytearray, *, plan_id: str, accepted: MusicXmlRepeatPreview, allow_omissions: bool=False) -> ConversionResult
+~~~
+
+**Call** `stage_musicxml_repeat(xml, score, mapping, plan_id=plan_id, accepted=accepted, allow_omissions=allow_omissions)`
+
+**Returns** `ConversionResult`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L196) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/emit_repeat_conversion_cases.py#L26)
 
 ## validate_baseline_audio_render_projections
 
@@ -2271,7 +2599,7 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 **Returns** `BaselineAudioRenderProjectionVerification`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1378)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1504)
 
 ## verify_baseline_prepared_session_projection
 

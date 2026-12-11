@@ -28,11 +28,20 @@ from portable_dsp_sidechain_fixture import write_sidechain_fixture
 from portable_dsp_wav_identity import native_binary_identity, verify_sidechain_wavs
 
 
-def record_sidechain_producer(directory, source_commit, library, inspector):
+def record_sidechain_producer(directory, source_commit, binaries, identities):
+    retained = directory / "producer-binaries"
+    retained.mkdir()
+    for role, binary in binaries.items():
+        identity = identities[role]
+        output = retained / role
+        copyfile(binary, output)
+        captured = native_binary_identity(output)
+        if any(captured[field] != identity[field] for field in ("byteLength", "sha256")):
+            raise ValueError(f"The producer {role} changed during capture.")
     producer = {
         "version": 1, "sourceCommit": source_commit, "platform": platform.system(),
         "architecture": platform.machine(),
-        "binaries": {"library": native_binary_identity(library), "inspector": native_binary_identity(inspector)},
+        "binaries": identities,
     }
     (directory / "producer.json").write_text(json.dumps(producer, indent=2) + "\n", encoding="utf-8")
 
@@ -2834,6 +2843,9 @@ if __name__ == "__main__":
             parser.error("--sidechain-evidence requires a new directory.")
     with tempfile.TemporaryDirectory() as folder:
         library = options.library.resolve(strict=True)
+        if options.sidechain_source_commit is not None:
+            producer_binaries = {"library": library, "inspector": options.wav_tool.resolve(strict=True)}
+            producer_identities = {role: native_binary_identity(path) for role, path in producer_binaries.items()}
         directory = Path(folder)
         asyncio.run(check_sidechain_measurement_file_changes(directory))
         without_limiter = options.without_limiter or options.without_compressor or options.delay_only
@@ -2877,4 +2889,4 @@ if __name__ == "__main__":
                                  options.wav_tool.resolve(strict=True), directory)
             if options.sidechain_source_commit is not None:
                 record_sidechain_producer(options.sidechain_evidence, options.sidechain_source_commit,
-                                          library, options.wav_tool.resolve(strict=True))
+                                          producer_binaries, producer_identities)

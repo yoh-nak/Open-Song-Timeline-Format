@@ -8,12 +8,14 @@ import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import {
+import { sdkModule } from "./reference-sdk.mjs";
+
+const {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
   inspectNativeOstfpCandidate, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, readDraftScaleContext,
   replaceCandidateScoreTitle, writeDraftCoreScaleAdditions, writeOstfpNoteVelocities, writeOstfpScaleAdditions,
-} from "../../../sdk/typescript/dist/index.js";
-import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
+} = await import(sdkModule("index.js"));
+const { SqliteEfficientCheckpointStorage } = await import(sdkModule("../storage/sqlite.mjs"));
 
 const [probe, loader, fixture, mode, python] = process.argv.slice(2);
 assert.ok(probe && loader && fixture && [undefined, "--ostfp"].includes(mode) && process.argv.length <= 7,

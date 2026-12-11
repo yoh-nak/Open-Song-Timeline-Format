@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { parseDraftGlobalMixInventory, previewDraftGlobalMixBatch, selectDraftGlobalMixParameters } from "../dist/index.js";
+
+const installed = process.env.OSTF_TEST_INSTALLED_NPM;
+const { parseDraftGlobalMixInventory, previewDraftGlobalMixBatch, selectDraftGlobalMixParameters } = installed
+  ? await import(pathToFileURL(resolve(installed, "dist/tools-entry.js")))
+  : await import("ostf-sdk-development/tools");
 
 const source = JSON.parse(readFileSync(new URL("../../fixtures/tool-global-inventory.json", import.meta.url))).inventory;
 const vectors = JSON.parse(readFileSync(new URL("../../fixtures/tool-global-batch-preview.json", import.meta.url)));

@@ -1,0 +1,16 @@
+export {
+  generateHarmony, materializeHarmonyCandidate, materializeOstfpHarmonyCandidate,
+  type HarmonyCandidate, type HarmonyGeneratedChord, type HarmonyGenerationContext,
+  type HarmonyGenerationRequest, type HarmonyProvider, type HarmonyProviderResult,
+  generateMelody, materializeMelodyCandidate, materializeOstfpMelodyCandidate,
+  type MelodyCandidate, type MelodyGeneratedNote, type MelodyGenerationContext,
+  type MelodyGenerationRequest, type MelodyProvider, type MelodyProviderResult,
+  generateBass, materializeBassCandidate,
+  type BassCandidate, type BassGeneratedNote, type BassGenerationContext,
+  type BassGenerationRequest, type BassProvider, type BassProviderResult,
+  generateRhythm, materializeRhythmCandidate,
+  type RhythmCandidate, type RhythmGeneratedNote, type RhythmGenerationContext,
+  type RhythmGenerationRequest, type RhythmHit, type RhythmProvider, type RhythmProviderResult,
+  generatePhrase, materializePhraseCandidate, materializeOstfpPhraseCandidate,
+  type PhraseCandidate, type PhraseGenerationRequest, type PhraseProviders,
+} from "./index.js";

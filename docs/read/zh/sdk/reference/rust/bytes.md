@@ -51,7 +51,7 @@ pub enum ByteError
 
 **使用的** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_sample_frames](score.md#elapsed_sample_frames) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
-[声明](../../../../../../sdk/rust/src/lib.rs#L31)
+[声明](../../../../../../sdk/rust/src/lib.rs#L58)
 
 ## ByteSequence
 
@@ -80,7 +80,7 @@ pub struct ByteSequence(Vec<u8>)
 
 **使用的** [elapsed_sample_frames](score.md#elapsed_sample_frames) · [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 
-[声明](../../../../../../sdk/rust/src/lib.rs#L71) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/rust/src/lib.rs#L98) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## sha256
 

@@ -5,7 +5,27 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2796
+[All entries](PROGRESS.md) · 2701–2800
+
+<a id="clap削除後のostfpをvst3だけで再読込"></a>
+## Reopen the OSTFP with only VST3 after removing CLAP
+
+A separate Windows process received only the VST3 fixture paths and opened the OSTFP after CLAP removal. It restored the VST3 gain of 50% and mono output, and left the saved revision unchanged. The CLAP state asset retained its original bytes. Undo on the original MCP connection restored the exact OSTFP. These changes are local.
+
+<a id="エフェクト削除とundoを保存前後でキャンセル"></a>
+## Cancel effect removal and Undo around the save
+
+The Windows MCP test cancelled CLAP removal and Undo just before and just after the save. In both SQLite DELETE and WAL modes, cancelling before save preserved the file and chain, and cancelling after save allowed the original result to be recovered without another edit. Undo restored the original OSTFP and native state. Next, reopen the saved project in a fresh host without the removed plug-in. These changes are local.
+
+<a id="パイプとmcpから削除undoを再送"></a>
+## Replay effect removal and Undo over pipe and MCP
+
+The Windows reference host tested removal and Undo of an existing CLAP over the pipe and from a separate MCP process. Replaying a request returned the original result, and a changed proposal with the same request ID was rejected. Another connection and a revoked connection could not read the receipt. Undo restored an exact OSTFP. Next is MCP cancellation before and after saving. These changes are local.
+
+<a id="承認したエフェクト削除を参考ホストに反映"></a>
+## Apply an approved effect removal in the reference host
+
+The Windows Python reference host removed an approved CLAP from the saved chain and active catalogue. Revoking access before commit prevented the removal. Undo on the originating connection restored the same CLAP ID and state. Apply and Undo each advanced Project Sync by one revision, and Undo restored the exact OSTFP. The pipe and MCP removal previews passed. Next, connect the write operations and receipt replay. These changes are local.
 
 <a id="既存エフェクトをostfpから外しundoで復元"></a>
 ## Remove an existing effect from OSTFP and restore it with Undo

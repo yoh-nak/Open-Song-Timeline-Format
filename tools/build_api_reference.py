@@ -25,7 +25,7 @@ TOPICS = [
     ("generation", r"generation|adoption|musical.snapshot|ai[-_]connection|generate_?harmony|materialize_?harmony|harmony(candidate|provider|generatedchord|coreoutput)", "生成の入力・候補・採用を追う", "Track generation inputs, candidates and adoption"),
     ("audio", r"dsp|expression", "演奏表現と信号処理を扱う", "Interpret expression and process audio"),
     ("evidence", r"profile|evidence", "対応能力・根拠・再現性を確かめる", "Check capabilities and reproducibility"),
-    ("migrate", r"conversion|lite", "Liteファイルを読み、版や形式を変換する", "Read Lite and convert formats"),
+    ("migrate", r"conversion|lite|musicxml", "Liteファイルを読み、版や形式を変換する", "Read Lite and convert formats"),
     ("archive", r"ostfp|zip|package|manifest|unicode|track[-_]freeze|production[-_]audio", "プロジェクトを開き、宣言・素材・参照をたどる", "Open packages and resolve resources"),
     ("score", r"score|core|validat|time.map|history", "譜面・ノート・時間軸・編集履歴を調べる", "Read scores, notes, timing and history"),
     ("bytes", r".", "原本のバイト・版・診断を扱う", "Retain bytes and inspect diagnostics"),
@@ -272,6 +272,13 @@ def public_api_index(sections):
         "name to read when to use it, what it gives you, and its declaration. The TypeScript index includes type-only "
         "exports. The Python index covers the names in `ostf_sdk.__all__`. "
         "[Operation semantics, limitations and examples](API_REFERENCE.md)", "",
+        "[Functional API groups and Conversion imports](API_ARCHITECTURE.ja.md#conversion-entry-points)", "",
+        "[Core imports for projects and score ranges](API_ARCHITECTURE.ja.md#core-entry-points)", "",
+        "[Tools and Plugin imports](API_ARCHITECTURE.ja.md#tools-plugin-entry-points)", "",
+        "[Rendering imports and PCM example](API_ARCHITECTURE.ja.md#rendering-entry-points)", "",
+        "[Generation imports and Phrase example](API_ARCHITECTURE.ja.md#generation-entry-points)", "",
+        "[Audio Analysis imports and PCM comparison](API_ARCHITECTURE.ja.md#audio-analysis-entry-points)", "",
+        "[Validation imports and supported editions](API_ARCHITECTURE.ja.md#validation-entry-points)", "",
     ]
     for title, rows in sections:
         lines += [f"## {title}", ""]

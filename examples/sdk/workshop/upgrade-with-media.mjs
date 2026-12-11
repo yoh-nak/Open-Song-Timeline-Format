@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { migrateCoreWithSuppliedResources } from "ostf-sdk-development";
+import { migrateCoreWithSuppliedResources } from "ostf-sdk-development/conversion";
 
 const score = await readFile(new URL("daybreak-legacy.ostf", import.meta.url));
 const take = await readFile(new URL("song/base.wav", import.meta.url));

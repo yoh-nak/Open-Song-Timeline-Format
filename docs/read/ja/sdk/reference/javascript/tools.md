@@ -127,7 +127,7 @@ DraftVelocityHost
 | `instance.discard(transaction)` | 確定前の編集案を取り下げる。 |
 | `instance.undo()` | 確定した直前の編集を取り消して復元後の状態を得る。 |
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L380) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## draftVst3ToolDiscoveryId
 
@@ -163,7 +163,7 @@ encodeDraftScaleContext(context)
 
 **戻り値** `Uint8Array`
 
-[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L178)
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L54) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L184)
 
 ## encodeDraftToolProposalRequest
 
@@ -183,7 +183,7 @@ encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
 
 **戻り値** `Uint8Array`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L45) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -203,7 +203,7 @@ inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)
 
 **戻り値** `Readonly<{ trackId: string; groupId: string; compId: string; noteLinks: readonly Readonly<{ sourceNoteId: string; outputNoteId: string; }>[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L83) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L466)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L95) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L501)
 
 ## negotiateDraftTool
 
@@ -223,7 +223,7 @@ negotiateDraftTool(host, tool, target, features)
 
 **戻り値** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L78)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L87) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L80)
 
 ## parseDraftGlobalMixInventory
 
@@ -243,7 +243,7 @@ parseDraftGlobalMixInventory(source)
 
 **戻り値** `DraftGlobalMixInventory`
 
-[宣言](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作の契約](../../API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L9)
+[宣言](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作の契約](../../API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L15)
 
 ## parseDraftNoteSplits
 
@@ -263,7 +263,7 @@ parseDraftNoteSplits(source, selectedNotes)
 
 **戻り値** `readonly DraftNoteSplit[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L240)
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L445) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L246)
 
 ## parseDraftScaleAdditions
 
@@ -283,7 +283,7 @@ parseDraftScaleAdditions(source, startTick, endTick)
 
 **戻り値** `readonly DraftScaleAddition[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L133) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L131)
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L136) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L146)
 
 ## parseDraftToolDescription
 
@@ -303,7 +303,7 @@ parseDraftToolDescription(source)
 
 **戻り値** `ToolCapabilities`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L65) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
 
 ## parseDraftToolParameterCatalog
 
@@ -323,7 +323,7 @@ parseDraftToolParameterCatalog(source)
 
 **戻り値** `DraftToolParameterCatalog`
 
-[宣言](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約](../../API_REFERENCE.md#inspect-tool-operations-and-plug-in-parameters) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
 
 ## parseDraftToolProposalRequest
 
@@ -343,7 +343,7 @@ parseDraftToolProposalRequest(source)
 
 **戻り値** `ToolProposalRequest`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L32) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## parseDraftVelocityChanges
 
@@ -363,7 +363,7 @@ parseDraftVelocityChanges(source)
 
 **戻り値** `readonly DraftVelocityChange[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L234)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L361) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L240)
 
 ## planDraftVelocityClipEdits
 
@@ -383,7 +383,7 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 
 **戻り値** `readonly DraftClipVelocityEdit[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L209) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L272)
 
 ## previewDraftGlobalMixBatch
 
@@ -403,7 +403,7 @@ previewDraftGlobalMixBatch(inventory, request)
 
 **戻り値** `DraftGlobalMixBatchPreview`
 
-[宣言](../../../../../../sdk/typescript/src/tool-global-batch.ts#L65) · [操作の契約](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L31)
+[宣言](../../../../../../sdk/typescript/src/tool-global-batch.ts#L65) · [操作の契約](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L37)
 
 ## ProjectSyncClient
 
@@ -484,7 +484,7 @@ readDraftScaleContext(source, maxByteLength, startTick, endTick)
 
 **戻り値** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
 
-[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L178)
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L21) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L184)
 
 ## resolveDraftCoreCompOutputNotes
 
@@ -504,7 +504,7 @@ resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, no
 
 **戻り値** `readonly Readonly<{ before: number | null; trackId: string; clipId: string; noteId: string; }>[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L92) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L425)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L104) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L453)
 
 ## resolveDraftCoreVelocityCompSpans
 
@@ -524,7 +524,7 @@ resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, 
 
 **戻り値** `readonly DraftVelocityOwnerSpan[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L74) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L395)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L86) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L423)
 
 ## resolveDraftVelocityCompSpans
 
@@ -544,7 +544,7 @@ resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)
 
 **戻り値** `readonly DraftVelocityOwnerSpan[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L159) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L381)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L171) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L409)
 
 ## resolveDraftVelocityOwnerNotes
 
@@ -564,7 +564,7 @@ resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocit
 
 **戻り値** `readonly Readonly<{ notes: readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]; startTick: number; endTick: number; trackId: string; clipId: string; takeId: string; }>[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L236) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L238)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L248) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L266)
 
 ## resolveDraftVelocityOwnerSpans
 
@@ -584,7 +584,7 @@ resolveDraftVelocityOwnerSpans(startTick, endTick, spans)
 
 **戻り値** `readonly DraftVelocityOwnerSpan[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L251) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L232)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L263) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L260)
 
 ## resolveDraftVelocityScope
 
@@ -604,7 +604,7 @@ resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNo
 
 **戻り値** `readonly Readonly<{ noteId: string; startTick: number; before: number | null; effectiveVelocity: number; }>[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L312) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L200)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L324) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L228)
 
 ## resolveDraftVelocityTargetRange
 
@@ -624,7 +624,7 @@ resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
 
 **戻り値** `Readonly<{ startTick: number; endTick: number; }> | null`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L291) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L243)
 
 ## selectDraftGlobalMixParameters
 
@@ -644,7 +644,7 @@ selectDraftGlobalMixParameters(inventory, query)
 
 **戻り値** `DraftGlobalMixParameterSelection`
 
-[宣言](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作の契約](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L12)
+[宣言](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作の契約](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L18)
 
 ## stageDraftNoteSplits
 
@@ -664,7 +664,7 @@ stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, r
 
 **戻り値** `readonly Readonly<{ sourceNoteId: string; notes: readonly Readonly<{ noteId: string; startTick: number; endTick: number; velocity: number; }>[]; }>[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L409) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L107)
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L414) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L122)
 
 ## stageDraftScaleAdditions
 
@@ -684,7 +684,7 @@ stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRe
 
 **戻り値** `readonly DraftScaleAddition[]`
 
-[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L87) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L136)
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L90) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L151)
 
 ## writeDraftCoreCompOutputVelocities
 
@@ -704,7 +704,7 @@ await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, 
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L114) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L412)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L126) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L440)
 
 ## writeDraftCoreNoteSplits
 
@@ -728,7 +728,7 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L244)
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L250)
 
 ## writeDraftCoreNoteVelocities
 
@@ -752,7 +752,7 @@ writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, cha
 
 **戻り値** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L237)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L458) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L243)
 
 ## writeDraftCoreScaleAdditions
 
@@ -772,7 +772,7 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L248)
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L254)
 
 ## writeDraftCoreVelocityBatch
 
@@ -792,4 +792,4 @@ await writeDraftCoreVelocityBatch(source, expected, maxByteLength, edits)
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L33) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L489)
+[宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L43) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L524)

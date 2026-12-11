@@ -358,6 +358,14 @@ python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --c
 
 検証器はフリーズの改訂、関連付け済みWAV、スコアと元のメンバー、想定したミキサー編集を確認し、全フレームで両センドとマスターを比較します。個別の丸めで最大2 PCM16単位の差を許容します。すべて通過した後、照合ファイルのSHA-256を記録します。実ホストの操作に基づく採取はアダプターの責務です。検証器が確認するのはファイルの整合性であり、採取元はファイルだけからは確定できません。自動テストは合成ファイルを使います。
 
+再検証するときは、保存した報告と、記録時と同じチャンネル・プロファイルのオプションを指定します。音声とプロジェクトを改めて検査し、各ファイルのSHA-256を記録値と照合します。アダプターへの要求が記録されていれば、それも照合します。
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --channel source --track-kind audio --verify-evidence audio-verification.json
+```
+
+採取結果をDAWのビルドに紐づけるには、報告の作成時と再検証時に `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` を指定します。チェッカーは指定された両方のファイルのSHA-256を記録し、照合します。 `--source-commit COMMIT` に完全なGit SHAを指定すると、ソース改訂を記録し、再検証時に同じ改訂とチェッカーを要求できます。DAW、操作ログ、採取結果の対応は採取者が指定します。
+
 <a id="capture-device-edits-while-frozen"></a>
 ### フリーズ中のデバイス編集を採取する
 

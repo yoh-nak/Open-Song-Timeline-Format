@@ -7,14 +7,11 @@ import json
 from math import exp, isclose, isfinite, log10
 from pathlib import Path
 import struct
-import sys
 import wave
 from zipfile import ZipFile
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
-
-from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
+from preflight_editing_profile import sdk
+from ostf_sdk import OstfpNativeSidechainPort
 from native_plugin_state_package import LIMITS, PRODUCTION, mix_native_regions
 
 RATE = 48_000
@@ -31,6 +28,19 @@ REFERENCE_PORT = "clap-port.2"
 
 def identity(data):
     return {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
+
+
+def verify_retained_reference_binaries(directory, reference):
+    """Bind the retained native binaries to the replay receipt without loading them."""
+    if not isinstance(reference, dict) or reference.keys() != {"probe", "module"}:
+        raise ValueError("Expected identities for the CLAP probe and module.")
+    for role, expected in reference.items():
+        path = directory / role
+        if not path.is_file():
+            raise ValueError(f"Missing retained CLAP reference {role}.")
+        if identity(path.read_bytes()) != expected:
+            raise ValueError(f"Retained CLAP reference {role} differs from the replay receipt.")
+    return reference
 
 
 def read_saved_sidechain_automation_evidence(directory, sample_rate):
@@ -79,7 +89,7 @@ def pack_stereo(pcm):
 
 
 def _inspect_routed_fixture(archive, channel_id, device_id):
-    package = inspect_edition_ostfp(archive, LIMITS)
+    package = sdk.inspect_edition_ostfp(archive, LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     slot, = [item for item in package.inspect_production_device_chain(channel_id) if item.device_id == device_id]
     assert slot.role == "effect" and slot.enabled and not slot.bypass

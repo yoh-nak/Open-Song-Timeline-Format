@@ -15,7 +15,7 @@ from ostf_sdk import (
     preview_draft_global_mix_batch,
 )
 from effect_chain_insert import StagedEffect, insert_effect_layout, preview_effect_insert, public_effect_candidates, read_effect_insert
-from effect_chain_remove import read_effect_removal
+from effect_chain_remove import read_effect_removal, remove_effect_layout
 from effect_chain_reorder import (
     EffectLayoutGuardRejected, apply_effect_chain_reorder, apply_effect_layout, guarded_layout_replace,
     preview_effect_chain_reorder, read_effect_chain_reorder,
@@ -92,6 +92,25 @@ class _EffectInsertUndo:
     original_layout: dict
     inserted_layout: dict
     staged: StagedEffect
+
+
+@dataclass(frozen=True)
+class _EffectRemoveUndo:
+    owner: object
+    revision: int
+    track_id: str
+    instance_id: str
+    original_layout: dict
+    removed_layout: dict
+    instance: tuple
+
+
+@dataclass(frozen=True)
+class _EffectRemoveReceipt:
+    identity: tuple[str, bytes | int]
+    track_id: str
+    instance_id: str
+    revision: int
 
 
 @dataclass(frozen=True)
@@ -402,7 +421,8 @@ class ReferencePluginSession:
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
                  capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None,
                  replace_effect_layout=None, commit_effect_layout=None, capture_effect_insert_candidates=None,
-                 stage_effect_insert=None, commit_effect_insertion=None, inspect_effect_removal=None):
+                 stage_effect_insert=None, commit_effect_insertion=None, inspect_effect_removal=None,
+                 commit_effect_removal=None, restore_effect_removal=None):
         if replace_effect_layout is not None and commit_effect_layout is not None:
             raise ValueError("Select one effect layout writer")
         if (replace_effect_layout is not None or commit_effect_layout is not None) and (
@@ -415,6 +435,10 @@ class ReferencePluginSession:
             (replace_effect_layout is None and commit_effect_insertion is None) or capture_effect_insert_candidates is None
         ):
             raise ValueError("Effect insertion requires a layout writer and a host candidate catalog")
+        if commit_effect_removal is not None or restore_effect_removal is not None:
+            if (commit_effect_removal is None or restore_effect_removal is None or inspect_effect_removal is None
+                    or capture_inventory_layout is None or commit_global_mix is not None or reconcile_checkpoint is not None):
+                raise ValueError("Effect removal requires inspection, paired writers and one checkpoint owner")
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
@@ -425,13 +449,17 @@ class ReferencePluginSession:
         self._stage_effect_insert = stage_effect_insert
         self._commit_effect_insertion = commit_effect_insertion
         self._inspect_effect_removal = inspect_effect_removal
+        self._commit_effect_removal = commit_effect_removal
+        self._restore_effect_removal = restore_effect_removal
         self._global_mix_transactions = enable_global_mix_transactions
         self._commit_global_mix = commit_global_mix
         self._replace_effect_layout = (guarded_layout_replace(replace_effect_layout)
                                        if replace_effect_layout is not None else commit_effect_layout)
         self._effect_reorder_undo = None
         self._effect_insert_undo = None
+        self._effect_remove_undo = None
         self._effect_insert_receipts = {}
+        self._effect_remove_receipts = {}
         self._effect_reorder_receipts = {}
         self._mix_batch_undo = None
         self._mix_batch_receipts = {}
@@ -477,7 +505,9 @@ class ReferencePluginSession:
         self._closed = True
         self._effect_reorder_undo = None
         self._effect_insert_undo = None
+        self._effect_remove_undo = None
         self._effect_insert_receipts.clear()
+        self._effect_remove_receipts.clear()
         self._effect_reorder_receipts.clear()
         self._mix_batch_undo = None
         self._mix_batch_receipts.clear()
@@ -558,6 +588,7 @@ class ReferencePluginSession:
                     self._mix_batch_receipts.pop(client, None)
                     self._effect_reorder_receipts.pop(client, None)
                     self._effect_insert_receipts.pop(client, None)
+                    self._effect_remove_receipts.pop(client, None)
                     for instance_id, scope in entry[1].items():
                         self._instances[instance_id][1].revoke_typed_scope(scope)
                     if self._mix_batch_undo is not None and self._mix_batch_undo[0] is client:
@@ -566,6 +597,8 @@ class ReferencePluginSession:
                         self._effect_reorder_undo = None
                     if self._effect_insert_undo is not None and self._effect_insert_undo.owner is client:
                         self._effect_insert_undo = None
+                    if self._effect_remove_undo is not None and self._effect_remove_undo.owner is client:
+                        self._effect_remove_undo = None
 
     def _client(self, caller_scope):
         if caller_scope is not None and type(caller_scope) is not object:
@@ -718,6 +751,10 @@ class ReferencePluginSession:
         track = next(track for track in inventory["tracks"] if track["trackId"] == request["trackId"])
         return preview_effect_chain_reorder(self._effect_chain_view(inventory, track), request)
 
+    @property
+    def supports_effect_removal_preview(self):
+        return self.supports_global_inventory and self._inspect_effect_removal is not None
+
     def preview_effect_removal(self, source, allows_track, allows_remove, *, caller_scope):
         if self._inspect_effect_removal is None or allows_remove is None:
             return {"status": "unsupported"}
@@ -750,6 +787,158 @@ class ReferencePluginSession:
                 return decision
             return {"status": "checked", "projectRevision": chain["projectRevision"], "trackId": track_id,
                     "instanceId": instance_id, "before": before, "after": [key for key in before if key != instance_id]}
+
+    @property
+    def supports_effect_removal_transactions(self):
+        return self.supports_effect_removal_preview and self._commit_effect_removal is not None
+
+    def read_effect_removal_receipt(self, request_id, allows_track, allows_remove, *, caller_scope, identity=None):
+        if not self.supports_effect_removal_transactions or allows_track is None or allows_remove is None:
+            return {"status": "unsupported"}
+        if not isinstance(request_id, str) or not request_id:
+            return {"status": "invalid-request-id"}
+        with self._state.lock:
+            grant = self._client(caller_scope)
+            if caller_scope is None or grant is None:
+                return {"status": "denied"}
+            receipt = self._effect_remove_receipts.get(caller_scope, {}).get(request_id)
+            if receipt is None:
+                return {"status": "not-found"}
+            if (not allows_track(receipt.track_id) or not grant[0](receipt.instance_id)
+                    or not allows_remove(receipt.track_id, receipt.instance_id) or self._client(caller_scope) is not grant):
+                return {"status": "denied"}
+            if identity is not None and receipt.identity != identity:
+                return {"status": "request-id-conflict"}
+            result = {"status": "applied", "revision": receipt.revision}
+            if receipt.identity[0] == "remove":
+                result["instanceId"] = receipt.instance_id
+            return self._with_sync_status(result)
+
+    def _remember_effect_removal(self, caller_scope, request_id, identity, track_id, key):
+        if request_id is not None:
+            self._effect_remove_receipts.setdefault(caller_scope, {})[request_id] = _EffectRemoveReceipt(
+                identity, track_id, key, self._state.revision,
+            )
+
+    def apply_effect_removal(self, source, allows_track, allows_remove, *, caller_scope, confirmed=False,
+                             request_id=None, before_write=None):
+        if not self.supports_effect_removal_transactions or caller_scope is None:
+            return {"status": "unsupported"}
+        if not isinstance(source, bytes):
+            return {"status": "invalid-proposal"}
+        preview = partial(self.preview_effect_removal, source, allows_track, allows_remove, caller_scope=caller_scope)
+        with self._state.lock:
+            identity = ("remove", sha256(source).digest())
+            if request_id is not None:
+                receipt = self.read_effect_removal_receipt(request_id, allows_track, allows_remove,
+                                                           caller_scope=caller_scope, identity=identity)
+                if receipt["status"] != "not-found":
+                    return receipt
+            review = preview()
+            if review["status"] != "checked" or not confirmed:
+                return review
+            if (blocked := self._mix_transaction_blocked()) is not None:
+                return blocked
+            try:
+                original = deepcopy(self._capture_inventory_layout())
+            except OSError:
+                return {"status": "inventory-unavailable"}
+            track_id, key = review["trackId"], review["instanceId"]
+            candidate = remove_effect_layout(original, track_id, key)
+            if candidate is None:
+                return {"status": "stale"}
+            result = self._write_effect_removal(original, candidate, key, review, preview, before_write, undo=False)
+            if result["status"] != "applied":
+                return result
+            instance = self._instances.pop(key)
+            for _, scopes, _, _, _ in self._clients.values():
+                instance[1].revoke_typed_scope(scopes.pop(key))
+            self._state.revision += 1
+            self._effect_remove_undo = _EffectRemoveUndo(
+                caller_scope, self._state.revision, track_id, key, original, candidate, instance,
+            )
+            self._remember_effect_removal(caller_scope, request_id, identity, track_id, key)
+            self.flush_project_sync()
+            return self._with_sync_status({"status": "applied", "revision": self._state.revision, "instanceId": key})
+
+    def _write_effect_removal(self, original, candidate, key, review, preview, before_write, *, undo):
+        forward, reverse = self._commit_effect_removal, self._restore_effect_removal
+        if undo:
+            forward, reverse = reverse, forward
+
+        def guard():
+            if before_write is not None:
+                before_write()
+            current = preview()
+            if current != review:
+                raise EffectLayoutGuardRejected("stale" if current["status"] == "checked" else current["status"])
+
+        def write(expected, updated, before_commit):
+            writer = forward if updated == candidate else reverse
+            return writer(expected, updated, before_commit, key)
+
+        return self._mix_failed(apply_effect_layout(self._capture_inventory_layout, write, original, candidate, guard))
+
+    def undo_effect_removal(self, revision, allows_track, allows_remove, *, caller_scope, confirmed=False,
+                            request_id=None, before_write=None):
+        if self._restore_effect_removal is None or allows_track is None or allows_remove is None:
+            return {"status": "unsupported"}
+        identity = _undo_source(revision)
+        if identity is None:
+            return {"status": "invalid-revision"}
+        with self._state.lock:
+            if request_id is not None:
+                receipt = self.read_effect_removal_receipt(request_id, allows_track, allows_remove,
+                                                           caller_scope=caller_scope, identity=identity)
+                if receipt["status"] != "not-found":
+                    return receipt
+
+            def preview():
+                grant = self._client(caller_scope)
+                if caller_scope is None or grant is None:
+                    return {"status": "denied"}
+                undo = self._effect_remove_undo
+                if undo is None or undo.owner is not caller_scope:
+                    return {"status": "no-undo"}
+                if revision != undo.revision or revision != self._state.revision:
+                    return {"status": "stale"}
+                if not allows_remove(undo.track_id, undo.instance_id) or not grant[0](undo.instance_id):
+                    return {"status": "denied"}
+                try:
+                    layout = self._capture_inventory_layout()
+                except OSError:
+                    return {"status": "inventory-unavailable"}
+                if layout != undo.removed_layout:
+                    return {"status": "stale"}
+                captured = self.read_global_inventory(allows_track, caller_scope=caller_scope,
+                                                      complete_effect_track=undo.track_id, layout=layout)
+                if captured["status"] != "ok":
+                    return captured
+                if (self._client(caller_scope) is not grant or not allows_track(undo.track_id)
+                        or not grant[0](undo.instance_id) or not allows_remove(undo.track_id, undo.instance_id)):
+                    return {"status": "denied"}
+                return {"status": "checked", "trackId": undo.track_id, "instanceId": undo.instance_id}
+
+            review = preview()
+            if review["status"] != "checked" or not confirmed:
+                return review
+            if (blocked := self._mix_transaction_blocked()) is not None:
+                return blocked
+            undo = self._effect_remove_undo
+            key = undo.instance_id
+            result = self._write_effect_removal(
+                undo.removed_layout, undo.original_layout, key, review, preview, before_write, undo=True,
+            )
+            if result["status"] != "applied":
+                return result
+            self._instances[key] = undo.instance
+            for entry in self._clients.values():
+                entry[1][key] = entry[4](key, undo.instance[1])
+            self._effect_remove_undo = None
+            self._state.revision += 1
+            self._remember_effect_removal(caller_scope, request_id, identity, undo.track_id, key)
+            self.flush_project_sync()
+            return self._with_sync_status({"status": "applied", "revision": self._state.revision})
 
     def _effect_insert_context(self, track_id, revision, allows_track, allows_insert, caller_scope, *, layout=None):
         if not self.supports_effect_insert_preview or allows_insert is None:
@@ -1503,9 +1692,43 @@ class ReferenceParameterClient:
         return self._session.preview_effect_insertion(source, self._allows_inventory_track, self._allows_effect_insert,
                                                       caller_scope=self._scope)
 
+    @property
+    def supports_effect_removal_preview(self):
+        return (self._allows_effect_remove is not None and self.supports_global_inventory
+                and self._session.supports_effect_removal_preview)
+
     def preview_effect_removal(self, source):
         return self._session.preview_effect_removal(source, self._allows_inventory_track, self._allows_effect_remove,
                                                     caller_scope=self._scope)
+
+    @property
+    def supports_effect_removal_transactions(self):
+        return self.supports_effect_removal_preview and self._session.supports_effect_removal_transactions
+
+    def read_effect_removal_receipt(self, request_id):
+        return self._session.read_effect_removal_receipt(
+            request_id, self._allows_inventory_track, self._allows_effect_remove, caller_scope=self._scope,
+        )
+
+    def apply_effect_removal(self, source, *, request_id=None, before_write=None):
+        args = (source, self._allows_inventory_track, self._allows_effect_remove)
+        options = {"caller_scope": self._scope, "request_id": request_id}
+        preview = self._session.apply_effect_removal(*args, **options)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("remove-effect", preview["trackId"], preview) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.apply_effect_removal(*args, **options, confirmed=True, before_write=before_write)
+
+    def undo_effect_removal(self, revision, *, request_id=None, before_write=None):
+        args = (revision, self._allows_inventory_track, self._allows_effect_remove)
+        options = {"caller_scope": self._scope, "request_id": request_id}
+        preview = self._session.undo_effect_removal(*args, **options)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("undo-effect-remove", preview["trackId"], preview) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.undo_effect_removal(*args, **options, confirmed=True, before_write=before_write)
 
     def apply_effect_insertion(self, source, *, before_write=None, request_id=None):
         args = (source, self._allows_inventory_track, self._allows_effect_insert)

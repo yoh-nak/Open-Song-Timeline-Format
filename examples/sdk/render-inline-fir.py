@@ -2,7 +2,8 @@ from pathlib import Path
 import struct
 import sys
 
-from ostf_sdk import OstfpLimits, inspect_ostfp, render_portable_dsp_serial
+from ostf_sdk import OstfpLimits, inspect_ostfp
+from ostf_sdk.rendering import render_portable_dsp_serial
 
 path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("serial-inline-fir.ostfp")
 project = inspect_ostfp(path.read_bytes(),

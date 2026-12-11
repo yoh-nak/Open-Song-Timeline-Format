@@ -36,9 +36,13 @@ bool check_gain() {
 
     const auto before = planar.interleaved();
     std::array<float*, 2> missing{tail[0], nullptr};
+    const std::array<float*, 2> duplicated{head[0], head[0]};
+    const std::array<float*, 2> overlapping{head[0], head[0] + 1};
     const GainRampEvent next{1, 2, 2};
     const GainRampEvent out_of_range{4, 1, 1};
     if (separate.process_planar(missing.data(), 4, 2, &next, 1) ||
+        separate.process_planar(duplicated.data(), 4, 2, &next, 1) ||
+        separate.process_planar(overlapping.data(), 4, 2, &next, 1) ||
         separate.process_planar(tail.data(), 4, 2, &out_of_range, 1) || planar.interleaved() != before ||
         !separate.process_planar(nullptr, 0, 2, nullptr, 0) ||
         !separate.process_planar(tail.data(), 4, 2, &next, 1) || planar.interleaved() != expected) {
@@ -62,7 +66,10 @@ bool check_delay() {
     }
     const auto before = planar.interleaved();
     std::array<float*, 2> missing{tail[0], nullptr};
+    const std::array<float*, 2> duplicated{head[0], head[0]};
+    const std::array<float*, 2> overlapping{head[0], head[0] + 1};
     if (separate.process_planar(missing.data(), 5, 2) || separate.process_planar(tail.data(), 5, 1) ||
+        separate.process_planar(duplicated.data(), 5, 2) || separate.process_planar(overlapping.data(), 5, 2) ||
         separate.process_planar(tail.data(), 7, 2) || planar.interleaved() != before ||
         !separate.process_planar(nullptr, 0, 2) || !separate.process_planar(tail.data(), 5, 2) ||
         planar.interleaved() != expected) {

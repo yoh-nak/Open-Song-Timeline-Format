@@ -12,17 +12,16 @@ from pathlib import Path
 from queue import Empty, Queue
 import struct
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
+from preflight_editing_profile import SdkError
 from ostf_sdk import (
     ByteSequence, OstfpNativeSidechainPort, SqliteEfficientCheckpointStorage, bind_ostfp_production_wave, inspect_edition_ostfp,
-    SdkError, parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
+    parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
     replace_ostfp_sidechain_gain, read_core_source_frame_positions,
 )
 from check_clap_sidechain_evidence import (

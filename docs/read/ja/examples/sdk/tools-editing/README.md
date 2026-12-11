@@ -126,7 +126,11 @@ macOSのAUv3保存アダプターは、実Audio Unitの試験プログラムを�
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+<a id="verify-vst3-clap-checkpoints"></a>
+
 Windowsでは、上のフィクスチャー手順でVST3ローダーとCLAPホスト試験プログラムを用意します。2つの試験プログラムとゲインモジュールのパスを渡すと、保存、再読込、Undoの出力を各チャンネル4サンプルずつ照合できます。
+
+配布SDKでこの試験を実行するときは、OSTF_TEST_INSTALLED_PYTHONに隔離インストールしたwheelのディレクトリを、OSTF_TEST_INSTALLED_NPMに隔離インストールしたnpmパッケージのディレクトリを指定します。ネイティブアダプターはwheelを使い、JavaScriptの参照ホストと状態の読み取り処理はnpmを使います。
 
 ```powershell
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
@@ -236,6 +240,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidenc
 ApplyとUndoは通常の結果を返す前に確定したゲインを公開します。プレビュー、古い提案、確定結果の再取得ではビューを作り直しません。一時的にビューを取得できなかった場合、クライアントには実機への適用が済み、公開が保留されていることを伝えます。次の編集確定を受け付ける前に公開を再試行します。
 
 実機の読み取り中にクライアントが切断すると、カタログの応答を破棄し、プレビュー・Apply・確定結果の回収・Undoを拒否します。拒否した書き込みは実機の状態とプロジェクト改訂を保持します。信頼されたホスト側のUndoは引き続き使えます。Windowsの両形式の試験は、Apply直前の2回目も含め、読み取りの直後に切断を起こします。
+
+JSONパイプのアダプターは、受信したフレームを処理する前と、ホストが書き込む直前に、渡された接続状態を確認します。どちらかの時点で切断を検知した場合は、要求を破棄してクライアントの権限を閉じます。切断前に確定した編集はそのまま表示されます。新しい接続から現在のプロジェクトは読めますが、旧接続の処理結果を取得したり、そのUndoを使ったりすることはできません。
 
 Project Syncの公開が保留されている間に、確定した要求と同じID・バイト列を再送すると、適用済みの結果と `sync: pending` が返ります。再書き込みは発生しません。新しい編集の確定とUndoの確定は公開を待ちます。公開後は同じ確定結果を保留表示なしで取得できます。
 
@@ -885,6 +891,10 @@ python examples/sdk/tools-editing/project_sync.py
 
 両ホストで編集確定とUndoの改訂が一致します。クライアントは古い応答と別の購読に対する応答を拒否します。
 
+実行例では、更新待ちのクライアントに不正な通知を渡し、保留中の購読と改訂が維持されることを確認します。その後、正しい応答でビューを更新します。
+
+実行例では、権限の置き換え時に未知の範囲名、オブジェクト、配列を拒否します。既存の購読では、許可されたスケール編集とUndoを続けられます。インストール済みSDKのパスを指定すると、npmとwheelを使って試せます。
+
 | プロジェクト改訂 | 背景の和声 | ノートの選択 |
 |---:|---|---|
 | 1 | 元の和声 | 最初の選択 |
@@ -916,6 +926,8 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 ```
 
 上のビルド後に、まず単体OSTFの試験を実行します。次に音声付きOSTFPでPythonとの比較も実行します。
+
+配布SDKで比較するには、OSTF_TEST_INSTALLED_NPMとOSTF_TEST_INSTALLED_PYTHONに証跡採取用ホストと同じ隔離インストール先を指定します。書き込みと再読込のワーカーにも同じ指定が引き継がれます。
 
 ```powershell
 node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
@@ -1262,6 +1274,12 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 2言語の比較を再現するには、--host-adapter にPython実行ファイルを、--adapter-script に examples/sdk/tools-editing/host-framed-adapter.py を指定します。PythonアダプターはPythonのフレーム接続と既存のPython Editing Profileホストを使います。検証ツールはその結果をJavaScript参考ホストと比較します。
 
+1件の提案を受け取る参考アダプターは `shutdown` を、 `result.shutdownAcknowledgement: true` と初期化時に宣言したツールへ送信します。ツールは同じ要求IDと `status: "ok"`を返します。終了応答の宣言を省略した場合、または `false` の場合、従来のツールと同様に入力のEOFを使います。アダプターはツールの入力を閉じ、プレビューや適用に渡す前に正常終了を確認します。終了応答がない場合や拒否された場合、応答IDが不一致の場合、提案が途中で途切れた場合、異常終了した場合の状態は `connection-failed`。終了応答と子プロセスの終了には合わせて2秒の期限があります。失敗時はプロジェクトのバイト列、既存のSQLite保存状態、Undoの深さを保持します。
+
+`--require-shutdown` を追加すると、CoreとOSTFPでツール側の終了要求と応答を記録して検証できます。要求IDが一致する正常応答では、プレビュー・適用・再読込・Undoを確認します。応答IDが違う場合や拒否された場合は、プロジェクトの元のバイト列、Undo履歴が空であること、プレビューや保存された編集が存在しないことを確認します。SQLiteの検証が有効な場合は、元のチェックポイントと別のプロジェクトも照合します。記録にはツールが受け取った要求と用意した応答が含まれます。DAWが編集を適用した時点は、DAW自身のトランザクションログで確認します。
+
+オフライン検証で採取OSを照合する場合は `--require-capture-platform Windows`, `--require-capture-platform Linux` あるいは `--require-capture-platform Darwin`で指定します。照合は採取時と別のOSでも実行できます。採取OSを記録する前の報告書も、このオプションを省略すれば再照合できます。
+
 --evidence と一緒に --artifacts に新しいフォルダを指定すると、入力プロジェクト、ホストの観測値、Toolの起動マーカー、各ケースの出力を保存します。ホストやToolを起動せずに検証するには、同じフォルダを --artifacts に、報告書を --verify-evidence に指定します。検証ツールは起動診断、要求・提案、プレビューと保存済みプロジェクト、再読込したスコア、Undo後の原本一致を再確認します。Undo件数にはホストの観測値を使います。
 
 ホスト内のSQLiteでプロジェクトを管理するPython参考アダプターを試すには、--adapter-arg=--sqlite と --require-sqlite-checkpoint を指定します。試験では、Undo後の書き出しファイルがデータベースと一致し、同じデータベース内の別プロジェクトが保持されることを確認します。--verify-evidence に --require-sqlite-checkpoint を併用すると、オフラインでも同じ確認を必須にできます。
@@ -1307,7 +1325,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval', '--require-identical-copies')
+  '--require-renewed-approval', '--require-identical-copies', '--require-initialize-trace')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1319,7 +1337,13 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 
 別のPCで再検証する場合は、記録したコミットを変更のない状態でチェックアウトします。第三者DAWの報告書を作る場合は、そのDAWのアダプターコマンドと実際のビルド名を指定します。SQLiteの任意チェックは、アダプターが参考チェックポイントのスキーマを使う場合に指定します。アダプターのハッシュ、DAWのビルド情報、ホストのログを report.json と exports と一緒に保存します。
 
+使用するもの `--require-initialize-trace`を指定すると、主な編集ケースの初期化要求と応答を試験用Toolが保存する。再検証では要求ID、ホストの提示能力、Toolの識別情報、合意した操作、設定スキーマ、記録のハッシュを照合する。従来の報告は、この条件を指定せずに再検証できる。
+
 渡す `--verify-adapter-executable` あるいは `--adapter-script` をオフライン検証に渡すと、対応するローカルファイルのSHA-256を報告と照合します。検証時はファイルを読み取るだけです。実行時の試験では、前後でアダプターの実行ファイルとスクリプトをバイト単位でハッシュ化します。別のプラットフォームでこの照合を行うには、元のファイルのコピーが必要です。フラグを省略すると、ローカルのアダプターを照合せずに保存済みの試験結果を検証できます。
+
+両方の参照ホストで隔離インストールを使うには、 `OSTF_TEST_INSTALLED_NPM` にインストール済みnpmパッケージのディレクトリを、 `OSTF_TEST_INSTALLED_PYTHON` にwheelのインストール先を指定します。記録と再検証で同じ環境変数を使います。指定されたインストール先が見つからない場合、参照ホストは失敗します。
+
+報告には各参照SDKの読み込みモードを記録する。インストール済みSDKの場合はパッケージ名、版、ファイル一覧と内容のSHA-256も記録する。npmの指紋の対象は `package.json` そして、 `dist/`. Pythonの指紋の対象は `ostf_sdk/` のうちバイトコードキャッシュを除いたファイルとする。 `--verify-reference-packages` を収録時と同じ環境で指定すると、オフライン検証で照合できる。この指定を省けば以前の報告も再照合できる。
 
 報告書の作成と再検証の両方で --source-commit にチェックアウトの完全なコミットIDを指定します。報告書は検証ツール、フレーム接続の参考ホスト、起動時の照合処理、試験用Toolのハッシュを記録します。これらのソースの改行はCRLFからLFにそろえてハッシュを計算します。CIではチェックアウトのコミットを使い、報告書と保存ファイルをEditing Profileの成果物に含めます。
 
@@ -1332,6 +1356,8 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 --require-explicit-choice と --require-renewed-approval を指定し、許可後に選択済みの実行ファイルを変更するケースを検証します。元の許可では approval-required を返し、起動を見送ってプロジェクトを保持します。次の試行では変更後の配布物に対する許可を使い、同じ保存済み参照で編集とUndoを完了できることを確認します。
 
 第三者DAWで検証する場合は、DAW自身の記述子スキャン・起動許可・プロセス起動を行い、実行時に能力を合意できるか確認します。その上でDAW自身のプレビュー・保存・再読込・Undoを使い、DAWのビルド情報とトランザクション記録を報告書と一緒に残します。コマンド試験では報告された選択と書き出し結果を照合します。OS用インストーラーと配布元の本人性は、それぞれ別の検証が必要です。
+
+--daw-executable と --daw-log を一緒に指定すると、DAWの実行ファイルと操作ログが起動検証報告に結び付きます。DAW本体の実行ファイルを指定し、アダプターが検証終了までに書き出すログを指定します。検証器は実行前後で実行ファイルを照合し、新規作成または更新された空でないログを確認します。オフラインで再照合する場合は、保存したファイルに対して同じ二つのオプションを指定します。ハッシュは指定したファイルを特定します。DAWの操作は、操作ログと書き出した結果を照合して確認します。
 
 --require-identical-copies を追加すると、2か所の同一配布物と、優先順位の低い方だけを変更した場合を比較できます。同一なら優先する検索先を選び、編集を完了します。内容が異なる場合は conflict を返し、プロジェクト、保存済み参照、Undoを保持します。
 
@@ -1491,13 +1517,29 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 実行コマンドに `--artifacts artifacts/daw-project-sync-exports` を追加すると、観測した記録と2つのOSTFPを新しいディレクトリに保存できます。DAWを起動せずに再検証するには、そのディレクトリと最初の報告書を指定します。検証器は3ファイルのSHA-256を照合し、報告書内の記録が `project-sync.json` と一致することを確認してから、Project SyncとOSTFPの検証を再実行します。
 
+保存したScore、Production Session、Manifestの十進数の値を正確に照合します。128.5と128.5000のように同じ値の表記は受理します。ベロシティを編集するこの試験では、わずかなテンポの変化も意図しない変更として検出します。
+
+トレースと報告には解釈が一意なJSONが必要です。キーの重複や、読み込み時に値が変わる数値がある場合は拒否します。観測したノートの位置がゼロなら0と0.0を同じ値として照合します。真偽値は拒否します。
+
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+DAWは独自のテストランナーでトレースとチェックポイントのファイルを書き出し、そのディレクトリをオフライン取り込みに渡すこともできる。同じ試験入力で照合し、報告の取り込み方式を次の値で示す。 `captureMode: "imported-exports"`。DAWのビルド名は実行担当者が指定します。報告には照合した書き出しファイルの識別情報が入ります。
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifacts artifacts/daw-project-sync-exports `
+  --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-imported.json `
+  --require-storage-revisions --require-native-wire
+```
+
+DAWの実行ファイルとトランザクションログの識別情報を同じ報告に記録するには、 `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` を記録または取り込みの際に追加します。オフライン検証では同じファイルを指定し、ハッシュを照合します。DAWで実行した記録とホスト側のトランザクションログも書き出しファイルと一緒に保管してください。
+
 同じ証跡検証をSDKの参照ホストで試すには `project-sync-evidence-host.mjs` を使います。実VST3が編集提案を生成し、2つのSDKクライアントが許可されたビューを取得します。保存と再読込にはSQLiteのOSTFPを使います。上のビルド手順で作ったネイティブローダーと編集プロファイルの試験用VST3を指定します。
 
 アダプターは一つのNode.jsプロセスで編集と保存を行います。そのプロセスの終了後、別のプロセスがSQLiteの保存内容を読み、ノートと音程のビューを新しく購読して、再読込したOSTFPを書き出します。参照アダプターは保存時と再読込後のOSTFPがバイト単位で一致することも確認します。
+
+参照ホストで実行する場合は、OSTF_TEST_INSTALLED_NPM に隔離インストールしたnpmパッケージのディレクトリを、OSTF_TEST_INSTALLED_PYTHON にwheelのインストール先を指定します。Nodeアダプターと子プロセスはインストール済みJavaScript SDKを、検証器はインストール済みPython SDKを使います。実行報告にはnpmのSQLiteストレージを含む指定パッケージのハッシュを記録します。再照合時に同じインストール先と --verify-reference-packages を指定すると、記録したハッシュを照合できます。
 
 ```powershell
 $NodeHost = (Get-Command node).Source
@@ -1509,9 +1551,21 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 用途 `--adapter-script` をインタープリターでアダプターを起動する場合に使います。報告では実行ファイルとスクリプトを別々に記録します。オフライン検証時に指定する `--verify-adapter-executable`, `--adapter-script` そして、 `--verify-native LOADER MODULE` は、ローカルファイルを実行せずに記録済みのハッシュと照合します。実行時の試験では、報告の公開前に同じファイルを再確認します。保存済みの報告は、これらのオプションを省略しても検証できます。
 
-WindowsのCIジョブ `tools-vst3-project-sync` は、`OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` を使って編集プロファイルの試験用VST3をビルドします。報告書と照合済みの3ファイルを `windows-project-sync-evidence` として保存し、LinuxのCIジョブ `tools-checkpoint-evidence` がダウンロードしてオフラインで再検証します。
+Windowsの tools-vst3-project-sync ジョブはEditing ProfileのVST3試験素材をビルドし、報告、トレース、検証済みOSTFP 7件を windows-project-sync-evidence として保存します。Linuxの tools-checkpoint-evidence ジョブは、保存改訂の検証を有効にしてオフラインで再検証します。
+
+実行時とオフライン再検証の両方で --require-history を指定すると、トレースのバージョン2を検証します。従来の出力に undone.ostfp、denied.ostfp、redone.ostfp が加わります。UndoとRedoの直後は保存して書き出し、拒否の直後は再保存せずUndoの保存結果を書き出します。Undoで元のベロシティに戻ること、拒否後にファイルが完全に一致すること、Redoと再読込で編集後のベロシティに戻ることを照合します。
+
+実行とオフライン再検証で --require-stale を指定すると、保存履歴の照合を含むトレースのバージョン3を使用します。Undo後、編集権限のある接続から、改訂1の元のベロシティ提案を新しい提案IDで送ります。stale-revision を記録し、再保存せずに stale.ostfp を書き出します。検証ツールは、この段階で通知と読み取りがないことを確認し、stale.ostfp と undone.ostfp をバイト単位で照合します。
+
+実行時の採取とオフライン再検証の両方で --require-reopen-isolation を指定すると、トレース版4を使います。ホストが改訂1で再開したら、旧エディターの購読IDと新セッションの改訂1を使い、保存済みベロシティを90から80に変える新しい提案を送ります。retired 段階に stale-subscription を記録し、再保存せずに既存の保存内容を retired.ostfp として出力します。検証ツールは追加の通知や読み取りがないことを確認し、retired.ostfp と reopened.ostfp をバイト単位で比較します。
+
+実行時の採取とオフライン再検証で --require-storage-revisions を指定すると、トレース版5を使います。checkpoints オブジェクトでは、各OSTFPのファイル名をキーに、出力元の保存内容を読んだときの revision と sha256 を記録します。revision は前後に空白のない1〜256文字の文字列です。以前の保存とバイト列が一致する場合も、保存が成功するたびに新しい値を使います。保存、Undo後の保存、Redo後の保存の改訂はそれぞれ異なります。stale と denied はUndo後の保存改訂を保持します。再読込ではRedo後の保存改訂とバイト列を保持し、古い接続からの提案を拒否した後も再読込時の保存改訂を保持します。検証ツールは値が一致するかを比較するため、ホスト独自の保存改訂方式を使えます。
 
 CIでの記録と再検証では、`--source-commit` に完全なGit SHAを渡します。オフライン検証は、出力ファイルとともに、記録されたコミットと検証スクリプト自体のSHA-256も照合します。以前の報告書はこのオプションを省略して再検証できます。
+
+渡す `--require-native-wire` を記録時と再検証時に指定すると、VST3の記述子・要求・提案の元のJSONファイルが必須になる。検査は記述子で機能を合意し、要求を試験入力のノートと照合して、応答がトレースの確定済み編集と一致することを確認する。JSONファイルは出力したOSTFPと一緒に保存する。オフラインではホストを起動せずに証拠を調べる。
+
+状態を持つToolでは `--vst3-state CLASS_ID FILE` で記録時にコンポーネントの状態を復元し、再検証時に識別子を照合する。 `--single-note` はToolが設定を選択中の全ノートに適用する場合に、記録時に指定する。隣のノートは選択外の比較対象になる。
 
 編集の検証器と同じ末尾の引数や、必要に応じて `--adapter-arg` を使います。保存時に `saved.ostfp`、DAWで開き直した後に `reopened.ostfp` を出力します。検証器はスコア、紐付けたWAV、ManifestとProduction Sessionのダイジェストを照合します。
 
@@ -1643,4 +1697,12 @@ python examples/sdk/tools-editing/check_saved_effect_mcp_cancellation.py --inser
 
 python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。Pythonの参考ホストは、effect-chain を対象に、projectId、projectRevision、trackId、instanceId と現在の順序 before を含む remove-effect の提案を受け付けます。接続には削除をプレビューする権限とチェーン全体の閲覧権限が必要です。参考試験では、参照のあるVST3について automation と sidechain が返ります。無効状態のサイドチェーンも検出します。参照のないCLAPについては、削除後の並びを返します。プレビューではプロジェクトの内容は変わりません。対応するProduction文書1件が対象です。
 
-同じ試験で保存アダプターを直接実行します。CLAPのスロットと機器宣言を外す直前に、参照がないことをもう一度確認します。すべての状態ファイルと対応付けをパッケージに残すので、共有データを保持でき、Undoで元のパッケージを完全に復元できます。ホストの承認と稼働中のインスタンスの取り外しは次の工程です。
+同じ試験で保存アダプターと、参考ホスト内のクライアントの両方を確認します。apply_effect_removal には提案のバイト列を、undo_effect_removal には適用済みのプロジェクト改訂を渡します。どちらもホストの承認が必要です。アダプターは削除を準備する前に参照を再確認し、すべての状態ファイルと対応付けを保持します。ホストはインスタンスを稼働中の一覧から外し、操作元の接続からのUndoに備えて保持します。Undoで同じインスタンスと元のパッケージを復元します。
+
+ホストが削除時の参照検査を有効にしている場合は、パイプの preview-effect-remove とMCPの ostf_preview_effect_remove を利用できます。どちらも提案の文字列を受け取り、同じ読み取り専用プレビューを返します。
+
+書き込みを有効にしたホストでは、パイプの apply-effect-remove、undo-effect-remove、read-effect-remove-receipt を使用します。MCPでは ostf_apply_effect_remove、ostf_undo_effect_remove、ostf_read_effect_remove_receipt を使用します。削除には proposal と requestId を、Undoには projectRevision と requestId を渡します。同じ要求IDと完全に同じ提案テキストまたはUndo改訂で再送すると、処理を繰り返さず最初の結果を取得できます。確定結果は権限を維持している操作元の接続から取得できます。
+
+キャンセル試験では、同じ4つのネイティブ試験用パスを指定し、check_saved_effect_mcp_cancellation.py --remove を実行します。SQLiteのDELETEとWALで、削除とUndoを確定前後にキャンセルします。
+
+保存付きのネイティブ挿入試験では、MCPからCLAPを削除し、VST3のファクトリーだけを持つ別プロセスで保存結果を開きます。CLAPの状態素材を元のまま保持し、残ったVST3のゲインとモノPCMが復元されることを確認します。

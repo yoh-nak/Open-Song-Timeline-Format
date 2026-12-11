@@ -2916,6 +2916,43 @@ def render_routed_visit_fixture(project):
                     for frame, filtered in zip(dry, wet))
 
 
+def check_precise_manifest_edits(region_archive, visit_archive, directory):
+    def prepare(name, archive):
+        project = inspect_edition_ostfp(archive, LIMITS)
+        members = {path: project.read_member(path).copy_bytes() for path in project.member_paths}
+        manifest = members["manifest.json"].rstrip()
+        members["manifest.json"] = manifest[:-1] + b',"metadata":{"amount":0.50000000000000000001}}'
+        source = ByteSequence.capture(write_fixture_package(members), LIMITS.max_archive_bytes)
+        (directory / f"precise-{name}-input.ostfp").write_bytes(source.copy_bytes())
+        return source
+
+    def check_manifest(before, after):
+        original = inspect_edition_ostfp(before.copy_bytes(), LIMITS)
+        edited = inspect_edition_ostfp(after.copy_bytes(), LIMITS)
+        old_pin = original.read_member(PRODUCTION).identify().sha256.encode("ascii")
+        new_pin = edited.read_member(PRODUCTION).identify().sha256.encode("ascii")
+        assert old_pin != new_pin
+        assert edited.read_member("manifest.json").copy_bytes() == (
+            original.read_member("manifest.json").copy_bytes().replace(old_pin, new_pin, 1)
+        )
+
+    region = prepare("region", region_archive)
+    cropped = stage_ostfp_native_audio_region_crop(region.copy_bytes(), region.identify(), LIMITS, "take-region", 1, 6, 64)
+    moved = stage_ostfp_native_audio_region_move(cropped.copy_bytes(), cropped.identify(), LIMITS, "take-region", 240, 64)
+    check_manifest(region, cropped)
+    check_manifest(cropped, moved)
+    (directory / "precise-region-result.ostfp").write_bytes(moved.copy_bytes())
+
+    visit = prepare("visit", visit_archive)
+    selected = stage_ostfp_audio_visit_comp_selection(visit.copy_bytes(), visit.identify(), LIMITS,
+                                                      "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512)
+    cleared = clear_ostfp_audio_visit_comp_selection(selected.copy_bytes(), selected.identify(), LIMITS,
+                                                     "room-group", "fade-plan", "fade-repeat", 512)
+    check_manifest(visit, selected)
+    check_manifest(selected, cleared)
+    (directory / "precise-visit-result.ostfp").write_bytes(cleared.copy_bytes())
+
+
 def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
     mix_inputs = []
@@ -3190,6 +3227,7 @@ def main():
         for label, (mix_room, _) in mix_outputs.items():
             (directory / f"{label}-room.wav").write_bytes(mix_room)
         (directory / "alternate-room.wav").write_bytes(alternate_room)
+        check_precise_manifest_edits(candidate, repeat_base.copy_bytes(), directory)
         (directory / "repeat-comp-candidate.ostfp").write_bytes(repeat_candidate)
         sdk_alternate, sdk_silent, sdk_cleared, sdk_rival = check_visit_comp_writer(
             repeat_base, ByteSequence.capture(with_lane, LIMITS.max_archive_bytes))

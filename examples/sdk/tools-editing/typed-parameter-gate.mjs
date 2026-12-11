@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
-import {
-  checkDraftToolParameterProposal, parseDraftToolParameterCatalog, parseDraftToolProposalRequest,
-} from "../../../sdk/typescript/dist/index.js";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const installed = process.env.OSTF_TEST_INSTALLED_NPM;
+const entry = name => installed
+  ? pathToFileURL(resolve(installed, "dist", name))
+  : new URL(`../../../sdk/typescript/dist/${name}`, import.meta.url);
+const { checkDraftToolParameterProposal, parseDraftToolParameterCatalog } = await import(entry("plugin-entry.js"));
+const { parseDraftToolProposalRequest } = await import(entry("tools-entry.js"));
 
 const { cases } = JSON.parse(readFileSync(0, "utf8"));
 const encoder = new TextEncoder();

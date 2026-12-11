@@ -16,7 +16,7 @@ from ostf_sdk import open_project
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
     CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, CaptureDiagnostic,
-    capture_request, pcm_wave, read_pcm, run_capture_adapter, stage_reference_capture, verify_capture,
+    capture_request, check_archive, pcm_wave, read_pcm, run_capture_adapter, stage_reference_capture, verify_capture,
     verify_review_proof, verify_save_trace,
     write_reference_capture,
 )
@@ -63,6 +63,64 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(steps[2]["storageRevision"], int(trace[0]["storageRevision"]))
         self.assertEqual(steps[3]["ostfpSha256"], trace[1]["sha256"])
         self.assertEqual(observed["reviewProof"]["afterConflict"]["ostfpSha256"], steps[3]["baseSha256"])
+
+    def test_replay_requires_the_recorded_trace_and_review_proof(self):
+        stage_reference_capture(self.folder)
+        trace = self.folder / "save-trace.json"
+        review = self.folder / "review-proof.json"
+        observed = verify_capture(self.folder, save_trace=trace, review_proof=review)
+        self.assertEqual(set(observed["evidenceFileSha256"]), {
+            "capture.json", "save-trace.json", "review-proof.json", "tempo.musicxml"})
+        report_path = self.folder / "retained.json"
+        report_path.write_text(json.dumps(observed), encoding="utf-8")
+        args = [sys.executable, str(Path(__file__).with_name("check_daw_tempo_capture.py")), "verify",
+                str(self.folder), "--verify-evidence", str(report_path)]
+        verified = subprocess.check_output(args, timeout=30)
+        self.assertEqual(json.loads(verified), observed)
+        original = trace.read_bytes()
+        trace.unlink()
+        diagnostic = self.verify_diagnostic("--verify-evidence", str(report_path))
+        self.assertEqual((diagnostic["code"], diagnostic["missingFiles"]), ("capture-files-missing", ["save-trace.json"]))
+        for path, content in ((trace, original), (review, review.read_bytes())):
+            with self.subTest(path=path.name):
+                path.write_bytes(content + b"\n")
+                diagnostic = self.verify_diagnostic("--verify-evidence", str(report_path))
+                self.assertEqual((diagnostic["code"], diagnostic["field"], diagnostic["file"]),
+                                 ("capture-report-mismatch", "evidenceFileSha256", path.name))
+                path.write_bytes(content)
+        observed.pop("evidenceFileSha256")
+        report_path.write_text(json.dumps(observed), encoding="utf-8")
+        self.assertEqual(json.loads(subprocess.check_output(args, timeout=30))["reviewProof"], observed["reviewProof"])
+
+    def test_replay_requires_the_recorded_host_evidence(self):
+        host = self.folder / "host.exe"
+        log = self.folder / "transactions.jsonl"
+        host.write_bytes(b"fixture executable")
+        log.write_bytes(b'{"save":"edited"}\n')
+        commit = "a" * 40
+        options = ["--host-evidence", str(host), str(log), "--source-commit", commit]
+        checker = Path(__file__).with_name("check_daw_tempo_capture.py")
+        args = [sys.executable, str(checker), "verify", str(self.folder)]
+        report_bytes = subprocess.check_output([*args, *options], timeout=30)
+        report = json.loads(report_bytes)
+        self.assertEqual(report["hostExecutableSha256"], digest(host.read_bytes()))
+        self.assertEqual(report["hostTransactionLogSha256"], digest(log.read_bytes()))
+        self.assertEqual(report["sourceCommit"], commit)
+        self.assertEqual(report["checkerSha256"], digest(checker.read_bytes()))
+        retained = self.folder / "report.json"
+        retained.write_bytes(report_bytes)
+        replay = ["--verify-evidence", str(retained)]
+        self.assertEqual(json.loads(subprocess.check_output([*args, *options, *replay], timeout=30)), report)
+
+        diagnostic = self.verify_diagnostic(*replay)
+        self.assertEqual((diagnostic["code"], diagnostic["field"]), ("capture-report-mismatch", "sourceCommit"))
+        diagnostic = self.verify_diagnostic(*options[:-1], "b" * 40, *replay)
+        self.assertEqual((diagnostic["code"], diagnostic["field"]), ("capture-report-mismatch", "sourceCommit"))
+        log.write_bytes(b'{"save":"changed"}\n')
+        diagnostic = self.verify_diagnostic(*options, *replay)
+        self.assertEqual((diagnostic["code"], diagnostic["field"]),
+                         ("capture-report-mismatch", "hostTransactionLogSha256"))
+        self.assertEqual(retained.read_bytes(), report_bytes)
 
     def test_capture_request_maps_actions_to_the_exported_artifacts(self):
         stage_reference_capture(self.folder)
@@ -115,8 +173,18 @@ class DawTempoCaptureTest(unittest.TestCase):
         source = self.prepare_adapter_input()
         adapter = self.write_test_adapter()
         output = self.folder / "adapter-capture"
-        result = run_capture_adapter(source, output, adapter, timeout=30, require_evidence=True)
+        host = self.folder / "daw.exe"
+        host.write_bytes(b"fixture executable")
+        commit = "a" * 40
+        command = [sys.executable, str(Path(__file__).with_name("check_daw_tempo_capture.py")),
+                   "run-adapter", str(source), str(output), "--adapter", str(adapter),
+                   "--require-evidence", "--timeout", "30", "--source-commit", commit,
+                   "--host-evidence", str(host), str(output / "save-trace.json")]
+        result = json.loads(subprocess.check_output(command, timeout=45))
         self.assertEqual(result["source"], "reference")
+        self.assertEqual(result["sourceCommit"], commit)
+        self.assertEqual(result["hostExecutableSha256"], digest(host.read_bytes()))
+        self.assertEqual(result["hostTransactionLogSha256"], digest((output / "save-trace.json").read_bytes()))
         self.assertEqual(result["adapterRun"]["adapterSha256"], digest(adapter.read_bytes()))
         self.assertEqual(result["adapterRun"]["requestSha256"], digest((source / "request.json").read_bytes()))
         self.assertIn("reportedSaveTrace", result)
@@ -291,7 +359,10 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(trace[1]["sha256"], digest(candidate))
         self.assertEqual(trace[2]["sha256"], digest((self.folder / "peer.ostfp").read_bytes()))
         self.assertEqual(trace[3]["sha256"], digest(candidate))
-        stored = verify_capture(self.folder)["stages"]["saved"]
+        report = verify_capture(self.folder)
+        stored = report["stages"]["saved"]
+        report_path = self.folder / "retained.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
         rebuilt = recompress(candidate)
         self.assertNotEqual(rebuilt, candidate)
         (self.folder / "saved.ostfp").write_bytes(rebuilt)
@@ -300,6 +371,9 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertNotEqual(checked["ostfpSha256"], stored["ostfpSha256"])
         self.assertEqual(checked["sourceAudioSha256"], stored["sourceAudioSha256"])
         self.assertEqual(checked["channels"], stored["channels"])
+        diagnostic = self.verify_diagnostic("--verify-evidence", str(report_path))
+        self.assertEqual((diagnostic["code"], diagnostic["field"], diagnostic["file"], diagnostic["stage"]),
+                         ("capture-report-mismatch", "ostfpSha256", "saved.ostfp", "saved"))
 
     def test_rejects_valid_48_khz_package_with_a_replaced_source_wav(self):
         rate = 48000
@@ -464,6 +538,8 @@ class DawTempoCaptureTest(unittest.TestCase):
     def test_extensible_pcm_is_verified_without_rewriting_the_capture(self):
         path = self.folder / "seed-recording.wav"
         original = path.read_bytes()
+        report_path = self.folder / "retained.json"
+        report_path.write_text(json.dumps(verify_capture(self.folder)), encoding="utf-8")
         extension = struct.pack("<HHI", 22, 16, 4) + bytes.fromhex("0100000000001000800000aa00389b71")
         extended = (original[:4] + struct.pack("<I", len(original) - 8 + len(extension))
                     + original[8:16] + struct.pack("<IH", 40, 0xFFFE)
@@ -473,6 +549,9 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(channel["peakPcmError"], 0)
         self.assertEqual(channel["sha256"], digest(extended))
         self.assertEqual(path.read_bytes(), extended)
+        diagnostic = self.verify_diagnostic("--verify-evidence", str(report_path))
+        self.assertEqual((diagnostic["code"], diagnostic["field"], diagnostic["file"], diagnostic["stage"],
+                          diagnostic["channelId"]), ("capture-report-mismatch", "sha256", path.name, "seed", "recording"))
 
         for offset, value in ((36, 23), (38, 12), (40, 3), (44, 3)):
             with self.subTest(offset=offset):
@@ -536,6 +615,22 @@ class DawTempoCaptureTest(unittest.TestCase):
             ValueError, "saved: region overdub-region on overdub references source asset recorded-audio, expected overdub-audio",
         ):
             verify_capture(self.folder)
+
+    def test_saved_metadata_keeps_boolean_and_numeric_values_distinct(self):
+        archive = (self.folder / "saved.ostfp").read_bytes()
+        project = open_project(archive, LIMITS)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+
+        def reopen(flag, level):
+            manifest["metadata"] = {"approved": flag, "level": level}
+            return open_project(recompress(archive, {"manifest.json": json.dumps(manifest).encode()}), LIMITS)
+
+        expected = reopen(True, 1)
+        check_archive(reopen(True, 1.0), expected, "saved")
+        with self.assertRaises(CaptureDiagnostic) as rejected:
+            check_archive(reopen(1, 1.0), expected, "saved")
+        self.assertEqual(rejected.exception.code, "archive-state-mismatch")
+        self.assertEqual(rejected.exception.details["part"], "manifest")
 
     def test_rejects_one_frame_slip_or_audio_in_silent_tail(self):
         path = self.folder / "saved-overdub.wav"

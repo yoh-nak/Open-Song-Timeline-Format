@@ -11,13 +11,15 @@ const installed = process.env.OSTF_TEST_INSTALLED_NPM;
 const sdkModule = name => installed
   ? pathToFileURL(resolve(installed, "dist", name)).href
   : new URL(`../dist/${name}`, import.meta.url).href;
+const tools = installed ? await import(sdkModule("tools-entry.js")) : await import("ostf-sdk-development/tools");
 const sdk = await import(sdkModule("index.js"));
 
-const { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
+const { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } = sdk;
 const { writeStoredOstfp } = await import(sdkModule("zip.js"));
 const { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } = sdk;
 const { validateOstfpAudioTakeGroups, parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } = sdk;
+const { negotiateDraftTool, parseDraftToolDescription } = tools;
 
 async function assertAudioTakeGroupsCli(input, report) {
   const inputDir = await mkdtemp(join(tmpdir(), "ostf-take-diagnostic-"));
@@ -36,8 +38,9 @@ async function assertAudioTakeGroupsCli(input, report) {
 }
 
 test("shared tool requests carry only negotiated operations and preserve input JSON", () => {
+  for (const [name, value] of Object.entries(tools)) assert.equal(value, sdk[name], name);
   const { host, tool } = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
-  const { encodeDraftToolProposalRequest: encode, parseDraftToolProposalRequest: parse } = sdk;
+  const { encodeDraftToolProposalRequest: encode, parseDraftToolProposalRequest: parse } = tools;
   const operation = "example.org/quantize-clip-v1";
   const target = "clip-selection";
   const features = new Set(["edit-transaction"]);
@@ -63,6 +66,18 @@ test("standalone Note split rewrites only the selected direct Note", async () =>
     { startTick: 800, endTick: 900, velocity: 70 }, { startTick: 920, endTick: 1040, velocity: 80 },
   ] }]));
   const edited = await writeDraftCoreNoteSplits(bytes, identity, 100000, target.trackId, target.clipId, ["n2"], proposal, ["n2.split"]);
+  const selected = ["n2"];
+  const newIds = ["n2.split"];
+  const noteProposal = Buffer.from(proposal);
+  const pending = writeDraftCoreNoteSplits(bytes, identity, 100000, target.trackId, target.clipId, selected, noteProposal, newIds);
+  noteProposal.fill(0);
+  selected[0] = "n1";
+  newIds[0] = "later.split";
+  assert.deepEqual((await pending).output.copyBytes(), edited.output.copyBytes());
+  const mutableIdentity = { ...identity, sha256: "0".repeat(64) };
+  const stale = writeDraftCoreNoteSplits(bytes, mutableIdentity, 100000, target.trackId, target.clipId, ["n2"], proposal, ["n2.split"]);
+  mutableIdentity.sha256 = identity.sha256;
+  await assert.rejects(stale, error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const text = Buffer.from(edited.output.copyBytes()).toString();
   const notes = JSON.parse(text).tracks[0].clips[0].notes;
   assert.deepEqual(notes.slice(1, 3), [{ id: "n2", start: 800, duration: 100, pitch: 60, velocity: 70 },
@@ -162,6 +177,19 @@ test("Scale additions stay inside the host range", async () => {
   assert.throws(() => readDraftScaleContext(encode(contextScore), 100000, 480, 960), /ambiguous Chord/u);
   const identity = await ByteSequence.capture(bytes, 100000).identify();
   const written = await writeDraftCoreScaleAdditions(bytes, identity, 100000, 480, 960, encode([scale]));
+  const scaleProposal = encode([scale]);
+  const pending = writeDraftCoreScaleAdditions(bytes, identity, 100000, 480, 960, scaleProposal);
+  scaleProposal.fill(0);
+  assert.deepEqual((await pending).output.copyBytes(), written.output.copyBytes());
+  const mutableIdentity = { ...identity, sha256: "0".repeat(64) };
+  const stale = writeDraftCoreScaleAdditions(bytes, mutableIdentity, 100000, 480, 960, encode([scale]));
+  mutableIdentity.sha256 = identity.sha256;
+  await assert.rejects(stale, error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  const oversized = new Uint8Array(65537);
+  await assert.rejects(writeDraftCoreScaleAdditions(bytes, identity, 100000, 480, 960, oversized),
+    error => error.diagnostic.code === "SDK.RESOURCE_LIMIT");
+  await assert.rejects(writeDraftCoreScaleAdditions(written.output.copyBytes(), identity, 100000, 480, 960, oversized),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   assert.equal(Buffer.from(written.output.copyBytes()).toString(), source.replace('"scales": []', `"scales": [${JSON.stringify(scale)}]`));
   assert.deepEqual(readDraftScaleContext(written.output.copyBytes(), 100000, 480, 960).scales, [scale]);
   await assert.rejects(writeDraftCoreScaleAdditions(written.output.copyBytes(), identity, 100000, 480, 960, encode([scale])),
@@ -443,6 +471,13 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   const previewArchiveIdentity = await previewArchive.identify();
   const savedPreview = await writeOstfpCompOutputVelocities(previewArchive.copyBytes(), previewArchiveIdentity,
     previewLimits, 10000, "group", "preview", ["preview.note"], editsPreview);
+  const compSelection = ["preview.note"];
+  const compChanges = structuredClone(editsPreview);
+  const pendingComp = writeOstfpCompOutputVelocities(previewArchive.copyBytes(), previewArchiveIdentity,
+    { ...previewLimits }, 10000, "group", "preview", compSelection, compChanges);
+  compChanges[0].after = 81;
+  compSelection.push("n2");
+  assert.deepEqual((await pendingComp).copyBytes(), savedPreview.copyBytes());
   const reopenedPackage = await inspectOstfp(savedPreview.copyBytes(), previewLimits);
   assert.deepEqual(reopenedPackage.score.original.copyBytes(), writtenPreview.output.copyBytes());
   assert.equal(Buffer.from(reopenedPackage.readMember("production.json").copyBytes()).toString(),
@@ -487,6 +522,15 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     change: { noteId: span.notes[0].noteId, before: span.notes[0].before, after: comp.after[index] } }));
   const edits = planDraftVelocityClipEdits(candidates, targets, proposals);
   const batch = await writeDraftCoreVelocityBatch(source, identity, 100000, edits);
+  const coreSelection = structuredClone(edits);
+  const pendingCoreBatch = writeDraftCoreVelocityBatch(source, identity, 100000, coreSelection);
+  coreSelection[0].changes[0].after = 83;
+  coreSelection[1].selectedNoteIds.length = 0;
+  assert.deepEqual((await pendingCoreBatch).output.copyBytes(), batch.output.copyBytes());
+  const mutableIdentity = { ...identity, sha256: "0".repeat(64) };
+  const pendingStaleCore = writeDraftCoreVelocityBatch(source, mutableIdentity, 100000, edits);
+  mutableIdentity.sha256 = identity.sha256;
+  await assert.rejects(pendingStaleCore, error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const changed = JSON.parse(Buffer.from(batch.output.copyBytes()));
   assert.deepEqual(changed.tracks[0].clips.map(clip => clip.notes[0].velocity), comp.after);
   assert.deepEqual(changed.tracks[0].clips.map(clip => clip.notes.slice(1)), track.clips.map(clip => clip.notes.slice(1)));
@@ -510,6 +554,13 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     wrap(source), [["local.bin", asset]], limits);
   const archiveIdentity = await archive.identify();
   const saved = await writeOstfpVelocityBatch(archive.copyBytes(), archiveIdentity, limits, edits);
+  const packageEdits = structuredClone(edits);
+  const batchLimits = { ...limits };
+  const pendingBatch = writeOstfpVelocityBatch(archive.copyBytes(), archiveIdentity, batchLimits, packageEdits);
+  packageEdits[0].changes[0].after = 84;
+  packageEdits.splice(1);
+  batchLimits.maxExpandedBytes = 0;
+  assert.deepEqual((await pendingBatch).copyBytes(), saved.copyBytes());
   const reopened = await inspectOstfp(saved.copyBytes(), limits);
   assert.deepEqual(reopened.score.original.copyBytes(), batch.output.copyBytes());
   assert.deepEqual(reopened.readMember("local.bin").copyBytes(), asset.copyBytes());
@@ -614,6 +665,17 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(reopenedExtension.readMember("asset.bin").copyBytes(), asset.copyBytes());
 
   assert.deepEqual(splitPackage.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  const noteProposal = Buffer.from(splitProposal);
+  const noteSelection = ["n2"];
+  const newIds = ["n2.split"];
+  const splitLimits = { ...limits };
+  const pendingSplit = writeOstfpNoteSplits(archive.copyBytes(), identity, splitLimits,
+    target.trackId, target.clipId, noteSelection, noteProposal, newIds);
+  noteProposal.fill(0);
+  noteSelection[0] = "n1";
+  newIds[0] = "later.split";
+  splitLimits.maxExpandedBytes = 0;
+  assert.deepEqual((await pendingSplit).copyBytes(), split.copyBytes());
   await assert.rejects(writeOstfpNoteSplits(split.copyBytes(), identity, limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const hostProject = await inspectOstfp(archive.copyBytes(), limits);
@@ -624,6 +686,12 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const staged = stageDraftScaleAdditions(wire, 480, 960, 1, 1, context.scales);
   const proposal = Buffer.from(JSON.stringify(staged));
   const scaled = await writeOstfpScaleAdditions(archive.copyBytes(), identity, limits, 480, 960, proposal);
+  const scaleProposal = Buffer.from(proposal);
+  const scaleLimits = { ...limits };
+  const pendingScale = writeOstfpScaleAdditions(archive.copyBytes(), identity, scaleLimits, 480, 960, scaleProposal);
+  scaleProposal.fill(0);
+  scaleLimits.maxExpandedBytes = 0;
+  assert.deepEqual((await pendingScale).copyBytes(), scaled.copyBytes());
   const scalePackage = await inspectOstfp(scaled.copyBytes(), limits);
   const reopenedContext = readDraftScaleContext(scalePackage.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
   assert.deepEqual(reopenedContext.chords, [authoredChord]);
@@ -639,6 +707,21 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(reopened.readMember("asset.bin").copyBytes(), asset.copyBytes());
   const pinned = JSON.parse(Buffer.from(reopened.readMember("manifest.json").copyBytes()));
   assert.equal(pinned.score.sha256, (await reopened.score.original.identify()).sha256);
+  const mutableChanges = changes.map(change => ({ ...change }));
+  const pendingEdit = writeOstfpNoteVelocities(archive.copyBytes(), identity, limits, target, selection, mutableChanges);
+  mutableChanges[0].after = 80;
+  assert.deepEqual((await pendingEdit).copyBytes(), edited.copyBytes());
+
+  const mutableTarget = { ...target };
+  const mutableSelection = [...selection];
+  const mutableLimits = { ...limits };
+  const pendingSelection = writeOstfpNoteVelocities(archive.copyBytes(), identity, mutableLimits,
+    mutableTarget, mutableSelection, changes);
+  mutableTarget.clipId = "another-clip";
+  mutableSelection.length = 0;
+  mutableLimits.maxExpandedBytes = 0;
+  assert.deepEqual((await pendingSelection).copyBytes(), edited.copyBytes());
+
   const draft = await sdk.migrateOstfpToNativeDraft(archive.copyBytes(), limits);
   const { output: candidate } = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
   const candidateIdentity = await candidate.identify();

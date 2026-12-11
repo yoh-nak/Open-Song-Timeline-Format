@@ -74,7 +74,52 @@ The scheme with the distribution verification provides the candidate's correspon
 
 Distribution audit. `installed-cli.log` and `verification.json` Identify the VST3 modules and flows used in any indigenous test with SHA-256 length. The result verifier verifies the integrity of the log and the success record of the native test. Native input files are not packed with the audit results, and records are used for re-execution input.
 
+The isolated Lite conversion test saves seven cases for each language in `lite-outcomes-javascript.json` and `lite-outcomes-python.json` to save it. `installedLiteOutcomeLogs` records the length and SHA-256. The artifact verifier checks the source fixtures, candidate contents, diagnostic locations and exact output bytes. `--require-candidate` requires both logs.
+
+To reverify a candidate,`installed-cli.log` must include the results for both npm and wheel. The verifier checks that migration preserves the source and exact Score extraction, finite Performance Plan behavior, rejection of dangling Voice references, and file and JSON Pointer locations in 6.0 Reproducibility diagnostics.
+
+After all three distribution checks pass, the aggregate job reverifies the artifacts. It compares the source commit, SDK version, pinned runtimes, capabilities, public schema file identities and package names and versions. It records the SHA-256 of each platform's packages and distribution report in `distribution-matrix-report.json` For a local replay, check out the commit used for the run and retain the three downloaded directories under their original names.
+
+```sh
+node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH
+```
+
+The isolated npm and wheel installations compare the opening-tempo conversion results. The file `musicxml-tempo-conversion-cases.json` records those results. The distribution matrix verifies each runner's file length and SHA-256 and checks that all three environments produced the same results. Historical single-run reports can still be replayed.
+
+The current CI aggregation also checks the MusicXML tests on Windows with Node.js 22.0.0 and Python 3.11.9. It checks that the opening-tempo and repeat import results match the two files in the Windows distribution report and that the replay record identifies that same report by its SHA-256. To run this check locally, append the extracted `ostf-musicxml-windows-runtime-floor` directory to the command above.
+
+Before testing at the minimum runtime versions, match the installed npm package and wheel's Python module files against the corresponding archive filenames and contents. The replay record includes the size and SHA-256 of both archives. The aggregation step matches these values against the distribution report.
+
+For MusicXML repeat import, the reference implementation runs with the Python wheel and the npm SDK reopens its Core and OSTFP candidates. The check records the repeated note order, input identity checks and refusals, preservation of the bundled WAV, and updated digests in `musicxml-repeat-conversion-cases.json` .
+
+OSTF Tools discovery, startup and editing evidence is stored in `editing-profile-stdio-<runner>` . The aggregation job reads the report and retained outputs from each runner and verifies the recorded capture OS, the shared source commit, shutdown acknowledgements, Save, Undo and restart after a conflict. The capture jobs run the hosts. [Verification procedure with shutdown acknowledgements](../examples/sdk/tools-editing/README.md#check-a-local-approval-before-starting-the-tool)
+
+The native reader tests on each OS emit `ostf-native-reader-evidence-<OS>` . Each report records the shared C++ and Rust case counts, ordinary and fixture-backed Rust test counts, and SHA-256 hashes of the executables and logs. The npm and wheel audit and independent DAW integration results remain in their respective artifacts.
+
+The extracted native reader evidence includes logs and six executables. The following command recounts tests from the logs, checks each file identity and verifies the record of a clean worktree at the specified commit. Verification can run without launching the bundled executables.
+
+```sh
+python tools/record_native_reader_evidence.py EVIDENCE_DIRECTORY --verify --source-commit COMMIT
+```
+
+<a id="native-reader-matrix"></a>
+
+<a id="crustプレビューの3環境照合"></a>
+### Verify the C++ and Rust previews across three platforms
+
+The aggregation job checks the logs and distribution files from the same commit on all three platforms. It verifies the C++ and Rust standalone score tests, the shared case counts, and the counts from the ordinary Rust and fixture test runs. Each report’s SHA-256 is recorded in the `native-reader-matrix-report.json` file. Keep the original download names for the three extracted artifact directories.
+
+```sh
+python tools/verify_native_reader_matrix.py EVIDENCE_DIRECTORY COMMIT REPORT_PATH
+```
+
+The native evidence bundle retains the execution log and executable from the external project that links to the installed C++ SDK. During replay, `--require-installed-consumer` requires both records.
+
+The Rust check unpacks the local Cargo archive, runs its tests and reads the song and track names from a separate Cargo project. During replay, `--require-rust-crate` requires the archive and its execution record.
+
 Distribution of Sessions. `installed-session-checkpoint.json` To transfer the checkpoint between isolated SDKs and save the result of the re-distribution of the events that have been turned in order, recovery from SQLite’s competition and response loss. The result material verifier corresponds to the length of the log and SHA-256 and the audit report. `installedSessionCheckpointInterop` Make sure the log content is consistent. The re-delivery test simulates the delivery order and verifies the after-save clock anchor and the original event.
+
+The current distribution audit exits the writer after it commits revision 2 to SQLite and before it replies. The audit reopens the checkpoint from npm to wheel and from wheel to npm, checks that exactly one saved event exists, and confirms that resending it preserves the revision and stored bytes.
 
 When the distribution audit of GitHub Actions is successful, the candidate schemes, the distribution test packages, logs, and fixed test entries that are required to be re-tested will be saved for 14 days as an OS other performance result. Download the results and implement the source committees. `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY --source-commit COMMIT` After running, you can re-check the fullness of the file and recorded matching results.
 
@@ -86,8 +131,28 @@ node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-DeQL
 
 This test combines the recorded source committees and runtime, candidate public scheme, and CLI logs after isolated installation. If the candidate conformity exam is successful in the form 1 of the reporting of the distribution audit, the list of candidate schemes, the correspondence logs, the list of public layouts and reproductions, and the record of the travel exam will be required. In the report that the candidate did not conduct the matching exam, the same proof box is clearly `null` to do it. If the format version is not matched or if the performance status of the candidate is not matched with the proof box, the error will be returned. The existing reports without the version field can also be matched within the verification scope recorded at that time. At present, I. `--require-current-report` It specifies and requires that the present format version of the generated report is clearly stated. Any interoperational testing using the product shall be managed by the different relevant distribution records.
 
+Current distribution reports are checked against tests for both MusicXML opening-tempo and repeat import using isolated SDK installations.
+
 <a id="公開予定スキーマをローカルで再検証する"></a>
 ### We will re-examinate the scheduled scheme locally.
+
+Distribution CI uses `--require-candidate` makes installed SDK candidate conformance, regeneration of the public schema layout, and a round trip against the public schemas mandatory. The option also works for rechecking a local report from a run that included candidate conformance.
+
+Distribution CI compares the package names and versions in the npm package.json and wheel METADATA with the installedPackages values recorded in verification.json after isolated installation. It checks the Python distribution version and the shared SDK version in their respective fields. To repeat the comparison locally, append the following option to the distribution artifact verifier command.
+
+```text
+--inspect-package-metadata PYTHON
+```
+
+Artifact verification also checks that the two captured Implementation Profiles agree on capabilities, supported combinations of operations and declared dependencies.
+
+New distribution reports record the OS and CPU architecture on which Node.js and Python ran in runtimePlatform. They also record the Python pointer width. Distribution CI checks for a 64-bit runtime matching the runner's OS and architecture. When verifying retained Windows x64 artifacts from another environment, append the expected platform as follows.
+
+```text
+--runner-platform Windows/X64
+```
+
+The native preview CI is configured to run Rust reader tests and examples on Windows, Linux and macOS. C++ package reader CI runs on Linux and macOS, and local Windows results are tracked in the progress log.
 
 From the root of the repository, the uncreated output directory and fixed version of AJV 8.17.1 `dist/2020.js` to designate it.
 

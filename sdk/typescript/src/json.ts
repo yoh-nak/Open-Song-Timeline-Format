@@ -98,6 +98,20 @@ export function appendValidatedRootArrayMember(source: Uint8Array, key: string, 
   return appendValidatedArrayMembers(source, [key], [value], maxByteLength);
 }
 
+/** Prepend a caller-serialized JSON object whose numeric tokens must stay exact. */
+export function prependValidatedNestedArrayJson(
+  source: Uint8Array, owner: string, key: string, itemJson: string, maxByteLength: number, fieldPresent = true,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const object = objectFieldToken(decoded, 0, owner);
+  const opening = fieldPresent ? objectFieldToken(decoded, object.index, key) : object;
+  const offset = opening.index + opening[0].length;
+  const addition = fieldPresent
+    ? itemJson + (arrayValueTokens(decoded, opening).next().done ? "" : ",")
+    : JSON.stringify(key) + ":[" + itemJson + "],";
+  return ByteSequence.capture(new TextEncoder().encode(decoded.slice(0, offset) + addition + decoded.slice(offset)), maxByteLength);
+}
+
 export function appendValidatedArrayMembers(
   source: Uint8Array, path: readonly (string | number)[], values: readonly object[], maxByteLength: number,
 ): ByteSequence {

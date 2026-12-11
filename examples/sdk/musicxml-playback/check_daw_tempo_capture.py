@@ -7,6 +7,7 @@ from io import BytesIO
 import json
 from math import isfinite
 from pathlib import Path
+from re import fullmatch
 from shutil import copytree
 import struct
 import subprocess
@@ -16,6 +17,7 @@ from wave import Error as WaveError, open as open_wave
 
 from ostf_sdk import ByteSequence, OstfpNativePhase, SdkError, open_project
 from ostf_sdk._generation_exchange import _inspect_pcm_wave
+from ostf_sdk._json import _equal_json, _parse_exact_json
 
 from check_native_region_tempo import OVERDUB_PATH, PLAN_ID, VISIT_ID, WAVE_FRAMES, XML, make_recording_project
 from check_tempo_save import capture, exercise_save, tempo_projection, tempo_view
@@ -31,6 +33,7 @@ from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
 RATE = 12000
 CAPTURE_FRAMES = 28800
 TOLERANCE = 2
+REPORT_LIMIT = 65_536
 PROFILE = "OSTF-Native-Tempo-DAW-Capture-1"
 PROFILES = {RATE: PROFILE, 48000: "OSTF-Native-Tempo-DAW-Capture-2"}
 SAVE_TRACE_KIND = "OSTF-Tempo-Capture-Save-Trace"
@@ -207,7 +210,7 @@ def read_pcm(data, name, count, rate=RATE, **context):
 
 
 def json_member(project, path):
-    return json.loads(project.read_member(path).copy_bytes(), parse_float=Fraction)
+    return _parse_exact_json(project.read_member(path).copy_bytes())
 
 
 def manifest_view(project):
@@ -239,15 +242,17 @@ def check_archive(project, expected, stage):
             if matching_channels:
                 raise error.with_matches("matches source WAV for", matching_channels)
             raise error
-    check(manifest_view(project) == manifest_view(expected), "manifest", "Manifest declarations changed")
-    check(json_member(project, project.score_path) == json_member(expected, expected.score_path), "core", "Core state differs")
+    check(_equal_json(manifest_view(project), manifest_view(expected)), "manifest", "Manifest declarations changed")
+    check(_equal_json(json_member(project, project.score_path), json_member(expected, expected.score_path)),
+          "core", "Core state differs")
     production = json_member(project, PRODUCTION_PATH)
     target = json_member(expected, PRODUCTION_PATH)
     for document in (production, target):
         del document["score"]["sha256"]
-    if production != target:
+    same_production = _equal_json(production, target)
+    if not same_production:
         check_region_sources(production, target, stage)
-    check(production == target, "production", "Production state differs")
+    check(same_production, "production", "Production state differs")
     check(project.read_member("mimetype") == expected.read_member("mimetype"), "mimetype", "mimetype changed")
 
 def check_region_sources(production, target, stage):
@@ -301,8 +306,8 @@ def expected_stems(project, windows, rate):
         start, end = windows[channel]
         source = project.resolve_resource(PRODUCTION_PATH, "productionAsset", region["sourceAssetId"])
         samples = read_pcm(source.copy_bytes(), channel, WAVE_FRAMES * scale, rate)
-        length = min(end - start, region["sourceFrameCount"])
-        offset = region["sourceStartFrame"]
+        length = min(end - start, int(region["sourceFrameCount"]))
+        offset = int(region["sourceStartFrame"])
         audible = samples[offset:offset + length]
         require(len(audible) == length, f"{channel}: source window exceeds the WAV")
         yield channel, (0,) * start + audible + (0,) * (CAPTURE_FRAMES * scale - start - length)
@@ -341,7 +346,7 @@ def compare_javascript_capture(archives, observed, windows, rate):
     require(result.returncode == 0, f"JavaScript native timing comparison failed: {result.stderr.strip()}")
     expected = {stage: {"ostfpSha256": record["ostfpSha256"], "windows": windows[stage]}
                 for stage, record in observed.items()}
-    require(json.loads(result.stdout) == expected,
+    require(_equal_json(json.loads(result.stdout), expected),
             "JavaScript OSTFP identifiers or native Visit windows differ from the verified capture")
 
 
@@ -465,13 +470,23 @@ def require_capture_files(folder, save_trace, review_proof):
 
 def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_proof=None):
     require_capture_files(folder, save_trace, review_proof)
-    info = read_capture_json(folder / "capture.json", 4096)
+    input_hashes = {}
+
+    def capture_input(role, path, limit):
+        data = read_limited(path, limit)
+        input_hashes[role] = digest(data)
+        return data
+
+    def capture_json(role, path, limit):
+        return parse_capture_json(capture_input(role, path, limit), path)
+
+    info = capture_json("capture.json", folder / "capture.json", 4096)
     require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
             and info.get("source") in ("reference", "daw-export")
             and isinstance(info.get("producer"), str) and info["producer"].strip(), "capture.json: invalid capture identity")
-    trace = read_capture_json(save_trace, 16384) if save_trace is not None else None
-    proof = read_capture_json(review_proof, 16384) if review_proof is not None else None
-    xml = read_limited(folder / "tempo.musicxml", MAX_BYTES) if review_proof is not None else None
+    trace = capture_json("save-trace.json", save_trace, 16384) if save_trace is not None else None
+    proof = capture_json("review-proof.json", review_proof, 16384) if review_proof is not None else None
+    xml = capture_input("tempo.musicxml", folder / "tempo.musicxml", MAX_BYTES) if review_proof is not None else None
     rate = next(rate for rate, profile in PROFILES.items() if profile == info["profile"])
     frames = CAPTURE_FRAMES * (rate // RATE)
     windows = capture_windows(rate)
@@ -514,12 +529,80 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
         "profile": info["profile"], "source": info["source"], "reportedProducer": info["producer"],
         "nativeTimingCheckedWith": ["Python", "JavaScript"] if compare_javascript else ["Python"],
         "stages": observed,
+        "evidenceFileSha256": input_hashes,
     }
     if save_trace is not None:
         report["reportedSaveTrace"] = verify_save_trace(trace, observed)
     if review_proof is not None:
         report["reviewProof"] = verify_review_proof(proof, xml, archives)
     return report
+
+
+def file_sha256(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def replay_capture(folder, retained, *, compare_javascript=False, save_trace=None, review_proof=None,
+                   attribution=None):
+    if (not isinstance(retained, dict) or not isinstance(retained.get("stages"), dict)
+            or set(retained["stages"]) != set(ARCHIVES)
+            or retained.get("nativeTimingCheckedWith") not in (["Python"], ["Python", "JavaScript"])):
+        raise CaptureDiagnostic("capture-report-invalid", "Invalid MusicXML capture report.")
+
+    def match(expected, actual, field, **location):
+        if type(expected) is not type(actual) or expected != actual:
+            raise CaptureDiagnostic("capture-report-mismatch", f"Retained capture report differs at {field}.",
+                                    field=field, **location)
+
+    attribution = attribution if attribution is not None else {}
+    missing = object()
+    for field in ("sourceCommit", "checkerSha256", "hostExecutableSha256", "hostTransactionLogSha256"):
+        if field in retained or field in attribution:
+            match(retained.get(field, missing), attribution.get(field, missing), field)
+
+    if save_trace is None and "reportedSaveTrace" in retained:
+        save_trace = folder / "save-trace.json"
+    if review_proof is None and "reviewProof" in retained:
+        review_proof = folder / "review-proof.json"
+    result = verify_capture(folder, compare_javascript=compare_javascript or "JavaScript" in retained["nativeTimingCheckedWith"],
+                            save_trace=save_trace, review_proof=review_proof)
+    for field in ("profile", "source", "reportedProducer"):
+        match(retained.get(field), result[field], field, file="capture.json")
+    for stage, archive in ARCHIVES.items():
+        expected = retained["stages"][stage]
+        actual = result["stages"][stage]
+        if (not isinstance(expected, dict) or not isinstance(expected.get("channels"), dict)
+                or set(expected["channels"]) != set(ASSETS)):
+            raise CaptureDiagnostic("capture-report-invalid", "Invalid stage in MusicXML capture report.", stage=stage)
+        match(expected.get("ostfpSha256"), actual["ostfpSha256"], "ostfpSha256", stage=stage, file=archive)
+        match(expected.get("sourceAudioSha256"), actual["sourceAudioSha256"], "sourceAudioSha256", stage=stage, file=archive)
+        for channel, name in STEMS[stage].items():
+            expected_channel = expected["channels"][channel]
+            if not isinstance(expected_channel, dict):
+                raise CaptureDiagnostic("capture-report-invalid", "Invalid channel in MusicXML capture report.",
+                                        stage=stage, channelId=channel)
+            for field in ("sha256", "peakPcmError"):
+                match(expected_channel.get(field), actual["channels"][channel][field], field,
+                      stage=stage, channelId=channel, file=name)
+    for field, path in (("reportedSaveTrace", save_trace), ("reviewProof", review_proof)):
+        if field in retained:
+            # Compare JSON types too, so a boolean cannot stand in for a revision integer.
+            match(json.dumps(retained[field], sort_keys=True), json.dumps(result[field], sort_keys=True),
+                  field, file=path.name)
+    if "evidenceFileSha256" in retained:
+        expected = retained["evidenceFileSha256"]
+        actual = result["evidenceFileSha256"]
+        paths = {"capture.json": folder / "capture.json"}
+        if "reportedSaveTrace" in retained:
+            paths["save-trace.json"] = save_trace
+        if "reviewProof" in retained:
+            paths.update({"review-proof.json": review_proof, "tempo.musicxml": folder / "tempo.musicxml"})
+        if not isinstance(expected, dict) or expected.keys() != paths.keys():
+            raise CaptureDiagnostic("capture-report-invalid", "Invalid evidence file hashes in MusicXML capture report.")
+        for name, identity in expected.items():
+            match(identity, actual[name], "evidenceFileSha256", file=paths[name].name)
+    return {**result, **attribution}
 
 
 def write_reference_capture(folder, rate=RATE):
@@ -608,8 +691,7 @@ def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compar
     expected_seed = reference_archives(rate)["seed"]
     check_archive(open_project(seed, LIMITS), open_project(expected_seed, LIMITS), "adapter seed")
     adapter = adapter.resolve(strict=True)
-    with adapter.open("rb") as program:
-        adapter_sha256 = file_digest(program, "sha256").hexdigest()
+    adapter_sha256 = file_sha256(adapter)
     require(timeout > 0, "Adapter timeout must be positive.")
     output_folder.mkdir()
     command = [sys.executable, str(adapter)] if adapter.suffix.lower() == ".py" else [str(adapter)]
@@ -653,6 +735,7 @@ def main():
     verify.add_argument("--compare-javascript", action="store_true")
     verify.add_argument("--save-trace", type=Path, help="Also verify a submitted revision trace against these archives.")
     verify.add_argument("--review-proof", type=Path, help="Verify both timing receipts against the archives and MusicXML.")
+    verify.add_argument("--verify-evidence", type=Path, help="Recheck the capture and compare it with a saved report.")
     verify.add_argument("--diagnostics-json", action="store_true", help="Write errors as JSON to stderr.")
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
@@ -667,7 +750,14 @@ def main():
     adapter_run.add_argument("--require-evidence", action="store_true",
                              help="Require the save trace, timing review proof and its MusicXML source.")
     adapter_run.add_argument("--diagnostics-json", action="store_true", help="Write errors as JSON to stderr.")
+    for capture_command in (verify, adapter_run):
+        capture_command.add_argument("--host-evidence", nargs=2, type=Path, metavar=("HOST_EXECUTABLE", "TRANSACTION_LOG"),
+                                     help="Record or verify exact DAW executable and transaction log fingerprints.")
+        capture_command.add_argument("--source-commit", help="Record a Git SHA or require that SHA and checker on replay.")
     args = parser.parse_args()
+    source_commit = getattr(args, "source_commit", None)
+    if source_commit is not None and not fullmatch(r"[0-9a-f]{40}", source_commit):
+        parser.error("--source-commit requires a 40-digit lowercase Git SHA.")
     try:
         if args.command == "prepare":
             args.folder.mkdir()
@@ -677,13 +767,32 @@ def main():
             request = capture_request(args.sample_rate, seed)
             (args.folder / "request.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
             return
+        attribution = {}
+        if source_commit is not None:
+            attribution.update(sourceCommit=source_commit, checkerSha256=file_sha256(Path(__file__)))
+        host_evidence = getattr(args, "host_evidence", None)
+        if host_evidence is not None:
+            host_executable, host_log = host_evidence
+            attribution["hostExecutableSha256"] = file_sha256(host_executable)
+            if args.command == "verify":
+                attribution["hostTransactionLogSha256"] = file_sha256(host_log)
         if args.command == "verify":
-            result = verify_capture(args.folder, compare_javascript=args.compare_javascript, save_trace=args.save_trace,
-                                    review_proof=args.review_proof)
+            options = {"compare_javascript": args.compare_javascript, "save_trace": args.save_trace,
+                       "review_proof": args.review_proof}
+            if args.verify_evidence is None:
+                result = {**verify_capture(args.folder, **options), **attribution}
+            else:
+                result = replay_capture(args.folder, read_capture_json(args.verify_evidence, REPORT_LIMIT),
+                                        attribution=attribution, **options)
         elif args.command == "run-adapter":
             result = run_capture_adapter(args.input_folder, args.output_folder, args.adapter, timeout=args.timeout,
                                          compare_javascript=args.compare_javascript, diagnostics_json=args.diagnostics_json,
                                          require_evidence=args.require_evidence)
+            if host_evidence is not None:
+                require(file_sha256(host_executable) == attribution["hostExecutableSha256"],
+                        "The DAW executable changed during capture.")
+                attribution["hostTransactionLogSha256"] = file_sha256(host_log)
+            result.update(attribution)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)

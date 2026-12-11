@@ -33,7 +33,7 @@ class ProjectSyncHost:
     def subscribe(self, scope: str) -> ProjectSyncSnapshot:
         """Register a host-authorized scope and capture its initial view."""
         self._require_open()
-        if scope not in self._views:
+        if not isinstance(scope, str) or scope not in self._views:
             raise SdkError("SDK.INVALID_ARGUMENT", "Unrecognized read scope.")
         if self._serial == MAX_SAFE_INTEGER:
             raise SdkError("SDK.RESOURCE_LIMIT", "Subscription IDs exhausted.")
@@ -130,7 +130,12 @@ class ProjectSyncClient:
 
     def notify(self, notice: Mapping[str, object]) -> bool:
         """Invalidate the view on a newer notice for this subscription."""
-        if not self._connected or notice.get("subscriptionId") != self._subscription_id:
+        if not self._connected:
+            return False
+        identifier = notice.get("subscriptionId") if isinstance(notice, Mapping) else None
+        if not isinstance(identifier, str) or not identifier:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a project update notice with a subscription ID.")
+        if identifier != self._subscription_id:
             return False
         revision = self._check_revision(notice.get("projectRevision"))
         if revision <= self._minimum_revision:

@@ -1,6 +1,8 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, restoreCandidateHistorySnapshot,
-  stageOstfpAudioVisitCompSelection, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, restoreCandidateHistorySnapshot,
+  stageOstfpAudioVisitCompSelection, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkModule("index.js"));
 
 const args = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };

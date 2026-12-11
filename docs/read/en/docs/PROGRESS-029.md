@@ -1,0 +1,514 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-029.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-029.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-029.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-029.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 2801–2900
+
+<a id="aaxを操作対象から外し保存済みデータを保持することを検証"></a>
+## Verify preservation of saved AAX data outside the native operation scope
+
+The candidate npm package and wheel both retained an existing AAX device declaration, its state and the bundled assets when updating VST3 state in the same package. Both rejected a direct AAX state edit. [Plug-in state API](../sdk/API_REFERENCE.md#replace-saved-plug-in-state)
+
+<a id="候補npmとwheelで実vst3のproject-syncとundoを確認"></a>
+## Verify native VST3 Project Sync and Undo with the candidate npm package and wheel
+
+The installed candidate SDKs verified 11 stages from a native VST3 proposal through Edit, Save, Undo, Redo, and reopen, along with seven exported OSTFPs. A separate process reopened the saved project, and stale proposals and subscriptions had no effect. [Project Sync verification procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="別リポジトリのdawで実vst3から編集済みコピーを保存"></a>
+## Save edited copies from real VST3 proposals in a DAW built from another repository
+
+An existing Windows DAW build exercised note splitting, scale proposals and velocity edits over a selected range. In 16 cases using standalone Core scores and OSTFP with Core 5.4 and 6.0, the saved copy was reopened and the original input and unaffected package members were checked.
+
+<a id="dawの実行ファイルと操作ログを検証報告に記録"></a>
+## Record the DAW executable and transaction log in the verification report
+
+OSTF Tools startup verification records the SHA-256 fingerprints of the DAW executable and transaction log together so they can be checked later. [External Tool verification procedure](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+<a id="sqlite保存の応答前に終了した場合の復旧を検証"></a>
+## Verify recovery when the SQLite writer exits before replying
+
+In four combinations of released and candidate npm packages and wheels, the writer exited after the save committed. The other SDK reopened the saved OSTFP and found the receipt using the retained identity. [Compare with the published packages](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="npmとwheelの間でostfpとsqliteの保存記録を引き継ぐ"></a>
+## Exchange OSTFP and SQLite save receipts between npm and wheel
+
+Four combinations of the published and candidate packages reopened an edited OSTFP, verified its save receipt, and restored the original bytes. Each Python stage ran in a separate process. [Compare with the published packages](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="正式版と候補版の間でsqliteの保存を引き継ぐ"></a>
+## Share SQLite saves between the release and candidate
+
+The edited OSTFP and its receipt were verified after reconnecting in both directions. Writes against a stale revision were rejected, and the original OSTFP was restored as a new revision. [Compare with the published packages](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="正式版と候補版でostfpの編集と再読込を検証"></a>
+## Verify OSTFP editing and reopening on the release and candidate
+
+The same TypeScript code changed an OSTFP note's velocity from 80 to 96 and confirmed the change on reopening. Both SDKs preserved the original archive and refused a subsequent edit using the original identity or expected velocity. [Compare with the published packages](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="正式版と候補版で既存のtypescriptコードを検証"></a>
+## Verify existing TypeScript code on the release and candidate
+
+The same code using the public npm root passed type checking and execution with SDK 0.12.0 and the Windows candidate. Reading Core and OSTFP returned pitch 69, and the packaged score retained the original bytes. [Compare with the published packages](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="正式版と候補版でpython-apiの引数を照合する"></a>
+## Compare Python API parameters with the published release
+
+The check compared positional order, keyword names, parameter kinds and optionality as well as public names. It verified 557 signatures from SDK 0.12.0 against the Windows candidate wheel. A disposable copy with a renamed keyword and an added required argument was rejected. [Compare with the published packages](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="windowsの配布検査を通しで実行し成果物を照合"></a>
+## Complete the Windows distribution checks and verify the artifacts
+
+Verified the functional APIs, CLI, OSTF Tools, and candidate Core and OSTFP round trips with isolated npm and wheel installations. Regenerated the 18 public schemas and packaged normative texts, then verified the distribution report, packages, and logs. The checks ran from a local worktree with changes. [Distribution verification instructions](RELEASE_POLICY.ja.md)
+
+<a id="windowsでrustとportable-dspの公開入口を検証"></a>
+## Verify the Rust and Portable DSP public entry points on Windows
+
+Verified 34 Rust cases across unit tests, functional API groups, and candidate OSTFP reading. Built Portable DSP with its C ABI and ran independent C++ and C examples against the installed package. Verified 64 exported C symbols and 35 capability IDs. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md)
+
+<a id="録音付きスコアの移行をconversion-apiから呼ぶ"></a>
+## Migrate a score and its recordings through the Conversion API
+
+The TypeScript and Python Conversion APIs can migrate a standalone Core 5.4 score and its recordings to Core 6.0. They reuse the root function and preserve each recording's relative path and bytes. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md#conversion-entry-points)
+
+<a id="ostf-toolsの起動記録に使用したsdkを残す"></a>
+## Record the SDK used in OSTF Tools startup evidence
+
+The report records how the reference hosts load the SDK and, for installed packages, the names, versions and SHA-256 fingerprints. On Windows, 26 cases using npm and wheel installations were captured and verified again. [External Tool verification procedure](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+<a id="配布sdkでostf-toolsの発見と外部起動を検証する"></a>
+## Verify OSTF Tools discovery and external launch with installed SDKs
+
+The reference hosts can use isolated npm and wheel installations. A missing installation path causes startup to fail. [External Tool verification procedure](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
+<a id="保存の読み直しで改訂番号と照合したバイト列を結び付ける"></a>
+## Keep the verified bytes paired with the revision during save reconciliation
+
+TypeScript and JavaScript checkpoint recovery retain the revision and bytes from the same post-save read. Reusing the result object during byte verification no longer reports a different revision as saved. [Save reconciliation](../sdk/API_REFERENCE.md#sqlite-save-receipts)
+
+<a id="sqliteの保存と保存記録を同時に確定する"></a>
+## Commit the SQLite checkpoint and its save receipt together
+
+Both SQLite adapters roll back checkpoint changes when the save receipt is missing. The stored revision and original bytes remain readable. [SQLite save receipts](../sdk/API_REFERENCE.md#sqlite-save-receipts)
+
+<a id="project-syncの照合で曖昧な観測値を拒否する"></a>
+## Reject ambiguous Project Sync observations
+
+The Save and reopen checker rejects duplicate keys in traces and reports, numbers affected by rounding, and Boolean Note positions. The saved VST3 evidence from the reference host passed replay. [Project Sync verification procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="windowsでnpmとwheelの配布検査を完了する"></a>
+## Complete Windows distribution verification for npm and wheel
+
+The isolated installations of both SDKs passed CLI, OSTF Tools, conversion, round-trip and candidate schema checks. The 18 public-layout schemas were regenerated and the matching layout and distribution report were verified. This record covers the local development checkout. [Distribution verification instructions](RELEASE_POLICY.ja.md)
+
+<a id="ノート分割とスケール追加で呼び出し時の変更案を保持する"></a>
+## Retain invocation proposals for note splitting and scale addition
+
+TypeScript and JavaScript callers can reuse proposal buffers after starting a Core or OSTFP save. Note split selections and new IDs, OSTFP ZIP limits, and Core identity checks retain their invocation inputs. [Editing API](../sdk/API_REFERENCE.md)
+
+<a id="ベロシティの一括編集とcomp出力編集で呼び出し時の入力を保持する"></a>
+## Retain request inputs for batch velocity and Comp-output edits
+
+Batch Core and OSTFP edits and Comp-output edits now retain their input at invocation. Later changes to the selection or proposal do not change the saved edit. A Core identity that was already stale at invocation is rejected. [Batch and Comp-output edits](../sdk/API_REFERENCE.md)
+
+<a id="ostfpのベロシティ編集は呼び出し時の変更案を保存する"></a>
+## OSTFP velocity edits save the proposal supplied at invocation
+
+The TypeScript and JavaScript single-clip edit captures the target, selection, velocity values and ZIP limits when asynchronous processing starts. The caller can prepare another edit while processing continues, and the original result stays the same. [Save API](../sdk/API_REFERENCE.md)
+
+<a id="正式公開されたsdkの公開名を照合する"></a>
+## Check public names in the released SDK
+
+Compared the published SDK 0.12.0 packages with the Windows development build. It retains the root and SQLite entry points, 311 public JavaScript names, 467 TypeScript declarations and 568 public Python names. The SQLite declaration was checked separately. [Comparison procedure](../sdk/API_ARCHITECTURE.ja.md#正式配布の公開名を照合する)
+
+<a id="sdkの機能別入口と互換性を照合する"></a>
+## Check functional SDK entry points and compatibility
+
+The functional API design records migration conditions for Studio conversion, output and analysis, with proposed contracts for conversion results and long jobs. npm and wheel distribution checks verify a principal public name in each of eight groups and confirm that grouped imports share the package-root bindings. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md)
+
+<a id="portable-dspのwavを宣言どおりの長さで確定する"></a>
+## Finalize Portable DSP WAVs at the declared length
+
+The Python WAV writer checks the actual PCM byte count against the declared frame count. Short or excess writes are discarded while staged. An output created in the meantime is preserved. [WAV output example](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="pythonから読み取り専用のチャンネル別音声を処理する"></a>
+## Process read-only audio planes from Python
+
+The Portable DSP Python examples accept read-only Float32 input when writable outputs are supplied. The adapter checks the prepared frame limit before copying a read-only input and borrows writable buffers. [Channel buffers](../sdk/portable-dsp/README.md#process-separate-channel-buffers)
+
+<a id="musicxmlの冒頭テンポ取り込みを機能照会に追加する"></a>
+## Advertise MusicXML opening tempo import in capability discovery
+
+The JavaScript and Python Implementation Profiles declare the same offer. Applications can discover the supported MusicXML and Core versions, the Core limit and the opening-tempo scope. [Opening tempo API](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+<a id="typescriptのconversion-apiでmusicxmlの冒頭テンポを取り込む"></a>
+## Import a MusicXML opening tempo with the TypeScript Conversion API
+
+Preview and staging are available from the root and Conversion group. Type checks against the installed npm package distinguish a refusal from an outcome containing a candidate. [Opening tempo API](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+<a id="typescriptもmusicxmlの冒頭テンポをcore候補に反映する"></a>
+## Stage the opening MusicXML tempo in a Core candidate in TypeScript
+
+Compare TypeScript and Python previews, conversion outcomes and candidate bytes for the same XML and Core. A small exact decimal difference in a saved BPM or tempo mark is reported as a conflict. [Tempo candidate verification steps](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="typescriptがmusicxmlのバイト列から冒頭テンポを読む"></a>
+## Read the MusicXML opening tempo from bytes in TypeScript
+
+Node.js reads the original XML and checks the tempo and omission locations against Python. It rejects invalid UTF-8, DTDs, malformed XML and oversized input. [Opening tempo verification steps](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="typescriptでmusicxmlの冒頭テンポ情報を抽出する"></a>
+## Extract the MusicXML opening tempo in TypeScript
+
+The extractor reads playback tempo, printed tempo and omission locations from parsed XML. It computes dotted beat lengths and long decimals with integer ratios and compares the results with the Python preview. [Opening tempo verification steps](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="pythonのconversion-apiでmusicxmlの冒頭テンポを取り込む"></a>
+## Import a MusicXML opening tempo with the Python Conversion API
+
+Use the two preview hashes to check the original XML and base Core. The application receives the candidate and omission locations before deciding whether to save. [Opening tempo API](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
+
+<a id="musicxmlの冒頭テンポ処理をpython-sdk内で共有する"></a>
+## Share opening tempo processing within the Python SDK
+
+The Python package contains MusicXML parsing, import preview and Core candidate staging. Reference commands call the same implementation and preserve their inputs, outputs and diagnostics. [Tempo candidate reference example](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="musicxmlのテンポ候補を別のsdkで開く"></a>
+## Open MusicXML tempo candidates in a second SDK
+
+The distribution check verifies four conversion outcomes from the Python example in JavaScript. It checks candidate bytes, the original file identities, omission locations and preservation of long decimal tokens. [Open a tempo candidate](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="musicxmlのテンポ候補と省略の報告を照合する"></a>
+## Pair MusicXML tempo candidates with omission reports
+
+The reference result identifies the input MusicXML, base Core and output candidate. The default declines a candidate when omissions are reported. Explicit permission produces a candidate with the omission locations. [Tempo candidate reference example](../examples/sdk/musicxml-playback/README.md#generate-and-reopen-a-core-candidate)
+
+<a id="musicxmlの冒頭テンポを取り込むときの診断"></a>
+## Diagnostics for importing the opening tempo from MusicXML
+
+The preview reports the locations of text and dynamics in the same direction as the opening tempo. The staging step checks the original MusicXML SHA-256 before producing a Core candidate. [Tempo import reference example](../examples/sdk/musicxml-playback/README.md#preview-an-import-into-an-existing-score)
+
+<a id="機能別apiの入口を配布物から照合する"></a>
+## Verify functional API imports from installed packages
+
+The distribution check installs npm and wheel packages in isolation and verifies that the eight existing groups expose the same values and functions as the root. Audio Processing uses the independent Portable DSP distribution checks. [Functional public API architecture](../sdk/API_ARCHITECTURE.ja.md)
+
+<a id="portable-dspの移設先からcとcをビルドする"></a>
+## Build C and C++ consumers after relocating Portable DSP
+
+The CMake distribution check verifies that headers, static libraries, DLLs and import libraries resolve inside the specified installation. On Windows, the C and C++ consumers built after relocation from a custom layout with spaces. [Build Portable DSP](../sdk/portable-dsp/README.md#build-and-run)
+
+<a id="portable-dspのチャンネル別バッファーの重複を検出する"></a>
+## Detect overlapping Portable DSP channel buffers
+
+The C++ Gain Smoother and Delay reject duplicate or overlapping channel buffers before changing audio, ramp state or delay history. The client linked against the historical C ABI also ran with the new DLL. [Channel buffers](../sdk/portable-dsp/README.md#process-separate-channel-buffers)
+
+<a id="ostfpの一覧取得と外部素材の照合をメタデータから独立させる"></a>
+## Allow OSTFP inventory and external asset checks with unrelated metadata
+
+In 5.4-era and 6.0-era OSTFP, a host can list saved documents and assets even when Manifest metadata outside the inventory contains a high-precision value. External asset checks compare caller-supplied bytes against the declaration and keep the original OSTFP. [Host API](../sdk/API_REFERENCE.md#ostfp-host-inventory)
+
+<a id="オーディオ範囲とvisitのcompを編集してもmanifestの精度を保つ"></a>
+## Preserve Manifest precision when editing audio regions and Visit Comps
+
+Cropping and moving Audio Regions and setting or clearing a Visit Comp update the Production SHA-256 and retain the original spelling of unrelated Manifest metadata decimals. The check compares the candidate OSTFPs produced by TypeScript and Python. [Audio editing API](../sdk/API_REFERENCE.md#stage-a-native-audio-region-crop)
+
+<a id="ostfpの曲名と副題を編集してもmanifestの精度を保つ"></a>
+## Preserve Manifest precision when editing OSTFP titles and subtitles
+
+TypeScript and Python update the affected SHA-256 values when editing the title or subtitle of a candidate OSTFP and retain the original spelling of unrelated Manifest decimals. Title changes and subtitle addition and removal also run against isolated SDK distributions. [Editing API](../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+<a id="musicxmlの保存検証でjsonの値と型を照合する"></a>
+## Check JSON values and types in MusicXML playback saves
+
+Comparisons of the saved Manifest, Core and Production preserve numeric precision and reject replacements of Booleans with numbers. Equivalent numeric spellings are still accepted. [Replay instructions](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#replay-capture-report)
+
+<a id="musicxmlの再生報告にdawのビルドと操作ログを記録する"></a>
+## Record the DAW build and transaction log in MusicXML playback reports
+
+A MusicXML playback report can record SHA-256 for the DAW executable and transaction log and the specified source commit. Replay checks the supplied attribution before verifying the saved OSTFP, WAV and approval records. [Replay instructions](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#replay-capture-report)
+
+<a id="フリーズの受入報告にdawのビルドと操作ログを記録する"></a>
+## Record the DAW build and transaction log for freeze acceptance
+
+The capture report can record SHA-256 for the DAW executable and transaction log and the specified source commit. Replay checks the same files and checker, as well as the captured OSTFP and audio. [Verify DAW exports](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+<a id="cとrustのネイティブ読取記録を再照合する"></a>
+## Reverify native C++ and Rust reader evidence
+
+Save the logs and six executables together so another environment can verify test counts, file SHA-256 values and the recorded commit. Replay of the existing Windows evidence passed. Changes to a log, a count or an executable were rejected, as was attribution of a report from an uncommitted worktree to a release candidate. [Distribution verification instructions](RELEASE_POLICY.ja.md)
+
+<a id="配布候補のcli記録で移行と検証の結果を照合する"></a>
+## Verify migration and validation outcomes in candidate CLI logs
+
+The Windows, macOS and Linux artifact verifier checks that both npm and wheel report migration outcomes and Validator diagnostics. Removing a result causes verification to fail even if the log hash is regenerated. [Distribution verification instructions](RELEASE_POLICY.ja.md)
+
+Reran the full distribution check on Windows and verified isolated installs, candidate schemas, and round trips for standalone Scores and OSTFP. Artifact hashes, package metadata and recorded diagnostics were checked again on the same distribution. [Run record](../../../../STATUS.json)
+
+<a id="配布sdkでlite変換とostfp検証の境界を確かめる"></a>
+## Check the boundaries of Lite conversion and OSTFP validation in the packaged SDK
+
+Create a score-only 5.4 OSTFP and a 6.0 OSTFP, check each with its validator and compare the original bytes. Lite conversion preserves note positions and pitches in the 5.4 example and returns SDK errors for 6.0 input or tempos whose exact values cannot be preserved. These cases run in npm and wheel distribution checks. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md)
+
+<a id="rustプレビューにcoreとvalidationの入口を追加する"></a>
+## Core and Validation entry points in the Rust preview
+
+Existing declarations can also be imported from functional modules. An external crate build on Windows confirmed that time calculations, resource checks and errors work with the original public types. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md) · [Rust API and example](../sdk/reference/rust/README.md)
+
+<a id="フリーズ解除の保存検証で微小なセンドゲイン変更を検出する"></a>
+## Freeze capture verification detects small send gain changes after unfreeze
+
+Compare Production Session and Manifest numbers without rounding. Equivalent numeric spellings are accepted. PCM comparisons retain their existing tolerance. The 30 capture checker tests and 13 Project Sync checker tests passed on Windows. [Verify DAW outputs](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+<a id="project-syncの保存検証で微小なテンポ変更を検出する"></a>
+## Detect small tempo changes in Project Sync save verification
+
+To check for edits outside the velocity change, the verifier compares numbers in the Score, Production Session and Manifest as exact decimal values. It accepts equivalent spellings and detects tempo changes that binary floating-point rounding used to hide. [Verification steps for DAWs](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="musicxml再生の採取結果を保存済み報告と照合する"></a>
+## Compare the MusicXML playback capture with its retained report
+
+A saved DAW verification report can be used to recheck the OSTFP, WAV, Save trace, MusicXML and timing approval records. JSON diagnostics identify the file when its bytes differ from the capture, even if the saved state or audio is equivalent. [MusicXML replay procedure](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#replay-capture-report)
+
+<a id="トラックフリーズの採取ファイルを保存済み報告と照合する"></a>
+## Compare track-freeze captures with the saved report
+
+The saved report can be used to reverify the OSTFP and WAV files from the freeze capture. SHA-256 checks detect changes to WAV bytes even when the audio samples are identical. [Reverify the DAW outputs](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+<a id="project-syncの報告にdawの実行ファイルとログを記録する"></a>
+## Record the DAW executable and log in the Project Sync report
+
+The report can record SHA-256 fingerprints for the executable and transaction log alongside the files exported by the DAW. A Windows SDK reference host and a live VST3 produced 11 stages and seven OSTFP files. Import and offline verification passed. [Verification steps for DAWs](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="公開済みvalidatorの拒否結果を保つ"></a>
+## Preserve the published validator rejection
+
+For a cyclic or unresolved Reproducibility resource dependency in an OSTFP 6.0 package, the validator preserves the SDK 0.12.0 error and exit codes and reports the member and reference locations. Inventory is available after the package opens. [Diagnostic examples.](../examples/sdk/validator-diagnostics.ja.md#edition-package-validation)
+
+<a id="公開済みのostfp検査インターフェースを保つ"></a>
+## Preserve the published OSTFP inspection interface
+
+The published SDK 0.12.0 npm package and wheel showed that the existing OSTFP inspection type and constructor had gained required members. TypeScript exposes audio frames and sidechains on the reader result. Python supplies the operations when it opens a project. The existing type and positional arguments remain usable. [Public API architecture](../sdk/API_ARCHITECTURE.ja.md)
+
+<a id="60-ostfpのgeneration-contextで拒否の位置を返す"></a>
+## Locate Generation Context failures in OSTFP 6.0
+
+The TypeScript and Python validators now report the member name and JSON Pointer when an active ID, Score reference or snapshot resource ID stops validation. Missing bindings, damaged ZIPs and different musical states produce diagnostics at the snapshot reference. [Diagnostic examples.](../examples/sdk/validator-diagnostics.ja.md#generation-context-validation)
+
+<a id="60-ostfpの依存関係の診断位置を返す"></a>
+## Locate dependency diagnostics in 6.0 OSTFP
+
+The TypeScript and Python Validation APIs and CLIs report Reproducibility cycles with the member name and JSON Pointer. On Windows, an input with 33 cycles returned 32 findings and a limit notice. The strict reader rejected the input, and the CLI located the field that stopped validation. [Diagnostic examples.](../examples/sdk/validator-diagnostics.ja.md#edition-package-validation)
+
+<a id="crustのネイティブ試験結果を個別に記録"></a>
+## Recorded C++ and Rust native tests separately
+
+Native CI records the shared case counts, Rust test totals and hashes of the executables and logs. Package distribution and independent DAW verification remain tracked by their respective evidence.
+
+<a id="cとrustで同じostf入力を検証"></a>
+## Checked the same OSTF inputs in C++ and Rust
+
+Built C++ and Rust on Windows and checked 54 resource cases and 74 audio frame-position cases with each. Rust CI now runs ten fixture-backed tests covering ZIP32 and ZIP64, Manifest asset bindings, and 5.4 Deflate examples.
+
+<a id="機能別apiの隔離インストールを照合"></a>
+## Verified functional API imports after isolated installation
+
+Fresh Windows npm and wheel installations exposed eight functional entry points that resolve to the same objects as the public root. The installed generation tests also passed on both CI-pinned runtimes, Node.js and Python.
+
+<a id="dawが出力したproject-syncの記録を直接検証"></a>
+## Verified Project Sync exports directly from the DAW
+
+The checker can validate the trace, OSTFPs and VST3 requests and replies from a DAW test without launching an adapter. The import report records export hashes for later verification. [DAW reproduction procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="ostf-toolsのネイティブ提案を保存結果と照合"></a>
+## Checked the native OSTF Tools proposal against the saved edit
+
+The reference host retains the original VST3 descriptor, edit request and proposal and checks them against the committed note edit. The Windows reference test with a stateful VST3 verified save, reopen, Undo and the stored checkpoint after refusal. [DAW reproduction procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="clapの再生記録と実行バイナリを照合"></a>
+## Verified CLAP replay records against the native binaries
+
+The CLAP sidechain reference test retains the host executable and plug-in and checks their lengths and SHA-256 hashes against the save-and-reopen record. The report records binary verification, reopen requests and PCM differences separately.
+
+<a id="サイドチェーン計測に実行時のバイナリを保存"></a>
+## Retained the binaries used for sidechain measurements
+
+Sidechain evidence now includes the shared library and WAV inspector used during measurement. Verification checks their recorded lengths and SHA-256 hashes. Re-rendering with a separate library is recorded independently.
+
+<a id="portable-dspの旧cクライアントで状態付き処理を検証"></a>
+## Verified stateful processing with a historical Portable DSP C client
+
+The C client from before sidechain curves was rebuilt and run as the same executable with the original and current DLLs. Its Windows assertions passed for delay, filters, sidechain and lookahead limiting, among other operations. [Library replacement procedure](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
+<a id="audio-analysisの機能別入口"></a>
+## Audio Analysis entry points
+
+The Audio Analysis entry points for TypeScript and Python group the existing WAVE comparison and PCM audit APIs. Both isolated installations compared two frames of PCM16 and PCM24 and found the same amplitude difference of one PCM24 quantization step. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md#audio-analysis-entry-points)
+
+<a id="generationの機能別入口"></a>
+## Generation entry points
+
+The Generation entry points for TypeScript and Python group the existing harmony, melody, bass, rhythm and phrase APIs. Both isolated installations generated a phrase in triple meter and matched the note counts after applying it. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md#generation-entry-points)
+
+<a id="renderingの機能別入口"></a>
+## Rendering entry points
+
+The existing serial DSP graph renderer can be imported through Rendering in TypeScript and Python. The FIR example produced the same three output frames in both isolated installations. [Functional API architecture](../sdk/API_ARCHITECTURE.ja.md#rendering-entry-points)
+
+<a id="toolsとpluginの機能別入口"></a>
+## Tools and Plugin entry points
+
+Tools groups operation negotiation, edit previews and synchronization. Plugin reads host-supplied parameter data and checks proposals against parameter types, grants and revisions. The reference tests ran against isolated npm and wheel installations. [Entry points and runnable examples](../sdk/API_ARCHITECTURE.ja.md#tools-plugin-entry-points)
+
+<a id="windowsのsdk配布とtools参照ホストを再検証"></a>
+## Recheck Windows SDK distribution and Tools reference hosts
+
+The local npm and wheel passed distribution checks and Core and OSTFP round trips. The run compiled all 18 public layout schemas and verified the regenerated catalog and distribution artifact identities. A separate run exercised 26 Tools cases from discovery to Undo with Python and JavaScript reference hosts and rechecked the retained evidence.
+
+<a id="windowsで旧c-abiの実行ファイルを再検証"></a>
+## Recheck a historical C ABI executable on Windows
+
+Installed Portable DSP and ran the independent C example and 25 C++ tests. The same executable linked against the historical ABI 1 produced identical output with the historical and current DLLs. [ABI replacement procedure](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
+<a id="coreの機能別入口"></a>
+## Core entry points
+
+Core imports now expose standalone Score and OSTFP opening, exact document bytes and score-range queries. The guide explains what is supported in editions 5.4 and 6.0 and shows how to read the first note of a 6.0 project. [Core coverage](../sdk/API_ARCHITECTURE.ja.md#core-entry-points)
+
+<a id="60-ostfpの検査をsdkから呼ぶ"></a>
+## Invoke 6.0 OSTFP validation from the SDK
+
+The Validation API now shares the 6.0 package checks with the CLI. The checks for take references, Generation Context and Reproducibility report member names and JSON Pointers where available. [Examples of diagnosis.](../examples/sdk/validator-diagnostics.ja.md)
+
+<a id="windowsでcパッケージ読取を照合"></a>
+## Verify the C++ package reader on Windows
+
+The Windows candidate CI job now uses the shared C++ reader test. A local MSVC build verified Stored and Deflate archives, rejected invalid references and digests, and passed 54 resource and 74 audio frame position cases. GitHub Actions is configured to build pinned zlib from source. Execution there is pending. [zlib 1.3.2](https://github.com/madler/zlib/releases/tag/v1.3.2)
+
+<a id="coreとostfpのvalidation入口"></a>
+## Validation imports for Core and OSTFP
+
+TypeScript and Python now expose eight existing checks through their Validation imports. The Core take selection check reports broken 6.0 references with a JSON Pointer. Staged OSTFP validation covers 5.4, and the existing CLI covers 6.0 OSTFP. [Supported editions and scope](../sdk/API_ARCHITECTURE.ja.md#validation-entry-points)
+
+<a id="lite変換の機能別入口"></a>
+## Functional imports for Lite conversion
+
+[Functional API architecture](../sdk/API_ARCHITECTURE.ja.md#conversion-entry-points)now explains Lite conversion imports and results. Isolated Windows installations verified that both imports refer to the same functions and confirmed seven Core and OSTFP to Lite cases. Next, compare the coverage and diagnostic locations of candidate Validation operations.
+
+<a id="4言語で同じcoreの音声フレーム計算を照合"></a>
+## Compare audio frame calculations on the same Core input in four languages
+
+Shared Core 5.4 and 6.0 cases now run through TypeScript, Python, C++ and Rust tests. The cases check fractions across a tempo change, half-frame rounding, 64-bit numerator and denominator bounds and safe rounded positions against their respective API contracts.
+
+<a id="sdk-10候補の検証範囲を整理"></a>
+## Reconcile evidence for SDK 1.0 stabilization candidates
+
+The API architecture now lists evidence and remaining checks for nine groups. The distribution job selects the Core Source Tick-to-frame test. On Windows, the installed npm package and wheel verified nonzero positions in 5.4 and exact fractions and rounding across a tempo change in 6.0.
+
+<a id="sdk候補の3環境の配布記録を一括で照合"></a>
+## Compare SDK candidate evidence across all three environments
+
+Added an aggregate job that reverifies Ubuntu, macOS and Windows candidate distributions and compares source commit, SDK and runtime versions, capabilities and public schema identities. Synthetic platform records were used locally to confirm rejection of missing or inconsistent evidence.
+
+<a id="lite変換の実行記録を配布成果物に含める"></a>
+## Retain Lite conversion results with distribution artifacts
+
+The distribution report now binds seven Lite conversion cases executed in isolated npm and wheel installations. The artifact verifier compares the retained results for both languages with the repository inputs and checks the candidate contents and identity and the locations in refusal diagnostics.
+
+<a id="ostfpからliteへの変換を共通の結果で扱う"></a>
+## Handle OSTFP-to-Lite conversion through the shared result
+
+OSTFP-to-Lite conversion uses the same complete, partial and rejected result type. The check distinguishes Manifest and Score paths in refusal reports and verifies the same source archive identity used in successful conversion.
+
+<a id="coreからliteへの変換を共通の結果で扱う"></a>
+## Handle Core-to-Lite conversion through a shared result
+
+TypeScript and Python return complete, partial and rejected standalone Core-to-Lite outcomes with the existing report. Callers name each Song field they allow a partial conversion to omit. Numbers may serialize differently, so checks compare the data and diagnostics and match each digest against its SDK's output bytes. Next, evaluate the same result contract for OSTFP-to-Lite conversion.
+
+<a id="sdk-10に向けた機能別api設計"></a>
+## Functional API design for SDK 1.0
+
+Reviewed public SDK APIs and Studio conversion code. Documented functional responsibilities, conversion loss reporting and a migration that preserves public names. The illustrated SDK reference links to the design. Next, compare loss reports across both languages using the existing Lite conversion. Changes are local.
+
+<a id="musicxmlの繰り返し候補をostfpに追加"></a>
+## Add a MusicXML repeat candidate to OSTFP
+
+Extended the standalone repeat candidate to OSTFP. The reference updates Score and routing-only Production digests while preserving bound WAV bytes. It rejects intervening saves, altered approval lists and undeclared members. All 102 MusicXML tests passed on Windows. Changes are local.
+
+<a id="musicxmlの繰り返しを既存coreに追加する候補を作成"></a>
+## Stage a MusicXML repeat in an existing Core score
+
+For standalone Core, the reference maps MusicXML measures by Notation measure and Core section IDs and proposes Visits when their time ranges agree. It checks the accepted preview and three original inputs before producing a candidate that preserves existing score content. Windows checks covered insertion after an introduction, reuse of an existing plan, playback order and ticks, and rejection of changed inputs and mismatched ranges. Changes are local.
+
+<a id="musicxmlの小節をcore-visitのtick範囲に変換"></a>
+## Convert MusicXML measures to Core Visit tick ranges
+
+The MusicXML reference tool now accepts a PPQ and builds an ordered Core Visit candidate from measure start ticks and durations. Tests cover chords, grace notes, multiple voices and divisions changes between measures. A diagnostic is returned for different part lengths or measures that cannot be represented in whole ticks. The existing SDK verified that a repeated measure retains its source tick while the note's playback position advances. Changes are local.
+
+<a id="musicxmlの繰り返しから小節の再生順を取得"></a>
+## Read measure playback order from MusicXML repeats
+
+Added a MusicXML 4.0 reference reader that derives a finite measure order from one explicit repeat and the first and second endings. Tested multi-measure endings, the surrounding measures and rejection of mismatched parts and unsupported jumps. The released example was preserved. The test removed the repeat-count attribute within its ending on an in-memory copy, built Core Visits from the derived order and checked the note playback positions. Changes are local.
+
+<a id="jsonパイプの切断後に残った編集要求を止める"></a>
+## Stop pending JSON pipe edits after disconnect
+
+Fixed an OSTF Tools JSON pipe issue that allowed buffered or still-pending requests to change parameters after disconnect was detected. The adapter checks the connection before dispatch and immediately before writing. Edits committed before disconnect remain visible. A replacement connection cannot use the old receipt or Undo entry. Windows checks covered simulated parameters and native VST3 and CLAP reference fixtures. Changes are local.
+
+<a id="異常終了したostf-toolの提案を保存前に止める"></a>
+## Stop proposals from failed OSTF Tools before saving
+
+On Windows, a Tool that returned a full proposal and then exited with an error made the reference hosts apply and undo the edit before reporting a connection failure. The JavaScript and Python reference hosts now wait for the Tool to exit cleanly before forwarding a proposal to Preview. Tests verified that failure before a reply, during a reply or just after a full reply preserves the standalone score, the saved OSTFP revision and the Undo history. Changes are local.
+
+<a id="project-syncで拒否後の保存改訂を照合"></a>
+## Verify storage revisions after Project Sync refusals
+
+In the Windows VST3 reference host, save, save after Undo and save after Redo produced distinct storage revisions. Rejecting stale, unauthorized and prior-session proposals preserved the storage revision and OSTFP. Live capture and offline verification checked 11 stages and seven OSTFP exports. The checker treats the storage adapter's revision as a string, allowing adapters other than SQLite. Independent DAW execution remains pending. Changes are local.
+
+<a id="project-syncで再読込前の編集接続を拒否"></a>
+## Project Sync rejects the previous editor subscription after reopening
+
+The Windows VST3 reference host reopened the project in a separate process. An editor subscription from the closed session submitted a proposal at the reopened revision 1. The edit handler was never called and there were no new notices, reads or changes to the saved OSTFP. Live capture and offline verification checked 11 stages and seven OSTFP exports. Independent DAW execution remains pending. Changes are local.
+
+<a id="windowsでrustとcの読取プレビューを検証"></a>
+## Verify the Rust and C++ reader previews on Windows
+
+On Windows x64, 22 Rust unit tests and one interoperability test reading a TypeScript-generated OSTFP passed. Rust and C++ both passed 65 selection timing cases and 54 standalone score resource cases. The C++ reader also verified an OSTFP DSP resource digest and rejected a stale Expression reference. A Windows Rust run was added to distribution CI. Changes are local.
+
+<a id="配布報告のosとcpuアーキテクチャを照合"></a>
+## Verify the OS and CPU architecture in distribution reports
+
+Distribution reports now record the Node.js and Python runtime platforms. A local Windows x64 observation passed the new check against retained distribution artifacts. The verifier rejected OS and CPU architecture mismatches, 32-bit Python and missing observations. Linux and macOS checks used example records. Native distribution runs are still pending. Changes are local.
+
+<a id="配布アーカイブの名前と版を隔離インストールの記録と照合"></a>
+## Cross-check distribution archive names and versions against the isolated installations
+
+On Windows, SDK 0.12.0 npm and wheel packages were installed in isolation and their names, versions and Implementation Profiles were cross-checked. Archives with only the declared version changed were rejected even after the report hashes were updated. A wheel with multiple metadata records was also rejected. Changes are local.
+
+The full Windows distribution test and independent artifact verification passed. The run checked installed command-line tools, OSTF Tools, offline generation, regeneration of 18 public candidate schemas and Core and OSTFP round trips. This is an SDK 0.12.0 result from the uncommitted working tree.
+
+<a id="配布ciで候補スキーマの検証記録を必須にする"></a>
+## Require candidate schema evidence in distribution CI
+
+The independent distribution verifier gained an option requiring candidate conformance, regeneration of the public schema layout and a public-schema round trip. It accepted the retained Windows SDK 0.12.0 report and rejected three reports each missing one type of evidence. GitHub CI has yet to run this change. Changes are local.
+
+<a id="旧版cアプリでportable-dspの共有ライブラリを入れ替える"></a>
+## Swap the Portable DSP shared library for an older C app
+
+Verified on Windows x64 a C executable linked with the earlier ABI 1 headers and library. It failed to start without the DLL and passed its processing checks with identical output with both the historical and current DLLs. Added Linux and macOS distribution CI steps that swap the shared library staged alongside the executable. Linux and macOS execution is pending. Changes are local.
+
+<a id="project-syncで古い改訂の提案を拒否"></a>
+## Reject an out-of-date proposal in Project Sync
+
+After Undo reached revision 3, a client with edit permission submitted the original proposal from revision 1 with a fresh ID. The Windows VST3 reference host rejected it before invoking the edit handler. It produced no new notice, read or save change. Ten stages and six OSTFP files were checked live and offline. The previous version 2 report was also verified. Independent DAW execution remains to be verified. These changes are local.
+
+<a id="project-syncでundoとredoの保存結果を照合"></a>
+## Verify persisted Undo and Redo in Project Sync
+
+The independent DAW checker can now compare OSTFP checkpoints immediately after Undo, rejection of an unauthorized edit, and Redo. The native Windows VST3 reference exercised nine stages and five OSTFP files, and offline replay verified them. The checkpoint was byte-identical across the refusal and a separate process opened the Redo save. Independent DAW execution remains to be verified. These changes are local.
+
+<a id="sdk-10に向けたwindowsの互換性確認"></a>
+## Windows compatibility checks toward SDK 1.0
+
+The installed 0.12.0 SDK read Core notes and computed original byte identities on Node 22.0.0 and Python 3.11.9. Separate Node 22.13.1 and Python 3.11.9 processes exchanged SQLite save receipts and verified that replays did not advance the revision. All 84 MusicXML tests, 15 Portable DSP tests and one independent C application test passed. The Python source links in the public API reference were regenerated and checked across four languages. These changes are local.
+
+The isolated Windows distribution check for npm and wheel also passed. It exercised the installed CLI, offline generation, OSTF Tools, candidate schemas, and standalone Core and OSTFP round trips. A separate verifier checked the artifact hashes and the test report. This is a baseline recorded from an uncommitted local working tree. Distribution checks for the SDK 1.0 candidate remain open.

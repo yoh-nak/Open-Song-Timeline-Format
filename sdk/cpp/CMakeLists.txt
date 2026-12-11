@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(ostf_cpp LANGUAGES CXX)
 
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
 option(OSTF_CPP_BUILD_PACKAGE_READER "Build the JSON and Deflate package reader" OFF)
 option(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE "Build the read-only project and recording examples" OFF)
 option(OSTF_CPP_BUILD_VST3_TEST_FIXTURES "Build the Windows VST3 parameter modules and probe" OFF)
@@ -11,8 +14,16 @@ add_library(ostf_cpp_zip STATIC
     src/ostfp_unicode15.cpp
 )
 add_library(ostf::zip ALIAS ostf_cpp_zip)
+set_target_properties(ostf_cpp_zip PROPERTIES EXPORT_NAME zip)
 target_compile_features(ostf_cpp_zip PUBLIC cxx_std_17)
-target_include_directories(ostf_cpp_zip PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(ostf_cpp_zip PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+)
+
+set(ostf_cpp_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/ostf_cpp")
+install(TARGETS ostf_cpp_zip EXPORT ostf_cpp_zip_targets ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+install(EXPORT ostf_cpp_zip_targets NAMESPACE ostf:: DESTINATION "${ostf_cpp_config_dir}")
 
 if(OSTF_CPP_BUILD_PACKAGE_READER OR OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
     if(WIN32)
@@ -35,8 +46,11 @@ if(OSTF_CPP_BUILD_PACKAGE_READER OR OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
         src/ostfp_read_only.cpp
     )
     add_library(ostf::package ALIAS ostf_cpp_package)
+    set_target_properties(ostf_cpp_package PROPERTIES EXPORT_NAME package)
     target_include_directories(ostf_cpp_package SYSTEM PRIVATE "${OSTF_CPP_JSONCONS_INCLUDE_DIR}")
     target_link_libraries(ostf_cpp_package PUBLIC ostf::zip PRIVATE ZLIB::ZLIB ${ostf_identity_library})
+    install(TARGETS ostf_cpp_package EXPORT ostf_cpp_package_targets ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    install(EXPORT ostf_cpp_package_targets NAMESPACE ostf:: DESTINATION "${ostf_cpp_config_dir}")
 endif()
 
 if(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
@@ -50,6 +64,12 @@ if(OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
     target_include_directories(inspect_ostfp_read_only SYSTEM PRIVATE "${OSTF_CPP_JSONCONS_INCLUDE_DIR}")
     target_link_libraries(inspect_ostfp_read_only PRIVATE ostf::package)
 endif()
+
+configure_package_config_file(cmake/ostf_cppConfig.cmake.in "${CMAKE_CURRENT_BINARY_DIR}/ostf_cppConfig.cmake"
+    INSTALL_DESTINATION "${ostf_cpp_config_dir}")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ostf_cppConfig.cmake" DESTINATION "${ostf_cpp_config_dir}")
+install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(FILES ../../LICENSE-CODE UNICODE-LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/ostf_cpp")
 
 if(OSTF_CPP_BUILD_VST3_TEST_FIXTURES OR OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE)
     if(NOT WIN32)

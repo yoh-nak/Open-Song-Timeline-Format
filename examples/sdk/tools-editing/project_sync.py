@@ -2,15 +2,13 @@
 
 import json
 from pathlib import Path
-import sys
 
-here = Path(__file__).resolve().parent
-sys.path.insert(0, str(here.parents[2] / "sdk/python/src"))
-from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, SdkError, write_draft_core_scale_additions
+from preflight_editing_profile import SdkError, sdk
+from ostf_sdk.tools import ProjectSyncClient, ProjectSyncHost
 
 
 def encode(data):
-    return ByteSequence.capture(json.dumps(data, ensure_ascii=False).encode(), 1_000_000)
+    return sdk.ByteSequence.capture(json.dumps(data, ensure_ascii=False).encode(), 1_000_000)
 
 
 def expect_error(action, code):
@@ -23,7 +21,7 @@ def expect_error(action, code):
 
 
 def main():
-    score_path = here.parents[1] / "6.0/a-path-into-the-chorus.ostf"
+    score_path = Path(__file__).resolve().parents[2] / "6.0/a-path-into-the-chorus.ostf"
     score = json.loads(score_path.read_bytes())
     del score["song"]["primaryLyricDocumentId"]
     score["lyrics"] = {key: [] for key in score["lyrics"]}
@@ -43,8 +41,20 @@ def main():
     selected_note = score["tracks"][0]["clips"][1]["notes"][0]["id"]
     proposal = encode([{"id": "sync.scale", "start": 480, "duration": 480,
                         "tonic": {"step": "A", "alter": 0}, "intervals": [0, 2, 3, 5, 7, 8, 10]}])
-    output = write_draft_core_scale_additions(original.copy_bytes(), original.identify(),
-                                              1_000_000, 480, 960, proposal.copy_bytes()).output
+    output = sdk.write_draft_core_scale_additions(original.copy_bytes(), original.identify(),
+                                                 1_000_000, 480, 960, proposal.copy_bytes()).output
+    session = sdk.ExternalOstfSession("open-external", original, views)
+    grant = session.join("score", {"edit-scale": lambda _current, _payload: output})
+    for invalid_scope in ("unknown-scope", {}, []):
+        expect_error(lambda: host.replace_subscription(note_tool.subscription_id, invalid_scope), "SDK.INVALID_ARGUMENT")
+        expect_error(lambda: session.replace_subscription(grant.subscription_id, invalid_scope), "SDK.INVALID_ARGUMENT")
+    assert host.read(note_tool.subscription_id, 1).view.copy_bytes() == original.copy_bytes()
+    assert session.revision == session.saved_revision == 1
+    assert session.notice(grant.subscription_id, 1) is None
+    assert session.apply(grant.subscription_id, 1, "scope-recovery", "edit-scale", proposal) == 2
+    assert session.undo() == 3
+    assert session.read(grant.subscription_id, 3).view.copy_bytes() == original.copy_bytes()
+    session.close()
     assert host.publish_committed(harmony_tool.project_revision, views(output)) == 2
     expect_error(lambda: host.publish_committed(note_tool.project_revision, views(original)), "SDK.STALE_ARTIFACT")
     expect_error(lambda: other.read(note_tool.subscription_id, 1), "SDK.STALE_ARTIFACT")
@@ -55,6 +65,11 @@ def main():
     assert not client.notify(update) and client.snapshot is None
     request = client.read_request()
     assert request == update
+    for notice in (None, [], {}, {"subscriptionId": "", "projectRevision": 2},
+                   {"subscriptionId": note_tool.subscription_id, "projectRevision": "2"}):
+        expect_error(lambda: client.notify(notice), "SDK.INVALID_ARGUMENT")
+    assert not client.notify({"subscriptionId": limited_tool.subscription_id, "projectRevision": "2"})
+    assert client.read_request() == request and client.snapshot is None
     refreshed = host.read(request["subscriptionId"], request["projectRevision"])
     assert not client.accept(host.read(limited_tool.subscription_id, 2))
     assert client.accept(refreshed)
@@ -80,6 +95,7 @@ def main():
     client.disconnect()
     assert not client.accept(after_undo)
     assert not client.notify(undo_notice)
+    assert not client.notify(None)
     assert client.read_request() is None and client.snapshot is None
     assert host.read(note_tool.subscription_id, 2).view.copy_bytes() == original.copy_bytes()
     assert host.notice(note_tool.subscription_id, 3) is None

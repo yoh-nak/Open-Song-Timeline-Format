@@ -1,5 +1,6 @@
 import { describeExport } from "./api_reference_ts.mjs";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,6 +18,13 @@ const settings = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(co
 const sqlite = join(root, "typescript", "storage", "sqlite.mjs");
 const program = ts.createProgram([...settings.fileNames, sqlite], { ...settings.options, allowJs: true, noEmit: true });
 const checker = program.getTypeChecker();
+const inspectionFixturePath = join(root, "typescript", "tests", "ostfp-inspection.types.mts");
+const inspectionProgram = ts.createProgram([inspectionFixturePath], { ...settings.options, noEmit: true });
+const inspectionFixture = inspectionProgram.getSourceFile(inspectionFixturePath);
+assert.ok(inspectionFixture, "Missing OSTFP inspection compatibility fixture");
+const inspectionErrors = inspectionProgram.getSemanticDiagnostics(inspectionFixture);
+assert.equal(inspectionErrors.length, 0, inspectionErrors.map(error =>
+  ts.flattenDiagnosticMessageText(error.messageText, "\n")).join("\n"));
 function tsExports(path) {
   const module = checker.getSymbolAtLocation(program.getSourceFile(path));
   return checker.getExportsOfModule(module).map(symbol => {
@@ -36,6 +44,11 @@ from pathlib import Path
 root = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(root / "python/src"))
 import ostf_sdk
+from ostf_sdk import audio_analysis, conversion, core, generation, plugin, rendering, tools, validation
+for group in (audio_analysis, conversion, core, generation, plugin, rendering, tools, validation):
+    assert group.__all__, group.__name__
+    for name in group.__all__:
+        assert name in ostf_sdk.__all__ and getattr(group, name) is getattr(ostf_sdk, name), name
 modules = {}
 for module in list(sys.modules.values()):
     name = getattr(module, "__name__", "")
@@ -69,6 +82,20 @@ const sections = [
   ["TypeScript / JavaScript · storage/sqlite", tsExports(sqlite)],
   ["Python · ostf_sdk", JSON.parse(py.stdout)],
 ];
+const rootExports = new Map(sections[0][1].map(row => [row[0], row]));
+const { exports: packageExports } = JSON.parse(readFileSync(join(root, "typescript", "package.json"), "utf8"));
+for (const group of ["audio-analysis", "conversion", "core", "generation", "plugin", "rendering", "tools", "validation"]) {
+  const entrypoint = group + "-entry";
+  assert.deepEqual(packageExports["./" + group], {
+    types: "./dist/" + entrypoint + ".d.ts",
+    import: "./dist/" + entrypoint + ".js",
+  });
+  const entries = tsExports(join(root, "typescript", "src", entrypoint + ".ts"));
+  assert.ok(entries.length, group);
+  for (const entry of entries) {
+    assert.deepEqual(entry, rootExports.get(entry[0]), group + " export must match the root: " + entry[0]);
+  }
+}
 const guide = spawnSync(python, ["-I", "-X", "utf8", join(root, "../tools/build_api_reference.py"), ...(mode ? [mode] : [])], {
   input: JSON.stringify(sections), encoding: "utf8", maxBuffer: 8 * 1024 * 1024
 });

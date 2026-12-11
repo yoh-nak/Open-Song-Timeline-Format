@@ -66,6 +66,9 @@ export class SqliteEfficientCheckpointStorage {
         this.#database.prepare(`INSERT INTO ostf_checkpoint_receipts
           (namespace, operation_id, expected_revision, revision, sha256, byte_length) VALUES (?, ?, ?, ?, ?, ?)`)
           .run(namespace, operationId, expectedRevision ?? null, result.revision, identity.sha256, identity.byteLength);
+        if (this.#receipt(namespace, expectedRevision, operationId, identity)?.revision !== result.revision) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Checkpoint receipt does not match the saved revision.");
+        }
       }
       this.#database.exec("COMMIT");
       return result;

@@ -31,6 +31,30 @@ class TempoPlanTest(unittest.TestCase):
         self.assertEqual(plan["playback"], {"action": "reuse", "at": 0, "bpmDecimal": "108.125"})
         self.assertEqual(plan["notation"]["action"], "reuse")
         self.assertEqual(plan["notation"]["markId"], "opening-tempo")
+        self.assertEqual(plan["diagnostics"], [])
+
+    def test_preview_locates_shared_direction_elements_left_in_source(self):
+        xml = XML.replace(b"</metronome>",
+                          b"</metronome><words>Allegro</words></direction-type>"
+                          b"<direction-type><dynamics><f/></dynamics>", 1)
+        self.assertNotEqual(xml, XML)
+        plan = plan_initial_tempo(xml, SCORE, measure_id=MEASURE)
+        self.assertEqual(plan["sourceSha256"], hashlib.sha256(xml).hexdigest())
+        self.assertEqual((plan["playback"]["action"], plan["notation"]["action"]), ("reuse", "reuse"))
+        self.assertEqual(plan["diagnostics"], [
+            {
+                "code": "direction-element-not-imported",
+                "severity": "info",
+                "sourceLocation": {"partId": "P1", "measure": "1", "measureChild": 3,
+                                   "directionChild": 1, "typeChild": 2, "element": "words"},
+            },
+            {
+                "code": "direction-element-not-imported",
+                "severity": "info",
+                "sourceLocation": {"partId": "P1", "measure": "1", "measureChild": 3,
+                                   "directionChild": 2, "typeChild": 1, "element": "dynamics"},
+            },
+        ])
 
     def test_insert_actions_make_a_valid_score_and_preserve_later_tempos(self):
         core = json.loads(SCORE)

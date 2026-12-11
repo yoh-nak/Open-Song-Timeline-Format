@@ -4,6 +4,25 @@
 
 Read the title and track names of an OSTF score for a Rust song catalog.
 
+## Use the crate from a separate application
+
+Build a local Cargo archive from the repository root. The Rust reader is a development preview and the archive is for local use.
+
+```sh
+cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml
+```
+
+Extract the resulting crate archive into a source directory. Add a path dependency pointing to that directory in the application's Cargo.toml. It contains the Rust sources, the license, and a small score with two tempos and a pinned resource for offline tests.
+
+To repeat the standalone checks from your own Cargo project, copy the packaged `tests/functional_groups.rs` and `tests/fixtures/functional-groups.ostf` into the same relative locations in that project. Run `cargo test --offline --test functional_groups` there to check the functional imports, exact sample frames and resource validation.
+
+```toml
+[dependencies]
+ostf-sdk-development = { path = "../ostf-rust-preview" }
+```
+
+Use the [song summary example](examples/song_summary.rs) as the application's entry point. Build with cargo build --offline and pass a Core file to read the song title and track names. The separate project needs no TypeScript or Python SDK to read the score.
+
 ## Place a selection on the audio sample grid
 
 At 44,100 Hz the first beat in this file spans 42,336 frames and the second spans 21,168. Together they occupy 63,504 frames. Selecting only the first tick yields 441/10 frames (44.1). A host can keep the fraction until it needs an integer boundary for a waveform or buffer.
@@ -86,7 +105,7 @@ Use `inspect_ostfp_manifest_bindings` for verified local asset lookup by ID or b
 
 For candidate OSTFP 2.0.0, the binding reader checks companion role uniqueness, family/version pairs and binding ownership. Call `verify_candidate_companion_score_pins` to check Score pins and any Production Session pins in candidate Production Session, Expression and Portable DSP. For these companions, the document profile and version must match the Manifest, and the Score pin must declare `6.0.0` and match the Score digest. Any Production dependency digest is checked against the complete Production member bytes. For Prepared Distributed Session it checks the Score identity, finite Visit order and source ranges, cumulative performance tick bounds, and optional participant roster and assigned Score tracks. Use `candidate_prepared_route` to get the verified Visits in performance order and the snapshot anchor index. Each Visit reports source position, performance position and duration in Score ticks. Call candidate_prepared_route_details for the same route plus all source intervals per Visit, in playback order. Call `verify_candidate_package_evidence` to check the candidate evidence subject against the Manifest with evidence descriptors omitted. Decimal values are compared without binary rounding. For nonzero values whose normalized exponent exceeds the signed 64-bit range, matching requires identical number tokens. Call `verify_all_resource_declarations` to check every explicit Manifest binding against its owning document. Call `reproducibility_resources` for the root and its transitive embedded 5.4 dependencies in depth-first declaration order. Each resource ID appears once. Missing or mismatched dependency bindings fail the lookup.
 
-To exercise the shared fixtures, set `OSTF_TEST_STORED_ZIP` to the stored candidate OSTFP path, `OSTF_TEST_DESCRIPTOR_DIR` to the directory prepared by `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`, and `OSTF_TEST_BASELINE_EXAMPLES` to the extracted 5.4 examples directory. The Deflate test uses Node as its host backend. Run `cargo test --manifest-path sdk/rust/Cargo.toml -- --ignored`. Windows checks used Rust 1.85.1 and the MSVC linker.
+To exercise the shared fixtures, set `OSTF_TEST_STORED_ZIP` to the stored candidate produced by migrating the 5.4 `04-portable-dsp.ostfp` through draft to candidate. Set `OSTF_TEST_DESCRIPTOR_DIR` to the directory prepared by `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`, `OSTF_TEST_BASELINE_EXAMPLES` to the extracted 5.4 examples directory and `OSTF_TEST_SDK_CANDIDATE` to the prepared-session fixture described below. The Deflate test uses Node as its host backend. Run `cargo test --offline --manifest-path sdk/rust/Cargo.toml -- --ignored`. The native-candidate CI job prepares these inputs. Windows checks used Rust 1.85.1 and the MSVC linker.
 
 After building the TypeScript SDK, run `node sdk/rust/tests/candidate_interop_fixture.mjs output.ostfp` from the repository root. Set `OSTF_TEST_SDK_CANDIDATE` to that path and run the ignored `reads_typescript_prepared_session_and_evidence` Rust test. Keep all generated companion test archives next to the candidate. The snapshot without a roster must resolve to the same route as the snapshot with an explicit roster. The test verifies member integrity in each archive and checks that companion validation rejects a stale Expression revision, a mismatched Production dependency, and a stale Portable DSP profile version.
 `inspect_score_overview` reads title, melody track and primary lyric document references, PPQ, tempo and meter events, sections, optional duration and bar origin, tracks, clip names, enabled state and spans, and note previews with pitch or resolved Sound Slot IDs, velocity and enabled state from a bounded 5.4 or candidate 6.0 Score. Use `score_overview` on verified package bindings to also check the Manifest Score version.

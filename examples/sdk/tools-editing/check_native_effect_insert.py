@@ -222,7 +222,13 @@ def check_saved(paths):
                 with open_native(paths[2:], clap=True) as fresh:
                     configure_gain(fresh, 75)
                     assert slots[1].state_bytes.copy_bytes() == fresh.capture_state()
-                asyncio.run(check_reopened_mcp(paths, db, key))
+                reopened_db = Path(directory) / "reopened-wire.sqlite"
+                with closing(_store(reopened_db)) as reopened:
+                    assert reopened.replace(project, None, checkpoint.bytes, "seed").revision == "1"
+                asyncio.run(check_reopened_mcp(paths, reopened_db, key))
+                with closing(_store(reopened_db)) as reopened:
+                    final = reopened.read(project)
+                    assert final.revision == "3" and final.bytes == checkpoint.bytes
                 member = f"assets/{key}-state.bin"
                 with ZipFile(BytesIO(original.copy_bytes())) as before, ZipFile(BytesIO(checkpoint.bytes.copy_bytes())) as after:
                     assert set(after.namelist()) - set(before.namelist()) == {member}
@@ -290,20 +296,36 @@ async def serve_reopened_mcp(paths, database):
             "native-reopen", backends, lambda _: True, lambda *_: True, capture_inventory_layout=saved.capture,
             commit_effect_layout=saved.replace, commit_effect_insertion=saved.insert,
             capture_effect_insert_candidates=candidate_catalog, stage_effect_insert=stage,
+            inspect_effect_removal=saved.inspect_removal, commit_effect_removal=saved.remove,
+            restore_effect_removal=saved.restore_removed_effect,
         )
+        approvals = []
+
+        def confirm(action, track, _):
+            approvals.append((action, track))
+            return len(approvals) > 1
+
         client = ReferenceParameterClient(
-            session, lambda _: True, lambda *_: True, lambda *_: False,
-            allows_inventory_track=lambda _: True, allows_effect_insert=lambda *_: True,
+            session, lambda _: True, lambda *_: True, confirm,
+            allows_inventory_track=lambda _: True, allows_effect_insert=lambda *_: True, allows_effect_remove=lambda *_: True,
         )
         chain = client.read_effect_chain("vocal", 1)["chain"]
         processed = [sample * 0.5 * 0.75 for sample in CHAIN_INPUT]
         assert render_reference_chain(chain, backends) == [processed, processed]
         await serve_parameter_mcp(client)
+        assert approvals == [("remove-effect", "vocal"), ("remove-effect", "vocal"), ("undo-effect-remove", "vocal")]
 
 
 async def check_reopened_mcp(paths, database, instance_id):
     from check_parameter_mcp_saved import connect
+    from native_plugin_state_package import LIMITS, PRODUCTION
+    from native_state_checkpoint import _store
+    from ostf_sdk import inspect_edition_ostfp
 
+    with closing(_store(database)) as store:
+        before = inspect_edition_ostfp(store.read("native-insert").bytes.copy_bytes(), LIMITS)
+    resource_id = f"{instance_id}-state"
+    prior_state = before.resolve_resource(PRODUCTION, "productionAsset", resource_id)
     process = await asyncio.create_subprocess_exec(
         sys.executable, str(Path(__file__).resolve()), "--serve-reopened-mcp", str(database), *paths,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
@@ -314,16 +336,88 @@ async def check_reopened_mcp(paths, database, instance_id):
         assert [effect["instanceId"] for effect in chain["effects"]] == ["vst", instance_id]
         catalog = (await call("read_catalog", instanceId=instance_id))["catalog"]
         assert catalog["parameters"][0]["value"] == 75
+        removal = json.dumps({"revision": 1, "operation": "remove-effect", "target": "effect-chain",
+                              "input": {"projectId": chain["projectId"], "projectRevision": 1, "trackId": "vocal",
+                                        "instanceId": instance_id, "before": ["vst", instance_id]}})
+        assert await call("preview_effect_remove", proposal=removal) == {
+            "status": "checked", "trackId": "vocal", "projectRevision": 1,
+            "instanceId": instance_id, "before": ["vst", instance_id], "after": ["vst"],
+        }
         assert await call("read_effect_insert_receipt", requestId="insert") == {"status": "not-found"}
         assert await call("undo_effect_insert", projectRevision=1, requestId="old-undo") == {"status": "no-undo"}
         assert await call("preview_effect_insert", proposal=insertion_request()) == {"status": "wrong-target"}
+        args = {"proposal": removal, "requestId": "remove"}
+        assert await call("apply_effect_remove", **args) == {"status": "confirmation-declined"}
+        assert await call("read_effect_remove_receipt", requestId="remove") == {"status": "not-found"}
+        applied = {"status": "applied", "revision": 2, "instanceId": instance_id}
+        assert await call("apply_effect_remove", **args) == applied
+        assert await call("apply_effect_remove", **args) == applied
+        assert await call("read_effect_remove_receipt", requestId="remove") == applied
+        assert await call("apply_effect_remove", proposal=removal + " ", requestId="remove") == {
+            "status": "request-id-conflict",
+        }
+        with closing(_store(database)) as store:
+            saved = store.read("native-insert")
+            assert saved.revision == "2"
+            removed = inspect_edition_ostfp(saved.bytes.copy_bytes(), LIMITS)
+        assert removed.resolve_resource(PRODUCTION, "productionAsset", resource_id) == prior_state
+        # Give a fresh host only the VST3 factory. The retained CLAP asset cannot supply a module.
+        probe = await asyncio.create_subprocess_exec(
+            sys.executable, str(Path(__file__).resolve()), "--reopen-after-removal", str(database), *paths[:2],
+        )
+        try:
+            assert await asyncio.wait_for(probe.wait(), timeout=10) == 0
+        finally:
+            if probe.returncode is None:
+                probe.kill()
+                await probe.wait()
+        undone = {"status": "applied", "revision": 3}
+        assert await call("undo_effect_remove", projectRevision=2, requestId="undo-remove") == undone
+        assert await call("undo_effect_remove", projectRevision=2, requestId="undo-remove") == undone
+        assert await call("read_effect_remove_receipt", requestId="undo-remove") == undone
+        assert (await call("read_catalog", instanceId=instance_id))["catalog"]["parameters"][0]["value"] == 75
+        assert await call("apply_effect_remove", **args) == applied
         process.stdin.close()
         assert await asyncio.wait_for(process.wait(), timeout=10) == 0
     finally:
         if process.returncode is None:
             process.kill()
             await process.wait()
-    print("Fresh MCP host restored the saved effect order and gain; prior connection receipt and Undo were absent")
+    print("Fresh MCP host restored chain and gain, then removed and undid once with scoped receipt replays")
+
+
+def check_reopen_after_removal(paths, database):
+    from native_plugin_state_package import LIMITS
+    from native_state_checkpoint import _store
+    from ostf_sdk import inspect_edition_ostfp
+    from saved_effect_layout import SavedEffectLayout
+
+    with closing(_store(database)) as store, open_native(paths, clap=False) as vst:
+        active = store.read("native-insert")
+        assert active.revision == "2"
+        package = inspect_edition_ostfp(active.bytes.copy_bytes(), LIMITS)
+        slots = package.inspect_production_device_chain("vocal")
+        assert [slot.device_id for slot in slots] == ["vst-gain"]
+        assert vst.capture_state() != slots[0].state_bytes.copy_bytes()
+        backends = {"vst": vst}
+        saved = SavedEffectLayout.reopen(
+            store, "native-insert", initial_layout(), "vocal", "vocal", {"vst": "vst-gain"}, backends,
+        )
+        session = ReferencePluginSession(
+            "native-reopen-after-remove", backends, lambda _: True, lambda *_: True,
+            capture_inventory_layout=saved.capture,
+        )
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: False,
+                                          allows_inventory_track=lambda _: True)
+        try:
+            assert [device["instanceId"] for device in client.list_instances()] == ["vst"]
+            assert vst.capture_state() == slots[0].state_bytes.copy_bytes()
+            assert client.read_catalog("vst")["parameters"][0]["value"] == 50
+            chain = client.read_effect_chain("vocal", 1)["chain"]
+            assert render_reference_chain(chain, backends) == [[sample * 0.5 for sample in CHAIN_INPUT]]
+            assert store.read("native-insert") == active
+        finally:
+            client.close()
 
 
 async def serve_mcp(paths):
@@ -384,6 +478,8 @@ async def check_mcp(paths):
 if __name__ == "__main__":
     if len(sys.argv) == 7 and sys.argv[1] == "--serve-reopened-mcp":
         asyncio.run(serve_reopened_mcp(sys.argv[3:], Path(sys.argv[2])))
+    elif len(sys.argv) == 5 and sys.argv[1] == "--reopen-after-removal":
+        check_reopen_after_removal(sys.argv[3:], Path(sys.argv[2]))
     elif len(sys.argv) == 6 and sys.argv[1] == "--serve-mcp":
         asyncio.run(serve_mcp(sys.argv[2:]))
     elif len(sys.argv) == 6 and sys.argv[1] == "--mcp":

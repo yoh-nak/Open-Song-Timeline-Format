@@ -9,12 +9,14 @@ import sys
 from tempfile import TemporaryDirectory
 
 from check_clap_sidechain_evidence import (
-    HERE, identity, read_verified_native_detector, verify_host_capture_receipt, verify_native_host_reopen, verify_saved_reopen,
+    HERE, identity, read_verified_native_detector, verify_host_capture_receipt, verify_native_host_reopen,
+    verify_retained_reference_binaries, verify_saved_reopen,
 )
 from test_clap_host_capture import check_native_region_capture
 
 
 def verify_distribution(probe, module, output, host_build):
+    binaries = {"probe": probe.read_bytes(), "module": module.read_bytes()}
     output.mkdir()
     replay = output / "sidechain-replay"
     host_run = output / "sidechain-host-run"
@@ -131,6 +133,14 @@ def verify_distribution(probe, module, output, host_build):
             == tap_outputs["postFader-disabled-unbound"]), "Gain edits must keep the disabled route silent"
     assert tap_outputs["rebound-disabled"] == tap_outputs["postFader-disabled"], "Rebinding must preserve disabled playback"
     assert tap_outputs["rebound-enabled"] == tap_outputs["postFader"], "Rebinding must restore the enabled detector signal"
+    if probe.read_bytes() != binaries["probe"] or module.read_bytes() != binaries["module"]:
+        raise ValueError("A CLAP reference binary changed during the distribution run.")
+    retained = replay / "reference-binaries"
+    retained.mkdir()
+    for role, data in binaries.items():
+        (retained / role).write_bytes(data)
+    reference = json.loads((replay / "receipt.json").read_bytes())["reference"]
+    verify_retained_reference_binaries(retained, reference)
 
 
 def main():

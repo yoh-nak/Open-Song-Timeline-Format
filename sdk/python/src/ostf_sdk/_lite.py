@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import json
 from math import gcd
 import re
-from typing import Literal, NoReturn
+from typing import Callable, Literal, NoReturn
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
 from ._json import parse_json
@@ -676,3 +676,62 @@ def _compare_core(source: object, expanded: object, pointer: str, issues: list[L
     both_numbers = type(source) in (int, float) and type(expanded) in (int, float)
     if not ((both_numbers or type(source) is type(expanded)) and source == expanded):
         issues.append(LiteCollapseIssue(pointer, "different-value"))
+
+
+@dataclass(frozen=True, slots=True)
+class ConversionResult:
+    """Outcome of a scoped conversion and its operation-specific report."""
+
+    status: Literal["complete", "partial", "rejected"]
+    candidate: ByteSequence | None
+    report: dict[str, object]
+
+
+def convert_core_to_lite_result(
+    source: bytes | bytearray, max_input_bytes: int, max_output_bytes: int, max_events: int,
+    locations: LiteConversionLocations, *,
+    omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...] | None = None,
+) -> ConversionResult:
+    """Return the Lite candidate or the structural refusal report for a Core score."""
+    def convert() -> LiteCoreConversion:
+        if omit_song_fields is None:
+            return convert_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, locations=locations)
+        return project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)
+
+    return _lite_conversion_result(locations, convert)
+
+
+def convert_ostfp_to_lite_result(
+    source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str | None, max_output_bytes: int, max_events: int,
+    locations: LiteConversionLocations, *,
+    omit_song_fields: list[LiteOmittedSongField] | tuple[LiteOmittedSongField, ...] | None = None,
+) -> ConversionResult:
+    """Return a Lite candidate or the structural refusal report for a project archive."""
+    def convert() -> LiteCoreConversion:
+        if omit_song_fields is None:
+            return convert_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events, locations=locations)
+        if wrapper_project_id is None:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Specify the dispensable wrapper project ID.")
+        return project_ostfp_to_lite(source, limits, wrapper_project_id, max_output_bytes, max_events,
+                                    omit_song_fields, locations)
+
+    return _lite_conversion_result(locations, convert)
+
+
+def _lite_conversion_result(
+    locations: LiteConversionLocations, convert: Callable[[], LiteCoreConversion],
+) -> ConversionResult:
+    if not isinstance(locations, LiteConversionLocations) or any(
+        not isinstance(uri, str) or not uri for uri in (locations.source_uri, locations.output_uri)
+    ):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty source and output artifact URI strings.")
+    try:
+        converted = convert()
+    except LiteCollapseError as error:
+        if error.report is None:
+            raise
+        return ConversionResult("rejected", None, error.report)
+    report = converted.report
+    if report is None:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Missing Lite conversion report.")
+    return ConversionResult("partial" if report["losses"] else "complete", converted.output, report)

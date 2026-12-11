@@ -170,7 +170,7 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
     manifest = project.read_member("manifest.json").copy_bytes()
-    documents = parse_json(manifest, require_number_round_trip=True)["documents"]
+    documents = parse_json(manifest)["documents"]
     production_index = next((i for i, doc in enumerate(documents) if doc["role"] == "productionSession"), None)
     if production_index is None or any(i != production_index and doc["role"] not in {"expression", "dsp"}
                                        and not (review and doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY)
@@ -332,7 +332,7 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
     manifest = project.read_member("manifest.json")
-    documents = parse_json(manifest.copy_bytes(), require_number_round_trip=True)["documents"]
+    documents = parse_json(manifest.copy_bytes())["documents"]
     if any(doc["role"] not in {"productionSession", "expression", "dsp"} and
            not (review and doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY) for doc in documents):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit needs supported companions and explicit review of any package evidence.")

@@ -358,6 +358,14 @@ python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --c
 
 验证器检查冻结修订、绑定的 WAV、乐曲数据及原始成员、预期的混音变更，并逐帧比较两路发送和主输出。独立舍入可产生最多两个 PCM16 单位的差异。所有检查通过后才记录文件 SHA-256。适配器负责从真实宿主操作采集文件。验证器检验文件一致性，单凭文件无法确定采集来源。自动测试使用合成文件。
 
+再次验证时，请提供已保存的报告以及相同的通道和配置选项。验证器会重新检查音频和项目，并将每个文件与记录的 SHA-256 核对。如有适配器请求记录，也会进行核对。
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --channel source --track-kind audio --verify-evidence audio-verification.json
+```
+
+要将采集结果关联到某一 DAW 构建，请在生成报告和复核时传入 `--host-evidence DAW_EXECUTABLE TRANSACTION_LOG` 。验证器记录并比较两个文件的 SHA-256。使用 `--source-commit COMMIT` 并提供完整的 Git SHA，可记录源码修订，并在复核时要求修订及验证器保持一致。DAW、事务日志与采集结果的对应关系由操作人员提供。
+
 <a id="capture-device-edits-while-frozen"></a>
 ### 采集冻结期间的设备编辑
 

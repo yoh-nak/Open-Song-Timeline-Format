@@ -3,18 +3,16 @@
 import argparse
 from fractions import Fraction
 from hashlib import sha256
-from io import BytesIO
 import json
 from pathlib import Path
 import re
-from wave import Error as WaveError, open as open_wave
 
 from ostf_sdk import SdkError
 from ostf_sdk._json import parse_json
+from ostf_sdk._musicxml_package import LIMITS, inspect_package_scope, open_tempo_project, resolve_recording
 from ostf_sdk._package import _source_tempos
 
 from read_initial_tempo import MAX_BYTES, TempoError, read_initial_tempo
-from stage_ostfp_initial_tempo import LIMITS, inspect_package_scope, open_tempo_project
 
 
 ACCEPTANCE_KIND = "OSTF-Native-Region-Tempo-Review-Acceptance"
@@ -22,41 +20,6 @@ MULTIPLE_ACCEPTANCE_KIND = "OSTF-Native-Recordings-Tempo-Review-Acceptance"
 REVIEW_IDENTITIES = ("packageSha256", "baseSha256", "sourceSha256")
 SHA256 = re.compile(r"[a-f0-9]{64}")
 ACCEPTANCE_MAX_BYTES = 4096
-
-
-def resolve_recording(project, path, region, asset, waves):
-    if (region["playbackMode"] != "native" or region.get("pitchPolicy") is not None
-            or any(region.get(key, 0) for key in ("fadeInTicks", "fadeOutTicks"))
-            or region["mute"] or region["sourceAssetId"] != asset["id"] or asset["purpose"] != "audioSource"):
-        raise TempoError("companion-review", "The recording must be unmuted native audio without fades or pitch policy.")
-    clocks = [region[key] for key in ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount")]
-    if any(type(value) not in (int, float) or int(value) != value or value < 0 for value in clocks):
-        raise TempoError("companion-review", "The recording requires nonnegative integral ticks and frames.")
-    start_tick, duration, start_frame, frame_count = map(int, clocks)
-    if not duration or not frame_count:
-        raise TempoError("companion-review", "The recording must have a nonempty tick and source-frame window.")
-
-    if asset["id"] not in waves:
-        waves[asset["id"]] = read_recording_wave(project, path, asset)
-    rate, frames, audio_sha256 = waves[asset["id"]]
-    if start_frame + frame_count > frames:
-        raise TempoError("recording-wave", "The recording's declared window exceeds the available WAVE samples.")
-    return region["id"], rate, audio_sha256, start_tick, duration, start_frame, frame_count
-
-
-def read_recording_wave(project, path, asset):
-    audio = project.resolve_resource(path, "productionAsset", asset["id"]).copy_bytes()
-    try:
-        with open_wave(BytesIO(audio), "rb") as wav:
-            rate, frames, channels = wav.getframerate(), wav.getnframes(), wav.getnchannels()
-            payload_size = len(wav.readframes(frames))
-            expected_size = frames * wav.getsampwidth() * channels
-    except (WaveError, EOFError) as error:
-        raise TempoError("recording-wave", "The recording asset could not be read as PCM WAVE.") from error
-    if ((rate, frames, channels) != (asset["sampleRateHz"], asset["frameCount"], asset["audioChannels"])
-            or payload_size != expected_size):
-        raise TempoError("recording-wave", "WAVE metadata or available samples differ from the declared recording.")
-    return rate, frames, sha256(audio).hexdigest()
 
 
 def seconds_at(tick, ppq, tempos):

@@ -48,7 +48,10 @@ const storage = {
 assert.equal((await initializeBaselineSessionHistory(storage, ...storageArgs, score, snapshot, ...args)).state, "saved");
 const result = spawnSync(resolve(python), ["-I", "-c", `
 import base64, json, sys
+from pathlib import Path
 sys.path.insert(0, sys.argv[1])
+import ostf_sdk
+assert Path(ostf_sdk.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve()), "Expected the supplied installed SDK"
 from ostf_sdk import (ByteSequence, EfficientCheckpointRecord, EfficientCheckpointWrite, OstfpLimits,
     commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history)
 
@@ -107,7 +110,46 @@ assert.equal(writes, beforeReplay);
 await checkPersistentHandoff();
 console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted,
   exactReplay: "passed", sqliteHandoff: "passed", sqliteCompetingWrites: "passed", sqliteLostAcknowledgement: "passed",
-  reorderedLifecycleDelivery: "passed" }));
+  reorderedLifecycleDelivery: "passed",
+  sqliteInterruptedWriters: { typescriptToPython: "passed", pythonToTypeScript: "passed" } }));
+
+function checkInterruptedWriters(path) {
+  const input = event.toString("base64");
+  const node = spawnSync(process.execPath, ["--input-type=module", "-e", `
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const [entry, storage, path] = process.argv.slice(1);
+const { commitBaselineSessionStateEvent } = await import(entry);
+const { SqliteEfficientCheckpointStorage } = await import(storage);
+const db = new SqliteEfficientCheckpointStorage(path, 16384);
+const result = await commitBaselineSessionStateEvent(db, "typescript-process-exit", 16384,
+  Buffer.from(readFileSync(0, "utf8"), "base64"), { maxArchiveBytes: 16384, maxExpandedBytes: 16384, maxMembers: 10 },
+  4096, "host");
+assert.equal(result.state, "saved");
+assert.equal(result.revision, "2");
+process.exit(73);
+`, pathToFileURL(resolve(npmDirectory, "dist/index.js")).href,
+  pathToFileURL(resolve(npmDirectory, "storage/sqlite.mjs")).href, path], { input, encoding: "utf8", timeout: 30000 });
+  const py = spawnSync(resolve(python), ["-I", "-c", `
+import base64, os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import ostf_sdk
+assert Path(ostf_sdk.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve()), "Expected the supplied installed SDK"
+from ostf_sdk import OstfpLimits, SqliteEfficientCheckpointStorage, commit_baseline_session_state_event
+db = SqliteEfficientCheckpointStorage(sys.argv[2], 16384)
+result = commit_baseline_session_state_event(db, "python-process-exit", 16384,
+    base64.b64decode(sys.stdin.read(), validate=True),
+    OstfpLimits(max_archive_bytes=16384, max_expanded_bytes=16384, max_members=10), 4096, "host")
+assert (result["state"], result["revision"]) == ("saved", "2")
+os._exit(73)
+`, resolve(pythonSite), path], { input, encoding: "utf8", timeout: 30000 });
+  for (const [name, child] of [["JavaScript", node], ["Python", py]]) {
+    if (child.error) throw child.error;
+    assert.equal(child.status, 73, `${name} emitter did not exit after commit: ${child.stderr}`);
+    assert.equal(child.stdout, "", `${name} emitter replied before interruption`);
+  }
+}
 
 async function checkPersistentHandoff() {
   const { SqliteEfficientCheckpointStorage } =
@@ -127,7 +169,7 @@ async function checkPersistentHandoff() {
     assert.equal(initial.state, "saved");
     assert.equal(initial.revision, "1");
     await withStorage(async db => {
-      for (const namespace of ["typescript-ack-lost", "python-ack-lost"]) {
+      for (const namespace of ["typescript-ack-lost", "python-ack-lost", "typescript-process-exit", "python-process-exit"]) {
         const result = await initializeBaselineSessionHistory(db, namespace, cap, score, snapshot, ...args);
         assert.equal(result.state, "saved");
       }
@@ -148,9 +190,13 @@ async function checkPersistentHandoff() {
       };
       assert.equal((await commitBaselineSessionStateEvent(interrupted, "typescript-ack-lost", cap, event, ...args)).state, "unknown");
     });
+    checkInterruptedWriters(path);
     const pythonResult = spawnSync(resolve(python), ["-I", "-c", `
 import base64, json, sys
+from pathlib import Path
 sys.path.insert(0, sys.argv[1])
+import ostf_sdk
+assert Path(ostf_sdk.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve()), "Expected the supplied installed SDK"
 from ostf_sdk import (OstfpLimits, SdkError, SqliteEfficientCheckpointStorage, commit_baseline_session_state_event,
     read_baseline_session_history)
 
@@ -184,6 +230,15 @@ try:
     formatted = commit_baseline_session_state_event(storage, "typescript-ack-lost", cap, event + b" ", *args)
     assert formatted["state"] == "replayed" and formatted["revision"] == "2"
 
+    reopened = read_baseline_session_history(storage, "typescript-process-exit", cap, *args)
+    assert reopened["revision"] == "2" and [e.copy_bytes() for e in reopened["history"]["events"]] == [event]
+    before_retry = storage.read("typescript-process-exit")
+    assert before_retry.bytes.identify().as_dict() == request["accepted"]
+    retried = commit_baseline_session_state_event(storage, "typescript-process-exit", cap, event, *args)
+    assert (retried["state"], retried["revision"]) == ("replayed", "2")
+    after_retry = storage.read("typescript-process-exit")
+    assert after_retry.revision == "2" and after_retry.bytes.copy_bytes() == before_retry.bytes.copy_bytes()
+
     class Interrupted:
         committed = False
 
@@ -214,7 +269,7 @@ try:
 finally:
     storage.close()
 `, resolve(pythonSite), path], {
-      input: JSON.stringify({ prepared: fixture.prepared, event: event.toString("base64"),
+      input: JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted, event: event.toString("base64"),
         changedEvent: changedEvent.toString("base64"),
         start: startEvent.toString("base64"), stop: stopEvent.toString("base64") }),
       encoding: "utf8", timeout: 30000,
@@ -262,6 +317,18 @@ finally:
       const unchanged = await db.read("session");
       assert.equal(unchanged.revision, "2");
       assert.deepEqual(unchanged.bytes.copyBytes(), committed.bytes.copyBytes());
+      const exitedNamespace = "python-process-exit";
+      const exited = await readBaselineSessionHistory(db, exitedNamespace, cap, ...args);
+      assert.equal(exited.revision, "2");
+      assert.deepEqual(exited.history.events.map(entry => Buffer.from(entry.copyBytes())), [event]);
+      const beforeExitRetry = await db.read(exitedNamespace);
+      assert.deepEqual(await beforeExitRetry.bytes.identify(), fixture.accepted);
+      const exitRetry = await commitBaselineSessionStateEvent(db, exitedNamespace, cap, event, ...args);
+      assert.equal(exitRetry.state, "replayed");
+      assert.equal(exitRetry.revision, "2");
+      const afterExitRetry = await db.read(exitedNamespace);
+      assert.equal(afterExitRetry.revision, "2");
+      assert.deepEqual(afterExitRetry.bytes.copyBytes(), beforeExitRetry.bytes.copyBytes());
     });
     await withStorage(db => checkCompetingWrites(db, path));
   } finally {

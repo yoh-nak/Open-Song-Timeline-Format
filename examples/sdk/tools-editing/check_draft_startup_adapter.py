@@ -3,13 +3,14 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
+import platform
 import re
 from shutil import copytree
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from adapter_evidence import file_fingerprints
+from adapter_evidence import file_fingerprints, reference_packages
 from check import (
     CHECKPOINT_FILE, HOSTS, case_files, check_project_outputs, check_sqlite_checkpoint, check_wire, expected_wire, fixture_selection,
     load_fixture_inputs, read_artifact, read_wire, sha256, verify_saved, verify_undo_depth,
@@ -45,6 +46,11 @@ DISCOVERY_REFUSALS = {
 }
 DISCOVERY_SELECTIONS = {DISCOVER: 4, IDENTICAL_COPIES: 2}
 SCENARIOS = (*DIAGNOSTICS, APPLY)
+INITIALIZE_TRACE = "initialize.json"
+SHUTDOWN_APPLY = "ack-propose"
+SHUTDOWN_REFUSALS = ("wrong-shutdown-id", "rejected-shutdown")
+SHUTDOWN_CASES = (SHUTDOWN_APPLY, *SHUTDOWN_REFUSALS)
+SHUTDOWN_TRACE = "shutdown.json"
 CONFLICTS = {"stale": "stale", "undo-conflict": "undo-stale"}
 CONFLICT_REVISIONS = {"stale": 2, "undo-conflict": 3}
 SIDES = {"reference": "js", "adapter": "adapter"}
@@ -53,13 +59,16 @@ SIDES = {"reference": "js", "adapter": "adapter"}
 def source_fingerprints():
     directory = Path(__file__).resolve().parent
     files = (Path(__file__).resolve(), directory / "adapter_evidence.py", directory / "check.py", directory / "host.mjs",
-             directory / "draft-stdio.mjs", directory / "resolve_approved_tool_startup.py",
+             directory / "host.py", directory / "host-framed-adapter.py", directory / "preflight_editing_profile.py",
+             directory / "reference-sdk.mjs", directory / "draft-stdio.mjs", directory / "draft_stdio.py",
+             directory / "resolve_approved_tool_startup.py",
              directory / "scan_discovery_layout.py", directory / "select_discovered_tool.py", FRAMED_FIXTURE)
     return {path.name: sha256(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}
 
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
-                 sqlite=False, competitor=None, restart=False, explicit_choice=False, renew_choice=False):
+                 sqlite=False, competitor=None, restart=False, explicit_choice=False, renew_choice=False,
+                 initialize_trace=False):
     if scenario in DISCOVERY_REFUSALS:
         return observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained,
                                          sqlite=sqlite, explicit_choice=explicit_choice, renew_choice=renew_choice)
@@ -83,10 +92,14 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
     elif diagnostic == "package-unavailable":
         executable.unlink()
     has_transaction = diagnostic != "host-feature-unavailable"
-    mode = (APPLY if scenario in DISCOVERY_SELECTIONS else scenario) if accepted else APPLY if has_transaction else "unavailable"
+    if accepted:
+        mode = APPLY if scenario in DISCOVERY_SELECTIONS or scenario in SHUTDOWN_CASES else scenario
+    else:
+        mode = APPLY if has_transaction else "unavailable"
     marker = root / "tool-started"
+    fixture_args = [scenario if scenario in SHUTDOWN_CASES else "propose", str(marker)]
     framed = {"candidate": candidate, "reference": saved, "approval": approval,
-              "interpreter": sys.executable, "fixtureArgs": ["propose", str(marker)] if accepted else [str(marker)]}
+              "interpreter": sys.executable, "fixtureArgs": fixture_args if accepted else [str(marker)]}
     selection = fixture_selection(OPERATION, mode, False) | {"framedTool": framed}
     if scenario in DISCOVERY_SELECTIONS and host == "adapter":
         if scenario == IDENTICAL_COPIES:
@@ -109,6 +122,8 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
     result = run_host(command, project, case, output)
     observed = check_case(project, project_bytes, output, marker, result, scenario, host,
                           sqlite=sqlite, competitor=competitor)
+    if initialize_trace and accepted:
+        observed["toolInitializeSha256"] = check_initialize_trace(root / INITIALIZE_TRACE, scenario)
     if retained is not None:
         retain_case(retained, project, output, marker, result)
     if restart and scenario in CONFLICTS:
@@ -264,6 +279,13 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
                sqlite=False, competitor=None, prior_revision=None):
     if output.resolve(strict=True) != output.absolute() or not output.is_dir():
         raise ValueError("expected a local case output directory")
+    if scenario in SHUTDOWN_CASES:
+        trace_digest = check_shutdown_trace(marker.with_name(SHUTDOWN_TRACE), scenario)
+        if scenario == SHUTDOWN_APPLY:
+            observed = check_accepted_case(project, project_bytes, output, marker, result, APPLY, host, sqlite=sqlite)
+        else:
+            observed = check_shutdown_refusal(project, project_bytes, output, marker, result, host, sqlite=sqlite)
+        return {**observed, "toolShutdownSha256": trace_digest}
     if scenario in DISCOVERY_SELECTIONS:
         observed = check_accepted_case(project, project_bytes, output, marker, result, APPLY, host, sqlite=sqlite)
         if host == "adapter":
@@ -291,6 +313,75 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
             raise ValueError(f"{project.name}: unexpected unresolved Tool details {result!r}")
         observed["discoveryResolution"] = result["discoveryResolution"]
     return observed
+
+
+def check_initialize_trace(path, scenario):
+    data = read_artifact(path)
+    trace = read_wire(data)
+    if not isinstance(trace, dict) or set(trace) != {"request", "response"}:
+        raise ValueError("invalid Tool initialize trace")
+    request, response = trace["request"], trace["response"]
+    if not isinstance(request, dict) or set(request) != {"id", "method", "params"}:
+        raise ValueError("invalid initialize request in Tool trace")
+    request_id, params = request["id"], request["params"]
+    if (not isinstance(request_id, str) or not request_id or request["method"] != "initialize"
+            or not isinstance(params, dict)
+            or set(params) != {"transportVersion", "hostRevisions", "hostOperations", "hostFeatures"}
+            or type(params["transportVersion"]) is not int or params["transportVersion"] != 1):
+        raise ValueError("invalid initialize request in Tool trace")
+    revisions, operations, features = params["hostRevisions"], params["hostOperations"], params["hostFeatures"]
+    operation = {"operation": OPERATION, "target": "note-selection"}
+    if (not isinstance(revisions, list) or any(type(revision) is not int for revision in revisions) or 1 not in revisions
+            or not isinstance(operations, list) or operation not in operations
+            or not isinstance(features, list) or any(not isinstance(item, str) for item in features)
+            or not FEATURES.issubset(features)):
+        raise ValueError("initialize request does not offer the fixture's editing capability")
+    payload = {"transportVersion": 1, "toolId": reference()["toolId"], "version": "1.2.0",
+               "capabilities": {"revisions": [1], "operations": [{**operation, "requiredHostFeatures": sorted(FEATURES)}]},
+               "settingsSchemas": ["velocity-style/1"]}
+    if scenario in SHUTDOWN_CASES:
+        payload["shutdownAcknowledgement"] = True
+    expected = {"id": request_id, "status": "ok", "result": payload}
+    if json.dumps(response, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError("unexpected initialize response in Tool trace")
+    return sha256(data)
+
+
+def check_shutdown_trace(path, scenario):
+    data = read_artifact(path)
+    trace = read_wire(data)
+    if not isinstance(trace, dict) or set(trace) != {"request", "response"}:
+        raise ValueError("invalid Tool shutdown trace")
+    request, response = trace["request"], trace["response"]
+    request_id = request.get("id") if isinstance(request, dict) else None
+    if not isinstance(request_id, str) or not request_id or request != {
+        "id": request_id, "method": "shutdown", "params": {},
+    }:
+        raise ValueError("invalid shutdown request in Tool trace")
+    expected = {"id": request_id + "-wrong" if scenario == "wrong-shutdown-id" else request_id,
+                "status": "error" if scenario == "rejected-shutdown" else "ok"}
+    if response != expected:
+        raise ValueError("unexpected shutdown response in Tool trace")
+    return sha256(data)
+
+
+def check_shutdown_refusal(project, source, output, marker, result, host, *, sqlite=False):
+    if (result.get("status") != "connection-failed" or result.get("undoDepth") != [0, 0, 0]
+            or read_artifact(project) != source or read_artifact(marker) != b""):
+        raise ValueError(f"{project.name} / {host}: shutdown refusal changed the transaction")
+    names = ("request.json", CHECKPOINT_FILE) if sqlite else ("request.json",)
+    if {item.name for item in output.iterdir()} != set(names):
+        raise ValueError(f"{project.name} / {host}: unexpected output after shutdown refusal")
+    files = {name: read_artifact(output / name) for name in names}
+    extension = project.suffix
+    core = json.loads(verify_saved(source, source, extension, bounded=True))
+    expected_request, *_ = expected_wire(core, OPERATION, APPLY, False)
+    check_wire((read_wire(files["request.json"]),), (expected_request,), host, extension, OPERATION, APPLY)
+    if sqlite:
+        check_sqlite_checkpoint(files[CHECKPOINT_FILE], "shutdown-refusal", source, None, source)
+    return {"status": result["status"], "undoDepth": result["undoDepth"],
+            "workingSha256": sha256(source), "toolLaunchMarker": True,
+            "outputFiles": {name: sha256(content) for name, content in files.items()}}
 
 
 def check_accepted_case(project, source, output, marker, result, mode, host, *,
@@ -330,6 +421,10 @@ def retain_case(target, project, output, marker, result):
     (target / "observation.json").write_bytes(json_bytes(result))
     if marker.exists():
         (target / marker.name).write_bytes(read_artifact(marker))
+    for trace_name in (INITIALIZE_TRACE, SHUTDOWN_TRACE):
+        trace = marker.with_name(trace_name)
+        if trace.exists():
+            (target / trace_name).write_bytes(read_artifact(trace))
     target_output = target / "output"
     target_output.mkdir()
     for item in output.iterdir():
@@ -345,10 +440,10 @@ def fixture_projects(conflicts):
     return {"ostf": json_bytes(core), "ostfp": ostfp}, competitors
 
 
-def case_scenarios(*, conflicts, discovery, discovery_refusals, copies):
+def case_scenarios(*, conflicts, discovery, discovery_refusals, copies, shutdown=False):
     return (SCENARIOS + (tuple(CONFLICTS) if conflicts else ()) + ((DISCOVER,) if discovery else ())
             + (("discover-unavailable", "discover-conflict") if discovery_refusals else ())
-            + ((IDENTICAL_COPIES, CHANGED_COPY) if copies else ()))
+            + ((IDENTICAL_COPIES, CHANGED_COPY) if copies else ()) + (SHUTDOWN_CASES if shutdown else ()))
 
 
 def case_sides(scenario):
@@ -361,7 +456,8 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
     projects, competitors = fixture_projects(report.get("conflictCases") is True)
     scenarios = case_scenarios(conflicts=bool(competitors), discovery=report.get("discoveryCases") is True,
                                discovery_refusals=report.get("discoveryRefusals") is True,
-                               copies=report.get("identicalCopyCases") is True)
+                               copies=report.get("identicalCopyCases") is True,
+                               shutdown=report.get("shutdownCases") is True)
     matrix = [(extension, scenario) for extension in projects for scenario in scenarios]
     for row, (extension, scenario) in zip(report["cases"], matrix, strict=True):
         if (row["format"], row["case"]) != (extension, scenario):
@@ -382,6 +478,8 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
             observed = check_case(directory / f"working.{extension}", original, directory / "output",
                                   directory / "tool-started", result, scenario, host,
                                   sqlite=sqlite and side == "adapter", competitor=competitor)
+            if report.get("initializeTrace") is True and scenario not in DIAGNOSTICS and scenario not in DISCOVERY_REFUSALS:
+                observed["toolInitializeSha256"] = check_initialize_trace(directory / INITIALIZE_TRACE, scenario)
             if scenario == "discover-conflict" and report.get("explicitDiscoveryChoice") is True:
                 observed["afterChoice"] = verify_explicit_choice(directory / "choice", extension, original, sqlite=sqlite)
                 if report.get("renewedDiscoveryApproval") is True:
@@ -420,8 +518,12 @@ def main():
     parser.add_argument("--host-adapter", type=Path)
     parser.add_argument("--adapter-script", type=Path, help="Script passed to the adapter or checked during offline replay")
     parser.add_argument("--verify-adapter-executable", type=Path, help="Compare a local executable with the recorded SHA-256")
+    parser.add_argument("--verify-reference-packages", action="store_true",
+                        help="Compare the configured reference SDK runtime files with the recorded packages")
     parser.add_argument("--adapter-arg", action="append", default=[])
     parser.add_argument("--host-build")
+    parser.add_argument("--daw-executable", type=Path, help="DAW executable to fingerprint during capture or offline replay")
+    parser.add_argument("--daw-log", type=Path, help="DAW transaction log to fingerprint after capture or during offline replay")
     reports = parser.add_mutually_exclusive_group(required=True)
     reports.add_argument("--evidence", type=Path)
     reports.add_argument("--verify-evidence", type=Path)
@@ -434,17 +536,34 @@ def main():
     parser.add_argument("--require-explicit-choice", action="store_true")
     parser.add_argument("--require-renewed-approval", action="store_true")
     parser.add_argument("--require-identical-copies", action="store_true")
+    parser.add_argument("--require-shutdown", action="store_true")
+    parser.add_argument("--require-initialize-trace", action="store_true",
+                        help="Verify and retain the Tool initialize exchange for editing scenarios")
+    parser.add_argument("--require-capture-platform", choices=("Darwin", "Linux", "Windows"),
+                        help="Require the recorded platform that captured the evidence during offline replay")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
+    if (args.daw_executable is None) != (args.daw_log is None):
+        parser.error("--daw-executable and --daw-log must be supplied together")
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
         parser.error("--source-commit requires a full lowercase Git commit ID")
     if args.verify_evidence:
         if not args.artifacts or args.host_adapter or args.adapter_arg or args.host_build:
             parser.error("--verify-evidence requires --artifacts and accepts no adapter launch options")
         report = json.loads(read_artifact(args.verify_evidence.resolve(strict=True)))
+        if args.require_capture_platform and report.get("capturePlatform") != args.require_capture_platform:
+            parser.error("the recorded capture platform is missing or differs from the required platform")
         fingerprints = file_fingerprints(adapterSha256=args.verify_adapter_executable, adapterScriptSha256=args.adapter_script)
         if any(report.get(field) != digest for field, digest in fingerprints.items()):
             parser.error("The supplied adapter executable or script differs from the recorded SHA-256.")
+        if "dawEvidence" in report or args.daw_executable is not None:
+            if args.daw_executable is None:
+                parser.error("The report requires the recorded DAW executable and transaction log.")
+            if report.get("dawEvidence") != file_fingerprints(
+                    executableSha256=args.daw_executable, transactionLogSha256=args.daw_log):
+                parser.error("The supplied DAW executable or transaction log differs from the recorded SHA-256.")
+        if args.verify_reference_packages and report.get("referencePackages") != reference_packages():
+            parser.error("The reference SDK packages differ from the report or were not recorded.")
         if args.source_commit is not None:
             if report.get("sourceCommit") != args.source_commit:
                 parser.error("recorded source commit differs from the expected commit")
@@ -466,6 +585,10 @@ def main():
             parser.error("the report does not cover renewed approval after an explicit choice")
         if args.require_identical_copies and report.get("identicalCopyCases") is not True:
             parser.error("the report does not cover identical and changed copies")
+        if args.require_shutdown and report.get("shutdownCases") is not True:
+            parser.error("the report does not cover acknowledged shutdown")
+        if args.require_initialize_trace and report.get("initializeTrace") is not True:
+            parser.error("the report does not cover Tool initialize traces")
         if report.get("renewedDiscoveryApproval") is True and report.get("explicitDiscoveryChoice") is not True:
             parser.error("renewed approval evidence requires explicit choice in the report")
         if report.get("explicitDiscoveryChoice") is True and report.get("discoveryRefusals") is not True:
@@ -479,8 +602,8 @@ def main():
         return
     if not args.host_adapter or not args.host_build:
         parser.error("--evidence requires --host-adapter and --host-build")
-    if args.verify_adapter_executable is not None:
-        parser.error("--verify-adapter-executable requires --verify-evidence")
+    if args.verify_adapter_executable is not None or args.verify_reference_packages or args.require_capture_platform:
+        parser.error("Verification options require --verify-evidence")
     if args.require_restart and not args.require_conflicts:
         parser.error("--require-restart requires --require-conflicts when generating evidence")
     if args.require_explicit_choice and not args.require_discovery_refusals:
@@ -489,7 +612,8 @@ def main():
         parser.error("--require-renewed-approval requires --require-explicit-choice")
     projects, competitors = fixture_projects(args.require_conflicts)
     scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery,
-                               discovery_refusals=args.require_discovery_refusals, copies=args.require_identical_copies)
+                               discovery_refusals=args.require_discovery_refusals, copies=args.require_identical_copies,
+                               shutdown=args.require_shutdown)
     if args.artifacts:
         args.artifacts.mkdir()
         args.artifacts = args.artifacts.resolve(strict=True)
@@ -499,7 +623,13 @@ def main():
             (args.artifacts / f"competitor.{extension}").write_bytes(data)
     script = args.adapter_script.resolve(strict=True) if args.adapter_script else None
     executable = args.host_adapter.resolve(strict=True)
+    daw_executable = args.daw_executable.resolve(strict=True) if args.daw_executable else None
+    daw_identity = file_fingerprints(executableSha256=daw_executable)
+    previous_daw_log = file_fingerprints(
+        transactionLogSha256=args.daw_log if args.daw_log and args.daw_log.is_file() else None)
     fingerprints = file_fingerprints(adapterSha256=executable, adapterScriptSha256=script)
+    sources = source_fingerprints() if args.source_commit else None
+    packages = reference_packages()
     adapter = [executable, *([script] if script else []), *args.adapter_arg]
     results = []
     with TemporaryDirectory() as folder:
@@ -517,15 +647,28 @@ def main():
                                              sqlite=args.require_sqlite_checkpoint and side == "adapter",
                                              competitor=competitors.get(extension), restart=args.require_restart,
                                              explicit_choice=args.require_explicit_choice,
-                                             renew_choice=args.require_renewed_approval)
+                                             renew_choice=args.require_renewed_approval,
+                                             initialize_trace=args.require_initialize_trace)
                 results.append(row)
     if file_fingerprints(adapterSha256=executable, adapterScriptSha256=script) != fingerprints:
         raise ValueError("The adapter executable or script changed during startup and editing verification.")
+    if packages != reference_packages() or (sources is not None and sources != source_fingerprints()):
+        raise ValueError("The reference SDK package or source files changed during startup and editing verification.")
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
-              **fingerprints, "cases": results}
+              "capturePlatform": platform.system(),
+              **fingerprints, "referencePackages": packages, "cases": results}
+    if daw_executable is not None:
+        if file_fingerprints(executableSha256=daw_executable) != daw_identity:
+            raise ValueError("The DAW executable changed during startup and editing verification.")
+        if not args.daw_log.is_file() or args.daw_log.stat().st_size == 0:
+            raise ValueError("Expected a nonempty DAW transaction log after capture.")
+        daw_log = file_fingerprints(transactionLogSha256=args.daw_log)
+        if daw_log == previous_daw_log:
+            raise ValueError("The DAW transaction log did not change during startup and editing verification.")
+        report["dawEvidence"] = {**daw_identity, **daw_log}
     if args.source_commit is not None:
         report["sourceCommit"] = args.source_commit
-        report["referenceSourceSha256"] = source_fingerprints()
+        report["referenceSourceSha256"] = sources
     if args.require_sqlite_checkpoint:
         report["adapterStorage"] = "sqlite"
     if args.require_conflicts:
@@ -540,6 +683,10 @@ def main():
         report["renewedDiscoveryApproval"] = True
     if args.require_identical_copies:
         report["identicalCopyCases"] = True
+    if args.require_shutdown:
+        report["shutdownCases"] = True
+    if args.require_initialize_trace:
+        report["initializeTrace"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:
