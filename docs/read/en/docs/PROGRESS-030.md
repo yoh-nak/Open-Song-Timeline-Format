@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2901–2944
+[All entries](PROGRESS.md) · 2901–2945
+
+<a id="sdk-0130の正式公開"></a>
+## OSTF SDK 0.13.0 published
+
+Built and isolated the npm package and wheel on Windows, Ubuntu and macOS. Downloaded all five published files and verified their sizes and SHA-256 hashes. The specification edition remains OSTF 6.0.0. [The public result.](../../../releases/receipts/SDK-0.13.0.json) · [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48688019471)
 
 <a id="sdk-0130の正式公開に向けた候補を整理"></a>
 ## Prepare the SDK 0.13.0 release scope

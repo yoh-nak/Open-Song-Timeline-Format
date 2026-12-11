@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.13.0の正式公開
+
+Windows・Ubuntu・macOSでnpmとwheelをビルドし、隔離環境で導入した。公開した5ファイルを再取得し、サイズとSHA-256を照合した。規格はOSTF 6.0.0を維持した。 [公開結果](releases/receipts/SDK-0.13.0.json) · [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48688019471)
+
 ## SDK 0.13.0の正式公開に向けた候補を整理
 
 公開済みOSTF 6.0を基準に、機能別API、限定したMusicXML変換、Project Sync、Portable DSPの現行範囲をSDK 0.13.0の対象にする。互換性と同一コミットの配布を確認してから公開する。 [SDK 0.13.0リリースノート](releases/SDK-0.13.0.md)

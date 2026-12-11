@@ -6,7 +6,7 @@
 
 
 
-正式版のSDK 0.12.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
+正式版のSDK 0.13.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
 
 [D4を伸ばしている間のMIDI操作を読む](../../../guides/ja/score.md#midi-messages) · [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 
@@ -34,7 +34,7 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 
 ## 利用を始める
 
-GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.12.0) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
+GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.0) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScriptとPythonの両方で `.ostf` と `.ostfp` の読込、原本保持、素材参照の検査、範囲を限定した編集・保存・移行を提供します。アプリは `describeCapabilities` または `describe_capabilities` から具体的なofferと制限を取得できます。Validatorは実際に検査した範囲を、Converterは変換した対象と拒否理由を返します。[APIリファレンス](API_REFERENCE.md)・[開発者ガイド](DEVELOPER_GUIDE.ja.md)・[試験した範囲](../../../../sdk/SCOPE.json)
 

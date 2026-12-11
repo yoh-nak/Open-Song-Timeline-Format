@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2944
+[Todos los registros](PROGRESS.md) · 2901–2945
+
+<a id="sdk-0130の正式公開"></a>
+## Publicación del SDK 0.13.0
+
+Se compilaron e instalaron de forma aislada el paquete npm y el wheel en Windows, Ubuntu y macOS. Se descargaron los cinco archivos publicados y se verificaron sus tamaños y hashes SHA-256. La edición de la especificación sigue siendo OSTF 6.0.0. [Resultados públicos](../../../releases/receipts/SDK-0.13.0.json) · [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48688019471)
 
 <a id="sdk-0130の正式公開に向けた候補を整理"></a>
 ## Preparar el alcance del SDK 0.13.0

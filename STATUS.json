@@ -1,16 +1,27 @@
 {
   "sdk013ReleaseAssessment": {
-    "status": "candidate-scope-frozen-ci-and-publication-pending",
+    "status": "published-and-downloads-verified",
     "branch": "develop",
     "baseCommit": "ea47be534f1a43128193575917cf0f5c8d45b08f",
     "sdkVersion": "0.13.0",
     "specificationVersion": "6.0.0",
     "releasedCompatibilityBaseline": "sdk-v0.12.0 (3c4a1cd9a973aa1b2eecec45c55f1f2418516e14)",
-    "source": ["docs/releases/SDK-0.13.0.md", "sdk/SCOPE.json", "sdk/API_ARCHITECTURE.ja.md", "docs/RELEASE_POLICY.ja.md", ".github/workflows/sdk-distribution.yml"],
-    "verification": "Locally built and isolated the 0.13.0 npm and wheel on Windows. All 184 TypeScript and 131 Python unit tests passed. Verified eight functional groups, Project Sync parity and MusicXML tempo and repeat cases. The published 0.12.0 npm and wheel matched their release receipt hashes. Backward compatibility retained both historical npm entry points, all 311 JavaScript root names, 467 TypeScript root names and 568 Python root names. The consumer and SQLite handoff checks passed, and the public API index agreed with the declarations.",
+    "source": [
+      "docs/releases/SDK-0.13.0.md",
+      "sdk/SCOPE.json",
+      "sdk/API_ARCHITECTURE.ja.md",
+      "docs/RELEASE_POLICY.ja.md",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Locally built and isolated the 0.13.0 npm and wheel on Windows. All 184 TypeScript and 131 Python unit tests passed. Verified eight functional groups, Project Sync parity and MusicXML tempo and repeat cases. The published 0.12.0 npm and wheel matched their release receipt hashes. Backward compatibility retained both historical npm entry points, all 311 JavaScript root names, 467 TypeScript root names and 568 Python root names. The consumer and SQLite handoff checks passed, and the public API index agreed with the declarations. The exact release commit passed hosted Windows, Ubuntu and macOS distribution. The CI-built npm and wheel also passed the local comparison with the official 0.12.0 packages. After publication, all five attached files were downloaded and checked against their original sizes and SHA-256 digests.",
     "localArtifacts": "artifacts/sdk-release-0.13.0-cfd47da9faf841c79bfd90bbca07ca91/backward-compatibility.json; artifacts/sdk-release-0.13.0-cfd47da9faf841c79bfd90bbca07ca91/groups.log; artifacts/sdk-release-0.13.0-cfd47da9faf841c79bfd90bbca07ca91/musicxml.log",
-    "pending": "Require the hosted distribution workflow and artifact verification for the exact candidate commit before creating a release tag. Native reader previews, general DAW acceptance and the stable 1.0 API declaration are outside this SDK edition's supported release claims. The unlocalized discovery-installation review draft remains a local proposal outside this candidate.",
-    "next": "Run 48685617147 passed individual Linux, macOS and Windows distribution, including the Windows minimum-runtime replay. The cross-platform evidence recheck found that Windows changed the raw Lite input Score from LF to CRLF. Pin current Score and MusicXML text to LF across checkouts while retaining frozen 5.4 example bytes. Verify the updated candidate and source artifacts before tagging."
+    "pending": "C++ and Rust remain native reader previews. The local discovery and installation review draft was excluded from this release.",
+    "next": "Await owner direction after the release. Independent DAW acceptance and a stable 1.0 API declaration remain future work.",
+    "releaseCommit": "9630d23342194883363a5b1a2b224f3517b44c0b",
+    "releasedTag": "sdk-v0.13.0",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.0",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48688019471",
+    "publicReceipt": "docs/releases/receipts/SDK-0.13.0.json"
   },
   "sdkOneMusicXmlReplayInstalledArchiveIdentity": {
     "status": "local-runtime-floor-replay-verified-against-installed-archive-contents",

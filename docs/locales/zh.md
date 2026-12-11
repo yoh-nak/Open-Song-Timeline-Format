@@ -18,9 +18,9 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 [![.ostf · A path into the chorus](../images/nav/scorefile-zh.svg)](../../examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](../images/nav/projectfile-zh.svg)](../../examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 0.12.0 已在 GitHub Releases 正式发布。**
+**OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 0.13.0 已在 GitHub Releases 正式发布。**
 
-[![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.12.0) [![发行说明](../images/nav/notes-zh.svg)](../read/zh/docs/releases/SDK-0.12.0.md)
+[![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.0) [![发行说明](../images/nav/notes-zh.svg)](../read/zh/docs/releases/SDK-0.13.0.md)
 
 [读取提前进入的辅音](../guides/zh/score.md#phoneme-window)
 
@@ -49,7 +49,7 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 | 组件 | 当前状态 |
 |---|---|
 | OSTF 6.0 规范 | 正式版定义 Core、项目打包及 19 个格式族的兼容规则。 [规范版本与文件标识](../OVERVIEW.zh.md#edition-and-file-versions) |
-| TypeScript 与 Python SDK | 0.12.0 可读取 Score 与 OSTFP 项目、保留原始字节、解析素材引用，并在指定范围内编辑、保存和迁移。C++ 和 Rust 为预览版。 |
+| TypeScript 与 Python SDK | 0.13.0 可读取 Score 与 OSTFP 项目、保留原始字节、解析素材引用，并在指定范围内编辑、保存和迁移。C++ 和 Rust 为预览版。 |
 | Validator 与 Converter | 两个语言版本的命令行工具均可对支持的文档组合执行验证、提取与迁移。 |
 | OSTF Tools | 可选的互操作契约仍在开发中。已在 Windows 最小主机中用测试模块验证 VST3 发现流程。 |
 

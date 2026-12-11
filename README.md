@@ -18,9 +18,9 @@ Open Song Timeline Format (OSTF) is an open standard for describing and exchangi
 
 [![.ostf · A path into the chorus](docs/images/nav/scorefile-en.svg)](examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](docs/images/nav/projectfile-en.svg)](examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.12.0 are available on GitHub Releases.**
+**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.13.0 are available on GitHub Releases.**
 
-[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.12.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/read/en/docs/releases/SDK-0.12.0.md)
+[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/read/en/docs/releases/SDK-0.13.0.md)
 
 [Read the consonant before a note](docs/guides/en/score.md#phoneme-window)
 
@@ -49,7 +49,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 | Area | Current status |
 |---|---|
 | OSTF 6.0 specification | The published edition defines Core, project packaging and compatibility across 19 format families. [Edition and file versions](docs/OVERVIEW.md#edition-and-file-versions) |
-| TypeScript and Python SDKs | SDK 0.12.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
+| TypeScript and Python SDKs | SDK 0.13.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
 

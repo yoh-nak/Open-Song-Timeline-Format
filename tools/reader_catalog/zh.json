@@ -15364,5 +15364,8 @@
   "A score-only OSTFP fixture checks the exact decimal tempo tokens 96.100000000000001 and 96.1. Windows hosts distinguish the rational results even when the tokens round to the same floating-point number. Reversing the saved Visit array leaves the result unchanged while the Visit ordinals stay the same. Duplicate ordinals are rejected.": "仅包含乐谱的 OSTFP 测试检查精确十进制速度值 96.100000000000001 和 96.1。即使这两个值舍入为相同的浮点数，Windows 宿主也得到不同的有理数结果。序号不变时，将保存的 Visit 数组倒序不会改变结果。重复序号会被拒绝。",
   "The timing query works on a score-only OSTFP. It reads the exact decimal BPM token stored in the Score. The Visit ordinal controls playback order even when the JSON array is stored in a different order.": "时间查询可用于仅包含乐谱的 OSTFP。它读取 Score 中保存的精确十进制 BPM 值。即使 JSON 数组以不同顺序保存，播放仍按 Visit 序号进行。",
   "BPMに96.100000000000001と96.1を保存した2つのスコアで、出力フレームに対応する分数のSource Tickが異なることを照合した。VisitのJSON配列を逆順にしても、順序番号が同じなら結果は一致する。WindowsのJavaScript・PythonでProductionを含まないOSTFPを使って検証した。": "测试比较两个 BPM 分别为 96.100000000000001 和 96.1 的 Score，确认输出帧对应不同的精确源节拍分数。Visit 序号不变时，反转 JSON 数组不会改变结果。Windows 上的 JavaScript 和 Python 验证的是不含 Production 文档的 OSTFP。",
-  "小数BPMとVisitの保存順を検証する": "验证十进制 BPM 与 Visit 保存顺序"
+  "小数BPMとVisitの保存順を検証する": "验证十进制 BPM 与 Visit 保存顺序",
+  "SDK 0.13.0の正式公開": "正式发布 SDK 0.13.0",
+  "Windows・Ubuntu・macOSでnpmとwheelをビルドし、隔離環境で導入した。公開した5ファイルを再取得し、サイズとSHA-256を照合した。規格はOSTF 6.0.0を維持した。": "在 Windows、Ubuntu 和 macOS 上构建并隔离安装了 npm 包与 wheel。重新下载了全部五个发布文件，并核对文件大小和 SHA-256。规范版本仍为 OSTF 6.0.0。",
+  "正式版のSDK 0.13.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装已发布的 SDK 0.13.0。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。"
 }

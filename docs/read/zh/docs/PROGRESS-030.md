@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2901–2944
+[全部记录](PROGRESS.md) · 2901–2945
+
+<a id="sdk-0130の正式公開"></a>
+## 正式发布 SDK 0.13.0
+
+在 Windows、Ubuntu 和 macOS 上构建并隔离安装了 npm 包与 wheel。重新下载了全部五个发布文件，并核对文件大小和 SHA-256。规范版本仍为 OSTF 6.0.0。 [公开结果](../../../releases/receipts/SDK-0.13.0.json) · [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48688019471)
 
 <a id="sdk-0130の正式公開に向けた候補を整理"></a>
 ## 整理 SDK 0.13.0 的正式发布范围

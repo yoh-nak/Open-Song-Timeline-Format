@@ -10546,5 +10546,9 @@
   "有限Planの出力フレームから元のSource Tickを取得する": "Read original Source Ticks from finite Plan output frames",
   "有限Planの出力フレームを、Visitと元のSource Tickに対応付ける。": "Map finite Plan output frames to their Visit and original Source Tick.",
   "BPMに96.100000000000001と96.1を保存した2つのスコアで、出力フレームに対応する分数のSource Tickが異なることを照合した。VisitのJSON配列を逆順にしても、順序番号が同じなら結果は一致する。WindowsのJavaScript・PythonでProductionを含まないOSTFPを使って検証した。": "The test compares two Scores with BPM tokens 96.100000000000001 and 96.1 and confirms that output frames map to different exact Source Tick fractions. Reversing the Visit JSON array preserves the result when the ordinals stay the same. JavaScript and Python on Windows verify a score-only OSTFP with no Production document.",
-  "小数BPMとVisitの保存順を検証する": "Verify decimal BPM and saved Visit order"
+  "小数BPMとVisitの保存順を検証する": "Verify decimal BPM and saved Visit order",
+  "SDK 0.13.0の正式公開": "OSTF SDK 0.13.0 published",
+  "Windows・Ubuntu・macOSでnpmとwheelをビルドし、隔離環境で導入した。公開した5ファイルを再取得し、サイズとSHA-256を照合した。規格はOSTF 6.0.0を維持した。": "Built and isolated the npm package and wheel on Windows, Ubuntu and macOS. Downloaded all five published files and verified their sizes and SHA-256 hashes. The specification edition remains OSTF 6.0.0.",
+  "GitHub Actions": "GitHub Actions",
+  "正式版のSDK 0.13.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 0.13.0 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build."
 }
