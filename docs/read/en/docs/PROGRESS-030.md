@@ -5,7 +5,47 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2901–2988
+[All entries](PROGRESS.md) · 2901–2996
+
+<a id="sdk-0140の公開判定"></a>
+## SDK 0.14.0 release assessment
+
+SDK 0.14.0 covers low- and high-shelf filters and distribution compatibility checks. It targets OSTF 6.0.0. Before publication, the candidate commit needs distribution tests on Windows, Ubuntu and macOS and artifact hash checks. The SDK 1.0 stable API declaration and independent DAW interoperability are future work.
+
+<a id="高域シェルフを追加"></a>
+## High shelf added
+
+The existing biquad can now boost or cut the high end. The design is available in C++, C ABI 1, Python, WAV export and local MCP. The existing serial renderer can replay its saved OSTFP coefficients.
+
+<a id="低域シェルフをwavとostfpで利用"></a>
+## Low shelf for WAV and OSTFP
+
+Portable DSP now exports low-shelf-filtered PCM WAV and measures the effect through MCP. Export can check the source and settings against its preview. A saved OSTFP with the same coefficients was rendered through the native runtime and both SDKs.
+
+<a id="低域シェルフの係数設計を追加"></a>
+## Low-shelf coefficient design added
+
+Portable DSP now designs low-shelf coefficients for its existing biquad through C++, C ABI 1 and the Python example. Distribution CI tracks published C symbols and capability IDs on three platforms alongside the historical client replacement test.
+
+<a id="安定化候補のapiを操作単位で照合"></a>
+## Compatibility evidence for each proposed stable operation
+
+The compatibility report records the TypeScript declarations and Python call forms from the released and candidate packages for each operation. It checks the root and functional entry points and ties changes to the affected operation. The aggregate check compares the report with the scope and rejects missing operations or API names.
+
+<a id="3環境の最低バージョン検証を配布ciへ追加"></a>
+## Three-platform minimum-version replay added to distribution CI
+
+Distribution CI now runs the npm archive and wheel on Windows, Ubuntu and macOS using Node.js 22.0.0 and Python 3.11.0. The aggregation verifies logs for nine proposed stability operations, MusicXML results, runtime platforms and distribution SHA-256 hashes.
+
+<a id="windowsの最低対応バージョン候補で9項目を照合"></a>
+## Nine operations verified at the proposed Windows minimum versions
+
+The published SDK 0.13.2 npm archive and wheel matched the release receipt. Nine proposed operations passed on Windows x64 with Node.js 22.0.0 and Python 3.11.0. The opening-tempo and repeats results for MusicXML matched the published Ubuntu artifacts byte for byte. macOS, Linux and the 1.0 candidate need their own runs.
+
+<a id="typescriptの公開関数が参照する型も照合"></a>
+## Compatibility checks follow types referenced by TypeScript exports
+
+The published SDK 0.13.2 npm archive and wheel are now the compatibility baseline. The TypeScript check follows the types referenced by exported parameters and return values and identifies the affected public name and entry point when a referenced type changes.
 
 <a id="sdk-0132を正式公開"></a>
 ## SDK 0.13.2 published

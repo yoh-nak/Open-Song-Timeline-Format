@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 0.14.0
+
+SDK 0.14.0 adds low- and high-shelf filter design and extends the distribution compatibility checks. See the [release notes](docs/releases/SDK-0.14.0.md).
+
 ## SDK 0.13.2
 
 SDK 0.13.2 adds checks for TypeScript declarations, Python method defaults, and OSTF Tools transaction journals. See the [release notes](docs/releases/SDK-0.13.2.md).

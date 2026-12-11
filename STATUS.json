@@ -1,4 +1,86 @@
 {
+  "sdkRelease0140Candidate": {
+    "status": "pending-clean-release-ci",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "sdkVersion": "0.14.0",
+    "specificationVersion": "6.0.0",
+    "compatibilityBaseline": "docs/releases/receipts/SDK-0.13.2.json",
+    "localVerification": "TypeScript build and 184 tests, Python 131 tests, and focused Windows native shelf, WAV and C ABI replay checks passed. Hosted candidate verification is pending.",
+    "next": "Run the distribution workflow against the exact candidate commit and verify the release assets before tagging."
+  },
+  "portableDspHighShelf": {
+    "status": "implemented-local-native-wav-mcp-and-ostfp-verified",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "capability": "biquad-design-high-shelf",
+    "verification": "Focused MSVC biquad and installed C consumer tests passed. Python and TypeScript matched the saved OSTFP graph, and the native result matched at Float32 resolution. Measured gain was 3.000 dB at 1200 Hz and 5.992 dB at 6000 Hz for the +6 dB setting. The previous low-shelf comparison was unchanged. PCM24 CLI and MCP outputs matched byte for byte, and the older low-shelf-only library did not expose high-shelf tools. The released 0.13.2 C client ran with the new DLL, which exposes 66 symbols and 37 capability IDs.",
+    "evidence": "artifacts/sdk-one-high-shelf/build.log; artifacts/sdk-one-high-shelf/native-python.log; artifacts/sdk-one-high-shelf/typescript.log; artifacts/sdk-one-high-shelf/wav-mcp.log; artifacts/sdk-one-high-shelf/abi-replay.json",
+    "next": "Make both shelf filters available in the existing planar WAV processing chain."
+  },
+  "portableDspLowShelfWav": {
+    "status": "implemented-local-wav-mcp-and-ostfp-replay-verified",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "verification": "Windows local MCP and CLI exported byte-identical selected PCM24 WAV using different block sizes. Preview-bound export rejected changed gain, and the older ABI 1 library did not advertise the tools. Matching native Float32, Python and TypeScript serial renders were reproduced from the stored OSTFP biquad coefficients; measured gains were 3.000 dB at 1200 Hz and 0.008 dB at 6000 Hz.",
+    "evidence": "artifacts/sdk-one-low-shelf-wav/wav-mcp.log; artifacts/sdk-one-low-shelf-wav/native-python.log; artifacts/sdk-one-low-shelf-wav/typescript.log",
+    "next": "Continue Portable DSP feature development. Hosted cross-platform qualification remains for the next authorized distribution run."
+  },
+  "portableDspLowShelf": {
+    "status": "implemented-local-windows-verified",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "capability": "biquad-design-low-shelf",
+    "verification": "Focused MSVC biquad and installed C consumer tests passed, and the Python example verified gain, an impulse block and fallback with the previous library. The SDK 0.13.2 C client loaded the modified DLL without relinking and produced identical output. The new library exposes 65 declared symbols and 36 capability IDs.",
+    "evidence": "artifacts/sdk-one-low-shelf/build.log; artifacts/sdk-one-low-shelf/python-shelf.log; artifacts/sdk-one-low-shelf/abi-replay.json",
+    "next": "Continue feature work and cover the current DLL and public header when the next hosted distribution matrix is authorized."
+  },
+  "portableDspReleaseAbiInventory": {
+    "status": "local-windows-release-abi-inventory-verified",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "verification": "Built Portable DSP from the release-pinned SDK 0.13.2 source archive. Fifteen producer tests and the external C consumer passed. Replayed a 0.13.1-linked client with the distinct 0.13.2 DLL and rechecked 64 published symbols and 35 capability IDs. The verifier refused missing symbols and IDs, a different SHA or architecture, and inconsistent library equality. The three older 0.13.2 CI replays agreed on output. Updated workflow aggregation has not been executed remotely.",
+    "evidence": "artifacts/sdk-one-release-cabi-0132/swap-0131-to-0132.json; artifacts/sdk-one-release-cabi-0132/verified.log",
+    "next": "Verify the release ABI inventory across all three hosted platforms at the next formal qualification milestone."
+  },
+  "sdkOneStabilityApiInventory": {
+    "status": "local-scoped-api-inventory-verified-against-published-distribution",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.13.2.json",
+    "verification": "Nine operations produced 14 TypeScript declaration fingerprints and 18 Python call-form fingerprints from both the root and functional entries, with no differences when comparing two installations of the published baseline. A test-only transitive TypeScript change was attributed to two offline phrase APIs; a Python optional parameter was attributed to generate_phrase while existing call checks passed. Aggregation rejected an omitted operation, and the historical 0.13.2 CI report was still verifiable. Focused tests, workflow lint and the four-language reader check passed.",
+    "evidence": "artifacts/sdk-one-stability-api-inventory-0132/published-self-check.json; artifacts/sdk-one-stability-api-inventory-0132/verified.log; artifacts/sdk-one-stability-api-inventory-0132/python-witness.log",
+    "next": "Compare the clean SDK 1.0 candidate with the release-pinned baseline in hosted CI. Review reported type or call-form changes and remaining platform and independent DAW qualification separately."
+  },
+  "sdkOneRuntimeFloorDistributionMatrix": {
+    "status": "three-runner-workflow-configured-local-windows-replay-passed",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "releaseCommitUsedForLocalReplay": "37625a158dc74998d5000c0da2d4574f90d7c84a",
+    "verification": "Ran the new floor command end to end on the published Windows CI npm and wheel under Node.js 22.0.0 and Python 3.11.0. The release matrix bound the downloaded Windows distribution report. Aggregation checks revalidated the Windows run and rejected another platform, another distribution report, a changed outcome and a changed log digest. The historical 3.11.9 MusicXML-only verifier, workflow lint, PowerShell parsing and localized documentation checks passed.",
+    "evidence": "artifacts/sdk-runtime-floor-ci-replay-0132/runtime-floor-accepted/sdk-runtime-floor.json; artifacts/sdk-runtime-floor-ci-replay-0132/verify-check.log; artifacts/sdk-runtime-floor-ci-replay-0132/legacy-check.log",
+    "next": "Run the updated sdk-distribution workflow for an authorized clean candidate and collect all three platform receipts. No Linux or macOS minimum-version execution or clean 1.0 candidate run was performed. Independent DAW transactions remain open."
+  },
+  "sdkOneWindowsExactRuntimeFloor": {
+    "status": "published-sdk-nine-operation-witnesses-passed-at-both-windows-runtime-floors",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "releaseCommit": "37625a158dc74998d5000c0da2d4574f90d7c84a",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.13.2.json",
+    "verification": "Node.js 22.0.0 and Python 3.11.0 on Windows x64 passed the nine scoped release witnesses using the published npm and wheel. Checks included six JavaScript and ten Python Core/Lite tests, 22 supplied-media migrations per binding, both MusicXML reports byte for byte against the published Ubuntu evidence, the installed Validator and Converter replay, eight hard-clip cases per binding, two PCM examples and matching three-part phrase output. All eight functional API groups also passed.",
+    "evidence": "artifacts/sdk-one-runtime-floor-0132/operation-replay.json",
+    "next": "Replay the scoped minimums on Linux and macOS and qualify a clean 1.0 candidate on the hosted matrix when authorized. Independent DAW transactions and the optional node:sqlite environment remain separately scoped."
+  },
+  "sdkOneTypeScriptReferencedTypes": {
+    "status": "local-published-baseline-and-referenced-type-replay-passed",
+    "branch": "develop",
+    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.13.2.json",
+    "verification": "Rechecked the published SDK 0.13.2 npm archive and wheel against the release receipt and Ubuntu distribution report. Thirty public surfaces matched and the unchanged installations produced no TypeScript export declaration changes. Narrowing a nested MelodyGenerationContext meter in a type-only fixture marked the context as a direct change and both phrase functions as referenced-type changes from the root and Generation entry points. The checked-in recursive fixture passed; the report verifier retained the historical report and refused missing algorithm or change-kind evidence.",
+    "evidence": "artifacts/sdk-one-ts-reachable-0132/published-self-check.json; artifacts/sdk-one-ts-reachable-0132/nested-negative.json; artifacts/sdk-one-ts-reachable-0132/report-check.log",
+    "runtimeReplay": "On Windows with Node.js 22.0.0 and Python 3.11.9, eight installed API groups passed and both MusicXML results matched the Ubuntu release evidence byte for byte. The replay first matched the installed files to the published archives. See artifacts/sdk-one-ts-reachable-0132/floor-musicxml/runtime-floor-replay.json.",
+    "next": "Use the exact Windows runtime witness above, extend replay to macOS and Linux, and rerun the updated distribution workflow when a candidate commit is authorized. Independent DAW transaction evidence remains open."
+  },
   "sdkRelease0132Candidate": {
     "status": "published-assets-retrieved-and-verified",
     "localEvidence": "Windows pre-version-bump isolated 0.13.1 package tests and offline artifact audit passed. The checkout changed during the audit, so its packages are supplementary evidence only. The regenerated versioned API index passed locally.",

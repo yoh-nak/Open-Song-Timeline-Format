@@ -6,7 +6,7 @@
 
 
 
-可从 GitHub Releases 安装已发布的 SDK 0.13.2。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。
+可从 GitHub Releases 安装已发布的 SDK 0.14.0。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。
 
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
@@ -24,7 +24,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 
 [功能 API 分组与 SDK 1.0 迁移](API_ARCHITECTURE.ja.md)
 
-[SDK 0.13.2 发布说明](../docs/releases/SDK-0.13.2.md)
+[SDK 0.14.0 发布说明](../docs/releases/SDK-0.14.0.md)
 
 <a id="目的別の図解"></a>
 ## 按任务查阅图解指南
@@ -36,7 +36,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 <a id="利用を始める"></a>
 ## 开始使用
 
-从 GitHub Releases 下载 npm 归档或 wheel 后可在本地安装。 [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.2) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
+从 GitHub Releases 下载 npm 归档或 wheel 后可在本地安装。 [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.14.0) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScript 和 Python 都支持读取 `.ostf` 和 `.ostfp`、保留原始字节、检查素材引用，以及在限定范围内编辑、保存和迁移。通过 `describeCapabilities` 或 `describe_capabilities` 可查询具体操作及限制。验证器报告实际检查范围，转换器报告转换对象及拒绝原因。[API 参考](API_REFERENCE.md) · [开发指南](DEVELOPER_GUIDE.ja.md) · [已测试范围](../../../../sdk/SCOPE.json)
 

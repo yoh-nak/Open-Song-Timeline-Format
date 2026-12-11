@@ -1580,7 +1580,7 @@ migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits,
 
 **Returns** `CandidateOstfpMigration`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L74)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L77)
 
 ## migrate_ostfp_to_native_draft
 
@@ -1602,7 +1602,7 @@ migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *,
 
 **Returns** `NativeOstfpMigration`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L73)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L76)
 
 ## MigratedGenerationContext
 

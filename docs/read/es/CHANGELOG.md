@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 0.14.0
+
+El SDK 0.14.0 añade diseño de filtros de estantería de graves y agudos y amplía las comprobaciones de compatibilidad. Consulta las [notas de la versión](docs/releases/SDK-0.14.0.md).
+
 ## SDK 0.13.2
 
 El SDK 0.13.2 añade comprobaciones de declaraciones TypeScript, valores predeterminados de métodos Python y registros de transacciones de OSTF Tools. Consulta las [notas de la versión](docs/releases/SDK-0.13.2.md).

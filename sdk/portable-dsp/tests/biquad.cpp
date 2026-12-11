@@ -175,11 +175,39 @@ bool check_band_pass() {
            response_magnitude(*narrow, away) < response_magnitude(*broad, away);
 }
 
+bool check_shelf(bool high_shelf) {
+    const auto design = high_shelf ? portable_dsp::design_high_shelf : portable_dsp::design_low_shelf;
+    constexpr double rate = 48000;
+    constexpr double center = 1200;
+    constexpr double tau = 6.28318530717958647692;
+    const auto boost = design(rate, center, 6);
+    const auto cut = design(rate, center, -6);
+    const auto flat = design(rate, center, 0);
+    if (!boost || !cut || !flat || design(0, center, 6) || design(rate, rate / 2, 6) ||
+        design(rate, center, 1e9) || design(rate, center, -1e9) ||
+        design(rate, center, std::numeric_limits<double>::quiet_NaN()) || design(rate, 1e-30, 6)) {
+        return false;
+    }
+    const auto at_center = std::polar(1.0, -tau * center / rate);
+    const auto below_center = std::polar(1.0, -tau * (center / 2) / rate);
+    const auto above_center = std::polar(1.0, -tau * (center * 2) / rate);
+    const double midpoint = response_magnitude(*boost, at_center);
+    const double boosted_edge = high_shelf ? -1 : 1;
+    return flat->b0 == 1 && flat->b1 == 0 && flat->b2 == 0 && flat->a1 == 0 && flat->a2 == 0 &&
+           std::abs(response_magnitude(*boost, boosted_edge) - std::pow(10.0, 0.3)) < 1e-12 &&
+           std::abs(response_magnitude(*cut, boosted_edge) - std::pow(10.0, -0.3)) < 1e-12 &&
+           std::abs(response_magnitude(*boost, -boosted_edge) - 1) < 1e-12 &&
+           std::abs(midpoint - std::pow(10.0, 0.15)) < 1e-12 &&
+           response_magnitude(*boost, high_shelf ? above_center : below_center) > midpoint &&
+           response_magnitude(*boost, high_shelf ? below_center : above_center) < midpoint;
+}
+
 }  // namespace
 
 int main() {
     if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries() ||
-        !check_first_order_high_pass() || !check_peaking_eq() || !check_notch() || !check_band_pass()) {
+        !check_first_order_high_pass() || !check_peaking_eq() || !check_notch() || !check_band_pass() ||
+        !check_shelf(false) || !check_shelf(true)) {
         std::fputs("Biquad impulse, transactional block or coefficient verification failed.\n", stderr);
         return 1;
     }

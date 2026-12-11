@@ -95,6 +95,8 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "biquad-design-peaking-eq",
         "biquad-design-notch",
         "biquad-design-band-pass",
+        "biquad-design-low-shelf",
+        "biquad-design-high-shelf",
         "fir",
         "fir-planar",
         "compressor",
@@ -366,6 +368,32 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_band_pass(
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     const auto coefficients = portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor);
+    if (!coefficients) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    *result = {coefficients->b0, coefficients->b1, coefficients->b2, coefficients->a1, coefficients->a2};
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_low_shelf(
+    double sample_rate_hz, double center_hz, double gain_db, portable_dsp_c_biquad_coefficients* result) {
+    if (result == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    const auto coefficients = portable_dsp::design_low_shelf(sample_rate_hz, center_hz, gain_db);
+    if (!coefficients) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    *result = {coefficients->b0, coefficients->b1, coefficients->b2, coefficients->a1, coefficients->a2};
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_high_shelf(
+    double sample_rate_hz, double center_hz, double gain_db, portable_dsp_c_biquad_coefficients* result) {
+    if (result == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    const auto coefficients = portable_dsp::design_high_shelf(sample_rate_hz, center_hz, gain_db);
     if (!coefficients) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }

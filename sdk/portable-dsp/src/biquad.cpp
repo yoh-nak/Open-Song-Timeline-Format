@@ -122,6 +122,55 @@ std::optional<BiquadCoefficients> design_band_pass(
     return coefficients;
 }
 
+namespace {
+
+std::optional<BiquadCoefficients> design_shelf(
+    double sample_rate_hz, double center_hz, double gain_db, bool high_shelf) noexcept {
+    const auto omega = center_angle(sample_rate_hz, center_hz, 1);
+    if (!omega || !std::isfinite(gain_db)) {
+        return std::nullopt;
+    }
+    if (gain_db == 0) {
+        return BiquadCoefficients{1, 0, 0, 0, 0};
+    }
+    // Audio EQ Cookbook shelf at the steepest monotonic slope (S = 1).
+    // A high shelf reflects a low shelf around half Nyquist. Reflect the
+    // cosine directly so a small center frequency survives the transform.
+    const double amplitude = std::pow(10.0, gain_db / 40.0);
+    const double direction = high_shelf ? -1.0 : 1.0;
+    const double cosine = std::cos(*omega) * direction;
+    const double beta = std::sqrt(amplitude) * std::sqrt(2.0) * std::sin(*omega);
+    const double low = (amplitude + 1) - (amplitude - 1) * cosine;
+    const double high = (amplitude + 1) + (amplitude - 1) * cosine;
+    const double a0 = high + beta;
+    if (!(amplitude > 0 && beta > 0 && std::isfinite(a0) && a0 > 0)) {
+        return std::nullopt;
+    }
+    const BiquadCoefficients coefficients{
+        (low + beta) / a0 * amplitude,
+        2 * ((amplitude - 1) - (amplitude + 1) * cosine) / a0 * amplitude * direction,
+        (low - beta) / a0 * amplitude,
+        -2 * ((amplitude - 1) + (amplitude + 1) * cosine) / a0 * direction,
+        (high - beta) / a0,
+    };
+    if (!valid_coefficients(coefficients)) {
+        return std::nullopt;
+    }
+    return coefficients;
+}
+
+}  // namespace
+
+std::optional<BiquadCoefficients> design_low_shelf(
+    double sample_rate_hz, double center_hz, double gain_db) noexcept {
+    return design_shelf(sample_rate_hz, center_hz, gain_db, false);
+}
+
+std::optional<BiquadCoefficients> design_high_shelf(
+    double sample_rate_hz, double center_hz, double gain_db) noexcept {
+    return design_shelf(sample_rate_hz, center_hz, gain_db, true);
+}
+
 bool Biquad::prepare(ProcessSpec spec, BiquadCoefficients coefficients) {
     if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
         spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||

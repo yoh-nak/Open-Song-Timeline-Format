@@ -54,6 +54,18 @@ def design_band_pass(library_path, *, sample_rate_hz, center_hz, quality_factor)
                    "Expected a stable band-pass with a positive Q and a center above zero and below Nyquist.")
 
 
+def design_low_shelf(library_path, *, sample_rate_hz, center_hz, gain_db):
+    """Return normalized coefficients for a monotonic low shelf."""
+    return _design(library_path, "low_shelf", "low shelf", (sample_rate_hz, center_hz, gain_db),
+                   "Expected a stable low shelf with a center above zero and below Nyquist and finite gain.")
+
+
+def design_high_shelf(library_path, *, sample_rate_hz, center_hz, gain_db):
+    """Return normalized coefficients for a monotonic high shelf."""
+    return _design(library_path, "high_shelf", "high shelf", (sample_rate_hz, center_hz, gain_db),
+                   "Expected a stable high shelf with a center above zero and below Nyquist and finite gain.")
+
+
 class Biquad(PreparedPlanarStream):
     """Own one prepared biquad filter with normalized coefficients."""
 

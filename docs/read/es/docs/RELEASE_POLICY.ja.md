@@ -86,7 +86,9 @@ node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VER
 
 La conversión del tempo inicial guarda en `musicxml-tempo-conversion-cases.json` los resultados comparados entre las instalaciones aisladas de npm y wheel. La matriz de distribución verifica el tamaño y el SHA-256 del archivo de cada entorno, y comprueba que los resultados coincidan en los tres. Los informes individuales anteriores se pueden volver a verificar.
 
-La agregación actual de CI también verifica las pruebas de MusicXML en Windows con Node.js 22.0.0 y Python 3.11.9. Comprueba que los resultados de tempo inicial y de importación de repeticiones coincidan con los dos archivos del informe de distribución de Windows, y que el registro de repetición identifique ese mismo informe por su SHA-256. Para hacer esta comprobación localmente, añade el directorio extraído `ostf-musicxml-windows-runtime-floor` al final del comando anterior.
+La CI de distribución ejecuta los paquetes en Windows, Ubuntu y macOS con Node.js 22.0.0 y Python 3.11.0. La agregación verifica los registros de nueve operaciones y los entornos. Los dos resultados de MusicXML deben coincidir con el informe de distribución del mismo sistema.
+
+Para cotejar las nuevas pruebas, añade el registro de la versión de referencia y luego `--runtime-floors FLOOR_EVIDENCE_DIRECTORY` . Para cotejar los resultados históricos de MusicXML en Windows, indica el directorio extraído `ostf-musicxml-windows-runtime-floor` como argumento.
 
 Antes de probar con las versiones mínimas, coteja los nombres y contenidos del paquete npm instalado y de los módulos de Python del wheel con los archivos de distribución. El registro conserva el tamaño y el SHA-256 de ambos archivos. El paso de agregación los coteja con el informe de distribución.
 

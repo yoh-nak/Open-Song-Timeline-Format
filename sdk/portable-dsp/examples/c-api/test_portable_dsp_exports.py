@@ -13,7 +13,8 @@ CAPABILITY_IDS = {
     b"gain", b"gain-ramp", b"gain-ramp-planar", b"hard-clip", b"tanh-saturation",
     b"delay", b"delay-planar", b"low-pass", b"low-pass-planar", b"low-pass-retune", b"biquad", b"biquad-planar",
     b"biquad-design-first-order-high-pass",
-    b"biquad-design-peaking-eq", b"biquad-design-notch", b"biquad-design-band-pass",
+    b"biquad-design-peaking-eq", b"biquad-design-notch", b"biquad-design-band-pass", b"biquad-design-low-shelf",
+    b"biquad-design-high-shelf",
     b"fir", b"fir-planar", b"compressor", b"compressor-planar", b"sample-peak-limiter", b"sample-peak-limiter-planar",
     b"sample-peak-limiter-lookahead", b"sample-peak-limiter-lookahead-planar", b"sample-peak-limiter-lookahead-budget",
     b"compressor-sidechain", b"compressor-sidechain-planar", b"compressor-sidechain-curve-planar",
@@ -23,13 +24,8 @@ CAPABILITY_IDS = {
 }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("library", type=Path)
-    parser.add_argument("header", type=Path)
-    args = parser.parse_args()
-
-    header = args.header.read_text(encoding="utf-8")
+def read_declarations(header_path):
+    header = header_path.read_text(encoding="utf-8")
     declaration_prefix = r"^PORTABLE_DSP_C_API\b"
     declarations = re.findall(
         declaration_prefix + r"\s+[\w*\s]+?\bPORTABLE_DSP_C_CALL\s+(portable_dsp_c_\w+)\s*\(",
@@ -39,7 +35,20 @@ def main():
     if ("portable_dsp_c_abi_version" not in declarations
             or len(declarations) != len(re.findall(declaration_prefix, header, re.MULTILINE))
             or len(set(declarations)) != len(declarations)):
-        parser.exit(1, "Expected unique Portable DSP C declarations in the installed header.\n")
+        raise ValueError("Expected unique Portable DSP C declarations in the installed header.")
+    return declarations
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("header", type=Path)
+    args = parser.parse_args()
+
+    try:
+        declarations = read_declarations(args.header)
+    except ValueError as error:
+        parser.exit(1, str(error) + "\n")
     library = load_library(args.library)
     missing = [name for name in declarations if not hasattr(library, name)]
     if missing:

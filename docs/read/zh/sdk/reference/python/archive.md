@@ -846,7 +846,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4019) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L118)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4019) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L121)
 
 ## inspect_native_ostfp_draft
 

@@ -35,11 +35,17 @@ from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip
 from portable_dsp_high_pass_wav import (
     describe_high_pass_preview, describe_high_pass_wav, preview_high_pass_wav, process_high_pass_wav,
 )
+from portable_dsp_high_shelf_wav import (
+    describe_high_shelf_preview, describe_high_shelf_wav, preview_high_shelf_wav, process_high_shelf_wav,
+)
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import (
     describe_low_pass_plan_preview, describe_low_pass_plan_wav, describe_low_pass_retune_wav, describe_low_pass_wav,
     describe_low_pass_preview, preview_low_pass_plan_wav, preview_low_pass_wav, process_low_pass_plan_wav,
     process_low_pass_retune_wav, process_low_pass_wav,
+)
+from portable_dsp_low_shelf_wav import (
+    describe_low_shelf_preview, describe_low_shelf_wav, preview_low_shelf_wav, process_low_shelf_wav,
 )
 from portable_dsp_notch_wav import describe_notch_preview, describe_notch_wav, preview_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import (
@@ -100,6 +106,7 @@ def available_operations(library):
     center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"} | range_fields
     center_render_fields = center_fields | render_clipping_fields | {"expected_input_identities": "expectedInputIdentities"}
     center_preview_fields = center_fields | measurement_fields | {"include_input_identities": "includeInputIdentities"}
+    shelf_fields = {"center_hz": "centerHz", "gain_db": "gainDb"} | range_fields
     for processor, extra_symbols, describe, process, fields in (
         ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_render_fields),
         ("low_pass", (), describe_low_pass_preview, preview_low_pass_wav, preview_fields),
@@ -116,6 +123,14 @@ def available_operations(library):
         ("biquad", ("portable_dsp_c_design_band_pass",), describe_band_pass_wav, process_band_pass_wav, center_render_fields),
         ("biquad", ("portable_dsp_c_design_band_pass",), describe_band_pass_preview, preview_band_pass_wav,
          center_preview_fields),
+        ("biquad", ("portable_dsp_c_design_low_shelf",), describe_low_shelf_wav, process_low_shelf_wav,
+         shelf_fields | render_clipping_fields | {"expected_input_identities": "expectedInputIdentities"}),
+        ("biquad", ("portable_dsp_c_design_low_shelf",), describe_low_shelf_preview, preview_low_shelf_wav,
+         shelf_fields | measurement_fields | {"include_input_identities": "includeInputIdentities"}),
+        ("biquad", ("portable_dsp_c_design_high_shelf",), describe_high_shelf_wav, process_high_shelf_wav,
+         shelf_fields | render_clipping_fields | {"expected_input_identities": "expectedInputIdentities"}),
+        ("biquad", ("portable_dsp_c_design_high_shelf",), describe_high_shelf_preview, preview_high_shelf_wav,
+         shelf_fields | measurement_fields | {"include_input_identities": "includeInputIdentities"}),
     ):
         symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
         if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):

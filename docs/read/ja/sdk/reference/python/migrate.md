@@ -1581,7 +1581,7 @@ migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits,
 
 **戻り値** `CandidateOstfpMigration`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/compare-high-pass-biquad.py#L74)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/compare-high-pass-biquad.py#L77)
 
 ## migrate_ostfp_to_native_draft
 
@@ -1603,7 +1603,7 @@ migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *,
 
 **戻り値** `NativeOstfpMigration`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/compare-high-pass-biquad.py#L73)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/compare-high-pass-biquad.py#L76)
 
 ## MigratedGenerationContext
 

@@ -895,6 +895,23 @@ static int check_band_pass_design(void) {
            coefficients.b0 > 0 && coefficients.b1 == 0 && coefficients.b2 == -coefficients.b0;
 }
 
+static int check_shelf_design(int high_shelf) {
+    int32_t (PORTABLE_DSP_C_CALL *design)(double, double, double, portable_dsp_c_biquad_coefficients*) =
+        high_shelf ? portable_dsp_c_design_high_shelf : portable_dsp_c_design_low_shelf;
+    portable_dsp_c_biquad_coefficients coefficients = {1, 2, 3, 4, 5};
+    if (design(48000, 24000, 6, &coefficients) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        coefficients.b0 != 1 || coefficients.b1 != 2 || coefficients.b2 != 3 ||
+        coefficients.a1 != 4 || coefficients.a2 != 5 ||
+        design(48000, 1200, 6, NULL) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        design(48000, 1200, 6, &coefficients) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    const double edge = high_shelf ? -1 : 1;
+    const double gain = (coefficients.b0 + edge * coefficients.b1 + coefficients.b2) /
+                        (1 + edge * coefficients.a1 + coefficients.a2);
+    return fabs(gain - pow(10.0, 0.3)) < 1e-12;
+}
+
 static int check_gain_smoother(void) {
     portable_dsp_c_gain_smoother* gain = NULL;
     if (portable_dsp_c_gain_smoother_create(4, 0, 2, .75f, &gain) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
@@ -1010,7 +1027,7 @@ int main(void) {
         return 1;
     }
     if (!check_high_pass_design() || !check_peaking_eq_design() || !check_notch_design() ||
-        !check_band_pass_design()) {
+        !check_band_pass_design() || !check_shelf_design(0) || !check_shelf_design(1)) {
         fputs("Unexpected biquad design or output.\n", stderr);
         return 1;
     }

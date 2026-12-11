@@ -492,12 +492,12 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 Ejecutar una reivindicación de igualdad de reproductividad sin condiciones fija contra sus vínculos locales Manifest.
 
 ~~~typescript
-recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.2"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
+recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.14.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
 ~~~
 
 **Llamada** `await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)`
 
-**Devuelve** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.2"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**Devuelve** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.14.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L926) · [Contrato de la operación](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Ejemplo de uso](../../../../../../examples/sdk/observe_equality.mjs#L6)
 

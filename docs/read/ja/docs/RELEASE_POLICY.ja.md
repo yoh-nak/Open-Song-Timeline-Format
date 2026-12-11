@@ -83,7 +83,9 @@ node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VER
 
 MusicXMLの冒頭テンポ変換では、隔離導入したnpmとwheelで照合した結果を `musicxml-tempo-conversion-cases.json` に保存する。配布マトリックスは各ランナーのファイルの長さとSHA-256を照合し、3環境で同じ結果がそろったことを確認する。過去の単体配布報告も引き続き再照合できる。
 
-現行CIの集約では、WindowsでNode.js 22.0.0とPython 3.11.9を使ったMusicXMLの下限試験も照合する。冒頭テンポと反復取り込みの結果がWindows配布報告の2ファイルと一致し、下限試験の記録が同じ配布報告のSHA-256を指すことを確認する。ローカルでこの照合も行う場合は、上のコマンドの末尾に展開済みの `ostf-musicxml-windows-runtime-floor` ディレクトリを追加する。
+配布CIでは、Windows・Ubuntu・macOSそれぞれの配布物をNode.js 22.0.0とPython 3.11.0で実行する。集約では安定化候補9項目のログと実行環境を照合し、MusicXMLの冒頭テンポと反復の結果が同じ環境の配布報告と一致することを確認する。
+
+新しい記録を照合する場合は、上のコマンドの末尾に互換性基準のリリース記録、続いて `--runtime-floors FLOOR_EVIDENCE_DIRECTORY` を指定する。旧WindowsのMusicXML記録を照合する場合は、従来どおり展開済みの `ostf-musicxml-windows-runtime-floor` ディレクトリを指定する。
 
 下限試験を始める前に、インストール先のnpmパッケージとwheelのPythonモジュールを、配布アーカイブ内のファイル名と内容に照合する。下限試験の記録には両アーカイブのサイズとSHA-256を残し、集約時に配布報告の値と照合する。
 

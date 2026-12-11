@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.14.0
+
+SDK 0.14.0では低域・高域シェルフの設計を追加し、配布互換性検査を拡張します。詳細は [リリースノート](docs/releases/SDK-0.14.0.md).
+
 ## SDK 0.13.2
 
 SDK 0.13.2ではTypeScriptの型宣言、Pythonメソッドの既定値、OSTF Toolsの取引ログを検査する。参照先は [リリースノート](docs/releases/SDK-0.13.2.md).

@@ -30,7 +30,7 @@ SDK 0.13.0 for TypeScript has a root entry point, functional subpaths and a SQLi
 
 The SDK scope records the stability proposal by operation. It uses combinations checked in the published SDK and treats Node.js 22 and Python 3.11 as proposed runtime floors. The complete published matrix ran on Node.js 22.13.1 and Python 3.13.9. The 1.0 candidate needs its own checks for the proposed operations and runtimes. [The SDK range.](../../../../sdk/SCOPE.json) · [Public recording.](../../../releases/receipts/SDK-0.13.1.json)
 
-The proposed operations in published SDK 0.13.1 were replayed on Windows with Node.js 22.0.0 and Python 3.11.9. Python 3.11.0 and the macOS and Linux runtime floors still need their own checks.
+Nine proposed operations in SDK 0.13.2 passed on Windows x64 with Node.js 22.0.0 and Python 3.11.0. macOS and Linux require their own minimum-version checks. The optional SQLite store on the Node.js 22 line requires 22.13 or later with node:sqlite available.
 
 The C++ and Rust format readers and the OSTF Tools and plug-in integrations remain previews. Portable DSP C ABI verification is tracked by operating system, library build and ABI revision, independently of the SDK for OSTF documents.
 
@@ -92,9 +92,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Install the SDK 0.13.0 npm package with its dependencies and pass the path to the installed release package as the last argument. The check compares those installed SDK files with the published archive. It compares public names and call signatures for the released wheel's Python modules and checks JavaScript and TypeScript's grouped entry points.
 
-The Ubuntu distribution job checks the published SDK 0.13.1 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
+The Ubuntu distribution job checks the published SDK 0.13.2 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
 
-The distribution workflow takes the SDK 0.13.1 publication receipt as its compatibility baseline. For baselines from SDK 0.13 onward, the report must cover all eight functional entry points, the Python call signatures per group, and the totals and changed paths for packaged TypeScript declarations.
+The distribution workflow takes the SDK 0.13.2 publication receipt as its compatibility baseline. For baselines from SDK 0.13 onward, the report must cover all eight functional entry points, the Python call signatures per group, and the totals and changed paths for packaged TypeScript declarations.
+
+The TypeScript compatibility report distinguishes changes to a declaration from changes to the shipped types it references. Narrowing the allowed meter for a melody affects the generation function that uses that type directly and public functions such as phrase generation that reach it through another music data type.
+
+For each proposed stable operation, the report records fingerprints for the public TypeScript declarations and the names, kinds and defaults of Python parameters. It checks that the root and functional entry points expose the same contract and identifies changed operations and public names. Use the differences and caller examples to assess the impact of a type change.
 
 With the candidate distribution directory supplied, the checker compares the installed files with the npm archive and wheel and records the candidate commit and both SHA-256 hashes. The distribution summary rejects compatibility reports that refer to different candidate evidence.
 

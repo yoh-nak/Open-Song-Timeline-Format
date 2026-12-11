@@ -5,6 +5,8 @@ import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readTypeScriptExports } from "./read_typescript_export_declarations.mjs";
+import { buildStabilityApiInventory } from "./sdk_stability_api_inventory.mjs";
 
 const [compiler, python, receiptPath, assetDirectory, npmPackage, pythonSite, releasedNpmPackage, distributionDirectory, ...rest] = process.argv.slice(2);
 if (!pythonSite || rest.length) {
@@ -15,6 +17,10 @@ if (!pythonSite || rest.length) {
 const ts = (await import(pathToFileURL(resolve(compiler)))).default;
 const receipt = JSON.parse(await readFile(receiptPath, "utf8"));
 const packageInspector = fileURLToPath(new URL("./inspect_sdk_package_metadata.py", import.meta.url));
+const { sdkOneStabilityProposal } = JSON.parse(await readFile(new URL("../sdk/SCOPE.json", import.meta.url)));
+const stabilityBaseline = JSON.parse(await readFile(new URL("../" + sdkOneStabilityProposal.baselineReceipt, import.meta.url)));
+const stability = receipt.sdkVersion === stabilityBaseline.sdkVersion && receipt.sourceCommit === stabilityBaseline.sourceCommit
+  ? sdkOneStabilityProposal : undefined;
 
 async function releasedAsset(suffix) {
   const matches = Object.keys(receipt.assets).filter(name => name.endsWith(suffix));
@@ -182,30 +188,6 @@ function checkPythonMethods(before, after) {
   assert.equal(changed.length, 0, "Changed or missing released Python methods:\n" + changed.map(([name]) => name).join("\n"));
   const parameterMap = methods => Object.fromEntries(Object.entries(methods).map(([name, method]) => [name, method.parameters]));
   return checkPythonParameters(parameterMap(before), parameterMap(after));
-}
-
-function readTypeScriptExports(file) {
-  const program = ts.createProgram([file], {
-    allowJs: true, noEmit: true, module: ts.ModuleKind.NodeNext, target: ts.ScriptTarget.ES2022,
-  });
-  const source = program.getSourceFile(file);
-  assert.ok(source, "Missing installed declaration: " + file);
-  const checker = program.getTypeChecker();
-  const symbol = checker.getSymbolAtLocation(source);
-  assert.ok(symbol, "Expected a TypeScript module: " + file);
-  const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
-  const exports = new Map(checker.getExportsOfModule(symbol).map(entry => {
-    const actual = entry.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(entry) : entry;
-    assert.ok(actual.declarations?.length, "Unresolved installed declaration: " + file + " (" + entry.name + ")");
-    const declarations = actual.declarations.map(declaration => ({
-      text: printer.printNode(ts.EmitHint.Unspecified, declaration, declaration.getSourceFile()),
-      variableKind: ts.isVariableDeclaration(declaration) ? declaration.parent.flags & ts.NodeFlags.BlockScoped : null,
-    }));
-    const digest = createHash("sha256").update(JSON.stringify(declarations)).digest("hex");
-    return [entry.name, digest];
-  }));
-  assert.ok(exports.size, "Expected TypeScript public names: " + file);
-  return exports;
 }
 
 async function readTypeScriptDeclarations(directory) {
@@ -411,6 +393,8 @@ try {
   }
   const typeScriptDeclarations = await compareTypeScriptDeclarations(extractedPackage, afterPackage);
   const typeScriptExportDeclarations = {};
+  const releasedTypeScript = {};
+  const candidateTypeScript = {};
 
   compare("npm entry points", Object.keys(before.exports), Object.keys(after.exports));
   for (const [entry, oldTarget] of Object.entries(before.exports)) {
@@ -420,12 +404,18 @@ try {
     const load = async (directory, target) => Object.keys(await import(pathToFileURL(resolve(directory, runtimePath(target)))));
     const [oldNames, newNames] = await Promise.all([load(beforePackage, oldTarget), load(afterPackage, after.exports[entry])]);
     compare("JavaScript " + entry, oldNames, newNames);
-    const previousTypes = readTypeScriptExports(resolve(beforePackage, typesPath(oldTarget)));
-    const candidateTypes = readTypeScriptExports(resolve(afterPackage, typesPath(after.exports[entry])));
+    const previousTypes = readTypeScriptExports(ts, resolve(beforePackage, typesPath(oldTarget)), beforePackage);
+    const candidateTypes = readTypeScriptExports(ts, resolve(afterPackage, typesPath(after.exports[entry])), afterPackage);
+    releasedTypeScript[entry] = previousTypes;
+    candidateTypeScript[entry] = candidateTypes;
     compare("TypeScript " + entry, [...previousTypes.keys()], [...candidateTypes.keys()]);
     const retained = [...previousTypes].filter(([name]) => candidateTypes.has(name));
-    const changed = retained.filter(([name, previousDigest]) => candidateTypes.get(name) !== previousDigest)
-      .map(([name, previousSha256]) => ({ name, previousSha256, candidateSha256: candidateTypes.get(name) }));
+    const changed = retained.filter(([name, previous]) => candidateTypes.get(name).digest !== previous.digest)
+      .map(([name, previous]) => {
+        const candidate = candidateTypes.get(name);
+        return { name, previousSha256: previous.digest, candidateSha256: candidate.digest,
+          kind: previous.direct === candidate.direct ? "referenced-type" : "direct-declaration" };
+      });
     typeScriptExportDeclarations[entry] = { checked: retained.length, changed };
   }
   const groupNames = Object.keys(before.exports).filter(entry => /^\.\/[a-z]+(?:-[a-z]+)*$/u.test(entry))
@@ -442,6 +432,8 @@ try {
   const pythonGroupCallSignatures = Object.fromEntries(Object.entries(releasedPython.groups).map(([group, names]) => [
     group, checkPythonParameters(names, candidatePython.groups[group]),
   ]));
+  const stabilityApiInventory = stability &&
+    buildStabilityApiInventory(stability, releasedTypeScript, candidateTypeScript, releasedPython, candidatePython);
   const [score, project, baseline] = await Promise.all([
     "../examples/6.0/a-path-into-the-chorus.ostf",
     "../examples/6.0/a-path-into-the-chorus.ostfp",
@@ -481,7 +473,8 @@ try {
   };
   console.log(JSON.stringify({ released: receipt.sdkVersion, sourceCommit: receipt.sourceCommit,
     candidateNpmVersion: after.version, surfaces, typeScriptDeclarations, typeScriptExportDeclarations,
-    pythonCallSignatures, pythonGroupCallSignatures,
+    typeScriptExportDeclarationAlgorithm: "package-type-references-v1",
+    pythonCallSignatures, pythonGroupCallSignatures, stabilityApiInventory,
     pythonMethodCallSignatures,
     typeScriptConsumer,
     groupedTypeScriptConsumer, candidateDistribution,

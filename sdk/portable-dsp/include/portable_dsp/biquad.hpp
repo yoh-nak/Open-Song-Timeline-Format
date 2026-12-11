@@ -41,6 +41,17 @@ std::optional<BiquadCoefficients> design_notch(
 std::optional<BiquadCoefficients> design_band_pass(
     double sample_rate_hz, double center_hz, double quality_factor) noexcept;
 
+// Designs a monotonic low shelf with gain_db at DC and unity at Nyquist.
+// center_hz is the half-gain point in dB. Returns no coefficients for invalid
+// or numerically unstable settings.
+std::optional<BiquadCoefficients> design_low_shelf(
+    double sample_rate_hz, double center_hz, double gain_db) noexcept;
+
+// Designs a monotonic high shelf with unity at DC and gain_db at Nyquist.
+// center_hz is the half-gain point in dB. Invalid or unstable settings fail.
+std::optional<BiquadCoefficients> design_high_shelf(
+    double sample_rate_hz, double center_hz, double gain_db) noexcept;
+
 class Biquad final {
 public:
     Biquad() = default;

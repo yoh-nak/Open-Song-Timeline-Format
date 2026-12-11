@@ -86,7 +86,9 @@ node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VER
 
 起始速度转换将独立安装的 npm 和 wheel 的比对结果保存至 `musicxml-tempo-conversion-cases.json` 。分发矩阵核对各运行环境中文件的长度和 SHA-256，并确认三个环境的结果一致。此前的单次分发报告仍可重新验证。
 
-当前 CI 汇总还会核对 Windows 上使用 Node.js 22.0.0 和 Python 3.11.9 的 MusicXML 最低运行时测试。它会确认起始速度和反复段落导入的结果与 Windows 分发报告中的两个文件一致，并确认复测记录指向同一报告的 SHA-256。若要在本地进行此检查，请在上述命令末尾添加解压后的 `ostf-musicxml-windows-runtime-floor` 目录。
+分发 CI 在 Windows、Ubuntu 和 macOS 上使用 Node.js 22.0.0 和 Python 3.11.0 运行分发包。汇总步骤核对九项候选操作的日志和运行环境，且两项 MusicXML 结果须与相同平台的分发报告一致。
+
+核对新记录时，在上述命令末尾添加兼容性基准发布记录，然后添加 `--runtime-floors FLOOR_EVIDENCE_DIRECTORY` . 核对旧版 Windows MusicXML 结果时，请使用解压后的 `ostf-musicxml-windows-runtime-floor` 目录。
 
 开始最低运行版本测试前，将已安装的 npm 包和 wheel 的 Python 模块文件与发行归档内的文件名和内容核对。测试记录保存两个归档的大小和 SHA-256。汇总时将它们与发行报告核对。
 

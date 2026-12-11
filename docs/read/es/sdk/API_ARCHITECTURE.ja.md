@@ -30,7 +30,7 @@ El SDK 0.13.0 de TypeScript tiene una entrada raíz, subrutas por función y una
 
 El alcance del SDK registra la propuesta de estabilidad por operación. Se basa en combinaciones verificadas en la versión publicada y propone Node.js 22 y Python 3.11 como mínimos. La matriz completa publicada usó Node.js 22.13.1 y Python 3.13.9. La candidata 1.0 requiere sus propias comprobaciones de operaciones y entornos. [SGD alcanza](../../../../sdk/SCOPE.json) · [Publicado el registro.](../../../releases/receipts/SDK-0.13.1.json)
 
-Las operaciones propuestas del SDK 0.13.1 publicado se volvieron a ejecutar en Windows con Node.js 22.0.0 y Python 3.11.9. Aún quedan por verificar Python 3.11.0 y las versiones mínimas en macOS y Linux.
+Nueve operaciones propuestas del SDK 0.13.2 pasaron en Windows x64 con Node.js 22.0.0 y Python 3.11.0. macOS y Linux requieren sus propias pruebas de versiones mínimas. El almacenamiento SQLite opcional requiere Node.js 22.13 o posterior dentro de la serie 22 y acceso a node:sqlite.
 
 Los lectores de C++ y Rust y las integraciones de OSTF Tools y complementos siguen en vista previa. El ABI de C de Portable DSP se comprueba por sistema operativo, compilación de biblioteca y revisión de ABI, de forma independiente del SDK de documentos OSTF.
 
@@ -92,9 +92,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Instale el paquete npm del SDK 0.13.0 con sus dependencias e indique la ruta del paquete publicado instalado como último argumento. La comprobación coteja los archivos instalados del SDK con el archivo publicado. Compara los nombres públicos y las firmas de llamada de los módulos de Python del wheel publicado y comprueba las entradas agrupadas de JavaScript y TypeScript.
 
-El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.13.1 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
+El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.13.2 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
 
-La CI de distribución usa el registro de publicación del SDK 0.13.1 como base de compatibilidad. Desde SDK 0.13, el informe debe cubrir los ocho puntos de entrada funcionales, las firmas de Python por grupo, y los totales y rutas modificadas de las declaraciones TypeScript distribuidas.
+La CI de distribución usa el registro de publicación del SDK 0.13.2 como base de compatibilidad. Desde SDK 0.13, el informe debe cubrir los ocho puntos de entrada funcionales, las firmas de Python por grupo, y los totales y rutas modificadas de las declaraciones TypeScript distribuidas.
+
+El informe de compatibilidad TypeScript distingue los cambios en una declaración de los cambios en los tipos distribuidos a los que hace referencia. Restringir el compás de una melodía afecta a la función que usa el tipo directamente y a otras, como la generación de frases, que lo referencian mediante otro tipo de datos musicales.
+
+Por cada operación candidata, el informe registra las huellas de las declaraciones TypeScript públicas y de los nombres, tipos de parámetro y valores predeterminados de Python. Comprueba el mismo contrato en el punto de entrada raíz y funcional e identifica las operaciones y nombres modificados. Los cambios de tipo se evalúan con las diferencias y los ejemplos de uso.
 
 Al indicar el directorio de distribución del candidato, se cotejan los archivos instalados con el paquete npm y el wheel y se registran el commit candidato y ambos hashes SHA-256. La agregación rechaza informes de compatibilidad que no corresponden con la evidencia del candidato.
 

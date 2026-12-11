@@ -4833,5 +4833,17 @@
   "This maintenance release uses OSTF 6.0.0 and keeps the public JavaScript, TypeScript and Python entry points from SDK 0.13.1.": "この保守版はOSTF 6.0.0を使用し、SDK 0.13.1のJavaScript、TypeScript、Pythonの公開入口を維持します。",
   "Compatibility checks report TypeScript declaration changes per exported name and entry point and check the defaults of public Python methods. The installed package tests also cover the nine proposed stability operations.": "互換性検査ではTypeScriptの宣言差分を公開名と入口ごとに記録し、Pythonの公開メソッドの既定値を照合します。隔離導入試験では安定化候補の9操作も対象とします。",
   "The optional Project Sync audit compares a host transaction journal with the trace and saved OSTFP files. The Windows reference host exercises the journal with native VST3. Independent DAW capture and the SDK 1.0 stability commitments remain future work.": "Project Syncの任意の監査では、ホストの取引ログをトレースと保存済みOSTFPに照合できます。Windows参照ホストでは実VST3を使って取引ログを検証しました。独立DAWでの採取とSDK 1.0の安定APIの確定は今後の課題です。",
-  "C++ and Rust readers and draft OSTF Tools integrations remain previews.": "C++・Rustの読取機能と草案段階のOSTF Tools連携はプレビューです。"
+  "C++ and Rust readers and draft OSTF Tools integrations remain previews.": "C++・Rustの読取機能と草案段階のOSTF Tools連携はプレビューです。",
+  "Download SDK 0.14.0": "SDK 0.14.0をダウンロード",
+  "SDK 0.14.0 strengthens distribution and compatibility verification for the existing public interfaces. See the": "SDK 0.14.0では既存の公開インターフェースの配布と互換性の検証を強化した。参照先は",
+  "SDK 0.14.0の公開範囲": "SDK 0.14.0の公開範囲",
+  "SDK 0.14.0はOSTF 6.0.0の保守版候補です。公開版0.13.1との互換性検査を強化し、OSTF Toolsの取引ログをトレースと保存済みOSTFPに照合する手順を収録します。Windows・Ubuntu・macOSの配布試験と、対象コミットに結び付く配布物の照合を正式公開前に行います。": "SDK 0.14.0はOSTF 6.0.0の保守版候補です。公開版0.13.1との互換性検査を強化し、OSTF Toolsの取引ログをトレースと保存済みOSTFPに照合する手順を収録します。Windows・Ubuntu・macOSの配布試験と、対象コミットに結び付く配布物の照合を正式公開前に行います。",
+  "SDK 0.14.0 adds checks for TypeScript declarations, Python method defaults, and OSTF Tools transaction journals. See the": "SDK 0.14.0ではTypeScriptの型宣言、Pythonメソッドの既定値、OSTF Toolsの取引ログを検査する。参照先は",
+  "SDK 0.14.0の公開判定": "SDK 0.14.0の公開判定",
+  "低域・高域シェルフと配布互換性検査をSDK 0.14.0の対象にする。規格版はOSTF 6.0.0。公開前には候補コミット自身のWindows・Ubuntu・macOSの配布検証と成果物のハッシュ照合が必要。SDK 1.0の安定API宣言と独立DAWでの相互運用は次期の作業とする。": "低域・高域シェルフと配布互換性検査をSDK 0.14.0の対象にする。規格版はOSTF 6.0.0。公開前には候補コミット自身のWindows・Ubuntu・macOSの配布検証と成果物のハッシュ照合が必要。SDK 1.0の安定API宣言と独立DAWでの相互運用は次期の作業とする。",
+  "SDK 0.14.0 adds low- and high-shelf filter design and extends the distribution compatibility checks. See the": "SDK 0.14.0では低域・高域シェルフの設計を追加し、配布互換性検査を拡張します。詳細は",
+  "This SDK release uses the published OSTF 6.0.0 specification.": "このSDKは公開済みのOSTF 6.0.0規格を使用します。",
+  "Portable DSP adds low- and high-shelf design to the standalone C++ library and preview C ABI 1. The included Python examples process PCM WAV files and expose these operations through an optional local MCP adapter. Existing OSTFP serial graphs carry the resulting biquad coefficients.": "独立したPortable DSP C++ライブラリとプレビューのC ABI 1に、低域・高域シェルフの設計を追加しました。同梱のPython例でPCM WAVを処理でき、任意のローカルMCPアダプターからも呼び出せます。生成したバイクワッド係数は既存のOSTFP直列グラフに保存できます。",
+  "Distribution checks compare the proposed stable TypeScript and Python operations with SDK 0.13.2, exercise minimum runtime candidates on Windows, Ubuntu and macOS, and check native ABI exports and capability IDs.": "配布検査では、安定化候補のTypeScriptとPythonの操作をSDK 0.13.2と比較します。Windows・Ubuntu・macOSの下限ランタイム候補を試し、ネイティブABIの公開シンボルと機能IDを照合します。",
+  "The SDK 1.0 stability declaration, independent DAW interoperability, and further format and adapter coverage remain future work. C++ and Rust document readers and draft OSTF Tools integrations remain previews.": "SDK 1.0の安定API宣言、独立DAWとの相互運用、追加形式とアダプターへの対応は今後の作業です。C++・Rustの文書読込と草案段階のOSTF Tools連携はプレビューです。"
 }

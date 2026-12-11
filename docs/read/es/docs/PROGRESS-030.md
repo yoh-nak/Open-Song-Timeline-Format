@@ -5,7 +5,47 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2988
+[Todos los registros](PROGRESS.md) · 2901–2996
+
+<a id="sdk-0140の公開判定"></a>
+## Evaluación del SDK 0.14.0
+
+El SDK 0.14.0 incluye filtros de estantería de graves y agudos y comprobaciones de compatibilidad. Usa OSTF 6.0.0. La publicación requiere pruebas de distribución del commit candidato en Windows, Ubuntu y macOS, además de verificar los hashes. La declaración de API estable del SDK 1.0 y la interoperabilidad con DAW independientes quedan pendientes.
+
+<a id="高域シェルフを追加"></a>
+## Filtro de estantería de agudos
+
+El biquad existente permite reforzar o atenuar los agudos. El diseño está disponible en C++, C ABI 1, Python, exportación WAV y MCP local. El renderizador serial existente reproduce los coeficientes guardados en OSTFP.
+
+<a id="低域シェルフをwavとostfpで利用"></a>
+## Filtro de estantería de graves para WAV y OSTFP
+
+Portable DSP permite exportar WAV PCM con el filtro y medir su efecto mediante MCP. La exportación puede comprobar el archivo y los parámetros de la vista previa. Se comparó la renderización de los mismos coeficientes guardados en un OSTFP con la biblioteca nativa y ambos SDK.
+
+<a id="低域シェルフの係数設計を追加"></a>
+## Diseño de coeficientes para un filtro de estantería de graves
+
+Portable DSP incorpora el diseño de un filtro de estantería de graves para su biquad existente en C++, C ABI 1 y el ejemplo Python. La CI de distribución registra en tres sistemas los símbolos C e identificadores de capacidades junto con la prueba de sustitución usando un cliente histórico.
+
+<a id="安定化候補のapiを操作単位で照合"></a>
+## Comprobación de las API candidatas por operación
+
+El informe registra las declaraciones TypeScript y las firmas de Python de los paquetes publicados y candidatos por operación. Comprueba los puntos de entrada raíz y funcionales, y vincula los cambios a la operación afectada. La agregación coteja el alcance y rechaza los registros que omiten operaciones o nombres de API.
+
+<a id="3環境の最低バージョン検証を配布ciへ追加"></a>
+## La CI de distribución prueba las versiones mínimas en los tres sistemas
+
+La CI de distribución ejecuta el paquete npm y la wheel en Windows, Ubuntu y macOS con Node.js 22.0.0 y Python 3.11.0. El proceso de agregación verifica los registros de nueve operaciones candidatas, los resultados MusicXML, los entornos y los hashes SHA-256.
+
+<a id="windowsの最低対応バージョン候補で9項目を照合"></a>
+## Nueve operaciones verificadas con las versiones mínimas propuestas para Windows
+
+El paquete npm y la wheel publicados del SDK 0.13.2 coincidieron con el registro de publicación. Nueve operaciones propuestas pasaron en Windows x64 con Node.js 22.0.0 y Python 3.11.0. El tempo inicial y las repeticiones de MusicXML coincidieron byte a byte con los artefactos publicados de Ubuntu. macOS, Linux y el candidato 1.0 requieren pruebas propias.
+
+<a id="typescriptの公開関数が参照する型も照合"></a>
+## La comprobación sigue los tipos que referencian las exportaciones TypeScript
+
+Los paquetes npm y wheel publicados del SDK 0.13.2 son ahora la base de compatibilidad. La comprobación sigue los tipos referenciados por los parámetros y valores devueltos, e identifica el nombre público y el punto de entrada afectados cuando cambia un tipo referenciado.
 
 <a id="sdk-0132を正式公開"></a>
 ## SDK 0.13.2 publicado

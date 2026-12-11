@@ -263,6 +263,28 @@ int main(void) {
 
 In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.078125, −0.0625]. A non-finite input or a result outside the finite Float32 range returns PORTABLE_DSP_C_NUMERIC_ERROR (4). Invalid block dimensions return PORTABLE_DSP_C_INVALID_ARGUMENT (1). Both errors preserve the block and filter history. Reset clears the history.
 
+### Shape the low end with a shelf
+
+Call the low-shelf designer at 48 kHz with center frequency 1200 Hz and gain 6 dB to boost the low end. The response is 6 dB at DC, 3 dB at 1200 Hz and unity at Nyquist. Prepare the existing Biquad at the same sample rate. The C ABI capability is biquad-design-low-shelf. Invalid settings preserve the C output record.
+
+[Designer declarations](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C ABI](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+`portable_dsp::design_low_shelf(48000, 1200, 6)` · `portable_dsp_c_design_low_shelf(48000, 1200, 6, &coefficients)` · `portable_dsp_biquad.design_low_shelf(library_path, sample_rate_hz=48000, center_hz=1200, gain_db=6)`
+
+To filter a WAV, run the command below from the standalone Portable DSP directory. Use the same arguments with `--preview` and omit the output path to measure peaks and RMS without writing a file. The local MCP tools are `portable_dsp_wav_low_shelf` and `portable_dsp_wav_preview_low_shelf`. They appear when the library exports the shelf designer.
+
+```sh
+python examples/c-api/portable_dsp_low_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
+### Shape the high end with a shelf
+
+Use `portable_dsp::design_high_shelf(48000, 1200, 6)` to boost the high end. This design has unity gain at DC, +3 dB at 1200 Hz, and +6 dB at Nyquist. Pass the returned coefficients to the existing Biquad. C consumers can call `portable_dsp_c_design_high_shelf` and check `biquad-design-high-shelf` in the library capabilities. Python provides `portable_dsp_biquad.design_high_shelf`. The local MCP tool names are `portable_dsp_wav_high_shelf` and `portable_dsp_wav_preview_high_shelf`.
+
+```sh
+python examples/c-api/portable_dsp_high_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
 ### Isolate a frequency band
 
 Use `portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` when measuring or auditioning a selected band. The filter has unity gain at the center and zeros at DC and Nyquist. Higher Q narrows the band. Prepare the existing `Biquad` at the design sample rate and retain it across blocks. The optional C ABI export `portable_dsp_c_design_band_pass` fills the existing coefficient record. Invalid settings preserve that record. The Python example `portable_dsp_biquad.design_band_pass` reports `ValueError` for invalid settings and `RuntimeError` when the installed library lacks the export. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)

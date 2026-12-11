@@ -20,7 +20,10 @@ from ostf_sdk import (OstfpLimits, inspect_native_ostfp_candidate, migrate_draft
 STANDALONE = Path(__file__).resolve().parents[2] / "sdk/portable-dsp/examples/c-api"
 sys.path.insert(0, str(STANDALONE))
 from pcm16_wav import write_pcm24_samples
-from portable_dsp_biquad import Biquad, design_band_pass, design_first_order_high_pass, design_notch, design_peaking_eq
+from portable_dsp_biquad import (
+    Biquad, design_band_pass, design_first_order_high_pass, design_high_shelf, design_low_shelf, design_notch,
+    design_peaking_eq,
+)
 
 
 SAMPLE_RATE = 48000
@@ -163,6 +166,12 @@ def compare(library, *, filter_kind="high-pass"):
                                         quality_factor=quality)
         name = "Stereo band-pass"
         settings = {"centerHz": center, "referenceHz": reference, "qualityFactor": quality}
+    elif filter_kind in ("low-shelf", "high-shelf"):
+        center, reference, gain = 1200, 6000, 6
+        design = design_low_shelf if filter_kind == "low-shelf" else design_high_shelf
+        coefficients = design(library, sample_rate_hz=SAMPLE_RATE, center_hz=center, gain_db=gain)
+        name = "Stereo " + filter_kind.replace("-", " ")
+        settings = {"centerHz": center, "referenceHz": reference, "gainDb": gain}
     elif filter_kind == "peaking-eq":
         center, reference, quality, gain = 1200, 6000, 1, 6
         coefficients = design_peaking_eq(library, sample_rate_hz=SAMPLE_RATE, center_hz=center,
@@ -215,6 +224,10 @@ def compare(library, *, filter_kind="high-pass"):
             raise RuntimeError(f"Unexpected peaking EQ response {measured} dB.")
         if filter_kind == "band-pass" and (abs(measured[0]) > .001 or abs(measured[1] + 28.1) > .1):
             raise RuntimeError(f"Unexpected band-pass response {measured} dB.")
+        if filter_kind in ("low-shelf", "high-shelf"):
+            expected_reference = 0 if filter_kind == "low-shelf" else gain
+            if abs(measured[0] - gain / 2) > .001 or abs(measured[1] - expected_reference) > .02:
+                raise RuntimeError(f"Unexpected {filter_kind} response {measured} dB.")
         report["measuredGainDb"] = measured
     return report, project, input_f64, output_f64
 
@@ -229,6 +242,10 @@ def main():
                          help="Use the two-tone 60 Hz, Q 1 notch example.")
     filters.add_argument("--band-pass", dest="filter_kind", action="store_const", const="band-pass",
                          help="Use the two-tone 1200 Hz, Q 5 band-pass example.")
+    filters.add_argument("--low-shelf", dest="filter_kind", action="store_const", const="low-shelf",
+                         help="Use the two-tone 1200 Hz, +6 dB low-shelf example.")
+    filters.add_argument("--high-shelf", dest="filter_kind", action="store_const", const="high-shelf",
+                         help="Use the two-tone 1200 Hz, +6 dB high-shelf example.")
     filters.add_argument("--audition", type=Path, nargs=2, metavar=("SOURCE_WAV", "REFERENCE_WAV"),
                          help="Replay the audition and compare with the standalone high-pass and half-gain WAV.")
     parser.set_defaults(filter_kind="high-pass")

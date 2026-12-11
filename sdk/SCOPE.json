@@ -2,13 +2,13 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.13.2",
-  "pythonPackageVersion": "0.13.2",
+  "sdkVersion": "0.14.0",
+  "pythonPackageVersion": "0.14.0",
   "sdkOneStabilityProposal": {
     "status": "candidate-scope",
-    "baselineReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.13.2.json",
     "runtimeFloors": { "node": "22.0.0", "python": "3.11.0" },
-    "localRuntimeWitness": { "platform": "Windows x64", "sdk": "0.13.1", "node": "22.0.0", "python": "3.11.9", "operations": 9 },
+    "localRuntimeWitness": { "platform": "Windows x64", "sdk": "0.13.2", "node": "22.0.0", "python": "3.11.0", "operations": 9 },
     "operations": [
       { "id": "project-byte-preservation", "group": "core", "scope": "Read supported Core 5.4.0 and 6.0.0 and OSTFP 1.4 and 2.0 with caller-supplied limits. Preserve original bytes. Package standalone Core with the supported Manifest edition.",
         "typescript": ["openProject", "packageScore"], "python": ["open_project", "package_score"], "reportFields": ["installedCandidateSchemaAndSdkChecks", "candidateRoundTripFixture"] },

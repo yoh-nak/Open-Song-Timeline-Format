@@ -5,12 +5,18 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyReleasedApiCompatibilityReport } from "./verify_released_api_compatibility_report.mjs";
+import { verifySdkRuntimeFloor } from "./verify_sdk_runtime_floor.mjs";
+import { verifyPortableDspReleaseAbi } from "./verify_portable_dsp_release_abi.mjs";
 
-const [directory, sourceCommit, nodeVersion, pythonVersion, python, output, musicXmlRuntimeFloor, releaseReceiptPath, extra] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const dspAbi = args.at(-2) === "--portable-dsp-abi" ? args.splice(-2)[1] : undefined;
+const sdkFloors = args.at(-2) === "--runtime-floors" ? args.splice(-2)[1] : undefined;
+const [directory, sourceCommit, nodeVersion, pythonVersion, python, output, legacyReplayOrReceipt, releaseReceiptPath, extra] = args;
 if (!directory || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(sourceCommit ?? "") ||
     !/^\d+\.\d+\.\d+$/u.test(nodeVersion ?? "") || !/^\d+\.\d+\.\d+$/u.test(pythonVersion ?? "") ||
-    !python || !output || extra !== undefined) {
-  console.error("Usage: node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH [MUSICXML_RUNTIME_FLOOR_DIRECTORY [RELEASE_RECEIPT]]");
+    !python || !output || extra !== undefined || (sdkFloors && (!legacyReplayOrReceipt || releaseReceiptPath !== undefined)) ||
+    (dspAbi && !sdkFloors)) {
+  console.error("Usage: node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH [LEGACY_WINDOWS_REPLAY_DIRECTORY [RELEASE_RECEIPT] | RELEASE_RECEIPT --runtime-floors FLOOR_EVIDENCE_DIRECTORY [--portable-dsp-abi ABI_EVIDENCE_DIRECTORY]]");
   process.exit(2);
 }
 
@@ -18,16 +24,30 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const actualCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 assert.equal(actualCommit, sourceCommit, "Verification checkout commit");
 const scope = JSON.parse(await readFile(join(root, "sdk", "SCOPE.json"), "utf8"));
-const releaseReceipt = releaseReceiptPath && JSON.parse(await readFile(releaseReceiptPath));
+const musicXmlRuntimeFloor = sdkFloors ? undefined : legacyReplayOrReceipt;
+const receiptFile = sdkFloors ? legacyReplayOrReceipt : releaseReceiptPath;
+const releaseReceipt = receiptFile && JSON.parse(await readFile(receiptFile));
 const verifier = fileURLToPath(new URL("./verify_sdk_distribution_artifacts.mjs", import.meta.url));
 const runners = { "ubuntu-24.04": "Linux", "macos-15": "macOS", "windows-2022": "Windows" };
+const abiArtifacts = { "ubuntu-24.04": "linux", "macos-15": "macos-15", "windows-2022": "windows-2022" };
 const expectedFolders = Object.keys(runners).map(runner => "ostf-candidate-evidence-" + runner).sort();
 const entries = await readdir(directory, { withFileTypes: true });
 assert.deepEqual(entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(),
   expectedFolders, "Candidate distribution matrix members");
+if (sdkFloors) {
+  const floorFolders = await readdir(sdkFloors, { withFileTypes: true });
+  assert.deepEqual(floorFolders.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(),
+    Object.keys(runners).map(runner => "ostf-sdk-runtime-floor-" + runner).sort(), "Runtime floor matrix members");
+}
+if (dspAbi) {
+  const abiFolders = await readdir(dspAbi, { withFileTypes: true });
+  assert.deepEqual(abiFolders.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(),
+    Object.values(abiArtifacts).map(name => "ostf-sdk-release-abi-" + name).sort(), "Portable DSP ABI matrix members");
+}
 
 const platforms = {};
 let common;
+let commonAbi;
 for (const [runner, os] of Object.entries(runners)) {
   const bundle = join(directory, "ostf-candidate-evidence-" + runner);
   const bytes = await readFile(join(bundle, "verification.json"));
@@ -76,10 +96,25 @@ for (const [runner, os] of Object.entries(runners)) {
       byteLength: receipt.byteLength, sha256: createHash("sha256").update(receipt).digest("hex"),
     };
   }
+  if (sdkFloors) {
+    platforms[runner].sdkRuntimeFloorReplay = await verifySdkRuntimeFloor(
+      join(sdkFloors, "ostf-sdk-runtime-floor-" + runner), bytes, scope.sdkOneStabilityProposal);
+    console.log("Verified SDK runtime floors for " + runner);
+  }
+  if (dspAbi) {
+    const abi = await readFile(join(dspAbi, "ostf-sdk-release-abi-" + abiArtifacts[runner], "abi-replay.json"));
+    const { inventories, ...result } = verifyPortableDspReleaseAbi(abi, releaseReceipt, sourceCommit, report.runtimePlatform.node);
+    const comparableAbi = Object.values(inventories).map(({ abiVersion, exports, capabilities }) => ({ abiVersion, exports, capabilities }));
+    commonAbi ??= comparableAbi;
+    assert.deepEqual(comparableAbi, commonAbi, "Portable DSP ABI inventories differ across runners");
+    platforms[runner].portableDspReleaseAbi = result;
+    console.log("Verified Portable DSP C ABI replacement for " + runner);
+  }
   if (os === "Linux" && releaseReceipt) {
     const compatibility = await readFile(join(bundle, "released-api-compatibility.json"));
     platforms[runner].releasedApiCompatibility =
-      verifyReleasedApiCompatibilityReport(compatibility, releaseReceipt, sourceCommit, report);
+      verifyReleasedApiCompatibilityReport(compatibility, releaseReceipt, sourceCommit, report,
+        sdkFloors ? scope.sdkOneStabilityProposal : undefined);
   }
 }
 

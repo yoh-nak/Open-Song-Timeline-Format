@@ -55,7 +55,8 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    sample-peak-limiter-lookahead-budget,
    sine-voice, sine-voice-planar, sine-voice-pool, sine-voice-pool-planar.
    Biquad designer IDs: biquad-design-first-order-high-pass,
-   biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass.
+   biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass,
+   biquad-design-low-shelf, biquad-design-high-shelf.
    Optional event IDs for the sine renderers: sine-note-choke,
    sine-note-gain, sine-note-frequency. */
 PORTABLE_DSP_C_API const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index);
@@ -224,6 +225,17 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_notch(
    Prepare the biquad at the same sample rate. Invalid settings preserve result. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_band_pass(
     double sample_rate_hz, double center_hz, double quality_factor, portable_dsp_c_biquad_coefficients* result);
+
+/* Design a monotonic low shelf at center_hz with gain_db at DC and unity at
+   Nyquist. Prepare the biquad at the same sample rate. Invalid settings
+   preserve result. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_low_shelf(
+    double sample_rate_hz, double center_hz, double gain_db, portable_dsp_c_biquad_coefficients* result);
+
+/* Design a monotonic high shelf with unity at DC and gain_db at Nyquist.
+   Prepare at the same sample rate. Invalid settings preserve result. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_high_shelf(
+    double sample_rate_hz, double center_hz, double gain_db, portable_dsp_c_biquad_coefficients* result);
 
 typedef struct portable_dsp_c_biquad portable_dsp_c_biquad;
 

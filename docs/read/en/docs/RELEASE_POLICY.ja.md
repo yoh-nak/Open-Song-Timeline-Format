@@ -86,7 +86,9 @@ node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VER
 
 The isolated npm and wheel installations compare the opening-tempo conversion results. The file `musicxml-tempo-conversion-cases.json` records those results. The distribution matrix verifies each runner's file length and SHA-256 and checks that all three environments produced the same results. Historical single-run reports can still be replayed.
 
-The current CI aggregation also checks the MusicXML tests on Windows with Node.js 22.0.0 and Python 3.11.9. It checks that the opening-tempo and repeat import results match the two files in the Windows distribution report and that the replay record identifies that same report by its SHA-256. To run this check locally, append the extracted `ostf-musicxml-windows-runtime-floor` directory to the command above.
+Distribution CI runs packages on Windows, Ubuntu and macOS with Node.js 22.0.0 and Python 3.11.0. The aggregation verifies logs for nine proposed stability operations and the runtime platforms. The two MusicXML results must match the corresponding platform distribution report.
+
+To verify the new evidence, append the compatibility baseline release receipt followed by `--runtime-floors FLOOR_EVIDENCE_DIRECTORY` . When checking legacy Windows MusicXML results, pass the extracted `ostf-musicxml-windows-runtime-floor` directory.
 
 Before testing at the minimum runtime versions, match the installed npm package and wheel's Python module files against the corresponding archive filenames and contents. The replay record includes the size and SHA-256 of both archives. The aggregation step matches these values against the distribution report.
 

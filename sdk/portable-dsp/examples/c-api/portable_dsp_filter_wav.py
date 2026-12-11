@@ -45,12 +45,13 @@ def describe_cutoff_wav(name, description, native_feature):
     )
 
 
-def describe_centered_biquad_wav(name, description, native_feature, *, q_description, extra):
+def describe_centered_biquad_wav(name, description, native_feature, *, q_description=None, extra):
     settings = {
         "centerHz": {"type": "number", "exclusiveMinimum": 0, "description": "Center in Hz, below input Nyquist."},
-        "qualityFactor": {"type": "number", "exclusiveMinimum": 0, "description": q_description},
-    } | extra
-    return _describe_filter_wav(name, description, native_feature, settings)
+    }
+    if q_description is not None:
+        settings["qualityFactor"] = {"type": "number", "exclusiveMinimum": 0, "description": q_description}
+    return _describe_filter_wav(name, description, native_feature, settings | extra)
 
 
 def _describe_filter_wav(name, description, native_feature, settings):
@@ -94,8 +95,12 @@ def process_designed_biquad_wav(library_path, source, destination, *, design, fi
                                 include_clipping=include_clipping, expected_input_identities=expected_input_identities)
 
 
-def describe_centered_preview(renderer, *, name, effect, accepts_gain=False):
-    fields = ("centerHz", "qualityFactor", "gainDb") if accepts_gain else ("centerHz", "qualityFactor")
+def describe_centered_preview(renderer, *, name, effect, accepts_gain=False, accepts_quality_factor=True):
+    fields = ["centerHz"]
+    if accepts_quality_factor:
+        fields.append("qualityFactor")
+    if accepts_gain:
+        fields.append("gainDb")
     return _describe_filter_preview(renderer, name=name, fields=fields,
                                     description=f"Measure WAV peak and RMS before and after {effect}.")
 
@@ -162,7 +167,8 @@ def preview_fixed_filter(source, *, prepare, filter_name, parameters, block_fram
     return result
 
 
-def run_centered_wav_cli(description, describe, process, argv=None, *, preview, accepts_gain=False):
+def run_centered_wav_cli(description, describe, process, argv=None, *, preview, accepts_gain=False,
+                         accepts_quality_factor=True):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv == ["--describe"]:
         print(json.dumps(describe()))
@@ -177,7 +183,8 @@ def run_centered_wav_cli(description, describe, process, argv=None, *, preview, 
     parser.add_argument("source")
     parser.add_argument("destination", nargs="?")
     parser.add_argument("--center-hz", type=float, required=True)
-    parser.add_argument("--quality-factor", type=float, required=True)
+    if accepts_quality_factor:
+        parser.add_argument("--quality-factor", type=float, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--start-frame", type=int, help="First source frame to write.")
     parser.add_argument("--frame-count", type=int, help="Number of source frames to write.")
@@ -199,9 +206,10 @@ def run_centered_wav_cli(description, describe, process, argv=None, *, preview, 
     if not options.preview and (options.destination is None or options.frames_per_window is not None
                                 or options.include_input_identities):
         parser.error("Rendering requires a destination. Measurement windows and identity capture require --preview.")
-    settings = {"center_hz": options.center_hz, "quality_factor": options.quality_factor,
-                "block_frames": options.block_frames, "start_frame": options.start_frame,
+    settings = {"center_hz": options.center_hz, "block_frames": options.block_frames, "start_frame": options.start_frame,
                 "frame_count": options.frame_count, "include_clipping": options.include_clipping}
+    if accepts_quality_factor:
+        settings["quality_factor"] = options.quality_factor
     if accepts_gain:
         settings["gain_db"] = options.gain_db
     try:

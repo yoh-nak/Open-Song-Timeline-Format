@@ -294,7 +294,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.2"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.14.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L926) · [操作约定](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [调用示例](../../../../../../examples/sdk/observe_equality.mjs#L6)
 

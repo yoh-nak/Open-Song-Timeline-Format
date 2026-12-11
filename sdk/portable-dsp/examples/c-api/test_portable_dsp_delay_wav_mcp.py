@@ -125,6 +125,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if not without_compressor:
             expected_tools.add("portable_dsp_wav_compressor")
         backend = load_library(library)
+        shelves = {}
+        for kind in ("low", "high"):
+            if hasattr(backend, f"portable_dsp_c_design_{kind}_shelf"):
+                shelves[kind] = (f"portable_dsp_wav_{kind}_shelf", f"portable_dsp_wav_preview_{kind}_shelf")
+                expected_tools.update(shelves[kind])
         gain_plan_name = "portable_dsp_wav_gain_plan"
         gain_plan_check_name = "portable_dsp_wav_check_gain_plan"
         gain_plan_preview_name = "portable_dsp_wav_preview_gain_plan"
@@ -194,6 +199,27 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             rejected = await call("tools/call", {"name": tool["name"], "arguments": params | overrides})
             assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
         expected_files = {source.name, destination.name}
+        for kind, (shelf, preview_shelf) in shelves.items():
+            shelf_args = {"source": source.name, "centerHz": 1200, "gainDb": 0}
+            measured = await call("tools/call", {"name": preview_shelf, "arguments": shelf_args | {
+                "includeInputIdentities": True,
+            }})
+            assert not measured.get("isError"), measured
+            Draft202012Validator(tools[preview_shelf]["outputSchema"]).validate(measured["structuredContent"])
+            identities = measured["structuredContent"]["inputIdentities"]
+            rejected_path = f"stale-{kind}-shelf.wav"
+            rejected = await call("tools/call", {"name": shelf, "arguments": shelf_args | {
+                "gainDb": 6, "destination": rejected_path, "expectedInputIdentities": identities,
+            }})
+            assert rejected.get("isError") and not (directory / rejected_path).exists(), rejected
+            shelf_path = f"{kind}-shelf.wav"
+            rendered = await call("tools/call", {"name": shelf, "arguments": shelf_args | {
+                "destination": shelf_path, "expectedInputIdentities": identities,
+            }})
+            assert not rendered.get("isError"), rendered
+            Draft202012Validator(tools[shelf]["outputSchema"]).validate(rendered["structuredContent"])
+            assert (directory / shelf_path).read_bytes() == original
+            expected_files.add(shelf_path)
         if without_planar_chain:
             reply = await call("tools/call", {"name": planar_chain, "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"

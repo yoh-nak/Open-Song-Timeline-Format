@@ -30,7 +30,7 @@ TypeScript 的 SDK 0.13.0 提供根入口、功能子路径和 SQLite 子路径�
 
 SDK 范围表按操作记录稳定性提案，以公开版本验证过的组合为基础，并将 Node.js 22 和 Python 3.11 作为拟议的最低运行环境。公开版本的完整三平台矩阵使用 Node.js 22.13.1 和 Python 3.13.9。1.0 候选需重新核对相关操作和运行环境。 [SDK 接收范围](../../../../sdk/SCOPE.json) · [公开照记录](../../../releases/receipts/SDK-0.13.1.json)
 
-在 Windows 上用 Node.js 22.0.0 和 Python 3.11.9 复测了已发布 SDK 0.13.1 的候选操作。Python 3.11.0 及 macOS、Linux 的最低运行环境仍需分别验证。
+Windows x64 上的 Node.js 22.0.0 和 Python 3.11.0 通过了 SDK 0.13.2 的九项候选操作。macOS 和 Linux 仍需验证最低版本。在 Node.js 22 系列中，可选 SQLite 存储需要 22.13 或更高版本，并可使用 node:sqlite。
 
 C++、Rust 格式读取器以及 OSTF Tools 和插件集成仍处于预览阶段。Portable DSP 的 C ABI 按操作系统、库构建和 ABI 版本独立于 OSTF 文档 SDK 验证。
 
@@ -92,9 +92,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 安装 SDK 0.13.0 的 npm 包及其依赖，并将已安装的发布版包路径作为最后一个参数传入。检查器会将已安装的 SDK 文件与发布归档核对。它检查 JavaScript 和 TypeScript 的分组入口，也比较已发布 wheel 中各 Python 模块的公开名称和调用签名。
 
-Ubuntu 分发作业按照发布记录核对 SDK 0.13.1 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
+Ubuntu 分发作业按照发布记录核对 SDK 0.13.2 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
 
-分发 CI 以 SDK 0.13.1 的发布记录为兼容性基准。比较基准为 SDK 0.13 或更高时，报告必须涵盖全部八个功能入口的公开名称、各组 Python 调用签名，以及已分发 TypeScript 声明文件的数量和改动路径。
+分发 CI 以 SDK 0.13.2 的发布记录为兼容性基准。比较基准为 SDK 0.13 或更高时，报告必须涵盖全部八个功能入口的公开名称、各组 Python 调用签名，以及已分发 TypeScript 声明文件的数量和改动路径。
+
+TypeScript 兼容性报告会区分声明本身的变化与它引用的已分发类型的变化。例如，收窄旋律允许的拍号，既会影响直接使用该类型的生成函数，也会影响经由其他音乐数据类型引用它的乐句生成等公开函数。
+
+报告为每项稳定性候选操作记录公开 TypeScript 声明以及 Python 参数名称、种类和默认值的指纹。它核对根入口与功能入口的契约，并指出变化的操作和公开名称。结合差异与调用示例判断类型变化对现有调用的影响。
 
 指定候选版分发目录后，检查器将已安装文件与 npm 和 wheel 的内容核对，并记录候选提交和两个 SHA-256。分发汇总会拒绝与候选版验证记录不一致的兼容性报告。
 

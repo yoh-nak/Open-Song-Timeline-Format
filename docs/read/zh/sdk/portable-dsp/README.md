@@ -275,6 +275,30 @@ int main(void) {
 
 示例的两个输出块为 [0.25, 0.625] 和 [0.5, 0.09375, −0.078125, −0.0625]。输入非有限值或结果超出 Float32 有限范围时返回 PORTABLE_DSP_C_NUMERIC_ERROR (4)。块的维度无效时返回 PORTABLE_DSP_C_INVALID_ARGUMENT (1)。这两种错误都会保留音频块和滤波历史。重置可清除历史。
 
+<a id="shape-the-low-end-with-a-shelf"></a>
+### 使用低频搁架滤波器调整低音
+
+要提升低音，以 48 kHz 采样率、1200 Hz 中心频率和 6 dB 增益设计低频搁架滤波器。其直流增益为 6 dB，1200 Hz 处为 3 dB，奈奎斯特频率处为单位增益。用相同采样率准备现有双二阶滤波器。C ABI 功能 ID 为 biquad-design-low-shelf。无效设置会保留 C 输出结构。
+
+[设计函数声明](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C ABI](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+`portable_dsp::design_low_shelf(48000, 1200, 6)` · `portable_dsp_c_design_low_shelf(48000, 1200, 6, &coefficients)` · `portable_dsp_biquad.design_low_shelf(library_path, sample_rate_hz=48000, center_hz=1200, gain_db=6)`
+
+在独立 Portable DSP 目录中运行下方命令即可处理 WAV。省略输出路径并添加 `--preview` 可测量峰值和 RMS。加载支持该滤波器的库后，本地 MCP 提供 `portable_dsp_wav_low_shelf` 和 `portable_dsp_wav_preview_low_shelf`。
+
+```sh
+python examples/c-api/portable_dsp_low_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
+<a id="shape-the-high-end-with-a-shelf"></a>
+### 用高频搁架滤波器调整高音
+
+用 `portable_dsp::design_high_shelf(48000, 1200, 6)` 提升高音。直流为单位增益，1200 Hz 为 +3 dB，奈奎斯特频率为 +6 dB。将返回的系数传给现有双二阶滤波器。C 可调用 `portable_dsp_c_design_high_shelf` 并核对功能 ID `biquad-design-high-shelf`。Python 提供 `portable_dsp_biquad.design_high_shelf`。本地 MCP 工具为 `portable_dsp_wav_high_shelf` 与 `portable_dsp_wav_preview_high_shelf`。
+
+```sh
+python examples/c-api/portable_dsp_high_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
 <a id="isolate-a-frequency-band"></a>
 ### 提取一个频段
 

@@ -294,7 +294,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.2"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.14.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L926) · [操作の契約](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し](../../../../../../examples/sdk/observe_equality.mjs#L6)
 

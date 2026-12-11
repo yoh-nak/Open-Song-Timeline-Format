@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.14.0
+
+SDK 0.14.0 新增低架和高架滤波器设计，并扩展分发兼容性检查。参见 [发行说明](docs/releases/SDK-0.14.0.md).
+
 ## SDK 0.13.2
 
 SDK 0.13.2 新增 TypeScript 声明、Python 方法默认值及 OSTF Tools 事务日志的检查。参见 [发行说明](docs/releases/SDK-0.13.2.md).

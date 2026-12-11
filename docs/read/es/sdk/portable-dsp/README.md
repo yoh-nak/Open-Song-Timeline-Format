@@ -275,6 +275,30 @@ int main(void) {
 
 En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.078125, −0.0625]. Una entrada no finita o un resultado fuera del rango finito de Float32 devuelve PORTABLE_DSP_C_NUMERIC_ERROR (4). Una dimensión de bloque inválida devuelve PORTABLE_DSP_C_INVALID_ARGUMENT (1). Ambos errores conservan el bloque y el historial del filtro. El reinicio limpia el historial.
 
+<a id="shape-the-low-end-with-a-shelf"></a>
+### Ajustar los graves con un filtro de estantería
+
+Para reforzar los graves, diseña el filtro a 48 kHz con frecuencia central de 1200 Hz y ganancia de 6 dB. La respuesta es de 6 dB en continua, 3 dB a 1200 Hz y ganancia unitaria en Nyquist. Prepara el biquad existente a la misma frecuencia de muestreo. La capacidad C ABI es biquad-design-low-shelf. Los ajustes inválidos conservan la estructura de salida de C.
+
+[Declaraciones de diseño](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C ABI](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+`portable_dsp::design_low_shelf(48000, 1200, 6)` · `portable_dsp_c_design_low_shelf(48000, 1200, 6, &coefficients)` · `portable_dsp_biquad.design_low_shelf(library_path, sample_rate_hz=48000, center_hz=1200, gain_db=6)`
+
+Para filtrar un WAV, ejecuta el comando desde el directorio de Portable DSP. Omite la ruta de salida y añade `--preview` para medir picos y RMS sin escribir un archivo. Las herramientas MCP locales `portable_dsp_wav_low_shelf` y `portable_dsp_wav_preview_low_shelf` aparecen con una biblioteca compatible.
+
+```sh
+python examples/c-api/portable_dsp_low_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
+<a id="shape-the-high-end-with-a-shelf"></a>
+### Ajustar los agudos con un filtro de estantería
+
+Usa `portable_dsp::design_high_shelf(48000, 1200, 6)` para reforzar los agudos. La ganancia es unitaria en continua, +3 dB a 1200 Hz y +6 dB en Nyquist. Pasa los coeficientes al biquad existente. En C usa `portable_dsp_c_design_high_shelf` y consulta la capacidad `biquad-design-high-shelf`. Python ofrece `portable_dsp_biquad.design_high_shelf`. Las herramientas MCP son `portable_dsp_wav_high_shelf` y `portable_dsp_wav_preview_high_shelf`.
+
+```sh
+python examples/c-api/portable_dsp_high_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
 <a id="isolate-a-frequency-band"></a>
 ### Aislar una banda de frecuencias
 

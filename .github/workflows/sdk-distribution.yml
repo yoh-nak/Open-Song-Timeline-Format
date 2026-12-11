@@ -14,7 +14,7 @@ permissions:
 env:
   SDK_DISTRIBUTION_NODE_VERSION: '22.13.1'
   SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
-  SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.13.1.json
+  SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.13.2.json
 
 jobs:
   tools-editing-stdio:
@@ -1057,8 +1057,7 @@ jobs:
         run: |
           work="$RUNNER_TEMP/portable-dsp"
           replay() {
-            local revision="$1" history="$work/$2"
-            shift 2
+            local revision="$1" label="$2" history="$work/$2"
             mkdir "$history"
             git fetch --no-tags --depth=1 origin "$revision"
             git archive "$revision" sdk/portable-dsp | tar -x -C "$history"
@@ -1070,14 +1069,21 @@ jobs:
               -DCMAKE_PREFIX_PATH="$history/install" -DCMAKE_BUILD_TYPE=Release \
               -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON '-DCMAKE_INSTALL_RPATH=$ORIGIN'
             cmake --build "$history/client" --config Release
-            python -B "$work/source/examples/c-api/check_abi_replacement.py" "$history/client/portable_dsp_c_example" \
-              "$history/install/lib/libportable_dsp_c.so" "$work/c-abi-install/lib/libportable_dsp_c.so" "$@" \
-              | tee "$history/abi-replay.json"
+            if [[ "$label" == published-sdk ]]; then
+              python -B tools/check_portable_dsp_release_abi.py "$history/client/portable_dsp_c_example" \
+                "$history/install/lib/libportable_dsp_c.so" "$work/c-abi-install/lib/libportable_dsp_c.so" \
+                "$history/install/include/portable_dsp/c_api.h" "$work/c-abi-install/include/portable_dsp/c_api.h" \
+                "$SDK_COMPATIBILITY_RECEIPT" "$GITHUB_SHA" | tee "$history/abi-replay.json"
+            else
+              python -B "$work/source/examples/c-api/check_abi_replacement.py" "$history/client/portable_dsp_c_example" \
+                "$history/install/lib/libportable_dsp_c.so" "$work/c-abi-install/lib/libportable_dsp_c.so" \
+                | tee "$history/abi-replay.json"
+            fi
           }
           replay 10d798f4269d86244501b90219c3e73c95f1ec06 before-smoother
           replay 81a21015609f5960c40ef38ba0ead04e2b84885b before-sidechain-curve
           published_commit=$(python -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["sourceCommit"])' "$SDK_COMPATIBILITY_RECEIPT")
-          replay "$published_commit" published-sdk --allow-identical-library
+          replay "$published_commit" published-sdk
       - name: Retain the published SDK C ABI replay
         uses: actions/upload-artifact@v4
         with:
@@ -1157,7 +1163,7 @@ jobs:
           work="$RUNNER_TEMP/portable-dsp"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
-          for filter in peaking-eq notch band-pass; do
+          for filter in peaking-eq notch band-pass low-shelf high-shelf; do
             project="$work/$filter-project"
             PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
               "$work/c-abi-install/lib/libportable_dsp_c.so" "--$filter" --output-directory "$project"
@@ -1351,10 +1357,16 @@ jobs:
             cmake --build $historicalClient --config Release
             $checker = Join-Path $source 'examples/c-api/check_abi_replacement.py'
             $consumer = Join-Path $historicalClient $consumerName
-            $replayOptions = @()
-            if ($history -eq $releaseHistory) { $replayOptions += '--allow-identical-library' }
-            python -B $checker $consumer (Join-Path $previousInstall $env:PORTABLE_DSP_LIBRARY) $library @replayOptions |
-              Tee-Object -FilePath (Join-Path $history 'abi-replay.json')
+            $oldLibrary = Join-Path $previousInstall $env:PORTABLE_DSP_LIBRARY
+            $report = Join-Path $history 'abi-replay.json'
+            if ($history -eq $releaseHistory) {
+              python -B tools/check_portable_dsp_release_abi.py $consumer $oldLibrary $library `
+                (Join-Path $previousInstall 'include/portable_dsp/c_api.h') `
+                (Join-Path $install 'include/portable_dsp/c_api.h') $env:SDK_COMPATIBILITY_RECEIPT $env:GITHUB_SHA |
+                Tee-Object -FilePath $report
+            } else {
+              python -B $checker $consumer $oldLibrary $library | Tee-Object -FilePath $report
+            }
           }
       - name: Retain the published SDK C ABI replay
         uses: actions/upload-artifact@v4
@@ -1771,6 +1783,8 @@ jobs:
           npm install --prefix "$released/consumer" --ignore-scripts --no-save --no-audit --no-fund \
             "$released"/*.tgz xmlchars@2.2.0
           installed="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development"
+          node tools/test_typescript_export_declarations.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js"
+          node --test tools/test_sdk_stability_api_inventory.mjs
           node tools/check_sdk_release_api.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js" \
             "$(command -v python)" "$receipt" "$released" "$installed" "$SDK_DISTRIBUTION_DIR/python-site" \
             "$released/consumer/node_modules/ostf-sdk-development" "$SDK_DISTRIBUTION_DIR" \
@@ -1799,42 +1813,6 @@ jobs:
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-public-layout/
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-public-layout-replay/
             ${{ steps.distribution-evidence.outputs.directory }}/candidate-roundtrip-fixture/
-          if-no-files-found: error
-          retention-days: 14
-
-      - uses: actions/setup-node@v4
-        if: runner.os == 'Windows'
-        with:
-          node-version: '22.0.0'
-      - uses: actions/setup-python@v5
-        if: runner.os == 'Windows'
-        with:
-          python-version: '3.11.9'
-      - name: Replay installed MusicXML at the runtime floors
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          $bundle = (Resolve-Path -LiteralPath $env:SDK_DISTRIBUTION_DIR).Path
-          $python = (Get-Command python).Source
-          $consumer = Join-Path $bundle 'npm-consumer'
-          $site = Join-Path $bundle 'python-site'
-          $package = Join-Path $consumer 'node_modules/ostf-sdk-development'
-          $compiler = Join-Path $env:RUNNER_TEMP 'ostf-tools/node_modules/typescript/bin/tsc'
-          $evidence = Join-Path $env:RUNNER_TEMP 'sdk-musicxml-floor'
-          node --version
-          python --version
-          node tools/check_installed_sdk_api_groups.mjs $compiler $python $consumer $site
-          node tools/check_installed_musicxml.mjs $package $python $site $evidence $bundle
-      - name: Retain MusicXML runtime floor evidence
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ostf-musicxml-windows-runtime-floor
-          path: ${{ runner.temp }}/sdk-musicxml-floor/
           if-no-files-found: error
           retention-days: 14
 
@@ -1873,8 +1851,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.0.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.0'
+      - name: Replay installed SDK operations at the runtime floors
+        shell: pwsh
+        env:
+          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
+          OSTF_DISTRIBUTION_TIMEOUT_MS: '600000'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $bundle = (Resolve-Path -LiteralPath $env:SDK_DISTRIBUTION_DIR).Path
+          $python = (Get-Command python).Source
+          $consumer = Join-Path $bundle 'npm-consumer'
+          $site = Join-Path $bundle 'python-site'
+          $compiler = Join-Path $env:RUNNER_TEMP 'ostf-tools/node_modules/typescript/bin/tsc'
+          $evidence = Join-Path $env:RUNNER_TEMP 'sdk-runtime-floor'
+          node tools/check_sdk_runtime_floor.mjs $compiler $python $consumer $site $bundle $evidence
+      - name: Retain SDK runtime floor evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-sdk-runtime-floor-${{ matrix.os }}
+          path: ${{ runner.temp }}/sdk-runtime-floor/
+          if-no-files-found: error
+          retention-days: 14
+
   distribution-matrix-evidence:
-    needs: distribution
+    needs: [distribution, portable-dsp-standalone, portable-dsp-wav]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -1893,14 +1900,19 @@ jobs:
           path: ${{ runner.temp }}/distribution-matrix
       - uses: actions/download-artifact@v4
         with:
-          name: ostf-musicxml-windows-runtime-floor
-          path: ${{ runner.temp }}/sdk-musicxml-floor
+          pattern: ostf-sdk-runtime-floor-*
+          path: ${{ runner.temp }}/sdk-runtime-floors
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ostf-sdk-release-abi-*
+          path: ${{ runner.temp }}/sdk-release-abi
       - name: Recheck and compare candidate distribution evidence
         run: |
           node tools/verify_sdk_distribution_matrix.mjs "$RUNNER_TEMP/distribution-matrix" "$GITHUB_SHA" \
             "$SDK_DISTRIBUTION_NODE_VERSION" "$SDK_DISTRIBUTION_PYTHON_VERSION" \
             "$(python -c 'import sys; print(sys.executable, end="")')" "$RUNNER_TEMP/distribution-matrix-report.json" \
-            "$RUNNER_TEMP/sdk-musicxml-floor" "$SDK_COMPATIBILITY_RECEIPT"
+            "$SDK_COMPATIBILITY_RECEIPT" --runtime-floors "$RUNNER_TEMP/sdk-runtime-floors" \
+            --portable-dsp-abi "$RUNNER_TEMP/sdk-release-abi"
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-candidate-distribution-matrix

@@ -275,6 +275,30 @@ int main(void) {
 
 例の出力は1ブロック目が [0.25, 0.625]、2ブロック目が [0.5, 0.09375, −0.078125, −0.0625] です。有限でない入力やFloat32の有限範囲を超える出力は PORTABLE_DSP_C_NUMERIC_ERROR (4) を返します。無効なブロックサイズは PORTABLE_DSP_C_INVALID_ARGUMENT (1) です。いずれもブロックとフィルターの履歴を保ちます。リセットで履歴を消去できます。
 
+<a id="shape-the-low-end-with-a-shelf"></a>
+### 低域シェルフで低音を調整する
+
+低音を持ち上げるには、サンプルレート48 kHz、中心周波数1200 Hz、ゲイン6 dBで低域シェルフの係数を設計します。応答は直流で6 dB、1200 Hzで3 dB、ナイキスト周波数で等倍です。既存のバイクワッドを同じサンプルレートで準備します。C ABIの機能IDはbiquad-design-low-shelfです。無効な設定ではCの出力構造体を保持します。
+
+[設計関数の宣言](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C ABI](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+`portable_dsp::design_low_shelf(48000, 1200, 6)` · `portable_dsp_c_design_low_shelf(48000, 1200, 6, &coefficients)` · `portable_dsp_biquad.design_low_shelf(library_path, sample_rate_hz=48000, center_hz=1200, gain_db=6)`
+
+Portable DSPのディレクトリで次のコマンドを実行すると、WAVに低域シェルフを適用できます。出力先を省いて `--preview` を付けると、ファイルを書き出さずにピークとRMSを測定します。ローカルMCPでは、対応ライブラリを読み込むと `portable_dsp_wav_low_shelf` と `portable_dsp_wav_preview_low_shelf` が使えます。
+
+```sh
+python examples/c-api/portable_dsp_low_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
+<a id="shape-the-high-end-with-a-shelf"></a>
+### 高域シェルフで高音を調整する
+
+`portable_dsp::design_high_shelf(48000, 1200, 6)` で高音を持ち上げられます。直流では等倍、1200 Hzで+3 dB、ナイキスト周波数で+6 dBです。戻り値の係数を既存のバイクワッドに渡します。C ABIでは `portable_dsp_c_design_high_shelf` を使い、機能ID `biquad-design-high-shelf` で対応を確認できます。Pythonでは `portable_dsp_biquad.design_high_shelf`、ローカルMCPでは `portable_dsp_wav_high_shelf` と `portable_dsp_wav_preview_high_shelf` が使えます。
+
+```sh
+python examples/c-api/portable_dsp_high_shelf_wav.py SHARED_LIBRARY input.wav output.wav --center-hz 1200 --gain-db 6
+```
+
 <a id="isolate-a-frequency-band"></a>
 ### 周波数帯を取り出す
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { verifyStabilityApiInventory } from "./sdk_stability_api_inventory.mjs";
 
 const crossLanguageHandoffs = [
   "releasedNpmToCandidateWheel", "candidateWheelToReleasedNpm",
@@ -24,7 +25,7 @@ function verifyDeclarationInventory(inventory) {
     "TypeScript declaration inventory does not cover all released files");
 }
 
-function verifyExportDeclarations(audit, surfaces) {
+function verifyExportDeclarations(audit, surfaces, checkChangeKind) {
   const entries = Object.keys(surfaces).filter(label => label.startsWith("TypeScript "));
   assert.equal(Object.keys(audit ?? {}).length, entries.length, "Incomplete TypeScript export declaration audit");
   for (const label of entries) {
@@ -33,11 +34,15 @@ function verifyExportDeclarations(audit, surfaces) {
     assert.equal(checked, surfaces[label].retained, "Missing TypeScript export declarations: " + entry);
     assert.ok(Array.isArray(changed) && changed.length <= checked, "Invalid TypeScript export declaration changes: " + entry);
     const names = new Set();
-    for (const { name, previousSha256, candidateSha256 } of changed) {
+    for (const { name, previousSha256, candidateSha256, kind } of changed) {
       assert.ok(typeof name === "string" && name.length > 0 && !names.has(name), "Invalid TypeScript export name: " + entry);
       assert.match(previousSha256, /^[a-f0-9]{64}$/u, "Invalid released export declaration digest");
       assert.match(candidateSha256, /^[a-f0-9]{64}$/u, "Invalid candidate export declaration digest");
       assert.notEqual(previousSha256, candidateSha256, "Identical export declaration digests: " + name);
+      if (checkChangeKind) {
+        assert.ok(kind === "direct-declaration" || kind === "referenced-type",
+          "Invalid TypeScript export declaration change kind: " + name);
+      }
       names.add(name);
     }
   }
@@ -64,7 +69,7 @@ function verifyConsumer(results, label, includesScoreHash = false) {
   assert.deepEqual(observations(results.candidate), released, "Changed TypeScript consumer results: " + label);
 }
 
-export function verifyReleasedApiCompatibilityReport(bytes, receipt, sourceCommit, distribution) {
+export function verifyReleasedApiCompatibilityReport(bytes, receipt, sourceCommit, distribution, stability) {
   const compatibility = JSON.parse(bytes);
   assert.equal(compatibility.released, receipt.sdkVersion, "Published compatibility baseline version");
   assert.equal(compatibility.sourceCommit, receipt.sourceCommit, "Published compatibility baseline commit");
@@ -96,7 +101,12 @@ export function verifyReleasedApiCompatibilityReport(bytes, receipt, sourceCommi
     verifyConsumer(compatibility.groupedTypeScriptConsumer, "functional entry points", true);
   }
   if (major > 0 || minor > 13 || (minor === 13 && patch >= 1)) {
-    verifyExportDeclarations(compatibility.typeScriptExportDeclarations, surfaces);
+    const checkChangeKind = major > 0 || minor > 13 || (minor === 13 && patch >= 2);
+    if (checkChangeKind) {
+      assert.equal(compatibility.typeScriptExportDeclarationAlgorithm, "package-type-references-v1",
+        "Missing package type reference audit");
+    }
+    verifyExportDeclarations(compatibility.typeScriptExportDeclarations, surfaces, checkChangeKind);
     const methods = compatibility.pythonMethodCallSignatures ?? {};
     assert.ok(Number.isInteger(methods.checked) && methods.checked > 0,
       "Missing Python public method signature results");
@@ -113,5 +123,7 @@ export function verifyReleasedApiCompatibilityReport(bytes, receipt, sourceCommi
     releasedSourceCommit: compatibility.sourceCommit,
     byteLength: bytes.byteLength,
     sha256: createHash("sha256").update(bytes).digest("hex"),
+    ...(stability && { stabilityApiInventory: verifyStabilityApiInventory(
+      compatibility.stabilityApiInventory, stability, compatibility.typeScriptExportDeclarations) }),
   };
 }

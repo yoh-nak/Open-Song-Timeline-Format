@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2901–2988](PROGRESS-030.md) | — | SDK 0.13.2 published |
+| [2901–2996](PROGRESS-030.md) | — | SDK 0.14.0 release assessment |
 | [2801–2900](PROGRESS-029.md) | — | Verify preservation of saved AAX data outside the native operation scope |
 | [2701–2800](PROGRESS-028.md) | — | Reopen the OSTFP with only VST3 after removing CLAP |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
