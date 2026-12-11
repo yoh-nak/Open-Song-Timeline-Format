@@ -3,6 +3,8 @@
 *.txt text eol=lf
 *.json text eol=lf
 *.ostfl text eol=lf
+*.ostf text eol=lf
+*.musicxml text eol=lf
 *.py text eol=lf
 *.ts text eol=lf
 sdk/typescript/bin/*.mjs text eol=lf
@@ -13,13 +15,6 @@ sdk/typescript/bin/*.mjs text eol=lf
 *.ostfp binary
 *.wav binary
 examples/5.4/* -text
-examples/6.0/*.ostf text eol=lf
-examples/sdk/bass-clip.ostf text eol=lf
-examples/sdk/rhythm-clip.ostf text eol=lf
-examples/sdk/phrase-clips.ostf text eol=lf
-examples/sdk/workshop/**/*.ostf text eol=lf
-examples/sdk/musicxml-playback/repeat-target.ostf text eol=lf
-examples/sdk/musicxml-playback/repeat-order.musicxml text eol=lf
 
 # Editing Profile replay compares the Tool fixtures' bytes across checkouts.
 examples/sdk/tools-editing/tool*.mjs text eol=lf
