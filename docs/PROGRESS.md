@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.14.0を正式公開
+
+同じコミットのWindows・Ubuntu・macOSの配布検証を完了し、npm、Python wheel、ソースZIP、検証報告、SHA-256一覧を公開した。5点をGitHub Releasesから再取得し、公開前のバイト列と照合した。規格はOSTF 6.0.0。
+
+[公開照合記録](releases/receipts/SDK-0.14.0.json) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.14.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48730977824)
+
 ## SDK 0.14.0の公開判定
 
 低域・高域シェルフと配布互換性検査をSDK 0.14.0の対象にする。規格版はOSTF 6.0.0。公開前には候補コミット自身のWindows・Ubuntu・macOSの配布検証と成果物のハッシュ照合が必要。SDK 1.0の安定API宣言と独立DAWでの相互運用は次期の作業とする。

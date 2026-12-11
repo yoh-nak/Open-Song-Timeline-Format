@@ -1,13 +1,15 @@
 {
-  "sdkRelease0140Candidate": {
-    "status": "pending-clean-release-ci",
+  "sdkRelease0140": {
+    "status": "published-and-public-downloads-verified",
     "branch": "develop",
-    "baseCommit": "e811d2b6471f06876947b5aa29688cff65c403e9",
     "sdkVersion": "0.14.0",
     "specificationVersion": "6.0.0",
-    "compatibilityBaseline": "docs/releases/receipts/SDK-0.13.2.json",
-    "localVerification": "TypeScript build and 184 tests, Python 131 tests, and focused Windows native shelf, WAV and C ABI replay checks passed. Hosted candidate verification is pending.",
-    "next": "Run the distribution workflow against the exact candidate commit and verify the release assets before tagging."
+    "sourceCommit": "304da8dc0a393f7b26311f50a53e243b9f685592",
+    "tag": "sdk-v0.14.0",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48730977824",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.14.0",
+    "receipt": "docs/releases/receipts/SDK-0.14.0.json",
+    "next": "Wait for the owner before starting the next development milestone."
   },
   "portableDspHighShelf": {
     "status": "implemented-local-native-wav-mcp-and-ostfp-verified",

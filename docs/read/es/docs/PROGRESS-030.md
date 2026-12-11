@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2996
+[Todos los registros](PROGRESS.md) · 2901–2997
+
+<a id="sdk-0140を正式公開"></a>
+## SDK 0.14.0 publicado
+
+El mismo commit pasó las pruebas de distribución en Windows, Ubuntu y macOS. Se publicaron el paquete npm, la rueda de Python, el ZIP de fuentes, el informe de verificación y la lista SHA-256. Las cinco descargas coincidieron byte por byte con los archivos verificados antes de publicar. La especificación es OSTF 6.0.0.
+
+[Publicado el registro.](../../../releases/receipts/SDK-0.14.0.json) · [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.14.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48730977824)
 
 <a id="sdk-0140の公開判定"></a>
 ## Evaluación del SDK 0.14.0
