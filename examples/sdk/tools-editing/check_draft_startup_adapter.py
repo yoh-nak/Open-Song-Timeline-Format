@@ -239,13 +239,13 @@ def observe_choice_attempt(command, root, project, source, selection, approval, 
     return observed
 
 
-def check_explicit_choice(project, source, output, marker, result, *, sqlite=False, rejected=False):
+def check_explicit_choice(project, source, output, marker, result, *, sqlite=False, rejected=False, retained=False):
     selection = result.get("discoverySelection")
     expected = {"toolId": reference()["toolId"], "version": "1.2.0", "rootRank": 1, "candidateCount": 2}
     if selection != expected:
         raise ValueError(f"{project.name}: unexpected explicit Tool choice {selection!r}")
     scenario = "approval-required" if rejected else APPLY
-    return check_case(project, source, output, marker, result, scenario, "adapter", sqlite=sqlite) | {
+    return check_case(project, source, output, marker, result, scenario, "adapter", sqlite=sqlite, retained=retained) | {
         "discoverySelection": selection,
     }
 
@@ -276,8 +276,10 @@ def observe_restart(command, root, project, prior_case, host, conflict, *, sqlit
 
 
 def check_case(project, project_bytes, output, marker, result, scenario, host, *,
-               sqlite=False, competitor=None, prior_revision=None):
-    if output.resolve(strict=True) != output.absolute() or not output.is_dir():
+               sqlite=False, competitor=None, prior_revision=None, retained=False):
+    refused_before_launch = scenario in DIAGNOSTICS or scenario in DISCOVERY_REFUSALS
+    output_omitted = retained and refused_before_launch and not output.exists() and not output.is_symlink()
+    if output.resolve(strict=not output_omitted) != output.absolute() or (not output_omitted and not output.is_dir()):
         raise ValueError("expected a local case output directory")
     if scenario in SHUTDOWN_CASES:
         trace_digest = check_shutdown_trace(marker.with_name(SHUTDOWN_TRACE), scenario)
@@ -296,14 +298,14 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
                 raise ValueError(f"{project.name}: unexpected Tool discovery selection {selection!r}")
             observed["discoverySelection"] = selection
         return observed
-    if scenario not in DIAGNOSTICS and scenario not in DISCOVERY_REFUSALS:
+    if not refused_before_launch:
         return check_accepted_case(project, project_bytes, output, marker, result, scenario, host,
                                    sqlite=sqlite, competitor=competitor, prior_revision=prior_revision)
     diagnostic, count = DISCOVERY_REFUSALS.get(scenario, (scenario, None))
     if (result.get("status") != "connection-failed" or result.get("diagnostic") != diagnostic
             or result.get("undoDepth") != [0, 0, 0]):
         raise ValueError(f"{project.name} / {diagnostic}: unexpected host observation {result!r}")
-    if read_artifact(project) != project_bytes or marker.exists() or any(output.iterdir()):
+    if read_artifact(project) != project_bytes or marker.exists() or (not output_omitted and any(output.iterdir())):
         raise ValueError(f"{project.name} / {diagnostic}: startup changed the project, launched the Tool or wrote output")
     observed = {"diagnostic": result["diagnostic"], "status": result["status"], "undoDepth": result["undoDepth"],
                 "workingSha256": sha256(project_bytes), "toolLaunchMarker": False, "outputFiles": []}
@@ -477,7 +479,7 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
                 raise ValueError("retained unresolved Tool reference differs from the fixture")
             observed = check_case(directory / f"working.{extension}", original, directory / "output",
                                   directory / "tool-started", result, scenario, host,
-                                  sqlite=sqlite and side == "adapter", competitor=competitor)
+                                  sqlite=sqlite and side == "adapter", competitor=competitor, retained=True)
             if report.get("initializeTrace") is True and scenario not in DIAGNOSTICS and scenario not in DISCOVERY_REFUSALS:
                 observed["toolInitializeSha256"] = check_initialize_trace(directory / INITIALIZE_TRACE, scenario)
             if scenario == "discover-conflict" and report.get("explicitDiscoveryChoice") is True:
@@ -509,7 +511,7 @@ def verify_explicit_choice(directory, extension, source, *, sqlite=False, reject
         raise ValueError("retained Tool reference after explicit choice differs from the fixture")
     return check_explicit_choice(
         directory / f"working.{extension}", source, directory / "output", directory / "tool-started",
-        json.loads(read_artifact(directory / "observation.json")), sqlite=sqlite, rejected=rejected,
+        json.loads(read_artifact(directory / "observation.json")), sqlite=sqlite, rejected=rejected, retained=True,
     )
 
 

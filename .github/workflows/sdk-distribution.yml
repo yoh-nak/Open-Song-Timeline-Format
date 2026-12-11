@@ -2833,7 +2833,22 @@ jobs:
           archives=("$CARGO_TARGET_DIR/package/"*.crate)
           test "${#archives[@]}" = 1
           test -f "${archives[0]}"
-          tar -xzf - -C "$work/sdk" --strip-components=1 < "${archives[0]}"
+          python - "${archives[0]}" "$work/sdk" <<'PY'
+          import sys
+          import tarfile
+          from pathlib import Path, PurePosixPath
+
+          archive_path, destination = map(Path, sys.argv[1:])
+          with tarfile.open(archive_path, "r:gz") as archive:
+              members = []
+              for member in archive:
+                  parts = PurePosixPath(member.name).parts
+                  if not parts or parts[0] != archive_path.stem:
+                      raise ValueError("Unexpected Cargo package member")
+                  if len(parts) > 1:
+                      members.append(member.replace(name="/".join(parts[1:])))
+              archive.extractall(destination, members, filter="data")
+          PY
           cargo +1.85.1 test --offline --locked --all-targets --manifest-path "$work/sdk/Cargo.toml"
           cp "$work/sdk/examples/song_summary.rs" "$work/consumer/src/main.rs"
           cat > "$work/consumer/Cargo.toml" <<'TOML'
