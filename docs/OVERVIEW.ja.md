@@ -16,7 +16,7 @@
 
 ## 現在のSDKと仕様
 
-SDK 0.12.0には、公開済みのOSTF 6.0を基準とした現時点の実装とサンプルをまとめています。OSTF Toolsの編集・同期、オフライン音楽生成、Portable DSP、DAW拡張、トラックフリーズ草案の対応範囲をリリースノートで確認できます。 [リリースノート](read/ja/docs/releases/SDK-0.12.0.md)
+SDKは公開済みのOSTF 6.0.0規格に対応します。SDK 0.15.0では、TypeScriptとJavaScriptからMusicXMLの反復を単体Coreに取り込めます。Portable DSPの使用例では、WAV処理をプレビューし、書き出し時に入力と設定を照合できます。 [リリースノート](read/ja/docs/releases/SDK-0.15.0.md) · [MusicXMLの使用例](read/ja/examples/sdk/musicxml-playback/README.md#repeat-order-core-stage) · [Portable DSPの使用例](read/ja/sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="generation-and-plugin-control"></a>
 

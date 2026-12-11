@@ -16,7 +16,7 @@
 
 ## 当前 SDK 与规范
 
-SDK 0.12.0 汇总了基于已发布 OSTF 6.0 规范的实现和示例。发行说明涵盖 Tools 编辑与同步、离线音乐生成、Portable DSP、DAW 扩展和轨道冻结草案。 [发行说明](read/zh/docs/releases/SDK-0.12.0.md)
+SDK 使用已发布的 OSTF 6.0.0 规范。SDK 0.15.0 支持用 TypeScript 和 JavaScript 将 MusicXML 反复导入独立 Core。Portable DSP 示例演示如何预览 WAV 处理，并在导出时核对输入和设置。 [发行说明](read/zh/docs/releases/SDK-0.15.0.md) · [MusicXML 示例](read/zh/examples/sdk/musicxml-playback/README.md#repeat-order-core-stage) · [Portable DSP 示例](read/zh/sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="generation-and-plugin-control"></a>
 

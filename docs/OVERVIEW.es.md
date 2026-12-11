@@ -16,7 +16,7 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ## Estado del SDK y de la especificación
 
-El SDK 0.12.0 reúne la implementación y los ejemplos actuales sobre la especificación publicada de OSTF 6.0. Las notas describen la edición y sincronización de Tools, la generación local, Portable DSP, las extensiones de DAW y el borrador de congelación de pistas. [Notas de la versión](read/es/docs/releases/SDK-0.12.0.md)
+El SDK usa la especificación publicada OSTF 6.0.0. El SDK 0.15.0 permite importar repeticiones de MusicXML a Core independiente en TypeScript y JavaScript. Los ejemplos de Portable DSP muestran cómo previsualizar el procesamiento WAV y cotejar la entrada y la configuración al exportar. [Notas de la versión](read/es/docs/releases/SDK-0.15.0.md) · [Ejemplo de MusicXML](read/es/examples/sdk/musicxml-playback/README.md#repeat-order-core-stage) · [Ejemplo de Portable DSP](read/es/sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="generation-and-plugin-control"></a>
 

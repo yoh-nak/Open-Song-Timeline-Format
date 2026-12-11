@@ -16,7 +16,7 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ## Current SDK and specification work
 
-SDK 0.12.0 collects the current implementation and examples on the published OSTF 6.0 baseline. The release notes cover scoped Tool edits and synchronization, offline music generation, Portable DSP, DAW extensions and the track-freeze draft. [Release notes](read/en/docs/releases/SDK-0.12.0.md)
+The SDK uses the published OSTF 6.0.0 specification. SDK 0.15.0 adds standalone Core repeat import from MusicXML in TypeScript and JavaScript. The Portable DSP examples show how to preview WAV processing and check the input and settings when exporting. [Release notes](read/en/docs/releases/SDK-0.15.0.md) · [MusicXML example](read/en/examples/sdk/musicxml-playback/README.md#repeat-order-core-stage) · [Portable DSP example](read/en/sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="generation-and-plugin-control"></a>
 
