@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 3001–3012
+[Todos los registros](PROGRESS.md) · 3001–3013
+
+<a id="sdk-100を正式公開"></a>
+## SDK 1.0.0 publicado
+
+El mismo commit superó las pruebas de distribución y de nueve operaciones con las versiones mínimas de ejecución en Windows, Ubuntu y macOS. Se verificó la ABI C de Portable DSP y se cotejaron cinco descargas públicas con el paquete npm, la rueda de Python, el ZIP de fuentes, el informe de verificación y la lista SHA-256. La especificación OSTF se mantiene en 6.0.0.
+
+[Publicado el registro.](../../../releases/receipts/SDK-1.0.0.json) · [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.0.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48756368171)
 
 <a id="sdk-100の正式公開候補を作成"></a>
 ## Preparar la versión candidata del SDK 1.0.0

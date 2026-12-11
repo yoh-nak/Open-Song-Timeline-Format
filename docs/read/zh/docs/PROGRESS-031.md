@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 3001–3012
+[全部记录](PROGRESS.md) · 3001–3013
+
+<a id="sdk-100を正式公開"></a>
+## SDK 1.0.0 已发布
+
+同一提交在 Windows、Ubuntu 和 macOS 上通过分发和最低运行时九项操作验证。核验了 Portable DSP C ABI。重新下载的五个公开文件与 npm 包、Python wheel、源码 ZIP、验证报告及 SHA-256 清单一致。OSTF 规范仍为 6.0.0。
+
+[公开照记录](../../../releases/receipts/SDK-1.0.0.json) · [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.0.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48756368171)
 
 <a id="sdk-100の正式公開候補を作成"></a>
 ## 准备 SDK 1.0.0 发布候选版

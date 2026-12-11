@@ -1,4 +1,6 @@
 {
+  "SDK 1.0.0を正式公開": "SDK 1.0.0 publicado",
+  "同じコミットのWindows・Ubuntu・macOSで配布と最小ランタイムの9操作を検証した。Portable DSPのC ABIを照合し、公開したnpm、Python wheel、ソースZIP、検証報告、SHA-256一覧を再取得して一致を確認した。OSTF規格は6.0.0。": "El mismo commit superó las pruebas de distribución y de nueve operaciones con las versiones mínimas de ejecución en Windows, Ubuntu y macOS. Se verificó la ABI C de Portable DSP y se cotejaron cinco descargas públicas con el paquete npm, la rueda de Python, el ZIP de fuentes, el informe de verificación y la lista SHA-256. La especificación OSTF se mantiene en 6.0.0.",
   "Download SDK 1.0.0": "Descargar SDK 1.0.0",
   "SDK 1.0.0リリースノート": "Notas de la versión SDK 1.0.0",
   "正式版のSDK 1.0.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Instala el SDK 1.0.0 publicado en GitHub Releases. La especificación y el SDK tienen versiones independientes. La lista de capacidades de esta rama describe la compilación en desarrollo.",

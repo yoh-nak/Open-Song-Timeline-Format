@@ -1,17 +1,15 @@
 {
-  "sdkOneReleaseCandidate": {
-    "status": "release-candidate-windows-distribution-verified",
+  "sdkRelease100": {
+    "status": "published-and-public-downloads-verified",
     "branch": "develop",
     "sdkVersion": "1.0.0",
     "specificationVersion": "6.0.0",
-    "baseCommit": "16c3fc1f1e6c8f155ce06e16d09ed9dde7b94676",
-    "verification": "Windows isolated npm and wheel passed distribution tests and all nine runtime-floor operation checks at Node.js 22.0.0 and Python 3.11.0. SDK 0.15.0 API comparison found no changes to scoped existing signatures and two TypeScript additions. Qualification requires the committed candidate and successful three-platform results.",
-    "localEvidence": [
-      "artifacts/sdk-distribution-5L0zkt/verification.json",
-      "artifacts/sdk-one-candidate-local/compatibility.json",
-      "artifacts/sdk-one-candidate-local/runtime-floor/sdk-runtime-floor.json"
-    ],
-    "next": "Push the candidate commit to develop and verify its complete GitHub Actions distribution matrix. Publish only from that verified commit."
+    "sourceCommit": "0d7d58bb822507a17709f91014c26ff0ed403e3e",
+    "tag": "sdk-v1.0.0",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48756368171",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.0.0",
+    "receipt": "docs/releases/receipts/SDK-1.0.0.json",
+    "next": "Wait for the owner before beginning any new development."
   },
   "sdkOneOstfpRepeatIntroductions": {
     "status": "implemented-local-qualification-verified",

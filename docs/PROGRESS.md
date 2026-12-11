@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 1.0.0を正式公開
+
+同じコミットのWindows・Ubuntu・macOSで配布と最小ランタイムの9操作を検証した。Portable DSPのC ABIを照合し、公開したnpm、Python wheel、ソースZIP、検証報告、SHA-256一覧を再取得して一致を確認した。OSTF規格は6.0.0。
+
+[公開照合記録](releases/receipts/SDK-1.0.0.json) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.0.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48756368171)
+
 ## SDK 1.0.0の正式公開候補を作成
 
 Windowsの隔離環境でnpmとwheelの配布試験を通過した。公開済みSDK 0.15.0と比較し、安定化対象の既存APIに差分がなく、TypeScriptのOSTFP反復API 2件が追加されていることを確認した。正式公開には候補コミット自身の3環境の検証が必要。
