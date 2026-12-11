@@ -194,7 +194,7 @@ add_candidate_production_host_extension(source: bytes | bytearray, expected: Art
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6770) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1697)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6770) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1704)
 
 ## add_ostfp_score_subtitle
 
@@ -1000,7 +1000,7 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 
 **戻り値** `OstfpProductionHostExtension | None`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6508) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1635)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6508) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1642)
 
 ## inspect_ostfp_velocity_edit_scope
 
@@ -1022,7 +1022,7 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 **戻り値** `OstfpVelocityEditScope`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6486) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1428)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6486) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1435)
 
 ## inspect_supplied_ostfp_external_asset
 
@@ -3158,7 +3158,7 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6796) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1706)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6796) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1713)
 
 ## remove_ostfp_device_automation_point
 
@@ -3244,7 +3244,7 @@ replace_candidate_production_host_extension(source: bytes | bytearray, expected:
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6762) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1711)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6762) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1718)
 
 ## replace_candidate_score_title
 
@@ -3658,7 +3658,7 @@ transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6778) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1685)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6778) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1692)
 
 ## UnboundOstfpResource
 

@@ -780,7 +780,7 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 **返回值** `tuple[DraftVelocityChange, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_project_sync.py#L292)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_project_sync.py#L294)
 
 ## plan_draft_velocity_clip_edits
 

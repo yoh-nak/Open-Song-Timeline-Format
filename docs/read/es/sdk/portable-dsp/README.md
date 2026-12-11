@@ -62,7 +62,7 @@ La instalación de la ABI de C incluye un módulo pkg-config llamado `portable-d
 
 Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.
 
-Pase a `check_abi_replacement.py` un ejecutable C enlazado con una biblioteca ABI 1 anterior, esa biblioteca y su sustituta. Configure la búsqueda junto al ejecutable con `$ORIGIN` en Linux o `@loader_path` en macOS. La prueba exige que el ejecutable aislado falle sin la biblioteca compartida, compara la salida del mismo binario con ambas bibliotecas y registra sus hashes SHA-256. La CI de distribución compara el SDK 0.13.0 e instantáneas anteriores de desarrollo. Con la versión publicada, `--allow-identical-library` conserva las comprobaciones cuando las bibliotecas tienen los mismos bytes y registra `sameLibraryBytes: true`.
+Pase a `check_abi_replacement.py` un ejecutable C enlazado con una biblioteca ABI 1 anterior, esa biblioteca y su sustituta. Configure la búsqueda junto al ejecutable con `$ORIGIN` en Linux o `@loader_path` en macOS. La prueba exige que el ejecutable aislado falle sin la biblioteca compartida, compara la salida del mismo binario con ambas bibliotecas y registra sus hashes SHA-256. La CI de distribución compara el SDK publicado fijado en el flujo e instantáneas anteriores de desarrollo. Con la versión publicada, `--allow-identical-library` conserva las comprobaciones cuando las bibliotecas tienen los mismos bytes y registra `sameLibraryBytes: true`.
 
 En Windows, usa `--stage-replacement-as-imported` para comparar DLL de MSVC y MinGW con nombres distintos. La prueba copia la DLL sustituta con el nombre importado original solo en su directorio temporal y registra ambos nombres.
 
@@ -82,6 +82,8 @@ PORTABLE_DSP_C_OK vale 0. PORTABLE_DSP_C_INVALID_ARGUMENT vale 1 y deja el búfe
 La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la biblioteca para tu arquitectura de destino. Carga los puntos de entrada C de la biblioteca compartida con la convención de llamada C y el size_t nativo. El objetivo C++ sigue disponible en la compilación predeterminada.
 
 Un host puede procesar manejadores C distintos en hilos separados con búferes de escritura independientes. Termina el trabajo en cada manejador antes de reiniciarlo, cambiar su configuración o destruirlo. La prueba de retardo de la biblioteca instalada alterna bloques intercalados y planares en tres hilos y comprueba las muestras retardadas de cada flujo.
+
+En Windows con LLVM-MinGW, añade al PATH las DLL del entorno de ejecución del compilador cuando ejecutes las pruebas de compilación. La biblioteca C compartida instalada enlaza estáticamente el entorno C++ del compilador.
 
 Para comprobar las llamadas preparadas a través de la DLL de Windows instalada, compila la DLL y el ejemplo C en Debug con el CRT dinámico de depuración de MSVC. Instala la DLL, añade `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` al configurar el ejemplo y ejecuta `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. La prueba comprueba que observa la asignación y liberación del almacenamiento del retardo. Luego mide las llamadas al montón del CRT durante el retardo, la rampa de ganancia, el FIR planar, la compresión con cadena lateral automatizada y el procesamiento y vaciado del limitador con anticipación. La medición se realiza en el hilo de prueba. La duración de las llamadas de audio y el entorno de ejecución Release requieren mediciones separadas.
 

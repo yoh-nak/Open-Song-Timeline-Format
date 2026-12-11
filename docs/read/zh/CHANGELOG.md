@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.13.2
+
+SDK 0.13.2 新增 TypeScript 声明、Python 方法默认值及 OSTF Tools 事务日志的检查。参见 [发行说明](docs/releases/SDK-0.13.2.md).
+
 ## SDK 0.13.1
 
 SDK 0.13.1 加强了现有公开接口的分发和兼容性验证。请参阅 [发行说明](docs/releases/SDK-0.13.1.md).

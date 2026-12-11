@@ -2166,7 +2166,7 @@ project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
 
 **Returns** `DraftOstfpBaselineProjection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1677)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1684)
 
 ## project_core_to_lite
 

@@ -2,8 +2,41 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.13.1",
-  "pythonPackageVersion": "0.13.1",
+  "sdkVersion": "0.13.2",
+  "pythonPackageVersion": "0.13.2",
+  "sdkOneStabilityProposal": {
+    "status": "candidate-scope",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "runtimeFloors": { "node": "22.0.0", "python": "3.11.0" },
+    "localRuntimeWitness": { "platform": "Windows x64", "sdk": "0.13.1", "node": "22.0.0", "python": "3.11.9", "operations": 9 },
+    "operations": [
+      { "id": "project-byte-preservation", "group": "core", "scope": "Read supported Core 5.4.0 and 6.0.0 and OSTFP 1.4 and 2.0 with caller-supplied limits. Preserve original bytes. Package standalone Core with the supported Manifest edition.",
+        "typescript": ["openProject", "packageScore"], "python": ["open_project", "package_score"], "reportFields": ["installedCandidateSchemaAndSdkChecks", "candidateRoundTripFixture"] },
+      { "id": "bounded-lite-conversion", "group": "conversion", "scope": "Lite 1.0.0 conversion and Core or OSTFP projection in the documented input subset, with complete, partial or rejected outcomes where the report API applies.",
+        "typescript": ["convertLiteToCore", "convertCoreToLiteResult", "convertOstfpToLiteResult"], "python": ["convert_lite_to_core", "convert_core_to_lite_result", "convert_ostfp_to_lite_result"], "reportFields": ["installedStrictLiteReports", "installedLiteOutcomeLogs"] },
+      { "id": "core-resource-migration", "group": "conversion", "scope": "Standalone Core 5.4.0 to 6.0.0 with all resource bytes supplied by the caller. Preserve saved URIs.",
+        "typescript": ["migrateCoreWithSuppliedResources"], "python": ["migrate_core_with_supplied_resources"], "reportFields": ["standaloneResources"] },
+      { "id": "musicxml-opening-tempo", "group": "conversion", "scope": "Preview or stage the opening tempo of uncompressed MusicXML 4.0 against existing standalone Core 6.0.0.",
+        "typescript": ["previewMusicXmlInitialTempo", "stageMusicXmlInitialTempo"], "python": ["preview_musicxml_initial_tempo", "stage_musicxml_initial_tempo"], "reportFields": ["installedMusicXmlTempoCases"] },
+      { "id": "musicxml-repeat", "group": "conversion", "scope": "Preview or stage the supported finite repeat subset with an explicit measure map in standalone Core 6.0.0 or OSTFP 2.0.",
+        "typescript": [], "python": ["preview_musicxml_repeat", "stage_musicxml_repeat", "preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"], "reportFields": ["installedMusicXmlRepeatCases"] },
+      { "id": "ostfp-diagnostics", "group": "validation", "scope": "Check the supported OSTFP document structures and references with resource limits, retaining the documented diagnostic codes and locations.",
+        "typescript": ["validateOstfp", "validateEditionOstfp"], "python": ["validate_ostfp", "validate_edition_ostfp"], "reportFields": ["installedCliLog", "candidateConformanceLog"] },
+      { "id": "serial-dsp-hard-clip", "group": "rendering", "scope": "Render the bounded standalone serial graph with hard clipping and explicit PCM input.",
+        "typescript": ["renderPortableDspSerial"], "python": ["render_portable_dsp_serial"], "reportFields": ["installedHardClip"] },
+      { "id": "wave-pcm-comparison", "group": "audio-analysis", "scope": "Recompute comparison observations for supported PCM16 and PCM24 RIFF/WAVE recordings with explicit thresholds.",
+        "typescript": ["recomputeImplementationObservationPcm"], "python": ["recompute_implementation_observation_pcm"], "reportFields": ["pcmDepthExamples", "packagedPcmDepthExamples"] },
+      { "id": "offline-phrase", "group": "generation", "scope": "Generate a built-in offline phrase candidate and materialize the tested lead, bass and drum outputs with explicit caller adoption.",
+        "typescript": ["generatePhrase", "materializePhraseCandidate"], "python": ["generate_phrase", "materialize_phrase_candidate"], "workflowCheck": "PASS installed Generation imports create and materialize the same three-part phrase" }
+    ],
+    "portableDspWindowsWitness": { "sdk": "0.13.1", "abi": 1, "platform": "Windows x64", "compilers": ["MSVC 19.44.35230.0", "LLVM-MinGW 23.1.6"], "declaredExports": 64, "capabilityIds": 35 },
+    "otherAreas": {
+      "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
+      "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
+      "nativeFormatReaders": "C++ and Rust readers remain previews.",
+      "toolsAndPlugins": "OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+    }
+  },
   "musicXmlConversion": {
     "status": "develop",
     "firstReleasedSdkVersion": "0.13.0",

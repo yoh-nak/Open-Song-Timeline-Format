@@ -6,6 +6,43 @@ const crossLanguageHandoffs = [
   "releasedWheelToCandidateNpm", "candidateNpmToReleasedWheel",
 ];
 
+const functionalGroups = [
+  "audio-analysis", "conversion", "core", "generation", "plugin", "rendering", "tools", "validation",
+];
+
+function verifyDeclarationInventory(inventory) {
+  const { releasedFiles, unchangedFiles, changed, removed, added } = inventory ?? {};
+  const declarationPath = path => typeof path === "string" && /\.d\.(?:ts|mts|cts)$/u.test(path);
+  for (const list of [changed, removed, added]) {
+    assert.ok(Array.isArray(list) && list.every(declarationPath), "Invalid TypeScript declaration inventory");
+  }
+  const paths = [...changed, ...removed, ...added];
+  assert.equal(new Set(paths).size, paths.length, "Repeated TypeScript declaration path");
+  assert.ok(Number.isInteger(unchangedFiles) && unchangedFiles >= 0, "Invalid unchanged declaration count");
+  assert.ok(Number.isInteger(releasedFiles) && releasedFiles > 0, "Missing released TypeScript declaration inventory");
+  assert.equal(unchangedFiles + changed.length + removed.length, releasedFiles,
+    "TypeScript declaration inventory does not cover all released files");
+}
+
+function verifyExportDeclarations(audit, surfaces) {
+  const entries = Object.keys(surfaces).filter(label => label.startsWith("TypeScript "));
+  assert.equal(Object.keys(audit ?? {}).length, entries.length, "Incomplete TypeScript export declaration audit");
+  for (const label of entries) {
+    const entry = label.slice("TypeScript ".length);
+    const { checked, changed } = audit?.[entry] ?? {};
+    assert.equal(checked, surfaces[label].retained, "Missing TypeScript export declarations: " + entry);
+    assert.ok(Array.isArray(changed) && changed.length <= checked, "Invalid TypeScript export declaration changes: " + entry);
+    const names = new Set();
+    for (const { name, previousSha256, candidateSha256 } of changed) {
+      assert.ok(typeof name === "string" && name.length > 0 && !names.has(name), "Invalid TypeScript export name: " + entry);
+      assert.match(previousSha256, /^[a-f0-9]{64}$/u, "Invalid released export declaration digest");
+      assert.match(candidateSha256, /^[a-f0-9]{64}$/u, "Invalid candidate export declaration digest");
+      assert.notEqual(previousSha256, candidateSha256, "Identical export declaration digests: " + name);
+      names.add(name);
+    }
+  }
+}
+
 function verifyCheckpoints(results, directions) {
   for (const direction of directions) {
     assert.deepEqual(results?.[direction], {
@@ -45,8 +82,28 @@ export function verifyReleasedApiCompatibilityReport(bytes, receipt, sourceCommi
   }
   assert.ok(compatibility.pythonCallSignatures?.checked > 0, "Missing Python call signature results");
   verifyConsumer(compatibility.typeScriptConsumer, "root");
-  if (receipt.sdkVersion === "0.13.0" || surfaces["TypeScript ./conversion"]) {
+  const [major, minor, patch] = receipt.sdkVersion.split(".").map(Number);
+  if (major > 0 || minor >= 13) {
+    verifyDeclarationInventory(compatibility.typeScriptDeclarations);
+    for (const group of functionalGroups) {
+      const pythonGroup = group.replaceAll("-", "_");
+      for (const label of ["JavaScript ./" + group, "TypeScript ./" + group, "Python ostf_sdk." + pythonGroup]) {
+        assert.ok(surfaces[label], "Missing released SDK API surface: " + label);
+      }
+      assert.ok(compatibility.pythonGroupCallSignatures?.[pythonGroup]?.checked > 0,
+        "Missing Python group call signature results: " + pythonGroup);
+    }
     verifyConsumer(compatibility.groupedTypeScriptConsumer, "functional entry points", true);
+  }
+  if (major > 0 || minor > 13 || (minor === 13 && patch >= 1)) {
+    verifyExportDeclarations(compatibility.typeScriptExportDeclarations, surfaces);
+    const methods = compatibility.pythonMethodCallSignatures ?? {};
+    assert.ok(Number.isInteger(methods.checked) && methods.checked > 0,
+      "Missing Python public method signature results");
+    for (const field of ["uninspectable", "unverifiedDefaults"]) {
+      assert.ok(Array.isArray(methods[field]) && methods[field].every(name => typeof name === "string"),
+        "Missing Python public method diagnostics: " + field);
+    }
   }
   verifyCheckpoints(compatibility.checkpointHandoff,
     ["releasedToCandidate", "candidateToReleased", ...crossLanguageHandoffs]);

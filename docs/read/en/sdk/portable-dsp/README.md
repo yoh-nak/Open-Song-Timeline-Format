@@ -59,7 +59,7 @@ The C ABI installation also includes a `portable-dsp-c` pkg-config module. Point
 
 Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
 
-Pass a C executable linked against an earlier ABI 1 library, that library and the replacement to `check_abi_replacement.py`. Build the historical client with a lookup path next to the executable (`$ORIGIN` on Linux or `@loader_path` on macOS). The check requires the isolated executable to fail without the shared library, then compares output from the same binary with each library and records their SHA-256 hashes. The distribution workflow replays SDK 0.13.0 and earlier development snapshots. For the released baseline, `--allow-identical-library` preserves these checks when both libraries have identical bytes and records `sameLibraryBytes: true`.
+Pass a C executable linked against an earlier ABI 1 library, that library and the replacement to `check_abi_replacement.py`. Build the historical client with a lookup path next to the executable (`$ORIGIN` on Linux or `@loader_path` on macOS). The check requires the isolated executable to fail without the shared library, then compares output from the same binary with each library and records their SHA-256 hashes. The distribution workflow replays the published SDK pinned in the workflow and earlier development snapshots. For the released baseline, `--allow-identical-library` preserves these checks when both libraries have identical bytes and records `sameLibraryBytes: true`.
 
 On Windows, pass `--stage-replacement-as-imported` when comparing MSVC and MinGW DLLs with different file names. The check copies the replacement under the original imported name only in its temporary test directory and records both names.
 
@@ -79,6 +79,8 @@ PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the inpu
 The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
 
 A host can process separate C handles on separate threads with independent writable buffers. Finish work on a handle before resetting it, changing settings, or destroying it. The installed delay test runs three streams on separate threads, alternates interleaved and planar blocks, and checks each stream's delayed samples.
+
+On Windows with LLVM-MinGW, make the toolchain runtime DLLs available on PATH when running the producer tests. The installed shared C library links its toolchain C++ runtime statically.
 
 To check prepared calls across the installed Windows DLL, build and install the DLL in Debug with MSVC's dynamic debug CRT. Build the C example in Debug as well. Add `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` when configuring the example, then run `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. The probe first observes the DLL allocating and releasing delay storage. It checks CRT allocation and release during a delay block, a gain ramp, planar FIR, an automated sidechain compressor, and lookahead limiter processing and drain. This measures heap calls on the test thread. Audio callback duration and the release runtime require separate measurement.
 

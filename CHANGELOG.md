@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 0.13.2
+
+SDK 0.13.2 adds checks for TypeScript declarations, Python method defaults, and OSTF Tools transaction journals. See the [release notes](docs/releases/SDK-0.13.2.md).
+
 ## SDK 0.13.1
 
 SDK 0.13.1 strengthens distribution and compatibility verification for the existing public interfaces. See the [release notes](docs/releases/SDK-0.13.1.md).

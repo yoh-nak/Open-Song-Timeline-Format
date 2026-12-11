@@ -1353,6 +1353,13 @@ class ToolNegotiationTest(unittest.TestCase):
                         live = after.inspect_live_audio_comp("group", unit_draw=0.25)
                         self.assertEqual(live.source, "weighted")
                         self.assertEqual(live, before.inspect_live_audio_comp("group", unit_draw=0.25))
+                        omitted_draw = after.inspect_live_audio_comp("group")
+                        self.assertEqual((omitted_draw.source, omitted_draw.fallback_reason),
+                                         ("fallback", "missing-unit-draw"))
+                        self.assertEqual(omitted_draw, before.inspect_live_audio_comp("group"))
+                        with self.assertRaises(SdkError) as explicit_none:
+                            after.inspect_live_audio_comp("group", unit_draw=None)
+                        self.assertEqual(explicit_none.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
                         self.assertEqual(after.read_member("production.json").copy_bytes(),
                             before.read_member("production.json").copy_bytes().replace(
                                 document["score"]["sha256"].encode(), after.score.original.identify().sha256.encode(), 1))

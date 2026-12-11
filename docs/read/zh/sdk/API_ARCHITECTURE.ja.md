@@ -28,6 +28,12 @@ SDK 1.0 设计提案。第一步将各功能组链接到现有公开声明和示
 
 TypeScript 的 SDK 0.13.0 提供根入口、功能子路径和 SQLite 子路径。Python 提供 `ostf_sdk.__all__` 和按功能划分的模块。能力声明列出支持的操作及限制。Rust 和 C++ 格式 SDK 处于预览阶段，可通过公开函数和头文件执行已支持的读取和检查。Portable DSP 的 C ABI 提供 DSP 操作，并有独立的 ABI 版本。SDK、OSTF 规范和 ABI 分别管理版本。 [公开API指数](PUBLIC_API_INDEX.md) · [应对范围](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [公开照记录](../../../releases/receipts/SDK-0.13.0.json)
 
+SDK 范围表按操作记录稳定性提案，以公开版本验证过的组合为基础，并将 Node.js 22 和 Python 3.11 作为拟议的最低运行环境。公开版本的完整三平台矩阵使用 Node.js 22.13.1 和 Python 3.13.9。1.0 候选需重新核对相关操作和运行环境。 [SDK 接收范围](../../../../sdk/SCOPE.json) · [公开照记录](../../../releases/receipts/SDK-0.13.1.json)
+
+在 Windows 上用 Node.js 22.0.0 和 Python 3.11.9 复测了已发布 SDK 0.13.1 的候选操作。Python 3.11.0 及 macOS、Linux 的最低运行环境仍需分别验证。
+
+C++、Rust 格式读取器以及 OSTF Tools 和插件集成仍处于预览阶段。Portable DSP 的 C ABI 按操作系统、库构建和 ABI 版本独立于 OSTF 文档 SDK 验证。
+
 <a id="sdk-1-0-evidence"></a>
 
 <a id="安定化候補の検証記録"></a>
@@ -60,9 +66,15 @@ SDK 0.13.0 包含限定范围的 MusicXML 开头速度导入、Python 反复导�
 
 Python 检查会比较位置参数顺序、关键字名称、参数种类和可选性。数值、字符串、布尔值、字节串、None 以及包含这些值的元组均比较默认值和类型。JSON 报告记录核对数量和无法自动比较的参数。各操作的测试覆盖类型注解与行为。
 
+对于 Python 公开类，兼容性比较涵盖 SDK 实现的公开方法，检查实例方法、类方法与静态方法的绑定以及调用者传入的参数。属性和运算符遵循各自的契约。
+
+实时音频 Comp 的参数默认值必须与各版本 SDK 中的省略标记为同一对象。加权选择测试确认省略抽样值时回退到已保存的 Comp，并拒绝显式传入的 None。
+
 使用正式版和候选版的 npm 根入口，对同一份 TypeScript 调用代码进行严格类型检查。代码打开独立 Core 文件和 OSTFP 项目，并将独立 Core 文件封装为 OSTFP。运行检查确认三条路径返回同一个音符，且封装后的歌曲文件保留原始字节。
 
 除 TypeScript 公开名称和使用示例外，检查还会将 npm 包中的类型声明文件与已发布版本进行比较。统一换行符后，将修改、删除和新增文件的路径写入兼容性报告，供兼容性审查使用。
+
+检查 TypeScript 改动时，同时查看声明文件清单以及各入口的改动名称和前后 SHA-256。通过文件差异和使用方类型检查核对声明所引用类型的间接改动。
 
 对于包含 SDK 0.13.0 所新增分组入口的发布版，同一份 TypeScript 使用示例分别从两个安装中导入 Core、Conversion、Tools 和 Validation。它通过 Project Sync 接收应用了 MusicXML 开头速度的 Score，将其打包为 OSTFP 并验证内容。
 
@@ -80,7 +92,9 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 安装 SDK 0.13.0 的 npm 包及其依赖，并将已安装的发布版包路径作为最后一个参数传入。检查器会将已安装的 SDK 文件与发布归档核对。它检查 JavaScript 和 TypeScript 的分组入口，也比较已发布 wheel 中各 Python 模块的公开名称和调用签名。
 
-Ubuntu 分发作业按照发布记录核对 SDK 0.13.0 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
+Ubuntu 分发作业按照发布记录核对 SDK 0.13.1 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
+
+分发 CI 以 SDK 0.13.1 的发布记录为兼容性基准。比较基准为 SDK 0.13 或更高时，报告必须涵盖全部八个功能入口的公开名称、各组 Python 调用签名，以及已分发 TypeScript 声明文件的数量和改动路径。
 
 指定候选版分发目录后，检查器将已安装文件与 npm 和 wheel 的内容核对，并记录候选提交和两个 SHA-256。分发汇总会拒绝与候选版验证记录不一致的兼容性报告。
 

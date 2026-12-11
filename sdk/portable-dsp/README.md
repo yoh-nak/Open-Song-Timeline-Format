@@ -60,7 +60,7 @@ Pass a C executable linked against an earlier ABI 1 library, that library and th
 
 On Windows, pass `--stage-replacement-as-imported` when comparing MSVC and MinGW DLLs with different file names. The check copies the replacement under the original imported name only in its temporary test directory and records both names.
 
-The distribution workflow replays the C example from SDK 0.13.0 and the snapshots before GainSmoother and sample-accurate sidechain curves. For the release baseline, `--allow-identical-library` keeps the isolated loader and output checks when both libraries have identical bytes. The report records that case as `sameLibraryBytes: true`.
+The distribution workflow replays the C example from the published SDK pinned in the workflow and the snapshots before GainSmoother and sample-accurate sidechain curves. For the release baseline, `--allow-identical-library` keeps the isolated loader and output checks when both libraries have identical bytes. The report records that case as `sameLibraryBytes: true`.
 
 On Apple platforms, CMake derives the shared library exports from the public declarations in `c_api.h` at configuration time.
 
@@ -78,6 +78,8 @@ PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the inpu
 The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
 
 A host can process separate C handles on separate threads with independent writable buffers. Finish work on a handle before resetting it, changing settings, or destroying it. The installed delay test runs three streams on separate threads, alternates interleaved and planar blocks, and checks each stream's delayed samples.
+
+On Windows with LLVM-MinGW, make the toolchain runtime DLLs available on PATH when running the producer tests. The installed shared C library links its toolchain C++ runtime statically.
 
 To check prepared calls across the installed Windows DLL, build and install the DLL in Debug with MSVC's dynamic debug CRT. Build the C example in Debug as well. Add `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` when configuring the example, then run `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. The probe first observes the DLL allocating and releasing delay storage. It checks CRT allocation and release during a delay block, a gain ramp, planar FIR, an automated sidechain compressor, and lookahead limiter processing and drain. This measures heap calls on the test thread. Audio callback duration and the release runtime require separate measurement.
 

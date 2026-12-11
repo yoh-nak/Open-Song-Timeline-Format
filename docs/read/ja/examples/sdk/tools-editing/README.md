@@ -1539,6 +1539,25 @@ DAWの実行ファイルとトランザクションログの識別情報を同�
 
 実行時のアダプターは、終了前に内容のある取引ログを作成または更新します。既存のエクスポートを取り込む場合は、保存済みの空でないログとエクスポートを照合できるよう、その識別情報を記録します。ログにあるDAW内の操作を、トレースと保存済みプロジェクトに照らして確認してください。
 
+採取・取り込み・再照合時に構造化DAWログの内容を検証するには、--host-evidenceに--require-host-transactionsを追加します。形式名はOSTF-Tools-Project-Sync-Host-Transactions、版は1です。JSONにはformat、version、hostBuild、eventsを含めます。hostBuildには--host-buildと同じビルド名を指定します。ログは65,536バイト以内とし、Project Syncトレース版5を使います。
+
+8つのイベントを表の順に記録します。各イベントにはstageとDAW側の整数のprojectRevisionを含めます。edit、stale、denied、retiredにはproposalIdとoutcomeを追加します。editの後の各イベントでは、exportにファイル名、storageRevisionに保存リビジョン、sha256に書き出しファイルのハッシュを記録します。
+
+| Stage | チェックポイントの書き出し |
+| --- | --- |
+| `edit` | — |
+| `save` | `saved.ostfp` |
+| `undo` | `undone.ostfp` |
+| `stale` | `stale.ostfp` |
+| `denied` | `denied.ostfp` |
+| `redo` | `redone.ostfp` |
+| `reopen` | `reopened.ostfp` |
+| `retired` | `retired.ostfp` |
+
+DAW自身の編集と保存の経路からイベントを採取します。検査ではホストログをアダプターのトレースと書き出しファイルに照合します。hostTransactionAuditをオフラインで再照合できるよう、元のログと実行ファイルをレポートと一緒に保管します。
+
+取引ログ照合を有効にしたライブ採取では、ケースにpathとhostBuildを含むhostTransactionsが渡されます。アダプターは終了前にそのパスにログを書き出します。参照アダプターは編集プロセスで編集と保存の結果を、新しいプロセスで再読込と旧購読の拒否を記録します。ログは新規作成するため、未使用のパスを指定してください。
+
 同じ証跡検証をSDKの参照ホストで試すには `project-sync-evidence-host.mjs` を使います。実VST3が編集提案を生成し、2つのSDKクライアントが許可されたビューを取得します。保存と再読込にはSQLiteのOSTFPを使います。上のビルド手順で作ったネイティブローダーと編集プロファイルの試験用VST3を指定します。
 
 アダプターは一つのNode.jsプロセスで編集と保存を行います。そのプロセスの終了後、別のプロセスがSQLiteの保存内容を読み、ノートと音程のビューを新しく購読して、再読込したOSTFPを書き出します。参照アダプターは保存時と再読込後のOSTFPがバイト単位で一致することも確認します。
@@ -1551,6 +1570,12 @@ $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
+構造化ログを採取する場合は、参照ホストの実行コマンドに以下のオプションを追加します。
+
+```powershell
+--host-evidence $NodeHost artifacts/reference-project-sync-transactions.json --require-host-transactions --require-native-wire
 ```
 
 用途 `--adapter-script` をインタープリターでアダプターを起動する場合に使います。報告では実行ファイルとスクリプトを別々に記録します。オフライン検証時に指定する `--verify-adapter-executable`, `--adapter-script` そして、 `--verify-native LOADER MODULE` は、ローカルファイルを実行せずに記録済みのハッシュと照合します。実行時の試験では、報告の公開前に同じファイルを再確認します。保存済みの報告は、これらのオプションを省略しても検証できます。

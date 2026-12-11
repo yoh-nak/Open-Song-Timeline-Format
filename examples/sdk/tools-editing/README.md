@@ -1472,6 +1472,25 @@ To retain the identity of the DAW executable and its transaction log in the same
 
 The live adapter must create or update a nonempty transaction log before it exits. Import accepts a retained nonempty log and records its identity with the exports. Review the logged DAW operations against the trace and saved project.
 
+Add --require-host-transactions together with --host-evidence to check the contents of a structured DAW log during capture, import or replay. The format is version 1 of OSTF-Tools-Project-Sync-Host-Transactions. Its JSON object has format, version, hostBuild and events fields. Use the same build name as --host-build. The log is limited to 65,536 bytes and uses a Project Sync trace version 5.
+
+Record the eight events in table order. Each event includes stage and the DAW's integer projectRevision. Include proposalId and outcome for edit, stale, denied and retired. For every event after edit, include the file name in export, the storage revision token in storageRevision, and the export digest in sha256.
+
+| Stage | Checkpoint export |
+| --- | --- |
+| `edit` | — |
+| `save` | `saved.ostfp` |
+| `undo` | `undone.ostfp` |
+| `stale` | `stale.ostfp` |
+| `denied` | `denied.ostfp` |
+| `redo` | `redone.ostfp` |
+| `reopen` | `reopened.ostfp` |
+| `retired` | `retired.ostfp` |
+
+Collect the events through the DAW's own editing and storage paths. The audit compares the host log with the adapter trace and the validated exports. Keep the original log and executable with the report for offline verification of hostTransactionAudit.
+
+For a live capture with transaction auditing enabled, the case includes hostTransactions with path and hostBuild. Write the structured log to that path before the adapter exits. The reference adapter records the edit and saved checkpoints in the editing process, then records the reopened checkpoint and retired-subscription refusal in a fresh process. Give the reference adapter a new log path because it creates the journal exclusively.
+
 To test the same evidence path with the SDK reference host, use `project-sync-evidence-host.mjs`. The native VST3 generates the edit proposal. Two SDK clients read the host's authorized views, and SQLite supplies the saved and reopened OSTFP. Use the native loader and Editing Profile fixture from the build instructions above.
 
 The adapter runs edit and save in one Node.js process. After that process exits, a fresh process reads the SQLite checkpoint, creates new subscriptions for the note and pitch views, and exports the reopened OSTFP. The reference adapter checks that the saved and reopened OSTFP files match byte for byte.
@@ -1484,6 +1503,12 @@ $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
+For the reference run with the structured journal, add the following options to the command.
+
+```powershell
+--host-evidence $NodeHost artifacts/reference-project-sync-transactions.json --require-host-transactions --require-native-wire
 ```
 
 Use `--adapter-script` when an interpreter runs the adapter. The report records the script separately from the executable. On offline replay, `--verify-adapter-executable`, `--adapter-script` and `--verify-native LOADER MODULE` compare local files with their recorded hashes without executing them. The live run checks the same files again before publishing the report. Archived reports still replay with these options omitted.

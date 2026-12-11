@@ -28,6 +28,12 @@ The distribution check imports Core, Conversion, Rendering, Audio Analysis, Plug
 
 SDK 0.13.0 for TypeScript has a root entry point, functional subpaths and a SQLite subpath. Python has `ostf_sdk.__all__` and grouped modules. Capability declarations report supported operations and limits. The Rust and C++ format SDKs are previews whose public functions and headers expose supported reading and inspection. The Portable DSP C ABI exposes DSP operations and has its own ABI version. SDK, OSTF specification and ABI versions are managed separately. [Public API Index](PUBLIC_API_INDEX.md) · [The range of response.](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [Public recording.](../../../releases/receipts/SDK-0.13.0.json)
 
+The SDK scope records the stability proposal by operation. It uses combinations checked in the published SDK and treats Node.js 22 and Python 3.11 as proposed runtime floors. The complete published matrix ran on Node.js 22.13.1 and Python 3.13.9. The 1.0 candidate needs its own checks for the proposed operations and runtimes. [The SDK range.](../../../../sdk/SCOPE.json) · [Public recording.](../../../releases/receipts/SDK-0.13.1.json)
+
+The proposed operations in published SDK 0.13.1 were replayed on Windows with Node.js 22.0.0 and Python 3.11.9. Python 3.11.0 and the macOS and Linux runtime floors still need their own checks.
+
+The C++ and Rust format readers and the OSTF Tools and plug-in integrations remain previews. Portable DSP C ABI verification is tracked by operating system, library build and ABI revision, independently of the SDK for OSTF documents.
+
 <a id="sdk-1-0-evidence"></a>
 
 <a id="安定化候補の検証記録"></a>
@@ -60,9 +66,15 @@ Check the local published npm archive and wheel against the release receipt’s 
 
 The Python check compares positional order, keyword names, parameter kinds and optionality. It compares the values and types of numeric, string, Boolean, bytes and None defaults, including tuples containing those values. The JSON report records the counts and parameters that could not be compared automatically. Operation-specific tests cover type annotations and behavior.
 
+For exported Python classes, the comparison includes public methods implemented by the SDK. It checks instance, class and static method binding and the arguments supplied by callers. Properties and operators have separate contracts.
+
+For live audio Comp, both versions are checked for the SDK omission marker used as the default. The weighted-selection test executes both the fallback to the saved Comp when the draw is omitted and the rejection of an explicit None.
+
 The same TypeScript consumer is checked in strict mode against the root npm entry point of the release and the candidate. It opens a standalone Core score and an OSTFP project, and packages the standalone score as OSTFP. The runtime check verifies that all three paths return the same note and that the packaged score retains the original bytes.
 
 In addition to TypeScript public exports and consumer examples, the check compares declaration files shipped in the npm package with the published version. It normalizes line endings and records paths to changed, removed and added files in the compatibility report. Differences are inputs to compatibility review.
+
+For TypeScript changes, review both the declaration file inventory and the changed names with their before and after SHA-256 values for each entry point. Check indirect changes in types referenced by those declarations using file diffs and consumer type checks.
 
 For SDK releases with the grouped entry points introduced in 0.13.0, the same TypeScript consumer imports Core, Conversion, Tools and Validation in both installations. It receives a Score with the MusicXML opening tempo through Project Sync, packages it as OSTFP and validates the contents.
 
@@ -80,7 +92,9 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Install the SDK 0.13.0 npm package with its dependencies and pass the path to the installed release package as the last argument. The check compares those installed SDK files with the published archive. It compares public names and call signatures for the released wheel's Python modules and checks JavaScript and TypeScript's grouped entry points.
 
-The Ubuntu distribution job checks the published SDK 0.13.0 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
+The Ubuntu distribution job checks the published SDK 0.13.1 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
+
+The distribution workflow takes the SDK 0.13.1 publication receipt as its compatibility baseline. For baselines from SDK 0.13 onward, the report must cover all eight functional entry points, the Python call signatures per group, and the totals and changed paths for packaged TypeScript declarations.
 
 With the candidate distribution directory supplied, the checker compares the installed files with the npm archive and wheel and records the candidate commit and both SHA-256 hashes. The distribution summary rejects compatibility reports that refer to different candidate evidence.
 

@@ -1,6 +1,6 @@
 {
   "name": "ostf-sdk-development",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "private": true,
   "description": "Open Song Timeline Format SDK for scoped reading, editing, validation and exchange.",
   "type": "module",

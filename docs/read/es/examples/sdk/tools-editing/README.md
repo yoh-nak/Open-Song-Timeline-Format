@@ -1539,6 +1539,25 @@ Para identificar el ejecutable del DAW y su registro de transacciones en el mism
 
 El adaptador en ejecución debe crear o actualizar un registro de transacciones no vacío antes de salir. La importación admite un registro no vacío conservado y guarda su identidad con las exportaciones. Compare las operaciones de la DAW registradas con la traza y el proyecto guardado.
 
+Añade --require-host-transactions con --host-evidence para verificar el contenido del registro estructurado del DAW al capturar, importar o reproducir. El formato es la versión 1 de OSTF-Tools-Project-Sync-Host-Transactions. El JSON contiene format, version, hostBuild y events. Usa el mismo nombre de compilación que en --host-build. El límite del registro es 65.536 bytes y requiere la traza Project Sync versión 5.
+
+Registra los ocho eventos en el orden de la tabla. Cada evento contiene stage y el entero projectRevision del DAW. Añade proposalId y outcome a edit, stale, denied y retired. Para los eventos posteriores a edit, indica el nombre de archivo en export, la revisión de almacenamiento en storageRevision y el hash de la exportación en sha256.
+
+| Stage | Exportación del punto de control |
+| --- | --- |
+| `edit` | — |
+| `save` | `saved.ostfp` |
+| `undo` | `undone.ostfp` |
+| `stale` | `stale.ostfp` |
+| `denied` | `denied.ostfp` |
+| `redo` | `redone.ostfp` |
+| `reopen` | `reopened.ostfp` |
+| `retired` | `retired.ostfp` |
+
+Recoge los eventos a través de las rutas de edición y almacenamiento del propio DAW. La auditoría coteja el registro con la traza del adaptador y las exportaciones verificadas. Conserva el registro y el ejecutable originales con el informe para comprobar hostTransactionAudit sin conexión.
+
+En la captura en vivo con auditoría, el caso incluye hostTransactions con path y hostBuild. El adaptador debe escribir el registro en esa ruta antes de terminar. El adaptador de referencia registra la edición y los puntos de control guardados en el proceso de edición, y en otro proceso registra la reapertura y el rechazo de la suscripción retirada. Usa una ruta nueva para el registro, que se crea de forma exclusiva.
+
 Para probar la misma verificación con el host de referencia del SDK, usa `project-sync-evidence-host.mjs`. El VST3 nativo genera la propuesta de edición. Dos clientes del SDK leen las vistas autorizadas y SQLite proporciona el OSTFP guardado y reabierto. Usa el cargador nativo y el VST3 de prueba del perfil de edición compilados con las instrucciones anteriores.
 
 El adaptador edita y guarda en un proceso de Node.js. Cuando ese proceso termina, otro lee el punto de guardado de SQLite, crea suscripciones nuevas para las vistas de notas y alturas y exporta el OSTFP reabierto. El adaptador de referencia comprueba que ambos archivos OSTFP coincidan byte por byte.
@@ -1551,6 +1570,12 @@ $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
+Para ejecutar la referencia con el registro estructurado, agrega estas opciones al comando.
+
+```powershell
+--host-evidence $NodeHost artifacts/reference-project-sync-transactions.json --require-host-transactions --require-native-wire
 ```
 
 Uso `--adapter-script` cuando un intérprete ejecuta el adaptador. El informe registra el script por separado del ejecutable. Durante la verificación sin conexión, `--verify-adapter-executable`, `--adapter-script` y `--verify-native LOADER MODULE` comparan los archivos locales con sus hashes registrados sin ejecutarlos. La ejecución comprueba los mismos archivos de nuevo antes de publicar el informe. Los informes archivados se pueden verificar omitiendo estas opciones.

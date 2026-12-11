@@ -62,7 +62,7 @@ C ABI 安装包含名为 `portable-dsp-c` 的 pkg-config 模块。若前缀不�
 
 调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。
 
-将链接到旧版 ABI 1 的 C 可执行文件、链接时使用的共享库和替换库传给 `check_abi_replacement.py`。链接时使用 Linux 的 `$ORIGIN` 或 macOS 的 `@loader_path` 在可执行文件所在目录查找共享库。测试要求隔离后的程序在缺少共享库时无法启动，再对比同一程序使用两份库的输出并记录 SHA-256。分发 CI 重放 SDK 0.13.0 和更早的开发快照。与发布版比较时，`--allow-identical-library` 会在两个库的字节完全相同的情况下继续执行检查，并记录 `sameLibraryBytes: true`。
+将链接到旧版 ABI 1 的 C 可执行文件、链接时使用的共享库和替换库传给 `check_abi_replacement.py`。链接时使用 Linux 的 `$ORIGIN` 或 macOS 的 `@loader_path` 在可执行文件所在目录查找共享库。测试要求隔离后的程序在缺少共享库时无法启动，再对比同一程序使用两份库的输出并记录 SHA-256。分发 CI 重放 工作流固定的 SDK 发布版 和更早的开发快照。与发布版比较时，`--allow-identical-library` 会在两个库的字节完全相同的情况下继续执行检查，并记录 `sameLibraryBytes: true`。
 
 在 Windows 上比较文件名不同的 MSVC 和 MinGW DLL 时，请传入 `--stage-replacement-as-imported`。检查会仅在临时测试目录按原导入名称复制替换 DLL，并记录两个文件名。
 
@@ -82,6 +82,8 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 该库为预览版。请针对目标架构使用配套的头文件和库进行构建和测试。使用 C 调用约定和原生 size_t 调用共享库的 C 入口。默认构建仍可使用核心 C++ 目标。
 
 宿主可以在不同线程中处理不同的 C 句柄，并使用独立的可写缓冲区。重置、修改设置或销毁句柄前，请先结束该句柄上的处理。已安装库的延迟测试在三个线程中交替使用交错和分平面音频块，并核对每路音频的延迟采样。
+
+在 Windows 上用 LLVM-MinGW 运行构建测试时，将工具链运行时 DLL 加入 PATH。安装得到的 C 共享库静态链接工具链 C++ 运行时。
 
 若要验证跨越已安装 Windows DLL 的预备处理调用，请使用 MSVC 的动态调试 CRT 以 Debug 模式构建 DLL 和 C 示例。安装 DLL 后，配置 C 示例时加入 `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON`，再运行 `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`。探针先确认可观察到 DLL 分配和释放延迟缓冲区，再检查延迟、增益渐变、分平面 FIR、自动化侧链压缩，以及前瞻限幅器处理和排空期间的 CRT 堆调用。测量仅涉及测试线程。音频回调耗时和 Release 运行时需要另外测量。
 

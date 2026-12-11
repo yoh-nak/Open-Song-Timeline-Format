@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.13.2
+
+SDK 0.13.2ではTypeScriptの型宣言、Pythonメソッドの既定値、OSTF Toolsの取引ログを検査する。参照先は [リリースノート](docs/releases/SDK-0.13.2.md).
+
 ## SDK 0.13.1
 
 SDK 0.13.1では既存の公開インターフェースの配布と互換性の検証を強化した。参照先は [リリースノート](docs/releases/SDK-0.13.1.md).

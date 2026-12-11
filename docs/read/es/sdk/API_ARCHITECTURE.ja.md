@@ -28,6 +28,12 @@ La prueba de distribución importa Core, Conversion, Rendering, Audio Analysis, 
 
 El SDK 0.13.0 de TypeScript tiene una entrada raíz, subrutas por función y una subruta para SQLite. Python tiene `ostf_sdk.__all__` y módulos por función. Las declaraciones de capacidades indican las operaciones y los límites. Los SDK de formatos de Rust y C++ están en vista previa. Sus funciones públicas y cabeceras ofrecen las operaciones de lectura e inspección admitidas. La ABI C de Portable DSP publica operaciones de DSP y tiene su propia versión. Las versiones del SDK, la especificación OSTF y la ABI se gestionan por separado. [Indicadores de API](PUBLIC_API_INDEX.md) · [Régimen de respuesta](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [ABI de C de Portable DSP](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [Publicado el registro.](../../../releases/receipts/SDK-0.13.0.json)
 
+El alcance del SDK registra la propuesta de estabilidad por operación. Se basa en combinaciones verificadas en la versión publicada y propone Node.js 22 y Python 3.11 como mínimos. La matriz completa publicada usó Node.js 22.13.1 y Python 3.13.9. La candidata 1.0 requiere sus propias comprobaciones de operaciones y entornos. [SGD alcanza](../../../../sdk/SCOPE.json) · [Publicado el registro.](../../../releases/receipts/SDK-0.13.1.json)
+
+Las operaciones propuestas del SDK 0.13.1 publicado se volvieron a ejecutar en Windows con Node.js 22.0.0 y Python 3.11.9. Aún quedan por verificar Python 3.11.0 y las versiones mínimas en macOS y Linux.
+
+Los lectores de C++ y Rust y las integraciones de OSTF Tools y complementos siguen en vista previa. El ABI de C de Portable DSP se comprueba por sistema operativo, compilación de biblioteca y revisión de ABI, de forma independiente del SDK de documentos OSTF.
+
 <a id="sdk-1-0-evidence"></a>
 
 <a id="安定化候補の検証記録"></a>
@@ -60,9 +66,15 @@ Verificar el archivo npm y el wheel publicados con las sumas SHA-256 del registr
 
 La comprobación de Python compara el orden posicional, los nombres de los argumentos por palabra clave, los tipos de parámetros y si pueden omitirse. También compara los valores y tipos predeterminados numéricos, de texto, booleanos, de bytes y None, incluidas las tuplas que contienen esos valores. El informe JSON registra los recuentos y los argumentos que requieren otra comprobación. Las pruebas por operación verifican las anotaciones de tipo y el comportamiento.
 
+La comparación de las clases públicas de Python incluye los métodos públicos implementados por el SDK. Se comprueba la distinción entre métodos de instancia, de clase y estáticos, y los argumentos que aporta el consumidor. Las propiedades y los operadores tienen contratos propios.
+
+Para Comp de audio en vivo, se comprueba que ambas versiones usan el marcador de omisión del SDK como valor predeterminado. La prueba de selección ponderada ejecuta tanto la recuperación del Comp guardado al omitir el valor como el rechazo de un None explícito.
+
 Se comprueba el mismo código TypeScript en modo estricto con la entrada raíz de npm de la versión publicada y de la candidata. El código abre un archivo Core independiente y un proyecto OSTFP, y empaqueta el archivo Core como OSTFP. La ejecución verifica que las tres rutas devuelven la misma nota y que el archivo empaquetado conserva los bytes originales.
 
 Además de los nombres públicos y ejemplos de TypeScript, la comprobación compara los archivos de declaraciones del paquete npm con la versión publicada. Normaliza los finales de línea y registra las rutas de los archivos modificados, eliminados y añadidos en el informe. Las diferencias se examinan durante la revisión de compatibilidad.
+
+Para los cambios de TypeScript, consulta el inventario de archivos de declaraciones y los nombres modificados con sus valores SHA-256 anterior y posterior por punto de entrada. Revisa los cambios indirectos de los tipos referenciados mediante las diferencias de archivos y la comprobación de tipos en consumidores.
 
 Para las versiones que incluyen las entradas agrupadas incorporadas en SDK 0.13.0, el mismo consumidor TypeScript importa Core, Conversion, Tools y Validation en ambas instalaciones. Recibe mediante Project Sync un Score con el tempo inicial de MusicXML, lo empaqueta como OSTFP y valida su contenido.
 
@@ -80,7 +92,9 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Instale el paquete npm del SDK 0.13.0 con sus dependencias e indique la ruta del paquete publicado instalado como último argumento. La comprobación coteja los archivos instalados del SDK con el archivo publicado. Compara los nombres públicos y las firmas de llamada de los módulos de Python del wheel publicado y comprueba las entradas agrupadas de JavaScript y TypeScript.
 
-El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.13.0 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
+El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.13.1 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
+
+La CI de distribución usa el registro de publicación del SDK 0.13.1 como base de compatibilidad. Desde SDK 0.13, el informe debe cubrir los ocho puntos de entrada funcionales, las firmas de Python por grupo, y los totales y rutas modificadas de las declaraciones TypeScript distribuidas.
 
 Al indicar el directorio de distribución del candidato, se cotejan los archivos instalados con el paquete npm y el wheel y se registran el commit candidato y ambos hashes SHA-256. La agregación rechaza informes de compatibilidad que no corresponden con la evidencia del candidato.
 

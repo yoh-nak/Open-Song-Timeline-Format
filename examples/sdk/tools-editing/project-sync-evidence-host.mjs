@@ -21,6 +21,8 @@ assert.ok([1, 2, 3, 4, 5].includes(selection.traceVersion));
 assert.equal(selection.operation, "edit-note-velocity");
 assert.equal(selection.native.length, 2);
 const { noteIds, operation, target } = selection;
+const journal = selection.hostTransactions;
+if (journal) assert.equal(selection.traceVersion, 5);
 const limit = 1_000_000;
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
@@ -51,17 +53,24 @@ const database = join(directory, "reference.sqlite");
 const namespace = "score";
 const stages = [];
 const checkpoints = {};
+const transactions = [];
 const tools = new Map();
 const project = artifact => views.get(artifact);
 const snapshot = (reply, minimumRevision) => ({
   subscriptionId: reply.subscriptionId, minimumRevision, projectRevision: reply.projectRevision, view: decode(reply.view),
 });
 
-async function exportCheckpoint(name, checkpoint) {
+function observeTransaction(host, stage, details) {
+  if (journal) transactions.push({ stage, projectRevision: host.revision, ...details });
+}
+
+async function exportCheckpoint(host, stage, name, checkpoint, attempt) {
   const bytes = checkpoint.bytes.copyBytes();
   await writeFile(join(directory, name), bytes, { flag: "wx" });
   if (selection.traceVersion === 5) {
     checkpoints[name] = { revision: checkpoint.revision, sha256: createHash("sha256").update(bytes).digest("hex") };
+    const { revision: storageRevision, sha256 } = checkpoints[name];
+    observeTransaction(host, stage, { export: name, storageRevision, sha256, ...attempt });
   }
 }
 
@@ -133,6 +142,7 @@ async function editAndSave() {
 
     const revise = (grant, proposalId) => session.apply(grant.subscriptionId, session.revision, proposalId, operation, proposal);
     await revise(editor, "velocity-edit");
+    observeTransaction(session, "edit", { proposalId: "velocity-edit", outcome: "committed" });
     record(session, "edit", [], { attempt: {
       subscriptionId: editor.subscriptionId, proposalId: "velocity-edit", outcome: "committed", proposal: changes,
     } });
@@ -152,27 +162,27 @@ async function editAndSave() {
         view: decode(retiredReply.view),
       },
     } });
-    async function saveExport(name) {
+    async function saveExport(stage, name) {
       const revision = session.revision;
       const prior = await storage.read(namespace);
       await session.save();
       const checkpoint = await storage.read(namespace);
       assert.equal(checkpoint.revision, (BigInt(prior.revision) + 1n).toString());
       assert.equal(session.revision, revision);
-      await exportCheckpoint(name, checkpoint);
+      await exportCheckpoint(session, stage, name, checkpoint);
       return checkpoint;
     }
 
-    await saveExport("saved.ostfp");
+    await saveExport("save", "saved.ostfp");
     record(session, "save");
 
     session.undo();
     record(session, "undo");
-    const undone = selection.traceVersion >= 2 ? await saveExport("undone.ostfp") : null;
-    async function exportUnchanged(name) {
+    const undone = selection.traceVersion >= 2 ? await saveExport("undo", "undone.ostfp") : null;
+    async function exportUnchanged(stage, name, attempt) {
       const current = await storage.read(namespace);
       assert.equal(current.revision, undone.revision);
-      await exportCheckpoint(name, current);
+      await exportCheckpoint(session, stage, name, current, attempt);
     }
     if (selection.traceVersion >= 3) {
       const before = session.exportSnapshot().artifact.copyBytes();
@@ -184,17 +194,17 @@ async function editAndSave() {
         subscriptionId: editor.subscriptionId, proposalId: "stale-velocity-edit", baseRevision: 1,
         outcome: "stale-revision", proposal: changes,
       } });
-      await exportUnchanged("stale.ostfp");
+      await exportUnchanged("stale", "stale.ostfp", { proposalId: "stale-velocity-edit", outcome: "stale-revision" });
     }
     await assert.rejects(revise(pitch, "pitch-refused"),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
     record(session, "denied", [], { attempt: {
       subscriptionId: pitch.subscriptionId, proposalId: "pitch-refused", outcome: "not-authorized", proposal: changes,
     } });
-    if (undone) await exportUnchanged("denied.ostfp");
+    if (undone) await exportUnchanged("denied", "denied.ostfp", { proposalId: "pitch-refused", outcome: "not-authorized" });
     session.redo();
     record(session, "redo");
-    if (undone) await saveExport("redone.ostfp");
+    if (undone) await saveExport("redo", "redone.ostfp");
   } finally {
     session?.close();
     storage.close();
@@ -218,7 +228,7 @@ async function reopen(previousEditor) {
     const currentEditor = reopened.join("note", edits);
     record(reopened, "reopen", [attach("editor", currentEditor), attach("observer", reopened.join("pitch"))]);
     assert.deepEqual(reopened.exportSnapshot().artifact.copyBytes(), stored.copyBytes());
-    await exportCheckpoint("reopened.ostfp", checkpoint);
+    await exportCheckpoint(reopened, "reopen", "reopened.ostfp", checkpoint);
     if (selection.traceVersion >= 4) {
       assert.ok(previousEditor && previousEditor !== currentEditor.subscriptionId);
       const proposal = [{ noteId: notes[0].id, before: notes[0].velocity, after: 80 }];
@@ -234,7 +244,8 @@ async function reopen(previousEditor) {
         subscriptionId: previousEditor, proposalId: "retired-velocity-edit", baseRevision,
         outcome: "stale-subscription", proposal,
       } });
-      await exportCheckpoint("retired.ostfp", after);
+      await exportCheckpoint(reopened, "retired", "retired.ostfp", after,
+        { proposalId: "retired-velocity-edit", outcome: "stale-subscription" });
     }
   } finally {
     reopened?.close();
@@ -245,10 +256,10 @@ async function reopen(previousEditor) {
 const phase = process.argv[5];
 if (phase === "edit") {
   await editAndSave();
-  process.stdout.write(JSON.stringify({ stages, checkpoints }));
+  process.stdout.write(JSON.stringify({ stages, checkpoints, transactions }));
 } else if (phase === "reopen") {
   await reopen(process.argv[6]);
-  process.stdout.write(JSON.stringify({ stages, checkpoints }));
+  process.stdout.write(JSON.stringify({ stages, checkpoints, transactions }));
 } else {
   assert.equal(phase, undefined);
   const script = fileURLToPath(import.meta.url);
@@ -264,4 +275,9 @@ if (phase === "edit") {
   const trace = { traceVersion: selection.traceVersion, stages: [...editing.stages, ...reopening.stages] };
   if (selection.traceVersion === 5) trace.checkpoints = { ...editing.checkpoints, ...reopening.checkpoints };
   await writeFile(join(directory, "project-sync.json"), JSON.stringify(trace), { flag: "wx" });
+  if (journal) {
+    const log = { format: "OSTF-Tools-Project-Sync-Host-Transactions", version: 1,
+      hostBuild: journal.hostBuild, events: [...editing.transactions, ...reopening.transactions] };
+    await writeFile(journal.path, JSON.stringify(log), { flag: "wx" });
+  }
 }

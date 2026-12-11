@@ -1539,6 +1539,25 @@ python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifac
 
 实时适配器退出前必须创建或更新非空事务日志。导入接受已保留的非空日志，并与导出文件一起记录日志标识。请将日志中的 DAW 操作与跟踪记录及已保存项目核对。
 
+采集、导入或重放时，同时使用 --require-host-transactions 和 --host-evidence 来核对结构化 DAW 日志内容。格式为 OSTF-Tools-Project-Sync-Host-Transactions 版本 1。JSON 包含 format、version、hostBuild 和 events。hostBuild 与 --host-build 使用相同的构建名称。日志上限为 65,536 字节，使用 Project Sync 跟踪版本 5。
+
+按表中顺序记录八项事件。每项包含 stage 和 DAW 的整数 projectRevision。edit、stale、denied 和 retired 还应包含 proposalId 和 outcome。对于 edit 之后的每项事件，在 export 中记录文件名，在 storageRevision 中记录存储修订标记，在 sha256 中记录导出文件的哈希。
+
+| Stage | 检查点导出 |
+| --- | --- |
+| `edit` | — |
+| `save` | `saved.ostfp` |
+| `undo` | `undone.ostfp` |
+| `stale` | `stale.ostfp` |
+| `denied` | `denied.ostfp` |
+| `redo` | `redone.ostfp` |
+| `reopen` | `reopened.ostfp` |
+| `retired` | `retired.ostfp` |
+
+通过 DAW 自身的编辑与保存路径采集事件。审计将宿主日志与适配器跟踪和已验证导出比对。请将原始日志和可执行文件与报告一同保留，以便离线核对 hostTransactionAudit。
+
+启用事务审计进行实时采集时，测试用例会提供带有 path 和 hostBuild 的 hostTransactions。适配器退出前须将结构化日志写入该路径。参考适配器在编辑进程记录编辑和已保存的检查点，再在新进程记录重新打开的检查点和旧订阅的拒绝。参考适配器以独占方式创建日志，请使用新路径。
+
 要用 SDK 参考主机测试同一条证据核验流程，请使用 `project-sync-evidence-host.mjs`。原生 VST3 生成编辑提案，两个 SDK 客户端读取授权视图，SQLite 提供保存与重新打开的 OSTFP。请指定按前文构建的原生加载器及编辑配置测试 VST3。
 
 适配器在一个 Node.js 进程中完成编辑和保存。该进程退出后，新进程从 SQLite 检查点读取项目，为音符和音高视图建立新的订阅，并导出重新打开的 OSTFP。参考适配器还会逐字节核对保存时和重新打开后导出的 OSTFP。
@@ -1551,6 +1570,12 @@ $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
+使用结构化日志运行参考宿主时，将以下选项添加到命令。
+
+```powershell
+--host-evidence $NodeHost artifacts/reference-project-sync-transactions.json --require-host-transactions --require-native-wire
 ```
 
 用途 `--adapter-script` 用于由解释器运行适配器的情况。报告分别记录脚本和可执行文件。离线复核时， `--verify-adapter-executable`, `--adapter-script` 和 `--verify-native LOADER MODULE` 将本地文件与登记的哈希进行比对，无需执行这些文件。实际运行在发布报告前也会再次检查同一批文件。省略这些参数时，仍可核验以前保存的报告。

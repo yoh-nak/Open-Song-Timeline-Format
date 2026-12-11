@@ -6,7 +6,7 @@
 
 [Choose an SDK for your app and try the C++ and Rust examples](../../OVERVIEW.md#choose-sdk)
 
-Choose Node.js (JavaScript or TypeScript) or Python, install SDK 0.13.1, then check the version of the installed package.
+Choose Node.js (JavaScript or TypeScript) or Python, install SDK 0.13.2, then check the version of the installed package.
 
 [Choose a package](#download) · [Node.js](#node) · [Python](#python) · [Choose a feature](#choose) · [Build with Codex or Claude Code](build.md)
 
@@ -20,14 +20,14 @@ Open the folder for your application, or create an empty folder such as `ostf-la
 
 | Runtime | File to download from Assets |
 | --- | --- |
-| Node.js 22+ | [`ostf-sdk-development-0.13.1.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.13.1/ostf-sdk-development-0.13.1.tgz) |
-| Python 3.11+ | [`ostf_sdk_development-0.13.1-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.13.1/ostf_sdk_development-0.13.1-py3-none-any.whl) |
+| Node.js 22+ | [`ostf-sdk-development-0.13.2.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.13.2/ostf-sdk-development-0.13.2.tgz) |
+| Python 3.11+ | [`ostf_sdk_development-0.13.2-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.13.2/ostf_sdk_development-0.13.2-py3-none-any.whl) |
 
 If you need a runtime, install the one for your chosen language. On Windows, if `py` is unavailable and `python --version` is 3.11 or later, use `python -m venv .venv` for the first Python command. [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[Release assets](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.1)
+[Release assets](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.2)
 
-To check the download, compare its hash with the matching filename in the release’s [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.13.1/SHA256SUMS.txt). Use `Get-FileHash FILENAME` on Windows, `shasum -a 256 FILENAME` on macOS or `sha256sum FILENAME` on Linux.
+To check the download, compare its hash with the matching filename in the release’s [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.13.2/SHA256SUMS.txt). Use `Get-FileHash FILENAME` on Windows, `shasum -a 256 FILENAME` on macOS or `sha256sum FILENAME` on Linux.
 
 <a name="node"></a>
 
@@ -37,7 +37,7 @@ Check that `node --version` is 22 or later. Run these commands in the new folder
 
 ```sh
 npm init -y
-npm install ./ostf-sdk-development-0.13.1.tgz
+npm install ./ostf-sdk-development-0.13.2.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
 ```
 
@@ -51,7 +51,7 @@ Use Python 3.11 or later. Create a virtual environment in your folder and use it
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.13.1-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.13.2-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
@@ -59,7 +59,7 @@ py -3 -m venv .venv
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.13.1-py3-none-any.whl
+.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.13.2-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
@@ -67,9 +67,9 @@ python3 -m venv .venv
 
 ![Recorded package installs and SDK version checks for Node.js and Python, both showing 0.6.0.](../../images/onboarding/install-output.svg)
 
-Installation example from SDK 0.6.0. The version check for this guide should display 0.13.1.
+Installation example from SDK 0.6.0. The version check for this guide should display 0.13.2.
 
-The last command imports the SDK. When it prints `0.13.1`, installation is complete.
+The last command imports the SDK. When it prints `0.13.2`, installation is complete.
 
 [Optional exercise: read a four-bar chord chart](score.md#first-chart)
 

@@ -57,7 +57,11 @@ function readPythonSurface(location, version, groupNames) {
     "assert Path(ostf_sdk.__file__).resolve().is_relative_to(location)",
     "assert ostf_sdk.__version__ == sys.argv[2], 'Python SDK version differs from the expected version'",
     "assert len(set(ostf_sdk.__all__)) == len(ostf_sdk.__all__)",
+    "package_module = sys.modules.get('ostf_sdk._package')",
+    "absent = getattr(package_module, '_ABSENT', inspect.Parameter.empty)",
     "def stable_default(value):",
+    "    if absent is not inspect.Parameter.empty and value is absent:",
+    "        return ['sdkSentinel', 'ostf_sdk._package._ABSENT']",
     "    if type(value) in (type(None), bool, int, float, str, bytes):",
     "        return [type(value).__name__, repr(value)]",
     "    if type(value) is tuple:",
@@ -65,16 +69,39 @@ function readPythonSurface(location, version, groupNames) {
     "        if all(item is not None for item in items):",
     "            return ['tuple', items]",
     "    return None",
-    "def parameters(value):",
+    "def parameters(value, *, skip_receiver=False):",
     "    try:",
     "        signature = inspect.signature(value)",
     "    except (TypeError, ValueError):",
     "        return None",
+    "    params = list(signature.parameters.values())",
+    "    if skip_receiver and params and params[0].kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD):",
+    "        params = params[1:]",
     "    return [{'name': p.name, 'kind': p.kind.name, 'required': p.default is p.empty,",
     "             'stableDefault': stable_default(p.default)}",
-    "            for p in signature.parameters.values()]",
+    "            for p in params]",
+    "def public_methods(module):",
+    "    methods = {}",
+    "    for name in module.__all__:",
+    "        value = getattr(module, name)",
+    "        if not inspect.isclass(value):",
+    "            continue",
+    "        members = {key: member for base in reversed(value.__mro__) for key, member in vars(base).items()}",
+    "        for key, member in members.items():",
+    "            if key.startswith('_'):",
+    "                continue",
+    "            if isinstance(member, (staticmethod, classmethod)):",
+    "                function = member.__func__",
+    "                kind = 'static' if isinstance(member, staticmethod) else 'class'",
+    "            else:",
+    "                function, kind = member, 'instance'",
+    "            if inspect.isfunction(function) and (function.__module__ or '').split('.')[0] == 'ostf_sdk':",
+    "                qualified = f'{module.__name__}.{name}.{key}'",
+    "                methods[qualified] = {'kind': kind, 'parameters': parameters(function, skip_receiver=kind != 'static')}",
+    "    return methods",
     "root = {name: parameters(getattr(ostf_sdk, name)) for name in ostf_sdk.__all__}",
     "groups = {}",
+    "methods = public_methods(ostf_sdk)",
     "for name in sys.argv[3:]:",
     "    qualified = 'ostf_sdk.' + name",
     "    if importlib.util.find_spec(qualified) is None:",
@@ -83,7 +110,8 @@ function readPythonSurface(location, version, groupNames) {
     "    assert Path(group.__file__).resolve().is_relative_to(location), qualified",
     "    assert len(set(group.__all__)) == len(group.__all__), qualified",
     "    groups[name] = {key: parameters(getattr(group, key)) for key in group.__all__}",
-    "print(json.dumps({'root': root, 'groups': groups}))",
+    "    methods.update(public_methods(group))",
+    "print(json.dumps({'root': root, 'groups': groups, 'methods': methods}))",
   ].join("\n"), resolve(location), version, ...groupNames], { encoding: "utf8", timeout: 30000 }));
   assert.ok(Object.keys(entries.root).length, "Expected Python public names");
   return entries;
@@ -149,7 +177,14 @@ function checkPythonParameters(before, after) {
   return { checked, defaultsChecked, uninspectable: uninspectable.sort(), unverifiedDefaults: unverifiedDefaults.sort() };
 }
 
-function readTypeScriptNames(file) {
+function checkPythonMethods(before, after) {
+  const changed = Object.entries(before).filter(([name, method]) => after[name]?.kind !== method.kind);
+  assert.equal(changed.length, 0, "Changed or missing released Python methods:\n" + changed.map(([name]) => name).join("\n"));
+  const parameterMap = methods => Object.fromEntries(Object.entries(methods).map(([name, method]) => [name, method.parameters]));
+  return checkPythonParameters(parameterMap(before), parameterMap(after));
+}
+
+function readTypeScriptExports(file) {
   const program = ts.createProgram([file], {
     allowJs: true, noEmit: true, module: ts.ModuleKind.NodeNext, target: ts.ScriptTarget.ES2022,
   });
@@ -158,13 +193,19 @@ function readTypeScriptNames(file) {
   const checker = program.getTypeChecker();
   const symbol = checker.getSymbolAtLocation(source);
   assert.ok(symbol, "Expected a TypeScript module: " + file);
-  const names = checker.getExportsOfModule(symbol).map(entry => {
+  const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
+  const exports = new Map(checker.getExportsOfModule(symbol).map(entry => {
     const actual = entry.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(entry) : entry;
     assert.ok(actual.declarations?.length, "Unresolved installed declaration: " + file + " (" + entry.name + ")");
-    return entry.name;
-  });
-  assert.ok(names.length, "Expected TypeScript public names: " + file);
-  return names;
+    const declarations = actual.declarations.map(declaration => ({
+      text: printer.printNode(ts.EmitHint.Unspecified, declaration, declaration.getSourceFile()),
+      variableKind: ts.isVariableDeclaration(declaration) ? declaration.parent.flags & ts.NodeFlags.BlockScoped : null,
+    }));
+    const digest = createHash("sha256").update(JSON.stringify(declarations)).digest("hex");
+    return [entry.name, digest];
+  }));
+  assert.ok(exports.size, "Expected TypeScript public names: " + file);
+  return exports;
 }
 
 async function readTypeScriptDeclarations(directory) {
@@ -369,6 +410,7 @@ try {
       "Install the released npm archive with its dependencies and supply RELEASED_INSTALLED_NPM_PACKAGE");
   }
   const typeScriptDeclarations = await compareTypeScriptDeclarations(extractedPackage, afterPackage);
+  const typeScriptExportDeclarations = {};
 
   compare("npm entry points", Object.keys(before.exports), Object.keys(after.exports));
   for (const [entry, oldTarget] of Object.entries(before.exports)) {
@@ -378,8 +420,13 @@ try {
     const load = async (directory, target) => Object.keys(await import(pathToFileURL(resolve(directory, runtimePath(target)))));
     const [oldNames, newNames] = await Promise.all([load(beforePackage, oldTarget), load(afterPackage, after.exports[entry])]);
     compare("JavaScript " + entry, oldNames, newNames);
-    compare("TypeScript " + entry, readTypeScriptNames(resolve(beforePackage, typesPath(oldTarget))),
-      readTypeScriptNames(resolve(afterPackage, typesPath(after.exports[entry]))));
+    const previousTypes = readTypeScriptExports(resolve(beforePackage, typesPath(oldTarget)));
+    const candidateTypes = readTypeScriptExports(resolve(afterPackage, typesPath(after.exports[entry])));
+    compare("TypeScript " + entry, [...previousTypes.keys()], [...candidateTypes.keys()]);
+    const retained = [...previousTypes].filter(([name]) => candidateTypes.has(name));
+    const changed = retained.filter(([name, previousDigest]) => candidateTypes.get(name) !== previousDigest)
+      .map(([name, previousSha256]) => ({ name, previousSha256, candidateSha256: candidateTypes.get(name) }));
+    typeScriptExportDeclarations[entry] = { checked: retained.length, changed };
   }
   const groupNames = Object.keys(before.exports).filter(entry => /^\.\/[a-z]+(?:-[a-z]+)*$/u.test(entry))
     .map(entry => entry.slice(2).replaceAll("-", "_"));
@@ -391,6 +438,7 @@ try {
   }
   assert.equal(missing.length, 0, "Missing released SDK APIs:\n" + missing.join("\n"));
   const pythonCallSignatures = checkPythonParameters(releasedPython.root, candidatePython.root);
+  const pythonMethodCallSignatures = checkPythonMethods(releasedPython.methods, candidatePython.methods);
   const pythonGroupCallSignatures = Object.fromEntries(Object.entries(releasedPython.groups).map(([group, names]) => [
     group, checkPythonParameters(names, candidatePython.groups[group]),
   ]));
@@ -432,7 +480,9 @@ try {
       candidateNode, releasedWheel, candidate, true),
   };
   console.log(JSON.stringify({ released: receipt.sdkVersion, sourceCommit: receipt.sourceCommit,
-    candidateNpmVersion: after.version, surfaces, typeScriptDeclarations, pythonCallSignatures, pythonGroupCallSignatures,
+    candidateNpmVersion: after.version, surfaces, typeScriptDeclarations, typeScriptExportDeclarations,
+    pythonCallSignatures, pythonGroupCallSignatures,
+    pythonMethodCallSignatures,
     typeScriptConsumer,
     groupedTypeScriptConsumer, candidateDistribution,
     checkpointHandoff, interruptedCheckpointHandoff }, null, 2));

@@ -5,7 +5,57 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2901–2977
+[All entries](PROGRESS.md) · 2901–2987
+
+<a id="sdk-0132の公開範囲"></a>
+## SDK 0.13.2 release scope
+
+SDK 0.13.2 is a maintenance candidate for OSTF 6.0.0. It strengthens SDK 0.13.1 compatibility checks and adds a way to compare OSTF Tools transaction journals with traces and saved OSTFP files. Distribution tests on Windows, Ubuntu and macOS and verification of artifacts from the exact release commit precede publication.
+
+<a id="実vst3の参照ホストが取引ログを採取"></a>
+## Native VST3 reference host records transactions
+
+The Windows reference host captured its transaction log while applying a native VST3 proposal using the published SDK 0.13.1. Editing and saving ran in a separate process from reopening. The replay checked eight transaction events, eleven Project Sync stages and seven OSTFP files. Import refused a log with an altered storage revision for a rejected proposal.
+
+<a id="独立dawのproject-sync取引ログを照合"></a>
+## Checking independent DAW Project Sync transactions
+
+The Project Sync checker can compare a host transaction log with the adapter trace and OSTFP exports. It checks eight events covering save, Undo, Redo and reopen, rejection revisions, proposal results and saved hashes. Fifteen regression tests passed, including import, replay and refusal of mismatches with fixture logs. Capture from an independent DAW remains open.
+
+<a id="公開ソースでportable-dspのwindows-c-abiを照合"></a>
+## Windows Portable DSP C ABI replay from published source
+
+Built Windows x64 DLLs from the published SDK 0.13.1 source with MSVC and LLVM-MinGW. The C executable linked against 0.13.0 produced identical output with both replacements. All 64 declared ABI 1 functions and 35 capability IDs were available. External C and C++ consumer tests and the Debug CRT heap probe also passed under MSVC.
+
+<a id="windowsの下限に近いランタイムで安定化候補を実行"></a>
+## Windows replay near the proposed runtime floors
+
+Verified the released SDK 0.13.1 npm archive and wheel and ran tests for the nine proposed stable operations on Windows with Node.js 22.0.0 and Python 3.11.9. The MusicXML opening tempo and repeat evidence matched the published CI artifacts byte for byte.
+
+<a id="sdk-10の安定化候補を操作単位で記録"></a>
+## SDK 1.0 stability proposal by operation
+
+The scope records the public names, input formats and verification references for nine operations based on the SDK 0.13.1 release. The installed npm and wheel passed the eight functional entry-point checks with the proposed public names. The proposal includes Core and OSTFP reading, conversion and validation, bounded DSP and PCM operations, and offline phrase generation.
+
+<a id="typescriptの型差分を公開名と入口で特定"></a>
+## Finding TypeScript declaration changes by entry point and export
+
+The audit now maps the public names of each entry point to their direct declarations in addition to comparing the full declaration files. It records the before and after SHA-256 values for changed exports. Narrowing the generatePhrase argument in a test-only declaration copy identified the same change through the root and the Generation entry point.
+
+<a id="pythonの引数省略時の互換性を確認"></a>
+## Python compatibility for omitted arguments
+
+Verified the identity of the live audio Comp omission marker within each module of the released wheel and candidate installation. The replay covered 138 method signatures and 14 default values. It refused replacements with a different object or None. The published wheel also passed the weighted-selection checks for an omitted draw and an explicit None.
+
+<a id="python公開クラスのメソッド互換性を検証"></a>
+## Compatibility of public Python class methods
+
+Compared the published SDK 0.13.1 wheel with the same edition in an isolated installation and checked 138 method signatures through the root and functional entry points. Eight comparable constant defaults matched. The report lists six defaults that require review.
+
+<a id="sdk-0131を互換性検証の基準に更新"></a>
+## SDK 0.13.1 as the compatibility baseline
+
+Rechecked the public APIs using the released npm archive and wheel in isolated directories and matched the packages to the published SHA-256 values. The replay covered 30 export surfaces, 66 declaration files, Python signatures for all eight groups, and SQLite handoff and recovery. The aggregator rejected seven reports with missing or inconsistent evidence. The updated hosted workflow has yet to run.
 
 <a id="sdk-0131を正式公開"></a>
 ## SDK 0.13.1 published

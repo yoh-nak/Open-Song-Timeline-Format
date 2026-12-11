@@ -5,7 +5,57 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2977
+[Todos los registros](PROGRESS.md) · 2901–2987
+
+<a id="sdk-0132の公開範囲"></a>
+## Alcance del SDK 0.13.2
+
+El SDK 0.13.2 es un candidato de mantenimiento para OSTF 6.0.0. Refuerza las comprobaciones de compatibilidad con 0.13.1 y coteja las transacciones de OSTF Tools con las trazas y los archivos OSTFP guardados. Antes de publicar se verifican los paquetes del commit exacto en Windows, Ubuntu y macOS.
+
+<a id="実vst3の参照ホストが取引ログを採取"></a>
+## El anfitrión de referencia VST3 nativo registra las transacciones
+
+El anfitrión de referencia para Windows registró sus transacciones con una propuesta VST3 nativa usando el SDK 0.13.1 publicado. Se guardó en un proceso y se reabrió en otro. La reproducción comprobó ocho eventos, once etapas de Project Sync y siete archivos OSTFP. La importación rechazó un registro con una revisión de almacenamiento alterada tras una propuesta rechazada.
+
+<a id="独立dawのproject-sync取引ログを照合"></a>
+## Cotejo de transacciones Project Sync de un DAW independiente
+
+El verificador de Project Sync puede comparar un registro de transacciones del anfitrión con la traza del adaptador y las exportaciones OSTFP. Comprueba ocho eventos con guardado, deshacer, rehacer, reapertura, revisiones en rechazos, resultados de propuestas y hashes guardados. Pasaron quince pruebas de regresión, incluida la importación, reproducción y detección de discrepancias del registro de prueba. Queda pendiente la captura de un DAW independiente.
+
+<a id="公開ソースでportable-dspのwindows-c-abiを照合"></a>
+## Comprobación del ABI de C de Portable DSP en Windows desde el código publicado
+
+Se compilaron las DLL de Windows x64 con MSVC y LLVM-MinGW a partir del código publicado del SDK 0.13.1. El ejecutable C enlazado con 0.13.0 produjo la misma salida con ambas sustituciones. Estaban disponibles las 64 funciones del ABI 1 y los 35 identificadores de capacidad. Las pruebas externas de C y C++ y la sonda de memoria Debug también pasaron con MSVC.
+
+<a id="windowsの下限に近いランタイムで安定化候補を実行"></a>
+## Reproducción en Windows cerca de las versiones mínimas propuestas
+
+Se cotejaron el paquete npm y la wheel de SDK 0.13.1 y se ejecutaron las pruebas de las nueve operaciones propuestas en Windows con Node.js 22.0.0 y Python 3.11.9. Los resultados de tempo inicial y repeticiones de MusicXML coincidieron byte por byte con los artefactos de la CI publicada.
+
+<a id="sdk-10の安定化候補を操作単位で記録"></a>
+## Propuesta de estabilidad de SDK 1.0 por operación
+
+El alcance relaciona nueve operaciones del SDK 0.13.1 con sus nombres públicos, formatos y referencias de verificación. El paquete npm y la wheel instalados pasaron la comprobación de las ocho entradas funcionales con los nombres propuestos. La propuesta abarca la lectura de Core y OSTFP, conversión y validación, operaciones DSP y PCM acotadas y generación de frases sin conexión.
+
+<a id="typescriptの型差分を公開名と入口で特定"></a>
+## Localización de cambios de TypeScript por punto de entrada y nombre exportado
+
+Además de comparar los archivos de declaraciones completos, la auditoría relaciona los nombres públicos de cada punto de entrada con sus declaraciones directas. Registra los valores SHA-256 anterior y posterior de las declaraciones modificadas. Al restringir el argumento de generatePhrase en una copia de prueba, se detectó el mismo cambio en la entrada raíz y en Generation.
+
+<a id="pythonの引数省略時の互換性を確認"></a>
+## Compatibilidad al omitir argumentos de Python
+
+Se verificó la identidad del marcador de omisión de la selección Comp de audio en vivo en cada módulo de la wheel publicada y de la instalación candidata. La prueba cubrió 138 firmas de métodos y 14 valores predeterminados. Se rechazaron los reemplazos con otro objeto o con None. En la wheel publicada también pasaron las pruebas de selección ponderada para un valor omitido y un None explícito.
+
+<a id="python公開クラスのメソッド互換性を検証"></a>
+## Compatibilidad de métodos públicos de Python
+
+Se comparó la wheel publicada del SDK 0.13.1 con una instalación aislada de la misma versión y se comprobaron 138 firmas de métodos del módulo raíz y de los puntos de entrada funcionales. Coincidieron ocho valores predeterminados constantes. El informe enumera seis valores que requieren revisión.
+
+<a id="sdk-0131を互換性検証の基準に更新"></a>
+## SDK 0.13.1 como base de compatibilidad
+
+Se volvieron a probar las API públicas con el paquete npm y la wheel publicados en directorios aislados y se cotejaron sus valores SHA-256. Se verificaron 30 conjuntos de exportaciones, 66 archivos de declaraciones, las firmas de los ocho grupos de Python, y la transferencia y recuperación de SQLite. El agregador rechazó siete informes con datos ausentes o incoherentes. El flujo alojado actualizado sigue pendiente.
 
 <a id="sdk-0131を正式公開"></a>
 ## SDK 0.13.1 publicado

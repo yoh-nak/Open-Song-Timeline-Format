@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 0.13.2
+
+El SDK 0.13.2 añade comprobaciones de declaraciones TypeScript, valores predeterminados de métodos Python y registros de transacciones de OSTF Tools. Consulta las [notas de la versión](docs/releases/SDK-0.13.2.md).
+
 ## SDK 0.13.1
 
 SDK 0.13.1 refuerza la verificación de distribución y compatibilidad de las interfaces públicas existentes. Consulta las [notas de la versión](docs/releases/SDK-0.13.1.md).

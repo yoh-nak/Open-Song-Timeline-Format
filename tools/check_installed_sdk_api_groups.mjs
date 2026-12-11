@@ -23,7 +23,7 @@ const ts = (await import(pathToFileURL(resolve(dirname(compiler), "../lib/typesc
 assert.equal(ts.version, metadata.devDependencies.typescript,
   "Expected the pinned TypeScript CLI entry (typescript/bin/tsc)");
 
-const { musicXmlConversion, coreToLiteConversionResult, ostfpToLiteConversionResult } =
+const { musicXmlConversion, coreToLiteConversionResult, ostfpToLiteConversionResult, sdkOneStabilityProposal } =
   JSON.parse(await readFile(join(root, "sdk", "SCOPE.json"), "utf8"));
 const musicXmlOperations = Object.values(musicXmlConversion.operations);
 const apiGroups = [
@@ -40,6 +40,16 @@ const apiGroups = [
   ["validation", "validateOstfp", "validate_ostfp"],
   ["generation", "generateHarmony", "generate_harmony"],
 ];
+const requiredGroups = new Map(apiGroups.map(([name, typescript, python]) => [name,
+  { typescript: new Set([typescript].flat()), python: new Set([python].flat()) },
+]));
+for (const operation of sdkOneStabilityProposal.operations) {
+  const group = requiredGroups.get(operation.group);
+  assert.ok(group, `Unknown group for SDK 1.0 candidate operation ${operation.id}`);
+  for (const language of ["typescript", "python"]) {
+    for (const name of operation[language]) group[language].add(name);
+  }
+}
 const groupProbe = join(npmTarget, "check-api-groups.mjs");
 await writeFile(groupProbe, `
 import assert from "node:assert/strict";
@@ -87,10 +97,10 @@ function comparePublicNames(label, sourceNames, installedNames) {
 }
 
 let pythonNamesChecked = 0;
-for (const [name, , pythonEntry] of apiGroups) {
+for (const [name, required] of requiredGroups) {
   const installedNames = installedPythonGroups[name];
   comparePublicNames(`Python ${name} exports differ between source and wheel`, sourcePythonGroups[name], installedNames);
-  for (const entry of [pythonEntry].flat()) {
+  for (const entry of required.python) {
     assert.ok(installedNames.includes(entry), `${name}.${entry} is missing from the Python group`);
   }
   pythonNamesChecked += installedNames.length;
@@ -130,7 +140,7 @@ const sourceProgram = ts.createProgram([...groupSources.values()], typeOptions);
 const sourceChecker = sourceProgram.getTypeChecker();
 let declarationsChecked = 0;
 let runtimeNamesChecked = 0;
-for (const [name, entries] of apiGroups) {
+for (const [name, required] of requiredGroups) {
   const groupSymbols = exportsByModule.get(`${metadata.name}/${name}`);
   const sourceFile = sourceProgram.getSourceFile(groupSources.get(name));
   assert.ok(sourceFile, `Missing TypeScript group source: ${name}`);
@@ -142,10 +152,10 @@ for (const [name, entries] of apiGroups) {
   const sourceRuntimeNames = sourceChecker.getTypeOfSymbolAtLocation(sourceModule, sourceFile)
     .getProperties().map(symbol => symbol.name);
   const installedRuntimeNames = JSON.parse(execFileSync(process.execPath,
-    [groupProbe, metadata.name, name, ...[entries].flat()], { cwd: root, timeout, encoding: "utf8" }));
+    [groupProbe, metadata.name, name, ...required.typescript], { cwd: root, timeout, encoding: "utf8" }));
   comparePublicNames(`JavaScript ${name} exports differ between source and npm`, sourceRuntimeNames, installedRuntimeNames);
   runtimeNamesChecked += installedRuntimeNames.length;
-  for (const entry of [entries].flat()) {
+  for (const entry of required.typescript) {
     assert.ok(groupSymbols.has(entry), `${name}.${entry} is missing from the installed TypeScript declarations`);
   }
   for (const [entry, symbol] of groupSymbols) {

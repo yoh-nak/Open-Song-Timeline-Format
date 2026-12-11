@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 0.13.2
+
+SDK 0.13.2 adds checks for TypeScript declarations, Python method defaults, and OSTF Tools transaction journals. See the [release notes](docs/releases/SDK-0.13.2.md).
+
 ## SDK 0.13.1
 
 SDK 0.13.1 strengthens distribution and compatibility verification for the existing public interfaces. See the [release notes](docs/releases/SDK-0.13.1.md).

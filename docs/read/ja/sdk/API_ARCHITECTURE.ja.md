@@ -26,6 +26,12 @@ SDK 1.0に向けた設計案。最初の段階では用途別の入口から実�
 
 SDK 0.13.0のTypeScriptにはルート、機能別サブパス、SQLiteサブパスがある。Pythonには `ostf_sdk.__all__` と機能別モジュールがある。対応操作と制限は能力宣言で確認できる。Rust・C++の形式SDKはプレビューで、Rustの公開関数とC++ヘッダーから対応する読取・検査を呼ぶ。Portable DSPのC ABIはDSP処理を公開し、独自のABI版を持つ。SDKの版、OSTF規格の版、ABIの版は個別に扱う。 [公開API索引](PUBLIC_API_INDEX.md) · [対応範囲](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSPのC ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [公開照合記録](../../../releases/receipts/SDK-0.13.0.json)
 
+安定化の提案は対応表に操作単位で記録する。公開版で確認した組み合わせを候補にし、Node.js 22とPython 3.11の下限は候補として扱う。公開版の3環境の一括検証はNode.js 22.13.1とPython 3.13.9で行った。1.0の候補では対象操作とランタイムを改めて照合する。 [SDK対応範囲](../../../../sdk/SCOPE.json) · [公開照合記録](../../../releases/receipts/SDK-0.13.1.json)
+
+WindowsではNode.js 22.0.0とPython 3.11.9で公開SDK 0.13.1の候補操作を再実行した。Python 3.11.0とmacOS・Linuxでの下限検証は各環境の確認として残る。
+
+C++とRustの形式読取、OSTF Toolsと形式別プラグイン連携はプレビューとして扱う。Portable DSPのC ABIはOS、ライブラリのビルド、ABI版の組み合わせで検証し、OSTF文書を扱うSDKの安定化とは別に判定する。
+
 <a id="sdk-1-0-evidence"></a>
 
 ## 安定化候補の検証記録
@@ -56,9 +62,15 @@ SDK 0.13.0は、対応範囲を限定したMusicXMLの冒頭テンポ取り込�
 
 Pythonは位置引数の順序、キーワード名、引数の種類、省略可否を照合する。数値・文字列・真偽値・バイト列・Noneと、それらを要素とするタプルの既定値は、型も含めて比較する。結果JSONには、照合件数と自動比較できなかった引数を記録する。型注釈と動作は操作ごとの試験で確認する。
 
+Pythonの公開クラスではSDK由来の公開メソッドも照合する。インスタンス・クラス・静的メソッドの区別と呼び出し側が渡す引数を確認する。呼び出しシグネチャの検査は通常のメソッドが対象で、プロパティと演算子は別の契約として扱う。
+
+ライブ音声Compの省略引数は、公開版と候補版それぞれでSDKの省略用の値と同一であることを確認する。重み付き選択では、省略による保存済みCompへのフォールバックと、明示的なNoneの拒否を実行して確認する。
+
 TypeScriptは同じ利用側コードを正式版と候補版のnpmルートに対して厳密に型検査する。単体CoreとOSTFPを開き、単体CoreをOSTFPにまとめる。実行結果として、三つの経路で同じノートを取得し、OSTFPに格納したスコアのバイト列が元と一致するかを確認する。
 
 TypeScriptの公開名と利用例に加え、npm配布物に含まれる型宣言ファイルを公開版と照合する。改行を揃えて内容を比較し、変更・削除・追加されたパスを互換性レポートに記録する。差分は互換性レビューで確認する。
+
+TypeScriptの型宣言に差分がある場合は、ファイル単位の一覧と、各入口で直接参照される公開宣言の変更名・前後のSHA-256を確認する。宣言が参照する型の間接的な変更は、ファイル差分と利用側の型検査で調べる。
 
 SDK 0.13.0以降の機能別入口を持つ公開版では、同じTypeScript利用例をCore・Conversion・Tools・Validationから読み込んで比較する。MusicXMLの冒頭テンポを反映したスコアをProject Syncで受け取り、OSTFPにまとめて内容を検証する。
 
@@ -76,7 +88,9 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 SDK 0.13.0のnpmは依存パッケージを含む環境に導入し、公開版のパッケージ位置を最後の引数で渡す。検査はその導入先のSDKファイルを公開アーカイブと照合する。JavaScriptとTypeScriptの機能別入口に加え、公開wheelのPython機能別モジュールも公開名と呼び出しシグネチャを比較する。
 
-Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.13.0の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
+Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.13.1の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
+
+配布CIの互換性検査は、公開SDK 0.13.1の受領記録を基準にする。SDK 0.13以降を比較元にしたレポートでは、8つの機能別入口の公開名、グループ別のPython呼び出しシグネチャ、配布したTypeScript型宣言の件数と変更パスをすべて確認する。
 
 候補版の配布ディレクトリを指定すると、導入先のファイルをnpmとwheelの内容に照合し、候補コミットと両アーカイブのSHA-256を結果に記録する。配布CIの集約では、候補版の検証記録と一致しない互換性レポートを拒否する。
 

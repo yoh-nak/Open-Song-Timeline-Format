@@ -779,7 +779,7 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 **Returns** `tuple[DraftVelocityChange, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/check_project_sync.py#L292)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/check_project_sync.py#L294)
 
 ## plan_draft_velocity_clip_edits
 

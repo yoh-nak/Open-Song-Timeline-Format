@@ -1,4 +1,92 @@
 {
+  "sdkRelease0132Candidate": {
+    "status": "pending-clean-release-ci",
+    "branch": "develop",
+    "sdkVersion": "0.13.2",
+    "specificationVersion": "6.0.0",
+    "compatibilityBaseline": "docs/releases/receipts/SDK-0.13.1.json",
+    "scope": "Compatible maintenance release with finer public API comparison, optional Project Sync transaction-journal audit and corrected API reference links.",
+    "next": "Run sdk-distribution for the exact candidate commit on Windows, Ubuntu and macOS and verify the edition source and distribution matrix before publication."
+  },
+  "sdkOneNativeVst3TransactionJournal": {
+    "status": "local-reference-vst3-host-transaction-journal-passed",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "verification": "The Windows reference adapter recorded eight transactions at the editing and reopening operations using the installed published SDK 0.13.1 and the native VST3 fixture. Seven OSTFP files and three native wire outputs matched the prior SDK 0.13.0 reference capture, and offline verification passed all eleven stages. Import refused a separately altered storage revision for the stale proposal. This is reference-host evidence.",
+    "evidence": "artifacts/sdk-one-native-transaction-journal-0131/verification.json; artifacts/sdk-one-native-transaction-journal-0131/capture.json",
+    "next": "Connect the live case and journal contract to an independent DAW. Run the same capture and offline verifier with the real DAW executable and transaction log."
+  },
+  "sdkOneDawTransactionAudit": {
+    "status": "local-project-sync-host-transaction-audit-verified",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "verification": "Fifteen regression tests passed against installed SDK 0.13.1 on Windows. The new optional transaction audit imports and replays eight fixture events and rejects a changed save digest, unexpected stale checkpoint revision, changed refusal outcome, non-integer project revision or missing original log. Legacy evidence still replays. No independent DAW run was performed.",
+    "evidence": "artifacts/sdk-one-daw-transaction-audit/test.log",
+    "next": "Use an actual independent DAW adapter to capture the version 5 trace, OSTFP exports and its own transaction log; use the new audit option to compare them."
+  },
+  "sdkOneWindowsPublishedPortableDsp": {
+    "status": "local-published-windows-dsp-abi-replay-passed",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "releaseReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "verification": "Verified 2,921 members in the published edition archive, extracted 179 Portable DSP files, and built Windows x64 from them. MSVC Debug and Release each passed 15 producer and 23 installed C++ tests; installed C passed two Debug tests including the CRT probe and one Release test. LLVM-MinGW Release passed 15 producer tests with its runtime directory in PATH. The same SDK 0.13.0 C executable produced identical output with both replacement DLLs. Each library loaded and exposed all 64 header declarations and the same 35 capability IDs.",
+    "evidence": "artifacts/sdk-one-dsp-published-0131/verification.json",
+    "next": "Qualify the clean 1.0 candidate ABI on all three hosted platforms and obtain the independent DAW interoperability record."
+  },
+  "sdkOneWindowsOperationReplay": {
+    "status": "local-windows-nine-operation-replay-passed",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "verification": "Verified the installed npm and wheel against the official Ubuntu distribution hashes. Windows Node.js 22.0.0 and Python 3.11.9 passed nine candidate-operation witness sets, including six TypeScript and ten Python Core/Lite tests, 22 media migration cases per language, eight DSP fixtures across two editions, the complete Validator CLI replay, PCM audit and offline phrase comparison. Both MusicXML results were byte-identical to the published Ubuntu evidence.",
+    "evidence": "artifacts/sdk-one-candidate-floor/operation-replay.json",
+    "next": "Repeat on an authorized clean 1.0 candidate and confirm the remaining runtime and platform combinations. Continue Portable DSP ABI and independent DAW qualification."
+  },
+  "sdkOneStabilityInventory": {
+    "status": "local-sdk-one-candidate-operation-inventory",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "scope": "sdk/SCOPE.json#sdkOneStabilityProposal",
+    "verification": "Nine proposed operations were matched to published exports and the published 0.13.1 distribution evidence. Checked the official matrix hash and the Ubuntu report hash; evidence for the other runners was read from the published matrix. The installed entry-point check passed for eight groups, 130 TypeScript declarations, 66 JavaScript exports and 138 Python exports. The new hosted candidate has not run.",
+    "evidence": "artifacts/sdk-one-stability-inventory/evidence.json; artifacts/sdk-one-stability-inventory/installed-groups.log",
+    "next": "Exercise the proposed operation inventory at the declared runtime floors and distinguish locally verified operations from those needing further host, platform or ABI qualification."
+  },
+  "sdkOneTypeScriptExportDeclarations": {
+    "status": "local-typescript-export-declaration-review-verified",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "releaseReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "verification": "The public npm archive and isolated candidate installation matched 631 direct declaration observations across ten entry points. A test-only narrowing of generatePhrase.maxByteLength was found in both root and Generation even though existing consumer and public-name checks passed. The aggregate validator accepted the historical and updated records and refused missing subpath, incomplete count and identical digest test cases.",
+    "evidence": "artifacts/sdk-one-ts-export-declarations/compatibility.json; artifacts/sdk-one-ts-export-witness/review.json",
+    "next": "Define the SDK 1.0 stable operation inventory and review indirect declaration changes using the existing full file and consumer checks. The updated hosted CI and independent DAW acceptance remain open."
+  },
+  "sdkOnePythonOmittedArguments": {
+    "status": "local-omitted-argument-compatibility-replayed",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "releaseReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "verification": "The receipt-pinned 0.13.1 wheel and candidate installation matched 138 method signatures and 14 defaults with no unresolved method defaults. The negative branch reported replacement with a fresh object and None at both public import paths. The targeted installed-wheel test verified missing-unit-draw fallback and explicit None rejection.",
+    "evidence": "artifacts/sdk-one-python-sentinel/compatibility.json; artifacts/sdk-one-python-sentinel/behavior.log; artifacts/sdk-one-python-sentinel-negative/verified.txt",
+    "next": "Track public TypeScript type changes and stable API scope; repeat hosted verification on an authorized clean candidate. Independent DAW validation remains open."
+  },
+  "sdkOnePythonMethodCompatibility": {
+    "status": "local-published-method-compatibility-replay-passed",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "releaseReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "verification": "Compared the official 0.13.1 wheel with its isolated extraction and verified the candidate package files against the hosted distribution. Checked 138 public method signatures across root and functional entry points. Eight constant defaults matched; six diagnostic entries require review. Method removal, a new required argument and a change to static binding were refused. Aggregation accepted the historical 0.13.0 baseline and the new report, and refused missing method evidence or diagnostics.",
+    "evidence": "artifacts/sdk-one-python-methods/compatibility.json; artifacts/sdk-one-python-method-refusals/verified.txt",
+    "next": "Review the three unresolved default values in OstfpInspection.inspect_live_audio_comp and validate the next authorized clean candidate in the three hosted environments. Independent DAW validation remains separate."
+  },
+  "sdkOnePublishedCompatibilityBaseline": {
+    "status": "local-published-baseline-replay-passed",
+    "branch": "develop",
+    "baseCommit": "a61d0805234dda64c8c9eefc2a1e98bebe667ddd",
+    "releaseReceipt": "docs/releases/receipts/SDK-0.13.1.json",
+    "verification": "Matched the published archives and installed contents. Replayed 30 export surfaces, 66 declaration files, Python signatures for eight groups and SQLite handoffs and recovery. The stricter aggregator accepted the historical 0.13.0 comparison and the 0.13.1 replay and refused seven omitted or inconsistent reports. Updated hosted workflow has not run.",
+    "evidence": "artifacts/sdk-one-baseline-0131/audit.json; artifacts/sdk-one-baseline-0131/compatibility.json",
+    "next": "Run the updated release-baseline workflow on the next authorized clean candidate. Continue the SDK 1.0 stable API inventory and external DAW acceptance."
+  },
   "sdkMaintenanceReleaseCandidate": {
     "sdkVersion": "0.13.1",
     "specificationVersion": "6.0.0",

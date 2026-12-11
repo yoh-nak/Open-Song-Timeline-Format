@@ -231,7 +231,7 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires Project Sync trace version 4"):
             checker.trace_version(self.stale_trace(), require_reopen_isolation=True)
 
-    def test_verified_storage_revisions_catch_refusal_writes_with_identical_bytes(self):
+    def storage_fixture(self):
         trace = self.reopen_trace()
         trace["traceVersion"] = 5
         fixture = checker.FIXTURE.read_bytes()
@@ -247,6 +247,61 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
         }
         trace["checkpoints"] = {name: {"revision": token, "sha256": checker.sha256(exports[name])}
                                 for name, token in revisions.items()}
+        return trace, exports, fixture
+
+    def test_host_transactions_match_the_saved_checkpoint_and_refusal_results(self):
+        trace, exports, _ = self.storage_fixture()
+        host_build = "Mock DAW transaction fixture"
+        log = {"format": "OSTF-Tools-Project-Sync-Host-Transactions", "version": 1, "hostBuild": host_build,
+               "events": [
+                   {"stage": "edit", "projectRevision": 2, "proposalId": "edit", "outcome": "committed"},
+                   {"stage": "save", "projectRevision": 2, "export": "saved.ostfp", "storageRevision": "save:alpha"},
+                   {"stage": "undo", "projectRevision": 3, "export": "undone.ostfp", "storageRevision": "save:beta"},
+                   {"stage": "stale", "projectRevision": 3, "export": "stale.ostfp", "storageRevision": "save:beta",
+                    "outcome": "stale-revision"},
+                   {"stage": "denied", "projectRevision": 3, "export": "denied.ostfp", "storageRevision": "save:beta",
+                    "proposalId": "denied", "outcome": "not-authorized"},
+                   {"stage": "redo", "projectRevision": 4, "export": "redone.ostfp", "storageRevision": "save:gamma"},
+                   {"stage": "reopen", "projectRevision": 1, "export": "reopened.ostfp", "storageRevision": "save:gamma"},
+                   {"stage": "retired", "projectRevision": 1, "export": "retired.ostfp", "storageRevision": "save:gamma",
+                    "proposalId": "retired-velocity-edit", "outcome": "stale-subscription"},
+               ]}
+        log["events"][3]["proposalId"] = next(row["attempt"]["proposalId"] for row in trace["stages"] if row["stage"] == "stale")
+        for event in log["events"][1:]:
+            event["sha256"] = checker.sha256(exports[event["export"]])
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            log_file = root / "host-transactions.json"
+            for name, content in exports.items():
+                (root / name).write_bytes(content)
+            (root / "project-sync.json").write_bytes(json.dumps(trace).encode())
+            evidence = root / "verified.json"
+            capture = [sys.executable, checker.__file__, "--from-exports", "--artifacts", root,
+                       "--host-build", host_build, "--require-host-transactions", "--evidence"]
+            inputs = ["--host-evidence", sys.executable, log_file]
+            log_file.write_bytes(json.dumps(log).encode())
+            subprocess.run([*capture, evidence, *inputs], capture_output=True, check=True, timeout=15)
+            report = json.loads(evidence.read_bytes())
+            self.assertEqual(report["hostTransactionAudit"], {"formatVersion": 1, "eventsChecked": 8})
+            replay = [sys.executable, checker.__file__, "--verify-evidence", evidence, "--artifacts", root]
+            subprocess.run([*replay, *inputs], capture_output=True, check=True, timeout=15)
+            result = subprocess.run(replay, capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"requires the original DAW log and executable", result.stderr)
+            for index, field, value in ((1, "sha256", "0" * 64), (3, "storageRevision", "unexpected-save"),
+                                        (4, "outcome", "committed"), (6, "projectRevision", True)):
+                with self.subTest(field=field):
+                    changed = copy.deepcopy(log)
+                    changed["events"][index][field] = value
+                    log_file.write_bytes(json.dumps(changed).encode())
+                    refused = root / "refused.json"
+                    result = subprocess.run([*capture, refused, *inputs], capture_output=True, timeout=15)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(b"DAW transaction differs from the checked trace or checkpoint", result.stderr)
+                    self.assertFalse(refused.exists())
+
+    def test_verified_storage_revisions_catch_refusal_writes_with_identical_bytes(self):
+        trace, exports, fixture = self.storage_fixture()
 
         def verify(observed, **changed_exports):
             return checker.check_exports({**exports, **changed_exports, "project-sync.json": json.dumps(observed).encode()},

@@ -199,7 +199,7 @@ def check_package(name, content, original, *, edited=False):
 
 def run_adapter(command, native, directory, fixture, *, native_state=None, single_note=False, require_native_wire=False,
                 require_history=False, require_stale=False,
-                require_reopen_isolation=False, require_storage_revisions=False):
+                require_reopen_isolation=False, require_storage_revisions=False, host_transactions=None):
     version = max(
         1, 2 if require_history else 1, 3 if require_stale else 1,
         4 if require_reopen_isolation else 1, 5 if require_storage_revisions else 1,
@@ -215,6 +215,8 @@ def run_adapter(command, native, directory, fixture, *, native_state=None, singl
     }
     if require_native_wire:
         selection["captureVst3Wire"] = True
+    if host_transactions is not None:
+        selection["hostTransactions"] = host_transactions
     if native_state is not None:
         class_id, state_path = native_state
         selection["vst3State"] = {"classId": class_id, "path": str(state_path)}
@@ -345,6 +347,38 @@ def host_log_fingerprint(path):
     return file_fingerprints(hostTransactionLogSha256=path)
 
 
+def check_host_transactions(path, host_build, trace, expected_digest):
+    require(path is not None, "Host transaction audit requires the original DAW log and executable.")
+    trace_version(trace, require_storage_revisions=True)
+    with path.open("rb") as file:
+        data = file.read(65_537)
+    require(len(data) <= 65_536, "DAW transaction log exceeds 65536 bytes.")
+    require(sha256(data) == expected_digest, "The DAW transaction log changed during verification.")
+    log = load_evidence_json(data, "DAW transaction log")
+    require(isinstance(log, dict) and log.get("format") == "OSTF-Tools-Project-Sync-Host-Transactions"
+            and type(log.get("version")) is int and log["version"] == 1,
+            "Unsupported DAW transaction log format.")
+    require(log.get("hostBuild") == host_build, "DAW transaction log identifies a different host build.")
+    checkpoint_names = {"edit": None, "save": "saved.ostfp", "undo": "undone.ostfp", "stale": STALE_PACKAGE,
+                        "denied": "denied.ostfp", "redo": "redone.ostfp", "reopen": "reopened.ostfp",
+                        "retired": RETIRED_PACKAGE}
+    stages = [stage for stage in trace["stages"] if stage["stage"] in checkpoint_names]
+    events = log.get("events")
+    require(isinstance(events, list) and len(events) == len(stages), "Unexpected DAW transaction event count.")
+    for captured, stage in zip(events, stages, strict=True):
+        name = stage["stage"]
+        attempt = stage.get("attempt", {})
+        export = checkpoint_names[name]
+        expected = {"stage": name, "projectRevision": stage["revision"],
+                    **{key: attempt[key] for key in ("proposalId", "outcome") if key in attempt}}
+        if export is not None:
+            checkpoint = trace["checkpoints"][export]
+            expected.update(export=export, storageRevision=checkpoint["revision"], sha256=checkpoint["sha256"])
+        require(isinstance(captured, dict) and type(captured.get("projectRevision")) is int and captured == expected,
+                f"{name}: DAW transaction differs from the checked trace or checkpoint.")
+    return {"formatVersion": 1, "eventsChecked": len(events)}
+
+
 def verify_evidence(report, exports, fixture, *, source_commit=None, **checks):
     require(report.get("kind") == EVIDENCE_KIND, "Unsupported Project Sync evidence kind")
     if source_commit is not None:
@@ -404,6 +438,8 @@ def main():
     parser.add_argument("--host-build")
     parser.add_argument("--host-evidence", nargs=2, type=Path, metavar=("HOST_EXECUTABLE", "TRANSACTION_LOG"),
                         help="Record or verify the DAW executable and transaction log as exact files")
+    parser.add_argument("--require-host-transactions", action="store_true",
+                        help="Match a structured DAW transaction log to the version 5 trace and checkpoints")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require it and the same checker on replay")
     parser.add_argument("--require-history", action="store_true", help="Require persisted Undo and Redo OSTFP exports")
     parser.add_argument("--require-stale", action="store_true", help="Require persisted history and stale proposal rejection")
@@ -436,6 +472,10 @@ def main():
               "require_reopen_isolation": args.require_reopen_isolation,
               "require_storage_revisions": args.require_storage_revisions}
     host_executable, host_log = args.host_evidence or (None, None)
+    if args.require_host_transactions and host_log is None:
+        parser.error("--require-host-transactions requires --host-evidence.")
+    if args.require_host_transactions:
+        checks["require_storage_revisions"] = True
     if args.verify_evidence is not None:
         if args.artifacts is None or any((args.from_exports, args.vst3, args.host_adapter, args.adapter_arg,
                                           args.host_build, args.single_note)):
@@ -457,6 +497,10 @@ def main():
                     "The reference SDK packages differ from the report or were not recorded.")
         exports = read_exports(args.artifacts, **checks)
         verify_evidence(report, exports, fixture, source_commit=args.source_commit, **checks)
+        if args.require_host_transactions or "hostTransactionAudit" in report:
+            audit = check_host_transactions(host_log, report["hostBuild"], report["trace"],
+                                            fingerprints.get("hostTransactionLogSha256"))
+            require(report.get("hostTransactionAudit") == audit, "DAW transaction audit differs from the recorded report.")
         print(f"{len(report['trace']['stages'])} Project Sync stages and {len(package_names(report['trace']['traceVersion']))} OSTFP exports verified offline")
         return
     if args.from_exports:
@@ -471,6 +515,9 @@ def main():
         trace = check_exports(exports, fixture, selected_note_ids=[NOTE_ID] if args.single_note else None, **checks)
         fingerprints = file_fingerprints(hostExecutableSha256=host_executable)
         fingerprints.update(host_log_fingerprint(host_log))
+        if args.require_host_transactions:
+            fingerprints["hostTransactionAudit"] = check_host_transactions(
+                host_log, args.host_build, trace, fingerprints["hostTransactionLogSha256"])
         write_evidence(args.evidence, args.host_build, exports, fixture, trace, fingerprints=fingerprints,
                        source_commit=args.source_commit, single_note=args.single_note, imported=True)
         return
@@ -495,7 +542,10 @@ def main():
     with TemporaryDirectory(prefix="ostf-tools-project-sync-") as directory:
         command = [adapter, *([script] if script else []), *args.adapter_arg]
         folder = Path(directory)
-        run_adapter(command, native, folder, fixture, native_state=native_state, single_note=args.single_note, **checks)
+        host_transactions = ({"path": str(host_log.resolve()), "hostBuild": args.host_build}
+                             if args.require_host_transactions else None)
+        run_adapter(command, native, folder, fixture, native_state=native_state, single_note=args.single_note,
+                    host_transactions=host_transactions, **checks)
         require(file_fingerprints(**files) == fingerprints,
                 "The adapter, loader, Tool, host executable or component state changed during Project Sync verification.")
         exports = read_exports(folder, **checks)
@@ -506,6 +556,9 @@ def main():
     if host_log is not None:
         require(captured_log != previous_log, "The DAW transaction log did not change during Project Sync verification.")
     fingerprints.update(captured_log)
+    if args.require_host_transactions:
+        fingerprints["hostTransactionAudit"] = check_host_transactions(
+            host_log, args.host_build, trace, captured_log["hostTransactionLogSha256"])
     if args.artifacts is not None:
         args.artifacts.mkdir()
         for name, content in exports.items():
