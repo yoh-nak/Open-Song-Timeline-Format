@@ -2833,7 +2833,7 @@ jobs:
           archives=("$CARGO_TARGET_DIR/package/"*.crate)
           test "${#archives[@]}" = 1
           test -f "${archives[0]}"
-          tar -xf "${archives[0]}" -C "$work/sdk" --strip-components=1
+          tar -xf - -C "$work/sdk" --strip-components=1 < "${archives[0]}"
           cargo +1.85.1 test --offline --locked --all-targets --manifest-path "$work/sdk/Cargo.toml"
           cp "$work/sdk/examples/song_summary.rs" "$work/consumer/src/main.rs"
           cat > "$work/consumer/Cargo.toml" <<'TOML'
