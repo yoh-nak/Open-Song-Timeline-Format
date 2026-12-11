@@ -15474,5 +15474,7 @@
   "SDK 0.13.1 strengthens distribution and compatibility verification for the existing public interfaces. See the": "SDK 0.13.1 refuerza la verificación de distribución y compatibilidad de las interfaces públicas existentes. Consulta las",
   "release notes": "notas de la versión",
   "SDK 0.13.1リリースノート": "Notas de la versión SDK 0.13.1",
-  "正式版のSDK 0.13.1はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Instala el SDK 0.13.1 publicado en GitHub Releases. La especificación y el SDK tienen versiones independientes. La lista de capacidades de esta rama describe la compilación en desarrollo."
+  "正式版のSDK 0.13.1はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Instala el SDK 0.13.1 publicado en GitHub Releases. La especificación y el SDK tienen versiones independientes. La lista de capacidades de esta rama describe la compilación en desarrollo.",
+  "SDK 0.13.1を正式公開": "SDK 0.13.1 publicado",
+  "Windows・Ubuntu・macOSのCIを通過した同じコミットをタグ付けし、npm、Python wheel、ソースZIP、検証結果、SHA-256一覧を公開した。GitHubから5点を再取得し、公開前の成果物とサイズおよびSHA-256が一致することを確認した。規格はOSTF 6.0.0。": "El mismo commit superó la CI en Windows, Ubuntu y macOS y recibió la etiqueta de lanzamiento. Se publicaron el paquete npm, la wheel de Python, el ZIP de fuentes, el informe de verificación y la lista SHA-256. Los cinco archivos descargados coincidieron en tamaño y hash SHA-256. La especificación sigue siendo OSTF 6.0.0."
 }

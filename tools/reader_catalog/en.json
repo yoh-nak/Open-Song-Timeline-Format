@@ -10643,5 +10643,7 @@
   "SDK 0.13.1の公開範囲": "SDK 0.13.1 release scope",
   "OSTF 6.0.0を維持し、配布と互換性の検証を強化したSDK 0.13.1を公開候補とする。正式タグに進む条件は、候補コミット自身のWindows・Ubuntu・macOS配布試験と、同じコミットに結び付く配布物の照合。独立DAWの相互運用と1.0の安定API範囲は次期の作業に残す。": "SDK 0.13.1 is the maintenance candidate for distribution and compatibility verification with OSTF 6.0.0. Tagging requires the exact candidate commit to pass the Windows, Ubuntu and macOS distribution checks and verification of its packages. Independent DAW interoperability and the SDK 1.0 stable API scope remain open.",
   "SDK 0.13.1リリースノート": "SDK 0.13.1 release notes",
-  "正式版のSDK 0.13.1はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 0.13.1 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build."
+  "正式版のSDK 0.13.1はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 0.13.1 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build.",
+  "SDK 0.13.1を正式公開": "SDK 0.13.1 published",
+  "Windows・Ubuntu・macOSのCIを通過した同じコミットをタグ付けし、npm、Python wheel、ソースZIP、検証結果、SHA-256一覧を公開した。GitHubから5点を再取得し、公開前の成果物とサイズおよびSHA-256が一致することを確認した。規格はOSTF 6.0.0。": "The same commit passed Windows, Ubuntu and macOS CI and received the release tag. The published files are the npm archive, Python wheel, source ZIP, verification report and SHA-256 list. All five public downloads matched the verified byte lengths and SHA-256 hashes. The specification remains OSTF 6.0.0."
 }

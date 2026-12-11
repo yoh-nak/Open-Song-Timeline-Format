@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2976
+[Todos los registros](PROGRESS.md) · 2901–2977
+
+<a id="sdk-0131を正式公開"></a>
+## SDK 0.13.1 publicado
+
+El mismo commit superó la CI en Windows, Ubuntu y macOS y recibió la etiqueta de lanzamiento. Se publicaron el paquete npm, la wheel de Python, el ZIP de fuentes, el informe de verificación y la lista SHA-256. Los cinco archivos descargados coincidieron en tamaño y hash SHA-256. La especificación sigue siendo OSTF 6.0.0.
+
+[Publicado el registro.](../../../releases/receipts/SDK-0.13.1.json) · [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.1) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48710068136)
 
 <a id="sdk-0131の公開範囲"></a>
 ## Alcance de la versión SDK 0.13.1

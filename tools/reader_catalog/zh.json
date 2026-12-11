@@ -15474,5 +15474,7 @@
   "SDK 0.13.1 strengthens distribution and compatibility verification for the existing public interfaces. See the": "SDK 0.13.1 加强了现有公开接口的分发和兼容性验证。请参阅",
   "release notes": "发行说明",
   "SDK 0.13.1リリースノート": "SDK 0.13.1 发布说明",
-  "正式版のSDK 0.13.1はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装已发布的 SDK 0.13.1。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。"
+  "正式版のSDK 0.13.1はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装已发布的 SDK 0.13.1。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。",
+  "SDK 0.13.1を正式公開": "SDK 0.13.1 正式发布",
+  "Windows・Ubuntu・macOSのCIを通過した同じコミットをタグ付けし、npm、Python wheel、ソースZIP、検証結果、SHA-256一覧を公開した。GitHubから5点を再取得し、公開前の成果物とサイズおよびSHA-256が一致することを確認した。規格はOSTF 6.0.0。": "同一提交通过 Windows、Ubuntu 和 macOS 的 CI 并加上发布标签。发布内容包括 npm 包、Python wheel、源码 ZIP、验证报告和 SHA-256 清单。重新下载的五个文件与发布前核对的文件大小和 SHA-256 一致。规范继续使用 OSTF 6.0.0。"
 }

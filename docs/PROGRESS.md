@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.13.1を正式公開
+
+Windows・Ubuntu・macOSのCIを通過した同じコミットをタグ付けし、npm、Python wheel、ソースZIP、検証結果、SHA-256一覧を公開した。GitHubから5点を再取得し、公開前の成果物とサイズおよびSHA-256が一致することを確認した。規格はOSTF 6.0.0。
+
+[公開照合記録](releases/receipts/SDK-0.13.1.json) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.1) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48710068136)
+
 ## SDK 0.13.1の公開範囲
 
 OSTF 6.0.0を維持し、配布と互換性の検証を強化したSDK 0.13.1を公開候補とする。正式タグに進む条件は、候補コミット自身のWindows・Ubuntu・macOS配布試験と、同じコミットに結び付く配布物の照合。独立DAWの相互運用と1.0の安定API範囲は次期の作業に残す。

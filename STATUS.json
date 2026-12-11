@@ -2,13 +2,18 @@
   "sdkMaintenanceReleaseCandidate": {
     "sdkVersion": "0.13.1",
     "specificationVersion": "6.0.0",
-    "status": "candidate-needs-exact-commit-distribution",
+    "status": "published-assets-retrieved-and-verified",
     "branch": "develop",
     "baselineTag": "sdk-v0.13.0",
     "baselineCommit": "9630d23342194883363a5b1a2b224f3517b44c0b",
     "releaseNotes": "docs/releases/SDK-0.13.1.md",
     "localVerification": "Windows: 184 TypeScript tests and 131 Python tests passed. The installed SDK 0.13.0 MSVC Debug DLL passed both C examples, including the expanded prepared sine voice-pool CRT heap probe. Hosted candidate verification remains pending.",
-    "next": "Run Windows, Ubuntu and macOS CI for the candidate commit. Match its package and edition source hashes before tagging."
+    "next": "Formal publication is complete. Independent DAW interoperability and SDK 1.0 stability remain future work.",
+    "sourceCommit": "3ee509f026a31b10eef763d57c2e1b5c110a15f7",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.1",
+    "tag": "sdk-v0.13.1",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48710068136",
+    "receipt": "docs/releases/receipts/SDK-0.13.1.json"
   },
   "sdkOneIntegratedLocalDistributionVerification": {
     "status": "local-windows-full-distribution-and-release-api-checks-passed",
