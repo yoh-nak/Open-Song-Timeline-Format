@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 0.15.0
+
+El SDK 0.15.0 incorpora la importación de repeticiones finitas de MusicXML en TypeScript y JavaScript y amplía los ejemplos WAV de Portable DSP. Consulta las [notas de la versión](docs/releases/SDK-0.15.0.md).
+
 ## SDK 0.14.0
 
 El SDK 0.14.0 añade diseño de filtros de estantería de graves y agudos y amplía las comprobaciones de compatibilidad. Consulta las [notas de la versión](docs/releases/SDK-0.14.0.md).

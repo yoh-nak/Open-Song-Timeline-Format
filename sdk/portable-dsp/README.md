@@ -881,6 +881,25 @@ maximum = max_lookahead_frames(
 python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --block-frames 1024
 ```
 
+Use `--low-shelf HZ DB` and `--high-shelf HZ DB` independently or together. The order is low-pass → low shelf → high shelf → limiter. The center frequency must be above zero and below the input WAV's Nyquist frequency. Python accepts `low_shelf` and `high_shelf` dictionaries with `centerHz` and `gainDb`. MCP accepts the same objects as `lowShelf` and `highShelf` when the loaded library offers the corresponding planar processing. The render report records the requested shelf settings.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9
+```
+
+Add `--preview` and omit the destination to measure the output before writing. The preview uses the same lookahead compensation, rounding and PCM ceiling as the writer. It returns the expected `outputPeakLinear` by channel, output frame count and requested settings. Python provides `preview_planar_chain_wav(library_path, source, **settings)`. The read-only MCP tool `portable_dsp_wav_preview_planar_chain` accepts the same processing settings and returns the report directly. Use `--describe-preview` to inspect its schema.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --preview --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9
+```
+
+To bind the export to the preview, add `--include-input-identities` to the preview and pass the saved JSON to `--expected-input-identities` when exporting. This checks the WAV bytes, shelf settings, ceiling, lookahead and history budget. You can change the block size. Python uses `include_input_identities=True` and `expected_input_identities`. Over MCP, request `includeInputIdentities: true` and pass the returned `inputIdentities` object as `expectedInputIdentities` to the render tool.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --preview --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9 --include-input-identities > preview.json
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9 --expected-input-identities preview.json
+```
+
 This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate. Set a sample ceiling from −120 to 0 dBFS with `--ceiling-db` or the Python `ceiling_db` keyword. The default is −6 dBFS. The WAV writer rounds the limit down to a whole PCM magnitude so the written samples stay within the requested ceiling. Set `--lookahead-frames` and `--max-history-bytes` on the CLI, `lookahead_frames` and `max_history_bytes` in Python, or `lookaheadFrames` and `maxHistoryBytes` over MCP. The defaults are two frames and 1,024 bytes. Latency compensation preserves the input sample rate, channel count and frame count. The receipt includes `latencyFrames` when the lookahead differs from the default. With the native budget query available, CLI and Python errors include the maximum. The MCP adapter reports `invalid_input`. Libraries without the query still check the budget when creating the limiter. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
 
 The JSON report includes `outputPeakLinear` in stored channel order. Each value is the largest absolute sample actually written after rounding and limiting, divided by the PCM full scale. An empty file reports zero for every channel.

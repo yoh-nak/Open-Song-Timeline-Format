@@ -12,7 +12,7 @@ SDK 1.0に向けた設計案。最初の段階では用途別の入口から実�
 
 ## 現在の入口と1.0の候補
 
-| グループ | 現在使える入口と範囲 | 1.0の安定化候補 | 将来の候補 |
+| グループ | 現在使える入口と範囲 | 安定化の方向 | 将来の候補 |
 | --- | --- | --- | --- |
 | [Core](reference/python/archive.md#open_project) | `openProject` / `open_project`、ノート・MIDIイベント・歌詞・有限Visitの区間読取、範囲付き編集 | 原本保持、Core・Lite・OSTFPの読取、IDとtick、確認済みの編集契約 | 対応文書と編集操作の拡大 |
 | [Conversion](API_REFERENCE.md#core-to-lite-result) | Lite変換、5.4から6.0への移行、MusicXMLの冒頭テンポと反復の限定取り込み | Lite変換・版移行と診断、冒頭テンポ、Pythonでの反復取り込み | MIDIファイル双方向、MusicXMLの一般変換、SVP書出し、DAWproject |
@@ -26,9 +26,9 @@ SDK 1.0に向けた設計案。最初の段階では用途別の入口から実�
 
 SDK 0.13.0のTypeScriptにはルート、機能別サブパス、SQLiteサブパスがある。Pythonには `ostf_sdk.__all__` と機能別モジュールがある。対応操作と制限は能力宣言で確認できる。Rust・C++の形式SDKはプレビューで、Rustの公開関数とC++ヘッダーから対応する読取・検査を呼ぶ。Portable DSPのC ABIはDSP処理を公開し、独自のABI版を持つ。SDKの版、OSTF規格の版、ABIの版は個別に扱う。 [公開API索引](PUBLIC_API_INDEX.md) · [対応範囲](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSPのC ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [公開照合記録](../../../releases/receipts/SDK-0.13.0.json)
 
-安定化の提案は対応表に操作単位で記録する。公開版で確認した組み合わせを候補にし、Node.js 22とPython 3.11の下限は候補として扱う。公開版の3環境の一括検証はNode.js 22.13.1とPython 3.13.9で行った。1.0の候補では対象操作とランタイムを改めて照合する。 [SDK対応範囲](../../../../sdk/SCOPE.json) · [公開照合記録](../../../releases/receipts/SDK-0.13.1.json)
+安定化候補９項目の入力範囲と公開APIは、言語別の対応表から確認できる。1.0候補では、そのコミットでビルドした配布物を対象操作とランタイムごとに照合する。 [SDK 1.0の安定化候補一覧](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [SDK対応範囲](../../../../sdk/SCOPE.json)
 
-Windows x64ではNode.js 22.0.0とPython 3.11.0で公開SDK 0.13.2の安定化候補9項目を検証した。macOS・Linuxでの下限は各環境で照合する。オプションのSQLiteストレージには、Node.js 22系では22.13以降でnode:sqliteを利用できる環境が必要。
+公開SDK 0.14.0ではWindows・Ubuntu・macOSでNode.js 22.0.0とPython 3.11.0を使い、安定化候補9項目を検証した。各環境でPortable DSP C ABI 1の66関数と37機能IDも確認した。オプションのSQLiteストレージには、Node.js 22系では22.13以降でnode:sqliteを利用できる環境が必要。 [公開検証報告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
 
 C++とRustの形式読取、OSTF Toolsと形式別プラグイン連携はプレビューとして扱う。Portable DSPのC ABIはOS、ライブラリのビルド、ABI版の組み合わせで検証し、OSTF文書を扱うSDKの安定化とは別に判定する。
 
@@ -88,9 +88,11 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 SDK 0.13.0のnpmは依存パッケージを含む環境に導入し、公開版のパッケージ位置を最後の引数で渡す。検査はその導入先のSDKファイルを公開アーカイブと照合する。JavaScriptとTypeScriptの機能別入口に加え、公開wheelのPython機能別モジュールも公開名と呼び出しシグネチャを比較する。
 
-Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.13.2の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
+Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.14.0の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
 
-配布CIの互換性検査は、公開SDK 0.13.2の受領記録を基準にする。SDK 0.13以降を比較元にしたレポートでは、8つの機能別入口の公開名、グループ別のPython呼び出しシグネチャ、配布したTypeScript型宣言の件数と変更パスをすべて確認する。
+SDK 0.13以降を比較元にしたレポートでは、8つの機能別入口の公開名、グループ別のPython呼び出しシグネチャ、配布したTypeScript型宣言の件数と変更パスをすべて確認する。
+
+安定化候補の宣言や呼び出し形式が変わる場合は、操作ID・言語・公開名と、公開版および候補版のSHA-256を対応表の `reviewedChanges` に記録する。各記録には互換性を判断した根拠 `reason` と検証の参照先 `evidence` を付ける。配布検証は未確認の差分、重複した記録、実際の差分と一致しない記録を拒否する。既存の公開名、Pythonの呼び出し互換性、利用側の動作を照合する試験も適用する。 [SDK対応範囲](../../../../sdk/SCOPE.json)
 
 TypeScriptの互換性レポートは、宣言そのものの変更と、その宣言が参照する配布済みの型の変更を区別する。例えば、メロディーの拍子を狭めると、その型を直接使う生成関数に加えて、フレーズ生成のように音楽データの型を介して参照する公開関数にも差分が出る。
 
@@ -312,4 +314,4 @@ MusicXMLの書出しもStudioの保存処理にある。SDKへの移行を検討
 
 最初の工程は資料とリンクの更新で完了できる。共通結果の導入は型と両言語の試験が必要。汎用の外部形式変換、レンダー、プラグイン接続は形式ごとの独立検証を必要とするため、1.0の必須作業と個別に扱う。
 
-MusicXMLの開発中の対応範囲をSCOPE.jsonに記録した。冒頭テンポはTypeScriptとPython、反復取り込みはPythonに対応する。配布試験はこの一覧を使い、公開ルートとConversionの両方から同じ関数を取得できるか確認する。 [SDKの対応範囲](../../../../sdk/SCOPE.json)
+MusicXMLの冒頭テンポと単体Coreへの反復取り込みはTypeScriptとPythonで扱えます。OSTFPへの反復取り込みはPythonで扱えます。配布試験はSCOPE.jsonを使い、公開ルートとConversionの両方から同じ関数を取得できるか確認します。 [SDKの対応範囲](../../../../sdk/SCOPE.json)

@@ -57,7 +57,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [跟踪生成输入、候选与采用](generation.md) | 93 |
 | [解释演奏表情与处理音频](audio.md) | 6 |
 | [检查能力与可复现性](evidence.md) | 28 |
-| [读取 Lite 并转换格式](migrate.md) | 71 |
+| [读取 Lite 并转换格式](migrate.md) | 77 |
 | [打开工程并解析资源](archive.md) | 141 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 42 |
 | [保留原始字节并查看诊断](bytes.md) | 7 |
@@ -184,6 +184,10 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
 | [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [MusicXmlRepeatOptions](migrate.md#musicxmlrepeatoptions) | 指定加入 Core 的 Performance Plan ID。 | 为候选指定 ID，并匹配相同的已保存计划。 |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
+| [MusicXmlRepeatResult](migrate.md#musicxmlrepeatresult) | 查看反复导入结果与转换损失。 | 查看完整、部分或拒绝结果以及输入和输出标识。 |
+| [MusicXmlRepeatStageOptions](migrate.md#musicxmlrepeatstageoptions) | 指定已审阅的反复及允许省略的格式。 | 根据预览和省略政策核对暂存候选。 |
 | [MusicXmlTempoError](migrate.md#musicxmltempoerror) | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 |
 | [MusicXmlTempoOptions](migrate.md#musicxmltempooptions) | 将印刷速度标记映射到起始小节 | 指定对应的起始小节和新速度标记的 ID。 |
 | [MusicXmlTempoResult](migrate.md#musicxmltemporesult) | 显示起始速度导入是完整还是部分转换 | 区分完整、部分和拒绝结果，并查看候选与省略位置。 |
@@ -216,6 +220,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
 | [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [previewMusicXmlRepeat](migrate.md#previewmusicxmlrepeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -262,6 +267,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [stageDraftNoteSplits](tools.md#stagedraftnotesplits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
 | [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validateCoreInterchange](score.md#validatecoreinterchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validateCoreResourceStructure](score.md#validatecoreresourcestructure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -1115,6 +1121,10 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
 | [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [MusicXmlRepeatOptions](migrate.md#musicxmlrepeatoptions) | 指定加入 Core 的 Performance Plan ID。 | 为候选指定 ID，并匹配相同的已保存计划。 |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
+| [MusicXmlRepeatResult](migrate.md#musicxmlrepeatresult) | 查看反复导入结果与转换损失。 | 查看完整、部分或拒绝结果以及输入和输出标识。 |
+| [MusicXmlRepeatStageOptions](migrate.md#musicxmlrepeatstageoptions) | 指定已审阅的反复及允许省略的格式。 | 根据预览和省略政策核对暂存候选。 |
 | [MusicXmlTempoError](migrate.md#musicxmltempoerror) | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 |
 | [MusicXmlTempoOptions](migrate.md#musicxmltempooptions) | 将印刷速度标记映射到起始小节 | 指定对应的起始小节和新速度标记的 ID。 |
 | [MusicXmlTempoResult](migrate.md#musicxmltemporesult) | 显示起始速度导入是完整还是部分转换 | 区分完整、部分和拒绝结果，并查看候选与省略位置。 |
@@ -1197,6 +1207,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
 | [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
 | [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [previewMusicXmlRepeat](migrate.md#previewmusicxmlrepeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -1292,6 +1303,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |
 | [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 |

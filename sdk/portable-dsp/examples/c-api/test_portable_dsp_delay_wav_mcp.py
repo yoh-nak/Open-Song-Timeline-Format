@@ -154,9 +154,10 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if not without_lookahead:
             expected_tools.add(lookahead_name)
         planar_chain = "portable_dsp_wav_planar_chain"
+        planar_preview = "portable_dsp_wav_preview_planar_chain"
         planar_budget = "portable_dsp_inspect_planar_wav_budget"
         if not without_planar_chain:
-            expected_tools.update((planar_chain, planar_budget))
+            expected_tools.update((planar_chain, planar_preview, planar_budget))
         sine_name = "portable_dsp_wav_sine_voice"
         send_name = "portable_dsp_wav_sine_delay_send"
         if not without_sine:
@@ -224,7 +225,8 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             reply = await call("tools/call", {"name": planar_chain, "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
-            expected_files.update(await check_planar_chain(call, tools[planar_chain], library, directory))
+            expected_files.update(await check_planar_chain(call, tools[planar_chain], tools[planar_preview],
+                                                          library, directory))
             await check_planar_budget(call, tools[planar_budget], library, source)
         if without_peaking_eq:
             reply = await call("tools/call", {"name": peaking_eq, "arguments": {}})
@@ -701,7 +703,7 @@ async def check_planar_budget(call, tool, library, source):
     assert set(source.parent.iterdir()) == before and source.read_bytes() == original
 
 
-async def check_planar_chain(call, tool, library, directory):
+async def check_planar_chain(call, tool, preview_tool, library, directory):
     source = directory / "planar-in.wav"
     with wave.open(str(source), "wb") as audio:
         audio.setparams((2, 3, 44100, 0, "NONE", "not compressed"))
@@ -711,9 +713,26 @@ async def check_planar_chain(call, tool, library, directory):
     destination = directory / "planar-out.wav"
     args = {"source": source.name, "destination": destination.name, "ceilingDb": -12, "blockFrames": 1}
     assert tool["inputSchema"]["properties"]["ceilingDb"]["default"] == -6
+    preview_args = {key: value for key, value in args.items() if key != "destination"} | {"blockFrames": 2}
+    assert "destination" not in preview_tool["inputSchema"]["properties"]
+    preview = await call("tools/call", {"name": preview_tool["name"], "arguments": preview_args | {
+        "includeInputIdentities": True,
+    }})
+    assert not preview.get("isError"), preview
+    assert set(directory.glob("planar*.wav")) == {source}
+    Draft202012Validator(preview_tool["outputSchema"]).validate(preview["structuredContent"])
+    preview_report = dict(preview["structuredContent"])
+    identity = preview_report.pop("inputIdentities")
+    stale = await call("tools/call", {"name": tool["name"], "arguments": args | {
+        "expectedInputIdentities": identity, "destination": "planar-stale.wav", "ceilingDb": -13,
+    }})
+    assert stale.get("isError") and stale["structuredContent"]["code"] == "invalid_input", stale
+    assert not (directory / "planar-stale.wav").exists()
+    args["expectedInputIdentities"] = identity
     reply = await call("tools/call", {"name": tool["name"], "arguments": args})
     assert not reply.get("isError"), reply
     output = reply["structuredContent"]
+    assert preview_report == output["audioResult"]
     Draft202012Validator(tool["outputSchema"]).validate(output)
     assert output["artifact"] == {"name": destination.name, "mediaType": "audio/wav"}
     with wave.open(str(destination), "rb") as audio:
@@ -728,14 +747,19 @@ async def check_planar_chain(call, tool, library, directory):
     }
     direct = directory / "planar-direct.wav"
     command = [sys.executable, "-B", str(Path(__file__).with_name("portable_dsp_planar_chain_wav.py"))]
+    measurement = directory / "planar-preview.json"
+    measurement.write_text(json.dumps(preview["structuredContent"]), encoding="utf-8")
     completed = subprocess.run(
-        [*command, str(library), str(source), str(direct), "--ceiling-db", "-12"],
+        [*command, str(library), str(source), str(direct), "--ceiling-db", "-12",
+         "--expected-input-identities", str(measurement)],
         capture_output=True, text=True, check=True,
     )
     assert json.loads(completed.stdout) == output["audioResult"]
     assert direct.read_bytes() == destination.read_bytes()
     custom = directory / "planar-custom.wav"
-    custom_args = args | {"destination": custom.name, "lookaheadFrames": 6, "maxHistoryBytes": 256}
+    custom_args = {key: value for key, value in args.items() if key != "expectedInputIdentities"} | {
+        "destination": custom.name, "lookaheadFrames": 6, "maxHistoryBytes": 256,
+    }
     custom_reply = await call("tools/call", {"name": tool["name"], "arguments": custom_args})
     assert not custom_reply.get("isError"), custom_reply
     custom_result = custom_reply["structuredContent"]
@@ -757,8 +781,46 @@ async def check_planar_chain(call, tool, library, directory):
     assert source.read_bytes() == original and destination.read_bytes() == published
     descriptor = json.loads(subprocess.run([*command, "--describe"], capture_output=True, text=True, check=True).stdout)
     assert descriptor["name"] == tool["name"]
+    files = {source.name, destination.name, direct.name, custom.name, measurement.name}
+    shelf_settings = {}
+    cli_options = []
+    for field, flag, center, gain in (
+        ("lowShelf", "--low-shelf", 450, 6), ("highShelf", "--high-shelf", 6000, -4),
+    ):
+        if field in tool["inputSchema"]["properties"]:
+            shelf_settings[field] = {"centerHz": center, "gainDb": gain}
+            cli_options.extend((flag, str(center), str(gain)))
+        else:
+            del descriptor["outputSchema"]["properties"][field]
+            unsupported = await call("tools/call", {"name": tool["name"], "arguments": args | {
+                "destination": "unsupported-shelf.wav", field: {"centerHz": center, "gainDb": gain},
+            }})
+            assert unsupported.get("isError") and unsupported["structuredContent"]["code"] == "invalid_request"
+            assert not (directory / "unsupported-shelf.wav").exists()
     assert descriptor["outputSchema"] == tool["outputSchema"]["properties"]["audioResult"]
-    return {source.name, destination.name, direct.name, custom.name}
+    if shelf_settings:
+        before = set(directory.iterdir())
+        preview = await call("tools/call", {"name": preview_tool["name"], "arguments": preview_args | shelf_settings |
+                             {"lookaheadFrames": 6, "maxHistoryBytes": 256}})
+        assert not preview.get("isError") and set(directory.iterdir()) == before, preview
+        result = await call("tools/call", {"name": tool["name"], "arguments": custom_args | shelf_settings | {
+            "destination": "planar-shelves.wav",
+        }})
+        assert not result.get("isError"), result
+        content = result["structuredContent"]
+        assert preview["structuredContent"] == content["audioResult"]
+        Draft202012Validator(tool["outputSchema"]).validate(content)
+        assert all(content["audioResult"][field] == settings for field, settings in shelf_settings.items())
+        shelf_cli = directory / "planar-shelves-cli.wav"
+        completed = subprocess.run(
+            [*command, str(library), str(source), str(shelf_cli), "--ceiling-db", "-12",
+             "--lookahead-frames", "6", "--max-history-bytes", "256", *cli_options],
+            capture_output=True, text=True, check=True,
+        )
+        assert json.loads(completed.stdout) == content["audioResult"]
+        assert shelf_cli.read_bytes() == (directory / "planar-shelves.wav").read_bytes()
+        files.update(("planar-shelves.wav", shelf_cli.name))
+    return files
 
 
 async def check_gain_plan(call, tool, library, directory, source, *, preflight=None, preview=None):

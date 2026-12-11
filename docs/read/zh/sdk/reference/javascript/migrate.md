@@ -45,6 +45,7 @@
 | [planNativeOstfpMigration](#plannativeostfpmigration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
 | [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [previewMusicXmlRepeat](#previewmusicxmlrepeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
 | [projectCoreToLite](#projectcoretolite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
@@ -58,6 +59,7 @@
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
 | [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stageMusicXmlRepeat](#stagemusicxmlrepeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
@@ -723,6 +725,26 @@ await previewMusicXmlInitialTempo(xml, score, options)
 
 [声明](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
 
+## previewMusicXmlRepeat
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat) · [ES](../../../../es/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat)
+
+**使用场景**　导入现有 Core 前先核对 MusicXML 反复。
+
+**可以获得什么**　核对小节映射、Visit 顺序及三项输入的 SHA-256。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在 Core 6.0.0 Score 中预览显式映射小节的 MusicXML 有限反复。
+
+~~~js
+await previewMusicXmlRepeat(xml, score, mapping, { planId })
+~~~
+
+**返回值** `Promise<MusicXmlRepeatPreview>`
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L47)
+
 ## projectCandidateCoreToBaseline
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline) · [ES](../../../../es/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline)
@@ -986,6 +1008,26 @@ await stageMusicXmlInitialTempo(xml, score, options)
 **返回值** `Promise<MusicXmlTempoResult>`
 
 [声明](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
+
+## stageMusicXmlRepeat
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat) · [ES](../../../../es/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat)
+
+**使用场景**　将已审核的 MusicXML 反复应用到 Core 播放顺序。
+
+**可以获得什么**　核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+核对三项输入和拟省略的格式，并暂存已接受的反复计划。
+
+~~~js
+await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted, allowOmissions = false })
+~~~
+
+**返回值** `Promise<MusicXmlRepeatResult>`
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L49)
 
 ## validateBaselineAudioRenderProjections
 

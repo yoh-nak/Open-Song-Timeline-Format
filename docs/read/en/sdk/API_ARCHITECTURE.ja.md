@@ -14,7 +14,7 @@ The distribution check imports Core, Conversion, Rendering, Audio Analysis, Plug
 <a id="現在の入口と10の候補"></a>
 ## Current entry points and 1.0 candidates
 
-| Group | Available entry points and coverage | 1.0 stabilization candidates | Future candidates |
+| Group | Available entry points and coverage | Stability direction | Future candidates |
 | --- | --- | --- | --- |
 | [Core](reference/python/archive.md#open_project) | `openProject` / `open_project`, scoped reads of notes, MIDI events, lyrics and finite Visits, plus scoped edits | Original byte preservation, Core, Lite and OSTFP reads, stable IDs and ticks, and verified editing contracts | More documents and edit operations |
 | [Conversion](API_REFERENCE.md#core-to-lite-result) | Lite conversion, migration from 5.4 to 6.0, and scoped import of MusicXML opening tempo and repeats | Lite conversion, version migration and diagnostics, opening tempo, and repeat import in Python | Bidirectional MIDI files, general MusicXML conversion, SVP export and DAWproject |
@@ -28,9 +28,9 @@ The distribution check imports Core, Conversion, Rendering, Audio Analysis, Plug
 
 SDK 0.13.0 for TypeScript has a root entry point, functional subpaths and a SQLite subpath. Python has `ostf_sdk.__all__` and grouped modules. Capability declarations report supported operations and limits. The Rust and C++ format SDKs are previews whose public functions and headers expose supported reading and inspection. The Portable DSP C ABI exposes DSP operations and has its own ABI version. SDK, OSTF specification and ABI versions are managed separately. [Public API Index](PUBLIC_API_INDEX.md) · [The range of response.](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [Public recording.](../../../releases/receipts/SDK-0.13.0.json)
 
-The SDK scope records the stability proposal by operation. It uses combinations checked in the published SDK and treats Node.js 22 and Python 3.11 as proposed runtime floors. The complete published matrix ran on Node.js 22.13.1 and Python 3.13.9. The 1.0 candidate needs its own checks for the proposed operations and runtimes. [The SDK range.](../../../../sdk/SCOPE.json) · [Public recording.](../../../releases/receipts/SDK-0.13.1.json)
+The scope table lists the inputs and public APIs of the nine stability candidates by language. For a 1.0 candidate, verify packages built from that commit for each operation and runtime. [SDK 1.0 proposed stable operations](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [The SDK range.](../../../../sdk/SCOPE.json)
 
-Nine proposed operations in SDK 0.13.2 passed on Windows x64 with Node.js 22.0.0 and Python 3.11.0. macOS and Linux require their own minimum-version checks. The optional SQLite store on the Node.js 22 line requires 22.13 or later with node:sqlite available.
+The published SDK 0.14.0 passed tests for nine stability candidates on Windows, Ubuntu and macOS with Node.js 22.0.0 and Python 3.11.0. Portable DSP C ABI 1 exposed 66 functions and 37 capability IDs on each platform. Optional SQLite storage requires Node.js 22.13 or later on the 22.x line with node:sqlite available. [Published verification report](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
 
 The C++ and Rust format readers and the OSTF Tools and plug-in integrations remain previews. Portable DSP C ABI verification is tracked by operating system, library build and ABI revision, independently of the SDK for OSTF documents.
 
@@ -92,9 +92,11 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Install the SDK 0.13.0 npm package with its dependencies and pass the path to the installed release package as the last argument. The check compares those installed SDK files with the published archive. It compares public names and call signatures for the released wheel's Python modules and checks JavaScript and TypeScript's grouped entry points.
 
-The Ubuntu distribution job checks the published SDK 0.13.2 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
+The Ubuntu distribution job checks the published SDK 0.14.0 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
 
-The distribution workflow takes the SDK 0.13.2 publication receipt as its compatibility baseline. For baselines from SDK 0.13 onward, the report must cover all eight functional entry points, the Python call signatures per group, and the totals and changed paths for packaged TypeScript declarations.
+For baselines from SDK 0.13 onward, the report checks the public names in all eight functional entry points, the Python call signatures for each group, and packaged TypeScript declaration counts and changed paths.
+
+For a change to a proposed stable declaration or call form, record the operation ID, language, exported name, and released and candidate SHA-256 digests in `reviewedChanges` . Each record includes the compatibility rationale in `reason` and the verification reference in `evidence` . The distribution check rejects unreviewed changes and duplicate or unmatched records. Checks for retained public names, Python call compatibility and consumer behavior still apply. [The SDK range.](../../../../sdk/SCOPE.json)
 
 The TypeScript compatibility report distinguishes changes to a declaration from changes to the shipped types it references. Narrowing the allowed meter for a melody affects the generation function that uses that type directly and public functions such as phrase generation that reach it through another music data type.
 
@@ -330,4 +332,4 @@ Studio's save workflow also exports MusicXML. When evaluating an SDK migration, 
 
 The first step updates docs and links. Common results need types and tests in both languages. General conversion, rendering and plugin connections need independent format-specific validation and can progress outside the 1.0 requirements.
 
-SCOPE.json records the MusicXML operations under development. TypeScript and Python support opening tempo, and Python supports repeat import. Distribution tests use this list to verify that the package root and Conversion group expose the same functions. [SDK coverage](../../../../sdk/SCOPE.json)
+TypeScript and Python support opening tempo and repeat imports into standalone Core. Python also supports repeat imports into OSTFP. Distribution tests use SCOPE.json to check that the public root and Conversion export the same functions. [SDK coverage](../../../../sdk/SCOPE.json)

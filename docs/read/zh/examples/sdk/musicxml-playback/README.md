@@ -87,6 +87,21 @@ python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml
 
 这些命令调用已安装的独立 Core Python Conversion API。应用可以直接使用预览和 ConversionResult，无需运行参考命令。 [Python API 契约](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
 
+TypeScript 和 JavaScript 的 Conversion 入口也能预览并暂存独立 Core 的反复。在示例目录中将三个文件读为字节，并在暂存时传入已审阅的预览。候选保留在内存，由调用方保存。 [TypeScript 反复导入参考](../../../sdk/reference/typescript/migrate.md#previewmusicxmlrepeat)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlRepeat, stageMusicXmlRepeat } from "ostf-sdk-development/conversion";
+
+const [xml, score, mapping] = await Promise.all(
+  ["repeat-order.musicxml", "repeat-target.ostf", "repeat-measure-map.json"].map(path => readFile(path)),
+);
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlRepeat(xml, score, mapping, { planId });
+const result = await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted });
+console.log(result.status, accepted.performanceDurationTicks);
+```
+
 带翼反复记号或第一反复房的自定义文字会生成诊断，指出声部、小节及小节线位置。暂存的 Performance Plan 保留播放顺序。存在此类诊断时，Core 和 OSTFP 的暂存 API 默认拒绝转换。检查诊断并传入 `allow_omissions=True` 即可获得部分候选，损失报告将包含相同的诊断。 [MusicXML 反复记号](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXML 反复结尾](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
 
 <a id="repeat-order-ostfp-stage"></a>

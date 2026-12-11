@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [sdkPath, reportPath] = process.argv.slice(2);
-const { inspectNativeCoreCandidate, openProject, readCoreVisitNoteWindow } =
+const { inspectNativeCoreCandidate, openProject, readCoreVisitNoteWindow, previewMusicXmlRepeat, stageMusicXmlRepeat } =
   await import(pathToFileURL(resolve(sdkPath)).href);
 const cases = JSON.parse(await readFile(reportPath, "utf8"));
 const xml = await readFile(new URL("repeat-order.musicxml", import.meta.url));
@@ -40,6 +40,48 @@ function checkScore(before, after, preview) {
   const gates = readCoreVisitNoteWindow(after, planId, 0, 3840, 65536, 3000);
   assert.deepEqual(gates.map(gate => [gate.note.id, gate.note.startTick, gate.performanceStartTick]),
     order.map((measure, index) => ["note-" + measure, (measure + 1) * 480, index * 480]));
+}
+
+async function checkTypeScriptCoreRepeat(base, candidate, pythonPreview) {
+  const options = { planId };
+  const accepted = await previewMusicXmlRepeat(xml, base, mapping, options);
+  assert.deepEqual(accepted, pythonPreview);
+  const staged = await stageMusicXmlRepeat(xml, base, mapping, { ...options, accepted });
+  assert.equal(staged.status, "complete");
+  assert.deepEqual(Buffer.from(staged.candidate.copyBytes()), candidate);
+  assert.deepEqual(staged.report.output.sha256, identity(candidate).sha256);
+  const reopened = await previewMusicXmlRepeat(xml, candidate, mapping, options);
+  assert.equal(reopened.action, "reuse");
+  const reused = await stageMusicXmlRepeat(xml, candidate, mapping, { ...options, accepted: reopened });
+  assert.deepEqual(Buffer.from(reused.candidate.copyBytes()), candidate);
+  await assert.rejects(stageMusicXmlRepeat(xml, base, Buffer.concat([mapping, Buffer.from(" ")]), { ...options, accepted }),
+    { code: "mapping-changed" });
+  await assert.rejects(stageMusicXmlRepeat(xml, base, mapping, { ...options, accepted: { ...accepted, ppq: 960 } }),
+    { code: "repeat-preview-mismatch" });
+
+  const formatted = Buffer.from(xml.toString("utf8").replace('direction="forward"/>', 'direction="forward" winged="straight"/>'));
+  const formattedPreview = await previewMusicXmlRepeat(formatted, base, mapping, options);
+  assert.deepEqual(formattedPreview.diagnostics?.map(item => item.code), ["repeat-formatting-not-imported"]);
+  const settings = { ...options, accepted: formattedPreview };
+  assert.equal((await stageMusicXmlRepeat(formatted, base, mapping, settings)).status, "rejected");
+  const permitted = await stageMusicXmlRepeat(formatted, base, mapping, { ...settings, allowOmissions: true });
+  assert.equal(permitted.status, "partial");
+  assert.deepEqual(Buffer.from(permitted.candidate.copyBytes()), candidate);
+
+  const conflicting = xml.toString("utf8").replace('direction="backward"', 'direction="backward" times="20"');
+  await assert.rejects(previewMusicXmlRepeat(Buffer.from(conflicting), base, mapping, options),
+    { code: "navigation-outside-scope" });
+  const excessive = Buffer.from(conflicting.replace(/<ending\b[^>]*\/>/gu, ""));
+  await assert.rejects(previewMusicXmlRepeat(excessive, base, mapping, options), { code: "navigation-limit" });
+  const wrongClock = Buffer.from(JSON.stringify({ ...JSON.parse(base), ppq: 481 }));
+  await assert.rejects(previewMusicXmlRepeat(xml, wrongClock, mapping, options), { code: "repeat-target-clock" });
+  const { performancePlans: _removed, ...withoutPlans } = JSON.parse(base);
+  const noPlans = Buffer.from(" \n" + JSON.stringify(withoutPlans) + "\n");
+  const reviewWithoutPlans = await previewMusicXmlRepeat(xml, noPlans, mapping, options);
+  const stagedWithoutPlans = await stageMusicXmlRepeat(xml, noPlans, mapping, { ...options, accepted: reviewWithoutPlans });
+  const edited = Buffer.from(stagedWithoutPlans.candidate.copyBytes()).toString("utf8");
+  assert.equal(edited, ' \n{"performancePlans":[' + JSON.stringify(plan) + '],' + noPlans.toString("utf8").slice(3));
+  console.log("PASS TypeScript MusicXML Core repeat preview and exact staged bytes match Python");
 }
 
 async function checkRecording(project, preview, asset) {
@@ -112,6 +154,9 @@ for (const { case: kind, status, baseBytes, candidateBytes, preview, report, sta
   if (kind === "core") {
     assert.deepEqual(base, fixture);
     checkScore(base, candidate, preview);
+    if (previewMusicXmlRepeat || stageMusicXmlRepeat) {
+      await checkTypeScriptCoreRepeat(base, candidate, preview);
+    }
     continue;
   }
   const original = await openProject(base, bounds);

@@ -962,7 +962,7 @@ El Implementation Profile incluye la oferta `musicxml-opening-tempo` con el iden
 <a id="import-one-finite-repeat-from-musicxml"></a>
 ### Importar una repetición finita desde MusicXML
 
-La vista previa de Python lee MusicXML 4.0 y un Core 6.0 independiente existente. Proporcione un mapa JSON que relacione cada compás escrito con un compás de Notation y una sección de Core. MusicXmlRepeatPreview contiene los rangos comprobados, el Performance Plan propuesto y las identidades de las tres entradas.
+La vista previa lee MusicXML 4.0 y un Score Core 6.0 independiente existente. Proporciona un mapa JSON que vincule cada compás escrito con un compás Notation y una sección Core. MusicXmlRepeatPreview incluye los rangos verificados, el Performance Plan propuesto y las identidades de las tres entradas.
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_repeat, stage_musicxml_repeat
@@ -973,7 +973,9 @@ result = stage_musicxml_repeat(
 )
 ```
 
-Revisa los intervalos de compases y el orden de los Visit antes de preparar el candidato. La operación recalcula la vista previa aprobada. Si hay diagnósticos de formato, el resultado predeterminado es un rechazo sin candidato. Indica `allow_omissions=True` después de revisar los diagnósticos para recibir un resultado parcial con las mismas pérdidas. Si el plan guardado es idéntico, Core conserva todos sus bytes. Las entradas o aprobaciones modificadas y la navegación no compatible generan MusicXmlTempoError con un código de diagnóstico. [Mapa de compases y ejemplo ejecutable](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+TypeScript y JavaScript usan `previewMusicXmlRepeat(xml, score, mapping, { planId })` y `stageMusicXmlRepeat(xml, score, mapping, { planId, accepted })` desde la entrada Conversion. Las entradas son Uint8Array. La vista previa admite hasta 1 MiB para XML y 1 MiB para el mapa, y 8 MiB para Core.
+
+Revisa los intervalos de compases y el orden de los Visit antes de preparar el candidato. La operación recalcula la vista previa aprobada. Si hay diagnósticos de formato, el resultado predeterminado es un rechazo sin candidato. Indica `allowOmissions: true` en TypeScript o JavaScript, o `allow_omissions=True` en Python tras revisar los diagnósticos para obtener un resultado parcial con las mismas pérdidas. Un plan guardado idéntico conserva los bytes de Core. Los cambios en la entrada o la aprobación, y la navegación no admitida, emiten MusicXmlTempoError con un código. [Mapa de compases y ejemplo ejecutable](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
 
 <a id="import-one-finite-repeat-into-ostfp"></a>
 ### Importar una repetición finita en OSTFP

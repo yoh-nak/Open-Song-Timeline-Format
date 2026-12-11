@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 0.15.0
+
+SDK 0.15.0 adds finite MusicXML repeat import to TypeScript and JavaScript and extends the independent Portable DSP WAV examples. See the [release notes](docs/releases/SDK-0.15.0.md).
+
 ## SDK 0.14.0
 
 SDK 0.14.0 adds low- and high-shelf filter design and extends the distribution compatibility checks. See the [release notes](docs/releases/SDK-0.14.0.md).

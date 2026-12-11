@@ -93,6 +93,14 @@ def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, re
                             start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged)
 
 
+def preview_aligned_pcm_wav(source, *, prepare, block_frames, sample_limit_pcm16, sample_limit_pcm24):
+    """Measure the exact quantized output of an aligned WAV render without writing it."""
+    return _process_pcm_wav(source, None, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
+                            requested_tail_frames=0, sample_limit=sample_limit_pcm16,
+                            sample_limit_pcm24=sample_limit_pcm24, compensate_latency=True,
+                            measure_output_peaks=True, preview=True)
+
+
 def scale_pcm_range(samples, gain, start, end):
     if gain != 1:
         for index in range(start, end):
@@ -167,7 +175,7 @@ def resolve_pcm_frame_range(source_frames, start_frame, frame_count):
 
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
                      sample_limit_pcm24, compensate_latency, measure_output_peaks=False, reject_clipping=False,
-                     include_clipping=False, start_frame=None, frame_count=None, inspect_staged=None):
+                     include_clipping=False, start_frame=None, frame_count=None, inspect_staged=None, preview=False):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
@@ -182,9 +190,10 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
     ranged = start_frame is not None or frame_count is not None
     if ranged and (compensate_latency or requested_tail_frames):
         raise ValueError("Frame selection requires a processor without delay compensation or a render tail.")
-    destination = Path(destination)
-    if os.path.lexists(destination):
-        raise FileExistsError(f"Destination already exists: {destination}")
+    if not preview:
+        destination = Path(destination)
+        if os.path.lexists(destination):
+            raise FileExistsError(f"Destination already exists: {destination}")
 
     with _open_pcm_wav(source, widths) as (original, width, channels, rate):
         source_frames = original.getnframes()
@@ -198,8 +207,10 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
                   if width == 2 else
                   partial(write_pcm24_samples, sample_limit=sample_limit_pcm24, peaks=peaks, reject_clipping=reject_clipping,
                           clipped_counts=clipped))
-        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width),
-                          inspect_staged=inspect_staged) as output:
+        output_shape = {"channels": channels, "frames": output_frames, "width": min(3, width)}
+        target = (_discard_pcm_wav(**output_shape) if preview else
+                  _new_pcm_wav(destination, rate=rate, inspect_staged=inspect_staged, **output_shape))
+        with target as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
                 if ranged:
@@ -264,16 +275,36 @@ def new_pcm24_wav(destination, *, channels, rate, frames, inspect_staged=None):
                         inspect_staged=inspect_staged)
 
 
+def _pcm_output_size(frames, width, channels):
+    size = frames * width * channels
+    if 36 + size + size % 2 > 0xFFFFFFFF:
+        raise ValueError(f"The output exceeds the PCM{width * 8} RIFF size limit.")
+    return size
+
+
+@contextmanager
+def _discard_pcm_wav(*, channels, frames, width):
+    expected = _pcm_output_size(frames, width, channels)
+    written = 0
+
+    class Output:
+        def writeframesraw(self, block):
+            nonlocal written
+            written += len(block)
+
+    yield Output()
+    if written != expected:
+        raise ValueError("The preview does not match the declared PCM data size.")
+
+
 @contextmanager
 def _new_pcm_wav(destination, *, channels, rate, frames, width, inspect_staged=None):
     """Publish a WAV only after the writer completes, without replacing a path."""
     destination = Path(destination)
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
-    data_bytes = frames * width * channels
+    data_bytes = _pcm_output_size(frames, width, channels)
     pad = data_bytes % 2
-    if 36 + data_bytes + pad > 0xFFFFFFFF:
-        raise ValueError(f"The output exceeds the PCM{width * 8} RIFF size limit.")
     with tempfile.TemporaryDirectory(prefix=".portable-dsp-", dir=destination.parent) as stage:
         candidate = Path(stage) / "output.wav"
         with wave.open(str(candidate), "wb") as output:

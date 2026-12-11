@@ -87,6 +87,21 @@ python examples/sdk/musicxml-playback/stage_repeat_plan.py examples/sdk/musicxml
 
 参考コマンドは単体Core用のPython Conversion APIを呼び出します。プレビューとConversionResultは、参考コマンドを実行しなくてもアプリから利用できます。 [Python API契約](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
 
+TypeScriptとJavaScriptのConversionでも単体Coreの反復を確認し、保存候補を作れます。例のディレクトリで３ファイルをバイト列として読み込み、確認したプレビューを候補作成時に渡します。候補はメモリ上で返り、保存は呼び出し側が行います。 [TypeScriptの反復取り込みリファレンス](../../../sdk/reference/typescript/migrate.md#previewmusicxmlrepeat)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlRepeat, stageMusicXmlRepeat } from "ostf-sdk-development/conversion";
+
+const [xml, score, mapping] = await Promise.all(
+  ["repeat-order.musicxml", "repeat-target.ostf", "repeat-measure-map.json"].map(path => readFile(path)),
+);
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlRepeat(xml, score, mapping, { planId });
+const result = await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted });
+console.log(result.status, accepted.performanceDurationTicks);
+```
+
 反復記号の装飾や1番括弧の表示文字などは、元のパート・小節・小節線上の位置とともに報告されます。Performance Planには再生順が入ります。単体CoreとOSTFPの両方で、該当する診断があれば既定では候補を返しません。診断を確認して `allow_omissions=True` を渡すと、部分変換候補と、同じ診断を含む損失報告を受け取れます。 [MusicXMLの繰り返し記号](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXMLの第1・第2括弧](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
 
 <a id="repeat-order-ostfp-stage"></a>

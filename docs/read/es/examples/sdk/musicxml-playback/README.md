@@ -87,6 +87,21 @@ Revise los rangos, las visitas y la acción antes de preparar el resultado. La h
 
 Los comandos llaman a la API Conversion de Python instalada para Core independiente. Una aplicación puede usar la vista previa y el ConversionResult sin ejecutar el comando de referencia. [Contrato de la API de Python](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
 
+La entrada Conversion de TypeScript y JavaScript también permite previsualizar y preparar la repetición de un Core independiente. En el directorio de ejemplos, carga los tres archivos como bytes y pasa la vista previa revisada. El candidato queda en memoria para que el llamador lo guarde. [Referencia de repeticiones en TypeScript](../../../sdk/reference/typescript/migrate.md#previewmusicxmlrepeat)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlRepeat, stageMusicXmlRepeat } from "ostf-sdk-development/conversion";
+
+const [xml, score, mapping] = await Promise.all(
+  ["repeat-order.musicxml", "repeat-target.ostf", "repeat-measure-map.json"].map(path => readFile(path)),
+);
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlRepeat(xml, score, mapping, { planId });
+const result = await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted });
+console.log(result.status, accepted.performanceDurationTicks);
+```
+
 Un signo de repetición con alas o un texto personalizado de primera casilla genera un diagnóstico que indica la parte, el compás y la posición en la barra de compás. El Performance Plan conserva el orden de reproducción. Por defecto, las API de preparación de Core y OSTFP rechazan la conversión si hay estos diagnósticos. Revísalos e indica `allow_omissions=True` para recibir un candidato parcial con los mismos diagnósticos en el informe de pérdidas. [Repeticiones de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [Voltas de MusicXML](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
 
 <a id="repeat-order-ostfp-stage"></a>

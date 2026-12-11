@@ -52,8 +52,8 @@ from portable_dsp_peaking_eq_wav import (
     describe_peaking_eq_preview, describe_peaking_eq_wav, preview_peaking_eq_wav, process_peaking_eq_wav,
 )
 from portable_dsp_planar_chain_wav import (
-    describe_planar_chain_wav, describe_planar_chain_wav_budget, inspect_planar_chain_wav_budget,
-    process_planar_chain_wav,
+    describe_planar_chain_wav, describe_planar_chain_wav_budget, describe_planar_chain_wav_preview,
+    inspect_planar_chain_wav_budget, preview_planar_chain_wav, process_planar_chain_wav,
 )
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_sine_voice import sine_event_capabilities
@@ -191,10 +191,23 @@ def available_operations(library):
             "sample_peak_limiter_process_planar", "sample_peak_limiter_drain_planar",
         )
         if all(hasattr(backend, f"portable_dsp_c_{name}") for name in planar_symbols):
-            operations.append((describe_planar_chain_wav(), process_planar_chain_wav, {
+            planar_biquad = all(hasattr(backend, f"portable_dsp_c_biquad_{name}") for name in
+                                ("create", "process", "reset", "destroy", "process_planar"))
+            low_shelf = planar_biquad and hasattr(backend, "portable_dsp_c_design_low_shelf")
+            high_shelf = planar_biquad and hasattr(backend, "portable_dsp_c_design_high_shelf")
+            descriptor = describe_planar_chain_wav(low_shelf=low_shelf, high_shelf=high_shelf)
+            parameters = {
                 "ceiling_db": "ceilingDb", "block_frames": "blockFrames",
                 "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
-            }))
+            }
+            if low_shelf:
+                parameters["low_shelf"] = "lowShelf"
+            if high_shelf:
+                parameters["high_shelf"] = "highShelf"
+            operations.append((descriptor, process_planar_chain_wav,
+                               parameters | {"expected_input_identities": "expectedInputIdentities"}))
+            operations.append((describe_planar_chain_wav_preview(low_shelf=low_shelf, high_shelf=high_shelf),
+                               preview_planar_chain_wav, parameters | {"include_input_identities": "includeInputIdentities"}))
             operations.append((describe_planar_chain_wav_budget(), inspect_planar_chain_wav_budget, {
                 "block_frames": "blockFrames", "max_history_bytes": "maxHistoryBytes",
             }))

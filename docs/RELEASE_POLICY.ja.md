@@ -2,6 +2,20 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/RELEASE_POLICY.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/RELEASE_POLICY.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/RELEASE_POLICY.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/RELEASE_POLICY.ja.md)
 
+<a id="sdk-1-0-release-qualification"></a>
+
+## SDK 1.0候補の公開判定
+
+公開済みの規格はOSTF 6.0.0、互換性の比較基準はSDK 0.14.0です。公開時のWindows・Ubuntu・macOSの記録には、安定化候補９操作の最低ランタイムでの実行結果、SDKの配布物、Portable DSP C ABIの照合結果が含まれます。 [SDK 0.14.0公開照合記録](releases/receipts/SDK-0.14.0.json) · [安定化候補の対応表](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+| 1.0候補で確認する項目 | 照合する証拠 |
+| --- | --- |
+| 公開APIと互換性 | 0.14.0の公開パッケージと候補の隔離インストールを比較します。候補９操作の宣言・呼び出し形式と、変更があればその互換性の確認記録を照合します。 |
+| 動作環境 | 候補自身のコミットについて、Windows・Ubuntu・macOSでnpmとwheelをテストします。最低ランタイムでの９操作の結果と、Portable DSPのABI照合をそれぞれ記録します。 |
+| ソースと配布物の一致 | 同じコミットから作成したソースZIP・npm・wheelを照合します。ソースZIPではSDKの対応表、npmのロックファイル、両パッケージの版を確認します。正式公開後に配布物を再取得し、長さとSHA-256を公開前の記録と突き合わせます。 |
+
+## 過去の正式公開
+
 SDK 0.5.0はCore 6.0.0の有限演奏プランのトラック別Partに対応する。発行対象コミット、CI、公開配布物5点の照合結果を記録した。 [公開結果](releases/receipts/SDK-0.5.0.json) · [リリースノート](releases/SDK-0.5.0.md)
 
 SDK 0.4.0はOSTF 6.0.0の既存の有限演奏プランを対象にしたSDK単独のリリース。GitHub Releasesから取得した5ファイルの長さとSHA-256、発行コミット、各OSの検証結果を記録した。 [公開結果](releases/receipts/SDK-0.4.0.json) · [リリースノート](releases/SDK-0.4.0.md)
@@ -16,7 +30,9 @@ SDK 0.2.0はLite 1.0.0の区間検索を追加するSDK単独の版。規格・�
 
 [SDK 0.6.0](releases/SDK-0.6.0.md) · [SHA-256](releases/receipts/SDK-0.6.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278)
 
-## 1. 現在の状態
+<a id="1-現在の状態"></a>
+
+## 1. OSTF 6.0.0初回公開時の状態
 
 GitHub Releasesで正式発行した対象はOSTF Core 6.0.0、OSTFP Manifest 2.0.0、TypeScript・Python SDK 0.1.0。規格は19系列の継承と差分を固定し、配布目録版7で18スキーマと全フィールドの参照先を提供する。SDKの対象は両言語のAPI、Validator、Converter、ローカル導入用npmアーカイブとwheel。対応する操作・制限は、公開したSDKの能力宣言と対応表に記録している。[変更履歴](../CHANGELOG.md)・[対応範囲](../sdk/SCOPE.json)
 

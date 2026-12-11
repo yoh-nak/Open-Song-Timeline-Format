@@ -2,6 +2,56 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.15.0の公開判定
+
+SDK 0.15.0の対象は、単体CoreへのMusicXML有限反復の取り込みと、Portable DSPのWAV処理例です。規格はOSTF 6.0.0。SDK 0.14.0を基準に、候補コミットの配布物と動作をWindows・Ubuntu・macOSで照合します。
+
+## TypeScriptとJavaScriptで単体CoreにMusicXMLの反復を取り込む
+
+MusicXMLの有限反復を、小節対応で既存のCore 6.0.0の再生順に落とし込む。TypeScriptとJavaScriptのConversionにプレビューと保存候補のAPIを追加し、Pythonの既存例とプレビューおよび候補バイトが一致した。整理済みの安定化候補９操作の範囲は維持した。
+
+[小節対応と使用例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+
+## SDK 1.0に向けて配布物と最低ランタイムを照合
+
+ローカルで作成したSDK 0.14.0のnpmとwheelをWindows上のNode.js 22.0.0・Python 3.11.0で再確認し、９操作が通過した。ソースZIPの検証にはSDK対応表・npmロックファイル・パッケージの版の照合を追加した。正式候補は候補自身のコミットと３環境で検証する。
+
+[SDK 1.0候補の公開判定](RELEASE_POLICY.ja.md#sdk-1-0-release-qualification)
+
+## SDK 1.0の安定化候補を言語別の対応表に掲載
+
+安定化候補９操作の入力条件とTypeScript／JavaScript・Pythonの公開APIを対応表に記載した。４言語版にある32件のAPIリンクと操作を機械可読の対応範囲と照合する。公開SDK 0.14.0で確認した内容と、1.0候補の配布物で再確認する条件を記載した。
+
+[SDK 1.0の安定化候補一覧](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+## 安定API候補の差分を配布検証で確認
+
+TypeScriptの公開宣言やPythonの呼び出し形式が変わった場合に、操作・公開名・変更前後のハッシュ・互換性の根拠を照合する。SDK 0.14.0の公開検証記録と開発中の比較レポートは差分なしで通過した。試験では未確認・重複・古い差分の記録を拒否した。
+
+## SDK 0.14.0を互換性検証の基準に採用
+
+公開SDK 0.14.0のnpm・wheelを受領記録と照合し、Windowsで再ビルドした配布物と比較した。安定化候補9項目のTypeScript宣言とPython呼び出し形式は一致した。公開ソースからビルドしたCクライアントも、作業中のABI 1ライブラリに差し替えて同じ結果になった。
+
+[SDK 0.14.0の公開検証報告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
+
+## WAVと処理設定をプレビューと照合して書き出す
+
+プレビューで入力WAVと処理設定のSHA-256を取得し、書き出し時に照合できるようにした。Windowsで、ブロック長の変更は許可し、入力WAVや設定の変更は拒否することを確認した。処理中に入力が更新された場合も、出力先にファイルを作らずに停止する。
+
+[Portable DSPの使用例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+## WAVを書き出す前に処理後の最大値を確認
+
+先読み補償を含む処理チェーンを読み取り専用で実行し、書き出しと同じPCM丸めと上限でチャンネルごとの最大値を返す。WindowsでPCM16・PCM24のレポートが書き出しと一致し、MCPではシェルフ対応の異なる3つのライブラリで確認した。
+
+[Portable DSPの使用例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+## WAV処理チェーンで低域と高域を調整
+
+低域・高域シェルフをローパスとリミッターの間に追加した。WindowsではPCM24の結果が、異なるブロック長でもインターリーブ処理の参照WAVとバイト単位で一致した。MCPは読み込んだライブラリに応じて両方、低域のみ、またはシェルフ項目なしを表示する。
+
+[Portable DSPの使用例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
 ## SDK 0.14.0を正式公開
 
 同じコミットのWindows・Ubuntu・macOSの配布検証を完了し、npm、Python wheel、ソースZIP、検証報告、SHA-256一覧を公開した。5点をGitHub Releasesから再取得し、公開前のバイト列と照合した。規格はOSTF 6.0.0。

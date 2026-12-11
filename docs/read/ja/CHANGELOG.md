@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.15.0
+
+SDK 0.15.0ではTypeScriptとJavaScriptにMusicXMLの有限反復取り込みを追加し、独立したPortable DSPのWAV使用例を拡充しました。詳細は [リリースノート](docs/releases/SDK-0.15.0.md).
+
 ## SDK 0.14.0
 
 SDK 0.14.0では低域・高域シェルフの設計を追加し、配布互換性検査を拡張します。詳細は [リリースノート](docs/releases/SDK-0.14.0.md).

@@ -83,6 +83,21 @@ Review the measure ranges, visits and action before staging. Staging verifies th
 
 The commands call the installed Python Conversion API for standalone Core. It returns a preview and a ConversionResult that an application can use without invoking the reference command. [Python API contract](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml)
 
+The TypeScript and JavaScript Conversion entry point can also preview and stage the standalone Core repeat. In the example directory, load the three files as bytes and pass the reviewed preview back when staging. The candidate stays in memory for the caller to save. [TypeScript repeat reference](../../../sdk/reference/typescript/migrate.md#previewmusicxmlrepeat)
+
+```javascript
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlRepeat, stageMusicXmlRepeat } from "ostf-sdk-development/conversion";
+
+const [xml, score, mapping] = await Promise.all(
+  ["repeat-order.musicxml", "repeat-target.ostf", "repeat-measure-map.json"].map(path => readFile(path)),
+);
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlRepeat(xml, score, mapping, { planId });
+const result = await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted });
+console.log(result.status, accepted.performanceDurationTicks);
+```
+
 For example, a winged repeat or custom text on a first ending adds a diagnostic at its part, measure, and barline position. The staged Performance Plan retains the playback sequence. Both the Core and OSTFP staging APIs reject the conversion by default when these diagnostics exist. Review them and pass `allow_omissions=True` to receive a partial candidate with the same diagnostics in its loss report. [MusicXML repeat](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/repeat/) · [MusicXML ending](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)
 
 <a id="repeat-order-ostfp-stage"></a>

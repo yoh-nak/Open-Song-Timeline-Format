@@ -76,8 +76,42 @@ def comparable_manual_blocks(blocks):
     ]
 
 
+def check_stability_scope(failures):
+    source = Path("docs/SDK_COVERAGE_PLAN.md")
+    scope = json.loads((ROOT / "sdk/SCOPE.json").read_text("utf8"))["sdkOneStabilityProposal"]
+    operations = scope["operations"]
+    for language in (None, *LANGUAGES):
+        page = edition(source, language) if language else source
+        if not (ROOT / page).is_file():
+            failures.append(f"Missing SDK stability scope: {page}")
+            continue
+        _, _, _, prose = inspect(page)
+        section = prose.partition('<a id="sdk-1-0-stability-scope"></a>')[2]
+        section = section.partition("\n## ")[2].partition("\n## ")[0]
+        rows = re.findall(r"^\| `([a-z0-9-]+)` \| [^|]+ \| ([^|]+) \| ([^|]+) \|$", section, re.M)
+        if [row[0] for row in rows] != [operation["id"] for operation in operations]:
+            failures.append(f"SDK stability operation rows differ from SCOPE.json: {page}")
+            continue
+        for operation, (_, typescript, python) in zip(operations, rows):
+            for binding, cell in (("typescript", typescript), ("python", python)):
+                links = re.findall(r"\[([A-Za-z_][A-Za-z_0-9]*)\]\(([^()\s]+)\)", cell)
+                if [name for name, _ in links] != operation[binding]:
+                    failures.append(f"SDK stability API links differ: {page} {operation['id']} ({binding})")
+                    continue
+                directory = Path("sdk/reference") / binding
+                if language:
+                    directory = READERS / language / directory
+                for name, url in links:
+                    target = urlsplit(url)
+                    dest = resolve(page.parent, unquote(target.path))
+                    if (target.scheme or target.netloc or dest.parent != directory or not (ROOT / dest).is_file()
+                            or unquote(target.fragment) != slug(name) or name not in inspect(dest)[2]):
+                        failures.append(f"Incorrect SDK stability API reference on {page}: {name} → {url}")
+
+
 def main():
     failures = []
+    check_stability_scope(failures)
     # These literals identify published artifacts and versions in prose outside code fences.
     identifiers = re.compile(
         r"(?<![a-fA-F0-9])(?:[a-fA-F0-9]{64}|[a-fA-F0-9]{40})(?![a-fA-F0-9])|[0-9]+\.[0-9]+\.[0-9]+(?:-draft\.[0-9]+)?"

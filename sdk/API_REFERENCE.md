@@ -895,7 +895,7 @@ The Implementation Profile lists the `musicxml-opening-tempo` offer with feature
 
 ### Import one finite repeat from MusicXML
 
-The Python preview reads MusicXML 4.0 and an existing standalone Core 6.0 score. Supply a JSON measure map that matches each written MusicXML measure to a Notation measure and a Core section. MusicXmlRepeatPreview contains the checked clock ranges, the proposed Performance Plan, and the identities of all three inputs.
+The preview reads MusicXML 4.0 and an existing standalone Core 6.0 score. Supply a JSON measure map that matches each written MusicXML measure to a Notation measure and a Core section. MusicXmlRepeatPreview contains the checked clock ranges, the proposed Performance Plan, and the identities of all three inputs.
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_repeat, stage_musicxml_repeat
@@ -906,7 +906,9 @@ result = stage_musicxml_repeat(
 )
 ```
 
-Review the measure ranges and Visit order before staging. The operation recomputes the accepted preview. If the preview has formatting diagnostics, the default result is rejected with no candidate. Set `allow_omissions=True` after reviewing the diagnostics to receive a partial result and the same losses. An identical saved plan returns byte-identical Core. A changed input, changed approval, or unsupported navigation raises MusicXmlTempoError with a diagnostic code. [Measure map and runnable example](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+TypeScript and JavaScript use `previewMusicXmlRepeat(xml, score, mapping, { planId })` and `stageMusicXmlRepeat(xml, score, mapping, { planId, accepted })` from the Conversion entry point. The inputs are Uint8Array values. The preview supports up to 1 MiB each for XML and the measure map and 8 MiB for Core.
+
+Review the measure ranges and Visit order before staging. The operation recomputes the accepted preview. If the preview has formatting diagnostics, the default result is rejected with no candidate. Set `allowOmissions: true` in TypeScript or JavaScript, or `allow_omissions=True` in Python, after reviewing the diagnostics to receive a partial result and the same losses. An identical saved plan returns byte-identical Core. A changed input, changed approval, or unsupported navigation raises MusicXmlTempoError with a diagnostic code. [Measure map and runnable example](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
 
 ### Import one finite repeat into OSTFP
 

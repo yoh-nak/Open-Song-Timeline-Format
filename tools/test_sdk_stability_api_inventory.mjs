@@ -37,3 +37,35 @@ test("refuses aliases that expose different declarations from the root", () => {
   assert.throws(() => buildStabilityApiInventory(scope, types(previousSha256), types(previousSha256), python([]), pythonMismatch),
     /group signature differs from root/u);
 });
+
+test("requires an exact review for each changed API in the candidate scope", () => {
+  const inventory = buildStabilityApiInventory(scope, types(previousSha256), types(candidateSha256),
+    python([parameter]), python([parameter, optional]));
+  const declarations = { ".": { changed: [change] }, "./generation": { changed: [change] } };
+  const review = (language, entry) => ({
+    operation: "phrase", language, ...entry, reason: "The existing call form is still accepted.",
+    evidence: "Run the published consumer fixture against the candidate package.",
+  });
+  const typeScriptReview = review("typescript", inventory[0].typescript[0]);
+  const pythonReview = review("python", inventory[0].python[0]);
+  const verify = reviewedChanges => verifyStabilityApiInventory(inventory, { ...scope, reviewedChanges }, declarations);
+
+  assert.throws(() => verify([]), /Unreviewed SDK stability API changes:[\s\S]+phrase\/typescript\/generatePhrase/u);
+  assert.throws(() => verify([typeScriptReview]), /Unreviewed SDK stability API changes:[\s\S]+phrase\/python\/generate_phrase/u);
+  assert.throws(() => verify([{ ...typeScriptReview, releasedSha256: "c".repeat(64) }, pythonReview]), /stale/u);
+  assert.throws(() => verify([{ ...typeScriptReview, candidateSha256: "c".repeat(64) }, pythonReview]), /stale/u);
+  assert.throws(() => verify([{ ...typeScriptReview, evidence: " " }, pythonReview]), /requires a reason and evidence/u);
+  assert.throws(() => verify([typeScriptReview, pythonReview, typeScriptReview]), /duplicate/u);
+  assert.deepEqual(verify([typeScriptReview, pythonReview]).reviewedChanges, [typeScriptReview, pythonReview]);
+});
+
+test("accepts unchanged API digests and rejects unused reviews", () => {
+  const surface = types(previousSha256);
+  const calls = python([parameter]);
+  const inventory = buildStabilityApiInventory(scope, surface, surface, calls, calls);
+  assert.deepEqual(verifyStabilityApiInventory(inventory, { ...scope, reviewedChanges: [] }, {}).reviewedChanges, []);
+  const unusedReview = { operation: "phrase", language: "typescript", ...inventory[0].typescript[0],
+    reason: "Existing callers still work.", evidence: "The released consumer fixture." };
+  assert.throws(() => verifyStabilityApiInventory(inventory, { ...scope, reviewedChanges: [unusedReview] }, {}),
+    /Unused, stale or duplicate/u);
+});

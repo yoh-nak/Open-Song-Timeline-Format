@@ -962,7 +962,7 @@ Implementation Profileには `musicxml-opening-tempo` があり、機能IDは `o
 <a id="import-one-finite-repeat-from-musicxml"></a>
 ### MusicXMLの有限の反復を取り込む
 
-PythonのプレビューはMusicXML 4.0と既存の単体Core 6.0を読み取ります。MusicXMLの各小節をNotationの小節とCoreのセクションに結び付けるJSONを渡します。MusicXmlRepeatPreviewには、照合した範囲、提案されたPerformance Plan、3つの入力の識別情報が入ります。
+プレビューはMusicXML 4.0と既存の単体Core 6.0スコアを読み込みます。各MusicXML小節と、対応するNotationの小節およびCoreのセクションを結ぶJSONを渡します。MusicXmlRepeatPreviewには照合した時間範囲、Performance Plan候補、３入力の識別情報が入ります。
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_repeat, stage_musicxml_repeat
@@ -973,7 +973,9 @@ result = stage_musicxml_repeat(
 )
 ```
 
-小節範囲とVisitの順序を確認してから候補を作ります。適用時に承認済みのプレビューを再計算します。書式に関する診断があれば、既定では候補を返しません。診断を確認して `allow_omissions=True` を指定すると、同じ損失を含む部分変換結果を受け取れます。同じプランが保存済みなら元のCoreをバイト単位で保持します。入力や承認内容が変わった場合や、対応外の反復指示がある場合はMusicXmlTempoErrorが診断コードを返します。 [小節対応と実行例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+TypeScriptとJavaScriptでは `previewMusicXmlRepeat(xml, score, mapping, { planId })` そして、 `stageMusicXmlRepeat(xml, score, mapping, { planId, accepted })` をConversionから呼び出します。入力はUint8Arrayで、プレビューの上限はXMLと小節対応が各1 MiB、Coreが8 MiBです。
+
+小節範囲とVisitの順序を確認してから候補を作ります。適用時に承認済みのプレビューを再計算します。書式に関する診断があれば、既定では候補を返しません。診断を確認して `allowOmissions: true` タイプスクリプトやJavaScriptで、または `allow_omissions=True` をPythonで指定すると、同じ診断を含む一部変換の結果を取得できます。設定前に診断を確認してください。同一の保存済みプランがあればCoreのバイト列は維持されます。入力や確認内容の変更、対応外の演奏順には診断コード付きのMusicXmlTempoErrorを返します。 [小節対応と実行例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
 
 <a id="import-one-finite-repeat-into-ostfp"></a>
 ### 1つの有限反復をOSTFPへ取り込む

@@ -7,6 +7,22 @@
 
 
 
+<a id="sdk-1-0-release-qualification"></a>
+
+<a id="sdk-10候補の公開判定"></a>
+## SDK 1.0 候选版发布判定
+
+已发布规范为 OSTF 6.0.0，兼容性基线是 SDK 0.14.0。发布记录涵盖 Windows、Ubuntu 和 macOS 上九项稳定候选操作的最低运行时测试、SDK 分发包与 Portable DSP C ABI 兼容性核验。 [SDK 0.14.0 发布核验记录](../../../releases/receipts/SDK-0.14.0.json) · [稳定性候选操作](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+| 1.0 候选版检查项 | 核验证据 |
+| --- | --- |
+| 公开 API 与兼容性 | 将隔离安装的候选包与已发布的 0.14.0 分发包比较，核对九项操作的声明、调用形式和任何兼容性变更的审查记录。 |
+| 运行环境 | 在 Windows、Ubuntu 和 macOS 上测试候选提交生成的 npm 与 wheel。分别记录九项操作在最低运行时上的结果以及 Portable DSP ABI 核验结果。 |
+| 源代码与分发包的一致性 | 核对同一提交生成的源代码 ZIP、npm 和 wheel。在源代码 ZIP 内检查 SDK 范围表、npm 锁文件及两种包的版本。正式发布后重新下载分发包，并与发布前的长度及 SHA-256 记录核对。 |
+
+<a id="過去の正式公開"></a>
+## 历史正式发布
+
 SDK 0.5.0 符合 Core 6.0.0 的有限播放计划的 track 分。发行対象委員會、CI、公開分配物5點的調查結果記錄。 [公开结果](../../../releases/receipts/SDK-0.5.0.json) · [发行笔记](releases/SDK-0.5.0.md)
 
 SDK 0.4.0 是针对 OSTF 6.0.0 的现有有限播放计划的 SDK 单版。记录了从 GitHub Releases 获取的 5 个文件的长度和 SHA-256、发行命令和每个 OS 的验证结果。 [公开结果](../../../releases/receipts/SDK-0.4.0.json) · [发行笔记](releases/SDK-0.4.0.md)
@@ -22,7 +38,9 @@ SDK 0.2.0 是 SDK 单一版本,添加了 Lite 1.0.0 的区域搜索。標準和�
 [SDK 0.6.0](releases/SDK-0.6.0.md) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278)
 
 <a id="1-現在の状態"></a>
-## 1、现状
+
+<a id="1-ostf-600初回公開時の状態"></a>
+## 1. OSTF 6.0.0 首次发布时的状态
 
 在 GitHub Releases 中正式发布的对象是OSTF Core 6.0.0、OSTFP Manifest 2.0.0、TypeScript 和 Python SDK 0.1.0。標準固定了19系列的遺產和差異,並在分布目錄版7中提供18個計劃和整個領域的参照。SDK的目标是两种语言的API,Validator,Converter,本地引入的npm档案和wheel。相应的操作和限制记录在公布的SDK能力声明和响应表中。[改变历史](../CHANGELOG.md)・[应对范围](../../../../sdk/SCOPE.json)
 

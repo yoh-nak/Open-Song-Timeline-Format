@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 93 |
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
-| [Leer Lite y convertir formatos](migrate.md) | 71 |
+| [Leer Lite y convertir formatos](migrate.md) | 77 |
 | [Abrir proyectos y resolver recursos](archive.md) | 141 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 42 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
@@ -185,6 +185,10 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
 | [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
+| [MusicXmlRepeatOptions](migrate.md#musicxmlrepeatoptions) | Elige el ID del Performance Plan que añadir a Core. | Especifica un ID para el candidato y coteja un plan guardado idéntico. |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
+| [MusicXmlRepeatResult](migrate.md#musicxmlrepeatresult) | Consulta el resultado de la repetición y las pérdidas de conversión. | Consulta el resultado completo, parcial o rechazado y las identidades de entrada y salida. |
+| [MusicXmlRepeatStageOptions](migrate.md#musicxmlrepeatstageoptions) | Indica la repetición revisada y las omisiones de formato permitidas. | Verifica el candidato preparado con la vista previa y la política de omisiones. |
 | [MusicXmlTempoError](migrate.md#musicxmltempoerror) | Identificar por qué falló la importación del tempo MusicXML | Usa el código para distinguir entradas no válidas, cambios tras la vista previa y conflictos de tempo. |
 | [MusicXmlTempoOptions](migrate.md#musicxmltempooptions) | Vincular una marca de tempo impresa al compás inicial | Indica el compás inicial vinculado y el ID de una marca de tempo nueva. |
 | [MusicXmlTempoResult](migrate.md#musicxmltemporesult) | Mostrar si la importación del tempo inicial es completa o parcial | Distingue los resultados completos, parciales y rechazados y consulta el candidato y las omisiones. |
@@ -217,6 +221,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
 | [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
+| [previewMusicXmlRepeat](migrate.md#previewmusicxmlrepeat) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
@@ -263,6 +268,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageDraftNoteSplits](tools.md#stagedraftnotesplits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
 | [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Preparar un candidato Core con el tempo inicial del MusicXML revisado | Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión. |
+| [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validateCoreInterchange](score.md#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [validateCoreResourceStructure](score.md#validatecoreresourcestructure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
@@ -1116,6 +1122,10 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
 | [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
+| [MusicXmlRepeatOptions](migrate.md#musicxmlrepeatoptions) | Elige el ID del Performance Plan que añadir a Core. | Especifica un ID para el candidato y coteja un plan guardado idéntico. |
+| [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
+| [MusicXmlRepeatResult](migrate.md#musicxmlrepeatresult) | Consulta el resultado de la repetición y las pérdidas de conversión. | Consulta el resultado completo, parcial o rechazado y las identidades de entrada y salida. |
+| [MusicXmlRepeatStageOptions](migrate.md#musicxmlrepeatstageoptions) | Indica la repetición revisada y las omisiones de formato permitidas. | Verifica el candidato preparado con la vista previa y la política de omisiones. |
 | [MusicXmlTempoError](migrate.md#musicxmltempoerror) | Identificar por qué falló la importación del tempo MusicXML | Usa el código para distinguir entradas no válidas, cambios tras la vista previa y conflictos de tempo. |
 | [MusicXmlTempoOptions](migrate.md#musicxmltempooptions) | Vincular una marca de tempo impresa al compás inicial | Indica el compás inicial vinculado y el ID de una marca de tempo nueva. |
 | [MusicXmlTempoResult](migrate.md#musicxmltemporesult) | Mostrar si la importación del tempo inicial es completa o parcial | Distingue los resultados completos, parciales y rechazados y consulta el candidato y las omisiones. |
@@ -1198,6 +1208,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
 | [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Revisar los cambios de varios dispositivos antes de confirmarlos | Coteja las revisiones y los valores y muestra la decisión por destino y por lote. |
 | [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
+| [previewMusicXmlRepeat](migrate.md#previewmusicxmlrepeat) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
@@ -1293,6 +1304,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Preparar un candidato Core con el tempo inicial del MusicXML revisado | Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión. |
+| [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | Usar otra toma o silencio en una repetición del tramo | Prepara un candidato que guarda el Comp de una Visit y conserva la selección predeterminada y las demás selecciones. |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | Mover una región de audio enlazada a otra posición de la canción | Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV. |

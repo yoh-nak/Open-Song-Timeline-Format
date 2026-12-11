@@ -6,6 +6,30 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+
+<a id="sdk-1-0-stability-scope"></a>
+
+<a id="sdk-10-proposed-stable-operations"></a>
+## SDK 1.0の安定化候補
+
+各行は、安定化候補として検証した入力と動作を示します。リンクから対応する公開APIのリファレンスを開けます。TypeScriptの入口はJavaScriptでも使えます。
+
+| 操作ID | 対象の入力と動作 | タイトル / JavaScript | Python |
+| --- | --- | --- | --- |
+| `project-byte-preservation` | Core 5.4.0・6.0.0またはOSTFP 1.4・2.0を指定した上限内で開き、原本バイトを保持します。単体スコアは対応する版のManifestとともにパッケージ化できます。 | [openProject](../sdk/reference/typescript/archive.md#openproject) · [packageScore](../sdk/reference/typescript/archive.md#packagescore) | [open_project](../sdk/reference/python/archive.md#open_project) · [package_score](../sdk/reference/python/archive.md#package_score) |
+| `bounded-lite-conversion` | Lite 1.0.0を展開し、対応範囲のCoreやOSTFPをLiteへ変換します。結果APIは完全変換、一部変換、拒否と、該当する情報損失を返します。 | [convertLiteToCore](../sdk/reference/typescript/migrate.md#convertlitetocore) · [convertCoreToLiteResult](../sdk/reference/typescript/migrate.md#convertcoretoliteresult) · [convertOstfpToLiteResult](../sdk/reference/typescript/migrate.md#convertostfptoliteresult) | [convert_lite_to_core](../sdk/reference/python/migrate.md#convert_lite_to_core) · [convert_core_to_lite_result](../sdk/reference/python/migrate.md#convert_core_to_lite_result) · [convert_ostfp_to_lite_result](../sdk/reference/python/migrate.md#convert_ostfp_to_lite_result) |
+| `core-resource-migration` | 呼び出し側が参照素材の全バイトを渡して、単体Core 5.4.0を6.0.0へ移行します。保存済みURIを保持します。 | [migrateCoreWithSuppliedResources](../sdk/reference/typescript/migrate.md#migratecorewithsuppliedresources) | [migrate_core_with_supplied_resources](../sdk/reference/python/migrate.md#migrate_core_with_supplied_resources) |
+| `musicxml-opening-tempo` | 非圧縮MusicXML 4.0の冒頭テンポを、既存の単体Core 6.0.0に取り込む前に確認し、変更候補を作ります。 | [previewMusicXmlInitialTempo](../sdk/reference/typescript/migrate.md#previewmusicxmlinitialtempo) · [stageMusicXmlInitialTempo](../sdk/reference/typescript/migrate.md#stagemusicxmlinitialtempo) | [preview_musicxml_initial_tempo](../sdk/reference/python/migrate.md#preview_musicxml_initial_tempo) · [stage_musicxml_initial_tempo](../sdk/reference/python/migrate.md#stage_musicxml_initial_tempo) |
+| `musicxml-repeat` | 対応する有限反復を、明示した小節対応を使ってCore 6.0.0またはOSTFP 2.0へ取り込む前に確認し、変更候補を作ります。 | — | [preview_musicxml_repeat](../sdk/reference/python/migrate.md#preview_musicxml_repeat) · [stage_musicxml_repeat](../sdk/reference/python/migrate.md#stage_musicxml_repeat) · [preview_musicxml_ostfp_repeat](../sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat) · [stage_musicxml_ostfp_repeat](../sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat) |
+| `ostfp-diagnostics` | 呼び出し側が指定した上限内で、対応するOSTFPの構造と参照を検査します。定義済みの診断コードと位置を返します。 | [validateOstfp](../sdk/reference/typescript/archive.md#validateostfp) · [validateEditionOstfp](../sdk/reference/typescript/archive.md#validateeditionostfp) | [validate_ostfp](../sdk/reference/python/archive.md#validate_ostfp) · [validate_edition_ostfp](../sdk/reference/python/archive.md#validate_edition_ostfp) |
+| `serial-dsp-hard-clip` | 明示したPCM入力に対して、ハードクリップを含む対応範囲の独立した直列DSPグラフをレンダーします。 | [renderPortableDspSerial](../sdk/reference/typescript/audio.md#renderportabledspserial) | [render_portable_dsp_serial](../sdk/reference/python/audio.md#render_portable_dsp_serial) |
+| `wave-pcm-comparison` | 明示したしきい値を使い、対応するPCM16・PCM24のRIFF/WAVE録音の比較結果を再計算します。 | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
+| `offline-phrase` | 内蔵のオフライン生成で１小節のフレーズ候補を作り、検証済みのメロディー・ベース・ドラム候補を明示的な呼び出しで採用します。 | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
+
+公開SDK 0.14.0はWindows・Ubuntu・macOSで、Node.js 22.0.0とPython 3.11.0を使った９操作の検証に合格しました。1.0の候補版では、候補コミットから作った配布物を隔離導入し、同じ操作とランタイムを公開版と照合します。SQLiteストレージには個別の実行条件があります。ネイティブの形式読取、草案段階のToolsとプラグイン連携はプレビューです。Portable DSP C ABIの対応範囲は、環境とライブラリのビルドごとに照合します。 [機械可読の対応範囲](../../../../sdk/SCOPE.json) · [公開時の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json) · [互換性の確認手順](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+開発版SDKではTypeScriptとJavaScriptでも単体Coreの反復の保存候補を作れます。公開SDK 0.14.0のMusicXML反復の安定性検証はPythonが対象です。 [開発版の使用例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+
 <a id="global-mix-control-development-plan"></a>
 ## Global Mix Controlの開発計画
 

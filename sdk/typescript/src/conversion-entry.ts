@@ -12,6 +12,10 @@ export {
   previewMusicXmlInitialTempo, stageMusicXmlInitialTempo,
   type MusicXmlInitialTempoPreview, type MusicXmlTempoOptions, type MusicXmlTempoResult, type MusicXmlTempoStageOptions,
 } from "./musicxml-tempo-stage.js";
+export {
+  previewMusicXmlRepeat, stageMusicXmlRepeat, type MusicXmlRepeatOptions, type MusicXmlRepeatPreview,
+  type MusicXmlRepeatResult, type MusicXmlRepeatStageOptions,
+} from "./musicxml-repeat-stage.js";
 export type {
   ConversionResult,
   LiteConversionLocations,

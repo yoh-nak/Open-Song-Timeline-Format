@@ -141,6 +141,10 @@
 | `MelodyProviderResult` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L38) |
 | `MigratedGenerationSelection` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。 | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
 | `MusicXmlInitialTempoPreview` | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L33) |
+| `MusicXmlRepeatOptions` | Coreに追加するPerformance PlanのIDを指定したい | 反復候補のIDを明示して、既存の同一プランに対応付けられる。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L13) |
+| `MusicXmlRepeatPreview` | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L24) |
+| `MusicXmlRepeatResult` | 反復の取り込み結果と情報損失を確認したい | 完全変換、一部変換、拒否と、入力や出力の識別情報を確認できる。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L40) |
+| `MusicXmlRepeatStageOptions` | 確認済みの反復と書式の省略を指定したい | プレビューと省略方針に基づいて書き出し候補を検査できる。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L18) |
 | `MusicXmlTempoError` | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。 | [musicxml-tempo.ts](../../../../sdk/typescript/src/musicxml-tempo.ts#L13) |
 | `MusicXmlTempoOptions` | 表示用の速度記号を対応する小節に結び付けたい | 対応する冒頭小節と新しい速度記号のIDを指定できる。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L20) |
 | `MusicXmlTempoResult` | 冒頭テンポの取り込みが完了か部分変換かを表示したい | 完了・部分変換・拒否を判別し、候補と省略箇所を確認できる。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L48) |
@@ -384,6 +388,7 @@
 | `previewCoreTitleEdit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [core.ts](../../../../sdk/typescript/src/core.ts#L157) |
 | `previewDraftGlobalMixBatch` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [tool-global-batch.ts](../../../../sdk/typescript/src/tool-global-batch.ts#L65) |
 | `previewMusicXmlInitialTempo` | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) |
+| `previewMusicXmlRepeat` | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) |
 | `previewOstfpScoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい。 | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5600) |
 | `previewOstfpScoreSubtitleEdit` | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5591) |
 | `previewOstfpScoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5609) |
@@ -464,6 +469,7 @@
 | `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
 | `stageMusicXmlInitialTempo` | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) |
+| `stageMusicXmlRepeat` | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) |
 | `stageOstfpAudioVisitCompSelection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L126) |
 | `stageOstfpNativeAudioRegionMove` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L138) |

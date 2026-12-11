@@ -5,7 +5,28 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2901–2997
+[All entries](PROGRESS.md) · 2901–3000
+
+<a id="wavと処理設定をプレビューと照合して書き出す"></a>
+## Check the WAV and processing settings against the preview
+
+The preview supplies SHA-256 identities for the WAV and processing settings. Windows tests allowed a different block size and rejected changes to the WAV or settings. A source update during processing also stopped the export without publishing a file.
+
+[Portable DSP example](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="wavを書き出す前に処理後の最大値を確認"></a>
+## Check output peaks before exporting a WAV
+
+The read-only operation runs the chain with lookahead compensation and uses the same PCM rounding and ceiling as export to report each channel peak. On Windows, PCM16 and PCM24 preview reports matched the exports. MCP checks used three libraries with different shelf support.
+
+[Portable DSP example](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="wav処理チェーンで低域と高域を調整"></a>
+## Low and high shelves in the WAV processing chain
+
+The shelves run between the low-pass and limiter. On Windows, PCM24 output matched the interleaved WAV reference byte for byte across block sizes. MCP shows both settings, the low shelf alone, or neither, according to the loaded library.
+
+[Portable DSP example](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="sdk-0140を正式公開"></a>
 ## SDK 0.14.0 published

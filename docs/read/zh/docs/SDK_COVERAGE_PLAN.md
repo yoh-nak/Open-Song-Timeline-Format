@@ -6,6 +6,30 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+
+<a id="sdk-1-0-stability-scope"></a>
+
+<a id="sdk-10-proposed-stable-operations"></a>
+## SDK 1.0 稳定性候选操作
+
+每行说明建议纳入稳定范围且已经测试的输入和行为。链接指向相应公开 API 的参考文档。TypeScript 入口也可用于 JavaScript。
+
+| 操作 ID | 适用输入和行为 | 字体 / JavaScript | Python |
+| --- | --- | --- | --- |
+| `project-byte-preservation` | 在限制范围内打开 Core 5.4.0 或 6.0.0 与 OSTFP 1.4 或 2.0，并保留原始字节。使用对应版本的 Manifest 打包独立 Score。 | [openProject](../sdk/reference/typescript/archive.md#openproject) · [packageScore](../sdk/reference/typescript/archive.md#packagescore) | [open_project](../sdk/reference/python/archive.md#open_project) · [package_score](../sdk/reference/python/archive.md#package_score) |
+| `bounded-lite-conversion` | 展开 Lite 1.0.0，并将支持的 Core 或 OSTFP 输入投影为 Lite。结果 API 报告完整、部分或拒绝转换以及相关损失。 | [convertLiteToCore](../sdk/reference/typescript/migrate.md#convertlitetocore) · [convertCoreToLiteResult](../sdk/reference/typescript/migrate.md#convertcoretoliteresult) · [convertOstfpToLiteResult](../sdk/reference/typescript/migrate.md#convertostfptoliteresult) | [convert_lite_to_core](../sdk/reference/python/migrate.md#convert_lite_to_core) · [convert_core_to_lite_result](../sdk/reference/python/migrate.md#convert_core_to_lite_result) · [convert_ostfp_to_lite_result](../sdk/reference/python/migrate.md#convert_ostfp_to_lite_result) |
+| `core-resource-migration` | 调用方提供所有引用资源字节时，将独立 Core 5.4.0 Score 迁移至 6.0.0。保留已保存的 URI。 | [migrateCoreWithSuppliedResources](../sdk/reference/typescript/migrate.md#migratecorewithsuppliedresources) | [migrate_core_with_supplied_resources](../sdk/reference/python/migrate.md#migrate_core_with_supplied_resources) |
+| `musicxml-opening-tempo` | 针对已有独立 Core 6.0.0 Score，预览并暂存来自未压缩 MusicXML 4.0 的开头速度。 | [previewMusicXmlInitialTempo](../sdk/reference/typescript/migrate.md#previewmusicxmlinitialtempo) · [stageMusicXmlInitialTempo](../sdk/reference/typescript/migrate.md#stagemusicxmlinitialtempo) | [preview_musicxml_initial_tempo](../sdk/reference/python/migrate.md#preview_musicxml_initial_tempo) · [stage_musicxml_initial_tempo](../sdk/reference/python/migrate.md#stage_musicxml_initial_tempo) |
+| `musicxml-repeat` | 使用明确的小节映射，在 Core 6.0.0 或 OSTFP 2.0 中预览并暂存支持的有限反复。 | — | [preview_musicxml_repeat](../sdk/reference/python/migrate.md#preview_musicxml_repeat) · [stage_musicxml_repeat](../sdk/reference/python/migrate.md#stage_musicxml_repeat) · [preview_musicxml_ostfp_repeat](../sdk/reference/python/migrate.md#preview_musicxml_ostfp_repeat) · [stage_musicxml_ostfp_repeat](../sdk/reference/python/migrate.md#stage_musicxml_ostfp_repeat) |
+| `ostfp-diagnostics` | 在调用方指定的限制内检查支持的 OSTFP 结构与引用。保留文档定义的诊断代码和位置。 | [validateOstfp](../sdk/reference/typescript/archive.md#validateostfp) · [validateEditionOstfp](../sdk/reference/typescript/archive.md#validateeditionostfp) | [validate_ostfp](../sdk/reference/python/archive.md#validate_ostfp) · [validate_edition_ostfp](../sdk/reference/python/archive.md#validate_edition_ostfp) |
+| `serial-dsp-hard-clip` | 使用明确指定的 PCM 输入，渲染支持范围内包含硬削波的独立串行 DSP 图。 | [renderPortableDspSerial](../sdk/reference/typescript/audio.md#renderportabledspserial) | [render_portable_dsp_serial](../sdk/reference/python/audio.md#render_portable_dsp_serial) |
+| `wave-pcm-comparison` | 使用明确阈值重新计算支持的 PCM16 和 PCM24 RIFF/WAVE 录音的比较结果。 | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
+| `offline-phrase` | 离线生成一个小节的内置乐句，并通过显式调用采用已验证的主旋律、贝斯和鼓候选。 | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
+
+已发布的 SDK 0.14.0 使用 Node.js 22.0.0 和 Python 3.11.0 在 Windows、Ubuntu 和 macOS 上通过九项操作检查。1.0 候选版须隔离安装自身提交构建的包，与公开基线核对，并将同样的操作和运行时验证绑定到该提交。SQLite 存储有单独的运行时要求。原生格式读取器、Tools 草案和插件集成仍为预览。Portable DSP C ABI 按平台和库构建核对。 [机器可读范围](../../../../sdk/SCOPE.json) · [发布验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json) · [兼容性审查](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+开发版 SDK 也支持通过 TypeScript 和 JavaScript 暂存独立 Core 的反复。发布版 SDK 0.14.0 的 MusicXML 反复稳定性验证覆盖 Python。 [开发版示例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+
 <a id="global-mix-control-development-plan"></a>
 ## Global Mix Control 开发计划
 

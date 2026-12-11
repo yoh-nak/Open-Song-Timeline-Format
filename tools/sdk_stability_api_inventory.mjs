@@ -58,5 +58,45 @@ export function verifyStabilityApiInventory(inventory, stability, typeScriptChan
     pythonApis += python.length;
     changedPythonApis += python.filter(row => row.releasedSha256 !== row.candidateSha256).length;
   }
-  return { operations: inventory.length, typeScriptApis, pythonApis, changedTypeScriptApis, changedPythonApis };
+  const result = { operations: inventory.length, typeScriptApis, pythonApis, changedTypeScriptApis, changedPythonApis };
+  if (Object.hasOwn(stability, "reviewedChanges")) {
+    result.reviewedChanges = verifyStabilityApiReviews(inventory, stability.reviewedChanges);
+  }
+  return result;
+}
+
+function reviewKey({ operation, language, name, releasedSha256, candidateSha256 }) {
+  return JSON.stringify([operation, language, name, releasedSha256, candidateSha256]);
+}
+
+function verifyStabilityApiReviews(inventory, reviews) {
+  assert.ok(Array.isArray(reviews), "Invalid SDK stability API review list");
+  const pending = new Map();
+  for (const entry of inventory) {
+    for (const language of ["typescript", "python"]) {
+      for (const { name, releasedSha256, candidateSha256 } of entry[language]) {
+        if (releasedSha256 !== candidateSha256) {
+          const change = { operation: entry.id, language, name, releasedSha256, candidateSha256 };
+          pending.set(reviewKey(change), change);
+        }
+      }
+    }
+  }
+  const applied = [];
+  for (const review of reviews) {
+    assert.ok(review && typeof review === "object", "Invalid SDK stability API review");
+    const { operation, language, name, reason, evidence } = review;
+    const label = [operation, language, name].join("/");
+    assert.ok([reason, evidence].every(value => typeof value === "string" && value.trim()),
+      "SDK stability API review requires a reason and evidence: " + label);
+    const key = reviewKey(review);
+    const change = pending.get(key);
+    assert.ok(change, "Unused, stale or duplicate SDK stability API review: " + label);
+    pending.delete(key);
+    applied.push({ ...change, reason, evidence });
+  }
+  assert.equal(pending.size, 0, "Unreviewed SDK stability API changes:\n" +
+    [...pending.values()].map(({ operation, language, name, releasedSha256, candidateSha256 }) =>
+      `${operation}/${language}/${name} ${releasedSha256} -> ${candidateSha256}`).join("\n"));
+  return applied;
 }

@@ -7,6 +7,22 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="sdk-1-0-release-qualification"></a>
+
+<a id="sdk-10候補の公開判定"></a>
+## Qualifying the SDK 1.0 candidate
+
+The published specification is OSTF 6.0.0 and the compatibility baseline is SDK 0.14.0. Publication evidence from Windows, Ubuntu and macOS covers the nine proposed stable operations at the minimum runtimes, the SDK distribution packages, and Portable DSP C ABI compatibility. [SDK 0.14.0 publication receipt](../../../releases/receipts/SDK-0.14.0.json) · [Proposed stable operations](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+| 1.0 candidate check | Verification evidence |
+| --- | --- |
+| Public APIs and compatibility | Compare the isolated candidate installations with the published 0.14.0 packages. Verify the declarations and call forms for the nine operations and the review record for any compatibility change. |
+| Runtime environments | Test the npm archive and wheel from the candidate commit on Windows, Ubuntu and macOS. Record the nine operation results at the minimum runtimes and the Portable DSP ABI comparison. |
+| Source and distribution consistency | Verify the source ZIP, npm archive and wheel from the same commit. Check the SDK scope, npm lockfile and both package versions in the source ZIP. After publication, download the packages again and compare their lengths and SHA-256 hashes with the prepublication record. |
+
+<a id="過去の正式公開"></a>
+## Previous releases
+
 SDK 0.5.0 supports the track separate part of the Core 6.0.0 limited play plan. The publication target committee, CI, and public distribution 5 points recorded the results. [The public result.](../../../releases/receipts/SDK-0.5.0.json) · [Release note](releases/SDK-0.5.0.md)
 
 SDK 0.4.0 is a single SDK release that is targeted to the existing limited play plan of OSTF 6.0.0. It recorded the length of the 5 files obtained from GitHub Releases and the verification results for SHA-256 and the release committees and each OS. [The public result.](../../../releases/receipts/SDK-0.4.0.json) · [Release note](releases/SDK-0.4.0.md)
@@ -22,7 +38,9 @@ Standard, SDK, SDK’s execution records, and integrated implementation states a
 [SDK 0.6.0](releases/SDK-0.6.0.md) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278)
 
 <a id="1-現在の状態"></a>
-## 1 The current state.
+
+<a id="1-ostf-600初回公開時の状態"></a>
+## 1. State at the first OSTF 6.0.0 publication
 
 Officially published in GitHub Releases are OSTF Core 6.0.0, OSTFP Manifest 2.0.0, and TypeScript and Python SDK 0.1.0. The standard fixes the inheritance and differences of 19 series and provides 18 schemes and references for all fields in Distribution Catalog Version 7. SDKs are covered by both languages API, Validator, Converter, Local Implementation NPM Archive and Wheel. The corresponding operations and limitations are recorded in the SDK’s public capacity declaration and response table.[Change history.](../CHANGELOG.md)and[The range of response.](../../../../sdk/SCOPE.json)
 

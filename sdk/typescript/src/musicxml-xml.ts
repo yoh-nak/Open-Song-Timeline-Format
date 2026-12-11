@@ -12,7 +12,7 @@ function expandedName(uri: string, local: string): string {
   return uri ? `{${uri}}${local}` : local;
 }
 
-function readMusicXml(source: Uint8Array): ParsedElement {
+export function readMusicXml(source: Uint8Array): ParsedElement {
   if (source.byteLength > musicXmlSourceLimit) {
     throw new MusicXmlTempoError("input-limit", "The XML exceeds the 1 MiB input limit.");
   }

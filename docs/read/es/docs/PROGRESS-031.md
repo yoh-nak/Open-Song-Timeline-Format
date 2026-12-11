@@ -1,0 +1,46 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-031.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-031.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-031.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-031.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 3001–3006
+
+<a id="sdk-0150の公開判定"></a>
+## Evaluación del SDK 0.15.0
+
+El SDK 0.15.0 incluye repeticiones finitas de MusicXML en Core independiente y ejemplos WAV de Portable DSP. Usa OSTF 6.0.0. Se comparan el commit candidato y sus paquetes en Windows, Ubuntu y macOS con el SDK 0.14.0.
+
+<a id="typescriptとjavascriptで単体coreにmusicxmlの反復を取り込む"></a>
+## Importación de repeticiones MusicXML a Core independiente desde TypeScript y JavaScript
+
+La operación mapea los compases escritos de MusicXML al orden de reproducción de un Score Core 6.0.0 existente. Conversion en TypeScript y JavaScript ofrece API de vista previa y preparación. La vista previa y los bytes del candidato coincidieron con el ejemplo de Python. La propuesta de estabilidad mantiene sus nueve operaciones.
+
+[Mapa de compases y ejemplo](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+
+<a id="sdk-10に向けて配布物と最低ランタイムを照合"></a>
+## Preparación de paquetes y entornos mínimos para el SDK 1.0
+
+El paquete npm y la rueda del SDK 0.14.0 construidos localmente pasaron nueve pruebas en Windows con Node.js 22.0.0 y Python 3.11.0. La verificación del ZIP de fuentes compara el alcance del SDK, el archivo de bloqueo npm y las versiones de los paquetes. El candidato formal requiere comprobar su commit exacto en tres plataformas.
+
+[Evaluación de la versión candidata del SDK 1.0](RELEASE_POLICY.ja.md#sdk-1-0-release-qualification)
+
+<a id="sdk-10の安定化候補を言語別の対応表に掲載"></a>
+## Operaciones candidatas del SDK 1.0 en la tabla por lenguaje
+
+La tabla incluye las entradas y API públicas de nueve operaciones candidatas en TypeScript/JavaScript y Python. La comprobación compara las operaciones y los 32 enlaces a API en las cuatro ediciones con el alcance legible por máquina. La tabla recoge los resultados publicados del SDK 0.14.0 y las pruebas requeridas para los paquetes candidatos a 1.0.
+
+[Operaciones candidatas a estabilidad en el SDK 1.0](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+<a id="安定api候補の差分を配布検証で確認"></a>
+## La distribución comprueba los cambios en las API candidatas
+
+Si cambia una declaración TypeScript o una forma de llamada de Python, se comprueban la operación, el nombre exportado, los hashes anterior y posterior y la justificación de compatibilidad. Las pruebas de la versión 0.14.0 y la comparación local pasaron sin cambios. Se rechazaron cambios sin revisar y registros duplicados u obsoletos.
+
+<a id="sdk-0140を互換性検証の基準に採用"></a>
+## SDK 0.14.0 como referencia de compatibilidad
+
+El paquete npm y la rueda publicados del SDK 0.14.0 coincidieron con el registro y se compararon con paquetes recompilados en Windows. Las declaraciones TypeScript y las formas de llamada de Python coincidieron para las nueve operaciones candidatas. Un cliente C compilado del código publicado también produjo el mismo resultado con la biblioteca ABI 1 de trabajo.
+
+[Informe de verificación publicado del SDK 0.14.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)

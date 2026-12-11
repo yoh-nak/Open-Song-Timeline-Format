@@ -962,7 +962,7 @@ Implementation Profile 列出 `musicxml-opening-tempo` ，功能 ID 为 `org.ost
 <a id="import-one-finite-repeat-from-musicxml"></a>
 ### 从 MusicXML 导入一段有限的反复
 
-Python 预览读取 MusicXML 4.0 和已有的独立 Core 6.0。请提供 JSON 小节映射，将 MusicXML 中的每个书写小节关联到 Notation 小节和 Core 段落。MusicXmlRepeatPreview 包含已核对的时间范围、拟议的 Performance Plan 和三项输入标识。
+预览读取 MusicXML 4.0 和已有的独立 Core 6.0 Score。提供 JSON 映射，将每个 MusicXML 小节对应到 Notation 小节和 Core 段落。MusicXmlRepeatPreview 包含核对后的时间范围、拟议 Performance Plan 和三项输入的标识。
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_repeat, stage_musicxml_repeat
@@ -973,7 +973,9 @@ result = stage_musicxml_repeat(
 )
 ```
 
-暂存前请检查小节范围与 Visit 顺序。操作会重新计算已批准的预览。出现格式诊断时，默认返回拒绝结果，不提供候选。检查诊断后设置 `allow_omissions=True` 即可获得包含相同损失的部分转换结果。如果已保存相同计划，则 Core 字节保持不变。输入或批准内容变更以及不支持的导航会引发带有诊断代码的 MusicXmlTempoError。 [小节映射与可运行示例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
+TypeScript 与 JavaScript 使用 `previewMusicXmlRepeat(xml, score, mapping, { planId })` 和 `stageMusicXmlRepeat(xml, score, mapping, { planId, accepted })` ，通过 Conversion 入口调用。输入为 Uint8Array。预览支持最多 1 MiB 的 XML、1 MiB 的小节映射和 8 MiB 的 Core。
+
+暂存前请检查小节范围与 Visit 顺序。操作会重新计算已批准的预览。出现格式诊断时，默认返回拒绝结果，不提供候选。检查诊断后设置 `allowOmissions: true` 使用 TypeScript 或 JavaScript,或 `allow_omissions=True` （Python）以取得带相同损失记录的部分转换结果。设置前请先审阅诊断。已有相同计划时会保留 Core 字节。输入或确认内容变动以及不支持的演奏顺序会触发带诊断代码的 MusicXmlTempoError。 [小节映射与可运行示例](../examples/sdk/musicxml-playback/README.md#repeat-order-core-stage)
 
 <a id="import-one-finite-repeat-into-ostfp"></a>
 ### 将一处有限反复导入 OSTFP

@@ -1,4 +1,93 @@
 {
+  "sdkRelease0150Candidate": {
+    "status": "pending-exact-commit-distribution-ci",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "sdkVersion": "0.15.0",
+    "specificationVersion": "6.0.0",
+    "compatibilityBaseline": "docs/releases/receipts/SDK-0.14.0.json",
+    "next": "Validate the exact candidate in SDK distribution conformance on Windows, Ubuntu and macOS. Verify assets and publish after success."
+  },
+  "typescriptMusicXmlCoreRepeat": {
+    "status": "implemented-local-install-and-python-parity-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "The built and independently packed/installed TypeScript and JavaScript SDK exposed the same root and Conversion bindings. Compared with the established Python evidence, Core preview and staged bytes matched exactly. Tests exercised reusing a plan, adding a new array, stale mapping and preview refusal, strict and permitted formatting omissions, repeat limits, and clock mismatch. OSTFP repeat staging remains Python-only, and the nine-operation stability candidate scope has not expanded. Hosted candidate verification was not run.",
+    "evidence": [
+      "artifacts/sdk-one-musicxml-typescript-repeat/repeat.log",
+      "artifacts/sdk-one-musicxml-typescript-repeat/installed.log",
+      "artifacts/sdk-one-musicxml-typescript-repeat/reader-check.log"
+    ],
+    "next": "Evaluate reusing the staged Core repeat for a TypeScript OSTFP repeat with static Production routing. Bind changed members and preserve audio bytes before extending the recording review path."
+  },
+  "sdkOneLocalQualification": {
+    "status": "working-tree-windows-runtime-floor-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "Local 0.14.0 npm and wheel installs matched the distribution archive hashes and passed the nine scoped operations at Node.js 22.0.0 and Python 3.11.0 on Windows. The source edition verifier accepted the published 0.14.0 archive and an independently staged archive from committed HEAD, and rejected npm lockfile and SDK scope version mismatches even with recomputed checksums. Exact candidate commit and hosted three-platform qualification remain pending.",
+    "evidence": [
+      "artifacts/sdk-one-local-floor-0140/verified-evidence/sdk-runtime-floor.json",
+      "artifacts/sdk-one-local-floor-0140/archive-metadata.log",
+      "artifacts/sdk-one-local-floor-0140/source-checkout.json",
+      "artifacts/sdk-one-local-floor-0140/reader-check.log"
+    ],
+    "next": "Inspect the existing Python MusicXML finite-repeat contract and TypeScript conversion API for the next bounded function implementation. Keep the currently verified nine-operation stability scope until new host evidence is available."
+  },
+  "sdkOnePublicSupportTable": {
+    "status": "implemented-local-docs-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "The coverage table and all four reader editions match SCOPE.json for nine operation rows with 14 TypeScript and 18 Python API links. The reader checker rejects a changed API name or a link to a different valid reference anchor. The table distinguishes published runtime evidence from the future qualification of the 1.0 candidate.",
+    "evidence": "artifacts/sdk-one-support-table/focused.log",
+    "next": "Reconcile the SDK 1.0 release checklist with the verified 0.14.0 evidence and exercise candidate packaging checks locally without changing the published version or remote branches."
+  },
+  "sdkOneStabilityReview": {
+    "status": "implemented-local-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "The aggregate release report verifier rejects changes to scoped API digests unless the operation, language, export and both hashes match a review with a reason and evidence. Four focused tests passed. The receipt-bound Ubuntu comparison from the public 0.14.0 build and the local comparison to the published 0.14.0 both passed for nine operations (14 TypeScript and 18 Python API entries). An in-memory difference exercised rejection and exact review acceptance through the actual aggregate report verifier. Hosted CI for the working tree was not run.",
+    "evidence": "artifacts/sdk-one-stability-review/replay.log",
+    "next": "Reconcile the nine candidate operations with the public 1.0 support table in each reader language and document the limits of the compatibility evidence before formal candidate qualification."
+  },
+  "sdkOnePublished0140Baseline": {
+    "status": "implemented-local-windows-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "publishedBaseline": "docs/releases/receipts/SDK-0.14.0.json",
+    "verification": "Independent local npm and wheel builds were installed and verified against their archives. All nine scoped API operations have matching TypeScript/Python signatures against the receipt-verified public packages, with 66 unchanged declaration files. Six cross-edition SQLite handoffs and four interrupted writers passed. A C consumer built from the verified public source ZIP replayed with the working DLL, retaining 66 exports and 37 capability IDs. The published floor reports cover Windows, Ubuntu and macOS. The full local distribution check also completed against these installs with the Validator, Converter and cross-language examples. Hosted CI for the working tree was not run.",
+    "evidence": [
+      "artifacts/sdk-one-compatibility-0140/published-evidence.log",
+      "artifacts/sdk-one-compatibility-0140/distribution.log",
+      "artifacts/sdk-one-compatibility-0140/local-package-identities.json",
+      "artifacts/sdk-one-compatibility-0140/released-api-compatibility.json",
+      "artifacts/sdk-one-compatibility-0140/abi-replay.json"
+    ],
+    "next": "Define the review rule for changed declarations and call forms in the nine proposed stable operations using the existing compatibility report. Cover allowed and rejected changes in focused tests before making any 1.0 stability claim."
+  },
+  "portableDspPlanarPreviewIdentity": {
+    "status": "implemented-local-windows-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "Windows tests accepted changes in block size and rejected stale PCM bytes, shelf gain, ceiling, lookahead and history budget. A concurrent source timestamp change prevented publication and removed the staging file. Actual MCP and CLI outputs matched for current, low-shelf-only and published 0.13.2 libraries. Hosted qualification was not run.",
+    "evidence": "artifacts/sdk-one-planar-preview-binding/mcp.log",
+    "next": "Use the verified SDK 0.14.0 publication as the release compatibility baseline and refresh the SDK 1.0 scoped API evidence."
+  },
+  "portableDspPlanarChainPreview": {
+    "status": "implemented-local-windows-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "The preview and renderer share the aligned PCM conversion and limits. Windows tests matched PCM16 and PCM24 reports to emitted WAV peaks, including a longer lookahead and both shelves. Read-only MCP calls matched renders with the current library, a low-shelf-only library and the published 0.13.2 baseline. Hosted qualification was not run.",
+    "evidence": "artifacts/sdk-one-planar-preview/mcp.log",
+    "next": "Bind the WAV preview to source bytes and settings so callers can reject obsolete previews at export."
+  },
+  "portableDspPlanarShelfChain": {
+    "status": "implemented-local-windows-verified",
+    "branch": "develop",
+    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
+    "verification": "Windows planar chain fixtures match interleaved PCM24 reference bytes at three block sizes, reject a Nyquist cutoff before publication, and preserve the original. MCP and CLI WAV/report parity passed with both shelves, low shelf only, and the published 0.13.2 baseline without shelf support. Hosted qualification was not run.",
+    "evidence": "artifacts/sdk-one-planar-shelves/mcp.log",
+    "next": "Provide a read-only preview for the same latency-compensated WAV chain and verify it against the published PCM samples."
+  },
   "sdkRelease0140": {
     "status": "published-and-public-downloads-verified",
     "branch": "develop",

@@ -9,6 +9,9 @@ convertCoreToLiteResult ConversionResult | lite core | CoreからLiteへの変�
 preview_musicxml_initial_tempo MusicXmlInitialTempoPreview | core | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。
 stage_musicxml_initial_tempo | core | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。
 preview_musicxml_repeat MusicXmlRepeatPreview | core | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。
+MusicXmlRepeatOptions | core | Coreに追加するPerformance PlanのIDを指定したい | 反復候補のIDを明示して、既存の同一プランに対応付けられる。
+MusicXmlRepeatStageOptions | core | 確認済みの反復と書式の省略を指定したい | プレビューと省略方針に基づいて書き出し候補を検査できる。
+MusicXmlRepeatResult | core | 反復の取り込み結果と情報損失を確認したい | 完全変換、一部変換、拒否と、入力や出力の識別情報を確認できる。
 stage_musicxml_repeat | core | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。
 preview_musicxml_ostfp_repeat MusicXmlOstfpRepeatPreview | core project | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。
 stage_musicxml_ostfp_repeat | core project | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。

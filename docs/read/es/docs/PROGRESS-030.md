@@ -5,7 +5,28 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2997
+[Todos los registros](PROGRESS.md) · 2901–3000
+
+<a id="wavと処理設定をプレビューと照合して書き出す"></a>
+## Comprueba el WAV y los ajustes de la vista previa al exportar
+
+La vista previa proporciona hashes SHA-256 del WAV y de los ajustes. En Windows se permitió cambiar el tamaño de bloque y se rechazaron los cambios del WAV o de los ajustes. Una actualización del archivo de entrada durante el procesamiento también detuvo la exportación sin publicar el archivo.
+
+[Ejemplo de Portable DSP](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="wavを書き出す前に処理後の最大値を確認"></a>
+## Comprueba los picos antes de exportar un WAV
+
+La operación de solo lectura ejecuta la cadena con compensación de anticipación y aplica el mismo redondeo y límite PCM que la exportación para informar del pico de cada canal. En Windows, la vista previa coincidió con las exportaciones PCM16 y PCM24. Se probaron tres bibliotecas con distinto soporte de filtros mediante MCP.
+
+[Ejemplo de Portable DSP](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="wav処理チェーンで低域と高域を調整"></a>
+## Filtros de graves y agudos en la cadena WAV
+
+Los filtros se aplican entre el paso bajo y el limitador. En Windows, la salida PCM24 coincidió byte por byte con la referencia WAV intercalada para distintos tamaños de bloque. MCP muestra ambos ajustes, solo el de graves o ninguno según la biblioteca cargada.
+
+[Ejemplo de Portable DSP](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="sdk-0140を正式公開"></a>
 ## SDK 0.14.0 publicado

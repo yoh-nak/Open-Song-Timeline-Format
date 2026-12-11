@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.15.0
+
+SDK 0.15.0 为 TypeScript 和 JavaScript 添加 MusicXML 有限反复导入，并扩展独立的 Portable DSP WAV 示例。参见 [发行说明](docs/releases/SDK-0.15.0.md).
+
 ## SDK 0.14.0
 
 SDK 0.14.0 新增低架和高架滤波器设计，并扩展分发兼容性检查。参见 [发行说明](docs/releases/SDK-0.14.0.md).

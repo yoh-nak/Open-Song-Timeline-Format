@@ -14,7 +14,7 @@ SDK 1.0 设计提案。第一步将各功能组链接到现有公开声明和示
 <a id="現在の入口と10の候補"></a>
 ## 现有入口和 1.0 候选
 
-| 分组 | 可用入口及覆盖 | 1.0 稳定化候选 | 未来候选 |
+| 分组 | 可用入口及覆盖 | 稳定化方向 | 未来候选 |
 | --- | --- | --- | --- |
 | [Core](reference/python/archive.md#open_project) | `openProject` / `open_project`、按范围读取音符、MIDI 事件、歌词和有限 Visit，以及限定编辑 | 原字节保留、Core、Lite 和 OSTFP 读取、ID 与 tick 及已验证编辑契约 | 扩展文档及编辑操作 |
 | [Conversion](API_REFERENCE.md#core-to-lite-result) | Lite 转换、从 5.4 迁移到 6.0，以及有限范围的 MusicXML 起始速度和反复导入 | Lite 转换、版本迁移与诊断、起始速度及 Python 反复导入 | MIDI 文件双向转换、通用 MusicXML 转换、SVP 导出和 DAWproject |
@@ -28,9 +28,9 @@ SDK 1.0 设计提案。第一步将各功能组链接到现有公开声明和示
 
 TypeScript 的 SDK 0.13.0 提供根入口、功能子路径和 SQLite 子路径。Python 提供 `ostf_sdk.__all__` 和按功能划分的模块。能力声明列出支持的操作及限制。Rust 和 C++ 格式 SDK 处于预览阶段，可通过公开函数和头文件执行已支持的读取和检查。Portable DSP 的 C ABI 提供 DSP 操作，并有独立的 ABI 版本。SDK、OSTF 规范和 ABI 分别管理版本。 [公开API指数](PUBLIC_API_INDEX.md) · [应对范围](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [公开照记录](../../../releases/receipts/SDK-0.13.0.json)
 
-SDK 范围表按操作记录稳定性提案，以公开版本验证过的组合为基础，并将 Node.js 22 和 Python 3.11 作为拟议的最低运行环境。公开版本的完整三平台矩阵使用 Node.js 22.13.1 和 Python 3.13.9。1.0 候选需重新核对相关操作和运行环境。 [SDK 接收范围](../../../../sdk/SCOPE.json) · [公开照记录](../../../releases/receipts/SDK-0.13.1.json)
+支持范围表按语言列出九项候选操作的输入范围与公开 API。1.0 候选版须针对各操作和运行时核对从该提交构建的分发包。 [SDK 1.0 稳定性候选操作列表](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [SDK 接收范围](../../../../sdk/SCOPE.json)
 
-Windows x64 上的 Node.js 22.0.0 和 Python 3.11.0 通过了 SDK 0.13.2 的九项候选操作。macOS 和 Linux 仍需验证最低版本。在 Node.js 22 系列中，可选 SQLite 存储需要 22.13 或更高版本，并可使用 node:sqlite。
+发布的 SDK 0.14.0 在 Windows、Ubuntu 和 macOS 上通过了九项候选操作测试，使用 Node.js 22.0.0 和 Python 3.11.0。Portable DSP C ABI 1 在各环境均提供 66 个函数和 37 个功能 ID。可选的 SQLite 存储在 Node.js 22 系列中需要 22.13 或以上版本，并且需要 node:sqlite。 [公开验证报告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
 
 C++、Rust 格式读取器以及 OSTF Tools 和插件集成仍处于预览阶段。Portable DSP 的 C ABI 按操作系统、库构建和 ABI 版本独立于 OSTF 文档 SDK 验证。
 
@@ -92,9 +92,11 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 安装 SDK 0.13.0 的 npm 包及其依赖，并将已安装的发布版包路径作为最后一个参数传入。检查器会将已安装的 SDK 文件与发布归档核对。它检查 JavaScript 和 TypeScript 的分组入口，也比较已发布 wheel 中各 Python 模块的公开名称和调用签名。
 
-Ubuntu 分发作业按照发布记录核对 SDK 0.13.2 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
+Ubuntu 分发作业按照发布记录核对 SDK 0.14.0 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
 
-分发 CI 以 SDK 0.13.2 的发布记录为兼容性基准。比较基准为 SDK 0.13 或更高时，报告必须涵盖全部八个功能入口的公开名称、各组 Python 调用签名，以及已分发 TypeScript 声明文件的数量和改动路径。
+从 SDK 0.13 开始作为比较基线的报告会核对八个功能入口的公开名称、各组的 Python 调用签名、TypeScript 声明数量及变更路径。
+
+稳定候选的声明或调用形式发生变化时，在对应表的 `reviewedChanges` 中记录操作 ID、语言、导出名称以及发布版和候选版的 SHA-256。各记录通过 `reason` 给出兼容性依据，并通过 `evidence` 提供验证参考。分发检查拒绝未审查的变更以及重复或不匹配的记录，同时核对公开名称、Python 调用兼容性和调用方行为。 [SDK 接收范围](../../../../sdk/SCOPE.json)
 
 TypeScript 兼容性报告会区分声明本身的变化与它引用的已分发类型的变化。例如，收窄旋律允许的拍号，既会影响直接使用该类型的生成函数，也会影响经由其他音乐数据类型引用它的乐句生成等公开函数。
 
@@ -330,4 +332,4 @@ Studio 的保存流程也支持导出 MusicXML。评估迁移到 SDK 时，应�
 
 第一步更新资料和链接。共通结果需要类型与两种语言的测试。通用转换、渲染和插件连接需按格式独立验证，可与 1.0 必须项分别推进。
 
-SCOPE.json 记录开发中的 MusicXML 操作。TypeScript 和 Python 支持起始速度导入，Python 支持反复导入。分发测试按此列表核对包的根入口和 Conversion 组是否提供相同的函数。 [SDK 支持范围](../../../../sdk/SCOPE.json)
+TypeScript 和 Python 支持开头速度及独立 Core 的反复导入。Python 也支持 OSTFP 的反复导入。分发测试通过 SCOPE.json 核对公开根入口与 Conversion 的导出函数一致。 [SDK 支持范围](../../../../sdk/SCOPE.json)

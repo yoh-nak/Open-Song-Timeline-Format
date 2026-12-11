@@ -5,7 +5,25 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2901–2997
+[記録一覧](PROGRESS.md) · 2901–3000
+
+## WAVと処理設定をプレビューと照合して書き出す
+
+プレビューで入力WAVと処理設定のSHA-256を取得し、書き出し時に照合できるようにした。Windowsで、ブロック長の変更は許可し、入力WAVや設定の変更は拒否することを確認した。処理中に入力が更新された場合も、出力先にファイルを作らずに停止する。
+
+[Portable DSPの使用例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+## WAVを書き出す前に処理後の最大値を確認
+
+先読み補償を含む処理チェーンを読み取り専用で実行し、書き出しと同じPCM丸めと上限でチャンネルごとの最大値を返す。WindowsでPCM16・PCM24のレポートが書き出しと一致し、MCPではシェルフ対応の異なる3つのライブラリで確認した。
+
+[Portable DSPの使用例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+## WAV処理チェーンで低域と高域を調整
+
+低域・高域シェルフをローパスとリミッターの間に追加した。WindowsではPCM24の結果が、異なるブロック長でもインターリーブ処理の参照WAVとバイト単位で一致した。MCPは読み込んだライブラリに応じて両方、低域のみ、またはシェルフ項目なしを表示する。
+
+[Portable DSPの使用例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 ## SDK 0.14.0を正式公開
 

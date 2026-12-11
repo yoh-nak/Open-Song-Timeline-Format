@@ -922,6 +922,25 @@ maximum = max_lookahead_frames(
 python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --block-frames 1024
 ```
 
+Usa `--low-shelf HZ DB` y `--high-shelf HZ DB` por separado o juntos. El orden es paso bajo → estantería de graves → estantería de agudos → limitador. La frecuencia central debe estar entre cero y la frecuencia de Nyquist del WAV de entrada, sin incluir los extremos. Python acepta diccionarios `low_shelf` y `high_shelf` con `centerHz` y `gainDb`. MCP admite los mismos objetos como `lowShelf` y `highShelf` según el procesamiento planar disponible en la biblioteca cargada. El informe registra los ajustes solicitados.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9
+```
+
+Añade `--preview` y omite el destino para medir la salida antes de escribir. La vista previa usa la misma compensación, redondeo y límite PCM que la escritura. Devuelve `outputPeakLinear` por canal, el número de fotogramas de salida y los ajustes. En Python se puede llamar a `preview_planar_chain_wav(library_path, source, **settings)`. La herramienta MCP de solo lectura `portable_dsp_wav_preview_planar_chain` acepta los mismos ajustes y devuelve el informe directamente. Usa `--describe-preview` para consultar su esquema.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --preview --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9
+```
+
+Para vincular la exportación a la vista previa, añade `--include-input-identities` a la vista previa y pasa el JSON guardado a `--expected-input-identities` al exportar. Se comprueban los bytes WAV, los ajustes de los filtros, el límite de pico, la anticipación y el presupuesto del historial. Se puede cambiar el tamaño de bloque. En Python, usa `include_input_identities=True` y `expected_input_identities`. Con MCP, solicita `includeInputIdentities: true` y pasa el objeto `inputIdentities` devuelto como `expectedInputIdentities` a la herramienta de exportación.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --preview --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9 --include-input-identities > preview.json
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9 --expected-input-identities preview.json
+```
+
 El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. La frecuencia de corte es un cuarto de la frecuencia de muestreo. Define un techo de −120 a 0 dBFS con `--ceiling-db` o con el argumento de Python `ceiling_db`. El valor predeterminado es −6 dBFS. Al escribir se redondea el techo hacia abajo a una magnitud PCM entera para respetar el límite solicitado. Configura `--lookahead-frames` y `--max-history-bytes` en la CLI, `lookahead_frames` y `max_history_bytes` en Python, o `lookaheadFrames` y `maxHistoryBytes` mediante MCP. Los valores predeterminados son dos cuadros y 1.024 bytes. La compensación conserva la frecuencia de muestreo, los canales y el número de cuadros. El informe incluye `latencyFrames` si la anticipación es distinta del valor predeterminado. Si la consulta nativa está disponible, los errores de CLI y Python incluyen el máximo. El adaptador MCP devuelve `invalid_input`. Las bibliotecas antiguas comprueban el presupuesto al crear el limitador. Python 3.12 o posterior también lee PCM extensible de 24 bits en un contenedor de 32 con bits de relleno a cero y lo escribe como PCM24 empaquetado. El comando imprime un informe JSON y requiere una ruta de salida nueva.
 
 El informe JSON incluye `outputPeakLinear` en el orden de los canales guardados. Cada valor es la mayor magnitud de las muestras escritas tras redondear y limitar, dividida por la escala completa del PCM. Un archivo vacío devuelve cero en cada canal.

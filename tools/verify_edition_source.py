@@ -57,12 +57,19 @@ def verify(path: Path, receipt_path: Path, commit: str) -> int:
                     raise ValueError(f"Source checksum differs: {name}")
 
         npm = json.loads(archive.read(prefix + "sdk/typescript/package.json"))
+        lock = json.loads(archive.read(prefix + "sdk/typescript/package-lock.json"))
         wheel = tomllib.loads(archive.read(prefix + "sdk/python/pyproject.toml").decode("utf-8"))
+        scope = json.loads(archive.read(prefix + "sdk/SCOPE.json"))
         plan = json.loads(archive.read(prefix + "registry/specification-plan.json"))
         index = archive.read(prefix + "FILE_INDEX.md").decode("utf-8").splitlines()
         if (npm["version"] != receipt["typescriptVersion"] or wheel["project"]["version"] != receipt["pythonVersion"]
                 or plan["targetSpecificationVersion"] != edition or f"Source commit `{commit}`." not in index):
             raise ValueError("Source archive edition, SDK versions or source commit differ from the receipt")
+        lock_root = lock["packages"][""]
+        if any((item["name"], item["version"]) != (npm["name"], npm["version"]) for item in (lock, lock_root)):
+            raise ValueError("Source npm lockfile name or version differs from package.json")
+        if (scope["sdkVersion"], scope["pythonPackageVersion"]) != (npm["version"], wheel["project"]["version"]):
+            raise ValueError("Source SDK scope versions differ from the npm or Python package metadata")
         file_links = [line for line in index if line.startswith("- [")]
         expected_links = [f"- [{name}]({quote(name)})" for name in sorted(members)]
         if file_links != expected_links:

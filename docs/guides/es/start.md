@@ -4,7 +4,7 @@
 
 [Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../OVERVIEW.es.md#choose-sdk)
 
-Elige Node.js (JavaScript o TypeScript) o Python, instala el SDK 0.14.0 y comprueba la versión del paquete instalado.
+Elige Node.js (JavaScript o TypeScript) o Python, instala el SDK 0.15.0 y comprueba la versión del paquete instalado.
 
 [Elegir un paquete](#download) · [Node.js](#node) · [Python](#python) · [Elegir una función](#choose) · [Desarrollar con Codex o Claude Code](build.md)
 
@@ -18,14 +18,14 @@ Abre la carpeta de tu aplicación o crea una vacía, por ejemplo `ostf-lab`, par
 
 | Entorno | Archivo en Assets |
 | --- | --- |
-| Node.js 22+ | [`ostf-sdk-development-0.14.0.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/ostf-sdk-development-0.14.0.tgz) |
-| Python 3.11+ | [`ostf_sdk_development-0.14.0-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/ostf_sdk_development-0.14.0-py3-none-any.whl) |
+| Node.js 22+ | [`ostf-sdk-development-0.15.0.tgz`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/ostf-sdk-development-0.15.0.tgz) |
+| Python 3.11+ | [`ostf_sdk_development-0.15.0-py3-none-any.whl`](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/ostf_sdk_development-0.15.0-py3-none-any.whl) |
 
 Si necesitas un entorno de ejecución, instala el de tu lenguaje. En Windows, si no existe `py` y `python --version` indica 3.11 o posterior, usa `python -m venv .venv` como primer comando de Python. [Node.js](https://nodejs.org/en/download) · [Python](https://www.python.org/downloads/)
 
-[Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.14.0)
+[Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.15.0)
 
-Para comprobar la descarga, compara el hash con el de ese archivo en [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SHA256SUMS.txt). Usa `Get-FileHash ARCHIVO` en Windows, `shasum -a 256 ARCHIVO` en macOS o `sha256sum ARCHIVO` en Linux.
+Para comprobar la descarga, compara el hash con el de ese archivo en [SHA256SUMS.txt](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SHA256SUMS.txt). Usa `Get-FileHash ARCHIVO` en Windows, `shasum -a 256 ARCHIVO` en macOS o `sha256sum ARCHIVO` en Linux.
 
 <a name="node"></a>
 
@@ -35,7 +35,7 @@ Comprueba con `node --version` que tienes Node.js 22 o posterior. Ejecuta estos 
 
 ```sh
 npm init -y
-npm install ./ostf-sdk-development-0.14.0.tgz
+npm install ./ostf-sdk-development-0.15.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
 ```
 
@@ -49,7 +49,7 @@ Usa Python 3.11 o posterior. Crea un entorno virtual y utiliza su intérprete pa
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.14.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.15.0-py3-none-any.whl
 .\.venv\Scripts\python.exe -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
@@ -57,7 +57,7 @@ py -3 -m venv .venv
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.14.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index ./ostf_sdk_development-0.15.0-py3-none-any.whl
 .venv/bin/python -c "from ostf_sdk import SDK_VERSION; print(SDK_VERSION)"
 ```
 
@@ -65,9 +65,9 @@ python3 -m venv .venv
 
 ![Instalación de los paquetes y comprobación de la versión 0.6.0 en Node.js y Python.](../../images/onboarding/install-output.svg)
 
-Ejemplo de instalación del SDK 0.6.0. Los comandos de esta guía deben mostrar 0.14.0.
+Ejemplo de instalación del SDK 0.6.0. Los comandos de esta guía deben mostrar 0.15.0.
 
-El último comando importa el SDK. Si imprime `0.14.0`, la instalación está completa.
+El último comando importa el SDK. Si imprime `0.15.0`, la instalación está completa.
 
 [Ejercicio opcional: leer cuatro compases de acordes](score.md#first-chart)
 

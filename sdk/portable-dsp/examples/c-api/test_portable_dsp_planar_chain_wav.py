@@ -4,17 +4,21 @@
 import argparse
 from array import array
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
+from portable_dsp_biquad import Biquad, design_high_shelf, design_low_shelf
 from portable_dsp_low_pass import OnePoleLowPass
-from portable_dsp_planar_chain_wav import inspect_planar_chain_wav_budget, process_planar_chain_wav
+from portable_dsp_planar_chain_wav import _WavChain
+from portable_dsp_planar_chain_wav import inspect_planar_chain_wav_budget, preview_planar_chain_wav, process_planar_chain_wav
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
 
 
@@ -109,6 +113,11 @@ class PlanarChainWavTests(unittest.TestCase):
                     self.assertLess(0, right_peak)
                     self.assertLess(right_peak, left_peak)
                     self.assertEqual(result["outputPeakLinear"], [left_peak, right_peak])
+            before = set(self.root.iterdir())
+            preview = preview_planar_chain_wav(library, self.source, block_frames=2, ceiling_db=ceiling_db,
+                                               lookahead_frames=lookahead_frames)
+            self.assertEqual(preview, result)
+            self.assertEqual(set(self.root.iterdir()), before)
             self.assertEqual(self.source.read_bytes(), original)
 
     def test_empty_and_one_frame_mono(self):
@@ -122,12 +131,98 @@ class PlanarChainWavTests(unittest.TestCase):
                 self.assertEqual(source.readframes(2), expected)
             self.assertEqual(result["outputPeakLinear"], [int.from_bytes(expected, "little") / 32768])
 
+    def test_bound_export_checks_settings_wav_bytes_and_a_concurrent_change(self):
+        self.write_input(48000, 1, 2, (0, 1100, -25000, 22000))
+        original = self.source.read_bytes()
+        options = {"ceiling_db": -9, "low_shelf": {"centerHz": 450, "gainDb": 4}, "lookahead_frames": 5}
+        preview = preview_planar_chain_wav(library, self.source, block_frames=1, include_input_identities=True, **options)
+        identity = preview.pop("inputIdentities")
+        options["expected_input_identities"] = identity
+        output = self.root / "bound.wav"
+        self.assertEqual(process_planar_chain_wav(library, self.source, output, block_frames=4, **options), preview)
+        rejected = self.root / "rejected.wav"
+        for replacement in ({"low_shelf": {"centerHz": 450, "gainDb": 3}}, {"lookahead_frames": 6},
+                            {"max_history_bytes": 768}, {"ceiling_db": -10}):
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, "preview input identities"):
+                process_planar_chain_wav(library, self.source, rejected, **(options | replacement))
+            self.assertFalse(rejected.exists())
+        self.source.write_bytes(original[:-1] + bytes((original[-1] ^ 1,)))
+        with self.assertRaisesRegex(ValueError, "preview input identities"):
+            process_planar_chain_wav(library, self.source, rejected, **options)
+        self.source.write_bytes(original)
+        process = _WavChain.process
+        initial = self.source.stat()
+
+        def touch_source(chain, block):
+            process(chain, block)
+            os.utime(self.source, ns=(initial.st_atime_ns, initial.st_mtime_ns + 2_000_000_000))
+
+        with patch.object(_WavChain, "process", touch_source), self.assertRaisesRegex(RuntimeError, "changed during"):
+            process_planar_chain_wav(library, self.source, rejected, **options)
+        self.assertEqual(set(self.root.iterdir()), {self.source, output})
+
+    def test_shelves_match_interleaved_reference_before_limiting(self):
+        rate, frames = 48000, 16
+        limit_db, lookahead = -9, 5
+        full_scale = 1 << 23
+        samples = [value for frame in range(frames)
+                   for value in ((-1) ** frame * 6500000, 750000 if frame >= 3 else 0)]
+        self.write_input(rate, 2, 3, samples)
+        original = self.source.read_bytes()
+        low = {"centerHz": 450, "gainDb": 7}
+        high = {"centerHz": 6000, "gainDb": -11}
+        reference = array("f", (sample / full_scale for sample in samples))
+        stream = {"sample_rate_hz": rate, "channels": 2, "max_block_frames": frames}
+        with OnePoleLowPass(library, cutoff_hz=rate / 4, **stream) as low_pass:
+            low_pass.process(reference)
+        for design, settings in ((design_low_shelf, low), (design_high_shelf, high)):
+            coefficients = design(library, sample_rate_hz=rate,
+                                  center_hz=settings["centerHz"], gain_db=settings["gainDb"])
+            with Biquad(library, coefficients=coefficients, **stream) as shelf:
+                shelf.process(reference)
+        with LookaheadSamplePeakLimiter(library, ceiling_db=limit_db, lookahead_frames=lookahead,
+                                        release_frames=3, max_history_bytes=1024, **stream) as limiter:
+            limiter.process(reference)
+            tail = array("f", [0]) * (lookahead * 2)
+            self.assertEqual(limiter.drain(tail), lookahead)
+            reference.extend(tail)
+        expected = self.root / "shelf-reference.wav"
+        with wave.open(str(expected), "wb") as output:
+            output.setparams((2, 3, rate, frames, "NONE", "not compressed"))
+            write_pcm24_samples(output, reference[lookahead * 2:], int(full_scale * 10 ** (limit_db / 20)))
+        for block_frames in (1, 3, frames):
+            with self.subTest(block_frames=block_frames):
+                destination = self.root / f"shelves-{block_frames}.wav"
+                report = process_planar_chain_wav(library, self.source, destination, block_frames=block_frames,
+                                                  ceiling_db=limit_db, lookahead_frames=lookahead,
+                                                  low_shelf=low, high_shelf=high)
+                self.assertEqual(destination.read_bytes(), expected.read_bytes())
+                self.assertEqual((report["lowShelf"], report["highShelf"]), (low, high))
+                self.assertEqual((report["outputFrames"], report["tailFrames"], report["latencyFrames"]),
+                                 (frames, 0, lookahead))
+        before = set(self.root.iterdir())
+        script = Path(__file__).with_name("portable_dsp_planar_chain_wav.py")
+        completed = subprocess.run(
+            [sys.executable, "-B", str(script), library, str(self.source), "--preview", "--block-frames", "2",
+             "--low-shelf", "450", "7", "--high-shelf", "6000", "-11", "--ceiling-db", "-9", "--lookahead-frames", "5"],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(json.loads(completed.stdout), report)
+        self.assertEqual(set(self.root.iterdir()), before)
+        invalid = self.root / "unwritten.wav"
+        with self.assertRaisesRegex(ValueError, "Nyquist"):
+            process_planar_chain_wav(library, self.source, invalid, high_shelf={"centerHz": rate / 2, "gainDb": 1})
+        self.assertFalse(invalid.exists())
+        self.assertEqual(self.source.read_bytes(), original)
+
     def test_truncated_source_does_not_publish_output(self):
         self.write_input(48000, 2, 2, (0, 1) * (DEFAULT_BLOCK_FRAMES + 1))
         self.source.write_bytes(self.source.read_bytes()[:-1])
         destination = self.root / "output.wav"
         with self.assertRaises(ValueError):
             process_planar_chain_wav(library, self.source, destination, block_frames=1)
+        with self.assertRaises(ValueError):
+            preview_planar_chain_wav(library, self.source, block_frames=1)
         with self.assertRaisesRegex(ValueError, "declared frame count"):
             inspect_planar_chain_wav_budget(library, self.source, block_frames=1)
         self.assertEqual(list(self.root.iterdir()), [self.source])

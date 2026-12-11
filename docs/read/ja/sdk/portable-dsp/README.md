@@ -922,6 +922,25 @@ maximum = max_lookahead_frames(
 python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --block-frames 1024
 ```
 
+低域は `--low-shelf HZ DB`、高域は `--high-shelf HZ DB` で設定します。片方だけでも両方でも使えます。処理順はローパス → 低域シェルフ → 高域シェルフ → リミッターです。中心周波数は 0 Hz より大きく、入力 WAV のナイキスト周波数未満にします。Python の `low_shelf` と `high_shelf` には `centerHz` と `gainDb` の辞書を渡します。MCP では、読み込んだライブラリが対応する設定を `lowShelf` と `highShelf` として受け取ります。書き出し結果には指定したシェルフの設定も含まれます。
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9
+```
+
+`--preview` を付け、出力先を指定せずに実行すると、書き出し前に結果を測定できます。書き出しと同じ先読み補償・丸め・PCM の上限を使い、チャンネル別の最大値 `outputPeakLinear`、出力フレーム数、処理設定を返します。Python では `preview_planar_chain_wav(library_path, source, **settings)` を呼び出せます。読み取り専用の MCP ツール `portable_dsp_wav_preview_planar_chain` は同じ処理設定を受け取り、レポートを直接返します。`--describe-preview` でスキーマを確認できます。
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --preview --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9
+```
+
+書き出し時にプレビューと照合するには、プレビューに `--include-input-identities` を付け、保存した JSON を書き出し時の `--expected-input-identities` に渡します。WAV のバイト列、シェルフ、ピーク上限、先読み、履歴バッファーの上限を照合します。ブロック長は変更できます。Python では `include_input_identities=True` と `expected_input_identities` を使います。MCP では `includeInputIdentities: true` を指定し、返された `inputIdentities` を書き出しツールの `expectedInputIdentities` に渡します。
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --preview --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9 --include-input-identities > preview.json
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --low-shelf 450 6 --high-shelf 6000 -4 --ceiling-db -9 --expected-input-identities preview.json
+```
+
 モノラルまたはステレオのPCM16・3バイトPCM24を読み込みます。ローパスのカットオフ周波数はサンプルレートの4分の1です。`--ceiling-db` またはPythonのキーワード引数 `ceiling_db` で、サンプルピークの上限を−120から0 dBFSの範囲で指定できます。既定値は−6 dBFSです。書き出し時は上限に相当するPCMの絶対値を整数に切り下げ、指定した上限を超えないようにします。CLIでは `--lookahead-frames` と `--max-history-bytes`、Pythonでは `lookahead_frames` と `max_history_bytes`、MCPでは `lookaheadFrames` と `maxHistoryBytes` を指定できます。既定値は2フレームと1,024バイトです。遅延補正後もサンプルレート、チャンネル数、フレーム数は入力と同じです。先読みフレーム数が既定値と異なる場合は、補正したフレーム数を `latencyFrames` に返します。問い合わせに対応するライブラリでは、CLIとPythonのエラーに最大値が含まれます。MCPは `invalid_input` を返します。旧版でも生成時に予算を検証します。Python 3.12以降では、下位のパディングビットがゼロの24-in-32 PCMも読み込めます。出力は3バイトPCM24になります。未作成の出力パスを指定すると、処理後にJSONで結果を表示します。
 
 JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並びます。各値は丸めと上限の適用後、実際に書き込んだPCMサンプルの絶対値の最大をフルスケールで割った値です。空のファイルでは全チャンネルが0になります。

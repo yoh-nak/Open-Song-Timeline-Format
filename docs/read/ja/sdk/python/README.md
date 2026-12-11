@@ -9,13 +9,13 @@
 
 [保存されたMIDI操作を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [音素のタイミング](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[選んだ区間のノートと歌詞を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.14.0/docs/guides/en/score.md#lyric-window)
+[選んだ区間のノートと歌詞を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.15.0/docs/guides/en/score.md#lyric-window)
 
-[イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.14.0/sdk/reference/python/README.md)
+[イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.15.0/sdk/reference/python/README.md)
 
-Python SDK について **0.14.0** はGitHub Releasesでwheelとして配布します。CoreスコアとOSTFPの読み込み、原本バイト列の保持、対応範囲の編集・検証・変換を提供します。実行時はPython標準ライブラリを使用します。 [SDK 0.14.0をダウンロード](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.14.0) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.14.0)
+Python SDK について **0.15.0** はGitHub Releasesでwheelとして配布します。CoreスコアとOSTFPの読み込み、原本バイト列の保持、対応範囲の編集・検証・変換を提供します。実行時はPython標準ライブラリを使用します。 [SDK 0.15.0をダウンロード](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.15.0) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.15.0)
 
-パフォーマンスの順序で繰り返しバーを表示するには、電話 `read_core_visit_note_window`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.14.0/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.14.0/docs/guides/en/score.md#visit-parts)
+パフォーマンスの順序で繰り返しバーを表示するには、電話 `read_core_visit_note_window`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.15.0/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.15.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-wheel"></a>
 ## ローカル車輪の設置と検査
@@ -23,7 +23,7 @@ Python SDK について **0.14.0** はGitHub Releasesでwheelとして配布し�
 Python 3.11 またはそれ以降のプロジェクト仮想環境を使用します。ダウンロードされた車輪をインストールします。
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.14.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.15.0-py3-none-any.whl
 ```
 
 開発ブランチから作ったパッケージを試す場合は、インストールコマンドに手元のファイル名を指定してください。導入したSDKの版と対応機能は下の例で確認できます。上のダウンロード先は公開版です。
@@ -56,4 +56,4 @@ ostf-lite collapse song.ostf recovered.lite.json --report collapse-report.json
 
 SDKはMITライセンスの下にあります。見る `LICENSE` そして、 `UNICODE-LICENSE` 含まれる通知について。
 
-[SDK 0.2.0 ノートウィンドウの例とピアノロール](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.14.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ノートウィンドウの例とピアノロール](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.15.0/docs/guides/en/score.md#note-window)

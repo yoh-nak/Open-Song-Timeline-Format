@@ -5,7 +5,28 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2901–2997
+[全部记录](PROGRESS.md) · 2901–3000
+
+<a id="wavと処理設定をプレビューと照合して書き出す"></a>
+## 导出时核对 WAV 和预览设置
+
+预览提供 WAV 和处理设置的 SHA-256 标识。在 Windows 测试中，可以更改块长，WAV 或设置发生变化时会拒绝导出。处理中更新输入文件也会停止导出，且不会生成目标文件。
+
+[Portable DSP 示例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="wavを書き出す前に処理後の最大値を確認"></a>
+## 在导出 WAV 前检查输出峰值
+
+只读操作运行含前瞻补偿的处理链，并采用与导出相同的 PCM 舍入和上限报告各声道峰值。在 Windows 上，PCM16 和 PCM24 预览报告与导出一致。MCP 使用三种架式滤波支持不同的库进行了验证。
+
+[Portable DSP 示例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
+
+<a id="wav処理チェーンで低域と高域を調整"></a>
+## 在 WAV 处理链中调节低频和高频
+
+低架和高架滤波位于低通和限幅之间。在 Windows 上，使用不同块长生成的 PCM24 输出与交错处理的参考 WAV 逐字节一致。MCP 根据加载的库显示两个选项、仅低架选项，或不显示架式滤波选项。
+
+[Portable DSP 示例](../sdk/portable-dsp/README.md#run-the-planar-chain-on-a-wav-file)
 
 <a id="sdk-0140を正式公開"></a>
 ## SDK 0.14.0 正式发布

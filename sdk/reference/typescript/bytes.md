@@ -143,7 +143,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~typescript
-SDK_VERSION: "0.14.0"
+SDK_VERSION: "0.15.0"
 ~~~
 
 [宣言 / Source](../../../sdk/typescript/src/index.ts#L2) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)

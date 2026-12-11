@@ -45,6 +45,7 @@ Liteファイルを読み、版や形式を変換する
 | [planNativeOstfpMigration](#plannativeostfpmigration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。 | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい。 | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
 | [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [previewMusicXmlRepeat](#previewmusicxmlrepeat) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。 | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
 | [projectCoreToLite](#projectcoretolite) | 曲情報の一部を省略してLiteで交換したい。 | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |
@@ -58,6 +59,7 @@ Liteファイルを読み、版や形式を変換する
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 過去の編集時点のプロジェクトを取り出したい。 | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい。 | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
 | [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
+| [stageMusicXmlRepeat](#stagemusicxmlrepeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい。 | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
@@ -723,6 +725,26 @@ await previewMusicXmlInitialTempo(xml, score, options)
 
 [宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [操作の契約](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
 
+## previewMusicXmlRepeat
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat) · [ES](../../../../es/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat)
+
+**使う場面**　MusicXMLの反復を既存のCoreに取り込む前に確認したい。
+
+**得られるもの**　小節の対応、訪問順、3つの入力のSHA-256を確認できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+Core 6.0.0スコアで明示的に対応付けた小節に対し、MusicXMLの有限反復を確認します。
+
+~~~js
+await previewMusicXmlRepeat(xml, score, mapping, { planId })
+~~~
+
+**戻り値** `Promise<MusicXmlRepeatPreview>`
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [操作の契約](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L47)
+
 ## projectCandidateCoreToBaseline
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline) · [ES](../../../../es/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#projectcandidatecoretobaseline)
@@ -986,6 +1008,26 @@ await stageMusicXmlInitialTempo(xml, score, options)
 **戻り値** `Promise<MusicXmlTempoResult>`
 
 [宣言](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [操作の契約](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
+
+## stageMusicXmlRepeat
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat) · [ES](../../../../es/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat)
+
+**使う場面**　確認済みのMusicXMLの反復をCoreの再生順に反映したい。
+
+**得られるもの**　3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+３入力と書式の省略候補を照合し、確認済みの反復プランを含む候補を作ります。
+
+~~~js
+await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted, allowOmissions = false })
+~~~
+
+**戻り値** `Promise<MusicXmlRepeatResult>`
+
+[宣言](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [操作の契約](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L49)
 
 ## validateBaselineAudioRenderProjections
 
