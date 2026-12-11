@@ -14,6 +14,7 @@ from preflight_editing_profile import sdk
 from ostf_sdk import OstfpNativeSidechainPort
 from native_plugin_state_package import LIMITS, PRODUCTION, mix_native_regions
 
+HERE = Path(__file__).resolve().parent
 RATE = 48_000
 NATIVE_CLAP_RATES = (44_100, RATE)
 PROCESSOR = {"thresholdDbFs": -18, "ratio": 4, "attackFrames": 0, "releaseFrames": 2400}
