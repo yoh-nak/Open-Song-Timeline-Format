@@ -14,10 +14,10 @@ To display repeated bars in performance order, call `readCoreVisitNoteWindow`. E
 
 ## Install and inspect the local package
 
-From your application directory, install the downloaded archive.
+From your application directory, install the downloaded archive. npm fetches the MusicXML parser dependencies if they are absent from the local cache.
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.13.0.tgz
+npm install ./ostf-sdk-development-0.13.0.tgz
 ```
 
 To test a package built from develop, use its actual filename in the installation command. Read the installed SDK version and offers with the example below. The download link above opens the published release.

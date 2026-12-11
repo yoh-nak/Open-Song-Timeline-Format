@@ -37,7 +37,7 @@ SDKを使うアプリのフォルダーを開きます。初めて試す場合�
 
 ```sh
 npm init -y
-npm install --offline ./ostf-sdk-development-0.13.0.tgz
+npm install ./ostf-sdk-development-0.13.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
 ```
 

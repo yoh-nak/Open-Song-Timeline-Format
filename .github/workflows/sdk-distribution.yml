@@ -2077,7 +2077,7 @@ jobs:
           build="$RUNNER_TEMP/ostf-cpp-build"
           binaries="$build"
           suffix=""
-          options=()
+          options=(-DCMAKE_BUILD_TYPE=Release)
           if [[ "$RUNNER_OS" == Windows ]]; then
             binaries="$build/Release"
             suffix=".exe"

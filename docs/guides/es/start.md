@@ -35,7 +35,7 @@ Comprueba con `node --version` que tienes Node.js 22 o posterior. Ejecuta estos 
 
 ```sh
 npm init -y
-npm install --offline ./ostf-sdk-development-0.13.0.tgz
+npm install ./ostf-sdk-development-0.13.0.tgz
 node --input-type=module -e "import {SDK_VERSION} from 'ostf-sdk-development'; console.log(SDK_VERSION)"
 ```
 
