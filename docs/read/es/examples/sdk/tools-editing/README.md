@@ -152,6 +152,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 Usa `--verify-evidence FILE` para volver a comprobar el informe sin iniciar el host. El comprobador contrasta las solicitudes, las respuestas, el PCM y las identidades de OSTFP registradas con el comportamiento esperado. Para verificar un archivo recibido junto al informe, usa `--identify LABEL FILE` con la etiqueta original.
 
+Para las pruebas registradas con `--source-commit`, utilice los bytes exactos del verificador de ese commit. El ZIP fuente publicado proporciona esos bytes aunque Windows haya convertido el script a CRLF.
+
 Si el host externo usa sus propios ID de instancia, pasa `--instance-ids LEAD_ID BACKING_ID` antes de `--host-adapter`. Usa dos ID distintos del catálogo del host que sean estables entre reinicios. Conserva las claves PCM `lead` y `backing`, que identifican las señales de prueba. El informe guarda la correspondencia de ID para verificarla sin conexión. Los informes anteriores usan `lead` y `backing`.
 
 Si el host omite la etiqueta `gain.linearMultiplier` en la ganancia de prueba, pasa `--gain-id INSTANCE PARAMETER` antes de `--host-adapter` para cada instancia afectada. Por ejemplo, `--gain-id lead level-a --gain-id backing level-b` selecciona dos ID publicados. Cada uno debe identificar una ganancia porcentual que se pueda leer y escribir. El informe guarda la correspondencia para usar los mismos ID al reabrir y al ejecutar `--verify-evidence` sin iniciar el host.
@@ -1534,6 +1536,8 @@ python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifac
 ```
 
 Para identificar el ejecutable del DAW y su registro de transacciones en el mismo informe, añada `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` al capturar o importar. Indique los mismos archivos con esa opción en la verificación sin conexión para comprobar sus hashes. Conserve el registro de la ejecución del DAW y sus transacciones junto con los archivos exportados.
+
+El adaptador en ejecución debe crear o actualizar un registro de transacciones no vacío antes de salir. La importación admite un registro no vacío conservado y guarda su identidad con las exportaciones. Compare las operaciones de la DAW registradas con la traza y el proyecto guardado.
 
 Para probar la misma verificación con el host de referencia del SDK, usa `project-sync-evidence-host.mjs`. El VST3 nativo genera la propuesta de edición. Dos clientes del SDK leen las vistas autorizadas y SQLite proporciona el OSTFP guardado y reabierto. Usa el cargador nativo y el VST3 de prueba del perfil de edición compilados con las instrucciones anteriores.
 

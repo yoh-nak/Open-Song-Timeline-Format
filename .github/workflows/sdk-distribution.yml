@@ -14,6 +14,7 @@ permissions:
 env:
   SDK_DISTRIBUTION_NODE_VERSION: '22.13.1'
   SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
+  SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.13.0.json
 
 jobs:
   tools-editing-stdio:
@@ -1057,6 +1058,7 @@ jobs:
           work="$RUNNER_TEMP/portable-dsp"
           replay() {
             local revision="$1" history="$work/$2"
+            shift 2
             mkdir "$history"
             git fetch --no-tags --depth=1 origin "$revision"
             git archive "$revision" sdk/portable-dsp | tar -x -C "$history"
@@ -1069,10 +1071,19 @@ jobs:
               -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON '-DCMAKE_INSTALL_RPATH=$ORIGIN'
             cmake --build "$history/client" --config Release
             python -B "$work/source/examples/c-api/check_abi_replacement.py" "$history/client/portable_dsp_c_example" \
-              "$history/install/lib/libportable_dsp_c.so" "$work/c-abi-install/lib/libportable_dsp_c.so"
+              "$history/install/lib/libportable_dsp_c.so" "$work/c-abi-install/lib/libportable_dsp_c.so" "$@" \
+              | tee "$history/abi-replay.json"
           }
           replay 10d798f4269d86244501b90219c3e73c95f1ec06 before-smoother
           replay 81a21015609f5960c40ef38ba0ead04e2b84885b before-sidechain-curve
+          published_commit=$(python -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["sourceCommit"])' "$SDK_COMPATIBILITY_RECEIPT")
+          replay "$published_commit" published-sdk --allow-identical-library
+      - name: Retain the published SDK C ABI replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-sdk-release-abi-linux
+          path: ${{ runner.temp }}/portable-dsp/published-sdk/abi-replay.json
+          if-no-files-found: error
       - name: Use the installed C ABI through pkg-config
         run: |
           work="$RUNNER_TEMP/portable-dsp"
@@ -1295,7 +1306,8 @@ jobs:
           $beforeNoteGain = '16c376105c854231519e952a92ee8420a0b07170'
           $beforeNoteFrequency = 'e1aa94e79982b8123a12796d09048cbcd8ab97a9'
           $beforeSidechainCurve = '81a21015609f5960c40ef38ba0ead04e2b84885b'
-          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke $beforeNoteGain $beforeNoteFrequency $beforeSidechainCurve
+          $publishedCommit = (Get-Content -LiteralPath $env:SDK_COMPATIBILITY_RECEIPT -Raw | ConvertFrom-Json).sourceCommit
+          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke $beforeNoteGain $beforeNoteFrequency $beforeSidechainCurve $publishedCommit
           function Install-HistoricalAbi([string]$directory, [string]$revision) {
             New-Item -ItemType Directory -Path $directory | Out-Null
             $snapshot = Join-Path $directory 'source.tar'
@@ -1310,11 +1322,13 @@ jobs:
           $noteGainHistory = Join-Path $work.FullName 'before-note-gain'
           $frequencyHistory = Join-Path $work.FullName 'before-note-frequency'
           $sidechainHistory = Join-Path $work.FullName 'before-sidechain-curve'
+          $releaseHistory = Join-Path $work.FullName 'published-sdk'
           Install-HistoricalAbi $gainHistory $beforeGainSmoother
           Install-HistoricalAbi $chokeHistory $beforeNoteChoke
           Install-HistoricalAbi $noteGainHistory $beforeNoteGain
           Install-HistoricalAbi $frequencyHistory $beforeNoteFrequency
           Install-HistoricalAbi $sidechainHistory $beforeSidechainCurve
+          Install-HistoricalAbi $releaseHistory $publishedCommit
           $test = Join-Path $source 'examples/c-api/test_portable_dsp_sine_voice_wav.py'
           $voiceLibraries = @(
             (Join-Path "$chokeHistory/install" $env:PORTABLE_DSP_LIBRARY)
@@ -1324,7 +1338,7 @@ jobs:
           python -B $test $library @voiceLibraries
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
-          foreach ($history in $gainHistory, $sidechainHistory) {
+          foreach ($history in $gainHistory, $sidechainHistory, $releaseHistory) {
             $historicalClient = Join-Path $history 'client'
             $previousInstall = Join-Path $history 'install'
             $clientOptions = @("-DCMAKE_PREFIX_PATH=$previousInstall", '-DCMAKE_BUILD_TYPE=Release')
@@ -1337,8 +1351,17 @@ jobs:
             cmake --build $historicalClient --config Release
             $checker = Join-Path $source 'examples/c-api/check_abi_replacement.py'
             $consumer = Join-Path $historicalClient $consumerName
-            python -B $checker $consumer (Join-Path $previousInstall $env:PORTABLE_DSP_LIBRARY) $library
+            $replayOptions = @()
+            if ($history -eq $releaseHistory) { $replayOptions += '--allow-identical-library' }
+            python -B $checker $consumer (Join-Path $previousInstall $env:PORTABLE_DSP_LIBRARY) $library @replayOptions |
+              Tee-Object -FilePath (Join-Path $history 'abi-replay.json')
           }
+      - name: Retain the published SDK C ABI replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-sdk-release-abi-${{ matrix.os }}
+          path: ${{ runner.temp }}/portable-dsp-wav/published-sdk/abi-replay.json
+          if-no-files-found: error
       - name: Build independent C and C++ consumers of the installed package
         shell: pwsh
         env:
@@ -1692,6 +1715,8 @@ jobs:
           if [[ "$RUNNER_OS" != Windows ]]; then
             export npm_execpath="$(npm root -g)/npm/bin/npm-cli.js"
           fi
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$GITHUB_SHA")"
+          export SOURCE_DATE_EPOCH
           python tools/bootstrap_baseline.py
           node tools/check_public_api_index.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js" "$(python -c 'import sys; print(sys.executable, end="")')"
           node tools/build_native_draft_schemas.mjs "$RUNNER_TEMP/ostf-draft-schemas"
@@ -1711,12 +1736,53 @@ jobs:
             --runner-platform "$RUNNER_OS/$RUNNER_ARCH"
           printf 'directory=%s\n' "$1" >> "$GITHUB_OUTPUT"
 
+      - name: Compare isolated packages with the published SDK
+        if: runner.os == 'Linux'
+        env:
+          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
+        run: |
+          receipt="$SDK_COMPATIBILITY_RECEIPT"
+          released="$RUNNER_TEMP/ostf-released-sdk"
+          mkdir "$released"
+          python - "$receipt" "$released" <<'PY'
+          from hashlib import file_digest
+          import json
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          receipt = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          directory = Path(sys.argv[2])
+          tag = receipt["tag"]
+          for suffix in (".tgz", ".whl"):
+              name, = (name for name in receipt["assets"] if name.endswith(suffix))
+              if Path(name).name != name:
+                  raise ValueError("Unexpected asset name")
+              path = directory / name
+              url = f"https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/{tag}/{name}"
+              subprocess.run(["curl", "--fail", "--location", "--retry", "3", "--max-time", "60",
+                              "--silent", "--show-error", "--output", path, url], check=True)
+              with path.open("rb") as stream:
+                  expected = receipt["assets"][name]
+                  if path.stat().st_size != expected["byteLength"] or file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
+                      raise ValueError(f"Published asset does not match its receipt: {name}")
+          PY
+          # Keep the transitive XML dependency at the version in the 0.13.0 lockfile.
+          npm install --prefix "$released/consumer" --ignore-scripts --no-save --no-audit --no-fund \
+            "$released"/*.tgz xmlchars@2.2.0
+          installed="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development"
+          node tools/check_sdk_release_api.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js" \
+            "$(command -v python)" "$receipt" "$released" "$installed" "$SDK_DISTRIBUTION_DIR/python-site" \
+            "$released/consumer/node_modules/ostf-sdk-development" "$SDK_DISTRIBUTION_DIR" \
+            > "$SDK_DISTRIBUTION_DIR/released-api-compatibility.json"
+
       - name: Retain verified candidate evidence
         uses: actions/upload-artifact@v4
         with:
           name: ostf-candidate-evidence-${{ matrix.os }}
           path: |
             ${{ steps.distribution-evidence.outputs.directory }}/verification.json
+            ${{ steps.distribution-evidence.outputs.directory }}/released-api-compatibility.json
             ${{ steps.distribution-evidence.outputs.directory }}/*-implementation-profile.json
             ${{ steps.distribution-evidence.outputs.directory }}/*.tgz
             ${{ steps.distribution-evidence.outputs.directory }}/*.whl
@@ -1788,7 +1854,7 @@ jobs:
           replay="$(python tools/package_source.py --edition)"
           cmp "$directory"/*.zip "$replay"/*.zip
           cmp "$directory/source-package-receipt.json" "$replay/source-package-receipt.json"
-          python -c 'import json,sys; assert json.load(open(sys.argv[1]))["sourceCommit"] == sys.argv[2]' "$directory/source-package-receipt.json" "$GITHUB_SHA"
+          python tools/verify_edition_source.py "$directory"/*.zip "$directory/source-package-receipt.json" "$GITHUB_SHA"
           unpacked="$(mktemp -d)"
           unzip -q "$directory"/*.zip -d "$unpacked"
           cd "$unpacked"/Open-Song-Timeline-Format-*
@@ -1834,7 +1900,7 @@ jobs:
           node tools/verify_sdk_distribution_matrix.mjs "$RUNNER_TEMP/distribution-matrix" "$GITHUB_SHA" \
             "$SDK_DISTRIBUTION_NODE_VERSION" "$SDK_DISTRIBUTION_PYTHON_VERSION" \
             "$(python -c 'import sys; print(sys.executable, end="")')" "$RUNNER_TEMP/distribution-matrix-report.json" \
-            "$RUNNER_TEMP/sdk-musicxml-floor"
+            "$RUNNER_TEMP/sdk-musicxml-floor" "$SDK_COMPATIBILITY_RECEIPT"
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-candidate-distribution-matrix

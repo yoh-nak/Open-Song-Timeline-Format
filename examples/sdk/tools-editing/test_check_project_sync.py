@@ -372,7 +372,7 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             adapter.write_text(
                 "import json, shutil, sys\n"
                 "from pathlib import Path\n"
-                "source, trace, working, case, directory = map(Path, sys.argv[1:])\n"
+                "source, trace, *logs, working, case, directory = map(Path, sys.argv[1:])\n"
                 "selection = json.loads(case.read_text())\n"
                 "assert working.is_file() and selection['mode'] == 'project-sync'\n"
                 "if 'vst3State' in selection:\n"
@@ -381,7 +381,10 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
                 "    assert Path(selection['vst3State']['path']).read_bytes() == b'test state'\n"
                 "shutil.copyfile(trace, directory / 'project-sync.json')\n"
                 "for name in ('saved.ostfp', 'reopened.ostfp'):\n"
-                "    shutil.copyfile(source, directory / name)\n",
+                "    shutil.copyfile(source, directory / name)\n"
+                "for log in logs:\n"
+                "    with log.open('ab') as stream:\n"
+                "        stream.write(b'fresh transaction\\n')\n",
                 encoding="utf-8",
             )
             command = [
@@ -439,8 +442,14 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             self.assertNotIn("hostExecutableSha256", imported_report)
             self.assertNotIn("hostTransactionLogSha256", imported_report)
             host_log = root / "daw-transactions.log"
-            host_log.write_bytes(b"commit velocity; save; reopen; undo; redo\n")
             host_evidence = ["--host-evidence", sys.executable, str(host_log)]
+            host_log.touch()
+            empty_capture = root / "empty-host-log.json"
+            result = subprocess.run([*import_command, empty_capture, *host_evidence], capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Expected a nonempty DAW transaction log", result.stderr)
+            self.assertFalse(empty_capture.exists())
+            host_log.write_bytes(b"commit velocity; save; reopen; undo; redo\n")
             captured = root / "imported-with-host.json"
             subprocess.run([*import_command, captured, *host_evidence], capture_output=True, check=True, timeout=15)
             capture_report = json.loads(captured.read_bytes())
@@ -478,8 +487,17 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             bound_evidence = root / "commit-bound.json"
             state = root / "tool.state"
             state.write_bytes(b"test state")
+            stale_evidence = root / "stale-host-log.json"
+            stale_exports = root / "stale-host-exports"
+            result = subprocess.run([*command, "--evidence", stale_evidence, "--artifacts", stale_exports, *host_evidence],
+                                    capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"The DAW transaction log did not change", result.stderr)
+            self.assertFalse(stale_evidence.exists())
+            self.assertFalse(stale_exports.exists())
             subprocess.run([*command, "--vst3-state", "a" * 32, state, "--single-note",
-                            "--evidence", bound_evidence, "--source-commit", source_commit, *host_evidence],
+                            "--evidence", bound_evidence, "--source-commit", source_commit, *host_evidence,
+                            "--adapter-arg", host_log],
                            capture_output=True, check=True, timeout=15)
             strict = [sys.executable, checker.__file__, "--verify-evidence", bound_evidence,
                       "--artifacts", exports, "--source-commit"]

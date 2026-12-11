@@ -2,10 +2,11 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.13.0",
-  "pythonPackageVersion": "0.13.0",
+  "sdkVersion": "0.13.1",
+  "pythonPackageVersion": "0.13.1",
   "musicXmlConversion": {
     "status": "develop",
+    "firstReleasedSdkVersion": "0.13.0",
     "group": "conversion",
     "input": "Uncompressed MusicXML 4.0",
     "operations": {
@@ -13,18 +14,21 @@
         "destination": "Standalone Core 6.0.0",
         "typescript": ["previewMusicXmlInitialTempo", "stageMusicXmlInitialTempo"],
         "python": ["preview_musicxml_initial_tempo", "stage_musicxml_initial_tempo"],
+        "implementationProfileFeatureId": "org.ostf.sdk.musicxml-opening-tempo.v1",
         "distributionEvidence": "installedMusicXmlTempoCases"
       },
       "coreRepeat": {
         "destination": "Standalone Core 6.0.0 with an explicit measure map",
         "typescript": [],
         "python": ["preview_musicxml_repeat", "stage_musicxml_repeat"],
+        "implementationProfileFeatureId": null,
         "distributionEvidence": "installedMusicXmlRepeatCases"
       },
       "ostfpRepeat": {
         "destination": "Bounded OSTFP 2.0 with an explicit measure map and optional native PCM WAVE review",
         "typescript": [],
         "python": ["preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"],
+        "implementationProfileFeatureId": null,
         "distributionEvidence": "installedMusicXmlRepeatCases"
       }
     },
@@ -33,6 +37,7 @@
   },
   "coreToLiteConversionResult": {
     "status": "develop",
+    "firstReleasedSdkVersion": "0.13.0",
     "typescript": "convertCoreToLiteResult",
     "python": "convert_core_to_lite_result",
     "source": "Standalone Core supported by exact Lite collapse",
@@ -42,6 +47,7 @@
   },
   "ostfpToLiteConversionResult": {
     "status": "develop",
+    "firstReleasedSdkVersion": "0.13.0",
     "typescript": "convertOstfpToLiteResult",
     "python": "convert_ostfp_to_lite_result",
     "source": "OSTFP supported by existing strict collapse or explicit Song projection",

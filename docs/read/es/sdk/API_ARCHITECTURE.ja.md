@@ -26,28 +26,30 @@ La prueba de distribución importa Core, Conversion, Rendering, Audio Analysis, 
 | [Validation](reference/python/archive.md#validate_ostfp) | `validateOstfp` / `validate_ostfp`, comprobaciones de referencias y estructura de Core,`describeCapabilities` / `describe_capabilities` | Códigos, ubicaciones y alcance comprobado y pendiente | Más formatos y comprobación semántica de reglas de conversión |
 | [Generación](reference/python/generation.md#generate_harmony) | Candidatos locales de armonía, melodía, bajo, ritmo y frase, con contratos de proveedor externo | Límite entre candidato y adopción y contratos de proveedor verificados | Más restricciones, materiales y entradas de análisis |
 
-Consulte el historial de versiones publicadas. El paquete de desarrollo de TypeScript tiene una entrada raíz, rutas por función y una ruta para SQLite. Python tiene `ostf_sdk.__all__` y módulos por función. Las declaraciones de capacidades indican las operaciones y los límites. Los SDK de formatos de Rust y C++ están en vista previa. Sus funciones públicas y cabeceras ofrecen las operaciones de lectura e inspección admitidas. La ABI C de Portable DSP publica operaciones de DSP y tiene su propia versión. Las versiones del SDK, la especificación OSTF y la ABI se gestionan por separado. [Indicadores de API](PUBLIC_API_INDEX.md) · [Régimen de respuesta](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [ABI de C de Portable DSP](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.12.0](../docs/releases/SDK-0.12.0.md)
+El SDK 0.13.0 de TypeScript tiene una entrada raíz, subrutas por función y una subruta para SQLite. Python tiene `ostf_sdk.__all__` y módulos por función. Las declaraciones de capacidades indican las operaciones y los límites. Los SDK de formatos de Rust y C++ están en vista previa. Sus funciones públicas y cabeceras ofrecen las operaciones de lectura e inspección admitidas. La ABI C de Portable DSP publica operaciones de DSP y tiene su propia versión. Las versiones del SDK, la especificación OSTF y la ABI se gestionan por separado. [Indicadores de API](PUBLIC_API_INDEX.md) · [Régimen de respuesta](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [ABI de C de Portable DSP](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [Publicado el registro.](../../../releases/receipts/SDK-0.13.0.json)
 
 <a id="sdk-1-0-evidence"></a>
 
 <a id="安定化候補の検証記録"></a>
 ## Pruebas de los candidatos a estabilización
 
-Se comparan las ofertas y declaraciones de los Implementation Profiles de npm y wheel de desarrollo en Windows. Una oferta dedicada describe las entradas y el alcance de la importación del tempo inicial de MusicXML. La tabla recoge las pruebas y comprobaciones pendientes.
+El commit de publicación del SDK 0.13.0 superó la verificación de distribución en Windows, Ubuntu y macOS, incluida la comprobación de ofertas y capacidades del Implementation Profile. La importación del tempo inicial de MusicXML describe sus entradas y operaciones admitidas en una oferta separada. Los resultados de la tabla sirven de referencia para comparar un candidato 1.0. [Publicado el registro.](../../../releases/receipts/SDK-0.13.0.json)
 
 | Grupo | Alcance comprobado | Comprobaciones pendientes |
 | --- | --- | --- |
-| Core | Lectura y conservación de los bytes originales de 5.4 y 6.0. Lectura de notas, letras, eventos MIDI y visitas finitas. Ambos SDK instalados también verificaron la conversión de Source Tick a fotogramas. | Verificar el mismo commit candidato en tres entornos. Cotejar por separado los resultados de lectura y guardado del DAW. |
-| Conversion | Se verificaron resultados completos, parciales y rechazados al convertir Core independiente y OSTFP a Lite. En la migración de 5.4 a 6.0 con medios se verificaron las identidades de entrada y salida. | Comparar la reproducción y el guardado de tempo y repeticiones MusicXML dentro del alcance de la implementación de referencia. |
+| Core | Lectura y conservación de los bytes originales de 5.4 y 6.0. Lectura de notas, letras, eventos MIDI y visitas finitas. Ambos SDK instalados también verificaron la conversión de Source Tick a fotogramas. | El SDK 0.13.0 pasó la verificación de distribución en tres entornos desde el mismo commit. Verifique el candidato 1.0 en su propio commit. Pruebe por separado la lectura y el guardado en DAW. |
+| Conversion | Se verificaron la conversión de Lite y la migración de 5.4 a 6.0 con recursos multimedia. Los resultados del tempo inicial y las repeticiones de MusicXML coincidieron en los tres entornos de distribución y en las versiones mínimas compatibles en Windows. | Comparar la reproducción y el guardado de tempo y repeticiones MusicXML dentro del alcance de la implementación de referencia. |
 | Rendering | Se compararon la salida PCM y los diagnósticos de entrada inválida en grafos DSP en serie compatibles. | Especificar la edición del grafo, el formato PCM y la tolerancia para cada entorno de ejecución. |
 | Análisis de audio | Se comprobaron fotogramas y errores en comparaciones PCM16 y PCM24. | Comprobar las entradas PCM compatibles y las condiciones de rechazo en cada entorno. |
-| Procesamiento de audio | Un programa consumidor independiente procesó WAV mediante la ABI de C de Portable DSP. | Cargar la biblioteca instalada en cada sistema objetivo y comprobar la salida PCM y la compatibilidad de ABI. |
+| Procesamiento de audio | Un programa consumidor independiente procesó WAV mediante la ABI de C de Portable DSP. Un ejecutable de C comprobó la compatibilidad entre las DLL de SDK 0.12.0 y 0.13.0 en Windows x64. | Cargar la biblioteca instalada en cada sistema objetivo y comprobar la salida PCM y la compatibilidad de ABI. |
 | Plugin | Los hosts de referencia comprobaron la persistencia de estado de VST3 y CLAP, y operaciones admitidas de AUv3. | Usar un host independiente para comprobar el descubrimiento de instancias, los cambios de parámetros y la reapertura. |
-| Tools | Los hosts de referencia ejercitaron edición, guardado, deshacer y sincronización. | Ejecutar las mismas operaciones en un DAW independiente y comprobar pantalla, guardado, deshacer y notificaciones a otras herramientas. |
+| Tools | El paquete npm y el wheel publicados permitieron comprobar 11 etapas de Project Sync y siete archivos OSTFP en Windows con el anfitrión de referencia y el módulo de prueba VST3 nativo. | Ejecutar las mismas operaciones en un DAW independiente y comprobar pantalla, guardado, deshacer y notificaciones a otras herramientas. |
 | Validation | La CLI instalada comprobó las versiones y las referencias de Core y OSTFP y detectó discrepancias de resumen. | Relacionar los esquemas candidatos con las verificaciones del SDK y comprobar los códigos de rechazo y las ubicaciones de entrada. |
 | Generación | La generación local de armonía, frases y otros candidatos se ejecutó en instalaciones aisladas. | Comprobar los compases admitidos, las restricciones y la adopción del candidato. Verificar por separado cada conexión a un proveedor externo. |
 
 Utilice los registros de cada DAW independiente para comprobar guardado, reapertura y deshacer, aunque los paquetes SDK declaren capacidades iguales. [Instrucciones de verificación de distribución](../docs/RELEASE_POLICY.ja.md) · [Instrucciones de verificación en un DAW independiente](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision) · [Título de SDK](../docs/SDK_COVERAGE_PLAN.md)
+
+El SDK 0.13.0 incluye la importación acotada del tempo inicial de MusicXML, la importación de repeticiones en Python y los informes de conversión Lite. Implementation Profile anuncia la importación del tempo inicial de MusicXML. La importación de repeticiones se puede invocar a través de la API pública de Python. La tabla de alcance registra la primera versión y las operaciones MusicXML con identificador de función. [SGD alcanza](../../../../sdk/SCOPE.json)
 
 <a id="released-api-compatibility"></a>
 
@@ -56,9 +58,13 @@ Utilice los registros de cada DAW independiente para comprobar guardado, reapert
 
 Verificar el archivo npm y el wheel publicados con las sumas SHA-256 del registro de lanzamiento y compararlos con las instalaciones aisladas del candidato. Para el SDK 0.12.0 se comprueban las entradas raíz y SQLite de npm, los nombres de JavaScript en ejecución, las declaraciones de TypeScript y los nombres públicos de Python. El informe JSON registra las entradas y los nombres añadidos. Las pruebas por operación cubren las firmas, el comportamiento y los entornos compatibles. [Registro de distribución del SDK 0.12.0](../../../releases/receipts/SDK-0.12.0.json)
 
-La comprobación también compara los parámetros de las funciones y clases públicas de Python. Revisa el orden posicional, los nombres admitidos como palabra clave, el tipo de parámetro y si puede omitirse. El resultado JSON incluye el número de firmas revisadas y los nombres públicos cuyos parámetros no pudieron obtenerse. Las pruebas de cada operación cubren las anotaciones, los valores predeterminados y la compatibilidad de los resultados.
+La comprobación de Python compara el orden posicional, los nombres de los argumentos por palabra clave, los tipos de parámetros y si pueden omitirse. También compara los valores y tipos predeterminados numéricos, de texto, booleanos, de bytes y None, incluidas las tuplas que contienen esos valores. El informe JSON registra los recuentos y los argumentos que requieren otra comprobación. Las pruebas por operación verifican las anotaciones de tipo y el comportamiento.
 
 Se comprueba el mismo código TypeScript en modo estricto con la entrada raíz de npm de la versión publicada y de la candidata. El código abre un archivo Core independiente y un proyecto OSTFP, y empaqueta el archivo Core como OSTFP. La ejecución verifica que las tres rutas devuelven la misma nota y que el archivo empaquetado conserva los bytes originales.
+
+Además de los nombres públicos y ejemplos de TypeScript, la comprobación compara los archivos de declaraciones del paquete npm con la versión publicada. Normaliza los finales de línea y registra las rutas de los archivos modificados, eliminados y añadidos en el informe. Las diferencias se examinan durante la revisión de compatibilidad.
+
+Para las versiones que incluyen las entradas agrupadas incorporadas en SDK 0.13.0, el mismo consumidor TypeScript importa Core, Conversion, Tools y Validation en ambas instalaciones. Recibe mediante Project Sync un Score con el tempo inicial de MusicXML, lo empaqueta como OSTFP y valida su contenido.
 
 Para un OSTFP con un archivo Core 5.4, se comprueba el alcance de la edición, se cambia la velocidad de una nota y se vuelve a abrir el archivo comprimido. Se verifica que el original se conserve y que solo cambie el valor seleccionado. También se comprueba que se rechacen las solicitudes que usen la identidad original del archivo o esperen la velocidad original.
 
@@ -69,8 +75,14 @@ La comparación entre la versión publicada y la candidata incluye guardar con n
 Para simular la pérdida de la respuesta, el proceso de escritura termina justo después de que SQLite confirme el guardado. Otro proceso busca el comprobante con el identificador de operación, la revisión y la identidad de los bytes conservados antes del guardado. La repetición devuelve la revisión guardada original.
 
 ```text
-node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE
+node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE [RELEASED_INSTALLED_NPM_PACKAGE [CANDIDATE_DISTRIBUTION_DIRECTORY]]
 ```
+
+Instale el paquete npm del SDK 0.13.0 con sus dependencias e indique la ruta del paquete publicado instalado como último argumento. La comprobación coteja los archivos instalados del SDK con el archivo publicado. Compara los nombres públicos y las firmas de llamada de los módulos de Python del wheel publicado y comprueba las entradas agrupadas de JavaScript y TypeScript.
+
+El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.13.0 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
+
+Al indicar el directorio de distribución del candidato, se cotejan los archivos instalados con el paquete npm y el wheel y se registran el commit candidato y ambos hashes SHA-256. La agregación rechaza informes de compatibilidad que no corresponden con la evidencia del candidato.
 
 El lector de TypeScript devuelve `OpenedOstfp` que se puede pasar como `OstfpInspection` . Use el tipo inferido del resultado para inspeccionar fotogramas de audio o cadenas laterales. El constructor de Python conserva los argumentos posicionales existentes.
 

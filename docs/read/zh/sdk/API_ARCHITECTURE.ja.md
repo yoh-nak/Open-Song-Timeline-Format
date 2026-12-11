@@ -26,28 +26,30 @@ SDK 1.0 设计提案。第一步将各功能组链接到现有公开声明和示
 | [Validation](reference/python/archive.md#validate_ostfp) | `validateOstfp` / `validate_ostfp`、Core 引用和结构检查、`describeCapabilities` / `describe_capabilities` | 诊断代码、位置、已检查和待检查范围 | 更多格式和转换规则语义验证 |
 | [生成](reference/python/generation.md#generate_harmony) | 离线和声、旋律、贝斯、节奏和乐句候选及外部 Provider 契约 | 候选与采用的边界及已验证的 Provider 契约 | 扩展约束、素材和分析输入 |
 
-查看发布记录可确认已发布版本。TypeScript 开发包提供根入口、按功能划分的子路径及 SQLite 子路径。Python 提供 `ostf_sdk.__all__` 和按功能划分的模块。能力声明列出支持的操作及限制。Rust 和 C++ 格式 SDK 处于预览阶段，可通过公开函数和头文件执行已支持的读取和检查。Portable DSP 的 C ABI 提供 DSP 操作，并有独立的 ABI 版本。SDK、OSTF 规范和 ABI 分别管理版本。 [公开API指数](PUBLIC_API_INDEX.md) · [应对范围](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.12.0](../docs/releases/SDK-0.12.0.md)
+TypeScript 的 SDK 0.13.0 提供根入口、功能子路径和 SQLite 子路径。Python 提供 `ostf_sdk.__all__` 和按功能划分的模块。能力声明列出支持的操作及限制。Rust 和 C++ 格式 SDK 处于预览阶段，可通过公开函数和头文件执行已支持的读取和检查。Portable DSP 的 C ABI 提供 DSP 操作，并有独立的 ABI 版本。SDK、OSTF 规范和 ABI 分别管理版本。 [公开API指数](PUBLIC_API_INDEX.md) · [应对范围](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [公开照记录](../../../releases/receipts/SDK-0.13.0.json)
 
 <a id="sdk-1-0-evidence"></a>
 
 <a id="安定化候補の検証記録"></a>
 ## 稳定化候选的验证记录
 
-比较 Windows 开发版 npm 和 wheel 的 Implementation Profile offer 与能力声明。单独的 offer 说明 MusicXML 起始速度导入的输入与范围。下表记录执行证据及仍待核验的稳定化条件。
+SDK 0.13.0 的发布提交在 Windows、Ubuntu 和 macOS 上通过分发验证，其中包括 Implementation Profile 的 offer 和能力声明。MusicXML 开头速度导入通过独立 offer 描述支持的输入和操作范围。表中的结果作为对比 1.0 候选版的基准。 [公开照记录](../../../releases/receipts/SDK-0.13.0.json)
 
 | 分组 | 已验证范围 | 待验证条件 |
 | --- | --- | --- |
-| Core | 读取并保留 5.4 和 6.0 原始字节，读取音符、歌词、MIDI 事件和有限 Visit。两种已安装 SDK 均验证了源 tick 到帧的转换。 | 在三个环境验证同一候选提交，分别核对 DAW 的读取和保存结果。 |
-| Conversion | 核对独立 Core 和 OSTFP 转换为 Lite 的完整、部分和拒绝结果。验证带素材的 5.4 到 6.0 迁移的输入和输出身份。 | 在参考实现支持范围内比较 MusicXML 速度和反复的播放与保存。 |
+| Core | 读取并保留 5.4 和 6.0 原始字节，读取音符、歌词、MIDI 事件和有限 Visit。两种已安装 SDK 均验证了源 tick 到帧的转换。 | SDK 0.13.0 的同一提交通过了三个环境的分发验证。应验证 1.0 候选版对应的提交，并分别测试 DAW 的读取和保存。 |
+| Conversion | 核对了 Lite 转换以及携带媒体从 5.4 迁移到 6.0。MusicXML 的开头速度和反复结果在三个分发环境中一致，并在 Windows 最低支持运行时上得到相同结果。 | 在参考实现支持范围内比较 MusicXML 速度和反复的播放与保存。 |
 | Rendering | 在支持的串行 DSP 图上核对 PCM 输出以及无效输入诊断。 | 为各处理环境指定图版本、PCM 格式和误差容限。 |
 | 音频分析 | 核对 PCM16 和 PCM24 比较中的帧数与误差。 | 在各环境核对支持的 PCM 输入和拒绝条件。 |
-| 音频处理 | 独立使用方程序通过 Portable DSP C ABI 执行 WAV 处理。 | 在各目标系统加载已安装的库，并检查 PCM 输出与 ABI 兼容性。 |
+| 音频处理 | 独立的客户端程序通过 Portable DSP C ABI 处理了 WAV。在 Windows x64 上，使用 C 可执行文件验证了 SDK 0.12.0 与 0.13.0 的 DLL 兼容性。 | 在各目标系统加载已安装的库，并检查 PCM 输出与 ABI 兼容性。 |
 | Plugin | 参考宿主验证了 VST3 和 CLAP 状态保存及受支持的 AUv3 操作。 | 在独立宿主验证实例发现、参数生效和重新加载。 |
-| Tools | 参考宿主验证了编辑、保存、撤销和同步。 | 在独立 DAW 中执行同样的操作，并核对显示、保存、撤销和向其他工具发出的通知。 |
+| Tools | 在 Windows 上，已发布 npm 包和 wheel 配合参考宿主及原生 VST3 测试模块，核对了 Project Sync 的 11 个阶段和 7 个 OSTFP 文件。 | 在独立 DAW 中执行同样的操作，并核对显示、保存、撤销和向其他工具发出的通知。 |
 | Validation | 通过已安装的 CLI 检查 Core 和 OSTFP 的版本、引用和摘要不一致。 | 关联候选模式与 SDK 检查，并核对拒绝代码和输入位置。 |
 | 生成 | 在隔离安装中执行了离线和声、乐句等候选生成。 | 核对受支持的拍号、约束和候选采用流程。逐个验证外部 Provider 连接。 |
 
 即使 SDK 包的能力声明一致，也应通过独立 DAW 自身生成的记录核对保存、重新加载和撤销。 [分发验证说明](../docs/RELEASE_POLICY.ja.md) · [独立 DAW 验证说明](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision) · [SDK 相应表](../docs/SDK_COVERAGE_PLAN.md)
+
+SDK 0.13.0 包含限定范围的 MusicXML 开头速度导入、Python 反复导入和 Lite 转换报告。Implementation Profile 声明 MusicXML 开头速度导入。反复导入可通过 Python 公开 API 调用。范围表记录首次发布版本以及哪些 MusicXML 操作有能力 ID。 [SDK 接收范围](../../../../sdk/SCOPE.json)
 
 <a id="released-api-compatibility"></a>
 
@@ -56,9 +58,13 @@ SDK 1.0 设计提案。第一步将各功能组链接到现有公开声明和示
 
 按发布记录中的 SHA-256 验证本地保存的正式 npm 归档和 wheel，再与隔离安装的候选版比较。SDK 0.12.0 的检查涵盖 npm 根入口和 SQLite 入口、JavaScript 运行时名称、TypeScript 声明及 Python 公开名称。JSON 报告记录新增的入口和名称。签名、行为和支持的环境由各操作的测试验证。 [SDK 0.12.0 分发记录](../../../releases/receipts/SDK-0.12.0.json)
 
-检查还比较 Python 公开函数和类的参数，包括位置顺序、关键字名称、参数种类及是否可省略。JSON 结果记录已检查的签名数量和无法读取参数的公开名称。类型注解、默认值的具体内容和结果兼容性由各操作的测试验证。
+Python 检查会比较位置参数顺序、关键字名称、参数种类和可选性。数值、字符串、布尔值、字节串、None 以及包含这些值的元组均比较默认值和类型。JSON 报告记录核对数量和无法自动比较的参数。各操作的测试覆盖类型注解与行为。
 
 使用正式版和候选版的 npm 根入口，对同一份 TypeScript 调用代码进行严格类型检查。代码打开独立 Core 文件和 OSTFP 项目，并将独立 Core 文件封装为 OSTFP。运行检查确认三条路径返回同一个音符，且封装后的歌曲文件保留原始字节。
+
+除 TypeScript 公开名称和使用示例外，检查还会将 npm 包中的类型声明文件与已发布版本进行比较。统一换行符后，将修改、删除和新增文件的路径写入兼容性报告，供兼容性审查使用。
+
+对于包含 SDK 0.13.0 所新增分组入口的发布版，同一份 TypeScript 使用示例分别从两个安装中导入 Core、Conversion、Tools 和 Validation。它通过 Project Sync 接收应用了 MusicXML 开头速度的 Score，将其打包为 OSTFP 并验证内容。
 
 对于包含 Core 5.4 文件的 OSTFP，检查编辑范围，更改指定音符的力度并重新打开编辑后的归档。验证原始归档保持完整，且只有指定的值发生变化。分别确认使用原归档标识或仍要求原力度值的请求均被拒绝。
 
@@ -69,8 +75,14 @@ SQLite 检查先用一个版本保存已编辑的 OSTFP 并关闭连接，再用
 为了模拟保存应答丢失，写入进程在 SQLite 提交后立即退出。另一进程根据保存前保留的操作 ID、修订号和字节标识查询保存回执。重试返回原先已保存的修订号。
 
 ```text
-node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE
+node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE [RELEASED_INSTALLED_NPM_PACKAGE [CANDIDATE_DISTRIBUTION_DIRECTORY]]
 ```
+
+安装 SDK 0.13.0 的 npm 包及其依赖，并将已安装的发布版包路径作为最后一个参数传入。检查器会将已安装的 SDK 文件与发布归档核对。它检查 JavaScript 和 TypeScript 的分组入口，也比较已发布 wheel 中各 Python 模块的公开名称和调用签名。
+
+Ubuntu 分发作业按照发布记录核对 SDK 0.13.0 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
+
+指定候选版分发目录后，检查器将已安装文件与 npm 和 wheel 的内容核对，并记录候选提交和两个 SHA-256。分发汇总会拒绝与候选版验证记录不一致的兼容性报告。
 
 TypeScript 读取器返回 `OpenedOstfp` 可以作为 `OstfpInspection` 。检查音频帧或侧链时，请保留读取结果的推断类型。Python 构造函数继续接受原有的位置参数。
 

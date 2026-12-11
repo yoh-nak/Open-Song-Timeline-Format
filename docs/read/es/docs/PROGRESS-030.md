@@ -5,7 +5,168 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2901–2945
+[Todos los registros](PROGRESS.md) · 2901–2976
+
+<a id="sdk-0131の公開範囲"></a>
+## Alcance de la versión SDK 0.13.1
+
+SDK 0.13.1 es la versión candidata de mantenimiento para verificar la distribución y la compatibilidad con OSTF 6.0.0. Antes de etiquetar, el commit candidato debe pasar las pruebas de distribución en Windows, Ubuntu y macOS y se deben verificar sus paquetes. La interoperabilidad con DAW independientes y la API estable de SDK 1.0 siguen pendientes.
+
+<a id="累積変更を分離したソースツリーで検証"></a>
+## Verificación de cambios acumulados en un árbol de código separado
+
+Se verificó la documentación en cuatro idiomas en un árbol temporal formado con el ZIP fuente y 54 archivos con cambios locales. El borrador no rastreado permaneció en su ubicación original. Pasaron las comprobaciones de 636 páginas, 89.683 enlaces locales y 195 ilustraciones, así como el índice de API pública y la validación estática del flujo de distribución.
+
+<a id="ostf-tools検証スクリプトの改行を環境間で統一"></a>
+## Unificación de los finales de línea de los scripts de verificación de OSTF Tools
+
+Se restauraron los finales LF del commit publicado en el verificador y se fijaron en LF los dos scripts del anfitrión de referencia. Con la conversión automática de Windows activa, los tres archivos extraídos coincidieron byte a byte con el commit. Las pruebas de macOS con AUv3 y AUv3/CLAP también pasaron con el verificador del árbol de trabajo.
+
+<a id="公開時のmacos-auv3clap保存記録をwindowsで再照合"></a>
+## Comprobación en Windows de los guardados AUv3 y CLAP publicados de macOS
+
+Se descargaron dos artefactos de CI de macOS del commit publicado del SDK 0.13.0 y se cotejaron sus SHA-256 con GitHub. El verificador del ZIP fuente publicado validó ocho exportaciones OSTFP del par AUv3 y ocho de la sesión mixta AUv3 y CLAP, además de un informe de guardado directo de AUv3. La comprobación sin conexión en Windows verificó el PCM, Undo y la conservación del estado observados en macOS.
+
+<a id="公開sdkでvst3とclapの混在保存を照合"></a>
+## Verificación del guardado mixto de VST3 y CLAP con el SDK publicado
+
+Con el npm y el wheel del SDK 0.13.0 publicado, el anfitrión de referencia de Windows guardó un dispositivo VST3 y otro CLAP en el mismo OSTFP. Ocho exportaciones verificaron que solo cambió el estado del dispositivo editado, que ambos flujos PCM coincidieron tras reiniciar, que se rechazaron propuestas obsoletas y que funcionó Undo. También se comprobaron sin conexión las exportaciones y las identidades de ambos plug-ins.
+
+<a id="nodejs-22131とpython-3119で実vst3の同期を照合"></a>
+## Verificación de la sincronización VST3 nativa con Node.js 22.13.1 y Python 3.11.9
+
+El anfitrión de referencia en Windows superó 11 etapas de Project Sync con SQLite y el SDK 0.13.0 publicado en Node.js 22.13.1 y Python 3.11.9. Los siete archivos OSTFP, los tres archivos de intercambio VST3 y la traza coincidieron byte a byte con la captura en Node.js 24.19.0 y Python 3.12.14.
+
+<a id="更新したproject-sync検査を実vst3で再実行"></a>
+## Repetición de la verificación actualizada de Project Sync con un VST3 nativo
+
+Con instalaciones aisladas del SDK 0.13.0 publicado, el anfitrión de referencia en Windows repitió las 11 etapas de Project Sync con el mismo VST3 nativo de prueba. Las siete exportaciones OSTFP de guardado, reapertura, Undo, Redo y rechazos, junto con el descriptor, la solicitud y la propuesta VST3, coincidieron byte a byte con la ejecución anterior. La comprobación sin conexión pasó con el verificador actualizado.
+
+<a id="project-syncの実ホスト検査で取引ログの更新を確認"></a>
+## Comprobación de un registro nuevo en la verificación en vivo de Project Sync
+
+Si se indica el ejecutable de la DAW y su registro para Project Sync en vivo, el verificador rechaza registros vacíos o que no cambiaron durante la ejecución. La importación y la comprobación sin conexión validan el registro conservado y su identidad. Las 14 pruebas de regresión simuladas pasaron en Windows. Queda pendiente la medición en una DAW independiente.
+
+<a id="検証済み配布物で草案候補スキーマの工程を実行"></a>
+## Pruebas de esquemas de borrador y candidato con los paquetes verificados
+
+Se cotejaron los hashes de npm y wheel con el informe de Windows y se ejecutaron las pruebas adicionales de esquemas en las mismas instalaciones. Se compilaron los 18 esquemas públicos y el catálogo regenerado coincidió con el resultado anterior de Windows. Core y OSTFP superaron las pruebas de edición y reapertura de título y subtítulo y rechazaron cambios fuera de la edición.
+
+<a id="windowsの配布検査を再実行しレポートを照合"></a>
+## Finalización de la repetición de distribución en Windows y verificación del informe
+
+Con el mismo límite de 600 segundos por proceso hijo que el CI, se completaron las compilaciones y comprobaciones de npm y wheel, incluida la etapa de CLI que antes excedió su tiempo. Se cotejaron el informe, los archivos, los perfiles, los avisos y las pruebas de MusicXML, Lite y SQLite. Esta ejecución no activó las comprobaciones adicionales de esquemas y el árbol tenía cambios sin confirmar, por lo que el informe es evidencia local.
+
+<a id="python-wheelの生成時刻をソースコミットに揃える"></a>
+## Uso de la fecha del commit de origen al construir wheels de Python
+
+Las reconstrucciones de los wheels en Windows tenían el mismo contenido en los 82 archivos y solo diferían en las fechas del ZIP. Dos compilaciones con la fecha del commit de origen coincidieron byte a byte. El CI de distribución usa ahora ese ajuste.
+
+<a id="conversion-apiの配布検査をsdk対応表と連動"></a>
+## Comprobación de las API de Conversion instaladas con el alcance del SDK
+
+El alcance del SDK aporta los nombres de las API de informes de Core y OSTFP a Lite para comprobar las entradas funcionales en ambos lenguajes. También aporta el identificador de tempo inicial de MusicXML para cotejarlo con los perfiles instalados. En los paquetes publicados 0.13.0, siete casos de conversión Lite cumplieron el contrato de resultados, candidatos y diagnósticos en ambos lenguajes.
+
+<a id="展開したソースzipから資料と曲サンプルを検証"></a>
+## Verificación de manuales y canciones de ejemplo desde el ZIP extraído
+
+Se restauró la referencia 5.4 desde el ZIP extraído y se comprobaron 636 páginas en cuatro idiomas y 89.615 enlaces locales. Pasaron los 13 ejemplos de canciones de la versión fija 5.4 y el par de archivos Core y OSTFP de la versión 6.0. El verificador coteja los enlaces del índice generado con todos los miembros y rechazó enlaces ausentes y destinos incorrectos.
+
+<a id="規格とsdkのソースzipを全ファイル照合"></a>
+## Verificación de todos los archivos del ZIP de la especificación y del SDK
+
+El CI de distribución verifica ahora el SHA-256 del ZIP y su recibo, las sumas de todos los archivos, las versiones de la especificación y del SDK y el commit de origen. En Windows se generaron dos archivos idénticos desde el mismo commit de develop y se verificaron los 2.913 miembros de cada copia. Se rechazaron los archivos de prueba con sumas ausentes, contenido modificado o una versión o commit incorrectos.
+
+<a id="配布互換性とc-abiの比較基準を統一"></a>
+## Una misma referencia publicada para la compatibilidad de paquetes y la ABI de C
+
+Las comprobaciones de npm y wheel, la repetición de la ABI de C de Portable DSP y la agregación de distribución usan ahora el mismo registro de publicación del SDK 0.13.0. La etiqueta y el registro identifican el mismo commit. De los 179 archivos de Portable DSP comparados entre Git y el ZIP publicado, 95 coincidieron byte a byte y 84 solo diferían en los finales de línea. La comprobación estática del flujo pasó.
+
+<a id="portable-dspのabi再試験結果をci成果物に追加"></a>
+## Conservación de los resultados de la repetición ABI de Portable DSP como artefactos de CI
+
+La prueba de sustitución de bibliotecas con el ejecutable C del SDK 0.13.0 guarda en JSON los SHA-256 del ejecutable y de las bibliotecas, además de la salida observada. Cada tarea de Linux, Windows y macOS puede conservar su informe. En Windows se guardó el informe con DLL idénticas byte a byte y la verificación estática del flujo pasó. Las tareas actualizadas de GitHub Actions aún no se han ejecutado.
+
+<a id="portable-dspのdebugrelease導入を検証"></a>
+## Verificación de las instalaciones Debug y Release de Portable DSP
+
+Se compiló Portable DSP desde el ZIP de código fuente del SDK 0.13.0 publicado con MSVC en Windows. Los hashes confirmaron que, con un prefijo compartido, ambas configuraciones de CMake apuntaban a las últimas bibliotecas instaladas. Con prefijos separados, cada configuración superó las 23 pruebas de C++ y la prueba de la ABI de C. Se actualizaron las instrucciones en cuatro idiomas.
+
+<a id="npm配布物のtypescript型宣言66件を照合"></a>
+## Comparación de 66 archivos de declaraciones TypeScript de los paquetes npm
+
+Los 66 archivos de declaraciones del SDK 0.13.0 publicado y del paquete local de Windows coincidieron tras normalizar los finales de línea. En una copia de prueba que cambió de número a cadena un argumento de generación de frases, las comprobaciones de exportaciones y ejemplos existentes pasaron y el informe identificó el archivo modificado.
+
+<a id="配布ciの集約で互換性試験の結果を確認"></a>
+## Comprobación de los resultados de compatibilidad al agregar el CI de distribución
+
+Al importar el informe de compatibilidad, el CI de distribución comprueba la conservación de las API públicas, los resultados de los ejemplos en TypeScript y la transferencia bidireccional de SQLite con recuperación tras interrupciones. Rechaza los informes incompletos aunque coincidan el commit candidato y los hashes de los paquetes.
+
+<a id="jsonの全項目図を4言語で再生成して照合"></a>
+## Regeneración y comprobación de los diagramas JSON en cuatro idiomas
+
+Se regeneraron los diagramas a partir de la versión 6.0 vigente, la referencia fija 5.4 y los borradores. Los 584 archivos, con 70 diagramas por idioma, coincidieron con los del repositorio tras normalizar los finales de línea. El índice incluye 19 familias y siete puntos de entrada registrados. [Diagramas de parámetros JSON](../../../images/schema-diagrams/ja/README.md)
+
+<a id="公開版とローカル配布物でフレーズ生成を照合"></a>
+## Comparación de la generación de frases con paquetes publicados y locales
+
+Con el SDK 0.13.0 publicado y los paquetes compilados localmente en Windows, JavaScript y Python adoptaron candidatos creados sin conexión en proyectos OSTFP de 4/4 y 3/4 y volvieron a abrirlos. Las cuatro salidas de cada compás coincidieron byte a byte. Se comprobaron las cantidades de notas de melodía principal, bajo y batería, la conservación del enrutamiento y los recursos, y la actualización de los hashes del manifiesto y de Production Session.
+
+<a id="ローカルの配布検査を一通り実行"></a>
+## Ejecutar las comprobaciones locales de distribución
+
+Se reconstruyeron el paquete npm y el wheel desde el árbol de trabajo actual en Windows. Tras la instalación aislada, se verificaron la CLI, las API agrupadas, la conformidad de esquemas y los recorridos de ida y vuelta de Core y OSTFP. También pasaron la verificación de los artefactos, incluidos los avisos, y la comparación con el SDK 0.13.0 publicado. La comprobación de candidato limpio rechazó el informe porque el árbol de trabajo tenía cambios sin confirmar. [Instrucciones de verificación de distribución](RELEASE_POLICY.ja.md)
+
+Se verificaron los mismos paquetes con Node.js 22.0.0 y Python 3.11.9. Las API agrupadas se cargaron y los resultados de tempo inicial y repeticiones de MusicXML coincidieron byte por byte con el registro de distribución.
+
+<a id="配布物のライセンスと第三者通知を照合"></a>
+## Verificar licencias y avisos de terceros de la distribución
+
+Se cotejaron los cinco archivos de licencia y avisos del paquete npm y el wheel publicados del SDK 0.13.0 con sus fuentes. También se verificó la licencia de Portable DSP en el ZIP de fuentes publicado y en la instalación local. Las comprobaciones rechazaron un archivo npm sin el aviso de terceros, un wheel con un aviso de Unicode modificado y una evidencia con un hash de aviso modificado. [Alcance de las licencias](../LICENSE-POLICY.md)
+
+<a id="変換apiの初回収録版と機能宣言を照合"></a>
+## Verificar la primera versión y las capacidades declaradas de las API de conversión
+
+Los paquetes publicados confirmaron que las API de importación MusicXML y los informes de conversión Lite se incluyeron por primera vez en el SDK 0.13.0. Ambos perfiles declaran la importación del tempo inicial. La importación de repeticiones está disponible en la API pública de Python y cuenta con pruebas de ejecución. Se registraron estas diferencias en la tabla de alcance y se superó la comprobación de las entradas agrupadas. [SGD alcanza](../../../../sdk/SCOPE.json)
+
+<a id="公開sdkとの互換性比較を配布ciに追加"></a>
+## Comparar el SDK candidato con la versión publicada en la CI de distribución
+
+Se añadió un paso de distribución en Ubuntu que verifica los paquetes publicados del SDK 0.13.0 y los compara con las instalaciones del candidato. En Windows, las versiones de Node.js y Python fijadas por la CI verificaron 30 superficies por lenguaje y punto de entrada, además del consumidor TypeScript de grupos. El trabajo de Ubuntu actualizado sigue pendiente. [Comprobaciones de compatibilidad de la API pública](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+El informe de compatibilidad registra el commit candidato y los hashes SHA-256 del paquete npm y el wheel. La agregación de distribución los vuelve a comprobar. Una prueba con un archivo Python instalado modificado se rechazó antes de comparar la API pública.
+
+Se volvió a ejecutar localmente la comprobación de la matriz con las pruebas de los tres entornos de publicación del SDK 0.13.0. El comando original reprodujo byte por byte el informe publicado. La comprobación actualizada incorporó el informe de compatibilidad y rechazó una copia con el SHA-256 del wheel modificado.
+
+<a id="portable-dspの配布ciにsdk-0130のc-abi比較を追加"></a>
+## Añadir la comparación de la ABI de C del SDK 0.13.0 a la CI de distribución
+
+En Windows x64, un ejecutable de C enlazado con el SDK 0.13.0 publicado produjo la misma salida al sustituir la DLL por una compilada localmente. La comprobación también registra el resultado y la identidad de los bytes cuando ambas bibliotecas coinciden. Queda pendiente ejecutar los trabajos actualizados de GitHub Actions. [Verificación de Portable DSP](../sdk/portable-dsp/README.md)
+
+<a id="python公開apiの既定値を照合"></a>
+## Comparar los valores predeterminados de la API pública de Python
+
+La comparación del wheel publicado del SDK 0.12.0 con la instalación de 0.13.0 confirmó que se conservaron 240 valores predeterminados de la API raíz. La autocomparación de 0.13.0 verificó 261 y registró nueve valores, entre ellos funciones, que requieren otra comprobación. Se rechazó una copia de prueba cuyo valor numérico predeterminado cambió y que conservaba el nombre y el carácter opcional del argumento. [Comprobaciones de compatibilidad de la API pública](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="typescriptの機能別入口を使う利用側コードを検証"></a>
+## Verificar un consumidor TypeScript de las entradas agrupadas
+
+Se comprobó y ejecutó un consumidor TypeScript con el SDK 0.13.0 publicado para aplicar el tempo inicial de MusicXML de 108.125 a Core, recibir la actualización mediante Project Sync y validar el OSTFP. La comprobación de tipos rechazó una copia de prueba que conservaba el nombre público de la función de conversión y añadía un argumento obligatorio. [Comprobaciones de compatibilidad de la API pública](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="portable-dspの公開版どうしでc-abiを照合"></a>
+## Comparar la ABI de C entre versiones publicadas de Portable DSP
+
+Se compilaron DLL para Windows x64 a partir de las etiquetas de SDK 0.12.0 y 0.13.0. Se conservaron las 48 funciones de C exportadas y las cinco declaraciones de estructuras públicas. Un ejecutable de C enlazado con 0.12.0 produjo el mismo resultado con la DLL 0.13.0. Ambas bibliotecas informaron de la ABI 1 y 0.13.0 ofrece una función para enumerar los identificadores de capacidades. [Prueba de sustitución de biblioteca con ABI de C](../sdk/portable-dsp/README.md)
+
+<a id="sdk-0130の公開配布物でproject-syncを検証"></a>
+## Verificar Project Sync con los paquetes publicados del SDK 0.13.0
+
+Se instalaron de forma aislada en Windows el paquete npm y el wheel publicados. El anfitrión de referencia y el módulo de prueba VST3 nativo verificaron once etapas y siete archivos OSTFP, incluidos el guardado, la reapertura, deshacer, rehacer y el rechazo de una solicitud de una conexión anterior a la reapertura. Una prueba con un DAW independiente requiere un adaptador que registre sus propias ediciones y operaciones de guardado. [Procedimiento de verificación de Project Sync](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="sdk-0130の機能別apiを互換性検証に追加"></a>
+## Comprobar la compatibilidad de las API agrupadas del SDK 0.13.0
+
+Se comprobaron diez entradas del paquete npm publicado y ocho módulos agrupados del wheel publicado. La comprobación rechazó una copia que había perdido una exportación del grupo Core todavía disponible en la raíz de Python y una copia modificada del paquete npm instalado. También pasó la comparación existente con la versión 0.12.0. [Comprobaciones de compatibilidad de la API pública](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
 
 <a id="sdk-0130の正式公開"></a>
 ## Publicación del SDK 0.13.0

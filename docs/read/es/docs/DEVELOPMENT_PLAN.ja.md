@@ -10,7 +10,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="ostf-toolsの実装を優先"></a>
 ## La implementación de los OSTF Tools.
 
-Verificar la retrocompatibilidad y la distribución del alcance actual del SDK 0.13.0. Para cerrar la especificación de OSTF Tools, seguir reuniendo pruebas de lectura y revisiones del SDK, conexiones VST3 e interoperabilidad con DAW independientes. [Notas de la versión SDK 0.13.0](releases/SDK-0.13.0.md)
+Se publicó el SDK 0.13.0 tras verificar la compatibilidad con 0.12.0 y la distribución en tres entornos. Para el SDK 1.0 se definirán las operaciones y los entornos cubiertos por las garantías de estabilidad y se comprobarán las API públicas y los paquetes del propio commit candidato. La interoperabilidad de OSTF Tools con un DAW independiente se verifica con los registros de operaciones de ese DAW. [Registro de publicación del SDK 0.13.0](../../../releases/receipts/SDK-0.13.0.json) · [Verificación por grupo de API](../sdk/API_ARCHITECTURE.ja.md#sdk-1-0-evidence)
 
 Los adaptadores de OSTF Tools se centran en VST3, CLAP y Audio Units (AU). Las pruebas de referencia de Audio Units usan AUv3 en macOS.
 

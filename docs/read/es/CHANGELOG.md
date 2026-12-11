@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 0.13.1
+
+SDK 0.13.1 refuerza la verificación de distribución y compatibilidad de las interfaces públicas existentes. Consulta las [notas de la versión](docs/releases/SDK-0.13.1.md).
+
 ## SDK 0.13.0
 
 Esta versión abarca las API agrupadas, la importación parcial de MusicXML, Project Sync, la recuperación de transacciones de edición y las pruebas de interoperabilidad de Portable DSP. Consulta las [Notas de la versión SDK 0.13.0](docs/releases/SDK-0.13.0.md).

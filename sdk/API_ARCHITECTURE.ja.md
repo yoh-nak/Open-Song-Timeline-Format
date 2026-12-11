@@ -20,27 +20,29 @@ SDK 1.0に向けた設計案。最初の段階では用途別の入口から実�
 | [Validation](reference/python/archive.md#validate_ostfp) | `validateOstfp` / `validate_ostfp`、Coreの参照・構造検査、`describeCapabilities` / `describe_capabilities` | 診断コード、位置、実際に検査した範囲と未検査範囲 | 追加形式と変換規則の意味検証 |
 | [Generation](reference/python/generation.md#generate_harmony) | オフラインの和声・メロディー・ベース・リズム・フレーズ候補、外部Providerとの接続契約 | 候補と採用の境界、検証済みProvider契約 | 対応する制約、素材、解析結果の拡張 |
 
-公開版の照合はリリース記録を使う。開発版のTypeScriptにはルート、機能別サブパス、SQLiteサブパスがある。Pythonには `ostf_sdk.__all__` と機能別モジュールがある。対応操作と制限は能力宣言で確認できる。Rust・C++の形式SDKはプレビューで、Rustの公開関数とC++ヘッダーから対応する読取・検査を呼ぶ。Portable DSPのC ABIはDSP処理を公開し、独自のABI版を持つ。SDKの版、OSTF規格の版、ABIの版は個別に扱う。 [公開API索引](PUBLIC_API_INDEX.md) · [対応範囲](SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.12.0](../docs/releases/SDK-0.12.0.md)
+SDK 0.13.0のTypeScriptにはルート、機能別サブパス、SQLiteサブパスがある。Pythonには `ostf_sdk.__all__` と機能別モジュールがある。対応操作と制限は能力宣言で確認できる。Rust・C++の形式SDKはプレビューで、Rustの公開関数とC++ヘッダーから対応する読取・検査を呼ぶ。Portable DSPのC ABIはDSP処理を公開し、独自のABI版を持つ。SDKの版、OSTF規格の版、ABIの版は個別に扱う。 [公開API索引](PUBLIC_API_INDEX.md) · [対応範囲](SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [公開照合記録](../docs/releases/receipts/SDK-0.13.0.json)
 
 <a id="sdk-1-0-evidence"></a>
 
 ## 安定化候補の検証記録
 
-Windowsの開発用npmとwheelで、Implementation Profileのofferと機能宣言を照合する。MusicXMLの冒頭テンポ取り込みは、対応する入力と範囲を独立したofferで表す。次の表は、安定化に向けた実行記録と追加の検証条件を示す。
+SDK 0.13.0の正式公開コミットはWindows・Ubuntu・macOSで配布検証を通過し、Implementation Profileのofferと機能宣言を照合した。MusicXMLの冒頭テンポ取り込みは、対応する入力と操作範囲を独立したofferで表す。表の結果は1.0候補と比較するための基準になる。 [公開照合記録](../docs/releases/receipts/SDK-0.13.0.json)
 
 | グループ | 確認した範囲 | 追加の検証条件 |
 | --- | --- | --- |
-| Core | 5.4と6.0の読取とバイト保持。ノート、歌詞、MIDIイベント、有限Visit。Source Tickからフレームへの変換も両配布物で確認した。 | 同じ候補コミットの3環境。DAWでは読取と保存の結果を個別に照合する。 |
-| Conversion | Liteの完全変換、部分変換、拒否を単体CoreとOSTFPで照合。5.4から6.0への素材付き変換は原本と出力の識別を確認した。 | MusicXMLのテンポ・反復は参考実装の対応範囲で再生と保存を比較する。 |
+| Core | 5.4と6.0の読取とバイト保持。ノート、歌詞、MIDIイベント、有限Visit。Source Tickからフレームへの変換も両配布物で確認した。 | SDK 0.13.0は同じコミットで3環境の配布検証を通過した。1.0候補も候補自身のコミットで照合する。DAWでの読取と保存は個別に検証する。 |
+| Conversion | Lite変換と素材付き5.4から6.0への移行を照合した。MusicXMLの冒頭テンポと反復は3環境の配布試験で一致し、Windowsでは最小対応ランタイムでも一致した。 | MusicXMLのテンポ・反復は参考実装の対応範囲で再生と保存を比較する。 |
 | Rendering | 対応する直列DSPグラフで出力PCMと不正入力の診断を比較した。 | 運用する処理系ごとにグラフ版、PCM形式、許容誤差を指定する。 |
 | Audio Analysis | 比較用PCM16・PCM24の誤差と音声フレームを照合した。 | 対応するPCM入力と拒否条件を環境ごとに確認する。 |
-| Audio Processing | Portable DSPのC ABIを使い、独立した利用側のプログラムでWAV処理を実行した。 | 対象OSごとに導入済みライブラリを読み込み、PCM出力とABIの互換性を確認する。 |
+| Audio Processing | Portable DSPのC ABIを使い、独立した利用側のプログラムでWAV処理を実行した。Windows x64でSDK 0.12.0と0.13.0のDLL互換性をC実行ファイルで確認した。 | 対象OSごとに導入済みライブラリを読み込み、PCM出力とABIの互換性を確認する。 |
 | Plugin | 参照ホストでVST3・CLAPの状態保存や、AUv3の対応操作を検査した。 | 独立ホストで実インスタンスの発見、パラメーター反映、再読込を照合する。 |
-| Tools | 参照ホストで編集、保存、Undo、同期を検査した。 | 独立DAWで同じ操作を行い、表示、保存、Undo、別ツールへの通知を確認する。 |
+| Tools | Windows上の参照ホストとネイティブVST3で、公開npmとwheelを使ってProject Syncの11段階とOSTFPの7件を照合した。 | 独立DAWで同じ操作を行い、表示、保存、Undo、別ツールへの通知を確認する。 |
 | Validation | 配布CLIでCore・OSTFPの版と参照、ダイジェスト不一致を検査した。 | 候補スキーマとSDKの検証箇所を結び付け、拒否コードと入力位置を照合する。 |
 | Generation | オフラインの和声・フレーズなどの候補生成を隔離インストールで実行した。 | 対象の拍子、制約と候補の採用手順を照合する。外部Providerは接続ごとに確認する。 |
 
 配布パッケージが一致する機能を宣言していても、独立DAWでの保存・再読込・Undoは、そのDAWが出した記録で確認する。 [配布検証の手順](../docs/RELEASE_POLICY.ja.md) · [独立DAWの検証手順](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision) · [SDK対応表](../docs/SDK_COVERAGE_PLAN.md)
+
+SDK 0.13.0は、対応範囲を限定したMusicXMLの冒頭テンポ取り込み、Pythonでの反復取り込み、Lite変換レポートを収録する。Implementation Profileで機能を照会できるのは、MusicXMLでは冒頭テンポ取り込み。反復取り込みはPythonの公開APIから呼び出せる。対応表に初回収録版と機能IDの有無を記録した。 [SDK対応範囲](SCOPE.json)
 
 <a id="released-api-compatibility"></a>
 
@@ -48,9 +50,13 @@ Windowsの開発用npmとwheelで、Implementation Profileのofferと機能宣�
 
 手元にある正式公開のnpmアーカイブとwheelをリリース記録のSHA-256で照合し、候補版の隔離インストール先と比較する。SDK 0.12.0ではnpmのルートとSQLite入口、JavaScriptの実行時名、TypeScriptの宣言名、Pythonの公開名を確認する。追加の入口と名前は結果JSONに記録される。シグネチャや処理結果、対応する環境は操作ごとの試験で確認する。 [SDK 0.12.0の配布記録](../docs/releases/receipts/SDK-0.12.0.json)
 
-Pythonは公開関数とクラスの引数も照合する。位置引数の順序、キーワードで渡せる名前、引数の種類、省略できるかどうかを確認する。照合した件数と、引数の情報を取得できなかった公開名を結果JSONに記録する。型注釈、既定値の内容、処理結果の互換性は操作ごとの試験で確認する。
+Pythonは位置引数の順序、キーワード名、引数の種類、省略可否を照合する。数値・文字列・真偽値・バイト列・Noneと、それらを要素とするタプルの既定値は、型も含めて比較する。結果JSONには、照合件数と自動比較できなかった引数を記録する。型注釈と動作は操作ごとの試験で確認する。
 
 TypeScriptは同じ利用側コードを正式版と候補版のnpmルートに対して厳密に型検査する。単体CoreとOSTFPを開き、単体CoreをOSTFPにまとめる。実行結果として、三つの経路で同じノートを取得し、OSTFPに格納したスコアのバイト列が元と一致するかを確認する。
+
+TypeScriptの公開名と利用例に加え、npm配布物に含まれる型宣言ファイルを公開版と照合する。改行を揃えて内容を比較し、変更・削除・追加されたパスを互換性レポートに記録する。差分は互換性レビューで確認する。
+
+SDK 0.13.0以降の機能別入口を持つ公開版では、同じTypeScript利用例をCore・Conversion・Tools・Validationから読み込んで比較する。MusicXMLの冒頭テンポを反映したスコアをProject Syncで受け取り、OSTFPにまとめて内容を検証する。
 
 Core 5.4のスコアを格納したOSTFPでは、編集範囲を確認して指定ノートのベロシティを変更し、変更後のアーカイブを開き直す。元のアーカイブが保持され、指定した値だけが変わることを照合する。変更前のアーカイブ識別情報を使った要求と、変更前のベロシティを前提にした要求は、それぞれ拒否されることを確認する。
 
@@ -61,8 +67,14 @@ SQLiteの照合では、編集済みOSTFPを片方の版で保存して接続を
 保存の応答が失われる場合は、書き込み側のプロセスをSQLiteの確定直後に終了させる。別のプロセスから、保存前に保持した操作ID・改訂番号・バイト列の識別情報を使って保存記録を照合し、再送時に同じ改訂が返ることを確認する。
 
 ```text
-node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE
+node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE [RELEASED_INSTALLED_NPM_PACKAGE [CANDIDATE_DISTRIBUTION_DIRECTORY]]
 ```
+
+SDK 0.13.0のnpmは依存パッケージを含む環境に導入し、公開版のパッケージ位置を最後の引数で渡す。検査はその導入先のSDKファイルを公開アーカイブと照合する。JavaScriptとTypeScriptの機能別入口に加え、公開wheelのPython機能別モジュールも公開名と呼び出しシグネチャを比較する。
+
+Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.13.0の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
+
+候補版の配布ディレクトリを指定すると、導入先のファイルをnpmとwheelの内容に照合し、候補コミットと両アーカイブのSHA-256を結果に記録する。配布CIの集約では、候補版の検証記録と一致しない互換性レポートを拒否する。
 
 TypeScriptの読込結果が返す `OpenedOstfp` は、既存の `OstfpInspection` として渡せる。音声フレームやサイドチェーンを調べるときは、読込結果の型をそのまま使う。Pythonで既存のコンストラクターを使う場合も、従来の位置引数を使える。
 

@@ -12,6 +12,8 @@
 |---|---|
 | OSTF独自の規格草案、スキーマ・台帳の宣言、マニュアル、規格の例 | `LICENSE` に収録するCC0 1.0 |
 | 独自のTypeScript・Python SDK雛形、コード例とテスト、プロジェクト設定、Pythonの作成・梱包ツール | `LICENSE-CODE` に収録するMIT |
+| 両SDKで使うUnicode 15.0.0由来データ | 両方の配布物にUnicode License V3を収録する。 [Unicodeデータの通知](../../../sdk/python/UNICODE-LICENSE) |
+| TypeScript／JavaScript SDKが利用するXMLパーサー | npm SDKはsaxesに依存し、saxesはxmlcharsを使用する。npmアーカイブに両方の通知を収録する。 [第三者通知](../../../sdk/typescript/THIRD-PARTY-NOTICES) |
 | Portable DSPの独立C++ライブラリ、コード例、テスト | MIT。`LICENSE-CODE` の写しを `sdk/portable-dsp/LICENSE` として収録 |
 | CLAPサンプルの任意の依存関係 | 公式CLAP 1.2.7ヘッダーは別途取得します。[上流のMITライセンス](https://github.com/free-audio/clap/blob/1.2.7/LICENSE)が適用されます。ソースツリーにはヘッダーを同梱していません。 |
 | ルートのガイダンス、プロンプト、開発指示 | CC0 1.0 |

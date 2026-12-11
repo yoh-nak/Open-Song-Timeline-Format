@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.13.1
+
+SDK 0.13.1では既存の公開インターフェースの配布と互換性の検証を強化した。参照先は [リリースノート](docs/releases/SDK-0.13.1.md).
+
 ## SDK 0.13.0
 
 機能別API、限定したMusicXML取り込み、Project Sync、編集処理の復旧、Portable DSPの相互運用検証を対象とします。詳しくは [SDK 0.13.0リリースノート](docs/releases/SDK-0.13.0.md).

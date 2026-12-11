@@ -9,13 +9,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Leer puntos de control MIDI guardados](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [Tiempos de los fonemas](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.0/docs/guides/en/score.md#lyric-window)
+[Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.1/docs/guides/en/score.md#lyric-window)
 
-[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.0/sdk/reference/python/README.md)
+[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.1/sdk/reference/python/README.md)
 
-El Python SDK **0.13.0** se distribuye como wheel en GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición, validación y conversión de alcance definido. Utiliza la biblioteca estándar de Python. [Descargar el SDK 0.13.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.0) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.13.0)
+El Python SDK **0.13.1** se distribuye como wheel en GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición, validación y conversión de alcance definido. Utiliza la biblioteca estándar de Python. [Descargar el SDK 0.13.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.1) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.13.1)
 
-Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_note_window`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.13.0/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.0/docs/guides/en/score.md#visit-parts)
+Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_note_window`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.13.1/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.1/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-wheel"></a>
 ## Instalar y inspeccionar la rueda local
@@ -23,7 +23,7 @@ Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_no
 Utilice un entorno virtual de proyecto con Python 3.11 o más reciente. Instalar la rueda descargada.
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-0.13.0-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-0.13.1-py3-none-any.whl
 ```
 
 Para probar un paquete construido desde develop, usa su nombre real en el comando de instalación. Consulta la versión y las capacidades del SDK instalado con el ejemplo siguiente. El enlace de descarga anterior abre la versión publicada.
@@ -57,4 +57,4 @@ En el repositorio root run `python tools/bootstrap_baseline.py`Entonces `python 
 
 El SDK está bajo la licencia MIT. Ver `LICENSE` y `UNICODE-LICENSE` para las notificaciones incluidas.
 
-[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.13.1/docs/guides/en/score.md#note-window)

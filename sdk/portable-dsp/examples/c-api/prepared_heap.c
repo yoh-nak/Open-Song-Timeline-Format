@@ -46,10 +46,22 @@ int main(void) {
     portable_dsp_c_fir* fir = NULL;
     portable_dsp_c_compressor* compressor = NULL;
     portable_dsp_c_sample_peak_limiter* limiter = NULL;
+    portable_dsp_c_sine_voice_pool* pool = NULL;
     const double taps[] = {0.5, 0.25};
     const portable_dsp_c_gain_event ramp = {0, 0.5f, 4};
     const portable_dsp_c_compressor_settings settings = {-12.0, 2.0, 0.0, 1, 1, 0.0};
     const portable_dsp_c_compressor_curve_event curve = {1, -18.0, 3.0};
+    const portable_dsp_c_sine_voice_pool_settings pool_settings = {0, 0, 2, 4, 4096};
+    const portable_dsp_c_sine_event notes[] = {
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 10, 12000, 0.5f},
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 20, 6000, 0.25f},
+    };
+    const portable_dsp_c_sine_event changes[] = {
+        {0, PORTABLE_DSP_C_SINE_NOTE_CHOKE, 10, 0, 0},
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 30, 12000, 0.5f},
+        {1, PORTABLE_DSP_C_SINE_NOTE_GAIN, 20, 0, 0.125f},
+        {2, PORTABLE_DSP_C_SINE_NOTE_FREQUENCY, 30, 6000, 0},
+    };
     float interleaved[] = {1, -1, 1, -1, 1, -1, 1, -1};
     float left[] = {0.5f, 0.5f, 0.5f, 0.5f};
     float right[] = {-0.5f, -0.5f, -0.5f, -0.5f};
@@ -71,7 +83,8 @@ int main(void) {
     if (portable_dsp_c_gain_smoother_create(4, 2, 1, 1, &gain) != PORTABLE_DSP_C_OK ||
         portable_dsp_c_fir_create(48000, 4, 2, taps, 2, &fir) != PORTABLE_DSP_C_OK ||
         portable_dsp_c_compressor_create_with_curve(48000, 4, 2, 1, &settings, &compressor) != PORTABLE_DSP_C_OK ||
-        portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 4, 2, 0, 1, 2, 4096, &limiter) != PORTABLE_DSP_C_OK) {
+        portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 4, 2, 0, 1, 2, 4096, &limiter) != PORTABLE_DSP_C_OK ||
+        portable_dsp_c_sine_voice_pool_create(48000, 4, 2, &pool_settings, &pool) != PORTABLE_DSP_C_OK) {
         fputs("Could not prepare the processor handles.\n", stderr);
         goto cleanup;
     }
@@ -90,9 +103,16 @@ int main(void) {
     begin_observation();
     if (!check_block("limiter drain", portable_dsp_c_sample_peak_limiter_drain_planar(limiter, output, 4, 2, &written)) ||
         written != 2) goto cleanup;
+    begin_observation();
+    if (!check_block("sine voice pool planar", portable_dsp_c_sine_voice_pool_render_planar(
+            pool, output, 4, 2, notes, 2))) goto cleanup;
+    begin_observation();
+    if (!check_block("sine voice pool interleaved", portable_dsp_c_sine_voice_pool_render(
+            pool, interleaved, 4, 8, changes, 4))) goto cleanup;
     passed = 1;
 
 cleanup:
+    portable_dsp_c_sine_voice_pool_destroy(pool);
     portable_dsp_c_sample_peak_limiter_destroy(limiter);
     portable_dsp_c_compressor_destroy(compressor);
     portable_dsp_c_fir_destroy(fir);

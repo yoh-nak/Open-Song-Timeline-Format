@@ -152,6 +152,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 `--verify-evidence FILE` を使うと、ホストを起動せずに証跡を再検証できます。操作の要求・応答、PCM、保存したOSTFPの識別情報を試験の期待値と照合します。証跡と一緒に受け取った入力ファイルは、記録時と同じラベルを `--identify LABEL FILE` に渡して照合できます。
 
+証拠の採取に `--source-commit`を使った場合は、そのコミットとバイト単位で同じチェッカーで照合してください。WindowsでスクリプトがCRLFに変換されている場合は、公開ソースZIPに収録されたチェッカーを使えます。
+
 外部ホストが独自のインスタンスIDを使う場合は、`--host-adapter` より前に `--instance-ids LEAD_ID BACKING_ID` を指定します。ホストのカタログにある、互いに異なり再起動しても変わらないIDを使います。試験信号を識別するPCMのキーは `lead` と `backing` のままにします。試験記録はIDの対応を保持し、オフライン検証で使用します。以前の記録は既定の `lead` と `backing` を使います。
 
 ホストが試験対象のゲインに `gain.linearMultiplier` を付けていない場合は、対象ごとに `--gain-id INSTANCE PARAMETER` を `--host-adapter` より前に指定します。たとえば `--gain-id lead level-a --gain-id backing level-b` は、ホストが公開した2つのIDを選びます。対象はパーセント単位で読み書きできるゲインです。記録にIDの対応を保存し、再起動後の照合と `--verify-evidence` によるオフライン検証に使います。
@@ -1534,6 +1536,8 @@ python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifac
 ```
 
 DAWの実行ファイルとトランザクションログの識別情報を同じ報告に記録するには、 `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` を記録または取り込みの際に追加します。オフライン検証では同じファイルを指定し、ハッシュを照合します。DAWで実行した記録とホスト側のトランザクションログも書き出しファイルと一緒に保管してください。
+
+実行時のアダプターは、終了前に内容のある取引ログを作成または更新します。既存のエクスポートを取り込む場合は、保存済みの空でないログとエクスポートを照合できるよう、その識別情報を記録します。ログにあるDAW内の操作を、トレースと保存済みプロジェクトに照らして確認してください。
 
 同じ証跡検証をSDKの参照ホストで試すには `project-sync-evidence-host.mjs` を使います。実VST3が編集提案を生成し、2つのSDKクライアントが許可されたビューを取得します。保存と再読込にはSQLiteのOSTFPを使います。上のビルド手順で作ったネイティブローダーと編集プロファイルの試験用VST3を指定します。
 

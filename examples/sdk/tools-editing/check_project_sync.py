@@ -338,6 +338,13 @@ def export_hashes(exports):
     return {name: sha256(content) for name, content in exports.items()}
 
 
+def host_log_fingerprint(path):
+    if path is None:
+        return {}
+    require(path.is_file() and path.stat().st_size > 0, "Expected a nonempty DAW transaction log.")
+    return file_fingerprints(hostTransactionLogSha256=path)
+
+
 def verify_evidence(report, exports, fixture, *, source_commit=None, **checks):
     require(report.get("kind") == EVIDENCE_KIND, "Unsupported Project Sync evidence kind")
     if source_commit is not None:
@@ -437,7 +444,8 @@ def main():
         loader, module = args.verify_native or (None, None)
         fingerprints = file_fingerprints(adapterSha256=args.verify_adapter_executable, adapterScriptSha256=args.adapter_script,
                                          loaderSha256=loader, toolSha256=module,
-                                         hostExecutableSha256=host_executable, hostTransactionLogSha256=host_log)
+                                         hostExecutableSha256=host_executable)
+        fingerprints.update(host_log_fingerprint(host_log))
         if native_state is not None:
             class_id, state_path = native_state
             require(report.get("vst3ClassId") == class_id, "The supplied class ID differs from recorded vst3ClassId.")
@@ -461,7 +469,8 @@ def main():
             parser.error("The evidence file must not already exist.")
         exports = read_exports(args.artifacts, **checks)
         trace = check_exports(exports, fixture, selected_note_ids=[NOTE_ID] if args.single_note else None, **checks)
-        fingerprints = file_fingerprints(hostExecutableSha256=host_executable, hostTransactionLogSha256=host_log)
+        fingerprints = file_fingerprints(hostExecutableSha256=host_executable)
+        fingerprints.update(host_log_fingerprint(host_log))
         write_evidence(args.evidence, args.host_build, exports, fixture, trace, fingerprints=fingerprints,
                        source_commit=args.source_commit, single_note=args.single_note, imported=True)
         return
@@ -481,6 +490,7 @@ def main():
     if native_state is not None:
         files["vst3StateSha256"] = native_state[1]
     fingerprints = file_fingerprints(**files)
+    previous_log = file_fingerprints(hostTransactionLogSha256=host_log if host_log and host_log.is_file() else None)
     packages = reference_packages(include_sqlite=True)
     with TemporaryDirectory(prefix="ostf-tools-project-sync-") as directory:
         command = [adapter, *([script] if script else []), *args.adapter_arg]
@@ -492,7 +502,10 @@ def main():
     trace = check_exports(exports, fixture, selected_note_ids=[NOTE_ID] if args.single_note else None, **checks)
     require(reference_packages(include_sqlite=True) == packages,
             "The configured reference SDK packages changed during Project Sync verification.")
-    fingerprints.update(file_fingerprints(hostTransactionLogSha256=host_log))
+    captured_log = host_log_fingerprint(host_log)
+    if host_log is not None:
+        require(captured_log != previous_log, "The DAW transaction log did not change during Project Sync verification.")
+    fingerprints.update(captured_log)
     if args.artifacts is not None:
         args.artifacts.mkdir()
         for name, content in exports.items():

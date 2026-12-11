@@ -26,28 +26,30 @@ The distribution check imports Core, Conversion, Rendering, Audio Analysis, Plug
 | [Validation](reference/python/archive.md#validate_ostfp) | `validateOstfp` / `validate_ostfp`, Core reference and structure checks,`describeCapabilities` / `describe_capabilities` | Diagnostic codes, locations, checked and unchecked scope | Additional formats and semantic checks for conversion mappings |
 | [Generation](reference/python/generation.md#generate_harmony) | Offline harmony, melody, bass, rhythm and phrase candidates, with external provider contracts | Candidate adoption boundary and verified provider contracts | Broader constraints, materials and analysis inputs |
 
-Check release records for published versions. The TypeScript development package has a root entry point, functional subpaths and a SQLite subpath. Python has `ostf_sdk.__all__` and grouped modules. Capability declarations report supported operations and limits. The Rust and C++ format SDKs are previews whose public functions and headers expose supported reading and inspection. The Portable DSP C ABI exposes DSP operations and has its own ABI version. SDK, OSTF specification and ABI versions are managed separately. [Public API Index](PUBLIC_API_INDEX.md) · [The range of response.](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.12.0](../docs/releases/SDK-0.12.0.md)
+SDK 0.13.0 for TypeScript has a root entry point, functional subpaths and a SQLite subpath. Python has `ostf_sdk.__all__` and grouped modules. Capability declarations report supported operations and limits. The Rust and C++ format SDKs are previews whose public functions and headers expose supported reading and inspection. The Portable DSP C ABI exposes DSP operations and has its own ABI version. SDK, OSTF specification and ABI versions are managed separately. [Public API Index](PUBLIC_API_INDEX.md) · [The range of response.](../../../../sdk/SCOPE.json) · [Rust](rust/README.md) · [C++](cpp/README.md) · [Portable DSP C ABI](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [SDK 0.13.0](../docs/releases/SDK-0.13.0.md) · [Public recording.](../../../releases/receipts/SDK-0.13.0.json)
 
 <a id="sdk-1-0-evidence"></a>
 
 <a id="安定化候補の検証記録"></a>
 ## Evidence for stabilization candidates
 
-Compare the Implementation Profile offers and claims from Windows development npm and wheel packages. A separate offer declares the inputs and scope of the MusicXML opening tempo import. The table records execution evidence and remaining stabilization checks.
+The SDK 0.13.0 release commit passed distribution checks on Windows, Ubuntu and macOS, including the Implementation Profile offers and capability declarations. Opening-tempo import from MusicXML describes its supported inputs and operations in a separate offer. The results in the table form a baseline for comparison with a 1.0 candidate. [Public recording.](../../../releases/receipts/SDK-0.13.0.json)
 
 | Group | Verified scope | Remaining checks |
 | --- | --- | --- |
-| Core | Read and preserve original bytes for 5.4 and 6.0. Read notes, lyrics, MIDI events and finite Visits. Both installed SDKs also verified Source Tick to frame conversion. | Verify the same candidate commit on three environments. Check DAW read and save results separately. |
-| Conversion | Verified complete, partial and rejected Lite conversions from standalone Core and OSTFP. For migration from 5.4 to 6.0 with media, checked the identity of the input and output. | Compare MusicXML tempo and repeat playback and saving within the reference implementation's supported scope. |
+| Core | Read and preserve original bytes for 5.4 and 6.0. Read notes, lyrics, MIDI events and finite Visits. Both installed SDKs also verified Source Tick to frame conversion. | SDK 0.13.0 passed distribution verification on three environments from the same commit. Verify the 1.0 candidate on its own commit. Test DAW reading and saving separately. |
+| Conversion | Verified Lite conversion and migration from 5.4 to 6.0 with media. MusicXML opening tempo and repeat results matched across all three distribution environments and on the minimum supported runtimes on Windows. | Compare MusicXML tempo and repeat playback and saving within the reference implementation's supported scope. |
 | Rendering | Compared output PCM and diagnostics for invalid inputs on supported serial DSP graphs. | Specify graph edition, PCM format and tolerance for each execution environment. |
 | Audio Analysis | Checked frame counts and errors for PCM16 and PCM24 comparisons. | Check supported PCM inputs and refusal conditions for each environment. |
-| Audio Processing | An independent consumer program processed WAV through the Portable DSP C ABI. | Load the installed library on each target OS and verify PCM output and ABI compatibility. |
+| Audio Processing | An independent consumer program processed WAV with the Portable DSP C ABI. A C executable verified DLL compatibility between SDK 0.12.0 and 0.13.0 on Windows x64. | Load the installed library on each target OS and verify PCM output and ABI compatibility. |
 | Plugin | Reference hosts checked VST3 and CLAP state persistence and supported AUv3 operations. | Use an independent host to confirm instance discovery, parameter changes and reopening. |
-| Tools | Reference hosts exercised editing, Save, Undo and synchronization. | Run the same operations in an independent DAW and verify display, Save, Undo and notifications to other tools. |
+| Tools | The published npm package and wheel verified 11 Project Sync stages and seven OSTFP files on Windows with the reference host and native VST3 fixture. | Run the same operations in an independent DAW and verify display, Save, Undo and notifications to other tools. |
 | Validation | The installed CLI checked Core and OSTFP versions and references and detected digest mismatches. | Link candidate schemas to the SDK checks and verify refusal codes and input locations. |
 | Generation | Offline harmony, phrase and other candidate generation ran in isolated installations. | Verify supported meters, constraints and candidate adoption. Check each external provider connection separately. |
 
 Use records emitted by each independent DAW to verify its Save, reopen and Undo operations, even when SDK packages declare matching capabilities. [Distribution verification instructions](../docs/RELEASE_POLICY.ja.md) · [Independent DAW verification instructions](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision) · [SDK Response Table](../docs/SDK_COVERAGE_PLAN.md)
+
+SDK 0.13.0 includes scoped MusicXML opening-tempo import, Python repeat import, and Lite conversion reports. The Implementation Profile advertises MusicXML opening-tempo import. Repeat import is available through public Python APIs. The scope table records the first release and which MusicXML operations have a feature ID. [The SDK range.](../../../../sdk/SCOPE.json)
 
 <a id="released-api-compatibility"></a>
 
@@ -56,9 +58,13 @@ Use records emitted by each independent DAW to verify its Save, reopen and Undo 
 
 Check the local published npm archive and wheel against the release receipt’s SHA-256 hashes, then compare them with the isolated candidate installations. For SDK 0.12.0, this covers the npm root and SQLite entry points, JavaScript runtime names, TypeScript declarations and Python public names. The JSON report records added entry points and names. Operation-specific tests cover signatures, behavior and supported environments. [SDK 0.12.0 distribution receipt](../../../releases/receipts/SDK-0.12.0.json)
 
-The checker also compares the parameters of public Python functions and classes. It checks positional order, keyword names, parameter kinds, and whether arguments may be omitted. The JSON result lists how many signatures were checked and the public names whose parameters were unavailable. Operation-specific tests cover annotations, default values, and result compatibility.
+The Python check compares positional order, keyword names, parameter kinds and optionality. It compares the values and types of numeric, string, Boolean, bytes and None defaults, including tuples containing those values. The JSON report records the counts and parameters that could not be compared automatically. Operation-specific tests cover type annotations and behavior.
 
 The same TypeScript consumer is checked in strict mode against the root npm entry point of the release and the candidate. It opens a standalone Core score and an OSTFP project, and packages the standalone score as OSTFP. The runtime check verifies that all three paths return the same note and that the packaged score retains the original bytes.
+
+In addition to TypeScript public exports and consumer examples, the check compares declaration files shipped in the npm package with the published version. It normalizes line endings and records paths to changed, removed and added files in the compatibility report. Differences are inputs to compatibility review.
+
+For SDK releases with the grouped entry points introduced in 0.13.0, the same TypeScript consumer imports Core, Conversion, Tools and Validation in both installations. It receives a Score with the MusicXML opening tempo through Project Sync, packages it as OSTFP and validates the contents.
 
 For an OSTFP containing a Core 5.4 score, the check inspects the edit scope, changes one note's velocity and reopens the edited archive. It verifies that the original archive is retained and that only the selected value changes. It also checks that requests using the original archive identity or expecting the original velocity are rejected.
 
@@ -69,8 +75,14 @@ The release and candidate comparison includes saving with npm and reading with t
 To simulate a lost save reply, the writer process exits immediately after the SQLite commit. Another process looks up the receipt using the operation ID, revision, and byte identity retained before the save. A replay returns the original saved revision.
 
 ```text
-node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE
+node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS INSTALLED_NPM_PACKAGE INSTALLED_PYTHON_SITE [RELEASED_INSTALLED_NPM_PACKAGE [CANDIDATE_DISTRIBUTION_DIRECTORY]]
 ```
+
+Install the SDK 0.13.0 npm package with its dependencies and pass the path to the installed release package as the last argument. The check compares those installed SDK files with the published archive. It compares public names and call signatures for the released wheel's Python modules and checks JavaScript and TypeScript's grouped entry points.
+
+The Ubuntu distribution job checks the published SDK 0.13.0 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
+
+With the candidate distribution directory supplied, the checker compares the installed files with the npm archive and wheel and records the candidate commit and both SHA-256 hashes. The distribution summary rejects compatibility reports that refer to different candidate evidence.
 
 The TypeScript reader returns `OpenedOstfp` which can be passed as `OstfpInspection` . Use the reader’s inferred type to inspect audio frames or sidechains. The Python constructor also accepts its existing positional arguments.
 

@@ -20,6 +20,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+With MSVC, use a different installation prefix for each build configuration and configure the consuming project with the prefix for its own configuration. Debug and Release use the same installed library filenames by default, so installing both to one prefix replaces its binaries with the last configuration installed.
+
 Run `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` to check C++ allocation and deallocation during prepared processing. The test first observes Delay replacing its history, then checks gain ramps, Delay, biquad and FIR filtering, sidechain compression, lookahead limiting and its tail, and sine voice pooling. It measures the current thread in the statically linked test, using interleaved and planar blocks. Host callback timings and shared-library or plug-in boundaries require separate measurements.
 
 The independent example finds the installed package and checks two interleaved stereo frames. The expected samples are `0.25`, `-0.25`, `0.5`, `-0.5`.
@@ -57,7 +59,7 @@ The C ABI installation also includes a `portable-dsp-c` pkg-config module. Point
 
 Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
 
-Pass a C executable linked against an earlier ABI 1 library, that library and the replacement to `check_abi_replacement.py`. Build the historical client with a lookup path next to the executable (`$ORIGIN` on Linux or `@loader_path` on macOS). The check requires the isolated executable to fail without the shared library, then compares output from the same binary with each library and records their SHA-256 hashes. The distribution workflow uses the C example from the snapshot before GainSmoother.
+Pass a C executable linked against an earlier ABI 1 library, that library and the replacement to `check_abi_replacement.py`. Build the historical client with a lookup path next to the executable (`$ORIGIN` on Linux or `@loader_path` on macOS). The check requires the isolated executable to fail without the shared library, then compares output from the same binary with each library and records their SHA-256 hashes. The distribution workflow replays SDK 0.13.0 and earlier development snapshots. For the released baseline, `--allow-identical-library` preserves these checks when both libraries have identical bytes and records `sameLibraryBytes: true`.
 
 On Windows, pass `--stage-replacement-as-imported` when comparing MSVC and MinGW DLLs with different file names. The check copies the replacement under the original imported name only in its temporary test directory and records both names.
 
@@ -79,6 +81,8 @@ The library is a preview. Build and test the header and library together for you
 A host can process separate C handles on separate threads with independent writable buffers. Finish work on a handle before resetting it, changing settings, or destroying it. The installed delay test runs three streams on separate threads, alternates interleaved and planar blocks, and checks each stream's delayed samples.
 
 To check prepared calls across the installed Windows DLL, build and install the DLL in Debug with MSVC's dynamic debug CRT. Build the C example in Debug as well. Add `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` when configuring the example, then run `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. The probe first observes the DLL allocating and releasing delay storage. It checks CRT allocation and release during a delay block, a gain ramp, planar FIR, an automated sidechain compressor, and lookahead limiter processing and drain. This measures heap calls on the test thread. Audio callback duration and the release runtime require separate measurement.
+
+The probe also renders a prepared sine voice pool in planar and interleaved buffers. The interleaved block checks voice slot reuse after a choke and gain and frequency updates on active voices.
 
 To measure block processing with the installed Release library, configure the C example with `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` and run `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. It measures a planar stereo FIR, automated sidechain compressor and lookahead limiter at 48 kHz, with a separate mono detector. For each of 64, 256 and 1024 frames, it warms up for 128 blocks, measures 20,000 blocks, and reports the median, p95, p99, maximum and count exceeding the block period. The measurement includes caller-thread scheduling. It excludes construction, buffer filling and device I/O. The block period is reported for comparison.
 

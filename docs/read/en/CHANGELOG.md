@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 0.13.1
+
+SDK 0.13.1 strengthens distribution and compatibility verification for the existing public interfaces. See the [release notes](docs/releases/SDK-0.13.1.md).
+
 ## SDK 0.13.0
 
 The release scope covers functional API groups, scoped MusicXML import, Project Sync and editor transaction recovery, and Portable DSP interoperability checks. See the [SDK 0.13.0 release notes](docs/releases/SDK-0.13.0.md).

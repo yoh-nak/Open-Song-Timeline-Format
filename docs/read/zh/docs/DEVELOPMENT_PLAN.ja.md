@@ -10,7 +10,7 @@
 <a id="ostf-toolsの実装を優先"></a>
 ## OSTF Tools 优先执行
 
-验证 SDK 0.13.0 当前范围的向后兼容性和发行。为确定 OSTF Tools 规范，继续收集 SDK 读取和修订管理、VST3 连接及独立 DAW 的互操作证据。 [SDK 0.13.0 发布说明](releases/SDK-0.13.0.md)
+SDK 0.13.0 已正式发布，验证了与 0.12.0 的向后兼容性和三个环境的分发。SDK 1.0 将确定稳定性保证覆盖的操作和环境，并在候选版自身的提交上验证公开 API 和分发包。OSTF Tools 在独立 DAW 中的互操作性依据该 DAW 自身的操作记录验证。 [SDK 0.13.0 发布核验记录](../../../releases/receipts/SDK-0.13.0.json) · [按 API 分组的验证记录](../sdk/API_ARCHITECTURE.ja.md#sdk-1-0-evidence)
 
 OSTF Tools 的插件格式适配器面向 VST3、CLAP 和 Audio Units（AU）。Audio Units 参考测试在 macOS 上使用 AUv3。
 

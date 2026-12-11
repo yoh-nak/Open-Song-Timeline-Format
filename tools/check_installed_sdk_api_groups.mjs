@@ -23,13 +23,16 @@ const ts = (await import(pathToFileURL(resolve(dirname(compiler), "../lib/typesc
 assert.equal(ts.version, metadata.devDependencies.typescript,
   "Expected the pinned TypeScript CLI entry (typescript/bin/tsc)");
 
-const { musicXmlConversion } = JSON.parse(await readFile(join(root, "sdk", "SCOPE.json"), "utf8"));
+const { musicXmlConversion, coreToLiteConversionResult, ostfpToLiteConversionResult } =
+  JSON.parse(await readFile(join(root, "sdk", "SCOPE.json"), "utf8"));
 const musicXmlOperations = Object.values(musicXmlConversion.operations);
 const apiGroups = [
   ["core", "openProject", "open_project"],
   [musicXmlConversion.group,
-    ["convertCoreToLiteResult", "projectOstfpToScore", ...musicXmlOperations.flatMap(operation => operation.typescript)],
-    ["convert_core_to_lite_result", "project_ostfp_to_score", ...musicXmlOperations.flatMap(operation => operation.python)]],
+    [coreToLiteConversionResult.typescript, ostfpToLiteConversionResult.typescript, "projectOstfpToScore",
+      ...musicXmlOperations.flatMap(operation => operation.typescript)],
+    [coreToLiteConversionResult.python, ostfpToLiteConversionResult.python, "project_ostfp_to_score",
+      ...musicXmlOperations.flatMap(operation => operation.python)]],
   ["rendering", "renderPortableDspSerial", "render_portable_dsp_serial"],
   ["audio-analysis", "recomputeImplementationObservationPcm", "recompute_implementation_observation_pcm"],
   ["plugin", "parseDraftToolParameterCatalog", "parse_draft_tool_parameter_catalog"],

@@ -7,6 +7,10 @@
 
 
 
+## SDK 0.13.1
+
+SDK 0.13.1 加强了现有公开接口的分发和兼容性验证。请参阅 [发行说明](docs/releases/SDK-0.13.1.md).
+
 ## SDK 0.13.0
 
 此版涵盖功能分组 API、限定范围的 MusicXML 导入、Project Sync、编辑事务恢复和 Portable DSP 互操作检查。请参阅 [SDK 0.13.0 发布说明](docs/releases/SDK-0.13.0.md).

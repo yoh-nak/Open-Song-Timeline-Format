@@ -12,6 +12,8 @@ Los textos de `LICENSE` y `LICENSE-CODE` proceden de OSTF 5.4.0. Este proyecto i
 |---|---|
 | Borradores originales de OSTF, declaraciones de esquemas y registros, manuales y ejemplos de la especificación | CC0 1.0 según `LICENSE` |
 | Base original de los SDK TypeScript y Python, ejemplos, pruebas, configuración y herramientas de autoría y empaquetado en Python | MIT según `LICENSE-CODE` |
+| Datos derivados de Unicode 15.0.0 en ambos SDK | Ambos paquetes incluyen Unicode License V3. [Aviso de los datos Unicode](../../../sdk/python/UNICODE-LICENSE) |
+| Analizador XML utilizado por el SDK de TypeScript y JavaScript | El SDK de npm depende de saxes, que usa xmlchars. El archivo npm incluye ambos avisos. [Avisos de terceros](../../../sdk/typescript/THIRD-PARTY-NOTICES) |
 | Biblioteca C++ autónoma de Portable DSP, ejemplos de código y pruebas | MIT. Se incluye una copia de `LICENSE-CODE` como `sdk/portable-dsp/LICENSE` |
 | Dependencia opcional del ejemplo CLAP | Las cabeceras oficiales de CLAP 1.2.7 se obtienen por separado y conservan la [licencia MIT original](https://github.com/free-audio/clap/blob/1.2.7/LICENSE). El árbol de fuentes no incluye las cabeceras. |
 | Orientaciones, instrucciones y prompts de desarrollo del proyecto | CC0 1.0 |

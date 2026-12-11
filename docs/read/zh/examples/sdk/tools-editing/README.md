@@ -152,6 +152,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 使用 `--verify-evidence FILE` 可以重新核对报告，无需启动宿主。检查器会将记录中的请求、响应、PCM 和已保存 OSTFP 的标识与测试预期对比。若同时收到输入文件，可使用 `--identify LABEL FILE` 并指定原标签核对该文件。
 
+使用 `--source-commit`记录的证据，应使用与该提交逐字节一致的检查器复核。如果 Windows 已将脚本转换为 CRLF，可以使用发布源码 ZIP 中的检查器。
+
 外部主机若使用自己的实例 ID，请在 `--host-adapter` 之前传入 `--instance-ids LEAD_ID BACKING_ID`。两者应取自主机目录、互不相同且重启后保持稳定。PCM 观测键 `lead` 和 `backing` 用于标记测试信号。记录会保存 ID 映射以供离线验证。早期报告使用默认 ID `lead` 和 `backing`。
 
 如果主机未给测试增益标记 `gain.linearMultiplier`，请在 `--host-adapter` 前为相应实例传入 `--gain-id INSTANCE PARAMETER`。例如，`--gain-id lead level-a --gain-id backing level-b` 选择两个已公开的参数 ID。每个 ID 必须指向可读写的百分比增益。记录会保存该映射，以便重启后及离线运行 `--verify-evidence` 时使用同一组 ID。
@@ -1534,6 +1536,8 @@ python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifac
 ```
 
 要在同一份报告中记录 DAW 可执行文件和事务日志的标识，请添加 `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` 进行记录或导入时使用此选项。离线验证时，用同一选项提供相同的文件来核对其哈希值。请将 DAW 的实际运行记录和宿主端事务日志与导出文件一并保留。
+
+实时适配器退出前必须创建或更新非空事务日志。导入接受已保留的非空日志，并与导出文件一起记录日志标识。请将日志中的 DAW 操作与跟踪记录及已保存项目核对。
 
 要用 SDK 参考主机测试同一条证据核验流程，请使用 `project-sync-evidence-host.mjs`。原生 VST3 生成编辑提案，两个 SDK 客户端读取授权视图，SQLite 提供保存与重新打开的 OSTFP。请指定按前文构建的原生加载器及编辑配置测试 VST3。
 

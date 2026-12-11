@@ -148,6 +148,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 Use `--verify-evidence FILE` to recheck a report without running the host. The checker compares the recorded commands, replies, PCM, and saved OSTFP identities with the fixture's expected behavior. To verify an input file you received with the report, use `--identify LABEL FILE` with the original label.
 
+For evidence recorded with `--source-commit`, use the exact checker bytes from that commit. The published source ZIP supplies those bytes even if a Windows checkout has converted the script to CRLF.
+
 If an external host uses its own opaque instance IDs, pass `--instance-ids LEAD_ID BACKING_ID` before `--host-adapter`. Use the IDs from the host's catalog. The two IDs must be distinct and remain stable across the fixture's restarts. Keep the PCM observation keys `lead` and `backing` because those labels identify the test signals. The evidence records the ID mapping and uses it during offline verification. Earlier reports use the default IDs `lead` and `backing`.
 
 If the host does not label the fixture gain with `gain.linearMultiplier`, pass `--gain-id INSTANCE PARAMETER` before `--host-adapter` for each affected instance. For example, `--gain-id lead level-a --gain-id backing level-b` selects two published IDs. Each must identify a readable and writable percentage gain. The evidence stores the mapping so `--verify-evidence` uses the same IDs after restart and without running the host.
@@ -1471,6 +1473,8 @@ python examples/sdk/tools-editing/check_project_sync.py --from-exports --artifac
 ```
 
 To retain the identity of the DAW executable and its transaction log in the same report, add `--host-evidence HOST_EXECUTABLE TRANSACTION_LOG` when recording or importing. Supply the same files with that option during offline verification to check their hashes. Keep the actual DAW run and its host-side transaction record with the exports.
+
+The live adapter must create or update a nonempty transaction log before it exits. Import accepts a retained nonempty log and records its identity with the exports. Review the logged DAW operations against the trace and saved project.
 
 To test the same evidence path with the SDK reference host, use `project-sync-evidence-host.mjs`. The native VST3 generates the edit proposal. Two SDK clients read the host's authorized views, and SQLite supplies the saved and reopened OSTFP. Use the native loader and Editing Profile fixture from the build instructions above.
 

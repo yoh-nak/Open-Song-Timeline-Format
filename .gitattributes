@@ -8,6 +8,11 @@
 *.py text eol=lf
 *.ts text eol=lf
 sdk/typescript/bin/*.mjs text eol=lf
+sdk/typescript/LICENSE text eol=lf
+sdk/typescript/UNICODE-LICENSE text eol=lf
+sdk/typescript/THIRD-PARTY-NOTICES text eol=lf
+sdk/python/LICENSE text eol=lf
+sdk/python/UNICODE-LICENSE text eol=lf
 *.toml text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
@@ -18,6 +23,8 @@ examples/5.4/* -text
 
 # Editing Profile replay compares the Tool fixtures' bytes across checkouts.
 examples/sdk/tools-editing/tool*.mjs text eol=lf
+examples/sdk/tools-editing/project-sync-evidence-host.mjs text eol=lf
+examples/sdk/tools-editing/parameter-pipe-host.mjs text eol=lf
 
 # SHA256SUMS.txt describes the delivered source ZIP's bytes.
 # Recompute it when producing a new archive after edits or line-ending changes.

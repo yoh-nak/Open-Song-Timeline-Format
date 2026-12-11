@@ -4,7 +4,7 @@
 
 ## OSTF Toolsの実装を優先
 
-SDK 0.13.0は現在の実装範囲で後方互換性と配布を検証する。OSTF Toolsの仕様確定に向けて、共通SDKの読み取りと改訂管理、VST3接続、独立DAWとの相互運用の記録を引き続き揃える。 [SDK 0.13.0リリースノート](releases/SDK-0.13.0.md)
+SDK 0.13.0を正式公開し、0.12.0からの後方互換性と3環境の配布検証を確認した。SDK 1.0に向けて、安定性を保証する操作と対応環境を確定し、候補自身のコミットで公開API・配布物を検証する。OSTF Toolsの独立DAWでの相互運用は、DAW自身の操作記録で確認する。 [SDK 0.13.0の公開照合記録](releases/receipts/SDK-0.13.0.json) · [機能別の検証記録](../sdk/API_ARCHITECTURE.ja.md#sdk-1-0-evidence)
 
 OSTF Toolsのプラグイン形式アダプターはVST3、CLAP、Audio Units（AU）を対象とする。AUの参照試験はmacOSのAUv3で実施している。
 

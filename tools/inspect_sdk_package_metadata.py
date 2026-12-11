@@ -69,7 +69,7 @@ def archive_identity(path):
         return {"byteLength": path.stat().st_size, "sha256": file_digest(stream, "sha256").hexdigest()}
 
 
-def verify_installed(npm_path, wheel_path, npm_root, python_root):
+def verify_installed_npm(npm_path, npm_root):
     with tarfile.open(npm_path, "r:gz") as archive:
         npm_files = []
         for member in archive:
@@ -79,6 +79,10 @@ def verify_installed(npm_path, wheel_path, npm_root, python_root):
                 raise ValueError("Expected only regular npm package files")
             npm_files.append((member.name.removeprefix("package/"), member))
         verify_files(npm_root, npm_files, archive.extractfile)
+
+
+def verify_installed(npm_path, wheel_path, npm_root, python_root):
+    verify_installed_npm(npm_path, npm_root)
     with ZipFile(wheel_path) as archive:
         wheel_files = [(entry.filename.removeprefix("ostf_sdk/"), entry) for entry in archive.infolist()
                        if not entry.is_dir() and entry.filename.startswith("ostf_sdk/")]
@@ -86,9 +90,47 @@ def verify_installed(npm_path, wheel_path, npm_root, python_root):
     return {"npmArchive": archive_identity(npm_path), "pythonWheel": archive_identity(wheel_path)}
 
 
+def verify_distribution_notices(npm_path, wheel_path):
+    sdk = Path(__file__).resolve().parents[1] / "sdk"
+    common = ("LICENSE", "UNICODE-LICENSE")
+
+    def check_notice(filename, stream, source):
+        with stream, source.open("rb") as expected:
+            digest = file_digest(stream, "sha256").hexdigest()
+            if digest != file_digest(expected, "sha256").hexdigest():
+                raise ValueError(f"Distribution notice differs from its source: {filename}")
+        return digest
+
+    npm_notices = {}
+    with tarfile.open(npm_path, "r:gz") as archive:
+        for name in (*common, "THIRD-PARTY-NOTICES"):
+            entries = [entry for entry in archive.getmembers() if entry.name == f"package/{name}"]
+            if len(entries) != 1 or not entries[0].isfile():
+                raise ValueError(f"Expected one regular npm notice: {name}")
+            entry = entries[0]
+            npm_notices[name] = check_notice(entry.name, archive.extractfile(entry), sdk / "typescript" / name)
+
+    wheel_notices = {}
+    with ZipFile(wheel_path) as archive:
+        for name in common:
+            entries = [entry for entry in archive.infolist()
+                       if len(parts := PurePosixPath(entry.filename).parts) == 3
+                       and parts[0].endswith(".dist-info") and parts[1:] == ("licenses", name)]
+            if len(entries) != 1 or entries[0].is_dir():
+                raise ValueError(f"Expected one wheel notice: {name}")
+            entry = entries[0]
+            wheel_notices[name] = check_notice(entry.filename, archive.open(entry), sdk / "python" / name)
+
+    return {"typescript": npm_notices, "python": wheel_notices}
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--verify-installed"]:
         print(json.dumps(verify_installed(*(Path(path) for path in sys.argv[2:]))))
+    elif sys.argv[1:2] == ["--verify-installed-npm"]:
+        verify_installed_npm(*(Path(path) for path in sys.argv[2:]))
+    elif sys.argv[1:2] == ["--verify-distribution-notices"]:
+        print(json.dumps(verify_distribution_notices(*(Path(path) for path in sys.argv[2:]))))
     else:
         npm_path, wheel_path = sys.argv[1:]
         print(json.dumps({"typescript": npm_metadata(npm_path), "python": wheel_metadata(wheel_path)}))

@@ -22,6 +22,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+Con MSVC, use un prefijo de instalación distinto para cada configuración y configure el proyecto consumidor con el prefijo de su propia configuración. Debug y Release usan por defecto los mismos nombres de archivo para las bibliotecas. Al instalar ambas configuraciones en el mismo prefijo, quedan los binarios de la última instalación.
+
 Ejecuta `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` para detectar asignaciones y liberaciones de C++ durante el procesamiento preparado. La prueba observa primero la sustitución del historial del retardo y después verifica rampas de ganancia, retardo, filtrado biquad y FIR, compresión con señal de control, limitación anticipada con cola y un conjunto de voces sinusoidales. Mide el hilo actual en una prueba enlazada estáticamente con bloques intercalados y planares. Los tiempos del host y los límites de bibliotecas compartidas o complementos requieren mediciones distintas.
 
 El ejemplo independiente encuentra el paquete instalado y comprueba dos tramas estéreo entrelazadas. Los valores esperados son `0.25`, `-0.25`, `0.5`, `-0.5`.
@@ -60,7 +62,7 @@ La instalación de la ABI de C incluye un módulo pkg-config llamado `portable-d
 
 Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.
 
-Pase a `check_abi_replacement.py` un ejecutable C enlazado con una biblioteca ABI 1 anterior, esa biblioteca y su sustituta. Configure la búsqueda junto al ejecutable con `$ORIGIN` en Linux o `@loader_path` en macOS. La prueba exige que el ejecutable aislado falle sin la biblioteca compartida, compara la salida del mismo binario con ambas bibliotecas y registra sus hashes SHA-256. La CI de distribución utiliza el ejemplo C anterior a GainSmoother.
+Pase a `check_abi_replacement.py` un ejecutable C enlazado con una biblioteca ABI 1 anterior, esa biblioteca y su sustituta. Configure la búsqueda junto al ejecutable con `$ORIGIN` en Linux o `@loader_path` en macOS. La prueba exige que el ejecutable aislado falle sin la biblioteca compartida, compara la salida del mismo binario con ambas bibliotecas y registra sus hashes SHA-256. La CI de distribución compara el SDK 0.13.0 e instantáneas anteriores de desarrollo. Con la versión publicada, `--allow-identical-library` conserva las comprobaciones cuando las bibliotecas tienen los mismos bytes y registra `sameLibraryBytes: true`.
 
 En Windows, usa `--stage-replacement-as-imported` para comparar DLL de MSVC y MinGW con nombres distintos. La prueba copia la DLL sustituta con el nombre importado original solo en su directorio temporal y registra ambos nombres.
 
@@ -82,6 +84,8 @@ La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la bibl
 Un host puede procesar manejadores C distintos en hilos separados con búferes de escritura independientes. Termina el trabajo en cada manejador antes de reiniciarlo, cambiar su configuración o destruirlo. La prueba de retardo de la biblioteca instalada alterna bloques intercalados y planares en tres hilos y comprueba las muestras retardadas de cada flujo.
 
 Para comprobar las llamadas preparadas a través de la DLL de Windows instalada, compila la DLL y el ejemplo C en Debug con el CRT dinámico de depuración de MSVC. Instala la DLL, añade `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` al configurar el ejemplo y ejecuta `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. La prueba comprueba que observa la asignación y liberación del almacenamiento del retardo. Luego mide las llamadas al montón del CRT durante el retardo, la rampa de ganancia, el FIR planar, la compresión con cadena lateral automatizada y el procesamiento y vaciado del limitador con anticipación. La medición se realiza en el hilo de prueba. La duración de las llamadas de audio y el entorno de ejecución Release requieren mediciones separadas.
+
+La prueba también renderiza un banco de voces sinusoidales preparado en búferes planares y entrelazados. En el bloque entrelazado comprueba la reutilización de una voz tras su silenciamiento inmediato y los cambios de ganancia y frecuencia en voces activas.
 
 Para medir el procesamiento con la biblioteca Release instalada, configura el ejemplo C con `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` y ejecuta `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. Mide una cadena estéreo planar a 48 kHz con FIR, compresor automatizado con detector mono separado y limitador con anticipación. Para bloques de 64, 256 y 1024 tramas, realiza 128 bloques de calentamiento y mide 20 000. Informa de la mediana, p95, p99, el máximo y el número de bloques que superaron el período de bloque. La medición incluye la planificación del hilo que llama. La preparación, el llenado de búferes y la E/S del dispositivo quedan fuera de la medición.
 

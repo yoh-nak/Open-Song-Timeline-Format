@@ -5,7 +5,168 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2901–2945
+[全部记录](PROGRESS.md) · 2901–2976
+
+<a id="sdk-0131の公開範囲"></a>
+## SDK 0.13.1 发布范围
+
+SDK 0.13.1 是加强分发和兼容性验证的维护候选版本，继续使用 OSTF 6.0.0。打标签前必须通过对应提交的 Windows、Ubuntu 和 macOS 分发测试，并核对同一提交的产物。独立 DAW 互操作和 SDK 1.0 稳定 API 范围仍待完成。
+
+<a id="累積変更を分離したソースツリーで検証"></a>
+## 在独立源码目录中验证累计改动
+
+将 54 个有本地改动的文件覆盖到解包后的临时源码目录，验证了四种语言的文档。未跟踪的草案保留在原来的位置。636 个页面、89,683 个本地链接、195 张图、公开 API 索引及分发工作流静态检查均通过。
+
+<a id="ostf-tools検証スクリプトの改行を環境間で統一"></a>
+## 统一 OSTF Tools 验证脚本的换行符
+
+将 Windows 中的检查器恢复为发布提交所用的 LF，并为两个参考宿主脚本固定 LF。启用 Windows 自动换行转换后提取的三个文件仍与提交逐字节一致。macOS 的 AUv3 和 AUv3/CLAP 混合验证也通过了工作树内检查器的复核。
+
+<a id="公開時のmacos-auv3clap保存記録をwindowsで再照合"></a>
+## 在 Windows 上复核已发布的 macOS AUv3 和 CLAP 保存记录
+
+下载了 SDK 0.13.0 发布提交的两份 macOS CI 工件，并与 GitHub 的 SHA-256 核对。使用公开源码 ZIP 中的检查器，验证了 AUv3 双实例和 AUv3 与 CLAP 混合会话各 8 份 OSTFP 导出，以及一份 AUv3 直接保存报告。在 Windows 上离线复核了 macOS 实测的 PCM、Undo 和设备状态保留。
+
+<a id="公開sdkでvst3とclapの混在保存を照合"></a>
+## 使用已发布的 SDK 核对 VST3 和 CLAP 混合保存
+
+Windows 参考宿主使用已发布的 SDK 0.13.0 的 npm 包和 wheel，将 VST3 与 CLAP 设备保存在同一个 OSTFP 中。通过 8 个 OSTFP 导出确认，只有被编辑设备的状态发生变化，重启后两路 PCM 均一致，过期编辑被拒绝，Undo 正常工作。导出文件及两种插件的标识均经过离线复核。
+
+<a id="nodejs-22131とpython-3119で実vst3の同期を照合"></a>
+## 在 Node.js 22.13.1 和 Python 3.11.9 上验证原生 VST3 同步
+
+Windows 参考宿主在 Node.js 22.13.1 和 Python 3.11.9 上使用已发布的 SDK 0.13.0，通过了基于 SQLite 的 Project Sync 共 11 个阶段。7 个 OSTFP 文件、3 个 VST3 消息文件和同步跟踪均与 Node.js 24.19.0 和 Python 3.12.14 的记录逐字节一致。
+
+<a id="更新したproject-sync検査を実vst3で再実行"></a>
+## 使用原生 VST3 重新验证更新后的 Project Sync 检查器
+
+在隔离安装的已发布 SDK 0.13.0 中，Windows 参考宿主使用同一个原生 VST3 测试插件重跑了 Project Sync 的 11 个阶段。保存、重新打开、Undo、Redo 和拒绝情况下导出的 7 个 OSTFP 文件，以及 VST3 描述符、请求和提案，均与上次逐字节一致。更新后的检查器也通过了离线复核。
+
+<a id="project-syncの実ホスト検査で取引ログの更新を確認"></a>
+## 在 Project Sync 实时验证中检查事务日志是否更新
+
+为实时 Project Sync 提供 DAW 可执行文件和事务日志时，验证器拒绝空日志或运行前后未变化的日志。导入和离线验证会核对保留的非空日志及其标识。Windows 上的 14 项模拟回归测试均通过，独立 DAW 实测仍待完成。
+
+<a id="検証済み配布物で草案候補スキーマの工程を実行"></a>
+## 在已验证的软件包上执行草案和候选模式检查
+
+根据 Windows 分发报告核对 npm 和 wheel 的哈希，并在同一安装中运行额外的草案和候选模式检查。公开布局的 18 个模式均编译通过，重新生成的目录与前一次 Windows 检查结果一致。独立 Core 和 OSTFP 均通过标题与副标题编辑、重新打开及拒绝范围外改动的检查。
+
+<a id="windowsの配布検査を再実行しレポートを照合"></a>
+## 完成 Windows 分发复测并核对报告
+
+使用与 CI 相同的 600 秒子进程上限，完成 npm 和 wheel 构建及分发检查，包括此前超时的 CLI 阶段。核对了报告、归档、功能声明、许可证和 MusicXML、Lite、SQLite 的测试记录。此次未启用额外的草案与候选模式检查，工作树也有未提交的修改，因此该报告仅作为本地验证记录。
+
+<a id="python-wheelの生成時刻をソースコミットに揃える"></a>
+## Python wheel 构建使用源码提交时间
+
+在 Windows 上重新构建的 wheel 中，82 个文件的内容全部一致，差异仅在 ZIP 时间戳。使用源码提交时间进行的两次构建逐字节一致，分发 CI 现已采用这一设置。
+
+<a id="conversion-apiの配布検査をsdk対応表と連動"></a>
+## 将已安装的 Conversion API 与 SDK 支持范围核对
+
+检查会从 SDK 支持范围读取 Core 和 OSTFP 转 Lite 的报告 API 名称，并核对两种语言的功能入口。MusicXML 起始速度的功能 ID 也来自同一支持范围，用于核对已安装 SDK 的功能声明。已发布的 0.13.0 中，七个 Lite 转换用例的结果、候选和诊断在两种语言中均符合约定。
+
+<a id="展開したソースzipから資料と曲サンプルを検証"></a>
+## 从解包的源码 ZIP 验证文档和乐曲示例
+
+从解包的源码 ZIP 恢复 5.4 参考资料，并核对四种语言的 636 个页面及 89,615 个本地链接。固定的 13 个 5.4 乐曲示例以及成对的 6.0 Core 和 OSTFP 文件均通过验证。验证器现在将自动生成的索引链接与所有文件核对，并拒绝缺失链接和错误目标。
+
+<a id="規格とsdkのソースzipを全ファイル照合"></a>
+## 核对规范与 SDK 源码 ZIP 中的全部文件
+
+分发 CI 现在会核对源码 ZIP 的 SHA-256 和接收记录、全部成员的校验和、规范与 SDK 版本，以及源码提交。在 Windows 上，从 develop 的同一提交生成的两个 ZIP 逐字节一致，每个 ZIP 的 2,913 个文件均通过核对。测试 ZIP 中缺少校验和、成员内容被修改、版本或提交不一致的情况均被拒绝。
+
+<a id="配布互換性とc-abiの比較基準を統一"></a>
+## 统一软件包与 C ABI 的发布基准
+
+npm 和 wheel 兼容性检查、Portable DSP C ABI 复测和分发结果汇总均使用同一份 SDK 0.13.0 发布记录。标签与记录对应同一提交。比较 Git 与公开 ZIP 中 Portable DSP 的 179 个文件后，95 个逐字节一致，84 个仅换行符不同。工作流静态检查通过。
+
+<a id="portable-dspのabi再試験結果をci成果物に追加"></a>
+## 将 Portable DSP ABI 复测结果保留为 CI 工件
+
+使用 SDK 0.13.0 的 C 可执行文件进行共享库替换测试时，将可执行文件及新旧库的 SHA-256 和实测输出保存为 JSON。Linux、Windows 和 macOS 作业均可保留报告。Windows 使用字节完全相同的 DLL 成功保存了报告，工作流静态检查也已通过。更新后的 GitHub Actions 作业尚未运行。
+
+<a id="portable-dspのdebugrelease導入を検証"></a>
+## 验证 Portable DSP 的 Debug 和 Release 安装
+
+从已发布的 SDK 0.13.0 源码 ZIP 中提取 Portable DSP，并在 Windows 上使用 MSVC 构建。安装文件的哈希确认，使用同一前缀时，两种 CMake 配置均指向最后安装的库。使用独立前缀后，每种配置的 23 项 C++ 示例测试和 1 项 C ABI 示例测试均通过。已更新四种语言的安装说明。
+
+<a id="npm配布物のtypescript型宣言66件を照合"></a>
+## 对照 npm 包中的 66 个 TypeScript 声明文件
+
+统一换行符后，已发布 SDK 0.13.0 与 Windows 本地包中的 66 个声明文件全部一致。在将乐句生成参数从数值改为字符串的测试副本中，公开名称和现有使用示例检查均通过，兼容性报告记录了修改的文件。
+
+<a id="配布ciの集約で互換性試験の結果を確認"></a>
+## 在汇总分发 CI 时检查兼容性测试结果
+
+分发 CI 读取兼容性报告时，会检查公开 API 的保留情况、TypeScript 使用示例的结果，以及 SQLite 的双向交接与中断恢复。即使候选提交和包的哈希一致，也会拒绝缺少必要测试结果的报告。
+
+<a id="jsonの全項目図を4言語で再生成して照合"></a>
+## 重新生成并核对四种语言的 JSON 参数图
+
+根据现行 6.0、固定的 5.4 参考和草案重新生成参数图。统一换行符后，584 个文件全部与仓库中的版本一致，其中每种语言有 70 张图。索引列出了 19 个系列和 7 个已登记的入口。 [JSON 参数图](../../../images/schema-diagrams/ja/README.md)
+
+<a id="公開版とローカル配布物でフレーズ生成を照合"></a>
+## 对照已发布包和本地包的乐句生成结果
+
+使用已发布的 SDK 0.13.0 和在 Windows 上构建的本地包，JavaScript 和 Python 将离线生成的候选乐句写入 4/4 和 3/4 拍的 OSTFP 项目并重新打开。同一拍号的四份输出逐字节一致。验证涵盖主旋律、贝斯和鼓的音符数量、原有路由和素材的保留，以及 Manifest 和 Production Session 的哈希更新。
+
+<a id="ローカルの配布検査を一通り実行"></a>
+## 执行完整的本地分发检查
+
+在 Windows 上从当前工作树重新构建 npm 包和 wheel，并在隔离安装后核对 CLI、分组 API、模式符合性以及 Core 和 OSTFP 往返。包含声明文件的产物复核和与 SDK 0.13.0 正式版的兼容性检查也已通过。由于工作树有未提交更改，要求候选版提交必须干净的检查拒绝了该报告。 [分发验证说明](RELEASE_POLICY.ja.md)
+
+在 Node.js 22.0.0 和 Python 3.11.9 上验证了同一批发布包。分组 API 可以加载，MusicXML 开头速度和反复导入结果与分发记录逐字节一致。
+
+<a id="配布物のライセンスと第三者通知を照合"></a>
+## 核对分发包中的许可证与第三方声明
+
+将 SDK 0.13.0 发布 npm 包和 wheel 中的五份许可证与声明与源码核对，并核对发布源码 ZIP 与本地安装中的 Portable DSP 许可证。检查拒绝缺少第三方声明的 npm 包、修改 Unicode 声明的 wheel，以及更改声明散列的验证记录。 [许可证适用范围](../LICENSE-POLICY.md)
+
+<a id="変換apiの初回収録版と機能宣言を照合"></a>
+## 核对转换 API 的首次发布版本及能力声明
+
+从发布包确认，MusicXML 导入 API 与 Lite 转换报告首次随 SDK 0.13.0 发布。两个 SDK 的能力声明都包括开头速度导入。反复导入通过 Python 公开 API 提供，并有执行记录。范围表已记录这些区别，分组入口的分发检查通过。 [SDK 接收范围](../../../../sdk/SCOPE.json)
+
+<a id="公開sdkとの互換性比較を配布ciに追加"></a>
+## 在分发 CI 中比较候选 SDK 与已发布 SDK
+
+Ubuntu 分发作业增加了核对 SDK 0.13.0 发布包并与候选版安装对比的步骤。在 Windows 上使用 CI 固定的 Node.js 和 Python 核对了按语言和入口划分的 30 项公开范围及分组 TypeScript 使用示例。更新后的 Ubuntu 作业仍待运行。 [公开 API 兼容性检查](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+兼容性报告记录候选提交以及 npm 和 wheel 的 SHA-256，分发汇总时会再次核对。修改一个已安装的 Python 文件后，检查在比较公开 API 前拒绝了测试副本。
+
+使用 SDK 0.13.0 发布时的三个环境记录，在本地重放了更新后的汇总检查。原命令逐字节复现了已发布报告。新版检查纳入兼容性报告，并拒绝了修改 wheel SHA-256 的测试副本。
+
+<a id="portable-dspの配布ciにsdk-0130のc-abi比較を追加"></a>
+## 在分发 CI 中加入 SDK 0.13.0 的 C ABI 对比
+
+在 Windows x64 上，与发布版 SDK 0.13.0 链接的 C 可执行文件改用本地重新构建的 DLL 后，输出保持一致。两个库的字节完全相同时，检查仍记录运行结果和字节一致性。更新后的 GitHub Actions 作业仍待运行。 [Portable DSP 验证步骤](../sdk/portable-dsp/README.md)
+
+<a id="python公開apiの既定値を照合"></a>
+## 核对 Python 公开 API 的默认值
+
+对比 SDK 0.12.0 发布 wheel 与 0.13.0 安装，确认根入口的 240 个默认值保持一致。0.13.0 自校验核对了 261 项，并记录了函数等 9 项无法自动比较的默认值。测试副本保留参数名称和可选性但修改数值默认值，检查器将其拒绝。 [公开 API 兼容性检查](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="typescriptの機能別入口を使う利用側コードを検証"></a>
+## 验证通过分组入口调用 SDK 的 TypeScript 代码
+
+使用已发布的 SDK 0.13.0 对 TypeScript 示例进行类型检查和运行。示例将 MusicXML 的开头速度 108.125 应用到 Core，通过 Project Sync 接收更新，并验证 OSTFP。测试副本保留转换函数的公开名称但新增一个必填参数，类型检查拒绝了该副本。 [公开 API 兼容性检查](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
+
+<a id="portable-dspの公開版どうしでc-abiを照合"></a>
+## 对比 Portable DSP 发布版的 C ABI
+
+从 SDK 0.12.0 和 0.13.0 的发布标签构建了 Windows x64 DLL。旧版的 48 个导出 C 函数和 5 个公开结构声明均得到保留。使用 0.12.0 链接的 C 可执行文件换用 0.13.0 DLL 后输出一致。两个版本均报告 ABI 1，0.13.0 提供枚举能力 ID 的函数。 [C ABI 动态库替换验证](../sdk/portable-dsp/README.md)
+
+<a id="sdk-0130の公開配布物でproject-syncを検証"></a>
+## 使用 SDK 0.13.0 发布包验证 Project Sync
+
+在 Windows 上隔离安装了已发布的 npm 包和 wheel。参考宿主与原生 VST3 测试模块验证了 11 个阶段和 7 个 OSTFP 文件，包括保存、重新打开、撤销、重做，以及拒绝来自重新打开前连接的请求。独立 DAW 的验证需要能记录该 DAW 实际编辑和保存操作的适配器。 [Project Sync 验证步骤](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="sdk-0130の機能別apiを互換性検証に追加"></a>
+## 将 SDK 0.13.0 的分组 API 纳入兼容性验证
+
+核对了已发布 npm 包的 10 个入口和已发布 wheel 的 8 个分组模块。测试副本若从 Core 分组删除了根入口仍保留的公开名称，或修改了已安装的发布版 npm 包，都会被拒绝。与 0.12.0 的原有对比也已通过。 [公开 API 兼容性检查](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
 
 <a id="sdk-0130の正式公開"></a>
 ## 正式发布 SDK 0.13.0

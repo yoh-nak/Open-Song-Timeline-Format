@@ -46,7 +46,7 @@ def missing_runtime(result, library_name):
     )
 
 
-def check(executable, previous, replacement, *, stage_replacement_as_imported=False):
+def check(executable, previous, replacement, *, stage_replacement_as_imported=False, allow_identical_library=False):
     if sys.platform not in ("win32", "darwin", "linux"):
         raise ValueError("This replay supports Windows, macOS and Linux loaders")
     identity = {"consumerSha256": sha256(executable), "previousSha256": sha256(previous),
@@ -59,7 +59,8 @@ def check(executable, previous, replacement, *, stage_replacement_as_imported=Fa
         raise ValueError("Use shared libraries with the same imported filename")
     if normalize_name(executable.name) == normalize_name(previous.name):
         raise ValueError("The executable and library filenames must differ")
-    if identity["previousSha256"] == identity["replacementSha256"]:
+    same_library = identity["previousSha256"] == identity["replacementSha256"]
+    if same_library and not allow_identical_library:
         raise ValueError("The historical and replacement libraries must have different bytes")
 
     with loader_environment() as env, TemporaryDirectory(prefix="portable-dsp-abi-swap-") as directory:
@@ -96,6 +97,8 @@ def check(executable, previous, replacement, *, stage_replacement_as_imported=Fa
     if renamed:
         identity["importedDllName"] = previous.name
         identity["replacementFileName"] = replacement.name
+    if allow_identical_library:
+        identity["sameLibraryBytes"] = same_library
     return {**identity, "stdout": current.stdout.decode("utf-8").strip()}
 
 
@@ -106,9 +109,12 @@ def main():
     parser.add_argument("replacement", type=Path)
     parser.add_argument("--stage-replacement-as-imported", action="store_true",
                         help="On Windows, copy a differently named replacement DLL under the client's imported name")
+    parser.add_argument("--allow-identical-library", action="store_true",
+                        help="Accept an unchanged candidate library and record whether its bytes match")
     args = parser.parse_args()
     paths = (path.resolve(strict=True) for path in (args.consumer, args.previous, args.replacement))
-    print(json.dumps(check(*paths, stage_replacement_as_imported=args.stage_replacement_as_imported), indent=2))
+    print(json.dumps(check(*paths, stage_replacement_as_imported=args.stage_replacement_as_imported,
+                           allow_identical_library=args.allow_identical_library), indent=2))
 
 
 if __name__ == "__main__":

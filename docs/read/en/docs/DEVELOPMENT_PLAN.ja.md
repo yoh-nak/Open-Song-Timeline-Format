@@ -10,7 +10,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 <a id="ostf-toolsの実装を優先"></a>
 ## Implementation of OSTF Tools.
 
-Verify backward compatibility and distribution for the current SDK 0.13.0 scope. To finalize the OSTF Tools specification, continue gathering interoperability evidence for SDK reads and revision handling, VST3 connections and independent DAWs. [SDK 0.13.0 release notes](releases/SDK-0.13.0.md)
+SDK 0.13.0 was published after verifying backward compatibility with 0.12.0 and distribution in three environments. For SDK 1.0, finalize the operations and environments covered by stability guarantees, then check the public APIs and packages from the actual candidate commit. Independent DAW interoperability for OSTF Tools uses the DAW's own operation records. [SDK 0.13.0 publication record](../../../releases/receipts/SDK-0.13.0.json) · [Verification by API group](../sdk/API_ARCHITECTURE.ja.md#sdk-1-0-evidence)
 
 OSTF Tools plug-in format adapters target VST3, CLAP and Audio Units (AU). The Audio Units reference tests use AUv3 on macOS.
 

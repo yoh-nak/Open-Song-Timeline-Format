@@ -105,6 +105,7 @@
 - [SDK 0.11.0 候选版](docs/releases/SDK-0.11.0.md)
 - [OSTF SDK 0.12.0](docs/releases/SDK-0.12.0.md)
 - [OSTF SDK 0.13.0](docs/releases/SDK-0.13.0.md)
+- [OSTF SDK 0.13.1](docs/releases/SDK-0.13.1.md)
 - [OSTF SDK 0.2.0](docs/releases/SDK-0.2.0.md)
 - [OSTF SDK 0.3.0](docs/releases/SDK-0.3.0.md)
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)

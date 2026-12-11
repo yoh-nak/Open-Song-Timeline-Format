@@ -22,6 +22,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+使用 MSVC 时，请为每种构建配置设置独立的安装前缀，并让使用方项目指向相同配置的安装前缀。Debug 和 Release 默认使用相同的库文件名，安装到同一个前缀时，后安装的配置会覆盖二进制文件。
+
 运行 `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure`，可检查准备完成后的处理过程中是否发生 C++ 内存分配或释放。测试先观察延迟历史缓冲区的替换，再检查增益渐变、延迟、biquad 和 FIR 滤波、侧链压缩、前瞻限幅及尾音、正弦波复音池。测量在静态链接测试的当前线程上进行，覆盖交错和分平面音频块。宿主回调耗时、共享库及插件边界需另行测量。
 
 独立示例查找已安装的软件包，并验证两个交错存储的立体声帧。预期采样值为 `0.25`, `-0.25`, `0.5`, `-0.5`.
@@ -60,7 +62,7 @@ C ABI 安装包含名为 `portable-dsp-c` 的 pkg-config 模块。若前缀不�
 
 调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。
 
-将链接到旧版 ABI 1 的 C 可执行文件、链接时使用的共享库和替换库传给 `check_abi_replacement.py`。链接时使用 Linux 的 `$ORIGIN` 或 macOS 的 `@loader_path` 在可执行文件所在目录查找共享库。测试要求隔离后的程序在缺少共享库时无法启动，再对比同一程序使用两份库的输出并记录 SHA-256。分发 CI 使用添加 GainSmoother 前的 C 示例。
+将链接到旧版 ABI 1 的 C 可执行文件、链接时使用的共享库和替换库传给 `check_abi_replacement.py`。链接时使用 Linux 的 `$ORIGIN` 或 macOS 的 `@loader_path` 在可执行文件所在目录查找共享库。测试要求隔离后的程序在缺少共享库时无法启动，再对比同一程序使用两份库的输出并记录 SHA-256。分发 CI 重放 SDK 0.13.0 和更早的开发快照。与发布版比较时，`--allow-identical-library` 会在两个库的字节完全相同的情况下继续执行检查，并记录 `sameLibraryBytes: true`。
 
 在 Windows 上比较文件名不同的 MSVC 和 MinGW DLL 时，请传入 `--stage-replacement-as-imported`。检查会仅在临时测试目录按原导入名称复制替换 DLL，并记录两个文件名。
 
@@ -82,6 +84,8 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 宿主可以在不同线程中处理不同的 C 句柄，并使用独立的可写缓冲区。重置、修改设置或销毁句柄前，请先结束该句柄上的处理。已安装库的延迟测试在三个线程中交替使用交错和分平面音频块，并核对每路音频的延迟采样。
 
 若要验证跨越已安装 Windows DLL 的预备处理调用，请使用 MSVC 的动态调试 CRT 以 Debug 模式构建 DLL 和 C 示例。安装 DLL 后，配置 C 示例时加入 `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON`，再运行 `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`。探针先确认可观察到 DLL 分配和释放延迟缓冲区，再检查延迟、增益渐变、分平面 FIR、自动化侧链压缩，以及前瞻限幅器处理和排空期间的 CRT 堆调用。测量仅涉及测试线程。音频回调耗时和 Release 运行时需要另外测量。
+
+探针还检查预先准备的正弦复音池在平面缓冲区和交错缓冲区中的渲染。交错块检查立即停止后的复音槽位复用，以及发声中的增益和频率更新。
 
 若要测量已安装 Release 库的处理时间，请配置 C 示例时加入 `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON`，再运行 `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`。测试测量 48 kHz 分平面立体声处理链，其中包括 FIR、使用独立单声道检测信号的自动化侧链压缩器和前瞻限幅器。对于 64、256 和 1024 帧的每种块大小，预热 128 块后测量 20,000 块，记录中位数、p95、p99、最大值及超过音频块周期的次数。测量包含调用线程的调度耗时。初始化、填充缓冲区和设备输入输出不在测量范围内。
 

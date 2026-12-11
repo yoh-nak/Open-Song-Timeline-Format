@@ -18,6 +18,9 @@ const pythonSource = join(root, "sdk", "python");
 const compiler = resolve(compilerArgument);
 const python = resolve(pythonArgument);
 const metadata = JSON.parse(await readFile(join(typescript, "package.json"), "utf8"));
+const { musicXmlConversion } = JSON.parse(await readFile(join(root, "sdk", "SCOPE.json"), "utf8"));
+const tempoFeature = musicXmlConversion.operations.openingTempo.implementationProfileFeatureId;
+assert.ok(tempoFeature, "Missing the MusicXML opening tempo feature in SDK scope");
 const pythonProject = join(pythonSource, "pyproject.toml");
 const npmCli = process.env.npm_execpath || join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
 const env = { ...process.env, npm_config_offline: "true", PIP_NO_INDEX: "1", PIP_DISABLE_PIP_VERSION_CHECK: "1" };
@@ -127,6 +130,9 @@ pip(["wheel", "--no-build-isolation", "--no-deps", "--no-index", "--wheel-dir", 
 const [wheelFile] = (await readdir(work)).filter(path => path.endsWith(".whl"));
 assert.ok(wheelFile, "Python build did not emit a wheel");
 const wheel = join(work, wheelFile);
+const distributionNotices = JSON.parse(run(python, ["-I", join(root, "tools", "inspect_sdk_package_metadata.py"),
+  "--verify-distribution-notices", tarball, wheel]));
+console.log("Verified SDK distribution licenses and third-party notices.");
 pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
 console.log(run(process.execPath, [join(root, "tools", "check_installed_sdk_api_groups.mjs"),
@@ -287,14 +293,14 @@ const installedPython = JSON.parse(run(python, ["-I", "-c", [
   "assert distribution.version == __version__ == project['project']['version']",
   "assert SDK_VERSION == project['tool']['ostf-development']['sdk-semantic-version'] == sys.argv[3]",
   "profile = describe_capabilities()",
-  "requirement = {'module': 'notation', 'action': 'convert', 'family': 'MusicXML', 'version': '4.0', 'featureIds': ['org.ostf.sdk.musicxml-opening-tempo.v1']}",
+  "requirement = {'module': 'notation', 'action': 'convert', 'family': 'MusicXML', 'version': '4.0', 'featureIds': [sys.argv[4]]}",
   "checked = check_implementation_offer(profile, len(profile), 'musicxml-opening-tempo', {'requirements': [requirement], 'limits': {'maxProjectBytes': 8388608}})",
   "assert checked['status'] == 'unknown' and any(f['code'] == 'bounded-claim-scope' for f in checked['findings'])",
   "oversized = check_implementation_offer(profile, len(profile), 'musicxml-opening-tempo', {'requirements': [requirement], 'limits': {'maxProjectBytes': 8388609}})",
   "assert oversized['status'] == 'unsupported' and any(f['code'] == 'limit-not-met' for f in oversized['findings'])",
   "print(json.dumps({'name': distribution.metadata['Name'], 'version': distribution.version,",
   "                  'profile': base64.b64encode(profile).decode('ascii')}))",
-].join("\n"), pythonTarget, pythonProject, metadata.version]));
+].join("\n"), pythonTarget, pythonProject, metadata.version, tempoFeature]));
 const implementationProfiles = {};
 const installedDeclarations = [];
 for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python", Buffer.from(installedPython.profile, "base64")]]) {
@@ -303,7 +309,6 @@ for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python
   assert.equal(profile.implementation.version, metadata.version);
   assert.ok(profile.claims.some(claim => claim.id === "wave-pcm-comparison"), "Missing signed 16/24-bit WAVE comparison declaration");
   const tempoOfferId = "musicxml-opening-tempo";
-  const tempoFeature = "org.ostf.sdk.musicxml-opening-tempo.v1";
   const tempo = profile.claims.find(claim => claim.id === tempoOfferId);
   assert.equal(tempo.module, "notation");
   assert.equal(tempo.scope, "bounded");
@@ -700,6 +705,7 @@ const verification = {
   runtimePlatform,
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+  distributionNotices,
   standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement, pcmDepthExamples, packagedPcmDepthExamples, refusedProjection,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",

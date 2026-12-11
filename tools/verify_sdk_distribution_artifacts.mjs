@@ -151,6 +151,13 @@ if (python !== undefined) {
   assert.deepEqual(actual, report.installedPackages, "Archive metadata differs from the isolated installations");
   assert.equal(actual.typescript.version, report.sdkVersion, "npm archive version differs from the installed profiles");
   console.log("Verified npm and wheel versions and names against the isolated installations and SDK profiles.");
+  if (report.distributionNotices !== undefined) {
+    const notices = JSON.parse(execFileSync(python, ["-I", inspector, "--verify-distribution-notices", ...packagePaths], {
+      encoding: "utf8", timeout: 30_000,
+    }));
+    assert.deepEqual(notices, report.distributionNotices, "Archive notice hashes differ from the distribution report");
+    console.log("Verified archive licenses and third-party notices.");
+  }
 }
 
 if (report.installedCliLog !== undefined || report.installedPreparedSessionRouteCli !== undefined) {
