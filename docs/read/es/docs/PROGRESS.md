@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2901–2987](PROGRESS-030.md) | — | Alcance del SDK 0.13.2 |
+| [2901–2988](PROGRESS-030.md) | — | SDK 0.13.2 publicado |
 | [2801–2900](PROGRESS-029.md) | — | Verificar la conservación de datos AAX guardados fuera del alcance de operaciones nativas |
 | [2701–2800](PROGRESS-028.md) | — | Reabrir el OSTFP solo con VST3 tras retirar CLAP |
 | [2601–2700](PROGRESS-027.md) | — | Guardar Core y su referencia en la misma revisión del host |

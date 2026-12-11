@@ -1,13 +1,18 @@
 {
   "sdkRelease0132Candidate": {
-    "status": "pending-clean-release-ci",
+    "status": "published-assets-retrieved-and-verified",
     "localEvidence": "Windows pre-version-bump isolated 0.13.1 package tests and offline artifact audit passed. The checkout changed during the audit, so its packages are supplementary evidence only. The regenerated versioned API index passed locally.",
     "branch": "develop",
     "sdkVersion": "0.13.2",
     "specificationVersion": "6.0.0",
     "compatibilityBaseline": "docs/releases/receipts/SDK-0.13.1.json",
     "scope": "Compatible maintenance release with finer public API comparison, optional Project Sync transaction-journal audit and corrected API reference links.",
-    "next": "Run sdk-distribution for the exact candidate commit on Windows, Ubuntu and macOS and verify the edition source and distribution matrix before publication."
+    "next": "Formal publication is complete. Independent DAW interoperability and SDK 1.0 stability remain future work.",
+    "sourceCommit": "37625a158dc74998d5000c0da2d4574f90d7c84a",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.2",
+    "tag": "sdk-v0.13.2",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48720276989",
+    "receipt": "docs/releases/receipts/SDK-0.13.2.json"
   },
   "sdkOneNativeVst3TransactionJournal": {
     "status": "local-reference-vst3-host-transaction-journal-passed",

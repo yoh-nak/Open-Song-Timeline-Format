@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2901–2987
+[全部记录](PROGRESS.md) · 2901–2988
+
+<a id="sdk-0132を正式公開"></a>
+## SDK 0.13.2 正式发布
+
+同一提交通过 Windows、Ubuntu 和 macOS 的 CI 并加上发布标签。发布内容包括 npm 包、Python wheel、源码 ZIP、验证报告和 SHA-256 清单。重新下载的五个文件与发布前核对的文件大小和 SHA-256 一致。规范继续使用 OSTF 6.0.0。
+
+[公开照记录](../../../releases/receipts/SDK-0.13.2.json) · [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.2) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48720276989)
 
 <a id="sdk-0132の公開範囲"></a>
 ## SDK 0.13.2 发布范围

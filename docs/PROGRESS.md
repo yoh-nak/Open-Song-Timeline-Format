@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.13.2を正式公開
+
+Windows・Ubuntu・macOSのCIを通過した同じコミットをタグ付けし、npm、Python wheel、ソースZIP、検証結果、SHA-256一覧を公開した。GitHubから5点を再取得し、公開前の成果物とサイズおよびSHA-256が一致することを確認した。規格はOSTF 6.0.0。
+
+[公開照合記録](releases/receipts/SDK-0.13.2.json) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.13.2) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48720276989)
+
 ## SDK 0.13.2の公開範囲
 
 SDK 0.13.2はOSTF 6.0.0の保守版候補です。公開版0.13.1との互換性検査を強化し、OSTF Toolsの取引ログをトレースと保存済みOSTFPに照合する手順を収録します。Windows・Ubuntu・macOSの配布試験と、対象コミットに結び付く配布物の照合を正式公開前に行います。
