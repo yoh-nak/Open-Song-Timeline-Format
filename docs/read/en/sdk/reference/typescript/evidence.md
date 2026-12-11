@@ -491,12 +491,12 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
 
 ~~~typescript
-recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
+recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, actor: EqualityObserver, maxTotalResourceBytes: number): Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.1"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>
 ~~~
 
 **Call** `await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)`
 
-**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.13.1"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L926) · [Operation contract](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Usage example](../../../../../../examples/sdk/observe_equality.mjs#L6)
 
