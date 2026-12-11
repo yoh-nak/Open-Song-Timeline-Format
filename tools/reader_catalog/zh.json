@@ -1,4 +1,8 @@
 {
+  "Download SDK 0.13.0": "下载 SDK 0.13.0",
+  "From your application directory, install the downloaded archive. npm fetches the MusicXML parser dependencies if they are absent from the local cache.": "在应用目录中安装下载的归档。如果本地缓存没有 MusicXML 解析器依赖，npm 会获取它们。",
+  "is distributed as a wheel through GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library.": "通过 GitHub Releases 以 wheel 形式分发。它读取 Core 曲目和 OSTFP 包，保留原始字节，并提供限定范围的编辑、验证和转换。运行时使用 Python 标准库。",
+  "is distributed as an npm tarball through GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations.": "通过 GitHub Releases 以 npm 归档形式分发。它读取 Core 曲目和 OSTFP 包，保留原始字节，并提供限定范围的编辑、验证和转换。宿主可查询运行中的 SDK 所支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。",
   "SDK 0.13.0は現在の実装範囲で後方互換性と配布を検証する。OSTF Toolsの仕様確定に向けて、共通SDKの読み取りと改訂管理、VST3接続、独立DAWとの相互運用の記録を引き続き揃える。": "验证 SDK 0.13.0 当前范围的向后兼容性和发行。为确定 OSTF Tools 规范，继续收集 SDK 读取和修订管理、VST3 连接及独立 DAW 的互操作证据。",
   "C++ and Rust remain previews. Their package and fixture checks cover the operations listed in the SDK scope.": "C++ 和 Rust 仍处于预览阶段。软件包与测试用例覆盖 SDK 范围中列出的操作。",
   "Eight functional entry points expose the existing JavaScript, TypeScript and Python APIs. Existing root imports remain available.": "八个功能入口提供现有 JavaScript、TypeScript 和 Python API，根入口也可继续使用。",

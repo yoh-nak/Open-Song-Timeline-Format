@@ -45,6 +45,7 @@
 ## SDK manuals and API contracts
 
 - [SDK coverage by operation](docs/SDK_COVERAGE_PLAN.md)
+- [OSTF SDK functional API architecture](sdk/API_ARCHITECTURE.ja.md)
 - [SDK operation contracts](sdk/API_REFERENCE.md)
 - [SDK developer manual](sdk/DEVELOPER_GUIDE.ja.md)
 - [Public SDK declarations](sdk/PUBLIC_API_INDEX.md)
@@ -103,6 +104,7 @@
 - [SDK 0.10.0 release candidate](docs/releases/SDK-0.10.0.md)
 - [SDK 0.11.0 release candidate](docs/releases/SDK-0.11.0.md)
 - [OSTF SDK 0.12.0](docs/releases/SDK-0.12.0.md)
+- [OSTF SDK 0.13.0](docs/releases/SDK-0.13.0.md)
 - [OSTF SDK 0.2.0](docs/releases/SDK-0.2.0.md)
 - [OSTF SDK 0.3.0](docs/releases/SDK-0.3.0.md)
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)

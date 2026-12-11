@@ -45,6 +45,7 @@
 ## SDKマニュアル・API契約
 
 - [SDKの操作別対応範囲](docs/SDK_COVERAGE_PLAN.md)
+- [OSTF SDKの機能別公開API設計](sdk/API_ARCHITECTURE.ja.md)
 - [SDK操作別APIリファレンス](sdk/API_REFERENCE.md)
 - [SDK開発者マニュアル](sdk/DEVELOPER_GUIDE.ja.md)
 - [SDKの公開API宣言一覧](sdk/PUBLIC_API_INDEX.md)
@@ -103,6 +104,7 @@
 - [SDK 0.10.0 リリース候補](docs/releases/SDK-0.10.0.md)
 - [SDK 0.11.0リリース候補](docs/releases/SDK-0.11.0.md)
 - [OSTF SDK 0.12.0](docs/releases/SDK-0.12.0.md)
+- [OSTF SDK 0.13.0](docs/releases/SDK-0.13.0.md)
 - [OSTF SDK 0.2.0](docs/releases/SDK-0.2.0.md)
 - [OSTF SDK 0.3.0](docs/releases/SDK-0.3.0.md)
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)

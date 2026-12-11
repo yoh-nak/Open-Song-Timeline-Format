@@ -45,6 +45,7 @@
 ## SDK 手册与操作约定
 
 - [SDK 操作支持范围](docs/SDK_COVERAGE_PLAN.md)
+- [OSTF SDK 功能 API 架构](sdk/API_ARCHITECTURE.ja.md)
 - [SDK 操作约定](sdk/API_REFERENCE.md)
 - [SDK 开发者手册](sdk/DEVELOPER_GUIDE.ja.md)
 - [SDK 公开 API 声明](sdk/PUBLIC_API_INDEX.md)
@@ -103,6 +104,7 @@
 - [SDK 0.10.0 候选版本](docs/releases/SDK-0.10.0.md)
 - [SDK 0.11.0 候选版](docs/releases/SDK-0.11.0.md)
 - [OSTF SDK 0.12.0](docs/releases/SDK-0.12.0.md)
+- [OSTF SDK 0.13.0](docs/releases/SDK-0.13.0.md)
 - [OSTF SDK 0.2.0](docs/releases/SDK-0.2.0.md)
 - [OSTF SDK 0.3.0](docs/releases/SDK-0.3.0.md)
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)
