@@ -1,6 +1,7 @@
 {
   "sdkRelease0132Candidate": {
     "status": "pending-clean-release-ci",
+    "localEvidence": "Windows pre-version-bump isolated 0.13.1 package tests and offline artifact audit passed. The checkout changed during the audit, so its packages are supplementary evidence only. The regenerated versioned API index passed locally.",
     "branch": "develop",
     "sdkVersion": "0.13.2",
     "specificationVersion": "6.0.0",
