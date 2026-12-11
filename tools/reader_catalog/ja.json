@@ -1,4 +1,5 @@
 {
+  "Download SDK 1.0.0": "SDK 1.0.0をダウンロード",
   "Native document readers, Portable DSP C ABI, draft OSTF Tools and plug-in integrations retain their documented preview scope. Independent DAW interoperability remains future work.": "ネイティブ文書リーダー、Portable DSP C ABI、OSTF Toolsの草案とプラグイン連携には、資料に明記したプレビュー範囲が適用されます。独立DAWとの相互運用試験は今後の課題です。",
   "SDK 1.0.0 defines a stable scope of nine operations for TypeScript, JavaScript and Python and adds finite MusicXML repeat import for supported OSTFP projects to TypeScript and JavaScript. See the": "SDK 1.0.0ではTypeScript、JavaScript、Pythonの9操作を安定化対象とし、TypeScriptとJavaScriptに対応範囲内のMusicXML有限反復のOSTFP取り込みを追加しました。詳細は次の資料を参照してください。",
   "Stable operations": "安定化対象の操作",

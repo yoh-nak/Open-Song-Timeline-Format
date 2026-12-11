@@ -1,4 +1,6 @@
 {
+  "SDK 1.0.0リリースノート": "SDK 1.0.0 release notes",
+  "正式版のSDK 1.0.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 1.0.0 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build.",
   "SDK 1.0.0の正式公開候補を作成": "Prepare the SDK 1.0.0 release candidate",
   "Windowsの隔離環境でnpmとwheelの配布試験を通過した。公開済みSDK 0.15.0と比較し、安定化対象の既存APIに差分がなく、TypeScriptのOSTFP反復API 2件が追加されていることを確認した。正式公開には候補コミット自身の3環境の検証が必要。": "Isolated Windows distribution tests passed for npm and the wheel. The stable APIs already in published SDK 0.15.0 were unchanged and two TypeScript OSTFP repeat APIs were added. Publication requires a three-platform verification of the candidate commit itself.",
   "公開判定と配布手順": "Release qualification and distribution",

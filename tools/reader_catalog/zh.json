@@ -1,4 +1,7 @@
 {
+  "Download SDK 1.0.0": "下载 SDK 1.0.0",
+  "SDK 1.0.0リリースノート": "SDK 1.0.0 发布说明",
+  "正式版のSDK 1.0.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装已发布的 SDK 1.0.0。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。",
   "SDK 1.0.0 defines a stable scope of nine operations for TypeScript, JavaScript and Python and adds finite MusicXML repeat import for supported OSTFP projects to TypeScript and JavaScript. See the": "SDK 1.0.0 定义 TypeScript、JavaScript 和 Python 的九项稳定操作，并为 TypeScript 和 JavaScript 增加将 MusicXML 有限反复导入受支持 OSTFP 项目的能力。参阅",
   "Stable operations": "稳定操作",
   "SDK 1.0.0の正式公開候補を作成": "准备 SDK 1.0.0 发布候选版",

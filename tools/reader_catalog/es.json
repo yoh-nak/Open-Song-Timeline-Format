@@ -1,4 +1,7 @@
 {
+  "Download SDK 1.0.0": "Descargar SDK 1.0.0",
+  "SDK 1.0.0リリースノート": "Notas de la versión SDK 1.0.0",
+  "正式版のSDK 1.0.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Instala el SDK 1.0.0 publicado en GitHub Releases. La especificación y el SDK tienen versiones independientes. La lista de capacidades de esta rama describe la compilación en desarrollo.",
   "SDK 1.0.0 defines a stable scope of nine operations for TypeScript, JavaScript and Python and adds finite MusicXML repeat import for supported OSTFP projects to TypeScript and JavaScript. See the": "El SDK 1.0.0 define nueve operaciones estables en TypeScript, JavaScript y Python y añade la importación de repeticiones finitas de MusicXML en proyectos OSTFP compatibles a TypeScript y JavaScript. Véanse las",
   "Stable operations": "Operaciones estables",
   "SDK 1.0.0の正式公開候補を作成": "Preparar la versión candidata del SDK 1.0.0",

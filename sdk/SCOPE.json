@@ -5,7 +5,7 @@
   "sdkVersion": "1.0.0",
   "pythonPackageVersion": "1.0.0",
   "sdkOneStabilityProposal": {
-    "status": "candidate-scope",
+    "status": "stable-scope",
     "baselineReceipt": "docs/releases/receipts/SDK-0.15.0.json",
     "reviewedChanges": [],
     "runtimeFloors": { "node": "22.0.0", "python": "3.11.0" },
