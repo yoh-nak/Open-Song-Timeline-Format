@@ -5,7 +5,42 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 3001–3007
+[Todos los registros](PROGRESS.md) · 3001–3012
+
+<a id="sdk-100の正式公開候補を作成"></a>
+## Preparar la versión candidata del SDK 1.0.0
+
+Las pruebas aisladas de distribución de npm y wheel pasaron en Windows. Las API estables del SDK 0.15.0 no cambiaron y se añadieron dos API de repetición de OSTFP en TypeScript. La publicación requiere verificar el commit candidato en tres plataformas.
+
+[Verificación y distribución](RELEASE_POLICY.ja.md#sdk-1-0-release-qualification)
+
+<a id="ostfpの反復apiをsdk-10の安定化候補に追加"></a>
+## Candidatas para SDK 1.0 las API de repetición de OSTFP
+
+Las dos API de repetición de OSTFP en TypeScript se verificaron como incorporaciones respecto al SDK 0.15.0 publicado. En Windows, nueve operaciones se ejecutaron con las versiones mínimas. Los ZIP candidatos de enrutamiento estático y revisión de grabaciones coincidieron con Python.
+
+[Operaciones candidatas a estabilidad](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+<a id="sdk-0150を互換性検証の基準に採用"></a>
+## SDK 0.15.0 como referencia de compatibilidad
+
+Los paquetes npm y wheel publicados coincidieron con los hashes del registro. Se incorporó la importación de repeticiones en Core independiente al alcance de estabilidad propuesto. Las 16 entradas de TypeScript y 18 de Python de nueve operaciones conservaron sus declaraciones y formas de llamada. En Windows, la conversión de MusicXML pasó con las versiones mínimas y el cliente C de Portable DSP funcionó con la DLL candidata.
+
+[Registro de publicación del SDK 0.15.0](../../../releases/receipts/SDK-0.15.0.json)
+
+<a id="ostfpの反復プレビューで録音のフレームを確認"></a>
+## Revisión de tramas de grabación en la vista previa de repeticiones OSTFP
+
+TypeScript y JavaScript permiten revisar ventanas PCM WAVE nativas. El ejemplo compartido coincide con Python en las tramas de origen de cada Visit, el SHA-256 del recurso y el ZIP candidato. Rechaza revisiones modificadas y devuelve el ZIP original al reutilizar el plan guardado.
+
+[Ejemplo de importación con revisión de grabación](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
+
+<a id="typescriptとjavascriptでostfpにmusicxmlの反復を取り込む"></a>
+## Importación de repeticiones de MusicXML en OSTFP desde TypeScript y JavaScript
+
+Las instalaciones aisladas del paquete npm y la rueda de Python coincidieron en la vista previa y los bytes del candidato OSTFP con enrutamiento estático de Production. El caso verificó la conservación de recursos y el rechazo de archivos, mapas de compases o vistas previas modificados. La revisión de grabaciones sigue disponible en Python. No se ejecutó la CI alojada.
+
+[Ejemplo de importación de repeticiones en OSTFP](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
 
 <a id="sdk-0150を正式公開"></a>
 ## SDK 0.15.0 publicado

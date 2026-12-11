@@ -980,7 +980,9 @@ TypeScriptとJavaScriptでは `previewMusicXmlRepeat(xml, score, mapping, { plan
 <a id="import-one-finite-repeat-into-ostfp"></a>
 ### 1つの有限反復をOSTFPへ取り込む
 
-Python APIはCore 6.0を含むOSTFP 2.0に対応し、ZIPと展開後のデータはそれぞれ最大16 MiB、メンバー数は最大256です。追加できるのはスコアのみのパッケージか、静的ルーティングを持つProduction Sessionが1つあるものです。紐付いたnative PCM WAVE録音を含める場合は両方の呼び出しでreview_recordingsをTrueにします。プレビューには変更メンバー、録音の元フレーム範囲、各Visitでの位置が表示されます。Fit再生、フェード、音程設定、コンピング、オートメーション、その他の付随文書には別途確認が必要です。
+両SDKはCore 6.0を含むOSTFP 2.0を受け取ります。上限はアーカイブ16 MiB、展開後16 MiB、256メンバーです。追加先はスコアのみのプロジェクト、または静的ルーティングのProduction Sessionを1つ持つプロジェクトです。TypeScriptとJavaScriptでは `previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId })` そして、 `stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions })` をConversionとルートから呼び出せます。候補作成前に変更するメンバーとアーカイブの識別情報を確認します。候補は束縛した全素材のバイト列を保持します。
+
+渡す `reviewRecordings: true` をTypeScript／JavaScriptで、または `review_recordings=True` を指定すると、束縛したネイティブPCM WAVE録音をレビューできます。TypeScriptとJavaScriptはモノラルまたはステレオのPCM WAVEに対応します。レビューには、各Visitのソースフレーム範囲とその位置が含まれます。Fit再生、フェード、ピッチ方針、Comp、オートメーション、その他の付随文書は個別の確認が必要です。
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat

@@ -78,7 +78,7 @@
 | [MigratedGenerationRequest](#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
-| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [MusicXmlTempoError](#musicxmltempoerror) | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 |
 | [NativeCoreMigration](#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
@@ -92,7 +92,7 @@
 | [plan_native_ostfp_migration](#plan_native_ostfp_migration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
 | [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
 | [preview_musicxml_initial_tempo](#preview_musicxml_initial_tempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
-| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 |
+| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 |
 | [preview_musicxml_repeat](#preview_musicxml_repeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
 | [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
@@ -1723,7 +1723,7 @@ MusicXmlInitialTempoPreview
 
 **使用场景**　将 MusicXML 反复导入 OSTFP 前进行检查。
 
-**可以获得什么**　检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。
+**可以获得什么**　核对小节映射、Visit 顺序及变更成员。
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
 
@@ -2087,7 +2087,7 @@ preview_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray,
 
 **使用场景**　将 MusicXML 反复导入 OSTFP 前进行检查。
 
-**可以获得什么**　检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。
+**可以获得什么**　核对小节映射、Visit 顺序及变更成员。
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
 

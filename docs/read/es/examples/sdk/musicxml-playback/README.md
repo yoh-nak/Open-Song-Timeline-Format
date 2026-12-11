@@ -109,9 +109,25 @@ Un signo de repetición con alas o un texto personalizado de primera casilla gen
 <a id="stage-a-repeat-in-an-ostfp-project"></a>
 ### Preparar una repetición en un proyecto OSTFP
 
-[Contrato de la API de Python](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+[Contrato de API](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
 
 Use la misma correspondencia de compases con la partitura de Core incluida en OSTFP. La vista previa enumera los miembros modificados y el resumen del archivo. En proyectos con Production dedicado a enrutamiento, el resultado actualiza el resumen de Score en Manifest y Production y conserva los bytes del audio vinculado. Los demás tipos de documento adjunto y Production con datos dependientes del tiempo requieren una revisión separada.
+
+Con enrutamiento estático, la API Conversion de TypeScript y JavaScript devuelve la misma vista previa y el mismo ZIP candidato que Python. Carga las tres entradas como bytes y guarda el candidato después de revisar los miembros afectados.
+
+```js
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat } from "ostf-sdk-development/conversion";
+
+const xml = await readFile("repeat-order.musicxml");
+const project = await readFile("your-project.ostfp");
+const map = await readFile("repeat-measure-map.json");
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlOstfpRepeat(xml, project, map, { planId });
+console.log(accepted.changedMembers, accepted.plan.visits);
+// In an app, confirm the preview before staging.
+const result = await stageMusicXmlOstfpRepeat(xml, project, map, { planId, accepted });
+```
 
 ```sh
 python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
@@ -122,7 +138,7 @@ Si el XML o el mapa de compases cambia después de la vista previa, la preparaci
 
 Al preparar el resultado, se comprueba el hash del archivo original antes de abrir el proyecto. Si el archivo ha cambiado o la vista previa contiene valores que no se pueden representar en JSON, se devuelve un diagnóstico sin generar un candidato. Si el plan aprobado ya existe, se devuelven los bytes originales del archivo.
 
-Para un proyecto con grabaciones PCM WAVE en reproducción nativa, añada `--review-recordings` en ambos comandos. La vista previa muestra la ventana de fotogramas de origen, las posiciones ideales y cuándo una visita llega al final de la ventana. Al preparar el candidato se recalcula la revisión y se exige la vista previa aceptada exacta. La reproducción ajustada, los fundidos, la política de afinación, Comp y la automatización quedan fuera de esta revisión.
+Para un proyecto con grabaciones PCM WAVE en reproducción nativa, añada `reviewRecordings: true` en ambas llamadas de JavaScript o `--review-recordings` en ambos comandos de Python. La vista previa indica la ventana de tramas de origen, las posiciones ideales y si un Visit alcanza el final de la ventana. La preparación recalcula la revisión y exige una coincidencia exacta con la vista previa aceptada. La reproducción ajustada, los fundidos, la política de tono, Comp y la automatización quedan fuera de esta revisión.
 
 En el ejemplo de grabación, dos visitas usan el mismo segmento de origen y los mismos fotogramas WAV. Las posiciones de interpretación indican cuándo suena cada pasada.
 

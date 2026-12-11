@@ -56,6 +56,10 @@
 | [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
 | [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [MusicXmlOstfpRepeatOptions](#musicxmlostfprepeatoptions) | 请求审阅反复中的录音 | 指定目标 Performance Plan 及是否审阅录音。 |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 |
+| [MusicXmlOstfpRepeatResult](#musicxmlostfprepeatresult) | 查看 OSTFP 反复候选及变更成员 | 获取候选项目包、变更成员及输入和输出的标识。 |
+| [MusicXmlOstfpRepeatStageOptions](#musicxmlostfprepeatstageoptions) | 应用已确认的 OSTFP 反复预览 | 指定目标计划及格式省略策略。 |
 | [MusicXmlRepeatOptions](#musicxmlrepeatoptions) | 指定加入 Core 的 Performance Plan ID。 | 为候选指定 ID，并匹配相同的已保存计划。 |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [MusicXmlRepeatResult](#musicxmlrepeatresult) | 查看反复导入结果与转换损失。 | 查看完整、部分或拒绝结果以及输入和输出标识。 |
@@ -67,6 +71,7 @@
 | [planNativeOstfpMigration](#plannativeostfpmigration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
 | [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 |
+| [previewMusicXmlOstfpRepeat](#previewmusicxmlostfprepeat) | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 |
 | [previewMusicXmlRepeat](#previewmusicxmlrepeat) | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
@@ -81,6 +86,7 @@
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
 | [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 |
+| [stageMusicXmlOstfpRepeat](#stagemusicxmlostfprepeat) | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 |
 | [stageMusicXmlRepeat](#stagemusicxmlrepeat) | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
@@ -1068,6 +1074,99 @@ type MusicXmlInitialTempoPreview = ReturnType<typeof preview> & { readonly baseS
 
 [声明](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L33)
 
+## MusicXmlOstfpRepeatOptions
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmlostfprepeatoptions) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatoptions)
+
+**使用场景**　请求审阅反复中的录音
+
+**可以获得什么**　指定目标 Performance Plan 及是否审阅录音。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+指定有限计划，并可选择审阅原生录音的源帧。
+
+~~~typescript
+MusicXmlOstfpRepeatOptions
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `reviewRecordings?: boolean` | — |
+
+**使用的** [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat)
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L34)
+
+## MusicXmlOstfpRepeatPreview
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmlostfprepeatpreview) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatpreview) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatpreview)
+
+**使用场景**　将 MusicXML 反复导入 OSTFP 前进行检查。
+
+**可以获得什么**　核对小节映射、Visit 顺序及变更成员。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+查看有限反复、归档的精确标识及拟变更成员。
+
+~~~typescript
+type MusicXmlOstfpRepeatPreview = Omit<MusicXmlRepeatPreview, "kind"> & { readonly kind: "MusicXMLRepeatPackagePreview"; readonly packageSha256: string; readonly changedMembers: readonly string[]; readonly recordingReview?: Awaited<ReturnType<typeof reviewNativeRecordings>>; }
+~~~
+
+**使用的** [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat)
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L26)
+
+## MusicXmlOstfpRepeatResult
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmlostfprepeatresult) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatresult) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatresult)
+
+**使用场景**　查看 OSTFP 反复候选及变更成员
+
+**可以获得什么**　获取候选项目包、变更成员及输入和输出的标识。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+暂存的项目包，或列出拟省略内容的严格拒绝结果。
+
+~~~typescript
+type MusicXmlOstfpRepeatResult = | { readonly status: "complete" | "partial"; readonly candidate: ByteSequence; readonly report: PackageReport & { readonly output: PackageIdentity } } | { readonly status: "rejected"; readonly candidate?: never; readonly report: PackageReport }
+~~~
+
+**使用的** [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat)
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L52)
+
+## MusicXmlOstfpRepeatStageOptions
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmlostfprepeatstageoptions) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatstageoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatstageoptions)
+
+**使用场景**　应用已确认的 OSTFP 反复预览
+
+**可以获得什么**　指定目标计划及格式省略策略。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+传入已审阅的项目包预览，并决定是否省略不支持的格式。
+
+~~~typescript
+MusicXmlOstfpRepeatStageOptions
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `accepted: MusicXmlOstfpRepeatPreview` | — |
+| `allowOmissions?: boolean` | — |
+
+**使用的** [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat)
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L39)
+
 ## MusicXmlRepeatOptions
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#musicxmlrepeatoptions) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlrepeatoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlrepeatoptions)
@@ -1326,6 +1425,28 @@ previewMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXm
 
 [声明](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
 
+## previewMusicXmlOstfpRepeat
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#previewmusicxmlostfprepeat) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#previewmusicxmlostfprepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#previewmusicxmlostfprepeat)
+
+**使用场景**　将 MusicXML 反复导入 OSTFP 前进行检查。
+
+**可以获得什么**　核对小节映射、Visit 顺序及变更成员。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+在 OSTFP 2.0 中预览 MusicXML 有限反复，并可选择审阅原生录音区间。
+
+~~~typescript
+previewMusicXmlOstfpRepeat(xml: Uint8Array, packageBytes: Uint8Array, mapping: Uint8Array, { planId, reviewRecordings = false }: MusicXmlOstfpRepeatOptions): Promise<MusicXmlOstfpRepeatPreview>
+~~~
+
+**调用方式** `await previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, reviewRecordings = false })`
+
+**返回值** `Promise<MusicXmlOstfpRepeatPreview>`
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L186) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L189)
+
 ## previewMusicXmlRepeat
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#previewmusicxmlrepeat) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#previewmusicxmlrepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#previewmusicxmlrepeat)
@@ -1346,7 +1467,7 @@ previewMusicXmlRepeat(xml: Uint8Array, score: Uint8Array, mapping: Uint8Array, {
 
 **返回值** `Promise<MusicXmlRepeatPreview>`
 
-[声明](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L47)
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L48)
 
 ## projectCandidateCoreToBaseline
 
@@ -1638,6 +1759,28 @@ stageMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXmlT
 
 [声明](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [操作约定](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
 
+## stageMusicXmlOstfpRepeat
+
+[EN](../../../../en/sdk/reference/typescript/migrate.md#stagemusicxmlostfprepeat) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#stagemusicxmlostfprepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#stagemusicxmlostfprepeat)
+
+**使用场景**　将已审查的 MusicXML 反复应用到 OSTFP。
+
+**可以获得什么**　记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+暂存已审阅的 OSTFP 反复，重新绑定变更后的 Score 和附属文档并保留素材。
+
+~~~typescript
+stageMusicXmlOstfpRepeat(xml: Uint8Array, packageBytes: Uint8Array, mapping: Uint8Array, { planId, accepted, allowOmissions = false, reviewRecordings = false }: MusicXmlOstfpRepeatStageOptions): Promise<MusicXmlOstfpRepeatResult>
+~~~
+
+**调用方式** `await stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions = false, reviewRecordings = false })`
+
+**返回值** `Promise<MusicXmlOstfpRepeatResult>`
+
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L191)
+
 ## stageMusicXmlRepeat
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#stagemusicxmlrepeat) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#stagemusicxmlrepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#stagemusicxmlrepeat)
@@ -1658,7 +1801,7 @@ stageMusicXmlRepeat(xml: Uint8Array, score: Uint8Array, mapping: Uint8Array, { p
 
 **返回值** `Promise<MusicXmlRepeatResult>`
 
-[声明](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L49)
+[声明](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [操作约定](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L50)
 
 ## validateBaselineAudioRenderProjections
 

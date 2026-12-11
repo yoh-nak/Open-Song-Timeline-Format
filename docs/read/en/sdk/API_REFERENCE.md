@@ -917,7 +917,9 @@ Review the measure ranges and Visit order before staging. The operation recomput
 
 ### Import one finite repeat into OSTFP
 
-The Python API uses an OSTFP 2.0 archive containing a Core 6.0 score, with a 16 MiB archive limit, 16 MiB expanded limit and 256-member limit. Insertion supports a score-only package or one Production Session with static routing. Set review_recordings to True in both calls to include bound native PCM WAVE recordings. The preview lists the affected members and, for reviewed recordings, the source frame windows and their positions within each Visit. Fit playback, fades, pitch policy, comping, automation and other companion documents require separate review.
+Both SDKs accept an OSTFP 2.0 archive containing Core 6.0, with limits of 16 MiB for the archive, 16 MiB expanded and 256 members. Insertion supports a score-only package or one Production Session with static routing. TypeScript and JavaScript expose `previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId })` and `stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions })` through Conversion and the root. Review the member list and archive identity before passing the preview to staging. The candidate retains the exact bytes of all bound assets.
+
+Pass `reviewRecordings: true` in TypeScript and JavaScript or `review_recordings=True` in Python to review bound native PCM WAVE recordings in both calls. TypeScript and JavaScript accept mono or stereo PCM WAVE. The review includes source frame windows and their positions in each Visit. Fit playback, fades, pitch policy, comping, automation and other companion documents require separate review.
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat

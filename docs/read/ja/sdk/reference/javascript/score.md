@@ -406,7 +406,7 @@ readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxCh
 
 **戻り値** `CoreVisitNote[]`
 
-[宣言](../../../../../../sdk/typescript/src/validation.ts#L1715) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L40)
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L1715) · [操作の契約](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L41)
 
 ## removeCoreSubtitle
 

@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.0.0
+
+El SDK 1.0.0 define nueve operaciones estables en TypeScript, JavaScript y Python y añade la importación de repeticiones finitas de MusicXML en proyectos OSTFP compatibles a TypeScript y JavaScript. Véanse las [notas de la versión](docs/releases/SDK-1.0.0.md).
+
 ## SDK 0.15.0
 
 El SDK 0.15.0 incorpora la importación de repeticiones finitas de MusicXML en TypeScript y JavaScript y amplía los ejemplos WAV de Portable DSP. Consulta las [notas de la versión](docs/releases/SDK-0.15.0.md).

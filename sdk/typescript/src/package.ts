@@ -6775,7 +6775,7 @@ function collectMusicalScoreEditReviews(
   return Object.freeze(reviews);
 }
 
-async function prepareOstfpScoreMembers(inspection: OstfpInspection<CoreReadVersion>, score: ByteSequence, limits: OstfpLimits) {
+export async function prepareOstfpScoreMembers(inspection: OstfpInspection<CoreReadVersion>, score: ByteSequence, limits: OstfpLimits) {
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
   const documents = records(manifest.documents);

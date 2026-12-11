@@ -51,6 +51,10 @@ Liteファイルを読み、版や形式を変換する。
 | [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
 | [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [MusicXmlOstfpRepeatOptions](#musicxmlostfprepeatoptions) | 反復の録音レビューを指定したい | 対象のPerformance Planと録音レビューの有無を指定できる。 |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 |
+| [MusicXmlOstfpRepeatResult](#musicxmlostfprepeatresult) | OSTFP反復の保存候補と変更箇所を確認したい | 保存候補、変更メンバー、入力と出力の識別情報を受け取れる。 |
+| [MusicXmlOstfpRepeatStageOptions](#musicxmlostfprepeatstageoptions) | 確認済みのOSTFP反復プレビューを適用したい | 対象プランと書式の省略方針を指定できる。 |
 | [MusicXmlRepeatOptions](#musicxmlrepeatoptions) | Coreに追加するPerformance PlanのIDを指定したい | 反復候補のIDを明示して、既存の同一プランに対応付けられる。 |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [MusicXmlRepeatResult](#musicxmlrepeatresult) | 反復の取り込み結果と情報損失を確認したい | 完全変換、一部変換、拒否と、入力や出力の識別情報を確認できる。 |
@@ -62,6 +66,7 @@ Liteファイルを読み、版や形式を変換する。
 | [planNativeOstfpMigration](#plannativeostfpmigration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
 | [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
+| [previewMusicXmlOstfpRepeat](#previewmusicxmlostfprepeat) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 |
 | [previewMusicXmlRepeat](#previewmusicxmlrepeat) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
@@ -76,6 +81,7 @@ Liteファイルを読み、版や形式を変換する。
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 過去の編集時点のプロジェクトを取り出したい | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
 | [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
+| [stageMusicXmlOstfpRepeat](#stagemusicxmlostfprepeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
 | [stageMusicXmlRepeat](#stagemusicxmlrepeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
@@ -977,6 +983,91 @@ type MusicXmlInitialTempoPreview = ReturnType<typeof preview> & { readonly baseS
 
 [宣言 / Source](../../../sdk/typescript/src/musicxml-tempo-stage.ts#L33)
 
+## MusicXmlOstfpRepeatOptions
+
+**使う場面 / When to use**　反復の録音レビューを指定したい。
+
+**得られるもの / Outcome**　対象のPerformance Planと録音レビューの有無を指定できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+Select the finite plan and optionally review the source frames of native recordings.
+
+~~~typescript
+MusicXmlOstfpRepeatOptions
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `reviewRecordings?: boolean` | — |
+
+**この型を使う操作 / Used by** [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat)
+
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-package.ts#L34)
+
+## MusicXmlOstfpRepeatPreview
+
+**使う場面 / When to use**　MusicXMLの反復をOSTFPに取り込む前に確認したい。
+
+**得られるもの / Outcome**　小節の対応、訪問順、変更するメンバーを確認できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+Review the finite repeat, exact archive identity and members that would change.
+
+~~~typescript
+type MusicXmlOstfpRepeatPreview = Omit<MusicXmlRepeatPreview, "kind"> & { readonly kind: "MusicXMLRepeatPackagePreview"; readonly packageSha256: string; readonly changedMembers: readonly string[]; readonly recordingReview?: Awaited<ReturnType<typeof reviewNativeRecordings>>; }
+~~~
+
+**この型を使う操作 / Used by** [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat)
+
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-package.ts#L26)
+
+## MusicXmlOstfpRepeatResult
+
+**使う場面 / When to use**　OSTFP反復の保存候補と変更箇所を確認したい。
+
+**得られるもの / Outcome**　保存候補、変更メンバー、入力と出力の識別情報を受け取れる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+A staged package or strict refusal with the proposed omissions.
+
+~~~typescript
+type MusicXmlOstfpRepeatResult = | { readonly status: "complete" | "partial"; readonly candidate: ByteSequence; readonly report: PackageReport & { readonly output: PackageIdentity } } | { readonly status: "rejected"; readonly candidate?: never; readonly report: PackageReport }
+~~~
+
+**この型を使う操作 / Used by** [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat)
+
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-package.ts#L52)
+
+## MusicXmlOstfpRepeatStageOptions
+
+**使う場面 / When to use**　確認済みのOSTFP反復プレビューを適用したい。
+
+**得られるもの / Outcome**　対象プランと書式の省略方針を指定できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+Supply the reviewed package plan and decide whether to omit unsupported formatting.
+
+~~~typescript
+MusicXmlOstfpRepeatStageOptions
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `accepted: MusicXmlOstfpRepeatPreview` | — |
+| `allowOmissions?: boolean` | — |
+
+**この型を使う操作 / Used by** [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat)
+
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-package.ts#L39)
+
 ## MusicXmlRepeatOptions
 
 **使う場面 / When to use**　Coreに追加するPerformance PlanのIDを指定したい。
@@ -1213,6 +1304,26 @@ previewMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXm
 
 [宣言 / Source](../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
 
+## previewMusicXmlOstfpRepeat
+
+**使う場面 / When to use**　MusicXMLの反復をOSTFPに取り込む前に確認したい。
+
+**得られるもの / Outcome**　小節の対応、訪問順、変更するメンバーを確認できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+Preview a finite MusicXML repeat in OSTFP 2.0 and optionally review native recording windows.
+
+~~~typescript
+previewMusicXmlOstfpRepeat(xml: Uint8Array, packageBytes: Uint8Array, mapping: Uint8Array, { planId, reviewRecordings = false }: MusicXmlOstfpRepeatOptions): Promise<MusicXmlOstfpRepeatPreview>
+~~~
+
+**呼び出し方 / Call** `await previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, reviewRecordings = false })`
+
+**戻り値 / Returns** `Promise<MusicXmlOstfpRepeatPreview>`
+
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-package.ts#L186) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L189)
+
 ## previewMusicXmlRepeat
 
 **使う場面 / When to use**　MusicXMLの反復を既存のCoreに取り込む前に確認したい。
@@ -1231,7 +1342,7 @@ previewMusicXmlRepeat(xml: Uint8Array, score: Uint8Array, mapping: Uint8Array, {
 
 **戻り値 / Returns** `Promise<MusicXmlRepeatPreview>`
 
-[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L47)
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L48)
 
 ## projectCandidateCoreToBaseline
 
@@ -1497,6 +1608,26 @@ stageMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXmlT
 
 [宣言 / Source](../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
 
+## stageMusicXmlOstfpRepeat
+
+**使う場面 / When to use**　確認済みのMusicXMLの反復をOSTFPに反映したい。
+
+**得られるもの / Outcome**　承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
+Stage a reviewed OSTFP repeat and rebind the changed Score and companion without changing the assets.
+
+~~~typescript
+stageMusicXmlOstfpRepeat(xml: Uint8Array, packageBytes: Uint8Array, mapping: Uint8Array, { planId, accepted, allowOmissions = false, reviewRecordings = false }: MusicXmlOstfpRepeatStageOptions): Promise<MusicXmlOstfpRepeatResult>
+~~~
+
+**呼び出し方 / Call** `await stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions = false, reviewRecordings = false })`
+
+**戻り値 / Returns** `Promise<MusicXmlOstfpRepeatResult>`
+
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L191)
+
 ## stageMusicXmlRepeat
 
 **使う場面 / When to use**　確認済みのMusicXMLの反復をCoreの再生順に反映したい。
@@ -1515,7 +1646,7 @@ stageMusicXmlRepeat(xml: Uint8Array, score: Uint8Array, mapping: Uint8Array, { p
 
 **戻り値 / Returns** `Promise<MusicXmlRepeatResult>`
 
-[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L49)
+[宣言 / Source](../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L50)
 
 ## validateBaselineAudioRenderProjections
 

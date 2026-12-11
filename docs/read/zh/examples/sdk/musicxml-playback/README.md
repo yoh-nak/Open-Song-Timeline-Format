@@ -109,9 +109,25 @@ console.log(result.status, accepted.performanceDurationTicks);
 <a id="stage-a-repeat-in-an-ostfp-project"></a>
 ### 为 OSTFP 项目生成反复候选
 
-[Python API 契约](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+[火灾合同](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
 
 将同一小节映射用于 OSTFP 内的 Core 乐曲文件。包预览列出变更成员和归档摘要。若项目含纯路由 Production，候选会更新 Manifest 和 Production 的 Score 摘要并原样保留绑定音频。其他附属文档及时间相关的 Production 需要单独审查。
+
+对于静态路由，TypeScript 和 JavaScript 的 Conversion API 返回与 Python 相同的预览及候选 ZIP。以字节形式读取三项输入，核对受影响的成员后再保存候选文件。
+
+```js
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat } from "ostf-sdk-development/conversion";
+
+const xml = await readFile("repeat-order.musicxml");
+const project = await readFile("your-project.ostfp");
+const map = await readFile("repeat-measure-map.json");
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlOstfpRepeat(xml, project, map, { planId });
+console.log(accepted.changedMembers, accepted.plan.visits);
+// In an app, confirm the preview before staging.
+const result = await stageMusicXmlOstfpRepeat(xml, project, map, { planId, accepted });
+```
 
 ```sh
 python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
@@ -122,7 +138,7 @@ python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/mu
 
 生成候选文件时，会在打开项目之前核对原始归档的摘要。如果归档已更改，或预览包含无法用 JSON 表示的值，则返回诊断信息，不生成候选文件。如果已存在获批的播放顺序方案，则返回原始归档的字节。
 
-对于包含原速 PCM WAVE 录音的项目，请在两个命令中都加上 `--review-recordings` 。预览显示源帧范围、理想帧位置以及 Visit 是否到达该范围的末尾。暂存时会重新计算录音审核结果，并要求与已接受的预览完全相同。适配播放、淡入淡出、音高策略、Comp 与自动化仍不在此审核范围内。
+对于包含原速 PCM WAVE 录音的项目，请在两个命令中都加上 `reviewRecordings: true` 用于两次 JavaScript 调用，或将 `--review-recordings` 用于两条 Python 命令。预览包括源帧区间、理想帧位置，以及 Visit 是否到达区间末尾。暂存时会重新计算录音审阅，并要求与已确认的预览完全一致。此审阅范围不包括 Fit 播放、淡入淡出、音高策略、Comp 和自动化。
 
 在录音示例中，两次 Visit 使用相同的源片段与 WAV 帧。演奏时间线的位置表明每遍何时播放。
 

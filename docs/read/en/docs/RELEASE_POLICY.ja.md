@@ -12,13 +12,15 @@ Machine-assisted reader translation · consult the original for normative wordin
 <a id="sdk-10候補の公開判定"></a>
 ## Qualifying the SDK 1.0 candidate
 
-The published specification is OSTF 6.0.0 and the compatibility baseline is SDK 0.14.0. Publication evidence from Windows, Ubuntu and macOS covers the nine proposed stable operations at the minimum runtimes, the SDK distribution packages, and Portable DSP C ABI compatibility. [SDK 0.14.0 publication receipt](../../../releases/receipts/SDK-0.14.0.json) · [Proposed stable operations](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+The published specification is OSTF 6.0.0 and the compatibility baseline is SDK 0.15.0. Publication evidence from Windows, Ubuntu and macOS covers the nine proposed stable operations at the minimum runtimes, the SDK distribution packages, and Portable DSP C ABI compatibility. [SDK 0.15.0 publication receipt](../../../releases/receipts/SDK-0.15.0.json) · [Proposed stable operations](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
 
 | 1.0 candidate check | Verification evidence |
 | --- | --- |
-| Public APIs and compatibility | Compare the isolated candidate installations with the published 0.14.0 packages. Verify the declarations and call forms for the nine operations and the review record for any compatibility change. |
+| Public APIs and compatibility | Compare the isolated candidate installations with the published 0.15.0 packages. Verify the declarations and call forms for the nine operations and the review record for any compatibility change. |
 | Runtime environments | Test the npm archive and wheel from the candidate commit on Windows, Ubuntu and macOS. Record the nine operation results at the minimum runtimes and the Portable DSP ABI comparison. |
 | Source and distribution consistency | Verify the source ZIP, npm archive and wheel from the same commit. Check the SDK scope, npm lockfile and both package versions in the source ZIP. After publication, download the packages again and compare their lengths and SHA-256 hashes with the prepublication record. |
+
+The local release candidate builds the TypeScript and JavaScript npm archive and the Python wheel with the planned version 1.0.0. The development record contains local results. Qualification of the official distribution artifacts uses the fixed candidate commit on three platforms.
 
 <a id="過去の正式公開"></a>
 ## Previous releases

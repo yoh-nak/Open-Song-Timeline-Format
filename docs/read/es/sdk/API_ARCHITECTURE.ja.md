@@ -30,7 +30,7 @@ El SDK 0.13.0 de TypeScript tiene una entrada raíz, subrutas por función y una
 
 La tabla de alcance indica las entradas y las API públicas de las nueve operaciones candidatas por lenguaje. Para un candidato a 1.0 se verifican los paquetes construidos desde su commit para cada operación y entorno de ejecución. [Operaciones candidatas a estabilidad en el SDK 1.0](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [SGD alcanza](../../../../sdk/SCOPE.json)
 
-El SDK publicado 0.14.0 superó las pruebas de nueve operaciones candidatas en Windows, Ubuntu y macOS con Node.js 22.0.0 y Python 3.11.0. Portable DSP C ABI 1 expuso 66 funciones y 37 identificadores en cada plataforma. El almacenamiento SQLite opcional requiere Node.js 22.13 o posterior en la rama 22.x con node:sqlite disponible. [Informe de verificación publicado](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
+El SDK publicado 0.15.0 superó las pruebas de nueve operaciones candidatas en Windows, Ubuntu y macOS con Node.js 22.0.0 y Python 3.11.0. Portable DSP C ABI 1 expuso 66 funciones y 37 identificadores en cada plataforma. El almacenamiento SQLite opcional requiere Node.js 22.13 o posterior en la rama 22.x con node:sqlite disponible. [Informe de verificación publicado](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json)
 
 Los lectores de C++ y Rust y las integraciones de OSTF Tools y complementos siguen en vista previa. El ABI de C de Portable DSP se comprueba por sistema operativo, compilación de biblioteca y revisión de ABI, de forma independiente del SDK de documentos OSTF.
 
@@ -92,11 +92,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Instale el paquete npm del SDK 0.13.0 con sus dependencias e indique la ruta del paquete publicado instalado como último argumento. La comprobación coteja los archivos instalados del SDK con el archivo publicado. Compara los nombres públicos y las firmas de llamada de los módulos de Python del wheel publicado y comprueba las entradas agrupadas de JavaScript y TypeScript.
 
-El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.14.0 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
+El trabajo de distribución de Ubuntu coteja el paquete npm y el wheel publicados del SDK 0.15.0 con los hashes registrados antes de compararlos con las instalaciones aisladas del candidato. Conserva el resultado en el archivo de evidencia de distribución `released-api-compatibility.json` .
 
 Los informes con una referencia a partir del SDK 0.13 comprueban los nombres públicos en los ocho puntos de entrada, las firmas de Python por grupo y los recuentos de declaraciones TypeScript y rutas modificadas.
 
 Para cambiar una declaración o forma de llamada candidata, registra el ID de operación, el idioma, el nombre exportado y ambos hashes SHA-256 en `reviewedChanges` . Cada registro incluye la justificación de compatibilidad en `reason` y la referencia de verificación en `evidence` . La comprobación rechaza cambios sin revisar y registros duplicados o que no coincidan. También se comprueban los nombres públicos, la compatibilidad de llamadas en Python y el comportamiento de los consumidores. [SGD alcanza](../../../../sdk/SCOPE.json)
+
+Para evaluar una API de TypeScript ausente en la versión base, añade su nombre para la operación en `introducedTypeScript` La comprobación de distribución verifica la incorporación desde la versión base tanto en la raíz pública como en la entrada funcional. Ambos puntos deben mostrar el mismo SHA-256 de la declaración candidata. [SGD alcanza](../../../../sdk/SCOPE.json)
 
 El informe de compatibilidad TypeScript distingue los cambios en una declaración de los cambios en los tipos distribuidos a los que hace referencia. Restringir el compás de una melodía afecta a la función que usa el tipo directamente y a otras, como la generación de frases, que lo referencian mediante otro tipo de datos musicales.
 
@@ -332,4 +334,4 @@ El flujo de guardado de Studio también exporta MusicXML. Al evaluar su migraci�
 
 El primer paso actualiza documentos y enlaces. El resultado común requiere tipos y pruebas en ambos lenguajes. La conversión general, el renderizado y las conexiones requieren pruebas independientes por formato y pueden avanzar fuera de los requisitos de 1.0.
 
-TypeScript y Python admiten tempo inicial y repetición en Core independiente. Python también admite repetición en OSTFP. Las pruebas usan SCOPE.json para comprobar las mismas funciones en las entradas raíz y Conversion. [Cobertura del SDK](../../../../sdk/SCOPE.json)
+TypeScript y Python admiten el tempo inicial y la importación de repeticiones en Core independiente. Ambos admiten enrutamiento estático y revisión explícita de ventanas de grabación al importar repeticiones en OSTFP. Las pruebas usan SCOPE.json para cotejar las exportaciones de la raíz y Conversion. [Cobertura del SDK](../../../../sdk/SCOPE.json)

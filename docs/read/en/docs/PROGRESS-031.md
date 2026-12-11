@@ -5,7 +5,42 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 3001–3007
+[All entries](PROGRESS.md) · 3001–3012
+
+<a id="sdk-100の正式公開候補を作成"></a>
+## Prepare the SDK 1.0.0 release candidate
+
+Isolated Windows distribution tests passed for npm and the wheel. The stable APIs already in published SDK 0.15.0 were unchanged and two TypeScript OSTFP repeat APIs were added. Publication requires a three-platform verification of the candidate commit itself.
+
+[Release qualification and distribution](RELEASE_POLICY.ja.md#sdk-1-0-release-qualification)
+
+<a id="ostfpの反復apiをsdk-10の安定化候補に追加"></a>
+## Propose the OSTFP repeat APIs for SDK 1.0
+
+The two TypeScript OSTFP repeat APIs were verified as additions against published SDK 0.15.0. On Windows, all nine operations ran at the runtime floors. Candidate ZIPs for static routing and recording review matched Python.
+
+[Proposed stable operations](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+<a id="sdk-0150を互換性検証の基準に採用"></a>
+## SDK 0.15.0 becomes the compatibility baseline
+
+The published npm and wheel matched the hashes in the receipt. Standalone Core repeat import joined the proposed stability scope. All 16 TypeScript and 18 Python entries across nine operations retained their declarations and call forms. On Windows, MusicXML conversions passed at the runtime floors and the Portable DSP C client ran with the candidate DLL.
+
+[SDK 0.15.0 publication receipt](../../../releases/receipts/SDK-0.15.0.json)
+
+<a id="ostfpの反復プレビューで録音のフレームを確認"></a>
+## Review recording frames in an OSTFP repeat preview
+
+TypeScript and JavaScript can review native PCM WAVE windows. The shared example matches Python for each Visit's source frames, asset SHA-256 and candidate ZIP. It rejects altered reviews and returns the original ZIP when reusing the saved plan.
+
+[Import example with a recording review](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
+
+<a id="typescriptとjavascriptでostfpにmusicxmlの反復を取り込む"></a>
+## Import MusicXML repeats into OSTFP from TypeScript and JavaScript
+
+The isolated npm and Python wheel installations matched the repeat preview and staged bytes for an OSTFP with static Production routing. The fixture verified asset preservation and refusal of stale archives, stale measure maps and altered previews. Recording review remains available in Python. Hosted CI was not run.
+
+[OSTFP repeat import example](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
 
 <a id="sdk-0150を正式公開"></a>
 ## SDK 0.15.0 published

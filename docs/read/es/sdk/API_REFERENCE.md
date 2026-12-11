@@ -980,7 +980,9 @@ Revisa los intervalos de compases y el orden de los Visit antes de preparar el c
 <a id="import-one-finite-repeat-into-ostfp"></a>
 ### Importar una repetición finita en OSTFP
 
-La API de Python admite un archivo OSTFP 2.0 con un Core 6.0, limitado a 16 MiB de archivo, 16 MiB de contenido descomprimido y 256 miembros. Se puede agregar la repetición a un paquete que solo contenga el Core o que tenga una Production Session con enrutamiento estático. Usa review_recordings=True en ambas llamadas para incluir grabaciones PCM WAVE nativas vinculadas. La vista previa enumera los miembros afectados y, para las grabaciones revisadas, los intervalos de muestras de origen y sus posiciones en cada visita. La reproducción ajustada, los fundidos, la política de tono, la selección de tomas, la automatización y otros documentos requieren revisión aparte.
+Ambos SDK aceptan OSTFP 2.0 con Core 6.0 y límites de 16 MiB para el archivo, 16 MiB descomprimidos y 256 miembros. Se admite un paquete con solo el Score o con una Production Session de enrutamiento estático. TypeScript y JavaScript exponen `previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId })` y `stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions })` mediante Conversion y la entrada raíz. Revisa la lista de miembros y la identidad del archivo antes de preparar el candidato. El candidato conserva los bytes exactos de todos los recursos vinculados.
+
+Pasar `reviewRecordings: true` en TypeScript y JavaScript o `review_recordings=True` en Python para revisar grabaciones PCM WAVE nativas vinculadas en ambas llamadas. TypeScript y JavaScript aceptan PCM WAVE mono o estéreo. La revisión incluye las ventanas de tramas de origen y su posición en cada Visit. La reproducción ajustada, los fundidos, la política de tono, el comping, la automatización y otros documentos adjuntos requieren revisión aparte.
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat

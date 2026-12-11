@@ -78,7 +78,7 @@ Liteファイルを読み、版や形式を変換する
 | [MigratedGenerationRequest](#migratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい。 | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
 | [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。 | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
-| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [MusicXmlTempoError](#musicxmltempoerror) | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。 |
 | [NativeCoreMigration](#nativecoremigration) | 5.4の単体譜面を6.0草案の対応形式へ移したい。 | 移行後のCoreと元の5.4資料を識別して保管できる。 |
@@ -92,7 +92,7 @@ Liteファイルを読み、版や形式を変換する
 | [plan_native_ostfp_migration](#plan_native_ostfp_migration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。 | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい。 | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
 | [preview_musicxml_initial_tempo](#preview_musicxml_initial_tempo) | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 |
-| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 |
+| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 |
 | [preview_musicxml_repeat](#preview_musicxml_repeat) | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 |
 | [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。 | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
 | [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
@@ -1723,7 +1723,7 @@ MusicXmlInitialTempoPreview
 
 **使う場面**　MusicXMLの反復をOSTFPに取り込む前に確認したい。
 
-**得られるもの**　小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。
+**得られるもの**　小節の対応、訪問順、変更するメンバーを確認できる。
 
 **関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
 
@@ -2087,7 +2087,7 @@ preview_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray,
 
 **使う場面**　MusicXMLの反復をOSTFPに取り込む前に確認したい。
 
-**得られるもの**　小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。
+**得られるもの**　小節の対応、訪問順、変更するメンバーを確認できる。
 
 **関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
 

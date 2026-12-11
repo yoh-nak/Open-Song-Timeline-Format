@@ -2441,7 +2441,7 @@ packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: 
 
 **Returns** `Promise<OpenedOstfp<"6.0.0" | "5.4.0">>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L3044) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L57)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3044) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L231)
 
 ## previewOstfpScoreSubtitleAddition
 

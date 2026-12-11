@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.0.0
+
+SDK 1.0.0ではTypeScript、JavaScript、Pythonの9操作を安定化対象とし、TypeScriptとJavaScriptに対応範囲内のMusicXML有限反復のOSTFP取り込みを追加しました。詳細は次の資料を参照してください。 [リリースノート](docs/releases/SDK-1.0.0.md).
+
 ## SDK 0.15.0
 
 SDK 0.15.0ではTypeScriptとJavaScriptにMusicXMLの有限反復取り込みを追加し、独立したPortable DSPのWAV使用例を拡充しました。詳細は [リリースノート](docs/releases/SDK-0.15.0.md).

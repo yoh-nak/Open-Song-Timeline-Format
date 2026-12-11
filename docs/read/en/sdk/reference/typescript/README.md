@@ -57,7 +57,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Track generation inputs, candidates and adoption](generation.md) | 93 |
 | [Interpret expression and process audio](audio.md) | 6 |
 | [Check capabilities and reproducibility](evidence.md) | 28 |
-| [Read Lite and convert formats](migrate.md) | 77 |
+| [Read Lite and convert formats](migrate.md) | 83 |
 | [Open packages and resolve resources](archive.md) | 141 |
 | [Read scores, notes, timing and history](score.md) | 42 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
@@ -183,6 +183,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [MusicXmlOstfpRepeatOptions](migrate.md#musicxmlostfprepeatoptions) | Request a recording review for the repeat | Choose the target Performance Plan and whether to review recordings. |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
+| [MusicXmlOstfpRepeatResult](migrate.md#musicxmlostfprepeatresult) | Review the staged OSTFP repeat and changed members | Receive the staged archive, changed members, and input and output identities. |
+| [MusicXmlOstfpRepeatStageOptions](migrate.md#musicxmlostfprepeatstageoptions) | Apply an approved OSTFP repeat preview | Specify the target plan and the policy for formatting omissions. |
 | [MusicXmlRepeatOptions](migrate.md#musicxmlrepeatoptions) | Choose the Performance Plan ID to add to Core. | Specify an ID for the candidate and match an identical saved plan. |
 | [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [MusicXmlRepeatResult](migrate.md#musicxmlrepeatresult) | Inspect the repeat import result and conversion losses. | Read the complete, partial or rejected outcome and the input and output identities. |
@@ -219,6 +223,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
 | [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [previewMusicXmlRepeat](migrate.md#previewmusicxmlrepeat) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
@@ -266,6 +271,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageDraftNoteSplits](tools.md#stagedraftnotesplits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
+| [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
 | [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](score.md#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
@@ -353,6 +359,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [MigratedGenerationSelection](migrate.md#migratedgenerationselection) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
+| [MusicXmlOstfpRepeatOptions](migrate.md#musicxmlostfprepeatoptions) | Request a recording review for the repeat | Choose the target Performance Plan and whether to review recordings. |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
+| [MusicXmlOstfpRepeatResult](migrate.md#musicxmlostfprepeatresult) | Review the staged OSTFP repeat and changed members | Receive the staged archive, changed members, and input and output identities. |
+| [MusicXmlOstfpRepeatStageOptions](migrate.md#musicxmlostfprepeatstageoptions) | Apply an approved OSTFP repeat preview | Specify the target plan and the policy for formatting omissions. |
 | [ObservationEvidenceOptions](evidence.md#observationevidenceoptions) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
 | [OpenedOstfp](archive.md#openedostfp) | Inspect audio frames or sidechains in an opened project | Keeps the original bytes and references available and exposes the audio-frame mappings and sidechain routes on the reader result. |
 | [openProject](archive.md#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
@@ -384,6 +394,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [packageScore](archive.md#packagescore) | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. |
 | [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
+| [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -419,6 +430,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageDraftTrackRerender](archive.md#stagedrafttrackrerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | Use another take or silence for one repeat of a section | Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices. |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
 | [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | Move a bound Audio Region to another position in the song | Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved. |
@@ -1113,6 +1125,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [MusicXmlInitialTempoPreview](migrate.md#musicxmlinitialtempopreview) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [MusicXmlOstfpRepeatOptions](migrate.md#musicxmlostfprepeatoptions) | Request a recording review for the repeat | Choose the target Performance Plan and whether to review recordings. |
+| [MusicXmlOstfpRepeatPreview](migrate.md#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
+| [MusicXmlOstfpRepeatResult](migrate.md#musicxmlostfprepeatresult) | Review the staged OSTFP repeat and changed members | Receive the staged archive, changed members, and input and output identities. |
+| [MusicXmlOstfpRepeatStageOptions](migrate.md#musicxmlostfprepeatstageoptions) | Apply an approved OSTFP repeat preview | Specify the target plan and the policy for formatting omissions. |
 | [MusicXmlRepeatOptions](migrate.md#musicxmlrepeatoptions) | Choose the Performance Plan ID to add to Core. | Specify an ID for the candidate and match an identical saved plan. |
 | [MusicXmlRepeatPreview](migrate.md#musicxmlrepeatpreview) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [MusicXmlRepeatResult](migrate.md#musicxmlrepeatresult) | Inspect the repeat import result and conversion losses. | Read the complete, partial or rejected outcome and the input and output identities. |
@@ -1199,6 +1215,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
 | [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [previewMusicXmlInitialTempo](migrate.md#previewmusicxmlinitialtempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [previewMusicXmlRepeat](migrate.md#previewmusicxmlrepeat) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
@@ -1295,6 +1312,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
+| [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | Use another take or silence for one repeat of a section | Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices. |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |

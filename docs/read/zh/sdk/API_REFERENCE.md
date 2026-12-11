@@ -980,7 +980,9 @@ TypeScript 与 JavaScript 使用 `previewMusicXmlRepeat(xml, score, mapping, { p
 <a id="import-one-finite-repeat-into-ostfp"></a>
 ### 将一处有限反复导入 OSTFP
 
-Python API 使用包含 Core 6.0 的 OSTFP 2.0 归档，归档和解压数据均限 16 MiB，成员限 256 个。可在仅包含乐曲数据的归档或具有一个静态路由 Production Session 的归档中追加反复方案。若包含已绑定的原生 PCM WAVE 录音，两次调用均须将 review_recordings 设为 True。预览列出受影响的成员，并显示录音源帧范围及其在各 Visit 中的位置。适配时长播放、淡入淡出、音高策略、录音拼接、自动化和其他附属文档需要另行审查。
+两种 SDK 均接受含 Core 6.0 的 OSTFP 2.0。归档及解压后的上限均为 16 MiB，最多 256 个成员。可插入仅含 Score 的项目包，或包含一个静态路由 Production Session 的项目包。TypeScript 和 JavaScript 提供 `previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId })` 和 `stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions })` 可从 Conversion 和根入口调用。暂存前请核对成员列表及归档标识。候选项目包保留所有已绑定素材的原始字节。
+
+传入 `reviewRecordings: true` 用于 TypeScript 和 JavaScript，或将 `review_recordings=True` 在 Python 的两次调用中传入该设置可审阅绑定的原生 PCM WAVE 录音。TypeScript 和 JavaScript 接受单声道或立体声 PCM WAVE。审阅内容包括各 Visit 的源帧区间及其位置。Fit 播放、淡入淡出、音高策略、Comp、自动化和其他附属文档需另行审阅。
 
 ```python
 from ostf_sdk.conversion import preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat

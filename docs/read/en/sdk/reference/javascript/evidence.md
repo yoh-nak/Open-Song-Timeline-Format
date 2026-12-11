@@ -293,7 +293,7 @@ Execute an unconditional fixed Reproducibility equality claim against its local 
 await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)
 ~~~
 
-**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.15.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
+**Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "1.0.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
 [Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L926) · [Operation contract](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Usage example](../../../../../../examples/sdk/observe_equality.mjs#L6)
 

@@ -141,6 +141,10 @@
 | `MelodyProviderResult` | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L38) |
 | `MigratedGenerationSelection` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
 | `MusicXmlInitialTempoPreview` | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L33) |
+| `MusicXmlOstfpRepeatOptions` | 请求审阅反复中的录音 | 指定目标 Performance Plan 及是否审阅录音。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L34) |
+| `MusicXmlOstfpRepeatPreview` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L26) |
+| `MusicXmlOstfpRepeatResult` | 查看 OSTFP 反复候选及变更成员 | 获取候选项目包、变更成员及输入和输出的标识。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L52) |
+| `MusicXmlOstfpRepeatStageOptions` | 应用已确认的 OSTFP 反复预览 | 指定目标计划及格式省略策略。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L39) |
 | `MusicXmlRepeatOptions` | 指定加入 Core 的 Performance Plan ID。 | 为候选指定 ID，并匹配相同的已保存计划。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L13) |
 | `MusicXmlRepeatPreview` | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L24) |
 | `MusicXmlRepeatResult` | 查看反复导入结果与转换损失。 | 查看完整、部分或拒绝结果以及输入和输出标识。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L40) |
@@ -388,6 +392,7 @@
 | `previewCoreTitleEdit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [core.ts](../../../../sdk/typescript/src/core.ts#L157) |
 | `previewDraftGlobalMixBatch` | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 | [tool-global-batch.ts](../../../../sdk/typescript/src/tool-global-batch.ts#L65) |
 | `previewMusicXmlInitialTempo` | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) |
+| `previewMusicXmlOstfpRepeat` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L186) |
 | `previewMusicXmlRepeat` | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) |
 | `previewOstfpScoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5600) |
 | `previewOstfpScoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5591) |
@@ -469,6 +474,7 @@
 | `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
 | `stageMusicXmlInitialTempo` | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) |
+| `stageMusicXmlOstfpRepeat` | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) |
 | `stageMusicXmlRepeat` | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) |
 | `stageOstfpAudioVisitCompSelection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L126) |
@@ -727,7 +733,7 @@
 | `MigratedGenerationRequest` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |
 | `MusicXmlInitialTempoPreview` | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 | [_musicxml_tempo.py](../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L20) |
-| `MusicXmlOstfpRepeatPreview` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L21) |
+| `MusicXmlOstfpRepeatPreview` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L21) |
 | `MusicXmlRepeatPreview` | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 | [_musicxml_repeat.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L31) |
 | `MusicXmlTempoError` | 确定 MusicXML 速度导入失败的原因 | 通过代码区分无效输入、预览后的变更和速度冲突。 | [_musicxml.py](../../../../sdk/python/src/ostf_sdk/_musicxml.py#L18) |
 | `MusicalSnapshotProjection` | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 | [_musical_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11) |
@@ -1000,7 +1006,7 @@
 | `preview_core_title_edit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L164) |
 | `preview_draft_global_mix_batch` | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 | [_tool_global_batch.py](../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) |
 | `preview_musicxml_initial_tempo` | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 | [_musicxml_tempo.py](../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L41) |
-| `preview_musicxml_ostfp_repeat` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 检查小节映射、Visit 顺序、受影响的成员，以及所需的录音范围。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L116) |
+| `preview_musicxml_ostfp_repeat` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L116) |
 | `preview_musicxml_repeat` | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 | [_musicxml_repeat.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L188) |
 | `preview_ostfp_score_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6185) |
 | `preview_ostfp_score_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6174) |

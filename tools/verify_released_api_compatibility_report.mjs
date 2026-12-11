@@ -30,7 +30,7 @@ function verifyExportDeclarations(audit, surfaces, checkChangeKind) {
   assert.equal(Object.keys(audit ?? {}).length, entries.length, "Incomplete TypeScript export declaration audit");
   for (const label of entries) {
     const entry = label.slice("TypeScript ".length);
-    const { checked, changed } = audit?.[entry] ?? {};
+    const { checked, changed, added } = audit?.[entry] ?? {};
     assert.equal(checked, surfaces[label].retained, "Missing TypeScript export declarations: " + entry);
     assert.ok(Array.isArray(changed) && changed.length <= checked, "Invalid TypeScript export declaration changes: " + entry);
     const names = new Set();
@@ -44,6 +44,16 @@ function verifyExportDeclarations(audit, surfaces, checkChangeKind) {
           "Invalid TypeScript export declaration change kind: " + name);
       }
       names.add(name);
+    }
+    if (added !== undefined) {
+      assert.ok(Array.isArray(added), "Invalid TypeScript export additions: " + entry);
+      assert.deepEqual(added.map(({ name }) => name).sort(), surfaces[label].added,
+        "TypeScript export additions differ from the public surface: " + entry);
+      for (const { name, candidateSha256 } of added) {
+        assert.ok(!names.has(name), "Duplicate TypeScript export declaration: " + name);
+        assert.match(candidateSha256, /^[a-f0-9]{64}$/u, "Invalid added export declaration digest");
+        names.add(name);
+      }
     }
   }
 }

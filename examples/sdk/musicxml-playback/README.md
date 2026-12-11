@@ -100,9 +100,25 @@ For example, a winged repeat or custom text on a first ending adds a diagnostic 
 
 ### Stage a repeat in an OSTFP project
 
-[Python API contract](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+[API contract](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
 
 Use the same measure map with the Core score inside the OSTFP. The package preview lists changed members and the archive digest. In a project with routing-only Production, the candidate updates the Score digest in both the Manifest and Production and retains bound audio bytes. Other companion types or time-dependent Production require separate review.
+
+For static routing, the TypeScript and JavaScript Conversion API returns the same preview and candidate ZIP as Python. Load the three inputs as bytes and save the candidate only after reviewing the affected members.
+
+```js
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat } from "ostf-sdk-development/conversion";
+
+const xml = await readFile("repeat-order.musicxml");
+const project = await readFile("your-project.ostfp");
+const map = await readFile("repeat-measure-map.json");
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlOstfpRepeat(xml, project, map, { planId });
+console.log(accepted.changedMembers, accepted.plan.visits);
+// In an app, confirm the preview before staging.
+const result = await stageMusicXmlOstfpRepeat(xml, project, map, { planId, accepted });
+```
 
 ```sh
 python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
@@ -113,7 +129,7 @@ If the XML or measure map changes after preview, staging reports which input cha
 
 Staging also checks the original archive digest before opening the project. A changed archive or a preview containing non-JSON values produces a diagnostic and no candidate. If the accepted plan already exists, staging returns the original archive bytes.
 
-For a project with native PCM WAVE recordings, pass `--review-recordings` in both commands. The preview includes the source-frame window, ideal frame positions and when a Visit reaches the end of that window. Staging recomputes the recording review and requires the exact accepted preview. Fit playback, fades, pitch policy, Comp and automation remain outside this review.
+For a project with native PCM WAVE recordings, pass `reviewRecordings: true` in both JavaScript calls or `--review-recordings` in both Python commands. The preview includes the source-frame window, ideal frame positions and when a Visit reaches the end of that window. Staging recomputes the recording review and requires the exact accepted preview. Fit playback, fades, pitch policy, Comp and automation remain outside this review.
 
 In the recording fixture, two Visits use the same source segment and the same WAV frames. The performance positions show when each pass plays.
 

@@ -135,6 +135,10 @@
 | `MelodyProviderResult` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L38) |
 | `MigratedGenerationSelection` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [conversion.ts](typescript/src/conversion.ts#L182) |
 | `MusicXmlInitialTempoPreview` | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 | [musicxml-tempo-stage.ts](typescript/src/musicxml-tempo-stage.ts#L33) |
+| `MusicXmlOstfpRepeatOptions` | 反復の録音レビューを指定したい | 対象のPerformance Planと録音レビューの有無を指定できる。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L34) |
+| `MusicXmlOstfpRepeatPreview` | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L26) |
+| `MusicXmlOstfpRepeatResult` | OSTFP反復の保存候補と変更箇所を確認したい | 保存候補、変更メンバー、入力と出力の識別情報を受け取れる。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L52) |
+| `MusicXmlOstfpRepeatStageOptions` | 確認済みのOSTFP反復プレビューを適用したい | 対象プランと書式の省略方針を指定できる。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L39) |
 | `MusicXmlRepeatOptions` | Coreに追加するPerformance PlanのIDを指定したい | 反復候補のIDを明示して、既存の同一プランに対応付けられる。 | [musicxml-repeat-stage.ts](typescript/src/musicxml-repeat-stage.ts#L13) |
 | `MusicXmlRepeatPreview` | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 | [musicxml-repeat-stage.ts](typescript/src/musicxml-repeat-stage.ts#L24) |
 | `MusicXmlRepeatResult` | 反復の取り込み結果と情報損失を確認したい | 完全変換、一部変換、拒否と、入力や出力の識別情報を確認できる。 | [musicxml-repeat-stage.ts](typescript/src/musicxml-repeat-stage.ts#L40) |
@@ -382,6 +386,7 @@
 | `previewCoreTitleEdit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [core.ts](typescript/src/core.ts#L157) |
 | `previewDraftGlobalMixBatch` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [tool-global-batch.ts](typescript/src/tool-global-batch.ts#L65) |
 | `previewMusicXmlInitialTempo` | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 | [musicxml-tempo-stage.ts](typescript/src/musicxml-tempo-stage.ts#L181) |
+| `previewMusicXmlOstfpRepeat` | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L186) |
 | `previewMusicXmlRepeat` | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 | [musicxml-repeat-stage.ts](typescript/src/musicxml-repeat-stage.ts#L161) |
 | `previewOstfpScoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [package.ts](typescript/src/package.ts#L5600) |
 | `previewOstfpScoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](typescript/src/package.ts#L5591) |
@@ -463,6 +468,7 @@
 | `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L313) |
 | `stageMusicXmlInitialTempo` | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 | [musicxml-tempo-stage.ts](typescript/src/musicxml-tempo-stage.ts#L191) |
+| `stageMusicXmlOstfpRepeat` | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L195) |
 | `stageMusicXmlRepeat` | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 | [musicxml-repeat-stage.ts](typescript/src/musicxml-repeat-stage.ts#L186) |
 | `stageOstfpAudioVisitCompSelection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [production-audio.ts](typescript/src/production-audio.ts#L126) |
@@ -721,7 +727,7 @@
 | `MigratedGenerationRequest` | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1320) |
 | `MusicXmlInitialTempoPreview` | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 | [_musicxml_tempo.py](python/src/ostf_sdk/_musicxml_tempo.py#L20) |
-| `MusicXmlOstfpRepeatPreview` | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 | [_musicxml_repeat_package.py](python/src/ostf_sdk/_musicxml_repeat_package.py#L21) |
+| `MusicXmlOstfpRepeatPreview` | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 | [_musicxml_repeat_package.py](python/src/ostf_sdk/_musicxml_repeat_package.py#L21) |
 | `MusicXmlRepeatPreview` | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 | [_musicxml_repeat.py](python/src/ostf_sdk/_musicxml_repeat.py#L31) |
 | `MusicXmlTempoError` | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。 | [_musicxml.py](python/src/ostf_sdk/_musicxml.py#L18) |
 | `MusicalSnapshotProjection` | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 | [_musical_snapshot.py](python/src/ostf_sdk/_musical_snapshot.py#L11) |
@@ -994,7 +1000,7 @@
 | `preview_core_title_edit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_core.py](python/src/ostf_sdk/_core.py#L164) |
 | `preview_draft_global_mix_batch` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [_tool_global_batch.py](python/src/ostf_sdk/_tool_global_batch.py#L51) |
 | `preview_musicxml_initial_tempo` | MusicXMLの冒頭テンポを既存のCoreに取り込む前に確認したい | 再生テンポと表示用の速度記号、元XMLとCoreの識別情報、省略される項目の位置を確認できる。 | [_musicxml_tempo.py](python/src/ostf_sdk/_musicxml_tempo.py#L41) |
-| `preview_musicxml_ostfp_repeat` | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。 | [_musicxml_repeat_package.py](python/src/ostf_sdk/_musicxml_repeat_package.py#L116) |
+| `preview_musicxml_ostfp_repeat` | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。 | [_musicxml_repeat_package.py](python/src/ostf_sdk/_musicxml_repeat_package.py#L116) |
 | `preview_musicxml_repeat` | MusicXMLの反復を既存のCoreに取り込む前に確認したい | 小節の対応、訪問順、3つの入力のSHA-256を確認できる。 | [_musicxml_repeat.py](python/src/ostf_sdk/_musicxml_repeat.py#L188) |
 | `preview_ostfp_score_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_package.py](python/src/ostf_sdk/_package.py#L6185) |
 | `preview_ostfp_score_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_package.py](python/src/ostf_sdk/_package.py#L6174) |

@@ -69,3 +69,29 @@ test("accepts unchanged API digests and rejects unused reviews", () => {
   assert.throws(() => verifyStabilityApiInventory(inventory, { ...scope, reviewedChanges: [unusedReview] }, {}),
     /Unused, stale or duplicate/u);
 });
+
+test("ties explicitly introduced APIs to additions in both audited entry points", () => {
+  const introduced = "materializePhrase";
+  const declaration = { name: introduced, candidateSha256 };
+  const before = types(previousSha256);
+  const surface = new Map([...before["."], [introduced, { digest: candidateSha256 }]]);
+  const after = { ".": surface, "./generation": surface };
+  const operation = { ...scope.operations[0], typescript: ["generatePhrase", introduced], introducedTypeScript: [introduced] };
+  const proposal = { operations: [operation], reviewedChanges: [] };
+  const calls = python([parameter]);
+  const inventory = buildStabilityApiInventory(proposal, before, after, calls, calls);
+  const audit = { changed: [], added: [declaration] };
+  assert.deepEqual(inventory[0].typescript[1], { ...declaration, releasedSha256: null });
+  const summary = verifyStabilityApiInventory(inventory, proposal, { ".": audit, "./generation": audit });
+  assert.equal(summary.introducedTypeScriptApis, 1);
+  assert.equal(summary.changedTypeScriptApis, 0);
+  assert.throws(() => verifyStabilityApiInventory(inventory, proposal, {
+    ".": audit, "./generation": { changed: [], added: [{ ...declaration, candidateSha256: previousSha256 }] },
+  }), /disagrees with export additions/u);
+  assert.throws(() => verifyStabilityApiInventory(inventory, { operations: [{ ...operation, introducedTypeScript: [] }] },
+    { ".": audit, "./generation": audit }), /Invalid released API digest/u);
+  assert.throws(() => buildStabilityApiInventory(proposal, after, after, calls, calls), /is already released/u);
+  assert.throws(() => buildStabilityApiInventory(proposal, before, before, calls, calls), /Missing TypeScript API/u);
+  assert.throws(() => buildStabilityApiInventory({ operations: [{ ...operation, introducedTypeScript: ["unlisted"] }] },
+    before, after, calls, calls), /must be unique scoped names/u);
+});

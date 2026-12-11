@@ -78,7 +78,7 @@ Leer Lite y convertir formatos
 | [MigratedGenerationRequest](#migratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
 | [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
-| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | Revisar una repetición de MusicXML antes de importarla en OSTFP | Revisar la correspondencia de compases, el orden de las visitas, los miembros afectados y los intervalos de grabación cuando corresponda. |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | Revisar una repetición de MusicXML antes de importarla en OSTFP | Revisa el mapa de compases, el orden de visitas y los miembros modificados. |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
 | [MusicXmlTempoError](#musicxmltempoerror) | Identificar por qué falló la importación del tempo MusicXML | Usa el código para distinguir entradas no válidas, cambios tras la vista previa y conflictos de tempo. |
 | [NativeCoreMigration](#nativecoremigration) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
@@ -92,7 +92,7 @@ Leer Lite y convertir formatos
 | [plan_native_ostfp_migration](#plan_native_ostfp_migration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
 | [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
 | [preview_musicxml_initial_tempo](#preview_musicxml_initial_tempo) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
-| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | Revisar una repetición de MusicXML antes de importarla en OSTFP | Revisar la correspondencia de compases, el orden de las visitas, los miembros afectados y los intervalos de grabación cuando corresponda. |
+| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | Revisar una repetición de MusicXML antes de importarla en OSTFP | Revisa el mapa de compases, el orden de visitas y los miembros modificados. |
 | [preview_musicxml_repeat](#preview_musicxml_repeat) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
 | [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
 | [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
@@ -1723,7 +1723,7 @@ MusicXmlInitialTempoPreview
 
 **Cuándo usarla**　Revisar una repetición de MusicXML antes de importarla en OSTFP.
 
-**Qué se obtiene**　Revisar la correspondencia de compases, el orden de las visitas, los miembros afectados y los intervalos de grabación cuando corresponda.
+**Qué se obtiene**　Revisa el mapa de compases, el orden de visitas y los miembros modificados.
 
 **Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
 
@@ -2087,7 +2087,7 @@ preview_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray,
 
 **Cuándo usarla**　Revisar una repetición de MusicXML antes de importarla en OSTFP.
 
-**Qué se obtiene**　Revisar la correspondencia de compases, el orden de las visitas, los miembros afectados y los intervalos de grabación cuando corresponda.
+**Qué se obtiene**　Revisa el mapa de compases, el orden de visitas y los miembros modificados.
 
 **Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
 

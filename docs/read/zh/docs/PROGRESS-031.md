@@ -5,7 +5,42 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 3001–3007
+[全部记录](PROGRESS.md) · 3001–3012
+
+<a id="sdk-100の正式公開候補を作成"></a>
+## 准备 SDK 1.0.0 发布候选版
+
+npm 和 wheel 在 Windows 隔离环境中通过分发测试。与已发布的 SDK 0.15.0 相比，已有稳定 API 无变化，新增两个 TypeScript OSTFP 反复 API。正式发布需要在三个平台上验证候选提交。
+
+[发布验证和分发流程](RELEASE_POLICY.ja.md#sdk-1-0-release-qualification)
+
+<a id="ostfpの反復apiをsdk-10の安定化候補に追加"></a>
+## 将 OSTFP 反复 API 纳入 SDK 1.0 的稳定性候选
+
+以已发布的 SDK 0.15.0 为基准，核验了两项新增的 TypeScript OSTFP 反复 API。在 Windows 最低运行时重跑了九项操作。静态路由及录音审阅的候选 ZIP 均与 Python 一致。
+
+[稳定性候选操作](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+
+<a id="sdk-0150を互換性検証の基準に採用"></a>
+## 采用 SDK 0.15.0 作为兼容性基线
+
+公开的 npm 包和 wheel 与发布记录的哈希一致。独立 Core 的反复导入纳入稳定性候选范围。九项操作中的 16 个 TypeScript 条目与 18 个 Python 条目的声明和调用形式均保持一致。在 Windows 上，以最低运行时重新执行了 MusicXML 转换，并用候选 DLL 验证了 Portable DSP 的 C 客户端。
+
+[SDK 0.15.0 发布核验记录](../../../releases/receipts/SDK-0.15.0.json)
+
+<a id="ostfpの反復プレビューで録音のフレームを確認"></a>
+## 在 OSTFP 反复预览中审阅录音帧
+
+TypeScript 和 JavaScript 可审阅原生 PCM WAVE 区间。共享用例中的各 Visit 源帧、素材 SHA-256 和候选 ZIP 均与 Python 一致。测试也确认会拒绝篡改的审阅，并在复用现有计划时返回原始 ZIP。
+
+[包含录音审阅的导入示例](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
+
+<a id="typescriptとjavascriptでostfpにmusicxmlの反復を取り込む"></a>
+## 通过 TypeScript 和 JavaScript 将 MusicXML 反复导入 OSTFP
+
+隔离安装的 npm 包和 Python wheel 对静态 Production 路由 OSTFP 的反复预览及候选字节完全一致。用例验证了素材保留，以及拒绝过期归档、过期小节映射和被修改的预览。录音审阅仍由 Python 提供。本次未运行托管 CI。
+
+[OSTFP 反复导入示例](../examples/sdk/musicxml-playback/README.md#repeat-order-ostfp-stage)
 
 <a id="sdk-0150を正式公開"></a>
 ## SDK 0.15.0 正式发布

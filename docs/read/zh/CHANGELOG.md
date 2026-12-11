@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.0.0
+
+SDK 1.0.0 定义 TypeScript、JavaScript 和 Python 的九项稳定操作，并为 TypeScript 和 JavaScript 增加将 MusicXML 有限反复导入受支持 OSTFP 项目的能力。参阅 [发行说明](docs/releases/SDK-1.0.0.md).
+
 ## SDK 0.15.0
 
 SDK 0.15.0 为 TypeScript 和 JavaScript 添加 MusicXML 有限反复导入，并扩展独立的 Portable DSP WAV 示例。参见 [发行说明](docs/releases/SDK-0.15.0.md).

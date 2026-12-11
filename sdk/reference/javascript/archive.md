@@ -610,7 +610,7 @@ await packageScore(source, limits, projectId, title)
 
 **戻り値 / Returns** `Promise<OpenedOstfp<"6.0.0" | "5.4.0">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3044) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.mjs#L57)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3044) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L231)
 
 ## previewOstfpScoreSubtitleAddition
 

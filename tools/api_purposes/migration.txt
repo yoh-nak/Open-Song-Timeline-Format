@@ -13,7 +13,10 @@ MusicXmlRepeatOptions | core | Coreに追加するPerformance PlanのIDを指定
 MusicXmlRepeatStageOptions | core | 確認済みの反復と書式の省略を指定したい | プレビューと省略方針に基づいて書き出し候補を検査できる。
 MusicXmlRepeatResult | core | 反復の取り込み結果と情報損失を確認したい | 完全変換、一部変換、拒否と、入力や出力の識別情報を確認できる。
 stage_musicxml_repeat | core | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。
-preview_musicxml_ostfp_repeat MusicXmlOstfpRepeatPreview | core project | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバー、必要に応じて録音の範囲を確認できる。
+preview_musicxml_ostfp_repeat MusicXmlOstfpRepeatPreview | core project | MusicXMLの反復をOSTFPに取り込む前に確認したい | 小節の対応、訪問順、変更するメンバーを確認できる。
+MusicXmlOstfpRepeatStageOptions | core project | 確認済みのOSTFP反復プレビューを適用したい | 対象プランと書式の省略方針を指定できる。
+MusicXmlOstfpRepeatOptions | core project | 反復の録音レビューを指定したい | 対象のPerformance Planと録音レビューの有無を指定できる。
+MusicXmlOstfpRepeatResult | core project | OSTFP反復の保存候補と変更箇所を確認したい | 保存候補、変更メンバー、入力と出力の識別情報を受け取れる。
 stage_musicxml_ostfp_repeat | core project | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。
 MusicXmlTempoError | core | MusicXMLのテンポ取り込みが失敗した理由を特定したい | コードを使って、入力不正、プレビュー後の変更やテンポの競合などを判別できる。
 MusicXmlTempoOptions | core | 表示用の速度記号を対応する小節に結び付けたい | 対応する冒頭小節と新しい速度記号のIDを指定できる。

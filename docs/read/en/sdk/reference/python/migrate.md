@@ -77,7 +77,7 @@ Read Lite and convert formats
 | [MigratedGenerationRequest](#migratedgenerationrequest) | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. |
 | [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | Carry reproducibility records forward after changing a file version. | Keep the old observation in history and issue a new claim marked unverified. |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
-| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, Visit order, affected members and recording ranges when requested. |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [MusicXmlTempoError](#musicxmltempoerror) | Identify why a MusicXML tempo import failed | Use the code to distinguish invalid inputs, changes after preview, and tempo conflicts. |
 | [NativeCoreMigration](#nativecoremigration) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
@@ -91,7 +91,7 @@ Read Lite and convert formats
 | [plan_native_ostfp_migration](#plan_native_ostfp_migration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
 | [preview_musicxml_initial_tempo](#preview_musicxml_initial_tempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
-| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, Visit order, affected members and recording ranges when requested. |
+| [preview_musicxml_ostfp_repeat](#preview_musicxml_ostfp_repeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [preview_musicxml_repeat](#preview_musicxml_repeat) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. |
 | [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
@@ -1722,7 +1722,7 @@ MusicXmlInitialTempoPreview
 
 **When to use**　Review a MusicXML repeat before importing it into OSTFP.
 
-**What you get**　Review the measure mapping, Visit order, affected members and recording ranges when requested.
+**What you get**　Review the measure mapping, visit order and changed members.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
 
@@ -2086,7 +2086,7 @@ preview_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray,
 
 **When to use**　Review a MusicXML repeat before importing it into OSTFP.
 
-**What you get**　Review the measure mapping, Visit order, affected members and recording ranges when requested.
+**What you get**　Review the measure mapping, visit order and changed members.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
 

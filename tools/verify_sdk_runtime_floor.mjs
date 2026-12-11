@@ -65,6 +65,11 @@ export async function inspectSdkRuntimeFloor(directory, distributionBytes, runti
     for (const [filename, expected] of Object.entries(logs)) {
       const bytes = await readFile(join(directory, filename));
       assert.match(bytes.toString("utf8"), expected, "Missing result for " + operation + " in " + filename);
+      if (operation === "musicxml-repeat" && stability.operations.find(row => row.id === operation)
+        ?.typescript.includes("stageMusicXmlOstfpRepeat")) {
+        assert.match(bytes.toString("utf8"), /PASS TypeScript MusicXML OSTFP repeat preview and exact staged ZIP bytes match Python/u);
+        assert.match(bytes.toString("utf8"), /PASS TypeScript MusicXML OSTFP native recording windows, Visit phases and ZIP bytes match Python/u);
+      }
       witnesses[operation][filename] = identity(bytes);
     }
   }

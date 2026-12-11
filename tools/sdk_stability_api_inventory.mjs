@@ -15,18 +15,36 @@ function typeScriptDigest(surfaces, group, name) {
   return digest;
 }
 
+function introductions({ id, typescript, introducedTypeScript = [] }) {
+  assert.ok(Array.isArray(introducedTypeScript), "Expected an array of introduced TypeScript APIs: " + id);
+  const names = new Set(introducedTypeScript);
+  assert.ok(names.size === introducedTypeScript.length && [...names].every(name => typescript.includes(name)),
+    "Introduced TypeScript APIs must be unique scoped names: " + id);
+  return names;
+}
+
 export function buildStabilityApiInventory(stability, releasedTypes, candidateTypes, releasedPython, candidatePython) {
-  return stability.operations.map(({ id, group, typescript, python }) => ({
-    id, group,
-    typescript: typescript.map(name => ({
-      name, releasedSha256: typeScriptDigest(releasedTypes, "./" + group, name),
-      candidateSha256: typeScriptDigest(candidateTypes, "./" + group, name),
-    })),
-    python: python.map(name => ({
-      name, releasedSha256: pythonDigest(releasedPython, group.replaceAll("-", "_"), name),
-      candidateSha256: pythonDigest(candidatePython, group.replaceAll("-", "_"), name),
-    })),
-  }));
+  return stability.operations.map(operation => {
+    const { id, group, typescript, python } = operation;
+    const introduced = introductions(operation);
+    return {
+      id, group,
+      typescript: typescript.map(name => {
+        if (introduced.has(name)) {
+          assert.ok(!releasedTypes["."]?.has(name) && !releasedTypes["./" + group]?.has(name),
+            "Introduced TypeScript API is already released: " + name);
+        }
+        return {
+          name, releasedSha256: introduced.has(name) ? null : typeScriptDigest(releasedTypes, "./" + group, name),
+          candidateSha256: typeScriptDigest(candidateTypes, "./" + group, name),
+        };
+      }),
+      python: python.map(name => ({
+        name, releasedSha256: pythonDigest(releasedPython, group.replaceAll("-", "_"), name),
+        candidateSha256: pythonDigest(candidatePython, group.replaceAll("-", "_"), name),
+      })),
+    };
+  });
 }
 
 export function verifyStabilityApiInventory(inventory, stability, typeScriptChanges) {
@@ -40,25 +58,40 @@ export function verifyStabilityApiInventory(inventory, stability, typeScriptChan
   let pythonApis = 0;
   let changedTypeScriptApis = 0;
   let changedPythonApis = 0;
-  for (const { group, typescript, python } of inventory) {
-    for (const { name, releasedSha256, candidateSha256 } of [...typescript, ...python]) {
+  let introducedTypeScriptApis = 0;
+  for (const [index, { group, typescript, python }] of inventory.entries()) {
+    const introduced = introductions(stability.operations[index]);
+    for (const { name, releasedSha256, candidateSha256 } of python) {
       assert.match(releasedSha256 ?? "", sha256, "Invalid released API digest: " + name);
       assert.match(candidateSha256 ?? "", sha256, "Invalid candidate API digest: " + name);
     }
     for (const { name, releasedSha256, candidateSha256 } of typescript) {
+      const isIntroduced = introduced.has(name);
+      assert.match(candidateSha256 ?? "", sha256, "Invalid candidate API digest: " + name);
+      if (isIntroduced) {
+        assert.equal(releasedSha256, null, "Introduced TypeScript API has a released digest: " + name);
+        introducedTypeScriptApis++;
+      } else {
+        assert.match(releasedSha256 ?? "", sha256, "Invalid released API digest: " + name);
+      }
       for (const entry of [".", "./" + group]) {
-        const change = typeScriptChanges[entry]?.changed.find(row => row.name === name);
+        const audit = typeScriptChanges[entry];
+        const added = audit?.added?.find(row => row.name === name);
+        assert.deepEqual(added, isIntroduced ? { name, candidateSha256 } : undefined,
+          "TypeScript stability inventory disagrees with export additions: " + entry + "/" + name);
+        const change = audit?.changed.find(row => row.name === name);
         assert.deepEqual(change && [change.previousSha256, change.candidateSha256],
-          releasedSha256 === candidateSha256 ? undefined : [releasedSha256, candidateSha256],
+          isIntroduced || releasedSha256 === candidateSha256 ? undefined : [releasedSha256, candidateSha256],
           "TypeScript stability inventory disagrees with export review: " + entry + "/" + name);
       }
       typeScriptApis++;
-      if (releasedSha256 !== candidateSha256) changedTypeScriptApis++;
+      if (!isIntroduced && releasedSha256 !== candidateSha256) changedTypeScriptApis++;
     }
     pythonApis += python.length;
     changedPythonApis += python.filter(row => row.releasedSha256 !== row.candidateSha256).length;
   }
   const result = { operations: inventory.length, typeScriptApis, pythonApis, changedTypeScriptApis, changedPythonApis };
+  if (introducedTypeScriptApis) result.introducedTypeScriptApis = introducedTypeScriptApis;
   if (Object.hasOwn(stability, "reviewedChanges")) {
     result.reviewedChanges = verifyStabilityApiReviews(inventory, stability.reviewedChanges);
   }
@@ -75,7 +108,7 @@ function verifyStabilityApiReviews(inventory, reviews) {
   for (const entry of inventory) {
     for (const language of ["typescript", "python"]) {
       for (const { name, releasedSha256, candidateSha256 } of entry[language]) {
-        if (releasedSha256 !== candidateSha256) {
+        if (releasedSha256 !== null && releasedSha256 !== candidateSha256) {
           const change = { operation: entry.id, language, name, releasedSha256, candidateSha256 };
           pending.set(reviewKey(change), change);
         }

@@ -30,7 +30,7 @@ TypeScript 的 SDK 0.13.0 提供根入口、功能子路径和 SQLite 子路径�
 
 支持范围表按语言列出九项候选操作的输入范围与公开 API。1.0 候选版须针对各操作和运行时核对从该提交构建的分发包。 [SDK 1.0 稳定性候选操作列表](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [SDK 接收范围](../../../../sdk/SCOPE.json)
 
-发布的 SDK 0.14.0 在 Windows、Ubuntu 和 macOS 上通过了九项候选操作测试，使用 Node.js 22.0.0 和 Python 3.11.0。Portable DSP C ABI 1 在各环境均提供 66 个函数和 37 个功能 ID。可选的 SQLite 存储在 Node.js 22 系列中需要 22.13 或以上版本，并且需要 node:sqlite。 [公开验证报告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
+发布的 SDK 0.15.0 在 Windows、Ubuntu 和 macOS 上通过了九项候选操作测试，使用 Node.js 22.0.0 和 Python 3.11.0。Portable DSP C ABI 1 在各环境均提供 66 个函数和 37 个功能 ID。可选的 SQLite 存储在 Node.js 22 系列中需要 22.13 或以上版本，并且需要 node:sqlite。 [公开验证报告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json)
 
 C++、Rust 格式读取器以及 OSTF Tools 和插件集成仍处于预览阶段。Portable DSP 的 C ABI 按操作系统、库构建和 ABI 版本独立于 OSTF 文档 SDK 验证。
 
@@ -92,11 +92,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 安装 SDK 0.13.0 的 npm 包及其依赖，并将已安装的发布版包路径作为最后一个参数传入。检查器会将已安装的 SDK 文件与发布归档核对。它检查 JavaScript 和 TypeScript 的分组入口，也比较已发布 wheel 中各 Python 模块的公开名称和调用签名。
 
-Ubuntu 分发作业按照发布记录核对 SDK 0.14.0 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
+Ubuntu 分发作业按照发布记录核对 SDK 0.15.0 的 npm 包和 wheel 的散列，再与隔离安装的候选版比较。结果保存到分发证据文件 `released-api-compatibility.json` 。
 
 从 SDK 0.13 开始作为比较基线的报告会核对八个功能入口的公开名称、各组的 Python 调用签名、TypeScript 声明数量及变更路径。
 
 稳定候选的声明或调用形式发生变化时，在对应表的 `reviewedChanges` 中记录操作 ID、语言、导出名称以及发布版和候选版的 SHA-256。各记录通过 `reason` 给出兼容性依据，并通过 `evidence` 提供验证参考。分发检查拒绝未审查的变更以及重复或不匹配的记录，同时核对公开名称、Python 调用兼容性和调用方行为。 [SDK 接收范围](../../../../sdk/SCOPE.json)
+
+若要将基准版尚未收录的 TypeScript API 纳入稳定性候选，请在相应操作的 `introducedTypeScript` 中记录名称。分发验证检查基准版之后是否在公开根入口与功能入口都新增了该 API，且两处的候选声明 SHA-256 一致。 [SDK 接收范围](../../../../sdk/SCOPE.json)
 
 TypeScript 兼容性报告会区分声明本身的变化与它引用的已分发类型的变化。例如，收窄旋律允许的拍号，既会影响直接使用该类型的生成函数，也会影响经由其他音乐数据类型引用它的乐句生成等公开函数。
 
@@ -332,4 +334,4 @@ Studio 的保存流程也支持导出 MusicXML。评估迁移到 SDK 时，应�
 
 第一步更新资料和链接。共通结果需要类型与两种语言的测试。通用转换、渲染和插件连接需按格式独立验证，可与 1.0 必须项分别推进。
 
-TypeScript 和 Python 支持开头速度及独立 Core 的反复导入。Python 也支持 OSTFP 的反复导入。分发测试通过 SCOPE.json 核对公开根入口与 Conversion 的导出函数一致。 [SDK 支持范围](../../../../sdk/SCOPE.json)
+TypeScript 和 Python 支持独立 Core 的开头速度及反复导入。两者也可在向 OSTFP 导入反复时处理静态路由和显式录音区间审阅。分发测试依据 SCOPE.json 核对根入口与 Conversion 的导出函数。 [SDK 支持范围](../../../../sdk/SCOPE.json)

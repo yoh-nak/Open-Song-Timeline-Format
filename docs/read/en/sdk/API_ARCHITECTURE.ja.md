@@ -30,7 +30,7 @@ SDK 0.13.0 for TypeScript has a root entry point, functional subpaths and a SQLi
 
 The scope table lists the inputs and public APIs of the nine stability candidates by language. For a 1.0 candidate, verify packages built from that commit for each operation and runtime. [SDK 1.0 proposed stable operations](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [The SDK range.](../../../../sdk/SCOPE.json)
 
-The published SDK 0.14.0 passed tests for nine stability candidates on Windows, Ubuntu and macOS with Node.js 22.0.0 and Python 3.11.0. Portable DSP C ABI 1 exposed 66 functions and 37 capability IDs on each platform. Optional SQLite storage requires Node.js 22.13 or later on the 22.x line with node:sqlite available. [Published verification report](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
+The published SDK 0.15.0 passed tests for nine stability candidates on Windows, Ubuntu and macOS with Node.js 22.0.0 and Python 3.11.0. Portable DSP C ABI 1 exposed 66 functions and 37 capability IDs on each platform. Optional SQLite storage requires Node.js 22.13 or later on the 22.x line with node:sqlite available. [Published verification report](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json)
 
 The C++ and Rust format readers and the OSTF Tools and plug-in integrations remain previews. Portable DSP C ABI verification is tracked by operating system, library build and ABI revision, independently of the SDK for OSTF documents.
 
@@ -92,11 +92,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 Install the SDK 0.13.0 npm package with its dependencies and pass the path to the installed release package as the last argument. The check compares those installed SDK files with the published archive. It compares public names and call signatures for the released wheel's Python modules and checks JavaScript and TypeScript's grouped entry points.
 
-The Ubuntu distribution job checks the published SDK 0.14.0 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
+The Ubuntu distribution job checks the published SDK 0.15.0 npm package and wheel against their recorded hashes before comparing them with isolated candidate installations. It retains the result in the distribution evidence file `released-api-compatibility.json` .
 
 For baselines from SDK 0.13 onward, the report checks the public names in all eight functional entry points, the Python call signatures for each group, and packaged TypeScript declaration counts and changed paths.
 
 For a change to a proposed stable declaration or call form, record the operation ID, language, exported name, and released and candidate SHA-256 digests in `reviewedChanges` . Each record includes the compatibility rationale in `reason` and the verification reference in `evidence` . The distribution check rejects unreviewed changes and duplicate or unmatched records. Checks for retained public names, Python call compatibility and consumer behavior still apply. [The SDK range.](../../../../sdk/SCOPE.json)
+
+To qualify a TypeScript API absent from the baseline, list its name for the operation in `introducedTypeScript` The distribution check confirms the API was added to both the public root and functional entry point since the baseline. Both entry points must report the same candidate declaration SHA-256. [The SDK range.](../../../../sdk/SCOPE.json)
 
 The TypeScript compatibility report distinguishes changes to a declaration from changes to the shipped types it references. Narrowing the allowed meter for a melody affects the generation function that uses that type directly and public functions such as phrase generation that reach it through another music data type.
 
@@ -332,4 +334,4 @@ Studio's save workflow also exports MusicXML. When evaluating an SDK migration, 
 
 The first step updates docs and links. Common results need types and tests in both languages. General conversion, rendering and plugin connections need independent format-specific validation and can progress outside the 1.0 requirements.
 
-TypeScript and Python support opening tempo and repeat imports into standalone Core. Python also supports repeat imports into OSTFP. Distribution tests use SCOPE.json to check that the public root and Conversion export the same functions. [SDK coverage](../../../../sdk/SCOPE.json)
+TypeScript and Python support opening tempo and repeat import into standalone Core. Both support static routing and explicit recording-window review when importing repeats into OSTFP. Distribution tests use SCOPE.json to verify the same exports at the root and in Conversion. [SDK coverage](../../../../sdk/SCOPE.json)

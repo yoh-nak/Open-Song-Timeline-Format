@@ -109,9 +109,25 @@ console.log(result.status, accepted.performanceDurationTicks);
 <a id="stage-a-repeat-in-an-ostfp-project"></a>
 ### OSTFPプロジェクトに繰り返しを追加する候補を作る
 
-[Python API契約](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
+[API契約](../../../sdk/API_REFERENCE.md#import-one-finite-repeat-into-ostfp)
 
 OSTFP内のCoreスコアに同じ小節対応表を使います。プレビューは変更するメンバーとアーカイブのダイジェストを示します。ルーティング専用Productionがある場合はManifestとProductionのScoreダイジェストを更新し、束縛済み音声を元のバイト列で保持します。ほかの付随文書や時間依存のProductionは個別の確認が必要です。
+
+静的ルーティングでは、TypeScriptとJavaScriptのConversion APIはPythonと同じプレビューと候補ZIPを返します。3つの入力をバイト列として読み込み、変更対象のメンバーを確認してから候補を保存します。
+
+```js
+import { readFile } from "node:fs/promises";
+import { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat } from "ostf-sdk-development/conversion";
+
+const xml = await readFile("repeat-order.musicxml");
+const project = await readFile("your-project.ostfp");
+const map = await readFile("repeat-measure-map.json");
+const planId = "from-musicxml";
+const accepted = await previewMusicXmlOstfpRepeat(xml, project, map, { planId });
+console.log(accepted.changedMembers, accepted.plan.visits);
+// In an app, confirm the preview before staging.
+const result = await stageMusicXmlOstfpRepeat(xml, project, map, { planId, accepted });
+```
 
 ```sh
 python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/musicxml-playback/repeat-order.musicxml your-project.ostfp examples/sdk/musicxml-playback/repeat-measure-map.json --plan-id from-musicxml > repeat-package-preview.json
@@ -122,7 +138,7 @@ python examples/sdk/musicxml-playback/stage_ostfp_repeat_plan.py examples/sdk/mu
 
 候補の生成時には、プロジェクトを開く前に元のアーカイブのダイジェストも照合します。アーカイブが変わった場合や、プレビューにJSONで表せない値がある場合は、診断を返し、候補は作成しません。承認した演奏順プランがすでにあれば、元のアーカイブのバイト列をそのまま返します。
 
-ネイティブ再生のPCM WAV録音を含むプロジェクトでは、 `--review-recordings` を両方のコマンドに指定します。プレビューにはソースフレーム範囲、理想フレーム位置、 Visitが範囲の終端に達するかどうかが表示されます。候補の作成時には録音の確認結果を再計算し、承認したプレビューとの一致を求めます。フィット再生、フェード、ピッチポリシー、Comp、オートメーションは対象外です。
+ネイティブ再生のPCM WAV録音を含むプロジェクトでは、 `reviewRecordings: true` をJavaScriptの両方の呼び出しで指定します。Pythonでは `--review-recordings` を両方のPythonコマンドで指定します。プレビューにはソースフレーム範囲、理想フレーム位置、Visitがフレーム範囲の末端に達するかどうかが含まれます。候補作成時に録音レビューを再計算し、確認済みのプレビューとの一致を検査します。Fit再生、フェード、ピッチ方針、Comp、オートメーションは対象外です。
 
 この録音例では、2つのVisitが同じソース区間とWAVフレームを参照します。演奏位置を見ると、それぞれの回がいつ再生されるか分かります。
 

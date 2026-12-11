@@ -797,7 +797,7 @@ readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, e
 
 **Returns** `CoreVisitNote[]`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1715) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L40)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1715) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L41)
 
 ## removeCoreSubtitle
 

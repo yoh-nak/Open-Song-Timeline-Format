@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [sdkPath, reportPath] = process.argv.slice(2);
-const { inspectNativeCoreCandidate, openProject, readCoreVisitNoteWindow, previewMusicXmlRepeat, stageMusicXmlRepeat } =
+const { inspectNativeCoreCandidate, openProject, readCoreVisitNoteWindow, previewMusicXmlRepeat, stageMusicXmlRepeat,
+  previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat, packageScore } =
   await import(pathToFileURL(resolve(sdkPath)).href);
 const cases = JSON.parse(await readFile(reportPath, "utf8"));
 const xml = await readFile(new URL("repeat-order.musicxml", import.meta.url));
@@ -183,6 +184,62 @@ for (const { case: kind, status, baseBytes, candidateBytes, preview, report, sta
     .replace(identity(routing).sha256, identity(rebound).sha256)));
   if (kind === "ostfp-native-recording") {
     await checkRecording(reopened, preview, asset);
+    if (previewMusicXmlOstfpRepeat) {
+      const options = { planId, reviewRecordings: true };
+      const accepted = await previewMusicXmlOstfpRepeat(xml, base, mapping, options);
+      assert.deepEqual(accepted, preview);
+      const result = await stageMusicXmlOstfpRepeat(xml, base, mapping, { ...options, accepted });
+      assert.equal(result.status, "complete");
+      assert.deepEqual(Buffer.from(result.candidate.copyBytes()), candidate);
+      const reused = await previewMusicXmlOstfpRepeat(xml, candidate, mapping, options);
+      assert.deepEqual(reused.recordingReview, accepted.recordingReview);
+      const unchanged = await stageMusicXmlOstfpRepeat(xml, candidate, mapping, { ...options, accepted: reused });
+      assert.deepEqual(Buffer.from(unchanged.candidate.copyBytes()), candidate);
+      const altered = { ...accepted, recordingReview: { ...accepted.recordingReview, visits: [] } };
+      await assert.rejects(stageMusicXmlOstfpRepeat(xml, base, mapping, { ...options, accepted: altered }),
+        { code: "repeat-preview-mismatch" });
+      await assert.rejects(previewMusicXmlOstfpRepeat(xml, base, mapping, { planId }), { code: "companion-review" });
+      console.log("PASS TypeScript MusicXML OSTFP native recording windows, Visit phases and ZIP bytes match Python");
+    }
+  } else if (previewMusicXmlOstfpRepeat || stageMusicXmlOstfpRepeat) {
+    assert.equal(typeof previewMusicXmlOstfpRepeat, "function");
+    assert.equal(typeof stageMusicXmlOstfpRepeat, "function");
+    const accepted = await previewMusicXmlOstfpRepeat(xml, base, mapping, { planId });
+    assert.deepEqual(accepted, preview);
+    const options = { planId, accepted };
+    const result = await stageMusicXmlOstfpRepeat(xml, base, mapping, options);
+    assert.equal(result.status, "complete");
+    assert.deepEqual(Buffer.from(result.candidate.copyBytes()), candidate);
+    assert.deepEqual(result.report, {
+      scope: "repeat-plan", source: { ...identity(xml), format: "MusicXML", version: "4.0" },
+      mapping: identity(mapping), base: { ...identity(base), format: "OSTFP", version: "2.0.0" },
+      embeddedCore: { ...identity(sourceScore), format: "OSTF", version: "6.0.0", path: scorePath },
+      changedMembers: accepted.changedMembers, losses: [],
+      output: { ...identity(candidate), format: "OSTFP", version: "2.0.0" },
+    });
+    const reused = await previewMusicXmlOstfpRepeat(xml, candidate, mapping, { planId });
+    assert.deepEqual(reused.changedMembers, []);
+    assert.deepEqual(Buffer.from((await stageMusicXmlOstfpRepeat(xml, candidate, mapping,
+      { planId, accepted: reused })).candidate.copyBytes()), candidate);
+    await assert.rejects(stageMusicXmlOstfpRepeat(xml, candidate, mapping, options), { code: "package-changed" });
+    await assert.rejects(stageMusicXmlOstfpRepeat(xml, base, Buffer.concat([mapping, Buffer.from(" ")]), options),
+      { code: "mapping-changed" });
+    await assert.rejects(stageMusicXmlOstfpRepeat(xml, base, mapping,
+      { planId, accepted: { ...accepted, changedMembers: [] } }), { code: "repeat-preview-mismatch" });
+    await assert.rejects(previewMusicXmlOstfpRepeat(xml, base, mapping, { planId, reviewRecordings: true }),
+      { code: "companion-review" });
+    const scoreOnly = (await packageScore(sourceScore, bounds, "repeat-import", "Repeat import")).original.copyBytes();
+    const formattedXml = Buffer.from(xml.toString("utf8").replace('direction="forward"/>', 'direction="forward" winged="straight"/>'));
+    const formatted = await previewMusicXmlOstfpRepeat(formattedXml, scoreOnly, mapping, { planId });
+    assert.deepEqual(formatted.changedMembers, ["manifest.json", "score.ostf"]);
+    const strict = await stageMusicXmlOstfpRepeat(formattedXml, scoreOnly, mapping, { planId, accepted: formatted });
+    assert.equal(strict.status, "rejected");
+    assert.equal(strict.candidate, undefined);
+    const partial = await stageMusicXmlOstfpRepeat(formattedXml, scoreOnly, mapping,
+      { planId, accepted: formatted, allowOmissions: true });
+    assert.equal(partial.status, "partial");
+    assert.deepEqual(partial.report.losses, formatted.diagnostics);
+    console.log("PASS TypeScript MusicXML OSTFP repeat preview and exact staged ZIP bytes match Python");
   }
 }
 console.log("PASS independently reopened Core and OSTFP repeat candidates from the installed Python SDK");

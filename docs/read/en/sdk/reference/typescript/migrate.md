@@ -55,6 +55,10 @@ Read Lite and convert formats
 | [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [MusicXmlInitialTempoPreview](#musicxmlinitialtempopreview) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [MusicXmlOstfpRepeatOptions](#musicxmlostfprepeatoptions) | Request a recording review for the repeat | Choose the target Performance Plan and whether to review recordings. |
+| [MusicXmlOstfpRepeatPreview](#musicxmlostfprepeatpreview) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
+| [MusicXmlOstfpRepeatResult](#musicxmlostfprepeatresult) | Review the staged OSTFP repeat and changed members | Receive the staged archive, changed members, and input and output identities. |
+| [MusicXmlOstfpRepeatStageOptions](#musicxmlostfprepeatstageoptions) | Apply an approved OSTFP repeat preview | Specify the target plan and the policy for formatting omissions. |
 | [MusicXmlRepeatOptions](#musicxmlrepeatoptions) | Choose the Performance Plan ID to add to Core. | Specify an ID for the candidate and match an identical saved plan. |
 | [MusicXmlRepeatPreview](#musicxmlrepeatpreview) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [MusicXmlRepeatResult](#musicxmlrepeatresult) | Inspect the repeat import result and conversion losses. | Read the complete, partial or rejected outcome and the input and output identities. |
@@ -66,6 +70,7 @@ Read Lite and convert formats
 | [planNativeOstfpMigration](#plannativeostfpmigration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
 | [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | Review MusicXML opening tempo before importing it into Core | Review playback and printed tempos, both artifact identities, and the locations of omitted elements. |
+| [previewMusicXmlOstfpRepeat](#previewmusicxmlostfprepeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [previewMusicXmlRepeat](#previewmusicxmlrepeat) | Review a MusicXML repeat before importing it into an existing Core score | Inspect the measure map, Visit order and SHA-256 values of all three inputs. |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
@@ -80,6 +85,7 @@ Read Lite and convert formats
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
 | [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
+| [stageMusicXmlOstfpRepeat](#stagemusicxmlostfprepeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
 | [stageMusicXmlRepeat](#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
@@ -1067,6 +1073,99 @@ type MusicXmlInitialTempoPreview = ReturnType<typeof preview> & { readonly baseS
 
 [Declaration](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L33)
 
+## MusicXmlOstfpRepeatOptions
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatoptions) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmlostfprepeatoptions)
+
+**When to use**　Request a recording review for the repeat
+
+**What you get**　Choose the target Performance Plan and whether to review recordings.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Select the finite plan and optionally review the source frames of native recordings.
+
+~~~typescript
+MusicXmlOstfpRepeatOptions
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `reviewRecordings?: boolean` | — |
+
+**Used by** [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat)
+
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L34)
+
+## MusicXmlOstfpRepeatPreview
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatpreview) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatpreview) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmlostfprepeatpreview)
+
+**When to use**　Review a MusicXML repeat before importing it into OSTFP.
+
+**What you get**　Review the measure mapping, visit order and changed members.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Review the finite repeat, exact archive identity and members that would change.
+
+~~~typescript
+type MusicXmlOstfpRepeatPreview = Omit<MusicXmlRepeatPreview, "kind"> & { readonly kind: "MusicXMLRepeatPackagePreview"; readonly packageSha256: string; readonly changedMembers: readonly string[]; readonly recordingReview?: Awaited<ReturnType<typeof reviewNativeRecordings>>; }
+~~~
+
+**Used by** [previewMusicXmlOstfpRepeat](migrate.md#previewmusicxmlostfprepeat)
+
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L26)
+
+## MusicXmlOstfpRepeatResult
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatresult) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatresult) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmlostfprepeatresult)
+
+**When to use**　Review the staged OSTFP repeat and changed members
+
+**What you get**　Receive the staged archive, changed members, and input and output identities.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+A staged package or strict refusal with the proposed omissions.
+
+~~~typescript
+type MusicXmlOstfpRepeatResult = | { readonly status: "complete" | "partial"; readonly candidate: ByteSequence; readonly report: PackageReport & { readonly output: PackageIdentity } } | { readonly status: "rejected"; readonly candidate?: never; readonly report: PackageReport }
+~~~
+
+**Used by** [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat)
+
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L52)
+
+## MusicXmlOstfpRepeatStageOptions
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlostfprepeatstageoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlostfprepeatstageoptions) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmlostfprepeatstageoptions)
+
+**When to use**　Apply an approved OSTFP repeat preview
+
+**What you get**　Specify the target plan and the policy for formatting omissions.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Supply the reviewed package plan and decide whether to omit unsupported formatting.
+
+~~~typescript
+MusicXmlOstfpRepeatStageOptions
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `accepted: MusicXmlOstfpRepeatPreview` | — |
+| `allowOmissions?: boolean` | — |
+
+**Used by** [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat)
+
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L39)
+
 ## MusicXmlRepeatOptions
 
 [JA](../../../../ja/sdk/reference/typescript/migrate.md#musicxmlrepeatoptions) · [ES](../../../../es/sdk/reference/typescript/migrate.md#musicxmlrepeatoptions) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#musicxmlrepeatoptions)
@@ -1325,6 +1424,28 @@ previewMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXm
 
 [Declaration](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [Operation contract](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
 
+## previewMusicXmlOstfpRepeat
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#previewmusicxmlostfprepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#previewmusicxmlostfprepeat) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#previewmusicxmlostfprepeat)
+
+**When to use**　Review a MusicXML repeat before importing it into OSTFP.
+
+**What you get**　Review the measure mapping, visit order and changed members.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Preview a finite MusicXML repeat in OSTFP 2.0 and optionally review native recording windows.
+
+~~~typescript
+previewMusicXmlOstfpRepeat(xml: Uint8Array, packageBytes: Uint8Array, mapping: Uint8Array, { planId, reviewRecordings = false }: MusicXmlOstfpRepeatOptions): Promise<MusicXmlOstfpRepeatPreview>
+~~~
+
+**Call** `await previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, reviewRecordings = false })`
+
+**Returns** `Promise<MusicXmlOstfpRepeatPreview>`
+
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L186) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L189)
+
 ## previewMusicXmlRepeat
 
 [JA](../../../../ja/sdk/reference/typescript/migrate.md#previewmusicxmlrepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#previewmusicxmlrepeat) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#previewmusicxmlrepeat)
@@ -1345,7 +1466,7 @@ previewMusicXmlRepeat(xml: Uint8Array, score: Uint8Array, mapping: Uint8Array, {
 
 **Returns** `Promise<MusicXmlRepeatPreview>`
 
-[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L47)
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L48)
 
 ## projectCandidateCoreToBaseline
 
@@ -1637,6 +1758,28 @@ stageMusicXmlInitialTempo(xml: Uint8Array, score: Uint8Array, options: MusicXmlT
 
 [Declaration](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [Operation contract](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
 
+## stageMusicXmlOstfpRepeat
+
+[JA](../../../../ja/sdk/reference/typescript/migrate.md#stagemusicxmlostfprepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#stagemusicxmlostfprepeat) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#stagemusicxmlostfprepeat)
+
+**When to use**　Apply a reviewed MusicXML repeat to OSTFP.
+
+**What you get**　Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Stage a reviewed OSTFP repeat and rebind the changed Score and companion without changing the assets.
+
+~~~typescript
+stageMusicXmlOstfpRepeat(xml: Uint8Array, packageBytes: Uint8Array, mapping: Uint8Array, { planId, accepted, allowOmissions = false, reviewRecordings = false }: MusicXmlOstfpRepeatStageOptions): Promise<MusicXmlOstfpRepeatResult>
+~~~
+
+**Call** `await stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions = false, reviewRecordings = false })`
+
+**Returns** `Promise<MusicXmlOstfpRepeatResult>`
+
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L191)
+
 ## stageMusicXmlRepeat
 
 [JA](../../../../ja/sdk/reference/typescript/migrate.md#stagemusicxmlrepeat) · [ES](../../../../es/sdk/reference/typescript/migrate.md#stagemusicxmlrepeat) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#stagemusicxmlrepeat)
@@ -1657,7 +1800,7 @@ stageMusicXmlRepeat(xml: Uint8Array, score: Uint8Array, mapping: Uint8Array, { p
 
 **Returns** `Promise<MusicXmlRepeatResult>`
 
-[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L49)
+[Declaration](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [Operation contract](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L50)
 
 ## validateBaselineAudioRenderProjections
 

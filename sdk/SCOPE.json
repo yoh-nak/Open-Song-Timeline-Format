@@ -2,11 +2,11 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.15.0",
-  "pythonPackageVersion": "0.15.0",
+  "sdkVersion": "1.0.0",
+  "pythonPackageVersion": "1.0.0",
   "sdkOneStabilityProposal": {
     "status": "candidate-scope",
-    "baselineReceipt": "docs/releases/receipts/SDK-0.14.0.json",
+    "baselineReceipt": "docs/releases/receipts/SDK-0.15.0.json",
     "reviewedChanges": [],
     "runtimeFloors": { "node": "22.0.0", "python": "3.11.0" },
     "localRuntimeWitness": { "platform": "Windows x64", "sdk": "0.14.0", "node": "22.0.0", "python": "3.11.0", "operations": 9 },
@@ -20,7 +20,9 @@
       { "id": "musicxml-opening-tempo", "group": "conversion", "scope": "Preview or stage the opening tempo of uncompressed MusicXML 4.0 against existing standalone Core 6.0.0.",
         "typescript": ["previewMusicXmlInitialTempo", "stageMusicXmlInitialTempo"], "python": ["preview_musicxml_initial_tempo", "stage_musicxml_initial_tempo"], "reportFields": ["installedMusicXmlTempoCases"] },
       { "id": "musicxml-repeat", "group": "conversion", "scope": "Preview or stage the supported finite repeat subset with an explicit measure map in standalone Core 6.0.0 or OSTFP 2.0.",
-        "typescript": [], "python": ["preview_musicxml_repeat", "stage_musicxml_repeat", "preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"], "reportFields": ["installedMusicXmlRepeatCases"] },
+        "typescript": ["previewMusicXmlRepeat", "stageMusicXmlRepeat", "previewMusicXmlOstfpRepeat", "stageMusicXmlOstfpRepeat"],
+        "introducedTypeScript": ["previewMusicXmlOstfpRepeat", "stageMusicXmlOstfpRepeat"],
+        "python": ["preview_musicxml_repeat", "stage_musicxml_repeat", "preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"], "reportFields": ["installedMusicXmlRepeatCases"] },
       { "id": "ostfp-diagnostics", "group": "validation", "scope": "Check the supported OSTFP document structures and references with resource limits, retaining the documented diagnostic codes and locations.",
         "typescript": ["validateOstfp", "validateEditionOstfp"], "python": ["validate_ostfp", "validate_edition_ostfp"], "reportFields": ["installedCliLog", "candidateConformanceLog"] },
       { "id": "serial-dsp-hard-clip", "group": "rendering", "scope": "Render the bounded standalone serial graph with hard clipping and explicit PCM input.",
@@ -61,13 +63,15 @@
       },
       "ostfpRepeat": {
         "destination": "Bounded OSTFP 2.0 with an explicit measure map and optional native PCM WAVE review",
-        "typescript": [],
+        "typescript": ["previewMusicXmlOstfpRepeat", "stageMusicXmlOstfpRepeat"],
+        "typescriptStatus": "develop",
+        "typescriptScope": "Score-only, static Production routing, or explicit native PCM WAVE recording review (mono/stereo)",
         "python": ["preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"],
         "implementationProfileFeatureId": null,
         "distributionEvidence": "installedMusicXmlRepeatCases"
       }
     },
-    "unsupported": ["general MusicXML conversion", "compressed MXL", "MusicXML export", "TypeScript repeat authoring"],
+    "unsupported": ["general MusicXML conversion", "compressed MXL", "MusicXML export"],
     "example": "examples/sdk/musicxml-playback/README.md"
   },
   "coreToLiteConversionResult": {

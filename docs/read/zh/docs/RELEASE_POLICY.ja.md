@@ -12,13 +12,15 @@
 <a id="sdk-10候補の公開判定"></a>
 ## SDK 1.0 候选版发布判定
 
-已发布规范为 OSTF 6.0.0，兼容性基线是 SDK 0.14.0。发布记录涵盖 Windows、Ubuntu 和 macOS 上九项稳定候选操作的最低运行时测试、SDK 分发包与 Portable DSP C ABI 兼容性核验。 [SDK 0.14.0 发布核验记录](../../../releases/receipts/SDK-0.14.0.json) · [稳定性候选操作](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+已发布规范为 OSTF 6.0.0，兼容性基线是 SDK 0.15.0。发布记录涵盖 Windows、Ubuntu 和 macOS 上九项稳定候选操作的最低运行时测试、SDK 分发包与 Portable DSP C ABI 兼容性核验。 [SDK 0.15.0 发布核验记录](../../../releases/receipts/SDK-0.15.0.json) · [稳定性候选操作](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
 
 | 1.0 候选版检查项 | 核验证据 |
 | --- | --- |
-| 公开 API 与兼容性 | 将隔离安装的候选包与已发布的 0.14.0 分发包比较，核对九项操作的声明、调用形式和任何兼容性变更的审查记录。 |
+| 公开 API 与兼容性 | 将隔离安装的候选包与已发布的 0.15.0 分发包比较，核对九项操作的声明、调用形式和任何兼容性变更的审查记录。 |
 | 运行环境 | 在 Windows、Ubuntu 和 macOS 上测试候选提交生成的 npm 与 wheel。分别记录九项操作在最低运行时上的结果以及 Portable DSP ABI 核验结果。 |
 | 源代码与分发包的一致性 | 核对同一提交生成的源代码 ZIP、npm 和 wheel。在源代码 ZIP 内检查 SDK 范围表、npm 锁文件及两种包的版本。正式发布后重新下载分发包，并与发布前的长度及 SHA-256 记录核对。 |
+
+本地发布候选版按计划版本 1.0.0 构建 TypeScript 和 JavaScript 的 npm 包以及 Python wheel。本地验证结果见开发记录。正式分发产物固定候选提交后在三个平台进行验证。
 
 <a id="過去の正式公開"></a>
 ## 历史正式发布

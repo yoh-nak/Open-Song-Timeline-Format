@@ -416,7 +416,9 @@ try {
         return { name, previousSha256: previous.digest, candidateSha256: candidate.digest,
           kind: previous.direct === candidate.direct ? "referenced-type" : "direct-declaration" };
       });
-    typeScriptExportDeclarations[entry] = { checked: retained.length, changed };
+    const added = [...candidateTypes].filter(([name]) => !previousTypes.has(name))
+      .map(([name, value]) => ({ name, candidateSha256: value.digest }));
+    typeScriptExportDeclarations[entry] = { checked: retained.length, changed, added };
   }
   const groupNames = Object.keys(before.exports).filter(entry => /^\.\/[a-z]+(?:-[a-z]+)*$/u.test(entry))
     .map(entry => entry.slice(2).replaceAll("-", "_"));

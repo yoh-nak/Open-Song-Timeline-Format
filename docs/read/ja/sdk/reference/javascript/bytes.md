@@ -83,7 +83,7 @@ await identifyBytes(source, maxByteLength)
 SDKのセマンティックバージョンは、この結びつきの実施プロファイルにも記載されています。
 
 ~~~js
-SDK_VERSION: "0.15.0"
+SDK_VERSION: "1.0.0"
 ~~~
 
 [宣言](../../../../../../sdk/typescript/src/index.ts#L2) · [操作の契約](../../API_REFERENCE.md#byte-and-identity-apis)

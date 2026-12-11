@@ -12,13 +12,15 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="sdk-10候補の公開判定"></a>
 ## Evaluación de la versión candidata del SDK 1.0
 
-La especificación publicada es OSTF 6.0.0 y la referencia de compatibilidad es el SDK 0.14.0. La evidencia de publicación en Windows, Ubuntu y macOS cubre las nueve operaciones candidatas con los entornos mínimos, los paquetes del SDK y la compatibilidad de Portable DSP C ABI. [Registro de publicación del SDK 0.14.0](../../../releases/receipts/SDK-0.14.0.json) · [Operaciones candidatas a estabilidad](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
+La especificación publicada es OSTF 6.0.0 y la referencia de compatibilidad es el SDK 0.15.0. La evidencia de publicación en Windows, Ubuntu y macOS cubre las nueve operaciones candidatas con los entornos mínimos, los paquetes del SDK y la compatibilidad de Portable DSP C ABI. [Registro de publicación del SDK 0.15.0](../../../releases/receipts/SDK-0.15.0.json) · [Operaciones candidatas a estabilidad](SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope)
 
 | Comprobación del candidato 1.0 | Evidencia de verificación |
 | --- | --- |
-| API públicas y compatibilidad | Compara las instalaciones aisladas del candidato con los paquetes publicados de 0.14.0. Comprueba las declaraciones y formas de llamada de las nueve operaciones y la revisión de cualquier cambio de compatibilidad. |
+| API públicas y compatibilidad | Compara las instalaciones aisladas del candidato con los paquetes publicados de 0.15.0. Comprueba las declaraciones y formas de llamada de las nueve operaciones y la revisión de cualquier cambio de compatibilidad. |
 | Entornos de ejecución | Prueba el paquete npm y la rueda del commit candidato en Windows, Ubuntu y macOS. Registra los resultados de las nueve operaciones en los entornos mínimos y la comparación de ABI de Portable DSP. |
 | Correspondencia entre fuentes y paquetes | Verifica el ZIP de fuentes, el paquete npm y la rueda del mismo commit. Comprueba en el ZIP el alcance del SDK, el archivo de bloqueo npm y las versiones de ambos paquetes. Tras publicar, descarga de nuevo los archivos y compara su tamaño y SHA-256 con el registro previo. |
+
+La versión candidata local genera el paquete npm de TypeScript y JavaScript y la rueda de Python con la versión prevista 1.0.0. Los resultados locales figuran en el registro de desarrollo. La validación de los artefactos oficiales utiliza el commit candidato fijado en tres plataformas.
 
 <a id="過去の正式公開"></a>
 ## Versiones publicadas anteriormente

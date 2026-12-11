@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [3001–3007](PROGRESS-031.md) | — | SDK 0.15.0 publicado |
+| [3001–3012](PROGRESS-031.md) | — | Preparar la versión candidata del SDK 1.0.0 |
 | [2901–3000](PROGRESS-030.md) | — | Comprueba el WAV y los ajustes de la vista previa al exportar |
 | [2801–2900](PROGRESS-029.md) | — | Verificar la conservación de datos AAX guardados fuera del alcance de operaciones nativas |
 | [2701–2800](PROGRESS-028.md) | — | Reabrir el OSTFP solo con VST3 tras retirar CLAP |

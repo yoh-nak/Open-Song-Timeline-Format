@@ -14,7 +14,7 @@ permissions:
 env:
   SDK_DISTRIBUTION_NODE_VERSION: '22.13.1'
   SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
-  SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.14.0.json
+  SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.15.0.json
 
 jobs:
   tools-editing-stdio:

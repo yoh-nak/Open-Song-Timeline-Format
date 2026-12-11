@@ -45,6 +45,7 @@ Leer Lite y convertir formatos
 | [planNativeOstfpMigration](#plannativeostfpmigration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
 | [planOstfpGenerationReissue](#planostfpgenerationreissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
 | [previewMusicXmlInitialTempo](#previewmusicxmlinitialtempo) | Revisar el tempo inicial de MusicXML antes de importarlo en Core | Revisa el tempo de reproducción e impreso, ambas identidades y las ubicaciones de los elementos omitidos. |
+| [previewMusicXmlOstfpRepeat](#previewmusicxmlostfprepeat) | Revisar una repetición de MusicXML antes de importarla en OSTFP | Revisa el mapa de compases, el orden de visitas y los miembros modificados. |
 | [previewMusicXmlRepeat](#previewmusicxmlrepeat) | Revisar una repetición de MusicXML antes de importarla a un Core existente | Consulte el mapa de compases, el orden de los Visit y los SHA-256 de las tres entradas. |
 | [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
 | [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
@@ -59,6 +60,7 @@ Leer Lite y convertir formatos
 | [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
 | [restoreDraftMigrationSource](#restoredraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
 | [stageMusicXmlInitialTempo](#stagemusicxmlinitialtempo) | Preparar un candidato Core con el tempo inicial del MusicXML revisado | Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión. |
+| [stageMusicXmlOstfpRepeat](#stagemusicxmlostfprepeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stageMusicXmlRepeat](#stagemusicxmlrepeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
 | [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
@@ -725,6 +727,26 @@ await previewMusicXmlInitialTempo(xml, score, options)
 
 [Declaración](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L83)
 
+## previewMusicXmlOstfpRepeat
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#previewmusicxmlostfprepeat) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#previewmusicxmlostfprepeat) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#previewmusicxmlostfprepeat)
+
+**Cuándo usarla**　Revisar una repetición de MusicXML antes de importarla en OSTFP.
+
+**Qué se obtiene**　Revisa el mapa de compases, el orden de visitas y los miembros modificados.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Previsualiza una repetición finita de MusicXML en OSTFP 2.0 y revisa opcionalmente las ventanas de grabación nativa.
+
+~~~js
+await previewMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, reviewRecordings = false })
+~~~
+
+**Devuelve** `Promise<MusicXmlOstfpRepeatPreview>`
+
+[Declaración](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L186) · [Contrato de la operación](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L189)
+
 ## previewMusicXmlRepeat
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#previewmusicxmlrepeat)
@@ -743,7 +765,7 @@ await previewMusicXmlRepeat(xml, score, mapping, { planId })
 
 **Devuelve** `Promise<MusicXmlRepeatPreview>`
 
-[Declaración](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [Contrato de la operación](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L47)
+[Declaración](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) · [Contrato de la operación](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L48)
 
 ## projectCandidateCoreToBaseline
 
@@ -1009,6 +1031,26 @@ await stageMusicXmlInitialTempo(xml, score, options)
 
 [Declaración](../../../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_tempo_conversion_cases.mjs#L86)
 
+## stageMusicXmlOstfpRepeat
+
+[EN](../../../../en/sdk/reference/javascript/migrate.md#stagemusicxmlostfprepeat) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#stagemusicxmlostfprepeat) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#stagemusicxmlostfprepeat)
+
+**Cuándo usarla**　Aplicar a OSTFP una repetición de MusicXML revisada.
+
+**Qué se obtiene**　Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Prepara la repetición OSTFP revisada y vuelve a vincular el Score y el documento adjunto conservando los recursos.
+
+~~~js
+await stageMusicXmlOstfpRepeat(xml, packageBytes, mapping, { planId, accepted, allowOmissions = false, reviewRecordings = false })
+~~~
+
+**Devuelve** `Promise<MusicXmlOstfpRepeatResult>`
+
+[Declaración](../../../../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) · [Contrato de la operación](../../API_REFERENCE.md#import-one-finite-repeat-into-ostfp) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L191)
+
 ## stageMusicXmlRepeat
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat) · [JA](../../../../ja/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#stagemusicxmlrepeat)
@@ -1027,7 +1069,7 @@ await stageMusicXmlRepeat(xml, score, mapping, { planId, accepted, allowOmission
 
 **Devuelve** `Promise<MusicXmlRepeatResult>`
 
-[Declaración](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [Contrato de la operación](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L49)
+[Declaración](../../../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) · [Contrato de la operación](../../API_REFERENCE.md#import-one-finite-repeat-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L50)
 
 ## validateBaselineAudioRenderProjections
 

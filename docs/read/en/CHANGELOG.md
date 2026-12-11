@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.0.0
+
+SDK 1.0.0 defines a stable scope of nine operations for TypeScript, JavaScript and Python and adds finite MusicXML repeat import for supported OSTFP projects to TypeScript and JavaScript. See the [release notes](docs/releases/SDK-1.0.0.md).
+
 ## SDK 0.15.0
 
 SDK 0.15.0 adds finite MusicXML repeat import to TypeScript and JavaScript and extends the independent Portable DSP WAV examples. See the [release notes](docs/releases/SDK-0.15.0.md).

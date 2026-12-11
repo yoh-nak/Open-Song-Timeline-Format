@@ -16,6 +16,8 @@ export {
   previewMusicXmlRepeat, stageMusicXmlRepeat, type MusicXmlRepeatOptions, type MusicXmlRepeatPreview,
   type MusicXmlRepeatResult, type MusicXmlRepeatStageOptions,
 } from "./musicxml-repeat-stage.js";
+export { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat, type MusicXmlOstfpRepeatPreview,
+  type MusicXmlOstfpRepeatOptions, type MusicXmlOstfpRepeatStageOptions, type MusicXmlOstfpRepeatResult } from "./musicxml-repeat-package.js";
 export type {
   ConversionResult,
   LiteConversionLocations,

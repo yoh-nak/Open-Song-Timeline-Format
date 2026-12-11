@@ -24,7 +24,7 @@ SDK 0.13.0のTypeScriptにはルート、機能別サブパス、SQLiteサブパ
 
 安定化候補９項目の入力範囲と公開APIは、言語別の対応表から確認できる。1.0候補では、そのコミットでビルドした配布物を対象操作とランタイムごとに照合する。 [SDK 1.0の安定化候補一覧](../docs/SDK_COVERAGE_PLAN.md#sdk-1-0-stability-scope) · [SDK対応範囲](SCOPE.json)
 
-公開SDK 0.14.0ではWindows・Ubuntu・macOSでNode.js 22.0.0とPython 3.11.0を使い、安定化候補9項目を検証した。各環境でPortable DSP C ABI 1の66関数と37機能IDも確認した。オプションのSQLiteストレージには、Node.js 22系では22.13以降でnode:sqliteを利用できる環境が必要。 [公開検証報告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.14.0/SDK-0.14.0-verification.json)
+公開SDK 0.15.0ではWindows・Ubuntu・macOSでNode.js 22.0.0とPython 3.11.0を使い、安定化候補9項目を検証した。各環境でPortable DSP C ABI 1の66関数と37機能IDも確認した。オプションのSQLiteストレージには、Node.js 22系では22.13以降でnode:sqliteを利用できる環境が必要。 [公開検証報告](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json)
 
 C++とRustの形式読取、OSTF Toolsと形式別プラグイン連携はプレビューとして扱う。Portable DSPのC ABIはOS、ライブラリのビルド、ABI版の組み合わせで検証し、OSTF文書を扱うSDKの安定化とは別に判定する。
 
@@ -84,11 +84,13 @@ node tools/check_sdk_release_api.mjs TYPESCRIPT_JS PYTHON RELEASE_RECEIPT ASSETS
 
 SDK 0.13.0のnpmは依存パッケージを含む環境に導入し、公開版のパッケージ位置を最後の引数で渡す。検査はその導入先のSDKファイルを公開アーカイブと照合する。JavaScriptとTypeScriptの機能別入口に加え、公開wheelのPython機能別モジュールも公開名と呼び出しシグネチャを比較する。
 
-Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.14.0の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
+Ubuntuの配布CIでは、候補版を隔離導入した後にSDK 0.15.0の公開npmとwheelを受領記録のハッシュで照合し、互換性検査を実行する。検査結果は配布証拠の `released-api-compatibility.json` に残す。
 
 SDK 0.13以降を比較元にしたレポートでは、8つの機能別入口の公開名、グループ別のPython呼び出しシグネチャ、配布したTypeScript型宣言の件数と変更パスをすべて確認する。
 
 安定化候補の宣言や呼び出し形式が変わる場合は、操作ID・言語・公開名と、公開版および候補版のSHA-256を対応表の `reviewedChanges` に記録する。各記録には互換性を判断した根拠 `reason` と検証の参照先 `evidence` を付ける。配布検証は未確認の差分、重複した記録、実際の差分と一致しない記録を拒否する。既存の公開名、Pythonの呼び出し互換性、利用側の動作を照合する試験も適用する。 [SDK対応範囲](SCOPE.json)
+
+基準版に未収録のTypeScript APIを安定化候補に加える場合は、操作ごとの `introducedTypeScript` に名前を記録する。配布検証では、基準版からの追加として公開ルートと機能別入口の両方に現れ、候補の宣言のSHA-256が両方で一致することを確認する。 [SDK対応範囲](SCOPE.json)
 
 TypeScriptの互換性レポートは、宣言そのものの変更と、その宣言が参照する配布済みの型の変更を区別する。例えば、メロディーの拍子を狭めると、その型を直接使う生成関数に加えて、フレーズ生成のように音楽データの型を介して参照する公開関数にも差分が出る。
 
@@ -310,4 +312,4 @@ MusicXMLの書出しもStudioの保存処理にある。SDKへの移行を検討
 
 最初の工程は資料とリンクの更新で完了できる。共通結果の導入は型と両言語の試験が必要。汎用の外部形式変換、レンダー、プラグイン接続は形式ごとの独立検証を必要とするため、1.0の必須作業と個別に扱う。
 
-MusicXMLの冒頭テンポと単体Coreへの反復取り込みはTypeScriptとPythonで扱えます。OSTFPへの反復取り込みはPythonで扱えます。配布試験はSCOPE.jsonを使い、公開ルートとConversionの両方から同じ関数を取得できるか確認します。 [SDKの対応範囲](SCOPE.json)
+MusicXMLの冒頭テンポと単体Coreへの反復取り込みはTypeScriptとPythonで扱えます。OSTFPへの反復取り込みでは、両言語で静的ルーティングと明示的な録音区間レビューに対応します。配布試験はSCOPE.jsonを使い、公開ルートとConversionの両方から同じ関数を取得できるか確認します。 [SDKの対応範囲](SCOPE.json)

@@ -1,4 +1,62 @@
 {
+  "sdkOneReleaseCandidate": {
+    "status": "release-candidate-windows-distribution-verified",
+    "branch": "develop",
+    "sdkVersion": "1.0.0",
+    "specificationVersion": "6.0.0",
+    "baseCommit": "16c3fc1f1e6c8f155ce06e16d09ed9dde7b94676",
+    "verification": "Windows isolated npm and wheel passed distribution tests and all nine runtime-floor operation checks at Node.js 22.0.0 and Python 3.11.0. SDK 0.15.0 API comparison found no changes to scoped existing signatures and two TypeScript additions. Qualification requires the committed candidate and successful three-platform results.",
+    "localEvidence": [
+      "artifacts/sdk-distribution-5L0zkt/verification.json",
+      "artifacts/sdk-one-candidate-local/compatibility.json",
+      "artifacts/sdk-one-candidate-local/runtime-floor/sdk-runtime-floor.json"
+    ],
+    "next": "Push the candidate commit to develop and verify its complete GitHub Actions distribution matrix. Publish only from that verified commit."
+  },
+  "sdkOneOstfpRepeatIntroductions": {
+    "status": "implemented-local-qualification-verified",
+    "branch": "develop",
+    "baseCommit": "16c3fc1f1e6c8f155ce06e16d09ed9dde7b94676",
+    "publishedBaseline": "docs/releases/receipts/SDK-0.15.0.json",
+    "verification": "The isolated baseline and candidate passed the API audit. Nine proposed operations cover 18 TypeScript and 18 Python entries, including two candidate additions with matching declaration digests through the root and Conversion. Existing scoped signatures remain identical. The Windows floor replay passed all nine operations on Node.js 22.0.0 and Python 3.11.0 after increasing the local CLI timeout. The verifier rejected a recording witness removed from matching local evidence. The previous published evidence also replayed with its own scope. No exact-commit or hosted qualification was run for this working tree.",
+    "evidence": [
+      "artifacts/sdk-one-introduced-api/compatibility.json",
+      "artifacts/sdk-one-introduced-api/floor-retry/sdk-runtime-floor.json",
+      "artifacts/sdk-one-introduced-api/missing-witness.log",
+      "artifacts/sdk-one-introduced-api/historical-replay.log"
+    ],
+    "next": "Prepare the SDK 1.0 candidate scope and distribution locally, retaining 0.15.0 as the compatibility baseline. Exact-commit three-platform verification and publication remain separate from the local replay."
+  },
+  "sdkOnePublished0150Baseline": {
+    "status": "implemented-local-windows-verified",
+    "branch": "develop",
+    "baseCommit": "16c3fc1f1e6c8f155ce06e16d09ed9dde7b94676",
+    "publishedBaseline": "docs/releases/receipts/SDK-0.15.0.json",
+    "verification": "The published npm and wheel matched the receipt. Nine proposed operations had identical API digests across 16 TypeScript and 18 Python entries, including the newly scoped standalone Core repeat APIs. Six SQLite handoffs and four interrupted writers passed. Windows replayed the installed MusicXML fixtures at Node.js 22.0.0 and Python 3.11.0. The C consumer built from the verified published source ZIP replayed with a fresh working-tree DLL, retaining 66 exports and 37 capability IDs. No hosted run was performed for the working tree.",
+    "evidence": [
+      "artifacts/sdk-one-compatibility-0150/compatibility.json",
+      "artifacts/sdk-one-compatibility-0150/inventory-summary.json",
+      "artifacts/sdk-one-compatibility-0150/runtime-floor-musicxml.log",
+      "artifacts/sdk-one-compatibility-0150/abi-replay.json"
+    ],
+    "next": "Review the expanded TypeScript OSTFP repeat API as a candidate addition. Preserve the existing baseline guarantees and decide how to qualify newly introduced APIs without treating them as missing from SDK 0.15.0."
+  },
+  "typescriptMusicXmlOstfpRecordingReview": {
+    "status": "implemented-local-python-parity-verified",
+    "branch": "develop",
+    "baseCommit": "16c3fc1f1e6c8f155ce06e16d09ed9dde7b94676",
+    "verification": "The TypeScript MusicXML repeat API matched the established Python preview and exact candidate ZIP for native PCM WAVE. It verifies bound WAV metadata, source frame windows, exact Visit phase and unchanged asset identity. The shared test also checks revised preview refusal, preservation on reuse and explicit opt-in. Hosted CI was not run.",
+    "evidence": "artifacts/sdk-one-repeat-recording/installed.log",
+    "next": "Update SDK 1.0 qualification to compare against the verified 0.15.0 release. Recheck the candidate coverage for standalone and OSTFP MusicXML repeat imports."
+  },
+  "typescriptMusicXmlOstfpRepeat": {
+    "status": "implemented-local-install-and-python-parity-verified",
+    "branch": "develop",
+    "baseCommit": "16c3fc1f1e6c8f155ce06e16d09ed9dde7b94676",
+    "verification": "An isolated TypeScript and JavaScript npm install matched the published Python wheel's static-routing OSTFP repeat preview and exact staged ZIP. The fixture checked changed digests, byte-preserved assets, archive reuse, stale archive and measure-map refusal, modified previews and refusal of a native recording companion that needs review. Hosted CI was not run.",
+    "evidence": "artifacts/sdk-one-ostfp-repeat/installed.log",
+    "next": "Extend sdk/typescript/src/musicxml-repeat-package.ts to review native recordings before staging. Use the existing Visit audio inspection and compare each recording window and phase with the Python recording fixture."
+  },
   "sdkRelease0150": {
     "status": "published-and-public-downloads-verified",
     "branch": "develop",
