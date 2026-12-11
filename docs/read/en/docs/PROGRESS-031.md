@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 3001–3006
+[All entries](PROGRESS.md) · 3001–3007
+
+<a id="sdk-0150を正式公開"></a>
+## SDK 0.15.0 published
+
+The same commit passed distribution checks on Windows, Ubuntu and macOS. The release contains the npm archive, Python wheel, source ZIP, verification report and SHA-256 list. All five downloads matched the bytes verified before publication. The specification edition is OSTF 6.0.0.
+
+[Public recording.](../../../releases/receipts/SDK-0.15.0.json) · [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.15.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48741472230)
 
 <a id="sdk-0150の公開判定"></a>
 ## SDK 0.15.0 release assessment

@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 3001–3006
+[全部记录](PROGRESS.md) · 3001–3007
+
+<a id="sdk-0150を正式公開"></a>
+## SDK 0.15.0 正式发布
+
+同一提交通过了 Windows、Ubuntu 和 macOS 的分发检查。发布内容包括 npm 包、Python wheel、源代码 ZIP、验证报告和 SHA-256 清单。重新下载的五个文件与发布前的验证产物逐字节一致。规范版本为 OSTF 6.0.0。
+
+[公开照记录](../../../releases/receipts/SDK-0.15.0.json) · [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.15.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48741472230)
 
 <a id="sdk-0150の公開判定"></a>
 ## SDK 0.15.0 发布评估

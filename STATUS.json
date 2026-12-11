@@ -1,12 +1,15 @@
 {
-  "sdkRelease0150Candidate": {
-    "status": "pending-exact-commit-distribution-ci",
+  "sdkRelease0150": {
+    "status": "published-and-public-downloads-verified",
     "branch": "develop",
-    "baseCommit": "4e35530779e001ea3da4e10be9bcaca93fed1aa0",
     "sdkVersion": "0.15.0",
     "specificationVersion": "6.0.0",
-    "compatibilityBaseline": "docs/releases/receipts/SDK-0.14.0.json",
-    "next": "Validate the exact candidate in SDK distribution conformance on Windows, Ubuntu and macOS. Verify assets and publish after success."
+    "sourceCommit": "337980e4805c0a3c3bfca8716c145c108bf1d318",
+    "tag": "sdk-v0.15.0",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48741472230",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.15.0",
+    "receipt": "docs/releases/receipts/SDK-0.15.0.json",
+    "next": "Wait for the owner before starting the next development milestone."
   },
   "typescriptMusicXmlCoreRepeat": {
     "status": "implemented-local-install-and-python-parity-verified",
