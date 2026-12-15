@@ -13,9 +13,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/python/README.md)
 
-El Python SDK **1.1.7** se distribuye como wheel en GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición, validación y conversión de alcance definido. Utiliza la biblioteca estándar de Python. [Versiones del SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.6)
+El Python SDK **1.1.8** se prepara en un wheel para GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición acotada, validación y conversión. Su ejecución utiliza la biblioteca estándar de Python. [Versiones del SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.7)
 
-Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_note_window`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.6/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
+Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_note_window`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.7/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-wheel"></a>
 ## Instalar y inspeccionar la rueda local
@@ -23,7 +23,7 @@ Para mostrar barras repetidas en orden de rendimiento, llame `read_core_visit_no
 Utilice un entorno virtual de proyecto con Python 3.11 o más reciente. Instalar la rueda descargada.
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-1.1.7-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-1.1.8-py3-none-any.whl
 ```
 
 Para probar un paquete construido desde develop, usa su nombre real en el comando de instalación. Consulta la versión y las capacidades del SDK instalado con el ejemplo siguiente. El enlace de descarga anterior abre la versión publicada.

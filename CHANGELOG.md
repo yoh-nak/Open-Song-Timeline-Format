@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.8
+
+OSTFP opening reports carry declared versions and more precise recovery diagnostics. Independent hosts reproduce the saved WAV, and Portable DSP adds prepared stereo chain checks. [Release notes](docs/releases/SDK-1.1.8.md).
+
 ## SDK 1.1.7
 
 The Package C preview keeps the verified Score overview available during external asset recovery and diagnoses stale companion Score and Production references. The independent JavaScript reference host verifies the reviewed preset and writes the same saved WAV as the Python host. [Release notes](docs/releases/SDK-1.1.7.md).

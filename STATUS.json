@@ -1,4 +1,17 @@
 {
+  "sdkOpeningPatch118Candidate": {
+    "version": "1.1.8",
+    "specification": "6.0.0",
+    "status": "candidate-distribution-verification-pending",
+    "baseCommit": "d5f4e71bdb0e0ed51a5849cadf798640fcd57d44",
+    "publishedBaseline": "sdk-v1.1.7",
+    "notes": "docs/releases/SDK-1.1.8.md",
+    "scope": "Opening diagnostics and asset recovery, independent saved WAV reopening and prepared stereo Portable DSP conformance. Existing SDK 1.0 stable operations and Package C ABI 1.",
+    "previousDistribution": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49623682441",
+    "verification": "Previous revision passed Windows and Ubuntu distribution and native replays. The two platform artifacts and source ZIP were verified independently. Local 1.1.8 passed 75 Python and 82 JavaScript byte-contract cases. The Windows Package C ABI 1 replay passed missing, mismatched and restored asset cases, and the JavaScript reopen reproduced the 96044-byte retained WAV. The exact candidate still requires distribution verification.",
+    "pending": "Windows, Ubuntu and macOS on the exact 1.1.8 commit, including distribution and native aggregates.",
+    "next": "Run SDK distribution conformance on the versioned candidate and verify the source, npm, wheel and CI reports before publication."
+  },
   "sdkAdoptionRetainedPreviewIndependentReplay": {
     "status": "preview-windows-x64-reference-verified",
     "baseCommit": "cebd2d8e6136ff0e96b200f91a166859e235995e",

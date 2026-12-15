@@ -142,7 +142,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~python
-SDK_VERSION = '1.1.7'
+SDK_VERSION = '1.1.8'
 ~~~
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L7) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)

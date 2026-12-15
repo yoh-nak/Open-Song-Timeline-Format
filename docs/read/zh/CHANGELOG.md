@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.8
+
+OSTFP 打开报告新增声明版本及更精确的恢复诊断。独立宿主可复现保存的 WAV，Portable DSP 新增已准备立体声处理链的检查。 [释放笔记](docs/releases/SDK-1.1.8.md).
+
 ## SDK 1.1.7
 
 Package C 打开预览在恢复外部素材期间仍提供经过核验的乐曲概要，并诊断附属文档中已过期的乐曲或 Production 引用。独立 JavaScript 参考宿主核验预设后，写出的保存版 WAV 与 Python 参考宿主一致。 [释放笔记](docs/releases/SDK-1.1.7.md).
