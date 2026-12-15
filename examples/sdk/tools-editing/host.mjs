@@ -39,16 +39,27 @@ if ((expectedSha256 !== undefined || assetPaths.size) &&
     (!packaged || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? ""))) {
   throw new Error("Supply an OSTFP and --project-sha256 from the opening assessment.");
 }
-const projectChunks = [];
+async function readProject(path, maxBytes) {
+  const chunks = [];
+  for await (const chunk of createReadStream(path, { end: maxBytes })) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+async function projectMatches(expected) {
+  try {
+    return (await readProject(workingFile, expected.length)).equals(expected);
+  } catch {
+    return false;
+  }
+}
 let readDiagnostic;
 let readCause;
+let original;
 try {
-  for await (const chunk of createReadStream(workingFile, { end: limit })) projectChunks.push(chunk);
+  original = await readProject(workingFile, limit);
 } catch {
   readDiagnostic = "SDK.UNRESOLVED_RESOURCE";
   readCause = "The selected project could not be read.";
 }
-const original = Buffer.concat(projectChunks);
 if (!readDiagnostic && original.length > limit) {
   readDiagnostic = "SDK.RESOURCE_LIMIT";
   readCause = "The selected project exceeds the host byte limit.";
@@ -130,7 +141,7 @@ async function commit(bytes, expected) {
     } finally {
       await staged.close();
     }
-    if (expected && !(await readFile(workingFile)).equals(expected)) return false;
+    if (expected && !await projectMatches(expected)) return false;
     await rename(temporary, workingFile);
     committed = true;
     return true;
@@ -280,7 +291,7 @@ async function run(exchange, setAcknowledgedShutdown) {
     const preview = sdk.writeDraftCoreNoteVelocities(score, limit, target, ids,
       sdk.parseDraftVelocityChanges(reply)).output;
     reviewedIdentity = await preview.identify();
-    if (!(await readFile(workingFile)).equals(original)) {
+    if (!await projectMatches(original)) {
       Object.assign(reviewObservation, { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/project/sha256" });
       return "stale-before-preview";
     }
@@ -297,11 +308,13 @@ async function run(exchange, setAcknowledgedShutdown) {
   const saved = await edit(reply, ids, requestInput);
   if ((await readScore(saved)).equals(score)) return "noop";
   if (mode === "preview" || mode === "preview-apply" || mode === "preview-stale") {
-    const workingDuringPreview = await readFile(workingFile);
+    if (!await projectMatches(original)) {
+      Object.assign(reviewObservation, { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/project/sha256" });
+      return "stale-before-preview";
+    }
     previewUndoDepth = undo.length;
-    assert.deepEqual(workingDuringPreview, original);
     await writeFile(join(outputDir, "preview" + (packaged ? ".ostfp" : ".ostf")), saved);
-    await writeFile(join(outputDir, "preview-working" + (packaged ? ".ostfp" : ".ostf")), workingDuringPreview);
+    await writeFile(join(outputDir, "preview-working" + (packaged ? ".ostfp" : ".ostf")), original);
     if (mode === "preview") {
       undoDepth[1] = undo.length;
       return "previewed";
@@ -313,15 +326,14 @@ async function run(exchange, setAcknowledgedShutdown) {
   if (!await commit(saved, original)) return "stale";
   undo.push(original);
   undoDepth[1] = undo.length;
-  const committed = await readFile(workingFile);
-  if (!committed.equals(saved)) return "undo-stale";
+  if (!await projectMatches(saved)) return "undo-stale";
   const reopened = await readScore(saved);
   await writeFile(join(outputDir, "reopened.ostf"), reopened);
-  await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), committed);
+  await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), saved);
   if (selection.concurrentUndo) await commit(await readFile(selection.concurrentUndo));
   if (!await commit(undo.at(-1), saved)) return "undo-stale";
   undo.pop();
-  assert.deepEqual(await readFile(workingFile), original);
+  assert(await projectMatches(original));
   await readScore(original);
   return "committed-and-undone";
 }

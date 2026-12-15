@@ -47,6 +47,18 @@ def tool(mode, selection, output, request=None):
     return result.stdout
 
 
+def read_project(path, max_bytes):
+    with path.open("rb") as project:
+        return project.read(max_bytes + 1)
+
+
+def project_matches(path, expected):
+    try:
+        return read_project(path, len(expected)) == expected
+    except OSError:
+        return False
+
+
 def open_score(path, content, assets=None):
     if path.suffix == ".ostfp":
         project = (sdk.inspect_edition_ostfp(content, LIMITS, external_assets=assets)
@@ -295,8 +307,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
     try:
-        with path.open("rb") as project:
-            original = project.read(LIMIT + 1)
+        original = read_project(path, LIMIT)
     except OSError:
         observation.update(diagnostic="SDK.UNRESOLVED_RESOURCE", pointer="/project",
                            cause="The selected project could not be read.")
@@ -372,7 +383,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
             selected_note_ids=ids, changes=sdk.parse_draft_velocity_changes(proposal),
         ).output
         reviewed_score = preview.identify()
-        if path.read_bytes() != original:
+        if not project_matches(path, original):
             observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
             return "stale-before-preview"
         if database is not None and expected is not None:
@@ -392,13 +403,16 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
     if open_score(path, edited, assets) == score:
         return "noop"
     if review_dependencies and database is not None and expected is None:
-        if path.read_bytes() != original:
+        if not project_matches(path, original):
             observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
             return "stale-before-preview"
         expected = database.prepare(original)
     if mode in {"preview", "preview-apply", "preview-stale"}:
         if database is None:
-            working_during_preview = path.read_bytes()
+            if not project_matches(path, original):
+                observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
+                return "stale-before-preview"
+            working_during_preview = original
         else:
             snapshot = database.read()
             if snapshot.revision != expected:
@@ -421,24 +435,26 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
 
     if "concurrent" in selection:
         replace(path, Path(selection["concurrent"]).read_bytes())
-    if path.read_bytes() != original:
+    if not project_matches(path, original):
         if mode == "preview-stale":
             observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
         return "stale"
     replace(path, edited)
     undo.append(original)
     observation["undoDepth"][1:] = [len(undo)] * 2
-    committed = path.read_bytes()
+    if not project_matches(path, edited):
+        return "undo-stale"
+    committed = edited
     (output / "reopened.ostf").write_bytes(open_score(path, committed, assets))
     (output / ("saved" + path.suffix)).write_bytes(committed)
     if "concurrentUndo" in selection:
         replace(path, Path(selection["concurrentUndo"]).read_bytes())
-    if path.read_bytes() != committed:
+    if not project_matches(path, committed):
         return "undo-stale"
     replace(path, undo.pop())
     observation["undoDepth"][2] = len(undo)
-    assert open_score(path, path.read_bytes(), assets) == score
-    assert path.read_bytes() == original
+    assert project_matches(path, original)
+    assert open_score(path, original, assets) == score
     return "committed-and-undone"
 
 

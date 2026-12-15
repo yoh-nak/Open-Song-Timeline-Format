@@ -3,7 +3,7 @@
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",
     "baseCommit": "d31f13bee9e70fbb23c0d2b54442494763c6c080",
-    "verification": "Both live Tools reference hosts returned the same /project refusal for an oversized or missing OSTFP and kept the existing SQLite checkpoint, working file and Undo unchanged.",
+    "verification": "Both live Tools reference hosts returned the same /project refusal for an oversized or missing OSTFP and kept the existing SQLite checkpoint, working file and Undo unchanged. Both hosts also bounded the file comparison during a proposal and withheld the preview and Undo entry when the file was removed or replaced with an oversized file.",
     "pending": "Linux and macOS distribution replay.",
     "next": "Replay the host acquisition limit with the installed reference hosts and continue checking post-recovery proposal and persistence in an independent host."
   },

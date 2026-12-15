@@ -366,6 +366,8 @@ Omit the asset option to reproduce a missing required asset. Both hosts report `
 
 Both reference hosts read at most 1,000,001 bytes from the selected project before contacting the Tool. A project that exceeds the 1,000,000-byte limit or cannot be read returns a finding at /project. The working file, prior SQLite checkpoint and Undo state are preserved.
 
+If the selected project is removed or changes while a Tool prepares its proposal, both reference hosts return SDK.STALE_ARTIFACT at /project/sha256 before writing the preview. They preserve the competing project state.
+
 To verify the gate in another DAW, create a test MIDI take and one known Undo entry. Call the reference check from the host before applying an edit. Compare the selected take's event bytes, project revision and Undo and Redo labels after each refusal. Exercise the existing Undo and Redo entry, save the native project, and compare its MIDI events again after reopening it in a new process.
 
 In one Windows x64 DAW capture, the test covered a missing preset, mismatched preset, verified preset pending dependency review, stale archive and unreadable file. All five cases preserved the project revision and Undo and Redo labels. Undo and Redo remained usable, and the MIDI event bytes matched after reopening the native project. The check used a bridge to the Python reference host. Applying an accepted Tool proposal after recovery is a separate operation.

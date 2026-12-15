@@ -200,6 +200,54 @@ class ProjectEditPreflightTests(unittest.TestCase):
                            timeout=30, check=True)
             self.assertEqual(javascript.read_bytes(), edited)
 
+    def test_hosts_refuse_changed_project_before_exporting_preview(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            working, selection, adapter = (root / name for name in ("selected.ostf", "selection.json", "peer.py"))
+            adapter.write_text(
+                "import subprocess, sys\n"
+                "from pathlib import Path\n"
+                "node, tool, project, action, operation = sys.argv[1:]\n"
+                "reply = subprocess.check_output([node, tool, operation], input=sys.stdin.buffer.read())\n"
+                "if operation != 'describe':\n"
+                "    if action == 'remove':\n"
+                "        Path(project).unlink()\n"
+                "    else:\n"
+                f"        Path(project).write_bytes(bytes({LIMIT + 1}))\n"
+                "sys.stdout.buffer.write(reply)\n",
+                encoding="utf8",
+            )
+            hosts = ([sys.executable, "-B", str(HERE / "host.py")], [NODE, str(HERE / "host.mjs")])
+            original = PACKAGE.with_suffix(".ostf").read_bytes()
+            for action in ("remove", "replace"):
+                selection.write_text(json.dumps({
+                    **PACKAGE_SELECTION, "mode": "preview",
+                    "target": {"trackId": "lite.melody", "clipId": "lite.clip.2"},
+                    "noteIds": ["lite.note.2.1", "lite.note.2.2"],
+                    "stdioToolCommand": [sys.executable, str(adapter), NODE, str(HERE / "tool.mjs"),
+                                         str(working), action],
+                }), encoding="utf8")
+                reports = []
+                for index, host in enumerate(hosts):
+                    output = root / f"{action}-{index}"
+                    output.mkdir()
+                    working.write_bytes(original)
+                    with self.subTest(action=action, host=index):
+                        reports.append(json.loads(subprocess.check_output(
+                            [*host, str(working), str(selection), str(output)], timeout=30,
+                        )))
+                        self.assertTrue((output / "proposal.json").is_file())
+                        self.assertFalse(any(output.glob("preview*")))
+                        self.assertFalse((output / "saved.ostf").exists())
+                        if action == "remove":
+                            self.assertFalse(working.exists())
+                        else:
+                            self.assertEqual(working.read_bytes(), bytes(LIMIT + 1))
+                self.assertEqual(reports, [{
+                    "status": "stale-before-preview", "diagnostic": "SDK.STALE_ARTIFACT",
+                    "pointer": "/project/sha256", "undoDepth": [0, 0, 0],
+                }] * 2)
+
     def test_hosts_bound_the_project_before_recovery_or_checkpoint_export(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

@@ -383,6 +383,8 @@ Omite la opción del recurso para reproducir la ausencia de un recurso obligator
 
 Ambos hosts de referencia leen como máximo 1.000.001 bytes del proyecto seleccionado antes de contactar con la herramienta. Si el proyecto supera el límite de 1.000.000 de bytes o no se puede leer, devuelven un diagnóstico en /project. Se conservan el archivo de trabajo, el punto de control previo de SQLite y el estado de deshacer.
 
+Si se elimina o cambia el proyecto seleccionado mientras la herramienta prepara la propuesta, ambos hosts de referencia devuelven SDK.STALE_ARTIFACT en /project/sha256 antes de escribir la vista previa. Se conserva el estado concurrente del proyecto.
+
 Para verificar la comprobación en otra DAW, crea una toma MIDI de prueba y una entrada de deshacer conocida. Llama a la comprobación de referencia desde el host antes de aplicar un cambio. Tras cada rechazo, compara los bytes de los eventos de la toma, la revisión del proyecto y las etiquetas de deshacer y rehacer. Prueba la entrada existente de deshacer y rehacer, guarda el proyecto nativo y vuelve a comparar los eventos MIDI al abrirlo en un proceso nuevo.
 
 Una captura de una DAW en Windows x64 cubrió un preset ausente, uno distinto, uno verificado pendiente de revisión, un archivo obsoleto y un archivo ilegible. Los cinco casos conservaron la revisión del proyecto y las etiquetas de deshacer y rehacer. Ambas operaciones siguieron disponibles y los bytes de los eventos MIDI coincidieron al volver a abrir el proyecto nativo. La comprobación utilizó un puente al host de referencia de Python. Aplicar una propuesta de Tool aceptada tras recuperar el recurso es una operación independiente.
