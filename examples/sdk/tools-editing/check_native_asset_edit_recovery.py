@@ -969,6 +969,11 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("coverageOverflow", {"coverage": {"sourceChannelId": "source", "startTick": 9_007_199_254_740_990,
                                           "durationTicks": 2}}, "/coverage",
          "Retained render coverage exceeds the supported Tick range."),
+        ("approximation", {"relationship": "approximation"}, "/relationship",
+         "Retained render approximation requires separate review."),
+        ("authorDeclaration", {"basis": "author-declaration"}, "/basis",
+         "Retained render author declaration requires separate review."),
+        ("noSavedRegion", {"regionIds": []}, None, None),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
@@ -997,10 +1002,32 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             for member in source.infolist():
                 payload = replacements.get(member.filename)
                 output.writestr(copy(member), source.read(member) if payload is None else payload)
-        results[name] = compare_retained_render_refusal(
-            consumer, project, preset, limits, reference_node, declaration["path"],
-            "/renderAlternatives/0" + pointer_suffix, alternative["id"], native_cause=cause,
-        )
+        if pointer_suffix is None:
+            original = read_bounded(project, limits.max_archive_bytes)
+            files = {"required-preset": preset}
+            opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
+            native = compare_opening(consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
+                                     no_preview_candidate=True)
+            if opening["findings"] or opening["operations"]["read"]["status"] != "ready":
+                raise ValueError("The alternative with no saved Region must stay readable.")
+            if reference_node is not None:
+                script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+                peer = json.loads(subprocess.check_output(
+                    [reference_node, script, project, "--expected-archive-sha256", native["originalIdentity"]["sha256"],
+                     "--asset", f"required-preset={preset}"], timeout=30,
+                ))
+                if (peer["findings"] or peer["originalIdentity"] != native["originalIdentity"]
+                        or peer["operations"]["read"]["status"] != "ready"
+                        or peer["operations"]["preview"] != native["operations"]["preview"]):
+                    raise ValueError("JavaScript disagreed about the alternative with no saved Region.")
+            if project.read_bytes() != original:
+                raise ValueError("Assessing placement changed the source archive.")
+            results[name] = native
+        else:
+            results[name] = compare_retained_render_refusal(
+                consumer, project, preset, limits, reference_node, declaration["path"],
+                "/renderAlternatives/0" + pointer_suffix, alternative["id"], native_cause=cause,
+            )
     return results
 
 

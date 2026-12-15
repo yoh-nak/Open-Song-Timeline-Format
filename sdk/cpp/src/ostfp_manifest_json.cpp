@@ -428,6 +428,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         std::string sourceChannelId;
         bool missingGraph;
         bool invalidCoverage;
+        bool authorDeclared;
+        bool approximation;
     };
     std::vector<RetainedRegionReference> renderRegions;
     std::vector<RetainedRenderReference> renderReferences;
@@ -484,11 +486,14 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                         return OpeningCompanionFinding{document.path, "/productionSha256",
                             "Draft retained-render association requires separate review.", companion.id,
                             "SDK.UNRESOLVED_RESOURCE"};
-                    if (!alternatives.is_array() || !alternatives.empty()) opening.mayHaveRetainedRender = true;
+                    if (!alternatives.is_array()) opening.mayHaveRetainedRender = true;
                     if (alternatives.is_array() && !alternatives.empty()) {
                         const auto graphs = declaredIds(root, "graphs");
                         for (std::size_t index = 0; index < alternatives.size(); ++index) {
                             const auto& alternative = alternatives.at(index);
+                            if (!alternative.is_object() || !alternative.contains("regionIds") ||
+                                !alternative.at("regionIds").is_array() || !alternative.at("regionIds").empty())
+                                opening.mayHaveRetainedRender = true;
                             const auto assetId = stringField(alternative, "audioAssetId");
                             const auto id = stringField(alternative, "id");
                             if (id.empty() || assetId.empty()) continue;
@@ -499,7 +504,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                 stringField(alternative, "deviceId"),
                                 coverage ? stringField(*coverage, "sourceChannelId") : std::string{},
                                 graphs && !graph.empty() && graphs->find(graph) == graphs->end(),
-                                coverage && hasInvalidCoverage(*coverage)});
+                                coverage && hasInvalidCoverage(*coverage),
+                                stringField(alternative, "basis") == "author-declaration",
+                                stringField(alternative, "relationship") == "approximation"});
                             if (!alternative.contains("regionIds")) continue;
                             const auto& regions = alternative.at("regionIds");
                             if (!regions.is_array()) continue;
@@ -633,6 +640,16 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return unresolved("/audioAssetId", "Retained render asset is not declared as an audio source.");
         if (boundProductionAssets.find(reference.assetId) == boundProductionAssets.end())
             return unresolved("/audioAssetId", "Retained render audio asset has no Manifest binding.");
+    }
+    for (const auto& reference : renderReferences) {
+        if (reference.approximation)
+            return OpeningCompanionFinding{reference.documentPath, reference.pointer + "/relationship",
+                "Retained render approximation requires separate review.", reference.alternativeId,
+                "SDK.UNRESOLVED_RESOURCE"};
+        if (reference.authorDeclared)
+            return OpeningCompanionFinding{reference.documentPath, reference.pointer + "/basis",
+                "Retained render author declaration requires separate review.", reference.alternativeId,
+                "SDK.UNRESOLVED_RESOURCE"};
     }
     return std::nullopt;
 }

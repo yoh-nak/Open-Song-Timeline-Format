@@ -5849,6 +5849,17 @@ function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStored
       throw new CompanionProfileError(cause, path, "/renderAlternatives/" + index + "/audioAssetId", alternative.id, code);
     }
   }
+  for (const [index, alternative] of (stored?.alternatives ?? []).entries()) {
+    const pointer = "/renderAlternatives/" + index;
+    if (alternative.relationship === "approximation") {
+      throw new CompanionProfileError("Retained render approximation requires separate review.",
+        path, pointer + "/relationship", alternative.id, code);
+    }
+    if (alternative.basis === "author-declaration") {
+      throw new CompanionProfileError("Retained render author declaration requires separate review.",
+        path, pointer + "/basis", alternative.id, code);
+    }
+  }
   throw new SdkError(code, "Draft retained-render association requires separate review.");
 }
 

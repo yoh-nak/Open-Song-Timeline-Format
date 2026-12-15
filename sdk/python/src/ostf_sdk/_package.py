@@ -5462,6 +5462,14 @@ def _reject_draft_render_association(document: dict[str, object], stored: OstfpS
             if cause is not None:
                 raise _CompanionProfileError(cause, path, f"/renderAlternatives/{index}/audioAssetId",
                                              alternative.id, code=code)
+        for index, alternative in enumerate(stored.alternatives):
+            pointer = f"/renderAlternatives/{index}"
+            if alternative.relationship == "approximation":
+                raise _CompanionProfileError("Retained render approximation requires separate review.",
+                                             path, pointer + "/relationship", alternative.id, code=code)
+            if alternative.basis == "author-declaration":
+                raise _CompanionProfileError("Retained render author declaration requires separate review.",
+                                             path, pointer + "/basis", alternative.id, code=code)
     raise SdkError(code, "Draft retained-render association requires separate review.")
 
 

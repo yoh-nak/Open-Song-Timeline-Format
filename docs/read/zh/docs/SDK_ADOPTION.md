@@ -506,6 +506,8 @@ Production 中已声明的音频素材也需要自己对应的 Manifest 绑定�
 
 在同一个渲染替代项中，每个区域 ID 只能出现一次。覆盖范围从非负整数 Tick 开始，至少持续 1 Tick，结束 Tick 不得超过 2^53 − 1。打开报告会指出重复的 regionIds 元素或越界的 coverage 对象。
 
+打开预检支持 relationship 为 unassessed 且 basis 为 authored-fixture 的草案样例范围。近似结果或作者声明需要单独审查。区域列表为空的渲染替代项仍可读取，但不提供已保存音频的试听。
+
 对于这些区域引用错误和缺少 Production 校验值的情况，Python 和 JavaScript 的打开报告与 Package C 返回相同诊断。诊断包含 DSP 文档路径、JSON Pointer 和目标 ID。宿主无需重新打开项目素材即可显示具体原因。
 
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。

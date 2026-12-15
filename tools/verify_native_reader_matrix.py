@@ -107,19 +107,23 @@ def verify_opening_boundaries(recovery, runner):
             raise ValueError(f"{runner}: incorrect refusal for {name}.")
 
     retained = cases.get("retainedPreview") or {}
-    name = "sourceAudioWithoutRetainedRender"
-    case = retained.get(name)
-    if not isinstance(case, dict):
-        raise ValueError(f"{runner}: missing opening report for {name}.")
-    check_identity(case, name)
-    ops = case.get("operations") or {}
-    if (case.get("declaredVersions") != {"package": "2.0.0", "score": "6.0.0"}
-            or case.get("findings") != [] or ops.get("preserve") != preserve
-            or ops.get("readScore") != {"status": "ready", "reason": "bounded-score-overview"}
-            or ops.get("preview") != {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}
-            or any(ops.get(operation, {}).get("status") != "requires-check"
-                   for operation in ("read", "edit", "offlineRender", "realTime"))):
-        raise ValueError(f"{runner}: incorrect preview readiness for {name}.")
+    region_cases = retained.get("retainedRegionOpening") or {}
+    no_preview_cases = (
+        ("sourceAudioWithoutRetainedRender", retained.get("sourceAudioWithoutRetainedRender")),
+        ("noSavedRegion", region_cases.get("noSavedRegion")),
+    )
+    for name, case in no_preview_cases:
+        if not isinstance(case, dict):
+            raise ValueError(f"{runner}: missing opening report for {name}.")
+        check_identity(case, name)
+        ops = case.get("operations") or {}
+        if (case.get("declaredVersions") != {"package": "2.0.0", "score": "6.0.0"}
+                or case.get("findings") != [] or ops.get("preserve") != preserve
+                or ops.get("readScore") != {"status": "ready", "reason": "bounded-score-overview"}
+                or ops.get("preview") != {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}
+                or any(ops.get(operation, {}).get("status") != "requires-check"
+                       for operation in ("read", "edit", "offlineRender", "realTime"))):
+            raise ValueError(f"{runner}: incorrect preview readiness for {name}.")
     case = retained.get("unpinnedRetainedRender")
     if not isinstance(case, dict):
         raise ValueError(f"{runner}: missing the unpinned retained-render opening report.")
@@ -131,7 +135,6 @@ def verify_opening_boundaries(recovery, runner):
             or not findings[0].get("memberPath") or not findings[0].get("targetId")
             or case.get("operations") != expected_ops):
         raise ValueError(f"{runner}: incorrect unpinned retained-render refusal.")
-    region_cases = retained.get("retainedRegionOpening") or {}
     association_findings = {
         "missingRegion": ("/regionIds/0", "Retained render references a missing Production audio Region."),
         "differentAudio": ("/regionIds/0", "Retained render Region refers to a different audio asset."),
@@ -143,6 +146,8 @@ def verify_opening_boundaries(recovery, runner):
         "missingSourceChannel": ("/coverage/sourceChannelId", "Retained render references a missing Production source channel."),
         "duplicateRegion": ("/regionIds/1", "Retained render lists the same Production audio Region more than once."),
         "coverageOverflow": ("/coverage", "Retained render coverage exceeds the supported Tick range."),
+        "approximation": ("/relationship", "Retained render approximation requires separate review."),
+        "authorDeclaration": ("/basis", "Retained render author declaration requires separate review."),
     }
     for name, (pointer_suffix, cause) in association_findings.items():
         case = region_cases.get(name)

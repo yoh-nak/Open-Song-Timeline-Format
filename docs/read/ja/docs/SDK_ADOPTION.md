@@ -506,6 +506,8 @@ Productionに宣言した音源には、その音源専用のManifestバイン�
 
 代替レンダー内では、同じリージョンIDを複数回指定できない。範囲の開始Tickは0以上の整数で、長さは1 Tick以上、終了Tickは2^53 − 1以下とする。開封診断は、重複したregionIds要素または範囲外のcoverageを示す。
 
+開封プレビューは、relationshipがunassessedでbasisがauthored-fixtureの試作範囲を扱う。近似や著者申告には別途確認が必要になる。リージョン一覧が空の代替レンダーは読み取れるが、保存済み音声の試聴候補にはならない。
+
 このリージョン参照の不整合とProduction照合値の欠落について、PythonとJavaScriptの開封レポートはPackage Cと同じ診断を返します。診断にはDSP文書パス、JSON Pointer、対象IDが含まれます。ホストはプロジェクトの素材を開き直す前に具体的な原因を表示できます。
 
 C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。

@@ -19,6 +19,8 @@ C, Python and JavaScript report the exact field and retained alternative ID and 
 
 For a retained render, C, Python and JavaScript identify the second regionIds element when an ID repeats and the coverage object when the ending Tick exceeds the limit.
 
+C, Python and JavaScript identify the exact field and require separate review for a retained render marked as an approximation or author declaration. A retained render with no saved Region remains readable and offers no preview.
+
 SDK 1.1.9 adds OSTFP opening diagnostics and a recovery test that reopens a saved archive in another host and runs Undo. The published 1.1.8 wheel and npm package read the original and both saves. Windows and Ubuntu captures matched. Publication follows macOS and the exact candidate distribution CI. [Candidate release notes](releases/SDK-1.1.9.md)
 
 SDK 1.1.8 is published. Distribution and native acceptance passed on Windows, macOS and Ubuntu. The five assets downloaded from GitHub matched their expected sizes and SHA-256 digests. Next, compare the missing ZIP member and absent fallback render diagnostics on all three platforms. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.8) · [Publication receipt](../../../releases/receipts/SDK-1.1.8.json) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49628917916) · [Release note](releases/SDK-1.1.8.md)

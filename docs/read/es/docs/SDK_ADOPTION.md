@@ -506,6 +506,8 @@ El recurso vinculado debe ser una fuente de audio. Al abrir el archivo también 
 
 Cada ID de región solo puede aparecer una vez en una alternativa guardada. La cobertura empieza en un Tick entero no negativo, dura al menos un Tick y termina como máximo en 2^53 − 1. Al abrir el archivo se identifica el elemento repetido de regionIds o el objeto coverage fuera de rango.
 
+La evaluación de apertura admite el alcance de las muestras del borrador con relationship unassessed y basis authored-fixture. Una aproximación o una declaración del autor requiere una revisión independiente. Una alternativa con la lista de regiones vacía puede leerse y no ofrece preescucha del audio guardado.
+
 Los informes de apertura de Python y JavaScript devuelven el mismo diagnóstico que Package C para estas referencias de región y la falta de la huella de Production. Incluyen la ruta del documento DSP, el JSON Pointer y el ID del objetivo. El host puede mostrar la causa antes de volver a abrir los recursos.
 
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
