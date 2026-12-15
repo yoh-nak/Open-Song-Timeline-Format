@@ -8,6 +8,8 @@ namespace ostf::detail {
 struct MemberVerificationFailure {
     std::string memberPath;
     const char* cause;
+    // Set only when the Score passed member verification before a later failure.
+    std::optional<ByteSequence> verifiedScore;
 };
 
 ByteSequence verifyManifestMembers(const OstfpStoredZipInspection& archive,

@@ -32,7 +32,7 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
     }
 
     const auto reject = [&](const std::string& path, const char* cause) {
-        if (failure) failure->emplace(MemberVerificationFailure{path, cause});
+        if (failure) failure->emplace(MemberVerificationFailure{path, cause, std::nullopt});
         throw ByteError("SDK.INVALID_MANIFEST");
     };
     const auto verify = [&](const OstfpMemberDeclaration& declaration, bool requiresLength) {
@@ -56,13 +56,18 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
     };
 
     auto score = verify(manifest.score, false);
-    for (const auto& member : manifest.documents) verify(member, false);
-    for (const auto& member : manifest.assets) verify(member, true);
-    for (const auto& member : manifest.history) verify(member, true);
-    if (!remaining.empty()) {
-        for (const auto& member : archive.members) {
-            if (remaining.count(member.path)) reject(member.path, "ZIP member is not declared in the Manifest.");
+    try {
+        for (const auto& member : manifest.documents) verify(member, false);
+        for (const auto& member : manifest.assets) verify(member, true);
+        for (const auto& member : manifest.history) verify(member, true);
+        if (!remaining.empty()) {
+            for (const auto& member : archive.members) {
+                if (remaining.count(member.path)) reject(member.path, "ZIP member is not declared in the Manifest.");
+            }
         }
+    } catch (const ByteError&) {
+        if (failure && *failure) (*failure)->verifiedScore.emplace(std::move(score));
+        throw;
     }
     return score;
 }

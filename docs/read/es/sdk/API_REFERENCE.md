@@ -1708,6 +1708,8 @@ La función en vista previa `ostf_package_preflight_opening_v1` comparte el cont
 
 El informe de apertura de Package C puede dejar disponible la vista general de la partitura aunque falte un recurso externo o su hash impida abrir el OSTFP completo. La vista general requiere versiones compatibles, bytes internos verificados y una inspección correcta. Si la partitura también falla, el informe identifica ambos problemas y conserva el archivo original.
 
+La vista previa de C permite consultar el resumen de la partitura si falla otro miembro local. Utiliza solo los bytes de la partitura cuyo SHA-256 y estructura han sido verificados. Una partitura inválida bloquea su propio resumen. La lectura completa, la edición, la escucha de la vista previa y el renderizado permanecen bloqueados mientras exista el error.
+
 Tras verificar el archivo y los hashes de sus miembros, si el lector acotado rechaza la partitura, el informe contiene un diagnóstico bloqueante con la ruta declarada del miembro. El informe conserva la identidad del archivo original para que el llamador pueda conservar la entrada exacta y reintentar tras repararla. Si un miembro declarado no supera la comprobación SHA-256, el informe de apertura indica la ruta del miembro ZIP, el diagnóstico y la identidad del archivo original. La lectura y la ejecución quedan bloqueadas hasta que el anfitrión abra un archivo corregido.
 
 La vista previa nativa también comprueba el perfil Production Session 0.8.0 y que la lista de canales sea un arreglo no vacío. Un fallo bloquea las operaciones de la edición y permite consultar la vista general de la partitura que se verificó por separado. El lector de la edición realiza la validación completa de los documentos adjuntos.

@@ -143,15 +143,26 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
     cases = {}
     with ZipFile(project) as source:
         manifest = json.loads(source.read("manifest.json"))
+        score_path = manifest["score"]["path"]
+        companion_path = manifest["documents"][0]["path"]
         for kind, member_path in (
-            ("score", manifest["score"]["path"]),
-            ("companion", manifest["documents"][0]["path"]),
+            ("score", score_path),
+            ("companion", companion_path),
             ("asset", manifest["assets"][0]["path"]),
+            ("companionAndInvalidScore", companion_path),
         ):
+            replacements = {}
+            if kind == "companionAndInvalidScore":
+                score = json.loads(source.read(score_path))
+                score["song"]["title"] = 42
+                score_bytes = json.dumps(score).encode("utf-8")
+                score_declaration = {**manifest["score"], "sha256": sha256(score_bytes).hexdigest()}
+                replacements = {score_path: score_bytes,
+                                "manifest.json": json.dumps({**manifest, "score": score_declaration}).encode("utf-8")}
             stale = directory / f"stale-{kind}.ostfp"
             with ZipFile(stale, "x") as destination:
                 for member in source.infolist():
-                    data = source.read(member)
+                    data = replacements[member.filename] if member.filename in replacements else source.read(member)
                     if member.filename == member_path:
                         data = bytes([data[0] ^ 1]) + data[1:]
                     destination.writestr(copy(member), data)
@@ -165,11 +176,27 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
                          "cause": "Member SHA-256 mismatch."}]
             for result in (opening, native):
                 operations = result["operations"]
-                if (result["findings"] != expected
+                findings = expected
+                if kind == "companionAndInvalidScore":
+                    if result is native:
+                        findings = [*expected, {"code": "SDK.INVALID_STRUCTURE", "memberPath": score_path,
+                                                 "cause": "The embedded Score failed the bounded native inspection."}]
+                    else:
+                        # The edition reader checks the Score before reaching the damaged companion.
+                        findings = [{"code": "SDK.INVALID_STRUCTURE", "memberPath": score_path,
+                                     "cause": "Expected song.title and integer ppq in [1, 960000]."}]
+                if (result["findings"] != findings
                         or result["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
                         or operations["preserve"]["status"] != "ready"
-                        or any(value["status"] != "blocked" for name, value in operations.items() if name != "preserve")):
+                        or any(value["status"] != "blocked" for name, value in operations.items()
+                               if name not in ("preserve", "readScore"))):
                     raise ValueError(f"{kind}: failed to diagnose and preserve a member with a stale hash: {result}")
+            reads_score = kind in ("companion", "asset")
+            if native["operations"]["readScore"] != (
+                {"status": "ready", "reason": "bounded-score-overview"} if reads_score else
+                {"status": "blocked", "reason": "edition-unreadable"}
+            ):
+                raise ValueError(f"{kind}: the separate Score overview was not gated by its own checks.")
             legacy = subprocess.run([consumer, stale, "--external-assets"], capture_output=True, text=True,
                                     cwd=consumer.parent, timeout=30)
             if (legacy.returncode != 1 or legacy.stdout or legacy.stderr.strip() != "SDK.INVALID_MANIFEST"

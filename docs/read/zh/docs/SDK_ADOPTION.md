@@ -481,6 +481,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+在 C 打开报告中，音频或附属文档变更可阻止完整打开，同时保留独立验证的谱面概要。交接测试也核查谱面摘要错误和摘要正确但结构无效两种情况，两者都会阻止读取概要。
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
+```
+
 用相同的测试素材，JavaScript 参考宿主也可以独立重新打开含必需预设的 OSTFP，并导出已核验的保存版 WAV。它将乐曲、Production 和 DSP 文档、输入音频、设置、预设、保存版 WAV 和覆盖的 Tick 区间与已审核的凭据核对。输出会与 Python 参考宿主的结果比较，并要求使用新的输出路径。复现验收时，会在临时目录中重新生成 WAV，并核对记录的哈希。
 
 ```sh

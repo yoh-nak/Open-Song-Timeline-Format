@@ -1,4 +1,19 @@
 {
+  "sdkAdoptionBoundedScoreAfterMemberFailure": {
+    "status": "verified-windows-x64-installed-consumer",
+    "revision": "post-1.1.7-candidate",
+    "abiVersion": 1,
+    "scoreHashMismatch": "blocked",
+    "companionHashMismatch": "bounded-score-overview-ready",
+    "assetHashMismatch": "bounded-score-overview-ready",
+    "invalidScoreWithCompanionFailure": "blocked-with-both-findings",
+    "editionRead": "blocked-for-all-member-failures",
+    "legacyExternalAssetPreflight": "still-refuses-invalid-manifest",
+    "notVerified": [
+      "macOS",
+      "Linux"
+    ]
+  },
   "sdkAdoptionPackageCHostAssetRefusals": {
     "status": "verified-windows-x64-installed-consumer",
     "referenceHosts": [

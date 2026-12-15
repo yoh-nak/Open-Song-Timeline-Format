@@ -1634,6 +1634,8 @@ The preview function `ostf_package_preflight_opening_v1` shares the Package C AB
 
 The Package C opening report can mark the bounded Score overview ready while a missing or mismatched external asset blocks full OSTFP reading. Score overview readiness still requires the supported version pair, verified embedded bytes and a successful Score inspection. If the Score also fails inspection, the report identifies both failures and retains the original bytes.
 
+The C opening preview can report the bounded Score overview as ready when another local member fails verification. It uses the Score bytes only after checking their declared SHA-256 and inspecting their structure. An invalid Score still blocks its own overview. Full edition reading, editing, preview and rendering stay blocked while the ZIP member error remains.
+
 After the archive and its member hashes have been verified, a Score rejected by the bounded reader produces a blocking finding at its declared member path. The report retains the original archive identity so the caller can keep the exact input and retry after repair. If a declared member fails the SHA-256 check, the opening report gives its ZIP member path, the mismatch diagnostic and the original archive identity. Reading and execution stay blocked until the host opens a corrected archive.
 
 The native preview also checks the Production Session 0.8.0 profile and whether its channel list is a nonempty array. A failed production check blocks edition operations while the separately verified Score overview remains available. Full companion validation still takes place in the edition reader.

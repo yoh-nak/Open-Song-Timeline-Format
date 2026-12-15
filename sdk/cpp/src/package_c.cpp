@@ -112,11 +112,15 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         findings.push_back(std::move(finding));
     }
 
+    // An unrelated local member can block the edition after the Score was verified.
+    const ostf::ByteSequence* scoreBytes = opening.score ? &*opening.score : nullptr;
+    if (opening.memberFailure && opening.memberFailure->verifiedScore)
+        scoreBytes = &*opening.memberFailure->verifiedScore;
     bool scoreReady = false;
-    if (supported && !opening.memberFailure && opening.score) {
+    if (supported && scoreBytes) {
         Json finding(jsoncons::json_object_arg);
         try {
-            const auto score = ostf::inspectOstfScoreOverview(*opening.score);
+            const auto score = ostf::inspectOstfScoreOverview(*scoreBytes);
             if (score.version != versions.scoreVersion) {
                 finding["code"] = "SDK.INVALID_MANIFEST";
                 finding["memberPath"] = "manifest.json";

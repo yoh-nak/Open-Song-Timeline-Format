@@ -467,6 +467,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+In the C opening report, a changed audio asset or companion document can block full reading while the independently verified Score overview remains available. The handoff replay also changes the Score hash and tests a correctly hashed but malformed Score. Both cases block the overview.
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
+```
+
 With the same fixture, the JavaScript reference host can independently reopen the required-preset OSTFP and export its verified saved WAV. It checks the Score, Production and DSP documents, input audio, settings, preset, retained WAV and covered Tick range against the reviewed receipt. It compares its output with the Python reference and requires a fresh output path. The adoption replay recreates the WAV in a temporary directory and verifies the recorded digest.
 
 ```sh

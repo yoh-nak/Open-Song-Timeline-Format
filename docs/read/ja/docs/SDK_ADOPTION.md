@@ -481,6 +481,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+C開封レポートでは、同梱の音声や付随文書が変わって全体の読込を拒否しても、独立して検証したスコア概要を参照できる。受入試験ではスコアのハッシュが違う場合と、ハッシュは合うが構造が不正な場合も確認する。どちらも概要の読込を拒否する。
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
+```
+
 同じ素材を使い、JavaScript参照ホストでも必須プリセット付きのOSTFPを開き直し、照合済みの保存済みWAVを書き出せます。スコア、Production・DSP文書、入力音声、設定、プリセット、保存済みWAV、対象Tick区間をレビュー済みレシートと照合します。Python参照ホストの出力と比較し、新しい出力先に保存します。受入試験を再実行すると、一時ディレクトリでWAVを作り直して記録済みのハッシュを照合します。
 
 ```sh

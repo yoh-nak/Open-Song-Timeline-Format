@@ -481,6 +481,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+En el informe de C, un cambio en un archivo de audio o en un documento adjunto puede bloquear la lectura completa, mientras el resumen de la partitura verificada sigue disponible. La prueba comprueba también una suma incorrecta y una partitura malformada con suma válida. Ambos casos impiden consultar el resumen.
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
+```
+
 Con los mismos archivos de prueba, el anfitrión de referencia JavaScript puede reabrir por su cuenta el OSTFP con un preajuste obligatorio y exportar el WAV guardado tras verificarlo. Compara la partitura, los documentos Production y DSP, el audio de entrada, los ajustes, el preajuste, el WAV conservado y el intervalo de ticks con el recibo revisado. Compara su resultado con el de Python y exige una ruta de salida nueva. La repetición de la prueba vuelve a crear el WAV en un directorio temporal y comprueba el hash registrado.
 
 ```sh
