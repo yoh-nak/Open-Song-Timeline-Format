@@ -7,7 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-## Unreleased
+<a id="sdk-113-candidate"></a>
+## Candidato a SDK 1.1.3
 
 Los lectores del alcance de edición de Tools admiten copias autorizadas de recursos externos en los paquetes de edición e informan las revisiones del paquete y sus documentos complementarios tras la recuperación.
 

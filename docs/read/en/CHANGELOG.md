@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## Unreleased
+## SDK 1.1.3 candidate
 
 The Tools edit-scope readers accept authorized external asset snapshots for edition packages and report package and companion reviews after recovery.
 

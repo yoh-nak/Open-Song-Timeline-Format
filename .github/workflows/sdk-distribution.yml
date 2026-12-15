@@ -59,6 +59,8 @@ jobs:
           npm run build --prefix sdk/typescript
       - name: Compare Python and JavaScript Editing Profile transactions over draft framed stdio
         run: python examples/sdk/tools-editing/test_draft_stdio.py -v
+      - name: Compare OSTFP asset recovery and edit-scope decisions before contacting a Tool
+        run: python examples/sdk/tools-editing/test_preflight_project_edit.py -v
       - name: Check preservation of unresolved draft Tool references during project save
         run: python examples/sdk/tools-editing/test_saved_reference_persistence.py -v
       - name: Check project-relative binding of the draft OSTFP Tool reference

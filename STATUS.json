@@ -10,8 +10,17 @@
     "hostTest": "examples/sdk/tools-editing/test_preflight_project_edit.py",
     "hostEvidence": "Nine tests passed on Windows. The shared CLI test compares missing, mismatched, verified, stale and unreadable input and confirms identical reports, untouched project bytes, empty output and zero Undo entries.",
     "integrationEvidence": "Windows x64 Tools editing discovery ran 315 tests (314 passed, one skipped) with PROCESSOR_ARCHITECTURE set to AMD64. The merged publication documentation was regenerated in four languages.",
+    "liveHostAttempt": "The isolated Windows x64 REAPER 7.86 process timed out during installed VST scanning, before running the recovery script. No live transaction or successful reopen was observed.",
     "notRun": "Live third-party host verification of the recovered edit-scope gate.",
     "next": "Replay the shared CLI cases in an independent live host. The current reference command is documented in docs/SDK_ADOPTION.md."
+  },
+  "sdkEditRecoveryPatchCandidate": {
+    "version": "1.1.3",
+    "specificationEdition": "6.0.0",
+    "notes": "docs/releases/SDK-1.1.3.md",
+    "status": "staged-for-distribution-verification",
+    "distributionWorkflow": ".github/workflows/sdk-distribution.yml",
+    "plannedAssets": ["npm archive", "Python wheel", "edition source ZIP", "distribution verification", "SHA-256 checksums"]
   },
   "sdkRetainedRecoveryArchiveBinding": {
     "status": "verified-in-python-reference-receiver",
