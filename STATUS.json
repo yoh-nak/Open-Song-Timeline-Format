@@ -1,4 +1,18 @@
 {
+  "sdkCrossHostPatchCandidate": {
+    "version": "1.1.5",
+    "specification": "6.0.0",
+    "status": "staged-for-distribution-verification",
+    "baseCommit": "00e69b5d0084b831632fe6b07f0b403dbe5e6b60",
+    "publishedBaseline": "sdk-v1.1.4",
+    "notes": "docs/releases/SDK-1.1.5.md",
+    "scope": "Patch release of draft reference-host acceptance tools. The SDK 1.0 stable operations and versioned document bindings are carried forward.",
+    "verification": "Verify the exact candidate on Windows, macOS and Linux, then compare packaged files, public downloads and SHA-256 digests.",
+    "previousRuns": [
+      49540581474,
+      49542066900
+    ]
+  },
   "sdkRestoredAssetsEditScope": {
     "status": "verified-in-javascript-and-python",
     "branch": "codex/ostfp-edit-recovery",

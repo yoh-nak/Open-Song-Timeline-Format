@@ -125,3 +125,4 @@
 - [OSTF SDK 1.1.2](docs/releases/SDK-1.1.2.md)
 - [OSTF SDK 1.1.3](docs/releases/SDK-1.1.3.md)
 - [OSTF SDK 1.1.4](docs/releases/SDK-1.1.4.md)
+- [OSTF SDK 1.1.5](docs/releases/SDK-1.1.5.md)

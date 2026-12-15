@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.5 candidate
+
+The JavaScript Tools host applies reviewed OSTFP velocity edits after asset recovery. Cross-host acceptance covers Save, Reopen and Undo. The instrument example checks audio after reopening, and rejected CLAP timing evidence is retained. [Release notes](docs/releases/SDK-1.1.5.md).
+
 ## SDK 1.1.4
 
 The Tools preview can stage reviewed velocity edits after OSTFP asset recovery. The Python host demonstrates acceptance, save, reopen and Undo. Gain CLAP restores the host floating-point settings after processing subnormal samples. [Release notes](docs/releases/SDK-1.1.4.md).
