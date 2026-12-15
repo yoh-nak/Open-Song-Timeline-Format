@@ -10,8 +10,17 @@
     "hostTest": "examples/sdk/tools-editing/test_preflight_project_edit.py",
     "hostEvidence": "Nine tests passed on Windows. The shared CLI test compares missing, mismatched, verified, stale and unreadable input and confirms identical reports, untouched project bytes, empty output and zero Undo entries.",
     "integrationEvidence": "Windows x64 Tools editing discovery ran 315 tests (314 passed, one skipped) with PROCESSOR_ARCHITECTURE set to AMD64. The merged publication documentation was regenerated in four languages.",
-    "liveHostAttempt": "The isolated Windows x64 REAPER 7.86 process timed out during installed VST scanning, before running the recovery script. No live transaction or successful reopen was observed.",
-    "notRun": "Live third-party host verification of the recovered edit-scope gate.",
+    "liveHostEvidence": {
+      "sourceCommit": "397e4c9ca1092e558b01b27db85af6ea353d2dec",
+      "host": "REAPER 7.86 Windows x64, isolated test profile",
+      "sdkVersion": "1.1.3 from the source tree",
+      "scope": "The DAW called the Python reference host through a local bridge. Missing, mismatched, verified, stale and unreadable inputs left the archive, MIDI events, native project revision, Undo label and Redo label unchanged. The instrumented fixture Undo and Redo still worked. Reopening the native project in a fresh process preserved the exact MIDI event bytes.",
+      "archiveSha256": "c5af0dc507168976c3a3b799022862fba38afa6e6f7c64f530998618b0a3b00c",
+      "midiSha256": "fe358443326c67f801271f7009fd004c14c3ebecd4ecede919ba38a66333b515",
+      "nativeProjectSha256": "a837578910ebfdaddcfb998aff43268a175e73e49f0a50670aadccd48fd1028f",
+      "localEvidence": "artifacts/ostfp-edit-recovery-01/live/report.json"
+    },
+    "notRun": "Native OSTFP import in the DAW and application of an accepted Tool proposal after external asset recovery.",
     "nativeComparison": {
       "sourceCommit": "ab14853378cd3cb141f167568e60b4cb1c5c3823",
       "platform": "Windows x64",
@@ -19,9 +28,9 @@
       "localEvidence": "artifacts/ostfp-edit-recovery-01/live/native-tools-comparison.json",
       "reference": "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
       "checks": "The reference command passed all three Windows x64 cases with the local Package C consumer. The existing project preflight suite passed nine tests. The native reader CI now records and compares these results on three operating systems.",
-      "next": "Verify the next native-reader-matrix-evidence job for the exact develop commit. Independent DAW reopen remains pending."
+      "next": "Verify native-reader-matrix-evidence for commit 397e4c9ca1092e558b01b27db85af6ea353d2dec in run 49522587381."
     },
-    "next": "Replay the shared CLI cases in an independent live host. The current reference command is documented in docs/SDK_ADOPTION.md."
+    "next": "Inspect the package write guard and the retained dependency contracts for an explicitly reviewed edit after recovery."
   },
   "sdkEditRecoveryPatchCandidate": {
     "version": "1.1.3",

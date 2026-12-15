@@ -379,6 +379,10 @@ python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUT
 
 素材の指定を省くと必須素材の欠落を再現できます。両ホストは `asset-recovery-required` を素材の欠落時や内容の不一致時に返します。素材を照合できると、 `opening.operations.read.status` は `ready` そして、 `dependency-review-required` が編集提案前の条件として残ります。いずれの場合も、両ホストはアーカイブのバイト列を保持し、Undo履歴と出力先は空のままです。
 
+別のDAWで確認するには、試験用のMIDIテイクと内容が分かるUndo履歴を1件用意します。編集を適用する前に、ホストから参照検査を呼び出します。編集が保留されるたびに、テイクのイベントのバイト列、プロジェクトの改訂、UndoとRedoの表示を確認します。既存のUndoとRedoを実行してDAW固有のプロジェクトを保存し、新しいプロセスで再読込してMIDIイベントをもう一度照合します。
+
+Windows x64のDAWで、プリセットの欠落、不一致、照合成功後のレビュー待ち、古いアーカイブ、読み込めないファイルを確認しました。5ケースでプロジェクトの改訂とUndo・Redoの表示が保たれました。UndoとRedoは動作し、DAW固有のプロジェクトを再読込した後もMIDIイベントのバイト列が一致しました。検査にはPython参照ホストとのブリッジを使いました。素材復旧後に受理したToolの提案を適用する工程は別途検証します。
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | 入力バイト列のハッシュがManifestと一致しません |

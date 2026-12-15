@@ -362,6 +362,10 @@ python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUT
 
 Omit the asset option to reproduce a missing required asset. Both hosts report `asset-recovery-required` for missing or mismatched bytes. Once the asset verifies, `opening.operations.read.status` becomes `ready` and `dependency-review-required` still applies before an edit proposal. The hosts preserve the archive bytes and keep the Undo history and output directory empty in these cases.
 
+To verify the gate in another DAW, create a test MIDI take and one known Undo entry. Call the reference check from the host before applying an edit. Compare the selected take's event bytes, project revision and Undo and Redo labels after each refusal. Exercise the existing Undo and Redo entry, save the native project, and compare its MIDI events again after reopening it in a new process.
+
+In one Windows x64 DAW capture, the test covered a missing preset, mismatched preset, verified preset pending dependency review, stale archive and unreadable file. All five cases preserved the project revision and Undo and Redo labels. Undo and Redo remained usable, and the MIDI event bytes matched after reopening the native project. The check used a bridge to the Python reference host. Applying an accepted Tool proposal after recovery is a separate operation.
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | Supplied bytes differ from the manifest hash |
