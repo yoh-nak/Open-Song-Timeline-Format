@@ -5435,11 +5435,22 @@ def _reject_draft_render_association(document: dict[str, object], stored: OstfpS
                 if f"region-asset-mismatch:{region}" in alternative.issues:
                     raise _CompanionProfileError("Retained render Region refers to a different audio asset.",
                                                  path, pointer, alternative.id, code=code)
+        reference_issues = (
+            ("unknown-device", "/deviceId", "Retained render references a missing Production device."),
+            ("unknown-graph", "/graphId", "Retained render references a missing Portable DSP graph."),
+            ("unknown-source-channel", "/coverage/sourceChannelId",
+             "Retained render references a missing Production source channel."),
+        )
         asset_causes = {
             "undeclared": "Retained render audio asset is not declared in Production.",
+            "wrong-kind": "Retained render asset is not declared as an audio source.",
             "unbound": "Retained render audio asset has no Manifest binding.",
         }
         for index, alternative in enumerate(stored.alternatives):
+            for issue, suffix, cause in reference_issues:
+                if issue in alternative.issues:
+                    raise _CompanionProfileError(cause, path, f"/renderAlternatives/{index}{suffix}",
+                                                 alternative.id, code=code)
             cause = asset_causes.get(alternative.asset_status)
             if cause is not None:
                 raise _CompanionProfileError(cause, path, f"/renderAlternatives/{index}/audioAssetId",

@@ -418,16 +418,21 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         std::string regionId;
         std::string assetId;
     };
-    struct RetainedAssetReference {
+    struct RetainedRenderReference {
         std::string documentPath;
         std::string pointer;
         std::string alternativeId;
         std::string assetId;
+        std::string deviceId;
+        std::string sourceChannelId;
+        bool missingGraph;
     };
     std::vector<RetainedRegionReference> renderRegions;
-    std::vector<RetainedAssetReference> renderAssets;
+    std::vector<RetainedRenderReference> renderReferences;
     std::unordered_map<std::string, std::string> productionRegionAssets;
-    std::unordered_set<std::string> productionAssets;
+    std::unordered_map<std::string, std::string> productionAssets;
+    std::optional<std::unordered_set<std::string>> productionDevices;
+    std::optional<std::unordered_set<std::string>> productionChannels;
     std::unordered_set<std::string_view> boundProductionAssets;
     bool regionsKnown = false;
     bool assetsKnown = false;
@@ -438,6 +443,18 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     const auto stringField = [](const Json& object, const char* field) {
         return object.is_object() && object.contains(field) && object.at(field).is_string()
             ? object.at(field).as<std::string>() : std::string{};
+    };
+    const auto declaredIds = [&](const Json& object, const char* field)
+        -> std::optional<std::unordered_set<std::string>> {
+        std::unordered_set<std::string> ids;
+        if (!object.contains(field)) return ids;
+        const auto& rows = object.at(field);
+        if (!rows.is_array()) return std::nullopt;
+        for (const auto& row : rows.array_range()) {
+            const auto id = stringField(row, "id");
+            if (id.empty() || !ids.insert(id).second) return std::nullopt;
+        }
+        return ids;
     };
     std::optional<Json> scoreDocument;
     for (const auto& companion : opening.companionDocuments) {
@@ -457,14 +474,20 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             "Draft retained-render association requires separate review.", companion.id,
                             "SDK.UNRESOLVED_RESOURCE"};
                     if (!alternatives.is_array() || !alternatives.empty()) opening.mayHaveRetainedRender = true;
-                    if (alternatives.is_array()) {
+                    if (alternatives.is_array() && !alternatives.empty()) {
+                        const auto graphs = declaredIds(root, "graphs");
                         for (std::size_t index = 0; index < alternatives.size(); ++index) {
                             const auto& alternative = alternatives.at(index);
                             const auto assetId = stringField(alternative, "audioAssetId");
                             const auto id = stringField(alternative, "id");
                             if (id.empty() || assetId.empty()) continue;
                             const auto pointer = "/renderAlternatives/" + std::to_string(index);
-                            renderAssets.push_back({document.path, pointer + "/audioAssetId", id, assetId});
+                            const auto graph = stringField(alternative, "graphId");
+                            const auto sourceChannel = alternative.contains("coverage")
+                                ? stringField(alternative.at("coverage"), "sourceChannelId") : std::string{};
+                            renderReferences.push_back({document.path, pointer, id, assetId,
+                                stringField(alternative, "deviceId"), sourceChannel,
+                                graphs && !graph.empty() && graphs->find(graph) == graphs->end()});
                             if (!alternative.contains("regionIds")) continue;
                             const auto& regions = alternative.at("regionIds");
                             if (!regions.is_array()) continue;
@@ -493,11 +516,13 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             return OpeningCompanionFinding{document.path, "/channels/" + std::to_string(index),
                                 "Expected a channel object."};
                     }
+                    productionDevices = declaredIds(root, "devices");
+                    productionChannels = declaredIds(root, "channels");
                     assetsKnown = !root.contains("assets") || root.at("assets").is_array();
                     if (assetsKnown && root.contains("assets")) {
                         for (const auto& asset : root.at("assets").array_range()) {
                             const auto id = stringField(asset, "id");
-                            if (id.empty() || !productionAssets.emplace(id).second) {
+                            if (id.empty() || !productionAssets.emplace(id, stringField(asset, "purpose")).second) {
                                 assetsKnown = false;
                                 break;
                             }
@@ -568,17 +593,27 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     "SDK.UNRESOLVED_RESOURCE"};
         }
     }
-    if (assetsKnown) {
-        for (const auto& binding : renderAssets) {
-            if (productionAssets.find(binding.assetId) == productionAssets.end())
-                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
-                    "Retained render audio asset is not declared in Production.", binding.alternativeId,
-                    "SDK.UNRESOLVED_RESOURCE"};
-            if (boundProductionAssets.find(binding.assetId) == boundProductionAssets.end())
-                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
-                    "Retained render audio asset has no Manifest binding.", binding.alternativeId,
-                    "SDK.UNRESOLVED_RESOURCE"};
-        }
+    for (const auto& reference : renderReferences) {
+        const auto unresolved = [&](const char* field, const char* cause) {
+            return OpeningCompanionFinding{reference.documentPath, reference.pointer + field,
+                cause, reference.alternativeId, "SDK.UNRESOLVED_RESOURCE"};
+        };
+        if (productionDevices && !reference.deviceId.empty() &&
+            productionDevices->find(reference.deviceId) == productionDevices->end())
+            return unresolved("/deviceId", "Retained render references a missing Production device.");
+        if (reference.missingGraph)
+            return unresolved("/graphId", "Retained render references a missing Portable DSP graph.");
+        if (productionChannels && !reference.sourceChannelId.empty() &&
+            productionChannels->find(reference.sourceChannelId) == productionChannels->end())
+            return unresolved("/coverage/sourceChannelId", "Retained render references a missing Production source channel.");
+        if (!assetsKnown) continue;
+        const auto asset = productionAssets.find(reference.assetId);
+        if (asset == productionAssets.end())
+            return unresolved("/audioAssetId", "Retained render audio asset is not declared in Production.");
+        if (!asset->second.empty() && asset->second != "audioSource")
+            return unresolved("/audioAssetId", "Retained render asset is not declared as an audio source.");
+        if (boundProductionAssets.find(reference.assetId) == boundProductionAssets.end())
+            return unresolved("/audioAssetId", "Retained render audio asset has no Manifest binding.");
     }
     return std::nullopt;
 }

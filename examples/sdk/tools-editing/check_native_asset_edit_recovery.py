@@ -955,6 +955,15 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("missingAudioAsset", {"audioAssetId": "absent-retained-asset", "regionIds": []}, "/audioAssetId",
          "Retained render audio asset is not declared in Production."),
         ("unboundAudioAsset", None, "/audioAssetId", "Retained render audio asset has no Manifest binding."),
+        ("wrongAudioKind", {"audioAssetId": "native-state", "regionIds": []}, "/audioAssetId",
+         "Retained render asset is not declared as an audio source."),
+        ("missingDevice", {"deviceId": "absent-render-device"}, "/deviceId",
+         "Retained render references a missing Production device."),
+        ("missingGraph", {"graphId": "absent-render-graph"}, "/graphId",
+         "Retained render references a missing Portable DSP graph."),
+        ("missingSourceChannel", {"coverage": {"sourceChannelId": "absent-render-source",
+                                              "startTick": 0, "durationTicks": 960}}, "/coverage/sourceChannelId",
+         "Retained render references a missing Production source channel."),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"

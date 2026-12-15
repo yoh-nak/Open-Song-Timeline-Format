@@ -1,4 +1,6 @@
 {
+  "A bound resource must be an audio source. Opening also checks the declared device, Portable DSP graph and Production source channel of the retained alternative. A missing reference identifies the exact field, while the verified Score and original archive remain available.": "绑定的素材必须是音频源。打开时也会检查渲染替代项声明的设备、Portable DSP 图及 Production 来源通道。引用不存在时会指出确切字段。已验证的乐谱与原始归档仍可获取。",
+  "代替レンダーが音声以外の素材や、存在しない機器・グラフ・入力チャンネルを指す場合、C・Python・JavaScriptは該当項目と代替レンダーIDを示し、試聴を止める。": "如果已保存的渲染引用非音频数据，或引用不存在的设备、图或来源通道，C、Python 和 JavaScript 会指出确切字段和渲染替代项 ID，并阻止试听。",
   "A declared audio asset also needs its own Manifest binding in the Production document. If that binding is absent, opening reports the retained alternative and blocks preview even when other audio assets are bound.": "Production 中已声明的音频素材也需要自己对应的 Manifest 绑定。如果缺少该绑定，即使其他音频素材已经绑定，打开报告也会指出相应的渲染替代项并阻止试听。",
   "代替レンダーの音源がProductionに存在しても、対応するManifestバインディングがなければ、C・Python・JavaScriptはaudioAssetIdの位置を示して試聴を止める。": "如果已保存的渲染音频在 Production 中已声明，但缺少对应的 Manifest 绑定，C、Python 和 JavaScript 会指出 audioAssetId 的位置并阻止试听。",
   "If the render names an audio asset absent from Production, the opening report identifies audioAssetId and the render alternative ID. The verified Score and original archive remain available.": "如果渲染引用 Production 中未声明的音频素材，打开报告会指出 audioAssetId 的位置和渲染替代项 ID。已验证的乐谱和原始归档仍可获取。",

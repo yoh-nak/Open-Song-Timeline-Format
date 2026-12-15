@@ -502,6 +502,8 @@ Si el render declara un recurso de audio ausente de Production, el informe de ap
 
 Un recurso de audio declarado también requiere su propio vínculo en el Manifest para el documento Production. Si falta ese vínculo, la apertura identifica la alternativa guardada y bloquea la preescucha aunque haya otros recursos de audio vinculados.
 
+El recurso vinculado debe ser una fuente de audio. Al abrir el archivo también se comprueban el dispositivo, el grafo de Portable DSP y el canal de origen de Production declarados por la alternativa guardada. Las referencias ausentes se identifican por su campo exacto. La partitura verificada y el archivo original siguen disponibles.
+
 Los informes de apertura de Python y JavaScript devuelven el mismo diagnóstico que Package C para estas referencias de región y la falta de la huella de Production. Incluyen la ruta del documento DSP, el JSON Pointer y el ID del objetivo. El host puede mostrar la causa antes de volver a abrir los recursos.
 
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.

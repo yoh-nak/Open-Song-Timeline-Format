@@ -5820,11 +5820,22 @@ function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStored
       }
     }
   }
-  const assetCauses = new Map<string, string>([
+  const referenceIssues = [
+    ["unknown-device", "/deviceId", "Retained render references a missing Production device."],
+    ["unknown-graph", "/graphId", "Retained render references a missing Portable DSP graph."],
+    ["unknown-source-channel", "/coverage/sourceChannelId", "Retained render references a missing Production source channel."],
+  ] as const;
+  const assetCauses = new Map<OstfpStoredAssetStatus, string>([
     ["undeclared", "Retained render audio asset is not declared in Production."],
+    ["wrong-kind", "Retained render asset is not declared as an audio source."],
     ["unbound", "Retained render audio asset has no Manifest binding."],
   ]);
   for (const [index, alternative] of (stored?.alternatives ?? []).entries()) {
+    for (const [issue, suffix, cause] of referenceIssues) {
+      if (alternative.issues.includes(issue)) {
+        throw new CompanionProfileError(cause, path, "/renderAlternatives/" + index + suffix, alternative.id, code);
+      }
+    }
     const cause = assetCauses.get(alternative.assetStatus);
     if (cause !== undefined) {
       throw new CompanionProfileError(cause, path, "/renderAlternatives/" + index + "/audioAssetId", alternative.id, code);

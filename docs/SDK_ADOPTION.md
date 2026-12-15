@@ -484,6 +484,8 @@ If the render names an audio asset absent from Production, the opening report id
 
 A declared audio asset also needs its own Manifest binding in the Production document. If that binding is absent, opening reports the retained alternative and blocks preview even when other audio assets are bound.
 
+A bound resource must be an audio source. Opening also checks the declared device, Portable DSP graph and Production source channel of the retained alternative. A missing reference identifies the exact field, while the verified Score and original archive remain available.
+
 The Python and JavaScript opening reports return the same finding as Package C for these Region references and a missing Production pin. The finding includes the DSP member path, the JSON Pointer and the target ID. The host can display the specific cause without reopening project assets.
 
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
