@@ -1,4 +1,15 @@
 {
+  "sdkAdoptionOpeningBoundaryMatrix": {
+    "status": "windows-evidence-gate-verified",
+    "cleanupBytes": 48356,
+    "cleanup": "Removed four regenerable Package C patches from the C drive after verifying the source commit on develop and the retained Windows report on E.",
+    "branch": "develop",
+    "baseCommit": "0efa6e8aaa5e59f24dc6d957e4adb052f44855da",
+    "previousDistribution": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49653001552",
+    "verification": "Regenerated six API reference files with stale sample line anchors. The native matrix gate accepted the Windows opening report and refused 12 omitted or altered results.",
+    "pending": "Re-run distribution and installed native acceptance on Windows, macOS and Ubuntu after the API reference regeneration.",
+    "next": "Confirm the new aggregate gate on all three runner reports and inspect any differences in preserved identity, version findings and preview readiness."
+  },
   "sdkAdoptionSourceAudioAndRetainedRender": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",

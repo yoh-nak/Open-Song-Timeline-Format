@@ -64,10 +64,68 @@ def verify_member_opening(recovery, runner):
             raise ValueError(f"{runner}: invalid operation readiness for {name}.")
 
 
+def verify_opening_boundaries(recovery, runner):
+    cases = recovery["cases"]
+    invalid = cases.get("invalidManifestDeclarations") or {}
+    malformed = "SDK.INVALID_MANIFEST"
+    unsupported = "SDK.UNSUPPORTED_FORMAT"
+    controls = [
+        ("damagedZipOpening", cases.get("damagedZipOpening"), "SDK.INVALID_PACKAGE_HEADER", None, None),
+        ("malformedJson", invalid.get("malformedJson"), malformed, None, None),
+        ("missingPackageVersion", invalid.get("missingPackageVersion"), malformed, "/packageVersion", None),
+        ("missingScoreVersion", invalid.get("missingScoreVersion"), malformed, "/score/version", None),
+        ("unsupportedOpening", cases.get("unsupportedOpening"), unsupported, "/packageVersion",
+         {"package": "99.0.0", "score": "6.0.0"}),
+        ("incompatibleScoreOpening", cases.get("incompatibleScoreOpening"), unsupported, "/score/version",
+         {"package": "2.0.0", "score": "5.4.0"}),
+    ]
+    preserve = {"status": "ready", "reason": "exact-original-bytes"}
+    blocked = {"status": "blocked", "reason": "edition-unreadable"}
+    refused = dict.fromkeys(("read", "readScore", "edit", "preview", "offlineRender", "realTime"), blocked)
+    refused["preserve"] = preserve
+    seen = {recovery["originalIdentity"]["sha256"]}
+
+    def check_identity(case, name):
+        original = case.get("originalIdentity") or {}
+        digest = original.get("sha256")
+        if (type(original.get("byteLength")) is not int or original["byteLength"] <= 0
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or digest in seen):
+            raise ValueError(f"{runner}: invalid or repeated opening identity for {name}.")
+        seen.add(digest)
+
+    for name, case, code, pointer, versions in controls:
+        if not isinstance(case, dict):
+            raise ValueError(f"{runner}: missing opening report for {name}.")
+        check_identity(case, name)
+        findings = case.get("findings") or []
+        member = None if name == "damagedZipOpening" else "manifest.json"
+        if (len(findings) != 1 or findings[0].get("code") != code
+                or findings[0].get("pointer") != pointer or findings[0].get("memberPath") != member
+                or not findings[0].get("cause") or "declaredVersions" not in case
+                or case["declaredVersions"] != versions or case.get("operations") != refused):
+            raise ValueError(f"{runner}: incorrect refusal for {name}.")
+
+    source = (cases.get("retainedPreview") or {}).get("sourceAudioWithoutRetainedRender")
+    if not isinstance(source, dict):
+        raise ValueError(f"{runner}: missing source audio opening report.")
+    check_identity(source, "sourceAudioWithoutRetainedRender")
+    ops = source.get("operations") or {}
+    if (source.get("declaredVersions") != {"package": "2.0.0", "score": "6.0.0"}
+            or source.get("findings") != [] or ops.get("preserve") != preserve
+            or ops.get("readScore") != {"status": "ready", "reason": "bounded-score-overview"}
+            or ops.get("preview") != {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}
+            or any(ops.get(name, {}).get("status") != "requires-check"
+                   for name in ("read", "edit", "offlineRender", "realTime"))):
+        raise ValueError(f"{runner}: source audio was classified incorrectly.")
+
+
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
                   require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
-                  require_member_opening=False):
-    require_retained_preview = require_retained_preview or require_javascript_preview or require_member_opening
+                  require_member_opening=False, require_opening_boundaries=False):
+    require_retained_preview = (
+        require_retained_preview or require_javascript_preview or require_member_opening or require_opening_boundaries
+    )
     require_tools_recovery = require_tools_recovery or require_retained_preview
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
@@ -116,6 +174,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 platforms[runner]["javascriptReopenedWave"] = verify_javascript_preview(recovery, runner)
             if require_member_opening:
                 verify_member_opening(recovery, runner)
+            if require_opening_boundaries:
+                verify_opening_boundaries(recovery, runner)
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
             if tools_recovery is None:
                 tools_recovery = comparable
@@ -144,6 +204,8 @@ def main():
                         help="require each JavaScript reopen WAV to match its verified Python preview")
     parser.add_argument("--require-member-opening", action="store_true",
                         help="verify Manifest locations and operation readiness for missing or duplicate ZIP members")
+    parser.add_argument("--require-opening-boundaries", action="store_true",
+                        help="verify archive, version and source audio opening controls for each runner")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -156,7 +218,8 @@ def main():
                            require_tools_recovery=args.require_tools_recovery,
                            require_retained_preview=args.require_retained_preview,
                            require_javascript_preview=args.require_javascript_preview,
-                           require_member_opening=args.require_member_opening)
+                           require_member_opening=args.require_member_opening,
+                           require_opening_boundaries=args.require_opening_boundaries)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

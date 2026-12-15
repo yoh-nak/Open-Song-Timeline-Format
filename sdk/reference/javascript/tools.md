@@ -148,7 +148,7 @@ encodeDraftScaleContext(context)
 
 **戻り値 / Returns** `Uint8Array`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L54) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L251)
+[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L54) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L280)
 
 ## encodeDraftToolProposalRequest
 
@@ -202,7 +202,7 @@ negotiateDraftTool(host, tool, target, features)
 
 **戻り値 / Returns** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L87) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L147)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L87) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L176)
 
 ## parseDraftGlobalMixInventory
 
@@ -238,7 +238,7 @@ parseDraftNoteSplits(source, selectedNotes)
 
 **戻り値 / Returns** `readonly DraftNoteSplit[]`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-note-split.ts#L445) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L333)
+[宣言 / Source](../../../sdk/typescript/src/tool-note-split.ts#L445) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L363)
 
 ## parseDraftScaleAdditions
 
@@ -328,7 +328,7 @@ parseDraftVelocityChanges(source)
 
 **戻り値 / Returns** `readonly DraftVelocityChange[]`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L361) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L263)
+[宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L361) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L292)
 
 ## planDraftVelocityClipEdits
 
@@ -439,7 +439,7 @@ readDraftScaleContext(source, maxByteLength, startTick, endTick)
 
 **戻り値 / Returns** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L21) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L251)
+[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L21) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L280)
 
 ## resolveDraftCoreCompOutputNotes
 
@@ -659,7 +659,7 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L336)
+[宣言 / Source](../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L366)
 
 ## writeDraftCoreNoteVelocities
 
@@ -681,7 +681,7 @@ writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, cha
 
 **戻り値 / Returns** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L458) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs#L16)
+[宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L458) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs#L42)
 
 ## writeDraftCoreScaleAdditions
 
@@ -699,7 +699,7 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L340)
+[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L370)
 
 ## writeDraftCoreVelocityBatch
 

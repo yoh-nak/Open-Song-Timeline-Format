@@ -1,4 +1,5 @@
 {
+  "Ubuntuの配布CIが検出したAPIリファレンス6ファイルのサンプル行リンクを再生成した。ネイティブ集約ではZIP破損、Manifestと版宣言、通常の音源と試聴用レンダーの区別を必須にした。Windowsの実測報告を受理し、欠落・書き換えを加えた12件を拒否した。": "Ubuntuの配布CIが検出したAPIリファレンス6ファイルのサンプル行リンクを再生成した。ネイティブ集約ではZIP破損、Manifestと版宣言、通常の音源と試聴用レンダーの区別を必須にした。Windowsの実測報告を受理し、欠落・書き換えを加えた12件を拒否した。",
   "SDK 1.1.8 is a patch release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.8はOSTF 6.0.0向けのパッチリリースです。SDK 1.0の安定契約9操作とPackage C ABI 1を引き継ぎます。",
   "SDK 1.1.8を正式公開した。Windows・macOS・Ubuntuの配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。次は、ZIP内メンバーの欠落や代替レンダーがない場合の診断を3環境で照合する。": "SDK 1.1.8を正式公開した。Windows・macOS・Ubuntuの配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。次は、ZIP内メンバーの欠落や代替レンダーがない場合の診断を3環境で照合する。",
   "A bound WAV Region can be ordinary Production input. If the Manifest declares no Portable DSP render alternative, Package C reports no retained renderer output to audition.": "参照先があるWAVリージョンは、通常の制作入力として使われることがあります。Portable DSPの代替レンダー宣言がない場合、Package Cは試聴できる保存済みレンダーがないと報告します。",
