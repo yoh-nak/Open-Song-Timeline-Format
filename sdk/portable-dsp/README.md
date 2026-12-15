@@ -31,6 +31,8 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+The standalone C sample also runs the same gain, low-pass and delay fixture through the installed shared library. It checks every stereo sample, the gain event boundaries and the first frames after reset. Run the external consumer against the installed prefix to verify the public C ABI path.
+
 Applications can declare which parts of the installed package they need. `Core` provides `PortableDSP::portable_dsp`. `C` adds `PortableDSP::portable_dsp_c` when the library was built with `PORTABLE_DSP_BUILD_C_API=ON`. A required component missing from the installation stops CMake during configuration.
 
 ```cmake

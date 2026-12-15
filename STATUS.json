@@ -1,4 +1,15 @@
 {
+  "sdkAdoptionInstalledPreparedDspChain": {
+    "status": "installed-windows-x64-c-abi-chain-verified",
+    "branch": "codex/portable-dsp-chain-conformance",
+    "baseCommit": "acf5987efb757f3b59827d582aa16d25cfe359ed",
+    "verification": "Standalone C++ and a separately configured C consumer linked to the installed shared library used the same fixture and calculated output at 44.1, 48 and 96 kHz with blocks of 1, 3, 7 and 16 frames. Both checked gain event boundaries, a three-frame delay, stereo sample tolerance and silence after reset. All 15 standalone tests and the installed C consumer passed on Windows x64 Release.",
+    "standaloneEvidence": "artifacts/portable-dsp-c-abi-chain/standalone-ctest.log",
+    "cAbiEvidence": "artifacts/portable-dsp-c-abi-chain/installed-c-ctest.log",
+    "cleanupBytes": 1833947,
+    "pending": "The external C consumer compared output and state. Repeat across operating systems and measure actual host callbacks for allocation, blocking, and deadlines.",
+    "next": "Run the common processing scenario in a live independent host while keeping offline waveform acceptance distinct."
+  },
   "sdkAdoptionPreparedDspChain": {
     "status": "windows-x64-static-chain-verified",
     "branch": "codex/portable-dsp-chain-conformance",
