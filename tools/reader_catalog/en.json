@@ -12521,5 +12521,10 @@
   "診断コード、対象ID、JSON Pointer、原因を取得できる。": "Read the diagnostic code, target ID, JSON Pointer and cause.",
   "に記録した。ゲートの単体試験は5件成功。次はこの変更を含むコミットで配布CIを実行する。": "file records the exact digests and compatibility rationale. All five gate unit tests passed. The next step is distribution CI for the commit containing this change.",
   "のCIでは、Toolsの両参照ホストにおける同一ケースの照合が成功した。WindowsのDSP WAV検証は成果物をアップロードした後、8分の制限でキャンセルされたため、ジョブの上限を15分に調整した。SDK安定性ゲートが検出した6件のAPI署名差分について、追加引数や検査結果の変更を確認し、正確なダイジェストと互換性の根拠を": "CI passed the same cases on both reference Tools hosts. The Windows DSP WAV job timed out at 8 minutes after uploading artifacts, so the job limit is now 15 minutes. The stability gate flagged six API signature differences. The review confirmed the additional arguments and inspection result changes. The",
-  "前候補": "CI for candidate"
+  "前候補": "CI for candidate",
+  "SDK 1.1.0を正式公開した。採用した規格はOSTF 6.0.0。Windows・macOS・Linuxの配布CIを通過した 55fd568e7f1d をタグに固定し、公開された5ファイルを再取得してサイズとSHA-256を照合した。MIDI 2.0の独立DAWでの保存・再読込、AU実ホストの適合範囲、リアルタイム安全性の追加検証は次期作業に残る。": "SDK 1.1.0 was published for OSTF 6.0.0. The release tag pins commit 55fd568e7f1d, which passed distribution CI on Windows, macOS and Linux. All five public assets were downloaded again and verified by size and SHA-256. MIDI 2.0 save and reopen in independent DAWs, AU host coverage and further real-time safety verification remain open.",
+  "SDK 1.1.0リリースノート": "SDK 1.1.0 release notes",
+  "公開証跡": "Publication receipt",
+  "正式リリース": "Official release",
+  "正式版のSDK 1.1.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 1.1.0 from GitHub Releases. The specification and SDK have independent versions. The scope table on this branch also lists features in development."
 }

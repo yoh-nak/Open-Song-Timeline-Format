@@ -19256,5 +19256,11 @@
   "診断コード、対象ID、JSON Pointer、原因を取得できる。": "Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa.",
   "に記録した。ゲートの単体試験は5件成功。次はこの変更を含むコミットで配布CIを実行する。": "se registran los valores hash exactos y el análisis de compatibilidad. Pasaron las cinco pruebas unitarias de la comprobación. El siguiente paso es ejecutar la CI de distribución para el commit que contiene este cambio.",
   "のCIでは、Toolsの両参照ホストにおける同一ケースの照合が成功した。WindowsのDSP WAV検証は成果物をアップロードした後、8分の制限でキャンセルされたため、ジョブの上限を15分に調整した。SDK安定性ゲートが検出した6件のAPI署名差分について、追加引数や検査結果の変更を確認し、正確なダイジェストと互換性の根拠を": "pasó los mismos casos en ambos anfitriones de referencia de Tools. La tarea DSP WAV de Windows agotó sus 8 minutos tras subir los artefactos. El límite se amplió a 15 minutos. Se revisaron las seis diferencias de firmas de API, incluidos los argumentos adicionales y los cambios en los resultados de inspección. En",
-  "前候補": "La CI del candidato"
+  "前候補": "La CI del candidato",
+  "Download SDK 1.1.0": "Descargar el SDK 1.1.0",
+  "SDK 1.1.0を正式公開した。採用した規格はOSTF 6.0.0。Windows・macOS・Linuxの配布CIを通過した 55fd568e7f1d をタグに固定し、公開された5ファイルを再取得してサイズとSHA-256を照合した。MIDI 2.0の独立DAWでの保存・再読込、AU実ホストの適合範囲、リアルタイム安全性の追加検証は次期作業に残る。": "Se publicó el SDK 1.1.0 para OSTF 6.0.0. La etiqueta de publicación fija el commit 55fd568e7f1d, que pasó la CI de distribución en Windows, macOS y Linux. Se volvieron a descargar los cinco archivos públicos y se verificaron su tamaño y su SHA-256. Quedan pendientes el guardado y la reapertura de MIDI 2.0 en DAW independientes, la cobertura de anfitriones AU y las pruebas adicionales de seguridad en tiempo real.",
+  "SDK 1.1.0リリースノート": "Notas de la versión SDK 1.1.0",
+  "公開証跡": "Registro de publicación",
+  "正式リリース": "Versión oficial",
+  "正式版のSDK 1.1.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Instala el SDK 1.1.0 publicado en GitHub Releases. La especificación y el SDK tienen versiones independientes. La tabla de cobertura de esta rama también incluye funciones en desarrollo."
 }
