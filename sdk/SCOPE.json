@@ -14,7 +14,62 @@
   "sdkOneStabilityProposal": {
     "status": "stable-scope",
     "baselineReceipt": "docs/releases/receipts/SDK-0.15.0.json",
-    "reviewedChanges": [],
+    "reviewedChanges": [
+      {
+        "operation": "project-byte-preservation",
+        "language": "typescript",
+        "name": "openProject",
+        "releasedSha256": "ea20c21a8a8c9300a368ed0c33402ee015c67a37ed854c51c4948120b46ba0d3",
+        "candidateSha256": "393bb7e6ba8773ba9c27cc1b98be3991e9597b37a74a66b33c668b4936c3edf3",
+        "reason": "The source and limits arguments are unchanged. Package inspections gain an optional resolver for verified external assets.",
+        "evidence": "sdk/typescript/tests/ostfp-inspection.types.mts; tools/fixtures/released-core-consumer.mts"
+      },
+      {
+        "operation": "project-byte-preservation",
+        "language": "typescript",
+        "name": "packageScore",
+        "releasedSha256": "1b57fee5153e87e5f4963acdb97204316669419cc02d82f5a263359aee0e1e9f",
+        "candidateSha256": "87ed9bfab8ed7f7c719fb011405c1402dcd2e0b24f76facdbb662857b3351e92",
+        "reason": "All four arguments are unchanged. The returned package inspection is structurally compatible through the optional external asset resolver.",
+        "evidence": "sdk/typescript/tests/ostfp-inspection.types.mts; tools/fixtures/released-core-consumer.mts"
+      },
+      {
+        "operation": "ostfp-diagnostics",
+        "language": "typescript",
+        "name": "validateOstfp",
+        "releasedSha256": "911ee576bedff3ddb83c2031240c01b607d9d6621747ec4a95a80a1f5e97752d",
+        "candidateSha256": "b51d98944e1c7ccc441ebf7985a7dd5bdbda1d6363da096af02ff881095453d3",
+        "reason": "The source and limits arguments and diagnostic result discriminators are unchanged. Successful inspections gain the optional external asset resolver.",
+        "evidence": "sdk/typescript/tests/ostfp-inspection.types.mts; tools/fixtures/released-core-consumer.mts"
+      },
+      {
+        "operation": "ostfp-diagnostics",
+        "language": "typescript",
+        "name": "validateEditionOstfp",
+        "releasedSha256": "c240ae781112ef9d1b91b4104b77c8ebc2defd9bef8b71ae26ea4fdc842dbe0b",
+        "candidateSha256": "2b74258326f87ded3ba028cf99baad30e960859dc81ac432aec70c35b8882e4a",
+        "reason": "An optional third argument supplies external bytes for verification. The original two-argument form and validation report remain supported.",
+        "evidence": "sdk/typescript/src/edition-ostfp-validation.ts; tools/check_sdk_release_api.mjs"
+      },
+      {
+        "operation": "ostfp-diagnostics",
+        "language": "python",
+        "name": "validate_edition_ostfp",
+        "releasedSha256": "a868eebb0f6386bbd3f058014b7c4c54f449f0640f0d2fddffa8d5f63ebca230",
+        "candidateSha256": "b10d7c5584ac753efdc1df5b8307714a6355df2907bb4645322b5fa83f8d95a7",
+        "reason": "The optional keyword-only external_assets argument defaults to None. The original source and limits call and report remain supported.",
+        "evidence": "sdk/python/src/ostf_sdk; tools/check_sdk_release_api.mjs"
+      },
+      {
+        "operation": "serial-dsp-hard-clip",
+        "language": "typescript",
+        "name": "renderPortableDspSerial",
+        "releasedSha256": "d3ebb99bb54618cc4d6ce2eb8050a43ca48faf691222dd1fa704bf647700e8a4",
+        "candidateSha256": "0bdbf60ef9a278f53d7c830bc138ed443bf613e51ca62b98f97c034b28bd1535",
+        "reason": "The call still accepts a project inspection, graph ID, PCM bytes and invocation options. The inspection resolver is optional and graph diagnostics now include pointers.",
+        "evidence": "sdk/typescript/src/dsp-render.ts; tools/check_sdk_release_api.mjs"
+      }
+    ],
     "runtimeFloors": { "node": "22.0.0", "python": "3.11.0" },
     "localRuntimeWitness": { "platform": "Windows x64", "sdk": "0.14.0", "node": "22.0.0", "python": "3.11.0", "operations": 9 },
     "operations": [

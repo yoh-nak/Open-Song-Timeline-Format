@@ -1608,7 +1608,7 @@ jobs:
           - os: macos-15
             library: lib/libportable_dsp_c.dylib
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:

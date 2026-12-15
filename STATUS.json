@@ -201,11 +201,15 @@
     "next": "Use the same directory contract to collect and replay a positive independent DAW case with both same-pitch notes and addressed pressure delivered before and after native reopen."
   },
   "sdkInterimReleaseAssessment": {
-    "status": "release-candidate-preparation-authorized",
+    "status": "release-candidate-distribution-verification",
     "publishedSdk": "1.0.0",
     "publishedSpec": "6.0.0",
     "developHead": "b65008c423d46b2b230d521696b3c0f6e7fbd3ac",
     "candidateCommit": null,
+    "candidateSdk": "1.1.0",
+    "previousCandidateCommit": "5415c1543f20cd7c46be677ef661db309145ed04",
+    "previousCandidateWorkflow": 49466788092,
+    "nextVerification": "Run SDK Distribution for the commit containing the exact stability reviews and Windows DSP WAV timeout correction.",
     "candidateScope": "Verified external asset handling and frozen-track receiving, with precise preview scope for native and DAW-specific paths.",
     "alreadyVerified": [
       "Focused SDK and CLI regressions",
@@ -217,7 +221,7 @@
       "Verify minimum runtime checks for the exact distribution",
       "Verify package hashes and generated docs against the same candidate commit"
     ],
-    "publication": "Candidate preparation. Formal release and artifact verification are pending.",
+    "publication": "SDK 1.1.0 distribution and artifact verification are pending.",
     "localCompatibility": {
       "baseline": "Published SDK 1.0.0 npm and wheel, checked against the release receipt",
       "candidate": "Compiled TypeScript in develop and locally built Python wheel installed in isolation, Windows x64; no commits or package versions changed",
