@@ -97,6 +97,20 @@ WindowsでDLLをまたぐ処理を確認するには、DLLとCサンプルをMSV
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### WASAPIで平面DSPチェーンを動かす
+
+WindowsのWASAPI参照ホストは、インストール済みの平面C ABIで、同じステレオのゲイン、1ポール・ローパス、ディレイを実行できる。入力とゲインイベントを繰り返し、フィルターとディレイの状態はコールバック間で引き継ぐ。計算値とPCMを照合してから無音を出力先に送る。3種類のクライアントレートは、ミックスレート48 kHzの共有モードの出力先1台で計測した。計測対象は送信前のホストバッファで、物理出力、他のホスト、計測対象外の待機は別途確認する。
+
+インストール済みのDebug版CサンプルでWASAPIビルドを有効にする。出力デバイスなしで回帰試験を実行し、次にWindowsのステレオFloat32共有モード出力で観測スクリプトを実行する。PROBEとDLLをそのビルドのファイルに置き換え、レートごとに別の記録先を指定する。
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 インストール済みのReleaseライブラリで処理時間を測るには、Cサンプルを `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` で構成し、`ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V` を実行します。48 kHzのチャンネル別ステレオバッファーを、FIR、モノラルの検出信号を使うオートメーション付きサイドチェーンコンプレッサー、先読みリミッターに通します。64、256、1024フレームごとに128ブロックのウォームアップ後、20,000ブロックの中央値、p95、p99、最大値とブロック周期を超えた回数を記録します。測定には呼び出し側スレッドの実行待ちが含まれます。初期化、バッファーへの入力、音声機器との入出力は計測対象外です。
 
 共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。

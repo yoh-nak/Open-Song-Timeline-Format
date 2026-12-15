@@ -13,14 +13,18 @@ static const size_t chain_step_frames[chain_step_count] = {2, 9};
 static const float chain_step_gains[chain_step_count] = {0.5f, 0.25f};
 static const float chain_tolerance = 2e-7f;
 
-static inline void fill_prepared_chain_fixture(float input[chain_channels][chain_frames],
-                                               float expected[chain_channels][chain_frames]) {
-    // At cutoff Fs/4 the one-pole coefficient is sqrt(3) - 1.
-    const double alpha = sqrt(3.0) - 1.0;
+static inline void fill_prepared_chain_input(float input[chain_channels][chain_frames]) {
     for (size_t frame = 0; frame < chain_frames; ++frame) {
         input[0][frame] = frame < 12 ? (float)((frame % 5) + 1) / 8.0f : 0.0f;
         input[1][frame] = frame < 12 ? -(float)((frame % 3) + 1) / 16.0f : 0.0f;
     }
+}
+
+static inline void fill_prepared_chain_fixture(float input[chain_channels][chain_frames],
+                                               float expected[chain_channels][chain_frames]) {
+    // At cutoff Fs/4 the one-pole coefficient is sqrt(3) - 1.
+    const double alpha = sqrt(3.0) - 1.0;
+    fill_prepared_chain_input(input);
     for (size_t channel = 0; channel < chain_channels; ++channel) {
         double filtered = 0;
         for (size_t frame = 0; frame < chain_delay_frames; ++frame)

@@ -46,8 +46,10 @@ static inline int check_prepared_chain(unsigned rate, unsigned partition, prepar
         size_t event_count = 0;
         for (size_t event = 0; event < chain_step_count; ++event) {
             const size_t frame = chain_step_frames[event];
-            if (frame >= offset && frame < offset + frames)
-                events[event_count++] = (portable_dsp_c_gain_event){frame - offset, chain_step_gains[event], 0};
+            if (frame >= offset && frame < offset + frames) {
+                const portable_dsp_c_gain_event value = {frame - offset, chain_step_gains[event], 0};
+                events[event_count++] = value;
+            }
         }
         float* planes[chain_channels] = {output[0] + offset, output[1] + offset};
         if (!process(gain, filter, delay, planes, frames, events, event_count))

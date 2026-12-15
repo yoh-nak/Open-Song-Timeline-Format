@@ -1,4 +1,82 @@
 {
+  "sdkAdoptionWasapiPlanarDspChain": {
+    "status": "verified-wasapi-reference-host",
+    "platform": "Windows 11 x64",
+    "abiVersion": 1,
+    "channels": 2,
+    "silentSubmission": true,
+    "tolerance": 2e-7,
+    "debugDllBuildSource": "dca3eb70b8fe7086c8bc85072ff16228d649761a",
+    "measurements": [
+      {
+        "sampleRateHz": 44100,
+        "endpointMixRateHz": 48000,
+        "blocks": 64,
+        "blockFrameRange": [
+          441,
+          448
+        ],
+        "frames": 28231,
+        "preparedPcmMatched": true,
+        "heapAllocations": 0,
+        "heapFrees": 0,
+        "processIo": [
+          0,
+          0,
+          0
+        ],
+        "processingOverBlockDuration": 0,
+        "maxProcessingUs": 2887
+      },
+      {
+        "sampleRateHz": 48000,
+        "endpointMixRateHz": 48000,
+        "blocks": 64,
+        "blockFrameRange": [
+          480,
+          480
+        ],
+        "frames": 30720,
+        "preparedPcmMatched": true,
+        "heapAllocations": 0,
+        "heapFrees": 0,
+        "processIo": [
+          0,
+          0,
+          0
+        ],
+        "processingOverBlockDuration": 0,
+        "maxProcessingUs": 692.9
+      },
+      {
+        "sampleRateHz": 96000,
+        "endpointMixRateHz": 48000,
+        "blocks": 64,
+        "blockFrameRange": [
+          960,
+          972
+        ],
+        "frames": 61452,
+        "preparedPcmMatched": true,
+        "heapAllocations": 0,
+        "heapFrees": 0,
+        "processIo": [
+          0,
+          0,
+          0
+        ],
+        "processingOverBlockDuration": 0,
+        "maxProcessingUs": 2574.1
+      }
+    ],
+    "notVerified": [
+      "physical output",
+      "independent DAW",
+      "waits outside the observed probes",
+      "long-running stream"
+    ],
+    "next": "Reuse the same expected samples in a separate host and capture comparable callbacks."
+  },
   "sdkAdoptionInstalledPreparedDspChainProbe": {
     "status": "installed-windows-x64-debug-dll-process-probe-verified",
     "branch": "codex/portable-dsp-chain-conformance",

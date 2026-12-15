@@ -32,6 +32,7 @@
 #include <vector>
 
 #include "../common/windows_process_observation.hpp"
+#include "prepared_chain_check.h"
 
 namespace {
 using Microsoft::WRL::ComPtr;
@@ -604,6 +605,78 @@ struct Dsp {
                 const float expected = .25f * (current + previous);
                 if (samples[frame * channels + channel] != expected) return false;
             }
+        cursor += frames;
+        return true;
+    }
+};
+
+struct PlanarChainDsp {
+    static constexpr const char* fixture = "planar-gain-filter-delay";
+    static constexpr unsigned detector_channels = 0;
+    portable_dsp_c_gain_smoother* gain{};
+    portable_dsp_c_low_pass* filter{};
+    portable_dsp_c_delay* delay{};
+    std::array<std::vector<float>, chain_channels> output;
+    std::vector<portable_dsp_c_gain_event> events;
+    float source[chain_channels][chain_frames]{};
+    double history[chain_channels]{};
+    double delayed[chain_channels][chain_delay_frames]{};
+    size_t cursor{};
+
+    ~PlanarChainDsp() {
+        portable_dsp_c_delay_destroy(delay);
+        portable_dsp_c_low_pass_destroy(filter);
+        portable_dsp_c_gain_smoother_destroy(gain);
+    }
+
+    bool prepare(unsigned rate, size_t frames, size_t width) {
+        if (width != chain_channels) {
+            std::fputs("The planar chain fixture requires a stereo render stream.\n", stderr);
+            return false;
+        }
+        for (auto& plane : output) plane.resize(frames);
+        events.resize(frames);
+        fill_prepared_chain_input(source);
+        return portable_dsp_c_gain_smoother_create(frames, width, frames, 1.0f, &gain) == PORTABLE_DSP_C_OK &&
+            portable_dsp_c_low_pass_create(rate, frames, width, rate / 4.0, &filter) == PORTABLE_DSP_C_OK &&
+            portable_dsp_c_delay_create(rate, frames, width, chain_delay_frames, &delay) == PORTABLE_DSP_C_OK;
+    }
+
+    bool process(float* samples, size_t frames) {
+        size_t event_count = 0;
+        for (size_t frame = 0; frame < frames; ++frame) {
+            const auto phase = (cursor + frame) % chain_frames;
+            // Repeat only the input and gain pattern. The filter and delay carry state.
+            if (phase == 0) events[event_count++] = {frame, 1.0f, 0};
+            for (size_t step = 0; step < chain_step_count; ++step)
+                if (phase == chain_step_frames[step]) events[event_count++] = {frame, chain_step_gains[step], 0};
+            for (size_t channel = 0; channel < chain_channels; ++channel)
+                output[channel][frame] = source[channel][phase];
+        }
+        float* planes[chain_channels] = {output[0].data(), output[1].data()};
+        if (process_prepared_chain(gain, filter, delay, planes, frames, events.data(), event_count) != PORTABLE_DSP_C_OK)
+            return false;
+        for (size_t frame = 0; frame < frames; ++frame)
+            for (size_t channel = 0; channel < chain_channels; ++channel)
+                samples[frame * chain_channels + channel] = output[channel][frame];
+        return true;
+    }
+
+    bool check(const float* samples, size_t frames) {
+        const double alpha = std::sqrt(3.0) - 1.0;
+        for (size_t frame = 0; frame < frames; ++frame) {
+            const auto absolute = cursor + frame;
+            const auto phase = absolute % chain_frames;
+            const auto slot = absolute % chain_delay_frames;
+            const double level = phase < chain_step_frames[0] ? 1.0 :
+                phase < chain_step_frames[1] ? chain_step_gains[0] : chain_step_gains[1];
+            for (size_t channel = 0; channel < chain_channels; ++channel) {
+                if (!(std::fabs(samples[frame * chain_channels + channel] - delayed[channel][slot]) <= chain_tolerance))
+                    return false;
+                history[channel] += alpha * (level * source[channel][phase] - history[channel]);
+                delayed[channel][slot] = history[channel];
+            }
+        }
         cursor += frames;
         return true;
     }
@@ -1383,7 +1456,8 @@ int wmain(int argc, wchar_t** argv) {
         return capture_process(argv[2], argv[3], options);
     }
     const bool sidechain = argc > 1 && std::wcscmp(argv[1], L"--sidechain") == 0;
-    int option = sidechain ? 2 : 1;
+    const bool planar_chain = argc > 1 && std::wcscmp(argv[1], L"--planar-chain") == 0;
+    int option = sidechain || planar_chain ? 2 : 1;
     std::filesystem::path clap_module;
 #if defined(PORTABLE_DSP_WASAPI_CLAP)
     const bool clap_sidechain = argc > 2 && std::wcscmp(argv[1], L"--clap-sidechain") == 0;
@@ -1407,7 +1481,8 @@ int wmain(int argc, wchar_t** argv) {
         }
         const bool uses_compressor = sidechain || clap_sidechain;
         const bool supported = uses_compressor ? has_capabilities(library, std::array{"compressor-sidechain"})
-            : has_capabilities(library, std::array{"gain-ramp", "biquad", "delay"});
+            : planar_chain ? has_capabilities(library, std::array{"gain-ramp-planar", "low-pass-planar", "delay-planar"})
+                           : has_capabilities(library, std::array{"gain-ramp", "biquad", "delay"});
         if (!supported) {
             std::fputs("The loaded Portable DSP library lacks the required processor capabilities.\n", stderr);
             return 1;
@@ -1454,7 +1529,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* marker_path = nullptr;
     bool marker_control = false;
     if (argc > option + 1 && std::wcscmp(argv[option], L"--loopback-marker") == 0) {
-        if (!clap_module.empty() || !checked_library || observe_heap || observe_io) return 2;
+        if (planar_chain || !clap_module.empty() || !checked_library || observe_heap || observe_io) return 2;
         marker_path = argv[option + 1];
         option += 2;
         if (argc > option && std::wcscmp(argv[option], L"--marker-stall-control") == 0) {
@@ -1485,7 +1560,7 @@ int wmain(int argc, wchar_t** argv) {
         option += 4;
     }
     if (argc > option + 2 && std::wcscmp(argv[option], L"--play-reference-pcm") == 0) {
-        if (!clap_module.empty() || sidechain || !requested_rate || marker_path || observe_heap || observe_io) return 2;
+        if (!clap_module.empty() || sidechain || planar_chain || !requested_rate || marker_path || observe_heap || observe_io) return 2;
         play_saved_reference = true;
         saved_pcm.start_path = argv[option + 2];
         if (!SavedGraphPcm::read(argv[option + 1], saved_pcm.expected, requested_rate)) {
@@ -1509,6 +1584,8 @@ int wmain(int argc, wchar_t** argv) {
             return probe<ClapDsp<false>>(blocks, observe_heap, io_control, trace_windows, observe_device_clock, requested_rate,
                                        nullptr, false, clap_module.c_str(), saved_pcm.input_path ? &saved_pcm : nullptr);
 #endif
+        if (planar_chain)
+            return probe<PlanarChainDsp>(blocks, observe_heap, io_control, trace_windows, observe_device_clock, requested_rate);
         return sidechain ? probe<SidechainDsp>(blocks, observe_heap, io_control, trace_windows, observe_device_clock,
                                               requested_rate, marker_path, marker_control)
                          : probe<Dsp>(blocks, observe_heap, io_control, trace_windows, observe_device_clock,
@@ -1526,7 +1603,7 @@ int wmain(int argc, wchar_t** argv) {
     }
     if (observe_heap || observe_io || trace_windows || requested_rate || marker_path || argc != option + 1 ||
         std::wcscmp(argv[option], L"--self-test") != 0) {
-        std::fputs("Use [--sidechain] [--expect-library DLL] [--observe-heap] [--observe-io] "
+        std::fputs("Use [--sidechain | --planar-chain] [--expect-library DLL] [--observe-heap] [--observe-io] "
                    "[--trace-windows [--observe-device-clock]] [--self-test | [--loopback-marker FILE [--marker-stall-control]] "
                    "[--sample-rate HZ] [--play-reference-pcm PCM START_FILE] [--blocks COUNT]].\n", stderr);
 #if defined(PORTABLE_DSP_WASAPI_CLAP)
@@ -1563,5 +1640,6 @@ int wmain(int argc, wchar_t** argv) {
         return check(dsp) ? 0 : 1;
     }
 #endif
+    if (planar_chain) return self_test<PlanarChainDsp>() ? 0 : 1;
     return (sidechain ? self_test<SidechainDsp>() : self_test<Dsp>()) ? 0 : 1;
 }

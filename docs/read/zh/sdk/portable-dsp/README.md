@@ -97,6 +97,20 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### 在 WASAPI 上运行平面 DSP 处理链
+
+Windows WASAPI 参考宿主通过已安装的平面 C ABI 运行同一条立体声增益、单极点低通滤波和延迟处理链。输入和增益事件重复播放，滤波器和延迟状态在回调之间延续。宿主先比对计算得到的 PCM，再向设备提交静音。三个客户端采样率均在混音采样率为 48 kHz 的同一共享模式设备上测量。实际音频输出、其他宿主和计数范围之外的等待需要另行验证。
+
+在已安装的 Debug C 示例中启用 WASAPI 构建选项。先执行无需设备的回归测试，再使用 Windows 的立体声 Float32 共享模式设备运行观测脚本。将 PROBE 和 DLL 替换为构建生成的文件，每个采样率使用独立的报告路径。
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 若要测量已安装 Release 库的处理时间，请配置 C 示例时加入 `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON`，再运行 `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`。测试测量 48 kHz 分平面立体声处理链，其中包括 FIR、使用独立单声道检测信号的自动化侧链压缩器和前瞻限幅器。对于 64、256 和 1024 帧的每种块大小，预热 128 块后测量 20,000 块，记录中位数、p95、p99、最大值及超过音频块周期的次数。测量包含调用线程的调度耗时。初始化、填充缓冲区和设备输入输出不在测量范围内。
 
 分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。

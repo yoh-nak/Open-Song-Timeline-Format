@@ -94,6 +94,20 @@ The same Debug consumer registers a separate wait-chain test. An observer sample
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### Run the planar chain in WASAPI
+
+The Windows WASAPI reference host can run the same stereo gain, one-pole low-pass and delay through the installed planar C ABI. It repeats the input and gain events while carrying filter and delay state across device callbacks. The host checks the computed PCM before submitting silence to the endpoint. The three client rates were measured on one shared-mode endpoint with a 48 kHz mix rate. The measurement covers the host buffer before submission. Physical output, other hosts and waits outside the measured counters need separate evidence.
+
+Configure the installed Debug C example with `-DPORTABLE_DSP_BUILD_WASAPI_EXAMPLE=ON`. Run the endpoint-free regression, then use the observation script on Windows with a stereo Float32 shared-mode endpoint. Replace the placeholders with the executable and DLL from that build. Use a different report path for each rate.
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 To measure block processing with the installed Release library, configure the C example with `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` and run `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. It measures a planar stereo FIR, automated sidechain compressor and lookahead limiter at 48 kHz, with a separate mono detector. For each of 64, 256 and 1024 frames, it warms up for 128 blocks, measures 20,000 blocks, and reports the median, p95, p99, maximum and count exceeding the block period. The measurement includes caller-thread scheduling. It excludes construction, buffer filling and device I/O. The block period is reported for comparison.
 
 If you distribute the shared library, include the Portable DSP MIT notice and the notices required by the toolchain runtimes in your binary.

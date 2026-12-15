@@ -97,6 +97,20 @@ El mismo consumidor Debug registra una prueba separada de cadenas de espera. Otr
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### Ejecutar la cadena planar con WASAPI
+
+El host de referencia WASAPI de Windows ejecuta la misma cadena estéreo de ganancia, filtro de paso bajo de un polo y retardo mediante la ABI planar de C instalada. Repite la entrada y los eventos de ganancia y conserva el estado entre callbacks. Compara el PCM calculado antes de enviar silencio. Las tres frecuencias de cliente se midieron en un único dispositivo compartido con mezcla a 48 kHz. La salida física, otros hosts y las esperas fuera de la instrumentación requieren pruebas separadas.
+
+Activa la compilación de WASAPI en el ejemplo C Debug instalado. Ejecuta primero la prueba sin dispositivo y luego el script de observación con una salida estéreo Float32 en modo compartido. Sustituye PROBE y DLL por los archivos de la compilación y usa un informe distinto por frecuencia.
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 Para medir el procesamiento con la biblioteca Release instalada, configura el ejemplo C con `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` y ejecuta `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. Mide una cadena estéreo planar a 48 kHz con FIR, compresor automatizado con detector mono separado y limitador con anticipación. Para bloques de 64, 256 y 1024 tramas, realiza 128 bloques de calentamiento y mide 20 000. Informa de la mediana, p95, p99, el máximo y el número de bloques que superaron el período de bloque. La medición incluye la planificación del hilo que llama. La preparación, el llenado de búferes y la E/S del dispositivo quedan fuera de la medición.
 
 Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
