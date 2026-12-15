@@ -136,6 +136,7 @@ def verify_opening_boundaries(recovery, runner):
         "missingRegion": ("/regionIds/0", "Retained render references a missing Production audio Region."),
         "differentAudio": ("/regionIds/0", "Retained render Region refers to a different audio asset."),
         "missingAudioAsset": ("/audioAssetId", "Retained render audio asset is not declared in Production."),
+        "unboundAudioAsset": ("/audioAssetId", "Retained render audio asset has no Manifest binding."),
     }
     for name, (pointer_suffix, cause) in association_findings.items():
         case = region_cases.get(name)

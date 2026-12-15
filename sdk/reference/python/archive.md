@@ -191,7 +191,7 @@ add_candidate_production_host_extension(source: bytes | bytearray, expected: Art
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7048) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1704)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7052) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1704)
 
 ## add_ostfp_score_subtitle
 
@@ -211,7 +211,7 @@ add_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6516) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6520) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## append_candidate_history_snapshot_and_reissue_evidence
 
@@ -269,7 +269,7 @@ AudioModelPlaybackError
 |---|---|
 | `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] \| None=None)` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6314) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6318) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
 ## bind_ostfp_production_wave
 
@@ -311,7 +311,7 @@ CandidateAudioCompRenderReference
 | `region_id: str` | — |
 | `pointer: str` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6949)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6953)
 
 ## CandidateAudioCompSelectionInspection
 
@@ -337,7 +337,7 @@ CandidateAudioCompSelectionInspection
 
 **この型を使う操作 / Used by** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6956)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6960)
 
 ## clear_ostfp_audio_visit_comp_selection
 
@@ -715,7 +715,7 @@ insert_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7342) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7346) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -735,7 +735,7 @@ inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpL
 
 **戻り値 / Returns** `CandidateAudioCompSelectionInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6964) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1174)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6968) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1174)
 
 ## inspect_draft_ostfp_track_freezes
 
@@ -875,7 +875,7 @@ inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimit
 
 **戻り値 / Returns** `CandidateAudioCompSelectionInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6973) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L996)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6977) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L996)
 
 ## inspect_ostfp_host_inventory
 
@@ -955,7 +955,7 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 
 **戻り値 / Returns** `OstfpProductionHostExtension | None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6786) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1642)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6790) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1642)
 
 ## inspect_ostfp_tools_edit_scope
 
@@ -975,7 +975,7 @@ inspect_ostfp_tools_edit_scope(source: bytes | bytearray, limits: OstfpLimits, *
 
 **戻り値 / Returns** `OstfpVelocityEditScope`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6750) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.py#L537)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.py#L537)
 
 ## inspect_ostfp_velocity_edit_scope
 
@@ -995,7 +995,7 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 **戻り値 / Returns** `OstfpVelocityEditScope`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6769) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.py#L539)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6773) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.py#L539)
 
 ## inspect_supplied_ostfp_external_asset
 
@@ -1035,7 +1035,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6630) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L81)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6634) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L81)
 
 ## materialize_ostfp_melody_candidate
 
@@ -1055,7 +1055,7 @@ materialize_ostfp_melody_candidate(source: bytes | bytearray, expected: Artifact
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6644) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L25)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6648) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L25)
 
 ## materialize_ostfp_phrase_candidate
 
@@ -1075,7 +1075,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6658) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L110)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6662) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L110)
 
 ## open_project
 
@@ -2292,7 +2292,7 @@ OstfpProductionHostExtension
 
 **この型を使う操作 / Used by** [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6778)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6782)
 
 ## OstfpProductionRoute
 
@@ -2685,7 +2685,7 @@ OstfpVelocityEditReview
 | `role: str` | — |
 | `reasons: tuple[str, ...]` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6731)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6735)
 
 ## OstfpVelocityEditReviewError
 
@@ -2705,7 +2705,7 @@ OstfpVelocityEditReviewError
 |---|---|
 | `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6737) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6741) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## OstfpVelocityEditScope
 
@@ -2729,7 +2729,7 @@ OstfpVelocityEditScope
 
 **この型を使う操作 / Used by** [inspect_ostfp_tools_edit_scope](archive.md#inspect_ostfp_tools_edit_scope) · [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6744)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6748)
 
 ## OstfpVisitPlaybackInspection
 
@@ -2843,7 +2843,7 @@ preview_ostfp_score_subtitle_addition(source: bytes | bytearray, subtitle: str, 
 
 **戻り値 / Returns** `OstfpScoreSubtitlePresenceEditPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6422) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6426) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_ostfp_score_subtitle_edit
 
@@ -2863,7 +2863,7 @@ preview_ostfp_score_subtitle_edit(source: bytes | bytearray, subtitle: str, limi
 
 **戻り値 / Returns** `OstfpScoreSubtitleEditPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6411) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6415) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_ostfp_score_subtitle_removal
 
@@ -2883,7 +2883,7 @@ preview_ostfp_score_subtitle_removal(source: bytes | bytearray, limits: OstfpLim
 
 **戻り値 / Returns** `OstfpScoreSubtitlePresenceEditPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6433) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6437) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_ostfp_score_title_edit
 
@@ -2903,7 +2903,7 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 
 **戻り値 / Returns** `OstfpScoreTitleEditPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6400) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1127)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6404) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1127)
 
 ## ProductionWaveEvidenceReview
 
@@ -3008,7 +3008,7 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7074) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1713)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7078) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1713)
 
 ## remove_ostfp_device_automation_point
 
@@ -3028,7 +3028,7 @@ remove_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7350) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7354) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
 
 ## remove_ostfp_score_subtitle
 
@@ -3048,7 +3048,7 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6524) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6528) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_package_title_and_reissue_evidence
 
@@ -3086,7 +3086,7 @@ replace_candidate_production_host_extension(source: bytes | bytearray, expected:
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7040) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1718)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7044) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1718)
 
 ## replace_candidate_score_title
 
@@ -3164,7 +3164,7 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6494) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6498) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_ostfp_device_automation_point
 
@@ -3184,7 +3184,7 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7334) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7338) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
 
 ## replace_ostfp_plugin_state
 
@@ -3204,7 +3204,7 @@ replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7081) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L613)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7085) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L613)
 
 ## replace_ostfp_score_subtitle
 
@@ -3224,7 +3224,7 @@ replace_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdenti
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6508) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6512) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_ostfp_score_title
 
@@ -3244,7 +3244,7 @@ replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity,
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6501) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1139)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6505) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1139)
 
 ## replace_ostfp_sidechain_gain
 
@@ -3264,7 +3264,7 @@ replace_ostfp_sidechain_gain(source: bytes | bytearray, expected: ArtifactIdenti
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7284) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し / Example](../../../examples/sdk/replay-direct-sidechain-auditions.py#L191)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7288) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し / Example](../../../examples/sdk/replay-direct-sidechain-auditions.py#L191)
 
 ## set_candidate_score_subtitle
 
@@ -3462,7 +3462,7 @@ transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7056) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1692)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L7060) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1692)
 
 ## UnboundOstfpResource
 
@@ -3724,7 +3724,7 @@ write_candidate_audio_comp_selection(source: bytes | bytearray, expected: Artifa
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6832) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1087)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6836) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1087)
 
 ## write_ostfp_audio_comp_selection
 
@@ -3744,7 +3744,7 @@ write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactId
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6841) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L944)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6845) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L944)
 
 ## write_ostfp_comp_output_velocities
 
@@ -3764,7 +3764,7 @@ write_ostfp_comp_output_velocities(source: bytes | bytearray, expected: Artifact
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6581) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L285)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6585) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L285)
 
 ## write_ostfp_note_splits
 
@@ -3788,7 +3788,7 @@ write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, l
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6614) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L144)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6618) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L144)
 
 ## write_ostfp_note_velocities
 
@@ -3812,7 +3812,7 @@ write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentit
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6537) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L131)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6541) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L131)
 
 ## write_ostfp_scale_additions
 
@@ -3832,7 +3832,7 @@ write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentit
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6599) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L119)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6603) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L119)
 
 ## write_ostfp_velocity_batch
 
@@ -3852,4 +3852,4 @@ write_ostfp_velocity_batch(source: bytes | bytearray, expected: ArtifactIdentity
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6566) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L368)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6570) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L368)

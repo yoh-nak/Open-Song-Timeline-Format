@@ -214,7 +214,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     }
     const bool blocked = !findings.empty();
     auto operations = openingOperations(blocked, scoreReady,
-        opening.hasProductionAssetBinding && opening.mayHaveRetainedRender);
+        !opening.productionAssetBindings.empty() && opening.mayHaveRetainedRender);
     if (!blocked) {
         for (const auto& finding : opening.optionalFindings) {
             auto row = assetFinding(finding);

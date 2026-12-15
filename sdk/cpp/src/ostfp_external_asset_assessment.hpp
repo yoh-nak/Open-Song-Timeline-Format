@@ -16,7 +16,7 @@ struct OpeningAssetContext {
     std::string scorePath;
     std::string scoreSha256;
     std::optional<std::string> productionSha256;
-    bool hasProductionAssetBinding = false;
+    std::vector<OstfpResourceBinding> productionAssetBindings;
     bool mayHaveRetainedRender = false;
     std::vector<OpeningCompanionDocument> companionDocuments;
     std::optional<ByteSequence> score;

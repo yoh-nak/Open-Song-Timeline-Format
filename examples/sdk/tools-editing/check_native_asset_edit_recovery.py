@@ -954,6 +954,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
          "Retained render Region refers to a different audio asset."),
         ("missingAudioAsset", {"audioAssetId": "absent-retained-asset", "regionIds": []}, "/audioAssetId",
          "Retained render audio asset is not declared in Production."),
+        ("unboundAudioAsset", None, "/audioAssetId", "Retained render audio asset has no Manifest binding."),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
@@ -962,12 +963,23 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             declaration = next(row for row in manifest["documents"] if row["role"] == "dsp")
             dsp = json.loads(source.read(declaration["path"]))
             alternative, = dsp["renderAlternatives"]
-            alternative.update(updates)
-            data = json.dumps(dsp).encode("utf-8")
-            declaration["sha256"] = sha256(data).hexdigest()
-            if "byteLength" in declaration:
-                declaration["byteLength"] = len(data)
-            replacements = {declaration["path"]: data, "manifest.json": json.dumps(manifest).encode("utf-8")}
+            replacements = {}
+            if updates is None:
+                production, = (row["path"] for row in manifest["documents"] if row["role"] == "productionSession")
+                bindings = manifest["bindings"]
+                manifest["bindings"] = [row for row in bindings
+                                        if (row["documentPath"], row["resourceKind"], row["resourceId"])
+                                        != (production, "productionAsset", alternative["audioAssetId"])]
+                if len(manifest["bindings"]) != len(bindings) - 1:
+                    raise ValueError("Expected one binding for the fixture's retained audio asset.")
+            else:
+                alternative.update(updates)
+                data = json.dumps(dsp).encode("utf-8")
+                declaration["sha256"] = sha256(data).hexdigest()
+                if "byteLength" in declaration:
+                    declaration["byteLength"] = len(data)
+                replacements[declaration["path"]] = data
+            replacements["manifest.json"] = json.dumps(manifest).encode("utf-8")
             for member in source.infolist():
                 payload = replacements.get(member.filename)
                 output.writestr(copy(member), source.read(member) if payload is None else payload)

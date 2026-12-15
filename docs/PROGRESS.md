@@ -8,6 +8,8 @@
 
 代替レンダーがProductionに未宣言の音源を指す場合、C・Python・JavaScriptの開封診断はaudioAssetIdの位置と代替レンダーIDを返し、試聴を止める。
 
+代替レンダーの音源がProductionに存在しても、対応するManifestバインディングがなければ、C・Python・JavaScriptはaudioAssetIdの位置を示して試聴を止める。
+
 SDK 1.1.9候補はOSTFP開封診断と、素材復旧後に別ホストで再開封してUndoする試験を収録する。公開済みSDK 1.1.8のwheelとnpmで、元のOSTFPと2回の保存結果の読込を確認した。WindowsとUbuntuの受入証跡も一致した。macOSと候補自身の配布CIを確認してから公開する。 [候補のリリースノート](releases/SDK-1.1.9.md)
 
 SDK 1.1.8を正式公開した。Windows・macOS・Ubuntuの配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。次は、ZIP内メンバーの欠落や代替レンダーがない場合の診断を3環境で照合する。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.8) · [公開証跡](releases/receipts/SDK-1.1.8.json) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49628917916) · [リリースノート](releases/SDK-1.1.8.md)

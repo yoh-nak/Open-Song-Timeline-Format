@@ -318,8 +318,10 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
             if (opening) {
                 opening->scorePath = local.score.path;
                 opening->scoreSha256 = local.score.sha256;
-                opening->hasProductionAssetBinding = std::any_of(local.bindings.begin(), local.bindings.end(),
-                    [](const auto& binding) { return binding.resourceKind == productionProfile.resourceKind; });
+                for (const auto& binding : local.bindings) {
+                    if (binding.resourceKind == productionProfile.resourceKind)
+                        opening->productionAssetBindings.push_back(binding);
+                }
                 const auto& descriptors = root.at("documents");
                 documentIds.reserve(descriptors.size());
                 for (const auto& descriptor : descriptors.array_range()) {
@@ -426,6 +428,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     std::vector<RetainedAssetReference> renderAssets;
     std::unordered_map<std::string, std::string> productionRegionAssets;
     std::unordered_set<std::string> productionAssets;
+    std::unordered_set<std::string_view> boundProductionAssets;
     bool regionsKnown = false;
     bool assetsKnown = false;
     const auto matches = [](const Json& object, const char* field, const std::string& expected) {
@@ -476,6 +479,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     }
                 }
                 if (document.role == productionProfile.role) {
+                    for (const auto& binding : opening.productionAssetBindings) {
+                        if (binding.documentPath == document.path)
+                            boundProductionAssets.insert(binding.resourceId);
+                    }
                     if (!root.contains("channels") || !root.at("channels").is_array())
                         return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
                     const auto& channels = root.at("channels");
@@ -566,6 +573,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             if (productionAssets.find(binding.assetId) == productionAssets.end())
                 return OpeningCompanionFinding{binding.documentPath, binding.pointer,
                     "Retained render audio asset is not declared in Production.", binding.alternativeId,
+                    "SDK.UNRESOLVED_RESOURCE"};
+            if (boundProductionAssets.find(binding.assetId) == boundProductionAssets.end())
+                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
+                    "Retained render audio asset has no Manifest binding.", binding.alternativeId,
                     "SDK.UNRESOLVED_RESOURCE"};
         }
     }

@@ -5820,10 +5820,14 @@ function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStored
       }
     }
   }
+  const assetCauses = new Map<string, string>([
+    ["undeclared", "Retained render audio asset is not declared in Production."],
+    ["unbound", "Retained render audio asset has no Manifest binding."],
+  ]);
   for (const [index, alternative] of (stored?.alternatives ?? []).entries()) {
-    if (alternative.assetStatus === "undeclared") {
-      throw new CompanionProfileError("Retained render audio asset is not declared in Production.",
-        path, "/renderAlternatives/" + index + "/audioAssetId", alternative.id, code);
+    const cause = assetCauses.get(alternative.assetStatus);
+    if (cause !== undefined) {
+      throw new CompanionProfileError(cause, path, "/renderAlternatives/" + index + "/audioAssetId", alternative.id, code);
     }
   }
   throw new SdkError(code, "Draft retained-render association requires separate review.");
