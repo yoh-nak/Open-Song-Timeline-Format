@@ -1,4 +1,15 @@
 {
+  "sdkAdoptionIndependentScoreOverview": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "develop",
+    "baseCommit": "ed6d5742688150646dfdf6cf4009f6bf77ee4186",
+    "verification": "Package C ABI 1 independently verified the embedded Score overview for missing, mismatched and verified required presets. The first two blocked full opening with unchanged diagnostics. A separate case with both a missing preset and invalid Score reported both failures and preserved the original archive. The complete Windows x64 asset and retained-preview suite passed, and JavaScript matched Python and C full opening diagnostics for the shared optional-preset cases.",
+    "evidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/score-overview-with-unavailable-assets/full-opening-evidence.json",
+    "assetAbiCompatibility": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/score-overview-with-unavailable-assets/asset-abi-compatibility.json",
+    "cleanupBytes": 10877388,
+    "pending": "Verify this exact change across Windows, macOS and Linux distributions. The overview check requires verified in-package members.",
+    "next": "Compare restored native preset state and retained-audio behavior when reopening from an independent host."
+  },
   "sdkAdoptionRequiredPresetPeerPreview": {
     "status": "reference-windows-x64-verified",
     "branch": "develop",

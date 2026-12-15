@@ -337,7 +337,7 @@ if (options["opening-report"]) {
     const native = compared.optionalPresetOpening[label];
     assert.deepEqual(opening.originalIdentity, native.originalIdentity);
     assert.deepEqual(opening.findings, native.findings);
-    assert.equal(opening.operations.read.status, native.operations.readScore.status);
+    assert.equal(opening.operations.read.status === "blocked", native.operations.read.status === "blocked");
   }
   console.log("Matched the C and Python optional preset diagnostics with JavaScript.");
 }

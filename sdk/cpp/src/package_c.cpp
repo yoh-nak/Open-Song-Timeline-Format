@@ -112,10 +112,11 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         findings.push_back(std::move(finding));
     }
 
-    if (findings.empty()) {
+    bool scoreReady = false;
+    if (supported && !opening.memberFailure && opening.score) {
         Json finding(jsoncons::json_object_arg);
         try {
-            const auto score = ostf::inspectOstfScoreOverview(opening.score.value());
+            const auto score = ostf::inspectOstfScoreOverview(*opening.score);
             if (score.version != versions.scoreVersion) {
                 finding["code"] = "SDK.INVALID_MANIFEST";
                 finding["memberPath"] = "manifest.json";
@@ -130,10 +131,10 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             finding["memberPath"] = opening.scorePath;
             finding["cause"] = "The embedded Score failed the bounded native inspection.";
         }
-        if (!finding.empty()) findings.push_back(std::move(finding));
+        scoreReady = finding.empty();
+        if (!scoreReady) findings.push_back(std::move(finding));
     }
-    const bool scoreReady = findings.empty();
-    if (scoreReady) {
+    if (scoreReady && findings.empty()) {
         const auto production = ostf::detail::inspectOpeningCompanions(archive, opening, versions.scoreVersion,
             limits.max_member_bytes);
         if (production) {

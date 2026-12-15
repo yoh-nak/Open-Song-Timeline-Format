@@ -50,7 +50,7 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
     blocked = opening["operations"]["read"]["status"] == "blocked"
     pending = "blocked" if blocked else "requires-check"
     expected = dict.fromkeys(("read", "edit", "preview", "offlineRender", "realTime"), pending)
-    expected.update(preserve="ready", readScore="blocked" if blocked else "ready")
+    expected.update(preserve="ready", readScore="ready")
     if (native["version"] != 1 or native["packageAbiVersion"] != 1
             or native["originalIdentity"] != opening["originalIdentity"]
             or native["findings"] != opening["findings"]
@@ -121,6 +121,18 @@ def check_invalid_score_opening(consumer, project, directory, preset):
                 or operations["preserve"]["status"] != "ready"
                 or any(value["status"] != "blocked" for name, value in operations.items() if name != "preserve")):
             raise ValueError(f"Failed to diagnose and preserve the invalid Score: {result}")
+    # A missing preset can coexist with a defective embedded Score. Both are reported.
+    without_preset = json.loads(subprocess.check_output(
+        [consumer, invalid_score, "--check-overlap", "--opening", "--external-assets"],
+        cwd=consumer.parent, timeout=30,
+    ))
+    combined = [(row["code"], row["memberPath"], row.get("targetId")) for row in without_preset["findings"]]
+    if (combined != [("SDK.UNRESOLVED_RESOURCE", "manifest.json", "required-preset"),
+                     ("SDK.INVALID_STRUCTURE", renamed_score, None)]
+            or without_preset["operations"]["readScore"]["status"] != "blocked"
+            or without_preset["operations"]["preserve"]["status"] != "ready"
+            or without_preset["originalIdentity"] != native["originalIdentity"]):
+        raise ValueError(f"Expected a separately blocked Score overview: {without_preset}")
     if read_bounded(invalid_score, limits.max_archive_bytes) != original:
         raise ValueError("The invalid Score assessment changed the archive.")
     return native
