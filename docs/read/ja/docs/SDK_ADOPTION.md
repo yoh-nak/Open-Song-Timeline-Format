@@ -483,6 +483,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader pyth
 
 C開封レポートでは、同梱の音声や付随文書が変わって全体の読込を拒否しても、独立して検証したスコア概要を参照できる。受入試験ではスコアのハッシュが違う場合と、ハッシュは合うが構造が不正な場合も確認する。どちらも概要の読込を拒否する。
 
+Production文書のチャンネルに不正な値があると、SDK.INVALID_MANIFESTがproduction.jsonの/channels/1など、対象項目の位置を返す。C・Python・JavaScriptの参照ホストは同じOSTFPでこの診断を照合する。Cホストでは独立に検証したスコア概要を引き続き読める。
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```

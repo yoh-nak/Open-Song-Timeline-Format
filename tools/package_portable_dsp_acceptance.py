@@ -16,7 +16,8 @@ from package_source import ROOT, sha, write_verified_source_zip
 STEM = "Portable-DSP-C-ABI-Acceptance"
 EXAMPLE = "sdk/portable-dsp/examples/c-api"
 CONSUMER = (
-    "CMakeLists.txt", "main.c", "runtime_inventory_control.c", "check_runtime_inventory_controls.py",
+    "CMakeLists.txt", "main.c", "prepared_chain_check.h",
+    "runtime_inventory_control.c", "check_runtime_inventory_controls.py",
     "portable_dsp_runtime_inventory.py", "check_wasapi_observation.py", "check_adoption_native.py",
     "test_portable_dsp_exports.py", "portable_dsp_native.py", "portable_dsp_gain.py", "portable_dsp_delay.py",
     "portable_dsp_biquad.py", "portable_dsp_compressor.py",
@@ -85,6 +86,8 @@ def package(prefix, library, output):
         raise ValueError("The installed library changed while the fixtures were running.")
     for name in CONSUMER:
         members["consumer/" + name] = read_relative(ROOT, EXAMPLE + "/" + name)
+    shared_fixture = "common/prepared_chain_fixture.h"
+    members[shared_fixture] = read_relative(ROOT, "sdk/portable-dsp/examples/" + shared_fixture)
     for relative in ("LICENSE", "LICENSE-CODE", "examples/sdk/adoption_bundle_inventory.py",
                      "examples/sdk/replay-portable-dsp-acceptance.py"):
         members[relative] = read_relative(ROOT, relative)

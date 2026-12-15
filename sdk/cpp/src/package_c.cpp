@@ -146,7 +146,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             finding["code"] = "SDK.INVALID_MANIFEST";
             finding["memberPath"] = production->memberPath;
             finding["cause"] = production->cause;
-            if (production->pointer) finding["pointer"] = production->pointer;
+            if (!production->pointer.empty()) finding["pointer"] = production->pointer;
             if (!production->targetId.empty()) finding["targetId"] = production->targetId;
             findings.push_back(std::move(finding));
         }

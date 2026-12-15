@@ -1,4 +1,8 @@
 {
+  "修正前のCI": "修复前的 CI",
+  "統合版の配布CIで、Portable DSPのC例に必要なヘッダーの収録漏れと、移設したPackage Cの再現試験でPythonの相対パスが解決できない問題を修正した。Windows x64で再検証し、展開したDSP受入ZIPのCTest 2件、Python 75件、JavaScript 82件が通過した。統合版の3環境CIは次の確認項目。": "集成版本的分发 CI 发现 Portable DSP 的 C 示例漏打包头文件，以及 Package C 迁移重放时无法解析 Python 相对导入路径。两个修复均已在 Windows x64 本地验证。解压后的 DSP 验收包通过两项 CTest，Python 通过 75 项，JavaScript 通过 82 项。集成版本的跨平台 CI 仍待确认。",
+  "An invalid channel entry in a Production document reports SDK.INVALID_MANIFEST at the specific array position, such as production.json and /channels/1. The C, Python and JavaScript reference hosts compare this diagnosis using the same archive. The C host can still read the independently verified Score overview.": "Production 文档中的无效通道项会返回 SDK.INVALID_MANIFEST，并指出具体的数组位置，例如 production.json 中的 /channels/1。C、Python 和 JavaScript 参考宿主使用同一归档对比该诊断。C 宿主仍可读取独立验证过的乐谱概览。",
+  "Production文書のチャンネル配列にオブジェクト以外の値がある場合に、その位置を開封診断で返すようにした。Windows x64のC・Python・JavaScript参照ホストは、同一のOSTFPに対してproduction.jsonの/channels/1とSDK.INVALID_MANIFESTを返した。原本の識別情報は一致し、Cでは検証済みスコア概要を読めた。": "打开诊断现在会指出 Production 通道数组中非对象项的位置。在 Windows x64 上，C、Python 和 JavaScript 参考宿主对同一个 OSTFP 均在 production.json 的 /channels/1 返回 SDK.INVALID_MANIFEST。原始归档标识一致，C 仍可读取已验证的乐谱概览。",
   "SDK 1.1.7を正式公開した。Windows・macOS・Linuxの配布検証が成功し、公開された5点を再取得してサイズとSHA-256を照合した。規格はOSTF 6.0.0。公開候補の確定後に別ブランチで検証したOSTFP開封診断とPortable DSPの変更をdevelopに統合した。統合後の3環境の配布検証が次の確認項目となる。": "SDK 1.1.7 已正式发布。Windows、macOS 和 Linux 均通过分发验证。重新下载了全部五个发布文件并核对了大小和 SHA-256。规范版本为 OSTF 6.0.0。候选版本锁定后单独验证的 OSTFP 打开诊断和 Portable DSP 变更已合入 develop，待在三个平台上验证合入后的分发构建。",
   "SDK 1.1.7リリースノート": "SDK 1.1.7 发布说明",
   "正式版のSDK 1.1.7はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.7。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。",

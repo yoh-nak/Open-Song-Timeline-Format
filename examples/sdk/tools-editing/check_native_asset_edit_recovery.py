@@ -309,12 +309,13 @@ def check_repaired_preview(handoff, repaired, preset, directory, limits):
     return {"unchangedSubjectsRepacked": repacked_result, "oldReviewRefusal": refused, "reviewedReplay": final}
 
 
-def check_production_opening(consumer, handoff, directory, limits):
+def check_production_opening(consumer, handoff, directory, limits, reference_node):
     cases = {}
     with ZipFile(handoff / "handoff.ostfp") as source:
         for label, role, pointer, value, cause in (
             ("wrongType", "productionSession", "/channels", 42, "Expected an array of objects."),
             ("empty", "productionSession", "/channels", [], "Draft Production requires at least one channel."),
+            ("scalarChannel", "productionSession", "/channels/1", None, "Expected a channel object."),
             ("wrongScoreVersion", "productionSession", "/score/formatVersion", "5.4.0",
              "Companion Score pin version disagrees with actual Score."),
             ("wrongScoreDigest", "productionSession", "/score/sha256", "0" * 64,
@@ -341,7 +342,10 @@ def check_production_opening(consumer, handoff, directory, limits):
             if cause is None:
                 score_document = json.loads(source.read(manifest["score"]["path"]))["document"]
                 value = score_document["id" if fields[-1] == "documentId" else "revisionId"]
-            target[fields[-1]] = value
+            if isinstance(target, list):
+                target[int(fields[-1])] = value
+            else:
+                target[fields[-1]] = value
             companion_bytes = json.dumps(companion).encode("utf-8")
             declaration["sha256"] = sha256(companion_bytes).hexdigest()
             damaged = directory / f"production-{label}.ostfp"
@@ -372,9 +376,13 @@ def check_production_opening(consumer, handoff, directory, limits):
             ))
             expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
                          "pointer": pointer, "cause": cause}]
-            if pointer != "/channels":
+            if not pointer.startswith("/channels"):
                 expected[0]["targetId"] = declaration["id"]
-            for result in (opening, native):
+            results = [opening, native]
+            if label == "scalarChannel" and reference_node is not None:
+                script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+                results.append(json.loads(subprocess.check_output([reference_node, script, damaged], timeout=30)))
+            for result in results:
                 operations = result["operations"]
                 if (result["findings"] != expected
                         or result["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
@@ -496,7 +504,7 @@ def check_optional_opening(consumer, handoff, wrong, limits):
     return cases
 
 
-def check_retained_preview(consumer, handoff, expected_report_sha256, directory, require_opening=False):
+def check_retained_preview(consumer, handoff, expected_report_sha256, directory, require_opening=False, reference_node=None):
     report_bytes = read_bounded(handoff / "report.json", 4_000_000)
     if sha256(report_bytes).hexdigest() != expected_report_sha256:
         raise ValueError("The handoff report differs from the reviewed digest.")
@@ -571,7 +579,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits)
-        result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits)
+        result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits, reference_node)
         result["expressionOpening"] = check_expression_opening(consumer, handoff, directory, limits)
     return result
 
@@ -589,7 +597,10 @@ def compare_host_input_refusal(consumer, project, identity, files, finding, refe
     if reference_node is not None:
         commands.append([reference_node, examples / "read-ostfp-preflight.mjs", project, *args, *script_assets])
     for command in commands:
-        result = subprocess.run(command, cwd=consumer.parent, capture_output=True, timeout=30, check=False)
+        # The relocated native program loads its adjacent DLL. Scripts inherit
+        # the caller directory so relative Python or SDK roots keep their meaning.
+        cwd = consumer.parent if command[0] == consumer else None
+        result = subprocess.run(command, cwd=cwd, capture_output=True, timeout=30, check=False)
         if result.returncode != 1 or result.stderr or json.loads(result.stdout) != expected:
             raise ValueError(f"Unexpected host refusal from {Path(command[0]).name}: "
                              f"{result.stdout[:500]!r} {result.stderr[:500]!r}")
@@ -733,6 +744,6 @@ if __name__ == "__main__":
         if args.retained_handoff is not None:
             report["cases"]["retainedPreview"] = check_retained_preview(
                 consumer, args.retained_handoff.resolve(strict=True), args.handoff_report_sha256,
-                directory, args.require_opening,
+                directory, args.require_opening, args.reference_node,
             )
         print(json.dumps(report, indent=2))

@@ -483,6 +483,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader pyth
 
 En el informe de C, un cambio en un archivo de audio o en un documento adjunto puede bloquear la lectura completa, mientras el resumen de la partitura verificada sigue disponible. La prueba comprueba también una suma incorrecta y una partitura malformada con suma válida. Ambos casos impiden consultar el resumen.
 
+Una entrada de canal inválida en un documento Production devuelve SDK.INVALID_MANIFEST en la posición concreta de la lista, por ejemplo production.json y /channels/1. Los hosts de referencia de C, Python y JavaScript comparan este diagnóstico con el mismo archivo. El host C todavía puede leer el resumen de la partitura verificado de forma independiente.
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```

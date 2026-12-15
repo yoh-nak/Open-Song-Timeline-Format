@@ -483,6 +483,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader pyth
 
 在 C 打开报告中，音频或附属文档变更可阻止完整打开，同时保留独立验证的谱面概要。交接测试也核查谱面摘要错误和摘要正确但结构无效两种情况，两者都会阻止读取概要。
 
+Production 文档中的无效通道项会返回 SDK.INVALID_MANIFEST，并指出具体的数组位置，例如 production.json 中的 /channels/1。C、Python 和 JavaScript 参考宿主使用同一归档对比该诊断。C 宿主仍可读取独立验证过的乐谱概览。
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```

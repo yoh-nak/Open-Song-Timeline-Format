@@ -831,7 +831,10 @@ def _validate_draft_companion_shape(
             _record(extension["data"])
         if not isinstance(document["channels"], list):
             raise _invalid("Expected an array of objects.", "/channels")
-        channels = _records(document["channels"])
+        channels = document["channels"]
+        for index, channel in enumerate(channels):
+            if not isinstance(channel, dict):
+                raise _invalid("Expected a channel object.", f"/channels/{index}")
         if not channels:
             raise _invalid("Draft Production requires at least one channel.", "/channels")
         tracks: dict[str, int] = {}

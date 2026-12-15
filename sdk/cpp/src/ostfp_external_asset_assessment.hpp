@@ -28,7 +28,7 @@ OstfpExternalAssetAssessment assessExternalAssets(const OstfpStoredZipInspection
 
 struct OpeningCompanionFinding {
     std::string memberPath;
-    const char* pointer;
+    std::string pointer;
     const char* cause;
     std::string targetId{};
 };

@@ -469,6 +469,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader pyth
 
 In the C opening report, a changed audio asset or companion document can block full reading while the independently verified Score overview remains available. The handoff replay also changes the Score hash and tests a correctly hashed but malformed Score. Both cases block the overview.
 
+An invalid channel entry in a Production document reports SDK.INVALID_MANIFEST at the specific array position, such as production.json and /channels/1. The C, Python and JavaScript reference hosts compare this diagnosis using the same archive. The C host can still read the independently verified Score overview.
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```

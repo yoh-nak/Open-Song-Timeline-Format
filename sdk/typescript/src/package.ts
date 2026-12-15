@@ -559,7 +559,12 @@ function validateDraftCompanionShape(role: string, document: RecordValue, score:
       }
     }
     if (!Array.isArray(document.channels)) invalid("Expected an array of objects.", "/channels");
-    const channels = records(document.channels);
+    const channels = document.channels.map((channel, index) => {
+      if (!channel || typeof channel !== "object" || Array.isArray(channel)) {
+        invalid("Expected a channel object.", `/channels/${index}`);
+      }
+      return record(channel);
+    });
     if (!channels.length) invalid("Draft Production requires at least one channel.", "/channels");
     const tracks = new Map<string, number>();
     for (const track of records(score.tracks)) {

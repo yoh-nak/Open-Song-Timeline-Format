@@ -399,8 +399,14 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 if (document.role == productionProfile.role) {
                     if (!root.contains("channels") || !root.at("channels").is_array())
                         return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
-                    if (root.at("channels").empty())
+                    const auto& channels = root.at("channels");
+                    if (channels.empty())
                         return OpeningCompanionFinding{document.path, "/channels", "Draft Production requires at least one channel."};
+                    for (std::size_t index = 0; index < channels.size(); ++index) {
+                        if (!channels.at(index).is_object())
+                            return OpeningCompanionFinding{document.path, "/channels/" + std::to_string(index),
+                                "Expected a channel object."};
+                    }
                 }
                 if (!root.contains("score") || !root.at("score").is_object())
                     return OpeningCompanionFinding{document.path, "/score", "Expected an object.", companion.id};
@@ -439,7 +445,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             if (finding) return finding;
         } catch (const ByteError& error) {
             if (std::string_view(error.code()) != "SDK.INVALID_MANIFEST") throw;
-            return OpeningCompanionFinding{document.path, nullptr, "Expected a companion JSON object."};
+            return OpeningCompanionFinding{document.path, {}, "Expected a companion JSON object."};
         }
     }
     return std::nullopt;

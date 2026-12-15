@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionProductionChannelOpening": {
+    "status": "preview-windows-x64-reference-verified",
+    "baseCommit": "25b5bff8eac651eb2b5ab60e1bf2be79463fe9b8",
+    "verification": "The Package C, Python and JavaScript reference hosts reported SDK.INVALID_MANIFEST at production.json /channels/1 for the same malformed channel object fixture. The archive identity matched, the C Score overview stayed available, and full edition operations were blocked.",
+    "test": "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
+    "previousIntegrationCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49614888989",
+    "distributionRepair": "The relocated Package C replay now retains relative Python imports, and the Portable DSP acceptance ZIP includes both prepared-chain headers. Windows x64 passed the relocated replay, two detached DSP consumer CTest cases, 75 Python and 82 JavaScript byte-contract tests. The Python CLI tests use the default Windows temporary directory after two output errors with the E-drive test temporary directory.",
+    "pending": "Confirm the integrated Windows, macOS and Linux distribution tests.",
+    "next": "Inspect the SDK distribution run for this commit. Continue cross-binding preflight parity for companion structure after the diagnostic replay passes."
+  },
   "sdkAdoptionBoundedScoreAfterMemberFailure": {
     "status": "verified-windows-x64-installed-consumer",
     "revision": "post-1.1.7-candidate",
