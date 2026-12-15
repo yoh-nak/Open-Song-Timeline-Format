@@ -63,14 +63,20 @@
   "sdkOpeningPatchCandidate": {
     "version": "1.1.6",
     "specification": "6.0.0",
-    "status": "candidate-distribution-verification-pending",
+    "status": "published",
     "baseCommit": "a4881ebe23691a25aea561023c21e223c7450051",
     "publishedBaseline": "sdk-v1.1.5",
     "notes": "docs/releases/SDK-1.1.6.md",
     "scope": "Additive Package C ABI 1 opening preview, structured OSTFP asset and companion diagnostics, and retained-audio recovery evidence. The published SDK 1.0 stable operation set is retained.",
-    "verification": "Development fixtures passed locally on Windows x64. Earlier native checks are traceable to their own revisions and do not qualify the candidate.",
-    "pending": "Complete distribution and native verification on the exact 1.1.6 commit before creating its formal tag or uploading release assets.",
-    "next": "Check the candidate workflow, compare installable package identities and verify release asset checksums before publication."
+    "verification": "The exact release commit passed GitHub Actions distribution and native checks on Windows, macOS and Linux. Public downloads were verified by size and SHA-256 for all five assets.",
+    "pending": "Archived package README examples reference SDK 1.1.5. GitHub Release notes and current reader guides supply the verified SDK 1.1.6 install commands.",
+    "next": "Verify the companion-pin follow-up on develop and continue OSTFP recovery and independent host conformance.",
+    "sourceCommit": "1511ef87c3e8fbf5934ff286e3962172f123d032",
+    "tag": "sdk-v1.1.6",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.6",
+    "receipt": "docs/releases/receipts/SDK-1.1.6.json",
+    "cleanupBytes": 45620125,
+    "cleanup": "Removed five verified duplicate public downloads. The canonical files, CI reports and public receipt are retained."
   },
   "sdkAdoptionProductionOpening": {
     "status": "preview-windows-x64-reference-verified",
