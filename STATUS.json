@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionInstrumentPresetArchiveFreshness": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "1a557d25d28c5495d1499f2986fa525d39c4c60f",
+    "verification": "The native CLAP instrument and reference host recalled the verified external state, matching 2080 native frames per channel. A ZIP-comment-only replacement with the same valid preset returned SDK.STALE_ARTIFACT before host invocation. The JavaScript verifier verified the new receipt and the existing Windows CI artifact 16921727470.",
+    "pending": "macOS CI replay and independent DAW integration.",
+    "next": "Compare the portable manifest refusal and retained PCM evidence on macOS."
+  },
   "sdkAdoptionReopenRecoveredEditAcrossHosts": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",

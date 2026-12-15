@@ -189,4 +189,31 @@ if (report.requiredPresetRecall) {
     }
   }
 }
+if (process.argv.includes("--require-archive-freshness")) {
+  assert.ok(report.archiveFreshness, "Expected the archive freshness refusal");
+}
+if (report.archiveFreshness) {
+  const reviewed = await readArtifact("required-preset.ostfp", limits.maxArchiveBytes);
+  const changed = await readArtifact("changed-reviewed-preset.ostfp", limits.maxArchiveBytes);
+  const state = await readArtifact("required-state.bin", 4096);
+  const reviewedIdentity = await sdk.identifyBytes(reviewed, limits.maxArchiveBytes);
+  const changedIdentity = await sdk.identifyBytes(changed, limits.maxArchiveBytes);
+  assert.notDeepEqual(changedIdentity, reviewedIdentity);
+  assert.deepEqual(report.archiveFreshness, {
+    reviewed: reviewedIdentity,
+    result: {
+      archiveIdentity: changedIdentity, host: null, status: "refused",
+      diagnostic: { code: "SDK.STALE_ARTIFACT", pointer: "/originalIdentity/sha256",
+        cause: "The archive changed since the previous assessment." },
+    },
+  });
+  const supplied = new Map([["required-preset", state]]);
+  const original = await sdk.inspectEditionOstfp(reviewed, limits, supplied);
+  const edited = await sdk.inspectEditionOstfp(changed, limits, supplied);
+  for (const member of ["manifest.json", "score.ostf", "production.json", statePath]) {
+    assert.deepEqual(edited.readMember(member).copyBytes(), original.readMember(member).copyBytes());
+  }
+  assert.deepEqual((await sdk.inspectSuppliedOstfpExternalAsset(edited, "required-preset", state, 4096)).identity,
+    await sdk.identifyBytes(state, 4096));
+}
 console.log("Verified preserved instrument state, required preset decisions and early member digest rejection.");

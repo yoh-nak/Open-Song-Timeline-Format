@@ -4033,6 +4033,8 @@ node examples/sdk/check-instrument-preset-transfer.mjs artifacts/instrument-tran
 
 同一运行器也会测试包含参考乐器序列化状态的必需外部预设。接收端先根据清单核对授权字节，并要求它与保存的原生状态完全相同，再实例化乐器。未提供字节、哈希错误，或虽有声明哈希但与保存状态不同的预设，都会在调用宿主前拒绝。通过验证后，在新进程中从外部字节恢复乐器。可以添加 `--require-external-recall` 到 JavaScript 验证器以要求提供这项证据。
 
+在请求预设前，请保留先前评估记录的归档标识。所选 OSTFP 发生变化时，参考接收端会在启动乐器前于 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。对照试验只修改 ZIP 注释，并提供正确的预设。JavaScript 验证器可使用 --require-archive-freshness 要求提供此试验证据。
+
 在独立宿主中，加载经授权的状态后保存原生项目。在新进程中重新打开并保存第二份快照。按宿主格式从两份快照提取乐器状态字节，并在重开前后导出相同区间的 48 kHz 立体声 Float32。再用相同音符和范围导出另一个预设作为对照。验证器将提取的状态与 OSTFP 预设核对，要求两个 PCM 完全一致且对照波形不同。
 
 ```sh

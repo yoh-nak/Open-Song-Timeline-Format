@@ -3873,6 +3873,8 @@ node examples/sdk/check-instrument-preset-transfer.mjs artifacts/instrument-tran
 
 The same runner tests a required external preset containing the reference instrument's serialized state. The receiver checks the authorized bytes against the Manifest and requires exact identity with the saved native state before instantiating the instrument. Missing bytes, a wrong digest and a separately hash-pinned preset whose bytes differ from the saved state all refuse before the host call. The authorized case recalls the instrument from the external bytes in a fresh process. Add `--require-external-recall` to the JavaScript verifier to require this evidence.
 
+Keep the archive identity from the earlier assessment before requesting the preset. When the selected OSTFP changes, the reference receiver reports SDK.STALE_ARTIFACT at /originalIdentity/sha256 before starting the instrument. The control changes only the ZIP comment and supplies the correct preset. The JavaScript verifier can require this control with --require-archive-freshness.
+
 For an independent host, save the native project after loading the authorized state. Open it in a fresh process and save a second snapshot. Extract the instrument state bytes from each snapshot using the host's format, and export the same 48 kHz stereo Float32 interval before and after reopening. Also export an alternate-preset control with the same notes and extent. The checker compares the extracted states with the OSTFP preset, verifies exact PCM recall and requires a different control waveform.
 
 ```sh

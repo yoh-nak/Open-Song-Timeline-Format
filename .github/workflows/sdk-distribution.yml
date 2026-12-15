@@ -438,7 +438,7 @@ jobs:
           PYTHONPATH=sdk/python/src python -B examples/sdk/check-instrument-preset-transfer.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sine_native_clap.clap" \
             "$work/native-note-handoff" --native-notes
-          node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall
+          node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall --require-archive-freshness
       - uses: actions/upload-artifact@v4
         with:
           name: macos-au-sidechain-evidence
@@ -715,7 +715,7 @@ jobs:
           python -B examples/sdk/check-instrument-preset-transfer.py `
             "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sine_native_clap.clap" `
             "$work/native-note-handoff" --native-notes
-          node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall
+          node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall --require-archive-freshness
       - name: Retain rejected independent CLAP validator evidence
         if: failure()
         uses: actions/upload-artifact@v4

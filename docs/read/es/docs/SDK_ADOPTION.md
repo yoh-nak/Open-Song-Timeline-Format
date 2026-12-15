@@ -4033,6 +4033,8 @@ node examples/sdk/check-instrument-preset-transfer.mjs artifacts/instrument-tran
 
 El mismo ejecutor prueba un preset externo obligatorio que contiene el estado serializado del instrumento de referencia. El receptor contrasta los bytes autorizados con el manifiesto y exige que sean idénticos al estado nativo guardado antes de crear el instrumento. La ausencia de bytes, un hash incorrecto y un preset con un hash declarado que difiere del estado guardado se rechazan antes de llamar al anfitrión. El caso autorizado restaura el instrumento desde los bytes externos en un proceso nuevo. Añade `--require-external-recall` al verificador JavaScript para exigir esta evidencia.
 
+Conserva la identidad del archivo de la evaluación anterior antes de solicitar el ajuste preestablecido. Si cambia el OSTFP seleccionado, el receptor de referencia devuelve SDK.STALE_ARTIFACT en /originalIdentity/sha256 antes de iniciar el instrumento. La prueba cambia únicamente el comentario del ZIP y usa el ajuste correcto. El verificador de JavaScript puede exigir esta prueba con --require-archive-freshness.
+
 En un anfitrión independiente, guarda el proyecto nativo tras cargar el estado autorizado. Ábrelo en otro proceso y guarda una segunda captura. Extrae el estado del instrumento de ambos proyectos en el formato del anfitrión y exporta el mismo intervalo estéreo Float32 a 48 kHz antes y después de reabrir. Exporta también un control con otro preset y las mismas notas y extensión. El verificador compara los estados extraídos con el preset del OSTFP, confirma la coincidencia exacta del PCM y exige una forma de onda distinta para el control.
 
 ```sh

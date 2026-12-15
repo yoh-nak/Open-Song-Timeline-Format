@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
 from ostf_sdk import (
-    SDK_VERSION, OstfpLimits, SdkError, inspect_edition_ostfp, inspect_ostfp_host_inventory,
+    SDK_VERSION, ByteSequence, OstfpLimits, SdkError, inspect_edition_ostfp, inspect_ostfp_host_inventory,
     inspect_supplied_ostfp_external_asset,
     preflight_edition_ostfp,
 )
@@ -160,8 +160,16 @@ def inspect_case(archive, command, installed, preset, *, plugin_id=PLUGIN_ID):
     }, pcm
 
 
-def authorize_required_preset(archive, supplied, plugin_id):
+def authorize_required_preset(archive, supplied, plugin_id, *, expected_archive=None):
     """Check the package and the receiver's exact-state policy without starting a host."""
+    if expected_archive is not None:
+        identity = ByteSequence.capture(archive, LIMITS.max_archive_bytes).identify()
+        if identity != expected_archive:
+            return {
+                "archiveIdentity": identity.as_dict(), "host": None, "status": "refused",
+                "diagnostic": {"code": "SDK.STALE_ARTIFACT", "pointer": "/originalIdentity/sha256",
+                               "cause": "The archive changed since the previous assessment."},
+            }, None, None
     options = {} if supplied is None else {"external_assets": {REQUIRED_ID: supplied}}
     opening = preflight_edition_ostfp(archive, LIMITS, **options)
     result = {"archiveIdentity": opening["originalIdentity"], "host": None}
@@ -188,8 +196,8 @@ def authorize_required_preset(archive, supplied, plugin_id):
     return {**result, "status": "authorized", "deviceId": slot.device_id}, project.score.original.copy_bytes(), preset["bytes"].copy_bytes()
 
 
-def recall_required_preset(archive, command, supplied, plugin_id):
-    result, score, state = authorize_required_preset(archive, supplied, plugin_id)
+def recall_required_preset(archive, command, supplied, plugin_id, *, expected_archive=None):
+    result, score, state = authorize_required_preset(archive, supplied, plugin_id, expected_archive=expected_archive)
     if state is None:
         return result, None
     device_id = result.pop("deviceId")
@@ -247,7 +255,8 @@ def main():
         ("different-state", conflicting_archive, alternate, "REFERENCE.EXTERNAL_PRESET_STATE_DIFFERS"),
         ("authorized", required_archive, state, None),
     ):
-        result, pcm = recall_required_preset(specimen, command, provided, plugin_id)
+        reviewed = ByteSequence.capture(specimen, LIMITS.max_archive_bytes).identify()
+        result, pcm = recall_required_preset(specimen, command, provided, plugin_id, expected_archive=reviewed)
         if ((result.get("diagnostic") or {}).get("code") != code
                 or (code is not None and (result["host"] is not None or pcm is not None))
                 or (code is None and (result["host"] != exported or pcm != saved_pcm))):
@@ -255,6 +264,18 @@ def main():
         required_cases[name] = result
         if code is None:
             required_pcm = pcm
+    reviewed = ByteSequence.capture(required_archive, LIMITS.max_archive_bytes).identify()
+    changed = BytesIO(required_archive)
+    with ZipFile(changed, "a") as archive:
+        archive.comment = b"External change after preset review"
+    changed_archive = changed.getvalue()
+    fresh, _, _ = authorize_required_preset(changed_archive, state, plugin_id)
+    if fresh["status"] != "authorized":
+        raise AssertionError("The changed fixture must still contain a valid, matching preset.")
+    # An empty command makes any attempt to start the host fail this refusal check.
+    stale, pcm = recall_required_preset(changed_archive, [], state, plugin_id, expected_archive=reviewed)
+    if (stale["diagnostic"]["code"] != "SDK.STALE_ARTIFACT" or stale["host"] is not None or pcm is not None):
+        raise AssertionError(stale)
     tampered = package(source, state, plugin_id, member_bytes=bytes(unsupported))
     try:
         inspect_edition_ostfp(tampered, LIMITS)
@@ -271,6 +292,7 @@ def main():
     (args.output / "external-preset.bin").write_bytes(PRESET)
     (args.output / "required-preset.ostfp").write_bytes(required_archive)
     (args.output / "conflicting-preset.ostfp").write_bytes(conflicting_archive)
+    (args.output / "changed-reviewed-preset.ostfp").write_bytes(changed_archive)
     (args.output / "required-state.bin").write_bytes(state)
     (args.output / "conflicting-state.bin").write_bytes(alternate)
     if args.native_notes:
@@ -284,6 +306,7 @@ def main():
         "sdkVersion": SDK_VERSION, "hostSha256": digest(args.host.read_bytes()),
         "instrumentSha256": digest(args.instrument.read_bytes()), "cases": observed,
         "requiredPresetRecall": required_cases,
+        "archiveFreshness": {"reviewed": reviewed.as_dict(), "result": stale},
         "tamperedMember": {"sha256": digest(tampered), "code": tamper_code},
     }
     if args.native_notes:
