@@ -3618,7 +3618,7 @@ writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, l
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6019) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L267)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6019) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L335)
 
 ## writeOstfpNoteVelocities
 
@@ -3666,7 +3666,7 @@ writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5965) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L271)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5965) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L339)
 
 ## writeOstfpVelocityBatch
 

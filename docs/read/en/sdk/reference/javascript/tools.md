@@ -162,7 +162,7 @@ encodeDraftScaleContext(context)
 
 **Returns** `Uint8Array`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L54) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L203)
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L54) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L251)
 
 ## encodeDraftToolProposalRequest
 
@@ -222,7 +222,7 @@ negotiateDraftTool(host, tool, target, features)
 
 **Returns** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L99)
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L147)
 
 ## parseDraftGlobalMixInventory
 
@@ -262,7 +262,7 @@ parseDraftNoteSplits(source, selectedNotes)
 
 **Returns** `readonly DraftNoteSplit[]`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L445) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L265)
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L445) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L333)
 
 ## parseDraftScaleAdditions
 
@@ -362,7 +362,7 @@ parseDraftVelocityChanges(source)
 
 **Returns** `readonly DraftVelocityChange[]`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L361) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L259)
+[Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L361) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L263)
 
 ## planDraftVelocityClipEdits
 
@@ -483,7 +483,7 @@ readDraftScaleContext(source, maxByteLength, startTick, endTick)
 
 **Returns** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L21) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L203)
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L21) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L251)
 
 ## resolveDraftCoreCompOutputNotes
 
@@ -727,7 +727,7 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L268)
+[Declaration](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L336)
 
 ## writeDraftCoreNoteVelocities
 
@@ -771,7 +771,7 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L272)
+[Declaration](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L340)
 
 ## writeDraftCoreVelocityBatch
 
