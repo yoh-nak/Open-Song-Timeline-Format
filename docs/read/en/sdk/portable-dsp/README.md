@@ -4178,6 +4178,12 @@ CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixt
 python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
 ```
 
+When building the example from the full SDK checkout, CTest can generate the input, capture the callback and compare the waveform in one command. Set `CLAP_VALIDATOR_EXECUTABLE` to also register the independent CLAP checks.
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
+```
+
 Windows builds using MinGW link the compiler runtime into the CLAP modules. A host can load the modules without finding the compiler’s DLLs on its `PATH`. Include applicable toolchain runtime notices when distributing the binaries.
 
 The MinGW reference host also links its compiler runtime statically. CTest limits `PATH` to the Windows system directories for the host tests and the independent validator. Configure the validator by absolute path.

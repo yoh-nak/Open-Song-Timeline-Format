@@ -6,8 +6,11 @@ from hashlib import sha256
 from importlib import import_module
 import json
 from math import isfinite, sqrt
+import os
 from pathlib import Path
 import struct
+import subprocess
+from tempfile import TemporaryDirectory
 import wave
 
 from preset_map_inputs import read_bounded
@@ -84,14 +87,43 @@ def verify(rate, trace_path, pcm_path):
             "projectPcmSha256": sha256(actual).hexdigest(), "timing": timing}
 
 
+def run_reference(host, module):
+    rate = 48000
+    with TemporaryDirectory(prefix="ostf-planar-chain-") as directory:
+        root = Path(directory)
+        fixture, trace = root / "fixture", root / "trace"
+        prepare(fixture, rate)
+        trace.mkdir()
+        environment = os.environ | {
+            "OSTF_CLAP_PREPARED_GAIN_STEPS": str(fixture / "gain-steps.txt"),
+            "OSTF_CLAP_NOTE_TRACE_DIR": str(trace),
+            "OSTF_CLAP_CALLBACK_TIMING": "1",
+            "OSTF_CLAP_CALLBACK_PCM": "1",
+        }
+        subprocess.run([str(host.resolve(strict=True)), str(module.resolve(strict=True)), "--planar-chain-transport"],
+                       env=environment, check=True, timeout=30)
+        traces, pcms = list(trace.glob("*.json")), list(trace.glob("*.f32"))
+        if len(traces) != 1 or len(pcms) != 1:
+            raise ValueError("Expected one callback trace and one Float32 sidecar.")
+        return verify(rate, traces[0], pcms[0])
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--rate", type=int, choices=SAMPLE_RATES, default=48000)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--prepare", type=Path, metavar="NEW_DIRECTORY")
     mode.add_argument("--capture", type=Path, nargs=2, metavar=("TRACE", "PCM"))
+    mode.add_argument("--reference", type=Path, nargs=2, metavar=("HOST", "MODULE"))
     args = parser.parse_args()
-    result = prepare(args.prepare, args.rate) if args.prepare else verify(args.rate, *args.capture)
+    if args.reference:
+        if args.rate != 48000:
+            parser.error("The reference host uses 48 kHz.")
+        result = run_reference(*args.reference)
+    elif args.prepare:
+        result = prepare(args.prepare, args.rate)
+    else:
+        result = verify(args.rate, *args.capture)
     print(json.dumps(result, indent=2))
 
 

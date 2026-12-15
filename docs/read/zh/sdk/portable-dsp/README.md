@@ -4337,6 +4337,12 @@ CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixt
 python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
 ```
 
+从完整 SDK 仓库构建示例时，CTest 可一次生成输入、捕获回调并比对波形。设置 `CLAP_VALIDATOR_EXECUTABLE` 后还会注册独立 CLAP 验证。
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
+```
+
 在 Windows 上使用 MinGW 构建时，编译器运行库会静态链接到 CLAP 模块中。宿主的 `PATH` 无需包含编译器的 DLL 即可加载模块。分发二进制文件时，请附上适用的工具链运行库许可声明。
 
 使用 MinGW 构建的参考宿主也会静态链接编译器运行库。运行参考宿主测试和独立验证器时，CTest 将 `PATH` 限制为 Windows 系统目录。请使用绝对路径配置验证器。

@@ -4337,6 +4337,12 @@ CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixt
 python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
 ```
 
+SDKリポジトリ全体からサンプルをビルドする場合、CTestで入力生成からコールバック収録、波形比較までを実行できる。`CLAP_VALIDATOR_EXECUTABLE` を指定すると第三者のCLAP検証も登録される。
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
+```
+
 WindowsのMinGWビルドでは、コンパイラーのランタイムをCLAPモジュールに静的リンクします。ホストの `PATH` にコンパイラーのDLLがなくても読み込めます。バイナリーを配布する場合は、ツールチェーンのランタイムに適用されるライセンス通知も含めてください。
 
 MinGWでビルドした参照ホストも、コンパイラーのランタイムを静的リンクします。CTestは、参照ホストと独立バリデーターの実行時に `PATH` をWindowsのシステムディレクトリだけに限定します。バリデーターは絶対パスで指定します。

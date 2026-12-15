@@ -1,5 +1,7 @@
 {
   "sdkAdoptionClapPlanarTransportCapture": {
+    "ctest": ["portable_dsp_clap_planar_chain_transport", "portable_dsp_clap_planar_chain_validator"],
+    "independentValidator": {"version":"0.4.1","passed":17,"failed":0,"warnings":1,"skipped":26,"warning":"Debug subnormal processing time"},
     "status": "verified-reference-host",
     "sampleRateHz": 48000,
     "matchedFrames": 96000,
