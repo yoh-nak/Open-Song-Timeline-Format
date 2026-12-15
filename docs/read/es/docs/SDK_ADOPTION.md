@@ -5263,6 +5263,16 @@ python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --recei
 python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json REAPER_CAPTURE TRANSIT_CAPTURE --receipt-sha256 SHA256
 ```
 
+Para contrastar la recuperación con evidencias de DAW guardadas, genere el par lineal de casos con la opción de reproducción portátil del generador de transferencias. Use el caso de preajuste opcional para las sesiones capturadas y el de preajuste obligatorio para la recuperación. Fije el archivo de recuperación con el SHA-256 de su evaluación de apertura e indique el hash del registro correspondiente y el preajuste local que eligió el usuario.
+
+```sh
+python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp portable-linear-replay-report.json REAPER_CAPTURE TRANSIT_CAPTURE \
+  --receipt-sha256 CAPTURE_RECEIPT_SHA256 \
+  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin
+```
+
+La reproducción rechaza los bytes del preajuste si faltan o fueron modificados. Tras recuperar el archivo, compara las identidades de origen, el intervalo de frames y los bytes del WAV con cada captura verificada. El preajuste suministrado queda fuera del directorio de captura. El informe coteja la reproducción con grabaciones de ambos DAW.
+
 Usa el modo de evaluación para comprobar el WAV alternativo antes de elegir un destino. El informe identifica el archivo original, el audio de entrada, el documento del grafo DSP, los ajustes guardados, el intervalo de muestras, la huella verificada del WAV y los recursos externos opcionales que faltan. Si el escaneo no encuentra el efecto y se validan el comprobante y las muestras PCM, el WAV puede usarse aunque falte un preset opcional. La evaluación se rechaza si falta un preset obligatorio o si la huella del preset suministrado es incorrecta. La evaluación no escribe archivos y permite volver a abrir el proyecto guardado.
 
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.

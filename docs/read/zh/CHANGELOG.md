@@ -7,6 +7,11 @@
 
 
 
+<a id="sdk-112-candidate"></a>
+## SDK 1.1.2 候选版本
+
+保留音频验收工具可以对照两个已录制的 DAW 会话重放必需预设恢复，并报告过期的归档或记录哈希。 [释放笔记](docs/releases/SDK-1.1.2.md).
+
 ## SDK 1.1.1
 
 用户提供必需的外部文件后，JavaScript 和 Python 参考宿主可以重新检查所选 OSTFP。重新检查核对原始归档哈希并刷新各项操作的判定。 [释放笔记](docs/releases/SDK-1.1.1.md).

@@ -5072,6 +5072,16 @@ python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --recei
 python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json REAPER_CAPTURE TRANSIT_CAPTURE --receipt-sha256 SHA256
 ```
 
+To replay recovery against saved DAW evidence, generate the linear fixture pair with the handoff builder's portable replay option. Use the optional-preset fixture for the captured DAW sessions and the required-preset fixture for recovery. Pin the recovery archive with the SHA-256 from its opening assessment, and supply the hash of the matching receipt and the local preset chosen by the user.
+
+```sh
+python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp portable-linear-replay-report.json REAPER_CAPTURE TRANSIT_CAPTURE \
+  --receipt-sha256 CAPTURE_RECEIPT_SHA256 \
+  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin
+```
+
+The replay refuses missing and changed preset bytes before preview. After recovery it compares the render's source identities, frame range and WAV bytes with each checked capture. The supplied preset stays outside the capture directory. The report measures replay against recordings from both DAWs.
+
 Use assessment-only mode to check a retained WAV before choosing an output path. The report identifies the original archive, source audio, DSP graph document, saved settings, frame range, verified WAV digest and any missing optional external asset. When the scan omits the effect and the receipt and PCM checks pass, a missing optional preset still allows the retained WAV. A missing required preset or a supplied preset with the wrong digest refuses the assessment. The assessment writes no files and leaves the saved project available for reopening.
 
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.

@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.2 candidate
+
+The retained-audio acceptance tool can replay a required-preset recovery against two recorded DAW sessions and report stale archive or receipt pins. [Release notes](docs/releases/SDK-1.1.2.md).
+
 ## SDK 1.1.1
 
 The JavaScript and Python reference hosts can check a selected OSTFP again after a user supplies required external files. The recheck binds to the original archive hash and refreshes the decision for each operation. [Release notes](docs/releases/SDK-1.1.1.md).

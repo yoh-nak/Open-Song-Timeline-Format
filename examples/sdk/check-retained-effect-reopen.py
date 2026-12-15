@@ -82,7 +82,13 @@ def check_capture(files, source, receipt, pin, *, transit):
     if payload is None or files["retained.wav"] != payload:
         raise ValueError("The receiving inventory and OSTFP did not reproduce the saved retained WAV.")
     selection_name = "fallback-selection.json" if transit else "missing-selection.json"
-    if report != json.loads(files[selection_name]):
+    saved = json.loads(files[selection_name])
+    # Earlier captures predate these two fields. Their values come from the
+    # freshly checked opening and receipt, and must agree when recorded.
+    for field in ("externalAssetFindings", "retainedRenderSubjects"):
+        if field not in saved:
+            saved[field] = report[field]
+    if report != saved:
         raise ValueError("The saved receive report differs from the replayed selection.")
     listed = files["listed-inventory.json"]
     excluded, excluded_payload = receiver.prepare(source, receipt, pin, listed)
@@ -140,6 +146,48 @@ def check_host(directory, source, receipt, pin, *, transit):
     return check_capture(read_capture(directory, transit=transit), source, receipt, pin, transit=transit)
 
 
+def check_required_preset_recovery(inputs, captures, reports):
+    archive, archive_pin, receipt_path, receipt_pin, preset_path = inputs
+    source = read_bounded(Path(archive), receiver.LIMITS.max_archive_bytes)
+    if digest(source) != archive_pin:
+        raise receiver.SdkError("SDK.STALE_ARTIFACT", "Recovery archive does not match the opening assessment SHA-256.",
+                                pointer="/originalIdentity/sha256")
+    receipt = read_bounded(Path(receipt_path), 65536)
+    if digest(receipt) != receipt_pin:
+        raise receiver.SdkError("SDK.STALE_ARTIFACT", "Recovery receipt does not match the reviewed SHA-256.",
+                                pointer="/receipt/sha256")
+    preset = read_bounded(Path(preset_path), receiver.PRESET_LIMIT)
+    wrong = bytes([preset[0] ^ 1]) + preset[1:] if preset else b"\0"
+    recovery = []
+    for inventory_name, files, observed in zip(
+            ("missing-inventory.json", "fallback-inventory.json"), captures, reports, strict=True):
+        inventory = files[inventory_name]
+        refusals = {}
+        for case, supplied, expected in (("missing", None, "SDK.UNRESOLVED_RESOURCE"),
+                                         ("mismatched", wrong, "SDK.STALE_ARTIFACT")):
+            report, payload = receiver.prepare(source, receipt, receipt_pin, inventory, external_preset=supplied)
+            finding = next((row for row in report.get("findings", ())
+                            if row["code"] == expected and row["targetId"] == "required-preset"), None)
+            if (payload is not None or report.get("code") != "HANDOFF_PREVIEW_BLOCKED"
+                    or finding is None):
+                raise ValueError("Recovery did not refuse a missing or mismatched required preset.")
+            refusals[case] = finding
+        restored, wav = receiver.prepare(source, receipt, receipt_pin, inventory, external_preset=preset)
+        if restored.get("status") != "retained-audio" or wav != files["retained.wav"]:
+            raise ValueError("Recovery did not reproduce the checked host waveform.")
+        for field in ("retainedRenderSubjects", "coverage", "targetFrameRange", "wavSha256"):
+            if restored[field] != observed["selection"][field]:
+                raise ValueError(f"Recovered render differs from the observed host selection: {field}")
+        if restored["archiveIdentity"]["sha256"] != archive_pin:
+            raise ValueError("Recovered selection refers to a different archive.")
+        recovery.append({"hostDeclared": observed["hostDeclared"], "status": restored["status"],
+                         "archiveIdentity": restored["archiveIdentity"],
+                         "preset": restored["suppliedPreset"], "wavSha256": restored["wavSha256"],
+                         "targetFrameRange": restored["targetFrameRange"], "refusals": refusals,
+                         "scope": "replay-against-recorded-host-audio"})
+    return recovery
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -147,16 +195,34 @@ def main():
     parser.add_argument("reaper_capture", type=Path)
     parser.add_argument("transit_capture", type=Path)
     parser.add_argument("--receipt-sha256", required=True)
+    parser.add_argument("--required-preset-recovery", nargs=5,
+                        metavar=("ARCHIVE", "ARCHIVE_SHA256", "RECEIPT", "RECEIPT_SHA256", "PRESET"),
+                        help="Replay a pinned required-preset recovery against the two saved host captures")
     parser.add_argument("--retain", type=Path, help="New directory for the exact inputs used from both host captures")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{64}", args.receipt_sha256):
         parser.error("--receipt-sha256 requires a lowercase SHA-256 digest.")
+    if args.required_preset_recovery and any(not re.fullmatch(r"[0-9a-f]{64}", args.required_preset_recovery[i])
+                                            for i in (1, 3)):
+        parser.error("--required-preset-recovery requires lowercase archive and receipt SHA-256 digests.")
     source = read_bounded(args.archive, receiver.LIMITS.max_archive_bytes)
     receipt = read_bounded(args.receipt, 65536)
     reaper = read_capture(args.reaper_capture, transit=False)
     transit = read_capture(args.transit_capture, transit=True)
     reports = [check_capture(files, source, receipt, args.receipt_sha256, transit=is_transit)
                for files, is_transit in ((reaper, False), (transit, True))]
+    result = {"archiveSha256": digest(source), "receivers": reports}
+    if args.required_preset_recovery:
+        try:
+            result["requiredPresetRecovery"] = check_required_preset_recovery(
+                args.required_preset_recovery, (reaper, transit), reports)
+        except receiver.SdkError as error:
+            target_id = {"/originalIdentity/sha256": "archive", "/receipt/sha256": "receipt"}.get(error.pointer)
+            if error.diagnostic.code != "SDK.STALE_ARTIFACT" or target_id is None:
+                raise
+            print(json.dumps({"status": "refused", "code": error.diagnostic.code, "targetId": target_id,
+                              "pointer": error.pointer, "cause": error.diagnostic.message}))
+            return 1
     if args.retain:
         args.retain.mkdir()
         for label, files in (("reaper", reaper), ("transit", transit)):
@@ -164,8 +230,8 @@ def main():
                 path = args.retain / label / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
-    print(json.dumps({"archiveSha256": digest(source), "receivers": reports}, indent=2))
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

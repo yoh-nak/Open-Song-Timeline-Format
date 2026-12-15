@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-112-candidate"></a>
+## Candidato a SDK 1.1.2
+
+La herramienta de aceptación de audio conservado puede reproducir la recuperación de un preajuste obligatorio contra dos sesiones de DAW grabadas y avisar de un hash de archivo o registro obsoleto. [Liberación de notas](docs/releases/SDK-1.1.2.md).
+
 ## SDK 1.1.1
 
 Los anfitriones de referencia de JavaScript y Python pueden revisar el OSTFP seleccionado tras recibir los archivos externos requeridos. La revisión verifica el hash del archivo original y actualiza cada decisión. [Liberación de notas](docs/releases/SDK-1.1.1.md).

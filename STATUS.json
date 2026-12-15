@@ -5,9 +5,25 @@
     "baseCommit": "4eefffe1a2e64ae649be015e104be61c94a83b46",
     "reference": "examples/sdk/receive-retained-effect.py",
     "tests": "29 handoff preview regressions passed with the SDK 1.1.1 Python distribution on Windows, including a stale archive selection before a caller-selected file is opened.",
-    "notRun": "The new selection guard has not been exercised by a third-party host.",
-    "next": "Replay selection and refusal from independent receiving hosts using the same retained render evidence, then compare edit and offline render decisions.",
+    "recordedHostReplay": {
+      "reference": "examples/sdk/check-retained-effect-reopen.py",
+      "recoveryArchiveSha256": "327f5ee24b2449683a97847a77da3bd92fea6b5fdc77333bb39059885cc0e3d1",
+      "rangeFrames": [12000, 42000],
+      "matchingWaveSha256": "51f5b9e70e59f2c8c56a56fa8594c466d5447ac0b88312530d948fa3b16db8d8",
+      "hosts": ["REAPER 7.86 Windows x64", "Transit 0.7.6 Windows x64"],
+      "controls": ["missing preset", "mismatched preset", "stale archive pin", "stale receipt pin"],
+      "evidence": "artifacts/retained-effect-recovery-01/replay.json"
+    },
+    "notRun": "A live host run opening the required-preset variant. The replay uses the same render from existing independent host captures.",
+    "next": "Run distribution CI and compare edit and offline render decisions after recovery.",
     "publicationCleanupBytes": 57897459
+  },
+  "sdkRetainedRecoveryPatchCandidate": {
+    "version": "1.1.2",
+    "specificationEdition": "6.0.0",
+    "notes": "docs/releases/SDK-1.1.2.md",
+    "plannedAssets": ["npm archive", "Python wheel", "edition source ZIP", "distribution verification", "SHA-256 checksums"],
+    "status": "local-acceptance-verified-distribution-ci-pending"
   },
   "sdkExternalAssetReferenceRecovery": {
     "status": "verified-reference-hosts-and-native-package-reader",
