@@ -5808,8 +5808,15 @@ function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStored
   for (const [index, alternative] of (stored?.alternatives ?? []).entries()) {
     const regionIds = renders[index]?.regionIds;
     if (!Array.isArray(regionIds)) continue;
-    for (const [regionIndex, region] of regionIds.entries()) {
+    const seenRegions = new Set<string>();
+    for (const [regionIndex, value] of regionIds.entries()) {
+      const region = requiredString(value);
       const pointer = "/renderAlternatives/" + index + "/regionIds/" + regionIndex;
+      if (seenRegions.has(region)) {
+        throw new CompanionProfileError("Retained render lists the same Production audio Region more than once.",
+          path, pointer, alternative.id, code);
+      }
+      seenRegions.add(region);
       if (alternative.issues.includes("missing-region:" + region)) {
         throw new CompanionProfileError("Retained render references a missing Production audio Region.",
           path, pointer, alternative.id, code);
@@ -5824,6 +5831,7 @@ function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStored
     ["unknown-device", "/deviceId", "Retained render references a missing Production device."],
     ["unknown-graph", "/graphId", "Retained render references a missing Portable DSP graph."],
     ["unknown-source-channel", "/coverage/sourceChannelId", "Retained render references a missing Production source channel."],
+    ["invalid-coverage-range", "/coverage", "Retained render coverage exceeds the supported Tick range."],
   ] as const;
   const assetCauses = new Map<OstfpStoredAssetStatus, string>([
     ["undeclared", "Retained render audio asset is not declared in Production."],

@@ -5427,8 +5427,14 @@ def _reject_draft_render_association(document: dict[str, object], stored: OstfpS
                                      path, "/productionSha256", document_id, code=code)
     if stored is not None:
         for index, (render, alternative) in enumerate(zip(renders, stored.alternatives)):
-            for region_index, region in enumerate(render["regionIds"]):
+            seen_regions: set[str] = set()
+            for region_index, value in enumerate(render["regionIds"]):
+                region = _string(value)
                 pointer = f"/renderAlternatives/{index}/regionIds/{region_index}"
+                if region in seen_regions:
+                    raise _CompanionProfileError("Retained render lists the same Production audio Region more than once.",
+                                                 path, pointer, alternative.id, code=code)
+                seen_regions.add(region)
                 if f"missing-region:{region}" in alternative.issues:
                     raise _CompanionProfileError("Retained render references a missing Production audio Region.",
                                                  path, pointer, alternative.id, code=code)
@@ -5440,6 +5446,7 @@ def _reject_draft_render_association(document: dict[str, object], stored: OstfpS
             ("unknown-graph", "/graphId", "Retained render references a missing Portable DSP graph."),
             ("unknown-source-channel", "/coverage/sourceChannelId",
              "Retained render references a missing Production source channel."),
+            ("invalid-coverage-range", "/coverage", "Retained render coverage exceeds the supported Tick range."),
         )
         asset_causes = {
             "undeclared": "Retained render audio asset is not declared in Production.",

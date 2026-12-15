@@ -17,6 +17,8 @@ Si el recurso de audio guardado está declarado en Production pero le falta su v
 
 C, Python y JavaScript señalan el campo exacto y el ID de la alternativa guardada y bloquean la preescucha cuando esta apunta a datos que no son de audio o a un dispositivo, un grafo o un canal de origen ausente.
 
+En un render guardado, C, Python y JavaScript señalan el segundo elemento de regionIds si se repite un ID y el objeto coverage si el Tick final supera el límite.
+
 SDK 1.1.9 incluye diagnósticos de apertura OSTFP y una prueba de recuperación con reapertura en otro host y deshacer. El wheel y el paquete npm publicados de SDK 1.1.8 leyeron el original y los dos guardados. Las capturas de Windows y Ubuntu coincidieron. Se publicará después de comprobar macOS y la CI del candidato exacto. [Notas de la versión candidata](releases/SDK-1.1.9.md)
 
 Ya está disponible SDK 1.1.8. Las pruebas de distribución y aceptación nativa se completaron en Windows, macOS y Ubuntu. Los cinco archivos descargados de GitHub coincidieron en tamaño y SHA-256. El siguiente paso es comparar los diagnósticos de miembros ZIP ausentes y de falta de renderizado alternativo en los tres sistemas. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.8) · [Registro de publicación](../../../releases/receipts/SDK-1.1.8.json) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49628917916) · [La publicación de la nota](releases/SDK-1.1.8.md)

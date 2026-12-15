@@ -141,6 +141,8 @@ def verify_opening_boundaries(recovery, runner):
         "missingDevice": ("/deviceId", "Retained render references a missing Production device."),
         "missingGraph": ("/graphId", "Retained render references a missing Portable DSP graph."),
         "missingSourceChannel": ("/coverage/sourceChannelId", "Retained render references a missing Production source channel."),
+        "duplicateRegion": ("/regionIds/1", "Retained render lists the same Production audio Region more than once."),
+        "coverageOverflow": ("/coverage", "Retained render coverage exceeds the supported Tick range."),
     }
     for name, (pointer_suffix, cause) in association_findings.items():
         case = region_cases.get(name)

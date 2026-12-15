@@ -964,6 +964,11 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("missingSourceChannel", {"coverage": {"sourceChannelId": "absent-render-source",
                                               "startTick": 0, "durationTicks": 960}}, "/coverage/sourceChannelId",
          "Retained render references a missing Production source channel."),
+        ("duplicateRegion", {"regionIds": ["retained-region", "retained-region"]}, "/regionIds/1",
+         "Retained render lists the same Production audio Region more than once."),
+        ("coverageOverflow", {"coverage": {"sourceChannelId": "source", "startTick": 9_007_199_254_740_990,
+                                          "durationTicks": 2}}, "/coverage",
+         "Retained render coverage exceeds the supported Tick range."),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"

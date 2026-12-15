@@ -417,6 +417,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         std::string alternativeId;
         std::string regionId;
         std::string assetId;
+        bool repeated;
     };
     struct RetainedRenderReference {
         std::string documentPath;
@@ -426,6 +427,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         std::string deviceId;
         std::string sourceChannelId;
         bool missingGraph;
+        bool invalidCoverage;
     };
     std::vector<RetainedRegionReference> renderRegions;
     std::vector<RetainedRenderReference> renderReferences;
@@ -456,6 +458,15 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         }
         return ids;
     };
+    const auto hasInvalidCoverage = [](const Json& coverage) {
+        if (!coverage.is_object() || !coverage.contains("startTick") || !coverage.contains("durationTicks") ||
+            !coverage.at("startTick").is_number() || !coverage.at("durationTicks").is_number()) return false;
+        constexpr double maxSafeTick = 9007199254740991.0;
+        const auto start = coverage.at("startTick").as<double>();
+        const auto duration = coverage.at("durationTicks").as<double>();
+        return !std::isfinite(start) || !std::isfinite(duration) || start < 0 || duration < 1 ||
+            std::floor(start) != start || std::floor(duration) != duration || duration > maxSafeTick - start;
+    };
     std::optional<Json> scoreDocument;
     for (const auto& companion : opening.companionDocuments) {
         const auto& document = companion.declaration;
@@ -483,20 +494,25 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             if (id.empty() || assetId.empty()) continue;
                             const auto pointer = "/renderAlternatives/" + std::to_string(index);
                             const auto graph = stringField(alternative, "graphId");
-                            const auto sourceChannel = alternative.contains("coverage")
-                                ? stringField(alternative.at("coverage"), "sourceChannelId") : std::string{};
+                            const auto* coverage = alternative.contains("coverage") ? &alternative.at("coverage") : nullptr;
                             renderReferences.push_back({document.path, pointer, id, assetId,
-                                stringField(alternative, "deviceId"), sourceChannel,
-                                graphs && !graph.empty() && graphs->find(graph) == graphs->end()});
+                                stringField(alternative, "deviceId"),
+                                coverage ? stringField(*coverage, "sourceChannelId") : std::string{},
+                                graphs && !graph.empty() && graphs->find(graph) == graphs->end(),
+                                coverage && hasInvalidCoverage(*coverage)});
                             if (!alternative.contains("regionIds")) continue;
                             const auto& regions = alternative.at("regionIds");
                             if (!regions.is_array()) continue;
                             const auto prefix = pointer + "/regionIds/";
+                            std::unordered_set<std::string> seenRegions;
                             for (std::size_t regionIndex = 0; regionIndex < regions.size(); ++regionIndex) {
                                 const auto& region = regions.at(regionIndex);
-                                if (!region.is_string() || region.as<std::string>().empty()) continue;
+                                if (!region.is_string()) continue;
+                                auto regionId = region.as<std::string>();
+                                if (regionId.empty()) continue;
+                                const bool repeated = !seenRegions.insert(regionId).second;
                                 renderRegions.push_back({document.path, prefix + std::to_string(regionIndex),
-                                    id, region.as<std::string>(), assetId});
+                                    id, std::move(regionId), assetId, repeated});
                             }
                         }
                     }
@@ -580,18 +596,19 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return OpeningCompanionFinding{document.path, {}, "Expected a companion JSON object."};
         }
     }
-    if (regionsKnown) {
-        for (const auto& binding : renderRegions) {
-            const auto region = productionRegionAssets.find(binding.regionId);
-            if (region == productionRegionAssets.end())
-                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
-                    "Retained render references a missing Production audio Region.", binding.alternativeId,
-                    "SDK.UNRESOLVED_RESOURCE"};
-            if (region->second != binding.assetId)
-                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
-                    "Retained render Region refers to a different audio asset.", binding.alternativeId,
-                    "SDK.UNRESOLVED_RESOURCE"};
-        }
+    for (const auto& binding : renderRegions) {
+        const auto unresolved = [&](const char* cause) {
+            return OpeningCompanionFinding{binding.documentPath, binding.pointer,
+                cause, binding.alternativeId, "SDK.UNRESOLVED_RESOURCE"};
+        };
+        if (binding.repeated)
+            return unresolved("Retained render lists the same Production audio Region more than once.");
+        if (!regionsKnown) continue;
+        const auto region = productionRegionAssets.find(binding.regionId);
+        if (region == productionRegionAssets.end())
+            return unresolved("Retained render references a missing Production audio Region.");
+        if (region->second != binding.assetId)
+            return unresolved("Retained render Region refers to a different audio asset.");
     }
     for (const auto& reference : renderReferences) {
         const auto unresolved = [&](const char* field, const char* cause) {
@@ -606,6 +623,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         if (productionChannels && !reference.sourceChannelId.empty() &&
             productionChannels->find(reference.sourceChannelId) == productionChannels->end())
             return unresolved("/coverage/sourceChannelId", "Retained render references a missing Production source channel.");
+        if (reference.invalidCoverage)
+            return unresolved("/coverage", "Retained render coverage exceeds the supported Tick range.");
         if (!assetsKnown) continue;
         const auto asset = productionAssets.find(reference.assetId);
         if (asset == productionAssets.end())
