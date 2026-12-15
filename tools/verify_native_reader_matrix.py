@@ -25,9 +25,49 @@ def verify_javascript_preview(recovery, runner):
     return peer
 
 
+def verify_member_opening(recovery, runner):
+    retained = recovery["cases"].get("retainedPreview") or {}
+    cases = retained.get("staleMemberOpening") or {}
+    expected = {
+        "missingScore": ("/score/path", None, "score.ostf", "is absent from the ZIP.", False),
+        "missingCompanion": ("/documents/0/path", "production", "production.json", "is absent from the ZIP.", True),
+        "missingAsset": ("/assets/0/path", "package-source-audio", "assets/source.wav", "is absent from the ZIP.", True),
+        "duplicateAssetDeclaration": (
+            "/assets/0/path", "package-source-audio", "production.json", "is declared more than once.", True,
+        ),
+    }
+    identities = set()
+    for name, (pointer, target_id, member, reason, score_ready) in expected.items():
+        case = cases.get(name) or {}
+        finding = {
+            "code": "SDK.INVALID_MANIFEST", "memberPath": "manifest.json", "pointer": pointer,
+            "cause": f"Declared member {json.dumps(member)} {reason}",
+        }
+        if target_id is not None:
+            finding["targetId"] = target_id
+        if case.get("findings") != [finding]:
+            raise ValueError(f"{runner}: invalid Manifest finding for {name}.")
+        original = case.get("originalIdentity") or {}
+        digest = original.get("sha256")
+        if (type(original.get("byteLength")) is not int or original["byteLength"] <= 0
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or digest in identities):
+            raise ValueError(f"{runner}: invalid or repeated archive identity for {name}.")
+        identities.add(digest)
+        ops = case.get("operations") or {}
+        score = ({"status": "ready", "reason": "bounded-score-overview"} if score_ready else
+                 {"status": "blocked", "reason": "edition-unreadable"})
+        if (ops.get("preserve") != {"status": "ready", "reason": "exact-original-bytes"}
+                or ops.get("readScore") != score
+                or any(ops.get(name, {}).get("status") != "blocked"
+                       for name in ("read", "edit", "preview", "offlineRender", "realTime"))):
+            raise ValueError(f"{runner}: invalid operation readiness for {name}.")
+
+
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
-                  require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False):
-    require_retained_preview = require_retained_preview or require_javascript_preview
+                  require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
+                  require_member_opening=False):
+    require_retained_preview = require_retained_preview or require_javascript_preview or require_member_opening
     require_tools_recovery = require_tools_recovery or require_retained_preview
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
@@ -74,6 +114,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 raise ValueError(f"{runner}: missing the retained preview recovery cases.")
             if require_javascript_preview:
                 platforms[runner]["javascriptReopenedWave"] = verify_javascript_preview(recovery, runner)
+            if require_member_opening:
+                verify_member_opening(recovery, runner)
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
             if tools_recovery is None:
                 tools_recovery = comparable
@@ -100,6 +142,8 @@ def main():
                         help="require the retained preview recovery cases from each runner")
     parser.add_argument("--require-javascript-preview", action="store_true",
                         help="require each JavaScript reopen WAV to match its verified Python preview")
+    parser.add_argument("--require-member-opening", action="store_true",
+                        help="verify Manifest locations and operation readiness for missing or duplicate ZIP members")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -111,7 +155,8 @@ def main():
                            require_package_c_overlap=args.require_package_c_overlap,
                            require_tools_recovery=args.require_tools_recovery,
                            require_retained_preview=args.require_retained_preview,
-                           require_javascript_preview=args.require_javascript_preview)
+                           require_javascript_preview=args.require_javascript_preview,
+                           require_member_opening=args.require_member_opening)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")
