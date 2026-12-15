@@ -1,4 +1,23 @@
 {
+  "sdkAdoptionRetainedPreviewCrossBinding": {
+    "status": "verified-windows-reference-replay",
+    "baseCommit": "dcdd88cd23a34df69225f79fc8ff3329989163c1",
+    "source": [
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
+      "tools/verify_native_reader_matrix.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "scope": "An independently pinned exported handoff links required-preset opening decisions, preview and retained WAV bytes. Package C provides asset findings. Python checks operation readiness and exports the reviewed audio. The existing JavaScript example independently replays the same fixture.",
+    "verification": "Rebuilt the OSTFP fixture from OSTF 5.4.0 baseline. On Windows, a Package C ABI 1 consumer and SDK 1.1.5 agreed for missing, mismatched and verified preset bytes. The retained WAV and its approved coverage matched after recovery. A stale receipt preserved the existing WAV. An incorrect handoff report pin was refused. JavaScript verified the exact handoff and WAV identities. Local matrix controls rejected missing and mismatched results, and the four-language reader verification passed.",
+    "originalIdentity": {
+      "sha256": "386abb5858a02d088ac214bd25706a3809bde796fa699738b5415a1a6035eb95",
+      "byteLength": 213072
+    },
+    "retainedPreviewAbiConsumerSha256": "ffd5abb96fe59f10ca2980c2b759b8e043cb2802482cff69defe01aa289602d3",
+    "localEvidence": "artifacts/native-retained-preview-Ka8EP5/package-c-tools-recovery.json",
+    "pending": "The revised native-reader CI captures have not yet run on all three platforms. This case uses retained offline audio and does not qualify real-time rendering or native plugin restoration.",
+    "next": "Run the native-reader matrix and check that the additional retainedPreview cases match across operating systems."
+  },
   "sdkCrossHostPatchCandidate": {
     "version": "1.1.5",
     "specification": "6.0.0",

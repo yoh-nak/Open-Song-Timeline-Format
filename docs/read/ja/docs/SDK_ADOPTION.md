@@ -5601,6 +5601,13 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 試験では、デモスコアの一時コピーに必須プリセットを追加します。欠落時と不一致時は、診断コード、対象、ポインター、原因が一致することを確認します。プリセットの照合に成功すると読み込みが可能になり、編集には依存関係のレビューが引き続き必要です。Toolへの要求とUndoの追加を防ぎ、アーカイブのバイト列を保持します。ネイティブリーダーの検証で3 OSの結果を比較します。
 
+同じコマンドに、書き出した引き継ぎ素材とレビュー済みレポートのSHA-256を渡すと、プリセット復旧後の試聴を確認できます。CコンシューマーとPythonホストは同じ原本についてプリセットの欠落、不一致、照合成功の判定を比較します。素材が解決できない場合は試聴を拒否します。照合後に選択したWAVのハッシュはレビュー済みの値と一致する必要があります。古いレシートでは既存のWAVを保持します。JavaScriptの再現手順も同じ素材を独立して確認します。
+
+```sh
+python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_CHECK_OSTFP_PACKAGE_C --retained-handoff HANDOFF_DIR --handoff-report-sha256 REPORT_SHA256
+node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
+```
+
 ノートのベロシティを編集するときは、正確なCore出力をプレビューし、その識別情報と元のアーカイブの識別情報を記録します。ホストが編集範囲とプレビューを承認した後、利用を許可された外部素材のバイト列とレビュー済みスコアの識別情報を、対象版の書き込みAPIへ渡します。
 
 ```ts

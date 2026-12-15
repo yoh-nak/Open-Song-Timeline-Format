@@ -19375,5 +19375,7 @@
   "SDK 1.1.5 is a patch release for OSTF 6.0.0. It carries forward the stable SDK 1.0 operations.": "SDK 1.1.5 是 OSTF 6.0.0 的补丁版本，延续 SDK 1.0 的稳定操作。",
   "SDK 1.1.5を正式公開した。3 OSの配布CIが成功したコミットをタグに固定し、公開された5点を再取得してサイズとSHA-256を照合した。規格はOSTF 6.0.0。復旧後の編集案を受け渡す参照ホストと、プリセット再読込・CLAPサイドチェインの受入試験を公開した。": "SDK 1.1.5 已正式发布，标签指向通过三个操作系统分发 CI 的提交。重新下载了五个公开文件，并核对了大小和 SHA-256。规范版本为 OSTF 6.0.0。本次发布包含用于交换恢复后已审核编辑的参考宿主，以及预设重开和 CLAP 侧链验收测试。",
   "SDK 1.1.5リリースノート": "SDK 1.1.5 发布说明",
-  "正式版のSDK 1.1.5はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.5。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。"
+  "正式版のSDK 1.1.5はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.5。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。",
+  "Use the same command with the exported handoff fixture and the reviewed SHA-256 of its report to test retained preview after preset recovery. The C consumer and Python host compare missing, mismatched and verified preset findings for the same archive. The preview must be refused for unresolved inputs. After verification, the selected WAV must match its reviewed digest. A stale receipt must leave an existing WAV intact. The JavaScript replay checks the same handoff fixture independently.": "将同一命令传入导出的交接素材及其报告经审核的 SHA-256，可验证恢复预设后的保留试听。C 使用方与 Python 宿主针对同一归档比较预设缺失、不匹配及核验通过的结果。素材未解析时必须拒绝试听。核验后选定 WAV 的摘要必须与已审核的值相符。过期凭据必须保留已有 WAV。JavaScript 回放独立验证同一交接素材。",
+  "同じOSTFPの必須プリセットについて、Package CとPythonが欠落・不一致・照合成功で一致することを確認した。照合後の試聴WAVはレビュー済みハッシュに一致し、古いレシートでは原本と既存のWAVを保持した。この試験を公開の受入コマンドと3 OSのネイティブCIに追加した。": "对于同一 OSTFP 的必需预设，Package C 和 Python 在缺失、不匹配及核验通过三种情况下得出相同结果。恢复后，试听 WAV 与已审核的哈希一致。过期凭据保留了原始归档和已有 WAV。公开验收命令和三个操作系统的原生 CI 均新增了此测试。"
 }

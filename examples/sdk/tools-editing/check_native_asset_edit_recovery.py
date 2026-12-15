@@ -4,14 +4,108 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import platform
+import re
 import subprocess
+import sys
 import sysconfig
 from tempfile import TemporaryDirectory
 
 from companion_edit_fixtures import PACKAGE_NOTE_SELECTION, write_required_preset_package
 from host import SqliteProject, run, sdk
+
+
+def read_bounded(path, limit):
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"Fixture file exceeds its byte limit: {path.name}")
+    return data
+
+
+def compare_native(consumer, project, files, opening):
+    args = [value for identifier, file in files.items() for value in (identifier, file)]
+    native = json.loads(subprocess.check_output(
+        [consumer, project, "--external-assets", *args], cwd=consumer.parent, timeout=30,
+    ))
+    fields = ("code", "targetId", "pointer", "cause")
+    findings = [{field: entry[field] for field in fields} for entry in opening["findings"]]
+    if (native["originalIdentity"] != opening["originalIdentity"]
+            or native["findings"] != findings or native["unresolvedOptionalAssetIds"]):
+        raise ValueError("Native and Python findings or archive identities differ.")
+    return findings
+
+
+def check_retained_preview(consumer, handoff, expected_report_sha256, directory):
+    report_bytes = read_bounded(handoff / "report.json", 4_000_000)
+    if sha256(report_bytes).hexdigest() != expected_report_sha256:
+        raise ValueError("The handoff report differs from the reviewed digest.")
+    review = json.loads(report_bytes)["requiredPresetPreview"]
+    identity = review["archiveIdentity"]
+    receipt_sha256 = review["receiptSha256"]
+    coverage = review["coverage"]
+    project = handoff / "required-preset.ostfp"
+    receipt = handoff / "required-preset-report.json"
+    limits = sdk.OstfpLimits(2_000_000, 32, 2_000_000)
+    original = read_bounded(project, limits.max_archive_bytes)
+    if sdk.ByteSequence.capture(original, limits.max_archive_bytes).identify().as_dict() != identity:
+        raise ValueError("The archive differs from the reviewed handoff.")
+    wrong = directory / "preview-wrong-preset.bin"
+    wrong.write_bytes(b"wrong preset")
+    destination = directory / "retained.wav"
+    example = Path(__file__).resolve().parents[1] / "ostfp_handoff_preview.py"
+    command = [sys.executable, "-B", example, project, receipt, destination,
+               "--channel", coverage["sourceChannelId"], "--start-tick", str(coverage["startTick"]),
+               "--duration-ticks", str(coverage["durationTicks"])]
+    environment = dict(os.environ, PYTHONPATH=str(Path(sdk.__file__).resolve().parents[1]))
+
+    def preview(digest, preset):
+        preset_args = ["--external-preset", preset] if preset is not None else []
+        result = subprocess.run([*command, "--receipt-sha256", digest, *preset_args],
+                                env=environment, capture_output=True, text=True, timeout=30)
+        return result.returncode, json.loads(result.stdout)
+
+    cases = {}
+    stale_receipt = None
+    for label, preset, code, pointer in (
+        ("missing", None, "SDK.UNRESOLVED_RESOURCE", "/externalAssets/0"),
+        ("mismatched", wrong, "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256"),
+        ("verified", handoff / "external-preset.bin", None, None),
+    ):
+        files = {"required-preset": preset} if preset is not None else {}
+        supplied = {identifier: read_bounded(file, 4096) for identifier, file in files.items()}
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied)
+        if opening["originalIdentity"] != identity:
+            raise ValueError("Python assessment no longer identifies the reviewed archive.")
+        findings = compare_native(consumer, project, files, opening)
+        operations = opening["operations"]
+        exit_code, selected = preview(receipt_sha256, preset)
+        if code is None:
+            if (findings or operations["read"]["status"] != "ready"
+                    or operations["preview"]["status"] != "requires-check"
+                    or exit_code != 0 or selected["status"] != "retained-audio"):
+                raise ValueError("Verified input did not produce the reviewed retained preview.")
+            wave = read_bounded(destination, limits.max_expanded_bytes)
+            if selected["archiveIdentity"] != identity or sha256(wave).hexdigest() != review["wavSha256"]:
+                raise ValueError("The preview WAV or its archive identity differs from the handoff.")
+            stale_exit, stale_receipt = preview("0" * 64, preset)
+            if (stale_exit != 2 or stale_receipt["code"] != "HANDOFF_RECEIPT_MISMATCH"
+                    or read_bounded(destination, limits.max_expanded_bytes) != wave):
+                raise ValueError("A stale receipt did not preserve the existing preview.")
+        elif (len(findings) != 1 or (findings[0]["code"], findings[0]["targetId"], findings[0]["pointer"])
+              != (code, "required-preset", pointer)
+              or operations["read"]["status"] != "blocked" or operations["preview"]["status"] != "blocked"
+              or exit_code != 2 or selected["code"] != "HANDOFF_PREVIEW_BLOCKED"
+              or selected["findings"] != opening["findings"] or destination.exists()):
+            raise ValueError(f"{label}: expected the specified refusal and no preview file.")
+        if (operations["preserve"]["status"] != "ready" or operations["realTime"]["status"] == "ready"
+                or read_bounded(project, limits.max_archive_bytes) != original):
+            raise ValueError(f"{label}: preservation or real-time assessment changed unexpectedly.")
+        cases[label] = {"operations": operations, "findings": findings, "preview": selected}
+    return {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
+            "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
 
 
 def check(consumer, directory):
@@ -37,20 +131,14 @@ def check(consumer, directory):
         ("verified", preset, None, None),
     ):
         assets = {} if file is None else {"required-preset": file}
-        args = [] if file is None else ["required-preset", file]
-        native = json.loads(subprocess.check_output(
-            [consumer, project, "--external-assets", *args], cwd=consumer.parent, timeout=30,
-        ))
         host = {}
         decision = run(project, selection, output, host, SqliteProject(output),
                        exchange=unexpected_exchange, expected_sha256=identity["sha256"], asset_paths=assets)
         opening = host["opening"]
-        fields = ("code", "targetId", "pointer", "cause")
-        findings = [{field: entry[field] for field in fields} for entry in opening["findings"]]
+        findings = compare_native(consumer, project, assets, opening)
         read_status = opening["operations"]["read"]["status"]
-        if (native["originalIdentity"] != identity or opening["originalIdentity"] != identity
-                or native["findings"] != findings or native["unresolvedOptionalAssetIds"]):
-            raise ValueError(f"{label}: native and Tools findings or archive identities differ.")
+        if opening["originalIdentity"] != identity:
+            raise ValueError(f"{label}: the assessment did not identify the reviewed archive.")
         if code is None:
             if (findings or read_status != "ready" or decision != "dependency-review-required"
                     or host["diagnostic"] != "TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK"
@@ -75,6 +163,19 @@ def check(consumer, directory):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("consumer", type=Path, help="Path to the installed Package C consumer executable.")
+    parser.add_argument("--retained-handoff", type=Path, help="Directory of the exported OSTFP handoff fixture.")
+    parser.add_argument("--handoff-report-sha256", help="Reviewed SHA-256 of the handoff fixture's report.json.")
     args = parser.parse_args()
-    with TemporaryDirectory() as directory:
-        print(json.dumps(check(args.consumer.resolve(strict=True), Path(directory)), indent=2))
+    if bool(args.retained_handoff) != bool(args.handoff_report_sha256) or (
+        args.handoff_report_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.handoff_report_sha256)
+    ):
+        parser.error("Supply --retained-handoff and its lowercase --handoff-report-sha256 together.")
+    consumer = args.consumer.resolve(strict=True)
+    with TemporaryDirectory() as workspace:
+        directory = Path(workspace)
+        report = check(consumer, directory)
+        if args.retained_handoff is not None:
+            report["cases"]["retainedPreview"] = check_retained_preview(
+                consumer, args.retained_handoff, args.handoff_report_sha256, directory,
+            )
+        print(json.dumps(report, indent=2))

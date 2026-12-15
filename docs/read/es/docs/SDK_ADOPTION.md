@@ -5601,6 +5601,13 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 La prueba crea una copia temporal del paquete de la partitura de demostración con un preset obligatorio. Si falta el preset o su contenido difiere, deben coincidir el código de diagnóstico, el objetivo, el puntero y la causa. Verificar el preset habilita la lectura y deja la edición pendiente de la revisión de dependencias. El host conserva los bytes del archivo y evita generar solicitudes a Tools o entradas de deshacer. La matriz de lectores nativos compara los resultados en los tres sistemas operativos.
 
+Usa el mismo comando con el material de entrega exportado y el SHA-256 revisado de su informe para verificar la preescucha conservada tras recuperar el preset. El consumidor de C y el host Python comparan los resultados de un preset ausente, no coincidente y verificado para el mismo archivo. La preescucha debe rechazarse si faltan recursos. Tras verificar, el WAV seleccionado debe coincidir con su suma revisada. Un recibo obsoleto debe conservar un WAV existente. La reproducción en JavaScript verifica el mismo material de forma independiente.
+
+```sh
+python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_CHECK_OSTFP_PACKAGE_C --retained-handoff HANDOFF_DIR --handoff-report-sha256 REPORT_SHA256
+node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
+```
+
 Para un cambio revisado de velocidad de nota, genera una vista previa de la salida Core exacta y conserva su identidad junto con la del archivo original. Cuando el host apruebe el alcance y la vista previa, pasa los datos externos autorizados y la identidad del Score revisado al escritor de la edición.
 
 ```ts

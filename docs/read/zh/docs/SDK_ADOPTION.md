@@ -5601,6 +5601,13 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 测试会创建带有必需预设的演示乐曲包临时副本。预设缺失或内容不匹配时，诊断代码、目标、指针和原因必须一致。预设校验通过后即可读取，编辑仍须审核依赖项。测试会确认宿主保留归档字节，且不提交 Tool 请求或添加撤销记录。原生读取器矩阵会比较三个操作系统的结果。
 
+将同一命令传入导出的交接素材及其报告经审核的 SHA-256，可验证恢复预设后的保留试听。C 使用方与 Python 宿主针对同一归档比较预设缺失、不匹配及核验通过的结果。素材未解析时必须拒绝试听。核验后选定 WAV 的摘要必须与已审核的值相符。过期凭据必须保留已有 WAV。JavaScript 回放独立验证同一交接素材。
+
+```sh
+python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_CHECK_OSTFP_PACKAGE_C --retained-handoff HANDOFF_DIR --handoff-report-sha256 REPORT_SHA256
+node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
+```
+
 对于经过审核的直接音符力度编辑，请预览确切的 Core 输出，并保留该输出与原始归档的标识。宿主批准范围和预览后，将授权的外部字节和已审核 Score 的标识传给对应版本的写入接口。
 
 ```ts

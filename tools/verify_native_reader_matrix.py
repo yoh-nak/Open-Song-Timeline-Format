@@ -15,7 +15,8 @@ COMPARABLE = ("sharedCasesPerReader", "rustUnitTests", "rustFixtureTests", "stan
 
 
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
-                  require_tools_recovery=False):
+                  require_tools_recovery=False, require_retained_preview=False):
+    require_tools_recovery = require_tools_recovery or require_retained_preview
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
     actual = {child.name for child in directory.iterdir() if child.is_dir()}
@@ -57,6 +58,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
             recovery = report.get("packageCToolsRecovery")
             if recovery is None:
                 raise ValueError(f"{runner}: missing the Package C and Tools recovery report.")
+            if require_retained_preview and "retainedPreview" not in recovery["cases"]:
+                raise ValueError(f"{runner}: missing the retained preview recovery cases.")
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
             if tools_recovery is None:
                 tools_recovery = comparable
@@ -79,6 +82,8 @@ def main():
                         help="require both Package C output overlap controls on each runner")
     parser.add_argument("--require-tools-recovery", action="store_true",
                         help="compare the Package C and Tools recovery results across runners")
+    parser.add_argument("--require-retained-preview", action="store_true",
+                        help="require the retained preview recovery cases from each runner")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -88,7 +93,8 @@ def main():
         parser.error("verification checkout differs from the evidence commit")
     result = verify_matrix(args.directory, args.commit, require_package_c=args.require_package_c,
                            require_package_c_overlap=args.require_package_c_overlap,
-                           require_tools_recovery=args.require_tools_recovery)
+                           require_tools_recovery=args.require_tools_recovery,
+                           require_retained_preview=args.require_retained_preview)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")
