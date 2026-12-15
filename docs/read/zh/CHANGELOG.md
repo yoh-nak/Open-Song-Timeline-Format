@@ -7,9 +7,10 @@
 
 
 
-## Unreleased
+<a id="sdk-111-candidate"></a>
+## SDK 1.1.1 候选版本
 
-用户提供必需的外部文件后，JavaScript 和 Python 参考宿主可以重新检查所选 OSTFP。重新检查核对原始归档哈希并刷新各项操作的判定。
+用户提供必需的外部文件后，JavaScript 和 Python 参考宿主可以重新检查所选 OSTFP。重新检查核对原始归档哈希并刷新各项操作的判定。 [释放笔记](docs/releases/SDK-1.1.1.md).
 
 ## SDK 1.1.0
 

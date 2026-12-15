@@ -18,6 +18,16 @@
     "ciRunWithStaleApiReferences": 49493222245,
     "next": "Run SDK Distribution for the source with regenerated API reference pages and stage a versioned candidate for approval."
   },
+  "sdkPatchCandidate": {
+    "version": "1.1.1",
+    "specificationEdition": "6.0.0",
+    "baseCommit": "411911d9128cf9032a335f16f6bd686e5e8b84f3",
+    "branch": "develop",
+    "scope": "Reference host external asset reassessment and associated tests and guides. Preserve the SDK 1.0 stable operations.",
+    "releaseNotes": "docs/releases/SDK-1.1.1.md",
+    "publication": "Candidate only. Requires a successful exact-commit distribution run and separate approval for publication.",
+    "developmentPushAuthorization": "Owner explicitly approved development pushes going forward."
+  },
   "sdkAdoptionCallbackWaitChainSampling": {
     "status": "calibrated-live-sampler-with-no-attributed-callback-samples",
     "branch": "develop",

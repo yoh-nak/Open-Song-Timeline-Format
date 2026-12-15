@@ -121,3 +121,4 @@
 - [SDK 0.9.0 リリース候補](docs/releases/SDK-0.9.0.md)
 - [OSTF SDK 1.0.0](docs/releases/SDK-1.0.0.md)
 - [OSTF SDK 1.1.0](docs/releases/SDK-1.1.0.md)
+- [OSTF SDK 1.1.1](docs/releases/SDK-1.1.1.md)
