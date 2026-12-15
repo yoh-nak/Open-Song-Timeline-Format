@@ -435,6 +435,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
 ```
 
+ネイティブの復旧試験では、別のOSTFPに対して明示的に修復する手順も検証します。制作文書のハッシュを照合し、DSPの参照とManifest内のハッシュを更新して、許可済みのプリセットで修復済みコピーを開き直します。処理を拒否した原本と無関係な同梱ファイルはバイト単位で照合します。
+
 現行の配布マトリクスでは、各環境のPackage Cレシートに重複試験2件を求めます。1件は素材なし、もう1件は承認済みのプリセットと録音を使います。旧リーダーは従来の素材試験で再生できます。require-overlap-controls を指定する場合は、重複チェックを備えた呼び出し側が必要です。
 
 Cのサンプルはパッケージ検査ライブラリを読み込み、同じ外部素材レポートを出力します。C++の読込サンプルとCパッケージABIのビルドオプションを両方有効にし、共通の引き継ぎ試験で `--c-reader`で指定します。3つのネイティブサンプルは同じコマンドで実行できます。

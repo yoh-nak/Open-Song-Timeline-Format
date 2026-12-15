@@ -435,6 +435,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
 ```
 
+原生恢复测试还会在独立的 OSTFP 中验证显式修复。它检查 Production 成员的哈希，更新 DSP 引用及其 Manifest 哈希，并使用已授权的预设重新打开修复后的副本。测试会逐字节核对被拒绝的原归档和所有无关成员。
+
 当前分发矩阵要求每个环境提供两项 Package C 重叠检查。一项不提供素材，另一项提供授权的预设和录音。归档中的旧读取器仍可用常规素材检查重放。启用 require-overlap-controls 时需要包含重叠检查的调用方。
 
 C 示例加载包检查库并输出相同的素材报告。构建时同时启用 C++ 读取示例和 C 包 ABI 选项，然后使用以下选项运行共用的交接复验 `--c-reader`。三个本机示例可以一起运行。

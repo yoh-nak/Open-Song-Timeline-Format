@@ -435,6 +435,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
 ```
 
+La prueba nativa también verifica una reparación explícita en un OSTFP separado. Comprueba el hash del miembro Production, actualiza la referencia DSP y su hash en el manifiesto, y vuelve a abrir la copia reparada con el preset autorizado. El archivo rechazado y los miembros ajenos al cambio se comprueban byte a byte.
+
 La matriz de distribución exige dos comprobaciones de superposición en cada entorno. Una se ejecuta sin recursos y otra con el ajuste y la grabación autorizados. Los lectores archivados conservan su comprobación ordinaria. Al usar require-overlap-controls se requiere un consumidor con la comprobación de superposición.
 
 El ejemplo en C carga la biblioteca de inspección y emite el mismo informe de recursos. Compile con las opciones del ejemplo de C++ y de la ABI de paquetes en C. Después ejecute la prueba de transferencia compartida con `--c-reader`. Los tres ejemplos nativos se pueden ejecutar juntos.

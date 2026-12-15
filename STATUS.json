@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionDspReferenceReopen": {
+    "status": "windows-x64-three-language-reference-verified",
+    "branch": "codex/ostfp-companion-pin-diagnostics",
+    "baseCommit": "211e001e9a41e7d6ae79000407043a7393adb528",
+    "verification": "The native C acceptance example repaired a stale DSP Production reference in a distinct OSTFP and checked original archive bytes and all unrelated members. After reauthorizing the optional preset, C and both edition readers identified the same repaired archive, native Score overview was ready and Python and JavaScript reopened the edition without findings. This check does not regenerate or reapprove retained audio.",
+    "localEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/production-pin-reopen/reopen-evidence.json",
+    "cleanupBytes": 50816260,
+    "pending": "Integrate after the SDK 1.1.6 release and compare exact three-platform native evidence.",
+    "next": "Verify receipt freshness against a repaired archive and apply the same reference checks to other supported companion roles."
+  },
   "sdkAdoptionDspProductionPin": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-companion-pin-diagnostics",

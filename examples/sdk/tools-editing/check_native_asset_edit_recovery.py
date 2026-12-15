@@ -167,6 +167,48 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
     return cases
 
 
+def check_repaired_production_pin(consumer, damaged, original, repaired, preset, limits):
+    with ZipFile(damaged) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        declaration = next(row for row in manifest["documents"] if row["role"] == "dsp")
+        production = next(row for row in manifest["documents"] if row["role"] == "productionSession")
+        dsp_path = declaration["path"]
+        production_hash = sha256(source.read(production["path"])).hexdigest()
+        if production_hash != production["sha256"]:
+            raise ValueError("Cannot rebind to an unverified Production member.")
+        dsp = json.loads(source.read(dsp_path))
+        dsp["productionSha256"] = production_hash
+        updated = json.dumps(dsp).encode("utf-8")
+        declaration["sha256"] = sha256(updated).hexdigest()
+        with ZipFile(repaired, "x") as destination:
+            for member in source.infolist():
+                data = source.read(member)
+                if member.filename == "manifest.json":
+                    data = json.dumps(manifest).encode("utf-8")
+                elif member.filename == dsp_path:
+                    data = updated
+                destination.writestr(copy(member), data)
+        with ZipFile(repaired) as destination:
+            if source.namelist() != destination.namelist() or any(
+                source.read(path) != destination.read(path)
+                for path in source.namelist() if path not in ("manifest.json", dsp_path)
+            ):
+                raise ValueError("The repair altered an unrelated member.")
+
+    repaired_bytes = read_bounded(repaired, limits.max_archive_bytes)
+    assets = {"optional-preset": preset}
+    opening = sdk.preflight_edition_ostfp(repaired_bytes, limits, external_assets={
+        name: read_bounded(file, 4096) for name, file in assets.items()
+    })
+    if (opening["operations"]["read"]["status"] != "ready" or opening["findings"]
+            or opening["originalIdentity"]["sha256"] == sha256(original).hexdigest()
+            or read_bounded(damaged, limits.max_archive_bytes) != original):
+        raise ValueError("The repaired package did not reopen independently of the preserved original.")
+    native = compare_opening(consumer, repaired, assets, opening, {"package": "2.0.0", "score": "6.0.0"})
+    return {"preservedIdentity": {"sha256": sha256(original).hexdigest(), "byteLength": len(original)},
+            "native": native, "editionRead": opening["operations"]["read"]}
+
+
 def check_production_opening(consumer, handoff, directory, limits):
     cases = {}
     with ZipFile(handoff / "handoff.ostfp") as source:
@@ -220,6 +262,11 @@ def check_production_opening(consumer, handoff, directory, limits):
                     or read_bounded(damaged, limits.max_archive_bytes) != original):
                 raise ValueError(f"{label}: the independent Score overview or original archive changed.")
             cases[label] = native
+            if label == "wrongProductionDigest":
+                cases["reopenedProductionReference"] = check_repaired_production_pin(
+                    consumer, damaged, original, directory / "production-repaired.ostfp",
+                    handoff / "external-preset.bin", limits,
+                )
     return cases
 
 

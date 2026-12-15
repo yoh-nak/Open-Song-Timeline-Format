@@ -418,6 +418,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
 ```
 
+The native recovery replay also verifies an explicit repair in a separate OSTFP. It checks the Production member hash, updates the DSP reference and its Manifest digest, and reopens the repaired copy with the authorized preset. The refused archive and all unrelated members are checked byte for byte.
+
 The platform matrix requires two Package C overlap controls from every current distribution runner. One uses no supplied asset and the other uses an authorized preset and recording. Archived readers still replay with the ordinary asset controls. A run with require-overlap-controls additionally requires a consumer built with the overlap check.
 
 The C example loads the package inspection library and emits the same asset report. Build with both C++ reader example and C package ABI options enabled, then run the shared handoff replay with `--c-reader`. The three native examples can run together.
