@@ -5074,8 +5074,10 @@ python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json RE
 
 Use assessment-only mode to check a retained WAV before choosing an output path. The report identifies the original archive, source audio, DSP graph document, saved settings, frame range, verified WAV digest and any missing optional external asset. When the scan omits the effect and the receipt and PCM checks pass, a missing optional preset still allows the retained WAV. A missing required preset or a supplied preset with the wrong digest refuses the assessment. The assessment writes no files and leaves the saved project available for reopening.
 
+When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.
+
 ```sh
-python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --receipt-sha256 SHA256 --inventory SCAN.json --assess-only
+python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --inventory SCAN.json --assess-only
 ```
 
 The portable-optional-audio.ostfp acceptance fixture includes an optional external WAV on a separate track after the retained interval. Generate it with the handoff builder's portable replay option and pass its matching receipt to the assessment command. The report locates the missing WAV in the manifest and still verifies the retained PCM. If that WAV is marked required, opening is blocked. The reference receiver also blocks another Audio Region that overlaps the retained interval, even if that region begins after the first tick.

@@ -124,6 +124,8 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--receipt-sha256", required=True)
+    parser.add_argument("--expected-archive-sha256",
+                        help="Archive SHA-256 from the receiving host's opening assessment")
     parser.add_argument("--inventory", required=True, type=Path)
     parser.add_argument("--external-preset", type=Path, help="Locally authorized bytes for the declared preset")
     parser.add_argument("--external-asset", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
@@ -137,14 +139,23 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{64}", args.receipt_sha256):
         parser.error("--receipt-sha256 requires a lowercase SHA-256 digest.")
+    if args.expected_archive_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.expected_archive_sha256):
+        parser.error("--expected-archive-sha256 requires a lowercase SHA-256 digest.")
     if args.native_automation_map is not None and args.native_state_output is None:
         parser.error("--native-automation-map requires --native-state-output.")
     asset_paths = external_asset_paths(parser, args.external_asset)
     try:
+        source = read_bounded(args.archive, LIMITS.max_archive_bytes)
+        if args.expected_archive_sha256 is not None and digest(source) != args.expected_archive_sha256:
+            report = {"status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                      "pointer": "/originalIdentity/sha256",
+                      "cause": "The archive changed since the previous assessment."}
+            print(json.dumps(report, indent=2))
+            return 1
         mapping = (inventory_contract.load_json(read_bounded(args.native_automation_map, 4096))
                    if args.native_automation_map is not None else None)
         assets = read_external_assets(asset_paths)
-        report, payload = prepare(read_bounded(args.archive, LIMITS.max_archive_bytes), read_bounded(args.receipt, 65536),
+        report, payload = prepare(source, read_bounded(args.receipt, 65536),
                                   args.receipt_sha256, read_bounded(args.inventory, inventory_contract.INVENTORY_LIMIT),
                                   external_preset=read_bounded(args.external_preset, PRESET_LIMIT)
                                   if args.external_preset is not None else None,

@@ -5265,8 +5265,10 @@ python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json RE
 
 选择输出路径之前，可使用仅评估模式检查备用 WAV。报告会标识源归档、输入音频、DSP 图文档、已保存设置、帧范围、已核验的 WAV 哈希值和缺失的可选外部素材。如果扫描未发现该效果器，且核验凭据和 PCM 检查通过，即使缺少可选预设也可以使用备用 WAV。如果缺少必需预设，或所提供预设的哈希值不符，评估会拒绝。评估不会写入文件，已保存的工程仍可重新打开。
 
+从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
+
 ```sh
-python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --receipt-sha256 SHA256 --inventory SCAN.json --assess-only
+python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --inventory SCAN.json --assess-only
 ```
 
 验收测试文件 portable-optional-audio.ostfp 包含位于另一条轨道上的可选外部 WAV，其起点在备用渲染区间之后。使用交接素材生成器的可移植重放选项生成该文件，再将对应的核验凭据传给评估命令。报告会标出缺失 WAV 在清单中的位置，并核验已保留的 PCM。如果该 WAV 被标为必需，接收端会阻止打开工程。参考接收端也会阻止与备用渲染区间重叠的其他音频片段，即使其起点晚于第一个 Tick。

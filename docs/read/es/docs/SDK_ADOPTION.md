@@ -5265,8 +5265,10 @@ python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json RE
 
 Usa el modo de evaluación para comprobar el WAV alternativo antes de elegir un destino. El informe identifica el archivo original, el audio de entrada, el documento del grafo DSP, los ajustes guardados, el intervalo de muestras, la huella verificada del WAV y los recursos externos opcionales que faltan. Si el escaneo no encuentra el efecto y se validan el comprobante y las muestras PCM, el WAV puede usarse aunque falte un preset opcional. La evaluación se rechaza si falta un preset obligatorio o si la huella del preset suministrado es incorrecta. La evaluación no escribe archivos y permite volver a abrir el proyecto guardado.
 
+Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
+
 ```sh
-python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --receipt-sha256 SHA256 --inventory SCAN.json --assess-only
+python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --inventory SCAN.json --assess-only
 ```
 
 El archivo de prueba portable-optional-audio.ostfp contiene un WAV externo opcional en otra pista, después del intervalo del render alternativo. Genéralo con la opción de reproducción portátil del generador de archivos de intercambio y pasa su comprobante al comando de evaluación. El informe localiza el WAV que falta en el manifiesto y comprueba el PCM guardado. Si ese WAV figura como obligatorio, el proyecto no se abre. El receptor de referencia también rechaza cualquier otra región de audio que se solape con el intervalo, aunque empiece después del primer tick.

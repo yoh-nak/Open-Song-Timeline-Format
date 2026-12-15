@@ -232,6 +232,7 @@ class RetainedPreviewTests(unittest.TestCase):
                 receipt = project.with_name(f"{project.stem}-report.json")
                 command = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"),
                            str(project), str(receipt), "--receipt-sha256", sha256(receipt.read_bytes()).hexdigest(),
+                           "--expected-archive-sha256", sha256(before[project]).hexdigest(),
                            "--inventory", str(inventory), "--assess-only"]
                 if supplied is not None:
                     command.extend(("--external-preset", str(supplied)))
@@ -258,6 +259,20 @@ class RetainedPreviewTests(unittest.TestCase):
                                      ("unresolved-external-asset", "optional-preset", "/externalAssets/0"))
                 else:
                     self.assertEqual(report["externalAssetFindings"], [])
+        receipt = required.with_name(f"{required.stem}-report.json")
+        stale = subprocess.run(
+            [sys.executable, "-B", str(HERE / "receive-retained-effect.py"),
+             str(required), str(receipt), "--receipt-sha256", sha256(receipt.read_bytes()).hexdigest(),
+             "--expected-archive-sha256", sha256(before[optional]).hexdigest(),
+             "--inventory", str(inventory), "--assess-only",
+             "--external-asset", "required-preset", str(self.root / "never-open.bin")],
+            check=False, capture_output=True)
+        self.assertEqual(stale.returncode, 1)
+        self.assertEqual(json.loads(stale.stdout), {
+            "status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+            "pointer": "/originalIdentity/sha256",
+            "cause": "The archive changed since the previous assessment.",
+        })
         self.assertEqual(set(self.root.rglob("*")), paths_before)
         self.assertEqual({path: path.read_bytes() for path in before}, before)
 

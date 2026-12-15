@@ -5265,8 +5265,10 @@ python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json RE
 
 出力先を選ぶ前に、検査専用モードで代替WAVを確認できます。レポートには元のアーカイブ、入力音声、DSPグラフ文書、保存済みの設定、対象フレーム範囲、検証済みWAVのハッシュ、未提供の任意外部素材が表示されます。スキャンでエフェクトが見つからず、照合記録とPCMの検証が通れば、任意プリセットが欠けていても代替WAVを使えます。必須プリセットが欠けているか、提示したプリセットのハッシュが異なる場合は拒否します。検査ではファイルを書き込まず、保存済みプロジェクトを再度開けます。
 
+読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
+
 ```sh
-python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --receipt-sha256 SHA256 --inventory SCAN.json --assess-only
+python examples/sdk/receive-retained-effect.py FILTER.ostfp RECEIPT.json --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --inventory SCAN.json --assess-only
 ```
 
 受入試験用のportable-optional-audio.ostfpには、代替レンダーの対象区間より後に始まる別トラック上の任意外部WAVが含まれます。引き継ぎ素材の生成コマンドでPortable DSP再検証用のオプションを指定し、対応する照合記録を検査コマンドに渡します。レポートは未提供のWAVのManifest上の位置を示し、保存済みのPCMを照合します。そのWAVが必須ならプロジェクトを開く処理を拒否します。参照実装は、途中から始まるものも含め、対象区間と重複する別のオーディオリージョンがあれば拒否します。

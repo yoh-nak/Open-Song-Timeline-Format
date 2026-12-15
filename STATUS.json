@@ -1,4 +1,14 @@
 {
+  "sdkRetainedRecoveryArchiveBinding": {
+    "status": "verified-in-python-reference-receiver",
+    "branch": "codex/ostfp-retained-recovery",
+    "baseCommit": "4eefffe1a2e64ae649be015e104be61c94a83b46",
+    "reference": "examples/sdk/receive-retained-effect.py",
+    "tests": "29 handoff preview regressions passed with the SDK 1.1.1 Python distribution on Windows, including a stale archive selection before a caller-selected file is opened.",
+    "notRun": "The new selection guard has not been exercised by a third-party host.",
+    "next": "Replay selection and refusal from independent receiving hosts using the same retained render evidence, then compare edit and offline render decisions.",
+    "publicationCleanupBytes": 57897459
+  },
   "sdkExternalAssetReferenceRecovery": {
     "status": "verified-reference-hosts-and-native-package-reader",
     "branch": "develop",
