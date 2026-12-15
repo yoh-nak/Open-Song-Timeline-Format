@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.9
+
+Mejora los diagnósticos de apertura OSTFP y renderizados conservados. Añade al informe de distribución las evidencias de edición, reapertura y deshacer entre hosts. [Liberación de notas](docs/releases/SDK-1.1.9.md).
+
 ## SDK 1.1.8
 
 Los informes de apertura OSTFP incluyen las versiones declaradas y diagnósticos más precisos de recuperación. Los hosts independientes reproducen el WAV guardado y Portable DSP añade pruebas de la cadena estéreo preparada. [Liberación de notas](docs/releases/SDK-1.1.8.md).

@@ -66,3 +66,35 @@ export function verifyDetachedAdoptionReplay(replayBytes, archiveName, archiveBy
     "Detached replay checked both retained host seek cases");
   return { ...binding, replayReport: identity(replayBytes) };
 }
+
+export function verifyRecoveredEditEvidence(bytes, commit, sdkVersion) {
+  const report = JSON.parse(bytes);
+  assert.equal(report.version, 1, "Recovery comparison format");
+  assert.equal(report.sourceCommit, commit, "Recovery comparison source commit");
+  assert.equal(report.sdkVersion, sdkVersion, "Recovery comparison SDK version");
+  const runners = { "ubuntu-24.04": "Linux", "windows-2022": "Windows", "macos-15": "Darwin" };
+  assert.deepEqual(Object.keys(report.captures).sort(), Object.keys(runners).sort(), "Recovery capture environments");
+  for (const [runner, os] of Object.entries(runners)) {
+    assert.equal(report.captures[runner].os, os, runner + " recovery operating system");
+    assert.match(report.captures[runner].architecture, /^(?:amd64|x86_64|aarch64|arm64)$/iu);
+  }
+  assert.deepEqual(Object.keys(report.paths).sort(), ["javascript", "python"], "Recovery host directions");
+  const filenames = ["source.ostfp", "preset.bin"];
+  for (const [host, peer] of [["javascript", "python"], ["python", "javascript"]]) {
+    assert.deepEqual(report.paths[host], {
+      firstWriter: peer, staleStatus: "stale-before-proposal", staleCode: "SDK.STALE_ARTIFACT",
+      status: "committed-and-undone", undoDepth: [0, 1, 0],
+    });
+    for (const stage of ["first", "second", "undo"]) filenames.push(host + "-" + stage + ".ostfp");
+  }
+  assert.deepEqual(Object.keys(report.files).sort(), filenames.sort(), "Recovery archive digests");
+  for (const digest of Object.values(report.files)) assert.match(digest, /^[a-f0-9]{64}$/u);
+  for (const stage of ["first", "second", "undo"]) {
+    assert.equal(report.files["python-" + stage + ".ostfp"], report.files["javascript-" + stage + ".ostfp"]);
+  }
+  assert.equal(report.files["python-undo.ostfp"], report.files["python-first.ostfp"], "Recovery Undo digest");
+  assert.equal(new Set([report.files["source.ostfp"], report.files["python-first.ostfp"],
+    report.files["python-second.ostfp"]]).size, 3, "Distinct recovery edit stages");
+  assert.deepEqual(report.velocities, [[100, 96], [90, 96], [80, 96]], "Recovery note values");
+  return { ...report, reportIdentity: identity(bytes) };
+}

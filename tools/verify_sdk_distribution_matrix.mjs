@@ -7,9 +7,10 @@ import { verifyReleasedApiCompatibilityReport } from "./verify_released_api_comp
 import { verifySdkRuntimeFloor } from "./verify_sdk_runtime_floor.mjs";
 import { verifyPortableDspReleaseAbi } from "./verify_portable_dsp_release_abi.mjs";
 import { identity, installedToolsChecks, verifyDetachedAdoptionReplay, verifyEditionAdoptionReplay,
-  verifyInstalledAdoption } from "./verify_edition_adoption_replay.mjs";
+  verifyInstalledAdoption, verifyRecoveredEditEvidence } from "./verify_edition_adoption_replay.mjs";
 
 const args = process.argv.slice(2);
+const recoveredEditPath = args.at(-2) === "--recovered-edit" ? args.splice(-2)[1] : undefined;
 const detachedAdoption = args.at(-3) === "--adoption-bundle" ? args.splice(-3).slice(1) : undefined;
 const edition = args.at(-3) === "--edition" ? args.splice(-3).slice(1) : undefined;
 const adoption = args.at(-2) === "--adoption" ? args.splice(-2)[1] : undefined;
@@ -21,7 +22,7 @@ if (!directory || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(sourceCommit ?? "") |
     !/^\d+\.\d+\.\d+$/u.test(nodeVersion ?? "") || !/^\d+\.\d+\.\d+$/u.test(pythonVersion ?? "") ||
     !python || !output || extra !== undefined || (sdkFloors && (!legacyReplayOrReceipt || releaseReceiptPath !== undefined)) ||
     (dspAbi && !sdkFloors) || (currentPublicReceiptPath && !sdkFloors) || (detachedAdoption && !edition)) {
-  console.error("Usage: node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH [LEGACY_WINDOWS_REPLAY_DIRECTORY [RELEASE_RECEIPT] | RELEASE_RECEIPT [--current-public-release RECEIPT] --runtime-floors FLOOR_EVIDENCE_DIRECTORY [--portable-dsp-abi ABI_EVIDENCE_DIRECTORY]] [--adoption ADOPTION_EVIDENCE_DIRECTORY] [--edition SOURCE_DIRECTORY REPLAY_DIRECTORY [--adoption-bundle ARCHIVE REPLAY_REPORT]]");
+  console.error("Usage: node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH [LEGACY_WINDOWS_REPLAY_DIRECTORY [RELEASE_RECEIPT] | RELEASE_RECEIPT [--current-public-release RECEIPT] --runtime-floors FLOOR_EVIDENCE_DIRECTORY [--portable-dsp-abi ABI_EVIDENCE_DIRECTORY]] [--adoption ADOPTION_EVIDENCE_DIRECTORY] [--edition SOURCE_DIRECTORY REPLAY_DIRECTORY [--adoption-bundle ARCHIVE REPLAY_REPORT]] [--recovered-edit COMPARISON_REPORT]");
   process.exit(2);
 }
 
@@ -155,7 +156,12 @@ for (const [runner, os] of Object.entries(runners)) {
   }
 }
 
+const recoveredEdit = recoveredEditPath
+  ? verifyRecoveredEditEvidence(await readFile(recoveredEditPath), sourceCommit, scope.sdkVersion)
+  : undefined;
+
 await writeFile(output, JSON.stringify({
   matrixReportVersion: 1, sourceCommit, sdkVersion: scope.sdkVersion, nodeVersion, pythonVersion,
   packages: common.packages, distributionNotices: common.distributionNotices, wireVersions: common.wireVersions, platforms,
+  recoveredEdit,
 }, null, 2) + "\n", { flag: "wx" });

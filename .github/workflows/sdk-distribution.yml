@@ -2394,7 +2394,7 @@ jobs:
           retention-days: 14
 
   distribution-matrix-evidence:
-    needs: [distribution, portable-dsp-standalone, portable-dsp-wav, sidechain-process-evidence]
+    needs: [distribution, portable-dsp-standalone, portable-dsp-wav, sidechain-process-evidence, tools-editing-stdio-evidence]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -2443,6 +2443,10 @@ jobs:
         with:
           pattern: ostf-midi-ci-*
           path: ${{ runner.temp }}/midi-ci-matrix
+      - uses: actions/download-artifact@v4
+        with:
+          name: editing-profile-tool-comparison
+          path: ${{ runner.temp }}/editing-profile-tool-comparison
       - name: Compare the portable adoption results across operating systems
         run: |
           python -B examples/sdk/check-sidechain-process-evidence.py "$RUNNER_TEMP/windows-sidechain-process" \
@@ -2476,7 +2480,8 @@ jobs:
             "$SDK_COMPATIBILITY_RECEIPT" --current-public-release "$SDK_CURRENT_PUBLIC_RECEIPT" \
             --runtime-floors "$RUNNER_TEMP/sdk-runtime-floors" \
             --portable-dsp-abi "$RUNNER_TEMP/sdk-release-abi" --adoption "$RUNNER_TEMP/sdk-adoption-matrix" \
-            --edition "$RUNNER_TEMP/edition-source" "$RUNNER_TEMP/edition-acceptance"
+            --edition "$RUNNER_TEMP/edition-source" "$RUNNER_TEMP/edition-acceptance" \
+            --recovered-edit "$RUNNER_TEMP/editing-profile-tool-comparison/recovered-edit-comparison.json"
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-candidate-distribution-matrix

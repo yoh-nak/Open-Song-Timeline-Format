@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.8",
-  "pythonPackageVersion": "1.1.8",
+  "sdkVersion": "1.1.9",
+  "pythonPackageVersion": "1.1.9",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.8.md",
+    "notes": "docs/releases/SDK-1.1.9.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Package C bounded Score recovery, script and native opening diagnostics, independent saved-audio reopening, and prepared planar Portable DSP conformance as documented"
+    "previewScope": "Package C bounded Score recovery, script and native opening diagnostics, saved render audition, reference-host edit and Undo after required asset recovery, and prepared planar Portable DSP conformance as documented"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

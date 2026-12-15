@@ -1,4 +1,17 @@
 {
+  "sdkOpeningPatch119Candidate": {
+    "version": "1.1.9",
+    "specification": "6.0.0",
+    "status": "candidate-distribution-verification-pending",
+    "publishedBaseline": "sdk-v1.1.8",
+    "notes": "docs/releases/SDK-1.1.9.md",
+    "baseCommit": "ae3fb5d34761b9c506c9a5c37940e3cfd02cabf3",
+    "verification": "Published SDK 1.1.8 npm and wheel reproduced archive, Score and attachment identity for the original and two saved archives and refused the missing preset. Hosted Windows and Ubuntu matched all eight captured recovery artifact digests and both host directions.",
+    "latestPreviousCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49659363593",
+    "independentClapTiming": "The previous CI retained a 2.01x process-audio-denormals warning in Windows validator artifact 16937335396. The timing requirement remains in force.",
+    "pending": "Exact candidate distribution and native acceptance on all three operating systems, including cross-host recovery and the independent CLAP validator.",
+    "next": "Inspect the candidate run, verify exact npm, wheel, source and reports, and publish after the checks succeed."
+  },
   "sdkAdoptionRecoveryEditMatrix": {
     "status": "windows-x64-reference-host-evidence-verified",
     "branch": "develop",
