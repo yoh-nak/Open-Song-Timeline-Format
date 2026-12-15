@@ -231,6 +231,20 @@ def check_repaired_preview(handoff, repaired, preset, directory, limits):
         raise ValueError(f"The original reviewed handoff did not export: {initial}")
     original_wave = read_bounded(reference, limits.max_expanded_bytes)
 
+    repacked = directory / "repacked-reviewed.ostfp"
+    with ZipFile(handoff / "handoff.ostfp") as source, ZipFile(repacked, "x") as destination:
+        for member in source.infolist():
+            relocated = copy(member)
+            relocated.date_time = (2000, 1, 1, 0, 0, 0)
+            destination.writestr(relocated, source.read(member))
+    repacked_output = directory / "repacked-reviewed.wav"
+    repacked_code, repacked_result = preview(repacked, receipt, receipt_bytes, repacked_output)
+    if (repacked_code != 0 or repacked_result["status"] != "retained-audio"
+            or repacked_result["archiveIdentity"] == initial["archiveIdentity"]
+            or repacked_result["receiptSha256"] != initial["receiptSha256"]
+            or read_bounded(repacked_output, limits.max_expanded_bytes) != original_wave):
+        raise ValueError(f"Repacking unchanged subjects invalidated their review: {repacked_result}")
+
     destination = directory / "repaired-reviewed.wav"
     refused_code, refused = preview(repaired, receipt, receipt_bytes, destination)
     if (refused_code != 2 or refused["code"] != "HANDOFF_SUBJECT_MISMATCH"
@@ -253,7 +267,7 @@ def check_repaired_preview(handoff, repaired, preset, directory, limits):
             or final["wavSha256"] != sha256(original_wave).hexdigest()
             or read_bounded(destination, limits.max_expanded_bytes) != original_wave):
         raise ValueError(f"The explicit new review did not reproduce the retained WAV: {final}")
-    return {"oldReviewRefusal": refused, "reviewedReplay": final}
+    return {"unchangedSubjectsRepacked": repacked_result, "oldReviewRefusal": refused, "reviewedReplay": final}
 
 
 def check_production_opening(consumer, handoff, directory, limits):

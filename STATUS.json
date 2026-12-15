@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionInstalledPreviewReviewScope": {
+    "status": "windows-x64-installed-development-wheel-verified",
+    "branch": "codex/ostfp-companion-pin-diagnostics",
+    "baseCommit": "f8a36af637137e417da8608043ae57b14f5f61bc",
+    "verification": "Built a local development wheel with pinned setuptools. The isolated installed SDK with the independent C reference runner accepted the same reviewed subjects after ZIP timestamp changes, rejected a changed DSP hash using the old receipt, and exported the exact retained WAV after explicit review. The physical archive identity changed and was reported.",
+    "localEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/production-pin-review-installed/installed-review-evidence.json",
+    "cleanupBytes": 56058200,
+    "pending": "Run the native reader matrix and test the corresponding released installation after the frozen SDK 1.1.6 candidate.",
+    "next": "Apply the reference diagnostics to further recognized companion profiles and exercise the shared receipt from an independent external host."
+  },
   "sdkAdoptionRepairedPreviewReview": {
     "status": "windows-x64-reference-verified",
     "branch": "codex/ostfp-companion-pin-diagnostics",

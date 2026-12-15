@@ -439,6 +439,8 @@ La prueba nativa también verifica una reparación explícita en un OSTFP separa
 
 Volver a abrir un archivo reparado comprueba su estructura y sus enlaces. La prueba también comprueba la vigencia de la revisión. Un recibo con los bytes DSP anteriores impide la escucha y no genera salida. Con un recibo de revisión explícita de los bytes DSP modificados se puede exportar el mismo WAV guardado.
 
+Cambiar las marcas de tiempo del ZIP modifica la identidad del archivo y conserva los bytes de los miembros revisados. Después de volver a comprobarlos, el mismo recibo puede autorizar la exportación del mismo WAV guardado.
+
 La matriz de distribución exige dos comprobaciones de superposición en cada entorno. Una se ejecuta sin recursos y otra con el ajuste y la grabación autorizados. Los lectores archivados conservan su comprobación ordinaria. Al usar require-overlap-controls se requiere un consumidor con la comprobación de superposición.
 
 El ejemplo en C carga la biblioteca de inspección y emite el mismo informe de recursos. Compile con las opciones del ejemplo de C++ y de la ABI de paquetes en C. Después ejecute la prueba de transferencia compartida con `--c-reader`. Los tres ejemplos nativos se pueden ejecutar juntos.

@@ -426,6 +426,8 @@ The native recovery replay also verifies an explicit repair in a separate OSTFP.
 
 Reopening a repaired archive confirms its structure and bindings. The replay also checks review freshness. A receipt for the old DSP bytes refuses playback without creating output. With an explicitly reviewed receipt for the changed DSP bytes, the same saved WAV can be exported.
 
+Changing ZIP timestamps changes the archive identity while preserving the reviewed member bytes. After rechecking those subjects, the same receipt can still authorize exporting the same saved WAV.
+
 The platform matrix requires two Package C overlap controls from every current distribution runner. One uses no supplied asset and the other uses an authorized preset and recording. Archived readers still replay with the ordinary asset controls. A run with require-overlap-controls additionally requires a consumer built with the overlap check.
 
 The C example loads the package inspection library and emits the same asset report. Build with both C++ reader example and C package ABI options enabled, then run the shared handoff replay with `--c-reader`. The three native examples can run together.
