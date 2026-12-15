@@ -1,4 +1,5 @@
 {
+  "Windows x64でC SDKをインストール後に移設し、ソースツリー外のCコンシューマーから原本照合を確認した。再コンパイルしていない旧Cコンシューマーを新旧DLLで実行し、必須素材の欠落時と照合成功時に返るレポートがバイト単位で一致した。": "En Windows x64, un consumidor C compilado fuera del código fuente del SDK comprobó la vigencia del OSTFP en una instalación reubicada. El mismo consumidor C ya compilado produjo informes idénticos byte a byte con ambas DLL, tanto con el recurso imprescindible ausente como después de verificarlo.",
   "For the Package C reference consumer, pass the reviewed SHA-256 with": "En el consumidor C de referencia, indica el SHA-256 revisado con",
   "The optional Package C ABI 1 function": "La función opcional de Package C ABI 1",
   "before opening any selected file.": "antes de abrir los archivos seleccionados.",

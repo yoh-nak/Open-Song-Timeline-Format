@@ -1,4 +1,5 @@
 {
+  "Windows x64でC SDKをインストール後に移設し、ソースツリー外のCコンシューマーから原本照合を確認した。再コンパイルしていない旧Cコンシューマーを新旧DLLで実行し、必須素材の欠落時と照合成功時に返るレポートがバイト単位で一致した。": "Windows x64でC SDKをインストール後に移設し、ソースツリー外のCコンシューマーから原本照合を確認した。再コンパイルしていない旧Cコンシューマーを新旧DLLで実行し、必須素材の欠落時と照合成功時に返るレポートがバイト単位で一致した。",
   "For the Package C reference consumer, pass the reviewed SHA-256 with": "C参照ホストでは確認済みのSHA-256を",
   "The optional Package C ABI 1 function": "Package C ABI 1の任意関数",
   "before opening any selected file.": "を返して、指定されたファイルの読込を止める。",

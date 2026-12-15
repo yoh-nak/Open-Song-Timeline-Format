@@ -453,7 +453,7 @@
     "packageCArchiveFreshness": {
       "api": "ostf_package_check_archive_sha256_v1",
       "abiVersion": 1,
-      "status": "preview-windows-x64-reference-verified",
+      "status": "preview-windows-x64-installed-relocation-verified",
       "scope": "Bounded exact archive identity comparison before host-authorized external assets are opened",
       "staleStatus": "SDK.STALE_ARTIFACT",
       "limits": "Caller retains and reuses the unchanged byte snapshot. This is a control-thread identity check. Full opening and operation readiness are separate."

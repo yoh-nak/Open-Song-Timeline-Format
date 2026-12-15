@@ -1,5 +1,27 @@
 {
   "sdkAdoptionPackageCArchiveFreshness": {
+    "installedConsumerEvidence": {
+      "sourceCommit": "5b854a69a9695d76068ccff0607e7f3fb0e759ca",
+      "configuration": "Windows x64, MSVC Release",
+      "detachedCConsumerSha256": "6474901a0ac1d87222ae5aa2b6a8ed8d41f741b1194bb7f27a4fddb02dcfeb0b",
+      "relocatedFreshness": "matched",
+      "existingFixtureCases": 5,
+      "existingFixtureControls": 2,
+      "overlapControls": 2,
+      "legacyConsumerSha256": "d44fedb53a144959ff54d32beb6e58e2d7082a68cf2b39d4d7e685a7168ed6ab",
+      "legacyLibrarySha256": "8e9c0a1f4d66b6bfd21eb1fb9b7cf61993371f1bc852932e496e984a63c29de1",
+      "newLibrarySha256": "904cf8386be51d737a84dda2c436918d934dc227ad9f66dcd94350e49d7acd5d",
+      "identicalLegacyReports": {
+        "missing": {
+          "reportSha256": "1a88692c8f59cd8386aea6d140683aea664e79a65aa2bfd3f31119b46f88aae7",
+          "findings": 1
+        },
+        "supplied": {
+          "reportSha256": "ef749f030f486fd45a0c4f4fa9a0c9285eb4d63b10cacb1d83e0b9dc750362f5",
+          "findings": 0
+        }
+      }
+    },
     "status": "verified-windows-x64-reference",
     "abiVersion": 1,
     "compatibleDiagnostic": "SDK.STALE_ARTIFACT",
