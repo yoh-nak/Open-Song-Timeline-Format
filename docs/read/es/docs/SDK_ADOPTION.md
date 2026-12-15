@@ -1568,7 +1568,9 @@ python examples/sdk/tools-editing/clap_validator_evidence.py CLAP_VALIDATOR arti
 
 La reproducción de referencia comprueba la ruta del detector y compara PCM después de guardar y volver a abrir el OSTFP. El validador independiente comprueba el ciclo de vida del módulo y su estado nativo. Registre estas observaciones por separado de las capturas en un DAW de producción y de los tiempos del dispositivo de audio.
 
-En x86-64, el adaptador de cadena lateral trata como cero los operandos subnormales y los desbordamientos inferiores durante la llamada al DSP. Al regresar, restaura el modo de coma flotante del anfitrión. La prueba comprueba el procesamiento correcto y el rechazo de entradas inválidas con el vaciado a cero desactivado en el anfitrión.
+En x86-64, el adaptador de cadena lateral trata como cero los operandos subnormales y los resultados por subdesbordamiento durante el procesamiento DSP. Con la puesta a cero desactivada en el host, la prueba comprueba 16 bloques consecutivos. Verifica una salida de ceros, que los bytes de las entradas principal y detectora se conserven y que se restaure el modo de coma flotante del host. Una muestra no finita del detector cerca del final del bloque debe dejar intactas ambas salidas y restaurar el modo del host.
+
+El validador independiente mide un intervalo mayor que incluye la preparación del hilo de audio, la generación de las entradas y el procesamiento. El resultado de tiempo sigue siendo una comprobación obligatoria. Ante una advertencia o una salida con error, el CI de Windows conserva el JSON y stderr para el diagnóstico. El recibo de aprobación exige superar las comprobaciones originales. [Código de medición del validador](https://github.com/free-audio/clap-validator/blob/152b982/src/tests/plugin_instance/processing.rs#L157-L206)
 
 El ejemplo Gain CLAP utiliza la misma protección de coma flotante durante el procesamiento de ganancia. Su prueba con un host comprueba entradas subnormales positivas y negativas y verifica que la configuración de coma flotante del llamador se restaura tanto al completar el proceso como al rechazarlo.
 

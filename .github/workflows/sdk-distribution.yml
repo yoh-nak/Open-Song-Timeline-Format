@@ -716,6 +716,15 @@ jobs:
             "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sine_native_clap.clap" `
             "$work/native-note-handoff" --native-notes
           node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall
+      - name: Retain rejected independent CLAP validator evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-clap-validator-rejected-evidence
+          path: |
+            ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/independent-clap-validator/validator.json
+            ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/independent-clap-validator/validator.stderr
+          if-no-files-found: ignore
       - name: Check the WASAPI CLAP host without an audio device
         shell: pwsh
         run: |

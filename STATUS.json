@@ -69,6 +69,13 @@
       "distributionRecovery": "The changed JavaScript host example line mappings required regenerating the Archive and Tools API references. The regenerated index passed its local consistency check.",
       "distributionRetry": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49539113965",
       "independentTimingFinding": "The Windows CLAP sidechain validator reported a process-audio-denormals timing warning. This remains a failing independent check. The source already sets and restores the x64 flush-to-zero flags for this callback.",
+      "timingEvidenceRetention": {
+        "source": "examples/sdk/tools-editing/clap_validator_evidence.py",
+        "localEvidence": "artifacts/sdk-adoption-native/sidechain-validator-retained-63a88294/measurement.json",
+        "referenceTest": "Windows x64 Release portable_dsp_clap_sidechain_host passed 16 consecutive subnormal blocks, exact caller MXCSR restoration, byte preservation of all inputs, and refusal of a late nonfinite detector sample without modifying either output.",
+        "validator": "The full local suite passed 32 cases with 12 optional skips. Repeating the denormal case on the same module produced 2 warnings and 2 successes. The benchmark interval includes input generation and audio-thread setup.",
+        "next": "Compare the retained validator output from the exact distribution run. Keep timing warnings separate from deterministic signal and state checks."
+      },
       "next": "Verify the cross-host test in distribution CI on Windows, macOS and Linux."
     },
     "notRun": "Direct native OSTFP import or a native DAW transaction integrated with the JavaScript reference host.",

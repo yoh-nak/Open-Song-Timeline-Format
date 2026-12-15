@@ -2,9 +2,13 @@
 
 from copy import deepcopy
 import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from clap_validator_evidence import PLUGIN_ID, REQUIRED, summarize
+from clap_validator_evidence import PLUGIN_ID, REQUIRED, VALIDATOR_VERSION, capture, summarize
 
 
 MODULE = "reference.clap"
@@ -43,6 +47,30 @@ class IndependentClapEvidenceTests(unittest.TestCase):
                     observation["results"].append(row)
                 with self.assertRaisesRegex(ValueError, reason):
                     self.summary(observation)
+
+    def test_retains_raw_warning_without_a_pass_receipt(self):
+        self.report["results"] = [
+            make_result("plugin-instance", "process-audio-denormals", "warning", "Timing threshold exceeded.")
+        ]
+        raw = json.dumps(self.report).encode()
+        transcript = b"Timing warning"
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            module, validator = root / MODULE, root / "validator"
+            module.write_bytes(b"module")
+            validator.write_bytes(b"validator")
+            for code, error_type in [(0, ValueError), (1, subprocess.CalledProcessError)]:
+                with self.subTest(exit_code=code):
+                    output = root / f"capture-{code}"
+                    result = subprocess.CompletedProcess([], code, raw, transcript)
+                    with patch("clap_validator_evidence.subprocess.check_output",
+                               return_value=VALIDATOR_VERSION.encode()), patch(
+                                   "clap_validator_evidence.subprocess.run", return_value=result):
+                        with self.assertRaises(error_type):
+                            capture(validator, module, output)
+                    self.assertEqual((output / "validator.json").read_bytes(), raw)
+                    self.assertEqual((output / "validator.stderr").read_bytes(), transcript)
+                    self.assertFalse((output / "receipt.json").exists())
 
     def test_rejects_unrelated_plugin_and_duplicate_case(self):
         observation = deepcopy(self.report)

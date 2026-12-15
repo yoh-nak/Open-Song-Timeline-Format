@@ -779,17 +779,33 @@ bool check_sidechain_audio(const clap_plugin_t* plugin, double threshold = -18, 
     const auto saved_mode = _mm_getcsr();
     const auto host_mode = saved_mode & ~0x8040u;
     const float tiny = std::numeric_limits<float>::denorm_min();
-    left[0] = tiny;
-    right[0] = -tiny;
-    key[0] = tiny;
+    left.fill(tiny);
+    right.fill(-tiny);
+    key.fill(tiny);
+    const auto tiny_left = left, tiny_right = right, tiny_key = key;
+    const std::array<float, 8> silent{};
     _mm_setcsr(host_mode);
-    const bool flushed = run(0, 1, out_right.data()) == CLAP_PROCESS_CONTINUE &&
-        _mm_getcsr() == host_mode && out_left[0] == 0 && out_right[0] == 0;
-    const bool key_unchanged = std::memcmp(key.data(), &tiny, sizeof tiny) == 0;
-    key[0] = std::numeric_limits<float>::infinity();
-    const bool rejected = run(0, 1, out_right.data()) == CLAP_PROCESS_ERROR && _mm_getcsr() == host_mode;
+    bool flushed = true;
+    for (unsigned block = 0; block < 16; ++block) {
+        out_left.fill(9);
+        out_right.fill(9);
+        if (run(0, 8, out_right.data()) != CLAP_PROCESS_CONTINUE || _mm_getcsr() != host_mode ||
+            out_left != silent || out_right != silent) {
+            flushed = false;
+            break;
+        }
+    }
+    const bool inputs_unchanged = std::memcmp(left.data(), tiny_left.data(), sizeof(left)) == 0 &&
+        std::memcmp(right.data(), tiny_right.data(), sizeof(right)) == 0 &&
+        std::memcmp(key.data(), tiny_key.data(), sizeof(key)) == 0;
+    key[7] = std::numeric_limits<float>::infinity();
+    out_left.fill(9);
+    out_right.fill(9);
+    const auto sentinel = out_left;
+    const bool rejected = run(0, 8, out_right.data()) == CLAP_PROCESS_ERROR && _mm_getcsr() == host_mode &&
+        out_left == sentinel && out_right == sentinel;
     _mm_setcsr(saved_mode);
-    if (!flushed || !key_unchanged || !rejected) return false;
+    if (!flushed || !inputs_unchanged || !rejected) return false;
     left = dry_left;
     right = dry_right;
     key = original_key;

@@ -1502,7 +1502,9 @@ python examples/sdk/tools-editing/clap_validator_evidence.py CLAP_VALIDATOR arti
 
 The reference replay checks the declared detector route and compares PCM after saving and reopening the OSTFP. The independent validator checks the module lifecycle and its native state. Keep these observations distinct from a production DAW capture and audio-device timing.
 
-On x86-64 the sidechain adapter treats subnormal operands and underflows as zero during its DSP call. It restores the host's floating-point mode on return. The host fixture checks successful processing and rejection of invalid input with flushing disabled in the calling host.
+On x86-64 the sidechain adapter treats subnormal operands and underflows as zero during its DSP call. With flushing disabled in the calling host, the fixture checks 16 consecutive blocks. It verifies zero output, unchanged program and detector input bytes, and restoration of the caller's floating-point mode. A non-finite detector sample late in a block must leave both output buffers untouched and restore the caller's mode.
+
+The independent validator measures a larger interval that includes audio-thread setup, generation of the input buffers and processing. Its timing status remains a required check. On a warning or failed exit, the Windows CI retains the captured JSON and stderr for diagnosis. A passing receipt requires the original checks to succeed. [Validator timing source](https://github.com/free-audio/clap-validator/blob/152b982/src/tests/plugin_instance/processing.rs#L157-L206)
 
 The Gain CLAP example uses the same floating-point guard during gain processing. Its host test checks positive and negative subnormal input and verifies that success and error both restore the caller's floating-point flags.
 

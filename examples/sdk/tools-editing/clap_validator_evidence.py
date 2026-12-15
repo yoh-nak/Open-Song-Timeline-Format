@@ -68,13 +68,14 @@ def capture(validator, module, output):
     if version != VALIDATOR_VERSION:
         raise ValueError(f"Unexpected validator version: {version}.")
     result = subprocess.run([validator, "validate", "--json", "--hide-output", "--plugin-id", PLUGIN_ID, module.name],
-                            cwd=module.parent, capture_output=True, check=True, timeout=120)
-    summary = summarize(result.stdout, module.name)
-    if binaries != {"validator": identity(validator.read_bytes()), "module": identity(module.read_bytes())}:
-        raise ValueError("Validator or module changed during capture.")
+                            cwd=module.parent, capture_output=True, timeout=120)
     output.mkdir()
     (output / "validator.json").write_bytes(result.stdout)
     (output / "validator.stderr").write_bytes(result.stderr)
+    result.check_returncode()
+    if binaries != {"validator": identity(validator.read_bytes()), "module": identity(module.read_bytes())}:
+        raise ValueError("Validator or module changed during capture.")
+    summary = summarize(result.stdout, module.name)
     receipt = {"version": 1, "operatingSystem": platform.platform(), "architecture": platform.machine(),
                "validatorVersion": version, "pluginId": PLUGIN_ID, "moduleName": module.name, "binaries": binaries,
                "result": identity(result.stdout), "transcript": identity(result.stderr), **summary}
