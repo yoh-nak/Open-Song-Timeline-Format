@@ -280,6 +280,10 @@ def check_production_opening(consumer, handoff, directory, limits):
              "Companion Score pin version disagrees with actual Score."),
             ("wrongScoreDigest", "productionSession", "/score/sha256", "0" * 64,
              "Companion version or Score pin disagrees with actual Score."),
+            ("dspWrongScoreVersion", "dsp", "/score/formatVersion", "5.4.0",
+             "Companion Score pin version disagrees with actual Score."),
+            ("dspWrongScoreDigest", "dsp", "/score/sha256", "0" * 64,
+             "Companion version or Score pin disagrees with actual Score."),
             ("wrongProductionDigest", "dsp", "/productionSha256", "0" * 64,
              "Companion Production pin disagrees with actual Production bytes."),
         ):
@@ -344,7 +348,12 @@ def check_expression_opening(consumer, handoff, directory, limits):
     master = next(channel for channel in production["channels"] if channel["kind"] == "master")
     cases = {}
     with ZipFile(migrated) as source:
-        for label in ("matching", "stale"):
+        for label, pointer, cause in (
+            ("matching", None, None),
+            ("stale", "/productionSha256", "Companion Production pin disagrees with actual Production bytes."),
+            ("wrongScoreVersion", "/score/formatVersion", "Companion Score pin version disagrees with actual Score."),
+            ("wrongScoreDigest", "/score/sha256", "Companion version or Score pin disagrees with actual Score."),
+        ):
             manifest = json.loads(source.read("manifest.json"))
             expression = next(row for row in manifest["documents"] if row["role"] == "expression")
             member_path = expression["path"]
@@ -360,7 +369,11 @@ def check_expression_opening(consumer, handoff, directory, limits):
                 "sha256": digest, "required": True,
             })
             document = json.loads(source.read(member_path))
-            document["productionSha256"] = digest if label == "matching" else "0" * 64
+            document["productionSha256"] = digest if label != "stale" else "0" * 64
+            if label == "wrongScoreVersion":
+                document["score"]["formatVersion"] = "5.4.0"
+            elif label == "wrongScoreDigest":
+                document["score"]["sha256"] = "0" * 64
             expression_bytes = json.dumps(document).encode("utf-8")
             expression["sha256"] = sha256(expression_bytes).hexdigest()
             replacements = {"manifest.json": json.dumps(manifest).encode("utf-8"), member_path: expression_bytes}
@@ -376,9 +389,9 @@ def check_expression_opening(consumer, handoff, directory, limits):
                 [consumer, project, "--check-overlap", "--opening", "--external-assets"],
                 cwd=consumer.parent, timeout=30,
             ))
-            expected = [] if label == "matching" else [{
+            expected = [] if pointer is None else [{
                 "code": "SDK.INVALID_MANIFEST", "memberPath": member_path, "targetId": expression["id"],
-                "pointer": "/productionSha256", "cause": "Companion Production pin disagrees with actual Production bytes.",
+                "pointer": pointer, "cause": cause,
             }]
             identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
             for result in (opening, native):

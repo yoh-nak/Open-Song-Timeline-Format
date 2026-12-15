@@ -1640,6 +1640,8 @@ For Portable DSP 1.1.0 in OSTFP 2.0.0, the native opening preview compares an au
 
 The native opening preview also checks an authored Production SHA-256 in Musical Expression 1.1.0. A stale reference blocks full opening and identifies the Expression document, ID and reference field. The Score overview and original archive remain available.
 
+The native opening preview compares the Portable DSP and Musical Expression Score pins with the verified Score version and SHA-256. A mismatch reports the companion ID, member path and exact Score pin field while keeping the original archive and independent Score overview available.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` accepts bytes already obtained by the host after authorization. It returns the package identity, asset ID, captured bytes and their identity. A declared SHA-256 must match or the call raises `SDK.STALE_ARTIFACT`. A null `declaredSha256` means the Manifest supplied no digest to check. Package contents, bindings and unresolved IDs retain their saved values.
 
 ## Archive baseline Generation during migration

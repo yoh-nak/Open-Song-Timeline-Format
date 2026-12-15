@@ -395,17 +395,12 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     return OpeningCompanionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", companion.id};
                 if (!matches(root, "profileVersion", document.version))
                     return OpeningCompanionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", companion.id};
-                if (document.role != productionProfile.role) {
-                    if (root.contains("productionSha256") &&
-                        (!opening.productionSha256 || !matches(root, "productionSha256", *opening.productionSha256)))
-                        return OpeningCompanionFinding{document.path, "/productionSha256",
-                            "Companion Production pin disagrees with actual Production bytes.", companion.id};
-                    return std::nullopt;
+                if (document.role == productionProfile.role) {
+                    if (!root.contains("channels") || !root.at("channels").is_array())
+                        return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
+                    if (root.at("channels").empty())
+                        return OpeningCompanionFinding{document.path, "/channels", "Draft Production requires at least one channel."};
                 }
-                if (!root.contains("channels") || !root.at("channels").is_array())
-                    return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
-                if (root.at("channels").empty())
-                    return OpeningCompanionFinding{document.path, "/channels", "Draft Production requires at least one channel."};
                 if (!root.contains("score") || !root.at("score").is_object())
                     return OpeningCompanionFinding{document.path, "/score", "Expected an object.", companion.id};
                 const auto& pin = root.at("score");
@@ -415,6 +410,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 if (!matches(pin, "sha256", opening.scoreSha256))
                     return OpeningCompanionFinding{document.path, "/score/sha256",
                         "Companion version or Score pin disagrees with actual Score.", companion.id};
+                if (document.role != productionProfile.role && root.contains("productionSha256") &&
+                    (!opening.productionSha256 || !matches(root, "productionSha256", *opening.productionSha256)))
+                    return OpeningCompanionFinding{document.path, "/productionSha256",
+                        "Companion Production pin disagrees with actual Production bytes.", companion.id};
                 return std::nullopt;
             });
             if (finding) return finding;

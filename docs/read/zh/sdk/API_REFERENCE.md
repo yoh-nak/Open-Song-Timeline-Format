@@ -1714,6 +1714,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 原生打开预览也会核对 Musical Expression 1.1.0 中声明的 Production SHA-256。过期引用会阻止完整打开，并标明 Expression 文档的路径、ID 及引用字段。仍可查看乐曲概要并保留原始归档。
 
+原生打开预览会将 Portable DSP 和 Musical Expression 的乐曲引用与已核验的乐曲版本及 SHA-256 进行比对。不匹配时会报告附属文档 ID、成员路径和具体引用字段，同时保留原始归档，仍可单独查看乐曲概要。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 接受已由主持人在授权后获得的比特。它返回包身份、资产身份、捕获的比特和其身份。SHA-256 必须匹配或呼叫升高 `SDK.STALE_ARTIFACT`是的一个零 `declaredSha256` 这意味着马尼菲特没有提供任何消化来检查。包装内容、链接和未解决的 ID 保留其保存值。
 
 <a id="archive-baseline-generation-during-migration"></a>

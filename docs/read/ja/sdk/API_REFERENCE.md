@@ -1703,6 +1703,8 @@ OSTFP 2.0.0のPortable DSP 1.1.0について、ネイティブ開封プレビュ
 
 ネイティブの開封プレビューは、Musical Expression 1.1.0に記録された制作セッションのSHA-256も照合します。参照が古い場合はプロジェクト全体の開封を止め、Expression文書のパス・ID・該当フィールドを返します。スコア概要は参照でき、原本は保持されます。
 
+ネイティブの開封プレビューは、Portable DSPとMusical Expressionのスコア参照を、照合済みスコアの版とSHA-256と比較します。不一致の診断では付随文書のID、格納先、該当する参照フィールドを返します。原本は保持され、スコア概要を引き続き確認できます。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 
 <a id="archive-baseline-generation-during-migration"></a>

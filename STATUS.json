@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionCompanionScorePins": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "develop",
+    "baseCommit": "d4be57b3f6ba0fc6ed45716c2e78015c08f84b04",
+    "verification": "On the same hash-consistent OSTFP bytes, Package C ABI 1, Python and JavaScript matched the diagnostic code, companion ID, member path and pointer for Score version and SHA-256 mismatches in Portable DSP 1.1.0 and Musical Expression 1.1.0. Both matching Expression references and restored DSP retained recovery passed. The original remained byte-identical and the native Score overview stayed available.",
+    "evidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/companion-score-pin/score-pin-evidence.json",
+    "cleanupBytes": 10835139,
+    "pending": "Validate the follow-up native distribution on Windows, macOS and Linux. Full graph and execution checks remain separate.",
+    "next": "Continue preflight-to-recovery alignment for additional dependency types with previously published data and independent hosts."
+  },
   "sdkAdoptionExpressionProductionPin": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-companion-pin-diagnostics",
