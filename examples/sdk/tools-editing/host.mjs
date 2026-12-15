@@ -32,13 +32,31 @@ for (const entry of values["external-asset"] ?? []) {
   assetPaths.set(id, entry.slice(delimiter + 1));
 }
 const selection = JSON.parse(await readFile(caseFile));
-const original = await readFile(workingFile);
 const limit = 1_000_000;
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 64 };
 const packaged = workingFile.endsWith(".ostfp");
 if ((expectedSha256 !== undefined || assetPaths.size) &&
     (!packaged || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? ""))) {
   throw new Error("Supply an OSTFP and --project-sha256 from the opening assessment.");
+}
+const projectChunks = [];
+let readDiagnostic;
+let readCause;
+try {
+  for await (const chunk of createReadStream(workingFile, { end: limit })) projectChunks.push(chunk);
+} catch {
+  readDiagnostic = "SDK.UNRESOLVED_RESOURCE";
+  readCause = "The selected project could not be read.";
+}
+const original = Buffer.concat(projectChunks);
+if (!readDiagnostic && original.length > limit) {
+  readDiagnostic = "SDK.RESOURCE_LIMIT";
+  readCause = "The selected project exceeds the host byte limit.";
+}
+if (readDiagnostic) {
+  console.log(JSON.stringify({ status: "project-read-refused", undoDepth: [0, 0, 0],
+    diagnostic: readDiagnostic, pointer: "/project", cause: readCause }));
+  process.exit(0);
 }
 async function readScore(bytes) {
   if (!packaged) return Buffer.from(sdk.inspectNativeCoreCandidate(bytes, limit).original.copyBytes());

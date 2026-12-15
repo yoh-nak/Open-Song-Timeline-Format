@@ -25,7 +25,8 @@ HOST = {"revisions": [1], "operations": [
     for name, target in OPERATIONS.items()
 ]}
 PRE_COMMIT_REFUSALS = {"dependency-review-required", "source-review-required",
-                      "stale-before-proposal", "stale-before-preview", "stale-reviewed-score", "asset-recovery-required"}
+                      "stale-before-proposal", "stale-before-preview", "stale-reviewed-score", "asset-recovery-required",
+                      "project-read-refused"}
 
 
 def tool(mode, selection, output, request=None):
@@ -291,9 +292,19 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
                 or (mode == "preview") != (reviewed_score_sha256 is None)
                 or (mode == "preview") != (reviewed_proposal is None)):
             raise ValueError("Recovered edits require an archive pin and dependency review. Preview first, then supply the proposal and reviewed Score for apply.")
-    original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
+    try:
+        with path.open("rb") as project:
+            original = project.read(LIMIT + 1)
+    except OSError:
+        observation.update(diagnostic="SDK.UNRESOLVED_RESOURCE", pointer="/project",
+                           cause="The selected project could not be read.")
+        return "project-read-refused"
+    if len(original) > LIMIT:
+        observation.update(diagnostic="SDK.RESOURCE_LIMIT", pointer="/project",
+                           cause="The selected project exceeds the host byte limit.")
+        return "project-read-refused"
     if ((expected_source is not None and original != expected_source)
             or (expected_sha256 is not None and sha256(original).hexdigest() != expected_sha256)):
         observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256",

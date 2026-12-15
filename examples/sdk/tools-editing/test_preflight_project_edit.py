@@ -12,7 +12,7 @@ import unittest
 from companion_edit_fixtures import (
     PACKAGE, PACKAGE_NOTE_SELECTION, write_expression_package, write_required_preset_package, write_routing_package,
 )
-from host import SqliteProject, run
+from host import LIMIT, SqliteProject, run
 from preflight_project_edit import check_project, sdk
 
 
@@ -199,6 +199,42 @@ class ProjectEditPreflightTests(unittest.TestCase):
             subprocess.run([NODE, str(HERE / "check-reviewed-velocity-recovery.mjs"), working, preset, javascript],
                            timeout=30, check=True)
             self.assertEqual(javascript.read_bytes(), edited)
+
+    def test_hosts_bound_the_project_before_recovery_or_checkpoint_export(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            working, selection, output = (root / name for name in ("selected.ostfp", "selection.json", "output"))
+            output.mkdir()
+            database = SqliteProject(output)
+            previous = PACKAGE.read_bytes()
+            revision = database.prepare(previous)
+            selection.write_text(json.dumps({
+                **PACKAGE_SELECTION, "mode": "preview", "transport": "stdio",
+                "stdioTool": str(root / "absent.mjs"), "stdioToolCommand": [str(root / "absent")],
+            }), encoding="utf8")
+            args = [str(working), str(selection), str(output), "--project-sha256", sha256(previous).hexdigest()]
+            commands = ([sys.executable, "-B", str(HERE / "host.py"), "--sqlite"],
+                        [NODE, str(HERE / "host.mjs")])
+            members = sorted(output.iterdir())
+            for code, source in (("SDK.UNRESOLVED_RESOURCE", None), ("SDK.RESOURCE_LIMIT", bytes(LIMIT + 1))):
+                with self.subTest(code=code):
+                    if source is not None:
+                        working.write_bytes(source)
+                    reports = [json.loads(subprocess.check_output([*command, *args], timeout=30))
+                               for command in commands]
+                    self.assertEqual(reports[0], reports[1])
+                    self.assertEqual(reports[0]["status"], "project-read-refused")
+                    self.assertEqual(reports[0]["diagnostic"], code)
+                    self.assertEqual(reports[0]["pointer"], "/project")
+                    self.assertEqual(reports[0]["undoDepth"], [0, 0, 0])
+                    self.assertEqual(sorted(output.iterdir()), members)
+                    snapshot = database.read()
+                    self.assertEqual(snapshot.revision, revision)
+                    self.assertEqual(snapshot.bytes.copy_bytes(), previous)
+                    if source is None:
+                        self.assertFalse(working.exists())
+                    else:
+                        self.assertEqual(working.read_bytes(), source)
 
     def test_live_hosts_recheck_an_explicit_asset_before_contacting_tool(self):
         with TemporaryDirectory() as directory:

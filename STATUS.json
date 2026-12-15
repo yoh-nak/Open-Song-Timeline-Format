@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionToolsProjectReadLimit": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "d31f13bee9e70fbb23c0d2b54442494763c6c080",
+    "verification": "Both live Tools reference hosts returned the same /project refusal for an oversized or missing OSTFP and kept the existing SQLite checkpoint, working file and Undo unchanged.",
+    "pending": "Linux and macOS distribution replay.",
+    "next": "Replay the host acquisition limit with the installed reference hosts and continue checking post-recovery proposal and persistence in an independent host."
+  },
   "sdkAdoptionMissingEmbeddedMembers": {
     "status": "preview-windows-x64-reference-verified",
     "baseCommit": "dab9b9fa9782b89261139b4d84d98ca186194906",
