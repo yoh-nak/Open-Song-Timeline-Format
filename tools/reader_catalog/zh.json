@@ -1,4 +1,6 @@
 {
+  "Portable DSP文書が古い制作文書のSHA-256を参照している場合、C・Python・JavaScriptでDSP文書のID、パス、JSON Pointerを返すようにした。": "当 Portable DSP 文档引用过时的 Production SHA-256 时，C、Python 和 JavaScript 会报告 DSP 文档 ID、路径及 JSON Pointer。",
+  "For Portable DSP 1.1.0 in OSTFP 2.0.0, the native opening preview compares an authored Production SHA-256 reference with the verified Production member. A mismatch identifies the DSP document, its ID and the reference field. Full graph and execution validation is separate.": "对于 OSTFP 2.0.0 中的 Portable DSP 1.1.0，原生打开预检会将文档中记录的 Production SHA-256 引用与已验证的 Production 成员比较。不匹配时会指出 DSP 文档、其 ID 及引用字段。完整的图和执行验证另行进行。",
   "If Production Session 0.8.0 references a stale Score version or digest, the preview identifies the Production document and the exact Score reference field. It retains the original bytes and exposes the independently readable Score overview.": "如果 Production Session 0.8.0 引用了过时的乐谱版本或哈希，预览会定位制作文档及具体的乐谱引用字段。它保留原始字节，并允许单独读取已验证的乐谱概览。",
   "1.1.6候補から分けた開発ブランチで、制作文書が参照するスコアの版とSHA-256の不一致を検出した。C・Python・JavaScriptで文書ID、パス、JSON Pointerが一致した。": "在独立于 1.1.6 候选版的开发分支中，读取器可检测制作文档引用的乐谱版本或 SHA-256 不一致。C、Python 和 JavaScript 返回相同的文档 ID、路径和 JSON Pointer。",
   "SDK 1.1.6 is a patch release for OSTF 6.0.0 and carries forward the nine stable SDK 1.0 operations.": "SDK 1.1.6 是面向 OSTF 6.0.0 的补丁版本，延续 SDK 1.0 的九项稳定操作。",

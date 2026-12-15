@@ -1699,6 +1699,8 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 Production Session 0.8.0が古いスコア版やハッシュを参照する場合、プレビューは制作文書と参照フィールドの位置を返します。原本をそのまま保持でき、個別に検証されたスコア概要も読み取れます。
 
+OSTFP 2.0.0のPortable DSP 1.1.0について、ネイティブ開封プレビューは記録された制作文書のSHA-256を、照合済みの制作文書と比較します。不一致の場合はDSP文書のパス、ID、参照フィールドを示します。グラフ全体と実行の検証は別途行います。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 
 <a id="archive-baseline-generation-during-migration"></a>

@@ -1620,6 +1620,8 @@ The native preview also checks the Production Session 0.8.0 profile and whether 
 
 If Production Session 0.8.0 references a stale Score version or digest, the preview identifies the Production document and the exact Score reference field. It retains the original bytes and exposes the independently readable Score overview.
 
+For Portable DSP 1.1.0 in OSTFP 2.0.0, the native opening preview compares an authored Production SHA-256 reference with the verified Production member. A mismatch identifies the DSP document, its ID and the reference field. Full graph and execution validation is separate.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` accepts bytes already obtained by the host after authorization. It returns the package identity, asset ID, captured bytes and their identity. A declared SHA-256 must match or the call raises `SDK.STALE_ARTIFACT`. A null `declaredSha256` means the Manifest supplied no digest to check. Package contents, bindings and unresolved IDs retain their saved values.
 
 ## Archive baseline Generation during migration

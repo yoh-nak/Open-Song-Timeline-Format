@@ -4418,7 +4418,7 @@ def _inspect_ostfp_members(
                     or ("revisionId" in pin and _string(pin["revisionId"]) != score_document.get("revisionId"))):
                 raise _invalid("Companion version or Score pin disagrees with actual Score.")
             if "productionSha256" in doc:
-                production_pins.append(doc["productionSha256"])
+                production_pins.append((path, identifier, doc["productionSha256"]))
         if role == "productionSession":
             production_path = path
             production_document = doc
@@ -4434,8 +4434,10 @@ def _inspect_ostfp_members(
                 if full and resource_kind == "reproducibilityResource" and report_member is not None:
                     report_member(path, data)
                 raise
-    if any(not isinstance(pin, str) or pin != seen_roles.get("productionSession") for pin in production_pins):
-        raise _invalid("Companion Production pin disagrees with actual Production bytes.")
+    for path, identifier, pin in production_pins:
+        if not isinstance(pin, str) or pin != seen_roles.get("productionSession"):
+            raise _CompanionProfileError("Companion Production pin disagrees with actual Production bytes.",
+                                         path, "/productionSha256", identifier)
 
     assets: dict[str, tuple[ByteSequence, dict[str, object]]] = {}
     for index, descriptor in enumerate(_records(manifest.get("assets"))):

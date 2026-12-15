@@ -134,7 +134,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     }
     const bool scoreReady = findings.empty();
     if (scoreReady) {
-        const auto production = ostf::detail::inspectOpeningProduction(archive, opening, versions.scoreVersion,
+        const auto production = ostf::detail::inspectOpeningCompanions(archive, opening, versions.scoreVersion,
             limits.max_member_bytes);
         if (production) {
             Json finding(jsoncons::json_object_arg);

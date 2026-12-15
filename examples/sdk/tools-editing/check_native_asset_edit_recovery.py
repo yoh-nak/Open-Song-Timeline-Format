@@ -170,24 +170,25 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
 def check_production_opening(consumer, handoff, directory, limits):
     cases = {}
     with ZipFile(handoff / "handoff.ostfp") as source:
-        for label, pointer, value, cause in (
-            ("wrongType", "/channels", 42, "Expected an array of objects."),
-            ("empty", "/channels", [], "Draft Production requires at least one channel."),
-            ("wrongScoreVersion", "/score/formatVersion", "5.4.0",
+        for label, role, pointer, value, cause in (
+            ("wrongType", "productionSession", "/channels", 42, "Expected an array of objects."),
+            ("empty", "productionSession", "/channels", [], "Draft Production requires at least one channel."),
+            ("wrongScoreVersion", "productionSession", "/score/formatVersion", "5.4.0",
              "Companion Score pin version disagrees with actual Score."),
-            ("wrongScoreDigest", "/score/sha256", "0" * 64,
+            ("wrongScoreDigest", "productionSession", "/score/sha256", "0" * 64,
              "Companion version or Score pin disagrees with actual Score."),
+            ("wrongProductionDigest", "dsp", "/productionSha256", "0" * 64,
+             "Companion Production pin disagrees with actual Production bytes."),
         ):
             manifest = json.loads(source.read("manifest.json"))
-            declaration = next(row for row in manifest["documents"] if row["role"] == "productionSession")
+            declaration = next(row for row in manifest["documents"] if row["role"] == role)
             member_path = declaration["path"]
-            production = json.loads(source.read(member_path))
-            if pointer == "/channels":
-                production["channels"] = value
-            else:
-                production["score"][pointer.rsplit("/", 1)[-1]] = value
-            production_bytes = json.dumps(production).encode("utf-8")
-            declaration["sha256"] = sha256(production_bytes).hexdigest()
+            companion = json.loads(source.read(member_path))
+            fields = pointer.split("/")[1:]
+            target = companion if len(fields) == 1 else companion[fields[0]]
+            target[fields[-1]] = value
+            companion_bytes = json.dumps(companion).encode("utf-8")
+            declaration["sha256"] = sha256(companion_bytes).hexdigest()
             damaged = directory / f"production-{label}.ostfp"
             with ZipFile(damaged, "x") as destination:
                 for member in source.infolist():
@@ -195,7 +196,7 @@ def check_production_opening(consumer, handoff, directory, limits):
                     if member.filename == "manifest.json":
                         data = json.dumps(manifest).encode("utf-8")
                     elif member.filename == member_path:
-                        data = production_bytes
+                        data = companion_bytes
                     destination.writestr(copy(member), data)
             original = read_bounded(damaged, limits.max_archive_bytes)
             opening = sdk.preflight_edition_ostfp(original, limits)
@@ -205,7 +206,7 @@ def check_production_opening(consumer, handoff, directory, limits):
             ))
             expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
                          "pointer": pointer, "cause": cause}]
-            if pointer.startswith("/score/"):
+            if pointer != "/channels":
                 expected[0]["targetId"] = declaration["id"]
             for result in (opening, native):
                 operations = result["operations"]

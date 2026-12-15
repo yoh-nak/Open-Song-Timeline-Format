@@ -1710,6 +1710,8 @@ La vista previa nativa también comprueba el perfil Production Session 0.8.0 y q
 
 Si Production Session 0.8.0 apunta a una versión o un hash obsoleto de la partitura, la vista previa identifica el documento de producción y el campo exacto de referencia. Conserva los bytes originales y permite consultar la vista general de la partitura por separado.
 
+Para Portable DSP 1.1.0 en OSTFP 2.0.0, la vista previa nativa compara la referencia SHA-256 declarada de Production con el miembro Production verificado. Si difieren, indica el documento DSP, su ID y el campo de referencia. La validación del grafo y de la ejecución se realiza por separado.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` acepta los bajos ya obtenidos por el anfitrión después de la autorización. Devolve la identidad del paquete, el ID del activo, los bytes capturados y su identidad. Un declarado SHA-256 debe coincidir o la llamada se alza `SDK.STALE_ARTIFACT`. Un nulo `declaredSha256` significa que el Manifiesto no proporcionó digestión para comprobar. Los contenidos de los paquetes, los enlaces y los IDs no resueltos conservan sus valores guardados.
 
 <a id="archive-baseline-generation-during-migration"></a>

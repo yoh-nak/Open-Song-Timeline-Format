@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionDspProductionPin": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-companion-pin-diagnostics",
+    "baseCommit": "31fae2b4f3227700379e8be71f7112d6d10ff74c",
+    "verification": "C ABI 1, Python and JavaScript returned identical SDK.INVALID_MANIFEST findings at dsp.json /productionSha256 for the stale DSP reference in a hash-consistent ZIP. Exact archive identity and independent Score read status were preserved. The installed-style C sample repeated the existing recovery controls.",
+    "localEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/production-pin/local-opening-evidence.json",
+    "cleanupBytes": 62258976,
+    "pending": "Integrate after the frozen SDK 1.1.6 release and verify the native matrix on three operating systems.",
+    "next": "Test the same explicit Production reference contract on other known companion profiles and verify that a recovered reference can be reopened without editing the original."
+  },
   "sdkAdoptionProductionScorePins": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-companion-pin-diagnostics",

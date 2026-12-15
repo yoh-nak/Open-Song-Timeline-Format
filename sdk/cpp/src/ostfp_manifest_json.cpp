@@ -215,9 +215,11 @@ struct RegistryProfile {
 
 constexpr RegistryProfile productionProfile{
     "productionSession", "OSTF-Production-Session", "productionAsset", "0.7.0", "0.8.0", "assets"};
+constexpr RegistryProfile dspProfile{
+    "dsp", "OSTF-Portable-DSP", "dspResource", "1.0.0", "1.1.0", "resources"};
 constexpr RegistryProfile profiles[] = {
     productionProfile,
-    {"dsp", "OSTF-Portable-DSP", "dspResource", "1.0.0", "1.1.0", "resources"},
+    dspProfile,
     {"expression", "OSTF-Musical-Expression", "expressionResource", "1.0.0", "1.1.0", "resources"},
     {"generation", "OSTF-Generative-Music", "generationResource", "1.1.0", "", "resources"},
     {"reproducibility", "OSTF-Reproducibility", "reproducibilityResource", "1.0.0", "", "resources"},
@@ -299,12 +301,17 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                     const auto& descriptors = root.at("documents");
                     for (std::size_t index = 0; index < local.documents.size(); ++index) {
                         const auto& document = local.documents[index];
-                        if (document.role != productionProfile.role || document.family != productionProfile.family ||
-                            document.version != productionProfile.candidate) continue;
+                        if (document.role == productionProfile.role && !opening->productionSha256)
+                            opening->productionSha256 = document.sha256;
+                        const auto known = [&](const RegistryProfile& profile) {
+                            return document.role == profile.role && document.family == profile.family &&
+                                document.version == profile.candidate;
+                        };
+                        if (!known(productionProfile) && !known(dspProfile)) continue;
                         const auto& descriptor = descriptors.at(index);
                         const auto id = descriptor.contains("id") && descriptor.at("id").is_string()
                             ? text(descriptor, "id") : std::string{};
-                        opening->productionDocuments.push_back({document, id});
+                        opening->companionDocuments.push_back({document, id});
                     }
                 }
             }
@@ -369,42 +376,49 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     return result;
 }
 
-std::optional<detail::OpeningProductionFinding> detail::inspectOpeningProduction(
+std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, const OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes) {
-    for (const auto& production : opening.productionDocuments) {
-        const auto& document = production.declaration;
+    for (const auto& companion : opening.companionDocuments) {
+        const auto& document = companion.declaration;
         const auto source = archive.readMember(document.path, maxMemberBytes);
         try {
             const auto finding = readManifestJson(source, [&](const Json& root)
-                -> std::optional<OpeningProductionFinding> {
+                -> std::optional<OpeningCompanionFinding> {
                 const auto matches = [](const Json& object, const char* field, const std::string& expected) {
                     return object.contains(field) && object.at(field).is_string() &&
                         object.at(field).as<std::string>() == expected;
                 };
                 if (!matches(root, "profile", document.family))
-                    return OpeningProductionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", production.id};
+                    return OpeningCompanionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", companion.id};
                 if (!matches(root, "profileVersion", document.version))
-                    return OpeningProductionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", production.id};
+                    return OpeningCompanionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", companion.id};
+                if (document.role == dspProfile.role) {
+                    if (root.contains("productionSha256") &&
+                        (!opening.productionSha256 || !matches(root, "productionSha256", *opening.productionSha256)))
+                        return OpeningCompanionFinding{document.path, "/productionSha256",
+                            "Companion Production pin disagrees with actual Production bytes.", companion.id};
+                    return std::nullopt;
+                }
                 if (!root.contains("channels") || !root.at("channels").is_array())
-                    return OpeningProductionFinding{document.path, "/channels", "Expected an array of objects."};
+                    return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
                 if (root.at("channels").empty())
-                    return OpeningProductionFinding{document.path, "/channels", "Draft Production requires at least one channel."};
+                    return OpeningCompanionFinding{document.path, "/channels", "Draft Production requires at least one channel."};
                 if (!root.contains("score") || !root.at("score").is_object())
-                    return OpeningProductionFinding{document.path, "/score", "Expected an object.", production.id};
+                    return OpeningCompanionFinding{document.path, "/score", "Expected an object.", companion.id};
                 const auto& pin = root.at("score");
                 if (!matches(pin, "formatVersion", scoreVersion))
-                    return OpeningProductionFinding{document.path, "/score/formatVersion",
-                        "Companion Score pin version disagrees with actual Score.", production.id};
+                    return OpeningCompanionFinding{document.path, "/score/formatVersion",
+                        "Companion Score pin version disagrees with actual Score.", companion.id};
                 if (!matches(pin, "sha256", opening.scoreSha256))
-                    return OpeningProductionFinding{document.path, "/score/sha256",
-                        "Companion version or Score pin disagrees with actual Score.", production.id};
+                    return OpeningCompanionFinding{document.path, "/score/sha256",
+                        "Companion version or Score pin disagrees with actual Score.", companion.id};
                 return std::nullopt;
             });
             if (finding) return finding;
         } catch (const ByteError& error) {
             if (std::string_view(error.code()) != "SDK.INVALID_MANIFEST") throw;
-            return OpeningProductionFinding{document.path, nullptr, "Expected a Production Session JSON object."};
+            return OpeningCompanionFinding{document.path, nullptr, "Expected a companion JSON object."};
         }
     }
     return std::nullopt;

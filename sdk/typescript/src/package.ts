@@ -3861,7 +3861,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   let productionDocument: RecordValue | undefined;
   let dspDocument: RecordValue | undefined;
   const documentIds = new Set<string>();
-  const productionPins: unknown[] = [];
+  const productionPins: { path: string; id: string; pin: unknown }[] = [];
 
   const documents = records(manifest.documents);
   if (native) {
@@ -3998,7 +3998,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
           (pin.revisionId !== undefined && requiredString(pin.revisionId) !== scoreDocument.revisionId)) {
         invalid("Companion version or Score pin disagrees with actual Score.");
       }
-      if (doc.productionSha256 !== undefined) productionPins.push(doc.productionSha256);
+      if (doc.productionSha256 !== undefined) productionPins.push({ path, id, pin: doc.productionSha256 });
     }
     if (role === "productionSession") {
       productionPath = path;
@@ -4020,8 +4020,10 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       }
     }
   }
-  if (productionPins.some((pin) => typeof pin !== "string" || pin !== seenRoles.get("productionSession"))) {
-    invalid("Companion Production pin disagrees with actual Production bytes.");
+  for (const { path, id, pin } of productionPins) {
+    if (typeof pin !== "string" || pin !== seenRoles.get("productionSession")) {
+      throw new CompanionProfileError("Companion Production pin disagrees with actual Production bytes.", path, "/productionSha256", id);
+    }
   }
 
   const purposes = new Set(["audioSource", "pluginState", "midi", "preset", "scoreAttachment", "other"]);

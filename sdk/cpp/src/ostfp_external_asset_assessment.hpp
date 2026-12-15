@@ -6,7 +6,7 @@
 
 namespace ostf::detail {
 
-struct OpeningProductionDocument {
+struct OpeningCompanionDocument {
     OstfpMemberDeclaration declaration;
     std::string id;
 };
@@ -15,7 +15,8 @@ struct OpeningProductionDocument {
 struct OpeningAssetContext {
     std::string scorePath;
     std::string scoreSha256;
-    std::vector<OpeningProductionDocument> productionDocuments;
+    std::optional<std::string> productionSha256;
+    std::vector<OpeningCompanionDocument> companionDocuments;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;
     std::vector<OstfpExternalAssetFinding> optionalFindings;
@@ -25,14 +26,14 @@ OstfpExternalAssetAssessment assessExternalAssets(const OstfpStoredZipInspection
     std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes,
     OpeningAssetContext* opening);
 
-struct OpeningProductionFinding {
+struct OpeningCompanionFinding {
     std::string memberPath;
     const char* pointer;
     const char* cause;
     std::string targetId{};
 };
 
-std::optional<OpeningProductionFinding> inspectOpeningProduction(
+std::optional<OpeningCompanionFinding> inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, const OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes);
 
