@@ -99,7 +99,13 @@ if(PORTABLE_DSP_CLAP_NOTE_TRACE)
     target_link_libraries(portable_dsp_sidechain_handoff_clap PRIVATE PortableDSP::portable_dsp)
     set_target_properties(portable_dsp_sidechain_handoff_clap PROPERTIES
         PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
-    foreach(target portable_dsp_sine_clap portable_dsp_sine_native_clap portable_dsp_sine_poly_clap portable_dsp_sine_mpe_clap
+    add_library(portable_dsp_planar_chain_clap_fixture MODULE basic_graph_plugin.cpp)
+    target_compile_definitions(portable_dsp_planar_chain_clap_fixture PRIVATE PORTABLE_DSP_CLAP_PLANAR_CHAIN_TRACE)
+    target_include_directories(portable_dsp_planar_chain_clap_fixture SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+    target_link_libraries(portable_dsp_planar_chain_clap_fixture PRIVATE PortableDSP::portable_dsp)
+    set_target_properties(portable_dsp_planar_chain_clap_fixture PROPERTIES
+        PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+    foreach(target portable_dsp_planar_chain_clap_fixture portable_dsp_sine_clap portable_dsp_sine_native_clap portable_dsp_sine_poly_clap portable_dsp_sine_mpe_clap
                    portable_dsp_sine_ump_clap portable_dsp_sine_ump_mpe_clap
                    portable_dsp_gain_clap portable_dsp_basic_graph_clap portable_dsp_source_selector_clap
                    portable_dsp_sidechain_clap portable_dsp_sidechain_handoff_clap)
@@ -167,6 +173,23 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
     set_tests_properties(portable_dsp_clap_host PROPERTIES TIMEOUT 30)
+    add_test(NAME portable_dsp_clap_planar_chain_host
+        COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap> --planar-chain)
+    set_tests_properties(portable_dsp_clap_planar_chain_host PROPERTIES TIMEOUT 30)
+    if(TARGET portable_dsp_planar_chain_clap_fixture)
+        get_filename_component(ostf_root "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
+        set(check_planar_capture "${ostf_root}/examples/sdk/check-planar-chain-callback.py")
+        if(EXISTS "${check_planar_capture}" AND EXISTS "${ostf_root}/sdk/python/src/ostf_sdk")
+            find_package(Python3 QUIET COMPONENTS Interpreter)
+            if(Python3_Interpreter_FOUND)
+                add_test(NAME portable_dsp_clap_planar_chain_transport
+                    COMMAND "${CMAKE_COMMAND}" -E env "PYTHONPATH=${ostf_root}/sdk/python/src"
+                        "${Python3_EXECUTABLE}" -B "${check_planar_capture}" --reference
+                        $<TARGET_FILE:portable_dsp_clap_test> $<TARGET_FILE:portable_dsp_planar_chain_clap_fixture>)
+                set_tests_properties(portable_dsp_clap_planar_chain_transport PROPERTIES TIMEOUT 45)
+            endif()
+        endif()
+    endif()
     option(PORTABLE_DSP_CLAP_DENSE_GAIN_PROCESS_CHECK
         "Observe dense CLAP gain processing with the shared MSVC Debug CRT" OFF)
     if(WIN32 AND MSVC AND PORTABLE_DSP_CLAP_DENSE_GAIN_PROCESS_CHECK)
@@ -245,6 +268,12 @@ if(BUILD_TESTING)
 
     set(CLAP_VALIDATOR_EXECUTABLE "" CACHE FILEPATH "Optional path to an independent clap-validator executable")
     if(CLAP_VALIDATOR_EXECUTABLE)
+        if(TARGET portable_dsp_planar_chain_clap_fixture)
+            add_test(NAME portable_dsp_clap_planar_chain_validator
+                COMMAND "${CMAKE_COMMAND}" -E env --unset=OSTF_CLAP_PREPARED_GAIN_STEPS --unset=OSTF_CLAP_NOTE_TRACE_DIR
+                    "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_planar_chain_clap_fixture>)
+            set_tests_properties(portable_dsp_clap_planar_chain_validator PROPERTIES TIMEOUT 120)
+        endif()
         add_test(NAME portable_dsp_clap_basic_graph_validator
             COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_basic_graph_clap>)
         set_tests_properties(portable_dsp_clap_basic_graph_validator PROPERTIES TIMEOUT 120)

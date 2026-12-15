@@ -97,6 +97,20 @@ WindowsでDLLをまたぐ処理を確認するには、DLLとCサンプルをMSV
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### WASAPIで平面DSPチェーンを動かす
+
+WindowsのWASAPI参照ホストは、インストール済みの平面C ABIで、同じステレオのゲイン、1ポール・ローパス、ディレイを実行できる。入力とゲインイベントを繰り返し、フィルターとディレイの状態はコールバック間で引き継ぐ。計算値とPCMを照合してから無音を出力先に送る。3種類のクライアントレートは、ミックスレート48 kHzの共有モードの出力先1台で計測した。計測対象は送信前のホストバッファで、物理出力、他のホスト、計測対象外の待機は別途確認する。
+
+インストール済みのDebug版CサンプルでWASAPIビルドを有効にする。出力デバイスなしで回帰試験を実行し、次にWindowsのステレオFloat32共有モード出力で観測スクリプトを実行する。PROBEとDLLをそのビルドのファイルに置き換え、レートごとに別の記録先を指定する。
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 インストール済みのReleaseライブラリで処理時間を測るには、Cサンプルを `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` で構成し、`ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V` を実行します。48 kHzのチャンネル別ステレオバッファーを、FIR、モノラルの検出信号を使うオートメーション付きサイドチェーンコンプレッサー、先読みリミッターに通します。64、256、1024フレームごとに128ブロックのウォームアップ後、20,000ブロックの中央値、p95、p99、最大値とブロック周期を超えた回数を記録します。測定には呼び出し側スレッドの実行待ちが含まれます。初期化、バッファーへの入力、音声機器との入出力は計測対象外です。
 
 共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。
@@ -4298,6 +4312,35 @@ cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
 cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+CLAP参照ホストで共通のステレオ処理チェーンを再現できる。読み込んだモジュールからGainのパラメーターIDを取得し、フレーム位置を指定してオートメーションを渡す。プラグインの出力は、ホスト側でインストール済みPortable DSPのローパスとディレイに通す。44.1・48・96 kHzと1・3・7・16フレームのブロック分割で、同じ期待波形とリセット後の無音を照合する。独立DAWとオーディオデバイスのタイミングは個別に検証する。
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
+<a id="check-a-traced-planar-chain-in-a-host"></a>
+
+### トランスポート位置で平面DSPチェーンの収録を照合する
+
+トレースを有効にしてビルドすると、同じステレオのローパスとディレイを収録用CLAPで実行できる。検証ツールはホストのタイムライン上のフレーム0を基準に、48 kHzの96,000ステレオフレームを照合する。コールバックの処理時間とPCMの許容誤差は別々に報告する。DAWでは生成したWAVをフレーム0に置き、収録用CLAPを挿してシークせずに2秒以上再生する。プラグインを閉じるか無効化するとトレースが書き出される。
+
+`PORTABLE_DSP_CLAP_NOTE_TRACE=ON` でビルドし、`PYTHONPATH` に `sdk/python/src` を指定する。空の収録先を作り、同じ環境変数を使って参照ホストまたはDAWを起動する。
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
+SDKリポジトリ全体からサンプルをビルドする場合、CTestで入力生成からコールバック収録、波形比較までを実行できる。`CLAP_VALIDATOR_EXECUTABLE` を指定すると第三者のCLAP検証も登録される。
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
 ```
 
 WindowsのMinGWビルドでは、コンパイラーのランタイムをCLAPモジュールに静的リンクします。ホストの `PATH` にコンパイラーのDLLがなくても読み込めます。バイナリーを配布する場合は、ツールチェーンのランタイムに適用されるライセンス通知も含めてください。

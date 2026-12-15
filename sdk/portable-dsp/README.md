@@ -21,6 +21,8 @@ With MSVC, use a different installation prefix for each build configuration and 
 
 Run `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` to check C++ allocation and deallocation during prepared processing. The test first observes Delay replacing its history, then checks gain ramps, Delay, biquad and FIR filtering, sidechain compression, lookahead limiting and its tail, and sine voice pooling. It measures the current thread in the statically linked test, using interleaved and planar blocks. Host callback timings and shared-library or plug-in boundaries require separate measurements.
 
+The prepared gain, one-pole low-pass and fixed-delay chain compares stereo output against a calculated reference at 44.1, 48 and 96 kHz with blocks of 1, 3, 7 and 16 frames. It checks gain steps at frames 2 and 9, three frames of delay, and silence after reset. The probe measures C++ allocations and frees on the calling thread. Host scheduling and blocking I/O require separate evidence.
+
 The independent example finds the installed package and checks two interleaved stereo frames. The expected samples are `0.25`, `-0.25`, `0.5`, `-0.5`.
 
 ```sh
@@ -28,6 +30,8 @@ cmake -S examples/standalone -B example-build -DCMAKE_PREFIX_PATH="$PWD/install"
 cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
+
+The standalone C sample also runs the same gain, low-pass and delay fixture through the installed shared library. It checks every stereo sample, the gain event boundaries and the first frames after reset. Run the external consumer against the installed prefix to verify the public C ABI path.
 
 Applications can declare which parts of the installed package they need. `Core` provides `PortableDSP::portable_dsp`. `C` adds `PortableDSP::portable_dsp_c` when the library was built with `PORTABLE_DSP_BUILD_C_API=ON`. A required component missing from the installation stops CMake during configuration.
 
@@ -83,6 +87,8 @@ On Windows with LLVM-MinGW, make the toolchain runtime DLLs available on PATH wh
 
 To check prepared calls across the installed Windows DLL, build and install the DLL in Debug with MSVC's dynamic debug CRT. Build the C example in Debug as well. Add `-DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON` when configuring the example, then run `ctest --test-dir c-example-build -C Debug -R portable_dsp_c_prepared_heap --output-on-failure`. The probe first observes the DLL allocating and releasing delay storage. It checks CRT allocation and release during a delay block, a gain ramp, planar FIR, an automated sidechain compressor, and lookahead limiter processing and drain. This measures heap calls on the test thread. Audio callback duration and the release runtime require separate measurement.
 
+The installed Debug DLL test also runs the shared planar gain, low-pass and delay fixture at 44.1, 48 and 96 kHz with blocks of 1, 3, 7 and 16 frames. It checks the same output and reset behavior as the Release C example while observing Debug CRT allocation calls and process I/O counters around each processing block. The probe calibrates both counters and runs on its calling thread.
+
 The probe also renders a prepared sine voice pool in planar and interleaved buffers. The interleaved block checks voice slot reuse after a choke and gain and frequency updates on active voices.
 
 The installed DLL probe also runs a prepared gain, biquad and delay in series. It compares the stereo result against an independently computed reference at 48 and 96 kHz with four-frame and seven-frame partitions. The gain ramp crosses a block boundary, and the last blocks include the delayed filter tail and a short final callback. The probe calibrates synchronous read detection and checks Windows process I/O counters around each serial callback, along with heap operations on the callback thread. Thread waits and audio device deadlines require separate measurements.
@@ -91,6 +97,18 @@ The same Debug consumer registers a separate wait-chain test. An observer sample
 
 ```sh
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
+```
+
+#### Run the planar chain in WASAPI
+
+The Windows WASAPI reference host can run the same stereo gain, one-pole low-pass and delay through the installed planar C ABI. It repeats the input and gain events while carrying filter and delay state across device callbacks. The host checks the computed PCM before submitting silence to the endpoint. The three client rates were measured on one shared-mode endpoint with a 48 kHz mix rate. The measurement covers the host buffer before submission. Physical output, other hosts and waits outside the measured counters need separate evidence.
+
+Configure the installed Debug C example with `-DPORTABLE_DSP_BUILD_WASAPI_EXAMPLE=ON`. Run the endpoint-free regression, then use the observation script on Windows with a stereo Float32 shared-mode endpoint. Replace the placeholders with the executable and DLL from that build. Use a different report path for each rate.
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
 ```
 
 To measure block processing with the installed Release library, configure the C example with `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` and run `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. It measures a planar stereo FIR, automated sidechain compressor and lookahead limiter at 48 kHz, with a separate mono detector. For each of 64, 256 and 1024 frames, it warms up for 128 blocks, measures 20,000 blocks, and reports the median, p95, p99, maximum and count exceeding the block period. The measurement includes caller-thread scheduling. It excludes construction, buffer filling and device I/O. The block period is reported for comparison.
@@ -4156,6 +4174,33 @@ cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
 cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+The CLAP reference host can reproduce the shared stereo chain. It reads the Gain parameter ID from the loaded module and sends sample-offset automation. The host passes the plug-in output through the installed Portable DSP low-pass and delay. The test checks the same calculated waveform and reset silence at 44.1, 48 and 96 kHz with 1-, 3-, 7- and 16-frame blocks. An independent DAW and audio device timing require separate tests.
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
+### Check a traced planar chain in a host
+
+With the trace option enabled, the planar chain fixture exposes the same two-channel low-pass and delay through CLAP. The capture checker compares 96,000 stereo frames at 48 kHz, starting at frame zero on the host timeline. It reports callback timing separately from PCM tolerance. For DAW replay, place the generated dry WAV at frame zero, insert the planar chain fixture, and play at least two seconds without seeking. Close or deactivate the plug-in to flush the trace.
+
+Build with `PORTABLE_DSP_CLAP_NOTE_TRACE=ON`, set `PYTHONPATH` to `sdk/python/src`, and create an empty capture directory. Use the same environment variables when launching the reference host or DAW.
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
+When building the example from the full SDK checkout, CTest can generate the input, capture the callback and compare the waveform in one command. Set `CLAP_VALIDATOR_EXECUTABLE` to also register the independent CLAP checks.
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
 ```
 
 Windows builds using MinGW link the compiler runtime into the CLAP modules. A host can load the modules without finding the compiler’s DLLs on its `PATH`. Include applicable toolchain runtime notices when distributing the binaries.

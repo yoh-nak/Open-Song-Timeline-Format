@@ -97,6 +97,20 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### 在 WASAPI 上运行平面 DSP 处理链
+
+Windows WASAPI 参考宿主通过已安装的平面 C ABI 运行同一条立体声增益、单极点低通滤波和延迟处理链。输入和增益事件重复播放，滤波器和延迟状态在回调之间延续。宿主先比对计算得到的 PCM，再向设备提交静音。三个客户端采样率均在混音采样率为 48 kHz 的同一共享模式设备上测量。实际音频输出、其他宿主和计数范围之外的等待需要另行验证。
+
+在已安装的 Debug C 示例中启用 WASAPI 构建选项。先执行无需设备的回归测试，再使用 Windows 的立体声 Float32 共享模式设备运行观测脚本。将 PROBE 和 DLL 替换为构建生成的文件，每个采样率使用独立的报告路径。
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 若要测量已安装 Release 库的处理时间，请配置 C 示例时加入 `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON`，再运行 `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`。测试测量 48 kHz 分平面立体声处理链，其中包括 FIR、使用独立单声道检测信号的自动化侧链压缩器和前瞻限幅器。对于 64、256 和 1024 帧的每种块大小，预热 128 块后测量 20,000 块，记录中位数、p95、p99、最大值及超过音频块周期的次数。测量包含调用线程的调度耗时。初始化、填充缓冲区和设备输入输出不在测量范围内。
 
 分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。
@@ -4298,6 +4312,35 @@ cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
 cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+CLAP 参考宿主可复现共用的立体声处理链。宿主从加载的模块读取 Gain 参数 ID，按采样帧位置自动化控制增益，然后将插件输出送入已安装的 Portable DSP 低通滤波器与延迟。在 44.1、48 和 96 kHz 下使用 1、3、7、16 帧分块，比对相同的波形计算结果与复位后的静音。独立 DAW 与音频设备时序需另行验证。
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
+<a id="check-a-traced-planar-chain-in-a-host"></a>
+
+### 在宿主中核对平面处理链的跟踪录音
+
+启用跟踪后，CLAP 模块运行同一立体声低通和延迟处理链。验证工具从宿主时间线的第 0 帧开始比对 48 kHz 的 96,000 个立体声帧，分别报告回调耗时和 PCM 容差。在 DAW 中将生成的 WAV 放在第 0 帧，插入模块，连续播放至少两秒。关闭或停用插件以写出跟踪记录。
+
+以 `PORTABLE_DSP_CLAP_NOTE_TRACE=ON` 构建，将 `PYTHONPATH` 指向 `sdk/python/src`，并创建空录音目录。启动参考宿主与 DAW 时使用相同环境变量。
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
+从完整 SDK 仓库构建示例时，CTest 可一次生成输入、捕获回调并比对波形。设置 `CLAP_VALIDATOR_EXECUTABLE` 后还会注册独立 CLAP 验证。
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
 ```
 
 在 Windows 上使用 MinGW 构建时，编译器运行库会静态链接到 CLAP 模块中。宿主的 `PATH` 无需包含编译器的 DLL 即可加载模块。分发二进制文件时，请附上适用的工具链运行库许可声明。

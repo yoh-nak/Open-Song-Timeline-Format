@@ -3,6 +3,10 @@
 #include <portable_dsp/biquad.hpp>
 #include <portable_dsp/delay.hpp>
 #include <portable_dsp/gain.hpp>
+#if defined(PORTABLE_DSP_CLAP_PLANAR_CHAIN_TRACE)
+#include <portable_dsp/one_pole_low_pass.hpp>
+#include "../common/prepared_chain_fixture.h"
+#endif
 #include "scoped_denormal_flush.hpp"
 #ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
 #include "note_trace.hpp"
@@ -21,20 +25,46 @@ namespace {
 
 constexpr unsigned channels = 2;
 constexpr unsigned delay_frames = 3;
+#if defined(PORTABLE_DSP_CLAP_PLANAR_CHAIN_TRACE)
+static_assert(channels == chain_channels && delay_frames == chain_delay_frames);
+constexpr unsigned tail_frames = INT32_MAX;
+constexpr const char* trace_name = "planar-chain";
+using GraphFilter = portable_dsp::OnePoleLowPass;
+
+bool prepare_filter(GraphFilter& filter, portable_dsp::ProcessSpec spec) {
+    return filter.prepare(spec, spec.sample_rate_hz / 4.0);
+}
+#else
 constexpr unsigned tail_frames = delay_frames + 1;
+constexpr const char* trace_name = "basic-graph";
+using GraphFilter = portable_dsp::Biquad;
+
+bool prepare_filter(GraphFilter& filter, portable_dsp::ProcessSpec spec) {
+    return filter.prepare(spec, {.5, .5, 0, 0, 0});
+}
+#endif
 constexpr unsigned maximum_block_frames = 65536;
 constexpr const char* features[]{
     CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_STEREO, nullptr,
 };
+#if defined(PORTABLE_DSP_CLAP_PLANAR_CHAIN_TRACE)
+constexpr clap_plugin_descriptor_t descriptor{
+    CLAP_VERSION, "org.ostf.portable-dsp.planar-chain-fixture", "Portable DSP Planar Chain Fixture",
+    "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
+    "0.1.0-dev", "Traced gain steps, one-pole low-pass and three-frame delay", features,
+};
+#else
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.basic-graph-preview", "Portable DSP Basic Graph Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
     "0.1.0-dev", "Fixed gain, two-tap averaging filter and three-frame delay", features,
 };
 
+#endif
+
 struct PreparedGraph {
     portable_dsp::GainSmoother gain;
-    portable_dsp::Biquad filter;
+    GraphFilter filter;
     portable_dsp::Delay delay;
     std::vector<float> scratch;
     unsigned max_frames{};
@@ -48,7 +78,7 @@ struct Plugin {
     std::unique_ptr<PreparedGraph> graph;
     bool processing{};
 #ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
-    portable_dsp_clap::NoteTrace trace{"basic-graph"};
+    portable_dsp_clap::NoteTrace trace{trace_name};
 #endif
 };
 
@@ -68,7 +98,7 @@ bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_fr
         if (!graph->prepared_steps.load(rate)) return false;
 #endif
         const portable_dsp::ProcessSpec spec{rate, max_frames, channels};
-        if (!graph->gain.reset(.5f) || !graph->filter.prepare(spec, {.5, .5, 0, 0, 0}) ||
+        if (!graph->gain.reset(.5f) || !prepare_filter(graph->filter, spec) ||
             !graph->delay.prepare(spec, delay_frames)) return false;
         graph->scratch.resize(channels * max_frames);
         graph->max_frames = max_frames;

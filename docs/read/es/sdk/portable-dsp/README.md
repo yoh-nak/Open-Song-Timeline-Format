@@ -97,6 +97,20 @@ El mismo consumidor Debug registra una prueba separada de cadenas de espera. Otr
 ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
 ```
 
+<a id="run-the-planar-chain-in-wasapi"></a>
+
+#### Ejecutar la cadena planar con WASAPI
+
+El host de referencia WASAPI de Windows ejecuta la misma cadena estéreo de ganancia, filtro de paso bajo de un polo y retardo mediante la ABI planar de C instalada. Repite la entrada y los eventos de ganancia y conserva el estado entre callbacks. Compara el PCM calculado antes de enviar silencio. Las tres frecuencias de cliente se midieron en un único dispositivo compartido con mezcla a 48 kHz. La salida física, otros hosts y las esperas fuera de la instrumentación requieren pruebas separadas.
+
+Activa la compilación de WASAPI en el ejemplo C Debug instalado. Ejecuta primero la prueba sin dispositivo y luego el script de observación con una salida estéreo Float32 en modo compartido. Sustituye PROBE y DLL por los archivos de la compilación y usa un informe distinto por frecuencia.
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wasapi_planar_chain_samples --output-on-failure
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --fixture planar-gain-filter-delay --sample-rate 48000 --blocks 64 --observe-heap --observe-io --trace-windows
+python sdk/portable-dsp/examples/c-api/check_wasapi_observation.py PROBE DLL report-48000.json --verify
+```
+
 Para medir el procesamiento con la biblioteca Release instalada, configura el ejemplo C con `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` y ejecuta `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. Mide una cadena estéreo planar a 48 kHz con FIR, compresor automatizado con detector mono separado y limitador con anticipación. Para bloques de 64, 256 y 1024 tramas, realiza 128 bloques de calentamiento y mide 20 000. Informa de la mediana, p95, p99, el máximo y el número de bloques que superaron el período de bloque. La medición incluye la planificación del hilo que llama. La preparación, el llenado de búferes y la E/S del dispositivo quedan fuera de la medición.
 
 Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
@@ -4298,6 +4312,35 @@ cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
 cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+El host de referencia CLAP reproduce la cadena estéreo compartida. Obtiene el ID del parámetro Gain del módulo y envía la automatización con posiciones en muestras. El host procesa la salida del complemento con el filtro de paso bajo y el retardo de Portable DSP instalado. Compara la forma de onda calculada y el silencio tras el reinicio a 44,1, 48 y 96 kHz con bloques de 1, 3, 7 y 16 fotogramas. Las pruebas en un DAW independiente y la temporización del dispositivo se verifican por separado.
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
+<a id="check-a-traced-planar-chain-in-a-host"></a>
+
+### Comprobar la cadena planar grabada en un host
+
+Con la traza activada, el módulo CLAP ejecuta el mismo filtro de paso bajo estéreo y el mismo retardo. La comprobación compara 96 000 fotogramas a 48 kHz desde el fotograma cero del host. Informa por separado del tiempo de callback y de la tolerancia PCM. En un DAW, coloca el WAV al inicio, inserta el módulo y reproduce al menos dos segundos sin saltos. Cierra o desactiva el complemento para guardar la traza.
+
+Compila con `PORTABLE_DSP_CLAP_NOTE_TRACE=ON`, añade `sdk/python/src` a `PYTHONPATH` y prepara un directorio de captura vacío. Usa las mismas variables al iniciar el host de referencia o el DAW.
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
+Al compilar desde el repositorio completo del SDK, CTest puede generar la entrada, capturar el callback y comparar la forma de onda. Define `CLAP_VALIDATOR_EXECUTABLE` para registrar también las comprobaciones independientes.
+
+```sh
+ctest --test-dir clap-build -C Debug -R "portable_dsp_clap_planar_chain_(transport|validator)" --output-on-failure
 ```
 
 En Windows, las compilaciones con MinGW enlazan estáticamente el entorno de ejecución del compilador en los módulos CLAP. El anfitrión puede cargarlos sin tener las DLL del compilador en su `PATH`. Al distribuir los binarios, incluye los avisos aplicables del entorno de ejecución.

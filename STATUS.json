@@ -1,4 +1,245 @@
 {
+  "sdkAdoptionBoundedScoreAfterMemberFailure": {
+    "status": "verified-windows-x64-installed-consumer",
+    "revision": "post-1.1.7-candidate",
+    "abiVersion": 1,
+    "scoreHashMismatch": "blocked",
+    "companionHashMismatch": "bounded-score-overview-ready",
+    "assetHashMismatch": "bounded-score-overview-ready",
+    "invalidScoreWithCompanionFailure": "blocked-with-both-findings",
+    "editionRead": "blocked-for-all-member-failures",
+    "legacyExternalAssetPreflight": "still-refuses-invalid-manifest",
+    "notVerified": [
+      "macOS",
+      "Linux"
+    ]
+  },
+  "sdkAdoptionPackageCHostAssetRefusals": {
+    "status": "verified-windows-x64-installed-consumer",
+    "referenceHosts": [
+      "C",
+      "Python",
+      "JavaScript"
+    ],
+    "abiVersion": 1,
+    "refusals": [
+      {
+        "code": "SDK.UNRESOLVED_RESOURCE",
+        "position": 0
+      },
+      {
+        "code": "SDK.UNRESOLVED_RESOURCE",
+        "position": 1
+      },
+      {
+        "code": "SDK.RESOURCE_LIMIT",
+        "position": 1
+      }
+    ],
+    "archivePreserved": true,
+    "next": "Compare the same host input refusals across Windows, macOS and Linux in the distribution workflow."
+  },
+  "sdkAdoptionPackageCArchiveFreshness": {
+    "installedConsumerEvidence": {
+      "sourceCommit": "5b854a69a9695d76068ccff0607e7f3fb0e759ca",
+      "configuration": "Windows x64, MSVC Release",
+      "detachedCConsumerSha256": "6474901a0ac1d87222ae5aa2b6a8ed8d41f741b1194bb7f27a4fddb02dcfeb0b",
+      "relocatedFreshness": "matched",
+      "existingFixtureCases": 5,
+      "existingFixtureControls": 2,
+      "overlapControls": 2,
+      "legacyConsumerSha256": "d44fedb53a144959ff54d32beb6e58e2d7082a68cf2b39d4d7e685a7168ed6ab",
+      "legacyLibrarySha256": "8e9c0a1f4d66b6bfd21eb1fb9b7cf61993371f1bc852932e496e984a63c29de1",
+      "newLibrarySha256": "904cf8386be51d737a84dda2c436918d934dc227ad9f66dcd94350e49d7acd5d",
+      "identicalLegacyReports": {
+        "missing": {
+          "reportSha256": "1a88692c8f59cd8386aea6d140683aea664e79a65aa2bfd3f31119b46f88aae7",
+          "findings": 1
+        },
+        "supplied": {
+          "reportSha256": "ef749f030f486fd45a0c4f4fa9a0c9285eb4d63b10cacb1d83e0b9dc750362f5",
+          "findings": 0
+        }
+      }
+    },
+    "status": "verified-windows-x64-reference",
+    "abiVersion": 1,
+    "compatibleDiagnostic": "SDK.STALE_ARTIFACT",
+    "pointer": "/originalIdentity/sha256",
+    "control": "Changed ZIP comment with unavailable selected preset, refused before local file reading",
+    "preserved": "Original bytes and existing opening report for a matching archive",
+    "notVerified": [
+      "Linux",
+      "macOS"
+    ]
+  },
+  "sdkAdoptionClapPlanarTransportCapture": {
+    "ctest": ["portable_dsp_clap_planar_chain_transport", "portable_dsp_clap_planar_chain_validator"],
+    "independentValidator": {"version":"0.4.1","passed":17,"failed":0,"warnings":1,"skipped":26,"warning":"Debug subnormal processing time"},
+    "status": "verified-reference-host",
+    "sampleRateHz": 48000,
+    "matchedFrames": 96000,
+    "blockFrames": 144,
+    "gainEventFrames": [
+      140,
+      142,
+      149,
+      48000,
+      48002,
+      48009
+    ],
+    "tolerance": 2e-7,
+    "notVerified": [
+      "independent DAW capture",
+      "physical audio output",
+      "allocations or I/O in an independent DAW"
+    ],
+    "next": "Capture the common waveform at the plug-in insertion point in an independent DAW, then compare the device path separately."
+  },
+  "sdkAdoptionClapPlanarDspChain": {
+    "status": "verified-reference-host",
+    "platform": "Windows x64",
+    "clapHeaders": "1.2.7",
+    "configuration": "MSVC Debug",
+    "sampleRatesHz": [
+      44100,
+      48000,
+      96000
+    ],
+    "partitionFrames": [
+      1,
+      3,
+      7,
+      16
+    ],
+    "sampleTolerance": 2e-7,
+    "gainEventFrames": [
+      2,
+      9
+    ],
+    "delayFrames": 3,
+    "checks": [
+      "dynamically loaded gain module",
+      "gain parameter ID discovery",
+      "stereo PCM",
+      "silence after reset"
+    ],
+    "notVerified": [
+      "independent DAW",
+      "hardware output",
+      "callback allocation and timing in this host"
+    ],
+    "next": "Use the same fixture and parameter identity in an independent host."
+  },
+  "sdkAdoptionWasapiPlanarDspChain": {
+    "status": "verified-wasapi-reference-host",
+    "platform": "Windows 11 x64",
+    "abiVersion": 1,
+    "channels": 2,
+    "silentSubmission": true,
+    "tolerance": 2e-7,
+    "debugDllBuildSource": "dca3eb70b8fe7086c8bc85072ff16228d649761a",
+    "measurements": [
+      {
+        "sampleRateHz": 44100,
+        "endpointMixRateHz": 48000,
+        "blocks": 64,
+        "blockFrameRange": [
+          441,
+          448
+        ],
+        "frames": 28231,
+        "preparedPcmMatched": true,
+        "heapAllocations": 0,
+        "heapFrees": 0,
+        "processIo": [
+          0,
+          0,
+          0
+        ],
+        "processingOverBlockDuration": 0,
+        "maxProcessingUs": 2887
+      },
+      {
+        "sampleRateHz": 48000,
+        "endpointMixRateHz": 48000,
+        "blocks": 64,
+        "blockFrameRange": [
+          480,
+          480
+        ],
+        "frames": 30720,
+        "preparedPcmMatched": true,
+        "heapAllocations": 0,
+        "heapFrees": 0,
+        "processIo": [
+          0,
+          0,
+          0
+        ],
+        "processingOverBlockDuration": 0,
+        "maxProcessingUs": 692.9
+      },
+      {
+        "sampleRateHz": 96000,
+        "endpointMixRateHz": 48000,
+        "blocks": 64,
+        "blockFrameRange": [
+          960,
+          972
+        ],
+        "frames": 61452,
+        "preparedPcmMatched": true,
+        "heapAllocations": 0,
+        "heapFrees": 0,
+        "processIo": [
+          0,
+          0,
+          0
+        ],
+        "processingOverBlockDuration": 0,
+        "maxProcessingUs": 2574.1
+      }
+    ],
+    "notVerified": [
+      "physical output",
+      "independent DAW",
+      "waits outside the observed probes",
+      "long-running stream"
+    ],
+    "next": "Reuse the same expected samples in a separate host and capture comparable callbacks."
+  },
+  "sdkAdoptionInstalledPreparedDspChainProbe": {
+    "status": "installed-windows-x64-debug-dll-process-probe-verified",
+    "branch": "codex/portable-dsp-chain-conformance",
+    "baseCommit": "6a5dacace9266aa5b0b0242166c288ace6f4899e",
+    "verification": "The installed MSVC Debug DLL used the same planar gain, low-pass and delay fixture as the ordinary C ABI example. Across 126 processing blocks in 12 sample-rate and partition configurations, output and reset matched the reference, Debug CRT allocations or frees were zero and process I/O operation counters did not increase. The separate existing wait-chain control observed a blocked mutex and sampled 13 active windows during 32,768 callbacks without observing a wait or unknown state. Three installed Debug CTests passed.",
+    "evidence": "artifacts/portable-dsp-c-abi-chain-probe/installed-debug-probe-ctest.log",
+    "cleanupBytes": 3580672,
+    "pending": "Capture timing and blocking behavior for this same chain in an independent live audio host. The external probe measures its calling thread and process counters, and the existing wait-chain observations are sampled.",
+    "next": "Reuse the common fixture in a host callback, preserving saved-route and separate deadline evidence."
+  },
+  "sdkAdoptionInstalledPreparedDspChain": {
+    "status": "installed-windows-x64-c-abi-chain-verified",
+    "branch": "codex/portable-dsp-chain-conformance",
+    "baseCommit": "acf5987efb757f3b59827d582aa16d25cfe359ed",
+    "verification": "Standalone C++ and a separately configured C consumer linked to the installed shared library used the same fixture and calculated output at 44.1, 48 and 96 kHz with blocks of 1, 3, 7 and 16 frames. Both checked gain event boundaries, a three-frame delay, stereo sample tolerance and silence after reset. All 15 standalone tests and the installed C consumer passed on Windows x64 Release.",
+    "standaloneEvidence": "artifacts/portable-dsp-c-abi-chain/standalone-ctest.log",
+    "cAbiEvidence": "artifacts/portable-dsp-c-abi-chain/installed-c-ctest.log",
+    "cleanupBytes": 1833947,
+    "pending": "The external C consumer compared output and state. Repeat across operating systems and measure actual host callbacks for allocation, blocking, and deadlines.",
+    "next": "Run the common processing scenario in a live independent host while keeping offline waveform acceptance distinct."
+  },
+  "sdkAdoptionPreparedDspChain": {
+    "status": "windows-x64-static-chain-verified",
+    "branch": "codex/portable-dsp-chain-conformance",
+    "baseCommit": "e1176cf532eeca3631e325686b9e9c20d49789ad",
+    "verification": "MSVC x64 Release portable_dsp_prepared_heap checked a stereo gain, one-pole low-pass and fixed-delay chain at 44.1, 48 and 96 kHz and blocks of 1, 3, 7 and 16 frames, with no observed C++ allocations or frees on the calling thread. The chain matched an analytical reference within 2e-7 Float32 amplitude, including gain steps at samples 2 and 9, delay of 3 frames and silence following reset. All 15 standalone tests passed.",
+    "evidence": "artifacts/portable-dsp-chain-conformance/prepared-chain-ctest.log",
+    "cleanupBytes": 1714260,
+    "pending": "Test the same fixture at a shared-library or independent plug-in host boundary. Live scheduling and blocking I/O remain separate. The SDK 1.1.7 candidate stays on its exact develop commit.",
+    "next": "Run the same output contract through the C ABI and an independent host."
+  },
   "sdkOpeningPatch117Candidate": {
     "version": "1.1.7",
     "specification": "6.0.0",
@@ -12,7 +253,7 @@
     "localPackageSmoke": "artifacts/sdk-1.1.7-candidate-local/local-package-smoke.json",
     "cleanupBytes": 9348447,
     "pending": null,
-    "next": "Integrate the OSTFP opening diagnostics and Portable DSP changes from codex/portable-dsp-chain-conformance into develop, then run cross-platform acceptance.",
+    "next": "The OSTFP opening diagnostics and Portable DSP changes from codex/portable-dsp-chain-conformance are integrated. Verify SDK Distribution for the integration commit on Windows, macOS and Linux.",
     "sourceCommit": "e1176cf532eeca3631e325686b9e9c20d49789ad",
     "releaseTag": "sdk-v1.1.7",
     "releaseReceipt": "docs/releases/receipts/SDK-1.1.7.json",

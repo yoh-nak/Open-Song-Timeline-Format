@@ -465,11 +465,26 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 两个文件均通过核验后， `operations.read` 变为 `ready` ，归档身份保持一致。编辑、试听保留音频、离线渲染和实时处理仍需各自的检查。撤销必需素材的选择会再次阻止读取。若归档选择已过期，宿主会返回 `SDK.STALE_ARTIFACT` ，并且不会打开本地文件。无法读取时，报告会指出所提供的文件 ID 和位置。两个宿主都会保留原始字节并为每次调用生成新报告。
 
+C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
+
+```sh
+check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
+```
+
+C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。
+
 从固定的基线示例生成必需的预设和 WAV。为 JavaScript 验收程序指定可信的 Python 可执行文件，使两个参考程序与同一份预期操作报告核对，包括项目选择过期和本地文件缺失的情况。
 
 ```sh
 python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
+在 C 打开报告中，音频或附属文档变更可阻止完整打开，同时保留独立验证的谱面概要。交接测试也核查谱面摘要错误和摘要正确但结构无效两种情况，两者都会阻止读取概要。
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```
 
 用相同的测试素材，JavaScript 参考宿主也可以独立重新打开含必需预设的 OSTFP，并导出已核验的保存版 WAV。它将乐曲、Production 和 DSP 文档、输入音频、设置、预设、保存版 WAV 和覆盖的 Tick 区间与已审核的凭据核对。输出会与 Python 参考宿主的结果比较，并要求使用新的输出路径。复现验收时，会在临时目录中重新生成 WAV，并核对记录的哈希。

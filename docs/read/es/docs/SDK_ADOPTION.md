@@ -465,11 +465,26 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 Una vez verificados ambos archivos, `operations.read` pasa a `ready` y se conserva la identidad del archivo. La edición, la preescucha de audio conservado, el renderizado sin conexión y el procesamiento en tiempo real requieren sus comprobaciones específicas. Al retirar una selección obligatoria, se vuelve a bloquear la lectura. Si la selección del archivo ha quedado obsoleta, se devuelve `SDK.STALE_ARTIFACT` antes de abrir el archivo local. Si este no se puede leer, se informa de su ID y posición. Los dos anfitriones conservan los bytes originales y generan un informe nuevo en cada llamada.
 
+En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
+
+```sh
+check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
+```
+
+Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.
+
 Genere el preajuste y el WAV requeridos a partir del ejemplo de referencia fijado. Pase el ejecutable de Python de confianza al verificador de JavaScript para comparar los dos programas con los mismos informes esperados, incluidos los casos de selección obsoleta y archivo local ausente.
 
 ```sh
 python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
+En el informe de C, un cambio en un archivo de audio o en un documento adjunto puede bloquear la lectura completa, mientras el resumen de la partitura verificada sigue disponible. La prueba comprueba también una suma incorrecta y una partitura malformada con suma válida. Ambos casos impiden consultar el resumen.
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```
 
 Con los mismos archivos de prueba, el anfitrión de referencia JavaScript puede reabrir por su cuenta el OSTFP con un preajuste obligatorio y exportar el WAV guardado tras verificarlo. Compara la partitura, los documentos Production y DSP, el audio de entrada, los ajustes, el preajuste, el WAV conservado y el intervalo de ticks con el recibo revisado. Compara su resultado con el de Python y exige una ruta de salida nueva. La repetición de la prueba vuelve a crear el WAV en un directorio temporal y comprueba el hash registrado.

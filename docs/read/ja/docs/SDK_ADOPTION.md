@@ -465,11 +465,26 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 両方のファイルを照合すると、 `operations.read` は `ready` になり、原本の同一性が保たれます。編集、保存済み音声の試聴、オフラインレンダー、リアルタイム処理にはそれぞれの検査が必要です。必須の素材指定を取り消すと読み込みは再び止まります。古い原本指定の場合は `SDK.STALE_ARTIFACT` を返してから終了し、素材を開きません。開けないファイルは指定されたIDと位置を返します。両ホストは原本を保持し、呼び出すたびに新しい判定を返します。
 
+C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
+
+```sh
+check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
+```
+
+C・Python・JavaScriptの参照ホストでは、ローカル素材ファイルを開けないときやホストの読込上限に達したとき、素材IDと0から数えた入力位置を返す。ファイルを開く前に原本の識別情報を照合し、拒否時は原本を保持して開封判定の前に戻る。
+
 固定したベースラインのサンプルから必須プリセットとWAVを生成します。JavaScriptの受入コマンドに信頼済みのPython実行ファイルを指定すると、両参照ホストを同じ期待結果と照合できます。古い原本指定とローカルファイルの欠落も確認します。
 
 ```sh
 python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
+C開封レポートでは、同梱の音声や付随文書が変わって全体の読込を拒否しても、独立して検証したスコア概要を参照できる。受入試験ではスコアのハッシュが違う場合と、ハッシュは合うが構造が不正な場合も確認する。どちらも概要の読込を拒否する。
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 REPORT_SHA256
 ```
 
 同じ素材を使い、JavaScript参照ホストでも必須プリセット付きのOSTFPを開き直し、照合済みの保存済みWAVを書き出せます。スコア、Production・DSP文書、入力音声、設定、プリセット、保存済みWAV、対象Tick区間をレビュー済みレシートと照合します。Python参照ホストの出力と比較し、新しい出力先に保存します。受入試験を再実行すると、一時ディレクトリでWAVを作り直して記録済みのハッシュを照合します。

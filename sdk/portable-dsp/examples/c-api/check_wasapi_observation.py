@@ -25,6 +25,7 @@ CLAP_PLUGIN_IDS = {
 }
 FIXTURES = {
     "gain-filter-delay": ((), 0, ["gain-ramp", "biquad", "delay"]),
+    "planar-gain-filter-delay": (("--planar-chain",), 0, ["gain-ramp-planar", "low-pass-planar", "delay-planar"]),
     "mono-sidechain-compressor": (("--sidechain",), 1, ["compressor-sidechain"]),
     CLAP_FIXTURE: (("--clap-graph",), 0, []),
     CLAP_SIDECHAIN_FIXTURE: (("--clap-sidechain",), 1, []),

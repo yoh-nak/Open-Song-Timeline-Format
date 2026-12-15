@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 #include <portable_dsp/c_api.h>
 
+#include "prepared_chain_check.h"
+
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
@@ -978,6 +980,12 @@ static int check_gain_smoother_planar(void) {
     return valid;
 }
 
+static int check_prepared_chain_block(portable_dsp_c_gain_smoother* gain, portable_dsp_c_low_pass* filter,
+                                      portable_dsp_c_delay* delay, float* const* output, size_t frames,
+                                      const portable_dsp_c_gain_event* events, size_t event_count) {
+    return process_prepared_chain(gain, filter, delay, output, frames, events, event_count) == PORTABLE_DSP_C_OK;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -1064,6 +1072,7 @@ int main(void) {
         fputs("Unexpected planar sine output, channel routing or retained instrument state.\n", stderr);
         return 1;
     }
+    if (!check_prepared_chain_cases(check_prepared_chain_block)) return 1;
     if (!check_hard_clip()) {
         fputs("Unexpected hard clip output or argument handling.\n", stderr);
         return 1;

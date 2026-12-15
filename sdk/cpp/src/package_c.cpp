@@ -18,7 +18,7 @@ constexpr auto pointerLimit = static_cast<uint64_t>(std::numeric_limits<std::ptr
 constexpr const char* statusNames[] = {
     "SDK.OK", "SDK.BUFFER_TOO_SMALL", "SDK.INVALID_ARGUMENT", "SDK.RESOURCE_LIMIT",
     "SDK.INVALID_PACKAGE_HEADER", "SDK.UNSUPPORTED_FORMAT", "SDK.INVALID_MANIFEST",
-    "SDK.UNRESOLVED_RESOURCE", "SDK.CRYPTO_UNAVAILABLE", "SDK.INTERNAL_ERROR",
+    "SDK.UNRESOLVED_RESOURCE", "SDK.CRYPTO_UNAVAILABLE", "SDK.INTERNAL_ERROR", "SDK.STALE_ARTIFACT",
 };
 
 bool validId(std::string_view id) {
@@ -112,11 +112,15 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         findings.push_back(std::move(finding));
     }
 
+    // An unrelated local member can block the edition after the Score was verified.
+    const ostf::ByteSequence* scoreBytes = opening.score ? &*opening.score : nullptr;
+    if (opening.memberFailure && opening.memberFailure->verifiedScore)
+        scoreBytes = &*opening.memberFailure->verifiedScore;
     bool scoreReady = false;
-    if (supported && !opening.memberFailure && opening.score) {
+    if (supported && scoreBytes) {
         Json finding(jsoncons::json_object_arg);
         try {
-            const auto score = ostf::inspectOstfScoreOverview(*opening.score);
+            const auto score = ostf::inspectOstfScoreOverview(*scoreBytes);
             if (score.version != versions.scoreVersion) {
                 finding["code"] = "SDK.INVALID_MANIFEST";
                 finding["memberPath"] = "manifest.json";
@@ -177,8 +181,32 @@ uint32_t OSTF_PACKAGE_C_CALL ostf_package_c_abi_version(void) {
 }
 
 const char* OSTF_PACKAGE_C_CALL ostf_package_status_code_v1(int32_t status) {
-    return status >= OSTF_PACKAGE_C_OK && status <= OSTF_PACKAGE_C_INTERNAL_ERROR
+    return status >= OSTF_PACKAGE_C_OK && status <= OSTF_PACKAGE_C_STALE_ARTIFACT
         ? statusNames[status] : statusNames[OSTF_PACKAGE_C_INTERNAL_ERROR];
+}
+
+int32_t OSTF_PACKAGE_C_CALL ostf_package_check_archive_sha256_v1(
+    const uint8_t* archive, uint64_t archive_size, uint64_t max_archive_bytes,
+    const char* expected_sha256, uint64_t expected_size) {
+    if ((!archive && archive_size) || !expected_sha256 || expected_size != 64 ||
+        max_archive_bytes > maxSafeCount) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    const std::string_view expected(expected_sha256, 64);
+    if (expected.find_first_not_of("0123456789abcdef") != std::string_view::npos)
+        return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    if (archive_size > max_archive_bytes || archive_size > pointerLimit)
+        return OSTF_PACKAGE_C_RESOURCE_LIMIT;
+    try {
+        const auto identity = ostf::ByteSequence::capture(copyBytes(archive, archive_size), max_archive_bytes).identify();
+        return identity.sha256 == expected ? OSTF_PACKAGE_C_OK : OSTF_PACKAGE_C_STALE_ARTIFACT;
+    } catch (const ostf::ByteError& error) {
+        if (std::string_view(error.code()) == statusNames[OSTF_PACKAGE_C_CRYPTO_UNAVAILABLE])
+            return OSTF_PACKAGE_C_CRYPTO_UNAVAILABLE;
+        return OSTF_PACKAGE_C_INTERNAL_ERROR;
+    } catch (const std::bad_alloc&) {
+        return OSTF_PACKAGE_C_RESOURCE_LIMIT;
+    } catch (...) {
+        return OSTF_PACKAGE_C_INTERNAL_ERROR;
+    }
 }
 
 namespace {

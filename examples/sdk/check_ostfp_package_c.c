@@ -5,22 +5,48 @@
 #include <stdlib.h>
 #include <string.h>
 
-static uint8_t* read_bytes(const char* path, uint64_t limit, uint64_t* length) {
+static uint8_t* read_bytes(const char* path, uint64_t limit, uint64_t* length, int32_t* status) {
     FILE* file = fopen(path, "rb");
+    if (status != NULL) *status = OSTF_PACKAGE_C_UNRESOLVED_RESOURCE;
+    if (file == NULL) return NULL;
     uint8_t* bytes = NULL;
-    if (file != NULL && fseek(file, 0, SEEK_END) == 0) {
-        const long size = ftell(file);
-        if (size >= 0 && (uint64_t)size <= limit && fseek(file, 0, SEEK_SET) == 0) {
-            bytes = malloc(size == 0 ? 1 : (size_t)size);
-            if (bytes != NULL && fread(bytes, 1, (size_t)size, file) != (size_t)size) {
-                free(bytes);
-                bytes = NULL;
-            }
+#ifdef _WIN32
+    int64_t size = _fseeki64(file, 0, SEEK_END) == 0 ? _ftelli64(file) : -1;
+#else
+    long size = fseek(file, 0, SEEK_END) == 0 ? ftell(file) : -1;
+#endif
+    if (size >= 0 && (uint64_t)size > limit) {
+        if (status != NULL) *status = OSTF_PACKAGE_C_RESOURCE_LIMIT;
+    } else if (size >= 0 && fseek(file, 0, SEEK_SET) == 0) {
+        bytes = malloc(size == 0 ? 1 : (size_t)size);
+        if (bytes == NULL) {
+            if (status != NULL) *status = OSTF_PACKAGE_C_RESOURCE_LIMIT;
+        } else if (fread(bytes, 1, (size_t)size, file) != (size_t)size) {
+            free(bytes);
+            bytes = NULL;
+        } else {
             *length = (uint64_t)size;
+            if (status != NULL) *status = OSTF_PACKAGE_C_OK;
         }
     }
-    if (file != NULL) fclose(file);
+    fclose(file);
     return bytes;
+}
+
+static int valid_asset_id(const char* id) {
+    const char* alnum = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const char* allowed = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._:-";
+    const size_t count = strlen(id);
+    return count > 0 && count <= 128 && strchr(alnum, id[0]) != NULL && strspn(id, allowed) == count;
+}
+
+static void refuse_asset(int32_t status, const char* id, size_t index) {
+    const char* cause = status == OSTF_PACKAGE_C_RESOURCE_LIMIT
+        ? "The host-supplied files exceed the assessment limits."
+        : "The host-supplied file could not be read.";
+    printf("{\"status\":\"host-input-refused\",\"findings\":[{\"code\":\"%s\",\"targetId\":\"%s\","
+           "\"pointer\":\"/suppliedAssets/%zu\",\"cause\":\"%s\"}]}\n",
+           ostf_package_status_code_v1(status), id, index, cause);
 }
 
 typedef int32_t (OSTF_PACKAGE_C_CALL *preflight_fn)(const uint8_t*, uint64_t,
@@ -76,25 +102,65 @@ int main(int argc, char** argv) {
     preflight_fn preflight = opening
         ? ostf_package_preflight_opening_v1 : ostf_package_preflight_external_assets_v1;
     if (opening) ++option;
+    const char* archive_sha256 = NULL;
+    if (argc > option + 1 && strcmp(argv[option], "--expected-archive-sha256") == 0) {
+        archive_sha256 = argv[option + 1];
+        option += 2;
+    }
     int first_asset = option + 1;
     if (argc < first_asset || strcmp(argv[option], "--external-assets") != 0 || (argc - first_asset) % 2 != 0 ||
         (argc - first_asset) / 2 > 128) {
-        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] [--opening] --external-assets [ID FILE ...]\n");
+        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] [--opening] [--expected-archive-sha256 HASH] --external-assets [ID FILE ...]\n");
         return 2;
     }
     if (ostf_package_c_abi_version() != OSTF_PACKAGE_C_ABI_VERSION) {
         fprintf(stderr, "OSTFP package ABI version mismatch.\n");
         return 1;
     }
-    uint8_t* archive = read_bytes(argv[1], limits.max_archive_bytes, &archive_size);
+    uint8_t* archive = read_bytes(argv[1], limits.max_archive_bytes, &archive_size, NULL);
     if (archive == NULL) goto input_error;
-    uint64_t remaining = limits.max_supplied_bytes;
+    if (archive_sha256 != NULL) {
+        const int32_t identity = ostf_package_check_archive_sha256_v1(archive, archive_size,
+            limits.max_archive_bytes, archive_sha256, strlen(archive_sha256));
+        if (identity == OSTF_PACKAGE_C_STALE_ARTIFACT) {
+            printf("{\"status\":\"host-input-refused\",\"findings\":[{\"code\":\"%s\",\"targetId\":\"archive\","
+                   "\"pointer\":\"/originalIdentity/sha256\","
+                   "\"cause\":\"The archive changed since the previous assessment.\"}]}\n",
+                    ostf_package_status_code_v1(identity));
+            goto done;
+        }
+        if (identity != OSTF_PACKAGE_C_OK) {
+            fprintf(stderr, "%s\n", ostf_package_status_code_v1(identity));
+            goto done;
+        }
+    }
     for (int i = first_asset; i < argc; i += 2) {
-        ostf_package_external_asset_v1* asset = &assets[asset_count++];
-        asset->id = argv[i];
-        asset->id_size = strlen(argv[i]);
-        asset->bytes = read_bytes(argv[i + 1], remaining, &asset->size);
-        if (asset->bytes == NULL) goto input_error;
+        const char* id = argv[i];
+        if (!valid_asset_id(id)) {
+            fprintf(stderr, "%s\n", ostf_package_status_code_v1(OSTF_PACKAGE_C_INVALID_ARGUMENT));
+            goto done;
+        }
+        for (size_t previous = 0; previous < asset_count; ++previous) {
+            if (strcmp(assets[previous].id, id) == 0) {
+                fprintf(stderr, "%s\n", ostf_package_status_code_v1(OSTF_PACKAGE_C_INVALID_ARGUMENT));
+                goto done;
+            }
+        }
+        assets[asset_count].id = id;
+        assets[asset_count].id_size = strlen(id);
+        ++asset_count;
+    }
+
+    uint64_t remaining = limits.max_supplied_bytes;
+    for (size_t index = 0; index < asset_count; ++index) {
+        ostf_package_external_asset_v1* asset = &assets[index];
+        const size_t path_index = (size_t)first_asset + 2 * index + 1;
+        int32_t read_status;
+        asset->bytes = read_bytes(argv[path_index], remaining, &asset->size, &read_status);
+        if (asset->bytes == NULL) {
+            refuse_asset(read_status, asset->id, index);
+            goto done;
+        }
         remaining -= asset->size;
     }
     if (check_boundaries && (!archive_size || !check_overlap(preflight, archive, archive_size, assets, asset_count, &limits))) {
