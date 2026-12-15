@@ -25,6 +25,8 @@
     "branch": "develop",
     "scope": "Reference host external asset reassessment and associated tests and guides. Preserve the SDK 1.0 stable operations.",
     "releaseNotes": "docs/releases/SDK-1.1.1.md",
+    "candidateCorrection": "The first 1.1.1 CI run found Python __version__ still reported 1.1.0. The rebuilt local wheel reports 1.1.1 in distribution metadata, __version__ and SDK_VERSION.",
+    "previousCandidateWorkflow": 49495683583,
     "publication": "Candidate only. Requires a successful exact-commit distribution run and separate approval for publication.",
     "developmentPushAuthorization": "Owner explicitly approved development pushes going forward."
   },
