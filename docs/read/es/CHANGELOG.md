@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.7
+
+La vista previa de Package C mantiene disponible la vista general de la partitura verificada durante la recuperación de recursos externos y diagnostica referencias obsoletas a la partitura y a Production. Tras verificar el preajuste revisado, el anfitrión de referencia JavaScript escribe el mismo WAV guardado que el anfitrión Python. [Liberación de notas](docs/releases/SDK-1.1.7.md).
+
 ## SDK 1.1.6
 
 La vista previa de apertura de Package C informa sobre las versiones de OSTFP, la identidad del archivo y la disponibilidad por operación. Las pruebas de referencia cubren la recuperación de presets obligatorios y opcionales, los hashes discordantes y los diagnósticos de partitura y canales de Production Session. [Liberación de notas](docs/releases/SDK-1.1.6.md).

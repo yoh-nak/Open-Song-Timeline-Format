@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.6",
-  "pythonPackageVersion": "1.1.6",
+  "sdkVersion": "1.1.7",
+  "pythonPackageVersion": "1.1.7",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.6.md",
+    "notes": "docs/releases/SDK-1.1.7.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Package C OSTFP opening diagnostics and retained-audio handoff, product-neutral host and Tool examples, instruments and Portable DSP as documented"
+    "previewScope": "Package C bounded Score overview and companion-reference diagnostics, independent saved-audio handoff, product-neutral hosts and Tool examples, instruments and Portable DSP as documented"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

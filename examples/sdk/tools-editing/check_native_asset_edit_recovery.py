@@ -414,7 +414,9 @@ def check_expression_opening(consumer, handoff, directory, limits):
                 for member in source.infolist():
                     data = replacements.get(member.filename)
                     destination.writestr(copy(member), source.read(member) if data is None else data)
-                destination.writestr(ZipInfo("production.json", (2000, 1, 1, 0, 0, 0)), production_bytes)
+                production_member = ZipInfo("production.json", (2000, 1, 1, 0, 0, 0))
+                production_member.create_system = 0
+                destination.writestr(production_member, production_bytes)
             original = read_bounded(project, limits.max_archive_bytes)
             opening = sdk.preflight_edition_ostfp(original, limits)
             native = json.loads(subprocess.check_output(

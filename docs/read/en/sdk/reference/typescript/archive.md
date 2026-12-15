@@ -1043,7 +1043,7 @@ inspectOstfpToolsEditScope(source: Uint8Array, limits: OstfpLimits, options: { r
 
 **Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L6141) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L471)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L6141) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L514)
 
 ## inspectOstfpVelocityEditScope
 
@@ -1065,7 +1065,7 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 
 **Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L6163) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L474)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L6163) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L517)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -3371,7 +3371,7 @@ validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: R
 
 **Returns** `Promise<EditionOstfpValidationReport>`
 
-[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L379)
+[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L422)
 
 ## validateOstfp
 

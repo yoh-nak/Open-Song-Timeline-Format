@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.7
+
+The Package C preview keeps the verified Score overview available during external asset recovery and diagnoses stale companion Score and Production references. The independent JavaScript reference host verifies the reviewed preset and writes the same saved WAV as the Python host. [Release notes](docs/releases/SDK-1.1.7.md).
+
 ## SDK 1.1.6
 
 The Package C opening preview reports OSTFP versions, archive identity, and acceptance by operation. Reference checks cover required and optional preset recovery, stale member hashes, invalid scores, and Production Session channel diagnostics. [Release notes](docs/releases/SDK-1.1.6.md).
