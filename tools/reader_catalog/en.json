@@ -12518,5 +12518,8 @@
   "外部素材をプロジェクトで再生する前に照合したい。": "Check external assets before playing the project.",
   "照合結果から必須素材の問題と任意素材の欠落を判別したい": "Distinguish required asset failures from missing optional assets",
   "照合結果から必須素材の問題と任意素材の欠落を判別したい。": "Distinguish required asset failures from missing optional assets.",
-  "診断コード、対象ID、JSON Pointer、原因を取得できる。": "Read the diagnostic code, target ID, JSON Pointer and cause."
+  "診断コード、対象ID、JSON Pointer、原因を取得できる。": "Read the diagnostic code, target ID, JSON Pointer and cause.",
+  "に記録した。ゲートの単体試験は5件成功。次はこの変更を含むコミットで配布CIを実行する。": "file records the exact digests and compatibility rationale. All five gate unit tests passed. The next step is distribution CI for the commit containing this change.",
+  "のCIでは、Toolsの両参照ホストにおける同一ケースの照合が成功した。WindowsのDSP WAV検証は成果物をアップロードした後、8分の制限でキャンセルされたため、ジョブの上限を15分に調整した。SDK安定性ゲートが検出した6件のAPI署名差分について、追加引数や検査結果の変更を確認し、正確なダイジェストと互換性の根拠を": "CI passed the same cases on both reference Tools hosts. The Windows DSP WAV job timed out at 8 minutes after uploading artifacts, so the job limit is now 15 minutes. The stability gate flagged six API signature differences. The review confirmed the additional arguments and inspection result changes. The",
+  "前候補": "CI for candidate"
 }
