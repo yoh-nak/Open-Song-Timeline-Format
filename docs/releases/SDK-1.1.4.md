@@ -11,3 +11,5 @@ The Windows DAW observation used a Python SDK bridge to apply the approved veloc
 Gain CLAP uses scoped subnormal flushing on x86-64. The callback test verifies the processed samples and restoration of the host floating-point state on success and error. The independent timing measurement remains a separate check.
 
 [SDK scope](../../sdk/SCOPE.json) · [Adoption guide](../SDK_ADOPTION.md) · [API reference](../../sdk/reference/README.md)
+
+[GitHub release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.4) · [Publication receipt](receipts/SDK-1.1.4.json)

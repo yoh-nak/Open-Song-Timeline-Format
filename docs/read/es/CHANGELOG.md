@@ -7,8 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-<a id="sdk-114-candidate"></a>
-## Candidato a SDK 1.1.4
+## SDK 1.1.4
 
 La vista previa de Tools prepara cambios de velocidad revisados después de recuperar los recursos de un OSTFP. El host Python demuestra la aceptación, el guardado, la reapertura y la operación de deshacer. Gain CLAP restaura la configuración de coma flotante del host tras procesar muestras subnormales. [Liberación de notas](docs/releases/SDK-1.1.4.md).
 

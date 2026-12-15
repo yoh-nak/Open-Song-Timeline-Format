@@ -15,3 +15,5 @@ WindowsのDAW試験ではPython SDKへのブリッジを使い、承認したベ
 Gain CLAPはx86-64で処理中のサブノーマル値をゼロとして扱います。コールバック試験では処理後のサンプルと、成功時・エラー時のホスト側の浮動小数点設定の復元を確認します。独立検証器での時間測定は別に行います。
 
 [SDK 範囲](../../../../../sdk/SCOPE.json) · [採用ガイド](../SDK_ADOPTION.md) · [API 参照](../../../../../sdk/reference/README.ja.md)
+
+[GitHubリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.4) · [公開証跡](../../../../releases/receipts/SDK-1.1.4.json)

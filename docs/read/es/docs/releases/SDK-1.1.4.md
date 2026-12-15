@@ -15,3 +15,5 @@ La prueba en una DAW de Windows utilizó un puente del SDK de Python para aplica
 Gain CLAP activa el vaciado a cero de valores subnormales en x86-64 durante el procesamiento. La prueba del callback verifica las muestras procesadas y que el estado de coma flotante del host se restaure tanto al completar la llamada como al rechazarla. La medición independiente de tiempo se mantiene como una comprobación aparte.
 
 [SDK alcance](../../../../../sdk/SCOPE.json) · [Guía de adopción](../SDK_ADOPTION.md) · [API de referencia](../../../../../sdk/reference/README.es.md)
+
+[Versión en GitHub](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.4) · [Registro de publicación](../../../../releases/receipts/SDK-1.1.4.json)

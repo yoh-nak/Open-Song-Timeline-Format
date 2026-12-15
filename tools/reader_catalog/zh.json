@@ -19348,5 +19348,9 @@
   "The Tools preview can stage reviewed velocity edits after OSTFP asset recovery. The Python host demonstrates acceptance, save, reopen and Undo. Gain CLAP restores the host floating-point settings after processing subnormal samples.": "恢复 OSTFP 素材后，Tools 预览功能可暂存已审核的力度编辑。Python 宿主示例演示接受、保存、重新打开和撤销。Gain CLAP 在处理次正规采样后恢复宿主的浮点设置。",
   "The Windows DAW observation used a Python SDK bridge to apply the approved velocity to native MIDI. The edited and undone projects both retained the expected MIDI after reopening. This recovered edit workflow remains a preview.": "Windows DAW 测试通过 Python SDK 桥接将已批准的力度应用到原生 MIDI。编辑后和撤销后的项目重新打开后都保留了预期的 MIDI。恢复后的编辑流程仍为预览功能。",
   "The edition velocity writer can stage an approved Score after external asset recovery. It verifies the original archive, authorized assets and reviewed result. The Python reference host demonstrates preview, SQLite save, reopen and Undo, and refuses a changed proposal or a competing save.": "当前版本的力度写入接口可在外部素材恢复后暂存已批准的 Score。它会验证原始归档、授权素材和审核结果。Python 参考宿主演示预览、SQLite 保存、重新打开和撤销，并拒绝已修改的提案或并发保存。",
-  "素材復旧後のレビュー済みベロシティ編集とGain CLAPの浮動小数点設定復元をSDK 1.1.4候補にまとめた。OSTF規格の版は6.0.0。正式公開に向けて候補コミットを3 OSで配布検証する。": "SDK 1.1.4 候选版包含素材恢复后已审核的力度编辑，以及 Gain CLAP 对宿主浮点状态的恢复。规范版本为 OSTF 6.0.0。正式发布前将在三个操作系统上验证候选提交的分发。"
+  "素材復旧後のレビュー済みベロシティ編集とGain CLAPの浮動小数点設定復元をSDK 1.1.4候補にまとめた。OSTF規格の版は6.0.0。正式公開に向けて候補コミットを3 OSで配布検証する。": "SDK 1.1.4 候选版包含素材恢复后已审核的力度编辑，以及 Gain CLAP 对宿主浮点状态的恢复。规范版本为 OSTF 6.0.0。正式发布前将在三个操作系统上验证候选提交的分发。",
+  "Download SDK 1.1.4": "下载 SDK 1.1.4",
+  "SDK 1.1.4を正式公開した。3 OSの配布CIが成功したコミットをタグに固定し、公開された5点を再取得してサイズとSHA-256を照合した。規格はOSTF 6.0.0。素材復旧後のレビュー済み編集をプレビューとして公開した。公開済みSDK 1.1.3の照合済み中間ZIP3点を削除し、約58 MBを確保した。": "SDK 1.1.4 已正式发布，标签指向通过三个操作系统分发 CI 的提交。重新下载了五个公开文件，并核对了大小和 SHA-256。规范版本为 OSTF 6.0.0。恢复素材后的审核式编辑作为预览功能发布。删除 SDK 1.1.3 的三个已核验中间 ZIP 文件后，释放了约 58 MB 空间。",
+  "SDK 1.1.4リリースノート": "SDK 1.1.4 发布说明",
+  "正式版のSDK 1.1.4はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.4。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。"
 }

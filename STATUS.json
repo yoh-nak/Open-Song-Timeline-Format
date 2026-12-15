@@ -71,12 +71,47 @@
   "sdkReviewedVelocityPatchCandidate": {
     "version": "1.1.4",
     "specificationEdition": "6.0.0",
-    "status": "staged-for-distribution-verification",
+    "status": "published-and-verified",
     "notes": "docs/releases/SDK-1.1.4.md",
     "distributionWorkflow": ".github/workflows/sdk-distribution.yml",
     "previousDistribution": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49529673168",
-    "plannedAssets": ["npm archive", "Python wheel", "edition source ZIP", "distribution verification", "SHA-256 checksums"],
-    "next": "Verify the exact candidate on three operating systems, then compare the distribution artifacts to that commit."
+    "plannedAssets": [
+      "npm archive",
+      "Python wheel",
+      "edition source ZIP",
+      "distribution verification",
+      "SHA-256 checksums"
+    ],
+    "next": "Verify the exact candidate on three operating systems, then compare the distribution artifacts to that commit.",
+    "publication": "Published and verified with five independent downloads and SHA-256 checks.",
+    "publishedCommit": "f16dbb5e1b9e6218841a29db9b7a05ab25ad61ff",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.4.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49530585634",
+    "assetCount": 5,
+    "priorPublicationCleanupBytes": 57923176,
+    "publicationCleanupBytes": 58048778,
+    "removedIntermediateArtifacts": ["matrix.zip","source.zip","ubuntu.zip"],
+    "jobsPassed": 28,
+    "legacyHostCompatibility": {
+      "published-1.1.3": {
+        "archive": "bb970fe51bb582c2ced7c74ca6619d36a01183a58872f1f66c17cd55f867a2eb",
+        "score": "af0bf13e4169c4d1de69ac82a85806dd8e54dd84cb659921dbc8e6cb7ec4be57",
+        "undoDepth": [
+          0,
+          1,
+          0
+        ]
+      },
+      "candidate-1.1.4": {
+        "archive": "bb970fe51bb582c2ced7c74ca6619d36a01183a58872f1f66c17cd55f867a2eb",
+        "score": "af0bf13e4169c4d1de69ac82a85806dd8e54dd84cb659921dbc8e6cb7ec4be57",
+        "undoDepth": [
+          0,
+          1,
+          0
+        ]
+      }
+    }
   },
   "sdkEditRecoveryPatchCandidate": {
     "version": "1.1.3",

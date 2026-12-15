@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## SDK 1.1.4 candidate
+## SDK 1.1.4
 
 The Tools preview can stage reviewed velocity edits after OSTFP asset recovery. The Python host demonstrates acceptance, save, reopen and Undo. Gain CLAP restores the host floating-point settings after processing subnormal samples. [Release notes](docs/releases/SDK-1.1.4.md).
 

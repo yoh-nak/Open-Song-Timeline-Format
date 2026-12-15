@@ -7,8 +7,7 @@
 
 
 
-<a id="sdk-114-candidate"></a>
-## SDK 1.1.4 候选版
+## SDK 1.1.4
 
 恢复 OSTFP 素材后，Tools 预览功能可暂存已审核的力度编辑。Python 宿主示例演示接受、保存、重新打开和撤销。Gain CLAP 在处理次正规采样后恢复宿主的浮点设置。 [释放笔记](docs/releases/SDK-1.1.4.md).
 

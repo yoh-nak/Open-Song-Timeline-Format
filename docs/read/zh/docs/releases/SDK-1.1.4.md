@@ -15,3 +15,5 @@ Windows DAW 测试通过 Python SDK 桥接将已批准的力度应用到原生 M
 Gain CLAP 在 x86-64 的处理范围内将次正规数清零。回调测试验证处理后的采样，以及成功和出错时宿主浮点状态的恢复。独立的耗时测量继续单独进行。
 
 [SDK 范围](../../../../../sdk/SCOPE.json) · [采用指南](../SDK_ADOPTION.md) · [API 参考](../../../../../sdk/reference/README.zh.md)
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.4) · [发布记录](../../../../releases/receipts/SDK-1.1.4.json)
