@@ -502,8 +502,9 @@ export class MemberDeclarationError extends SdkError {
 }
 
 export class CompanionProfileError extends SdkError {
-  constructor(message: string, readonly memberPath: string, pointer: string, readonly documentId: string) {
-    super("SDK.INVALID_MANIFEST", message, pointer);
+  constructor(message: string, readonly memberPath: string, pointer: string, readonly documentId: string,
+              code: DiagnosticCode = "SDK.INVALID_MANIFEST") {
+    super(code, message, pointer);
   }
 }
 
@@ -3878,6 +3879,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   let productionPath: string | null = null;
   let productionDocument: RecordValue | undefined;
   let dspDocument: RecordValue | undefined;
+  let dspLocation: { path: string; id: string } | undefined;
   const documentIds = new Set<string>();
   const productionPins: { path: string; id: string; pin: unknown }[] = [];
 
@@ -4028,7 +4030,10 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       productionPath = path;
       productionDocument = doc;
     }
-    if (role === "dsp") dspDocument = doc;
+    if (role === "dsp") {
+      dspDocument = doc;
+      dspLocation = { path, id };
+    }
     if (role === "expression" || role === "dsp") dependencyDocuments.push({ path, role, document: doc });
     if (resourceKind !== undefined) {
       const values = role === "productionSession"
@@ -4198,8 +4203,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     playback = inspectPlayback(productionDocument, routingIndex.channels, resources, isBound, path);
     storedRenderers = inspectStoredRenderers(routingIndex, dspDocument, playback, resources, isBound);
   }
-  if (native && dspDocument && !hasSupportedDraftRenders(dspDocument, storedRenderers)) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft retained-render association requires separate review.");
+  if (native && dspDocument && dspLocation && !hasSupportedDraftRenders(dspDocument, storedRenderers)) {
+    rejectDraftRenderAssociation(dspDocument, storedRenderers, dspLocation.path, dspLocation.id);
   }
   function inspectProductionSidechain(connectionId: string): OstfpProductionSidechain {
     if (typeof connectionId !== "string" || !connectionId) {
@@ -5791,6 +5796,33 @@ function hasSupportedDraftRenders(document: RecordValue, stored: OstfpStoredRend
     renders.every(item => item.relationship === "unassessed" && item.basis === "authored-fixture") &&
     stored.alternatives.every(item => item.assetStatus === "bound" && item.issues.length === 0));
 }
+
+function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStoredRenderersInspection | null,
+                                      path: string, documentId: string): never {
+  const code = "SDK.UNRESOLVED_RESOURCE";
+  const renders = records(document.renderAlternatives === undefined ? [] : document.renderAlternatives);
+  if (document.productionSha256 === undefined && renders.length > 0) {
+    throw new CompanionProfileError("Draft retained-render association requires separate review.",
+      path, "/productionSha256", documentId, code);
+  }
+  for (const [index, alternative] of (stored?.alternatives ?? []).entries()) {
+    const regionIds = renders[index]?.regionIds;
+    if (!Array.isArray(regionIds)) continue;
+    for (const [regionIndex, region] of regionIds.entries()) {
+      const pointer = "/renderAlternatives/" + index + "/regionIds/" + regionIndex;
+      if (alternative.issues.includes("missing-region:" + region)) {
+        throw new CompanionProfileError("Retained render references a missing Production audio Region.",
+          path, pointer, alternative.id, code);
+      }
+      if (alternative.issues.includes("region-asset-mismatch:" + region)) {
+        throw new CompanionProfileError("Retained render Region refers to a different audio asset.",
+          path, pointer, alternative.id, code);
+      }
+    }
+  }
+  throw new SdkError(code, "Draft retained-render association requires separate review.");
+}
+
 
 function hasUnboundDraftGraphs(document: RecordValue, graphIds: ReadonlySet<string>, dspPinned: boolean): boolean {
   return records(document.devices === undefined ? [] : document.devices).some(device =>

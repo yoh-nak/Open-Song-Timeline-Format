@@ -98,8 +98,9 @@ class _MemberDeclarationError(SdkError):
 
 
 class _CompanionProfileError(SdkError):
-    def __init__(self, message: str, member_path: str, pointer: str, document_id: str) -> None:
-        super().__init__("SDK.INVALID_MANIFEST", message, pointer=pointer)
+    def __init__(self, message: str, member_path: str, pointer: str, document_id: str,
+                 *, code: str = "SDK.INVALID_MANIFEST") -> None:
+        super().__init__(code, message, pointer=pointer)
         self.member_path = member_path
         self.document_id = document_id
 
@@ -4285,6 +4286,7 @@ def _inspect_ostfp_members(
     production_path = None
     production_document = None
     dsp_document = None
+    dsp_location = None
     document_ids: set[str] = set()
     production_pins = []
 
@@ -4442,6 +4444,7 @@ def _inspect_ostfp_members(
             production_document = doc
         if role == "dsp":
             dsp_document = doc
+            dsp_location = path, identifier
         if role in ("expression", "dsp"):
             dependency_documents.append((path, role, doc))
         if resource_kind is not None:
@@ -4613,8 +4616,10 @@ def _inspect_ostfp_members(
 
         playback = _inspect_playback(production_document, routing_index.channels, resources, is_bound, path)
         stored_renderers = _inspect_stored_renderers(routing_index, dsp_document, playback, resources, is_bound)
-    if native and dsp_document is not None and not _has_supported_draft_renders(dsp_document, stored_renderers):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Draft retained-render association requires separate review.")
+    if native and dsp_document is not None and dsp_location is not None and not _has_supported_draft_renders(
+        dsp_document, stored_renderers,
+    ):
+        _reject_draft_render_association(dsp_document, stored_renderers, *dsp_location)
     def inspect_visit(plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection:
         if production_document is None or playback is None or production_path is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Visit inspection requires Production.")
@@ -5411,6 +5416,26 @@ def _has_supported_draft_renders(document: dict[str, object], stored: OstfpStore
                            and all(item.get("relationship") == "unassessed" and item.get("basis") == "authored-fixture"
                                    for item in renders)
                            and all(item.asset_status == "bound" and not item.issues for item in stored.alternatives))
+
+
+def _reject_draft_render_association(document: dict[str, object], stored: OstfpStoredRenderersInspection | None,
+                                     path: str, document_id: str) -> NoReturn:
+    code = "SDK.UNRESOLVED_RESOURCE"
+    renders = _records(document.get("renderAlternatives", []))
+    if "productionSha256" not in document and renders:
+        raise _CompanionProfileError("Draft retained-render association requires separate review.",
+                                     path, "/productionSha256", document_id, code=code)
+    if stored is not None:
+        for index, (render, alternative) in enumerate(zip(renders, stored.alternatives)):
+            for region_index, region in enumerate(render["regionIds"]):
+                pointer = f"/renderAlternatives/{index}/regionIds/{region_index}"
+                if f"missing-region:{region}" in alternative.issues:
+                    raise _CompanionProfileError("Retained render references a missing Production audio Region.",
+                                                 path, pointer, alternative.id, code=code)
+                if f"region-asset-mismatch:{region}" in alternative.issues:
+                    raise _CompanionProfileError("Retained render Region refers to a different audio asset.",
+                                                 path, pointer, alternative.id, code=code)
+    raise SdkError(code, "Draft retained-render association requires separate review.")
 
 
 def _has_unbound_draft_graphs(document: dict[str, object], graph_ids: set[str], dsp_pinned: bool) -> bool:

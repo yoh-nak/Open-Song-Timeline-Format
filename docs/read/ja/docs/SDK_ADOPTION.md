@@ -498,6 +498,8 @@ ZIP自体が破損している場合、開封レポートは SDK.INVALID_PACKAGE
 
 保存済みPortable DSPレンダーは、宣言した音声素材を参照するProductionのリージョンを使います。リージョンがない場合や別の素材を参照している場合、Package Cが代替レンダーのIDとregionIdsの位置を返します。個別に照合したスコアは引き続き読めます。
 
+このリージョン参照の不整合とProduction照合値の欠落について、PythonとJavaScriptの開封レポートはPackage Cと同じ診断を返します。診断にはDSP文書パス、JSON Pointer、対象IDが含まれます。ホストはプロジェクトの素材を開き直す前に具体的な原因を表示できます。
+
 C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
 
 ```sh

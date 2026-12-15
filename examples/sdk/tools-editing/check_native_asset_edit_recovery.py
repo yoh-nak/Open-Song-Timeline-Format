@@ -1000,8 +1000,7 @@ def compare_retained_render_refusal(
     if native["operations"]["readScore"]["status"] != "ready":
         raise ValueError("Package C did not preserve access to the verified Score.")
     for report in [*rejected, native]:
-        shared = expected if report is not native else {"code": expected["code"]}
-        if ({key: report["findings"][0][key] for key in shared} != shared
+        if (report["findings"] != [expected_native]
                 or report["originalIdentity"] != identity
                 or report["operations"]["preserve"]["status"] != "ready"
                 or any(report["operations"][op]["status"] != "blocked"
