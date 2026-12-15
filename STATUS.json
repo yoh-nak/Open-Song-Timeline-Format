@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionRepairedPreviewReview": {
+    "status": "windows-x64-reference-verified",
+    "branch": "codex/ostfp-companion-pin-diagnostics",
+    "baseCommit": "3da82da2b5d09f794c266a1ea3a05e5e984fdac4",
+    "verification": "The same reviewed input and optional preset first exported the saved audio. A repaired ZIP with different DSP document bytes refused the original receipt with HANDOFF_SUBJECT_MISMATCH, named dsp, and created no WAV. A fixture-supplied explicit review of the changed document then exported a WAV byte-identical to the original retained preview.",
+    "localEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/production-pin-review/local-review-evidence.json",
+    "cleanupBytes": 49978029,
+    "pending": "Integrate after the frozen SDK 1.1.6 candidate and replay the native matrix on three operating systems.",
+    "next": "Verify the same review scope from installed SDK and external host paths and extend stale reference diagnostics to further supported companions."
+  },
   "sdkAdoptionDspReferenceReopen": {
     "status": "windows-x64-three-language-reference-verified",
     "branch": "codex/ostfp-companion-pin-diagnostics",

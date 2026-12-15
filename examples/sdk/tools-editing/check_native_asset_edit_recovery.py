@@ -209,6 +209,53 @@ def check_repaired_production_pin(consumer, damaged, original, repaired, preset,
             "native": native, "editionRead": opening["operations"]["read"]}
 
 
+def check_repaired_preview(handoff, repaired, preset, directory, limits):
+    receipt = handoff / "report.json"
+    receipt_bytes = read_bounded(receipt, 65_536)
+    reviewed = json.loads(receipt_bytes)
+    coverage = reviewed["subjects"]["coverage"]
+    script = Path(__file__).resolve().parents[1] / "ostfp_handoff_preview.py"
+    environment = dict(os.environ, PYTHONPATH=str(Path(sdk.__file__).resolve().parents[1]))
+
+    def preview(project, review_file, review_bytes, destination):
+        command = [sys.executable, "-B", script, project, review_file, destination,
+                   "--receipt-sha256", sha256(review_bytes).hexdigest(), "--external-preset", preset,
+                   "--channel", coverage["sourceChannelId"], "--start-tick", str(coverage["startTick"]),
+                   "--duration-ticks", str(coverage["durationTicks"])]
+        result = subprocess.run(command, capture_output=True, text=True, env=environment, timeout=30)
+        return result.returncode, json.loads(result.stdout)
+
+    reference = directory / "reference-reviewed.wav"
+    initial_code, initial = preview(handoff / "handoff.ostfp", receipt, receipt_bytes, reference)
+    if initial_code != 0 or initial["status"] != "retained-audio":
+        raise ValueError(f"The original reviewed handoff did not export: {initial}")
+    original_wave = read_bounded(reference, limits.max_expanded_bytes)
+
+    destination = directory / "repaired-reviewed.wav"
+    refused_code, refused = preview(repaired, receipt, receipt_bytes, destination)
+    if (refused_code != 2 or refused["code"] != "HANDOFF_SUBJECT_MISMATCH"
+            or refused["changedSubjects"] != ["dsp"] or destination.exists()):
+        raise ValueError(f"The old review did not reject the changed DSP bytes: {refused}")
+
+    # The fixture supplies explicit review of the one changed subject. The replay
+    # still verifies the remaining reviewed identities and saved audio.
+    with ZipFile(repaired) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        dsp_path = next(row["path"] for row in manifest["documents"] if row["role"] == "dsp")
+        dsp = source.read(dsp_path)
+    reviewed["subjects"]["dsp"] = {"sha256": sha256(dsp).hexdigest(), "byteLength": len(dsp)}
+    reviewed_bytes = json.dumps(reviewed).encode("utf-8")
+    reviewed_path = directory / "reviewed-repaired.json"
+    reviewed_path.write_bytes(reviewed_bytes)
+    final_code, final = preview(repaired, reviewed_path, reviewed_bytes, destination)
+    if (final_code != 0 or final["status"] != "retained-audio"
+            or final["archiveIdentity"] != refused["archiveIdentity"]
+            or final["wavSha256"] != sha256(original_wave).hexdigest()
+            or read_bounded(destination, limits.max_expanded_bytes) != original_wave):
+        raise ValueError(f"The explicit new review did not reproduce the retained WAV: {final}")
+    return {"oldReviewRefusal": refused, "reviewedReplay": final}
+
+
 def check_production_opening(consumer, handoff, directory, limits):
     cases = {}
     with ZipFile(handoff / "handoff.ostfp") as source:
@@ -263,9 +310,13 @@ def check_production_opening(consumer, handoff, directory, limits):
                 raise ValueError(f"{label}: the independent Score overview or original archive changed.")
             cases[label] = native
             if label == "wrongProductionDigest":
+                repaired = directory / "production-repaired.ostfp"
+                preset = handoff / "external-preset.bin"
                 cases["reopenedProductionReference"] = check_repaired_production_pin(
-                    consumer, damaged, original, directory / "production-repaired.ostfp",
-                    handoff / "external-preset.bin", limits,
+                    consumer, damaged, original, repaired, preset, limits,
+                )
+                cases["reopenedProductionReference"]["retainedReview"] = check_repaired_preview(
+                    handoff, repaired, preset, directory, limits,
                 )
     return cases
 
