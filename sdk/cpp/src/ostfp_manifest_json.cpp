@@ -292,6 +292,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
         bool required;
     };
     std::vector<Declaration> declarations;
+    std::vector<std::string> documentIds;
     std::unordered_set<std::string> declaredIds;
     auto score = detail::verifyManifestMembers(archive, [&](const ByteSequence& manifest) {
         return readManifestJson(manifest, [&](const Json& root) {
@@ -299,8 +300,13 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
             if (opening) {
                 opening->scorePath = local.score.path;
                 opening->scoreSha256 = local.score.sha256;
+                const auto& descriptors = root.at("documents");
+                documentIds.reserve(descriptors.size());
+                for (const auto& descriptor : descriptors.array_range()) {
+                    documentIds.push_back(descriptor.contains("id") && descriptor.at("id").is_string()
+                        ? text(descriptor, "id") : std::string{});
+                }
                 if (local.packageVersion == "2.0.0") {
-                    const auto& descriptors = root.at("documents");
                     for (std::size_t index = 0; index < local.documents.size(); ++index) {
                         const auto& document = local.documents[index];
                         if (document.role == productionProfile.role && !opening->productionSha256)
@@ -310,10 +316,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                                 document.version == profile.candidate;
                         };
                         if (!known(productionProfile) && !known(dspProfile) && !known(expressionProfile)) continue;
-                        const auto& descriptor = descriptors.at(index);
-                        const auto id = descriptor.contains("id") && descriptor.at("id").is_string()
-                            ? text(descriptor, "id") : std::string{};
-                        opening->companionDocuments.push_back({document, id});
+                        opening->companionDocuments.push_back({document, documentIds[index]});
                     }
                 }
             }
@@ -342,7 +345,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
             }
             return local;
         });
-    }, maxManifestBytes, maxMemberBytes, opening ? &opening->memberFailure : nullptr);
+    }, maxManifestBytes, maxMemberBytes, opening ? &opening->memberFailure : nullptr, documentIds);
 
     if (opening) opening->score.emplace(std::move(score));
     OstfpExternalAssetAssessment result{archive.original.identify(), {}, {}};

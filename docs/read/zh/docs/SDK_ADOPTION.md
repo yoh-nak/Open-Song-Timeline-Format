@@ -467,6 +467,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 两个文件均通过核验后， `operations.read` 变为 `ready` ，归档身份保持一致。编辑、试听保留音频、离线渲染和实时处理仍需各自的检查。撤销必需素材的选择会再次阻止读取。若归档选择已过期，宿主会返回 `SDK.STALE_ARTIFACT` ，并且不会打开本地文件。无法读取时，报告会指出所提供的文件 ID 和位置。两个宿主都会保留原始字节并为每次调用生成新报告。
 
+如果 ZIP 中缺少已声明的成员，请在打开报告中查看清单中的声明位置和 ID。乐谱缺失时，位置为 /score/path。伴随文档或素材缺失时，报告会给出路径声明的位置和 ID。即使缺少伴随文档或素材，C 打开预览仍可显示经过验证的乐谱概览。请保留原始归档以便恢复。
+
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
 
 ```sh

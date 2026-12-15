@@ -1,4 +1,5 @@
 #include "ostfp_manifest_verification.hpp"
+#include <algorithm>
 
 #include <unordered_map>
 
@@ -17,7 +18,7 @@ ByteSequence verifyOstfpManifestMembers(const OstfpStoredZipInspection& archive,
 
 ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archive,
     const DecodeOstfpManifest& decode, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes,
-    std::optional<MemberVerificationFailure>* failure) {
+    std::optional<MemberVerificationFailure>* failure, const std::vector<std::string>& documentIds) {
     const auto manifest = decode(archive.readMember("manifest.json", maxManifestBytes));
     if (manifest.packageFormat != "OSTFP" || manifest.scoreFormat != "OSTF" ||
         classifyOstfpVersions(manifest.packageVersion, manifest.scoreVersion) == OstfpVersionFamily::unsupported) {
@@ -35,10 +36,20 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
         if (failure) failure->emplace(MemberVerificationFailure{path, cause, std::nullopt});
         throw ByteError("SDK.INVALID_MANIFEST");
     };
-    const auto verify = [&](const OstfpMemberDeclaration& declaration, bool requiresLength) {
+    const auto verify = [&](const OstfpMemberDeclaration& declaration, bool requiresLength,
+                            const std::string& pointer, std::string_view targetId) {
         const auto entry = remaining.find(declaration.path);
-        if (entry == remaining.end())
-            reject(declaration.path, "Expected a uniquely declared ZIP member.");
+        if (entry == remaining.end()) {
+            if (failure) {
+                auto& detail = failure->emplace(MemberVerificationFailure{
+                    declaration.path, "Expected a uniquely declared ZIP member.", std::nullopt});
+                detail.declarationPointer = pointer + "/path";
+                detail.targetId = targetId;
+                detail.duplicateDeclaration = std::any_of(archive.members.begin(), archive.members.end(),
+                    [&](const OstfpStoredMember& member) { return member.path == declaration.path; });
+            }
+            throw ByteError("SDK.INVALID_MANIFEST");
+        }
         if (requiresLength && !declaration.byteLength)
             reject(declaration.path, "Member byte length is required.");
         if (declaration.byteLength && *declaration.byteLength != entry->second->byteLength)
@@ -55,11 +66,18 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
         return bytes;
     };
 
-    auto score = verify(manifest.score, false);
+    auto score = verify(manifest.score, false, "/score", {});
     try {
-        for (const auto& member : manifest.documents) verify(member, false);
-        for (const auto& member : manifest.assets) verify(member, true);
-        for (const auto& member : manifest.history) verify(member, true);
+        for (std::size_t index = 0; index < manifest.documents.size(); ++index) {
+            const std::string_view id = index < documentIds.size() ? std::string_view(documentIds[index]) : std::string_view{};
+            verify(manifest.documents[index], false, "/documents/" + std::to_string(index), id);
+        }
+        for (std::size_t index = 0; index < manifest.assets.size(); ++index) {
+            const auto& asset = manifest.assets[index];
+            verify(asset, true, "/assets/" + std::to_string(index), asset.assetId);
+        }
+        for (std::size_t index = 0; index < manifest.history.size(); ++index)
+            verify(manifest.history[index], true, "/history/" + std::to_string(index), {});
         if (!remaining.empty()) {
             for (const auto& member : archive.members) {
                 if (remaining.count(member.path)) reject(member.path, "ZIP member is not declared in the Manifest.");

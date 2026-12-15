@@ -467,6 +467,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 Una vez verificados ambos archivos, `operations.read` pasa a `ready` y se conserva la identidad del archivo. La edición, la preescucha de audio conservado, el renderizado sin conexión y el procesamiento en tiempo real requieren sus comprobaciones específicas. Al retirar una selección obligatoria, se vuelve a bloquear la lectura. Si la selección del archivo ha quedado obsoleta, se devuelve `SDK.STALE_ARTIFACT` antes de abrir el archivo local. Si este no se puede leer, se informa de su ID y posición. Los dos anfitriones conservan los bytes originales y generan un informe nuevo en cada llamada.
 
+Si falta una entrada declarada en el ZIP, consulta en el informe de apertura la ubicación en el manifiesto y el ID de la declaración. Si falta la partitura, la ubicación es /score/path. Si falta un documento auxiliar o un recurso, el informe indica la ubicación de su ruta y su ID. La vista previa de apertura en C aún puede mostrar la partitura verificada. Conserva el archivo original para recuperarlo.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

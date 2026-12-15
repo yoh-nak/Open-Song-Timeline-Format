@@ -10,10 +10,13 @@ struct MemberVerificationFailure {
     const char* cause;
     // Set only when the Score passed member verification before a later failure.
     std::optional<ByteSequence> verifiedScore;
+    std::string declarationPointer{};
+    std::string targetId{};
+    bool duplicateDeclaration = false;
 };
 
 ByteSequence verifyManifestMembers(const OstfpStoredZipInspection& archive,
     const DecodeOstfpManifest& decode, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes,
-    std::optional<MemberVerificationFailure>* failure);
+    std::optional<MemberVerificationFailure>* failure, const std::vector<std::string>& documentIds = {});
 
 } // namespace ostf::detail

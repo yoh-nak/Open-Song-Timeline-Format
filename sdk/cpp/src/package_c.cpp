@@ -101,8 +101,17 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     if (opening.memberFailure) {
         Json finding(jsoncons::json_object_arg);
         finding["code"] = "SDK.INVALID_MANIFEST";
-        finding["memberPath"] = opening.memberFailure->memberPath;
-        finding["cause"] = opening.memberFailure->cause;
+        const auto& failure = *opening.memberFailure;
+        if (failure.declarationPointer.empty()) {
+            finding["memberPath"] = failure.memberPath;
+            finding["cause"] = failure.cause;
+        } else {
+            finding["memberPath"] = "manifest.json";
+            finding["pointer"] = failure.declarationPointer;
+            if (!failure.targetId.empty()) finding["targetId"] = failure.targetId;
+            const auto reason = failure.duplicateDeclaration ? " is declared more than once." : " is absent from the ZIP.";
+            finding["cause"] = "Declared member " + Json(failure.memberPath).to_string() + reason;
+        }
         findings.push_back(std::move(finding));
     } else if (!supported) {
         Json finding(jsoncons::json_object_arg);

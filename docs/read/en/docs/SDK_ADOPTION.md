@@ -453,6 +453,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 With both files verified, `operations.read` becomes `ready` and the archive identity stays the same. Editing, retained-audio preview, offline render and real-time processing still require their operation-specific checks. Removing a required selection blocks reading again. An outdated archive selection returns `SDK.STALE_ARTIFACT` before the host opens a file. A file that cannot be read reports its supplied ID and position. Both hosts keep the source bytes and issue a fresh report for each call.
 
+When a declared ZIP member is missing, inspect the Manifest location and declaration ID in the opening report. A missing Score points to /score/path. A missing companion or asset points to its path declaration and includes its ID. The C opening preview can still show a verified Score when a companion or asset is missing. Keep the original archive for recovery.
+
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
 
 ```sh

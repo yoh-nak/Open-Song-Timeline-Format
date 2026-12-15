@@ -138,18 +138,24 @@ def check_invalid_score_opening(consumer, project, directory, preset):
     return native
 
 
-def check_stale_member_opening(consumer, handoff, directory, limits):
+def check_stale_member_opening(consumer, handoff, directory, limits, reference_node):
     project = handoff / "handoff.ostfp"
     cases = {}
     with ZipFile(project) as source:
         manifest = json.loads(source.read("manifest.json"))
         score_path = manifest["score"]["path"]
         companion_path = manifest["documents"][0]["path"]
+        missing = {
+            "missingScore": ("/score/path", manifest["score"], None),
+            "missingCompanion": ("/documents/0/path", manifest["documents"][0], manifest["documents"][0]["id"]),
+            "missingAsset": ("/assets/0/path", manifest["assets"][0], manifest["assets"][0]["id"]),
+        }
         for kind, member_path in (
             ("score", score_path),
             ("companion", companion_path),
             ("asset", manifest["assets"][0]["path"]),
             ("companionAndInvalidScore", companion_path),
+            *((kind, declaration["path"]) for kind, (_, declaration, _) in missing.items()),
         ):
             replacements = {}
             if kind == "companionAndInvalidScore":
@@ -162,6 +168,8 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
             stale = directory / f"stale-{kind}.ostfp"
             with ZipFile(stale, "x") as destination:
                 for member in source.infolist():
+                    if kind in missing and member.filename == member_path:
+                        continue
                     data = replacements[member.filename] if member.filename in replacements else source.read(member)
                     if member.filename == member_path:
                         data = bytes([data[0] ^ 1]) + data[1:]
@@ -174,7 +182,18 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
             ))
             expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
                          "cause": "Member SHA-256 mismatch."}]
-            for result in (opening, native):
+            if kind in missing:
+                pointer, _, target_id = missing[kind]
+                expected = [{
+                    "code": "SDK.INVALID_MANIFEST", "memberPath": "manifest.json", "pointer": pointer,
+                    "cause": f"Declared member {json.dumps(member_path)} is absent from the ZIP.",
+                    **({"targetId": target_id} if target_id is not None else {}),
+                }]
+            results = [opening, native]
+            if kind in missing and reference_node is not None:
+                script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+                results.append(json.loads(subprocess.check_output([reference_node, script, stale], timeout=30)))
+            for result in results:
                 operations = result["operations"]
                 findings = expected
                 if kind == "companionAndInvalidScore":
@@ -190,8 +209,8 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
                         or operations["preserve"]["status"] != "ready"
                         or any(value["status"] != "blocked" for name, value in operations.items()
                                if name not in ("preserve", "readScore"))):
-                    raise ValueError(f"{kind}: failed to diagnose and preserve a member with a stale hash: {result}")
-            reads_score = kind in ("companion", "asset")
+                    raise ValueError(f"{kind}: failed to diagnose and preserve a package with a damaged member: {result}")
+            reads_score = kind in ("companion", "asset", "missingCompanion", "missingAsset")
             if native["operations"]["readScore"] != (
                 {"status": "ready", "reason": "bounded-score-overview"} if reads_score else
                 {"status": "blocked", "reason": "edition-unreadable"}
@@ -588,7 +607,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["javascriptReopenedWave"] = {"byteLength": len(peer_wave), "sha256": sha256(peer_wave).hexdigest()}
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
-        result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits)
+        result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits, reference_node)
         result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits, reference_node)
         result["expressionOpening"] = check_expression_opening(consumer, handoff, directory, limits)
     return result
