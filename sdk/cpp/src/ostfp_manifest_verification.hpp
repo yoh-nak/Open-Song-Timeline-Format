@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+
+#include "ostf/ostfp_manifest_members.hpp"
+
+namespace ostf::detail {
+
+struct MemberVerificationFailure {
+    std::string memberPath;
+    const char* cause;
+};
+
+ByteSequence verifyManifestMembers(const OstfpStoredZipInspection& archive,
+    const DecodeOstfpManifest& decode, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes,
+    std::optional<MemberVerificationFailure>* failure);
+
+} // namespace ostf::detail

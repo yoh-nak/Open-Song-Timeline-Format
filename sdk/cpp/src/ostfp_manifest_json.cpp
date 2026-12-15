@@ -287,7 +287,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     };
     std::vector<Declaration> declarations;
     std::unordered_set<std::string> declaredIds;
-    auto score = verifyOstfpManifestMembers(archive, [&](const ByteSequence& manifest) {
+    auto score = detail::verifyManifestMembers(archive, [&](const ByteSequence& manifest) {
         return readManifestJson(manifest, [&](const Json& root) {
             auto local = projectManifest(root);
             if (opening) opening->scorePath = local.score.path;
@@ -316,7 +316,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
             }
             return local;
         });
-    }, maxManifestBytes, maxMemberBytes);
+    }, maxManifestBytes, maxMemberBytes, opening ? &opening->memberFailure : nullptr);
 
     if (opening) opening->score.emplace(std::move(score));
     OstfpExternalAssetAssessment result{archive.original.identify(), {}, {}};

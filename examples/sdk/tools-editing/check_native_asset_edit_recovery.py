@@ -2,6 +2,7 @@
 """Compare the relocated Package C consumer with the Tools reference host."""
 
 from argparse import ArgumentParser
+from copy import copy
 from hashlib import sha256
 import json
 import os
@@ -125,6 +126,47 @@ def check_invalid_score_opening(consumer, project, directory, preset):
     return native
 
 
+def check_stale_member_opening(consumer, handoff, directory, limits):
+    project = handoff / "handoff.ostfp"
+    cases = {}
+    with ZipFile(project) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        for kind, member_path in (
+            ("score", manifest["score"]["path"]),
+            ("companion", manifest["documents"][0]["path"]),
+            ("asset", manifest["assets"][0]["path"]),
+        ):
+            stale = directory / f"stale-{kind}.ostfp"
+            with ZipFile(stale, "x") as destination:
+                for member in source.infolist():
+                    data = source.read(member)
+                    if member.filename == member_path:
+                        data = bytes([data[0] ^ 1]) + data[1:]
+                    destination.writestr(copy(member), data)
+            original = read_bounded(stale, limits.max_archive_bytes)
+            opening = sdk.preflight_edition_ostfp(original, limits)
+            native = json.loads(subprocess.check_output(
+                [consumer, stale, "--check-overlap", "--opening", "--external-assets"],
+                cwd=consumer.parent, timeout=30,
+            ))
+            expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
+                         "cause": "Member SHA-256 mismatch."}]
+            for result in (opening, native):
+                operations = result["operations"]
+                if (result["findings"] != expected
+                        or result["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+                        or operations["preserve"]["status"] != "ready"
+                        or any(value["status"] != "blocked" for name, value in operations.items() if name != "preserve")):
+                    raise ValueError(f"{kind}: failed to diagnose and preserve a member with a stale hash: {result}")
+            legacy = subprocess.run([consumer, stale, "--external-assets"], capture_output=True, text=True,
+                                    cwd=consumer.parent, timeout=30)
+            if (legacy.returncode != 1 or legacy.stdout or legacy.stderr.strip() != "SDK.INVALID_MANIFEST"
+                    or read_bounded(stale, limits.max_archive_bytes) != original):
+                raise ValueError(f"{kind}: legacy refusal or input preservation changed.")
+            cases[kind] = native
+    return cases
+
+
 def check_optional_opening(consumer, handoff, wrong, limits):
     project = handoff / "handoff.ostfp"
     original = read_bounded(project, limits.max_archive_bytes)
@@ -225,6 +267,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
               "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
+        result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits)
     return result
 
 

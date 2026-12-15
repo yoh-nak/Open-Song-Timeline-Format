@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionPackageCMemberDiagnosis": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-edit-recovery",
+    "baseCommit": "463ed20f118cfb8de357e42a99dffed8c7aea238",
+    "verification": "On Windows x64, Package C, Python and JavaScript matched SDK.INVALID_MANIFEST, member path, reason and exact package identity for altered score.ostf, production.json and assets/source.wav. The ZIP CRCs were valid for the altered bytes while the Manifest SHA-256 values still described the originals. The legacy C asset preflight still returned its prior refusal without a report. Required and optional asset, invalid Score and retained audio regressions passed.",
+    "localEvidence": "artifacts/sdk-adoption-native/package-c-members-msvc-01/local-opening-evidence.json",
+    "cleanupBytes": 10681772,
+    "pending": "Installed macOS and Linux verification for this change. An earlier opening implementation passed all three native jobs in run 49555408353.",
+    "next": "Assess structurally valid companion changes with matching hashes. When the verified scope is ready, prepare the next SDK release candidate separately from further companion semantics."
+  },
   "sdkAdoptionPackageCScoreDiagnosis": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-edit-recovery",

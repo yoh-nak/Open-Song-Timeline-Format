@@ -84,7 +84,10 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         report = assetReport(ostf::detail::assessExternalAssets(archive, supplied, limits.max_manifest_bytes,
             limits.max_member_bytes, limits.max_supplied_bytes, &opening));
     } catch (const ostf::ByteError& error) {
-        if (supported || std::string_view(error.code()) != "SDK.UNSUPPORTED_FORMAT") throw;
+        const std::string_view code(error.code());
+        const bool memberRejected = opening.memberFailure && code == "SDK.INVALID_MANIFEST";
+        const bool unsupportedEdition = !supported && code == "SDK.UNSUPPORTED_FORMAT";
+        if (!memberRejected && !unsupportedEdition) throw;
         report = assetReport({archive.original.identify(), {}, {}});
     }
     report["version"] = 1;
@@ -95,7 +98,13 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     report["declaredVersions"] = std::move(declared);
     auto& findings = report.at("findings");
     for (auto& finding : findings.array_range()) finding["memberPath"] = "manifest.json";
-    if (!supported) {
+    if (opening.memberFailure) {
+        Json finding(jsoncons::json_object_arg);
+        finding["code"] = "SDK.INVALID_MANIFEST";
+        finding["memberPath"] = opening.memberFailure->memberPath;
+        finding["cause"] = opening.memberFailure->cause;
+        findings.push_back(std::move(finding));
+    } else if (!supported) {
         Json finding(jsoncons::json_object_arg);
         finding["code"] = "SDK.UNSUPPORTED_FORMAT";
         finding["memberPath"] = "manifest.json";

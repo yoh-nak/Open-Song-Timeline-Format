@@ -2,6 +2,7 @@
 #pragma once
 
 #include "ostf/ostfp_manifest_json.hpp"
+#include "ostfp_manifest_verification.hpp"
 
 namespace ostf::detail {
 
@@ -9,6 +10,7 @@ namespace ostf::detail {
 struct OpeningAssetContext {
     std::string scorePath;
     std::optional<ByteSequence> score;
+    std::optional<MemberVerificationFailure> memberFailure;
     std::vector<OstfpExternalAssetFinding> optionalFindings;
 };
 OstfpExternalAssetAssessment assessExternalAssets(const OstfpStoredZipInspection& archive,
