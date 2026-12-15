@@ -4314,6 +4314,12 @@ cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
 ```
 
+CLAP 参考宿主可复现共用的立体声处理链。宿主从加载的模块读取 Gain 参数 ID，按采样帧位置自动化控制增益，然后将插件输出送入已安装的 Portable DSP 低通滤波器与延迟。在 44.1、48 和 96 kHz 下使用 1、3、7、16 帧分块，比对相同的波形计算结果与复位后的静音。独立 DAW 与音频设备时序需另行验证。
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
 在 Windows 上使用 MinGW 构建时，编译器运行库会静态链接到 CLAP 模块中。宿主的 `PATH` 无需包含编译器的 DLL 即可加载模块。分发二进制文件时，请附上适用的工具链运行库许可声明。
 
 使用 MinGW 构建的参考宿主也会静态链接编译器运行库。运行参考宿主测试和独立验证器时，CTest 将 `PATH` 限制为 Windows 系统目录。请使用绝对路径配置验证器。

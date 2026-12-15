@@ -4314,6 +4314,12 @@ cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
 ```
 
+CLAP参照ホストで共通のステレオ処理チェーンを再現できる。読み込んだモジュールからGainのパラメーターIDを取得し、フレーム位置を指定してオートメーションを渡す。プラグインの出力は、ホスト側でインストール済みPortable DSPのローパスとディレイに通す。44.1・48・96 kHzと1・3・7・16フレームのブロック分割で、同じ期待波形とリセット後の無音を照合する。独立DAWとオーディオデバイスのタイミングは個別に検証する。
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
 WindowsのMinGWビルドでは、コンパイラーのランタイムをCLAPモジュールに静的リンクします。ホストの `PATH` にコンパイラーのDLLがなくても読み込めます。バイナリーを配布する場合は、ツールチェーンのランタイムに適用されるライセンス通知も含めてください。
 
 MinGWでビルドした参照ホストも、コンパイラーのランタイムを静的リンクします。CTestは、参照ホストと独立バリデーターの実行時に `PATH` をWindowsのシステムディレクトリだけに限定します。バリデーターは絶対パスで指定します。

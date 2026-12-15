@@ -4314,6 +4314,12 @@ cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
 ```
 
+El host de referencia CLAP reproduce la cadena estéreo compartida. Obtiene el ID del parámetro Gain del módulo y envía la automatización con posiciones en muestras. El host procesa la salida del complemento con el filtro de paso bajo y el retardo de Portable DSP instalado. Compara la forma de onda calculada y el silencio tras el reinicio a 44,1, 48 y 96 kHz con bloques de 1, 3, 7 y 16 fotogramas. Las pruebas en un DAW independiente y la temporización del dispositivo se verifican por separado.
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
 En Windows, las compilaciones con MinGW enlazan estáticamente el entorno de ejecución del compilador en los módulos CLAP. El anfitrión puede cargarlos sin tener las DLL del compilador en su `PATH`. Al distribuir los binarios, incluye los avisos aplicables del entorno de ejecución.
 
 El anfitrión de referencia compilado con MinGW también enlaza estáticamente el entorno de ejecución del compilador. CTest limita `PATH` a los directorios de sistema de Windows para las pruebas del anfitrión y el validador independiente. Configura el validador con una ruta absoluta.

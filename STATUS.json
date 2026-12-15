@@ -1,4 +1,39 @@
 {
+  "sdkAdoptionClapPlanarDspChain": {
+    "status": "verified-reference-host",
+    "platform": "Windows x64",
+    "clapHeaders": "1.2.7",
+    "configuration": "MSVC Debug",
+    "sampleRatesHz": [
+      44100,
+      48000,
+      96000
+    ],
+    "partitionFrames": [
+      1,
+      3,
+      7,
+      16
+    ],
+    "sampleTolerance": 2e-7,
+    "gainEventFrames": [
+      2,
+      9
+    ],
+    "delayFrames": 3,
+    "checks": [
+      "dynamically loaded gain module",
+      "gain parameter ID discovery",
+      "stereo PCM",
+      "silence after reset"
+    ],
+    "notVerified": [
+      "independent DAW",
+      "hardware output",
+      "callback allocation and timing in this host"
+    ],
+    "next": "Use the same fixture and parameter identity in an independent host."
+  },
   "sdkAdoptionWasapiPlanarDspChain": {
     "status": "verified-wasapi-reference-host",
     "platform": "Windows 11 x64",

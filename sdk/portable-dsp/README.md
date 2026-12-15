@@ -4176,6 +4176,12 @@ cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
 ```
 
+The CLAP reference host can reproduce the shared stereo chain. It reads the Gain parameter ID from the loaded module and sends sample-offset automation. The host passes the plug-in output through the installed Portable DSP low-pass and delay. The test checks the same calculated waveform and reset silence at 44.1, 48 and 96 kHz with 1-, 3-, 7- and 16-frame blocks. An independent DAW and audio device timing require separate tests.
+
+```sh
+ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
+```
+
 Windows builds using MinGW link the compiler runtime into the CLAP modules. A host can load the modules without finding the compiler’s DLLs on its `PATH`. Include applicable toolchain runtime notices when distributing the binaries.
 
 The MinGW reference host also links its compiler runtime statically. CTest limits `PATH` to the Windows system directories for the host tests and the independent validator. Configure the validator by absolute path.

@@ -167,6 +167,9 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
     set_tests_properties(portable_dsp_clap_host PROPERTIES TIMEOUT 30)
+    add_test(NAME portable_dsp_clap_planar_chain_host
+        COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap> --planar-chain)
+    set_tests_properties(portable_dsp_clap_planar_chain_host PROPERTIES TIMEOUT 30)
     option(PORTABLE_DSP_CLAP_DENSE_GAIN_PROCESS_CHECK
         "Observe dense CLAP gain processing with the shared MSVC Debug CRT" OFF)
     if(WIN32 AND MSVC AND PORTABLE_DSP_CLAP_DENSE_GAIN_PROCESS_CHECK)
