@@ -421,6 +421,13 @@ CパッケージABIは、書き込み先同士が重なる場合や、上限、�
 check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID LOCAL_FILE
 ```
 
+Cから宣言版と操作別の可否を調べるには、同じサンプルの開封検査を使います。必須素材を渡す前と後に実行し、アーカイブの識別情報、診断コード、対象、JSON Pointer、および次の操作の状態を比較します。 `preserve` そして、 `readScore`。エディション全体の読み取りと後続の操作には、引き続き個別の検査が必要です。既存のC素材照合コマンドも利用できます。
+
+```sh
+check_ostfp_package_c PROJECT.ostfp --opening --external-assets
+check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
+```
+
 現行の配布マトリクスでは、各環境のPackage Cレシートに重複試験2件を求めます。1件は素材なし、もう1件は承認済みのプリセットと録音を使います。旧リーダーは従来の素材試験で再生できます。require-overlap-controls を指定する場合は、重複チェックを備えた呼び出し側が必要です。
 
 Cのサンプルはパッケージ検査ライブラリを読み込み、同じ外部素材レポートを出力します。C++の読込サンプルとCパッケージABIのビルドオプションを両方有効にし、共通の引き継ぎ試験で `--c-reader`で指定します。3つのネイティブサンプルは同じコマンドで実行できます。

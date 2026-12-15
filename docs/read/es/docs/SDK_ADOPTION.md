@@ -421,6 +421,13 @@ La ABI C rechaza regiones de salida que se superponen entre sí o con entradas, 
 check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID LOCAL_FILE
 ```
 
+Para consultar las versiones declaradas y el estado de cada operación desde C, use la prueba de apertura del mismo programa. Ejecútela antes y después de proporcionar el recurso obligatorio. Compare la identidad del archivo, el código de diagnóstico, el objetivo, el JSON Pointer y los estados de `preserve` y `readScore`. La lectura completa de la edición y las operaciones posteriores requieren sus propias comprobaciones. El comando C que comprueba los recursos sigue disponible.
+
+```sh
+check_ostfp_package_c PROJECT.ostfp --opening --external-assets
+check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
+```
+
 La matriz de distribución exige dos comprobaciones de superposición en cada entorno. Una se ejecuta sin recursos y otra con el ajuste y la grabación autorizados. Los lectores archivados conservan su comprobación ordinaria. Al usar require-overlap-controls se requiere un consumidor con la comprobación de superposición.
 
 El ejemplo en C carga la biblioteca de inspección y emite el mismo informe de recursos. Compile con las opciones del ejemplo de C++ y de la ABI de paquetes en C. Después ejecute la prueba de transferencia compartida con `--c-reader`. Los tres ejemplos nativos se pueden ejecutar juntos.

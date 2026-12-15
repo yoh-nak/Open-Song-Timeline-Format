@@ -1,4 +1,10 @@
 {
+  ". Full edition reading and later operations remain subject to their own checks. The existing C asset-only command remains available.": "。エディション全体の読み取りと後続の操作には、引き続き個別の検査が必要です。既存のC素材照合コマンドも利用できます。",
+  "The preview function": "プレビュー関数",
+  "To inspect the declared versions and operation readiness from C, use the opening preview of the same consumer. Run it before and after supplying the required asset. Compare the archive identity, the diagnostic code, target and JSON Pointer, and the statuses of": "Cから宣言版と操作別の可否を調べるには、同じサンプルの開封検査を使います。必須素材を渡す前と後に実行し、アーカイブの識別情報、診断コード、対象、JSON Pointer、および次の操作の状態を比較します。",
+  "covers the bounded Score overview. Full edition reading, editing, retained-audio preview, offline rendering and real-time execution each require their own checks. Unsupported version pairs and blocking asset findings prevent those operations. The caller supplies only authorized bytes and keeps the original archive for retry.": "は検査範囲内のスコア概要を読み取れることを示します。エディション全体の読込、編集、保存済み音声の試聴、オフラインレンダー、リアルタイム実行は個別に検査します。未対応の版の組み合わせや必須素材の診断により、これらの操作は停止します。呼び出し側は許可済みのバイト列を渡し、再試行に備えて原本を保持します。",
+  "means the caller can retain its exact original archive bytes.": "は呼び出し側が原本をバイト単位で保持できることを示します。",
+  "shares the Package C ABI 1 buffer and error contract. Its versioned JSON report adds the declared OSTFP and Score versions and a status and reason for each operation.": "はPackage C ABI 1と同じバッファとエラーの契約を使います。版付きのJSON報告に、OSTFPとスコアの宣言版および各操作の状態と理由が加わります。",
   "Download SDK 1.0.0": "SDK 1.0.0をダウンロード",
   "Native document readers, Portable DSP C ABI, draft OSTF Tools and plug-in integrations retain their documented preview scope. Independent DAW interoperability remains future work.": "ネイティブ文書リーダー、Portable DSP C ABI、OSTF Toolsの草案とプラグイン連携には、資料に明記したプレビュー範囲が適用されます。独立DAWとの相互運用試験は今後の課題です。",
   "SDK 1.0.0 defines a stable scope of nine operations for TypeScript, JavaScript and Python and adds finite MusicXML repeat import for supported OSTFP projects to TypeScript and JavaScript. See the": "SDK 1.0.0ではTypeScript、JavaScript、Pythonの9操作を安定化対象とし、TypeScriptとJavaScriptに対応範囲内のMusicXML有限反復のOSTFP取り込みを追加しました。詳細は次の資料を参照してください。",

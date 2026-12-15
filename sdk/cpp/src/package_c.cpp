@@ -40,7 +40,7 @@ ostf::ByteSequence::Bytes copyBytes(const uint8_t* bytes, uint64_t size) {
         ostf::ByteSequence::Bytes(bytes, bytes + static_cast<std::ptrdiff_t>(size));
 }
 
-std::string encodeReport(const ostf::OstfpExternalAssetAssessment& assessment) {
+jsoncons::json assetReport(const ostf::OstfpExternalAssetAssessment& assessment) {
     using Json = jsoncons::json;
     Json report(jsoncons::json_object_arg), original(jsoncons::json_object_arg);
     original["byteLength"] = assessment.originalIdentity.byteLength;
@@ -58,7 +58,66 @@ std::string encodeReport(const ostf::OstfpExternalAssetAssessment& assessment) {
     for (const auto& id : assessment.unresolvedOptionalAssetIds) unresolved.push_back(id);
     report["findings"] = std::move(findings);
     report["unresolvedOptionalAssetIds"] = std::move(unresolved);
-    return report.to_string();
+    return report;
+}
+
+jsoncons::json operation(const char* status, const char* reason) {
+    jsoncons::json result(jsoncons::json_object_arg);
+    result["status"] = status;
+    result["reason"] = reason;
+    return result;
+}
+
+jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
+    const std::vector<ostf::OstfpSuppliedExternalAsset>& supplied, const ostf_package_limits_v1& limits) {
+    using Json = jsoncons::json;
+    const auto versions = ostf::identifyOstfpDeclaredVersions(archive, limits.max_manifest_bytes);
+    const bool supported = ostf::classifyOstfpVersions(versions.packageVersion, versions.scoreVersion)
+        != ostf::OstfpVersionFamily::unsupported;
+    Json report;
+    try {
+        report = assetReport(ostf::preflightOstfpExternalAssets(archive, supplied, limits.max_manifest_bytes,
+            limits.max_member_bytes, limits.max_supplied_bytes));
+    } catch (const ostf::ByteError& error) {
+        if (supported || std::string_view(error.code()) != "SDK.UNSUPPORTED_FORMAT") throw;
+        report = assetReport({archive.original.identify(), {}, {}});
+    }
+    report["version"] = 1;
+    report["packageAbiVersion"] = OSTF_PACKAGE_C_ABI_VERSION;
+    Json declared(jsoncons::json_object_arg);
+    declared["package"] = versions.packageVersion;
+    declared["score"] = versions.scoreVersion;
+    report["declaredVersions"] = std::move(declared);
+    auto& findings = report.at("findings");
+    for (auto& finding : findings.array_range()) finding["memberPath"] = "manifest.json";
+    if (!supported) {
+        Json finding(jsoncons::json_object_arg);
+        finding["code"] = "SDK.UNSUPPORTED_FORMAT";
+        finding["memberPath"] = "manifest.json";
+        finding["cause"] = "The declared package and Score versions are unsupported.";
+        findings.push_back(std::move(finding));
+    }
+
+    const bool blocked = findings.size() != 0;
+    const auto gated = [&](const char* next) {
+        return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
+    };
+    Json operations(jsoncons::json_object_arg);
+    operations["preserve"] = operation("ready", "exact-original-bytes");
+    operations["read"] = gated("edition-companion-validation-required");
+    operations["edit"] = gated("edit-scope-and-dependencies-required");
+    operations["preview"] = gated("retained-audio-subjects-and-decoder-required");
+    operations["offlineRender"] = gated("render-invocation-and-resources-required");
+    operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
+    if (!blocked) {
+        const auto score = ostf::prepareOstfpReadOnlyScore(archive, limits.max_manifest_bytes, limits.max_member_bytes);
+        ostf::inspectOstfScoreOverview(score.score);
+        operations["readScore"] = operation("ready", "bounded-score-overview");
+    } else {
+        operations["readScore"] = operation("blocked", "edition-unreadable");
+    }
+    report["operations"] = std::move(operations);
+    return report;
 }
 }
 
@@ -71,11 +130,12 @@ const char* OSTF_PACKAGE_C_CALL ostf_package_status_code_v1(int32_t status) {
         ? statusNames[status] : statusNames[OSTF_PACKAGE_C_INTERNAL_ERROR];
 }
 
-int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_assets_v1(
+namespace {
+int32_t preflight(
     const uint8_t* archive, uint64_t archive_size,
     const ostf_package_external_asset_v1* assets, uint64_t asset_count,
     const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
-    uint64_t* report_size) {
+    uint64_t* report_size, bool includeOpening) {
     if (!limits || !report_size || (!archive && archive_size) || (!assets && asset_count) ||
         (!report && report_capacity) || report_capacity > pointerLimit) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
     if (overlaps(report, report_capacity, report_size, sizeof(*report_size)))
@@ -116,9 +176,10 @@ int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_assets_v1(
 
         const auto parsed = ostf::inspectOstfpZip(copyBytes(archive, archive_size), limits->max_archive_bytes,
             limits->max_members, limits->max_expanded_bytes, ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
-        const auto assessment = ostf::preflightOstfpExternalAssets(parsed, supplied, limits->max_manifest_bytes,
-            limits->max_member_bytes, limits->max_supplied_bytes);
-        const auto encoded = encodeReport(assessment);
+        const auto encoded = includeOpening
+            ? openingReport(parsed, supplied, *limits).to_string()
+            : assetReport(ostf::preflightOstfpExternalAssets(parsed, supplied, limits->max_manifest_bytes,
+                limits->max_member_bytes, limits->max_supplied_bytes)).to_string();
         *report_size = encoded.size();
         if (report_capacity < encoded.size()) return OSTF_PACKAGE_C_BUFFER_TOO_SMALL;
         std::memcpy(report, encoded.data(), encoded.size());
@@ -133,4 +194,22 @@ int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_assets_v1(
     } catch (...) {
         return OSTF_PACKAGE_C_INTERNAL_ERROR;
     }
+}
+
+} // namespace
+
+int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_assets_v1(
+    const uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, uint64_t asset_count,
+    const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
+    uint64_t* report_size) {
+    return preflight(archive, archive_size, assets, asset_count, limits, report, report_capacity, report_size, false);
+}
+
+int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_opening_v1(
+    const uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, uint64_t asset_count,
+    const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
+    uint64_t* report_size) {
+    return preflight(archive, archive_size, assets, asset_count, limits, report, report_capacity, report_size, true);
 }

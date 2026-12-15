@@ -1,4 +1,5 @@
 {
+  "Package C ABI 1に、パッケージとスコアの宣言版、原本保持と操作別の可否を返すプレビューを追加した。Windows x64で、必須プリセットの欠落・ハッシュ不一致・照合成功をPythonの診断と比較した。旧形式のスコア概要と未対応版の原本保持も確認した。次は3 OSのCIで照合する。": "Added a Package C ABI 1 preview that reports declared package and score versions, original-byte preservation and status by operation. On Windows x64, Python diagnostics matched the C results for missing, mismatched and verified required presets. The bounded score overview for a legacy edition and preservation of an unsupported edition were also verified. The next step is to compare results in CI across three OSes.",
   "SDK 1.0.0を正式公開": "SDK 1.0.0 published",
   "同じコミットのWindows・Ubuntu・macOSで配布と最小ランタイムの9操作を検証した。Portable DSPのC ABIを照合し、公開したnpm、Python wheel、ソースZIP、検証報告、SHA-256一覧を再取得して一致を確認した。OSTF規格は6.0.0。": "The same commit passed distribution and nine minimum-runtime operation checks on Windows, Ubuntu and macOS. Portable DSP C ABI compatibility was verified. The five public downloads matched the npm archive, Python wheel, source ZIP, verification report and SHA-256 list. The OSTF specification remains 6.0.0.",
   "SDK 1.0.0リリースノート": "SDK 1.0.0 release notes",

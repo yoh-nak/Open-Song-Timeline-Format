@@ -12,6 +12,7 @@ import subprocess
 import sys
 import sysconfig
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from companion_edit_fixtures import PACKAGE_NOTE_SELECTION, write_required_preset_package
 from host import SqliteProject, run, sdk
@@ -38,7 +39,51 @@ def compare_native(consumer, project, files, opening):
     return findings
 
 
-def check_retained_preview(consumer, handoff, expected_report_sha256, directory):
+def compare_opening(consumer, project, files, opening, versions):
+    args = [value for identifier, file in files.items() for value in (identifier, file)]
+    native = json.loads(subprocess.check_output(
+        [consumer, project, "--check-overlap", "--opening", "--external-assets", *args],
+        cwd=consumer.parent, timeout=30,
+    ))
+    blocked = opening["operations"]["read"]["status"] == "blocked"
+    pending = "blocked" if blocked else "requires-check"
+    expected = dict.fromkeys(("read", "edit", "preview", "offlineRender", "realTime"), pending)
+    expected.update(preserve="ready", readScore="blocked" if blocked else "ready")
+    if (native["version"] != 1 or native["packageAbiVersion"] != 1
+            or native["originalIdentity"] != opening["originalIdentity"]
+            or native["findings"] != opening["findings"]
+            or native["declaredVersions"] != versions
+            or native["unresolvedOptionalAssetIds"]
+            or {name: value["status"] for name, value in native["operations"].items()} != expected):
+        raise ValueError(f"Unexpected native opening assessment: {native}")
+    return native
+
+
+def check_unsupported_opening(consumer, project, directory):
+    unsupported = directory / "unsupported.ostfp"
+    with ZipFile(project) as source, ZipFile(unsupported, "x") as destination:
+        for member in source.infolist():
+            data = source.read(member)
+            if member.filename == "manifest.json":
+                manifest = json.loads(data)
+                manifest["packageVersion"] = "99.0.0"
+                data = json.dumps(manifest).encode("utf-8")
+            destination.writestr(member, data)
+    report = json.loads(subprocess.check_output(
+        [consumer, unsupported, "--opening", "--external-assets"], cwd=consumer.parent, timeout=30,
+    ))
+    original = unsupported.read_bytes()
+    if (report["declaredVersions"] != {"package": "99.0.0", "score": "6.0.0"}
+            or report["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+            or [row["code"] for row in report["findings"]] != ["SDK.UNSUPPORTED_FORMAT"]
+            or report["operations"]["preserve"]["status"] != "ready"
+            or any(value["status"] != "blocked" for name, value in report["operations"].items()
+                   if name != "preserve")):
+        raise ValueError("An unsupported edition did not block operations and preserve its original identity.")
+    return report
+
+
+def check_retained_preview(consumer, handoff, expected_report_sha256, directory, require_opening=False):
     report_bytes = read_bounded(handoff / "report.json", 4_000_000)
     if sha256(report_bytes).hexdigest() != expected_report_sha256:
         raise ValueError("The handoff report differs from the reviewed digest.")
@@ -104,11 +149,15 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory)
                 or read_bounded(project, limits.max_archive_bytes) != original):
             raise ValueError(f"{label}: preservation or real-time assessment changed unexpectedly.")
         cases[label] = {"operations": operations, "findings": findings, "preview": selected}
+        if require_opening:
+            cases[label]["nativeOpening"] = compare_opening(
+                consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
+            )
     return {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
             "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
 
 
-def check(consumer, directory):
+def check(consumer, directory, require_opening=False):
     project = directory / "working.ostfp"
     output = directory / "output"
     output.mkdir()
@@ -151,6 +200,13 @@ def check(consumer, directory):
         if host["undoDepth"] != [0, 0, 0] or project.read_bytes() != original or any(output.iterdir()):
             raise ValueError(f"{label}: the source, Undo history or output was modified.")
         results[label] = {"findings": findings, "read": read_status, "edit": decision}
+        if require_opening:
+            results[label]["nativeOpening"] = compare_opening(
+                consumer, project, assets, opening, {"package": "2.0.0", "score": "6.0.0"},
+            )
+
+    if require_opening:
+        results["unsupportedOpening"] = check_unsupported_opening(consumer, project, directory)
 
     return {
         "platform": platform.system(), "architecture": platform.machine() or sysconfig.get_platform(),
@@ -165,6 +221,7 @@ if __name__ == "__main__":
     parser.add_argument("consumer", type=Path, help="Path to the installed Package C consumer executable.")
     parser.add_argument("--retained-handoff", type=Path, help="Directory of the exported OSTFP handoff fixture.")
     parser.add_argument("--handoff-report-sha256", help="Reviewed SHA-256 of the handoff fixture's report.json.")
+    parser.add_argument("--require-opening", action="store_true", help="Check the additive native opening API.")
     args = parser.parse_args()
     if bool(args.retained_handoff) != bool(args.handoff_report_sha256) or (
         args.handoff_report_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.handoff_report_sha256)
@@ -173,9 +230,9 @@ if __name__ == "__main__":
     consumer = args.consumer.resolve(strict=True)
     with TemporaryDirectory() as workspace:
         directory = Path(workspace)
-        report = check(consumer, directory)
+        report = check(consumer, directory, args.require_opening)
         if args.retained_handoff is not None:
             report["cases"]["retainedPreview"] = check_retained_preview(
-                consumer, args.retained_handoff, args.handoff_report_sha256, directory,
+                consumer, args.retained_handoff, args.handoff_report_sha256, directory, args.require_opening,
             )
         print(json.dumps(report, indent=2))

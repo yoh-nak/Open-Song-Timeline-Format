@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionPackageCOpening": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-edit-recovery",
+    "baseCommit": "280513949f5647c6ed683330dafba5fdf1185aa7",
+    "api": "ostf_package_preflight_opening_v1",
+    "abiVersion": 1,
+    "verification": "MSVC x64 built the library and standalone C consumer. The reference test compared required preset diagnostics to Python for missing, mismatched and verified data. It also verified retained-preview recovery, rejection of output overlap, an unsupported declared version pair and its exact archive identity. A 5.4.0 baseline package passed the bounded Score overview.",
+    "pending": "Native macOS and Linux captures. Full edition validation, editing, preview and rendering continue to require operation-specific checks.",
+    "next": "Check the native-reader CI report from each runner, then compare optional asset and malformed companion behavior across bindings."
+  },
   "sdkAdoptionRetainedPreviewCrossBinding": {
     "status": "verified-windows-reference-replay",
     "baseCommit": "dcdd88cd23a34df69225f79fc8ff3329989163c1",

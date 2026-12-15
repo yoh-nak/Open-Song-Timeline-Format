@@ -1,4 +1,11 @@
 {
+  ". Full edition reading and later operations remain subject to their own checks. The existing C asset-only command remains available.": "。完整读取该版本及后续操作仍需分别检查。原有的 C 素材校验命令仍可使用。",
+  "The preview function": "预览函数",
+  "To inspect the declared versions and operation readiness from C, use the opening preview of the same consumer. Run it before and after supplying the required asset. Compare the archive identity, the diagnostic code, target and JSON Pointer, and the statuses of": "要从 C 查询声明的版本及各操作的状态，请使用同一示例程序的打开检查功能。在提供必需素材前后各执行一次，比较归档标识、诊断代码、目标、JSON Pointer，以及以下操作的状态",
+  "covers the bounded Score overview. Full edition reading, editing, retained-audio preview, offline rendering and real-time execution each require their own checks. Unsupported version pairs and blocking asset findings prevent those operations. The caller supplies only authorized bytes and keeps the original archive for retry.": "表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。",
+  "means the caller can retain its exact original archive bytes.": "表示调用方可以逐字节保留原始归档。",
+  "shares the Package C ABI 1 buffer and error contract. Its versioned JSON report adds the declared OSTFP and Score versions and a status and reason for each operation.": "沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。",
+  "Package C ABI 1に、パッケージとスコアの宣言版、原本保持と操作別の可否を返すプレビューを追加した。Windows x64で、必須プリセットの欠落・ハッシュ不一致・照合成功をPythonの診断と比較した。旧形式のスコア概要と未対応版の原本保持も確認した。次は3 OSのCIで照合する。": "Package C ABI 1 新增预览接口，报告包和乐谱的声明版本、原始数据保留能力及各操作的状态。Windows x64 上，C 与 Python 对必需预设缺失、哈希不符和校验通过的诊断一致。还验证了旧格式的乐谱概览和不受支持版本的原始数据保留。下一步将在三个操作系统的 CI 中核对。",
   "SDK 1.0.0を正式公開": "SDK 1.0.0 已发布",
   "同じコミットのWindows・Ubuntu・macOSで配布と最小ランタイムの9操作を検証した。Portable DSPのC ABIを照合し、公開したnpm、Python wheel、ソースZIP、検証報告、SHA-256一覧を再取得して一致を確認した。OSTF規格は6.0.0。": "同一提交在 Windows、Ubuntu 和 macOS 上通过分发和最低运行时九项操作验证。核验了 Portable DSP C ABI。重新下载的五个公开文件与 npm 包、Python wheel、源码 ZIP、验证报告及 SHA-256 清单一致。OSTF 规范仍为 6.0.0。",
   "Download SDK 1.0.0": "下载 SDK 1.0.0",

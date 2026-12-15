@@ -23,36 +23,39 @@ static uint8_t* read_bytes(const char* path, uint64_t limit, uint64_t* length) {
     return bytes;
 }
 
-static int check_overlap(uint8_t* archive, uint64_t archive_size,
+typedef int32_t (OSTF_PACKAGE_C_CALL *preflight_fn)(const uint8_t*, uint64_t,
+    const ostf_package_external_asset_v1*, uint64_t, const ostf_package_limits_v1*, uint8_t*, uint64_t, uint64_t*);
+
+static int check_overlap(preflight_fn preflight, uint8_t* archive, uint64_t archive_size,
     const ostf_package_external_asset_v1* assets, size_t asset_count, const ostf_package_limits_v1* limits) {
     uint64_t size = UINT64_C(0xabababababababab);
     const uint64_t sentinel = size;
     uint8_t original = archive[0];
-    if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+    if (preflight(archive, archive_size, assets, asset_count,
             limits, archive, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
         size != sentinel || archive[0] != original) return 0;
     if (archive_size >= sizeof(size)) {
         uint64_t original_word, current_word;
         memcpy(&original_word, archive, sizeof(original_word));
-        int32_t status = ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+        int32_t status = preflight(archive, archive_size, assets, asset_count,
             limits, NULL, 0, (uint64_t*)archive);
         memcpy(&current_word, archive, sizeof(current_word));
         if (status != OSTF_PACKAGE_C_INVALID_ARGUMENT || current_word != original_word) return 0;
     }
-    if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+    if (preflight(archive, archive_size, assets, asset_count,
             limits, (uint8_t*)&size + 1, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
         size != sentinel) return 0;
-    if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+    if (preflight(archive, archive_size, assets, asset_count,
             limits, (uint8_t*)limits, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
         size != sentinel) return 0;
     if (asset_count != 0) {
-        if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+        if (preflight(archive, archive_size, assets, asset_count,
                 limits, (uint8_t*)assets, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
             size != sentinel) return 0;
-        if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+        if (preflight(archive, archive_size, assets, asset_count,
                 limits, (uint8_t*)assets[0].id, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
             size != sentinel) return 0;
-        if (assets[0].size && (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+        if (assets[0].size && (preflight(archive, archive_size, assets, asset_count,
                 limits, (uint8_t*)assets[0].bytes, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
             size != sentinel)) return 0;
     }
@@ -69,10 +72,14 @@ int main(int argc, char** argv) {
     int result = 1;
     int check_boundaries = argc >= 4 && strcmp(argv[2], "--check-overlap") == 0;
     int option = check_boundaries ? 3 : 2;
+    int opening = argc > option && strcmp(argv[option], "--opening") == 0;
+    preflight_fn preflight = opening
+        ? ostf_package_preflight_opening_v1 : ostf_package_preflight_external_assets_v1;
+    if (opening) ++option;
     int first_asset = option + 1;
     if (argc < first_asset || strcmp(argv[option], "--external-assets") != 0 || (argc - first_asset) % 2 != 0 ||
         (argc - first_asset) / 2 > 128) {
-        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] --external-assets [ID FILE ...]\n");
+        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] [--opening] --external-assets [ID FILE ...]\n");
         return 2;
     }
     if (ostf_package_c_abi_version() != OSTF_PACKAGE_C_ABI_VERSION) {
@@ -90,13 +97,13 @@ int main(int argc, char** argv) {
         if (asset->bytes == NULL) goto input_error;
         remaining -= asset->size;
     }
-    if (check_boundaries && (!archive_size || !check_overlap(archive, archive_size, assets, asset_count, &limits))) {
+    if (check_boundaries && (!archive_size || !check_overlap(preflight, archive, archive_size, assets, asset_count, &limits))) {
         fprintf(stderr, "Output overlap was not refused with the original bytes intact.\n");
         goto done;
     }
 
     uint8_t canary = 0xa5;
-    int32_t status = ostf_package_preflight_external_assets_v1(archive, archive_size,
+    int32_t status = preflight(archive, archive_size,
         assets, asset_count, &limits, &canary, 1, &report_size);
     if (status != OSTF_PACKAGE_C_BUFFER_TOO_SMALL) {
         fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));
@@ -105,7 +112,7 @@ int main(int argc, char** argv) {
     if (canary != 0xa5 || report_size <= 1 || report_size > mib) goto input_error;
     report = malloc((size_t)report_size);
     if (report == NULL) goto input_error;
-    status = ostf_package_preflight_external_assets_v1(archive, archive_size,
+    status = preflight(archive, archive_size,
         assets, asset_count, &limits, report, report_size, &report_size);
     if (status != OSTF_PACKAGE_C_OK) {
         fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));

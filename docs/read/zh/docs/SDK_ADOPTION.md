@@ -421,6 +421,13 @@ C 包 ABI 拒绝互相重叠或与输入重叠的可写区域，输入包括限�
 check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID LOCAL_FILE
 ```
 
+要从 C 查询声明的版本及各操作的状态，请使用同一示例程序的打开检查功能。在提供必需素材前后各执行一次，比较归档标识、诊断代码、目标、JSON Pointer，以及以下操作的状态 `preserve` 和 `readScore`。完整读取该版本及后续操作仍需分别检查。原有的 C 素材校验命令仍可使用。
+
+```sh
+check_ostfp_package_c PROJECT.ostfp --opening --external-assets
+check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
+```
+
 当前分发矩阵要求每个环境提供两项 Package C 重叠检查。一项不提供素材，另一项提供授权的预设和录音。归档中的旧读取器仍可用常规素材检查重放。启用 require-overlap-controls 时需要包含重叠检查的调用方。
 
 C 示例加载包检查库并输出相同的素材报告。构建时同时启用 C++ 读取示例和 C 包 ABI 选项，然后使用以下选项运行共用的交接复验 `--c-reader`。三个本机示例可以一起运行。

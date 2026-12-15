@@ -450,6 +450,13 @@
       "scope": "OSTFP local member and caller-authorized external asset preflight, original archive identity and caller-owned JSON report",
       "limits": "Control-thread checks for stored ZIP in the receipt. External resource binding, playback and other operating systems are outside this evidence."
     },
+    "packageCOpeningPreflight": {
+      "api": "ostf_package_preflight_opening_v1",
+      "abiVersion": 1,
+      "status": "preview-windows-x64-reference-verified",
+      "scope": "Declared OSTFP and Score versions, archive identity, structured asset findings and per-operation status",
+      "limits": "The bounded Score overview has a ready status. Full edition reading, editing, retained preview, offline rendering and real-time execution require separate checks. macOS and Linux evidence is pending."
+    },
     "externalAssetPreflight": {
       "api": "ostf::preflightOstfpExternalAssets",
       "status": "preview-windows-x64-reference-verified",

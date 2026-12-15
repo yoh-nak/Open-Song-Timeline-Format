@@ -77,6 +77,17 @@ OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_a
     const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
     uint64_t* report_size);
 
+
+/* Preview opening assessment with the same caller-owned output and error rules.
+   Reports the declared version pair, original byte identity and separately
+   gated operations. readScore verifies the bounded native Score overview.
+   Full edition reading and later operations require their own checks. */
+OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_opening_v1(
+    const uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, uint64_t asset_count,
+    const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
+    uint64_t* report_size);
+
 #ifdef __cplusplus
 }
 #endif

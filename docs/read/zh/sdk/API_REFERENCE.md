@@ -1702,6 +1702,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 `ostf_package_c_abi_version()` 用于识别可选 C 包库的 ABI 版本。 `ostf_package_preflight_external_assets_v1` 接收有上限的归档、调用方授权的素材字节区间以及宿主限制，并将 UTF-8 报告写入调用方的缓冲区。缓冲区不足时返回所需的字节数并保留原有字节。OK 表示报告已可用。宿主在提供播放前检查报告中的诊断。 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h)
 
+预览函数 `ostf_package_preflight_opening_v1` 沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。 `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 接受已由主持人在授权后获得的比特。它返回包身份、资产身份、捕获的比特和其身份。SHA-256 必须匹配或呼叫升高 `SDK.STALE_ARTIFACT`是的一个零 `declaredSha256` 这意味着马尼菲特没有提供任何消化来检查。包装内容、链接和未解决的 ID 保留其保存值。
 
 <a id="archive-baseline-generation-during-migration"></a>

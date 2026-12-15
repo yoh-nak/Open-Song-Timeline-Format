@@ -404,6 +404,13 @@ The C package ABI rejects writable output spans that overlap one another or any 
 check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID LOCAL_FILE
 ```
 
+To inspect the declared versions and operation readiness from C, use the opening preview of the same consumer. Run it before and after supplying the required asset. Compare the archive identity, the diagnostic code, target and JSON Pointer, and the statuses of `preserve` and `readScore`. Full edition reading and later operations remain subject to their own checks. The existing C asset-only command remains available.
+
+```sh
+check_ostfp_package_c PROJECT.ostfp --opening --external-assets
+check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
+```
+
 The platform matrix requires two Package C overlap controls from every current distribution runner. One uses no supplied asset and the other uses an authorized preset and recording. Archived readers still replay with the ordinary asset controls. A run with require-overlap-controls additionally requires a consumer built with the overlap check.
 
 The C example loads the package inspection library and emits the same asset report. Build with both C++ reader example and C package ABI options enabled, then run the shared handoff replay with `--c-reader`. The three native examples can run together.
