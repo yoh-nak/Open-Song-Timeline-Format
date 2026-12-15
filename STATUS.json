@@ -1,6 +1,6 @@
 {
   "sdkExternalAssetReferenceRecovery": {
-    "status": "verified-in-javascript-and-python-reference-hosts",
+    "status": "verified-reference-hosts-and-native-package-reader",
     "branch": "develop",
     "baseCommit": "d96d49ec09da47a6f4ab964f80bf239185218886",
     "publicSdk": "1.1.0",
@@ -10,11 +10,13 @@
       "Source and hash-verified published npm and wheel replay on Windows",
       "Missing, partial, mismatched, restored, removed and stale selections plus unreadable local paths",
       "Original archive and both supplied files remain byte-identical",
-      "SDK 1.0 calling convention and nine Python native DSP preflight regressions"
+      "SDK 1.0 calling convention and nine Python native DSP preflight regressions",
+      "Existing Windows x64 C ABI consumer replayed the same five Manifest asset cases, optional and duplicate controls"
     ],
     "scope": "Read becomes ready after recovery. Edit, preview, offline rendering and real-time processing retain their own checks.",
-    "notRun": "Independent native reader replay for this milestone and cross-OS distribution on the new revision.",
-    "next": "Run examples/sdk/check-ostfp-handoff.mjs with the same fixture and the independent native reader paths, then stage a release candidate for approval."
+    "notRun": "Cross-OS distribution on the revised candidate. The native Package C reader covers asset findings and archive identity. Host operation decisions were measured in the script references.",
+    "ciRunWithStaleApiReferences": 49493222245,
+    "next": "Run SDK Distribution for the source with regenerated API reference pages and stage a versioned candidate for approval."
   },
   "sdkAdoptionCallbackWaitChainSampling": {
     "status": "calibrated-live-sampler-with-no-attributed-callback-samples",

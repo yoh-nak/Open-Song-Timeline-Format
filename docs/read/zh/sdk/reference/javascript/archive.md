@@ -1416,7 +1416,7 @@ await validateEditionOstfp(source, limits, externalAssets)
 
 **返回值** `Promise<EditionOstfpValidationReport>`
 
-[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L361)
+[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L362)
 
 ## validateOstfp
 

@@ -3371,7 +3371,7 @@ validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: R
 
 **Returns** `Promise<EditionOstfpValidationReport>`
 
-[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L361)
+[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L362)
 
 ## validateOstfp
 

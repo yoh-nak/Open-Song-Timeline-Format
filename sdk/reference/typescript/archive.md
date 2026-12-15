@@ -3103,7 +3103,7 @@ validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: R
 
 **戻り値 / Returns** `Promise<EditionOstfpValidationReport>`
 
-[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L361)
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L362)
 
 ## validateOstfp
 
