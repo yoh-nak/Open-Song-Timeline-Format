@@ -326,7 +326,10 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                     documentIds.push_back(descriptor.contains("id") && descriptor.at("id").is_string()
                         ? text(descriptor, "id") : std::string{});
                 }
-                if (local.packageVersion == "2.0.0") {
+                if (local.packageVersion != "2.0.0") {
+                    opening->mayHaveRetainedRender = std::any_of(local.documents.begin(), local.documents.end(),
+                        [](const auto& document) { return document.role == dspProfile.role; });
+                } else {
                     for (std::size_t index = 0; index < local.documents.size(); ++index) {
                         const auto& document = local.documents[index];
                         if (document.role == productionProfile.role && !opening->productionSha256)
@@ -335,6 +338,8 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                             return document.role == profile.role && document.family == profile.family &&
                                 document.version == profile.candidate;
                         };
+                        if (document.role == dspProfile.role && !known(dspProfile))
+                            opening->mayHaveRetainedRender = true;
                         if (!known(productionProfile) && !known(dspProfile) && !known(expressionProfile)) continue;
                         opening->companionDocuments.push_back({document, documentIds[index]});
                     }
@@ -402,7 +407,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
 }
 
 std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
-    const OstfpStoredZipInspection& archive, const OpeningAssetContext& opening,
+    const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes) {
     std::optional<Json> scoreDocument;
     for (const auto& companion : opening.companionDocuments) {
@@ -419,6 +424,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     return OpeningCompanionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", companion.id};
                 if (!matches(root, "profileVersion", document.version))
                     return OpeningCompanionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", companion.id};
+                if (document.role == dspProfile.role && root.contains("renderAlternatives")) {
+                    const auto& alternatives = root.at("renderAlternatives");
+                    if (!alternatives.is_array() || !alternatives.empty()) opening.mayHaveRetainedRender = true;
+                }
                 if (document.role == productionProfile.role) {
                     if (!root.contains("channels") || !root.at("channels").is_array())
                         return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};

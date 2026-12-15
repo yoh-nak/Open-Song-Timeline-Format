@@ -490,6 +490,8 @@ Si el ZIP está dañado, el informe de apertura devuelve SDK.INVALID_PACKAGE_HEA
 
 Cuando se puede leer la declaración de versión, Package C distingue un paquete con versión no admitida de una partitura cuya versión no coincide con la exigida por un paquete admitido. El informe apunta a /packageVersion o a /score/version y conserva las versiones declaradas para revisar una migración.
 
+Una región WAV enlazada puede ser una entrada normal de Production. Si no se declara una alternativa Portable DSP, Package C informa de que no hay un renderizado guardado para escuchar.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

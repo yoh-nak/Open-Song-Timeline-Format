@@ -72,7 +72,7 @@ jsoncons::json operation(const char* status, const char* reason) {
     return result;
 }
 
-jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasProductionAssetBinding) {
+jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasRetainedCandidate) {
     using Json = jsoncons::json;
     const auto gated = [&](const char* next) {
         return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
@@ -81,7 +81,7 @@ jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasProducti
     operations["preserve"] = operation("ready", "exact-original-bytes");
     operations["read"] = gated("edition-companion-validation-required");
     operations["edit"] = gated("edit-scope-and-dependencies-required");
-    operations["preview"] = !blocked && !hasProductionAssetBinding
+    operations["preview"] = !blocked && !hasRetainedCandidate
         ? operation("blocked", "no-bound-retained-audio-candidate")
         : gated("retained-audio-subjects-and-decoder-required");
     operations["offlineRender"] = gated("render-invocation-and-resources-required");
@@ -213,7 +213,8 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         }
     }
     const bool blocked = !findings.empty();
-    auto operations = openingOperations(blocked, scoreReady, opening.hasProductionAssetBinding);
+    auto operations = openingOperations(blocked, scoreReady,
+        opening.hasProductionAssetBinding && opening.mayHaveRetainedRender);
     if (!blocked) {
         for (const auto& finding : opening.optionalFindings) {
             auto row = assetFinding(finding);

@@ -490,6 +490,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 版本声明可读时，Package C 会区分不支持的包版本和与受支持包不匹配的乐谱版本。诊断位置分别为 /packageVersion 和 /score/version，并会保留声明的版本组合供迁移审查。
 
+已绑定的 WAV 区域可能只是普通制作输入。如果没有声明 Portable DSP 替代渲染，Package C 会报告没有可试听的已保存渲染输出。
+
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
 
 ```sh

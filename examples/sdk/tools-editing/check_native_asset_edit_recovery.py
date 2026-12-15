@@ -15,7 +15,9 @@ import sysconfig
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
-from companion_edit_fixtures import PACKAGE_NOTE_SELECTION, write_expression_package, write_required_preset_package
+from companion_edit_fixtures import (
+    PACKAGE_NOTE_SELECTION, write_expression_package, write_required_preset_package, write_routing_package,
+)
 from host import SqliteProject, run, sdk
 
 
@@ -637,6 +639,28 @@ def check_optional_opening(consumer, handoff, wrong, limits):
     return cases
 
 
+def check_source_audio_without_retained_render(consumer, handoff, directory, limits, reference_node):
+    project = directory / "source-audio-without-render.ostfp"
+    audio = read_bounded(handoff / "external-audio.wav", limits.max_expanded_bytes)
+    write_routing_package(project, audio=audio)
+    original = read_bounded(project, limits.max_archive_bytes)
+    opening = sdk.preflight_edition_ostfp(original, limits)
+    expected = {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}
+    if opening["operations"]["read"]["status"] != "ready" or opening["operations"]["preview"] != expected:
+        raise ValueError("The bound source audio fixture must open without offering retained renderer output.")
+    native = compare_opening(consumer, project, {}, opening, {"package": "2.0.0", "score": "6.0.0"},
+                             no_preview_candidate=True)
+    if reference_node is not None:
+        script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+        peer = json.loads(subprocess.check_output([reference_node, script, project], timeout=30))
+        if (peer["originalIdentity"] != native["originalIdentity"]
+                or peer["operations"]["read"]["status"] != "ready" or peer["operations"]["preview"] != expected):
+            raise ValueError("JavaScript offered a retained render for a plain source audio region.")
+    if read_bounded(project, limits.max_archive_bytes) != original:
+        raise ValueError("Assessing source audio changed the original archive.")
+    return native
+
+
 def check_retained_preview(consumer, handoff, expected_report_sha256, directory, require_opening=False, reference_node=None):
     report_bytes = read_bounded(handoff / "report.json", 4_000_000)
     if sha256(report_bytes).hexdigest() != expected_report_sha256:
@@ -720,6 +744,9 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["javascriptReopenedWave"] = {"byteLength": len(peer_wave), "sha256": sha256(peer_wave).hexdigest()}
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
+        result["sourceAudioWithoutRetainedRender"] = check_source_audio_without_retained_render(
+            consumer, handoff, directory, limits, reference_node,
+        )
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits, reference_node)
         result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits, reference_node)
         result["expressionOpening"] = check_expression_opening(consumer, handoff, directory, limits)

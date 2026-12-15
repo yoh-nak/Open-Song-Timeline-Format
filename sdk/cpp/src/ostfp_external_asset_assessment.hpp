@@ -17,6 +17,7 @@ struct OpeningAssetContext {
     std::string scoreSha256;
     std::optional<std::string> productionSha256;
     bool hasProductionAssetBinding = false;
+    bool mayHaveRetainedRender = false;
     std::vector<OpeningCompanionDocument> companionDocuments;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;
@@ -44,7 +45,7 @@ struct OpeningCompanionFinding {
 };
 
 std::optional<OpeningCompanionFinding> inspectOpeningCompanions(
-    const OstfpStoredZipInspection& archive, const OpeningAssetContext& opening,
+    const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes);
 
 } // namespace ostf::detail

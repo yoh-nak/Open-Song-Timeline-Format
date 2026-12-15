@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionSourceAudioAndRetainedRender": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "65a6c31058585871941baf0919b375e9b951ae17",
+    "verification": "C ABI 1, Python and JavaScript opened a package with bound WAV Regions and no render alternative without offering a retained preview. The retained-audio fixture still reopened the exact 96044-byte WAV.",
+    "pending": "Installed Package C replay on Linux and macOS.",
+    "next": "Compare both categories of WAV use in the native matrix."
+  },
   "sdkAdoptionOpeningVersionMismatchLocation": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",
