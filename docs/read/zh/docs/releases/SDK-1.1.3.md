@@ -15,3 +15,5 @@ JavaScript 和 Python 的 Tools 参考宿主会校验调用方选择的文件，
 OSTF 规范版本为 6.0.0。素材恢复后的编辑范围检查为预览功能，尚待在第三方 DAW 中验证。
 
 [SDK 范围](../../../../../sdk/SCOPE.json) · [采用指南](../SDK_ADOPTION.md) · [API 参考](../../../../../sdk/reference/README.zh.md)
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.3) · [发布记录](../../../../releases/receipts/SDK-1.1.3.json)

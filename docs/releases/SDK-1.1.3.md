@@ -11,3 +11,5 @@ The SDK 1.0 stable operations carry forward.
 The OSTF specification edition is 6.0.0. The recovered edit-scope path is a preview. Live verification in a third-party DAW is pending.
 
 [SDK scope](../../sdk/SCOPE.json) · [Adoption guide](../SDK_ADOPTION.md) · [API reference](../../sdk/reference/README.md)
+
+[GitHub release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.3) · [Publication receipt](receipts/SDK-1.1.3.json)

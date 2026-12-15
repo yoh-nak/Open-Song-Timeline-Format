@@ -6916,5 +6916,6 @@
   "still applies before an edit proposal. The hosts preserve the archive bytes and keep the Undo history and output directory empty in these cases.": "が編集提案前の条件として残ります。いずれの場合も、両ホストはアーカイブのバイト列を保持し、Undo履歴と出力先は空のままです。",
   "SDK 1.1.3 candidate": "SDK 1.1.3候補",
   "The OSTF specification edition is 6.0.0. The recovered edit-scope path is a preview. Live verification in a third-party DAW is pending.": "OSTF規格の版は6.0.0です。素材復旧後の編集範囲検査はプレビューで、第三者のDAWでの動作確認が残っています。",
-  "The SDK 1.0 stable operations carry forward.": "SDK 1.0の安定操作を引き継ぎます。"
+  "The SDK 1.0 stable operations carry forward.": "SDK 1.0の安定操作を引き継ぎます。",
+  "Download SDK 1.1.3": "SDK 1.1.3をダウンロード"
 }

@@ -15,3 +15,5 @@ Se mantienen las operaciones estables del SDK 1.0.
 La edición de la especificación OSTF es 6.0.0. La comprobación del alcance de edición tras recuperar recursos está en vista previa. Está pendiente la verificación en una DAW de terceros.
 
 [SDK alcance](../../../../../sdk/SCOPE.json) · [Guía de adopción](../SDK_ADOPTION.md) · [API de referencia](../../../../../sdk/reference/README.es.md)
+
+[Versión en GitHub](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.3) · [Registro de publicación](../../../../releases/receipts/SDK-1.1.3.json)

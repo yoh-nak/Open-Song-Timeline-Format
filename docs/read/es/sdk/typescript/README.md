@@ -9,13 +9,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Leer puntos de control MIDI guardados](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [Tiempos de los fonemas](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.2/docs/guides/en/score.md#lyric-window)
+[Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.3/docs/guides/en/score.md#lyric-window)
 
-[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.2/sdk/reference/typescript/README.md)
+[El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.3/sdk/reference/typescript/README.md)
 
-El Node.js SDK **1.1.2** se distribuye como archivo npm en GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición, validación y conversión de alcance definido. El anfitrión puede consultar las operaciones de Lite, Expression, Portable DSP y Reproducibility que admite el SDK. [Descargar el SDK 1.1.2](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.2) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.2)
+El Node.js SDK **1.1.3** se distribuye como archivo npm en GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición, validación y conversión de alcance definido. El anfitrión puede consultar las operaciones de Lite, Expression, Portable DSP y Reproducibility que admite el SDK. [Descargar el SDK 1.1.3](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.3) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.3)
 
-Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteWindow`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.2/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.2/docs/guides/en/score.md#visit-parts)
+Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteWindow`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.3/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.3/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-package"></a>
 ## Instalar y inspeccionar el paquete local
@@ -23,7 +23,7 @@ Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteW
 Instala el archivo descargado desde el directorio de tu aplicación. npm obtiene las dependencias del analizador MusicXML si faltan en la caché local.
 
 ```sh
-npm install ./ostf-sdk-development-1.1.2.tgz
+npm install ./ostf-sdk-development-1.1.3.tgz
 ```
 
 Para probar un paquete construido desde develop, usa su nombre real en el comando de instalación. Consulta la versión y las capacidades del SDK instalado con el ejemplo siguiente. El enlace de descarga anterior abre la versión publicada.
@@ -46,4 +46,4 @@ En la raíz del repositorio, correr `python tools/bootstrap_baseline.py` para pr
 
 El SDK está bajo la licencia MIT. Ver `LICENSE` y `UNICODE-LICENSE` para las notificaciones incluidas.
 
-[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.2/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 ejemplo de ventana de nota y piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.3/docs/guides/en/score.md#note-window)

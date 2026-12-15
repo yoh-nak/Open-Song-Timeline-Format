@@ -15,3 +15,5 @@ SDK 1.0の安定操作を引き継ぎます。
 OSTF規格の版は6.0.0です。素材復旧後の編集範囲検査はプレビューで、第三者のDAWでの動作確認が残っています。
 
 [SDK 範囲](../../../../../sdk/SCOPE.json) · [採用ガイド](../SDK_ADOPTION.md) · [API 参照](../../../../../sdk/reference/README.ja.md)
+
+[GitHubリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.3) · [公開証跡](../../../../releases/receipts/SDK-1.1.3.json)
