@@ -7,8 +7,7 @@
 
 
 
-<a id="sdk-111-candidate"></a>
-## SDK 1.1.1候補
+## SDK 1.1.1
 
 JavaScriptとPythonの参照ホストは、利用者が必須の外部ファイルを指定した後に、同じOSTFPを再検査できます。原本のハッシュを照合し、操作ごとの判定を更新します。 [リリースノート](docs/releases/SDK-1.1.1.md).
 

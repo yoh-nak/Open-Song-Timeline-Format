@@ -27,8 +27,13 @@
     "releaseNotes": "docs/releases/SDK-1.1.1.md",
     "candidateCorrection": "The first 1.1.1 CI run found Python __version__ still reported 1.1.0. The rebuilt local wheel reports 1.1.1 in distribution metadata, __version__ and SDK_VERSION.",
     "previousCandidateWorkflow": 49495683583,
-    "publication": "Candidate only. Requires a successful exact-commit distribution run and separate approval for publication.",
-    "developmentPushAuthorization": "Owner explicitly approved development pushes going forward."
+    "publication": "Published and verified with five independent downloads and SHA-256 checks.",
+    "developmentPushAuthorization": "Owner explicitly approved development pushes going forward.",
+    "publishedCommit": "8dc936dd0592e6cefec2bccd29c68e0ee6e411a0",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.1.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49496462261",
+    "assetCount": 5,
+    "jobsPassed": 28
   },
   "sdkAdoptionCallbackWaitChainSampling": {
     "status": "calibrated-live-sampler-with-no-attributed-callback-samples",

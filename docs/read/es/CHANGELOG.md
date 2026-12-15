@@ -7,8 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-<a id="sdk-111-candidate"></a>
-## Candidato a SDK 1.1.1
+## SDK 1.1.1
 
 Los anfitriones de referencia de JavaScript y Python pueden revisar el OSTFP seleccionado tras recibir los archivos externos requeridos. La revisión verifica el hash del archivo original y actualiza cada decisión. [Liberación de notas](docs/releases/SDK-1.1.1.md).
 

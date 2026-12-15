@@ -1,0 +1,36 @@
+{
+  "sdkVersion": "1.1.1",
+  "specificationVersion": "6.0.0",
+  "tag": "sdk-v1.1.1",
+  "sourceCommit": "8dc936dd0592e6cefec2bccd29c68e0ee6e411a0",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.1",
+  "publishedAt": "2026-12-15T08:41:08Z",
+  "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49496462261",
+  "assets": {
+    "Open-Song-Timeline-Format-6.0.0-source-8dc936dd0592.zip": {
+      "byteLength": 43999490,
+      "sha256": "fddbbe5c2f50a4a14145792f3adf8a6afbd78dbf313cb97ff80b75d14e352749",
+      "assetId": 884157511
+    },
+    "ostf-sdk-development-1.1.1.tgz": {
+      "byteLength": 689335,
+      "sha256": "d6b3bbd234c11fe979598ebcf39871cf412724535f0c55d734d7b33a6255140f",
+      "assetId": 884157353
+    },
+    "ostf_sdk_development-1.1.1-py3-none-any.whl": {
+      "byteLength": 428662,
+      "sha256": "a54849568a70b177288360b8e9d22254de94a6f86233ca91fdb97a0b0348d145",
+      "assetId": 884157452
+    },
+    "SDK-1.1.1-verification.json": {
+      "byteLength": 15162,
+      "sha256": "b6b73a60cbdfa69b209f1a3ba529b5ef10bf5f577f8da39f7ee0571f83dbfb19",
+      "assetId": 884157752
+    },
+    "SHA256SUMS.txt": {
+      "byteLength": 423,
+      "sha256": "df1ee0143acb9d1a88b88c39619a30d489ea31fcf3032f70f3ed75e39881a078",
+      "assetId": 884157814
+    }
+  }
+}

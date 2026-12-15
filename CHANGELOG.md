@@ -2,7 +2,7 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
-## SDK 1.1.1 candidate
+## SDK 1.1.1
 
 The JavaScript and Python reference hosts can check a selected OSTFP again after a user supplies required external files. The recheck binds to the original archive hash and refreshes the decision for each operation. [Release notes](docs/releases/SDK-1.1.1.md).
 
