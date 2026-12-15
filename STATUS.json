@@ -7,7 +7,8 @@
     "baseCommit": "0efa6e8aaa5e59f24dc6d957e4adb052f44855da",
     "previousDistribution": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49653001552",
     "verification": "Regenerated six API reference files with stale sample line anchors. The native matrix gate accepted the Windows opening report and refused 12 omitted or altered results.",
-    "pending": "Re-run distribution and installed native acceptance on Windows, macOS and Ubuntu after the API reference regeneration.",
+    "crossPlatformFixture": "The downloaded Windows and Ubuntu reports both passed the individual gate and differed only in the source-audio archive SHA-256. ZIP creator OS metadata is now fixed. A focused Windows replay across Package C, Python and JavaScript verified the blocked preview and the same 32084 bytes under both ZIP creator defaults.",
+    "pending": "Verify the canonical fixture on hosted Windows, Ubuntu and macOS and compare the full matrix.",
     "next": "Confirm the new aggregate gate on all three runner reports and inspect any differences in preserved identity, version findings and preview readiness."
   },
   "sdkAdoptionSourceAudioAndRetainedRender": {

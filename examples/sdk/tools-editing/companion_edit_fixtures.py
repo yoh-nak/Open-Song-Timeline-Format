@@ -104,7 +104,9 @@ def write_routing_package(destination, *, instrumental=False, title_suffix='', a
         for name, content in (("mimetype", mime), ("manifest.json", json.dumps(manifest)),
                               (manifest["score"]["path"], score), ("production.json", production),
                               ("assets/attachment.bin", attachment), *extra):
-            archive.writestr(ZipInfo(name), content)
+            member = ZipInfo(name)
+            member.create_system = 0
+            archive.writestr(member, content)
 
 
 def write_expression_package(destination):
