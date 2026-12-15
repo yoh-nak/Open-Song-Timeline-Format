@@ -4339,6 +4339,12 @@ For the offline audio check, use the projected instrument in a single-track proj
 python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav PRESET/unity-render.wav PRESET/missing-render.wav
 ```
 
+When an independent host supplies only the two restored-preset captures, check the reopen with the following command. The same 10,240 stereo PCM24 frames must match exactly after reopening and differ from the reference by at most one PCM24 code. Use the full check above to verify unity gain and the unavailable-instrument control.
+
+```sh
+python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav --reopened-only
+```
+
 The verifier compares before and after PCM exactly, checks the waveform and release against a calculated sine reference, and checks the gain ratio and silence of the unavailable instrument. The Windows x64 capture matched the reference within one PCM24 code. Put all four WAVs in the evidence directory to include the check in adoption-matrix replay. This is an offline test with one acceptance note. Live event delivery needs its own evidence.
 
 Run the same test in a second host with the same checked state. The peer check requires exact PCM on reopen within each host and allows at most one PCM24 code of difference between corresponding host captures. On Windows x64, both independent hosts retained the 12 state bytes after resaving, including when the instrument was unavailable. Their half-gain and unity renders differed by one code at most, and both missing-instrument renders were silent.

@@ -4512,6 +4512,12 @@ Para comprobar el audio sin conexión, use el instrumento proyectado en un proye
 python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav PRESET/unity-render.wav PRESET/missing-render.wav
 ```
 
+Si un host independiente solo proporciona las dos capturas del preset restaurado, verifica la reapertura con este comando. Los 10.240 fotogramas estéreo PCM24 deben coincidir exactamente al reabrir y diferir de la referencia como máximo en un código PCM24. Usa la comprobación completa de arriba para verificar la ganancia unitaria y el control con el instrumento no disponible.
+
+```sh
+python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav --reopened-only
+```
+
 El verificador compara exactamente el PCM de ambas aperturas, contrasta la forma de onda y la liberación con una referencia senoidal calculada, y comprueba la relación de ganancia y el silencio del instrumento ausente. La captura en Windows x64 coincidió dentro de un paso PCM24. Coloque los cuatro WAV en el directorio de evidencias para repetir la comprobación en la matriz de aceptación. La prueba sin conexión usa una nota. La entrega en tiempo real requiere pruebas propias.
 
 Repita la prueba en un segundo host con el mismo estado verificado. Se exige PCM idéntico al reabrir en cada host y se admite una diferencia máxima de un paso PCM24 entre las capturas correspondientes. En Windows x64, ambos hosts independientes conservaron los 12 bytes de estado al guardar de nuevo, incluso si el instrumento no estaba disponible. Los renderizados a media ganancia y a ganancia unitaria difirieron como máximo en un paso. Los dos controles sin instrumento fueron silenciosos.

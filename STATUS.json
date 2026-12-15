@@ -67,6 +67,8 @@
       "distributionCheck": "tools/check_sdk_distribution.mjs records installedReviewedOstfpEditing.",
       "firstDistributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49538220233",
       "distributionRecovery": "The changed JavaScript host example line mappings required regenerating the Archive and Tools API references. The regenerated index passed its local consistency check.",
+      "distributionRetry": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49539113965",
+      "independentTimingFinding": "The Windows CLAP sidechain validator reported a process-audio-denormals timing warning. This remains a failing independent check. The source already sets and restores the x64 flush-to-zero flags for this callback.",
       "next": "Verify the cross-host test in distribution CI on Windows, macOS and Linux."
     },
     "notRun": "Direct native OSTFP import or a native DAW transaction integrated with the JavaScript reference host.",
@@ -3876,8 +3878,19 @@
     "verification": "Windows x64, installed Python and JavaScript SDK 1.0.0. Rebuilt the MIDI Entry source and reproducible preset-map fixture. JavaScript independently matched both prepared receipts. The CLAP reference host restored exact state at gain 0.5 and checked its render. FluidSynth 2.6.3 rendered the explicit Bank 3 and Program 42 and reproduced Float32 hash 15a68be93750c537f805b3d6fc71c519c40d324d7ee918fd2340c6d618032e3c. Stale receipt and missing authorized asset were refused before loading a deliberately absent library. The matrix verified 83 files after relocation and rejected a changed PCM byte even after its inventory was rebuilt. Seven preset map and fourteen acceptance matrix tests passed.",
     "evidence": ["artifacts/sdk-adoption-native/common-preset-map-repro-02/native.playback.json", "artifacts/sdk-adoption-native/common-preset-map-repro-02/external.playback.json", "artifacts/sdk-adoption-native/common-preset-map-repro-02/stale.playback.json", "artifacts/sdk-adoption-native/common-preset-map-repro-02/missing.playback.json", "artifacts/sdk-adoption-native/common-preset-map-matrix-relocated-01/matrix.json", "artifacts/sdk-adoption-native/common-preset-map-reaper-probe-02/observation.json"],
     "independentHostProbe": "REAPER 7.86 x64 with an isolated CLAP search path reopened an externally projected native project and read gain 0.5. The exact 12 state bytes survived a second save and a separate save with the instrument unavailable. The initial missing-instrument control still found the plug-in via the saved CLAP search path. The recorded control used an empty path in both the INI file and environment.",
-    "pending": "Offline reference playback and projected native state persistence. Automatic DAW sidecar import, DAW audio output, and real-time MIDI 2.0 delivery remain unverified. No SDK declaration or published file contract changed.",
-    "next": "In the projected native-state test, add a fixed note and capture the available-instrument render before and after reopen. Start with artifacts/sdk-adoption-native/common-preset-map-reaper-probe-02/mapped.RPP and compare the rendered note and release with the reference result. Keep the host-specific projection outside the SDK."
+    "pending": "Offline reference playback, projected native state persistence, and a bounded native offline audition were measured. Automatic DAW sidecar import and real-time MIDI 2.0 delivery remain unverified.",
+    "nativeOfflineReopen": {
+      "host": "REAPER 7.86 Windows x64",
+      "frameCount": 10240,
+      "sampleRateHz": 48000,
+      "samePcmAfterFreshProcessReopen": true,
+      "maxPcm24CodeError": 1,
+      "pcmSha256": "771e68987c798342e6f861cd1d64e56b38f81950ed69864f800b6cf66f333363",
+      "stateSha256": "0c11fd2b61127359d75292741815439118b6d0f3fe0a868ddf9261e50979eaa3",
+      "evidence": "artifacts/sdk-adoption-native/mapped-render-reopen-JjAEje/report.json",
+      "test": "examples/sdk/check-instrument-preset-map-audio.py --reopened-only"
+    },
+    "next": "Capture state refusal and the reviewed retained WAV with the same bounded preset input in an independent host. Keep the projection outside the SDK."
   },
   "sdkAdoptionCommonInstrumentPresetMapDraft": {
     "status": "draft-1-with-sdk-1-reference-preflight",

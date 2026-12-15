@@ -4512,6 +4512,12 @@ python examples/sdk/check-sdk-adoption.py MATRIX --verify
 python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav PRESET/unity-render.wav PRESET/missing-render.wav
 ```
 
+如果独立宿主只提供恢复预设后的两次录音，请使用以下命令验证重新打开的结果。重新打开后的 10,240 个立体声 PCM24 帧必须完全一致，与参考波形的差值最多为一个 PCM24 量化单位。请使用上面的完整检查来验证单位增益和乐器不可用时的对照。
+
+```sh
+python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav --reopened-only
+```
+
 校验器逐样本比较前后的 PCM，将波形与释放段与计算得到的正弦参考进行比较，并核对增益比和缺少音源时的静音。Windows x64 的录制结果与参考相差不超过一个 PCM24 量化单位。将四个 WAV 放入证据目录，可通过验收矩阵复核。这是单音离线测试。实时事件传递需要单独的证据。
 
 在第二个宿主中使用同一份已核验的状态执行相同测试。每个宿主重新打开前后的 PCM 必须完全一致，不同宿主对应录制结果的差异最多为一个 PCM24 量化单位。在 Windows x64 上，两个独立宿主再次保存后均保留 12 字节的状态，即使音源不可用也是如此。半增益和单位增益的渲染结果最多相差一个量化单位，两个缺少音源的对照均为静音。

@@ -4512,6 +4512,12 @@ Windows x64の別のDAW試験では、外部変換で照合済みのCLAP状態12
 python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav PRESET/unity-render.wav PRESET/missing-render.wav
 ```
 
+独立したホストから復元済みプリセットのWAVが2点だけ得られた場合は、次のコマンドで再読込を検証します。ステレオPCM24の10,240フレームすべてが再読込後に一致し、基準波形との差がPCM24の1量子以内であることを確認します。ユニティゲインとインストラメントが利用できない場合も確認するには、上の全体試験を使います。
+
+```sh
+python examples/sdk/check-instrument-preset-map-audio.py PRESET/before.wav PRESET/after.wav --reopened-only
+```
+
 検査は再読込前後のPCMを完全一致で照合し、波形とリリースを計算した正弦波と比較します。ゲイン比と音源なしでの無音も確認します。Windows x64の収録はPCM24の1刻み以内で基準と一致しました。4本のWAVを証跡フォルダーに置くと、受入マトリクスで再検証できます。単音のオフライン試験であり、リアルタイム配送は別途検証が必要です。
 
 同じ照合済みの状態を使って、もう一方のホストでも同じ試験を行います。各ホストの再読込前後でPCMの完全一致を求め、ホスト間の対応する収録にはPCM24の1刻みまで差を許容します。Windows x64の両ホストで、音源が利用できない場合も含めて、再保存後に状態12バイトを保持できました。ゲイン0.5とゲイン1の書き出しは最大1刻みの差で、音源なしの収録は両方とも無音でした。

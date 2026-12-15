@@ -57,14 +57,25 @@ def verify(before, after, unity, missing):
     return verify_pcm(*map(read_capture, (before, after, unity, missing)))
 
 
-def verify_pcm(half, reopened, full, absent):
+def verify_reopened_pcm(half, reopened):
     if half != reopened:
         raise ValueError("Decoded PCM changed after reopening the project.")
+    error = max(abs(observed - reference) for observed, reference in zip(samples(half), expected(0.5), strict=True))
+    if error > 1:
+        raise ValueError(f"The reopened audition differs by more than one PCM24 code: {error}")
+    return {"scope": "offline-reopen", "sampleRateHz": RATE, "frames": FRAMES,
+            "noteOnFrame": START, "noteOffFrame": END, "attackFrames": ATTACK, "releaseFrames": RELEASE,
+            "reopenedPcmIdentical": True, "maxPcm24CodeError": error,
+            "pcmSha256": {"before": sha256(half).hexdigest(), "after": sha256(reopened).hexdigest()}}
+
+
+def verify_pcm(half, reopened, full, absent):
+    reopened_report = verify_reopened_pcm(half, reopened)
     if any(absent):
         raise ValueError("The unavailable-instrument capture is not silent.")
     half_samples, full_samples = samples(half), samples(full)
     errors = {
-        "half": max(abs(a - b) for a, b in zip(half_samples, expected(0.5), strict=True)),
+        "half": reopened_report["maxPcm24CodeError"],
         "unity": max(abs(a - b) for a, b in zip(full_samples, expected(1), strict=True)),
         "gainRatio": max(abs(2 * a - b) for a, b in zip(half_samples, full_samples, strict=True)),
     }
@@ -89,13 +100,24 @@ def verify_peers(primary, peer):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    for name in CAPTURE_ROLES:
-        parser.add_argument(name, type=Path)
-    parser.add_argument("--peer", type=Path, nargs=4, metavar=("BEFORE", "AFTER", "UNITY", "MISSING"))
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    parser.add_argument("unity", type=Path, nargs="?")
+    parser.add_argument("missing", type=Path, nargs="?")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--peer", type=Path, nargs=4, metavar=("BEFORE", "AFTER", "UNITY", "MISSING"))
+    mode.add_argument("--reopened-only", action="store_true", help="Verify the two renders of the restored preset.")
     args = parser.parse_args()
+    if args.reopened_only and (args.unity is not None or args.missing is not None):
+        parser.error("--reopened-only takes only BEFORE and AFTER.")
+    if not args.reopened_only and (args.unity is None or args.missing is None):
+        parser.error("Supply UNITY and MISSING for the full capture check.")
     try:
-        primary = [read_wav_file(getattr(args, role)) for role in CAPTURE_ROLES]
-        result = verify(*primary) if args.peer is None else verify_peers(primary, list(map(read_wav_file, args.peer)))
+        if args.reopened_only:
+            result = verify_reopened_pcm(*(read_capture(read_wav_file(path)) for path in (args.before, args.after)))
+        else:
+            primary = [read_wav_file(getattr(args, role)) for role in CAPTURE_ROLES]
+            result = verify(*primary) if args.peer is None else verify_peers(primary, list(map(read_wav_file, args.peer)))
     except (EOFError, OSError, ValueError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

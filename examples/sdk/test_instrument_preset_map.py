@@ -194,6 +194,17 @@ class PresetMapTests(TestCase):
         half, unity = list(audio.expected(0.5)), list(audio.expected(1))
         index = next(i for i in range(2 * (audio.START + audio.ATTACK), 2 * audio.END) if 2 * half[i] == unity[i])
         half_wave, silent = wav(half), wav([0] * len(half))
+        half_pcm = audio.read_capture(half_wave)
+        reopened = audio.verify_reopened_pcm(half_pcm, half_pcm)
+        self.assertTrue(reopened["reopenedPcmIdentical"])
+        self.assertEqual(reopened["maxPcm24CodeError"], 0)
+        changed = half.copy()
+        changed[index] += 2
+        changed_pcm = audio.read_capture(wav(changed))
+        with self.assertRaisesRegex(ValueError, "changed after reopening"):
+            audio.verify_reopened_pcm(half_pcm, changed_pcm)
+        with self.assertRaisesRegex(ValueError, "more than one PCM24 code"):
+            audio.verify_reopened_pcm(changed_pcm, changed_pcm)
         captures = []
         for delta in (0, 1, -1):
             adjusted = unity.copy()
