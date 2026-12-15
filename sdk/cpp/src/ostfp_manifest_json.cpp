@@ -1,4 +1,4 @@
-#include "ostf/ostfp_manifest_json.hpp"
+#include "ostfp_external_asset_assessment.hpp"
 
 #include <jsoncons/json.hpp>
 #include "score_decimal_clock.hpp"
@@ -264,6 +264,13 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
 OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipInspection& archive,
     const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes,
     std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes) {
+    return detail::assessExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes, nullptr);
+}
+
+OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipInspection& archive,
+    const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes,
+    std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes,
+    std::vector<OstfpExternalAssetFinding>* optionalFindings) {
     if (maxSuppliedBytes > 9'007'199'254'740'991ULL) throw ByteError("SDK.INVALID_ARGUMENT");
     std::unordered_map<std::string_view, const ByteSequence*> suppliedById;
     auto remainingBytes = maxSuppliedBytes;
@@ -321,6 +328,10 @@ OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipIn
                     "Required external asset was not supplied."});
             } else {
                 result.unresolvedOptionalAssetIds.push_back(asset.id);
+                if (optionalFindings) {
+                    optionalFindings->push_back({"unresolved-external-asset", asset.id, pointer,
+                        "The external asset was not supplied."});
+                }
             }
         } else if (asset.sha256.empty()) {
             result.findings.push_back({"SDK.UNRESOLVED_RESOURCE", asset.id, pointer + "/sha256",

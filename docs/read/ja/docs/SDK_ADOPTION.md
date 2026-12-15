@@ -428,6 +428,13 @@ check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
 ```
 
+インストール済みのCサンプルを使ってPythonの照合を実行し、その報告をJavaScriptの再現コマンドに渡します。任意プリセットの欠落、不一致、照合成功について、3つのSDKで同じアーカイブの識別情報と診断項目を比較します。
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
+```
+
 現行の配布マトリクスでは、各環境のPackage Cレシートに重複試験2件を求めます。1件は素材なし、もう1件は承認済みのプリセットと録音を使います。旧リーダーは従来の素材試験で再生できます。require-overlap-controls を指定する場合は、重複チェックを備えた呼び出し側が必要です。
 
 Cのサンプルはパッケージ検査ライブラリを読み込み、同じ外部素材レポートを出力します。C++の読込サンプルとCパッケージABIのビルドオプションを両方有効にし、共通の引き継ぎ試験で `--c-reader`で指定します。3つのネイティブサンプルは同じコマンドで実行できます。

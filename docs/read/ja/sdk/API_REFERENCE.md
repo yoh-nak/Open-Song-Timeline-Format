@@ -1691,7 +1691,7 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 `ostf_package_c_abi_version()` で、オプションのCパッケージライブラリのABIの版を確認できます。 `ostf_package_preflight_external_assets_v1` は、バイト数を制限したアーカイブ、呼び出し元が利用を許可した素材のバイト列、ホストの上限値を受け取ります。呼び出し元のバッファにUTF-8のレポートを書き込みます。バッファが足りない場合は必要なバイト数を返し、既存のバイトを保持します。OKはレポートが取得できたことを示します。ホストは再生前に診断を確認します。 [Cヘッダー](../../../../sdk/cpp/include/ostf/package_c.h)
 
-プレビュー関数 `ostf_package_preflight_opening_v1` はPackage C ABI 1と同じバッファとエラーの契約を使います。版付きのJSON報告に、OSTFPとスコアの宣言版および各操作の状態と理由が加わります。 `preserve: ready` は呼び出し側が原本をバイト単位で保持できることを示します。 `readScore: ready` は検査範囲内のスコア概要を読み取れることを示します。エディション全体の読込、編集、保存済み音声の試聴、オフラインレンダー、リアルタイム実行は個別に検査します。未対応の版の組み合わせや必須素材の診断により、これらの操作は停止します。呼び出し側は許可済みのバイト列を渡し、再試行に備えて原本を保持します。
+プレビュー関数 `ostf_package_preflight_opening_v1` はPackage C ABI 1と同じバッファとエラーの契約を使います。版付きのJSON報告に、OSTFPとスコアの宣言版および各操作の状態と理由が加わります。 `preserve: ready` は呼び出し側が原本をバイト単位で保持できることを示します。 `readScore: ready` は検査範囲内のスコア概要を読み取れることを示します。エディション全体の読込、編集、保存済み音声の試聴、オフラインレンダー、リアルタイム実行は個別に検査します。未対応の版の組み合わせや必須素材の診断により、これらの操作は停止します。呼び出し側は許可済みのバイト列を渡し、再試行に備えて原本を保持します。任意の外部素材が欠けている場合、開封のプレビューは `unresolved-external-asset` をManifestのパスとJSON Pointer付きで返します。この警告があっても、検査範囲内のスコア概要を読めます。渡されたバイト列が宣言済みSHA-256と一致しないときは、任意素材であっても開封を停止します。
 
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 

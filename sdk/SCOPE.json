@@ -454,7 +454,7 @@
       "api": "ostf_package_preflight_opening_v1",
       "abiVersion": 1,
       "status": "preview-windows-x64-reference-verified",
-      "scope": "Declared OSTFP and Score versions, archive identity, structured asset findings and per-operation status",
+      "scope": "Declared OSTFP and Score versions, archive identity, structured blocking and optional asset findings and per-operation status",
       "limits": "The bounded Score overview has a ready status. Full edition reading, editing, retained preview, offline rendering and real-time execution require separate checks. macOS and Linux evidence is pending."
     },
     "externalAssetPreflight": {

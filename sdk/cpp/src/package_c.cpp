@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "ostf/package_c.h"
 #include "ostf/ostfp_deflate_zlib.hpp"
-#include "ostf/ostfp_manifest_json.hpp"
+#include "ostfp_external_asset_assessment.hpp"
 #include "ostf/ostfp_unicode15.hpp"
 
 #include <jsoncons/json.hpp>
@@ -40,6 +40,15 @@ ostf::ByteSequence::Bytes copyBytes(const uint8_t* bytes, uint64_t size) {
         ostf::ByteSequence::Bytes(bytes, bytes + static_cast<std::ptrdiff_t>(size));
 }
 
+jsoncons::json assetFinding(const ostf::OstfpExternalAssetFinding& finding) {
+    jsoncons::json row(jsoncons::json_object_arg);
+    row["code"] = finding.code;
+    row["targetId"] = finding.targetId;
+    row["pointer"] = finding.pointer;
+    row["cause"] = finding.cause;
+    return row;
+}
+
 jsoncons::json assetReport(const ostf::OstfpExternalAssetAssessment& assessment) {
     using Json = jsoncons::json;
     Json report(jsoncons::json_object_arg), original(jsoncons::json_object_arg);
@@ -48,12 +57,7 @@ jsoncons::json assetReport(const ostf::OstfpExternalAssetAssessment& assessment)
     report["originalIdentity"] = std::move(original);
     Json findings(jsoncons::json_array_arg), unresolved(jsoncons::json_array_arg);
     for (const auto& finding : assessment.findings) {
-        Json row(jsoncons::json_object_arg);
-        row["code"] = finding.code;
-        row["targetId"] = finding.targetId;
-        row["pointer"] = finding.pointer;
-        row["cause"] = finding.cause;
-        findings.push_back(std::move(row));
+        findings.push_back(assetFinding(finding));
     }
     for (const auto& id : assessment.unresolvedOptionalAssetIds) unresolved.push_back(id);
     report["findings"] = std::move(findings);
@@ -74,10 +78,11 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     const auto versions = ostf::identifyOstfpDeclaredVersions(archive, limits.max_manifest_bytes);
     const bool supported = ostf::classifyOstfpVersions(versions.packageVersion, versions.scoreVersion)
         != ostf::OstfpVersionFamily::unsupported;
+    std::vector<ostf::OstfpExternalAssetFinding> optionalFindings;
     Json report;
     try {
-        report = assetReport(ostf::preflightOstfpExternalAssets(archive, supplied, limits.max_manifest_bytes,
-            limits.max_member_bytes, limits.max_supplied_bytes));
+        report = assetReport(ostf::detail::assessExternalAssets(archive, supplied, limits.max_manifest_bytes,
+            limits.max_member_bytes, limits.max_supplied_bytes, &optionalFindings));
     } catch (const ostf::ByteError& error) {
         if (supported || std::string_view(error.code()) != "SDK.UNSUPPORTED_FORMAT") throw;
         report = assetReport({archive.original.identify(), {}, {}});
@@ -113,6 +118,11 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         const auto score = ostf::prepareOstfpReadOnlyScore(archive, limits.max_manifest_bytes, limits.max_member_bytes);
         ostf::inspectOstfScoreOverview(score.score);
         operations["readScore"] = operation("ready", "bounded-score-overview");
+        for (const auto& finding : optionalFindings) {
+            auto row = assetFinding(finding);
+            row["memberPath"] = "manifest.json";
+            findings.push_back(std::move(row));
+        }
     } else {
         operations["readScore"] = operation("blocked", "edition-unreadable");
     }

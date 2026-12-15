@@ -428,6 +428,13 @@ check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
 ```
 
+要复现可选预设缺失、哈希不符及校验通过的情形，请先用已安装的 C 示例运行 Python 对比，再将报告传给 JavaScript 复现程序。最终对比会核对三个 SDK 报告的归档标识与诊断字段。
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
+```
+
 当前分发矩阵要求每个环境提供两项 Package C 重叠检查。一项不提供素材，另一项提供授权的预设和录音。归档中的旧读取器仍可用常规素材检查重放。启用 require-overlap-controls 时需要包含重叠检查的调用方。
 
 C 示例加载包检查库并输出相同的素材报告。构建时同时启用 C++ 读取示例和 C 包 ABI 选项，然后使用以下选项运行共用的交接复验 `--c-reader`。三个本机示例可以一起运行。

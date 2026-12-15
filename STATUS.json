@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionPackageCOptionalOpening": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-edit-recovery",
+    "baseCommit": "75636c1e3888bad8fb2c4521fe605ca87715fec9",
+    "verification": "A rebuilt MSVC x64 Package C consumer and Python and JavaScript reference readers agreed on asset diagnostics and archive identity for missing, mismatched and verified optional presets. The legacy C report was byte-identical before and after the change for absent and supplied presets. The reference replay also accepted a relative handoff directory.",
+    "localEvidence": "artifacts/sdk-adoption-native/package-c-optional-msvc-01/local-opening-evidence.json",
+    "cleanupBytes": 10376080,
+    "pending": "Installed native evidence on macOS and Linux. The previous opening report is under CI run 49555408353.",
+    "next": "Verify the native reader matrix. A hash-consistent archive containing a numeric song.title yields SDK.INTERNAL_ERROR in C and SDK.INVALID_STRUCTURE at score.ostf in Python. Return a structured native finding and the original identity for that case, then assess required companions."
+  },
   "sdkAdoptionPackageCOpening": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-edit-recovery",

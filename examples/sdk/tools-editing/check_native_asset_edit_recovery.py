@@ -26,20 +26,21 @@ def read_bounded(path, limit):
     return data
 
 
-def compare_native(consumer, project, files, opening):
+def compare_native(consumer, project, files, opening, optional_ids=()):
     args = [value for identifier, file in files.items() for value in (identifier, file)]
     native = json.loads(subprocess.check_output(
         [consumer, project, "--external-assets", *args], cwd=consumer.parent, timeout=30,
     ))
     fields = ("code", "targetId", "pointer", "cause")
-    findings = [{field: entry[field] for field in fields} for entry in opening["findings"]]
+    findings = [{field: entry[field] for field in fields} for entry in opening["findings"]
+                if entry["code"] != "unresolved-external-asset"]
     if (native["originalIdentity"] != opening["originalIdentity"]
-            or native["findings"] != findings or native["unresolvedOptionalAssetIds"]):
+            or native["findings"] != findings or native["unresolvedOptionalAssetIds"] != list(optional_ids)):
         raise ValueError("Native and Python findings or archive identities differ.")
     return findings
 
 
-def compare_opening(consumer, project, files, opening, versions):
+def compare_opening(consumer, project, files, opening, versions, optional_ids=()):
     args = [value for identifier, file in files.items() for value in (identifier, file)]
     native = json.loads(subprocess.check_output(
         [consumer, project, "--check-overlap", "--opening", "--external-assets", *args],
@@ -53,7 +54,7 @@ def compare_opening(consumer, project, files, opening, versions):
             or native["originalIdentity"] != opening["originalIdentity"]
             or native["findings"] != opening["findings"]
             or native["declaredVersions"] != versions
-            or native["unresolvedOptionalAssetIds"]
+            or native["unresolvedOptionalAssetIds"] != list(optional_ids)
             or {name: value["status"] for name, value in native["operations"].items()} != expected):
         raise ValueError(f"Unexpected native opening assessment: {native}")
     return native
@@ -81,6 +82,32 @@ def check_unsupported_opening(consumer, project, directory):
                    if name != "preserve")):
         raise ValueError("An unsupported edition did not block operations and preserve its original identity.")
     return report
+
+
+def check_optional_opening(consumer, handoff, wrong, limits):
+    project = handoff / "handoff.ostfp"
+    original = read_bounded(project, limits.max_archive_bytes)
+    cases = {}
+    versions = {"package": "2.0.0", "score": "6.0.0"}
+    for label, preset, code, pointer, status in (
+        ("missing", None, "unresolved-external-asset", "/externalAssets/0", "ready"),
+        ("mismatched", wrong, "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256", "blocked"),
+        ("verified", handoff / "external-preset.bin", None, None, "ready"),
+    ):
+        files = {"optional-preset": preset} if preset is not None else {}
+        supplied = {identifier: read_bounded(file, 4096) for identifier, file in files.items()}
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied)
+        expected = [(code, "optional-preset", "manifest.json", pointer)] if code else []
+        findings = [(row["code"], row["targetId"], row["memberPath"], row["pointer"])
+                    for row in opening["findings"]]
+        if findings != expected or opening["operations"]["read"]["status"] != status:
+            raise ValueError(f"{label}: unexpected optional asset diagnosis or readiness.")
+        optional_ids = ("optional-preset",) if preset is None else ()
+        compare_native(consumer, project, files, opening, optional_ids)
+        cases[label] = compare_opening(consumer, project, files, opening, versions, optional_ids)
+    if read_bounded(project, limits.max_archive_bytes) != original:
+        raise ValueError("The optional asset assessment changed the original archive.")
+    return cases
 
 
 def check_retained_preview(consumer, handoff, expected_report_sha256, directory, require_opening=False):
@@ -153,8 +180,11 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
             cases[label]["nativeOpening"] = compare_opening(
                 consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
             )
-    return {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
-            "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
+    result = {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
+              "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
+    if require_opening:
+        result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
+    return result
 
 
 def check(consumer, directory, require_opening=False):
@@ -233,6 +263,7 @@ if __name__ == "__main__":
         report = check(consumer, directory, args.require_opening)
         if args.retained_handoff is not None:
             report["cases"]["retainedPreview"] = check_retained_preview(
-                consumer, args.retained_handoff, args.handoff_report_sha256, directory, args.require_opening,
+                consumer, args.retained_handoff.resolve(strict=True), args.handoff_report_sha256,
+                directory, args.require_opening,
             )
         print(json.dumps(report, indent=2))

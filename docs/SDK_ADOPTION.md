@@ -411,6 +411,13 @@ check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
 ```
 
+To replay missing, mismatched and verified optional presets, run the Python comparison with the installed C consumer, then pass its report to the JavaScript replay. The final comparison checks the same archive identity and diagnostic fields in all three SDKs.
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
+```
+
 The platform matrix requires two Package C overlap controls from every current distribution runner. One uses no supplied asset and the other uses an authorized preset and recording. Archived readers still replay with the ordinary asset controls. A run with require-overlap-controls additionally requires a consumer built with the overlap check.
 
 The C example loads the package inspection library and emits the same asset report. Build with both C++ reader example and C package ABI options enabled, then run the shared handoff replay with `--c-reader`. The three native examples can run together.

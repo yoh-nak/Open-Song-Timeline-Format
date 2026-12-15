@@ -428,6 +428,13 @@ check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
 ```
 
+Para reproducir los casos de presets opcionales ausentes, no coincidentes y verificados, ejecute la comparación de Python con el consumidor C instalado y pase su informe a la prueba de JavaScript. La comparación comprueba la misma identidad del archivo y los campos de diagnóstico en los tres SDK.
+
+```sh
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json
+```
+
 La matriz de distribución exige dos comprobaciones de superposición en cada entorno. Una se ejecuta sin recursos y otra con el ajuste y la grabación autorizados. Los lectores archivados conservan su comprobación ordinaria. Al usar require-overlap-controls se requiere un consumidor con la comprobación de superposición.
 
 El ejemplo en C carga la biblioteca de inspección y emite el mismo informe de recursos. Compile con las opciones del ejemplo de C++ y de la ABI de paquetes en C. Después ejecute la prueba de transferencia compartida con `--c-reader`. Los tres ejemplos nativos se pueden ejecutar juntos.

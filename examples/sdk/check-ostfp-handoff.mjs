@@ -13,6 +13,7 @@ const { positionals: [directory, exportedWave, portableMeasurement, suppliedRepl
     "cpp-reader": { type: "string" },
     "rust-reader": { type: "string" },
     "c-reader": { type: "string" },
+    "opening-report": { type: "string" },
     "preview-report": { type: "string" }, "supplied-preset": { type: "string" },
     "supplied-asset": { type: "string", multiple: true },
     "asset-refusal": { type: "string" }, "wrong-asset": { type: "string" },
@@ -282,6 +283,22 @@ const authorized = report.requiredPresetPreflight || report.requiredPresetReader
 const preset = await sdk.inspectSuppliedOstfpExternalAsset(
   project, "optional-preset", authorized, 4096);
 assert.deepEqual(preset.identity, report.suppliedPreset);
+if (options["opening-report"]) {
+  const evidence = JSON.parse(await readBounded(options["opening-report"], 65536));
+  const compared = evidence.cases.retainedPreview;
+  const handoff = await readBounded(join(directory, "handoff.ostfp"), limits.maxArchiveBytes);
+  const cases = { missing: undefined, mismatched: Buffer.from("wrong preset"), verified: authorized };
+  assert.equal(compared.handoffReportSha256, (await sdk.identifyBytes(reportBytes, 65536)).sha256);
+  for (const [label, bytes] of Object.entries(cases)) {
+    const supplied = bytes === undefined ? undefined : new Map([["optional-preset", bytes]]);
+    const opening = await sdk.preflightEditionOstfp(handoff, limits, supplied);
+    const native = compared.optionalPresetOpening[label];
+    assert.deepEqual(opening.originalIdentity, native.originalIdentity);
+    assert.deepEqual(opening.findings, native.findings);
+    assert.equal(opening.operations.read.status, native.operations.readScore.status);
+  }
+  console.log("Matched the C and Python optional preset diagnostics with JavaScript.");
+}
 await assert.rejects(
   sdk.inspectSuppliedOstfpExternalAsset(project, "optional-preset", Buffer.from("different"), 4096),
   error => error.diagnostic?.code === report.wrongPreset,
