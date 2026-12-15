@@ -2,17 +2,21 @@
   "sdkOpeningPatch117Candidate": {
     "version": "1.1.7",
     "specification": "6.0.0",
-    "status": "candidate-distribution-verification-pending",
+    "status": "published-and-download-verified",
     "baseCommit": "d2f1b3511264f92f2dfa7a18fe650d93a4d0e7b3",
     "publishedBaseline": "sdk-v1.1.6",
     "notes": "docs/releases/SDK-1.1.7.md",
     "scope": "Bounded Score overview during external asset recovery, companion pin diagnostics, independent saved WAV reference export and review freshness. Carries forward the SDK 1.0 stable operations and Package C ABI 1.",
-    "verification": "Local development evidence is recorded for each milestone. Fixed OS-dependent ZIP metadata in the Expression fixture and regenerated sample links after reviewing failed CI. The exact 1.1.7 candidate needs fresh distribution and native evidence.",
+    "verification": "Windows, macOS and Linux distribution checks passed on the tagged commit. All five published assets matched size and SHA-256 after downloading them again.",
     "fixtureEvidence": "artifacts/sdk-1.1.7-candidate-local/native-fixture-investigation.json",
     "localPackageSmoke": "artifacts/sdk-1.1.7-candidate-local/local-package-smoke.json",
     "cleanupBytes": 9348447,
-    "pending": "Windows, macOS and Linux distribution, compatibility and source archive checks for this exact candidate.",
-    "next": "Verify the native matrix and inspect installed package README examples and checksums before formal publication."
+    "pending": null,
+    "next": "Integrate the OSTFP opening diagnostics and Portable DSP changes from codex/portable-dsp-chain-conformance into develop, then run cross-platform acceptance.",
+    "sourceCommit": "e1176cf532eeca3631e325686b9e9c20d49789ad",
+    "releaseTag": "sdk-v1.1.7",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.7.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49589873266"
   },
   "sdkAdoptionIndependentScoreOverview": {
     "status": "preview-windows-x64-reference-verified",

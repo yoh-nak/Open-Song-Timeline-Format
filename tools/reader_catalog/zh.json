@@ -1,4 +1,7 @@
 {
+  "SDK 1.1.7を正式公開した。Windows・macOS・Linuxの配布検証が成功し、公開された5点を再取得してサイズとSHA-256を照合した。規格はOSTF 6.0.0。次は公開候補の確定後に別ブランチで検証したOSTFP開封診断とPortable DSPの変更をdevelopに統合し、3環境で照合する。": "SDK 1.1.7 已正式发布。Windows、macOS 和 Linux 均通过分发验证。重新下载了全部五个发布文件并核对了大小和 SHA-256。规范版本为 OSTF 6.0.0。下一步是将候选版本锁定后在独立分支验证的 OSTFP 打开诊断和 Portable DSP 变更合入 develop，并在三个平台上验证。",
+  "SDK 1.1.7リリースノート": "SDK 1.1.7 发布说明",
+  "正式版のSDK 1.1.7はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.7。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。",
   "SDK releases": "SDK 发布列表",
   "SDK 1.1.7 is a patch release for OSTF 6.0.0 and carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.7 是面向 OSTF 6.0.0 的补丁版本，延续 SDK 1.0 的九项稳定操作和 Package C ABI 1。",
   "The Package C preview keeps the verified Score overview available during external asset recovery and diagnoses stale companion Score and Production references. The independent JavaScript reference host verifies the reviewed preset and writes the same saved WAV as the Python host.": "Package C 打开预览在恢复外部素材期间仍提供经过核验的乐曲概要，并诊断附属文档中已过期的乐曲或 Production 引用。独立 JavaScript 参考宿主核验预设后，写出的保存版 WAV 与 Python 参考宿主一致。",
