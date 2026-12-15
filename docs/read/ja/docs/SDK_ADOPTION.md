@@ -360,6 +360,16 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 エディションの検査と検証でも同じ入力を使えます。ハッシュが一致すれば素材が解決され、対応範囲内の読み取りに進みます。SDK 1.0と同じ呼び方ではマップを省略します。元のアーカイブと内部束縛はそのまま保持され、SDKはネットワークに接続しません。許可済みのバイト列はホストで管理し、レンダー対応は別途確認してください。
 
+規格版パッケージでは、照合済みの素材のバイト列をToolsの編集範囲検査に渡します。原本の同一性と、パッケージや依存文書で必要なレビューが返ります。必須素材を解決すると検査を進められます。編集を要求または確定する前には、報告されたレビューが引き続き必要です。
+
+```ts
+const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: true, externalAssets: assets });
+```
+
+```python
+scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
+```
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | 入力バイト列のハッシュがManifestと一致しません |

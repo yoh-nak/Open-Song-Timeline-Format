@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## Unreleased
+
+The Tools edit-scope readers accept authorized external asset snapshots for edition packages and report package and companion reviews after recovery.
+
 ## SDK 1.1.2 candidate
 
 The retained-audio acceptance tool can replay a required-preset recovery against two recorded DAW sessions and report stale archive or receipt pins. [Release notes](docs/releases/SDK-1.1.2.md).

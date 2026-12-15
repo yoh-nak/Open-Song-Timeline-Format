@@ -360,6 +360,16 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 Las API de inspección y validación admiten la misma entrada. Un hash coincidente resuelve el recurso y permite la lectura dentro de los límites. La llamada de SDK 1.0 omite el mapa. El archivo y sus vínculos internos conservan sus bytes, y el SDK no accede a la red. Mantenga los bytes bajo control del host y compruebe el renderizado por separado.
 
+Para un paquete de edición, pase las copias verificadas de los recursos a la comprobación del alcance de edición de Tools. Devuelve la identidad del archivo original y las revisiones requeridas del paquete y sus documentos complementarios. La comprobación puede continuar al resolver los bytes obligatorios. La revisión indicada se aplica antes de solicitar o confirmar una edición.
+
+```ts
+const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: true, externalAssets: assets });
+```
+
+```python
+scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
+```
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | Los bytes suministrados difieren del hash del manifiesto |

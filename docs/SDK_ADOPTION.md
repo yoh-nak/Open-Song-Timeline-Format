@@ -343,6 +343,16 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 The edition inspection and validation APIs accept the same input. A matching digest resolves the asset and allows bounded reading. The SDK 1.0 calling convention omits the map. The source archive and its internal bindings stay byte-identical, and the SDK performs no network access. Keep the authorized bytes under host control and check render capability separately.
 
+For an edition package, pass the verified asset snapshots into the Tools edit-scope check. It reports the original archive identity and the package and companion review requirements. Resolving required bytes allows this inspection to proceed. The reported review still applies before requesting or committing an edit.
+
+```ts
+const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: true, externalAssets: assets });
+```
+
+```python
+scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
+```
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | Supplied bytes differ from the manifest hash |

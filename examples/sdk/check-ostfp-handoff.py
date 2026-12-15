@@ -12,6 +12,7 @@ from zipfile import ZipFile, ZipInfo
 
 from ostf_sdk import (
     SDK_VERSION, SdkError, inspect_edition_ostfp, inspect_supplied_ostfp_external_asset,
+    inspect_ostfp_tools_edit_scope, inspect_ostfp_velocity_edit_scope,
     migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft,
 )
 
@@ -533,6 +534,29 @@ def main():
         batch, external_audio, external_archive = export_multi_asset_controls(args.export, migrated)
         report["requiredAssetsPreflight"] = batch
         authorized_assets = {"required-preset": PRESET, "required-audio": external_audio}
+        edit_scope = inspect_ostfp_tools_edit_scope(
+            external_archive, LIMITS, candidate=True, external_assets=authorized_assets)
+        if (not edit_scope.package_review_required or edit_scope != inspect_ostfp_velocity_edit_scope(
+                external_archive, LIMITS, candidate=True, external_assets=authorized_assets)):
+            raise AssertionError("Asset recovery must retain the package edit review requirement.")
+        report["requiredAssetsEditScope"] = {
+            "archiveIdentity": edit_scope.archive_identity.as_dict(),
+            "packageReviewRequired": edit_scope.package_review_required,
+            "reviews": [{"documentPath": row.document_path, "role": row.role, "reasons": list(row.reasons)}
+                        for row in edit_scope.reviews],
+        }
+        for inputs, code, pointer in (
+            ({}, "SDK.UNRESOLVED_RESOURCE", "/externalAssets/0"),
+            ({"required-preset": external_audio, "required-audio": external_audio},
+             "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256"),
+        ):
+            try:
+                inspect_ostfp_tools_edit_scope(external_archive, LIMITS, candidate=True, external_assets=inputs)
+            except SdkError as error:
+                if (error.diagnostic.code, error.pointer) != (code, pointer):
+                    raise
+            else:
+                raise AssertionError("An invalid input entered the edit scope.")
         reopened = inspect_edition_ostfp(external_archive, LIMITS, external_assets=authorized_assets)
         _, _, reviewed, retained = inspect_subjects(reopened)
         recovered, payload, _ = inspect_preview(external_archive, reviewed, COVERAGE, external_assets=authorized_assets)

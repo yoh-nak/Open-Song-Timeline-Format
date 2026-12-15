@@ -448,6 +448,23 @@ if (report.requiredAssetsPreflight) {
   assert.deepEqual(await readBounded(archivePath, limits.maxArchiveBytes), input);
   assert.deepEqual(await readBounded(authorizedPath, 4096), authorized);
   assert.deepEqual(await readBounded(audioPath, limits.maxExpandedBytes), audio);
+  if (report.requiredAssetsEditScope) {
+    const externalAssets = new Map([["required-preset", authorized], ["required-audio", audio]]);
+    const options = { candidate: true, externalAssets };
+    const scope = await sdk.inspectOstfpToolsEditScope(input, limits, options);
+    assert.deepEqual(scope, report.requiredAssetsEditScope);
+    assert.equal(scope.packageReviewRequired, true);
+    assert.deepEqual(await sdk.inspectOstfpVelocityEditScope(input, limits, options), scope);
+    await assert.rejects(sdk.inspectOstfpToolsEditScope(input, limits, { externalAssets }),
+      error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+    for (const [assets, code, pointer] of [
+      [new Map(), "SDK.UNRESOLVED_RESOURCE", "/externalAssets/0"],
+      [new Map([["required-preset", audio], ["required-audio", audio]]), "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256"],
+    ]) {
+      await assert.rejects(sdk.inspectOstfpToolsEditScope(input, limits, { candidate: true, externalAssets: assets }),
+        error => error.diagnostic?.code === code && error.pointer === pointer);
+    }
+  }
   if (report.requiredAssetsRecovery) {
     const supplied = new Map([["required-audio", audio], ["required-preset", authorized]]);
     const reopened = await sdk.inspectEditionOstfp(input, limits, supplied);

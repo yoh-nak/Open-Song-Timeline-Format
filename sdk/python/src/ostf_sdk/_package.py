@@ -6663,10 +6663,16 @@ class OstfpVelocityEditScope:
 
 def inspect_ostfp_tools_edit_scope(
     source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool = False,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> OstfpVelocityEditScope:
-    """Inspect shared package dependencies for velocity, scale and note split edits."""
-    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
-    inspection = inspect(source, limits)
+    """Inspect edit dependencies, optionally using authorized external bytes in an edition package."""
+    if external_assets is not None:
+        if not candidate:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Host-authorized external assets require edition package edit scope.")
+        inspection = inspect_edition_ostfp(source, limits, external_assets=external_assets)
+    else:
+        inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+        inspection = inspect(source, limits)
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     return OstfpVelocityEditScope(
         inspection.original.identify(), _manifest_needs_score_review(manifest),
@@ -6676,9 +6682,10 @@ def inspect_ostfp_tools_edit_scope(
 
 def inspect_ostfp_velocity_edit_scope(
     source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool = False,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> OstfpVelocityEditScope:
     """Inspect package and companion review requirements before proposing a velocity edit."""
-    return inspect_ostfp_tools_edit_scope(source, limits, candidate=candidate)
+    return inspect_ostfp_tools_edit_scope(source, limits, candidate=candidate, external_assets=external_assets)
 
 
 @dataclass(frozen=True, slots=True)

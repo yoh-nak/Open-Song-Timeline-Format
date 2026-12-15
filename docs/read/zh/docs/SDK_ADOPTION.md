@@ -360,6 +360,16 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 版本检查与验证 API 接收同样的输入。哈希匹配即可解析素材并继续受限读取。沿用 SDK 1.0 的调用方式时省略映射。原始归档和内部绑定保持字节不变，SDK 不访问网络。宿主继续管理已授权字节，并另行检查渲染能力。
 
+对于规范版包，将已核对的素材字节传给 Tools 编辑范围检查。检查会返回原始归档身份以及包和附属文档的审查要求。解析必需的素材后可继续检查。在请求或提交编辑之前，仍须完成报告列明的审查。
+
+```ts
+const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: true, externalAssets: assets });
+```
+
+```python
+scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
+```
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | 传入字节与清单哈希不符 |

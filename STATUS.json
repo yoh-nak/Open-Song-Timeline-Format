@@ -1,4 +1,13 @@
 {
+  "sdkRestoredAssetsEditScope": {
+    "status": "verified-in-javascript-and-python",
+    "branch": "codex/ostfp-edit-recovery",
+    "baseCommit": "e10279ba16003dd8644906200e2ec4ddd9b9d45c",
+    "source": ["sdk/typescript/src/package.ts", "sdk/python/src/ostf_sdk/_package.py"],
+    "tests": "The shared OSTFP fixture compares both edit-scope bindings, absent assets, a mismatched preset, the velocity alias, and retention of required review.",
+    "scope": "An edition reader may verify caller-authorized assets for edit-scope inspection. Package review remains required and no edit is applied.",
+    "next": "Connect the scope report to a selected Tools proposal and verify that a refused apply preserves the original archive."
+  },
   "sdkRetainedRecoveryArchiveBinding": {
     "status": "verified-in-python-reference-receiver",
     "branch": "codex/ostfp-retained-recovery",

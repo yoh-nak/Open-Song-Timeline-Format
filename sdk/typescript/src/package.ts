@@ -6086,12 +6086,20 @@ export class OstfpVelocityEditReviewError extends SdkError {
   }
 }
 
-/** Inspect the shared package dependencies for velocity, scale and note split edits. */
+/** Inspect edit dependencies, optionally using authorized external bytes in an edition package. */
 export async function inspectOstfpToolsEditScope(
-  source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {},
+  source: Uint8Array, limits: OstfpLimits, options: {
+    readonly candidate?: boolean;
+    readonly externalAssets?: ReadonlyMap<string, Uint8Array>;
+  } = {},
 ) {
+  if (options.externalAssets !== undefined && !options.candidate) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Host-authorized external assets require edition package edit scope.");
+  }
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
-  const inspection = await inspect(source, limits);
+  const inspection = options.externalAssets === undefined
+    ? await inspect(source, limits)
+    : await inspectEditionOstfp(source, limits, options.externalAssets);
   const manifest = record(parseJson(inspection.readMember("manifest.json").copyBytes()));
   return Object.freeze({
     archiveIdentity: await inspection.original.identify(),
@@ -6102,7 +6110,10 @@ export async function inspectOstfpToolsEditScope(
 
 /** Inspect package and companion review requirements before proposing a velocity edit. */
 export async function inspectOstfpVelocityEditScope(
-  source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {},
+  source: Uint8Array, limits: OstfpLimits, options: {
+    readonly candidate?: boolean;
+    readonly externalAssets?: ReadonlyMap<string, Uint8Array>;
+  } = {},
 ) {
   return inspectOstfpToolsEditScope(source, limits, options);
 }
