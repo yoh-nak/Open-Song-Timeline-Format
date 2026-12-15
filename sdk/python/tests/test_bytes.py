@@ -631,6 +631,12 @@ class ByteContractTests(unittest.TestCase):
                 report = ostf_sdk.preflight_edition_ostfp(archive, limits)
                 self.assertEqual(report["originalIdentity"], ByteSequence.capture(archive, 65536).identify().as_dict())
                 self.assertIsNone(report["documentVersions"])
+                expected_declarations = {
+                    "/packageVersion": {"package": "1.4.0", "score": "5.4.0"},
+                    "/score/version": {"package": "2.0.0", "score": "5.4.0"},
+                    "/version": {"package": "2.0.0", "score": "6.0.0"},
+                }
+                self.assertEqual(report["declaredVersions"], expected_declarations.get(pointer))
                 self.assertEqual({key: row["status"] for key, row in report["operations"].items()}, {
                     "read": "blocked", "preserve": "ready", "edit": "blocked", "preview": "blocked",
                     "offlineRender": "blocked", "realTime": "blocked",

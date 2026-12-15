@@ -3392,11 +3392,13 @@ export async function inspectEditionOstfpForValidation(
   reportMember?: (path: string | null, reproducibility?: ByteSequence) => void,
   externalAssets?: ReadonlyMap<string, Uint8Array>,
   externalFindings?: ExternalAssetError[],
+  reportVersions?: (packageVersion: string, scoreVersion: string) => void,
 ) {
   const suppliedExternal = captureExternalOstfpAssets(externalAssets, limits);
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0",
     { generalEditionReader: true, ...(reportMember === undefined ? {} : { reportMember }), suppliedExternal,
-      ...(externalFindings === undefined ? {} : { externalFindings }) });
+      ...(externalFindings === undefined ? {} : { externalFindings }),
+      ...(reportVersions === undefined ? {} : { reportVersions }) });
 }
 
 export function captureExternalOstfpAssets(externalAssets: ReadonlyMap<string, Uint8Array> | undefined,
@@ -3798,14 +3800,25 @@ type OstfpWithExternalAssets<Version extends CoreReadVersion> =
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
   { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false, draftTrackFreezes = false,
-    reportMember, suppliedExternal, externalFindings }:
+    reportMember, suppliedExternal, externalFindings, reportVersions }:
     { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean;
       draftTrackFreezes?: boolean; reportMember?: (path: string | null, reproducibility?: ByteSequence) => void;
-      suppliedExternal?: ReadonlyMap<string, ByteSequence>; externalFindings?: ExternalAssetError[] } = {},
+      suppliedExternal?: ReadonlyMap<string, ByteSequence>; externalFindings?: ExternalAssetError[];
+      reportVersions?: (packageVersion: string, scoreVersion: string) => void } = {},
 ): Promise<OstfpWithExternalAssets<Version>> {
   reportMember?.("manifest.json");
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
+  if (reportVersions !== undefined && manifest.packageFormat === "OSTFP") {
+    const descriptor = manifest.score;
+    const packageVersion = manifest.packageVersion;
+    if (descriptor && typeof descriptor === "object" && !Array.isArray(descriptor) &&
+        "format" in descriptor && descriptor.format === "OSTF" &&
+        "version" in descriptor && typeof descriptor.version === "string" && descriptor.version &&
+        typeof packageVersion === "string" && packageVersion) {
+      reportVersions(packageVersion, descriptor.version);
+    }
+  }
   const scoreVersion = typeof expectedVersion === "function" ? expectedVersion(manifest) : expectedVersion;
   const candidate = scoreVersion === "6.0.0";
   const native = scoreVersion !== "5.4.0";

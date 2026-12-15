@@ -308,6 +308,8 @@ python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --graph-id gain-filter
 
 用途 `preflightEditionOstfp` 或 `preflight_edition_ostfp` 获取版本 1 的打开报告，分别查看有限读取、精确保留原始数据、编辑、已保存音频的试听、离线渲染和实时执行。包、乐谱和附属文档的版本与运行时 ABI 分开报告。
 
+即使缺少必需素材或不支持声明的版本，也可通过 declaredVersions 查看 Manifest 声明的包版本和乐谱版本。无法从 OSTFP Manifest 读取这对版本时，该字段为 null。脚本 API 在完成限定范围的读取后，通过 documentVersions 提供已验证的文档版本。
+
 成功捕获输入后，即使读取受阻，报告仍返回精确的字节标识。调用方保存这些原始字节。读取就绪仅覆盖验证器已检查的范围。编辑、试听和渲染各有独立检查。试听针对已保存的备用音频，需要匹配的对象与解码器。实时执行需要所用 ABI 和宿主路径的验证证据。
 
 每项发现包含代码和原因，以及能够确定的成员路径、JSON Pointer 或受影响 ID。代码、位置和 ID 是结构化数据，原因用于显示。未解析的可选预设依然可见，有限读取可以继续。

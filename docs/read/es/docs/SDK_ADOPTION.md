@@ -308,6 +308,8 @@ Distingue el rechazo o la cancelación de un candidato válido. Conserva los byt
 
 Uso `preflightEditionOstfp` o `preflight_edition_ostfp` para obtener el informe de apertura versión 1. Distingue la lectura acotada, la conservación exacta del original, la edición, la preescucha guardada, el renderizado sin conexión y la ejecución en tiempo real. Las versiones del paquete, la partitura y los documentos adjuntos se indican por separado de la ABI de ejecución.
 
+Consulta declaredVersions para conocer las versiones declaradas por el Manifest para el paquete y la partitura, incluso si falta un recurso obligatorio o la edición no es compatible. El campo es null si el Manifest OSTFP no permite leer el par. Las API de scripting informan de las versiones verificadas en documentVersions cuando la lectura acotada de la edición se completa.
+
 Si se pudieron capturar los datos de origen, el informe devuelve su identidad exacta incluso cuando se bloquea la lectura. La aplicación que llama conserva esos bytes. Una lectura lista cubre las comprobaciones acotadas del validador. La edición, la preescucha y el renderizado requieren verificaciones propias. La preescucha usa audio conservado y requiere que coincida con su objeto y que haya un decodificador. La ejecución en tiempo real requiere pruebas de la ABI exacta y de la ruta del host.
 
 Cada hallazgo incluye un código y una causa, con la ruta, el JSON Pointer o el ID afectado cuando se conocen. Usa el código, la posición y el ID como datos estructurados. La causa es texto para mostrar. Un preset opcional sin resolver sigue visible y permite la lectura acotada.

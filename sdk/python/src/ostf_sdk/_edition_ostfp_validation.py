@@ -1,7 +1,7 @@
 """Bounded validation of OSTFP packages with a 6.0 Core score."""
 
 from dataclasses import dataclass
-from typing import Mapping
+from typing import Callable, Mapping
 
 from . import ByteSequence, Diagnostic, SdkError
 from ._generation_exchange import inspect_edition_generation_context
@@ -40,6 +40,7 @@ def _validate_edition_ostfp(
     source: bytes | bytearray | ByteSequence, limits: OstfpLimits,
     external_assets: Mapping[str, bytes | bytearray] | None,
     *, external_findings: list[_ExternalAssetError] | None = None,
+    report_versions: Callable[[str, str], None] | None = None,
 ) -> tuple[EditionOstfpValidationReport, str | None]:
     project = None
     member_path = None
@@ -65,7 +66,7 @@ def _validate_edition_ostfp(
     try:
         original = source if isinstance(source, ByteSequence) else ByteSequence.capture(source, limits.max_archive_bytes)
         project = _inspect_edition_ostfp_for_validation(original, limits, report_member, external_assets,
-                                                       external_findings=external_findings)
+                                                       external_findings=external_findings, report_versions=report_versions)
         member_path = project.score_path
         diagnostics.extend(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, member_path)
                            for item in _inspect_core_take_groups(project.score, 100000).diagnostics)
@@ -101,6 +102,12 @@ def preflight_edition_ostfp(
     """Assess exact input retention and bounded OSTFP opening before host operations."""
     findings = []
     versions = None
+    declared_versions = None
+
+    def report_versions(package: str, score: str) -> None:
+        nonlocal declared_versions
+        declared_versions = {"package": package, "score": score}
+
     alternatives = []
     snapshot = None
     report = None
@@ -110,7 +117,8 @@ def preflight_edition_ostfp(
         findings.append({"code": error.diagnostic.code, "cause": error.diagnostic.message})
     else:
         external_findings: list[_ExternalAssetError] = []
-        report, target_id = _validate_edition_ostfp(snapshot, limits, external_assets, external_findings=external_findings)
+        report, target_id = _validate_edition_ostfp(snapshot, limits, external_assets,
+                                                 external_findings=external_findings, report_versions=report_versions)
         if report.error is not None:
             finding = {"code": report.error.code, "cause": report.error.message}
             if report.error_member_path is not None:
@@ -168,6 +176,7 @@ def preflight_edition_ostfp(
     return {
         "version": 1,
         "originalIdentity": snapshot.identify().as_dict() if snapshot is not None else None,
+        "declaredVersions": declared_versions,
         "documentVersions": versions,
         "operations": {
             "read": operation("ready", "bounded-edition-read") if readable else operation("blocked", "edition-unreadable"),

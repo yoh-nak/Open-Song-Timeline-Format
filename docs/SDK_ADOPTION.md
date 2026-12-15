@@ -293,6 +293,8 @@ Keep a refused or cancelled operation separate from a successful candidate. Pres
 
 Use `preflightEditionOstfp` or `preflight_edition_ostfp` to get the version 1 opening report. It separates bounded reading, exact source retention, editing, saved audio preview, offline rendering and real-time execution. Package, score and companion versions are reported independently of the runtime ABI.
 
+Read declaredVersions to see the Manifest’s package and Score version pair even when a required asset is missing or the declared edition is unsupported. This field is null if the pair cannot be read from an OSTFP Manifest. The script APIs report verified document versions separately in documentVersions after bounded edition reading succeeds.
+
 For a captured source, the report returns the exact byte identity even when reading is blocked. The caller retains those bytes. A ready read covers the bounded validator. Editing, preview and rendering require their own checks. Preview refers to existing retained audio and requires a matching subject and a decoder. Real-time execution still needs evidence from the exact ABI and host path.
 
 Findings carry a code and cause, with a member path, JSON Pointer or affected ID when available. Treat the code, position and ID as structured data. The cause is display text. An unresolved optional preset remains visible without preventing a bounded read.

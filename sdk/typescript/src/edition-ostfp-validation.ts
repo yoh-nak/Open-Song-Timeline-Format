@@ -33,6 +33,7 @@ async function validateCapturedEditionOstfp(
   source: Uint8Array | ByteSequence, limits: OstfpLimits,
   externalAssets?: ReadonlyMap<string, Uint8Array>,
   externalFindings?: ExternalAssetError[],
+  reportVersions?: (packageVersion: string, scoreVersion: string) => void,
 ): Promise<{ report: EditionOstfpValidationReport; targetId: string | null }> {
   let project: EditionOstfpValidationReport["project"] = null;
   let memberPath: string | null = null;
@@ -56,7 +57,7 @@ async function validateCapturedEditionOstfp(
           if (!(error instanceof SdkError)) throw error;
         }
       }
-    }, externalAssets, externalFindings);
+    }, externalAssets, externalFindings, reportVersions);
     memberPath = project.scorePath;
     for (const { code, pointer } of inspectCoreTakeGroups(project.score, 100000).diagnostics) {
       diagnostics.push(Object.freeze({ memberPath, pointer, keyword: code }));
@@ -100,6 +101,8 @@ type Finding = Readonly<{ code: string; cause: string; memberPath?: string; poin
 export interface EditionOstfpPreflight {
   readonly version: 1;
   readonly originalIdentity: ArtifactIdentity | null;
+  /** Version pair claimed by the Manifest. This does not imply support or verification. */
+  readonly declaredVersions: Readonly<{ package: string; score: string }> | null;
   readonly documentVersions: Readonly<{
     package: string;
     score: string;
@@ -126,6 +129,7 @@ export async function preflightEditionOstfp(
   const findings: Finding[] = [];
   let snapshot: ByteSequence | null = null;
   let report: EditionOstfpValidationReport | null = null;
+  let declaredVersions: EditionOstfpPreflight["declaredVersions"] = null;
   try {
     snapshot = ByteSequence.capture(source, limits.maxArchiveBytes);
   } catch (error) {
@@ -134,7 +138,8 @@ export async function preflightEditionOstfp(
   }
   if (snapshot !== null) {
     const externalFindings: ExternalAssetError[] = [];
-    const validation = await validateCapturedEditionOstfp(snapshot, limits, externalAssets, externalFindings);
+    const validation = await validateCapturedEditionOstfp(snapshot, limits, externalAssets, externalFindings,
+      (packageVersion, scoreVersion) => { declaredVersions = { package: packageVersion, score: scoreVersion }; });
     report = validation.report;
     if (report.error !== null) {
       findings.push({
@@ -193,6 +198,7 @@ export async function preflightEditionOstfp(
   return {
     version: 1,
     originalIdentity: snapshot === null ? null : await snapshot.identify(),
+    declaredVersions,
     documentVersions,
     operations: {
       read: project === null ? operation("blocked", "edition-unreadable") : operation("ready", "bounded-edition-read"),

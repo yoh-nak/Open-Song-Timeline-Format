@@ -1,4 +1,15 @@
 {
+  "sdkAdoptionOpeningDeclaredVersions": {
+    "status": "preview-local-verified",
+    "baseCommit": "6e80485308218e3405e97573c066d5b035ca6691",
+    "verification": "Python and JavaScript retained the Manifest version pair independently of documentVersions in the valid, unsupported and mismatched cases. The Windows Package C reference replay compares the declared pair with the script preflight in its recovery and malformed companion cases.",
+    "cleanupBytes": 45763296,
+    "cleanup": "Removed only the five matching copies downloaded for SDK 1.1.7 publication verification. The canonical files and receipt remain.",
+    "previousCiRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49618059774",
+    "previousCiEvidence": "Windows and Linux native Package C relocation passed. The Windows and standalone Portable DSP acceptance ZIP replay steps passed. Windows and Linux distribution failed the generated API index check. This revision regenerated and verified the API reference locally.",
+    "pending": "Run distribution conformance on this revision on Windows, macOS and Linux.",
+    "next": "Review the native-candidate and detached Portable DSP jobs and continue capability diagnostics for formats and execution paths."
+  },
   "sdkAdoptionProductionChannelOpening": {
     "status": "preview-windows-x64-reference-verified",
     "baseCommit": "25b5bff8eac651eb2b5ab60e1bf2be79463fe9b8",

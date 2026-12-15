@@ -54,7 +54,7 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
     if (native["version"] != 1 or native["packageAbiVersion"] != 1
             or native["originalIdentity"] != opening["originalIdentity"]
             or native["findings"] != opening["findings"]
-            or native["declaredVersions"] != versions
+            or native["declaredVersions"] != versions or opening["declaredVersions"] != versions
             or native["unresolvedOptionalAssetIds"] != list(optional_ids)
             or {name: value["status"] for name, value in native["operations"].items()} != expected):
         raise ValueError(f"Unexpected native opening assessment: {native}")
@@ -385,6 +385,7 @@ def check_production_opening(consumer, handoff, directory, limits, reference_nod
             for result in results:
                 operations = result["operations"]
                 if (result["findings"] != expected
+                        or result["declaredVersions"] != {"package": "2.0.0", "score": "6.0.0"}
                         or result["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
                         or operations["preserve"]["status"] != "ready"
                         or any(value["status"] != "blocked" for name, value in operations.items()

@@ -239,6 +239,12 @@ test("edition preflight locates incompatible archive and Score versions", async 
     const report = await sdk.preflightEditionOstfp(archive, limits);
     assert.deepEqual(report.originalIdentity, await sdk.identifyBytes(archive, 65536));
     assert.equal(report.documentVersions, null);
+    const expectedDeclarations = new Map([
+      ["/packageVersion", { package: "1.4.0", score: "5.4.0" }],
+      ["/score/version", { package: "2.0.0", score: "5.4.0" }],
+      ["/version", { package: "2.0.0", score: "6.0.0" }],
+    ]);
+    assert.deepEqual(report.declaredVersions, expectedDeclarations.get(pointer) ?? null);
     assert.deepEqual(Object.fromEntries(Object.entries(report.operations).map(([key, row]) => [key, row.status])), {
       read: "blocked", preserve: "ready", edit: "blocked", preview: "blocked", offlineRender: "blocked", realTime: "blocked",
     });

@@ -4127,11 +4127,12 @@ def inspect_edition_ostfp(
 def _inspect_edition_ostfp_for_validation(original: ByteSequence, limits: OstfpLimits,
                                          report_member: Callable[[str | None, ByteSequence | None], None] | None = None,
                                          external_assets: Mapping[str, bytes | bytearray] | None = None, *,
-                                         external_findings: list[_ExternalAssetError] | None = None) -> OstfpInspection:
+                                         external_findings: list[_ExternalAssetError] | None = None,
+                                         report_versions: Callable[[str, str], None] | None = None) -> OstfpInspection:
     supplied = _capture_external_ostfp_assets(external_assets, limits)
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0",
                                   general_edition_reader=True, report_member=report_member, supplied_external=supplied,
-                                  external_findings=external_findings)
+                                  external_findings=external_findings, report_versions=report_versions)
 
 
 def _capture_external_ostfp_assets(external_assets: Mapping[str, bytes | bytearray] | None,
@@ -4206,11 +4207,19 @@ def _inspect_ostfp_members(
     report_member: Callable[[str | None, ByteSequence | None], None] | None = None,
     supplied_external: Mapping[str, ByteSequence] | None = None,
     external_findings: list[_ExternalAssetError] | None = None,
+    report_versions: Callable[[str, str], None] | None = None,
 ) -> OstfpInspection:
     if report_member is not None:
         report_member("manifest.json", None)
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
+    if report_versions is not None and manifest.get("packageFormat") == "OSTFP":
+        descriptor = manifest.get("score")
+        package = manifest.get("packageVersion")
+        if isinstance(descriptor, dict) and descriptor.get("format") == "OSTF":
+            score = descriptor.get("version")
+            if isinstance(package, str) and package and isinstance(score, str) and score:
+                report_versions(package, score)
     if score_version is None:
         if manifest.get("packageVersion") == "1.4.0":
             score_version = "5.4.0"
