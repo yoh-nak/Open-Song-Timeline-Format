@@ -11,7 +11,7 @@ import unittest
 from companion_edit_fixtures import (
     PACKAGE, PACKAGE_NOTE_SELECTION, write_expression_package, write_required_preset_package, write_routing_package,
 )
-from host import run
+from host import SqliteProject, run
 from preflight_project_edit import check_project, sdk
 
 
@@ -27,6 +27,75 @@ PACKAGE_SELECTION = PACKAGE_NOTE_SELECTION
 
 
 class ProjectEditPreflightTests(unittest.TestCase):
+    def test_reference_host_commits_reviewed_recovery_reopens_and_undoes(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            working, preset, routing = (root / name for name in ("working.ostfp", "preset.bin", "routing.ostfp"))
+            preset.write_bytes(b"synthetic preset")
+            write_routing_package(routing)
+            write_required_preset_package(working, preset.read_bytes(), package=routing)
+            original = working.read_bytes()
+            digest = sha256(original).hexdigest()
+            selection = root / "selection.json"
+
+            def observe(label, mode, reviewed=None, proposal=None, **inputs):
+                output = root / label
+                output.mkdir()
+                selection.write_text(json.dumps({
+                    "operation": "edit-note-velocity", "mode": mode,
+                    "target": {"trackId": "lite.melody", "clipId": "lite.clip.2"},
+                    "noteIds": ["lite.note.2.1", "lite.note.2.2"], **inputs,
+                }), encoding="utf-8")
+                command = [sys.executable, "-B", str(HERE / "host.py"), "--sqlite", working, selection, output,
+                           "--project-sha256", digest, "--external-asset", f"required-preset={preset}",
+                           "--review-external-dependencies"]
+                if reviewed is not None:
+                    command.extend(["--reviewed-score-sha256", reviewed, "--reviewed-proposal",
+                                    proposal or preview / "proposal.json"])
+                observed = json.loads(subprocess.check_output(command, timeout=30))
+                self.assertEqual(working.read_bytes(), original)
+                return output, observed
+
+            preview, pending = observe("preview", "preview")
+            self.assertEqual(pending["status"], "previewed")
+            self.assertEqual(pending["undoDepth"], [0, 0, 0])
+            self.assertFalse((preview / "host.sqlite").exists())
+            reviewed = (preview / "preview.ostf").read_bytes()
+            self.assertEqual(pending["reviewedScore"], {"sha256": sha256(reviewed).hexdigest(), "byteLength": len(reviewed)})
+
+            changed = json.loads((preview / "proposal.json").read_bytes())
+            changed[0]["after"] += 1
+            changed_path = root / "changed.json"
+            changed_path.write_text(json.dumps(changed), encoding="utf-8")
+            rejected, stale = observe("stale", "preview-apply", pending["reviewedScore"]["sha256"], changed_path)
+            self.assertEqual((stale["status"], stale["diagnostic"], stale["pointer"]),
+                             ("stale-reviewed-score", "SDK.STALE_ARTIFACT", "/score"))
+            self.assertEqual(stale["undoDepth"], [0, 0, 0])
+            self.assertFalse((rejected / "host.sqlite").exists())
+            self.assertFalse((rejected / "saved.ostfp").exists())
+
+            raced, competing = observe("race", "preview-stale", pending["reviewedScore"]["sha256"],
+                                       concurrent=str(working))
+            self.assertEqual((competing["status"], competing["diagnostic"], competing["pointer"]),
+                             ("stale", "SDK.STALE_ARTIFACT", "/project/revision"))
+            self.assertNotEqual(competing["expectedProjectRevision"], competing["currentProjectRevision"])
+            self.assertEqual(competing["undoDepth"], [0, 0, 0])
+            self.assertFalse((raced / "saved.ostfp").exists())
+
+            saved, applied = observe("apply", "preview-apply", pending["reviewedScore"]["sha256"])
+            self.assertEqual(applied["status"], "committed-and-undone")
+            self.assertEqual(applied["undoDepth"], [0, 1, 0])
+            self.assertEqual((saved / "reopened.ostf").read_bytes(), reviewed)
+            output = (saved / "saved.ostfp").read_bytes()
+            assets = {"required-preset": preset.read_bytes()}
+            limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
+            reopened = sdk.inspect_edition_ostfp(output, limits, external_assets=assets)
+            self.assertEqual(reopened.score.original.copy_bytes(), reviewed)
+            before = sdk.inspect_edition_ostfp(original, limits, external_assets=assets)
+            self.assertEqual(reopened.read_member("assets/attachment.bin").copy_bytes(),
+                             before.read_member("assets/attachment.bin").copy_bytes())
+            self.assertEqual(SqliteProject(saved).read().bytes.copy_bytes(), original)
+
     def test_reviewed_velocity_recovery_reopens_exact_score_and_preserves_preset_reference(self):
         limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
         with TemporaryDirectory() as directory:

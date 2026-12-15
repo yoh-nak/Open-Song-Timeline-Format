@@ -45,8 +45,10 @@
     "scope": "Opt-in edition Note velocity staging binds the original archive, verified external bytes, and reviewed output Score identity. The new archive preserves external declarations and untouched members and rebinds routing-only Production. Existing default edit review remains in effect.",
     "test": "examples/sdk/tools-editing/test_preflight_project_edit.py",
     "checks": "TypeScript built successfully. Ten project edit preflight tests and four companion replay tests passed, including identical staged ZIP bytes in JavaScript and Python, asset and stale review refusals, and reopening with unchanged asset declarations and attachments. The API index and four reader editions verified.",
-    "notRun": "A host applying a newly accepted recovered edit through its own project save and Undo path.",
-    "next": "Connect a reference host's explicit review and acceptance to the staged output, then verify save, reopen, and Undo."
+    "referenceHost": "examples/sdk/tools-editing/host.py",
+    "hostTransaction": "Two explicit invocations bind the OSTFP hash and previewed Score hash. The Python SQLite reference host verifies preview, commit, reopen, Undo, stale review rejection and concurrent revision refusal.",
+    "notRun": "The equivalent accepted edit in JavaScript and a third-party DAW.",
+    "next": "Run the accepted edit in the independent DAW bridge with a save, reopen and guarded Undo capture."
   },
   "sdkEditRecoveryPatchCandidate": {
     "version": "1.1.3",

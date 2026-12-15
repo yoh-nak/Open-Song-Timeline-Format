@@ -15,7 +15,7 @@ from select_discovered_tool import select_tool
 
 async def run_adapter(project, selection, output, observation, *, sqlite=False):
     source = project.read_bytes()
-    _, refusal = inspect_project_source(project, source, selection, observation)
+    _, refusal, _ = inspect_project_source(project, source, selection, observation)
     if refusal:
         return refusal
     existing = selection.get("reopenSqlite") if sqlite else None

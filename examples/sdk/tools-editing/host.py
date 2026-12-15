@@ -25,7 +25,7 @@ HOST = {"revisions": [1], "operations": [
     for name, target in OPERATIONS.items()
 ]}
 PRE_COMMIT_REFUSALS = {"dependency-review-required", "source-review-required",
-                      "stale-before-proposal", "stale-before-preview", "asset-recovery-required"}
+                      "stale-before-proposal", "stale-before-preview", "stale-reviewed-score", "asset-recovery-required"}
 
 
 def tool(mode, selection, output, request=None):
@@ -46,9 +46,10 @@ def tool(mode, selection, output, request=None):
     return result.stdout
 
 
-def open_score(path, content):
+def open_score(path, content, assets=None):
     if path.suffix == ".ostfp":
-        project = sdk.inspect_native_ostfp_candidate(content, LIMITS)
+        project = (sdk.inspect_edition_ostfp(content, LIMITS, external_assets=assets)
+                   if assets is not None else sdk.inspect_native_ostfp_candidate(content, LIMITS))
         return project.score.original.copy_bytes()
     return sdk.inspect_native_core_candidate(content, LIMIT).original.copy_bytes()
 
@@ -95,7 +96,7 @@ def capture_proposal_input(score, selection):
     return ids, json.dumps(rows, separators=(",", ":")).encode("utf-8")
 
 
-def stage(path, original, score, selection, selected, payload, reply):
+def stage(path, original, score, selection, selected, payload, reply, *, assets=None, reviewed_score=None):
     stamp = sdk.ByteSequence.capture(original, LIMIT).identify()
     packaged = path.suffix == ".ostfp"
     action = selection["operation"]
@@ -112,7 +113,8 @@ def stage(path, original, score, selection, selected, payload, reply):
         changes = sdk.parse_draft_velocity_changes(reply)
         fields = dict(track_id=track_id, clip_id=clip_id, selected_note_ids=selected, changes=changes)
         if packaged:
-            result = sdk.write_ostfp_note_velocities(original, stamp, LIMITS, **fields, candidate=True)
+            result = sdk.write_ostfp_note_velocities(original, stamp, LIMITS, **fields, candidate=True,
+                                                     external_assets=assets, reviewed_score=reviewed_score)
         else:
             result = sdk.write_draft_core_note_velocities(score, LIMIT, **fields).output
         if all(change.before == change.after for change in changes):
@@ -164,7 +166,7 @@ class SqliteProject:
         return self.read().revision
 
 
-def publish_sqlite(path, original, edited, selection, output, undo_stack, observation, database, expected):
+def publish_sqlite(path, original, edited, selection, output, undo_stack, observation, database, expected, assets=None):
     if "concurrent" in selection:
         competitor = Path(selection["concurrent"]).read_bytes()
         competing_save = database.write("project", expected, competitor)
@@ -185,7 +187,7 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
     committed = database.read()
     saved = committed.bytes.copy_bytes()
     assert saved == edited and committed.revision == result.revision
-    (output / "reopened.ostf").write_bytes(open_score(path, saved))
+    (output / "reopened.ostf").write_bytes(open_score(path, saved, assets))
     (output / ("saved" + path.suffix)).write_bytes(saved)
     if "concurrentUndo" in selection:
         competitor = Path(selection["concurrentUndo"]).read_bytes()
@@ -201,7 +203,7 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
     observation["undoDepth"][2] = len(undo_stack)
     restored = database.read().bytes.copy_bytes()
     assert restored == original
-    open_score(path, restored)
+    open_score(path, restored, assets)
     return "committed-and-undone"
 
 
@@ -212,7 +214,7 @@ def supports_edit(description, kind, features, operation):
     return agreement is not None and operation in agreement["operations"]
 
 
-def inspect_project_source(path, original, selection, observation, asset_paths=None):
+def inspect_project_source(path, original, selection, observation, asset_paths=None, *, review_dependencies=False):
     operation = selection["operation"]
     assets = None
     if operation in OPERATIONS and path.suffix == ".ostfp":
@@ -223,37 +225,54 @@ def inspect_project_source(path, original, selection, observation, asset_paths=N
                 pointer = f"/suppliedAssets/{len(assets)}"
                 if len(assets) == LIMITS.max_members:
                     observation.update(diagnostic="SDK.RESOURCE_LIMIT", pointer=pointer, targetId=identifier)
-                    return None, "asset-recovery-required"
+                    return None, "asset-recovery-required", None
                 try:
                     with Path(filename).open("rb") as stream:
                         data = stream.read(remaining + 1)
                 except OSError:
                     observation.update(diagnostic="SDK.UNRESOLVED_RESOURCE", pointer=pointer, targetId=identifier)
-                    return None, "asset-recovery-required"
+                    return None, "asset-recovery-required", None
                 if len(data) > remaining:
                     observation.update(diagnostic="SDK.RESOURCE_LIMIT", pointer=pointer, targetId=identifier)
-                    return None, "asset-recovery-required"
+                    return None, "asset-recovery-required", None
                 remaining -= len(data)
                 assets[identifier] = data
             opening = sdk.preflight_edition_ostfp(original, LIMITS, external_assets=assets)
             observation["opening"] = opening
             if opening["operations"]["read"]["status"] != "ready":
-                return None, "asset-recovery-required"
+                return None, "asset-recovery-required", None
         dependencies = package_edit_dependencies(original, assets)
-        if dependencies["packageReviewRequired"] or dependencies["reviews"]:
+        if dependencies["reviews"] or (dependencies["packageReviewRequired"] and not review_dependencies):
             observation.update(diagnostic="TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", packageDependencies=dependencies)
-            return None, "dependency-review-required"
-    score = (sdk.inspect_edition_ostfp(original, LIMITS, external_assets=assets).score.original.copy_bytes()
-             if assets is not None
-             else open_score(path, original))
+            return None, "dependency-review-required", None
+    score = open_score(path, original, assets)
+    if review_dependencies:
+        target = selection["target"]
+        _, notes = capture_notes(json.loads(score), selection)
+        probe = next((note for note in notes if "velocity" in note), None)
+        if probe is None:
+            observation.update(diagnostic="TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", pointer="/project/score")
+            return None, "dependency-review-required", None
+        # A no-op exercises the exact writer's dependency boundary before contacting the Tool.
+        before = probe["velocity"]
+        try:
+            sdk.write_ostfp_note_velocities(
+                original, sdk.ByteSequence.capture(original, LIMIT).identify(), LIMITS,
+                track_id=target["trackId"], clip_id=target["clipId"], selected_note_ids=selection["noteIds"],
+                changes=[sdk.DraftVelocityChange(probe["id"], before, before)], candidate=True,
+                external_assets=assets, reviewed_score=sdk.ByteSequence.capture(score, LIMIT).identify(),
+            )
+        except sdk.SdkError as error:
+            observation.update(diagnostic=error.diagnostic.code, pointer=error.pointer, cause=error.diagnostic.message)
+            return None, "dependency-review-required", None
     if operation == "split-notes":
         try:
             check_split_source(score, selection)
         except sdk.SdkError as error:
             observation.update(diagnostic=error.diagnostic.code, cause=error.diagnostic.message,
                                pointer="/project/score" + (error.pointer or ""), targetId=selection["target"]["clipId"])
-            return None, "source-review-required"
-    return score, None
+            return None, "source-review-required", None
+    return score, None, assets
 
 
 def stale_checkpoint(observation, expected, current):
@@ -262,7 +281,15 @@ def stale_checkpoint(observation, expected, current):
 
 
 def run(path, selection, output, observation, database=None, *, exchange=tool, reopen=False,
-        expected_source=None, expected_revision=None, expected_sha256=None, asset_paths=None):
+        expected_source=None, expected_revision=None, expected_sha256=None, asset_paths=None,
+        review_dependencies=False, reviewed_score_sha256=None, reviewed_proposal=None):
+    operation, mode = selection["operation"], selection["mode"]
+    if review_dependencies or reviewed_score_sha256 is not None or reviewed_proposal is not None:
+        if (not review_dependencies or path.suffix != ".ostfp" or not expected_sha256 or asset_paths is None
+                or operation != "edit-note-velocity" or mode not in {"preview", "preview-apply", "preview-stale"}
+                or (mode == "preview") != (reviewed_score_sha256 is None)
+                or (mode == "preview") != (reviewed_proposal is None)):
+            raise ValueError("Recovered edits require an archive pin and dependency review. Preview first, then supply the proposal and reviewed Score for apply.")
     original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
@@ -271,10 +298,10 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
         observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256",
                            cause="The project changed while the Tool was opening.")
         return "stale-before-proposal"
-    score, refusal = inspect_project_source(path, original, selection, observation, asset_paths)
+    score, refusal, assets = inspect_project_source(path, original, selection, observation, asset_paths,
+                                                    review_dependencies=review_dependencies)
     if refusal:
         return refusal
-    operation, mode = selection["operation"], selection["mode"]
     expected = None
     if database is not None:
         if reopen:
@@ -285,7 +312,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
             if checkpoint.bytes.copy_bytes() != original:
                 raise ValueError("working export differs from the reopened SQLite project")
             expected = checkpoint.revision
-        else:
+        elif not review_dependencies:
             expected = database.prepare(original)
     kind = OPERATIONS[operation]
     features = set() if mode == "unavailable" else {FEATURE}
@@ -321,13 +348,42 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
 
     request = sdk.encode_draft_tool_proposal_request(HOST, descriptor, kind, features, operation, payload)
     (output / "request.json").write_bytes(request)
-    proposal = exchange(mode, selection, output, request)
+    proposal = reviewed_proposal if reviewed_proposal is not None else exchange(mode, selection, output, request)
     if not proposal:
         return "declined"
     (output / "proposal.json").write_bytes(proposal)
-    edited = stage(path, original, score, selection, ids, payload, proposal)
-    if open_score(path, edited) == score:
+    reviewed_score = None
+    if review_dependencies:
+        target = selection["target"]
+        preview = sdk.write_draft_core_note_velocities(
+            score, LIMIT, track_id=target["trackId"], clip_id=target["clipId"],
+            selected_note_ids=ids, changes=sdk.parse_draft_velocity_changes(proposal),
+        ).output
+        reviewed_score = preview.identify()
+        if path.read_bytes() != original:
+            observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
+            return "stale-before-preview"
+        if database is not None and expected is not None:
+            current = database.read().revision
+            if current != expected:
+                stale_checkpoint(observation, expected, current)
+                return "stale-before-preview"
+        if mode == "preview":
+            (output / "preview.ostf").write_bytes(preview.copy_bytes())
+            observation["reviewedScore"] = {"sha256": reviewed_score.sha256, "byteLength": reviewed_score.byte_length}
+            return "previewed"
+        if reviewed_score.sha256 != reviewed_score_sha256:
+            observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/score")
+            return "stale-reviewed-score"
+    edited = stage(path, original, score, selection, ids, payload, proposal,
+                   assets=assets if review_dependencies else None, reviewed_score=reviewed_score)
+    if open_score(path, edited, assets) == score:
         return "noop"
+    if review_dependencies and database is not None and expected is None:
+        if path.read_bytes() != original:
+            observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
+            return "stale-before-preview"
+        expected = database.prepare(original)
     if mode in {"preview", "preview-apply", "preview-stale"}:
         if database is None:
             working_during_preview = path.read_bytes()
@@ -349,7 +405,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
         database = SqliteProject(output)
         expected = database.prepare(original)
     if database is not None:
-        return publish_sqlite(path, original, edited, selection, output, undo, observation, database, expected)
+        return publish_sqlite(path, original, edited, selection, output, undo, observation, database, expected, assets)
 
     if "concurrent" in selection:
         replace(path, Path(selection["concurrent"]).read_bytes())
@@ -361,7 +417,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
     undo.append(original)
     observation["undoDepth"][1:] = [len(undo)] * 2
     committed = path.read_bytes()
-    (output / "reopened.ostf").write_bytes(open_score(path, committed))
+    (output / "reopened.ostf").write_bytes(open_score(path, committed, assets))
     (output / ("saved" + path.suffix)).write_bytes(committed)
     if "concurrentUndo" in selection:
         replace(path, Path(selection["concurrentUndo"]).read_bytes())
@@ -369,7 +425,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
         return "undo-stale"
     replace(path, undo.pop())
     observation["undoDepth"][2] = len(undo)
-    assert open_score(path, path.read_bytes()) == score
+    assert open_score(path, path.read_bytes(), assets) == score
     assert path.read_bytes() == original
     return "committed-and-undone"
 
@@ -382,6 +438,10 @@ if __name__ == "__main__":
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--project-sha256", help="Archive hash from the earlier opening assessment")
     parser.add_argument("--external-asset", action="append", default=[], metavar="ID=FILE")
+    parser.add_argument("--review-external-dependencies", action="store_true",
+                        help="Confirm the direct velocity edit's external dependency scope before contacting a Tool")
+    parser.add_argument("--reviewed-score-sha256", help="SHA-256 of the approved preview.ostf")
+    parser.add_argument("--reviewed-proposal", type=Path, help="The proposal.json retained from the approved preview")
     args = parser.parse_args()
     asset_paths = {}
     for entry in args.external_asset:
@@ -395,13 +455,24 @@ if __name__ == "__main__":
     observation = {}
     database = SqliteProject(args.output_dir) if args.sqlite else None
     selection = json.loads(args.case_file.read_bytes())
+    if args.reviewed_score_sha256 is not None and not re.fullmatch(r"[a-f0-9]{64}", args.reviewed_score_sha256):
+        parser.error("Supply a SHA-256 for the reviewed Score.")
+    reviewed_proposal = None
+    if args.reviewed_proposal is not None:
+        with args.reviewed_proposal.open("rb") as proposal:
+            reviewed_proposal = proposal.read(65537)
+        if not reviewed_proposal or len(reviewed_proposal) > 65536:
+            parser.error("Supply a nonempty reviewed proposal within the 65536-byte limit.")
     try:
         observation["status"] = run(args.working_file, selection, args.output_dir, observation, database,
                                     expected_sha256=args.project_sha256,
-                                    asset_paths=asset_paths if args.project_sha256 is not None else None)
+                                    asset_paths=asset_paths if args.project_sha256 is not None else None,
+                                    review_dependencies=args.review_external_dependencies,
+                                    reviewed_score_sha256=args.reviewed_score_sha256,
+                                    reviewed_proposal=reviewed_proposal)
     except sdk.SdkError as error:
         observation.update(status="rejected", diagnostic=error.diagnostic.code)
-    if database is not None and observation["status"] not in PRE_COMMIT_REFUSALS:
+    if database is not None and database.database.exists() and observation["status"] not in PRE_COMMIT_REFUSALS:
         final_project = database.read().bytes.copy_bytes()
         if args.working_file.read_bytes() != final_project:
             replace(args.working_file, final_project)

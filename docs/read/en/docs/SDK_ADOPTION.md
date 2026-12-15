@@ -5409,6 +5409,15 @@ staged = write_ostfp_note_velocities(
 
 The caller supplies every declared external asset for this path. The writer verifies the archive, assets and resulting Score, then returns staged bytes for the host's save transaction. External references and untouched member bytes are retained. Routing-only Production references are rebound, and opaque Manifest fields or companions that require further review are refused. The reference host's default pre-proposal review remains in effect.
 
+The Python reference host offers a two-step transaction. Set the mode to preview in the first selection file. The host records the preview Score and its SHA-256 without writing a checkpoint. After reviewing the Score, reuse the selection with mode preview-apply and supply the approved hash and proposal file. Use separate, existing output directories for the two commands.
+
+```sh
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+The apply command uses the retained proposal, matches the resulting Score to the approved hash, and uses the SQLite project revision to commit. The acceptance example retains the saved OSTFP and reopened Score, then executes Undo to restore the original archive. A changed proposal or competing save leaves the edit unapplied. The JavaScript reference host continues to report the dependency review requirement.
+
 For candidate distribution verification, run the bundle from an extracted copy on Linux with the original ZIP and the candidate's `verification.json`. The command compares the exact archive against the extracted files and binds the replay to the candidate's npm and Python package digests. An installed package with the same version and different bytes is refused.
 
 ```sh

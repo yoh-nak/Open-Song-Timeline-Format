@@ -5608,6 +5608,15 @@ staged = write_ostfp_note_velocities(
 
 Para esta operación, la aplicación debe proporcionar todos los recursos externos declarados. El escritor comprueba el archivo, los recursos y el Score resultante, y devuelve los bytes preparados para la transacción de guardado del host. Se conservan las referencias externas y los bytes de los miembros intactos. Se actualizan las referencias de Production que solo contienen enrutamiento y se rechazan los campos opacos del Manifest o los documentos asociados que requieren otra revisión. Sigue vigente la revisión previa a la propuesta del host de referencia.
 
+El host de referencia de Python ofrece una transacción en dos pasos. Configura el modo preview en el primer archivo de selección. El host registra la partitura de vista previa y su SHA-256 sin guardar un punto de control. Tras revisar la partitura, reutiliza la selección con el modo preview-apply y proporciona el hash y el archivo de propuesta aprobados. Usa directorios de salida existentes y separados.
+
+```sh
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+El comando de aplicación usa la propuesta conservada, compara el Score resultante con el hash aprobado y confirma el cambio según la revisión de SQLite. El ejemplo conserva el OSTFP guardado y el Score reabierto y, a continuación, deshace el cambio para restaurar el archivo original. Si cambia la propuesta o se produce un guardado concurrente, la edición queda sin aplicar. El host de referencia de JavaScript sigue indicando que la revisión de dependencias es necesaria.
+
 Para verificar la distribución candidata, ejecute el paquete extraído en Linux indicando el ZIP original y el archivo `verification.json`. El comando compara el ZIP exacto con los archivos extraídos y vincula la repetición con los resúmenes criptográficos de los paquetes npm y Python candidatos. Rechaza un paquete instalado que tiene la misma versión pero bytes distintos.
 
 ```sh

@@ -5608,6 +5608,15 @@ staged = write_ostfp_note_velocities(
 
 此路径要求调用方提供所有已声明的外部素材。写入接口会验证归档、素材和生成的 Score，再返回供宿主保存事务使用的暂存字节。外部引用和未修改成员的字节会保留。仅含路由的 Production 引用会重新绑定，需要进一步审核的不透明 Manifest 字段或伴随文档会拒绝处理。参考宿主默认的提案前审核继续生效。
 
+Python 参考宿主提供两步事务。首先在选择文件中将模式设为 preview。宿主会记录预览 Score 及其 SHA-256，暂缓写入检查点。审核后，以 preview-apply 模式复用同一选择，并提供批准的哈希及提案文件。请为两个命令分别使用已存在的输出目录。
+
+```sh
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+应用命令使用保留的提案，将生成的 Score 与已批准的哈希值比较，并依据 SQLite 项目修订号提交。验收示例保留已保存的 OSTFP 和重新读取的 Score，再通过撤销恢复原始归档。如果提案发生变化或存在并发保存，则拒绝应用编辑。JavaScript 参考宿主继续报告需要审核依赖项。
+
 若要验证候选发行版，请在 Linux 上解压并运行该包，提供原始 ZIP 和候选版本的 `verification.json`。该命令将解压文件与原始 ZIP 核对，并把重放结果绑定到候选 npm 和 Python 软件包的摘要。同版本但字节不同的已安装包会被拒绝。
 
 ```sh
