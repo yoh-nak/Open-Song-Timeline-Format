@@ -498,6 +498,8 @@ Cada host de referencia reabre el primer archivo guardado por el otro host, rech
 
 Un renderizado conservado de Portable DSP requiere una región de Production que haga referencia al recurso de audio declarado. Si la región falta o utiliza otro recurso, Package C indica el ID del renderizado alternativo y la posición en regionIds. La partitura verificada por separado se mantiene disponible.
 
+Si el render declara un recurso de audio ausente de Production, el informe de apertura identifica audioAssetId y el ID de la alternativa de render. La partitura verificada y el archivo original siguen disponibles.
+
 Los informes de apertura de Python y JavaScript devuelven el mismo diagnóstico que Package C para estas referencias de región y la falta de la huella de Production. Incluyen la ruta del documento DSP, el JSON Pointer y el ID del objetivo. El host puede mostrar la causa antes de volver a abrir los recursos.
 
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.

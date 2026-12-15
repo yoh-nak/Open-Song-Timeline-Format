@@ -5435,6 +5435,11 @@ def _reject_draft_render_association(document: dict[str, object], stored: OstfpS
                 if f"region-asset-mismatch:{region}" in alternative.issues:
                     raise _CompanionProfileError("Retained render Region refers to a different audio asset.",
                                                  path, pointer, alternative.id, code=code)
+        for index, alternative in enumerate(stored.alternatives):
+            if alternative.asset_status == "undeclared":
+                raise _CompanionProfileError("Retained render audio asset is not declared in Production.",
+                                             path, f"/renderAlternatives/{index}/audioAssetId",
+                                             alternative.id, code=code)
     raise SdkError(code, "Draft retained-render association requires separate review.")
 
 

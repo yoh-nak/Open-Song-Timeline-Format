@@ -416,9 +416,18 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         std::string regionId;
         std::string assetId;
     };
+    struct RetainedAssetReference {
+        std::string documentPath;
+        std::string pointer;
+        std::string alternativeId;
+        std::string assetId;
+    };
     std::vector<RetainedRegionReference> renderRegions;
+    std::vector<RetainedAssetReference> renderAssets;
     std::unordered_map<std::string, std::string> productionRegionAssets;
+    std::unordered_set<std::string> productionAssets;
     bool regionsKnown = false;
+    bool assetsKnown = false;
     const auto matches = [](const Json& object, const char* field, const std::string& expected) {
         return object.contains(field) && object.at(field).is_string() &&
             object.at(field).as<std::string>() == expected;
@@ -450,10 +459,13 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             const auto& alternative = alternatives.at(index);
                             const auto assetId = stringField(alternative, "audioAssetId");
                             const auto id = stringField(alternative, "id");
-                            if (id.empty() || assetId.empty() || !alternative.contains("regionIds")) continue;
+                            if (id.empty() || assetId.empty()) continue;
+                            const auto pointer = "/renderAlternatives/" + std::to_string(index);
+                            renderAssets.push_back({document.path, pointer + "/audioAssetId", id, assetId});
+                            if (!alternative.contains("regionIds")) continue;
                             const auto& regions = alternative.at("regionIds");
                             if (!regions.is_array()) continue;
-                            const auto prefix = "/renderAlternatives/" + std::to_string(index) + "/regionIds/";
+                            const auto prefix = pointer + "/regionIds/";
                             for (std::size_t regionIndex = 0; regionIndex < regions.size(); ++regionIndex) {
                                 const auto& region = regions.at(regionIndex);
                                 if (!region.is_string() || region.as<std::string>().empty()) continue;
@@ -473,6 +485,16 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                         if (!channels.at(index).is_object())
                             return OpeningCompanionFinding{document.path, "/channels/" + std::to_string(index),
                                 "Expected a channel object."};
+                    }
+                    assetsKnown = !root.contains("assets") || root.at("assets").is_array();
+                    if (assetsKnown && root.contains("assets")) {
+                        for (const auto& asset : root.at("assets").array_range()) {
+                            const auto id = stringField(asset, "id");
+                            if (id.empty() || !productionAssets.emplace(id).second) {
+                                assetsKnown = false;
+                                break;
+                            }
+                        }
                     }
                     regionsKnown = !root.contains("audioRegions") || root.at("audioRegions").is_array();
                     if (regionsKnown && root.contains("audioRegions")) {
@@ -536,6 +558,14 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             if (region->second != binding.assetId)
                 return OpeningCompanionFinding{binding.documentPath, binding.pointer,
                     "Retained render Region refers to a different audio asset.", binding.alternativeId,
+                    "SDK.UNRESOLVED_RESOURCE"};
+        }
+    }
+    if (assetsKnown) {
+        for (const auto& binding : renderAssets) {
+            if (productionAssets.find(binding.assetId) == productionAssets.end())
+                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
+                    "Retained render audio asset is not declared in Production.", binding.alternativeId,
                     "SDK.UNRESOLVED_RESOURCE"};
         }
     }

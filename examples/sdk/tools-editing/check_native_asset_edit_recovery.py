@@ -948,17 +948,21 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
     results = {}
     preset = handoff / "external-preset.bin"
     cases = (
-        ("missingRegion", "missing-render-region", "Retained render references a missing Production audio Region."),
-        ("differentAudio", "source-region", "Retained render Region refers to a different audio asset."),
+        ("missingRegion", {"regionIds": ["missing-render-region"]}, "/regionIds/0",
+         "Retained render references a missing Production audio Region."),
+        ("differentAudio", {"regionIds": ["source-region"]}, "/regionIds/0",
+         "Retained render Region refers to a different audio asset."),
+        ("missingAudioAsset", {"audioAssetId": "absent-retained-asset", "regionIds": []}, "/audioAssetId",
+         "Retained render audio asset is not declared in Production."),
     )
-    for name, region, cause in cases:
+    for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
         with ZipFile(handoff / "required-preset.ostfp") as source, ZipFile(project, "x") as output:
             manifest = json.loads(source.read("manifest.json"))
             declaration = next(row for row in manifest["documents"] if row["role"] == "dsp")
             dsp = json.loads(source.read(declaration["path"]))
             alternative, = dsp["renderAlternatives"]
-            alternative["regionIds"] = [region]
+            alternative.update(updates)
             data = json.dumps(dsp).encode("utf-8")
             declaration["sha256"] = sha256(data).hexdigest()
             if "byteLength" in declaration:
@@ -969,7 +973,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                 output.writestr(copy(member), source.read(member) if payload is None else payload)
         results[name] = compare_retained_render_refusal(
             consumer, project, preset, limits, reference_node, declaration["path"],
-            "/renderAlternatives/0/regionIds/0", alternative["id"], native_cause=cause,
+            "/renderAlternatives/0" + pointer_suffix, alternative["id"], native_cause=cause,
         )
     return results
 

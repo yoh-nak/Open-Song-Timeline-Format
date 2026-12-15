@@ -5820,6 +5820,12 @@ function rejectDraftRenderAssociation(document: RecordValue, stored: OstfpStored
       }
     }
   }
+  for (const [index, alternative] of (stored?.alternatives ?? []).entries()) {
+    if (alternative.assetStatus === "undeclared") {
+      throw new CompanionProfileError("Retained render audio asset is not declared in Production.",
+        path, "/renderAlternatives/" + index + "/audioAssetId", alternative.id, code);
+    }
+  }
   throw new SdkError(code, "Draft retained-render association requires separate review.");
 }
 

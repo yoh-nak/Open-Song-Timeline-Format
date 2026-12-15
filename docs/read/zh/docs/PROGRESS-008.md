@@ -11,6 +11,8 @@
 
 对于保留渲染的区域引用错误和缺少 Production 校验值的情况，Python 与 JavaScript 返回与 C 相同的诊断代码、原因、文档路径、JSON Pointer 和目标 ID。
 
+如果已保存的渲染引用 Production 中未声明的音频，C、Python 和 JavaScript 会报告 audioAssetId 的位置和渲染替代项 ID，并阻止试听。
+
 SDK 1.1.9 候选包含 OSTFP 打开诊断，以及在恢复素材后由另一宿主重新打开并撤销的试验。已发布的 1.1.8 wheel 和 npm 包均可读取原始文件及两次保存结果。Windows 和 Ubuntu 的证据一致。待 macOS 与候选提交的分发 CI 通过后发布。 [候选版本发布说明](releases/SDK-1.1.9.md)
 
 SDK 1.1.8 已正式发布。Windows、macOS 和 Ubuntu 均通过了分发和原生验收。从 GitHub 重新下载的五个发布文件的大小和 SHA-256 均与记录一致。下一步是在三个系统上核对 ZIP 成员缺失以及无备用渲染时的诊断。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.8) · [发布记录](../../../releases/receipts/SDK-1.1.8.json) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49628917916) · [发行笔记](releases/SDK-1.1.8.md)

@@ -132,18 +132,20 @@ def verify_opening_boundaries(recovery, runner):
             or case.get("operations") != expected_ops):
         raise ValueError(f"{runner}: incorrect unpinned retained-render refusal.")
     region_cases = retained.get("retainedRegionOpening") or {}
-    region_causes = {
-        "missingRegion": "Retained render references a missing Production audio Region.",
-        "differentAudio": "Retained render Region refers to a different audio asset.",
+    association_findings = {
+        "missingRegion": ("/regionIds/0", "Retained render references a missing Production audio Region."),
+        "differentAudio": ("/regionIds/0", "Retained render Region refers to a different audio asset."),
+        "missingAudioAsset": ("/audioAssetId", "Retained render audio asset is not declared in Production."),
     }
-    for name, cause in region_causes.items():
+    for name, (pointer_suffix, cause) in association_findings.items():
         case = region_cases.get(name)
         if not isinstance(case, dict):
             raise ValueError(f"{runner}: missing retained-region report for {name}.")
         check_identity(case, name)
         if case.get("operations") != expected_ops or case.get("findings") != [{
             "code": "SDK.UNRESOLVED_RESOURCE", "cause": cause,
-            "memberPath": "dsp.json", "targetId": "retained-alternative", "pointer": "/renderAlternatives/0/regionIds/0",
+            "memberPath": "dsp.json", "targetId": "retained-alternative",
+            "pointer": "/renderAlternatives/0" + pointer_suffix,
         }]:
             raise ValueError(f"{runner}: incorrect retained-region refusal for {name}.")
 

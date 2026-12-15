@@ -11,6 +11,8 @@ Package C indica el ID del renderizado alternativo y la posición en regionIds s
 
 Python y JavaScript devuelven el mismo código, causa, ruta del documento, JSON Pointer e ID del objetivo que C para estas referencias de región y la ausencia de la huella de Production.
 
+Si un render guardado hace referencia a audio no declarado en Production, C, Python y JavaScript informan de la ubicación de audioAssetId y del ID de la alternativa de render, y bloquean la preescucha.
+
 SDK 1.1.9 incluye diagnósticos de apertura OSTFP y una prueba de recuperación con reapertura en otro host y deshacer. El wheel y el paquete npm publicados de SDK 1.1.8 leyeron el original y los dos guardados. Las capturas de Windows y Ubuntu coincidieron. Se publicará después de comprobar macOS y la CI del candidato exacto. [Notas de la versión candidata](releases/SDK-1.1.9.md)
 
 Ya está disponible SDK 1.1.8. Las pruebas de distribución y aceptación nativa se completaron en Windows, macOS y Ubuntu. Los cinco archivos descargados de GitHub coincidieron en tamaño y SHA-256. El siguiente paso es comparar los diagnósticos de miembros ZIP ausentes y de falta de renderizado alternativo en los tres sistemas. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.8) · [Registro de publicación](../../../releases/receipts/SDK-1.1.8.json) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49628917916) · [La publicación de la nota](releases/SDK-1.1.8.md)

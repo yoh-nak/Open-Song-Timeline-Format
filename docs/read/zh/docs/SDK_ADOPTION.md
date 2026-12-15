@@ -498,6 +498,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 保留的 Portable DSP 渲染只能使用指向其声明音频素材的 Production 区域。如果区域缺失或引用其他素材，Package C 会返回备用渲染 ID 和 regionIds 中的位置。仍可读取单独校验过的乐谱。
 
+如果渲染引用 Production 中未声明的音频素材，打开报告会指出 audioAssetId 的位置和渲染替代项 ID。已验证的乐谱和原始归档仍可获取。
+
 对于这些区域引用错误和缺少 Production 校验值的情况，Python 和 JavaScript 的打开报告与 Package C 返回相同诊断。诊断包含 DSP 文档路径、JSON Pointer 和目标 ID。宿主无需重新打开项目素材即可显示具体原因。
 
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
