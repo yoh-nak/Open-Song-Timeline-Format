@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from preflight_project_edit import check_project, sdk
 
 
 HERE = Path(__file__).resolve().parent
+NODE = os.environ.get("OSTF_TEST_NODE", "node")
 HOST = HERE / "preflight-host.json"
 TOOL = HERE / "preflight-tool.json"
 SCORE = HERE.parent / "stacked-notes.ostf"
@@ -38,7 +40,7 @@ class ProjectEditPreflightTests(unittest.TestCase):
             digest = sha256(original).hexdigest()
             selection = root / "selection.json"
 
-            def observe(label, mode, reviewed=None, proposal=None, **inputs):
+            def observe(label, mode, reviewed=None, proposal=None, *, javascript=False, expected=original, **inputs):
                 output = root / label
                 output.mkdir()
                 selection.write_text(json.dumps({
@@ -46,14 +48,17 @@ class ProjectEditPreflightTests(unittest.TestCase):
                     "target": {"trackId": "lite.melody", "clipId": "lite.clip.2"},
                     "noteIds": ["lite.note.2.1", "lite.note.2.2"], **inputs,
                 }), encoding="utf-8")
-                command = [sys.executable, "-B", str(HERE / "host.py"), "--sqlite", working, selection, output,
-                           "--project-sha256", digest, "--external-asset", f"required-preset={preset}",
-                           "--review-external-dependencies"]
+                runtime = [NODE, str(HERE / "host.mjs")] if javascript else [
+                    sys.executable, "-B", str(HERE / "host.py"), "--sqlite",
+                ]
+                command = [*runtime, working, selection, output, "--project-sha256", digest,
+                           "--external-asset", f"required-preset={preset}", "--review-external-dependencies"]
                 if reviewed is not None:
                     command.extend(["--reviewed-score-sha256", reviewed, "--reviewed-proposal",
                                     proposal or preview / "proposal.json"])
                 observed = json.loads(subprocess.check_output(command, timeout=30))
-                self.assertEqual(working.read_bytes(), original)
+                self.assertEqual(working.read_bytes(), expected)
+                self.assertFalse(working.with_suffix(".ostfp.staged").exists())
                 return output, observed
 
             preview, pending = observe("preview", "preview")
@@ -95,6 +100,41 @@ class ProjectEditPreflightTests(unittest.TestCase):
             self.assertEqual(reopened.read_member("assets/attachment.bin").copy_bytes(),
                              before.read_member("assets/attachment.bin").copy_bytes())
             self.assertEqual(SqliteProject(saved).read().bytes.copy_bytes(), original)
+
+            js_preview, js_pending = observe("js-preview", "preview", javascript=True)
+            self.assertEqual(js_pending, pending)
+            self.assertEqual((js_preview / "preview.ostf").read_bytes(), reviewed)
+            self.assertEqual((js_preview / "proposal.json").read_bytes(), (preview / "proposal.json").read_bytes())
+            approved_sha = pending["reviewedScore"]["sha256"]
+            for name, approved_proposal in (("js-apply", preview / "proposal.json"),
+                                            ("js-apply-own", js_preview / "proposal.json")):
+                js_saved, js_applied = observe(name, "preview-apply", approved_sha, approved_proposal, javascript=True)
+                self.assertEqual(js_applied["status"], applied["status"])
+                self.assertEqual(js_applied["undoDepth"], [0, 1, 0])
+                self.assertEqual((js_saved / "reopened.ostf").read_bytes(), reviewed)
+                self.assertEqual((js_saved / "saved.ostfp").read_bytes(), output)
+
+            py_saved, py_applied = observe("python-apply-js", "preview-apply", approved_sha, js_preview / "proposal.json")
+            self.assertEqual(py_applied["undoDepth"], [0, 1, 0])
+            self.assertEqual((py_saved / "saved.ostfp").read_bytes(), output)
+
+            js_rejected, js_stale = observe("js-stale", "preview-apply", approved_sha, changed_path, javascript=True)
+            self.assertEqual(js_stale, stale)
+            self.assertFalse((js_rejected / "saved.ostfp").exists())
+
+            alternate = root / "alternate.ostfp"
+            write_routing_package(alternate, title_suffix=" (competing edit)")
+            competitor = alternate.read_bytes()
+            for label, field, status, undo_depth in (
+                ("js-race", "concurrent", "stale", [0, 0, 0]),
+                ("js-undo-race", "concurrentUndo", "undo-stale", [0, 1, 1]),
+            ):
+                working.write_bytes(original)
+                _, js_race = observe(label, "preview-apply", approved_sha, javascript=True,
+                                     expected=competitor, **{field: str(alternate)})
+                self.assertEqual((js_race["status"], js_race["diagnostic"], js_race["pointer"]),
+                                 (status, "SDK.STALE_ARTIFACT", "/project/sha256"))
+                self.assertEqual(js_race["undoDepth"], undo_depth)
 
     def test_reviewed_velocity_recovery_reopens_exact_score_and_preserves_preset_reference(self):
         limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
@@ -156,7 +196,7 @@ class ProjectEditPreflightTests(unittest.TestCase):
             self.assertEqual(unresolved.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
             self.assertEqual(working.read_bytes(), original)
             javascript = root / "javascript.ostfp"
-            subprocess.run(["node", str(HERE / "check-reviewed-velocity-recovery.mjs"), working, preset, javascript],
+            subprocess.run([NODE, str(HERE / "check-reviewed-velocity-recovery.mjs"), working, preset, javascript],
                            timeout=30, check=True)
             self.assertEqual(javascript.read_bytes(), edited)
 
@@ -179,7 +219,7 @@ class ProjectEditPreflightTests(unittest.TestCase):
             output = root / "output"
             output.mkdir()
             commands = ([sys.executable, "-B", str(HERE / "host.py"), "--sqlite"],
-                        ["node", str(HERE / "host.mjs")])
+                        [NODE, str(HERE / "host.mjs")])
             for label, expected, file, status, code, pointer in (
                 ("missing", digest, None, "asset-recovery-required", "SDK.UNRESOLVED_RESOURCE", "/externalAssets/0"),
                 ("wrong", digest, wrong, "asset-recovery-required", "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256"),

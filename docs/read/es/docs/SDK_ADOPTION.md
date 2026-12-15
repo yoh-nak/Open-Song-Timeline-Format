@@ -5610,14 +5610,19 @@ staged = write_ostfp_note_velocities(
 
 Para esta operación, la aplicación debe proporcionar todos los recursos externos declarados. El escritor comprueba el archivo, los recursos y el Score resultante, y devuelve los bytes preparados para la transacción de guardado del host. Se conservan las referencias externas y los bytes de los miembros intactos. Se actualizan las referencias de Production que solo contienen enrutamiento y se rechazan los campos opacos del Manifest o los documentos asociados que requieren otra revisión. Sigue vigente la revisión previa a la propuesta del host de referencia.
 
-El host de referencia de Python ofrece una transacción en dos pasos. Configura el modo preview en el primer archivo de selección. El host registra la partitura de vista previa y su SHA-256 sin guardar un punto de control. Tras revisar la partitura, reutiliza la selección con el modo preview-apply y proporciona el hash y el archivo de propuesta aprobados. Usa directorios de salida existentes y separados.
+Los dos hosts de referencia ofrecen una transacción en dos pasos. Configura el modo preview en el primer archivo de selección. El host registra la partitura de previsualización y su SHA-256 sin escribir un punto de control. Tras revisar la partitura, reutiliza la selección en modo preview-apply y proporciona el hash aprobado y el archivo de propuesta. Usa directorios de salida existentes y separados para los dos comandos.
 
 ```sh
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
 ```
 
-El comando de aplicación usa la propuesta conservada, compara el Score resultante con el hash aprobado y confirma el cambio según la revisión de SQLite. El ejemplo conserva el OSTFP guardado y el Score reabierto y, a continuación, deshace el cambio para restaurar el archivo original. Si cambia la propuesta o se produce un guardado concurrente, la edición queda sin aplicar. El host de referencia de JavaScript sigue indicando que la revisión de dependencias es necesaria.
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+node examples/sdk/tools-editing/host.mjs SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+El comando de aplicación usa la propuesta guardada y comprueba que la partitura resultante coincida con el hash aprobado. El host Python protege Guardar y Deshacer mediante la revisión de SQLite. El host JavaScript verifica los bytes exactos del archivo de trabajo bajo el bloqueo de su archivo temporal antes de reemplazarlo. Usa un único protocolo de escritura para ese archivo y la transacción de revisión de la DAW para integrar su proyecto. La prueba de aceptación intercambia propuestas entre los hosts, compara los bytes de los OSTFP guardados, vuelve a abrir la partitura y ejecuta Deshacer. Si cambia la previsualización o hay un guardado concurrente, se conserva el estado más reciente. [Prueba de aceptación](../../../../examples/sdk/tools-editing/test_preflight_project_edit.py)
 
 Una prueba en una DAW de Windows x64 utilizó la salida recuperada del host Python para aplicar la velocidad aprobada a una toma MIDI nativa. La vista previa dejó la toma intacta. Al aplicar el cambio se modificó la velocidad de la nota seleccionada y se conservaron las demás. Los bytes MIDI coincidieron al volver a abrir el proyecto editado. El comando de deshacer nativo restauró los bytes originales y el proyecto restaurado también coincidió al volver a abrirlo. La prueba rechazó un intento obsoleto de deshacer tras una edición concurrente. La transacción OSTFP en SQLite y la edición MIDI nativa se verificaron de forma independiente a través de un puente local.
 

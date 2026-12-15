@@ -510,6 +510,8 @@ for (const feature of ["negotiation", "parameter-catalog", "global-batch"]) {
   run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"),
     "-p", "test_tool_" + feature.replaceAll("-", "_") + ".py"]);
 }
+run(python, ["-B", join(syncExample, "test_preflight_project_edit.py"),
+  "ProjectEditPreflightTests.test_reference_host_commits_reviewed_recovery_reopens_and_undoes"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
 env.OSTF_TEST_PYTHON = python;
 const audioModelLog = run(process.execPath, ["--test",
@@ -715,6 +717,7 @@ const verification = {
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,
   installedToolsEditingTests: "passed",
+  installedReviewedOstfpEditing: "passed",
   installedStrictLiteReports: "passed",
   installedLiteOutcomeLogs,
   installedMusicXmlTempoCases: { filename: tempoCaseLogName, ...await identify(tempoCases) },

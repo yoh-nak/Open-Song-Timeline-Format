@@ -5407,14 +5407,19 @@ staged = write_ostfp_note_velocities(
 
 The caller supplies every declared external asset for this path. The writer verifies the archive, assets and resulting Score, then returns staged bytes for the host's save transaction. External references and untouched member bytes are retained. Routing-only Production references are rebound, and opaque Manifest fields or companions that require further review are refused. The reference host's default pre-proposal review remains in effect.
 
-The Python reference host offers a two-step transaction. Set the mode to preview in the first selection file. The host records the preview Score and its SHA-256 without writing a checkpoint. After reviewing the Score, reuse the selection with mode preview-apply and supply the approved hash and proposal file. Use separate, existing output directories for the two commands.
+Both reference hosts offer a two-step transaction. Set the mode to preview in the first selection file. The host records the preview Score and its SHA-256 without writing a checkpoint. After reviewing the Score, reuse the selection with mode preview-apply and supply the approved hash and proposal file. Use separate, existing output directories for the two commands.
 
 ```sh
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
 ```
 
-The apply command uses the retained proposal, matches the resulting Score to the approved hash, and uses the SQLite project revision to commit. The acceptance example retains the saved OSTFP and reopened Score, then executes Undo to restore the original archive. A changed proposal or competing save leaves the edit unapplied. The JavaScript reference host continues to report the dependency review requirement.
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+node examples/sdk/tools-editing/host.mjs SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+The apply command uses the retained proposal and matches the resulting Score to the approved hash. The Python host guards Save and Undo with the SQLite revision. The JavaScript host compares the exact working file under its exclusive staging file before replacing it. Use one writer protocol for that file and a DAW's own revision transaction to integrate its project. The acceptance test exchanges proposals between the hosts, compares saved OSTFP bytes, reopens the Score and executes Undo. A changed preview or competing save leaves the newer state in place. [Acceptance test](../examples/sdk/tools-editing/test_preflight_project_edit.py)
 
 A Windows x64 DAW test used the recovered Python host output to apply the approved velocity to a native MIDI take. Preview left the take unchanged. Applying the edit changed the selected note's velocity and preserved the other notes. MIDI bytes from the saved edited project matched after reopening. Native Undo restored the original MIDI bytes, and the restored project also matched after reopening. The fixture refused a stale native Undo after a competing edit. The SQLite OSTFP transaction and the native MIDI edit were verified independently through a local bridge.
 

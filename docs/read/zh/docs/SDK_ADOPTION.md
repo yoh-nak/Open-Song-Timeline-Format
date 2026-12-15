@@ -5610,14 +5610,19 @@ staged = write_ostfp_note_velocities(
 
 此路径要求调用方提供所有已声明的外部素材。写入接口会验证归档、素材和生成的 Score，再返回供宿主保存事务使用的暂存字节。外部引用和未修改成员的字节会保留。仅含路由的 Production 引用会重新绑定，需要进一步审核的不透明 Manifest 字段或伴随文档会拒绝处理。参考宿主默认的提案前审核继续生效。
 
-Python 参考宿主提供两步事务。首先在选择文件中将模式设为 preview。宿主会记录预览 Score 及其 SHA-256，暂缓写入检查点。审核后，以 preview-apply 模式复用同一选择，并提供批准的哈希及提案文件。请为两个命令分别使用已存在的输出目录。
+两个参考宿主都提供两步事务。将第一个选择文件的模式设为 preview。宿主记录预览乐谱及其 SHA-256，无需写入检查点。审核乐谱后，将同一选择切换到 preview-apply 模式，并提供已批准的哈希和提案文件。为两个命令分别使用已存在的输出目录。
 
 ```sh
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
 ```
 
-应用命令使用保留的提案，将生成的 Score 与已批准的哈希值比较，并依据 SQLite 项目修订号提交。验收示例保留已保存的 OSTFP 和重新读取的 Score，再通过撤销恢复原始归档。如果提案发生变化或存在并发保存，则拒绝应用编辑。JavaScript 参考宿主继续报告需要审核依赖项。
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+node examples/sdk/tools-editing/host.mjs SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+应用命令读取保留的提案，并验证生成的乐谱与已批准的哈希一致。Python 宿主通过 SQLite 修订号保护保存和撤销。JavaScript 宿主在独占暂存文件的保护下比对工作文件的准确字节，然后再替换文件。请为该文件使用统一的写入规则，并在集成 DAW 项目时使用 DAW 自己的修订事务。验收测试在宿主之间交换提案，比较保存的 OSTFP 字节，重新打开乐谱并执行撤销。预览发生变化或保存发生冲突时，保留较新的状态。 [验收测试](../../../../examples/sdk/tools-editing/test_preflight_project_edit.py)
 
 在 Windows x64 的 DAW 测试中，使用 Python 宿主在恢复素材后生成的输出，将审核通过的力度应用于原生 MIDI 片段。预览保持片段原样，应用时仅修改所选音符的力度。保存编辑后的项目并重新打开，MIDI 字节保持一致。原生撤销恢复了初始 MIDI 字节，重新打开恢复后的项目也得到同样的结果。检测到并发编辑后，测试拒绝了过期的原生撤销。SQLite 的 OSTFP 事务与原生 MIDI 编辑通过本地桥接分别验证。
 

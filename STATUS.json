@@ -58,7 +58,16 @@
       "undoneMidiSha256": "3138b80317041b6c48e2208929853c8770b3043d5c191484109cb927f0e83446",
       "localEvidence": "artifacts/ostfp-edit-recovery-01/live-accepted/report.json"
     },
-    "notRun": "The accepted edit in the JavaScript reference host, or a direct native OSTFP import.",
+    "javascriptReferenceHost": {
+      "source": "examples/sdk/tools-editing/host.mjs",
+      "test": "examples/sdk/tools-editing/test_preflight_project_edit.py",
+      "scope": "The JavaScript file host and Python SQLite host use the same pinned OSTFP, local preset, retained proposal and reviewed Score. Saved OSTFP bytes match in both directions. JavaScript refuses changed proposals and competing save or Undo and preserves the working bytes.",
+      "platform": "Windows x64",
+      "checks": "Eleven source preflight tests, eight companion edit cases with 20 host outcomes, and the reviewed transaction test using the verified published SDK 1.1.4 npm archive and wheel passed. Reader verification checked 96,531 local links in four languages.",
+      "distributionCheck": "tools/check_sdk_distribution.mjs records installedReviewedOstfpEditing.",
+      "next": "Verify the cross-host test in distribution CI on Windows, macOS and Linux."
+    },
+    "notRun": "Direct native OSTFP import or a native DAW transaction integrated with the JavaScript reference host.",
     "distributionFollowUp": {
       "failedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49527536391",
       "apiReference": "Regenerated the Python Archive and Tools links after the host example moved.",

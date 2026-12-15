@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { readFile, rename, writeFile, unlink } from "node:fs/promises";
+import { open, readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -13,7 +13,13 @@ const sdk = await import(sdkModule("index.js"));
 
 const { positionals: [workingFile, caseFile, outputDir], values } = parseArgs({
   allowPositionals: true,
-  options: { "project-sha256": { type: "string" }, "external-asset": { type: "string", multiple: true } },
+  options: {
+    "project-sha256": { type: "string" },
+    "external-asset": { type: "string", multiple: true },
+    "review-external-dependencies": { type: "boolean" },
+    "reviewed-score-sha256": { type: "string" },
+    "reviewed-proposal": { type: "string" },
+  },
 });
 const expectedSha256 = values["project-sha256"];
 const assetPaths = new Map();
@@ -34,11 +40,39 @@ if ((expectedSha256 !== undefined || assetPaths.size) &&
     (!packaged || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? ""))) {
   throw new Error("Supply an OSTFP and --project-sha256 from the opening assessment.");
 }
-const readScore = async bytes => packaged
-  ? Buffer.from((await sdk.inspectNativeOstfpCandidate(bytes, limits)).score.original.copyBytes())
-  : Buffer.from(sdk.inspectNativeCoreCandidate(bytes, limit).original.copyBytes());
+async function readScore(bytes) {
+  if (!packaged) return Buffer.from(sdk.inspectNativeCoreCandidate(bytes, limit).original.copyBytes());
+  const opened = recoveredAssets === undefined
+    ? await sdk.inspectNativeOstfpCandidate(bytes, limits)
+    : await sdk.inspectEditionOstfp(bytes, limits, recoveredAssets);
+  return Buffer.from(opened.score.original.copyBytes());
+}
 let score;
 const { operation, mode, startTick, endTick, target } = selection;
+const reviewDependencies = values["review-external-dependencies"];
+const reviewedSha256 = values["reviewed-score-sha256"];
+const reviewedProposalPath = values["reviewed-proposal"];
+if (reviewDependencies || reviewedSha256 !== undefined || reviewedProposalPath !== undefined) {
+  const isPreview = mode === "preview";
+  if (!reviewDependencies || !packaged || !expectedSha256 || operation !== "edit-note-velocity" ||
+      !["preview", "preview-apply", "preview-stale"].includes(mode) ||
+      isPreview !== (reviewedSha256 === undefined) || isPreview !== (reviewedProposalPath === undefined) ||
+      (!isPreview && !/^[a-f0-9]{64}$/u.test(reviewedSha256))) {
+    throw new Error("Recovered edits require a pinned OSTFP. Preview first, then supply the approved Score hash and proposal.");
+  }
+}
+let approvedProposal;
+if (reviewedProposalPath !== undefined) {
+  const chunks = [];
+  for await (const chunk of createReadStream(reviewedProposalPath, { end: 65536 })) chunks.push(chunk);
+  approvedProposal = Buffer.concat(chunks);
+  if (approvedProposal.length === 0 || approvedProposal.length > 65536) {
+    throw new Error("Supply a nonempty reviewed proposal within 65536 bytes.");
+  }
+}
+let recoveredAssets;
+let reviewedIdentity;
+const reviewObservation = {};
 const targetKind = operation === "edit-scale" ? "harmony-range" : "note-selection";
 const toolPath = selection.stdioTool ?? fileURLToPath(new URL("./tool.mjs", import.meta.url));
 const requestPath = join(outputDir, "request.json");
@@ -62,14 +96,28 @@ const undo = [];
 const undoDepth = [undo.length, undo.length];
 let previewUndoDepth;
 
-async function commit(bytes) {
+async function commit(bytes, expected) {
   const temporary = workingFile + ".staged";
-  await writeFile(temporary, bytes, { flag: "wx" });
+  let staged;
   try {
-    await rename(temporary, workingFile);
+    staged = await open(temporary, "wx");
   } catch (error) {
-    await unlink(temporary);
+    if (expected && error.code === "EEXIST") return false;
     throw error;
+  }
+  let committed = false;
+  try {
+    try {
+      await staged.writeFile(bytes);
+    } finally {
+      await staged.close();
+    }
+    if (expected && !(await readFile(workingFile)).equals(expected)) return false;
+    await rename(temporary, workingFile);
+    committed = true;
+    return true;
+  } finally {
+    if (!committed) await unlink(temporary);
   }
 }
 
@@ -206,10 +254,29 @@ async function run(exchange, setAcknowledgedShutdown) {
       : { noteId: note.id, startTick: clip.start + note.start, endTick: clip.start + note.start + note.duration })));
   const request = sdk.encodeDraftToolProposalRequest(host, descriptor, targetKind, features, operation, requestInput);
   await writeFile(requestPath, request);
-  const reply = exchange ? await framedProposal(exchange, request) : call(mode, request);
+  const reply = approvedProposal ?? (exchange ? await framedProposal(exchange, request) : call(mode, request));
   if (!reply.length) return "declined";
   await writeFile(join(outputDir, "proposal.json"), reply);
-  const saved = await edit(reply, notes.map(({ note }) => note.id), requestInput);
+  const ids = notes.map(({ note }) => note.id);
+  if (reviewDependencies) {
+    const preview = sdk.writeDraftCoreNoteVelocities(score, limit, target, ids,
+      sdk.parseDraftVelocityChanges(reply)).output;
+    reviewedIdentity = await preview.identify();
+    if (!(await readFile(workingFile)).equals(original)) {
+      Object.assign(reviewObservation, { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/project/sha256" });
+      return "stale-before-preview";
+    }
+    if (mode === "preview") {
+      await writeFile(join(outputDir, "preview.ostf"), preview.copyBytes());
+      reviewObservation.reviewedScore = reviewedIdentity;
+      return "previewed";
+    }
+    if (reviewedIdentity.sha256 !== reviewedSha256) {
+      Object.assign(reviewObservation, { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/score" });
+      return "stale-reviewed-score";
+    }
+  }
+  const saved = await edit(reply, ids, requestInput);
   if ((await readScore(saved)).equals(score)) return "noop";
   if (mode === "preview" || mode === "preview-apply" || mode === "preview-stale") {
     const workingDuringPreview = await readFile(workingFile);
@@ -225,17 +292,16 @@ async function run(exchange, setAcknowledgedShutdown) {
 
   // The fixture can insert a competing valid revision before the commit.
   if (selection.concurrent) await commit(await readFile(selection.concurrent));
-  if (!(await readFile(workingFile)).equals(original)) return "stale";
-  await commit(saved);
+  if (!await commit(saved, original)) return "stale";
   undo.push(original);
   undoDepth[1] = undo.length;
   const committed = await readFile(workingFile);
-  const reopened = await readScore(committed);
+  if (!committed.equals(saved)) return "undo-stale";
+  const reopened = await readScore(saved);
   await writeFile(join(outputDir, "reopened.ostf"), reopened);
   await writeFile(join(outputDir, "saved" + (packaged ? ".ostfp" : ".ostf")), committed);
   if (selection.concurrentUndo) await commit(await readFile(selection.concurrentUndo));
-  if (!(await readFile(workingFile)).equals(committed)) return "undo-stale";
-  await commit(undo.at(-1));
+  if (!await commit(undo.at(-1), saved)) return "undo-stale";
   undo.pop();
   assert.deepEqual(await readFile(workingFile), original);
   await readScore(original);
@@ -253,7 +319,9 @@ function selectNotes(input) {
 
 async function edit(reply, ids, requestInput) {
   const identity = await sdk.ByteSequence.capture(original, limit).identify();
-  const options = { candidate: true };
+  const options = reviewedIdentity === undefined
+    ? { candidate: true }
+    : { candidate: true, externalAssets: recoveredAssets, reviewedScore: reviewedIdentity };
   let result;
   if (operation === "edit-note-velocity") {
     const changes = sdk.parseDraftVelocityChanges(reply);
@@ -314,7 +382,7 @@ async function main() {
   const dependencies = packaged && host.operations.some(item => item.operation === operation)
     ? await sdk.inspectOstfpToolsEditScope(original, limits, { candidate: true, externalAssets })
     : undefined;
-  if (dependencies?.packageReviewRequired || dependencies?.reviews.length) {
+  if (dependencies?.reviews.length || (dependencies?.packageReviewRequired && !reviewDependencies)) {
     const { packageReviewRequired, reviews } = dependencies;
     const packageDependencies = {
       packageReviewRequired,
@@ -323,9 +391,32 @@ async function main() {
     console.log(JSON.stringify({ status: "dependency-review-required", diagnostic: "TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK",
       packageDependencies, opening, undoDepth: [...undoDepth, undo.length] }));
   } else {
-    score = externalAssets === undefined
-      ? await readScore(original)
-      : Buffer.from((await sdk.inspectEditionOstfp(original, limits, externalAssets)).score.original.copyBytes());
+    recoveredAssets = externalAssets;
+    score = await readScore(original);
+    if (reviewDependencies) {
+      reviewObservation.opening = opening;
+      // Exercise the writer's exact dependency checks before contacting the Tool.
+      const probe = selectNotes(JSON.parse(score)).find(({ note }) => Object.hasOwn(note, "velocity"))?.note;
+      let refusal = { diagnostic: "TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", pointer: "/project/score" };
+      if (probe) {
+        try {
+          const identity = await sdk.ByteSequence.capture(original, limit).identify();
+          const originalScore = await sdk.ByteSequence.capture(score, limit).identify();
+          await sdk.writeOstfpNoteVelocities(original, identity, limits, target, selection.noteIds,
+            [{ noteId: probe.id, before: probe.velocity, after: probe.velocity }],
+            { candidate: true, externalAssets: recoveredAssets, reviewedScore: originalScore });
+          refusal = undefined;
+        } catch (error) {
+          if (!(error instanceof sdk.SdkError)) throw error;
+          refusal = { diagnostic: error.diagnostic.code, pointer: error.pointer, cause: error.diagnostic.message };
+        }
+      }
+      if (refusal) {
+        console.log(JSON.stringify({ status: "dependency-review-required", ...refusal, opening,
+          undoDepth: [...undoDepth, undo.length] }));
+        return;
+      }
+    }
     let sourceError;
     if (operation === "split-notes") {
       const identity = await sdk.ByteSequence.capture(score, limit).identify();
@@ -342,9 +433,10 @@ async function main() {
     if (!sourceError) {
       status = selection.framedTool ? await withFramedTool(resolveFramedStartup(selection.framedTool), run) : await run();
     }
-    const stalePreview = mode === "preview-stale" && status === "stale"
+    const stalePreview = (mode === "preview-stale" && status === "stale") ||
+      (reviewDependencies && ["stale", "undo-stale"].includes(status))
       ? { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/project/sha256" } : undefined;
-    console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth, ...sourceError, ...stalePreview }));
+    console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth, ...sourceError, ...stalePreview, ...reviewObservation }));
   }
 }
 

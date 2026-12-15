@@ -5610,14 +5610,19 @@ staged = write_ostfp_note_velocities(
 
 この経路では、宣言されたすべての外部素材を呼び出し元が渡します。書き込みAPIはアーカイブ、素材、生成されたスコアを照合し、ホストの保存処理で使うバイト列を返します。外部参照と編集していないメンバーのバイト列は保持されます。ルーティングのみのProductionでは参照を更新し、不透明なManifest項目や追加レビューが必要な付随文書は拒否します。参照ホストの既定の提案前レビューは引き続き適用されます。
 
-Python参照ホストでは二段階で操作します。最初の選択ファイルのモードを preview にします。ホストはプレビューしたスコアとSHA-256を記録し、チェックポイントの書き込みを保留します。確認後、同じ選択を preview-apply モードで使い、承認したハッシュと提案ファイルを指定します。二つのコマンドには別々の既存出力ディレクトリを指定してください。
+両方の参照ホストで2段階の操作ができます。最初の選択ファイルではモードを preview にします。ホストはチェックポイントを書き込まずに、プレビューしたスコアとそのSHA-256を記録します。スコアを確認したら、モードを preview-apply にして同じ選択を使い、承認したハッシュと提案ファイルを渡します。各コマンドには、作成済みの別々の出力フォルダを指定してください。
 
 ```sh
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
 python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
 ```
 
-適用時は保存しておいた提案を使い、生成したスコアを承認済みハッシュと照合し、SQLiteのプロジェクトリビジョンを条件に確定します。受入例は保存済みOSTFPと再読込したスコアを保持し、Undoで元のアーカイブを復元します。提案の変更や競合する保存があれば、編集は適用されません。JavaScript参照ホストは引き続き依存関係のレビューが必要であることを報告します。
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp PREVIEW.json PREVIEW_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies
+node examples/sdk/tools-editing/host.mjs SONG.ostfp APPLY.json APPLY_OUTPUT --project-sha256 ARCHIVE_HASH --external-asset required-preset=FILE --review-external-dependencies --reviewed-score-sha256 SCORE_HASH --reviewed-proposal PREVIEW_OUTPUT/proposal.json
+```
+
+適用時は保存済みの提案を使い、スコアが承認したハッシュと一致することを確認します。PythonホストはSQLiteの改訂番号で保存とUndoを保護します。JavaScriptホストは作業ファイルを書き換える前に、ステージファイルを排他的に確保して作業ファイルのバイト列を比較します。そのファイルに対しては書込手順を統一し、DAWへの組み込みにはDAW側の改訂付きトランザクションを使います。受入試験ではホスト間で提案を交換し、保存されたOSTFPのバイト列を比較してスコアを再読込し、Undoを実行します。プレビューが変わった場合や保存が競合した場合は、新しい状態を保持します。 [受入試験](../../../../examples/sdk/tools-editing/test_preflight_project_edit.py)
 
 Windows x64の実DAW試験で、素材復旧後にPythonホストが生成した出力を使い、承認したベロシティをMIDIテイクに反映しました。プレビューではテイクが変化せず、適用すると対象ノートのベロシティだけが変わりました。編集済みプロジェクトを再読込してMIDIのバイト列が一致しました。DAWのUndoで元のMIDIバイト列を復元し、復元したプロジェクトの再読込後も一致しました。競合編集の後に古い条件でUndoしようとすると、試験用ブリッジは拒否しました。SQLiteのOSTFP保存とDAWのMIDI編集は、ローカルのブリッジを通してそれぞれ検証しました。
 
