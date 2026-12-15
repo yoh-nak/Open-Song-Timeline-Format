@@ -84,6 +84,47 @@ def check_unsupported_opening(consumer, project, directory):
     return report
 
 
+def check_invalid_score_opening(consumer, project, directory, preset):
+    invalid_score = directory / "invalid-score.ostfp"
+    renamed_score = "scores/invalid.ostf"
+    with ZipFile(project) as source, ZipFile(invalid_score, "x") as destination:
+        manifest = json.loads(source.read("manifest.json"))
+        score_path = manifest["score"]["path"]
+        score = json.loads(source.read(score_path))
+        score["song"]["title"] = 42
+        score_bytes = json.dumps(score).encode("utf-8")
+        manifest["score"].update(path=renamed_score, sha256=sha256(score_bytes).hexdigest())
+        for member in source.infolist():
+            data = source.read(member)
+            if member.filename == "manifest.json":
+                data = json.dumps(manifest).encode("utf-8")
+            elif member.filename == score_path:
+                member.filename = renamed_score
+                data = score_bytes
+            destination.writestr(member, data)
+
+    limits = sdk.OstfpLimits(2_000_000, 32, 2_000_000)
+    original = read_bounded(invalid_score, limits.max_archive_bytes)
+    opening = sdk.preflight_edition_ostfp(original, limits,
+                                        external_assets={"required-preset": read_bounded(preset, 4096)})
+    native = json.loads(subprocess.check_output(
+        [consumer, invalid_score, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
+        cwd=consumer.parent, timeout=30,
+    ))
+    expected = [("SDK.INVALID_STRUCTURE", renamed_score)]
+    for result in (opening, native):
+        findings = [(row["code"], row["memberPath"]) for row in result["findings"]]
+        operations = result["operations"]
+        if (findings != expected
+                or result["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+                or operations["preserve"]["status"] != "ready"
+                or any(value["status"] != "blocked" for name, value in operations.items() if name != "preserve")):
+            raise ValueError(f"Failed to diagnose and preserve the invalid Score: {result}")
+    if read_bounded(invalid_score, limits.max_archive_bytes) != original:
+        raise ValueError("The invalid Score assessment changed the archive.")
+    return native
+
+
 def check_optional_opening(consumer, handoff, wrong, limits):
     project = handoff / "handoff.ostfp"
     original = read_bounded(project, limits.max_archive_bytes)
@@ -237,6 +278,7 @@ def check(consumer, directory, require_opening=False):
 
     if require_opening:
         results["unsupportedOpening"] = check_unsupported_opening(consumer, project, directory)
+        results["invalidScoreOpening"] = check_invalid_score_opening(consumer, project, directory, preset)
 
     return {
         "platform": platform.system(), "architecture": platform.machine() or sysconfig.get_platform(),

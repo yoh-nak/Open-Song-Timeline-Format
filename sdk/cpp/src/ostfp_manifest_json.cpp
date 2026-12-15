@@ -270,7 +270,7 @@ OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipIn
 OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipInspection& archive,
     const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes,
     std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes,
-    std::vector<OstfpExternalAssetFinding>* optionalFindings) {
+    OpeningAssetContext* opening) {
     if (maxSuppliedBytes > 9'007'199'254'740'991ULL) throw ByteError("SDK.INVALID_ARGUMENT");
     std::unordered_map<std::string_view, const ByteSequence*> suppliedById;
     auto remainingBytes = maxSuppliedBytes;
@@ -287,9 +287,10 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     };
     std::vector<Declaration> declarations;
     std::unordered_set<std::string> declaredIds;
-    verifyOstfpManifestMembers(archive, [&](const ByteSequence& manifest) {
+    auto score = verifyOstfpManifestMembers(archive, [&](const ByteSequence& manifest) {
         return readManifestJson(manifest, [&](const Json& root) {
             auto local = projectManifest(root);
+            if (opening) opening->scorePath = local.score.path;
             if (!root.contains("externalAssets")) return local;
             const auto& rows = required(root, "externalAssets");
             if (!rows.is_array()) invalid();
@@ -317,6 +318,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
         });
     }, maxManifestBytes, maxMemberBytes);
 
+    if (opening) opening->score.emplace(std::move(score));
     OstfpExternalAssetAssessment result{archive.original.identify(), {}, {}};
     for (std::size_t index = 0; index < declarations.size(); ++index) {
         const auto& asset = declarations[index];
@@ -328,8 +330,8 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                     "Required external asset was not supplied."});
             } else {
                 result.unresolvedOptionalAssetIds.push_back(asset.id);
-                if (optionalFindings) {
-                    optionalFindings->push_back({"unresolved-external-asset", asset.id, pointer,
+                if (opening) {
+                    opening->optionalFindings.push_back({"unresolved-external-asset", asset.id, pointer,
                         "The external asset was not supplied."});
                 }
             }

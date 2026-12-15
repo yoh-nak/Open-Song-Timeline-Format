@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionPackageCScoreDiagnosis": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-edit-recovery",
+    "baseCommit": "9ad9bacf94b5d16fb13be354ec49cf1918ea072c",
+    "verification": "The MSVC x64 Package C report, Python and JavaScript agreed on SDK.INVALID_STRUCTURE and scores/invalid.ostf for a matching member hash with a numeric song title. Each preserved the exact archive identity and blocked use. The old asset report and retained audio controls passed. A conflicting version declaration produced SDK.INVALID_MANIFEST at /score/version.",
+    "localEvidence": "artifacts/sdk-adoption-native/package-c-score-msvc-01/local-opening-evidence.json",
+    "cleanupBytes": 10365556,
+    "pending": "Installed macOS and Linux captures. Full companion validation remains separate.",
+    "next": "Compare the native reader CI results and extend the structured opening boundary to failures during local member verification, then review required companion handling."
+  },
   "sdkAdoptionPackageCOptionalOpening": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-edit-recovery",

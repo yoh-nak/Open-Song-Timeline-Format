@@ -78,11 +78,11 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     const auto versions = ostf::identifyOstfpDeclaredVersions(archive, limits.max_manifest_bytes);
     const bool supported = ostf::classifyOstfpVersions(versions.packageVersion, versions.scoreVersion)
         != ostf::OstfpVersionFamily::unsupported;
-    std::vector<ostf::OstfpExternalAssetFinding> optionalFindings;
+    ostf::detail::OpeningAssetContext opening;
     Json report;
     try {
         report = assetReport(ostf::detail::assessExternalAssets(archive, supplied, limits.max_manifest_bytes,
-            limits.max_member_bytes, limits.max_supplied_bytes, &optionalFindings));
+            limits.max_member_bytes, limits.max_supplied_bytes, &opening));
     } catch (const ostf::ByteError& error) {
         if (supported || std::string_view(error.code()) != "SDK.UNSUPPORTED_FORMAT") throw;
         report = assetReport({archive.original.identify(), {}, {}});
@@ -103,7 +103,27 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         findings.push_back(std::move(finding));
     }
 
-    const bool blocked = findings.size() != 0;
+    if (findings.empty()) {
+        Json finding(jsoncons::json_object_arg);
+        try {
+            const auto score = ostf::inspectOstfScoreOverview(opening.score.value());
+            if (score.version != versions.scoreVersion) {
+                finding["code"] = "SDK.INVALID_MANIFEST";
+                finding["memberPath"] = "manifest.json";
+                finding["pointer"] = "/score/version";
+                finding["cause"] = "The declared Score version does not match the embedded Score.";
+            }
+        } catch (const ostf::ByteError& error) {
+            const std::string_view code(error.code());
+            if (code != "SDK.INVALID_STRUCTURE" && code != "SDK.UNSUPPORTED_FORMAT" &&
+                code != "SDK.UNRESOLVED_RESOURCE") throw;
+            finding["code"] = std::string(code);
+            finding["memberPath"] = opening.scorePath;
+            finding["cause"] = "The embedded Score failed the bounded native inspection.";
+        }
+        if (!finding.empty()) findings.push_back(std::move(finding));
+    }
+    const bool blocked = !findings.empty();
     const auto gated = [&](const char* next) {
         return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
     };
@@ -115,10 +135,8 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     operations["offlineRender"] = gated("render-invocation-and-resources-required");
     operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
     if (!blocked) {
-        const auto score = ostf::prepareOstfpReadOnlyScore(archive, limits.max_manifest_bytes, limits.max_member_bytes);
-        ostf::inspectOstfScoreOverview(score.score);
         operations["readScore"] = operation("ready", "bounded-score-overview");
-        for (const auto& finding : optionalFindings) {
+        for (const auto& finding : opening.optionalFindings) {
             auto row = assetFinding(finding);
             row["memberPath"] = "manifest.json";
             findings.push_back(std::move(row));
