@@ -669,7 +669,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **Returns** `tuple[dict, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L122)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L125)
 
 ## parse_draft_scale_additions
 
@@ -1299,7 +1299,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **Returns** `DraftCoreNoteSplitOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L69)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L70)
 
 ## write_draft_core_note_velocities
 
@@ -1325,7 +1325,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **Returns** `DraftCoreVelocityOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L117)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L120)
 
 ## write_draft_core_scale_additions
 

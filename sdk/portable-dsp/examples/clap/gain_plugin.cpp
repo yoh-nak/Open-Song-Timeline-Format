@@ -3,6 +3,7 @@
 #include <portable_dsp/gain.hpp>
 
 #include "clap_gain_state.hpp"
+#include "scoped_denormal_flush.hpp"
 #include "../common/stereo_source_selection.hpp"
 #ifdef PORTABLE_DSP_CLAP_SIDECHAIN_HANDOFF_FIXTURE
 #include "../common/sidechain_source_handoff.hpp"
@@ -269,6 +270,9 @@ clap_process_status process_gain(GainPlugin& self, const clap_process_t* block) 
             return CLAP_PROCESS_ERROR;
         if (selection.changed) self.gain.apply_automation(before, selection.next ? 1.0f : 0.0f);
     } else {
+#if defined(__x86_64__) || defined(_M_X64)
+        const portable_dsp_clap::ScopedDenormalFlush audio_mode;
+#endif
         portable_dsp::GainSmoother processor;
         processor.reset(GainParameter::value(before));
         if (!processor.process_planar(input.data32, output.data32, block->frames_count, 2, self.scratch.data(), count)) {

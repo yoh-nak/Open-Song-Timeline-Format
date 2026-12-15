@@ -113,8 +113,9 @@ def stage(path, original, score, selection, selected, payload, reply, *, assets=
         changes = sdk.parse_draft_velocity_changes(reply)
         fields = dict(track_id=track_id, clip_id=clip_id, selected_note_ids=selected, changes=changes)
         if packaged:
-            result = sdk.write_ostfp_note_velocities(original, stamp, LIMITS, **fields, candidate=True,
-                                                     external_assets=assets, reviewed_score=reviewed_score)
+            if reviewed_score is not None:
+                fields.update(external_assets=assets, reviewed_score=reviewed_score)
+            result = sdk.write_ostfp_note_velocities(original, stamp, LIMITS, **fields, candidate=True)
         else:
             result = sdk.write_draft_core_note_velocities(score, LIMIT, **fields).output
         if all(change.before == change.after for change in changes):

@@ -107,8 +107,28 @@ bool check_audio(const clap_plugin_t* plugin, const clap_plugin_params_t& params
     params.flush(plugin, &changes, nullptr);
     block.in_events = nullptr;
     out.data32 = inputs;
-    return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE &&
-        left == std::array<float, 4>{.5f, .5f, .5f, .5f} && right == std::array<float, 4>{-.5f, -.5f, -.5f, -.5f};
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE ||
+        left != std::array<float, 4>{.5f, .5f, .5f, .5f} || right != std::array<float, 4>{-.5f, -.5f, -.5f, -.5f}) return false;
+
+#if defined(__x86_64__) || defined(_M_X64)
+    constexpr float subnormal = 8 * std::numeric_limits<float>::denorm_min();
+    left.fill(subnormal);
+    right.fill(-subnormal);
+    out.data32 = outputs;
+    const auto saved_mode = _mm_getcsr();
+    const auto host_mode = saved_mode & ~0x8040u;
+    _mm_setcsr(host_mode);
+    const bool processed = plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
+    const bool restored_on_success = _mm_getcsr() == host_mode;
+    const bool flushed = out_left == std::array<float, 4>{} && out_right == std::array<float, 4>{};
+    outputs[0] = nullptr;
+    const bool rejected = plugin->process(plugin, &block) == CLAP_PROCESS_ERROR;
+    const bool restored_on_error = _mm_getcsr() == host_mode;
+    _mm_setcsr(saved_mode);
+    return processed && restored_on_success && flushed && rejected && restored_on_error;
+#else
+    return true;
+#endif
 }
 
 struct StateStream {

@@ -1570,6 +1570,8 @@ python examples/sdk/tools-editing/clap_validator_evidence.py CLAP_VALIDATOR arti
 
 在 x86-64 上，侧链适配器在 DSP 调用期间将非正规操作数和下溢结果视为零，返回时恢复宿主的浮点模式。宿主测试在调用端禁用清零模式，验证正常处理及无效输入拒绝。
 
+Gain CLAP 示例在增益处理期间使用相同的浮点保护。宿主测试会验证正负次正规数输入，并确认处理成功与拒绝时都会恢复调用方的浮点标志。
+
 <a id="check-sidechain-wav-exports-from-another-host"></a>
 ### 检查其他宿主导出的侧链 WAV
 
@@ -5616,6 +5618,8 @@ python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_O
 ```
 
 应用命令使用保留的提案，将生成的 Score 与已批准的哈希值比较，并依据 SQLite 项目修订号提交。验收示例保留已保存的 OSTFP 和重新读取的 Score，再通过撤销恢复原始归档。如果提案发生变化或存在并发保存，则拒绝应用编辑。JavaScript 参考宿主继续报告需要审核依赖项。
+
+在 Windows x64 的 DAW 测试中，使用 Python 宿主在恢复素材后生成的输出，将审核通过的力度应用于原生 MIDI 片段。预览保持片段原样，应用时仅修改所选音符的力度。保存编辑后的项目并重新打开，MIDI 字节保持一致。原生撤销恢复了初始 MIDI 字节，重新打开恢复后的项目也得到同样的结果。检测到并发编辑后，测试拒绝了过期的原生撤销。SQLite 的 OSTFP 事务与原生 MIDI 编辑通过本地桥接分别验证。
 
 若要验证候选发行版，请在 Linux 上解压并运行该包，提供原始 ZIP 和候选版本的 `verification.json`。该命令将解压文件与原始 ZIP 核对，并把重放结果绑定到候选 npm 和 Python 软件包的摘要。同版本但字节不同的已安装包会被拒绝。
 

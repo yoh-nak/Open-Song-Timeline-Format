@@ -47,8 +47,26 @@
     "checks": "TypeScript built successfully. Ten project edit preflight tests and four companion replay tests passed, including identical staged ZIP bytes in JavaScript and Python, asset and stale review refusals, and reopening with unchanged asset declarations and attachments. The API index and four reader editions verified.",
     "referenceHost": "examples/sdk/tools-editing/host.py",
     "hostTransaction": "Two explicit invocations bind the OSTFP hash and previewed Score hash. The Python SQLite reference host verifies preview, commit, reopen, Undo, stale review rejection and concurrent revision refusal.",
-    "notRun": "The equivalent accepted edit in JavaScript and a third-party DAW.",
-    "next": "Run the accepted edit in the independent DAW bridge with a save, reopen and guarded Undo capture."
+    "liveHostEvidence": {
+      "sourceCommit": "66cc397aeeb0cd6e48849a68dd51cad0ab46244f",
+      "host": "REAPER 7.86 Windows x64, isolated test profile",
+      "sdkVersion": "1.1.3 from the source tree",
+      "scope": "The host called the Python SDK bridge, applied the reviewed velocity to a native MIDI take, saved and reopened the edited project, and executed native Undo. A stale native Undo guard refused after a competing edit. Both reopened MIDI snapshots matched the corresponding saved states.",
+      "inputSha256": "274558f603aa3b3f1581abb49979ea92b92ad5af8c6341a5d9990b7723609983",
+      "savedOstfpSha256": "cbfc65d397cf2a44fdc0cd6390fc10e28e69197ce059c0bf5af38c8061eff23e",
+      "appliedMidiSha256": "bb375f7bd5f975f26982fadd7623ced8ad9f57e0eaaa390bf7e2c8f8e88a001f",
+      "undoneMidiSha256": "3138b80317041b6c48e2208929853c8770b3043d5c191484109cb927f0e83446",
+      "localEvidence": "artifacts/ostfp-edit-recovery-01/live-accepted/report.json"
+    },
+    "notRun": "The accepted edit in the JavaScript reference host, or a direct native OSTFP import.",
+    "distributionFollowUp": {
+      "failedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49527536391",
+      "apiReference": "Regenerated the Python Archive and Tools links after the host example moved.",
+      "gainClap": "The Windows Gain CLAP test passed after adding the existing x86-64 denormal guard. The test verifies flushed input and exact restoration of the host's floating-point flags on success and invalid buffer rejection.",
+      "timingObservation": "The independent Gain timing check reported four successes and two warnings in six local runs after the fix. The warnings remain visible and are separate from the deterministic buffer and floating-point checks.",
+      "localEvidence": "artifacts/ostfp-edit-recovery-01/live-accepted/clap-gain-denormals-fixed.json"
+    },
+    "next": "Check the new distribution CI and investigate any recurring independent CLAP timing warnings before packaging the preview."
   },
   "sdkEditRecoveryPatchCandidate": {
     "version": "1.1.3",

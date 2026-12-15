@@ -1570,6 +1570,8 @@ La reproducción de referencia comprueba la ruta del detector y compara PCM desp
 
 En x86-64, el adaptador de cadena lateral trata como cero los operandos subnormales y los desbordamientos inferiores durante la llamada al DSP. Al regresar, restaura el modo de coma flotante del anfitrión. La prueba comprueba el procesamiento correcto y el rechazo de entradas inválidas con el vaciado a cero desactivado en el anfitrión.
 
+El ejemplo Gain CLAP utiliza la misma protección de coma flotante durante el procesamiento de ganancia. Su prueba con un host comprueba entradas subnormales positivas y negativas y verifica que la configuración de coma flotante del llamador se restaura tanto al completar el proceso como al rechazarlo.
+
 <a id="check-sidechain-wav-exports-from-another-host"></a>
 ### Comprobar exportaciones WAV de cadena lateral de otro anfitrión
 
@@ -5616,6 +5618,8 @@ python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_O
 ```
 
 El comando de aplicación usa la propuesta conservada, compara el Score resultante con el hash aprobado y confirma el cambio según la revisión de SQLite. El ejemplo conserva el OSTFP guardado y el Score reabierto y, a continuación, deshace el cambio para restaurar el archivo original. Si cambia la propuesta o se produce un guardado concurrente, la edición queda sin aplicar. El host de referencia de JavaScript sigue indicando que la revisión de dependencias es necesaria.
+
+Una prueba en una DAW de Windows x64 utilizó la salida recuperada del host Python para aplicar la velocidad aprobada a una toma MIDI nativa. La vista previa dejó la toma intacta. Al aplicar el cambio se modificó la velocidad de la nota seleccionada y se conservaron las demás. Los bytes MIDI coincidieron al volver a abrir el proyecto editado. El comando de deshacer nativo restauró los bytes originales y el proyecto restaurado también coincidió al volver a abrirlo. La prueba rechazó un intento obsoleto de deshacer tras una edición concurrente. La transacción OSTFP en SQLite y la edición MIDI nativa se verificaron de forma independiente a través de un puente local.
 
 Para verificar la distribución candidata, ejecute el paquete extraído en Linux indicando el ZIP original y el archivo `verification.json`. El comando compara el ZIP exacto con los archivos extraídos y vincula la repetición con los resúmenes criptográficos de los paquetes npm y Python candidatos. Rechaza un paquete instalado que tiene la misma versión pero bytes distintos.
 

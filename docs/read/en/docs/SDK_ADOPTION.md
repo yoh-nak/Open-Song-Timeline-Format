@@ -1508,6 +1508,8 @@ The reference replay checks the declared detector route and compares PCM after s
 
 On x86-64 the sidechain adapter treats subnormal operands and underflows as zero during its DSP call. It restores the host's floating-point mode on return. The host fixture checks successful processing and rejection of invalid input with flushing disabled in the calling host.
 
+The Gain CLAP example uses the same floating-point guard during gain processing. Its host test checks positive and negative subnormal input and verifies that success and error both restore the caller's floating-point flags.
+
 ### Check sidechain WAV exports from another host
 
 Prepare the stereo program and mono detector WAVs from a verified native detector replay. The fixture records the archive, device state, sample rate, exact frame count and compressor settings. The Windows distribution run includes this fixture and a separate reference-host WAV.
@@ -5417,6 +5419,8 @@ python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp APPLY.json APPLY_O
 ```
 
 The apply command uses the retained proposal, matches the resulting Score to the approved hash, and uses the SQLite project revision to commit. The acceptance example retains the saved OSTFP and reopened Score, then executes Undo to restore the original archive. A changed proposal or competing save leaves the edit unapplied. The JavaScript reference host continues to report the dependency review requirement.
+
+A Windows x64 DAW test used the recovered Python host output to apply the approved velocity to a native MIDI take. Preview left the take unchanged. Applying the edit changed the selected note's velocity and preserved the other notes. MIDI bytes from the saved edited project matched after reopening. Native Undo restored the original MIDI bytes, and the restored project also matched after reopening. The fixture refused a stale native Undo after a competing edit. The SQLite OSTFP transaction and the native MIDI edit were verified independently through a local bridge.
 
 For candidate distribution verification, run the bundle from an extracted copy on Linux with the original ZIP and the candidate's `verification.json`. The command compares the exact archive against the extracted files and binds the replay to the candidate's npm and Python package digests. An installed package with the same version and different bytes is refused.
 
