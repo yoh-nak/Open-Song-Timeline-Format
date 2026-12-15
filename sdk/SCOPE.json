@@ -2,10 +2,10 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.3",
-  "pythonPackageVersion": "1.1.3",
+  "sdkVersion": "1.1.4",
+  "pythonPackageVersion": "1.1.4",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.3.md",
+    "notes": "docs/releases/SDK-1.1.4.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
