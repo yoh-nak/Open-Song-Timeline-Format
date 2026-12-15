@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 
 HERE = Path(__file__).resolve().parent
@@ -302,13 +303,25 @@ def replay_handoff(output, matrix, npm):
                                    "--coverage-refusal", output / f"{name}-2.stdout", "--refused-wave",
                                    output / f"{name}-refused.wav", *preset_render_arguments(output, handoff, name),
                                    *assets)))
-    for name, arguments in invocations:
-        # Replay the repository checker with fixed arguments. Captured command text is never executed.
-        result = subprocess.run([node, str(HERE / "check-ostfp-handoff.mjs"), str(handoff), *map(str, arguments)],
-                                cwd=ROOT, env=env, capture_output=True, timeout=90, check=False)
-        if result.returncode:
-            detail = result.stderr.decode(errors="replace").strip()
-            raise ValueError(f"{name} differs from replay of the retained inputs. {detail[:1200]}")
+    recorded_peer = check.get("requiredPreviewPeer")
+    peer_name = "required-preset-peer.wav"
+    if recorded_peer is not None:
+        if (recorded_peer != identity(output / peer_name)
+                or recorded_peer["sha256"] != report["requiredPresetPreview"]["wavSha256"]):
+            raise ValueError("The independent required-preset preview differs from the recorded WAV.")
+    with TemporaryDirectory(prefix="ostf-preview-replay-") as temporary:
+        peer = Path(temporary) / peer_name
+        for name, arguments in invocations:
+            if name == "ostfp-handoff" and recorded_peer is not None:
+                arguments += ("--export-required-preview", peer)
+            # Replay the repository checker with fixed arguments. Captured command text is never executed.
+            result = subprocess.run([node, str(HERE / "check-ostfp-handoff.mjs"), str(handoff), *map(str, arguments)],
+                                    cwd=ROOT, env=env, capture_output=True, timeout=90, check=False)
+            if result.returncode:
+                detail = result.stderr.decode(errors="replace").strip()
+                raise ValueError(f"{name} differs from replay of the retained inputs. {detail[:1200]}")
+        if recorded_peer is not None and recorded_peer != identity(peer):
+            raise ValueError("The independently reproduced required-preset WAV differs.")
     return [name for name, _ in invocations]
 
 
@@ -1710,13 +1723,21 @@ def main():
     runner.check("ostfp-handoff", scope,
                  (py("check-ostfp-handoff.py", baseline, "--export", handoff, *handoff_options),
                   js("check-ostfp-handoff.mjs", handoff,
-                     *(() if released else ("--python-reader", sys.executable)))),
+                     *(() if released else ("--python-reader", sys.executable,
+                                            "--export-required-preview", output / "required-preset-peer.wav")))),
                  unavailable=None if baseline.is_file() else "Pinned 5.4 fixture is unavailable. Prepare the baseline.")
     if runner.checks["ostfp-handoff"]["status"] == "pass":
         runner.checks["ostfp-handoff"]["requiredReportFields"] = list(
             RELEASED_HANDOFF_FIELDS if released else HANDOFF_REPORT_FIELDS)
         if released:
             runner.checks["ostfp-handoff"]["readerContract"] = "sdk-1.0"
+        else:
+            expected = json.loads((handoff / "report.json").read_bytes())["requiredPresetPreview"]["wavSha256"]
+            peer = identity(output / "required-preset-peer.wav")
+            if peer["sha256"] != expected:
+                runner.checks["ostfp-handoff"].update(status="fail", reason="The independently exported WAV differs.")
+            else:
+                runner.checks["ostfp-handoff"]["requiredPreviewPeer"] = peer
     if args.retained_preview:
         wave = output / "retained.wav"
         preset = handoff / "external-preset.bin"

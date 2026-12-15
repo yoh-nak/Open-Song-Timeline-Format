@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { lstat, open } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { link, lstat, mkdtemp, open, rmdir, unlink, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 
@@ -14,6 +14,7 @@ const { positionals: [directory, exportedWave, portableMeasurement, suppliedRepl
     "rust-reader": { type: "string" },
     "c-reader": { type: "string" },
     "opening-report": { type: "string" },
+    "export-required-preview": { type: "string" },
     "preview-report": { type: "string" }, "supplied-preset": { type: "string" },
     "supplied-asset": { type: "string", multiple: true },
     "asset-refusal": { type: "string" }, "wrong-asset": { type: "string" },
@@ -56,6 +57,11 @@ const sdk = await import(sdkEntry);
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 32 };
 const reportBytes = await readBounded(join(directory, "report.json"), 65536);
 const report = JSON.parse(reportBytes);
+const requiredPreviewOutput = options["export-required-preview"];
+if (requiredPreviewOutput !== undefined && (!report.requiredPresetPreflight || !report.requiredPresetPreview)) {
+  throw new Error("The fixture must contain a reviewed preview that requires the supplied preset.");
+}
+let verifiedRequiredPreview;
 assert.equal(sdk.SDK_VERSION, report.sdkVersion, "Use the SDK version recorded by the handoff.");
 if (options["cpp-reader"] || options["rust-reader"] || options["c-reader"]) {
   assert(report.requiredAssetsPreflight?.missingBoth && report.requiredAssetsPreflight?.wrongBatch,
@@ -206,8 +212,52 @@ async function readBounded(path, limit) {
   }
 }
 
+async function inspectPreviewSubjects(project, retained) {
+  const [slot] = project.inspectProductionDeviceChain("source");
+  const [alternative] = project.storedRenderers.alternatives;
+  const [declaration] = parseMember(project, "dsp.json").renderAlternatives;
+  const production = parseMember(project, "production.json");
+  const dryRegion = production.audioRegions.find(region => region.id === "source-region");
+  const inventory = await sdk.inspectOstfpHostInventory(project);
+  const presets = inventory.externalAssets.filter(asset => asset.purpose === "pluginPreset");
+  assert.equal(presets.length, 1, "The reference preview needs one preset declaration");
+  assert.equal(slot.deviceId, alternative.deviceId);
+  assert.equal(slot.state.status, "bound");
+  assert.equal(alternative.assetStatus, "bound");
+  assert.deepEqual(alternative.issues, []);
+  return {
+    score: await project.score.original.identify(),
+    production: await project.readMember("production.json").identify(),
+    dsp: await project.readMember("dsp.json").identify(),
+    input: await project.resolveResource("production.json", "productionAsset", dryRegion.sourceAssetId).identify(),
+    settings: await slot.stateBytes.identify(),
+    retainedWav: await retained.identify(),
+    externalPreset: presets[0],
+    coverage: declaration.coverage,
+  };
+}
+
+async function writeNewPreview(destination, bytes) {
+  const stage = await mkdtemp(join(dirname(resolve(destination)), ".ostf-preview-"));
+  const staged = join(stage, "preview.wav");
+  try {
+    await writeFile(staged, bytes, { flag: "wx" });
+    await link(staged, destination);
+  } finally {
+    try {
+      await unlink(staged);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    } finally {
+      await rmdir(stage);
+    }
+  }
+}
+
 async function checkPreviewReport(project, alternative, retained, observed, receiptBytes, checkPreset) {
   const { subjects } = JSON.parse(receiptBytes);
+  assert.deepEqual(await inspectPreviewSubjects(project, retained), subjects,
+    "Reviewed Score, input, settings, retained audio, preset or coverage differs");
   const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkEntry));
   const wave = inspectPcmWave(retained);
   assert.ok(wave, "Expected a readable retained PCM WAV");
@@ -259,16 +309,8 @@ async function checkArchive(filename) {
   assert.deepEqual(playback.regions.map(row => [row.id, row.channelMuted, row.status]), [
     ["source-region", true, "bound"], ["retained-region", false, "bound"],
   ]);
-  const actual = {
-    score: await project.score.original.identify(),
-    production: await project.readMember("production.json").identify(),
-    dsp: await project.readMember("dsp.json").identify(),
-    input: await project.resolveResource("production.json", "productionAsset", "source-audio").identify(),
-    settings: await slot.stateBytes.identify(),
-    retainedWav: await project.resolveResource("production.json", "productionAsset", alternative.assetId).identify(),
-    externalPreset: inventory.externalAssets[0],
-    coverage: declaration.coverage,
-  };
+  const retained = project.resolveResource("production.json", "productionAsset", alternative.assetId);
+  const actual = await inspectPreviewSubjects(project, retained);
   const changed = Object.entries(actual).flatMap(([name, identity]) =>
     isDeepStrictEqual(identity, report.subjects[name]) ? [] : [name]);
   return { project, changed };
@@ -347,6 +389,7 @@ if (report.requiredPresetPreflight) {
       Buffer.from(retained.copyBytes()));
     await checkPreviewReport(reopened, alternative, retained, report.requiredPresetPreview,
       await readBounded(join(directory, "required-preset-report.json"), 65536), authorizedPath);
+    if (requiredPreviewOutput !== undefined) verifiedRequiredPreview = retained.copyBytes();
   }
 }
 if (report.requiredAssetsPreflight) {
@@ -885,5 +928,10 @@ if (exportedWave) {
     console.log("Verified the Portable DSP Float64 render in the JavaScript SDK.");
   }
   console.log("Verified the independently exported WAV against the original package member.");
+}
+if (requiredPreviewOutput !== undefined) {
+  assert.ok(verifiedRequiredPreview, "The required-preset preview must pass before export");
+  await writeNewPreview(requiredPreviewOutput, verifiedRequiredPreview);
+  console.log("Exported the independently reopened required-preset preview.");
 }
 console.log("Verified the retained WAV, settings, optional preset and three changed dependency cases.");

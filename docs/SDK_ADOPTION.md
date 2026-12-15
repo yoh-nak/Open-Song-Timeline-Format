@@ -454,6 +454,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+With the same fixture, the JavaScript reference host can independently reopen the required-preset OSTFP and export its verified saved WAV. It checks the Score, Production and DSP documents, input audio, settings, preset, retained WAV and covered Tick range against the reviewed receipt. It compares its output with the Python reference and requires a fresh output path. The adoption replay recreates the WAV in a temporary directory and verifies the recorded digest.
+
+```sh
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python --export-required-preview artifacts/required-preset-peer.wav
+```
+
 ### Place an authorized external WAV in a receiving host
 
 The reference reads the external declaration and the Production audio resource selected by the region. The URI, purpose and SHA-256 have to agree. It checks the WAV layout and derives the target range from the saved Source Ticks. Use the full authorized WAV, set its source offset, and place the selected clip on a mono unity route. The fixture uses [17, 12017) of the WAV at [12000, 24000) on the 48 kHz timeline. Export mono PCM16 from frame zero with silence beyond the clip. The verifier reports the first differing absolute frame.

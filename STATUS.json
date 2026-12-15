@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionRequiredPresetPeerPreview": {
+    "status": "reference-windows-x64-verified",
+    "branch": "develop",
+    "baseCommit": "07a380ef99a1d440b4674c8b6bf13f9fef6c2ebd",
+    "verification": "The Python and JavaScript reference hosts independently reopened the same required-preset OSTFP and exported the same 96,044 WAV bytes (SHA-256 cdf4302513dc7c16d7c573063c4db3b2782516dce3dbafbbe24146f74b640bef). The modified settings receipt produced no output, an existing WAV was preserved, a temporary-directory replay matched, and substituted evidence was refused. All 61 adoption matrix tests passed.",
+    "evidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/required-preset-peer/peer-verification.json",
+    "cleanupBytes": 3308737,
+    "pending": "Repeat using the installed distributions on Windows, macOS and Linux. Proof is limited to the synthetic saved-WAV reference and its recorded coverage.",
+    "next": "Continue independent host verification of restored preset state and operation readiness."
+  },
   "sdkAdoptionCompanionScoreIdentity": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "develop",

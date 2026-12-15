@@ -472,6 +472,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+用相同的测试素材，JavaScript 参考宿主也可以独立重新打开含必需预设的 OSTFP，并导出已核验的保存版 WAV。它将乐曲、Production 和 DSP 文档、输入音频、设置、预设、保存版 WAV 和覆盖的 Tick 区间与已审核的凭据核对。输出会与 Python 参考宿主的结果比较，并要求使用新的输出路径。复现验收时，会在临时目录中重新生成 WAV，并核对记录的哈希。
+
+```sh
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python --export-required-preview artifacts/required-preset-peer.wav
+```
+
 <a id="place-an-authorized-external-wav-in-a-receiving-host"></a>
 ### 在接收宿主中放置已授权的外部 WAV
 

@@ -1203,6 +1203,37 @@ class MatrixTest(unittest.TestCase):
                     "--wrong-preset-report", str(output / f"{required}-4.stdout"),
                 ])
 
+    def test_required_preview_peer_replays_without_overwriting_recorded_audio(self):
+        with TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            handoff = output / "ostfp-handoff"
+            handoff.mkdir()
+            peer = output / "required-preset-peer.wav"
+            expected_bytes = b"verified preview"
+            peer.write_bytes(expected_bytes)
+            report = {"requiredPresetPreview": {"wavSha256": SOURCE["identity"](peer)["sha256"]}}
+            for path in (handoff / "report.json", output / "ostfp-handoff-1.stdout"):
+                path.write_text(json.dumps(report), encoding="utf-8")
+            matrix = {"checks": {"ostfp-handoff": {
+                "status": "pass", "requiredPreviewPeer": SOURCE["identity"](peer),
+            }}}
+
+            def replay_peer(command, **options):
+                self.assertEqual(command[-2], "--export-required-preview")
+                destination = Path(command[-1])
+                self.assertNotEqual(destination, peer)
+                destination.write_bytes(expected_bytes)
+                return subprocess.CompletedProcess(command, 0)
+
+            replay = SOURCE["replay_handoff"]
+            with (patch("shutil.which", return_value="node"),
+                  patch("subprocess.run", side_effect=replay_peer)):
+                self.assertEqual(replay(output, matrix, None), ["ostfp-handoff"])
+                self.assertEqual(peer.read_bytes(), expected_bytes)
+                peer.write_bytes(b"substituted")
+                with self.assertRaisesRegex(ValueError, "differs from the recorded WAV"):
+                    replay(output, matrix, None)
+
     def test_retained_effect_reopen_requires_its_own_capture_and_a_passing_dsp_render(self):
         replay = SOURCE["replay_retained_effect"]
         name = SOURCE["RETAINED_EFFECT_EVIDENCE"]

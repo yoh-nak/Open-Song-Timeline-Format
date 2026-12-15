@@ -472,6 +472,12 @@ python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
 ```
 
+同じ素材を使い、JavaScript参照ホストでも必須プリセット付きのOSTFPを開き直し、照合済みの保存済みWAVを書き出せます。スコア、Production・DSP文書、入力音声、設定、プリセット、保存済みWAV、対象Tick区間をレビュー済みレシートと照合します。Python参照ホストの出力と比較し、新しい出力先に保存します。受入試験を再実行すると、一時ディレクトリでWAVを作り直して記録済みのハッシュを照合します。
+
+```sh
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python --export-required-preview artifacts/required-preset-peer.wav
+```
+
 <a id="place-an-authorized-external-wav-in-a-receiving-host"></a>
 ### 許可済み外部WAVを受け側のホストに配置
 
