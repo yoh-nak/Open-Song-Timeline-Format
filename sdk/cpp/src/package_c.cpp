@@ -134,7 +134,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     }
     const bool scoreReady = findings.empty();
     if (scoreReady) {
-        const auto production = ostf::detail::inspectOpeningProduction(archive, opening.productionDocuments,
+        const auto production = ostf::detail::inspectOpeningProduction(archive, opening, versions.scoreVersion,
             limits.max_member_bytes);
         if (production) {
             Json finding(jsoncons::json_object_arg);
@@ -142,6 +142,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             finding["memberPath"] = production->memberPath;
             finding["cause"] = production->cause;
             if (production->pointer) finding["pointer"] = production->pointer;
+            if (!production->targetId.empty()) finding["targetId"] = production->targetId;
             findings.push_back(std::move(finding));
         }
     }

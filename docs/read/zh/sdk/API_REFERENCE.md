@@ -1708,6 +1708,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 原生打开预检还会检查 Production Session 0.8.0 的配置标识及其通道列表是否为非空数组。制作文档检查失败时会阻止项目级操作，已经单独验证的乐谱概览仍可读取。配套文档的完整校验由版本读取器执行。
 
+如果 Production Session 0.8.0 引用了过时的乐谱版本或哈希，预览会定位制作文档及具体的乐谱引用字段。它保留原始字节，并允许单独读取已验证的乐谱概览。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 接受已由主持人在授权后获得的比特。它返回包身份、资产身份、捕获的比特和其身份。SHA-256 必须匹配或呼叫升高 `SDK.STALE_ARTIFACT`是的一个零 `declaredSha256` 这意味着马尼菲特没有提供任何消化来检查。包装内容、链接和未解决的 ID 保留其保存值。
 
 <a id="archive-baseline-generation-during-migration"></a>

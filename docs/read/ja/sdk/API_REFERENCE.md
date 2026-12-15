@@ -1697,6 +1697,8 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 ネイティブ開封プレビューは、Production Session 0.8.0のプロファイルと、チャンネル一覧が空でない配列かどうかも確認します。検査で不備が見つかるとプロジェクト全体の操作を停止し、検証済みのスコア概要は引き続き読み取れます。付随文書の全検証はエディションのリーダーで行います。
 
+Production Session 0.8.0が古いスコア版やハッシュを参照する場合、プレビューは制作文書と参照フィールドの位置を返します。原本をそのまま保持でき、個別に検証されたスコア概要も読み取れます。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 
 <a id="archive-baseline-generation-during-migration"></a>

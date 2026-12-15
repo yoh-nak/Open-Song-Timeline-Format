@@ -1618,6 +1618,8 @@ After the archive and its member hashes have been verified, a Score rejected by 
 
 The native preview also checks the Production Session 0.8.0 profile and whether its channel list is a nonempty array. A failed production check blocks edition operations while the separately verified Score overview remains available. Full companion validation still takes place in the edition reader.
 
+If Production Session 0.8.0 references a stale Score version or digest, the preview identifies the Production document and the exact Score reference field. It retains the original bytes and exposes the independently readable Score overview.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` accepts bytes already obtained by the host after authorization. It returns the package identity, asset ID, captured bytes and their identity. A declared SHA-256 must match or the call raises `SDK.STALE_ARTIFACT`. A null `declaredSha256` means the Manifest supplied no digest to check. Package contents, bindings and unresolved IDs retain their saved values.
 
 ## Archive baseline Generation during migration

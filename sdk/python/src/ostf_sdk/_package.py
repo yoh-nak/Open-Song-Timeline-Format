@@ -4411,8 +4411,10 @@ def _inspect_ostfp_members(
             if pin.get("formatVersion") != score.version:
                 raise _CompanionProfileError("Companion Score pin version disagrees with actual Score.",
                                              path, "/score/formatVersion", identifier)
-            if (pin.get("sha256") != score_sha
-                    or ("documentId" in pin and _string(pin["documentId"]) != score_document.get("id"))
+            if pin.get("sha256") != score_sha:
+                raise _CompanionProfileError("Companion version or Score pin disagrees with actual Score.",
+                                             path, "/score/sha256", identifier)
+            if (("documentId" in pin and _string(pin["documentId"]) != score_document.get("id"))
                     or ("revisionId" in pin and _string(pin["revisionId"]) != score_document.get("revisionId"))):
                 raise _invalid("Companion version or Score pin disagrees with actual Score.")
             if "productionSha256" in doc:

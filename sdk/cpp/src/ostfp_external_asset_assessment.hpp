@@ -6,10 +6,16 @@
 
 namespace ostf::detail {
 
-// Keep the verified Score and optional diagnostics for the opening report.
+struct OpeningProductionDocument {
+    OstfpMemberDeclaration declaration;
+    std::string id;
+};
+
+// Keep verified package facts for the opening report.
 struct OpeningAssetContext {
     std::string scorePath;
-    std::vector<OstfpMemberDeclaration> productionDocuments;
+    std::string scoreSha256;
+    std::vector<OpeningProductionDocument> productionDocuments;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;
     std::vector<OstfpExternalAssetFinding> optionalFindings;
@@ -23,10 +29,11 @@ struct OpeningProductionFinding {
     std::string memberPath;
     const char* pointer;
     const char* cause;
+    std::string targetId{};
 };
 
 std::optional<OpeningProductionFinding> inspectOpeningProduction(
-    const OstfpStoredZipInspection& archive, const std::vector<OstfpMemberDeclaration>& documents,
-    std::uint64_t maxMemberBytes);
+    const OstfpStoredZipInspection& archive, const OpeningAssetContext& opening,
+    const std::string& scoreVersion, std::uint64_t maxMemberBytes);
 
 } // namespace ostf::detail

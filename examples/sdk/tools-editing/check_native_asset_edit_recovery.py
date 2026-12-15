@@ -170,15 +170,22 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
 def check_production_opening(consumer, handoff, directory, limits):
     cases = {}
     with ZipFile(handoff / "handoff.ostfp") as source:
-        for label, value, cause in (
-            ("wrongType", 42, "Expected an array of objects."),
-            ("empty", [], "Draft Production requires at least one channel."),
+        for label, pointer, value, cause in (
+            ("wrongType", "/channels", 42, "Expected an array of objects."),
+            ("empty", "/channels", [], "Draft Production requires at least one channel."),
+            ("wrongScoreVersion", "/score/formatVersion", "5.4.0",
+             "Companion Score pin version disagrees with actual Score."),
+            ("wrongScoreDigest", "/score/sha256", "0" * 64,
+             "Companion version or Score pin disagrees with actual Score."),
         ):
             manifest = json.loads(source.read("manifest.json"))
             declaration = next(row for row in manifest["documents"] if row["role"] == "productionSession")
             member_path = declaration["path"]
             production = json.loads(source.read(member_path))
-            production["channels"] = value
+            if pointer == "/channels":
+                production["channels"] = value
+            else:
+                production["score"][pointer.rsplit("/", 1)[-1]] = value
             production_bytes = json.dumps(production).encode("utf-8")
             declaration["sha256"] = sha256(production_bytes).hexdigest()
             damaged = directory / f"production-{label}.ostfp"
@@ -197,7 +204,9 @@ def check_production_opening(consumer, handoff, directory, limits):
                 cwd=consumer.parent, timeout=30,
             ))
             expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
-                         "pointer": "/channels", "cause": cause}]
+                         "pointer": pointer, "cause": cause}]
+            if pointer.startswith("/score/"):
+                expected[0]["targetId"] = declaration["id"]
             for result in (opening, native):
                 operations = result["operations"]
                 if (result["findings"] != expected

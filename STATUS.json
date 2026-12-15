@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionProductionScorePins": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-companion-pin-diagnostics",
+    "baseCommit": "1511ef87c3e8fbf5934ff286e3962172f123d032",
+    "verification": "C ABI 1, Python and JavaScript reported the same member path, Production document ID and JSON Pointer for two mismatched Score references in hash-consistent OSTFPs. The original identity and independent Score overview were preserved. The existing native recovery controls passed with 75 Python and 82 TypeScript byte tests.",
+    "localEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/local-opening-evidence.json",
+    "cleanupBytes": 68878249,
+    "pending": "Integrate after the frozen SDK 1.1.6 candidate is published and run the three-platform native matrix on develop.",
+    "next": "Align diagnostics for Portable DSP and other companions that reference stale Production bytes."
+  },
   "sdkOpeningPatchCandidate": {
     "version": "1.1.6",
     "specification": "6.0.0",

@@ -1708,6 +1708,8 @@ Tras verificar el archivo y los hashes de sus miembros, si el lector acotado rec
 
 La vista previa nativa también comprueba el perfil Production Session 0.8.0 y que la lista de canales sea un arreglo no vacío. Un fallo bloquea las operaciones de la edición y permite consultar la vista general de la partitura que se verificó por separado. El lector de la edición realiza la validación completa de los documentos adjuntos.
 
+Si Production Session 0.8.0 apunta a una versión o un hash obsoleto de la partitura, la vista previa identifica el documento de producción y el campo exacto de referencia. Conserva los bytes originales y permite consultar la vista general de la partitura por separado.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` acepta los bajos ya obtenidos por el anfitrión después de la autorización. Devolve la identidad del paquete, el ID del activo, los bytes capturados y su identidad. Un declarado SHA-256 debe coincidir o la llamada se alza `SDK.STALE_ARTIFACT`. Un nulo `declaredSha256` significa que el Manifiesto no proporcionó digestión para comprobar. Los contenidos de los paquetes, los enlaces y los IDs no resueltos conservan sus valores guardados.
 
 <a id="archive-baseline-generation-during-migration"></a>

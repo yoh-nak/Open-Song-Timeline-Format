@@ -3991,8 +3991,10 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       if (pin.formatVersion !== score.version) {
         throw new CompanionProfileError("Companion Score pin version disagrees with actual Score.", path, "/score/formatVersion", id);
       }
-      if (pin.sha256 !== scoreMember.sha256 ||
-          (pin.documentId !== undefined && requiredString(pin.documentId) !== scoreDocument.id) ||
+      if (pin.sha256 !== scoreMember.sha256) {
+        throw new CompanionProfileError("Companion version or Score pin disagrees with actual Score.", path, "/score/sha256", id);
+      }
+      if ((pin.documentId !== undefined && requiredString(pin.documentId) !== scoreDocument.id) ||
           (pin.revisionId !== undefined && requiredString(pin.revisionId) !== scoreDocument.revisionId)) {
         invalid("Companion version or Score pin disagrees with actual Score.");
       }
