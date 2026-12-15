@@ -4079,6 +4079,12 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 通过 --archive-sha256 传入先前 OSTFP 审核记录的摘要，可将回放证据绑定到该归档。即使只修改 ZIP 注释，验证器也会在读取原生工程和 PCM 之前拒绝。Transit 和 REAPER 的采集记录均与之前记录的归档标识一致。
 
+查询音源验证记录时，preset-native-state-recall 操作也可指定事先审核的 OSTFP SHA-256。匹配时结果包含原始归档标识。不匹配时，在重新验证宿主采集数据之前返回 SDK.STALE_ARTIFACT。
+
+```sh
+python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall --archive-sha256 REVIEWED_SHA256
+```
+
 两个独立宿主保存并恢复了同一份 12 字节的已授权 CLAP 状态。每个宿主在新进程中重新打开项目后，其 48 kHz 立体声 Float32 导出的 24,000 帧均保持一致，更换预设则改变了对照导出。两个宿主的音频从第 2,400 帧开始不同，那里出现了第二个同音高的 MIDI 1.0 音符。查询会显示已验证的恢复结果。宿主间 PCM 差异的诊断代码为 `REFERENCE.HOST_PCM_DIFFERS`. [双宿主恢复验证工具](../../../../examples/sdk/check-instrument-recall-capture.py)
 
 要检查同音高重叠，请使用启用跟踪的音源回放保存和重新打开的项目。在 delivery 目录中保存每份 CLAP 音符跟踪及对应的 Float32 WAV，例如 same-channel-primary-saved.json 和 same-channel-primary-saved.wav。案例为 same-channel 或 separate-channels，宿主角色为 primary 或 peer，阶段为 saved 或 reopened。在 delivery/capture.json 中，将跟踪音源的 SHA-256 记录为 instrumentExecutableSha256。验证程序使用 CLAP 的秒时间轴对比重新打开前后的事件和 PCM。

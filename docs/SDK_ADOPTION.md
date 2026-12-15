@@ -3919,6 +3919,12 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 Pass --archive-sha256 with the digest recorded in the earlier OSTFP review to bind the capture replay to that source. Even a change to the ZIP comment is rejected before the verifier reads the native project and PCM. The Transit and REAPER captures passed against their previously recorded archive identity.
 
+The instrument evidence query also accepts the reviewed OSTFP digest with the preset-native-state-recall operation. A match includes the source archive identity in the result. A mismatch returns SDK.STALE_ARTIFACT before replaying the host capture.
+
+```sh
+python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall --archive-sha256 REVIEWED_SHA256
+```
+
 Two independent hosts saved and recalled the same 12 authorized CLAP state bytes. In each host, the 24,000-frame stereo Float32 export at 48 kHz matched after a fresh-process reopen, and changing the preset changed the control export. The two hosts' audio first differed at frame 2,400, where their second same-pitch MIDI 1.0 note begins. The query reports the verified recall and the cross-host PCM difference with `REFERENCE.HOST_PCM_DIFFERS`. [Two-host recall verifier](../examples/sdk/check-instrument-recall-capture.py)
 
 For the overlapping-note control, replay the saved and reopened projects with a trace-enabled instrument. Keep each CLAP note trace and Float32 WAV under the delivery directory, for example as same-channel-primary-saved.json and same-channel-primary-saved.wav. The cases are same-channel and separate-channels, the roles are primary and peer, and the phases are saved and reopened. In delivery/capture.json, record the traced instrument's SHA-256 as instrumentExecutableSha256. The verifier uses the CLAP seconds timeline and checks that events and PCM are stable across reopen.

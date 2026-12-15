@@ -603,7 +603,11 @@ class MatrixTest(unittest.TestCase):
         operation = "preset-native-state-recall"
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            result = {"frameCount": 24000, "sampleRateHz": 48000,
+            source = root / group / "source.ostfp"
+            source.parent.mkdir()
+            source.write_bytes(b"reviewed OSTFP fixture")
+            archive_identity = {key: value for key, value in query.runner.identity(source).items() if key != "name"}
+            result = {"frameCount": 24000, "sampleRateHz": 48000, "archiveIdentity": archive_identity,
                       "recalledPcmSha256": "a" * 64, "savedInstrumentStateSha256": "b" * 64}
             receipt = {"scope": query.OPERATIONS[operation], "eventScope": "same-channel-midi1-overlap",
                        "hosts": {key: {"host": {"name": key}, "result": result} for key in ("primary", "peer")},
@@ -619,7 +623,17 @@ class MatrixTest(unittest.TestCase):
             (root / "matrix.json").write_text(json.dumps(matrix), encoding="utf-8")
             with patch.object(query.runner, "replay_direct_sidechain", return_value=[group]):
                 observed = query.query(root)["operations"]
+                pinned = query.query(root, reviewed_recall_sha256=archive_identity["sha256"])["operations"][operation]
+            self.assertEqual(pinned["archiveIdentity"], archive_identity)
+            self.assertEqual(pinned["status"], "verified")
             self.assertEqual(observed[operation]["status"], "verified")
+            with patch.object(query.runner, "replay_direct_sidechain") as replay:
+                stale = query.query(root, reviewed_recall_sha256="f" * 64)["operations"][operation]
+            replay.assert_not_called()
+            self.assertIsNone(stale["evidence"])
+            self.assertEqual(stale["status"], "unverified")
+            self.assertEqual(stale["diagnostics"][0]["code"], "SDK.STALE_ARTIFACT")
+            self.assertEqual(stale["diagnostics"][0]["observedSha256"], archive_identity["sha256"])
             self.assertEqual(observed[operation]["diagnostics"][0]["code"], "REFERENCE.HOST_PCM_DIFFERS")
             self.assertEqual(observed[operation]["diagnostics"][0]["frame"], 2400)
             self.assertEqual(observed[delivery]["status"], "verified-with-loss")

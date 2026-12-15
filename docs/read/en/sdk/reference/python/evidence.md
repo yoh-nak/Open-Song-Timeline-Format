@@ -147,7 +147,7 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../examples/sdk/check-instrument-adoption.py#L427)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../examples/sdk/check-instrument-adoption.py#L450)
 
 ## inspect_implementation_profile_evidence
 
@@ -169,7 +169,7 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../examples/sdk/check-instrument-adoption.py#L455)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../examples/sdk/check-instrument-adoption.py#L478)
 
 ## inspect_packaged_observation_availability
 

@@ -148,7 +148,7 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.py#L427)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.py#L450)
 
 ## inspect_implementation_profile_evidence
 
@@ -170,7 +170,7 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.py#L455)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.py#L478)
 
 ## inspect_packaged_observation_availability
 

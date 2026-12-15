@@ -4079,6 +4079,12 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 採取記録を確認済みのOSTFPに結び付けるには、前回の検査で記録したSHA-256を --archive-sha256 に渡します。ZIPコメントだけが変わった場合も、検証器はDAWプロジェクトとPCMを読む前に拒否します。TransitとREAPERの採取記録が、採取時に記録したOSTFPの識別情報と一致することを確認しました。
 
+音源証跡の照会でも、preset-native-state-recall操作に事前確認したOSTFPのSHA-256を指定できる。一致した場合は結果に原本の識別情報が含まれる。不一致の場合はホストのキャプチャを再検証する前にSDK.STALE_ARTIFACTを返す。
+
+```sh
+python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall --archive-sha256 REVIEWED_SHA256
+```
+
 2つの独立したホストで、許可された同じ12バイトのCLAP状態を保存・復元しました。各ホストは別プロセスで再読込した後も、48 kHzのステレオFloat32の24,000フレームが一致しました。異なるプリセットを使う対照では書き出しが変わりました。ホスト間の波形は、同じ音高の2音目のMIDI 1.0ノートが始まるフレーム2,400から差が出ました。照会では復元の成功とホスト間のPCM差を確認できます。PCM差の診断コードは `REFERENCE.HOST_PCM_DIFFERS`. [2ホストでの状態復元を照合するツール](../../../../examples/sdk/check-instrument-recall-capture.py)
 
 同音高の重なりを検証するには、トレースを有効にした音源で保存前後のプロジェクトを再生します。CLAPノートのトレースとFloat32 WAVをdeliveryディレクトリに格納します。ファイル名の例はsame-channel-primary-saved.jsonとsame-channel-primary-saved.wavです。ケース名はsame-channelまたはseparate-channels、ホストはprimaryまたはpeer、段階はsavedまたはreopenedです。delivery/capture.jsonのinstrumentExecutableSha256に、トレースに使用した音源のSHA-256を記録します。検証ツールはCLAPの秒タイムラインを使い、再読込前後のイベントとPCMを照合します。

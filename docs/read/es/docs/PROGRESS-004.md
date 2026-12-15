@@ -21,6 +21,8 @@ En un render guardado, C, Python y JavaScript señalan el segundo elemento de re
 
 C, Python y JavaScript señalan el campo exacto y requieren una revisión independiente si el render guardado es una aproximación o una declaración del autor. Un render guardado sin región sigue siendo legible y no ofrece preescucha.
 
+La consulta de restauración del instrumento admite el SHA-256 del OSTFP revisado. Si la evidencia medida corresponde a otro archivo, devuelve SDK.STALE_ARTIFACT antes de volver a verificar la captura del DAW.
+
 SDK 1.1.9 incluye diagnósticos de apertura OSTFP y una prueba de recuperación con reapertura en otro host y deshacer. El wheel y el paquete npm publicados de SDK 1.1.8 leyeron el original y los dos guardados. Las capturas de Windows y Ubuntu coincidieron. Se publicará después de comprobar macOS y la CI del candidato exacto. [Notas de la versión candidata](releases/SDK-1.1.9.md)
 
 Ya está disponible SDK 1.1.8. Las pruebas de distribución y aceptación nativa se completaron en Windows, macOS y Ubuntu. Los cinco archivos descargados de GitHub coincidieron en tamaño y SHA-256. El siguiente paso es comparar los diagnósticos de miembros ZIP ausentes y de falta de renderizado alternativo en los tres sistemas. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.8) · [Registro de publicación](../../../releases/receipts/SDK-1.1.8.json) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49628917916) · [La publicación de la nota](releases/SDK-1.1.8.md)

@@ -133,7 +133,7 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.py#L427)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L271) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.py#L450)
 
 ## inspect_implementation_profile_evidence
 
@@ -153,7 +153,7 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.py#L455)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L359) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.py#L478)
 
 ## inspect_packaged_observation_availability
 

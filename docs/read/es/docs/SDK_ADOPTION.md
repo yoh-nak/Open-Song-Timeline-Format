@@ -4079,6 +4079,12 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 Pasa --archive-sha256 con el hash registrado en la revisión anterior del OSTFP para asociar la reproducción de la captura a ese archivo. Incluso si solo cambia el comentario ZIP, el verificador lo rechaza antes de leer el proyecto nativo y el PCM. Las capturas de Transit y REAPER coincidieron con la identidad registrada del archivo.
 
+La consulta de evidencia del instrumento también acepta el SHA-256 del OSTFP revisado para la operación preset-native-state-recall. Si coincide, el resultado incluye la identidad del archivo original. Si no coincide, devuelve SDK.STALE_ARTIFACT antes de volver a verificar la captura del host.
+
+```sh
+python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall --archive-sha256 REVIEWED_SHA256
+```
+
 Dos hosts independientes guardaron y recuperaron los mismos 12 bytes autorizados de estado CLAP. En cada host, la exportación estéreo Float32 de 24 000 fotogramas a 48 kHz coincidió después de reabrir el proyecto en un proceso nuevo, y cambiar el preset alteró la exportación de control. El audio de los dos hosts empezó a diferir en el fotograma 2 400, donde comienza su segunda nota MIDI 1.0 del mismo tono. La consulta informa de la recuperación verificada y de la diferencia PCM entre hosts mediante `REFERENCE.HOST_PCM_DIFFERS`. [Verificador de recuperación en dos hosts](../../../../examples/sdk/check-instrument-recall-capture.py)
 
 Para el control de notas superpuestas, reproduzca los proyectos guardados y reabiertos con un instrumento capaz de registrar callbacks. Guarde cada traza de notas CLAP y su WAV Float32 en el directorio delivery, por ejemplo como same-channel-primary-saved.json y same-channel-primary-saved.wav. Los casos son same-channel y separate-channels, los roles son primary y peer y las fases son saved y reopened. En delivery/capture.json, registre el SHA-256 del instrumento como instrumentExecutableSha256. El verificador usa la línea temporal en segundos de CLAP y comprueba que los eventos y el PCM se mantienen al reabrir.

@@ -6,6 +6,7 @@ from importlib import import_module
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -35,6 +36,7 @@ OPERATIONS = {
     "physical-output": "audio-device-output",
 }
 PROFILE_LIMIT = 65536
+RECALL_OPERATION = "preset-native-state-recall"
 ISOLATED_GAIN_OPERATION = "preset-note-isolated-gain"
 ISOLATED_GAIN_PCM_TOLERANCE = 2**-22
 PROFILE_OPERATIONS = {
@@ -205,9 +207,26 @@ def verify_entry(root, matrix, npm):
     return previous, evidence
 
 
-def query(root, npm=None, python_site=None):
+def query(root, npm=None, python_site=None, *, reviewed_recall_sha256=None):
     matrix = runner.load_verified_matrix(root)
     checks = matrix["checks"]
+    header = {"matrix": {key: value for key, value in runner.identity(root / "matrix.json").items() if key != "name"},
+              "sdkVersion": matrix["sdk"]["comparedVersion"], "environment": matrix["environment"]}
+    reviewed_source = None
+    if reviewed_recall_sha256 is not None and checks.get(runner.INSTRUMENT_RECALL_EVIDENCE, {}).get("status") == "pass":
+        source_path = f"{runner.INSTRUMENT_RECALL_EVIDENCE}/source.ostfp"
+        source = next((entry for entry in matrix["artifacts"] if entry["path"] == source_path), None)
+        if source is None:
+            raise ValueError("The recall evidence inventory has no source OSTFP.")
+        reviewed_source = {key: source[key] for key in ("byteLength", "sha256")}
+        if reviewed_source["sha256"] != reviewed_recall_sha256:
+            return {**header, "operations": {RECALL_OPERATION: {
+                "status": "unverified", "scope": OPERATIONS[RECALL_OPERATION], "evidence": None,
+                "diagnostics": [{"code": "SDK.STALE_ARTIFACT", "targetId": RECALL_OPERATION,
+                                 "pointer": "/archiveIdentity/sha256", "expectedSha256": reviewed_recall_sha256,
+                                 "observedSha256": reviewed_source["sha256"],
+                                 "cause": "The retained recall was captured from a different OSTFP."}],
+            }}}
     replayed = set(runner.replay_addressed_routes(root, matrix, python_site)
                    + runner.replay_preset_fallback(root, matrix, npm)
                    + runner.replay_preset_live(root, matrix, python_site)
@@ -313,16 +332,22 @@ def query(root, npm=None, python_site=None):
             "routes": suite[key]["cases"]["restore"]["routes"],
         } for key in ("primary", "peer")], betweenHostsMaxPcm24CodeError=suite["betweenHostsMaxPcm24CodeError"])
     if runner.INSTRUMENT_RECALL_EVIDENCE in replayed:
-        operation = "preset-native-state-recall"
+        operation = RECALL_OPERATION
         recall, evidence = report(root, runner.INSTRUMENT_RECALL_EVIDENCE)
         if recall["scope"] != OPERATIONS[operation]:
             raise ValueError("Unexpected independent instrument recall scope.")
+        if reviewed_source is not None and any(
+            host["result"].get("archiveIdentity") != reviewed_source for host in recall["hosts"].values()
+        ):
+            raise ValueError("The replayed recall does not identify the reviewed OSTFP.")
         add(operation, "verified", evidence, eventScope=recall["eventScope"],
             hosts=[{"name": row["host"]["name"], "frameCount": row["result"]["frameCount"],
                     "sampleRateHz": row["result"]["sampleRateHz"],
                     "pcmSha256": row["result"]["recalledPcmSha256"],
                     "stateSha256": row["result"]["savedInstrumentStateSha256"]}
                    for row in recall["hosts"].values()], betweenHosts=recall["betweenHosts"])
+        if reviewed_source is not None:
+            observed[operation]["archiveIdentity"] = reviewed_source
         if not recall["betweenHosts"]["pcmEqual"]:
             observed[operation]["diagnostics"] = [{
                 "code": "REFERENCE.HOST_PCM_DIFFERS", "targetId": operation,
@@ -403,9 +428,7 @@ def query(root, npm=None, python_site=None):
                 "code": "REFERENCE.OPERATION_UNVERIFIED", "targetId": name,
                 "cause": "This matrix has no replayed evidence for the requested operation and scope.",
             }]}
-    return {"matrix": {key: value for key, value in runner.identity(root / "matrix.json").items() if key != "name"},
-            "sdkVersion": matrix["sdk"]["comparedVersion"], "environment": matrix["environment"],
-            "operations": {name: observed[name] for name in OPERATIONS}}
+    return {**header, "operations": {name: observed[name] for name in OPERATIONS}}
 
 
 def profile_requirement(operation):
@@ -488,6 +511,7 @@ def main():
     parser.add_argument("--npm", type=Path, help="Installed npm SDK directory")
     parser.add_argument("--python-site", type=Path, help="Installed Python SDK directory")
     parser.add_argument("--operation", choices=(*OPERATIONS, *DAWPROJECT_OPERATIONS))
+    parser.add_argument("--archive-sha256", help="Reviewed OSTFP SHA-256 for the preset-native-state-recall observation")
     parser.add_argument("--dawproject-acceptance-bundle", action="store_true",
                         help="Read DAWproject operations from an extracted SDK adoption bundle instead of a matrix")
     parser.add_argument("--profile", type=Path, help="Implementation Profile 1.0 document")
@@ -495,6 +519,9 @@ def main():
     parser.add_argument("--compare-isolated-gain", type=Path, metavar="OTHER_MATRIX",
                         help="Replay and compare isolated offline gain captures from two operating systems")
     args = parser.parse_args()
+    if args.archive_sha256 is not None and (args.operation != RECALL_OPERATION
+            or args.dawproject_acceptance_bundle or not re.fullmatch(r"[0-9a-f]{64}", args.archive_sha256)):
+        parser.error("--archive-sha256 requires --operation preset-native-state-recall and a lowercase SHA-256.")
     if (args.profile or args.offer) and not (args.profile and args.offer and args.operation):
         parser.error("Profile comparison requires --profile, --offer and --operation.")
     if args.compare_isolated_gain and any((args.npm, args.operation, args.profile, args.offer)):
@@ -515,7 +542,11 @@ def main():
                 sys.path.insert(0, str(args.python_site.resolve(strict=True)))
             result = query_dawproject_acceptance(root)
         else:
-            result = query(root, args.npm, args.python_site)
+            result = query(root, args.npm, args.python_site, reviewed_recall_sha256=args.archive_sha256)
+        if args.archive_sha256 is not None and result["operations"][RECALL_OPERATION]["status"] == "unverified":
+            result["operations"] = {RECALL_OPERATION: result["operations"][RECALL_OPERATION]}
+            print(json.dumps(result, indent=2))
+            return 1
         if args.profile:
             if args.python_site is not None:
                 sys.path.insert(0, str(args.python_site.resolve(strict=True)))
