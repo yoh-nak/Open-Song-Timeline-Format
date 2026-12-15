@@ -4044,10 +4044,12 @@ python examples/sdk/check-instrument-recall-capture.py REQUIRED_OSTFP AUTHORIZED
 2つの独立したホストのオフライン復元記録を残すには `source.ostfp`, `preset.bin` そして、 `capture.json` を受入セットの先頭のディレクトリに置きます。ホストごとのファイルは `primary` そして、 `peer`に置きます。各ディレクトリには `saved-project`, `reopened-project`, `saved-state.bin`, `reopened-state.bin`, `control-state.bin`, `recalled.wav`, `reopened.wav` そして、 `control.wav`を置きます。音源ID、イベントの範囲、ホスト・音源・プロジェクト・対照の状態のハッシュを収録記録に保存します。検証ツールは開発版SDKのプリセット認可処理を使い、供給された状態と取り出した状態のバイト列を照合します。
 
 ```sh
-python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --retain COPIED_EVIDENCE
+python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --archive-sha256 REVIEWED_SHA256 --retain COPIED_EVIDENCE
 python examples/sdk/check-sdk-adoption.py MATRIX --instrument-native-recall-evidence EVIDENCE
 python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall
 ```
+
+採取記録を確認済みのOSTFPに結び付けるには、前回の検査で記録したSHA-256を --archive-sha256 に渡します。ZIPコメントだけが変わった場合も、検証器はDAWプロジェクトとPCMを読む前に拒否します。TransitとREAPERの採取記録が、採取時に記録したOSTFPの識別情報と一致することを確認しました。
 
 2つの独立したホストで、許可された同じ12バイトのCLAP状態を保存・復元しました。各ホストは別プロセスで再読込した後も、48 kHzのステレオFloat32の24,000フレームが一致しました。異なるプリセットを使う対照では書き出しが変わりました。ホスト間の波形は、同じ音高の2音目のMIDI 1.0ノートが始まるフレーム2,400から差が出ました。照会では復元の成功とホスト間のPCM差を確認できます。PCM差の診断コードは `REFERENCE.HOST_PCM_DIFFERS`. [2ホストでの状態復元を照合するツール](../../../../examples/sdk/check-instrument-recall-capture.py)
 

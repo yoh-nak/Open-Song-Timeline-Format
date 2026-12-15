@@ -3884,10 +3884,12 @@ python examples/sdk/check-instrument-recall-capture.py REQUIRED_OSTFP AUTHORIZED
 To retain two independent offline recall captures, place `source.ostfp`, `preset.bin` and `capture.json` at the evidence root. Put the two hosts' files in `primary` and `peer`. Each directory contains `saved-project`, `reopened-project`, `saved-state.bin`, `reopened-state.bin`, `control-state.bin`, `recalled.wav`, `reopened.wav` and `control.wav`. Record the instrument ID, event scope and the host, instrument, project and alternate-state hashes in the capture record. The verifier reads the supplied state and the extracted state bytes with the development SDK's preset authorization check.
 
 ```sh
-python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --retain COPIED_EVIDENCE
+python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --archive-sha256 REVIEWED_SHA256 --retain COPIED_EVIDENCE
 python examples/sdk/check-sdk-adoption.py MATRIX --instrument-native-recall-evidence EVIDENCE
 python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall
 ```
+
+Pass --archive-sha256 with the digest recorded in the earlier OSTFP review to bind the capture replay to that source. Even a change to the ZIP comment is rejected before the verifier reads the native project and PCM. The Transit and REAPER captures passed against their previously recorded archive identity.
 
 Two independent hosts saved and recalled the same 12 authorized CLAP state bytes. In each host, the 24,000-frame stereo Float32 export at 48 kHz matched after a fresh-process reopen, and changing the preset changed the control export. The two hosts' audio first differed at frame 2,400, where their second same-pitch MIDI 1.0 note begins. The query reports the verified recall and the cross-host PCM difference with `REFERENCE.HOST_PCM_DIFFERS`. [Two-host recall verifier](../examples/sdk/check-instrument-recall-capture.py)
 

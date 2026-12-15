@@ -50,7 +50,13 @@ def check(archive, preset, instrument_id, saved, reopened, saved_state, reopened
             "frameCount": recalled_frames}
 
 
-def verify(directory, retain=None):
+def checked_archive(archive, reviewed_archive_sha256):
+    if reviewed_archive_sha256 is not None and transfer.digest(archive) != reviewed_archive_sha256:
+        raise ValueError("SDK.STALE_ARTIFACT at /originalIdentity/sha256: the OSTFP differs from the reviewed archive.")
+    return archive
+
+
+def verify(directory, retain=None, *, reviewed_archive_sha256=None):
     files = {}
 
     def read(name, limit):
@@ -58,7 +64,7 @@ def verify(directory, retain=None):
         files[name] = payload
         return payload
 
-    archive = read("source.ostfp", transfer.LIMITS.max_archive_bytes)
+    archive = checked_archive(read("source.ostfp", transfer.LIMITS.max_archive_bytes), reviewed_archive_sha256)
     preset = read("preset.bin", 4096)
     capture = json.loads(read("capture.json", 65536))
     if capture["eventScope"] != MIDI_SCOPE or not isinstance(capture["instrumentId"], str):
@@ -132,6 +138,7 @@ def verify(directory, retain=None):
             **({"isolatedGain": gain} if gain is not None else {}),
             **({"isolatedGainPlayback": playback} if playback is not None else {}),
             **({"isolatedGainMaster": master} if master is not None else {}),
+            **({"reviewedArchiveSha256": reviewed_archive_sha256} if reviewed_archive_sha256 is not None else {}),
             "inputSha256": {name: transfer.digest(payload) for name, payload in files.items()}}
 
 
@@ -143,6 +150,7 @@ def main():
     parser.add_argument("--instrument-id")
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--retain", type=Path)
+    parser.add_argument("--archive-sha256", help="SHA-256 from the pre-recall review of the source OSTFP")
     args = parser.parse_args()
     positionals = (args.archive, args.preset, args.saved, args.reopened, args.saved_state, args.reopened_state,
                    args.recalled_wave, args.reopened_wave, args.control_wave, args.instrument_id)
@@ -150,16 +158,21 @@ def main():
         parser.error("--evidence uses the retained input layout without positional paths or --instrument-id.")
     if args.evidence is None and (args.retain is not None or any(item is None for item in positionals)):
         parser.error("Supply all capture paths and --instrument-id, or use --evidence.")
+    if args.archive_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.archive_sha256):
+        parser.error("Supply a lowercase, 64-character SHA-256 from the archive review.")
     try:
         if args.evidence is not None:
-            print(json.dumps(verify(args.evidence, args.retain), indent=2))
+            print(json.dumps(verify(args.evidence, args.retain, reviewed_archive_sha256=args.archive_sha256), indent=2))
             return
         bounded = audio.read_bounded
-        result = check(bounded(args.archive, transfer.LIMITS.max_archive_bytes), bounded(args.preset, 4096),
+        archive = checked_archive(bounded(args.archive, transfer.LIMITS.max_archive_bytes), args.archive_sha256)
+        result = check(archive, bounded(args.preset, 4096),
                        args.instrument_id, bounded(args.saved, 8_000_000), bounded(args.reopened, 8_000_000),
                        bounded(args.saved_state, 4096), bounded(args.reopened_state, 4096),
                        bounded(args.recalled_wave, 2_000_000), bounded(args.reopened_wave, 2_000_000),
                        bounded(args.control_wave, 2_000_000))
+        if args.archive_sha256 is not None:
+            result["reviewedArchiveSha256"] = args.archive_sha256
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Instrument recall capture failed: {error}\n")
     print(json.dumps(result, indent=2))

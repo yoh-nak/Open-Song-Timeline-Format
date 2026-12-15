@@ -1,4 +1,13 @@
 {
+  "sdkAdoptionIndependentInstrumentRecallArchiveReview": {
+    "status": "verified-windows-x64-retained-independent-daw-captures",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "a3650274343136108608a8e8c8f11666dde6b1be",
+    "sourceSha256": "04e49dca653acd00134e5fe7f4ed79edab091d3e6820854cf57a0b40d189953f",
+    "verification": "The retained Transit 0.7.6 and REAPER 7.86 24000-frame stereo exports matched their own reopened PCM digests. The first between-host difference remained frame 2400. A ZIP-comment-only replacement was refused before reading preset or host files. The legacy command reverified the same bundle.",
+    "pending": "New live captures with reviewer-side archive identity and other host platforms.",
+    "next": "Retain the reviewed source identity in newly captured DAW handoffs."
+  },
   "sdkAdoptionInstrumentPresetArchiveFreshness": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",

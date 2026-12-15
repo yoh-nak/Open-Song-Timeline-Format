@@ -4044,10 +4044,12 @@ python examples/sdk/check-instrument-recall-capture.py REQUIRED_OSTFP AUTHORIZED
 为保留两个独立宿主的离线恢复记录，请将 `source.ostfp`, `preset.bin` 和 `capture.json` 置于证据根目录。两个宿主的文件分别放在 `primary` 和 `peer`中。每个目录包含 `saved-project`, `reopened-project`, `saved-state.bin`, `reopened-state.bin`, `control-state.bin`, `recalled.wav`, `reopened.wav` 和 `control.wav`。在采集记录中填写音源 ID、事件范围以及宿主、音源、项目和对照状态的哈希。验证工具使用开发版 SDK 的预设授权检查，核对提供的状态及从项目提取的状态字节。
 
 ```sh
-python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --retain COPIED_EVIDENCE
+python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --archive-sha256 REVIEWED_SHA256 --retain COPIED_EVIDENCE
 python examples/sdk/check-sdk-adoption.py MATRIX --instrument-native-recall-evidence EVIDENCE
 python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall
 ```
+
+通过 --archive-sha256 传入先前 OSTFP 审核记录的摘要，可将回放证据绑定到该归档。即使只修改 ZIP 注释，验证器也会在读取原生工程和 PCM 之前拒绝。Transit 和 REAPER 的采集记录均与之前记录的归档标识一致。
 
 两个独立宿主保存并恢复了同一份 12 字节的已授权 CLAP 状态。每个宿主在新进程中重新打开项目后，其 48 kHz 立体声 Float32 导出的 24,000 帧均保持一致，更换预设则改变了对照导出。两个宿主的音频从第 2,400 帧开始不同，那里出现了第二个同音高的 MIDI 1.0 音符。查询会显示已验证的恢复结果。宿主间 PCM 差异的诊断代码为 `REFERENCE.HOST_PCM_DIFFERS`. [双宿主恢复验证工具](../../../../examples/sdk/check-instrument-recall-capture.py)
 

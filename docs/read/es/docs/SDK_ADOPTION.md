@@ -4044,10 +4044,12 @@ python examples/sdk/check-instrument-recall-capture.py REQUIRED_OSTFP AUTHORIZED
 Para conservar dos capturas independientes de recuperación fuera de línea, coloque `source.ostfp`, `preset.bin` y `capture.json` en la raíz de la evidencia. Coloque los archivos de los hosts en `primary` y `peer`. Cada directorio contiene `saved-project`, `reopened-project`, `saved-state.bin`, `reopened-state.bin`, `control-state.bin`, `recalled.wav`, `reopened.wav` y `control.wav`. Registre en el acta de la captura el ID del instrumento, el alcance de los eventos y las huellas del host, del instrumento, de los proyectos y del estado alternativo. El verificador comprueba la autorización del preset y los bytes del estado extraído con el SDK de desarrollo.
 
 ```sh
-python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --retain COPIED_EVIDENCE
+python examples/sdk/check-instrument-recall-capture.py --evidence EVIDENCE --archive-sha256 REVIEWED_SHA256 --retain COPIED_EVIDENCE
 python examples/sdk/check-sdk-adoption.py MATRIX --instrument-native-recall-evidence EVIDENCE
 python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-native-state-recall
 ```
+
+Pasa --archive-sha256 con el hash registrado en la revisión anterior del OSTFP para asociar la reproducción de la captura a ese archivo. Incluso si solo cambia el comentario ZIP, el verificador lo rechaza antes de leer el proyecto nativo y el PCM. Las capturas de Transit y REAPER coincidieron con la identidad registrada del archivo.
 
 Dos hosts independientes guardaron y recuperaron los mismos 12 bytes autorizados de estado CLAP. En cada host, la exportación estéreo Float32 de 24 000 fotogramas a 48 kHz coincidió después de reabrir el proyecto en un proceso nuevo, y cambiar el preset alteró la exportación de control. El audio de los dos hosts empezó a diferir en el fotograma 2 400, donde comienza su segunda nota MIDI 1.0 del mismo tono. La consulta informa de la recuperación verificada y de la diferencia PCM entre hosts mediante `REFERENCE.HOST_PCM_DIFFERS`. [Verificador de recuperación en dos hosts](../../../../examples/sdk/check-instrument-recall-capture.py)
 
