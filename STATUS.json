@@ -4,6 +4,7 @@
     "branch": "codex/ostfp-member-diagnostics",
     "baseCommit": "c3d3a8ee1c1f19ca7a058fc00defd1f3d02d6c08",
     "verification": "Fresh Python and JavaScript hosts each reopened the other's exact OSTFP after required preset recovery. Both rejected the stale pre-edit pin, preserved unrelated assets, saved identical second-edit archives and restored the first save on Undo. The preset was still required when reopening the second save.",
+    "publishedReaderCompatibility": "Installed npm 1.0.0 reopened the twice-edited save without external assets. Installed npm and Python 1.1.7 reopened both that save and the twice-edited recovered package with its required preset. Archive, Score and attachment SHA-256 matched the development writer. The npm 1.0.0 reader refused the unresolved recovered package.",
     "pending": "macOS and Linux replay and an independent DAW adapter for the same operation.",
     "next": "Replay this host handoff on macOS and Linux with installed SDK packages."
   },

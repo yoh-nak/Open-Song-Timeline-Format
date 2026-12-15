@@ -387,6 +387,13 @@ Si se elimina o cambia el proyecto seleccionado mientras la herramienta prepara 
 
 Tras guardar una edición revisada con los recursos recuperados, abre el OSTFP guardado en un proceso nuevo del otro host de referencia. Usa el SHA-256 del archivo guardado, vuelve a suministrar el ajuste preestablecido obligatorio y previsualiza la segunda edición. Ambos hosts deben partir del valor de la primera edición, guardar el mismo segundo archivo y restaurar el primero al deshacer. El SHA-256 anterior a la primera edición se rechaza.
 
+Para verificar un OSTFP de prueba guardado con otra versión instalada del SDK de npm, indica el directorio del paquete en OSTF_TEST_INSTALLED_NPM y ejecuta la comprobación de solo lectura. Proporciona la ruta del ajuste preestablecido para el archivo recuperado cuando el lector acepte recursos del host. Compara los valores SHA-256 del archivo, la partitura y el adjunto.
+
+```sh
+node examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs --verify-saved SAVED.ostfp
+node examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs --verify-saved RECOVERED.ostfp PRESET.bin
+```
+
 Para verificar la comprobación en otra DAW, crea una toma MIDI de prueba y una entrada de deshacer conocida. Llama a la comprobación de referencia desde el host antes de aplicar un cambio. Tras cada rechazo, compara los bytes de los eventos de la toma, la revisión del proyecto y las etiquetas de deshacer y rehacer. Prueba la entrada existente de deshacer y rehacer, guarda el proyecto nativo y vuelve a comparar los eventos MIDI al abrirlo en un proceso nuevo.
 
 Una captura de una DAW en Windows x64 cubrió un preset ausente, uno distinto, uno verificado pendiente de revisión, un archivo obsoleto y un archivo ilegible. Los cinco casos conservaron la revisión del proyecto y las etiquetas de deshacer y rehacer. Ambas operaciones siguieron disponibles y los bytes de los eventos MIDI coincidieron al volver a abrir el proyecto nativo. La comprobación utilizó un puente al host de referencia de Python. Aplicar una propuesta de Tool aceptada tras recuperar el recurso es una operación independiente.

@@ -387,6 +387,13 @@ python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUT
 
 在恢复素材并审核编辑后保存 OSTFP，再用另一参考宿主的新进程打开它。提供已保存归档的 SHA-256 和必需预设，然后预览第二次编辑。两个宿主都应读取第一次编辑后的值作为起点，生成相同的第二份归档，并在撤销时恢复第一次保存的归档。首次编辑前的 SHA-256 会被拒绝。
 
+如需用另一个已安装的 npm SDK 核对已保存的 OSTFP 样本，请将 OSTF_TEST_INSTALLED_NPM 指向该软件包目录并运行下面的只读检查。对于恢复后的样本，请使用支持宿主提供素材的读取器并传入预设路径。比较归档、乐谱和附件的 SHA-256。
+
+```sh
+node examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs --verify-saved SAVED.ostfp
+node examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs --verify-saved RECOVERED.ostfp PRESET.bin
+```
+
 如要在另一款 DAW 中验证，请创建测试用的 MIDI 片段和一条已知的撤销记录。应用编辑之前，从宿主调用参考检查。每次拒绝后都比较所选片段的事件字节、项目修订号及撤销和重做标签。实际执行已有的撤销和重做，保存原生项目，再通过新进程打开项目并重新比较 MIDI 事件。
 
 在一项 Windows x64 DAW 测试中，检查了预设缺失、预设不匹配、校验通过但仍待审核、归档过期和文件无法读取五种情况。全部用例都保留了项目修订号及撤销和重做标签。撤销和重做仍可用，重新打开原生项目后的 MIDI 事件字节保持一致。测试通过桥接调用了 Python 参考宿主。素材恢复后应用已接受的 Tool 提案属于单独的操作。
