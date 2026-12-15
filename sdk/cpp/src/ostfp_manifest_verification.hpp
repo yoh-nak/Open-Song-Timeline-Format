@@ -5,6 +5,14 @@
 
 namespace ostf::detail {
 
+struct OstfpVersionBinding {
+    std::string_view packageVersion;
+    std::string_view scoreVersion;
+    OstfpVersionFamily family;
+};
+
+const OstfpVersionBinding* findOstfpVersionBinding(std::string_view packageVersion) noexcept;
+
 struct MemberVerificationFailure {
     std::string memberPath;
     const char* cause;

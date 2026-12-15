@@ -474,6 +474,8 @@ When the Manifest JSON or its version declarations are invalid, the Package C op
 
 If the ZIP container itself is damaged, the opening report returns SDK.INVALID_PACKAGE_HEADER and the SHA-256 of the bounded input. It blocks reading and all execution paths so the host can keep the exact bytes and request an intact archive.
 
+For a readable version declaration, the Package C opening report distinguishes an unsupported package version from a Score version that does not match a supported package. The finding points to /packageVersion or /score/version respectively, and preserves the declared pair for migration review.
+
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
 
 ```sh

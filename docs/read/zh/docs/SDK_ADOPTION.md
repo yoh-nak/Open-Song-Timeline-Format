@@ -488,6 +488,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 如果 ZIP 归档本身已损坏，打开报告会返回 SDK.INVALID_PACKAGE_HEADER 和未超限输入的 SHA-256，并阻止读取与后续操作，使宿主可以保留原始字节并请求完整归档。
 
+版本声明可读时，Package C 会区分不支持的包版本和与受支持包不匹配的乐谱版本。诊断位置分别为 /packageVersion 和 /score/version，并会保留声明的版本组合供迁移审查。
+
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
 
 ```sh

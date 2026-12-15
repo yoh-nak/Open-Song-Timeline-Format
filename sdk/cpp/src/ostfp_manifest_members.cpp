@@ -5,10 +5,20 @@
 
 namespace ostf {
 
+const detail::OstfpVersionBinding* detail::findOstfpVersionBinding(std::string_view packageVersion) noexcept {
+    static constexpr OstfpVersionBinding bindings[] = {
+        {"1.4.0", "5.4.0", OstfpVersionFamily::baseline54},
+        {"2.0.0", "6.0.0", OstfpVersionFamily::candidate60}
+    };
+    for (const auto& binding : bindings) {
+        if (binding.packageVersion == packageVersion) return &binding;
+    }
+    return nullptr;
+}
+
 OstfpVersionFamily classifyOstfpVersions(std::string_view packageVersion, std::string_view scoreVersion) noexcept {
-    if (packageVersion == "1.4.0" && scoreVersion == "5.4.0") return OstfpVersionFamily::baseline54;
-    if (packageVersion == "2.0.0" && scoreVersion == "6.0.0") return OstfpVersionFamily::candidate60;
-    return OstfpVersionFamily::unsupported;
+    const auto* binding = detail::findOstfpVersionBinding(packageVersion);
+    return binding && binding->scoreVersion == scoreVersion ? binding->family : OstfpVersionFamily::unsupported;
 }
 
 ByteSequence verifyOstfpManifestMembers(const OstfpStoredZipInspection& archive,

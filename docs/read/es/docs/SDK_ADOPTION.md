@@ -488,6 +488,8 @@ Si el JSON del manifiesto o sus declaraciones de versión son inválidos, el inf
 
 Si el ZIP está dañado, el informe de apertura devuelve SDK.INVALID_PACKAGE_HEADER y el SHA-256 de la entrada dentro del límite. Bloquea la lectura y la ejecución para que el host pueda conservar los bytes exactos y solicitar un archivo intacto.
 
+Cuando se puede leer la declaración de versión, Package C distingue un paquete con versión no admitida de una partitura cuya versión no coincide con la exigida por un paquete admitido. El informe apunta a /packageVersion o a /score/version y conserva las versiones declaradas para revisar una migración.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

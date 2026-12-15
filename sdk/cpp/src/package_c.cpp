@@ -110,8 +110,8 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     using Json = jsoncons::json;
     const auto assessment = ostf::detail::inspectOpeningVersions(archive, limits.max_manifest_bytes);
     const auto& versions = assessment.versions;
-    const bool supported = versions && ostf::classifyOstfpVersions(versions->packageVersion, versions->scoreVersion)
-        != ostf::OstfpVersionFamily::unsupported;
+    const auto* binding = versions ? ostf::detail::findOstfpVersionBinding(versions->packageVersion) : nullptr;
+    const bool supported = binding && binding->scoreVersion == versions->scoreVersion;
     ostf::detail::OpeningAssetContext opening;
     Json report;
     try {
@@ -163,7 +163,13 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         Json finding(jsoncons::json_object_arg);
         finding["code"] = "SDK.UNSUPPORTED_FORMAT";
         finding["memberPath"] = "manifest.json";
-        finding["cause"] = "The declared package and Score versions are unsupported.";
+        if (binding) {
+            finding["pointer"] = "/score/version";
+            finding["cause"] = "Expected a Core " + std::string(binding->scoreVersion) + " Score.";
+        } else {
+            finding["pointer"] = "/packageVersion";
+            finding["cause"] = "The declared package version is unsupported.";
+        }
         findings.push_back(std::move(finding));
     }
 

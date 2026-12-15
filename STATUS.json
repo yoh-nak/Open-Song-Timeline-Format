@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionOpeningVersionMismatchLocation": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "be5b6c4b2f3d2fd4bd27e2d7ecb3e67454bb6c24",
+    "verification": "Package C ABI 1, Python and JavaScript preserved and refused fixtures for unsupported package 99.0.0 and incompatible Score 5.4.0 in Manifest 2.0.0. The native ABI reported the two distinct locations and all bindings agreed on the precise Score diagnostic.",
+    "pending": "Native installation and replay on Linux and macOS.",
+    "next": "Replay the added version mismatch fixture alongside the existing recovery matrix."
+  },
   "sdkAdoptionDamagedZipNativeOpening": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",

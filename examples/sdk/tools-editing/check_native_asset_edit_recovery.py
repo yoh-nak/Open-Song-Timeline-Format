@@ -147,28 +147,44 @@ def check_invalid_manifest_declarations(consumer, project, directory, reference_
     return cases
 
 
-def check_unsupported_opening(consumer, project, directory):
-    unsupported = directory / "unsupported.ostfp"
-    with ZipFile(project) as source, ZipFile(unsupported, "x") as destination:
-        for member in source.infolist():
-            data = source.read(member)
-            if member.filename == "manifest.json":
-                manifest = json.loads(data)
-                manifest["packageVersion"] = "99.0.0"
-                data = json.dumps(manifest).encode("utf-8")
-            destination.writestr(member, data)
-    report = json.loads(subprocess.check_output(
-        [consumer, unsupported, "--opening", "--external-assets"], cwd=consumer.parent, timeout=30,
-    ))
-    original = unsupported.read_bytes()
-    if (report["declaredVersions"] != {"package": "99.0.0", "score": "6.0.0"}
-            or report["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
-            or [row["code"] for row in report["findings"]] != ["SDK.UNSUPPORTED_FORMAT"]
-            or report["operations"]["preserve"]["status"] != "ready"
-            or any(value["status"] != "blocked" for name, value in report["operations"].items()
-                   if name != "preserve")):
-        raise ValueError("An unsupported edition did not block operations and preserve its original identity.")
-    return report
+def check_unsupported_opening(consumer, project, directory, reference_node):
+    cases = {}
+    limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
+    with ZipFile(project) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        fixtures = (
+            ("package", {**manifest, "packageVersion": "99.0.0"}, "/packageVersion"),
+            ("score", {**manifest, "score": {**manifest["score"], "version": "5.4.0"}}, "/score/version"),
+        )
+        script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+        for name, declaration, pointer in fixtures:
+            unsupported = directory / f"unsupported-{name}.ostfp"
+            with ZipFile(unsupported, "x") as destination:
+                for member in source.infolist():
+                    data = json.dumps(declaration).encode("utf-8") if member.filename == "manifest.json" else source.read(member)
+                    destination.writestr(copy(member), data)
+            original = read_bounded(unsupported, limits.max_archive_bytes)
+            identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+            versions = {"package": declaration["packageVersion"], "score": declaration["score"]["version"]}
+            native = json.loads(subprocess.check_output(
+                [consumer, unsupported, "--opening", "--external-assets"], cwd=consumer.parent, timeout=30,
+            ))
+            reports = [native, sdk.preflight_edition_ostfp(original, limits)]
+            if reference_node is not None:
+                reports.append(json.loads(subprocess.check_output([reference_node, script, unsupported], timeout=30)))
+            for report in reports:
+                if (report["declaredVersions"] != versions or report["originalIdentity"] != identity
+                        or [row["code"] for row in report["findings"]] != ["SDK.UNSUPPORTED_FORMAT"]
+                        or report["operations"]["preserve"]["status"] != "ready"
+                        or any(value["status"] != "blocked" for key, value in report["operations"].items()
+                               if key != "preserve")):
+                    raise ValueError(f"{name}: unsupported edition did not preserve the archive and block operations.")
+            if native["findings"][0].get("pointer") != pointer:
+                raise ValueError(f"{name}: unexpected location for the unsupported version.")
+            if name == "score" and any(report["findings"] != native["findings"] for report in reports):
+                raise ValueError("The readers disagreed about the incompatible Score version.")
+            cases[name] = native
+    return cases
 
 
 def check_invalid_score_opening(consumer, project, directory, preset):
@@ -851,7 +867,9 @@ def check(consumer, directory, require_opening=False, require_freshness=False, r
         results["invalidManifestDeclarations"] = check_invalid_manifest_declarations(
             consumer, project, directory, reference_node,
         )
-        results["unsupportedOpening"] = check_unsupported_opening(consumer, project, directory)
+        unsupported = check_unsupported_opening(consumer, project, directory, reference_node)
+        results["unsupportedOpening"] = unsupported["package"]
+        results["incompatibleScoreOpening"] = unsupported["score"]
         results["invalidScoreOpening"] = check_invalid_score_opening(consumer, project, directory, preset)
 
     return {
