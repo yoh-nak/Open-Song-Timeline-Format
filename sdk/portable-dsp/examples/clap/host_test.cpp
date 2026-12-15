@@ -653,6 +653,57 @@ bool test_limiter_plugin(const clap_plugin_entry_t& entry) {
     return true;
 }
 
+bool test_planar_chain_transport(const clap_plugin_entry_t& entry) {
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || !std::getenv("OSTF_CLAP_PREPARED_GAIN_STEPS")) return false;
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP trace test", "OSTF contributors", "", "0.1",
+                           [](const clap_host_t*, const char*) -> const void* { return nullptr; },
+                           host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        factory->create_plugin(factory, &host, "org.ostf.portable-dsp.planar-chain-fixture"), destroy);
+    static constexpr uint32_t rate = 48000, block_frames = 144, blocks = 672;
+    if (!plugin || !plugin->init(plugin.get()) || !plugin->activate(plugin.get(), rate, 1, block_frames))
+        return false;
+
+    const bool started = plugin->start_processing(plugin.get());
+    const bool passed = started && [&] {
+        float fixture[chain_channels][chain_frames]{};
+        fill_prepared_chain_input(fixture);
+        float left[block_frames]{}, right[block_frames]{}, out_left[block_frames]{}, out_right[block_frames]{};
+        float* inputs[]{left, right};
+        float* outputs[]{out_left, out_right};
+        const clap_audio_buffer_t source{inputs, nullptr, chain_channels, 0, 0};
+        clap_audio_buffer_t destination{outputs, nullptr, chain_channels, 0, 0};
+        clap_event_transport_t transport{};
+        transport.header = {sizeof(transport), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_TRANSPORT, 0};
+        transport.flags = CLAP_TRANSPORT_HAS_SECONDS_TIMELINE | CLAP_TRANSPORT_IS_PLAYING;
+        clap_process_t block{};
+        block.frames_count = block_frames;
+        block.transport = &transport;
+        block.audio_inputs_count = block.audio_outputs_count = 1;
+        block.audio_inputs = &source;
+        block.audio_outputs = &destination;
+        for (uint32_t n = 0; n < blocks; ++n) {
+            const auto start = n * block_frames;
+            block.steady_time = start;
+            transport.song_pos_seconds = static_cast<int64_t>(start) * CLAP_SECTIME_FACTOR / rate;
+            for (uint32_t offset = 0; offset < block_frames; ++offset) {
+                const auto frame = start + offset;
+                const auto phase = frame >= rate ? frame - rate : frame >= 140 ? frame - 140 : chain_frames;
+                left[offset] = phase < chain_frames ? fixture[0][phase] : 0;
+                right[offset] = phase < chain_frames ? fixture[1][phase] : 0;
+            }
+            if (plugin->process(plugin.get(), &block) != CLAP_PROCESS_CONTINUE)
+                return false;
+        }
+        return true;
+    }();
+    if (started) plugin->stop_processing(plugin.get());
+    plugin->deactivate(plugin.get());
+    return passed;
+}
+
 bool test_planar_chain(const clap_plugin_entry_t& entry) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
@@ -3914,6 +3965,7 @@ int main(int argc, char** argv) {
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
         argc == 3 && std::strcmp(argv[2], "--metadata-session") == 0 ? GainSession::metadata : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
+    const bool planar_chain_transport = argc == 3 && std::strcmp(argv[2], "--planar-chain-transport") == 0;
     const bool planar_chain = argc == 3 && std::strcmp(argv[2], "--planar-chain") == 0;
     const bool basic_graph = argc == 3 && std::strcmp(argv[2], "--basic-graph") == 0;
     const bool basic_graph_observed = argc == 3 && std::strcmp(argv[2], "--basic-graph-process-check") == 0;
@@ -3974,7 +4026,7 @@ int main(int argc, char** argv) {
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
+    if (argc != 2 && !limiter && !planar_chain_transport && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
         !native_adoption && !native_score && !native_observed && !timing && !bend_timing && !volume_timing && !instrument_save && !instrument_recall &&
         !native_save && !native_recall && !mpe && !ump && !fallback && !isolated_gain_observed &&
         session == GainSession::off) return 1;
@@ -4018,6 +4070,7 @@ int main(int argc, char** argv) {
                                       InstrumentStateMode::none, native_observed ? argv[1] : nullptr);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
+        else if (planar_chain_transport) passed = test_planar_chain_transport(*entry);
         else if (planar_chain) passed = test_planar_chain(*entry);
         else if (basic_graph_observed) passed = test_basic_graph_observation(*entry, argv[1]);
         else if (basic_graph_saved) passed = test_basic_graph_observation(*entry, argv[1],

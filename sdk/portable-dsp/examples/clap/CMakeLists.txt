@@ -99,7 +99,13 @@ if(PORTABLE_DSP_CLAP_NOTE_TRACE)
     target_link_libraries(portable_dsp_sidechain_handoff_clap PRIVATE PortableDSP::portable_dsp)
     set_target_properties(portable_dsp_sidechain_handoff_clap PROPERTIES
         PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
-    foreach(target portable_dsp_sine_clap portable_dsp_sine_native_clap portable_dsp_sine_poly_clap portable_dsp_sine_mpe_clap
+    add_library(portable_dsp_planar_chain_clap_fixture MODULE basic_graph_plugin.cpp)
+    target_compile_definitions(portable_dsp_planar_chain_clap_fixture PRIVATE PORTABLE_DSP_CLAP_PLANAR_CHAIN_TRACE)
+    target_include_directories(portable_dsp_planar_chain_clap_fixture SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+    target_link_libraries(portable_dsp_planar_chain_clap_fixture PRIVATE PortableDSP::portable_dsp)
+    set_target_properties(portable_dsp_planar_chain_clap_fixture PROPERTIES
+        PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+    foreach(target portable_dsp_planar_chain_clap_fixture portable_dsp_sine_clap portable_dsp_sine_native_clap portable_dsp_sine_poly_clap portable_dsp_sine_mpe_clap
                    portable_dsp_sine_ump_clap portable_dsp_sine_ump_mpe_clap
                    portable_dsp_gain_clap portable_dsp_basic_graph_clap portable_dsp_source_selector_clap
                    portable_dsp_sidechain_clap portable_dsp_sidechain_handoff_clap)

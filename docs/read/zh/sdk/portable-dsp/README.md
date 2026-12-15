@@ -4320,6 +4320,23 @@ CLAP 参考宿主可复现共用的立体声处理链。宿主从加载的模块
 ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
 ```
 
+<a id="check-a-traced-planar-chain-in-a-host"></a>
+
+### 在宿主中核对平面处理链的跟踪录音
+
+启用跟踪后，CLAP 模块运行同一立体声低通和延迟处理链。验证工具从宿主时间线的第 0 帧开始比对 48 kHz 的 96,000 个立体声帧，分别报告回调耗时和 PCM 容差。在 DAW 中将生成的 WAV 放在第 0 帧，插入模块，连续播放至少两秒。关闭或停用插件以写出跟踪记录。
+
+以 `PORTABLE_DSP_CLAP_NOTE_TRACE=ON` 构建，将 `PYTHONPATH` 指向 `sdk/python/src`，并创建空录音目录。启动参考宿主与 DAW 时使用相同环境变量。
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
 在 Windows 上使用 MinGW 构建时，编译器运行库会静态链接到 CLAP 模块中。宿主的 `PATH` 无需包含编译器的 DLL 即可加载模块。分发二进制文件时，请附上适用的工具链运行库许可声明。
 
 使用 MinGW 构建的参考宿主也会静态链接编译器运行库。运行参考宿主测试和独立验证器时，CTest 将 `PATH` 限制为 Windows 系统目录。请使用绝对路径配置验证器。

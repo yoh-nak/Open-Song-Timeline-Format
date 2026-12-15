@@ -1,4 +1,25 @@
 {
+  "sdkAdoptionClapPlanarTransportCapture": {
+    "status": "verified-reference-host",
+    "sampleRateHz": 48000,
+    "matchedFrames": 96000,
+    "blockFrames": 144,
+    "gainEventFrames": [
+      140,
+      142,
+      149,
+      48000,
+      48002,
+      48009
+    ],
+    "tolerance": 2e-7,
+    "notVerified": [
+      "independent DAW capture",
+      "physical audio output",
+      "allocations or I/O in an independent DAW"
+    ],
+    "next": "Capture the common waveform at the plug-in insertion point in an independent DAW, then compare the device path separately."
+  },
   "sdkAdoptionClapPlanarDspChain": {
     "status": "verified-reference-host",
     "platform": "Windows x64",

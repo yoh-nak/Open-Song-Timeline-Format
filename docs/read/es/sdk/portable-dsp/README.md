@@ -4320,6 +4320,23 @@ El host de referencia CLAP reproduce la cadena estéreo compartida. Obtiene el I
 ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
 ```
 
+<a id="check-a-traced-planar-chain-in-a-host"></a>
+
+### Comprobar la cadena planar grabada en un host
+
+Con la traza activada, el módulo CLAP ejecuta el mismo filtro de paso bajo estéreo y el mismo retardo. La comprobación compara 96 000 fotogramas a 48 kHz desde el fotograma cero del host. Informa por separado del tiempo de callback y de la tolerancia PCM. En un DAW, coloca el WAV al inicio, inserta el módulo y reproduce al menos dos segundos sin saltos. Cierra o desactiva el complemento para guardar la traza.
+
+Compila con `PORTABLE_DSP_CLAP_NOTE_TRACE=ON`, añade `sdk/python/src` a `PYTHONPATH` y prepara un directorio de captura vacío. Usa las mismas variables al iniciar el host de referencia o el DAW.
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
 En Windows, las compilaciones con MinGW enlazan estáticamente el entorno de ejecución del compilador en los módulos CLAP. El anfitrión puede cargarlos sin tener las DLL del compilador en su `PATH`. Al distribuir los binarios, incluye los avisos aplicables del entorno de ejecución.
 
 El anfitrión de referencia compilado con MinGW también enlaza estáticamente el entorno de ejecución del compilador. CTest limita `PATH` a los directorios de sistema de Windows para las pruebas del anfitrión y el validador independiente. Configura el validador con una ruta absoluta.

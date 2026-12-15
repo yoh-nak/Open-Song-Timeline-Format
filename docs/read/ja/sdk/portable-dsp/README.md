@@ -4320,6 +4320,23 @@ CLAP参照ホストで共通のステレオ処理チェーンを再現できる�
 ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
 ```
 
+<a id="check-a-traced-planar-chain-in-a-host"></a>
+
+### トランスポート位置で平面DSPチェーンの収録を照合する
+
+トレースを有効にしてビルドすると、同じステレオのローパスとディレイを収録用CLAPで実行できる。検証ツールはホストのタイムライン上のフレーム0を基準に、48 kHzの96,000ステレオフレームを照合する。コールバックの処理時間とPCMの許容誤差は別々に報告する。DAWでは生成したWAVをフレーム0に置き、収録用CLAPを挿してシークせずに2秒以上再生する。プラグインを閉じるか無効化するとトレースが書き出される。
+
+`PORTABLE_DSP_CLAP_NOTE_TRACE=ON` でビルドし、`PYTHONPATH` に `sdk/python/src` を指定する。空の収録先を作り、同じ環境変数を使って参照ホストまたはDAWを起動する。
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
 WindowsのMinGWビルドでは、コンパイラーのランタイムをCLAPモジュールに静的リンクします。ホストの `PATH` にコンパイラーのDLLがなくても読み込めます。バイナリーを配布する場合は、ツールチェーンのランタイムに適用されるライセンス通知も含めてください。
 
 MinGWでビルドした参照ホストも、コンパイラーのランタイムを静的リンクします。CTestは、参照ホストと独立バリデーターの実行時に `PATH` をWindowsのシステムディレクトリだけに限定します。バリデーターは絶対パスで指定します。

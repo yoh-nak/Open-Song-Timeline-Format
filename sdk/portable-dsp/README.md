@@ -4182,6 +4182,21 @@ The CLAP reference host can reproduce the shared stereo chain. It reads the Gain
 ctest --test-dir clap-build -C Release -R "^portable_dsp_clap_planar_chain_host$" --output-on-failure
 ```
 
+### Check a traced planar chain in a host
+
+With the trace option enabled, the planar chain fixture exposes the same two-channel low-pass and delay through CLAP. The capture checker compares 96,000 stereo frames at 48 kHz, starting at frame zero on the host timeline. It reports callback timing separately from PCM tolerance. For DAW replay, place the generated dry WAV at frame zero, insert the planar chain fixture, and play at least two seconds without seeking. Close or deactivate the plug-in to flush the trace.
+
+Build with `PORTABLE_DSP_CLAP_NOTE_TRACE=ON`, set `PYTHONPATH` to `sdk/python/src`, and create an empty capture directory. Use the same environment variables when launching the reference host or DAW.
+
+```sh
+python examples/sdk/check-planar-chain-callback.py --prepare FIXTURE
+export OSTF_CLAP_PREPARED_GAIN_STEPS=FIXTURE/gain-steps.txt
+export OSTF_CLAP_NOTE_TRACE_DIR=CAPTURE
+export OSTF_CLAP_CALLBACK_TIMING=1 OSTF_CLAP_CALLBACK_PCM=1
+CLAP_BUILD/portable_dsp_clap_test CLAP_BUILD/portable_dsp_planar_chain_clap_fixture.clap --planar-chain-transport
+python examples/sdk/check-planar-chain-callback.py --capture TRACE.json PCM.f32
+```
+
 Windows builds using MinGW link the compiler runtime into the CLAP modules. A host can load the modules without finding the compiler’s DLLs on its `PATH`. Include applicable toolchain runtime notices when distributing the binaries.
 
 The MinGW reference host also links its compiler runtime statically. CTest limits `PATH` to the Windows system directories for the host tests and the independent validator. Configure the validator by absolute path.
