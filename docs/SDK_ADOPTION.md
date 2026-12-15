@@ -464,6 +464,8 @@ With both files verified, `operations.read` becomes `ready` and the archive iden
 
 When a declared ZIP member is missing, inspect the Manifest location and declaration ID in the opening report. A missing Score points to /score/path. A missing companion or asset points to its path declaration and includes its ID. The C opening preview can still show a verified Score when a companion or asset is missing. Keep the original archive for recovery.
 
+The Package C opening preview can rule out retained-audio playback when the Manifest has no Production asset binding. It reports no-bound-retained-audio-candidate. When a binding exists, the host still needs to check the render subjects and decoder.
+
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
 
 ```sh

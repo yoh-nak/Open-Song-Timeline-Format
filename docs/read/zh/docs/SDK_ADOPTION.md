@@ -482,6 +482,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 如果 ZIP 中缺少已声明的成员，请在打开报告中查看清单中的声明位置和 ID。乐谱缺失时，位置为 /score/path。伴随文档或素材缺失时，报告会给出路径声明的位置和 ID。即使缺少伴随文档或素材，C 打开预览仍可显示经过验证的乐谱概览。请保留原始归档以便恢复。
 
+如果清单中没有 Production 素材绑定，Package C 的打开预览会判定保存音频不可试听，并返回 no-bound-retained-audio-candidate。若存在绑定，宿主仍需核对渲染对象和解码器。
+
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
 
 ```sh

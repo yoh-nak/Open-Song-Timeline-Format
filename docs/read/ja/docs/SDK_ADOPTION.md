@@ -482,6 +482,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 Manifestに宣言した同梱ファイルがZIP内にないときは、開封レポートから宣言の位置とIDを確認できます。スコアが欠けた場合は /score/path を指します。付随文書や素材が欠けた場合は宣言したパスの位置とそのIDが入ります。付随文書や素材が欠けていても、Cの開封プレビューで検証済みのスコア概要を確認できます。復旧のために元のアーカイブを保持してください。
 
+ManifestにProductionの素材参照がなければ、Package Cの開封プレビューは保存済み音声を試聴できないと判定し、no-bound-retained-audio-candidate を返します。参照がある場合は、レンダー対象とデコーダーを引き続き確認します。
+
 C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
 
 ```sh

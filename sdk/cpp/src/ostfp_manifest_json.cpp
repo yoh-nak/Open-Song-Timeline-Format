@@ -300,6 +300,8 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
             if (opening) {
                 opening->scorePath = local.score.path;
                 opening->scoreSha256 = local.score.sha256;
+                opening->hasProductionAssetBinding = std::any_of(local.bindings.begin(), local.bindings.end(),
+                    [](const auto& binding) { return binding.resourceKind == productionProfile.resourceKind; });
                 const auto& descriptors = root.at("documents");
                 documentIds.reserve(descriptors.size());
                 for (const auto& descriptor : descriptors.array_range()) {

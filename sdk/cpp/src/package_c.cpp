@@ -168,7 +168,9 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     operations["preserve"] = operation("ready", "exact-original-bytes");
     operations["read"] = gated("edition-companion-validation-required");
     operations["edit"] = gated("edit-scope-and-dependencies-required");
-    operations["preview"] = gated("retained-audio-subjects-and-decoder-required");
+    operations["preview"] = !blocked && !opening.hasProductionAssetBinding
+        ? operation("blocked", "no-bound-retained-audio-candidate")
+        : gated("retained-audio-subjects-and-decoder-required");
     operations["offlineRender"] = gated("render-invocation-and-resources-required");
     operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
     operations["readScore"] = scoreReady

@@ -41,7 +41,7 @@ def compare_native(consumer, project, files, opening, optional_ids=()):
     return findings
 
 
-def compare_opening(consumer, project, files, opening, versions, optional_ids=()):
+def compare_opening(consumer, project, files, opening, versions, optional_ids=(), *, no_preview_candidate=False):
     args = [value for identifier, file in files.items() for value in (identifier, file)]
     native = json.loads(subprocess.check_output(
         [consumer, project, "--check-overlap", "--opening", "--external-assets", *args],
@@ -51,6 +51,12 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
     pending = "blocked" if blocked else "requires-check"
     expected = dict.fromkeys(("read", "edit", "preview", "offlineRender", "realTime"), pending)
     expected.update(preserve="ready", readScore="ready")
+    if no_preview_candidate:
+        expected["preview"] = "blocked"
+        if native["operations"]["preview"] != opening["operations"]["preview"] or (
+            native["operations"]["preview"]["reason"] != "no-bound-retained-audio-candidate"
+        ):
+            raise ValueError("The native and edition readers disagree about the absence of retained audio.")
     if (native["version"] != 1 or native["packageAbiVersion"] != 1
             or native["originalIdentity"] != opening["originalIdentity"]
             or native["findings"] != opening["findings"]
@@ -744,7 +750,17 @@ def check(consumer, directory, require_opening=False, require_freshness=False, r
         if require_opening:
             results[label]["nativeOpening"] = compare_opening(
                 consumer, project, assets, opening, {"package": "2.0.0", "score": "6.0.0"},
+                no_preview_candidate=code is None,
             )
+            if code is None and reference_node is not None:
+                script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+                peer = json.loads(subprocess.check_output(
+                    [reference_node, script, project, "--expected-archive-sha256", identity["sha256"],
+                     "--asset", f"required-preset={preset}"], timeout=30,
+                ))
+                if (peer["originalIdentity"] != identity
+                        or peer["operations"]["preview"] != results[label]["nativeOpening"]["operations"]["preview"]):
+                    raise ValueError("JavaScript disagreed about the absent retained preview candidate.")
 
     if require_freshness:
         results["archiveFreshness"], results["localAssetReadRefusals"] = check_archive_freshness(

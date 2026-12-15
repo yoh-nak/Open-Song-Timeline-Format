@@ -482,6 +482,8 @@ Una vez verificados ambos archivos, `operations.read` pasa a `ready` y se conser
 
 Si falta una entrada declarada en el ZIP, consulta en el informe de apertura la ubicación en el manifiesto y el ID de la declaración. Si falta la partitura, la ubicación es /score/path. Si falta un documento auxiliar o un recurso, el informe indica la ubicación de su ruta y su ID. La vista previa de apertura en C aún puede mostrar la partitura verificada. Conserva el archivo original para recuperarlo.
 
+La vista previa de apertura del Package C indica que el audio conservado no se puede escuchar si el manifiesto no enlaza recursos de Production. Devuelve no-bound-retained-audio-candidate. Si existe un enlace, el host aún debe comprobar los elementos del renderizado y el decodificador.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

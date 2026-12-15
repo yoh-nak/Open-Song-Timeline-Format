@@ -16,6 +16,7 @@ struct OpeningAssetContext {
     std::string scorePath;
     std::string scoreSha256;
     std::optional<std::string> productionSha256;
+    bool hasProductionAssetBinding = false;
     std::vector<OpeningCompanionDocument> companionDocuments;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;

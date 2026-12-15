@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionNativeRetainedPreviewAvailability": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "b632173b98ead81bf463cdd230c749e47d07d62c",
+    "verification": "Package C ABI 1, Python and JavaScript agreed that a verified OSTFP without a Production asset binding has no retained audition candidate. The original archive identity matched. A bound retained WAV still requires independent dependency and decoder checks and replayed with the previously verified identity.",
+    "pending": "Linux and macOS native installation and replay.",
+    "next": "Compare opening results under installed Package C on Linux and macOS."
+  },
   "sdkAdoptionIndependentInstrumentRecallArchiveReview": {
     "status": "verified-windows-x64-retained-independent-daw-captures",
     "branch": "codex/ostfp-member-diagnostics",
