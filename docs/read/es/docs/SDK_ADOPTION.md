@@ -5591,6 +5591,23 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 La prueba crea una copia temporal del paquete de la partitura de demostración con un preset obligatorio. Si falta el preset o su contenido difiere, deben coincidir el código de diagnóstico, el objetivo, el puntero y la causa. Verificar el preset habilita la lectura y deja la edición pendiente de la revisión de dependencias. El host conserva los bytes del archivo y evita generar solicitudes a Tools o entradas de deshacer. La matriz de lectores nativos compara los resultados en los tres sistemas operativos.
 
+Para un cambio revisado de velocidad de nota, genera una vista previa de la salida Core exacta y conserva su identidad junto con la del archivo original. Cuando el host apruebe el alcance y la vista previa, pasa los datos externos autorizados y la identidad del Score revisado al escritor de la edición.
+
+```ts
+const staged = await writeOstfpNoteVelocities(archive, archiveIdentity, limits, target, selection, changes, {
+  candidate: true, externalAssets: assets, reviewedScore,
+});
+```
+
+```python
+staged = write_ostfp_note_velocities(
+    archive, archive_identity, limits, track_id=track_id, clip_id=clip_id, selected_note_ids=selection,
+    changes=changes, candidate=True, external_assets=assets, reviewed_score=reviewed_score,
+)
+```
+
+Para esta operación, la aplicación debe proporcionar todos los recursos externos declarados. El escritor comprueba el archivo, los recursos y el Score resultante, y devuelve los bytes preparados para la transacción de guardado del host. Se conservan las referencias externas y los bytes de los miembros intactos. Se actualizan las referencias de Production que solo contienen enrutamiento y se rechazan los campos opacos del Manifest o los documentos asociados que requieren otra revisión. Sigue vigente la revisión previa a la propuesta del host de referencia.
+
 Para verificar la distribución candidata, ejecute el paquete extraído en Linux indicando el ZIP original y el archivo `verification.json`. El comando compara el ZIP exacto con los archivos extraídos y vincula la repetición con los resúmenes criptográficos de los paquetes npm y Python candidatos. Rechaza un paquete instalado que tiene la misma versión pero bytes distintos.
 
 ```sh

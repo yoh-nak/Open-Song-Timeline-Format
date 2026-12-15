@@ -5591,6 +5591,23 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 試験では、デモスコアの一時コピーに必須プリセットを追加します。欠落時と不一致時は、診断コード、対象、ポインター、原因が一致することを確認します。プリセットの照合に成功すると読み込みが可能になり、編集には依存関係のレビューが引き続き必要です。Toolへの要求とUndoの追加を防ぎ、アーカイブのバイト列を保持します。ネイティブリーダーの検証で3 OSの結果を比較します。
 
+ノートのベロシティを編集するときは、正確なCore出力をプレビューし、その識別情報と元のアーカイブの識別情報を記録します。ホストが編集範囲とプレビューを承認した後、利用を許可された外部素材のバイト列とレビュー済みスコアの識別情報を、対象版の書き込みAPIへ渡します。
+
+```ts
+const staged = await writeOstfpNoteVelocities(archive, archiveIdentity, limits, target, selection, changes, {
+  candidate: true, externalAssets: assets, reviewedScore,
+});
+```
+
+```python
+staged = write_ostfp_note_velocities(
+    archive, archive_identity, limits, track_id=track_id, clip_id=clip_id, selected_note_ids=selection,
+    changes=changes, candidate=True, external_assets=assets, reviewed_score=reviewed_score,
+)
+```
+
+この経路では、宣言されたすべての外部素材を呼び出し元が渡します。書き込みAPIはアーカイブ、素材、生成されたスコアを照合し、ホストの保存処理で使うバイト列を返します。外部参照と編集していないメンバーのバイト列は保持されます。ルーティングのみのProductionでは参照を更新し、不透明なManifest項目や追加レビューが必要な付随文書は拒否します。参照ホストの既定の提案前レビューは引き続き適用されます。
+
 配布候補を確認するには、Linux上でZIPを展開し、元のZIPと配布候補の `verification.json`を指定します。展開されたファイルを元のZIPと照合し、再照合結果を配布候補のnpm・Pythonパッケージのダイジェストに結び付けます。版番号が同じでもバイトが異なるパッケージは拒否します。
 
 ```sh

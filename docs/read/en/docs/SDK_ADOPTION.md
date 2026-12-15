@@ -5392,6 +5392,23 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 The test creates a temporary copy of the demo score package with a required preset. Missing and mismatched inputs must agree on the diagnostic code, target, pointer and cause. A verified preset makes reading ready, while dependency review still gates editing. No Tool request or Undo entry is created, and the archive bytes stay intact. The native reader matrix compares these results across all three operating systems.
 
+For a reviewed direct Note velocity edit, preview the exact Core output and retain its identity along with the original archive identity. After the host approves the scope and the preview, pass the authorized external bytes and the reviewed Score identity to the edition writer.
+
+```ts
+const staged = await writeOstfpNoteVelocities(archive, archiveIdentity, limits, target, selection, changes, {
+  candidate: true, externalAssets: assets, reviewedScore,
+});
+```
+
+```python
+staged = write_ostfp_note_velocities(
+    archive, archive_identity, limits, track_id=track_id, clip_id=clip_id, selected_note_ids=selection,
+    changes=changes, candidate=True, external_assets=assets, reviewed_score=reviewed_score,
+)
+```
+
+The caller supplies every declared external asset for this path. The writer verifies the archive, assets and resulting Score, then returns staged bytes for the host's save transaction. External references and untouched member bytes are retained. Routing-only Production references are rebound, and opaque Manifest fields or companions that require further review are refused. The reference host's default pre-proposal review remains in effect.
+
 For candidate distribution verification, run the bundle from an extracted copy on Linux with the original ZIP and the candidate's `verification.json`. The command compares the exact archive against the extracted files and binds the replay to the candidate's npm and Python package digests. An installed package with the same version and different bytes is refused.
 
 ```sh

@@ -5591,6 +5591,23 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 测试会创建带有必需预设的演示乐曲包临时副本。预设缺失或内容不匹配时，诊断代码、目标、指针和原因必须一致。预设校验通过后即可读取，编辑仍须审核依赖项。测试会确认宿主保留归档字节，且不提交 Tool 请求或添加撤销记录。原生读取器矩阵会比较三个操作系统的结果。
 
+对于经过审核的直接音符力度编辑，请预览确切的 Core 输出，并保留该输出与原始归档的标识。宿主批准范围和预览后，将授权的外部字节和已审核 Score 的标识传给对应版本的写入接口。
+
+```ts
+const staged = await writeOstfpNoteVelocities(archive, archiveIdentity, limits, target, selection, changes, {
+  candidate: true, externalAssets: assets, reviewedScore,
+});
+```
+
+```python
+staged = write_ostfp_note_velocities(
+    archive, archive_identity, limits, track_id=track_id, clip_id=clip_id, selected_note_ids=selection,
+    changes=changes, candidate=True, external_assets=assets, reviewed_score=reviewed_score,
+)
+```
+
+此路径要求调用方提供所有已声明的外部素材。写入接口会验证归档、素材和生成的 Score，再返回供宿主保存事务使用的暂存字节。外部引用和未修改成员的字节会保留。仅含路由的 Production 引用会重新绑定，需要进一步审核的不透明 Manifest 字段或伴随文档会拒绝处理。参考宿主默认的提案前审核继续生效。
+
 若要验证候选发行版，请在 Linux 上解压并运行该包，提供原始 ZIP 和候选版本的 `verification.json`。该命令将解压文件与原始 ZIP 核对，并把重放结果绑定到候选 npm 和 Python 软件包的摘要。同版本但字节不同的已安装包会被拒绝。
 
 ```sh

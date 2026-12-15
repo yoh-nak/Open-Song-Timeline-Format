@@ -6478,16 +6478,29 @@ def _remove_score_subtitle(score: bytes, identity: ArtifactIdentity, _value: str
 def write_ostfp_note_velocities(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, *,
     track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange], candidate: bool = False,
+    external_assets: Mapping[str, bytes | bytearray] | None = None, reviewed_score: ArtifactIdentity | None = None,
 ) -> ByteSequence:
     """Write direct Score Note velocity changes with optional routing-only Production."""
+    supplied = None
+    if external_assets is not None or reviewed_score is not None:
+        if not candidate or external_assets is None or not isinstance(reviewed_score, ArtifactIdentity):
+            raise SdkError("SDK.INVALID_ARGUMENT",
+                           "Recovered velocity edits require an edition package, supplied assets and a reviewed Score identity.")
+        supplied = {identifier: asset.copy_bytes() for identifier, asset
+                    in _capture_external_ostfp_assets(external_assets, limits).items()}
+
     def replace_score(score, _identity, _value, max_bytes):
         return write_draft_core_note_velocities(score, max_bytes, track_id=track_id, clip_id=clip_id,
                                                selected_note_ids=selected_note_ids, changes=changes).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="velocity", candidate=candidate)
-    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
-    inspect(output.copy_bytes(), limits)
+                                         replace_score=replace_score, edit_kind="velocity", candidate=candidate,
+                                         external_assets=supplied, reviewed_score=reviewed_score)
+    if supplied is not None:
+        inspect_edition_ostfp(output.copy_bytes(), limits, external_assets=supplied)
+    else:
+        inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+        inspect(output.copy_bytes(), limits)
     return output
 
 
@@ -6601,19 +6614,30 @@ def _replace_ostfp_score_string(
     source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
     replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
     edit_kind: str | None = None, candidate: bool = False,
+    external_assets: Mapping[str, bytes] | None = None, reviewed_score: ArtifactIdentity | None = None,
 ) -> ByteSequence:
     if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
             or type(expected.byte_length) is not int or not 0 <= expected.byte_length <= MAX_SAFE_INTEGER):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a SHA-256 and byte length for the original OSTFP.")
     inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
-    inspection = inspect(source, limits)
+    inspection = (inspect_edition_ostfp(source, limits, external_assets=external_assets)
+                  if external_assets is not None else inspect(source, limits))
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     documents = _records(manifest.get("documents"))
+    if external_assets is not None:
+        declared = _records(manifest.get("externalAssets", []))
+        if not declared or len(external_assets) != len(declared):
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected verified bytes for every external asset.", pointer="/externalAssets")
+        for field in ("metadata", "extensions", "history"):
+            if field in manifest:
+                raise SdkError("SDK.UNSUPPORTED_FORMAT",
+                               "Recovered Score edits require separate review of opaque package fields.", pointer=f"/{field}")
     if edit_kind is not None:
-        reviews = _collect_musical_score_edit_reviews(inspection, documents, routing_only=edit_kind == "add-notes")
+        reviews = _collect_musical_score_edit_reviews(
+            inspection, documents, routing_only=edit_kind == "add-notes" or external_assets is not None)
         if reviews:
             if edit_kind == "velocity":
                 raise OstfpVelocityEditReviewError(reviews)
@@ -6625,9 +6649,12 @@ def _replace_ostfp_score_string(
     descriptor = _record(manifest.get("score"))
     expected_score = ArtifactIdentity(sha256=_digest(descriptor.get("sha256")), byte_length=old_score.byte_length)
     edited_score = replace_score(old_score.copy_bytes(), expected_score, value, limits.max_expanded_bytes)
-    if edited_score.byte_length == expected_score.byte_length and edited_score.identify() == expected_score:
+    edited_identity = edited_score.identify()
+    if reviewed_score is not None and edited_identity != reviewed_score:
+        raise SdkError("SDK.STALE_ARTIFACT", "Edited Score does not match the reviewed Score.", pointer="/score")
+    if edited_identity == expected_score:
         return inspection.original
-    if _manifest_needs_score_review(manifest) or outside_minimal:
+    if (external_assets is None and _manifest_needs_score_review(manifest)) or outside_minimal:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP members or metadata are outside the supported Score edit scope.")
     updated_manifest, score, trailing_members, _ = _prepare_ostfp_score_members(inspection, edited_score, limits)
     if candidate:

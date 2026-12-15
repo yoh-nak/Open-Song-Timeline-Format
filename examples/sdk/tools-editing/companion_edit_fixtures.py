@@ -21,9 +21,9 @@ PACKAGE_NOTE_SELECTION = {
 }
 
 
-def write_required_preset_package(destination, preset):
+def write_required_preset_package(destination, preset, *, package=PACKAGE):
     """Add a required preset to the published demo without changing its Score."""
-    with ZipFile(PACKAGE) as source, ZipFile(destination, "x") as archive:
+    with ZipFile(package) as source, ZipFile(destination, "x") as archive:
         for member in source.infolist():
             data = source.read(member)
             if member.filename == "manifest.json":

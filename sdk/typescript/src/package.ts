@@ -5895,16 +5895,35 @@ function copyOstfpEditLimits({ maxArchiveBytes, maxMembers, maxExpandedBytes }: 
 export async function writeOstfpNoteVelocities(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[],
-  changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {},
+  changes: readonly DraftVelocityChange[], options: {
+    readonly candidate?: boolean;
+    readonly externalAssets?: ReadonlyMap<string, Uint8Array>;
+    readonly reviewedScore?: Readonly<ArtifactIdentity>;
+  } = {},
 ): Promise<ByteSequence> {
   const bounds = copyOstfpEditLimits(limits);
   const { trackId, clipId } = target;
   const selection = [...selectedNoteIds];
   const proposal = copyDraftVelocityChanges(changes);
-  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
+  const { candidate, externalAssets, reviewedScore } = options;
+  const recovery = externalAssets !== undefined || reviewedScore !== undefined;
+  if (recovery && (!candidate || externalAssets === undefined || reviewedScore === undefined)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Recovered velocity edits require an edition package, supplied assets and a reviewed Score identity.");
+  }
+  const supplied = recovery ? captureExternalOstfpAssets(externalAssets, bounds) : undefined;
+  const reviewed = supplied === undefined || reviewedScore === undefined
+    ? undefined : { score: { ...reviewedScore }, assetCount: supplied.size };
+  const inspect = supplied === undefined
+    ? candidate ? inspectNativeOstfpCandidate : inspectOstfp
+    : async (bytes: Uint8Array, limits: OstfpLimits) => {
+      const original = ByteSequence.capture(bytes, limits.maxArchiveBytes);
+      return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0",
+        { generalEditionReader: true, suppliedExternal: supplied });
+    };
   const output = await replaceOstfpScoreString(source, expected, "", bounds, true,
     async (score, _identity, _value, maxBytes) =>
-      writeDraftCoreNoteVelocities(score, maxBytes, { trackId, clipId }, selection, proposal).output, "velocity", inspect);
+      writeDraftCoreNoteVelocities(score, maxBytes, { trackId, clipId }, selection, proposal).output,
+    "velocity", inspect, reviewed);
   await inspect(output.copyBytes(), bounds);
   return output;
 }
@@ -6019,6 +6038,7 @@ async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
   replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split" | "harmony" | "add-notes",
   inspect: (source: Uint8Array, limits: OstfpLimits) => Promise<OstfpInspection<CoreReadVersion>> = inspectOstfp,
+  recovered?: { readonly score: Readonly<ArtifactIdentity>; readonly assetCount: number },
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original OSTFP identity.");
@@ -6036,8 +6056,19 @@ async function replaceOstfpScoreString(
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
   const documents = records(manifest.documents);
+  if (recovered !== undefined) {
+    const declared = records(manifest.externalAssets ?? []);
+    if (!declared.length || recovered.assetCount !== declared.length) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected verified bytes for every external asset.", "/externalAssets");
+    }
+    for (const field of ["metadata", "extensions", "history"]) {
+      if (manifest[field] !== undefined) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Recovered Score edits require separate review of opaque package fields.", `/${field}`);
+      }
+    }
+  }
   if (editKind !== undefined) {
-    const reviews = collectMusicalScoreEditReviews(inspection, documents, editKind === "add-notes");
+    const reviews = collectMusicalScoreEditReviews(inspection, documents, editKind === "add-notes" || recovered !== undefined);
     if (reviews.length) {
       if (editKind === "velocity") throw new OstfpVelocityEditReviewError(reviews);
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Score edit requires separate companion review.");
@@ -6051,14 +6082,18 @@ async function replaceOstfpScoreString(
   const scoreDescriptor = record(manifest.score);
   const expectedScore = { sha256: digest(scoreDescriptor.sha256), byteLength: oldScore.byteLength };
   const editedScore = await replaceScore(oldScore.copyBytes(), expectedScore, value, limits.maxExpandedBytes);
+  if (recovered !== undefined && (editedScore.byteLength !== recovered.score.byteLength ||
+      (await editedScore.identify()).sha256 !== recovered.score.sha256)) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Edited Score does not match the reviewed Score.", "/score");
+  }
   if (editedScore.byteLength === expectedScore.byteLength && (await editedScore.identify()).sha256 === expectedScore.sha256) {
     return inspection.original;
   }
-  if (manifestNeedsScoreReview(manifest) || outsideMinimal) {
+  if ((recovered === undefined && manifestNeedsScoreReview(manifest)) || outsideMinimal) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP members or metadata are outside the supported Score edit scope.");
   }
   const prepared = await prepareOstfpScoreMembers(inspection, editedScore, limits);
-  if (inspect === inspectNativeOstfpCandidate) {
+  if (inspect === inspectNativeOstfpCandidate || recovered !== undefined) {
     const handled = new Set(["mimetype", "manifest.json", inspection.scorePath, ...prepared.trailingMembers.map(([path]) => path)]);
     for (const path of inspection.memberPaths) {
       if (!handled.has(path)) prepared.trailingMembers.push([path, inspection.readMember(path)]);

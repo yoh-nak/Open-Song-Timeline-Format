@@ -27,6 +27,70 @@ PACKAGE_SELECTION = PACKAGE_NOTE_SELECTION
 
 
 class ProjectEditPreflightTests(unittest.TestCase):
+    def test_reviewed_velocity_recovery_reopens_exact_score_and_preserves_preset_reference(self):
+        limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            working = root / "working.ostfp"
+            preset = root / "preset.bin"
+            preset.write_bytes(b"synthetic preset")
+            assets = {"required-preset": preset.read_bytes()}
+            routing = root / "routing.ostfp"
+            write_routing_package(routing)
+            write_required_preset_package(working, assets["required-preset"], package=routing)
+            original = working.read_bytes()
+            opened = sdk.inspect_edition_ostfp(original, limits, external_assets=assets)
+            identity = opened.original.identify()
+            selection = dict(track_id="lite.melody", clip_id="lite.clip.1", selected_note_ids=["lite.note.1.1"])
+            changes = [sdk.DraftVelocityChange("lite.note.1.1", 80, 77)]
+            preview = sdk.write_draft_core_note_velocities(opened.score.original.copy_bytes(), limits.max_expanded_bytes,
+                                                           **selection, changes=changes)
+            reviewed = preview.output.identify()
+            options = dict(candidate=True, external_assets=assets, reviewed_score=reviewed)
+
+            def write(*, pin=identity, **overrides):
+                arguments = {**options, **overrides}
+                proposed = arguments.pop("changes", changes)
+                return sdk.write_ostfp_note_velocities(original, pin, limits, **selection,
+                                                       changes=proposed, **arguments)
+
+            for override, code in (
+                ({"reviewed_score": None}, "SDK.INVALID_ARGUMENT"),
+                ({"candidate": False}, "SDK.INVALID_ARGUMENT"),
+                ({"external_assets": {}}, "SDK.UNRESOLVED_RESOURCE"),
+                ({"external_assets": {"required-preset": b"wrong"}}, "SDK.STALE_ARTIFACT"),
+                ({"pin": sdk.ArtifactIdentity("0" * 64, identity.byte_length)}, "SDK.STALE_ARTIFACT"),
+                ({"changes": [sdk.DraftVelocityChange("lite.note.1.1", 80, 78)]}, "SDK.STALE_ARTIFACT"),
+            ):
+                with self.subTest(code=code, override=override):
+                    with self.assertRaises(sdk.SdkError) as refused:
+                        write(**override)
+                    self.assertEqual(refused.exception.diagnostic.code, code)
+
+            edited = write().copy_bytes()
+            reopened = sdk.inspect_edition_ostfp(edited, limits, external_assets=assets)
+            self.assertEqual(reopened.score.original.identify(), reviewed)
+            old_manifest = json.loads(opened.read_member("manifest.json").copy_bytes())
+            new_manifest = json.loads(reopened.read_member("manifest.json").copy_bytes())
+            old_manifest["score"]["sha256"] = reviewed.sha256
+            new_production = reopened.read_member("production.json").copy_bytes()
+            old_manifest["documents"][0]["sha256"] = sha256(new_production).hexdigest()
+            self.assertEqual(old_manifest, new_manifest)
+            self.assertEqual(reopened.member_paths, opened.member_paths)
+            old_production = json.loads(opened.read_member("production.json").copy_bytes())
+            old_production["score"]["sha256"] = reviewed.sha256
+            self.assertEqual(json.loads(new_production), old_production)
+            self.assertEqual(reopened.read_member("assets/attachment.bin").copy_bytes(),
+                             opened.read_member("assets/attachment.bin").copy_bytes())
+            with self.assertRaises(sdk.SdkError) as unresolved:
+                sdk.inspect_edition_ostfp(edited, limits)
+            self.assertEqual(unresolved.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+            self.assertEqual(working.read_bytes(), original)
+            javascript = root / "javascript.ostfp"
+            subprocess.run(["node", str(HERE / "check-reviewed-velocity-recovery.mjs"), working, preset, javascript],
+                           timeout=30, check=True)
+            self.assertEqual(javascript.read_bytes(), edited)
+
     def test_live_hosts_recheck_an_explicit_asset_before_contacting_tool(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
