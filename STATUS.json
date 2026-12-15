@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionRecoveryEditMatrix": {
+    "status": "windows-x64-reference-host-evidence-verified",
+    "branch": "develop",
+    "baseCommit": "a5bbe06aee9f6b69805165a4612c3e77ed2d3cb6",
+    "verification": "Windows with Python and JavaScript SDK 1.1.8 reference hosts reopened each other’s first save after required-preset recovery, rejected the old pin and committed a byte-identical second save. Their Undo bytes matched the exact first save. The independent comparator checked the two edits, preset, attachment and digests and rejected four omitted or altered captures.",
+    "pending": "Compare all three hosted captures and attach the aggregate report to the distribution job evidence. Reuse the existing published reader compatibility proof separately.",
+    "next": "Compare the installed Linux and macOS hosts with the Windows capture, then stage a patch candidate after the exact distribution job succeeds."
+  },
   "sdkAdoptionUnpinnedRetainedRender": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "develop",

@@ -60,7 +60,13 @@ jobs:
       - name: Compare Python and JavaScript Editing Profile transactions over draft framed stdio
         run: python examples/sdk/tools-editing/test_draft_stdio.py -v
       - name: Compare OSTFP asset recovery and edit-scope decisions before contacting a Tool
-        run: python examples/sdk/tools-editing/test_preflight_project_edit.py -v
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $evidence = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'editing-profile-stdio')
+          $env:OSTF_TEST_RECOVERY_EVIDENCE = Join-Path $evidence.FullName 'recovered-edit'
+          python examples/sdk/tools-editing/test_preflight_project_edit.py -v
       - name: Check preservation of unresolved draft Tool references during project save
         run: python examples/sdk/tools-editing/test_saved_reference_persistence.py -v
       - name: Check project-relative binding of the draft OSTFP Tool reference
@@ -78,7 +84,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $evidence = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'editing-profile-stdio')
+          $evidence = Get-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'editing-profile-stdio')
           $python = (Get-Command python).Source
           $adapter = (Resolve-Path 'examples/sdk/tools-editing/host.py').Path
           & $python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-preview-stale --require-undo-conflict `
@@ -224,6 +230,11 @@ jobs:
             "$evidence/editing-profile-stdio-ubuntu-24.04" "$evidence/editing-profile-stdio-python-tool" \
             --source-commit "$GITHUB_SHA" --right-tool-script examples/sdk/tools-editing/tool.py \
             > "$evidence/tool-comparison.json"
+      - name: Compare recovery, cross-host reopen and Undo across runners
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-replay"
+          python examples/sdk/tools-editing/compare_recovered_edit_evidence.py "$evidence" \
+            --source-commit "$GITHUB_SHA" > "$evidence/recovered-edit-comparison.json"
       - name: Compare draft archive-edit acceptance across runners
         run: |
           evidence="$RUNNER_TEMP/editing-profile-replay"
@@ -258,6 +269,7 @@ jobs:
             ${{ runner.temp }}/editing-profile-replay/tool-comparison.json
             ${{ runner.temp }}/editing-profile-replay/tool-preflight.json
             ${{ runner.temp }}/editing-profile-replay/archive-edit-comparison.json
+            ${{ runner.temp }}/editing-profile-replay/recovered-edit-comparison.json
             ${{ runner.temp }}/editing-profile-replay/companion-*-replay.json
           if-no-files-found: error
 

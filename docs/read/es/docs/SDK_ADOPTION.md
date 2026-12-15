@@ -494,6 +494,8 @@ Una región WAV enlazada puede ser una entrada normal de Production. Si no se de
 
 Si un documento Portable DSP conocido declara un renderizado conservado y omite el SHA-256 de Production, el informe bloquea la lectura y la escucha. Package C indica el documento DSP y /productionSha256. La identidad del archivo y la vista verificada de la partitura siguen disponibles.
 
+Cada host de referencia reabre el primer archivo guardado por el otro host, rechaza la huella anterior y aplica una segunda edición revisada. El flujo de distribución conserva el origen, los dos guardados y el resultado de deshacer. La comparación comprueba ambas direcciones, el preset, el adjunto y el archivo restaurado exacto.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

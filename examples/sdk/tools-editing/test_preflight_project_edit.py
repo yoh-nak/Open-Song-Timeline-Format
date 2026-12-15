@@ -3,6 +3,7 @@
 from hashlib import sha256
 import json
 import os
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -122,6 +123,7 @@ class ProjectEditPreflightTests(unittest.TestCase):
             # Each peer edits the exact archive saved by the other host in a fresh process.
             saved_digest = sha256(output).hexdigest()
             second_saves = []
+            handoff_observations = {}
             for peer, javascript in ((saved, True), (js_saved, False)):
                 name = "javascript" if javascript else "python"
                 project = root / f"{name}-reopened.ostfp"
@@ -153,7 +155,10 @@ class ProjectEditPreflightTests(unittest.TestCase):
                 with self.assertRaises(sdk.SdkError) as required_again:
                     sdk.inspect_edition_ostfp(edited_twice, limits)
                 self.assertEqual(required_again.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+                restored = project.read_bytes() if javascript else SqliteProject(second_committed).read().bytes.copy_bytes()
+                self.assertEqual(restored, output)
                 second_saves.append(edited_twice)
+                handoff_observations[name] = (edited_twice, restored, old_pin, second)
             self.assertEqual(second_saves[0], second_saves[1])
 
             js_rejected, js_stale = observe("js-stale", "preview-apply", approved_sha, changed_path, javascript=True)
@@ -173,6 +178,30 @@ class ProjectEditPreflightTests(unittest.TestCase):
                 self.assertEqual((js_race["status"], js_race["diagnostic"], js_race["pointer"]),
                                  (status, "SDK.STALE_ARTIFACT", "/project/sha256"))
                 self.assertEqual(js_race["undoDepth"], undo_depth)
+
+            evidence = os.environ.get("OSTF_TEST_RECOVERY_EVIDENCE")
+            if evidence:
+                capture = Path(evidence)
+                capture.mkdir()
+                files = {"source.ostfp": original, "preset.bin": preset.read_bytes()}
+                results = {}
+                for name, first, peer in (("python", output, "javascript"),
+                                          ("javascript", (js_saved / "saved.ostfp").read_bytes(), "python")):
+                    edited, restored, old_pin, committed = handoff_observations[name]
+                    files.update({f"{name}-first.ostfp": first, f"{name}-second.ostfp": edited,
+                                  f"{name}-undo.ostfp": restored})
+                    results[name] = {
+                        "firstWriter": peer, "staleStatus": old_pin["status"], "staleCode": old_pin["diagnostic"],
+                        "status": committed["status"], "undoDepth": committed["undoDepth"],
+                    }
+                for name, body in files.items():
+                    (capture / name).write_bytes(body)
+                (capture / "report.json").write_text(json.dumps({
+                    "version": 1, "sourceCommit": os.environ["GITHUB_SHA"], "os": platform.system(),
+                    "architecture": platform.machine(), "sdkVersion": sdk.SDK_VERSION,
+                    "files": {name: sha256(body).hexdigest() for name, body in files.items()},
+                    "paths": results,
+                }, indent=2) + "\n", encoding="utf-8")
 
     def test_reviewed_velocity_recovery_reopens_exact_score_and_preserves_preset_reference(self):
         limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
