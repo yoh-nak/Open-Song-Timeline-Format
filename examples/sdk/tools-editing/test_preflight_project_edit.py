@@ -7,9 +7,10 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
 
-from companion_edit_fixtures import PACKAGE, write_expression_package, write_routing_package
+from companion_edit_fixtures import (
+    PACKAGE, PACKAGE_NOTE_SELECTION, write_expression_package, write_required_preset_package, write_routing_package,
+)
 from host import run
 from preflight_project_edit import check_project, sdk
 
@@ -22,8 +23,7 @@ COMPANION = HERE.parent / "portable-gain-audio-region.ostfp"
 FEATURES = {"edit-transaction"}
 SELECTION = {"operation": "edit-note-velocity", "target": {"trackId": "lead", "clipId": "stacked"},
              "noteIds": ["first-a"]}
-PACKAGE_SELECTION = {"operation": "edit-note-velocity", "target": {"trackId": "lite.melody", "clipId": "lite.clip.1"},
-                     "noteIds": ["lite.note.1.1"]}
+PACKAGE_SELECTION = PACKAGE_NOTE_SELECTION
 
 
 class ProjectEditPreflightTests(unittest.TestCase):
@@ -35,19 +35,7 @@ class ProjectEditPreflightTests(unittest.TestCase):
             preset.write_bytes(b"synthetic preset")
             wrong = root / "wrong.bin"
             wrong.write_bytes(b"wrong preset")
-            with ZipFile(PACKAGE) as source, ZipFile(working, "w") as archive:
-                for member in source.infolist():
-                    data = source.read(member)
-                    if member.filename == "manifest.json":
-                        manifest = json.loads(data)
-                        manifest["externalAssets"] = [{
-                            "id": "required-preset", "purpose": "pluginPreset",
-                            "uri": "https://example.invalid/preset",
-                            "sha256": sha256(preset.read_bytes()).hexdigest(),
-                            "authorizationRequired": True, "onMissing": "fail",
-                        }]
-                        data = json.dumps(manifest).encode("utf8")
-                    archive.writestr(member, data)
+            write_required_preset_package(working, preset.read_bytes())
             original = working.read_bytes()
             digest = sha256(original).hexdigest()
             selection = root / "selection.json"

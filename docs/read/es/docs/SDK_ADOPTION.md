@@ -5579,6 +5579,14 @@ python -B examples/sdk/replay-adoption-bundle.py --live-package-c
 
 La CI de lectura nativa compila el cliente C independiente con el paquete instalado en otra ubicación de Windows, Linux y macOS. Ejecuta los mismos cinco casos de recursos externos y dos controles en cada entorno. La matriz compara las identidades SHA-256 de los archivos de prueba y registra la revisión de la ABI, la plataforma, la arquitectura y la identidad del cliente en cada ejecución.
 
+Para comprobar el paso de la recuperación del recurso a la revisión de edición, ejecuta la prueba de referencia de Python desde la raíz del repositorio y pásale el consumidor instalado.
+
+```sh
+python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_CHECK_OSTFP_PACKAGE_C
+```
+
+La prueba crea una copia temporal del paquete de la partitura de demostración con un preset obligatorio. Si falta el preset o su contenido difiere, deben coincidir el código de diagnóstico, el objetivo, el puntero y la causa. Verificar el preset habilita la lectura y deja la edición pendiente de la revisión de dependencias. El host conserva los bytes del archivo y evita generar solicitudes a Tools o entradas de deshacer. La matriz de lectores nativos compara los resultados en los tres sistemas operativos.
+
 Para verificar la distribución candidata, ejecute el paquete extraído en Linux indicando el ZIP original y el archivo `verification.json`. El comando compara el ZIP exacto con los archivos extraídos y vincula la repetición con los resúmenes criptográficos de los paquetes npm y Python candidatos. Rechaza un paquete instalado que tiene la misma versión pero bytes distintos.
 
 ```sh

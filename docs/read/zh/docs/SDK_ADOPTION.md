@@ -5579,6 +5579,14 @@ python -B examples/sdk/replay-adoption-bundle.py --live-package-c
 
 本机读取器 CI 在 Windows、Linux 和 macOS 上都使用迁移安装位置后的包来构建独立 C 调用程序。每个运行器执行相同的五个外部素材用例和两个对照。矩阵比较测试素材的 SHA-256 标识，并记录各次运行的 ABI 版本、平台、架构及调用程序标识。
 
+要验证从素材恢复到编辑审核的判定，请在仓库根目录运行 Python 参考测试，并传入已安装的 C 使用方程序。
+
+```sh
+python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_CHECK_OSTFP_PACKAGE_C
+```
+
+测试会创建带有必需预设的演示乐曲包临时副本。预设缺失或内容不匹配时，诊断代码、目标、指针和原因必须一致。预设校验通过后即可读取，编辑仍须审核依赖项。测试会确认宿主保留归档字节，且不提交 Tool 请求或添加撤销记录。原生读取器矩阵会比较三个操作系统的结果。
+
 若要验证候选发行版，请在 Linux 上解压并运行该包，提供原始 ZIP 和候选版本的 `verification.json`。该命令将解压文件与原始 ZIP 核对，并把重放结果绑定到候选 npm 和 Python 软件包的摘要。同版本但字节不同的已安装包会被拒绝。
 
 ```sh

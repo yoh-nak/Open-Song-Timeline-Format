@@ -16,7 +16,10 @@
       "sourceCommit": "ab14853378cd3cb141f167568e60b4cb1c5c3823",
       "platform": "Windows x64",
       "scope": "Local Package C ABI and Python Tools reference host on the same OSTFP. Missing and mismatched presets agreed on code, target ID and location. A verified preset cleared native asset findings and allowed Tools reading, with editing still pending dependency review. Original bytes and the output directory were preserved.",
-      "localEvidence": "artifacts/ostfp-edit-recovery-01/live/native-tools-comparison.json"
+      "localEvidence": "artifacts/ostfp-edit-recovery-01/live/native-tools-comparison.json",
+      "reference": "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
+      "checks": "The reference command passed all three Windows x64 cases with the local Package C consumer. The existing project preflight suite passed nine tests. The native reader CI now records and compares these results on three operating systems.",
+      "next": "Verify the next native-reader-matrix-evidence job for the exact develop commit. Independent DAW reopen remains pending."
     },
     "next": "Replay the shared CLI cases in an independent live host. The current reference command is documented in docs/SDK_ADOPTION.md."
   },

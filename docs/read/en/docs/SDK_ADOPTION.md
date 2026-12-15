@@ -5380,6 +5380,14 @@ python -B examples/sdk/replay-adoption-bundle.py --live-package-c
 
 The native reader CI also builds the independent C consumer against a relocated installed package on Windows, Linux and macOS. It runs the same five external asset cases and two controls on each runner. The matrix compares fixture SHA-256 identities and retains the ABI revision, platform, architecture and consumer identity from each run.
 
+To check the transition from asset recovery to edit review, pass that installed consumer to the Python reference test from the repository root.
+
+```sh
+python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_CHECK_OSTFP_PACKAGE_C
+```
+
+The test creates a temporary copy of the demo score package with a required preset. Missing and mismatched inputs must agree on the diagnostic code, target, pointer and cause. A verified preset makes reading ready, while dependency review still gates editing. No Tool request or Undo entry is created, and the archive bytes stay intact. The native reader matrix compares these results across all three operating systems.
+
 For candidate distribution verification, run the bundle from an extracted copy on Linux with the original ZIP and the candidate's `verification.json`. The command compares the exact archive against the extracted files and binds the replay to the candidate's npm and Python package digests. An installed package with the same version and different bytes is refused.
 
 ```sh

@@ -14,6 +14,27 @@ from host import LIMITS, sdk
 EXAMPLES = Path(__file__).resolve().parents[2]
 PACKAGE = EXAMPLES / "6.0/a-path-into-the-chorus.ostfp"
 LEGACY_EXPRESSION = EXAMPLES / "5.4/03-musical-expression.ostfp"
+PACKAGE_NOTE_SELECTION = {
+    "operation": "edit-note-velocity",
+    "target": {"trackId": "lite.melody", "clipId": "lite.clip.1"},
+    "noteIds": ["lite.note.1.1"],
+}
+
+
+def write_required_preset_package(destination, preset):
+    """Add a required preset to the published demo without changing its Score."""
+    with ZipFile(PACKAGE) as source, ZipFile(destination, "x") as archive:
+        for member in source.infolist():
+            data = source.read(member)
+            if member.filename == "manifest.json":
+                manifest = json.loads(data)
+                manifest["externalAssets"] = [{
+                    "id": "required-preset", "purpose": "pluginPreset",
+                    "uri": "https://example.invalid/preset", "sha256": sha256(preset).hexdigest(),
+                    "authorizationRequired": True, "onMissing": "fail",
+                }]
+                data = json.dumps(manifest).encode("utf8")
+            archive.writestr(member, data)
 
 
 def write_routing_package(destination, *, instrumental=False, title_suffix='', audio=None):

@@ -14,7 +14,8 @@ RUNNERS = {"ubuntu-24.04": "Linux", "macos-15": "Darwin", "windows-2022": "Windo
 COMPARABLE = ("sharedCasesPerReader", "rustUnitTests", "rustFixtureTests", "standaloneConsumers")
 
 
-def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False):
+def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
+                  require_tools_recovery=False):
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
     actual = {child.name for child in directory.iterdir() if child.is_dir()}
@@ -27,6 +28,7 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
     platforms = {}
     common = None
     package_c_fixtures = None
+    tools_recovery = None
     for runner, system in RUNNERS.items():
         bundle = directory / (ARTIFACT_PREFIX + runner)
         report, receipt = verify(bundle, bundled_paths(bundle), commit, require_installed_consumer=True,
@@ -51,7 +53,20 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 raise ValueError(f"{runner}: Package C fixtures differ from the other runners.")
             platforms[runner]["packageC"] = package_c
 
-    return {"format": "OSTF-Native-Reader-Matrix-1", "sourceCommit": commit, **common, "platforms": platforms}
+        if require_tools_recovery:
+            recovery = report.get("packageCToolsRecovery")
+            if recovery is None:
+                raise ValueError(f"{runner}: missing the Package C and Tools recovery report.")
+            comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
+            if tools_recovery is None:
+                tools_recovery = comparable
+            elif tools_recovery != comparable:
+                raise ValueError(f"{runner}: Package C and Tools recovery reports differ.")
+
+    result = {"format": "OSTF-Native-Reader-Matrix-1", "sourceCommit": commit, **common, "platforms": platforms}
+    if tools_recovery is not None:
+        result["packageCToolsRecovery"] = tools_recovery
+    return result
 
 
 def main():
@@ -62,6 +77,8 @@ def main():
     parser.add_argument("--require-package-c", action="store_true", help="verify the Package C receipt from each runner")
     parser.add_argument("--require-package-c-overlap", action="store_true",
                         help="require both Package C output overlap controls on each runner")
+    parser.add_argument("--require-tools-recovery", action="store_true",
+                        help="compare the Package C and Tools recovery results across runners")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -70,7 +87,8 @@ def main():
     if checkout != args.commit:
         parser.error("verification checkout differs from the evidence commit")
     result = verify_matrix(args.directory, args.commit, require_package_c=args.require_package_c,
-                           require_package_c_overlap=args.require_package_c_overlap)
+                           require_package_c_overlap=args.require_package_c_overlap,
+                           require_tools_recovery=args.require_tools_recovery)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

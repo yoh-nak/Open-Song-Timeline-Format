@@ -6917,5 +6917,7 @@
   "SDK 1.1.3 candidate": "SDK 1.1.3候補",
   "The OSTF specification edition is 6.0.0. The recovered edit-scope path is a preview. Live verification in a third-party DAW is pending.": "OSTF規格の版は6.0.0です。素材復旧後の編集範囲検査はプレビューで、第三者のDAWでの動作確認が残っています。",
   "The SDK 1.0 stable operations carry forward.": "SDK 1.0の安定操作を引き継ぎます。",
-  "Download SDK 1.1.3": "SDK 1.1.3をダウンロード"
+  "Download SDK 1.1.3": "SDK 1.1.3をダウンロード",
+  "The test creates a temporary copy of the demo score package with a required preset. Missing and mismatched inputs must agree on the diagnostic code, target, pointer and cause. A verified preset makes reading ready, while dependency review still gates editing. No Tool request or Undo entry is created, and the archive bytes stay intact. The native reader matrix compares these results across all three operating systems.": "試験では、デモスコアの一時コピーに必須プリセットを追加します。欠落時と不一致時は、診断コード、対象、ポインター、原因が一致することを確認します。プリセットの照合に成功すると読み込みが可能になり、編集には依存関係のレビューが引き続き必要です。Toolへの要求とUndoの追加を防ぎ、アーカイブのバイト列を保持します。ネイティブリーダーの検証で3 OSの結果を比較します。",
+  "To check the transition from asset recovery to edit review, pass that installed consumer to the Python reference test from the repository root.": "素材の復旧から編集レビューまでの判定を確認するには、リポジトリのルートで、インストール済みのCコンシューマーを指定してPythonの参照試験を実行します。"
 }

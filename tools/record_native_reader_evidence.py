@@ -21,6 +21,7 @@ RUST_PACKAGE_LOG = "rust-package.log"
 RUST_PACKAGE_RESULT = "Detached Rust consumer read the expected title and track from the local Cargo package."
 STANDALONE_CONSUMER_RESULT = "Standalone consumer matched exact sample frames and the saved resource identity."
 PACKAGE_C_REPORT = "package-c-replay.json"
+PACKAGE_C_TOOLS_REPORT = "package-c-tools-recovery.json"
 PACKAGE_C_FIXTURES = {"required-assets.ostfp", "handoff.ostfp", "external-preset.bin", "external-audio.wav"}
 
 
@@ -128,6 +129,15 @@ def measure(directory, paths, system, *, require_installed_consumer=False, requi
                        or not re.fullmatch("[a-f0-9]{64}", value.get("sha256", "")) for value in fixtures.values())):
             raise ValueError("Package C receipt differs from the recorded platform, binary, cases or fixture identities.")
         result["packageC"] = receipt
+    if (directory / PACKAGE_C_TOOLS_REPORT).exists():
+        recovery = json.loads(read(PACKAGE_C_TOOLS_REPORT))
+        package_c = result.get("packageC", {})
+        if (not package_c or recovery["platform"] != system
+                or recovery["architecture"] != package_c["architecture"]
+                or recovery["abiVersion"] != package_c["abiVersion"]
+                or recovery["consumerSha256"] != package_c["consumer"]["sha256"]):
+            raise ValueError("Package C and Tools recovery evidence refers to a different reader.")
+        result["packageCToolsRecovery"] = recovery
     return result
 
 
@@ -185,6 +195,8 @@ def verify(directory, paths, source_commit, *, require_installed_consumer=False,
         raise ValueError("Package C receipt architecture differs from the report.")
     if report.get("standaloneConsumers") != result.get("standaloneConsumers"):
         raise ValueError("Native reader evidence mismatch: standaloneConsumers")
+    if report.get("packageCToolsRecovery") != result.get("packageCToolsRecovery"):
+        raise ValueError("Native reader evidence mismatch: packageCToolsRecovery")
     if require_standalone_consumers and result.get("standaloneConsumers") != ["cpp", "rust"]:
         raise ValueError("Standalone score checks are required for both installed consumers.")
     for field, value in result.items():
