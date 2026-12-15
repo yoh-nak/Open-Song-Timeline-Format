@@ -19300,5 +19300,11 @@
   "SDK 1.1.2 candidate": "SDK 1.1.2 候选版本",
   "The acceptance tool replays required-preset recovery against existing saved and reopened DAW recordings. It checks the render's subjects, frame range and WAV bytes, and identifies invalid inputs with machine-readable diagnostics. The native integration and host examples retain their preview scope.": "验收工具对照已有的 DAW 保存与重新打开录音重放必需预设恢复。它核对渲染所依赖的素材身份、帧范围及 WAV 字节，并以机器可读的诊断标识无效输入。原生集成及宿主示例仍处于预览范围。",
   "The planned distribution contains npm and wheel packages, the edition source ZIP and verification records. The SDK 1.0 stable operations carry forward. Distribution CI is required for this candidate.": "计划分发 npm 包、Python wheel、规范版本源码 ZIP 和验证记录。保留 SDK 1.0 的稳定操作。候选版本需通过分发 CI。",
-  "This OSTF 6.0.0 patch candidate extends the retained-audio handoff example. A receiving host can pin the OSTFP from its opening assessment before selecting the replacement audio.": "这个 OSTF 6.0.0 补丁候选版本扩展了保留音频交接示例。接收宿主可在选择替代音频前固定打开评估所用的 OSTFP。"
+  "This OSTF 6.0.0 patch candidate extends the retained-audio handoff example. A receiving host can pin the OSTFP from its opening assessment before selecting the replacement audio.": "这个 OSTF 6.0.0 补丁候选版本扩展了保留音频交接示例。接收宿主可在选择替代音频前固定打开评估所用的 OSTFP。",
+  "Download SDK 1.1.2": "下载 SDK 1.1.2",
+  "The release contains npm and wheel packages, the edition source ZIP and verification records. The SDK 1.0 stable operations carry forward. Windows, macOS and Ubuntu distribution verification passed before publication.": "发布内容包括 npm 包、Python wheel、规范版本源码 ZIP 和验证记录。保留 SDK 1.0 的稳定操作。正式发布前已通过 Windows、macOS 和 Ubuntu 的分发验证。",
+  "This OSTF 6.0.0 patch extends the retained-audio handoff example. A receiving host can pin the OSTFP from its opening assessment before selecting the replacement audio.": "此 OSTF 6.0.0 补丁版本扩展了保留音频交接示例。接收宿主可在选择替代音频前固定打开评估所用的 OSTFP。",
+  "SDK 1.1.2を正式公開した。3 OSの配布CI全28件が成功したコミットをタグに固定し、公開された5点を再取得してサイズとSHA-256を照合した。規格はOSTF 6.0.0。次の編集範囲検査は別ブランチで記録した。": "SDK 1.1.2 已正式发布。发布标签固定到在三个操作系统上通过全部 28 项分发 CI 作业的提交。已重新下载全部 5 个公开文件，并核对文件大小和 SHA-256。规范版本为 OSTF 6.0.0。后续编辑范围工作另存于独立分支。",
+  "SDK 1.1.2リリースノート": "SDK 1.1.2 发布说明",
+  "正式版のSDK 1.1.2はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.2。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。"
 }

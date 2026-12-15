@@ -22,8 +22,21 @@
     "version": "1.1.2",
     "specificationEdition": "6.0.0",
     "notes": "docs/releases/SDK-1.1.2.md",
-    "plannedAssets": ["npm archive", "Python wheel", "edition source ZIP", "distribution verification", "SHA-256 checksums"],
-    "status": "local-acceptance-verified-distribution-ci-pending"
+    "plannedAssets": [
+      "npm archive",
+      "Python wheel",
+      "edition source ZIP",
+      "distribution verification",
+      "SHA-256 checksums"
+    ],
+    "status": "published-and-verified",
+    "publicationCleanupBytes": 57854785,
+    "publication": "Published and verified with five independent downloads and SHA-256 checks.",
+    "publishedCommit": "e10279ba16003dd8644906200e2ec4ddd9b9d45c",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.2.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49505370261",
+    "assetCount": 5,
+    "jobsPassed": 28
   },
   "sdkExternalAssetReferenceRecovery": {
     "status": "verified-reference-hosts-and-native-package-reader",
