@@ -1,4 +1,29 @@
 {
+  "sdkAdoptionPackageCHostAssetRefusals": {
+    "status": "verified-windows-x64-installed-consumer",
+    "referenceHosts": [
+      "C",
+      "Python",
+      "JavaScript"
+    ],
+    "abiVersion": 1,
+    "refusals": [
+      {
+        "code": "SDK.UNRESOLVED_RESOURCE",
+        "position": 0
+      },
+      {
+        "code": "SDK.UNRESOLVED_RESOURCE",
+        "position": 1
+      },
+      {
+        "code": "SDK.RESOURCE_LIMIT",
+        "position": 1
+      }
+    ],
+    "archivePreserved": true,
+    "next": "Compare the same host input refusals across Windows, macOS and Linux in the distribution workflow."
+  },
   "sdkAdoptionPackageCArchiveFreshness": {
     "installedConsumerEvidence": {
       "sourceCommit": "5b854a69a9695d76068ccff0607e7f3fb0e759ca",

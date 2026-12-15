@@ -469,8 +469,10 @@ C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，�
 
 ```sh
 check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
-python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
+
+C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。
 
 从固定的基线示例生成必需的预设和 WAV。为 JavaScript 验收程序指定可信的 Python 可执行文件，使两个参考程序与同一份预期操作报告核对，包括项目选择过期和本地文件缺失的情况。
 

@@ -469,8 +469,10 @@ En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-arc
 
 ```sh
 check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
-python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
+
+Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.
 
 Genere el preajuste y el WAV requeridos a partir del ejemplo de referencia fijado. Pase el ejecutable de Python de confianza al verificador de JavaScript para comparar los dos programas con los mismos informes esperados, incluidos los casos de selección obsoleta y archivo local ausente.
 

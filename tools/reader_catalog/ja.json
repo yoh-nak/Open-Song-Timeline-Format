@@ -1,4 +1,6 @@
 {
+  "The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.": "C・Python・JavaScriptの参照ホストでは、ローカル素材ファイルを開けないときやホストの読込上限に達したとき、素材IDと0から数えた入力位置を返す。ファイルを開く前に原本の識別情報を照合し、拒否時は原本を保持して開封判定の前に戻る。",
+  "C参照ホストで指定素材が読めない場合と読込上限を超えた場合に、素材IDと入力内の位置を返すようにした。Windows x64で先頭・2番目の未読込と上限超過を検証し、C・Python・JavaScriptの診断が一致した。": "C参照ホストで指定素材が読めない場合と読込上限を超えた場合に、素材IDと入力内の位置を返すようにした。Windows x64で先頭・2番目の未読込と上限超過を検証し、C・Python・JavaScriptの診断が一致した。",
   "Windows x64でC SDKをインストール後に移設し、ソースツリー外のCコンシューマーから原本照合を確認した。再コンパイルしていない旧Cコンシューマーを新旧DLLで実行し、必須素材の欠落時と照合成功時に返るレポートがバイト単位で一致した。": "Windows x64でC SDKをインストール後に移設し、ソースツリー外のCコンシューマーから原本照合を確認した。再コンパイルしていない旧Cコンシューマーを新旧DLLで実行し、必須素材の欠落時と照合成功時に返るレポートがバイト単位で一致した。",
   "For the Package C reference consumer, pass the reviewed SHA-256 with": "C参照ホストでは確認済みのSHA-256を",
   "The optional Package C ABI 1 function": "Package C ABI 1の任意関数",

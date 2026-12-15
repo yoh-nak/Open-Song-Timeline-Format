@@ -469,8 +469,10 @@ C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に�
 
 ```sh
 check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
-python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
+
+C・Python・JavaScriptの参照ホストでは、ローカル素材ファイルを開けないときやホストの読込上限に達したとき、素材IDと0から数えた入力位置を返す。ファイルを開く前に原本の識別情報を照合し、拒否時は原本を保持して開封判定の前に戻る。
 
 固定したベースラインのサンプルから必須プリセットとWAVを生成します。JavaScriptの受入コマンドに信頼済みのPython実行ファイルを指定すると、両参照ホストを同じ期待結果と照合できます。古い原本指定とローカルファイルの欠落も確認します。
 

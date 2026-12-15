@@ -549,7 +549,27 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     return result
 
 
-def check_archive_freshness(consumer, project, preset, directory):
+def compare_host_input_refusal(consumer, project, identity, files, finding, reference_node=None):
+    expected = {"status": "host-input-refused", "findings": [finding]}
+    args = ["--expected-archive-sha256", identity]
+    native_assets = [value for identifier, file in files for value in (identifier, file)]
+    script_assets = [value for identifier, file in files for value in ("--asset", f"{identifier}={file}")]
+    examples = Path(__file__).resolve().parents[1]
+    commands = [
+        [consumer, project, "--opening", *args, "--external-assets", *native_assets],
+        [sys.executable, "-B", examples / "read-ostfp-preflight.py", project, *args, *script_assets],
+    ]
+    if reference_node is not None:
+        commands.append([reference_node, examples / "read-ostfp-preflight.mjs", project, *args, *script_assets])
+    for command in commands:
+        result = subprocess.run(command, cwd=consumer.parent, capture_output=True, timeout=30, check=False)
+        if result.returncode != 1 or result.stderr or json.loads(result.stdout) != expected:
+            raise ValueError(f"Unexpected host refusal from {Path(command[0]).name}: "
+                             f"{result.stdout[:500]!r} {result.stderr[:500]!r}")
+    return expected
+
+
+def check_archive_freshness(consumer, project, preset, directory, reference_node=None):
     identity = sha256(project.read_bytes()).hexdigest()
     expected = ["--expected-archive-sha256", identity, "--external-assets"]
     unguarded = subprocess.check_output(
@@ -568,31 +588,39 @@ def check_archive_freshness(consumer, project, preset, directory):
         archive.comment = b"Changed since the host selected the preset."
     stale_bytes = stale.read_bytes()
     nonexistent = directory / "must-not-be-opened.bin"
-    native = subprocess.run(
-        [consumer, stale, "--opening", *expected, "required-preset", nonexistent],
-        cwd=consumer.parent, capture_output=True, timeout=30, check=False,
-    )
-    reference = subprocess.run(
-        [sys.executable, "-B", Path(__file__).resolve().parents[1] / "read-ostfp-preflight.py", stale,
-         "--expected-archive-sha256", identity, "--asset", f"required-preset={nonexistent}"],
-        capture_output=True, timeout=30, check=False,
-    )
-    if native.returncode != 1 or reference.returncode != 1 or native.stderr or reference.stderr:
-        raise ValueError(f"Expected a structured refusal: {native.stderr!r} {reference.stderr!r}")
-    report = json.loads(native.stdout)
-    expected_report = {
-        "status": "host-input-refused",
-        "findings": [{"code": "SDK.STALE_ARTIFACT", "targetId": "archive", "pointer": "/originalIdentity/sha256",
-                      "cause": "The archive changed since the previous assessment."}],
-    }
-    if report != expected_report or report != json.loads(reference.stdout):
-        raise ValueError("The C and Python stale archive refusals differ.")
+    report = compare_host_input_refusal(consumer, stale, identity, [("required-preset", nonexistent)],
+                                        {"code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                                         "pointer": "/originalIdentity/sha256",
+                                         "cause": "The archive changed since the previous assessment."}, reference_node)
+    local_file_refusals = {}
+    for label, assets in (
+        ("missingFirst", [("required-preset", nonexistent)]),
+        ("missingSecond", [("required-preset", preset), ("required-audio", nonexistent)]),
+    ):
+        position = len(assets) - 1
+        local_file_refusals[label] = compare_host_input_refusal(
+            consumer, project, identity, assets,
+            {"code": "SDK.UNRESOLVED_RESOURCE", "targetId": assets[position][0],
+             "pointer": f"/suppliedAssets/{position}", "cause": "The host-supplied file could not be read."},
+            reference_node,
+        )
+    oversized = directory / "asset-over-native-input-limit.bin"
+    with oversized.open("xb") as stream:
+        stream.truncate(64 * 1024 * 1024 + 1)
+    try:
+        local_file_refusals["overLimit"] = compare_host_input_refusal(
+            consumer, project, identity, [("required-preset", preset), ("required-audio", oversized)],
+            {"code": "SDK.RESOURCE_LIMIT", "targetId": "required-audio", "pointer": "/suppliedAssets/1",
+             "cause": "The host-supplied files exceed the assessment limits."}, reference_node,
+        )
+    finally:
+        oversized.unlink()
     if stale.read_bytes() != stale_bytes or sha256(project.read_bytes()).hexdigest() != identity:
         raise ValueError("The guard modified an input archive.")
-    return report
+    return report, local_file_refusals
 
 
-def check(consumer, directory, require_opening=False, require_freshness=False):
+def check(consumer, directory, require_opening=False, require_freshness=False, reference_node=None):
     project = directory / "working.ostfp"
     output = directory / "output"
     output.mkdir()
@@ -641,7 +669,9 @@ def check(consumer, directory, require_opening=False, require_freshness=False):
             )
 
     if require_freshness:
-        results["archiveFreshness"] = check_archive_freshness(consumer, project, preset, directory)
+        results["archiveFreshness"], results["localAssetReadRefusals"] = check_archive_freshness(
+            consumer, project, preset, directory, reference_node,
+        )
     if require_opening:
         results["unsupportedOpening"] = check_unsupported_opening(consumer, project, directory)
         results["invalidScoreOpening"] = check_invalid_score_opening(consumer, project, directory, preset)
@@ -660,8 +690,11 @@ if __name__ == "__main__":
     parser.add_argument("--retained-handoff", type=Path, help="Directory of the exported OSTFP handoff fixture.")
     parser.add_argument("--handoff-report-sha256", help="Reviewed SHA-256 of the handoff fixture's report.json.")
     parser.add_argument("--require-opening", action="store_true", help="Check the additive native opening API.")
-    parser.add_argument("--require-freshness", action="store_true", help="Check the native archive-identity guard.")
+    parser.add_argument("--require-freshness", action="store_true", help="Check the archive-identity guard and host file refusals.")
+    parser.add_argument("--reference-node", help="Also compare against the JavaScript reference host.")
     args = parser.parse_args()
+    if args.reference_node and not args.require_freshness:
+        parser.error("--reference-node requires --require-freshness.")
     if bool(args.retained_handoff) != bool(args.handoff_report_sha256) or (
         args.handoff_report_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.handoff_report_sha256)
     ):
@@ -669,7 +702,7 @@ if __name__ == "__main__":
     consumer = args.consumer.resolve(strict=True)
     with TemporaryDirectory() as workspace:
         directory = Path(workspace)
-        report = check(consumer, directory, args.require_opening, args.require_freshness)
+        report = check(consumer, directory, args.require_opening, args.require_freshness, args.reference_node)
         if args.retained_handoff is not None:
             report["cases"]["retainedPreview"] = check_retained_preview(
                 consumer, args.retained_handoff.resolve(strict=True), args.handoff_report_sha256,
