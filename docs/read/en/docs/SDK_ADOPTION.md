@@ -5447,6 +5447,8 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 The test creates a temporary copy of the demo score package with a required preset. Missing and mismatched inputs must agree on the diagnostic code, target, pointer and cause. A verified preset makes reading ready, while dependency review still gates editing. No Tool request or Undo entry is created, and the archive bytes stay intact. The native reader matrix compares these results across all three operating systems.
 
+With a JavaScript reference executable supplied, the combined native acceptance test also opens the original OSTFP in JavaScript, repeats the required-asset checks and compares the saved WAV with the Python export byte for byte. Existing version 1 handoff reports that lack the declared version pair still receive the original identity and decision checks. A report that records the pair must match it.
+
 Use the same command with the exported handoff fixture and the reviewed SHA-256 of its report to test retained preview after preset recovery. The C consumer and Python host compare missing, mismatched and verified preset findings for the same archive. The preview must be refused for unresolved inputs. After verification, the selected WAV must match its reviewed digest. A stale receipt must leave an existing WAV intact. The JavaScript replay checks the same handoff fixture independently.
 
 ```sh

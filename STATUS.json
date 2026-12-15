@@ -1,4 +1,13 @@
 {
+  "sdkAdoptionRetainedPreviewIndependentReplay": {
+    "status": "preview-windows-x64-reference-verified",
+    "baseCommit": "cebd2d8e6136ff0e96b200f91a166859e235995e",
+    "verification": "Actual SDK 1.1.7 wheel and development SDK handoff reports passed independent JavaScript and Python replay for missing, mismatched, restored and withdrawn required assets. Saved WAV bytes matched the Python output and SHA-256 cdf4302513dc7c16d7c573063c4db3b2782516dce3dbafbbe24146f74b640bef in both cases. A substituted declared Score version was refused before any WAV was created. The native acceptance now invokes the same peer reopen.",
+    "cleanupBytes": 192088,
+    "cleanup": "Removed two C-drive WAV verification copies after matching each SHA-256 to its retained E-drive fixture and native replay report.",
+    "pending": "Windows, Linux and macOS CI on the changed replay.",
+    "next": "Check the native-candidate jobs and retain the JavaScript waveform identity with the SDK distribution evidence."
+  },
   "sdkAdoptionOpeningDeclaredVersions": {
     "status": "preview-local-verified",
     "baseCommit": "6e80485308218e3405e97573c066d5b035ca6691",

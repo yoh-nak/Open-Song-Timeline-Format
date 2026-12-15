@@ -577,6 +577,15 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
             )
     result = {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
               "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
+    if reference_node is not None:
+        peer_output = directory / "retained-javascript.wav"
+        script = example.with_name("check-ostfp-handoff.mjs")
+        subprocess.check_output([reference_node, script, handoff, "--python-reader", sys.executable,
+                                 "--export-required-preview", peer_output], env=environment, timeout=60)
+        peer_wave = read_bounded(peer_output, limits.max_expanded_bytes)
+        if peer_wave != wave or read_bounded(project, limits.max_archive_bytes) != original:
+            raise ValueError("The JavaScript receiver did not reproduce the Python WAV from the original archive.")
+        result["javascriptReopenedWave"] = {"byteLength": len(peer_wave), "sha256": sha256(peer_wave).hexdigest()}
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits)

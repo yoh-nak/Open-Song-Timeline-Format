@@ -5646,6 +5646,8 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 
 La prueba crea una copia temporal del paquete de la partitura de demostración con un preset obligatorio. Si falta el preset o su contenido difiere, deben coincidir el código de diagnóstico, el objetivo, el puntero y la causa. Verificar el preset habilita la lectura y deja la edición pendiente de la revisión de dependencias. El host conserva los bytes del archivo y evita generar solicitudes a Tools o entradas de deshacer. La matriz de lectores nativos compara los resultados en los tres sistemas operativos.
 
+Si se proporciona el ejecutable de referencia de JavaScript, la prueba nativa combinada también abre el OSTFP original en JavaScript, repite las comprobaciones de recursos obligatorios y compara el WAV guardado byte por byte con la exportación de Python. Los informes existentes de versión 1 que carecen del par de versiones declaradas conservan las comprobaciones de identidad y decisiones. Si el informe registra el par, debe coincidir.
+
 Usa el mismo comando con el material de entrega exportado y el SHA-256 revisado de su informe para verificar la preescucha conservada tras recuperar el preset. El consumidor de C y el host Python comparan los resultados de un preset ausente, no coincidente y verificado para el mismo archivo. La preescucha debe rechazarse si faltan recursos. Tras verificar, el WAV seleccionado debe coincidir con su suma revisada. Un recibo obsoleto debe conservar un WAV existente. La reproducción en JavaScript verifica el mismo material de forma independiente.
 
 ```sh

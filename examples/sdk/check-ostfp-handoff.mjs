@@ -316,6 +316,17 @@ async function checkArchive(filename) {
   return { project, changed };
 }
 
+function compareOpening(actual, expected) {
+  if (Object.hasOwn(expected, "declaredVersions") || !Object.hasOwn(actual, "declaredVersions")) {
+    assert.deepEqual(actual, expected);
+    return;
+  }
+  // Version 1 receipts written before declaredVersions still bind the exact archive and decisions.
+  const { declaredVersions, ...originalFields } = actual;
+  assert.deepEqual(declaredVersions, { package: "2.0.0", score: "6.0.0" });
+  assert.deepEqual(originalFields, expected);
+}
+
 const { project, changed } = await checkArchive("handoff.ostfp");
 assert.deepEqual(changed, []);
 const authorizedPath = join(directory, "external-preset.bin");
@@ -358,11 +369,12 @@ if (report.requiredPresetReader) {
 if (report.requiredPresetPreflight) {
   const requiredPath = join(directory, "required-preset.ostfp");
   const required = await readBounded(requiredPath, limits.maxArchiveBytes);
-  assert.deepEqual({
-    missing: await sdk.preflightEditionOstfp(required, limits),
-    wrong: await sdk.preflightEditionOstfp(required, limits, new Map([["required-preset", Buffer.from("different")]])),
-    authorized: await sdk.preflightEditionOstfp(required, limits, new Map([["required-preset", authorized]])),
-  }, report.requiredPresetPreflight);
+  for (const [label, supplied] of [
+    ["missing", undefined], ["wrong", new Map([["required-preset", Buffer.from("different")]])],
+    ["authorized", new Map([["required-preset", authorized]])],
+  ]) {
+    compareOpening(await sdk.preflightEditionOstfp(required, limits, supplied), report.requiredPresetPreflight[label]);
+  }
   const assetExample = fileURLToPath(new URL("./check_host_external_asset.mjs", import.meta.url));
   const selectedSha256 = report.requiredPresetPreflight.authorized.originalIdentity.sha256;
   const run = (archivePath, file) => spawnSync(process.execPath,
@@ -370,10 +382,10 @@ if (report.requiredPresetPreflight) {
     { encoding: "utf8", timeout: 30_000 });
   const opened = run(requiredPath, authorizedPath);
   assert.equal(opened.status, 0, opened.stderr || String(opened.error));
-  assert.deepEqual(JSON.parse(opened.stdout), report.requiredPresetPreflight.authorized);
+  compareOpening(JSON.parse(opened.stdout), report.requiredPresetPreflight.authorized);
   const wrongFile = run(requiredPath, join(directory, "handoff.ostfp"));
   assert.equal(wrongFile.status, 1, wrongFile.stderr || String(wrongFile.error));
-  assert.deepEqual(JSON.parse(wrongFile.stdout), report.requiredPresetPreflight.wrong);
+  compareOpening(JSON.parse(wrongFile.stdout), report.requiredPresetPreflight.wrong);
   const stale = run(join(directory, "handoff.ostfp"), join(directory, "never-read.bin"));
   assert.equal(stale.status, 1, String(stale.error));
   assert.equal(JSON.parse(stale.stderr).code, "SDK.STALE_ARTIFACT");
@@ -409,7 +421,7 @@ if (report.requiredAssetsPreflight) {
   ]) {
     const result = run(extras);
     assert.equal(result.status, status, result.stderr || String(result.error));
-    assert.deepEqual(JSON.parse(result.stdout), report.requiredAssetsPreflight[name]);
+    compareOpening(JSON.parse(result.stdout), report.requiredAssetsPreflight[name]);
   }
   for (const [name, supplied] of [
     ["missingBoth", new Map()],
@@ -417,7 +429,7 @@ if (report.requiredAssetsPreflight) {
   ]) {
     const expected = report.requiredAssetsPreflight[name];
     if (!expected) continue;
-    assert.deepEqual(await sdk.preflightEditionOstfp(input, limits, supplied), expected);
+    compareOpening(await sdk.preflightEditionOstfp(input, limits, supplied), expected);
     const [{ code, pointer }] = expected.findings;
     const validation = await sdk.validateEditionOstfp(input, limits, supplied);
     assert.equal(validation.project, null);
@@ -442,11 +454,11 @@ if (report.requiredAssetsPreflight) {
         return JSON.parse(result.stdout);
       };
       const initial = check([], 0);
-      assert.deepEqual(initial, report.requiredAssetsPreflight.missingBoth);
+      compareOpening(initial, report.requiredAssetsPreflight.missingBoth);
       const selection = ["--expected-archive-sha256", initial.originalIdentity.sha256];
       for (const [name, files] of [["missingAudio", preset], ["wrongAudio", [...preset, ...wrong]],
         ["authorized", [...preset, ...audioInput]], ["missingBoth", []]]) {
-        assert.deepEqual(check([...selection, ...files], 0), report.requiredAssetsPreflight[name]);
+        compareOpening(check([...selection, ...files], 0), report.requiredAssetsPreflight[name]);
       }
       assert.deepEqual(check([...selection, ...absent], 1), {
         status: "host-input-refused", findings: [{
