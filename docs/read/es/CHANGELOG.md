@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## Unreleased
+
+Los anfitriones de referencia de JavaScript y Python pueden revisar el OSTFP seleccionado tras recibir los archivos externos requeridos. La revisión verifica el hash del archivo original y actualiza cada decisión.
+
 ## SDK 1.1.0
 
 SDK 1.1.0 conserva las operaciones estables y añade ejemplos de adopción para verificar capacidades, transacciones provisionales de Tools, transferencia de recursos y preajustes y comprobaciones de Portable DSP. [Liberación de notas](docs/releases/SDK-1.1.0.md).

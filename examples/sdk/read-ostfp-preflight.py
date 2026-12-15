@@ -6,12 +6,20 @@ from hashlib import sha256
 from importlib import import_module
 import json
 from pathlib import Path
+import re
 import sys
 
 from ostf_sdk import SdkError
 from ostf_sdk.validation import OstfpLimits, preflight_edition_ostfp
 
 CLAP_CALLBACK_CASES = ("timeline", "seek", "loop", "bypass")
+
+
+def refuse_input(code, target_id, pointer, cause):
+    print(json.dumps({"status": "host-input-refused", "findings": [
+        {"code": code, "targetId": target_id, "pointer": pointer, "cause": cause},
+    ]}))
+    raise SystemExit(1)
 
 
 def rate_preservation(endpoint, processor):
@@ -207,7 +215,7 @@ def with_sustained_sidechain(source, opening, evidence_paths, requirement, *, sa
             "sustainedSidechainRequirement": {"status": status, "policy": requirement, "findings": findings}}
 
 
-def with_runtime(source, limits, opening, args):
+def with_runtime(source, limits, opening, args, *, external_assets=None):
     # The standalone C ABI examples do not depend on ostf_sdk.
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sdk/portable-dsp/examples/c-api"))
     from portable_dsp_runtime_inventory import check_endpoint, check_runtime
@@ -216,7 +224,8 @@ def with_runtime(source, limits, opening, args):
     binding = None
     if args.graph_id is not None and not edition_blocked:
         from native_dsp_preflight import check_graph
-        binding = check_graph(source, limits, args.graph_id, args.processor, args.client_rate, args.channels)
+        binding = check_graph(source, limits, args.graph_id, args.processor, args.client_rate, args.channels,
+                              external_assets=external_assets)
     graph_blocked = binding is not None and binding["status"] != "matched-configuration"
     if edition_blocked or graph_blocked:
         reason = "edition-unreadable" if edition_blocked else "prepared-path-graph-unmatched"
@@ -275,6 +284,9 @@ def with_runtime(source, limits, opening, args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
+    parser.add_argument("--expected-archive-sha256", help="Archive SHA-256 from the earlier assessment")
+    parser.add_argument("--asset", action="append", default=[], metavar="ID=FILE",
+                        help="Caller-authorized local file for a Manifest external asset ID")
     parser.add_argument("--library", type=Path, help="Trusted local Portable DSP shared library")
     parser.add_argument("--processor", choices=("gain-filter-delay", "mono-sidechain-compressor"))
     parser.add_argument("--graph-id", help="Selected graph in the bound Portable DSP document")
@@ -302,6 +314,15 @@ if __name__ == "__main__":
     parser.add_argument("--sustained-sidechain-graph", metavar="GRAPH_ID",
                         help="Bind the sustained evidence to this graph in the OSTFP being opened.")
     args = parser.parse_args()
+    asset_paths = {}
+    for value in args.asset:
+        asset_id, separator, file_path = value.partition("=")
+        if not separator or not asset_id or not file_path or asset_id in asset_paths:
+            parser.error("Pass one --asset ID=FILE per Manifest asset ID.")
+        asset_paths[asset_id] = Path(file_path)
+    if (args.expected_archive_sha256 is not None or asset_paths) and not re.fullmatch(
+            r"[a-f0-9]{64}", args.expected_archive_sha256 or ""):
+        parser.error("Supply --expected-archive-sha256 from the earlier assessment.")
     if args.sustained_sidechain_graph is not None and not args.sustained_sidechain_evidence:
         parser.error("--sustained-sidechain-graph requires the capture and native report.")
     if (args.library is None) != (args.processor is None):
@@ -332,9 +353,30 @@ if __name__ == "__main__":
     limits = OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=32)
     with args.project.open("rb") as file:
         source = file.read(limits.max_archive_bytes + 1)
-    opening = preflight_edition_ostfp(source, limits)
+    assets = {}
+    if len(source) <= limits.max_archive_bytes:
+        if args.expected_archive_sha256 is not None and sha256(source).hexdigest() != args.expected_archive_sha256:
+            refuse_input("SDK.STALE_ARTIFACT", "archive", "/originalIdentity/sha256",
+                         "The archive changed since the previous assessment.")
+        remaining = limits.max_expanded_bytes
+        for asset_id, file_path in asset_paths.items():
+            pointer = f"/suppliedAssets/{len(assets)}"
+            if len(assets) == limits.max_members:
+                refuse_input("SDK.RESOURCE_LIMIT", asset_id, pointer,
+                             "The host-supplied files exceed the assessment limits.")
+            try:
+                with file_path.open("rb") as file:
+                    payload = file.read(remaining + 1)
+            except OSError:
+                refuse_input("SDK.UNRESOLVED_RESOURCE", asset_id, pointer, "The host-supplied file could not be read.")
+            if len(payload) > remaining:
+                refuse_input("SDK.RESOURCE_LIMIT", asset_id, pointer,
+                             "The host-supplied files exceed the assessment limits.")
+            remaining -= len(payload)
+            assets[asset_id] = payload
+    opening = preflight_edition_ostfp(source, limits, external_assets=assets)
     if args.library is not None:
-        opening = with_runtime(source, limits, opening, args)
+        opening = with_runtime(source, limits, opening, args, external_assets=assets)
     if args.sustained_sidechain_evidence or args.require_sustained_sidechain:
         opening = with_sustained_sidechain(source, opening, args.sustained_sidechain_evidence,
                                          args.require_sustained_sidechain,

@@ -408,6 +408,27 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 [Ejemplo de host con archivos locales](../../../../examples/sdk/check_host_external_asset.mjs)
 
+<a id="reassess-the-same-ostfp-after-locating-required-files"></a>
+#### Volver a evaluar el mismo OSTFP tras localizar los archivos requeridos
+
+Ejecute cualquiera de los anfitriones de referencia sin argumentos de recursos para obtener el informe inicial. Copie `originalIdentity.sha256` en el segundo comando. Indique el ID de recurso del manifiesto para cada archivo local autorizado. Antes de abrirlos se comprueba el hash del proyecto.
+
+```sh
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+```
+
+Una vez verificados ambos archivos, `operations.read` pasa a `ready` y se conserva la identidad del archivo. La edición, la preescucha de audio conservado, el renderizado sin conexión y el procesamiento en tiempo real requieren sus comprobaciones específicas. Al retirar una selección obligatoria, se vuelve a bloquear la lectura. Si la selección del archivo ha quedado obsoleta, se devuelve `SDK.STALE_ARTIFACT` antes de abrir el archivo local. Si este no se puede leer, se informa de su ID y posición. Los dos anfitriones conservan los bytes originales y generan un informe nuevo en cada llamada.
+
+Genere el preajuste y el WAV requeridos a partir del ejemplo de referencia fijado. Pase el ejecutable de Python de confianza al verificador de JavaScript para comparar los dos programas con los mismos informes esperados, incluidos los casos de selección obsoleta y archivo local ausente.
+
+```sh
+python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
 <a id="place-an-authorized-external-wav-in-a-receiving-host"></a>
 ### Colocar un WAV externo autorizado en el host receptor
 

@@ -53,6 +53,8 @@ TypeScript 和 Python 开发版提供版本 1 的 OSTFP 打开预检。它区分
 
 两种语言的版本检查、验证和预检都可接收宿主授权的外部字节。必需素材通过声明的 SHA-256 解析。SDK 保留原始字节与 ZIP 内绑定。访问、素材使用和渲染分别验证。 [外部素材输入](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+JavaScript 和 Python 参考宿主接收经授权的本地文件后可以重新评估同一归档。两者都会核对所选归档的身份，并返回每项操作的当前判定。 [恢复与重新评估](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
+
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>

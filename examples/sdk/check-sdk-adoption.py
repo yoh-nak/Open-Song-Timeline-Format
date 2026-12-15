@@ -1709,7 +1709,8 @@ def main():
              if released else "5.4 migration, retained sound, preset authorization and missing or changed dependencies")
     runner.check("ostfp-handoff", scope,
                  (py("check-ostfp-handoff.py", baseline, "--export", handoff, *handoff_options),
-                  js("check-ostfp-handoff.mjs", handoff)),
+                  js("check-ostfp-handoff.mjs", handoff,
+                     *(() if released else ("--python-reader", sys.executable)))),
                  unavailable=None if baseline.is_file() else "Pinned 5.4 fixture is unavailable. Prepare the baseline.")
     if runner.checks["ostfp-handoff"]["status"] == "pass":
         runner.checks["ostfp-handoff"]["requiredReportFields"] = list(

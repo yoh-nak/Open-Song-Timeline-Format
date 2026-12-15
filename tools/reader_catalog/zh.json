@@ -19262,5 +19262,18 @@
   "SDK 1.1.0リリースノート": "SDK 1.1.0 发布说明",
   "公開証跡": "发布记录",
   "正式リリース": "正式版本",
-  "正式版のSDK 1.1.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.0。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。"
+  "正式版のSDK 1.1.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.0。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。",
+  "Generate the required preset and WAV from the pinned baseline example. Pass the trusted Python executable to the JavaScript acceptance runner to compare the two reference programs with the same expected operation reports, including stale selection and missing local file controls.": "从固定的基线示例生成必需的预设和 WAV。为 JavaScript 验收程序指定可信的 Python 可执行文件，使两个参考程序与同一份预期操作报告核对，包括项目选择过期和本地文件缺失的情况。",
+  "Reassess the same OSTFP after locating required files": "找到必需文件后重新评估同一 OSTFP",
+  "Recovery and reassessment": "恢复与重新评估",
+  "Run either reference host without asset arguments to get the initial operation report. Copy its": "运行任一参考宿主，先省略素材参数，以获取初始操作报告。将其中的",
+  "The JavaScript and Python reference host commands can reassess the same archive after receiving authorized local files. Both verify the selected archive identity and return the current decision for each operation.": "JavaScript 和 Python 参考宿主接收经授权的本地文件后可以重新评估同一归档。两者都会核对所选归档的身份，并返回每项操作的当前判定。",
+  "The JavaScript and Python reference hosts can check a selected OSTFP again after a user supplies required external files. The recheck binds to the original archive hash and refreshes the decision for each operation.": "用户提供必需的外部文件后，JavaScript 和 Python 参考宿主可以重新检查所选 OSTFP。重新检查核对原始归档哈希并刷新各项操作的判定。",
+  "With both files verified,": "两个文件均通过核验后，",
+  "and the archive identity stays the same. Editing, retained-audio preview, offline render and real-time processing still require their operation-specific checks. Removing a required selection blocks reading again. An outdated archive selection returns": "，归档身份保持一致。编辑、试听保留音频、离线渲染和实时处理仍需各自的检查。撤销必需素材的选择会再次阻止读取。若归档选择已过期，宿主会返回",
+  "becomes": "变为",
+  "before the host opens a file. A file that cannot be read reports its supplied ID and position. Both hosts keep the source bytes and issue a fresh report for each call.": "，并且不会打开本地文件。无法读取时，报告会指出所提供的文件 ID 和位置。两个宿主都会保留原始字节并为每次调用生成新报告。",
+  "into the second command. Supply each authorized local file with its Manifest asset ID. The project hash is checked before opening the local files.": "复制到第二条命令。为每个已授权的本地文件指定清单中的素材 ID。打开本地文件前会核对项目哈希。",
+  "JavaScriptとPythonの参照ホストで、利用者が指定した必須プリセットとWAVを検証し、同じOSTFPを再判定できるようにした。原本のハッシュは素材を開く前に照合する。共通素材で欠落、内容不一致、復旧、素材指定の取り消し、古い原本指定、開けないローカルファイルを検証した。復旧後も試聴、編集、レンダー、リアルタイム処理は個別の検査を必要とする。公開済みSDK 1.1.0のnpmとwheelでも再現し、SDK 1.0の呼び出し形式とネイティブDSP事前検査の9件を確認した。次はネイティブ参照ホストの素材判定を同じ受入素材で照合する。": "JavaScript 和 Python 参考宿主会核验用户选定的必需预设和 WAV，并重新评估同一 OSTFP。打开素材前会核对归档哈希。共用素材覆盖文件缺失、哈希不符、恢复、撤销选择、过期的归档选择及无法读取的本地文件。试听、编辑、渲染和实时处理仍需单独检查。已使用正式发布的 SDK 1.1.0 npm 包和 wheel 复现该流程，并通过 SDK 1.0 调用形式的回归及 9 项原生 DSP 预检测试。下一步用同一素材对比原生参考读取器。",
+  "復旧手順": "恢复步骤"
 }

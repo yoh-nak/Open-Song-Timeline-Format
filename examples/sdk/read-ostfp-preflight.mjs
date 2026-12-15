@@ -11,6 +11,17 @@ const run = promisify(execFile);
 const replayScript = fileURLToPath(new URL("./replay-sidechain-daw-captures.py", import.meta.url));
 const policies = ["replay", "zero-callback-activity"];
 
+async function readLimited(path, limit) {
+  const chunks = [];
+  for await (const chunk of createReadStream(path, { end: limit })) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
+function refuseInput(code, targetId, pointer, cause) {
+  console.log(JSON.stringify({ status: "host-input-refused", findings: [{ code, targetId, pointer, cause }] }));
+  process.exit(1);
+}
+
 function finding(code, pointer, cause) {
   return { code, targetId: "sidechain", pointer, cause };
 }
@@ -98,6 +109,8 @@ function withSustainedPolicy(opening, replay, policy) {
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    "expected-archive-sha256": { type: "string" },
+    asset: { type: "string", multiple: true },
     "sustained-sidechain-capture": { type: "string" },
     "sustained-sidechain-native-report": { type: "string" },
     "require-sustained-sidechain": { type: "string" },
@@ -107,6 +120,19 @@ const { values, positionals } = parseArgs({
 });
 const [project] = positionals;
 if (positionals.length !== 1) throw new Error("Pass the path to a project to assess.");
+const expectedSha256 = values["expected-archive-sha256"];
+const assetPaths = new Map();
+for (const value of values.asset ?? []) {
+  const delimiter = value.indexOf("=");
+  const id = value.slice(0, delimiter);
+  if (delimiter <= 0 || delimiter === value.length - 1 || assetPaths.has(id)) {
+    throw new Error("Pass one --asset ID=FILE per Manifest asset ID.");
+  }
+  assetPaths.set(id, value.slice(delimiter + 1));
+}
+if ((expectedSha256 !== undefined || assetPaths.size) && !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? "")) {
+  throw new Error("Supply --expected-archive-sha256 from the earlier assessment.");
+}
 const capture = values["sustained-sidechain-capture"];
 const nativeReport = values["sustained-sidechain-native-report"];
 const policy = values["require-sustained-sidechain"];
@@ -119,12 +145,34 @@ if ([capture, nativeReport, values.python].some(value => value !== undefined)) {
   }
 }
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 32 };
-const chunks = [];
-for await (const chunk of createReadStream(project, { end: limits.maxArchiveBytes })) {
-  chunks.push(chunk);
+const source = await readLimited(project, limits.maxArchiveBytes);
+if (expectedSha256 !== undefined && source.length <= limits.maxArchiveBytes &&
+    createHash("sha256").update(source).digest("hex") !== expectedSha256) {
+  refuseInput("SDK.STALE_ARTIFACT", "archive", "/originalIdentity/sha256",
+              "The archive changed since the previous assessment.");
 }
-const source = Buffer.concat(chunks);
-const opening = await preflightEditionOstfp(source, limits);
+const assets = new Map();
+if (source.length <= limits.maxArchiveBytes) {
+  let remaining = limits.maxExpandedBytes;
+  for (const [id, assetPath] of assetPaths) {
+    const pointer = `/suppliedAssets/${assets.size}`;
+    if (assets.size === limits.maxMembers) {
+      refuseInput("SDK.RESOURCE_LIMIT", id, pointer, "The host-supplied files exceed the assessment limits.");
+    }
+    let bytes;
+    try {
+      bytes = await readLimited(assetPath, remaining);
+    } catch {
+      refuseInput("SDK.UNRESOLVED_RESOURCE", id, pointer, "The host-supplied file could not be read.");
+    }
+    if (bytes.length > remaining) {
+      refuseInput("SDK.RESOURCE_LIMIT", id, pointer, "The host-supplied files exceed the assessment limits.");
+    }
+    remaining -= bytes.length;
+    assets.set(id, bytes);
+  }
+}
+const opening = await preflightEditionOstfp(source, limits, assets);
 const result = capture || policy
   ? withSustainedPolicy(opening, capture
       ? await sustainedReplay(source, capture, nativeReport, values.python, project, graphId)

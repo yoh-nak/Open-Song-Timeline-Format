@@ -9,6 +9,7 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 const { positionals: [directory, exportedWave, portableMeasurement, suppliedReplayArchive], values: options } = parseArgs({
   allowPositionals: true,
   options: {
+    "python-reader": { type: "string" },
     "cpp-reader": { type: "string" },
     "rust-reader": { type: "string" },
     "c-reader": { type: "string" },
@@ -364,6 +365,43 @@ if (report.requiredAssetsPreflight) {
     assert.equal(validation.errorPointer, pointer);
     await assert.rejects(sdk.inspectEditionOstfp(input, limits, supplied),
       error => error.diagnostic?.code === code && error.pointer === pointer);
+  }
+  if (options["python-reader"]) {
+    const hostCommands = [
+      [process.execPath, [fileURLToPath(new URL("./read-ostfp-preflight.mjs", import.meta.url))]],
+      [options["python-reader"], ["-B", fileURLToPath(new URL("./read-ostfp-preflight.py", import.meta.url))]],
+    ];
+    const preset = ["--asset", `required-preset=${authorizedPath}`];
+    const audioInput = ["--asset", `required-audio=${audioPath}`];
+    const wrong = ["--asset", `required-audio=${authorizedPath}`];
+    const absent = ["--asset", `required-audio=${join(directory, "never-read.bin")}`];
+    for (const [executable, script] of hostCommands) {
+      const check = (args, status) => {
+        const result = spawnSync(executable, [...script, archivePath, ...args], { encoding: "utf8", timeout: 30_000 });
+        assert.equal(result.status, status, result.stderr || String(result.error));
+        return JSON.parse(result.stdout);
+      };
+      const initial = check([], 0);
+      assert.deepEqual(initial, report.requiredAssetsPreflight.missingBoth);
+      const selection = ["--expected-archive-sha256", initial.originalIdentity.sha256];
+      for (const [name, files] of [["missingAudio", preset], ["wrongAudio", [...preset, ...wrong]],
+        ["authorized", [...preset, ...audioInput]], ["missingBoth", []]]) {
+        assert.deepEqual(check([...selection, ...files], 0), report.requiredAssetsPreflight[name]);
+      }
+      assert.deepEqual(check([...selection, ...absent], 1), {
+        status: "host-input-refused", findings: [{
+          code: "SDK.UNRESOLVED_RESOURCE", targetId: "required-audio", pointer: "/suppliedAssets/0",
+          cause: "The host-supplied file could not be read.",
+        }],
+      });
+      assert.deepEqual(check(["--expected-archive-sha256", "0".repeat(64), ...absent], 1), {
+        status: "host-input-refused", findings: [{
+          code: "SDK.STALE_ARTIFACT", targetId: "archive", pointer: "/originalIdentity/sha256",
+          cause: "The archive changed since the previous assessment.",
+        }],
+      });
+    }
+    console.log("Both reference hosts reassessed the same archive after recovery, replacement and removal.");
   }
   for (const [language, program] of [
     ["C++", options["cpp-reader"]], ["Rust", options["rust-reader"]], ["C ABI", options["c-reader"]],

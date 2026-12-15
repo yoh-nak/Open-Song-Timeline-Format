@@ -408,6 +408,27 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 [使用本地文件的宿主示例](../../../../examples/sdk/check_host_external_asset.mjs)
 
+<a id="reassess-the-same-ostfp-after-locating-required-files"></a>
+#### 找到必需文件后重新评估同一 OSTFP
+
+运行任一参考宿主，先省略素材参数，以获取初始操作报告。将其中的 `originalIdentity.sha256` 复制到第二条命令。为每个已授权的本地文件指定清单中的素材 ID。打开本地文件前会核对项目哈希。
+
+```sh
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+```
+
+两个文件均通过核验后， `operations.read` 变为 `ready` ，归档身份保持一致。编辑、试听保留音频、离线渲染和实时处理仍需各自的检查。撤销必需素材的选择会再次阻止读取。若归档选择已过期，宿主会返回 `SDK.STALE_ARTIFACT` ，并且不会打开本地文件。无法读取时，报告会指出所提供的文件 ID 和位置。两个宿主都会保留原始字节并为每次调用生成新报告。
+
+从固定的基线示例生成必需的预设和 WAV。为 JavaScript 验收程序指定可信的 Python 可执行文件，使两个参考程序与同一份预期操作报告核对，包括项目选择过期和本地文件缺失的情况。
+
+```sh
+python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
 <a id="place-an-authorized-external-wav-in-a-receiving-host"></a>
 ### 在接收宿主中放置已授权的外部 WAV
 

@@ -391,6 +391,26 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 [Local-file host example](../examples/sdk/check_host_external_asset.mjs)
 
+#### Reassess the same OSTFP after locating required files
+
+Run either reference host without asset arguments to get the initial operation report. Copy its `originalIdentity.sha256` into the second command. Supply each authorized local file with its Manifest asset ID. The project hash is checked before opening the local files.
+
+```sh
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+```
+
+With both files verified, `operations.read` becomes `ready` and the archive identity stays the same. Editing, retained-audio preview, offline render and real-time processing still require their operation-specific checks. Removing a required selection blocks reading again. An outdated archive selection returns `SDK.STALE_ARTIFACT` before the host opens a file. A file that cannot be read reports its supplied ID and position. Both hosts keep the source bytes and issue a fresh report for each call.
+
+Generate the required preset and WAV from the pinned baseline example. Pass the trusted Python executable to the JavaScript acceptance runner to compare the two reference programs with the same expected operation reports, including stale selection and missing local file controls.
+
+```sh
+python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
 ### Place an authorized external WAV in a receiving host
 
 The reference reads the external declaration and the Production audio resource selected by the region. The URI, purpose and SHA-256 have to agree. It checks the WAV layout and derives the target range from the saved Source Ticks. Use the full authorized WAV, set its source offset, and place the selected clip on a mono unity route. The fixture uses [17, 12017) of the WAV at [12000, 24000) on the 48 kHz timeline. Export mono PCM16 from frame zero with silence beyond the clip. The verifier reports the first differing absolute frame.

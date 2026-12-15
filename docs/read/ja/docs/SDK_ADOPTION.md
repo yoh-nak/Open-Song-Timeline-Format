@@ -408,6 +408,27 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 [ローカル素材を使うホスト例](../../../../examples/sdk/check_host_external_asset.mjs)
 
+<a id="reassess-the-same-ostfp-after-locating-required-files"></a>
+#### 必須ファイルを見つけた後に同じOSTFPを再判定する
+
+いずれかの参照ホストを素材指定なしで起動し、最初の操作判定を取得します。出力の `originalIdentity.sha256` を2番目のコマンドに指定します。許可されたローカルファイルはManifestの素材IDを付けて渡します。ファイルを開く前にプロジェクトのハッシュを照合します。
+
+```sh
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
+node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp
+python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
+```
+
+両方のファイルを照合すると、 `operations.read` は `ready` になり、原本の同一性が保たれます。編集、保存済み音声の試聴、オフラインレンダー、リアルタイム処理にはそれぞれの検査が必要です。必須の素材指定を取り消すと読み込みは再び止まります。古い原本指定の場合は `SDK.STALE_ARTIFACT` を返してから終了し、素材を開きません。開けないファイルは指定されたIDと位置を返します。両ホストは原本を保持し、呼び出すたびに新しい判定を返します。
+
+固定したベースラインのサンプルから必須プリセットとWAVを生成します。JavaScriptの受入コマンドに信頼済みのPython実行ファイルを指定すると、両参照ホストを同じ期待結果と照合できます。古い原本指定とローカルファイルの欠落も確認します。
+
+```sh
+python examples/sdk/check-ostfp-handoff.py reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export artifacts/handoff
+node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --python-reader python
+```
+
 <a id="place-an-authorized-external-wav-in-a-receiving-host"></a>
 ### 許可済み外部WAVを受け側のホストに配置
 

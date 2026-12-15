@@ -100,11 +100,11 @@ def first_difference(actual, expected):
     return () if actual != expected else None
 
 
-def check_graph(source, limits, graph_id, processor, rate, channels):
+def check_graph(source, limits, graph_id, processor, rate, channels, *, external_assets=None):
     result = {"status": "blocked", "targetId": graph_id, "findings": []}
     pointer = "/graphId"
     try:
-        project = inspect_edition_ostfp(source, limits)
+        project = inspect_edition_ostfp(source, limits, external_assets=external_assets)
         inventory = inspect_ostfp_host_inventory(project)
         member, = (row for row in inventory["documents"] if row["role"] == "dsp")
         result.update(memberPath=member["path"], documentSha256=member["sha256"], documentVersion=member["version"])

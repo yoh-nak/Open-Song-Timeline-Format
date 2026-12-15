@@ -7,6 +7,10 @@
 
 
 
+## Unreleased
+
+用户提供必需的外部文件后，JavaScript 和 Python 参考宿主可以重新检查所选 OSTFP。重新检查核对原始归档哈希并刷新各项操作的判定。
+
 ## SDK 1.1.0
 
 SDK 1.1.0 延续稳定操作，新增能力检查、Tools 草案事务、素材和预设交接及 Portable DSP 对照等宿主采用示例。 [释放笔记](docs/releases/SDK-1.1.0.md).

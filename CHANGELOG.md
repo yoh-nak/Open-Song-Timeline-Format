@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## Unreleased
+
+The JavaScript and Python reference hosts can check a selected OSTFP again after a user supplies required external files. The recheck binds to the original archive hash and refreshes the decision for each operation.
+
 ## SDK 1.1.0
 
 SDK 1.1.0 carries forward the stable operations and adds host adoption examples for capability checks, draft Tool transactions, saved asset and preset handoff, and Portable DSP comparison. [Release notes](docs/releases/SDK-1.1.0.md).
