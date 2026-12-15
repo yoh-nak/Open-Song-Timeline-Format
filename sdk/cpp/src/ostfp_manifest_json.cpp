@@ -426,6 +426,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     return OpeningCompanionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", companion.id};
                 if (document.role == dspProfile.role && root.contains("renderAlternatives")) {
                     const auto& alternatives = root.at("renderAlternatives");
+                    if (alternatives.is_array() && !alternatives.empty() && !root.contains("productionSha256"))
+                        return OpeningCompanionFinding{document.path, "/productionSha256",
+                            "Draft retained-render association requires separate review.", companion.id,
+                            "SDK.UNRESOLVED_RESOURCE"};
                     if (!alternatives.is_array() || !alternatives.empty()) opening.mayHaveRetainedRender = true;
                 }
                 if (document.role == productionProfile.role) {

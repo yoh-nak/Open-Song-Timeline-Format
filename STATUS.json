@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionUnpinnedRetainedRender": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "develop",
+    "baseCommit": "ae923785a010094d1c1dcc41f5c56875d3a728da",
+    "verification": "Windows Package C ABI 1 and Python and JavaScript refused the OSTFP with an unpinned saved render and preserved its exact identity. C also reported the DSP document, target ID and /productionSha256 and left the verified Score readable. The valid retained WAV still reopened as 96044 matching bytes. The aggregate rejected omission, pointer substitution and falsely ready preview.",
+    "documentation": "Regenerated the 24 localized API reference pages affected by sample anchors. Full reader edition regeneration check passed.",
+    "previousDistribution": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49655353684/job/152939079187",
+    "pending": "Installed reference-host replay and distribution verification on Windows, Ubuntu and macOS.",
+    "next": "Inspect the native matrix and confirm retained-preview refusal, exact original identity and successful replay of the valid companion on every runner."
+  },
   "sdkAdoptionOpeningBoundaryMatrix": {
     "status": "windows-evidence-gate-verified",
     "cleanupBytes": 48356,

@@ -42,6 +42,7 @@ struct OpeningCompanionFinding {
     std::string pointer;
     const char* cause;
     std::string targetId{};
+    const char* code = "SDK.INVALID_MANIFEST";
 };
 
 std::optional<OpeningCompanionFinding> inspectOpeningCompanions(

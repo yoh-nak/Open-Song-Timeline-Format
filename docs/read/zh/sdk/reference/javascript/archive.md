@@ -1640,7 +1640,7 @@ await writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedId
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6053) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L335)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6053) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L365)
 
 ## writeOstfpNoteVelocities
 
@@ -1664,7 +1664,7 @@ await writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5929) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs#L20)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5929) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/check-reviewed-velocity-recovery.mjs#L46)
 
 ## writeOstfpScaleAdditions
 
@@ -1684,7 +1684,7 @@ await writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, pro
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5999) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L339)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5999) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L369)
 
 ## writeOstfpVelocityBatch
 

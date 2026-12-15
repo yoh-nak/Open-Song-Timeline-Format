@@ -492,6 +492,8 @@ Cuando se puede leer la declaración de versión, Package C distingue un paquete
 
 Una región WAV enlazada puede ser una entrada normal de Production. Si no se declara una alternativa Portable DSP, Package C informa de que no hay un renderizado guardado para escuchar.
 
+Si un documento Portable DSP conocido declara un renderizado conservado y omite el SHA-256 de Production, el informe bloquea la lectura y la escucha. Package C indica el documento DSP y /productionSha256. La identidad del archivo y la vista verificada de la partitura siguen disponibles.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

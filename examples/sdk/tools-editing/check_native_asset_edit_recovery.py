@@ -747,6 +747,9 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["sourceAudioWithoutRetainedRender"] = check_source_audio_without_retained_render(
             consumer, handoff, directory, limits, reference_node,
         )
+        result["unpinnedRetainedRender"] = check_unpinned_retained_render(
+            consumer, handoff, directory, limits, reference_node,
+        )
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits, reference_node)
         result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits, reference_node)
         result["expressionOpening"] = check_expression_opening(consumer, handoff, directory, limits)
@@ -905,6 +908,63 @@ def check(consumer, directory, require_opening=False, require_freshness=False, r
         "consumerSha256": sha256(consumer.read_bytes()).hexdigest(),
         "originalIdentity": identity, "cases": results,
     }
+
+
+def check_unpinned_retained_render(consumer, handoff, directory, limits, reference_node):
+    project = directory / "unpinned-retained-render.ostfp"
+    preset = handoff / "external-preset.bin"
+    with ZipFile(handoff / "required-preset.ostfp") as source, ZipFile(project, "x") as output:
+        manifest = json.loads(source.read("manifest.json"))
+        declarations = {row["role"]: row for row in manifest["documents"]}
+        production = json.loads(source.read(declarations["productionSession"]["path"]))
+        dsp = json.loads(source.read(declarations["dsp"]["path"]))
+        # Keep a saved render declaration while detaching the device's live graph.
+        device = next(row for row in production["devices"] if row["id"] == dsp["renderAlternatives"][0]["deviceId"])
+        del device["portableDspGraphId"]
+        del dsp["productionSha256"]
+        replacements = {}
+        for role, document in (("productionSession", production), ("dsp", dsp)):
+            declaration = declarations[role]
+            data = json.dumps(document).encode("utf-8")
+            replacements[declaration["path"]] = data
+            declaration["sha256"] = sha256(data).hexdigest()
+            if "byteLength" in declaration:
+                declaration["byteLength"] = len(data)
+        replacements["manifest.json"] = json.dumps(manifest).encode("utf-8")
+        for member in source.infolist():
+            data = replacements.get(member.filename)
+            output.writestr(copy(member), source.read(member) if data is None else data)
+    original = read_bounded(project, limits.max_archive_bytes)
+    identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+    opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
+    native = json.loads(subprocess.check_output(
+        [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
+        cwd=consumer.parent, timeout=30,
+    ))
+    expected = {"code": "SDK.UNRESOLVED_RESOURCE", "cause": "Draft retained-render association requires separate review."}
+    dsp_declaration = declarations["dsp"]
+    if native["findings"] != [dict(expected, memberPath=dsp_declaration["path"],
+                                  pointer="/productionSha256", targetId=dsp_declaration["id"])]:
+        raise ValueError("Package C did not identify the missing Production pin.")
+    rejected = [opening]
+    if reference_node is not None:
+        script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+        rejected.append(json.loads(subprocess.check_output(
+            [reference_node, script, project, "--expected-archive-sha256", identity["sha256"],
+             "--asset", f"required-preset={preset}"], timeout=30,
+        )))
+    if native["operations"]["readScore"]["status"] != "ready":
+        raise ValueError("Package C did not preserve access to the verified Score.")
+    for report in [*rejected, native]:
+        if ({key: report["findings"][0][key] for key in expected} != expected
+                or report["originalIdentity"] != identity
+                or report["operations"]["preserve"]["status"] != "ready"
+                or any(report["operations"][op]["status"] != "blocked"
+                       for op in ("read", "edit", "preview", "offlineRender", "realTime"))):
+            raise ValueError("The readers disagreed about the unpinned render.")
+    if read_bounded(project, limits.max_archive_bytes) != original:
+        raise ValueError("Assessing the unpinned render changed the source archive.")
+    return native
 
 
 if __name__ == "__main__":

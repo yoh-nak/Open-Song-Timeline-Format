@@ -106,18 +106,31 @@ def verify_opening_boundaries(recovery, runner):
                 or case["declaredVersions"] != versions or case.get("operations") != refused):
             raise ValueError(f"{runner}: incorrect refusal for {name}.")
 
-    source = (cases.get("retainedPreview") or {}).get("sourceAudioWithoutRetainedRender")
-    if not isinstance(source, dict):
-        raise ValueError(f"{runner}: missing source audio opening report.")
-    check_identity(source, "sourceAudioWithoutRetainedRender")
-    ops = source.get("operations") or {}
-    if (source.get("declaredVersions") != {"package": "2.0.0", "score": "6.0.0"}
-            or source.get("findings") != [] or ops.get("preserve") != preserve
+    retained = cases.get("retainedPreview") or {}
+    name = "sourceAudioWithoutRetainedRender"
+    case = retained.get(name)
+    if not isinstance(case, dict):
+        raise ValueError(f"{runner}: missing opening report for {name}.")
+    check_identity(case, name)
+    ops = case.get("operations") or {}
+    if (case.get("declaredVersions") != {"package": "2.0.0", "score": "6.0.0"}
+            or case.get("findings") != [] or ops.get("preserve") != preserve
             or ops.get("readScore") != {"status": "ready", "reason": "bounded-score-overview"}
             or ops.get("preview") != {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}
-            or any(ops.get(name, {}).get("status") != "requires-check"
-                   for name in ("read", "edit", "offlineRender", "realTime"))):
-        raise ValueError(f"{runner}: source audio was classified incorrectly.")
+            or any(ops.get(operation, {}).get("status") != "requires-check"
+                   for operation in ("read", "edit", "offlineRender", "realTime"))):
+        raise ValueError(f"{runner}: incorrect preview readiness for {name}.")
+    case = retained.get("unpinnedRetainedRender")
+    if not isinstance(case, dict):
+        raise ValueError(f"{runner}: missing the unpinned retained-render opening report.")
+    check_identity(case, "unpinnedRetainedRender")
+    findings = case.get("findings") or []
+    expected_ops = refused | {"readScore": {"status": "ready", "reason": "bounded-score-overview"}}
+    if (len(findings) != 1 or findings[0].get("code") != "SDK.UNRESOLVED_RESOURCE"
+            or findings[0].get("pointer") != "/productionSha256"
+            or not findings[0].get("memberPath") or not findings[0].get("targetId")
+            or case.get("operations") != expected_ops):
+        raise ValueError(f"{runner}: incorrect unpinned retained-render refusal.")
 
 
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,

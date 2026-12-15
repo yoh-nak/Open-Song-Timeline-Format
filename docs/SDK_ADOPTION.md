@@ -474,6 +474,8 @@ For a readable version declaration, the Package C opening report distinguishes a
 
 A bound WAV Region can be ordinary Production input. If the Manifest declares no Portable DSP render alternative, Package C reports no retained renderer output to audition.
 
+When a known Portable DSP document declares a retained render without its Production SHA-256, the opening report blocks project reading and audition. Package C points to the DSP document and /productionSha256. The archive identity and the verified Score overview remain available.
+
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
 
 ```sh

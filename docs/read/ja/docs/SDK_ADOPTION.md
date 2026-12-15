@@ -492,6 +492,8 @@ ZIP自体が破損している場合、開封レポートは SDK.INVALID_PACKAGE
 
 参照先があるWAVリージョンは、通常の制作入力として使われることがあります。Portable DSPの代替レンダー宣言がない場合、Package Cは試聴できる保存済みレンダーがないと報告します。
 
+保存済みレンダーを宣言する既知のPortable DSP文書にProductionのSHA-256がない場合、開封レポートはプロジェクトの読込と試聴を止めます。Package CはDSP文書と /productionSha256 を示します。原本の識別情報と照合済みスコア概要は取得できます。
+
 C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
 
 ```sh
