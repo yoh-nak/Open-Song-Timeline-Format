@@ -4,6 +4,7 @@
 #include <portable_dsp/delay.hpp>
 #include <portable_dsp/fir.hpp>
 #include <portable_dsp/gain.hpp>
+#include <portable_dsp/one_pole_low_pass.hpp>
 #include <portable_dsp/sample_peak_limiter.hpp>
 #include <portable_dsp/sine_voice_pool.hpp>
 
@@ -12,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <new>
@@ -91,6 +93,77 @@ bool check_delay_bypass() {
                       wet_delay.process(wet.data(), wet.size()) &&
                       dry_delay.process(dry.data(), dry.size());
            }) && wet == std::array{0.0f, 0.0f, 0.0f, 1.0f} && dry == wet;
+}
+
+bool check_gain_filter_delay_chain() {
+    using namespace portable_dsp;
+    constexpr std::size_t frames = 16, channels = 2, delay_frames = 3;
+    constexpr GainRampEvent steps[]{{2, 0.5f, 0}, {9, 0.25f, 0}};
+    std::array<std::array<float, frames>, channels> source{};
+    for (std::size_t frame = 0; frame < 12; ++frame) {
+        source[0][frame] = static_cast<float>((frame % 5) + 1) / 8.0f;
+        source[1][frame] = -static_cast<float>((frame % 3) + 1) / 16.0f;
+    }
+
+    // At cutoff Fs/4 the one-pole coefficient is sqrt(3) - 1.
+    const double alpha = std::sqrt(3.0) - 1.0;
+    decltype(source) expected{};
+    for (std::size_t channel = 0; channel < channels; ++channel) {
+        double filtered = 0;
+        for (std::size_t frame = 0; frame + delay_frames < frames; ++frame) {
+            const double gain = frame < steps[0].frame_offset ? 1.0 :
+                frame < steps[1].frame_offset ? steps[0].linear_gain : steps[1].linear_gain;
+            filtered += alpha * (gain * source[channel][frame] - filtered);
+            expected[channel][frame + delay_frames] = static_cast<float>(filtered);
+        }
+    }
+
+    for (const auto rate : {44100u, 48000u, 96000u}) {
+        for (const auto block_size : {1u, 3u, 7u, 16u}) {
+            GainSmoother gain;
+            OnePoleLowPass filter;
+            Delay delay;
+            const ProcessSpec spec{static_cast<double>(rate), block_size, channels};
+            if (!filter.prepare(spec, rate / 4.0) || !delay.prepare(spec, delay_frames)) return false;
+            auto output = source;
+            for (std::size_t offset = 0; offset < frames; offset += block_size) {
+                const auto count = std::min<std::size_t>(block_size, frames - offset);
+                std::array<GainRampEvent, std::size(steps)> block_events{};
+                std::size_t event_count = 0;
+                for (const auto& event : steps) {
+                    if (event.frame_offset >= offset && event.frame_offset < offset + count)
+                        block_events[event_count++] = {event.frame_offset - offset, event.linear_gain, event.ramp_frames};
+                }
+                float* planes[]{output[0].data() + offset, output[1].data() + offset};
+                if (!check("prepared gain, filter and delay chain", [&] {
+                        return gain.process_planar(planes, count, channels, block_events.data(), event_count) &&
+                               filter.process_planar(planes, count, channels) &&
+                               delay.process_planar(planes, count, channels);
+                    })) return false;
+            }
+            for (std::size_t channel = 0; channel < channels; ++channel) {
+                for (std::size_t frame = 0; frame < frames; ++frame) {
+                    if (std::abs(output[channel][frame] - expected[channel][frame]) <= 2e-7f) continue;
+                    std::fprintf(stderr, "%u Hz, block %u: channel %zu frame %zu differs from the analytic chain.\n",
+                                 rate, block_size, channel, frame);
+                    return false;
+                }
+            }
+            filter.reset();
+            delay.reset();
+            if (!gain.reset()) return false;
+            for (std::size_t frame = 0; frame <= delay_frames; ++frame) {
+                std::array<float, channels> silence{};
+                float* planes[]{&silence[0], &silence[1]};
+                if (!check("gain, filter and delay callback after reset", [&] {
+                        return gain.process_planar(planes, 1, channels, nullptr, 0) &&
+                               filter.process_planar(planes, 1, channels) &&
+                               delay.process_planar(planes, 1, channels);
+                    }) || silence != std::array<float, channels>{}) return false;
+            }
+        }
+    }
+    return true;
 }
 
 bool check_sidechain_handoff_partitions() {
@@ -309,6 +382,7 @@ int main() {
                       limiter.drain_planar(planar, 8, 2, drained) && drained == 3;
            }) &&
            check_delay_bypass() &&
+           check_gain_filter_delay_chain() &&
            check_sidechain_handoff_partitions() &&
            check("sine voice pool", [&] {
                return voices.process(interleaved.data(), 8, notes, 3) &&

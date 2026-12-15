@@ -21,6 +21,8 @@ With MSVC, use a different installation prefix for each build configuration and 
 
 Run `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` to check C++ allocation and deallocation during prepared processing. The test first observes Delay replacing its history, then checks gain ramps, Delay, biquad and FIR filtering, sidechain compression, lookahead limiting and its tail, and sine voice pooling. It measures the current thread in the statically linked test, using interleaved and planar blocks. Host callback timings and shared-library or plug-in boundaries require separate measurements.
 
+The prepared gain, one-pole low-pass and fixed-delay chain compares stereo output against a calculated reference at 44.1, 48 and 96 kHz with blocks of 1, 3, 7 and 16 frames. It checks gain steps at frames 2 and 9, three frames of delay, and silence after reset. The probe measures C++ allocations and frees on the calling thread. Host scheduling and blocking I/O require separate evidence.
+
 The independent example finds the installed package and checks two interleaved stereo frames. The expected samples are `0.25`, `-0.25`, `0.5`, `-0.5`.
 
 ```sh
