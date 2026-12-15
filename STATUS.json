@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionInstalledPreparedDspChainProbe": {
+    "status": "installed-windows-x64-debug-dll-process-probe-verified",
+    "branch": "codex/portable-dsp-chain-conformance",
+    "baseCommit": "6a5dacace9266aa5b0b0242166c288ace6f4899e",
+    "verification": "The installed MSVC Debug DLL used the same planar gain, low-pass and delay fixture as the ordinary C ABI example. Across 126 processing blocks in 12 sample-rate and partition configurations, output and reset matched the reference, Debug CRT allocations or frees were zero and process I/O operation counters did not increase. The separate existing wait-chain control observed a blocked mutex and sampled 13 active windows during 32,768 callbacks without observing a wait or unknown state. Three installed Debug CTests passed.",
+    "evidence": "artifacts/portable-dsp-c-abi-chain-probe/installed-debug-probe-ctest.log",
+    "cleanupBytes": 3580672,
+    "pending": "Capture timing and blocking behavior for this same chain in an independent live audio host. The external probe measures its calling thread and process counters, and the existing wait-chain observations are sampled.",
+    "next": "Reuse the common fixture in a host callback, preserving saved-route and separate deadline evidence."
+  },
   "sdkAdoptionInstalledPreparedDspChain": {
     "status": "installed-windows-x64-c-abi-chain-verified",
     "branch": "codex/portable-dsp-chain-conformance",

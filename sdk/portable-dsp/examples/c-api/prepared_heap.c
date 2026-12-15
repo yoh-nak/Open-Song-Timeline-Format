@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 #include <portable_dsp/c_api.h>
 
+#include "prepared_chain_check.h"
+
 #if !defined(_DEBUG) || !defined(_DLL)
 #error Build this test and the installed DLL with the dynamic MSVC debug CRT.
 #endif
@@ -48,6 +50,26 @@ static int read_io_counters(IO_COUNTERS* counters) {
     if (GetProcessIoCounters(GetCurrentProcess(), counters)) return 1;
     fputs("Could not read process I/O counters.\n", stderr);
     return 0;
+}
+
+static size_t measured_planar_blocks;
+
+static int observe_prepared_chain_block(portable_dsp_c_gain_smoother* gain, portable_dsp_c_low_pass* filter,
+                                        portable_dsp_c_delay* delay, float* const* output, size_t frames,
+                                        const portable_dsp_c_gain_event* events, size_t event_count) {
+    IO_COUNTERS before, after;
+    if (!read_io_counters(&before)) return 0;
+    begin_observation();
+    const int32_t status = process_prepared_chain(gain, filter, delay, output, frames, events, event_count);
+    observing = 0;
+    if (!read_io_counters(&after) || !check_block("planar C ABI chain", status)) return 0;
+    if (before.ReadOperationCount != after.ReadOperationCount || before.WriteOperationCount != after.WriteOperationCount ||
+        before.OtherOperationCount != after.OtherOperationCount) {
+        fputs("The planar C ABI chain changed process I/O counters.\n", stderr);
+        return 0;
+    }
+    ++measured_planar_blocks;
+    return 1;
 }
 
 static int calibrate_io(void) {
@@ -343,7 +365,10 @@ int main(int argc, char** argv) {
     if (!check_block("sine voice pool interleaved", portable_dsp_c_sine_voice_pool_render(
             pool, interleaved, 4, 8, changes, 4))) goto cleanup;
     passed = check_serial_stream(48000, 4) && check_serial_stream(48000, 7) &&
-             check_serial_stream(96000, 4) && check_serial_stream(96000, 7);
+             check_serial_stream(96000, 4) && check_serial_stream(96000, 7) &&
+             check_prepared_chain_cases(observe_prepared_chain_block);
+    if (passed)
+        printf("Planar C ABI: %zu measured blocks with zero CRT heap and process I/O operations.\n", measured_planar_blocks);
 
 cleanup:
     portable_dsp_c_sine_voice_pool_destroy(pool);
