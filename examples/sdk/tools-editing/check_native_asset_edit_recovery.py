@@ -150,12 +150,14 @@ def check_stale_member_opening(consumer, handoff, directory, limits, reference_n
             "missingCompanion": ("/documents/0/path", manifest["documents"][0], manifest["documents"][0]["id"]),
             "missingAsset": ("/assets/0/path", manifest["assets"][0], manifest["assets"][0]["id"]),
         }
+        duplicate = "duplicateAssetDeclaration"
         for kind, member_path in (
             ("score", score_path),
             ("companion", companion_path),
             ("asset", manifest["assets"][0]["path"]),
             ("companionAndInvalidScore", companion_path),
             *((kind, declaration["path"]) for kind, (_, declaration, _) in missing.items()),
+            (duplicate, companion_path),
         ):
             replacements = {}
             if kind == "companionAndInvalidScore":
@@ -165,13 +167,16 @@ def check_stale_member_opening(consumer, handoff, directory, limits, reference_n
                 score_declaration = {**manifest["score"], "sha256": sha256(score_bytes).hexdigest()}
                 replacements = {score_path: score_bytes,
                                 "manifest.json": json.dumps({**manifest, "score": score_declaration}).encode("utf-8")}
+            if kind == duplicate:
+                assets = [dict(manifest["assets"][0], path=companion_path), *manifest["assets"][1:]]
+                replacements = {"manifest.json": json.dumps(dict(manifest, assets=assets)).encode("utf-8")}
             stale = directory / f"stale-{kind}.ostfp"
             with ZipFile(stale, "x") as destination:
                 for member in source.infolist():
                     if kind in missing and member.filename == member_path:
                         continue
                     data = replacements[member.filename] if member.filename in replacements else source.read(member)
-                    if member.filename == member_path:
+                    if kind != duplicate and member.filename == member_path:
                         data = bytes([data[0] ^ 1]) + data[1:]
                     destination.writestr(copy(member), data)
             original = read_bounded(stale, limits.max_archive_bytes)
@@ -189,8 +194,14 @@ def check_stale_member_opening(consumer, handoff, directory, limits, reference_n
                     "cause": f"Declared member {json.dumps(member_path)} is absent from the ZIP.",
                     **({"targetId": target_id} if target_id is not None else {}),
                 }]
+            if kind == duplicate:
+                expected = [{
+                    "code": "SDK.INVALID_MANIFEST", "memberPath": "manifest.json", "pointer": "/assets/0/path",
+                    "cause": f"Declared member {json.dumps(member_path)} is declared more than once.",
+                    "targetId": manifest["assets"][0]["id"],
+                }]
             results = [opening, native]
-            if kind in missing and reference_node is not None:
+            if reference_node is not None and (kind in missing or kind == duplicate):
                 script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
                 results.append(json.loads(subprocess.check_output([reference_node, script, stale], timeout=30)))
             for result in results:
@@ -210,7 +221,7 @@ def check_stale_member_opening(consumer, handoff, directory, limits, reference_n
                         or any(value["status"] != "blocked" for name, value in operations.items()
                                if name not in ("preserve", "readScore"))):
                     raise ValueError(f"{kind}: failed to diagnose and preserve a package with a damaged member: {result}")
-            reads_score = kind in ("companion", "asset", "missingCompanion", "missingAsset")
+            reads_score = kind in ("companion", "asset", "missingCompanion", "missingAsset", duplicate)
             if native["operations"]["readScore"] != (
                 {"status": "ready", "reason": "bounded-score-overview"} if reads_score else
                 {"status": "blocked", "reason": "edition-unreadable"}

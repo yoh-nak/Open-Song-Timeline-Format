@@ -3,7 +3,7 @@
     "status": "preview-windows-x64-reference-verified",
     "baseCommit": "dab9b9fa9782b89261139b4d84d98ca186194906",
     "branch": "codex/ostfp-member-diagnostics",
-    "verification": "Windows x64 Package C ABI 1, Python and JavaScript returned matching Manifest findings and original identities for missing Score, companion and asset members. Bounded C Score inspection remained available after companion or asset loss. Legacy C asset-only refusal, freshness and independent WAV reopening passed.",
+    "verification": "Windows x64 Package C ABI 1, Python and JavaScript returned matching Manifest findings and original identities for missing Score, companion and asset members. Bounded C Score inspection remained available after companion or asset loss. Legacy C asset-only refusal, freshness and independent WAV reopening passed. C, Python and JavaScript also distinguished a duplicate asset path from an absent ZIP member.",
     "pending": "Linux and macOS platform runs.",
     "next": "Run native install and acceptance on Linux and macOS and compare the three new findings."
   },
