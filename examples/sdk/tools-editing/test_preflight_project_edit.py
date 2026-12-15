@@ -40,7 +40,8 @@ class ProjectEditPreflightTests(unittest.TestCase):
             digest = sha256(original).hexdigest()
             selection = root / "selection.json"
 
-            def observe(label, mode, reviewed=None, proposal=None, *, javascript=False, expected=original, **inputs):
+            def observe(label, mode, reviewed=None, proposal=None, *, javascript=False,
+                        project=working, expected=original, source_digest=digest, **inputs):
                 output = root / label
                 output.mkdir()
                 selection.write_text(json.dumps({
@@ -51,14 +52,14 @@ class ProjectEditPreflightTests(unittest.TestCase):
                 runtime = [NODE, str(HERE / "host.mjs")] if javascript else [
                     sys.executable, "-B", str(HERE / "host.py"), "--sqlite",
                 ]
-                command = [*runtime, working, selection, output, "--project-sha256", digest,
+                command = [*runtime, project, selection, output, "--project-sha256", source_digest,
                            "--external-asset", f"required-preset={preset}", "--review-external-dependencies"]
                 if reviewed is not None:
                     command.extend(["--reviewed-score-sha256", reviewed, "--reviewed-proposal",
                                     proposal or preview / "proposal.json"])
                 observed = json.loads(subprocess.check_output(command, timeout=30))
-                self.assertEqual(working.read_bytes(), expected)
-                self.assertFalse(working.with_suffix(".ostfp.staged").exists())
+                self.assertEqual(project.read_bytes(), expected)
+                self.assertFalse(project.with_suffix(".ostfp.staged").exists())
                 return output, observed
 
             preview, pending = observe("preview", "preview")
@@ -117,6 +118,43 @@ class ProjectEditPreflightTests(unittest.TestCase):
             py_saved, py_applied = observe("python-apply-js", "preview-apply", approved_sha, js_preview / "proposal.json")
             self.assertEqual(py_applied["undoDepth"], [0, 1, 0])
             self.assertEqual((py_saved / "saved.ostfp").read_bytes(), output)
+
+            # Each peer edits the exact archive saved by the other host in a fresh process.
+            saved_digest = sha256(output).hexdigest()
+            second_saves = []
+            for peer, javascript in ((saved, True), (js_saved, False)):
+                name = "javascript" if javascript else "python"
+                project = root / f"{name}-reopened.ostfp"
+                project.write_bytes((peer / "saved.ostfp").read_bytes())
+                _, old_pin = observe(f"{name}-old-pin", "preview", javascript=javascript,
+                                     project=project, expected=output)
+                self.assertEqual((old_pin["status"], old_pin["diagnostic"], old_pin["undoDepth"]),
+                                 ("stale-before-proposal", "SDK.STALE_ARTIFACT", [0, 0, 0]))
+                second_preview, opened_again = observe(f"{name}-reopen", "preview", javascript=javascript,
+                                                       project=project, expected=output, source_digest=saved_digest)
+                self.assertEqual(opened_again["status"], "previewed")
+                first_edit = json.loads((preview / "proposal.json").read_bytes())[0]
+                second_edit = json.loads((second_preview / "proposal.json").read_bytes())[0]
+                self.assertEqual(second_edit["noteId"], first_edit["noteId"])
+                self.assertEqual(second_edit["before"], first_edit["after"])
+                second_committed, second = observe(
+                    f"{name}-apply-reopened", "preview-apply", opened_again["reviewedScore"]["sha256"],
+                    second_preview / "proposal.json", javascript=javascript, project=project,
+                    expected=output, source_digest=saved_digest,
+                )
+                self.assertEqual((second["status"], second["undoDepth"]), ("committed-and-undone", [0, 1, 0]))
+                edited_twice = (second_committed / "saved.ostfp").read_bytes()
+                self.assertNotEqual(edited_twice, output)
+                self.assertEqual((second_committed / "reopened.ostf").read_bytes(),
+                                 (second_preview / "preview.ostf").read_bytes())
+                inspected = sdk.inspect_edition_ostfp(edited_twice, limits, external_assets=assets)
+                self.assertEqual(inspected.read_member("assets/attachment.bin").copy_bytes(),
+                                 before.read_member("assets/attachment.bin").copy_bytes())
+                with self.assertRaises(sdk.SdkError) as required_again:
+                    sdk.inspect_edition_ostfp(edited_twice, limits)
+                self.assertEqual(required_again.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+                second_saves.append(edited_twice)
+            self.assertEqual(second_saves[0], second_saves[1])
 
             js_rejected, js_stale = observe("js-stale", "preview-apply", approved_sha, changed_path, javascript=True)
             self.assertEqual(js_stale, stale)
