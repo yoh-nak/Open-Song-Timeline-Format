@@ -7,8 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-<a id="sdk-115-candidate"></a>
-## Candidato SDK 1.1.5
+## SDK 1.1.5
 
 El host JavaScript de Tools aplica las ediciones de velocidad revisadas en OSTFP tras recuperar recursos. La aceptación entre hosts cubre guardar, volver a abrir y deshacer. El ejemplo de instrumento comprueba el audio tras reabrir y se conservan las pruebas de tiempo de CLAP rechazadas. [Liberación de notas](docs/releases/SDK-1.1.5.md).
 

@@ -7,8 +7,7 @@
 
 
 
-<a id="sdk-115-candidate"></a>
-## SDK 1.1.5 候选版
+## SDK 1.1.5
 
 JavaScript Tools 宿主可在恢复素材后应用已审核的 OSTFP 力度编辑。跨宿主验收涵盖保存、重新打开和撤销。乐器示例检查重开后的音频，并保留被拒绝的 CLAP 计时证据。 [释放笔记](docs/releases/SDK-1.1.5.md).
 

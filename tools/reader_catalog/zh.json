@@ -19370,5 +19370,10 @@
   "SDK 1.1.5 is a patch candidate for OSTF 6.0.0. It carries forward the stable SDK 1.0 operations.": "SDK 1.1.5 是 OSTF 6.0.0 的补丁候选版，延续 SDK 1.0 的稳定操作。",
   "The JavaScript Tools host applies reviewed OSTFP velocity edits after asset recovery. Cross-host acceptance covers Save, Reopen and Undo. The instrument example checks audio after reopening, and rejected CLAP timing evidence is retained.": "JavaScript Tools 宿主可在恢复素材后应用已审核的 OSTFP 力度编辑。跨宿主验收涵盖保存、重新打开和撤销。乐器示例检查重开后的音频，并保留被拒绝的 CLAP 计时证据。",
   "The instrument acceptance checker can compare two renders from a save and fresh-process reopen. The observed Windows stereo render matched all 10,240 frames at 48 kHz after reopening. The preset state was retained byte for byte.": "乐器验收检查可以比较保存时和新进程重新打开后的两次渲染。Windows 实测中，重开后的 48 kHz 立体声 10,240 个采样帧全部相同。预设状态也逐字节保留。",
-  "JavaScript参照ホストの復旧後編集、実DAWでのプリセット再読込検証、CLAPサイドチェインの回帰試験と失敗時の証跡保持をSDK 1.1.5候補にまとめた。規格はOSTF 6.0.0。候補コミットの配布CIでWindows・macOS・Linuxを検証する。": "SDK 1.1.5 候选版整合 JavaScript 参考宿主的恢复后编辑、真实 DAW 的预设重开验证、CLAP 侧链回归测试和失败证据保留。规范保持为 OSTF 6.0.0。分发 CI 将在 Windows、macOS 和 Linux 上验证候选提交。"
+  "JavaScript参照ホストの復旧後編集、実DAWでのプリセット再読込検証、CLAPサイドチェインの回帰試験と失敗時の証跡保持をSDK 1.1.5候補にまとめた。規格はOSTF 6.0.0。候補コミットの配布CIでWindows・macOS・Linuxを検証する。": "SDK 1.1.5 候选版整合 JavaScript 参考宿主的恢复后编辑、真实 DAW 的预设重开验证、CLAP 侧链回归测试和失败证据保留。规范保持为 OSTF 6.0.0。分发 CI 将在 Windows、macOS 和 Linux 上验证候选提交。",
+  "Download SDK 1.1.5": "下载 SDK 1.1.5",
+  "SDK 1.1.5 is a patch release for OSTF 6.0.0. It carries forward the stable SDK 1.0 operations.": "SDK 1.1.5 是 OSTF 6.0.0 的补丁版本，延续 SDK 1.0 的稳定操作。",
+  "SDK 1.1.5を正式公開した。3 OSの配布CIが成功したコミットをタグに固定し、公開された5点を再取得してサイズとSHA-256を照合した。規格はOSTF 6.0.0。復旧後の編集案を受け渡す参照ホストと、プリセット再読込・CLAPサイドチェインの受入試験を公開した。": "SDK 1.1.5 已正式发布，标签指向通过三个操作系统分发 CI 的提交。重新下载了五个公开文件，并核对了大小和 SHA-256。规范版本为 OSTF 6.0.0。本次发布包含用于交换恢复后已审核编辑的参考宿主，以及预设重开和 CLAP 侧链验收测试。",
+  "SDK 1.1.5リリースノート": "SDK 1.1.5 发布说明",
+  "正式版のSDK 1.1.5はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.5。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。"
 }

@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## SDK 1.1.5 candidate
+## SDK 1.1.5
 
 The JavaScript Tools host applies reviewed OSTFP velocity edits after asset recovery. Cross-host acceptance covers Save, Reopen and Undo. The instrument example checks audio after reopening, and rejected CLAP timing evidence is retained. [Release notes](docs/releases/SDK-1.1.5.md).
 

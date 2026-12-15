@@ -6947,5 +6947,7 @@
   "SDK 1.1.5 candidate": "SDK 1.1.5候補",
   "SDK 1.1.5 is a patch candidate for OSTF 6.0.0. It carries forward the stable SDK 1.0 operations.": "SDK 1.1.5はOSTF 6.0.0向けのパッチ候補です。SDK 1.0の安定操作を引き継ぎます。",
   "The JavaScript Tools host applies reviewed OSTFP velocity edits after asset recovery. Cross-host acceptance covers Save, Reopen and Undo. The instrument example checks audio after reopening, and rejected CLAP timing evidence is retained.": "JavaScriptのTools参照ホストは素材復旧後に承認済みのベロシティをOSTFPに適用できます。参照ホストをまたいで保存・再読込・Undoを検証します。インストラメントのサンプルでは再読込後の音声を確認し、CLAPのタイミング検証で拒否された場合も証跡を保持します。",
-  "The instrument acceptance checker can compare two renders from a save and fresh-process reopen. The observed Windows stereo render matched all 10,240 frames at 48 kHz after reopening. The preset state was retained byte for byte.": "インストラメントの受入検証では、保存前後に別プロセスで取得した2つのレンダーを比較できます。Windowsでは48 kHzのステレオ10,240フレームが再読込後も一致し、プリセット状態のバイト列も保持されました。"
+  "The instrument acceptance checker can compare two renders from a save and fresh-process reopen. The observed Windows stereo render matched all 10,240 frames at 48 kHz after reopening. The preset state was retained byte for byte.": "インストラメントの受入検証では、保存前後に別プロセスで取得した2つのレンダーを比較できます。Windowsでは48 kHzのステレオ10,240フレームが再読込後も一致し、プリセット状態のバイト列も保持されました。",
+  "Download SDK 1.1.5": "SDK 1.1.5をダウンロード",
+  "SDK 1.1.5 is a patch release for OSTF 6.0.0. It carries forward the stable SDK 1.0 operations.": "SDK 1.1.5はOSTF 6.0.0向けのパッチリリースです。SDK 1.0の安定操作を引き継ぎます。"
 }

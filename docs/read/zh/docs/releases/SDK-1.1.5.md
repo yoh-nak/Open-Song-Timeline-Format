@@ -6,7 +6,7 @@
 
 
 
-SDK 1.1.5 是 OSTF 6.0.0 的补丁候选版，延续 SDK 1.0 的稳定操作。
+SDK 1.1.5 是 OSTF 6.0.0 的补丁版本，延续 SDK 1.0 的稳定操作。
 
 恢复必需的外部预设后，JavaScript 和 Python 参考宿主可以交换已批准的力度提案。两个宿主都会在保存前核验原始归档与已审核的乐谱。验收测试生成的 OSTFP 字节完全一致，撤销时可恢复原始归档。素材恢复后的编辑仍为预览功能。
 
@@ -15,3 +15,5 @@ SDK 1.1.5 是 OSTF 6.0.0 的补丁候选版，延续 SDK 1.0 的稳定操作。
 Portable DSP 侧链宿主测试连续处理 16 个包含次正规值的输入块，并检查输出与调用方的浮点模式。独立验证器在警告或失败时保留原始结果，仍要求通过原来的必需检查。
 
 [SDK 范围](../../../../../sdk/SCOPE.json) · [采用指南](../SDK_ADOPTION.md) · [API 参考](../../../../../sdk/reference/README.zh.md)
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.5) · [发布记录](../../../../releases/receipts/SDK-1.1.5.json)
