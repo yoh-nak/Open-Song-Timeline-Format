@@ -478,6 +478,8 @@ When a known Portable DSP document declares a retained render without its Produc
 
 The two reference hosts each reopen the first archive written by the other host, reject the earlier archive pin, and apply a second reviewed edit. The distribution workflow retains the source, both saves and the Undo output. Its comparison checks the two editing directions, the preset and attachment, and the exact restored archive.
 
+A retained Portable DSP render can only use a Production Region that refers to its declared audio asset. Package C reports the render alternative ID and the position in regionIds when the Region is missing or uses another asset. Reading the separately verified Score remains possible.
+
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
 
 ```sh

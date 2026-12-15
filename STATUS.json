@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionRetainedRegionDiagnostics": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-retained-region-diagnostics",
+    "baseCommit": "816ff1474b80fd56fbf76b9a58a9a1422bd9eb3a",
+    "verification": "Package C ABI 1, Python and JavaScript refused both an absent retained Region and a Region sourced from another asset. C returned /renderAlternatives/0/regionIds/0 with the retained alternative ID, distinguished the two causes and preserved the verified Score overview. The existing 96044-byte retained WAV still matched. The matrix gate refused five omissions or substitutions of the evidence.",
+    "pending": "Compare the same cases on installed macOS and Linux after integrating this branch. SDK 1.1.9 stays on its frozen commit while its CI runs.",
+    "next": "Use the unchanged valid WAV case and both retained Region refusals in the next cross-platform Package C and Tools matrix."
+  },
   "sdkOpeningPatch119Candidate": {
     "version": "1.1.9",
     "specification": "6.0.0",

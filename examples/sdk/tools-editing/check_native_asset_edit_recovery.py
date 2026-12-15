@@ -750,6 +750,9 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["unpinnedRetainedRender"] = check_unpinned_retained_render(
             consumer, handoff, directory, limits, reference_node,
         )
+        result["retainedRegionOpening"] = check_retained_render_regions(
+            consumer, handoff, directory, limits, reference_node,
+        )
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits, reference_node)
         result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits, reference_node)
         result["expressionOpening"] = check_expression_opening(consumer, handoff, directory, limits)
@@ -934,6 +937,46 @@ def check_unpinned_retained_render(consumer, handoff, directory, limits, referen
         for member in source.infolist():
             data = replacements.get(member.filename)
             output.writestr(copy(member), source.read(member) if data is None else data)
+    dsp_declaration = declarations["dsp"]
+    return compare_retained_render_refusal(
+        consumer, project, preset, limits, reference_node, dsp_declaration["path"],
+        "/productionSha256", dsp_declaration["id"],
+    )
+
+
+def check_retained_render_regions(consumer, handoff, directory, limits, reference_node):
+    results = {}
+    preset = handoff / "external-preset.bin"
+    cases = (
+        ("missingRegion", "missing-render-region", "Retained render references a missing Production audio Region."),
+        ("differentAudio", "source-region", "Retained render Region refers to a different audio asset."),
+    )
+    for name, region, cause in cases:
+        project = directory / f"retained-render-{name}.ostfp"
+        with ZipFile(handoff / "required-preset.ostfp") as source, ZipFile(project, "x") as output:
+            manifest = json.loads(source.read("manifest.json"))
+            declaration = next(row for row in manifest["documents"] if row["role"] == "dsp")
+            dsp = json.loads(source.read(declaration["path"]))
+            alternative, = dsp["renderAlternatives"]
+            alternative["regionIds"] = [region]
+            data = json.dumps(dsp).encode("utf-8")
+            declaration["sha256"] = sha256(data).hexdigest()
+            if "byteLength" in declaration:
+                declaration["byteLength"] = len(data)
+            replacements = {declaration["path"]: data, "manifest.json": json.dumps(manifest).encode("utf-8")}
+            for member in source.infolist():
+                payload = replacements.get(member.filename)
+                output.writestr(copy(member), source.read(member) if payload is None else payload)
+        results[name] = compare_retained_render_refusal(
+            consumer, project, preset, limits, reference_node, declaration["path"],
+            "/renderAlternatives/0/regionIds/0", alternative["id"], native_cause=cause,
+        )
+    return results
+
+
+def compare_retained_render_refusal(
+    consumer, project, preset, limits, reference_node, member_path, pointer, target, *, native_cause=None,
+):
     original = read_bounded(project, limits.max_archive_bytes)
     identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
     opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
@@ -942,10 +985,11 @@ def check_unpinned_retained_render(consumer, handoff, directory, limits, referen
         cwd=consumer.parent, timeout=30,
     ))
     expected = {"code": "SDK.UNRESOLVED_RESOURCE", "cause": "Draft retained-render association requires separate review."}
-    dsp_declaration = declarations["dsp"]
-    if native["findings"] != [dict(expected, memberPath=dsp_declaration["path"],
-                                  pointer="/productionSha256", targetId=dsp_declaration["id"])]:
-        raise ValueError("Package C did not identify the missing Production pin.")
+    expected_native = dict(expected, memberPath=member_path, pointer=pointer, targetId=target)
+    if native_cause is not None:
+        expected_native["cause"] = native_cause
+    if native["findings"] != [expected_native]:
+        raise ValueError("Package C did not identify the invalid retained render association.")
     rejected = [opening]
     if reference_node is not None:
         script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
@@ -956,14 +1000,15 @@ def check_unpinned_retained_render(consumer, handoff, directory, limits, referen
     if native["operations"]["readScore"]["status"] != "ready":
         raise ValueError("Package C did not preserve access to the verified Score.")
     for report in [*rejected, native]:
-        if ({key: report["findings"][0][key] for key in expected} != expected
+        shared = expected if report is not native else {"code": expected["code"]}
+        if ({key: report["findings"][0][key] for key in shared} != shared
                 or report["originalIdentity"] != identity
                 or report["operations"]["preserve"]["status"] != "ready"
                 or any(report["operations"][op]["status"] != "blocked"
                        for op in ("read", "edit", "preview", "offlineRender", "realTime"))):
-            raise ValueError("The readers disagreed about the unpinned render.")
+            raise ValueError("The readers disagreed about the retained render association.")
     if read_bounded(project, limits.max_archive_bytes) != original:
-        raise ValueError("Assessing the unpinned render changed the source archive.")
+        raise ValueError("Assessing the retained render changed the source archive.")
     return native
 
 

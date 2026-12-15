@@ -496,6 +496,8 @@ Si un documento Portable DSP conocido declara un renderizado conservado y omite 
 
 Cada host de referencia reabre el primer archivo guardado por el otro host, rechaza la huella anterior y aplica una segunda edición revisada. El flujo de distribución conserva el origen, los dos guardados y el resultado de deshacer. La comparación comprueba ambas direcciones, el preset, el adjunto y el archivo restaurado exacto.
 
+Un renderizado conservado de Portable DSP requiere una región de Production que haga referencia al recurso de audio declarado. Si la región falta o utiliza otro recurso, Package C indica el ID del renderizado alternativo y la posición en regionIds. La partitura verificada por separado se mantiene disponible.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

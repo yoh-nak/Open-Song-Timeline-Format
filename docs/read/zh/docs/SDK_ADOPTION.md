@@ -496,6 +496,8 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 两个参考宿主分别重新打开对方首次保存的文件，拒绝旧归档的哈希，并应用第二次经过核准的编辑。分发流程保留原始文件、两次保存和撤销后的归档。比较会检查双向编辑、预设与附件，以及恢复后归档的字节一致性。
 
+保留的 Portable DSP 渲染只能使用指向其声明音频素材的 Production 区域。如果区域缺失或引用其他素材，Package C 会返回备用渲染 ID 和 regionIds 中的位置。仍可读取单独校验过的乐谱。
+
 C 参考宿主通过 `--expected-archive-sha256` 传入已确认的 SHA-256，再指定素材。相同字节得到原有的打开报告。即使只修改 ZIP 注释，也会返回 `SDK.STALE_ARTIFACT` 在 `/originalIdentity/sha256` 并在读取所选文件前终止。
 
 ```sh

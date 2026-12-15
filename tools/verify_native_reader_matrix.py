@@ -131,6 +131,21 @@ def verify_opening_boundaries(recovery, runner):
             or not findings[0].get("memberPath") or not findings[0].get("targetId")
             or case.get("operations") != expected_ops):
         raise ValueError(f"{runner}: incorrect unpinned retained-render refusal.")
+    region_cases = retained.get("retainedRegionOpening") or {}
+    region_causes = {
+        "missingRegion": "Retained render references a missing Production audio Region.",
+        "differentAudio": "Retained render Region refers to a different audio asset.",
+    }
+    for name, cause in region_causes.items():
+        case = region_cases.get(name)
+        if not isinstance(case, dict):
+            raise ValueError(f"{runner}: missing retained-region report for {name}.")
+        check_identity(case, name)
+        if case.get("operations") != expected_ops or case.get("findings") != [{
+            "code": "SDK.UNRESOLVED_RESOURCE", "cause": cause,
+            "memberPath": "dsp.json", "targetId": "retained-alternative", "pointer": "/renderAlternatives/0/regionIds/0",
+        }]:
+            raise ValueError(f"{runner}: incorrect retained-region refusal for {name}.")
 
 
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,

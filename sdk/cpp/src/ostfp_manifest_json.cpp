@@ -409,6 +409,24 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
 std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes) {
+    struct RetainedRegionReference {
+        std::string documentPath;
+        std::string pointer;
+        std::string alternativeId;
+        std::string regionId;
+        std::string assetId;
+    };
+    std::vector<RetainedRegionReference> renderRegions;
+    std::unordered_map<std::string, std::string> productionRegionAssets;
+    bool regionsKnown = false;
+    const auto matches = [](const Json& object, const char* field, const std::string& expected) {
+        return object.contains(field) && object.at(field).is_string() &&
+            object.at(field).as<std::string>() == expected;
+    };
+    const auto stringField = [](const Json& object, const char* field) {
+        return object.is_object() && object.contains(field) && object.at(field).is_string()
+            ? object.at(field).as<std::string>() : std::string{};
+    };
     std::optional<Json> scoreDocument;
     for (const auto& companion : opening.companionDocuments) {
         const auto& document = companion.declaration;
@@ -416,10 +434,6 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         try {
             const auto finding = readManifestJson(source, [&](const Json& root)
                 -> std::optional<OpeningCompanionFinding> {
-                const auto matches = [](const Json& object, const char* field, const std::string& expected) {
-                    return object.contains(field) && object.at(field).is_string() &&
-                        object.at(field).as<std::string>() == expected;
-                };
                 if (!matches(root, "profile", document.family))
                     return OpeningCompanionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", companion.id};
                 if (!matches(root, "profileVersion", document.version))
@@ -431,6 +445,23 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             "Draft retained-render association requires separate review.", companion.id,
                             "SDK.UNRESOLVED_RESOURCE"};
                     if (!alternatives.is_array() || !alternatives.empty()) opening.mayHaveRetainedRender = true;
+                    if (alternatives.is_array()) {
+                        for (std::size_t index = 0; index < alternatives.size(); ++index) {
+                            const auto& alternative = alternatives.at(index);
+                            const auto assetId = stringField(alternative, "audioAssetId");
+                            const auto id = stringField(alternative, "id");
+                            if (id.empty() || assetId.empty() || !alternative.contains("regionIds")) continue;
+                            const auto& regions = alternative.at("regionIds");
+                            if (!regions.is_array()) continue;
+                            const auto prefix = "/renderAlternatives/" + std::to_string(index) + "/regionIds/";
+                            for (std::size_t regionIndex = 0; regionIndex < regions.size(); ++regionIndex) {
+                                const auto& region = regions.at(regionIndex);
+                                if (!region.is_string() || region.as<std::string>().empty()) continue;
+                                renderRegions.push_back({document.path, prefix + std::to_string(regionIndex),
+                                    id, region.as<std::string>(), assetId});
+                            }
+                        }
+                    }
                 }
                 if (document.role == productionProfile.role) {
                     if (!root.contains("channels") || !root.at("channels").is_array())
@@ -442,6 +473,17 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                         if (!channels.at(index).is_object())
                             return OpeningCompanionFinding{document.path, "/channels/" + std::to_string(index),
                                 "Expected a channel object."};
+                    }
+                    regionsKnown = !root.contains("audioRegions") || root.at("audioRegions").is_array();
+                    if (regionsKnown && root.contains("audioRegions")) {
+                        for (const auto& region : root.at("audioRegions").array_range()) {
+                            const auto id = stringField(region, "id");
+                            const auto assetId = stringField(region, "sourceAssetId");
+                            if (id.empty() || assetId.empty() || !productionRegionAssets.emplace(id, assetId).second) {
+                                regionsKnown = false;
+                                break;
+                            }
+                        }
                     }
                 }
                 if (!root.contains("score") || !root.at("score").is_object())
@@ -482,6 +524,19 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         } catch (const ByteError& error) {
             if (std::string_view(error.code()) != "SDK.INVALID_MANIFEST") throw;
             return OpeningCompanionFinding{document.path, {}, "Expected a companion JSON object."};
+        }
+    }
+    if (regionsKnown) {
+        for (const auto& binding : renderRegions) {
+            const auto region = productionRegionAssets.find(binding.regionId);
+            if (region == productionRegionAssets.end())
+                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
+                    "Retained render references a missing Production audio Region.", binding.alternativeId,
+                    "SDK.UNRESOLVED_RESOURCE"};
+            if (region->second != binding.assetId)
+                return OpeningCompanionFinding{binding.documentPath, binding.pointer,
+                    "Retained render Region refers to a different audio asset.", binding.alternativeId,
+                    "SDK.UNRESOLVED_RESOURCE"};
         }
     }
     return std::nullopt;
