@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.6
+
+La vista previa de apertura de Package C informa sobre las versiones de OSTFP, la identidad del archivo y la disponibilidad por operación. Las pruebas de referencia cubren la recuperación de presets obligatorios y opcionales, los hashes discordantes y los diagnósticos de partitura y canales de Production Session. [Liberación de notas](docs/releases/SDK-1.1.6.md).
+
 ## SDK 1.1.5
 
 El host JavaScript de Tools aplica las ediciones de velocidad revisadas en OSTFP tras recuperar recursos. La aceptación entre hosts cubre guardar, volver a abrir y deshacer. El ejemplo de instrumento comprueba el audio tras reabrir y se conservan las pruebas de tiempo de CLAP rechazadas. [Liberación de notas](docs/releases/SDK-1.1.5.md).

@@ -1,4 +1,16 @@
 {
+  "sdkOpeningPatchCandidate": {
+    "version": "1.1.6",
+    "specification": "6.0.0",
+    "status": "candidate-distribution-verification-pending",
+    "baseCommit": "a4881ebe23691a25aea561023c21e223c7450051",
+    "publishedBaseline": "sdk-v1.1.5",
+    "notes": "docs/releases/SDK-1.1.6.md",
+    "scope": "Additive Package C ABI 1 opening preview, structured OSTFP asset and companion diagnostics, and retained-audio recovery evidence. The published SDK 1.0 stable operation set is retained.",
+    "verification": "Development fixtures passed locally on Windows x64. Earlier native checks are traceable to their own revisions and do not qualify the candidate.",
+    "pending": "Complete distribution and native verification on the exact 1.1.6 commit before creating its formal tag or uploading release assets.",
+    "next": "Check the candidate workflow, compare installable package identities and verify release asset checksums before publication."
+  },
   "sdkAdoptionProductionOpening": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-edit-recovery",

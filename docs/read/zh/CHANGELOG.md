@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.6
+
+Package C 打开预览报告 OSTFP 版本、归档标识及各操作的可用状态。参考测试覆盖必需和可选预设恢复、成员哈希不符、无效乐谱及 Production Session 通道诊断。 [释放笔记](docs/releases/SDK-1.1.6.md).
+
 ## SDK 1.1.5
 
 JavaScript Tools 宿主可在恢复素材后应用已审核的 OSTFP 力度编辑。跨宿主验收涵盖保存、重新打开和撤销。乐器示例检查重开后的音频，并保留被拒绝的 CLAP 计时证据。 [释放笔记](docs/releases/SDK-1.1.5.md).

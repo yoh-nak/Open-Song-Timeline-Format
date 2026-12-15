@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.6
+
+The Package C opening preview reports OSTFP versions, archive identity, and acceptance by operation. Reference checks cover required and optional preset recovery, stale member hashes, invalid scores, and Production Session channel diagnostics. [Release notes](docs/releases/SDK-1.1.6.md).
+
 ## SDK 1.1.5
 
 The JavaScript Tools host applies reviewed OSTFP velocity edits after asset recovery. Cross-host acceptance covers Save, Reopen and Undo. The instrument example checks audio after reopening, and rejected CLAP timing evidence is retained. [Release notes](docs/releases/SDK-1.1.5.md).
