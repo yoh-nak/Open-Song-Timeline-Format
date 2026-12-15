@@ -27,6 +27,15 @@ OstfpExternalAssetAssessment assessExternalAssets(const OstfpStoredZipInspection
     std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes,
     OpeningAssetContext* opening);
 
+struct OpeningVersionAssessment {
+    std::optional<OstfpDeclaredVersions> versions;
+    const char* pointer;
+    const char* cause;
+};
+
+OpeningVersionAssessment inspectOpeningVersions(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes);
+
 struct OpeningCompanionFinding {
     std::string memberPath;
     std::string pointer;

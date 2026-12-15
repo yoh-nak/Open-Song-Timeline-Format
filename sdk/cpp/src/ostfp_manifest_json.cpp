@@ -254,12 +254,30 @@ OstfpManifestProjection projectManifest(const Json& root) {
     return manifest;
 }
 
+detail::OpeningVersionAssessment assessDeclaredVersions(const Json& root) {
+    const auto stringField = [](const Json& object, const char* field) {
+        return object.contains(field) && object.at(field).is_string()
+            ? object.at(field).as<std::string>() : std::string{};
+    };
+    if (!root.is_object()) return {std::nullopt, "", "Expected a Manifest JSON object."};
+    if (stringField(root, "packageFormat") != "OSTFP")
+        return {std::nullopt, "/packageFormat", "Expected the OSTFP package format."};
+    auto package = stringField(root, "packageVersion");
+    if (package.empty()) return {std::nullopt, "/packageVersion", "Expected a nonempty package version."};
+    if (!root.contains("score") || !root.at("score").is_object())
+        return {std::nullopt, "/score", "Expected a Score declaration."};
+    const auto& score = root.at("score");
+    if (stringField(score, "format") != "OSTF")
+        return {std::nullopt, "/score/format", "Expected the OSTF Score format."};
+    auto version = stringField(score, "version");
+    if (version.empty()) return {std::nullopt, "/score/version", "Expected a nonempty Score version."};
+    return {OstfpDeclaredVersions{std::move(package), std::move(version)}, "", ""};
+}
+
 OstfpDeclaredVersions declaredVersions(const Json& root) {
-    const auto& score = required(root, "score");
-    if (text(root, "packageFormat") != "OSTFP" || text(score, "format") != "OSTF") invalid();
-    OstfpDeclaredVersions versions{text(root, "packageVersion"), text(score, "version")};
-    if (versions.packageVersion.empty() || versions.scoreVersion.empty()) invalid();
-    return versions;
+    auto assessment = assessDeclaredVersions(root);
+    if (!assessment.versions) invalid();
+    return std::move(*assessment.versions);
 }
 }
 
@@ -454,6 +472,17 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         }
     }
     return std::nullopt;
+}
+
+detail::OpeningVersionAssessment detail::inspectOpeningVersions(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes) {
+    const auto manifest = archive.readMember("manifest.json", maxManifestBytes);
+    try {
+        return readManifestJson(manifest, assessDeclaredVersions);
+    } catch (const ByteError& error) {
+        if (std::string_view(error.code()) != "SDK.INVALID_MANIFEST") throw;
+        return {std::nullopt, "", "The Manifest could not be read as JSON."};
+    }
 }
 
 OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspection& archive,

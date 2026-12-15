@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionMalformedManifestOpening": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "6af56782f39876f17f83ebfa29f37c7602183546",
+    "verification": "C ABI 1, Python and JavaScript preserved archive identity and blocked all execution on invalid Manifest JSON, a missing package version or a missing Score version. C reported declaration pointers when applicable. The legacy C asset-only entry point kept its INVALID_MANIFEST status.",
+    "pending": "Linux and macOS native installation and replay.",
+    "next": "Compare the recovered and refused archive reports on all three platforms."
+  },
   "sdkAdoptionNativeRetainedPreviewAvailability": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",

@@ -484,6 +484,8 @@ Manifestに宣言した同梱ファイルがZIP内にないときは、開封レ
 
 ManifestにProductionの素材参照がなければ、Package Cの開封プレビューは保存済み音声を試聴できないと判定し、no-bound-retained-audio-candidate を返します。参照がある場合は、レンダー対象とデコーダーを引き続き確認します。
 
+ManifestのJSONや版宣言に不備がある場合、Package Cの開封レポートは元のアーカイブの識別情報を返し、declaredVersions を null にしてプロジェクト操作を不可と判定します。版宣言の診断には該当するJSON Pointerが入ります。従来の素材検査用C APIは従来どおりエラーのステータスを返します。
+
 C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
 
 ```sh

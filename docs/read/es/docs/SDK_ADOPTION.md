@@ -484,6 +484,8 @@ Si falta una entrada declarada en el ZIP, consulta en el informe de apertura la 
 
 La vista previa de apertura del Package C indica que el audio conservado no se puede escuchar si el manifiesto no enlaza recursos de Production. Devuelve no-bound-retained-audio-candidate. Si existe un enlace, el host aún debe comprobar los elementos del renderizado y el decodificador.
 
+Si el JSON del manifiesto o sus declaraciones de versión son inválidos, el informe de apertura de Package C conserva la identidad del archivo, devuelve declaredVersions con valor null y bloquea las operaciones del proyecto. El diagnóstico de la declaración indica el JSON Pointer afectado. La API C anterior para comprobar recursos sigue devolviendo su estado de error.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh

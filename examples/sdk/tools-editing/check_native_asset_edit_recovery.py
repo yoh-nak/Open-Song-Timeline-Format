@@ -67,6 +67,54 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
     return native
 
 
+def check_invalid_manifest_declarations(consumer, project, directory, reference_node):
+    cases = {}
+    limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
+    with ZipFile(project) as source:
+        original_manifest = json.loads(source.read("manifest.json"))
+        fixtures = {
+            "malformedJson": (b"{", None),
+            "missingPackageVersion": (json.dumps({**original_manifest, "packageVersion": None}).encode(),
+                                      "/packageVersion"),
+            "missingScoreVersion": (json.dumps({
+                **original_manifest, "score": {**original_manifest["score"], "version": None},
+            }).encode(), "/score/version"),
+        }
+        script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+        for name, (manifest, pointer) in fixtures.items():
+            damaged = directory / f"{name}.ostfp"
+            with ZipFile(damaged, "x") as output:
+                for member in source.infolist():
+                    data = manifest if member.filename == "manifest.json" else source.read(member)
+                    output.writestr(copy(member), data)
+            original = read_bounded(damaged, limits.max_archive_bytes)
+            identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+            native = json.loads(subprocess.check_output(
+                [consumer, damaged, "--check-overlap", "--opening", "--external-assets"],
+                cwd=consumer.parent, timeout=30,
+            ))
+            finding, = native["findings"]
+            if (finding["code"] != "SDK.INVALID_MANIFEST" or finding["memberPath"] != "manifest.json"
+                    or finding.get("pointer") != pointer or native["operations"]["readScore"]["status"] != "blocked"):
+                raise ValueError(f"{name}: invalid native Manifest diagnostic.")
+            reports = [native, sdk.preflight_edition_ostfp(original, limits)]
+            if reference_node is not None:
+                reports.append(json.loads(subprocess.check_output([reference_node, script, damaged], timeout=30)))
+            for report in reports:
+                if (report["declaredVersions"] is not None or report["originalIdentity"] != identity
+                        or not report["findings"] or report["operations"]["preserve"]["status"] != "ready"
+                        or any(report["operations"][operation]["status"] != "blocked"
+                               for operation in ("read", "edit", "preview", "offlineRender", "realTime"))):
+                    raise ValueError(f"{name}: an invalid Manifest did not preserve the archive and block operations.")
+            legacy = subprocess.run([consumer, damaged, "--external-assets"], capture_output=True, text=True,
+                                    cwd=consumer.parent, timeout=30)
+            if (legacy.returncode != 1 or legacy.stdout or legacy.stderr.strip() != "SDK.INVALID_MANIFEST"
+                    or read_bounded(damaged, limits.max_archive_bytes) != original):
+                raise ValueError(f"{name}: legacy refusal or archive preservation changed.")
+            cases[name] = native
+    return cases
+
+
 def check_unsupported_opening(consumer, project, directory):
     unsupported = directory / "unsupported.ostfp"
     with ZipFile(project) as source, ZipFile(unsupported, "x") as destination:
@@ -767,6 +815,9 @@ def check(consumer, directory, require_opening=False, require_freshness=False, r
             consumer, project, preset, directory, reference_node,
         )
     if require_opening:
+        results["invalidManifestDeclarations"] = check_invalid_manifest_declarations(
+            consumer, project, directory, reference_node,
+        )
         results["unsupportedOpening"] = check_unsupported_opening(consumer, project, directory)
         results["invalidScoreOpening"] = check_invalid_score_opening(consumer, project, directory, preset)
 

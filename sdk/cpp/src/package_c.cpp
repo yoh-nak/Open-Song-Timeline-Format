@@ -75,14 +75,17 @@ jsoncons::json operation(const char* status, const char* reason) {
 jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     const std::vector<ostf::OstfpSuppliedExternalAsset>& supplied, const ostf_package_limits_v1& limits) {
     using Json = jsoncons::json;
-    const auto versions = ostf::identifyOstfpDeclaredVersions(archive, limits.max_manifest_bytes);
-    const bool supported = ostf::classifyOstfpVersions(versions.packageVersion, versions.scoreVersion)
+    const auto assessment = ostf::detail::inspectOpeningVersions(archive, limits.max_manifest_bytes);
+    const auto& versions = assessment.versions;
+    const bool supported = versions && ostf::classifyOstfpVersions(versions->packageVersion, versions->scoreVersion)
         != ostf::OstfpVersionFamily::unsupported;
     ostf::detail::OpeningAssetContext opening;
     Json report;
     try {
-        report = assetReport(ostf::detail::assessExternalAssets(archive, supplied, limits.max_manifest_bytes,
-            limits.max_member_bytes, limits.max_supplied_bytes, &opening));
+        report = versions
+            ? assetReport(ostf::detail::assessExternalAssets(archive, supplied, limits.max_manifest_bytes,
+                limits.max_member_bytes, limits.max_supplied_bytes, &opening))
+            : assetReport({archive.original.identify(), {}, {}});
     } catch (const ostf::ByteError& error) {
         const std::string_view code(error.code());
         const bool memberRejected = opening.memberFailure && code == "SDK.INVALID_MANIFEST";
@@ -92,13 +95,23 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     }
     report["version"] = 1;
     report["packageAbiVersion"] = OSTF_PACKAGE_C_ABI_VERSION;
-    Json declared(jsoncons::json_object_arg);
-    declared["package"] = versions.packageVersion;
-    declared["score"] = versions.scoreVersion;
-    report["declaredVersions"] = std::move(declared);
+    report["declaredVersions"] = Json::null();
+    if (versions) {
+        Json declared(jsoncons::json_object_arg);
+        declared["package"] = versions->packageVersion;
+        declared["score"] = versions->scoreVersion;
+        report["declaredVersions"] = std::move(declared);
+    }
     auto& findings = report.at("findings");
     for (auto& finding : findings.array_range()) finding["memberPath"] = "manifest.json";
-    if (opening.memberFailure) {
+    if (!versions) {
+        Json finding(jsoncons::json_object_arg);
+        finding["code"] = "SDK.INVALID_MANIFEST";
+        finding["memberPath"] = "manifest.json";
+        if (*assessment.pointer) finding["pointer"] = assessment.pointer;
+        finding["cause"] = assessment.cause;
+        findings.push_back(std::move(finding));
+    } else if (opening.memberFailure) {
         Json finding(jsoncons::json_object_arg);
         finding["code"] = "SDK.INVALID_MANIFEST";
         const auto& failure = *opening.memberFailure;
@@ -130,7 +143,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         Json finding(jsoncons::json_object_arg);
         try {
             const auto score = ostf::inspectOstfScoreOverview(*scoreBytes);
-            if (score.version != versions.scoreVersion) {
+            if (score.version != versions->scoreVersion) {
                 finding["code"] = "SDK.INVALID_MANIFEST";
                 finding["memberPath"] = "manifest.json";
                 finding["pointer"] = "/score/version";
@@ -148,7 +161,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         if (!scoreReady) findings.push_back(std::move(finding));
     }
     if (scoreReady && findings.empty()) {
-        const auto production = ostf::detail::inspectOpeningCompanions(archive, opening, versions.scoreVersion,
+        const auto production = ostf::detail::inspectOpeningCompanions(archive, opening, versions->scoreVersion,
             limits.max_member_bytes);
         if (production) {
             Json finding(jsoncons::json_object_arg);
