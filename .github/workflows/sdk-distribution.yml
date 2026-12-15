@@ -79,7 +79,7 @@ jobs:
           $evidence = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'editing-profile-stdio')
           $python = (Get-Command python).Source
           $adapter = (Resolve-Path 'examples/sdk/tools-editing/host.py').Path
-          & $python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
+          & $python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-preview-stale --require-undo-conflict `
             --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --host-adapter $python --adapter-script $adapter `
             --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' `
@@ -90,7 +90,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $evidence = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio'
-          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-preview-stale --require-undo-conflict `
             --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --adapter-script examples/sdk/tools-editing/host.py `
             --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
@@ -187,7 +187,7 @@ jobs:
           if data["adapterBuild"] != "Python SQLite SDK reference adapter (fixture)" or not data["adapterExecutableSha256"]:
               raise SystemExit("Expected the independently launched Python SQLite SDK adapter.")
           PY
-            python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
+            python "$checker" --require-preview --require-preview-apply --require-preview-stale --require-undo-conflict \
               --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
               --adapter-script examples/sdk/tools-editing/host.py \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
@@ -209,7 +209,7 @@ jobs:
       - name: Recheck the Python Tool evidence
         run: |
           evidence="$RUNNER_TEMP/editing-profile-replay/editing-profile-stdio-python-tool"
-          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-preview-stale \
             --require-undo-conflict --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
             --tool-script examples/sdk/tools-editing/tool.py \
             --adapter-script examples/sdk/tools-editing/host.py \
