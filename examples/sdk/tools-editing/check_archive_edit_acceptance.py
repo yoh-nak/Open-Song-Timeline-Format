@@ -259,7 +259,7 @@ def main():
             read_capture_environment(output, report_bytes, args.source_commit)
         verify_capture(output, recorded)
         with TemporaryDirectory() as temporary:
-            result = capture(Path(temporary) / "replay", args.source_commit)
+            result = capture(Path(temporary).resolve(strict=True) / "replay", args.source_commit)
         assert result == recorded, "The reference replay differs from the saved report."
     else:
         result = capture(output, args.source_commit)

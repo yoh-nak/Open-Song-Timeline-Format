@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -459,7 +460,13 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
 
 
 def read_artifact(path):
-    assert path.resolve(strict=True) == path.absolute() and path.is_file(), (path, "Expected a regular evidence file")
+    absolute = path.absolute()
+    assert ".." not in absolute.parts and stat.S_ISREG(absolute.lstat().st_mode), (path, "Expected a regular evidence file")
+    for entry in (absolute, *absolute.parents):
+        info = entry.lstat()
+        assert not (stat.S_ISLNK(info.st_mode) or
+                    getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT), (
+            entry, "Evidence path contains a link or reparse point")
     with path.open("rb") as stream:
         content = stream.read(ARTIFACT_LIMIT + 1)
     assert len(content) <= ARTIFACT_LIMIT, (path, "Evidence file exceeds 4 MiB")
