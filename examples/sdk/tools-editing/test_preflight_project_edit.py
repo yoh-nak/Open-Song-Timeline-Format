@@ -3,8 +3,11 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 from companion_edit_fixtures import PACKAGE, write_expression_package, write_routing_package
 from host import run
@@ -24,6 +27,69 @@ PACKAGE_SELECTION = {"operation": "edit-note-velocity", "target": {"trackId": "l
 
 
 class ProjectEditPreflightTests(unittest.TestCase):
+    def test_live_hosts_recheck_an_explicit_asset_before_contacting_tool(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            working = root / "working.ostfp"
+            preset = root / "preset.bin"
+            preset.write_bytes(b"synthetic preset")
+            wrong = root / "wrong.bin"
+            wrong.write_bytes(b"wrong preset")
+            with ZipFile(PACKAGE) as source, ZipFile(working, "w") as archive:
+                for member in source.infolist():
+                    data = source.read(member)
+                    if member.filename == "manifest.json":
+                        manifest = json.loads(data)
+                        manifest["externalAssets"] = [{
+                            "id": "required-preset", "purpose": "pluginPreset",
+                            "uri": "https://example.invalid/preset",
+                            "sha256": sha256(preset.read_bytes()).hexdigest(),
+                            "authorizationRequired": True, "onMissing": "fail",
+                        }]
+                        data = json.dumps(manifest).encode("utf8")
+                    archive.writestr(member, data)
+            original = working.read_bytes()
+            digest = sha256(original).hexdigest()
+            selection = root / "selection.json"
+            selection.write_text(json.dumps({
+                **PACKAGE_SELECTION, "mode": "preview-apply", "transport": "stdio",
+                "stdioTool": str(root / "absent.mjs"), "stdioToolCommand": [str(root / "absent")],
+            }), encoding="utf8")
+            output = root / "output"
+            output.mkdir()
+            commands = ([sys.executable, "-B", str(HERE / "host.py"), "--sqlite"],
+                        ["node", str(HERE / "host.mjs")])
+            for label, expected, file, status, code, pointer in (
+                ("missing", digest, None, "asset-recovery-required", "SDK.UNRESOLVED_RESOURCE", "/externalAssets/0"),
+                ("wrong", digest, wrong, "asset-recovery-required", "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256"),
+                ("verified", digest, preset, "dependency-review-required", "TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", None),
+                ("stale", "0" * 64, root / "absent.bin", "stale-before-proposal", "SDK.STALE_ARTIFACT", "/project/sha256"),
+                ("unreadable", digest, root / "absent.bin", "asset-recovery-required", "SDK.UNRESOLVED_RESOURCE", "/suppliedAssets/0"),
+            ):
+                with self.subTest(case=label):
+                    arguments = [str(working), str(selection), str(output), "--project-sha256", expected]
+                    if file is not None:
+                        arguments.extend(["--external-asset", f"required-preset={file}"])
+                    observations = [json.loads(subprocess.check_output([*command, *arguments], timeout=30))
+                                    for command in commands]
+                    report = observations[0]
+                    self.assertEqual(report, observations[1])
+                    self.assertEqual(report["status"], status)
+                    self.assertEqual(report["undoDepth"], [0, 0, 0])
+                    if label in {"missing", "wrong"}:
+                        self.assertEqual(report["opening"]["operations"]["read"]["status"], "blocked")
+                        self.assertTrue(any((row["code"], row["targetId"], row["pointer"])
+                                            == (code, "required-preset", pointer)
+                                            for row in report["opening"]["findings"]))
+                    else:
+                        self.assertEqual(report["diagnostic"], code)
+                        self.assertEqual(report.get("pointer"), pointer)
+                    if label == "verified":
+                        self.assertEqual(report["opening"]["operations"]["read"]["status"], "ready")
+                        self.assertTrue(report["packageDependencies"]["packageReviewRequired"])
+                    self.assertEqual(working.read_bytes(), original)
+                    self.assertEqual(list(output.iterdir()), [])
+
     def assess(self, project, selection, *, expected=None, features=FEATURES, runtime=None):
         with TemporaryDirectory() as directory:
             captured = Path(directory) / "selection.json"

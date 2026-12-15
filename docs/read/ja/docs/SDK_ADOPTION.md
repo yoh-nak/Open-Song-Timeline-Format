@@ -370,6 +370,15 @@ const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: tru
 scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
 ```
 
+独立したTools参照ホストには、読み込み時に確認したアーカイブのハッシュと、利用者が指定したローカル素材を渡せます。選択内容の記録と既存の出力先ディレクトリを用意し、どちらかのコマンドを実行します。
+
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+```
+
+素材の指定を省くと必須素材の欠落を再現できます。両ホストは `asset-recovery-required` を素材の欠落時や内容の不一致時に返します。素材を照合できると、 `opening.operations.read.status` は `ready` そして、 `dependency-review-required` が編集提案前の条件として残ります。いずれの場合も、両ホストはアーカイブのバイト列を保持し、Undo履歴と出力先は空のままです。
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | 入力バイト列のハッシュがManifestと一致しません |

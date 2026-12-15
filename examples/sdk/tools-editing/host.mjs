@@ -1,24 +1,43 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { DraftConnectionError, withFramedTool } from "./draft-stdio.mjs";
 import { reserveSplitNoteIds, sdkModule } from "./reference-sdk.mjs";
 
 const sdk = await import(sdkModule("index.js"));
 
-const [workingFile, caseFile, outputDir] = process.argv.slice(2);
+const { positionals: [workingFile, caseFile, outputDir], values } = parseArgs({
+  allowPositionals: true,
+  options: { "project-sha256": { type: "string" }, "external-asset": { type: "string", multiple: true } },
+});
+const expectedSha256 = values["project-sha256"];
+const assetPaths = new Map();
+for (const entry of values["external-asset"] ?? []) {
+  const delimiter = entry.indexOf("=");
+  const id = entry.slice(0, delimiter);
+  if (delimiter <= 0 || delimiter === entry.length - 1 || assetPaths.has(id)) {
+    throw new Error("Pass one --external-asset ID=FILE per Manifest asset ID.");
+  }
+  assetPaths.set(id, entry.slice(delimiter + 1));
+}
 const selection = JSON.parse(await readFile(caseFile));
 const original = await readFile(workingFile);
 const limit = 1_000_000;
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 64 };
 const packaged = workingFile.endsWith(".ostfp");
+if ((expectedSha256 !== undefined || assetPaths.size) &&
+    (!packaged || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? ""))) {
+  throw new Error("Supply an OSTFP and --project-sha256 from the opening assessment.");
+}
 const readScore = async bytes => packaged
   ? Buffer.from((await sdk.inspectNativeOstfpCandidate(bytes, limits)).score.original.copyBytes())
   : Buffer.from(sdk.inspectNativeCoreCandidate(bytes, limit).original.copyBytes());
-const score = await readScore(original);
+let score;
 const { operation, mode, startTick, endTick, target } = selection;
 const targetKind = operation === "edit-scale" ? "harmony-range" : "note-selection";
 const toolPath = selection.stdioTool ?? fileURLToPath(new URL("./tool.mjs", import.meta.url));
@@ -255,9 +274,45 @@ async function edit(reply, ids, requestInput) {
   return Buffer.from(result.copyBytes());
 }
 
-try {
+async function inspectSelectedAssets() {
+  const assets = new Map();
+  let remaining = limits.maxExpandedBytes;
+  for (const [targetId, file] of assetPaths) {
+    const pointer = `/suppliedAssets/${assets.size}`;
+    if (assets.size === limits.maxMembers) return { diagnostic: "SDK.RESOURCE_LIMIT", targetId, pointer };
+    const chunks = [];
+    try {
+      for await (const chunk of createReadStream(file, { end: remaining })) chunks.push(chunk);
+    } catch {
+      return { diagnostic: "SDK.UNRESOLVED_RESOURCE", targetId, pointer };
+    }
+    const data = Buffer.concat(chunks);
+    if (data.length > remaining) return { diagnostic: "SDK.RESOURCE_LIMIT", targetId, pointer };
+    remaining -= data.length;
+    assets.set(targetId, data);
+  }
+  return { assets, opening: await sdk.preflightEditionOstfp(original, limits, assets) };
+}
+
+async function main() {
+  let externalAssets, opening;
+  if (expectedSha256 !== undefined) {
+    if (createHash("sha256").update(original).digest("hex") !== expectedSha256) {
+      console.log(JSON.stringify({ status: "stale-before-proposal", diagnostic: "SDK.STALE_ARTIFACT",
+        pointer: "/project/sha256", cause: "The project changed while the Tool was opening.",
+        undoDepth: [...undoDepth, undo.length] }));
+      return;
+    }
+    const { assets, ...assessment } = await inspectSelectedAssets();
+    if (!assets || assessment.opening.operations.read.status !== "ready") {
+      console.log(JSON.stringify({ status: "asset-recovery-required", ...assessment, undoDepth: [...undoDepth, undo.length] }));
+      return;
+    }
+    externalAssets = assets;
+    opening = assessment.opening;
+  }
   const dependencies = packaged && host.operations.some(item => item.operation === operation)
-    ? await sdk.inspectOstfpToolsEditScope(original, limits, { candidate: true })
+    ? await sdk.inspectOstfpToolsEditScope(original, limits, { candidate: true, externalAssets })
     : undefined;
   if (dependencies?.packageReviewRequired || dependencies?.reviews.length) {
     const { packageReviewRequired, reviews } = dependencies;
@@ -266,8 +321,11 @@ try {
       reviews: reviews.map(({ documentPath, role, reasons }) => ({ memberPath: documentPath, role, reasons })),
     };
     console.log(JSON.stringify({ status: "dependency-review-required", diagnostic: "TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK",
-      packageDependencies, undoDepth: [...undoDepth, undo.length] }));
+      packageDependencies, opening, undoDepth: [...undoDepth, undo.length] }));
   } else {
+    score = externalAssets === undefined
+      ? await readScore(original)
+      : Buffer.from((await sdk.inspectEditionOstfp(original, limits, externalAssets)).score.original.copyBytes());
     let sourceError;
     if (operation === "split-notes") {
       const identity = await sdk.ByteSequence.capture(score, limit).identify();
@@ -288,6 +346,10 @@ try {
       ? { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/project/sha256" } : undefined;
     console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth, ...sourceError, ...stalePreview }));
   }
+}
+
+try {
+  await main();
 } catch (error) {
   if (error instanceof DraftConnectionError) {
     console.log(JSON.stringify({ status: "connection-failed", reason: error.message,

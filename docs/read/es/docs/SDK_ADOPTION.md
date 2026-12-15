@@ -370,6 +370,15 @@ const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: tru
 scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
 ```
 
+Los ejemplos de hosts independientes de Tools aceptan el hash del archivo obtenido en la evaluación de apertura y una selección explícita de recursos locales. Ejecuta cualquiera de los comandos con una selección capturada y un directorio de salida existente.
+
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+```
+
+Omite la opción del recurso para reproducir la ausencia de un recurso obligatorio. Ambos hosts devuelven `asset-recovery-required` si faltan los datos o no coinciden. Una vez verificado el recurso, `opening.operations.read.status` pasa a `ready` y `dependency-review-required` sigue siendo necesario antes de solicitar una propuesta de edición. En estos casos, los hosts conservan los bytes del archivo y mantienen vacíos el historial de deshacer y el directorio de salida.
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | Los bytes suministrados difieren del hash del manifiesto |

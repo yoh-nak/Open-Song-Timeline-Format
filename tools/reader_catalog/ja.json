@@ -6905,5 +6905,10 @@
   "This OSTF 6.0.0 patch candidate extends the retained-audio handoff example. A receiving host can pin the OSTFP from its opening assessment before selecting the replacement audio.": "OSTF 6.0.0に対応するこのパッチ候補は、代替音声の引き継ぎ例を拡張します。受け取り側は代替音声を選ぶ前に、読み込み時に確認したOSTFPを指定できます。",
   "For an edition package, pass the verified asset snapshots into the Tools edit-scope check. It reports the original archive identity and the package and companion review requirements. Resolving required bytes allows this inspection to proceed. The reported review still applies before requesting or committing an edit.": "規格版パッケージでは、照合済みの素材のバイト列をToolsの編集範囲検査に渡します。原本の同一性と、パッケージや依存文書で必要なレビューが返ります。必須素材を解決すると検査を進められます。編集を要求または確定する前には、報告されたレビューが引き続き必要です。",
   "Inspect edit dependencies, optionally using authorized external bytes in an edition package.": "編集の依存関係を検査します。規格版パッケージでは、許可された外部素材のバイト列を指定できます。",
-  "The Tools edit-scope readers accept authorized external asset snapshots for edition packages and report package and companion reviews after recovery.": "Toolsの編集範囲リーダーが、規格版パッケージで許可された外部素材を受け取り、復旧後に必要なパッケージと依存文書のレビューを報告します。"
+  "The Tools edit-scope readers accept authorized external asset snapshots for edition packages and report package and companion reviews after recovery.": "Toolsの編集範囲リーダーが、規格版パッケージで許可された外部素材を受け取り、復旧後に必要なパッケージと依存文書のレビューを報告します。",
+  "Omit the asset option to reproduce a missing required asset. Both hosts report": "素材の指定を省くと必須素材の欠落を再現できます。両ホストは",
+  "The JavaScript and Python Tools reference hosts verify caller-selected files and report any remaining review before requesting a proposal.": "JavaScriptとPythonのTools参照ホストは、呼び出し元が選んだファイルを照合し、提案を要求する前に残っているレビューを報告します。",
+  "The independent Tools host examples accept the archive hash from the opening assessment and explicit local asset selections. Run either command with a captured selection and an existing output directory.": "独立したTools参照ホストには、読み込み時に確認したアーカイブのハッシュと、利用者が指定したローカル素材を渡せます。選択内容の記録と既存の出力先ディレクトリを用意し、どちらかのコマンドを実行します。",
+  "for missing or mismatched bytes. Once the asset verifies,": "を素材の欠落時や内容の不一致時に返します。素材を照合できると、",
+  "still applies before an edit proposal. The hosts preserve the archive bytes and keep the Undo history and output directory empty in these cases.": "が編集提案前の条件として残ります。いずれの場合も、両ホストはアーカイブのバイト列を保持し、Undo履歴と出力先は空のままです。"
 }

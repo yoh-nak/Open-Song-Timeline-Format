@@ -11,6 +11,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Los lectores del alcance de edición de Tools admiten copias autorizadas de recursos externos en los paquetes de edición e informan las revisiones del paquete y sus documentos complementarios tras la recuperación.
 
+Los hosts de referencia de Tools para JavaScript y Python verifican los archivos seleccionados por la aplicación e indican las revisiones pendientes antes de solicitar una propuesta.
+
 <a id="sdk-112-candidate"></a>
 ## Candidato a SDK 1.1.2
 

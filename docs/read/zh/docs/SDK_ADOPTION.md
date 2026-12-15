@@ -370,6 +370,15 @@ const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: tru
 scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
 ```
 
+独立的 Tools 宿主示例接受打开评估得到的归档哈希值和显式选择的本地素材。请使用已记录的选择和现有输出目录运行任一命令。
+
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+```
+
+省略素材选项即可复现必需素材缺失。两个宿主均会返回 `asset-recovery-required` 以报告素材缺失或内容不匹配。素材校验成功后， `opening.operations.read.status` 变为 `ready` 和 `dependency-review-required` 仍是请求编辑提案之前必须处理的状态。在这些情况下，宿主会保留归档的原始字节，撤销记录和输出目录均保持为空。
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | 传入字节与清单哈希不符 |

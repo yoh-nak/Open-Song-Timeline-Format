@@ -19304,5 +19304,11 @@
   "For an edition package, pass the verified asset snapshots into the Tools edit-scope check. It reports the original archive identity and the package and companion review requirements. Resolving required bytes allows this inspection to proceed. The reported review still applies before requesting or committing an edit.": "对于规范版包，将已核对的素材字节传给 Tools 编辑范围检查。检查会返回原始归档身份以及包和附属文档的审查要求。解析必需的素材后可继续检查。在请求或提交编辑之前，仍须完成报告列明的审查。",
   "Inspect edit dependencies, optionally using authorized external bytes in an edition package.": "检查编辑依赖项。规范版包可选用已授权的外部素材字节。",
   "The Tools edit-scope readers accept authorized external asset snapshots for edition packages and report package and companion reviews after recovery.": "Tools 编辑范围读取器支持规范版包中的已授权外部素材，并在恢复后报告包及附属文档的审查要求。",
-  "SDK 1.1.2候補とは別に、必須素材を復旧したOSTFPの編集範囲を検査できるようにした。TypeScriptとPythonの共通素材で、原本の同一性、欠落とハッシュ不一致の拒否、素材を照合した後も残るパッケージと依存文書のレビューを比較した。": "在 SDK 1.1.2 候选版本之外，可检查恢复必需素材后的 OSTFP 编辑范围。TypeScript 和 Python 的共用素材验证原始身份、缺失或哈希不符时的拒绝，以及素材核验后仍需完成的包与附属文档审查。"
+  "SDK 1.1.2候補とは別に、必須素材を復旧したOSTFPの編集範囲を検査できるようにした。TypeScriptとPythonの共通素材で、原本の同一性、欠落とハッシュ不一致の拒否、素材を照合した後も残るパッケージと依存文書のレビューを比較した。": "在 SDK 1.1.2 候选版本之外，可检查恢复必需素材后的 OSTFP 编辑范围。TypeScript 和 Python 的共用素材验证原始身份、缺失或哈希不符时的拒绝，以及素材核验后仍需完成的包与附属文档审查。",
+  "Omit the asset option to reproduce a missing required asset. Both hosts report": "省略素材选项即可复现必需素材缺失。两个宿主均会返回",
+  "The JavaScript and Python Tools reference hosts verify caller-selected files and report any remaining review before requesting a proposal.": "JavaScript 和 Python 的 Tools 参考宿主会校验调用方选择的文件，并在请求编辑提案之前报告尚待审核的项目。",
+  "The independent Tools host examples accept the archive hash from the opening assessment and explicit local asset selections. Run either command with a captured selection and an existing output directory.": "独立的 Tools 宿主示例接受打开评估得到的归档哈希值和显式选择的本地素材。请使用已记录的选择和现有输出目录运行任一命令。",
+  "for missing or mismatched bytes. Once the asset verifies,": "以报告素材缺失或内容不匹配。素材校验成功后，",
+  "still applies before an edit proposal. The hosts preserve the archive bytes and keep the Undo history and output directory empty in these cases.": "仍是请求编辑提案之前必须处理的状态。在这些情况下，宿主会保留归档的原始字节，撤销记录和输出目录均保持为空。",
+  "素材復旧後の検査をJavaScriptとPythonのTools参照ホストに接続した。共通のOSTFPで、プリセットの欠落、不一致、照合成功、古い原本ハッシュ、読み込めないファイルを比較した。照合成功後は読み込みが可能になり、編集は依存関係のレビュー待ちとなった。全ケースで原本、Undo、出力先を保持した。次はこの再判定を独立した実ホストで確認する。": "已将素材恢复后的检查接入 JavaScript 和 Python 的 Tools 参考宿主。使用同一 OSTFP 比较了预设缺失、预设不匹配、校验通过、原始归档哈希过期以及文件无法读取的情况。校验通过后即可读取，编辑则等待依赖项审核。各用例均保留了原始归档、撤销记录和输出目录。下一步是在独立的实际宿主中复现重新评估。"
 }

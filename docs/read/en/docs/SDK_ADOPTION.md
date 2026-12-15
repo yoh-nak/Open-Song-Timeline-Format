@@ -357,6 +357,15 @@ const scope = await inspectOstfpToolsEditScope(archive, limits, { candidate: tru
 scope = inspect_ostfp_tools_edit_scope(archive, limits, candidate=True, external_assets=assets)
 ```
 
+The independent Tools host examples accept the archive hash from the opening assessment and explicit local asset selections. Run either command with a captured selection and an existing output directory.
+
+```sh
+node examples/sdk/tools-editing/host.mjs SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+python examples/sdk/tools-editing/host.py --sqlite SONG.ostfp SELECTION.json OUTPUT --project-sha256 HASH --external-asset required-preset=FILE
+```
+
+Omit the asset option to reproduce a missing required asset. Both hosts report `asset-recovery-required` for missing or mismatched bytes. Once the asset verifies, `opening.operations.read.status` becomes `ready` and `dependency-review-required` still applies before an edit proposal. The hosts preserve the archive bytes and keep the Undo history and output directory empty in these cases.
+
 | Finding | Condition |
 | --- | --- |
 | `SDK.STALE_ARTIFACT` | Supplied bytes differ from the manifest hash |

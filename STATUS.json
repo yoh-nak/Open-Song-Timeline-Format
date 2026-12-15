@@ -6,7 +6,11 @@
     "source": ["sdk/typescript/src/package.ts", "sdk/python/src/ostf_sdk/_package.py"],
     "tests": "The shared OSTFP fixture compares both edit-scope bindings, absent assets, a mismatched preset, the velocity alias, and retention of required review.",
     "scope": "An edition reader may verify caller-authorized assets for edit-scope inspection. Package review remains required and no edit is applied.",
-    "next": "Connect the scope report to a selected Tools proposal and verify that a refused apply preserves the original archive."
+    "referenceHosts": ["examples/sdk/tools-editing/host.mjs", "examples/sdk/tools-editing/host.py"],
+    "hostTest": "examples/sdk/tools-editing/test_preflight_project_edit.py",
+    "hostEvidence": "Nine tests passed on Windows. The shared CLI test compares missing, mismatched, verified, stale and unreadable input and confirms identical reports, untouched project bytes, empty output and zero Undo entries.",
+    "notRun": "Live third-party host verification of the recovered edit-scope gate.",
+    "next": "Replay the shared CLI cases in an independent live host. The current reference command is documented in docs/SDK_ADOPTION.md."
   },
   "sdkRetainedRecoveryArchiveBinding": {
     "status": "verified-in-python-reference-receiver",

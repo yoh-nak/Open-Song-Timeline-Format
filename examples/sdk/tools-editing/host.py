@@ -2,8 +2,10 @@
 
 import argparse
 from contextlib import closing
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import subprocess
 from tempfile import NamedTemporaryFile
 
@@ -23,7 +25,7 @@ HOST = {"revisions": [1], "operations": [
     for name, target in OPERATIONS.items()
 ]}
 PRE_COMMIT_REFUSALS = {"dependency-review-required", "source-review-required",
-                      "stale-before-proposal", "stale-before-preview"}
+                      "stale-before-proposal", "stale-before-preview", "asset-recovery-required"}
 
 
 def tool(mode, selection, output, request=None):
@@ -51,8 +53,8 @@ def open_score(path, content):
     return sdk.inspect_native_core_candidate(content, LIMIT).original.copy_bytes()
 
 
-def package_edit_dependencies(content):
-    scope = sdk.inspect_ostfp_tools_edit_scope(content, LIMITS, candidate=True)
+def package_edit_dependencies(content, external_assets=None):
+    scope = sdk.inspect_ostfp_tools_edit_scope(content, LIMITS, candidate=True, external_assets=external_assets)
     return {
         "packageReviewRequired": scope.package_review_required,
         "reviews": [{"memberPath": review.document_path, "role": review.role, "reasons": list(review.reasons)}
@@ -210,14 +212,40 @@ def supports_edit(description, kind, features, operation):
     return agreement is not None and operation in agreement["operations"]
 
 
-def inspect_project_source(path, original, selection, observation):
+def inspect_project_source(path, original, selection, observation, asset_paths=None):
     operation = selection["operation"]
+    assets = None
     if operation in OPERATIONS and path.suffix == ".ostfp":
-        dependencies = package_edit_dependencies(original)
+        if asset_paths is not None:
+            assets = {}
+            remaining = LIMITS.max_expanded_bytes
+            for identifier, filename in asset_paths.items():
+                pointer = f"/suppliedAssets/{len(assets)}"
+                if len(assets) == LIMITS.max_members:
+                    observation.update(diagnostic="SDK.RESOURCE_LIMIT", pointer=pointer, targetId=identifier)
+                    return None, "asset-recovery-required"
+                try:
+                    with Path(filename).open("rb") as stream:
+                        data = stream.read(remaining + 1)
+                except OSError:
+                    observation.update(diagnostic="SDK.UNRESOLVED_RESOURCE", pointer=pointer, targetId=identifier)
+                    return None, "asset-recovery-required"
+                if len(data) > remaining:
+                    observation.update(diagnostic="SDK.RESOURCE_LIMIT", pointer=pointer, targetId=identifier)
+                    return None, "asset-recovery-required"
+                remaining -= len(data)
+                assets[identifier] = data
+            opening = sdk.preflight_edition_ostfp(original, LIMITS, external_assets=assets)
+            observation["opening"] = opening
+            if opening["operations"]["read"]["status"] != "ready":
+                return None, "asset-recovery-required"
+        dependencies = package_edit_dependencies(original, assets)
         if dependencies["packageReviewRequired"] or dependencies["reviews"]:
             observation.update(diagnostic="TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", packageDependencies=dependencies)
             return None, "dependency-review-required"
-    score = open_score(path, original)
+    score = (sdk.inspect_edition_ostfp(original, LIMITS, external_assets=assets).score.original.copy_bytes()
+             if assets is not None
+             else open_score(path, original))
     if operation == "split-notes":
         try:
             check_split_source(score, selection)
@@ -234,15 +262,16 @@ def stale_checkpoint(observation, expected, current):
 
 
 def run(path, selection, output, observation, database=None, *, exchange=tool, reopen=False,
-        expected_source=None, expected_revision=None):
+        expected_source=None, expected_revision=None, expected_sha256=None, asset_paths=None):
     original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
-    if expected_source is not None and original != expected_source:
+    if ((expected_source is not None and original != expected_source)
+            or (expected_sha256 is not None and sha256(original).hexdigest() != expected_sha256)):
         observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256",
                            cause="The project changed while the Tool was opening.")
         return "stale-before-proposal"
-    score, refusal = inspect_project_source(path, original, selection, observation)
+    score, refusal = inspect_project_source(path, original, selection, observation, asset_paths)
     if refusal:
         return refusal
     operation, mode = selection["operation"], selection["mode"]
@@ -351,12 +380,25 @@ if __name__ == "__main__":
     parser.add_argument("working_file", type=Path)
     parser.add_argument("case_file", type=Path)
     parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--project-sha256", help="Archive hash from the earlier opening assessment")
+    parser.add_argument("--external-asset", action="append", default=[], metavar="ID=FILE")
     args = parser.parse_args()
+    asset_paths = {}
+    for entry in args.external_asset:
+        identifier, delimiter, filename = entry.partition("=")
+        if not identifier or not delimiter or not filename or identifier in asset_paths:
+            parser.error("Pass one --external-asset ID=FILE per Manifest asset ID.")
+        asset_paths[identifier] = filename
+    if args.project_sha256 is not None or asset_paths:
+        if not re.fullmatch(r"[a-f0-9]{64}", args.project_sha256 or "") or args.working_file.suffix != ".ostfp":
+            parser.error("Supply an OSTFP and --project-sha256 from the opening assessment.")
     observation = {}
     database = SqliteProject(args.output_dir) if args.sqlite else None
     selection = json.loads(args.case_file.read_bytes())
     try:
-        observation["status"] = run(args.working_file, selection, args.output_dir, observation, database)
+        observation["status"] = run(args.working_file, selection, args.output_dir, observation, database,
+                                    expected_sha256=args.project_sha256,
+                                    asset_paths=asset_paths if args.project_sha256 is not None else None)
     except sdk.SdkError as error:
         observation.update(status="rejected", diagnostic=error.diagnostic.code)
     if database is not None and observation["status"] not in PRE_COMMIT_REFUSALS:
