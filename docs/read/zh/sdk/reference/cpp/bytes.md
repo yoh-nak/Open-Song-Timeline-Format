@@ -67,7 +67,7 @@ class ByteError final : public std::runtime_error
 | `explicit ByteError(const char* code)` | — |
 | `const char* code() const noexcept` | 通过应用程序识别错误代码获取处理失败的原因。 |
 
-[声明](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13)
+[声明](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory)
 
 ## ByteSequence
 

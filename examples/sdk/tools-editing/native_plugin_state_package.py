@@ -40,6 +40,14 @@ class DeviceBinding:
     on_unavailable: str = "preserveAndBypass"
 
 
+@dataclass(frozen=True)
+class ProgramInput:
+    asset_id: str
+    pcm16: bytes
+    channels: int
+    region: dict
+
+
 def fixture_binding(format_name):
     return DeviceBinding(format_name, f"{format_name}-gain")
 
@@ -157,12 +165,12 @@ def mix_native_regions(package, production, channel_id, count, channels, *, samp
     return mixed, crops
 
 
-def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None, channel_widths=None,
+def build_package(states: tuple[NativeState, ...], *, score_override=None, automation=None, bindings=None, channel_widths=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None,
                   program_region=None, program_channels=2, additional_sidechain_regions=(), sample_rate=48_000,
-                  bind_detector_source=True) -> bytes:
+                  bind_detector_source=True, additional_program_inputs: tuple[ProgramInput, ...] = ()) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if (program_pcm16 is None) != (program_region is None):
         raise ValueError("Program audio requires both PCM and a fixture region")
@@ -236,10 +244,18 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
             del region["pitchPolicy"]
         production["audioRegions"] = [region, *additional_sidechain_regions]
         production["sidechainConnections"] = [*sidechain_peers, sidechain]
+    programs = additional_program_inputs
     if program_pcm16 is not None and program_region is not None:
-        _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, program_channels, sample_rate)
-        region = {"id": "program-region", "sourceAssetId": "program-audio", "startTick": 0,
-                  "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False, **program_region}
+        programs = (ProgramInput("program-audio", program_pcm16, program_channels, program_region), *programs)
+    for program in programs:
+        asset = program.asset_id
+        member = "assets/program.wav" if asset == "program-audio" else f"assets/{asset}.wav"
+        if any(entry["id"] == asset for entry in production["assets"]) or member in members:
+            raise ValueError("Each program input needs an unused asset ID and member path")
+        _attach_pcm16(production, manifest, members, asset, member, program.pcm16, program.channels, sample_rate)
+        region = {"id": "program-region" if asset == "program-audio" else f"{asset}-region",
+                  "sourceAssetId": asset, "startTick": 0, "playbackMode": "fit", "pitchPolicy": "followRate",
+                  "gainDb": 0, "mute": False, **program.region}
         if region["playbackMode"] == "native":
             del region["pitchPolicy"]
         production.setdefault("audioRegions", []).append(region)

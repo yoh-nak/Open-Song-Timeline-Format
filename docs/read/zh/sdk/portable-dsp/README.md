@@ -89,6 +89,14 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 
 探针还检查预先准备的正弦复音池在平面缓冲区和交错缓冲区中的渲染。交错块检查立即停止后的复音槽位复用，以及发声中的增益和频率更新。
 
+已安装 DLL 的探针还串联运行预先准备的增益、双二阶滤波器和延迟。它在 48 与 96 kHz 下，使用 4 帧和 7 帧分块，将立体声输出与独立计算的参考比较。增益斜坡跨越块边界，最后几块包括延迟后的滤波尾音和一个较短的最后回调。探针校准同步读取检测，并在每次串联回调前后检查 Windows 进程 I/O 计数和回调线程的堆操作。线程等待和音频设备的截止时间需要单独测量。
+
+同一个 Debug C 示例还注册了独立的等待链测试。另一个线程在工作线程以 48 kHz 连续处理 128 帧块时进行观测。首先确认 Windows 能报告已知的竞争互斥锁及其所有者。观测针对 Windows 支持的等待链。采样间隙中的短暂等待、不受支持的等待以及音频设备截止时间需另行验证。
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
+```
+
 若要测量已安装 Release 库的处理时间，请配置 C 示例时加入 `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON`，再运行 `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`。测试测量 48 kHz 分平面立体声处理链，其中包括 FIR、使用独立单声道检测信号的自动化侧链压缩器和前瞻限幅器。对于 64、256 和 1024 帧的每种块大小，预热 128 块后测量 20,000 块，记录中位数、p95、p99、最大值及超过音频块周期的次数。测量包含调用线程的调度耗时。初始化、填充缓冲区和设备输入输出不在测量范围内。
 
 分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。
@@ -4732,6 +4740,63 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 包内原始录音保存为 `source.wav`。`levels.svg` 使用统一的时间轴和振幅刻度，柱形表示峰值，线条表示 RMS。`levels.json` 记录各声道每 384 帧区间的测量值，以及项目和 WAV 的哈希。在 Windows 上，处理前后每个声道的全文件 RMS 分别为 0.08593 和 0.02150，使用归一化线性刻度。
 
 <a name="measure-polyphonic-clap-bends"></a>
+
+<a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
+## 估算单音 WAV 音高轨迹和音符候选
+
+[Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py)离线分析一个选定声道。每个完整窗口报告其源帧位置、以 Hz 表示的音高和周期性。无法估算的窗口连同原因保留在 JSON 中。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --hop-frames 2048 --window-count 8
+```
+
+<a id="preview-note-candidates-on-the-source-frame-grid"></a>
+### 在源帧网格上预览音符候选
+
+使用 `--min-note-windows 2` 将至少两个相邻且最接近同一 MIDI 音高的窗口归入一个音符候选，基准为 A4 = 440 Hz。静音或音高变化会断开分组。结束帧不包含在候选内，时间分辨率由窗口长度决定。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2
+```
+
+<a id="align-wav-note-candidates-to-the-score"></a>
+### 将 WAV 音符候选对齐到乐曲的 Tick
+
+这些命令需要包含新版 Core 源 Tick API 的开发版本。请使用此检出中的 Python SDK，并由相同源码构建 JavaScript SDK。API 按乐曲记录顺序返回分数位置，并在最后一次速度变化后沿用该速度。网格量化和片段放置由调用方决定。
+
+安装 Python SDK 后，在仓库根目录运行以下命令。第一个命令生成音符候选，第二个命令预览其在乐曲中的位置。`--wav-origin-tick` 指定 WAV 第 0 帧对应的源 Tick。预览依据速度图计算精确的分数边界。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2 > note-candidates.json
+python examples/sdk/preview-audio-note-alignment.py examples/6.0/a-path-into-the-chorus.ostf note-candidates.json --wav-origin-tick 960 --snap-ticks 120
+```
+
+`--snap-ticks 120` 额外预览对齐到最近的 120 Tick 网格时的位置与误差。正好居中时选择偶数网格索引。若两个边界舍入到同一个位置，结果会标记该候选并保留原始边界。预览按乐曲记录的顺序计算，输入文件以只读方式打开。
+
+<a id="stage-wav-note-candidates-in-an-empty-clip"></a>
+### 将 WAV 音符候选保存到空片段
+
+使用上一示例生成的音符候选 JSON。检查第一条命令生成的网格预览后，再执行第二条命令。它依据乐曲和分析结果的原始字节重新计算，仅在所有候选都合适时创建单独的乐曲文件。示例调用开发版 SDK 的公共 Core API 创建候选。
+
+```sh
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment.json
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment.json --track lead --clip lead-1 --stage-output candidate.ostf
+```
+
+目标是启用的旋律轨道中的一个启用的空片段，轨道没有录音组。候选音符如果与该轨道已有音符重叠，就无法生成保存候选。只改写目标音符数组，力度保持未设置。重新打开示例文件可得到源 Tick 1440 到 1800 的 MIDI 音高 69。
+
+<a id="review-and-stage-wav-note-candidates-in-javascript"></a>
+<a id="stage-wav-note-candidates-in-javascript"></a>
+### 使用 JavaScript 预览并保存 WAV 音符候选
+
+复用同一个 WAV 分析 JSON。先在仓库根目录执行 `npm ci --prefix sdk/typescript` 和 `npm run build --prefix sdk/typescript` 构建 TypeScript SDK。也可用 `OSTF_TEST_INSTALLED_NPM` 指定隔离安装后的软件包目录。
+
+```sh
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment-js.json
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment-js.json --track lead --clip lead-1 --stage-output candidate-js.ostf
+```
+
+Python 和 JavaScript 均可使用对方生成的预览来保存候选。两个示例均调用公共 Core API 创建候选。Windows 测试比较了 JSON 值、拒绝情况和所得 Core 字节。WAV 音高估算仍由 Python 示例执行。
 
 <a id="measure-128-pitch-bends-per-block"></a>
 ## 测量每块 128 个 Pitch Bend 事件

@@ -580,6 +580,8 @@ Local joint checkpoints are stored atomially in a single SQLite record and repla
 
 Fixed Manifest 1.4.0 `assets` and `externalAssets` This is considered as another declaration. Current local asset bonds are solved to the asset within ZIP. The host list returns any SHA-256 for external assets and URIs for combination as a declaration and does not receive URIs. External assets that are not obtained at the time of downloading. `onMissing: warn` Reported unresolved.`onMissing: fail` We refuse the packaging check. Unlimited resources in the document are reported as a different state, accompanied by the document pass and type. This is the draft of the border of the reader, and the structure and transition rules of the Manifest do not change.
 
+The development SDK accepts host-authorized bytes by asset ID when reading a Manifest 2.0.0 edition. A match to the declared SHA-256 resolves the missing asset. Verified bytes stay outside ZIP members and internal bindings. Rendering with the asset requires its own validation. The manifest schema and fixed-edition reading contract remain in effect. [Adoption guide](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 
 <a id="候補ostfpの保存済みaudio-compを選択する"></a>
 ## Choose the Save Audio Comp of the OSTFP candidate

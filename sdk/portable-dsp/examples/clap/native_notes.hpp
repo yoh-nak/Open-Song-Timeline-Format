@@ -98,7 +98,10 @@ struct NativeNotes {
         using portable_dsp::SineVoiceEventKind;
         if (!matches(address, input)) return {};
         const auto frame = input.header.time;
-        if (input.expression_id == CLAP_NOTE_EXPRESSION_VOLUME && input.value > 0 && input.value <= 4) {
+        const bool volume = input.expression_id == CLAP_NOTE_EXPRESSION_VOLUME && input.value > 0 && input.value <= 4;
+        const bool pressure = input.expression_id == CLAP_NOTE_EXPRESSION_PRESSURE && input.value >= 0 && input.value <= 1;
+        // The reference sine voice uses the latest volume or pressure as its linear gain ratio.
+        if (volume || pressure) {
             const float gain = level * static_cast<float>(address.velocity) * static_cast<float>(input.value);
             return SineVoiceEvent{frame, SineVoiceEventKind::note_gain, slot_id, 0, gain};
         }

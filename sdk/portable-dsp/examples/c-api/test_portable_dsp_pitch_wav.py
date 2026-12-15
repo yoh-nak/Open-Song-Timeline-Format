@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: MIT
+import json
+import math
+from pathlib import Path
+import random
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+import wave
+
+from portable_dsp_pitch_wav import analyze_note_candidates_wav, analyze_pitch_contour_wav, analyze_pitch_wav
+
+RATE = 16000
+FRAMES = 1024
+
+
+def tone(frame, hz):
+    angle = math.tau * hz * frame / RATE
+    return 0.4 * math.sin(angle) + 0.13 * math.sin(2.0 * angle)
+
+
+class PitchWindowTest(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.source = Path(directory.name) / "input.wav"
+
+    def write(self, samples, channels=1, width=2):
+        with wave.open(str(self.source), "wb") as output:
+            output.setparams((channels, width, RATE, 0, "NONE", "not compressed"))
+            output.writeframes(b"".join(
+                round(value * (1 << (8 * width - 1))).to_bytes(width, "little", signed=True)
+                for value in samples
+            ))
+
+    def analyze(self, **options):
+        return analyze_pitch_wav(self.source, **({"start_frame": 0, "frame_count": FRAMES} | options))
+
+    def test_stereo_source_seek_and_selected_channel(self):
+        self.write(
+            (sample for frame in range(FRAMES * 2)
+             for sample in (tone(frame, 220.0), tone(frame, 440.0) if frame >= FRAMES else 0)),
+            channels=2, width=3,
+        )
+        before = self.source.read_bytes()
+        left = self.analyze(start_frame=FRAMES, channel=0)
+        right = self.analyze(start_frame=FRAMES, channel=1)
+        self.assertAlmostEqual(left["pitchHz"], 220, delta=0.5)
+        self.assertAlmostEqual(right["pitchHz"], 440, delta=0.5)
+        self.assertGreater(right["periodicity"], 0.98)
+        self.assertEqual((right["startFrame"], right["channel"], right["sampleBits"]), (FRAMES, 1, 24))
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_quiet_dc_and_noise_are_unvoiced(self):
+        self.write([0.25] * FRAMES)
+        self.assertEqual(self.analyze()["reason"], "below-level-floor")
+        rng = random.Random(7)
+        self.write(rng.uniform(-0.5, 0.5) for _ in range(FRAMES))
+        self.assertIsNone(self.analyze()["pitchHz"])
+        self.assertEqual(self.analyze()["reason"], "no-periodic-candidate")
+
+    def test_illegal_ranges_and_truncation(self):
+        self.write(tone(frame, 110.0) for frame in range(FRAMES))
+        for options in ({"channel": 1}, {"start_frame": 1}, {"min_hz": 30}, {"max_hz": 8000},
+                        {"frame_count": 4097}, {"frame_count": True}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                self.analyze(**options)
+        self.source.write_bytes(self.source.read_bytes()[:-2])
+        with self.assertRaises(ValueError):
+            self.analyze()
+
+    def test_cli_returns_the_same_result(self):
+        self.write(tone(frame, 261.626) for frame in range(FRAMES))
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("portable_dsp_pitch_wav.py")), str(self.source),
+             "--start-frame", "0", "--frame-count", str(FRAMES)],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(json.loads(result.stdout), self.analyze())
+        self.assertAlmostEqual(self.analyze()["pitchHz"], 261.626, delta=0.5)
+
+    def test_contour_preserves_silent_window_and_never_pads(self):
+        self.write([tone(frame, 220) for frame in range(FRAMES)] + [0] * FRAMES
+                   + [tone(frame, 440) for frame in range(FRAMES)])
+        options = dict(start_frame=0, window_frames=FRAMES, hop_frames=FRAMES, window_count=3)
+        report = analyze_pitch_contour_wav(self.source, **options)
+        windows = report["windows"]
+        self.assertEqual([item["startFrame"] for item in windows], [0, FRAMES, 2 * FRAMES])
+        self.assertAlmostEqual(windows[0]["pitchHz"], 220, delta=0.5)
+        self.assertEqual(windows[1]["reason"], "below-level-floor")
+        self.assertAlmostEqual(windows[2]["pitchHz"], 440, delta=0.5)
+        self.assertEqual(windows[2], self.analyze(start_frame=2 * FRAMES))
+        for change in ({"hop_frames": 0}, {"window_count": 65}, {"window_count": 4}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                analyze_pitch_contour_wav(self.source, **(options | change))
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("portable_dsp_pitch_wav.py")), str(self.source),
+             "--start-frame", "0", "--frame-count", str(FRAMES), "--hop-frames", str(FRAMES),
+             "--window-count", "3"], check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(json.loads(result.stdout), report)
+
+    def test_note_candidates_have_exclusive_ends_and_do_not_bridge_silence(self):
+        pitches = [220, 220, 0, 220, 220, 440, 440, 0, 330]
+        self.write(tone(frame, hz) if hz else 0 for hz in pitches for frame in range(FRAMES))
+        report = analyze_note_candidates_wav(
+            self.source, start_frame=0, window_frames=FRAMES, window_count=len(pitches),
+        )
+        self.assertEqual(report["noteCandidates"], [
+            {"midiPitch": 57, "startFrame": 0, "endFrameExclusive": 2 * FRAMES, "windowCount": 2},
+            {"midiPitch": 57, "startFrame": 3 * FRAMES, "endFrameExclusive": 5 * FRAMES, "windowCount": 2},
+            {"midiPitch": 69, "startFrame": 5 * FRAMES, "endFrameExclusive": 7 * FRAMES, "windowCount": 2},
+        ])
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("portable_dsp_pitch_wav.py")), str(self.source),
+             "--start-frame", "0", "--frame-count", str(FRAMES), "--window-count", str(len(pitches)),
+             "--min-note-windows", "2"], check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(json.loads(result.stdout), report)
+
+
+if __name__ == "__main__":
+    unittest.main()

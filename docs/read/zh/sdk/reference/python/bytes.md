@@ -128,7 +128,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **返回值** `ArtifactIdentity`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.py#L21)
+[声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/tools-editing/check_native_note_split.py#L117)
 
 ## SDK_VERSION
 
@@ -143,7 +143,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 SDK的语法版本,也提到在这个强制性的实施资料。
 
 ~~~python
-SDK_VERSION = '1.0.0'
+SDK_VERSION = '1.1.0'
 ~~~
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L7) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -168,4 +168,4 @@ SdkError
 |---|---|
 | `__init__(self, code: str, message: str, *, pointer: str \| None=None) -> None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [操作约定](../../API_REFERENCE.md#local-diagnostics)
+[声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph)

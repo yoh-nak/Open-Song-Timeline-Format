@@ -16,6 +16,8 @@
 | [addCoreSubtitle](#addcoresubtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
 | [CoreInspection](#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [CoreLyricWindow](#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreNotePlacement](#corenoteplacement) | 指定音高以及在全曲中的起止位置 | 指定 MIDI 音高、整数源 Tick 范围和音符 ID。 |
+| [CoreNotePlacementOptions](#corenoteplacementoptions) | 指定目标片段和已确认的原始文件 | 传入目标 ID、原始 SHA-256 和处理上限。 |
 | [CoreSubtitleEditPreview](#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
@@ -47,6 +49,7 @@
 | [replaceCoreSubtitle](#replacecoresubtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
 | [replaceCoreTitle](#replacecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [stageCoreNotePlacements](#stagecorenoteplacements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -76,7 +79,7 @@ addCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtit
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L269) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L270) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## CoreInspection
 
@@ -134,6 +137,65 @@ CoreLyricWindow
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1804)
 
+## CoreNotePlacement
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corenoteplacement) · [JA](../../../../ja/sdk/reference/typescript/score.md#corenoteplacement) · [ES](../../../../es/sdk/reference/typescript/score.md#corenoteplacement)
+
+**使用场景**　指定音高以及在全曲中的起止位置。
+
+**可以获得什么**　指定 MIDI 音高、整数源 Tick 范围和音符 ID。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+调用方指定 ID 和整数源 Tick 边界的有音高音符。
+
+~~~typescript
+CoreNotePlacement
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `endTickExclusive: number` | — |
+| `pitch: number` | — |
+
+**使用的** [stageCoreNotePlacements](score.md#stagecorenoteplacements)
+
+[声明](../../../../../../sdk/typescript/src/note-staging.ts#L7)
+
+## CoreNotePlacementOptions
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corenoteplacementoptions) · [JA](../../../../ja/sdk/reference/typescript/score.md#corenoteplacementoptions) · [ES](../../../../es/sdk/reference/typescript/score.md#corenoteplacementoptions)
+
+**使用场景**　指定目标片段和已确认的原始文件。
+
+**可以获得什么**　传入目标 ID、原始 SHA-256 和处理上限。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+选择现有片段，并将编辑与已确认的 Core 原始字节绑定。
+
+~~~typescript
+CoreNotePlacementOptions
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `expectedSha256: string` | — |
+| `maxInputBytes: number` | — |
+| `maxChecks: number` | — |
+
+**使用的** [stageCoreNotePlacements](score.md#stagecorenoteplacements)
+
+[声明](../../../../../../sdk/typescript/src/note-staging.ts#L15)
+
 ## CoreSubtitleEditPreview
 
 [EN](../../../../en/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [JA](../../../../ja/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ES](../../../../es/sdk/reference/typescript/score.md#coresubtitleeditpreview)
@@ -160,7 +222,7 @@ CoreSubtitleEditPreview
 
 **使用的** [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit)
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L207)
+[声明](../../../../../../sdk/typescript/src/core.ts#L208)
 
 ## CoreSubtitlePresenceEditPreview
 
@@ -185,7 +247,7 @@ CoreSubtitlePresenceEditPreview
 
 **使用的** [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) · [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval)
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L215)
+[声明](../../../../../../sdk/typescript/src/core.ts#L216)
 
 ## CoreTakeGroupDiagnostic
 
@@ -238,7 +300,7 @@ CoreTitleEditPreview
 
 **使用的** [previewCoreTitleEdit](score.md#previewcoretitleedit)
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L148)
+[声明](../../../../../../sdk/typescript/src/core.ts#L149)
 
 ## CoreVisitNote
 
@@ -444,7 +506,7 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 
 **返回值** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4101)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4327)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -466,7 +528,7 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **返回值** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4141)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
 
 ## inspectCore
 
@@ -510,7 +572,7 @@ inspectCoreMigrationSource(source: Uint8Array, maxByteLength: number): Promise<R
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L618) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L595)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L618) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L793)
 
 ## inspectNativeCoreCandidate
 
@@ -554,7 +616,7 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **返回值** `CoreInspection<"6.0.0-draft.1">`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4058)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4284)
 
 ## inspectSuppliedCoreResource
 
@@ -602,7 +664,7 @@ previewCoreSubtitleAddition(source: Uint8Array, subtitle: string, maxByteLength:
 
 **返回值** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L228) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L229) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewCoreSubtitleEdit
 
@@ -624,7 +686,7 @@ previewCoreSubtitleEdit(source: Uint8Array, subtitle: string, maxByteLength: num
 
 **返回值** `Promise<Readonly<CoreSubtitleEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L221) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L222) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewCoreSubtitleRemoval
 
@@ -646,7 +708,7 @@ previewCoreSubtitleRemoval(source: Uint8Array, maxByteLength: number): Promise<R
 
 **返回值** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L236) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L237) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewCoreTitleEdit
 
@@ -668,7 +730,7 @@ previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): 
 
 **返回值** `Promise<Readonly<CoreTitleEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L157) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L158) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## readCoreLyricWindow
 
@@ -720,7 +782,7 @@ readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, sta
 
 **返回值** `CoreWindowMidiEvent[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1941) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/preview-pitch-bend.mjs#L23)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1941) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.mjs#L23)
 
 ## readCoreNoteWindow
 
@@ -798,7 +860,7 @@ readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, e
 
 **返回值** `CoreVisitNote[]`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1715) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L41)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1715) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.mjs#L22)
 
 ## removeCoreSubtitle
 
@@ -820,7 +882,7 @@ removeCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, max
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L276) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L277) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceCandidateCoreTitle
 
@@ -842,7 +904,7 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L193) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L38)
+[声明](../../../../../../sdk/typescript/src/core.ts#L194) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L38)
 
 ## replaceCoreSubtitle
 
@@ -864,7 +926,7 @@ replaceCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, su
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L262) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L263) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceCoreTitle
 
@@ -886,7 +948,7 @@ replaceCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L186) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/core.ts#L187) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## setCandidateCoreSubtitle
 
@@ -908,7 +970,29 @@ setCandidateCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L200) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[声明](../../../../../../sdk/typescript/src/core.ts#L201) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## stageCoreNotePlacements
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagecorenoteplacements) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagecorenoteplacements) · [ES](../../../../es/sdk/reference/typescript/score.md#stagecorenoteplacements)
+
+**使用场景**　在空旋律片段中暂存已确认的音高和时间。
+
+**可以获得什么**　核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在一个启用的空旋律片段中暂存最多 64 个互不重叠的有音高音符。
+
+~~~typescript
+stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[], options: CoreNotePlacementOptions): Promise<ByteSequence>
+~~~
+
+**调用方式** `await stageCoreNotePlacements(source, notes, options)`
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [调用示例](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
 ## validateCandidateCoreTakeGroups
 
@@ -952,7 +1036,7 @@ validateCoreInterchange(source: Uint8Array, maxByteLength: number): Readonly<{ c
 
 **返回值** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L10) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1046)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L10) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1244)
 
 ## validateCoreResourceStructure
 
@@ -974,7 +1058,7 @@ validateCoreResourceStructure(source: Uint8Array, maxByteLength: number): Readon
 
 **返回值** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L230) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L945)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L230) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1143)
 
 ## validateCoreSongReferences
 
@@ -1018,7 +1102,7 @@ validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): R
 
 **返回值** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2284)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2510)
 
 ## validateCoreTakeGroups
 
@@ -1062,7 +1146,7 @@ validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly
 
 **返回值** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2262)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2488)
 
 ## validateNativeOstfpHistory
 
@@ -1084,4 +1168,4 @@ validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteS
 
 **返回值** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4192)
+[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4418)

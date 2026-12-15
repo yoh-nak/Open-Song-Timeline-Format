@@ -1,0 +1,53 @@
+{
+  "profile": {
+    "profile": "OSTF-Implementation-Profile",
+    "profileVersion": "1.0.0",
+    "id": "adoption-offer-workflows",
+    "implementation": {"id": "org.ostf.examples.adoption", "name": "Authored offer fixture", "version": "1.0.0"},
+    "claims": [
+      {"id": "read", "module": "basic", "moduleVersion": "1.0.0", "actions": ["read"],
+       "families": [{"family": "OSTF", "versions": ["6.0.0"]}], "scope": "complete", "limitations": [],
+       "featureIds": [], "dependencyIds": [], "basis": "authored-fixture", "evidence": []},
+      {"id": "preserve", "module": "basic", "moduleVersion": "1.0.0", "actions": ["preserve"],
+       "families": [{"family": "OSTF", "versions": ["6.0.0"]}], "scope": "complete", "limitations": [],
+       "featureIds": [], "dependencyIds": [], "basis": "authored-fixture", "evidence": []},
+      {"id": "edit", "module": "basic", "moduleVersion": "1.0.0", "actions": ["edit"],
+       "families": [{"family": "OSTF", "versions": ["6.0.0"]}], "scope": "complete", "limitations": [],
+       "featureIds": [], "dependencyIds": [], "basis": "authored-fixture", "evidence": []},
+      {"id": "render", "module": "portable-dsp", "moduleVersion": "1.0.0", "actions": ["render"],
+       "families": [{"family": "OSTF-Portable-DSP", "versions": ["1.0.0"]}], "scope": "bounded",
+       "limitations": ["Offline stereo fixture rendering only."], "limits": {"sampleRatesHz": [48000], "audioChannels": [2]},
+       "featureIds": [], "dependencyIds": [], "basis": "authored-fixture", "evidence": []}
+    ],
+    "offers": [
+      {"id": "viewer", "claimIds": ["read"], "dependencyIds": []},
+      {"id": "preserving-editor", "claimIds": ["read", "preserve", "edit"], "dependencyIds": []},
+      {"id": "offline-workflow", "claimIds": ["read", "preserve", "edit", "render"], "dependencyIds": []}
+    ],
+    "dependencies": []
+  },
+  "requirements": {
+    "read": {"module": "basic", "family": "OSTF", "version": "6.0.0", "action": "read"},
+    "preserve": {"module": "basic", "family": "OSTF", "version": "6.0.0", "action": "preserve"},
+    "edit": {"module": "basic", "family": "OSTF", "version": "6.0.0", "action": "edit"},
+    "render": {"module": "portable-dsp", "family": "OSTF-Portable-DSP", "version": "1.0.0", "action": "render"}
+  },
+  "cases": [
+    {"id": "read-only-viewer", "require": ["read"], "selected": "viewer", "inspect": "viewer",
+     "status": "declared-match", "findings": []},
+    {"id": "viewing-does-not-imply-preserving-or-editing", "require": ["read", "preserve", "edit"],
+     "selected": "preserving-editor", "inspect": "viewer", "status": "unsupported", "findings": [
+       {"status": "unsupported", "code": "claim-not-in-offer", "path": "/request/requirements/1"},
+       {"status": "unsupported", "code": "claim-not-in-offer", "path": "/request/requirements/2"}]},
+    {"id": "bounded-offline-render", "require": ["read", "preserve", "edit", "render"],
+     "limits": {"sampleRatesHz": [48000], "audioChannels": [2]}, "selected": null, "inspect": "offline-workflow",
+     "status": "unknown", "findings": [
+       {"status": "unknown", "code": "bounded-claim-scope", "path": "/request/requirements/3"}]},
+    {"id": "incompatible-offline-clock-and-layout", "require": ["read", "preserve", "edit", "render"],
+     "limits": {"sampleRatesHz": [44100], "audioChannels": [1]}, "selected": null, "inspect": "offline-workflow",
+     "status": "unsupported", "findings": [
+       {"status": "unknown", "code": "bounded-claim-scope", "path": "/request/requirements/3"},
+       {"status": "unsupported", "code": "limit-not-met", "path": "/limits/sampleRatesHz"},
+       {"status": "unsupported", "code": "limit-not-met", "path": "/limits/audioChannels"}]}
+  ]
+}

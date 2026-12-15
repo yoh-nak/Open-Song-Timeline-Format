@@ -13,6 +13,7 @@ from check_clap_sidechain_evidence import (
     verify_host_capture_receipt, verify_saved_reopen,
     verify_native_host_reopen, verify_retained_reference_binaries,
 )
+from check_sidechain_automation_partitions import verify_capture as verify_variable_automation
 
 NATIVE_CASES = {
     "nativeDetector": "native-detector-regions",
@@ -60,7 +61,7 @@ def comparable_members(data):
     return members
 
 
-def read_platform(directory, *, require_reference_binaries=False):
+def read_platform(directory, *, require_reference_binaries=False, require_variable_automation=False):
     replay = directory / "sidechain-replay"
     host = directory / "sidechain-host-run"
     frames = verify_saved_reopen(replay)
@@ -119,10 +120,22 @@ def read_platform(directory, *, require_reference_binaries=False):
             archives[stage] = archive
             pcm[stage] = output
             automation[stage] = {key: receipt[key] for key in ("sampleRate", "frames", "channelId", "deviceId", "events")}
+    variable_path = replay / "variable-detector-automation"
+    variable = None
+    if require_variable_automation or variable_path.exists():
+        variable, pcm["variableDetectorAutomation"] = verify_variable_automation(
+            replay / NATIVE_CASES["nativeDetectorRegionGain"], variable_path)
+        if "seekFrame" in variable:
+            expected = variable["checks"]["restoredSeek"]["output"]
+            with (variable_path / "seek-restored.f32le").open("rb") as stream:
+                seek_pcm = stream.read(expected["byteLength"] + 1)
+            if identity(seek_pcm) != expected:
+                raise ValueError("The verified seek output changed before comparison.")
+            pcm["nativeDetectorSeek"] = seek_pcm
     return {"frames": frames, "inputs": [before["inputs"], after["inputs"]], "referenceBinaries": before["reference"],
             "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs,
             "nativeAdapterReceipts": receipts, "savedAutomation": automation,
-            "verifiedReferenceBinaries": verified_binaries}
+            "verifiedReferenceBinaries": verified_binaries, "variableDetectorAutomation": variable}
 
 
 def compare_pcm(reference, candidate, label):
@@ -137,9 +150,11 @@ def compare_pcm(reference, candidate, label):
 
 def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False, require_fractional=False,
                       require_native_reopen=False, require_native_44100=False, require_saved_automation=False,
-                      require_reference_binaries=False):
+                      require_reference_binaries=False, require_variable_automation=False, require_seek_automation=False):
+    require_variable_automation |= require_seek_automation
     reference_label, reference_dir = platforms[0]
-    reference = read_platform(reference_dir, require_reference_binaries=require_reference_binaries)
+    reference = read_platform(reference_dir, require_reference_binaries=require_reference_binaries,
+                              require_variable_automation=require_variable_automation)
     native = reference["nativeDetectorInputs"]
     if require_native_regions and "nativeDetector" not in native:
         raise ValueError(f"{reference_label}: missing multi-Region detector evidence")
@@ -157,7 +172,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
     platforms_evidence = {}
     for label, directory in platforms:
         candidate = reference if label == reference_label else read_platform(
-            directory, require_reference_binaries=require_reference_binaries)
+            directory, require_reference_binaries=require_reference_binaries,
+            require_variable_automation=require_variable_automation)
         assert candidate["frames"] == reference["frames"] and candidate["inputs"] == reference["inputs"], label
         candidate_native = candidate["nativeDetectorInputs"]
         if candidate_native.keys() != native.keys():
@@ -169,11 +185,33 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         for stage, archive in candidate["archives"].items():
             assert comparable_members(archive) == comparable_members(reference["archives"][stage]), (label, stage)
             audio[stage] = compare_pcm(reference["pcm"][stage], candidate["pcm"][stage], f"{label}/{stage}")
+        variable, reference_variable = candidate["variableDetectorAutomation"], reference["variableDetectorAutomation"]
+        if (variable is None) != (reference_variable is None):
+            raise ValueError(f"{label}: inconsistent variable detector automation evidence across exports")
+        if variable is not None:
+            seek = variable.get("seekFrame")
+            if require_seek_automation and seek is None:
+                raise ValueError(f"{label}: missing in-span detector seek evidence")
+            if seek != reference_variable.get("seekFrame"):
+                raise ValueError(f"{label}: inconsistent detector seek frame across exports")
+            for field in ("sdkVersion", "abiVersion", "sampleRateHz", "frames", "route", "detector"):
+                if variable[field] != reference_variable[field]:
+                    raise ValueError(f"{label}: variable detector automation differs at {field}")
+            expected_system = {"linux": "Linux", "macos": "Darwin", "windows": "Windows"}.get(label)
+            if expected_system is not None and variable["environment"]["system"] != expected_system:
+                raise ValueError(f"{label}: variable detector automation capture comes from another operating system")
+            stage = "variableDetectorAutomation"
+            audio[stage] = compare_pcm(reference["pcm"][stage], candidate["pcm"][stage], f"{label}/{stage}")
+            if seek is not None:
+                stage = "nativeDetectorSeek"
+                audio[stage] = compare_pcm(reference["pcm"][stage], candidate["pcm"][stage], f"{label}/{stage}")
         platforms_evidence[label] = {"host": candidate["host"], "referenceBinaries": candidate["referenceBinaries"],
                                      "archiveIdentities": {stage: identity(data) for stage, data in candidate["archives"].items()},
                                      "audioAgainstReferencePlatform": audio}
         if candidate["verifiedReferenceBinaries"] is not None:
             platforms_evidence[label]["verifiedReferenceBinaries"] = candidate["verifiedReferenceBinaries"]
+        if variable is not None:
+            platforms_evidence[label]["variableDetectorAutomationReceipt"] = variable
         for stage, receipt in candidate["nativeAdapterReceipts"].items():
             platforms_evidence[label][stage + "Receipt"] = receipt
     result = {"format": "OSTF-CLAP-Sidechain-Platform-Comparison-1", "referencePlatform": reference_label,
@@ -200,6 +238,10 @@ def main():
                         help="require saved sidechain automation evidence at 44.1 and 48 kHz from every platform")
     parser.add_argument("--require-reference-binaries", action="store_true",
                         help="require and check retained native CLAP probe and module bytes for every export")
+    parser.add_argument("--require-variable-automation", action="store_true",
+                        help="require variable C ABI detector automation and its retained PCM from every platform")
+    parser.add_argument("--require-seek-automation", action="store_true",
+                        help="require in-span detector seek output and failure controls from every platform")
     args = parser.parse_args()
     platforms = [(label, Path(path)) for label, path in args.platform]
     if len(platforms) < 2 or len({label for label, _ in platforms}) != len(platforms) or args.output.exists():
@@ -208,7 +250,9 @@ def main():
                                require_tempo_change=args.require_tempo_change, require_fractional=args.require_fractional,
                                require_native_reopen=args.require_native_reopen, require_native_44100=args.require_native_44100,
                                require_saved_automation=args.require_saved_automation,
-                               require_reference_binaries=args.require_reference_binaries)
+                               require_reference_binaries=args.require_reference_binaries,
+                               require_variable_automation=args.require_variable_automation,
+                               require_seek_automation=args.require_seek_automation)
     with args.output.open("x", encoding="utf-8") as report:
         json.dump(result, report, indent=2)
         report.write("\n")

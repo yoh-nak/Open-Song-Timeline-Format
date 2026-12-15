@@ -9,8 +9,17 @@
 #ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
 #include "native_notes.hpp"
 #endif
+#if defined(PORTABLE_DSP_CLAP_MPE) || defined(PORTABLE_DSP_CLAP_DUAL_UMP)
+#include "../common/mpe_member_notes.hpp"
+#endif
+#ifdef PORTABLE_DSP_CLAP_UMP
+#include "../common/ump_indexed_notes.hpp"
+#endif
 
 #include "clap_gain_state.hpp"
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+#include "note_trace.hpp"
+#endif
 
 #include <array>
 #include <cmath>
@@ -38,6 +47,8 @@ using SineInstrument = portable_dsp::SineVoicePool;
 constexpr std::size_t voice_count = 8;
 #ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
 constexpr std::size_t note_event_capacity = note_input_capacity * voice_count;
+#elif defined(PORTABLE_DSP_CLAP_MPE) || defined(PORTABLE_DSP_CLAP_UMP)
+constexpr std::size_t note_event_capacity = note_input_capacity;
 #else
 // One accepted bend can expand to every held key on its MIDI channel.
 constexpr std::size_t note_event_capacity = note_input_capacity * keys_per_channel;
@@ -51,6 +62,28 @@ constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.sine-clap-notes-preview", "Portable DSP Native Note Sine Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
     "0.1.0-dev", "Eight-voice sine instrument with CLAP note IDs and per-note expression", features,
+};
+#elif defined(PORTABLE_DSP_CLAP_UMP)
+constexpr uint32_t note_dialect = CLAP_NOTE_DIALECT_MIDI2;
+#ifdef PORTABLE_DSP_CLAP_DUAL_UMP
+constexpr clap_plugin_descriptor_t descriptor{
+    CLAP_VERSION, "org.ostf.portable-dsp.sine-ump-mpe-reference", "Portable DSP MIDI 2.0 and MPE Sine Reference",
+    "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
+    "0.1.0-dev", "Scoped two-note MIDI 2.0 and MPE routes", features,
+};
+#else
+constexpr clap_plugin_descriptor_t descriptor{
+    CLAP_VERSION, "org.ostf.portable-dsp.sine-ump-reference", "Portable DSP MIDI 2.0 Sine Reference",
+    "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
+    "0.1.0-dev", "Two overlapping notes using scoped MIDI 2.0 Note Indexes", features,
+};
+#endif
+#elif defined(PORTABLE_DSP_CLAP_MPE)
+constexpr uint32_t note_dialect = CLAP_NOTE_DIALECT_MIDI;
+constexpr clap_plugin_descriptor_t descriptor{
+    CLAP_VERSION, "org.ostf.portable-dsp.sine-mpe-reference", "Portable DSP MPE Sine Reference",
+    "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
+    "0.1.0-dev", "Scoped MPE reference for Manager 1 and Members 2 and 3", features,
 };
 #else
 constexpr uint32_t note_dialect = CLAP_NOTE_DIALECT_MIDI;
@@ -75,6 +108,18 @@ constexpr clap_plugin_descriptor_t descriptor{
 
 #ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
 using NoteReceiver = portable_dsp_clap::NativeNotes<voice_count, note_input_capacity>;
+#elif defined(PORTABLE_DSP_CLAP_UMP)
+#ifdef PORTABLE_DSP_CLAP_DUAL_UMP
+struct NoteReceiver {
+    portable_dsp_example::UmpIndexedNotes ump;
+    portable_dsp_example::MpeMemberNotes mpe;
+    uint16_t dialect{};
+};
+#else
+using NoteReceiver = portable_dsp_example::UmpIndexedNotes;
+#endif
+#elif defined(PORTABLE_DSP_CLAP_MPE)
+using NoteReceiver = portable_dsp_example::MpeMemberNotes;
 #else
 struct MidiReceiverState {
     // A zero velocity means the MIDI channel/key is not held.
@@ -84,6 +129,12 @@ struct MidiReceiverState {
     std::array<int, 16> bend_offsets{};
 };
 using NoteReceiver = MidiReceiverState;
+#endif
+
+#ifdef PORTABLE_DSP_CLAP_DUAL_UMP
+constexpr uint32_t supported_note_dialects = note_dialect | CLAP_NOTE_DIALECT_MIDI;
+#else
+constexpr uint32_t supported_note_dialects = note_dialect;
 #endif
 
 struct SinePlugin {
@@ -96,6 +147,9 @@ struct SinePlugin {
     GainParameter output_gain{default_output_gain};
     std::array<double, keys_per_channel> frequencies{};
     NoteReceiver notes;
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    portable_dsp_clap::NoteTrace trace;
+#endif
     std::size_t release_frames{};
     double nyquist{};
     uint32_t min_frames{};
@@ -118,8 +172,12 @@ void CLAP_ABI destroy(const clap_plugin_t* plugin) noexcept { delete &instance(p
 bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_frames, uint32_t max_frames) noexcept {
     if (!std::isfinite(rate) || rate < 1 || rate > 768000 || min_frames == 0 || max_frames < min_frames) return false;
     auto& self = instance(plugin);
+#ifdef PORTABLE_DSP_CLAP_UMP
+    constexpr std::size_t attack = 0, release = 0;
+#else
     const auto attack = static_cast<std::size_t>(std::ceil(rate / 1000.0));
     const auto release = static_cast<std::size_t>(std::ceil(rate / 100.0));
+#endif
 #ifdef PORTABLE_DSP_CLAP_SINE_POLY
     try {
         if (!self.voice.prepare({rate, max_frames, 2}, {{attack, release}, voice_count, self.events.size(), pool_storage_bytes,
@@ -137,11 +195,20 @@ bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_fr
     self.nyquist = rate * 0.5;
     self.release_frames = release;
     self.notes = {};
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    self.trace.begin(rate);
+#ifdef PORTABLE_DSP_CLAP_UMP
+    self.trace.note_dialects(supported_note_dialects, self.host);
+#endif
+#endif
     return true;
 }
 
 void CLAP_ABI deactivate(const clap_plugin_t* plugin) noexcept {
     auto& self = instance(plugin);
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    self.trace.finish();
+#endif
     self.voice.reset();
     self.notes = {};
     self.min_frames = 0;
@@ -171,7 +238,7 @@ const clap_event_param_value_t* output_gain_event(const clap_event_header_t& hea
     return &value;
 }
 
-#ifndef PORTABLE_DSP_CLAP_NATIVE_NOTES
+#if !defined(PORTABLE_DSP_CLAP_NATIVE_NOTES) && !defined(PORTABLE_DSP_CLAP_MPE) && !defined(PORTABLE_DSP_CLAP_UMP)
 double bend_ratio(int offset) noexcept {
     constexpr double semitone_range = 2;
     const double normalized = static_cast<double>(offset) / (offset < 0 ? 8192 : 8191);
@@ -192,7 +259,7 @@ bool accept_note_input(uint32_t frame, uint32_t frames, uint32_t& last_frame, st
     return true;
 }
 
-#ifndef PORTABLE_DSP_CLAP_NATIVE_NOTES
+#if !defined(PORTABLE_DSP_CLAP_NATIVE_NOTES) && !defined(PORTABLE_DSP_CLAP_MPE) && !defined(PORTABLE_DSP_CLAP_UMP)
 float velocity_gain(uint8_t velocity) noexcept {
     return note_gain * static_cast<float>(velocity) / 127.0f;
 }
@@ -352,6 +419,49 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
                 !notes.expression(*reinterpret_cast<const clap_event_note_expression_t*>(header),
                                   self.frequencies, self.nyquist, note_gain, emit)) return false;
         }
+#elif defined(PORTABLE_DSP_CLAP_UMP)
+#ifdef PORTABLE_DSP_CLAP_DUAL_UMP
+        if (header->type != CLAP_EVENT_MIDI && header->type != CLAP_EVENT_MIDI2) continue;
+        if (header->type == CLAP_EVENT_MIDI) {
+            if (header->size < sizeof(clap_event_midi_t)) return false;
+            const auto& midi = *reinterpret_cast<const clap_event_midi_t*>(header);
+            if (midi.port_index != 0) return false;
+            using Admission = portable_dsp_example::MpeMemberNotes::Admission;
+            const auto admission = notes.mpe.receive_scoped(
+                header->time, midi.data[0], midi.data[1], midi.data[2], note_gain,
+                [&](portable_dsp::SineVoiceEvent event) { return push_note_event(self, count, event); });
+            if (admission == Admission::outside_route) continue;
+            if (admission == Admission::invalid || notes.dialect == CLAP_EVENT_MIDI2 ||
+                !accept_note_input(header->time, frames, last_note_frame, note_input_count)) return false;
+            notes.dialect = CLAP_EVENT_MIDI;
+            continue;
+        }
+        // Only events belonging to one configured route may control the voice
+        // state until reset. The block remains staged until all inputs pass.
+        if (notes.dialect == CLAP_EVENT_MIDI) return false;
+        notes.dialect = CLAP_EVENT_MIDI2;
+        auto& ump = notes.ump;
+#else
+        if (header->type == CLAP_EVENT_MIDI) return false;
+        if (header->type != CLAP_EVENT_MIDI2) continue;
+        auto& ump = notes;
+#endif
+        if (header->size < sizeof(clap_event_midi2_t) ||
+            !accept_note_input(header->time, frames, last_note_frame, note_input_count)) return false;
+        const auto& midi = *reinterpret_cast<const clap_event_midi2_t*>(header);
+        if (midi.port_index != 0 || midi.data[2] || midi.data[3] ||
+            !ump.receive(header->time, midi.data[0], midi.data[1], note_gain, self.nyquist,
+                           [&](portable_dsp::SineVoiceEvent event) { return push_note_event(self, count, event); }))
+            return false;
+#elif defined(PORTABLE_DSP_CLAP_MPE)
+        if (header->type != CLAP_EVENT_MIDI) continue;
+        if (header->size < sizeof(clap_event_midi_t) ||
+            !accept_note_input(header->time, frames, last_note_frame, note_input_count)) return false;
+        const auto& midi = *reinterpret_cast<const clap_event_midi_t*>(header);
+        if (midi.port_index != 0 ||
+            !notes.receive(header->time, midi.data[0], midi.data[1], midi.data[2], note_gain,
+                           [&](portable_dsp::SineVoiceEvent event) { return push_note_event(self, count, event); }))
+            return false;
 #else
         if (header->type == CLAP_EVENT_MIDI) {
             if (header->size < sizeof(clap_event_midi_t)) return false;
@@ -367,8 +477,7 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
     return true;
 }
 
-clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_process_t* block) noexcept {
-    auto& self = instance(plugin);
+clap_process_status process_audio(SinePlugin& self, const clap_process_t* block) noexcept {
     if (!block || !self.processing || block->frames_count < self.min_frames ||
         block->audio_inputs_count != 0 || block->audio_outputs_count != 1 || !block->audio_outputs) {
         return CLAP_PROCESS_ERROR;
@@ -378,6 +487,9 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
     std::size_t count = 0;
     std::size_t gain_count = 0;
     if (audio.channel_count != 2 || !audio.data32) return CLAP_PROCESS_ERROR;
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    self.trace.observe(*block);
+#endif
 #ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
     // These notifications already belong to successful earlier blocks.
     const bool output_blocked = !self.notes.publish(block->out_events, block->frames_count);
@@ -410,7 +522,19 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
 #endif
     if (gain_count) self.output_gain.apply_automation(before, self.gain_events[gain_count - 1].linear_gain);
     audio.constant_mask = 0;
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    self.trace.observe_stereo_output(audio, block->frames_count);
+#endif
     return CLAP_PROCESS_CONTINUE;
+}
+
+clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_process_t* block) noexcept {
+    auto& self = instance(plugin);
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    return self.trace.measure(block ? block->frames_count : 0, [&] { return process_audio(self, block); });
+#else
+    return process_audio(self, block);
+#endif
 }
 
 uint32_t CLAP_ABI audio_count(const clap_plugin_t*, bool input) noexcept { return input ? 0 : 1; }
@@ -432,7 +556,7 @@ bool CLAP_ABI note_info(const clap_plugin_t*, uint32_t index, bool input, clap_n
     if (!input || index != 0 || !info) return false;
     *info = {};
     info->id = 0;
-    info->supported_dialects = note_dialect;
+    info->supported_dialects = supported_note_dialects;
     info->preferred_dialect = note_dialect;
     std::snprintf(info->name, sizeof(info->name), "%s", "MIDI In");
     return true;
@@ -484,7 +608,12 @@ void CLAP_ABI flush(const clap_plugin_t* plugin, const clap_input_events_t* inpu
 }
 constexpr clap_plugin_params_t params{parameter_count, parameter_info, get_value, value_to_text, text_to_value, flush};
 
-constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', state_kind, 1, 0, 0, 0};
+#ifdef PORTABLE_DSP_CLAP_SINE_CONTROL_STATE_V2
+constexpr uint8_t state_revision = 2;
+#else
+constexpr uint8_t state_revision = 1;
+#endif
+constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', state_kind, state_revision, 0, 0, 0};
 
 bool CLAP_ABI save_state(const clap_plugin_t* plugin, const clap_ostream_t* stream) noexcept {
     const auto gain = GainParameter::value(instance(plugin).output_gain.snapshot());

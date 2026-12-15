@@ -57,11 +57,15 @@ Use the DAW's selection to build the input, then use the SDK's common request en
 
 The writers have their documented input restrictions. See the [SDK API reference](../../sdk/API_REFERENCE.md).
 
+If a DAW implements a note edit by replacing a native clip object, the host must preserve every dependent reference and the existing Score identities within the edit transaction. If the host cannot establish safety, it must use a path that preserves the dependencies or refuse the proposal before issuing the native write. Recheck the target and dependencies at the transaction boundary. A native clip ID and the inventory of its dependents are host state.
+
 ### VST3 proposal results and host persistence
 
 For the common VST3 proposal interface, only a decline during the size query means no proposal. A failed interface query, a failed copy after a successful size query, or a different copied length is a transport failure. A host must leave the project unchanged in all of these cases. It must not retry the same edit through a legacy operation interface after the common call declines or fails.
 
 A host using shared project storage must compare and replace the expected revision atomically. It may stage the complete edited file first. Undo must compare against the committed revision before restoring the previous project; it must not overwrite a newer edit. A failed compare-and-replace leaves the current revision intact.
+
+The embedded OSTFP adapter has an optional draft capability declaration for hosts that compare the expected native revision within the same serialized transaction that writes the musical edit and its bound archive. Declare the capability for the DAW path that performs this comparison. A preview that requires the capability carries that requirement into Apply, where the adapter checks the current declaration and passes the expected revision to the native transaction. An obsolete revision refuses the complete edit before mutation. See the [guarded embedded-edit example](../../docs/SDK_ADOPTION.md#require-a-revision-check-inside-native-apply) for the local capability name, diagnostics and recorded host evidence.
 
 ## What must match across DAWs
 

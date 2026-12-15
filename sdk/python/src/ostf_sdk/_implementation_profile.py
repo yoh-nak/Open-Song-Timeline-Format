@@ -1405,7 +1405,8 @@ def check_implementation_offer(source: bytes | bytearray, max_byte_length: int, 
     offer = next((row for row in profile["offers"] if row["id"] == requested_id), None)
     if offer is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Implementation Profile offer does not exist.")
-    return _assess_offer(profile, offer, _offer_requirements(request), _offer_work_budget())
+    return _assess_offer(profile, offer, _offer_requirements(request), _offer_work_budget(),
+                         _dependency_locations(profile))
 
 
 def select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str, object]) -> dict[str, object]:
@@ -1413,10 +1414,11 @@ def select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[
     profile = inspect_implementation_profile(source, max_byte_length)
     requirements = _offer_requirements(request)
     spend = _offer_work_budget()
+    locations = _dependency_locations(profile)
     assessments = []
     selected_id = None
     for offer in profile["offers"]:
-        result = _assess_offer(profile, offer, requirements, spend)
+        result = _assess_offer(profile, offer, requirements, spend, locations)
         assessments.append({"offerId": offer["id"], "status": result["status"], "findings": result["findings"]})
         if result["status"] == "declared-match":
             selected_id = offer["id"]
@@ -1425,7 +1427,12 @@ def select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[
             "selectedOfferId": selected_id, "assessments": tuple(assessments)}
 
 
-def _assess_offer(profile, offer, request, spend):
+def _dependency_locations(profile):
+    return {dependency["id"]: f"/dependencies/{index}/availability"
+            for index, dependency in enumerate(profile["dependencies"])}
+
+
+def _assess_offer(profile, offer, request, spend, locations):
     requirements, requested_limits = request
     spend(1 + len(requirements) + len(profile["claims"]) + len(offer["claimIds"]) + len(offer["requiredDependencies"]))
     selected = set(offer["claimIds"])
@@ -1496,10 +1503,17 @@ def _assess_offer(profile, offer, request, spend):
             if unmet:
                 report("unsupported", "limit-not-met", f"/limits/{key}")
     for dependency in offer["requiredDependencies"]:
-        if dependency["availability"] == "unavailable":
-            report("unavailable", "dependency-declared-unavailable", f"/dependencies/{dependency['id']}")
-        if dependency["availability"] == "unknown":
-            report("unknown", "dependency-availability-unknown", f"/dependencies/{dependency['id']}")
+        if dependency["availability"] == "available":
+            continue
+        unavailable = dependency["availability"] == "unavailable"
+        identifier = dependency["id"]
+        findings.append({
+            "status": "unavailable" if unavailable else "unknown",
+            "code": "dependency-declared-unavailable" if unavailable else "dependency-availability-unknown",
+            "path": f"/dependencies/{identifier}",
+            "targetId": identifier,
+            "profilePointer": locations[identifier],
+        })
     status = next((kind for kind in ("unsupported", "unavailable", "unknown")
                    if any(row["status"] == kind for row in findings)), "declared-match")
     return {"scope": "implementation-offer-conditions", "original": profile["original"], "offer": offer,

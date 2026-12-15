@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "operation": "edit-note-velocity",
+  "instanceId": "vocal.velocity",
+  "beforeVelocities": [100, 96],
+  "afterVelocities": [90, 96],
+  "retainedMembers": ["assets/retained.wav", "assets/attachment.bin", "metadata/ostf-tool-references.json"],
+  "modes": {
+    "embedded-project": ["edit-transaction", "project-owned-ostfp", "shared-archive-note-undo"],
+    "standalone-export": ["edit-transaction", "standalone-ostfp-export"]
+  },
+  "refusals": {
+    "wrongOffer": "claim-not-in-offer",
+    "missingHostFeature": "TOOLS.ARCHIVE_HOST_FEATURE_UNAVAILABLE",
+    "staleProfile": "/implementationProfile/sha256",
+    "staleRevision": "/project/revision"
+  }
+}

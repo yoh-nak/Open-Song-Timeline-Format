@@ -40,7 +40,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 **戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[宣言](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L243)
+[宣言](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L435)
 
 ## renderPortableDspSerial
 
@@ -64,7 +64,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **戻り値** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[宣言](../../../../../../sdk/typescript/src/dsp-render.ts#L468) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[宣言](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 
@@ -88,7 +88,7 @@ await sampleExpressionSourceLane(project, laneId, atTick, maxPoints)
 
 **戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[宣言](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作の契約](../../API_REFERENCE.md#sample-an-expression-source-lane) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L209)
+[宣言](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作の契約](../../API_REFERENCE.md#sample-an-expression-source-lane) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L401)
 
 ## verifyDraftDspFallbackReplacement
 

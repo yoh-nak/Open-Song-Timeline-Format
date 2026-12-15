@@ -1379,7 +1379,7 @@ export function checkImplementationOffer(source: Uint8Array, maxByteLength: numb
   const requestedOfferId = id(offerId, "/offerId");
   const offer = profile.offers.find(row => row.id === requestedOfferId);
   if (offer === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Implementation Profile offer does not exist.");
-  return assessOffer(profile, offer, offerRequirements(request), offerWorkBudget());
+  return assessOffer(profile, offer, offerRequirements(request), offerWorkBudget(), dependencyLocations(profile));
 }
 
 /** Choose the first fully matched declaration in document order. */
@@ -1387,10 +1387,11 @@ export function selectOffer(source: Uint8Array, maxByteLength: number, request: 
   const profile = inspectImplementationProfile(source, maxByteLength);
   const requirements = offerRequirements(request);
   const spend = offerWorkBudget();
+  const locations = dependencyLocations(profile);
   const assessments = [];
   let selectedOfferId: string | null = null;
   for (const offer of profile.offers) {
-    const { status, findings } = assessOffer(profile, offer, requirements, spend);
+    const { status, findings } = assessOffer(profile, offer, requirements, spend, locations);
     assessments.push(Object.freeze({ offerId: offer.id, status, findings }));
     if (status === "declared-match") {
       selectedOfferId = offer.id;
@@ -1401,8 +1402,12 @@ export function selectOffer(source: Uint8Array, maxByteLength: number, request: 
     selectedOfferId, assessments: Object.freeze(assessments) });
 }
 
+function dependencyLocations(profile: ProfileDeclarations) {
+  return new Map(profile.dependencies.map((dependency, index) => [dependency.id, `/dependencies/${index}/availability`]));
+}
+
 function assessOffer(profile: ProfileDeclarations, offer: ProfileOffer, request: ReturnType<typeof offerRequirements>,
-    spend: (count: number) => void) {
+    spend: (count: number) => void, locations: ReadonlyMap<string, string>) {
   const { requirements, limits: requestedLimits } = request;
   spend(1 + requirements.length + profile.claims.length + offer.claimIds.length + offer.requiredDependencies.length);
   const selected = new Set(offer.claimIds);
@@ -1420,7 +1425,8 @@ function assessOffer(profile: ProfileDeclarations, offer: ProfileOffer, request:
       declared.set(key, entry);
     }
   }
-  type Finding = Readonly<{ status: "unsupported" | "unavailable" | "unknown"; code: string; path: string }>;
+  type Finding = Readonly<{ status: "unsupported" | "unavailable" | "unknown"; code: string; path: string;
+    targetId?: string; profilePointer?: string }>;
   const findings: Finding[] = [];
   const report = (status: Finding["status"], code: string, path: string) => findings.push(Object.freeze({ status, code, path }));
   for (const [index, value] of requirements.entries()) {
@@ -1467,8 +1473,15 @@ function assessOffer(profile: ProfileDeclarations, offer: ProfileOffer, request:
     }
   }
   for (const dependency of offer.requiredDependencies) {
-    if (dependency.availability === "unavailable") report("unavailable", "dependency-declared-unavailable", `/dependencies/${dependency.id}`);
-    if (dependency.availability === "unknown") report("unknown", "dependency-availability-unknown", `/dependencies/${dependency.id}`);
+    if (dependency.availability === "available") continue;
+    const unavailable = dependency.availability === "unavailable";
+    findings.push(Object.freeze({
+      status: unavailable ? "unavailable" : "unknown",
+      code: unavailable ? "dependency-declared-unavailable" : "dependency-availability-unknown",
+      path: `/dependencies/${dependency.id}`,
+      targetId: dependency.id,
+      profilePointer: locations.get(dependency.id)!,
+    }));
   }
   const status = (["unsupported", "unavailable", "unknown"] as const).find(kind => findings.some(row => row.status === kind))
     ?? "declared-match";

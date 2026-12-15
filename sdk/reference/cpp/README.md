@@ -37,7 +37,7 @@ int main() {
 | 分野 / Topic | API |
 |---|---|
 | [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 18 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 71 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 75 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 9 |
 
 
@@ -110,6 +110,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [inspectOstfpZip](archive.md#inspectostfpzip-1) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [inspectOstfpZip32](archive.md#inspectostfpzip32) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | 検査に使う読取器を選ぶため、最初に宣言された版を知りたい | Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。 |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | 照合結果から必須素材の問題と任意素材の欠落を判別したい | 元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。 |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | 外部素材の照合で失敗した箇所を表示したい | 診断コード、対象ID、JSON Pointer、原因を取得できる。 |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
@@ -119,9 +121,11 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | ホストが選んだ外部素材を照合に渡したい | Manifestの素材IDと、取得済みの変更されないバイト列を組み合わせる。 |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。 |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。 |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | 宣言された譜面とパッケージの版に対応する読取処理を選びたい | 既知の版の組み合わせか、未対応かを判別できる。 |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | 外部素材をプロジェクトで再生する前に照合したい | ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。 |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | 内包譜面を読み取り専用の表示器に渡したい | メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。 |
 | [readOstfpBoundResource](archive.md#readostfpboundresource) | 文書中のローカル資源IDから実際の素材バイトを渡したい | 文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。 |
 | [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) | 文書中のローカル資源IDから実際の素材バイトを渡したい | 文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。 |
@@ -233,6 +237,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfNoteOverview](archive.md#ostfnoteoverview) | ピアノロールと打楽器レーンに保存済みのノートを描き分けたい | ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。 |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | 検査に使う読取器を選ぶため、最初に宣言された版を知りたい | Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。 |
 | [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | 照合結果から必須素材の問題と任意素材の欠落を判別したい | 元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。 |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | 外部素材の照合で失敗した箇所を表示したい | 診断コード、対象ID、JSON Pointer、原因を取得できる。 |
 | [OstfPhrasingOverview](archive.md#ostfphrasingoverview) | メロディー候補を作る前にフレーズのまとまり方を読みたい | 長さ、発音の密度、輪郭やモチーフなど、作者が指定した条件を確認できる。 |
 | [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview) | フレーズを作るときに、そのパートの指定音域に収めたい | 指定された最低音・最高音と制約の種類を取得できる。 |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
@@ -245,6 +251,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | ホストが選んだ外部素材を照合に渡したい | Manifestの素材IDと、取得済みの変更されないバイト列を組み合わせる。 |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。 |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。 |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | 宣言された譜面とパッケージの版に対応する読取処理を選びたい | 既知の版の組み合わせか、未対応かを判別できる。 |
@@ -262,6 +269,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfVisitPartOverview](archive.md#ostfvisitpartoverview) | 繰り返しの2回目だけ違う演奏指示を使うパートを確認したい | そのVisitで対象となるトラックと演奏方法、指定された役割や置き換える指示が分かる。 |
 | [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) | ジャンプの前後で演奏カーソルを元の譜面に対応付けたい | 区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。 |
 | [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) | 歌い回しを変えるとき、どの声部で歌詞や旋律を変えてよいか判断したい | 声部IDと歌詞・旋律に関する方針、候補フレーズ集合など、保存された許容条件を読める。 |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | 外部素材をプロジェクトで再生する前に照合したい | ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。 |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | 内包譜面を読み取り専用の表示器に渡したい | メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。 |
 | [project_sync_source_iid](bytes.md#project_sync_source_iid) | 購読元のインターフェースを照会したい | 読み取り専用スナップショットの取得に使う試作用IDを得る。 |
 | [project_sync_tool_iid](bytes.md#project_sync_tool_iid) | VST3の実インスタンスで同期対応を発見したい | 同期インターフェースの照会に使う試作用IDを得る。 |

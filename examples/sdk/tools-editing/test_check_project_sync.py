@@ -334,6 +334,35 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires Project Sync trace version 5"):
             checker.trace_version(self.reopen_trace(), require_storage_revisions=True)
 
+    def test_grant_replacement_evidence_matches_the_project_and_saved_checkpoints(self):
+        trace, exports, fixture = self.storage_fixture()
+        report = {
+            "projectRevision": 3,
+            "retiredWrite": "SDK.STALE_ARTIFACT",
+            "readOnlyWrite": "SDK.INVALID_ARGUMENT",
+            "undoArchiveSha256": checker.sha256(exports["undone.ostfp"]),
+            "redoArchiveSha256": checker.sha256(exports["redone.ostfp"]),
+            "reopenArchiveSha256": checker.sha256(exports["reopened.ostfp"]),
+        }
+
+        def verify(observed):
+            captured = {
+                **exports,
+                "project-sync.json": json.dumps(trace).encode(),
+                checker.GRANT_REPLACEMENT: json.dumps(observed).encode(),
+            }
+            return checker.check_exports(captured, fixture, require_storage_revisions=True)
+
+        self.assertEqual(verify(report), trace)
+        for field, modified in (
+            ("projectRevision", 4),
+            ("readOnlyWrite", "SDK.STALE_ARTIFACT"),
+            ("reopenArchiveSha256", report["undoArchiveSha256"]),
+        ):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, "Grant replacement results differ"):
+                    verify({**report, field: modified})
+
     def test_checked_undo_and_redo_archives_cannot_be_swapped_or_omitted(self):
         original_bytes = checker.FIXTURE.read_bytes()
         edited = BytesIO()

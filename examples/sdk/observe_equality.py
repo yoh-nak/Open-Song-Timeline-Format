@@ -2,6 +2,7 @@
 
 import json
 import platform
+import sysconfig
 import sys
 from pathlib import Path
 
@@ -12,7 +13,8 @@ from ostf_sdk import OstfpLimits, inspect_ostfp, record_packaged_equality_observ
 source = (root / "reference/ostf-5.4.0/examples/09-reproducibility.ostfp").read_bytes()
 project = inspect_ostfp(source, OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=25))
 actor = dict(observationId="measured.bytes", environmentId="local.comparison", observer="OSTF example 09 comparison",
-             operatingSystem=platform.system(), architecture=platform.machine())
+             operatingSystem=platform.system(),
+             architecture=platform.machine() or sysconfig.get_platform().removeprefix("win-"))
 result = record_packaged_equality_observation(project, "different-stored-bytes", actor, 61)
 report = json.loads(project.read_member(result["path"]).copy_bytes())
 report["environments"].append(result["environment"])

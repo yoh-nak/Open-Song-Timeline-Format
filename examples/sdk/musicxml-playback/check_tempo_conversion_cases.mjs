@@ -139,6 +139,38 @@ assert.equal(fallback.selectedQuarterBpm, "2187/32");
 const xmlBytes = Buffer.from(xml);
 const preview = await previewMusicXmlInitialTempo(xmlBytes, base, location);
 const checked = { ...location, expectedSourceSha256: preview.sourceSha256, expectedBaseSha256: preview.baseSha256 };
+const exported = await readFile(new URL("notation-app-export.musicxml", import.meta.url));
+const exportedTempo = await previewMusicXmlInitialTempo(exported, base, location);
+assert.equal(exportedTempo.source.selectedQuarterBpm, "108");
+assert.equal(exportedTempo.source.selectedFrom, "sound");
+assert.deepEqual(exportedTempo.diagnostics, [{ ...metronomeLoss,
+  sourceLocation: { ...metronomeLoss.sourceLocation, measure: "0" } }]);
+const exportOptions = { ...checked, expectedSourceSha256: exportedTempo.sourceSha256 };
+const strictExport = await stageMusicXmlInitialTempo(exported, base, exportOptions);
+assert.equal(strictExport.status, "rejected");
+assert.equal(strictExport.candidate, undefined);
+const partialExport = await stageMusicXmlInitialTempo(exported, base, { ...exportOptions, allowOmissions: true });
+assert.equal(partialExport.status, "partial");
+assert.deepEqual(partialExport.report.source, identity(exported, "MusicXML", "4.0"));
+assert.deepEqual(Buffer.from(partialExport.candidate.copyBytes()), Buffer.from(expectedCandidate.toString("utf8")
+  .replace('"bpm":108.125', '"bpm":108').replace('"dots":1,"perMinute":90', '"dots":0,"perMinute":108')));
+const declaration = `<!DOCTYPE score-partwise PUBLIC
+ '-//Recordare//DTD MusicXML 4.0 Partwise//EN'
+ "http://www.musicxml.org/dtds/partwise.dtd">`;
+const withDoctype = doctype => Buffer.from(xml.replace("<score-partwise", `${doctype}\n<score-partwise`));
+const standard = withDoctype(declaration);
+const standardIdentity = identity(standard, "MusicXML", "4.0");
+assert.deepEqual(await previewMusicXmlInitialTempo(standard, base, location),
+  { ...preview, sourceSha256: standardIdentity.sha256 });
+const standardOptions = { ...checked, expectedSourceSha256: standardIdentity.sha256 };
+const standardResult = await stageMusicXmlInitialTempo(standard, base, standardOptions);
+assert.deepEqual(Buffer.from(standardResult.candidate.copyBytes()), expectedCandidate);
+assert.deepEqual(standardResult.report.source, standardIdentity);
+await assert.rejects(stageMusicXmlInitialTempo(xmlBytes, base, standardOptions), { code: "source-changed" });
+for (const invalid of [declaration.slice(0, -1) + ' [<!ENTITY name "x">]>', declaration.repeat(2),
+  declaration.replace("www.musicxml.org", "example.invalid")]) {
+  await assert.rejects(previewMusicXmlInitialTempo(withDoctype(invalid), base, location), { code: "unsupported-document" });
+}
 const mutableSource = Buffer.from(xmlBytes);
 const mutableBase = Buffer.from(base);
 const pendingResult = stageMusicXmlInitialTempo(mutableSource, mutableBase, checked);

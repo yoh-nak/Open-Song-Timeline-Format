@@ -34,6 +34,7 @@
 | [inspectOstfpMigrationSource](#inspectostfpmigrationsource) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
 | [inspectOstfpPrefix](#inspectostfpprefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
 | [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [inspectOstfpToolsEditScope](#inspectostfptoolseditscope) | 请求力度编辑、音阶添加或音符拆分前检查附属文档 | 获取 OSTFP 标识以及每个待审查文档的路径、角色和原因。 |
 | [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
 | [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 |
 | [materializeOstfpHarmonyCandidate](#materializeostfpharmonycandidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
@@ -42,11 +43,13 @@
 | [openProject](#openproject) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
 | [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
 | [packageScore](#packagescore) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
+| [preflightEditionOstfp](#preflighteditionostfp) | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 |
 | [previewOstfpScoreSubtitleAddition](#previewostfpscoresubtitleaddition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
+| [readCoreSourceTickPositions](#readcoresourcetickpositions) | 从 WAV 起点将音符候选放到乐曲时间线上 | 沿速度变化将音频帧位置转换为约分后的源 Tick。 |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
 | [removeOstfpDeviceAutomationPoint](#removeostfpdeviceautomationpoint) | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 |
@@ -109,7 +112,7 @@ await addCandidateProductionHostExtension(source, expected, limits, namespace, v
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6428) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1653)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6620) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1653)
 
 ## addOstfpScoreSubtitle
 
@@ -129,7 +132,7 @@ await addOstfpScoreSubtitle(source, expected, subtitle, limits)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5689) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5874) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## appendCandidateHistorySnapshotAndReissueEvidence
 
@@ -149,7 +152,7 @@ await appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId
 
 **返回值** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3427) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3533) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
 
 ## attachDraftPackageEvidence
 
@@ -169,7 +172,7 @@ await attachDraftPackageEvidence(source, limits, role, id, path, maxDocumentByte
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3382) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3444)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3488) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3670)
 
 ## AudioModelPlaybackError
 
@@ -191,7 +194,7 @@ AudioModelPlaybackError
 |---|---|
 | `new AudioModelPlaybackError(reason, renderId, editPlanId, sourceTick, interval)` | — |
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5451) · [操作约定](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5636) · [操作约定](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
 ## bindOstfpProductionWave
 
@@ -251,7 +254,7 @@ await extractOstfpInterchangeOriginal(source, limits, sourceId)
 
 **返回值** `Promise<Readonly<{ sourceId: string; resourceId: string; mediaType: string; output: ByteSequence; identity: Readonly<ArtifactIdentity>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3099) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1060)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3180) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1258)
 
 ## insertOstfpDeviceAutomationPoint
 
@@ -271,7 +274,7 @@ await insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick,
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6322) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6514) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
 
 ## inspectCandidateAudioCompSelection
 
@@ -291,7 +294,7 @@ await inspectCandidateAudioCompSelection(source, limits, groupId, compId)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6092) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1160)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6284) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1160)
 
 ## inspectDraftOstfpTrackFreezes
 
@@ -306,12 +309,12 @@ await inspectCandidateAudioCompSelection(source, limits, groupId, compId)
 检查冻结草案内嵌的渲染和预期帧数，无需播放或改写项目。
 
 ~~~js
-await inspectDraftOstfpTrackFreezes(source, limits)
+await inspectDraftOstfpTrackFreezes(source, limits, externalAssets)
 ~~~
 
 **返回值** `Promise<DraftOstfpTrackFreezeInspection>`
 
-[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L149) · [操作约定](../../API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L105)
+[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L149) · [操作约定](../../API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-map-fallback.mjs#L82)
 
 ## inspectDraftTrackFreezes
 
@@ -346,12 +349,12 @@ inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)
 打开一个版包,只需阅读检查,包括所有支持的伴侣表格。
 
 ~~~js
-await inspectEditionOstfp(source, limits)
+await inspectEditionOstfp(source, limits, externalAssets)
 ~~~
 
-**返回值** `Promise<OpenedOstfp<"6.0.0">>`
+**返回值** `Promise<OstfpWithExternalAssets<"6.0.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3295) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3376) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.mjs#L18)
 
 ## inspectNativeOstfpCandidate
 
@@ -369,9 +372,9 @@ await inspectEditionOstfp(source, limits)
 await inspectNativeOstfpCandidate(source, limits)
 ~~~
 
-**返回值** `Promise<OpenedOstfp<"6.0.0">>`
+**返回值** `Promise<OstfpWithExternalAssets<"6.0.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3289) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L69)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3370) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/check_candidate_score_roundtrip.mjs#L69)
 
 ## inspectNativeOstfpDraft
 
@@ -389,9 +392,9 @@ await inspectNativeOstfpCandidate(source, limits)
 await inspectNativeOstfpDraft(source, limits)
 ~~~
 
-**返回值** `Promise<OpenedOstfp<"6.0.0-draft.1">>`
+**返回值** `Promise<OstfpWithExternalAssets<"6.0.0-draft.1">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3283) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L802)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3364) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1000)
 
 ## inspectOstfp
 
@@ -411,7 +414,7 @@ await inspectOstfp(source, limits)
 
 **返回值** `Promise<OpenedOstfp>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3037) · [操作约定](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [调用示例](../../../../../../examples/sdk/inspect_ostfp.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3118) · [操作约定](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [调用示例](../../../../../../examples/sdk/check-adoption.mjs#L41)
 
 ## inspectOstfpAudioCompSelection
 
@@ -431,7 +434,7 @@ await inspectOstfpAudioCompSelection(source, limits, groupId, compId)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6099) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1024)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6291) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1024)
 
 ## inspectOstfpHostInventory
 
@@ -451,7 +454,7 @@ await inspectOstfpHostInventory(project)
 
 **返回值** `Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2548)
+[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L124)
 
 ## inspectOstfpMigrationSource
 
@@ -471,7 +474,7 @@ await inspectOstfpMigrationSource(source, limits)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; archiveIdentity: Readonly<ArtifactIdentity>; packageVersion: string; scoreVersion: string; memberPaths: readonly string[]; ... 6 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L4572) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L602)
+[声明](../../../../../../sdk/typescript/src/package.ts#L4757) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L800)
 
 ## inspectOstfpPrefix
 
@@ -511,7 +514,27 @@ await inspectOstfpProductionHostExtension(source, limits, namespace, version, op
 
 **返回值** `Promise<Readonly<{ documentPath: string; production: ByteSequence; original: ByteSequence; data: unknown; inspectionScope: "legacy-production" | "package"; }> | null>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5919) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1603)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6111) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1603)
+
+## inspectOstfpToolsEditScope
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#inspectostfptoolseditscope) · [JA](../../../../ja/sdk/reference/javascript/archive.md#inspectostfptoolseditscope) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectostfptoolseditscope)
+
+**使用场景**　请求力度编辑、音阶添加或音符拆分前检查附属文档。
+
+**可以获得什么**　获取 OSTFP 标识以及每个待审查文档的路径、角色和原因。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+检查力度编辑、音阶添加和音符拆分共用的包依赖。
+
+~~~js
+await inspectOstfpToolsEditScope(source, limits, options)
+~~~
+
+**返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L6090) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L260)
 
 ## inspectOstfpVelocityEditScope
 
@@ -531,7 +554,7 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5905) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1416)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6104) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1416)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -551,7 +574,7 @@ await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)
 
 **返回值** `Promise<Readonly<{ assetId: string; archiveIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; declaredSha256: string | null; bytes: ByteSequence; }>>`
 
-[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
+[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-map.mjs#L78)
 
 ## materializeOstfpHarmonyCandidate
 
@@ -571,7 +594,7 @@ await materializeOstfpHarmonyCandidate(source, expected, limits, request, candid
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5776) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L125)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5961) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L125)
 
 ## materializeOstfpMelodyCandidate
 
@@ -591,7 +614,7 @@ await materializeOstfpMelodyCandidate(source, expected, limits, request, candida
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5789) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5974) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
 
 ## materializeOstfpPhraseCandidate
 
@@ -611,7 +634,7 @@ await materializeOstfpPhraseCandidate(source, expected, limits, request, candida
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5802) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L160)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5987) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L160)
 
 ## openProject
 
@@ -629,9 +652,9 @@ await materializeOstfpPhraseCandidate(source, expected, limits, request, candida
 await openProject(source, limits)
 ~~~
 
-**返回值** `Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OpenedOstfp<"6.0.0" | "5.4.0">>`
+**返回值** `Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpWithExternalAssets<"6.0.0" | "5.4.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3065) · [操作约定](../../API_REFERENCE.md#edition-companion-resources) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L105)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3146) · [操作约定](../../API_REFERENCE.md#edition-companion-resources) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L105)
 
 ## OstfpVelocityEditReviewError
 
@@ -653,7 +676,7 @@ OstfpVelocityEditReviewError
 |---|---|
 | `new OstfpVelocityEditReviewError(reviews)` | — |
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5897) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6082) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## packageScore
 
@@ -671,9 +694,29 @@ OstfpVelocityEditReviewError
 await packageScore(source, limits, projectId, title)
 ~~~
 
-**返回值** `Promise<OpenedOstfp<"6.0.0" | "5.4.0">>`
+**返回值** `Promise<OstfpWithExternalAssets<"6.0.0" | "5.4.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3044) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L231)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3125) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.mjs#L17)
+
+## preflightEditionOstfp
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#preflighteditionostfp) · [JA](../../../../ja/sdk/reference/javascript/archive.md#preflighteditionostfp) · [ES](../../../../es/sdk/reference/javascript/archive.md#preflighteditionostfp)
+
+**使用场景**　打开 OSTFP 前查看可用操作和额外检查。
+
+**可以获得什么**　可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+在宿主操作前检查原始数据的精确保留及 OSTFP 的有限读取。
+
+~~~js
+await preflightEditionOstfp(source, limits, externalAssets)
+~~~
+
+**返回值** `Promise<EditionOstfpPreflight>`
+
+[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L123) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -693,7 +736,7 @@ await previewOstfpScoreSubtitleAddition(source, subtitle, limits)
 
 **返回值** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5600) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5785) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewOstfpScoreSubtitleEdit
 
@@ -713,7 +756,7 @@ await previewOstfpScoreSubtitleEdit(source, subtitle, limits)
 
 **返回值** `Promise<Readonly<OstfpScoreSubtitleEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5591) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5776) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewOstfpScoreSubtitleRemoval
 
@@ -733,7 +776,7 @@ await previewOstfpScoreSubtitleRemoval(source, limits)
 
 **返回值** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5609) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5794) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewOstfpScoreTitleEdit
 
@@ -753,7 +796,7 @@ await previewOstfpScoreTitleEdit(source, title, limits)
 
 **返回值** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5582) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L912)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5767) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1110)
 
 ## readCoreSourceFramePositions
 
@@ -773,7 +816,27 @@ readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, m
 
 **返回值** `readonly CoreSourceFramePosition[]`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L1519) · [操作约定](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [调用示例](../../../../../../examples/sdk/preview-pitch-bend.mjs#L29)
+[声明](../../../../../../sdk/typescript/src/package.ts#L1541) · [操作约定](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [调用示例](../../../../../../examples/sdk/check-instrument-adoption.mjs#L30)
+
+## readCoreSourceTickPositions
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#readcoresourcetickpositions) · [JA](../../../../ja/sdk/reference/javascript/archive.md#readcoresourcetickpositions) · [ES](../../../../es/sdk/reference/javascript/archive.md#readcoresourcetickpositions)
+
+**使用场景**　从 WAV 起点将音符候选放到乐曲时间线上。
+
+**可以获得什么**　沿速度变化将音频帧位置转换为约分后的源 Tick。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+依据记录的速度图，将从明确源 Tick 开始的非递减音频帧偏移转换为源 Tick。
+
+~~~js
+readCoreSourceTickPositions(source, audioFrames, sampleRateHz, originSourceTick, maxInputBytes, maxChecks)
+~~~
+
+**返回值** `readonly CoreSourceTickPosition[]`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L1574) · [调用示例](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L100)
 
 ## readOstfpDocumentBytes
 
@@ -793,7 +856,7 @@ await readOstfpDocumentBytes(source, limits, path)
 
 **返回值** `Promise<Readonly<{ scope: "declared-document-bytes"; original: ByteSequence; packageVersion: "1.4.0" | "2.0.0" | "2.0.0-draft.1"; scoreVersion: "6.0.0" | "5.4.0" | "6.0.0-draft.1"; declaration: Readonly<...>; member: ByteSequence; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L4548) · [操作约定](../../API_REFERENCE.md#read-a-declared-ostfp-document) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L60)
+[声明](../../../../../../sdk/typescript/src/package.ts#L4733) · [操作约定](../../API_REFERENCE.md#read-a-declared-ostfp-document) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L60)
 
 ## removeCandidateProductionHostExtension
 
@@ -813,7 +876,7 @@ await removeCandidateProductionHostExtension(source, expected, limits, namespace
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6458) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1660)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6650) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1660)
 
 ## removeOstfpDeviceAutomationPoint
 
@@ -833,7 +896,7 @@ await removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6330) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6522) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -853,7 +916,7 @@ await removeOstfpScoreSubtitle(source, expected, limits)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5696) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5881) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceCandidatePackageTitleAndReissueEvidence
 
@@ -873,7 +936,7 @@ await replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, newI
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3418) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_tempo_save.mjs#L201)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3524) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check_tempo_save.mjs#L201)
 
 ## replaceCandidateProductionHostExtension
 
@@ -893,7 +956,7 @@ await replaceCandidateProductionHostExtension(source, expected, limits, namespac
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6420) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1665)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6612) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1665)
 
 ## replaceCandidateScoreTitle
 
@@ -913,7 +976,7 @@ await replaceCandidateScoreTitle(source, limits, title)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3437) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L20)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3543) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/candidate_migration_roundtrip.mjs#L20)
 
 ## replaceDraftPackageTitleAndReissueEvidence
 
@@ -933,7 +996,7 @@ await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3402) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3770)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3508) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3996)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 
@@ -953,7 +1016,7 @@ await replaceDraftScoreTitleAndReissueEvidence(source, limits, title, newIds, ma
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3409) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3446)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3515) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3672)
 
 ## replaceMinimalOstfpScoreTitle
 
@@ -973,7 +1036,7 @@ await replaceMinimalOstfpScoreTitle(source, expected, title, limits)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5668) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5853) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceOstfpDeviceAutomationPoint
 
@@ -993,7 +1056,7 @@ await replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6314) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6506) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
 
 ## replaceOstfpPluginState
 
@@ -1013,7 +1076,7 @@ await replaceOstfpPluginState(source, expected, limits, channelId, deviceId, plu
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6184) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/check_opaque_plugin_state.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6376) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/check_opaque_plugin_state.mjs#L17)
 
 ## replaceOstfpScoreSubtitle
 
@@ -1033,7 +1096,7 @@ await replaceOstfpScoreSubtitle(source, expected, subtitle, limits)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5682) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5867) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceOstfpScoreTitle
 
@@ -1053,7 +1116,7 @@ await replaceOstfpScoreTitle(source, expected, title, limits)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5675) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L925)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5860) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1123)
 
 ## replaceOstfpSidechainGain
 
@@ -1073,7 +1136,7 @@ await replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDe
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6257) · [操作约定](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [调用示例](../../../../../../examples/sdk/tools-editing/edit-sidechain-gain.mjs#L12)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6449) · [操作约定](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [调用示例](../../../../../../examples/sdk/tools-editing/check-shared-sidechain-hosts.mjs#L26)
 
 ## setCandidateScoreSubtitle
 
@@ -1093,7 +1156,7 @@ await setCandidateScoreSubtitle(source, limits, subtitle)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3443) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs#L24)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3549) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs#L24)
 
 ## setDraftScoreSubtitleAndReissueEvidence
 
@@ -1113,7 +1176,7 @@ await setDraftScoreSubtitleAndReissueEvidence(source, limits, subtitle, newIds, 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3449) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3451)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3555) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3677)
 
 ## stageDraftTrackFreeze
 
@@ -1128,12 +1191,12 @@ await setDraftScoreSubtitleAndReissueEvidence(source, limits, subtitle, newIds, 
 将外部渲染的 PCM WAVE 暂存为显式冻结草案。宿主负责条件式保存。
 
 ~~~js
-await stageDraftTrackFreeze(source, limits, request, render)
+await stageDraftTrackFreeze(source, limits, request, render, externalAssets)
 ~~~
 
 **返回值** `Promise<DraftTrackFreezeStaging>`
 
-[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L201) · [操作约定](../../API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L144)
+[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L205) · [操作约定](../../API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-map-fallback.mjs#L94)
 
 ## stageDraftTrackRerender
 
@@ -1148,12 +1211,12 @@ await stageDraftTrackFreeze(source, limits, request, render)
 用宿主的新渲染替换一个已保存的冻结，并保留原 WAVE 供现有引用使用。
 
 ~~~js
-await stageDraftTrackRerender(source, limits, request, render)
+await stageDraftTrackRerender(source, limits, request, render, externalAssets)
 ~~~
 
 **返回值** `Promise<DraftTrackFreezeStaging>`
 
-[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L208) · [操作约定](../../API_REFERENCE.md#replace-an-existing-freeze-render) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L152)
+[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L213) · [操作约定](../../API_REFERENCE.md#replace-an-existing-freeze-render) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L152)
 
 ## stageDraftTrackUnfreeze
 
@@ -1168,12 +1231,12 @@ await stageDraftTrackRerender(source, limits, request, render)
 准备移除一条冻结记录，同时保留渲染和现有的全部混音设置。
 
 ~~~js
-await stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)
+await stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256, externalAssets)
 ~~~
 
 **返回值** `Promise<DraftTrackUnfreezeStaging>`
 
-[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L302) · [操作约定](../../API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L70)
+[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L311) · [操作约定](../../API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [调用示例](../../../../../../examples/sdk/check-mpe-frozen-handoff.mjs#L138)
 
 ## stageDraftTrackUnfreezeAll
 
@@ -1188,12 +1251,12 @@ await stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)
 验证已保存的全部冻结轨道，在一个候选中清除记录并保留全部渲染素材。
 
 ~~~js
-await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
+await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256, externalAssets)
 ~~~
 
 **返回值** `Promise<DraftTrackUnfreezeAllStaging>`
 
-[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L313) · [操作约定](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L158)
+[声明](../../../../../../sdk/typescript/src/track-freeze.ts#L323) · [操作约定](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [调用示例](../../../../../../examples/sdk/track-freeze/check-host.mjs#L158)
 
 ## stageOstfpAudioVisitCompSelection
 
@@ -1273,7 +1336,7 @@ await transferReviewedProductionHostExtension(source, expectedSource, target, ex
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6436) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1641)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6628) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1641)
 
 ## validateCandidateAudioModel
 
@@ -1293,7 +1356,7 @@ await validateCandidateAudioModel(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3353) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2921)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3459) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3147)
 
 ## validateCandidateAudioTakeGroups
 
@@ -1313,7 +1376,7 @@ await validateCandidateAudioTakeGroups(source, limits, maxChecks)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L4632) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1066)
+[声明](../../../../../../sdk/typescript/src/package.ts#L4817) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1066)
 
 ## validateDraftAudioModel
 
@@ -1333,7 +1396,7 @@ await validateDraftAudioModel(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3348) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2694)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3454) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2920)
 
 ## validateEditionOstfp
 
@@ -1348,12 +1411,12 @@ await validateDraftAudioModel(source, limits)
 检查 6.0 OSTFP 的绑定成员、Take Group、Generation Context 和 Reproducibility 引用图。
 
 ~~~js
-await validateEditionOstfp(source, limits)
+await validateEditionOstfp(source, limits, externalAssets)
 ~~~
 
 **返回值** `Promise<EditionOstfpValidationReport>`
 
-[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L22) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L180)
+[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L361)
 
 ## validateOstfp
 
@@ -1373,7 +1436,7 @@ await validateOstfp(source, limits)
 
 **返回值** `Promise<Readonly<{ stage: "manifest"; original: ByteSequence; manifest: ByteSequence | null; project: null; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; error: null; }> | ... 5 more ... | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3183) · [操作约定](../../API_REFERENCE.md#ostfpの段階別validator) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1009)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3264) · [操作约定](../../API_REFERENCE.md#ostfpの段階別validator) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1207)
 
 ## validateOstfpAudioModel
 
@@ -1393,7 +1456,7 @@ await validateOstfpAudioModel(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3358) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3476)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3464) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3702)
 
 ## validateOstfpAudioTakeGroups
 
@@ -1413,7 +1476,7 @@ await validateOstfpAudioTakeGroups(source, limits, maxChecks)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L4627) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L974)
+[声明](../../../../../../sdk/typescript/src/package.ts#L4812) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L974)
 
 ## validateOstfpCoreResourceStructure
 
@@ -1433,7 +1496,7 @@ await validateOstfpCoreResourceStructure(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-core-resource-structure"; project: OpenedOstfp<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3148) · [操作约定](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L969)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3229) · [操作约定](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1167)
 
 ## validateOstfpManifestAssetStructure
 
@@ -1453,7 +1516,7 @@ await validateOstfpManifestAssetStructure(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-manifest-asset-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3118) · [操作约定](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L973)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3199) · [操作约定](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1171)
 
 ## validateOstfpManifestStructure
 
@@ -1473,7 +1536,7 @@ await validateOstfpManifestStructure(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-manifest-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3125) · [操作约定](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L974)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3206) · [操作约定](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1172)
 
 ## validateOstfpResourceStructure
 
@@ -1493,7 +1556,7 @@ await validateOstfpResourceStructure(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-resource-structure"; project: OpenedOstfp<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3156) · [操作约定](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1186)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3237) · [操作约定](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1384)
 
 ## writeCandidateAudioCompSelection
 
@@ -1513,7 +1576,7 @@ await writeCandidateAudioCompSelection(source, expected, limits, groupId, compId
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5962) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1097)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6154) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1097)
 
 ## writeOstfpAudioCompSelection
 
@@ -1533,7 +1596,7 @@ await writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5973) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L981)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6165) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L981)
 
 ## writeOstfpCompOutputVelocities
 
@@ -1553,7 +1616,7 @@ await writeOstfpCompOutputVelocities(source, expected, limits, maxChecks, groupI
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5743) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L472)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5928) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L472)
 
 ## writeOstfpNoteSplits
 
@@ -1577,7 +1640,7 @@ await writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedId
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5815) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L249)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6000) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L248)
 
 ## writeOstfpNoteVelocities
 
@@ -1601,7 +1664,7 @@ await writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5710) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L242)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5895) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L242)
 
 ## writeOstfpScaleAdditions
 
@@ -1621,7 +1684,7 @@ await writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, pro
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5761) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L253)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5946) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L252)
 
 ## writeOstfpVelocityBatch
 
@@ -1641,4 +1704,4 @@ await writeOstfpVelocityBatch(source, expected, limits, edits, options)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5728) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L556)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5913) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L556)

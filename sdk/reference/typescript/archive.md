@@ -16,6 +16,7 @@
 | [bindOstfpProductionWave](#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
 | [clearOstfpAudioVisitCompSelection](#clearostfpaudiovisitcompselection) | 指定したVisitをTake Groupの既定のCompに戻したい | Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。 |
 | [CoreSourceFramePosition](#coresourceframeposition) | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 |
+| [CoreSourceTickPosition](#coresourcetickposition) | 音声イベントがスコアのどのTickの間にあるか確認したい | 音声フレーム番号とSource Tickを分子と分母の文字列で受け取る。 |
 | [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftBoundTrackFreeze](#draftboundtrackfreeze) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
@@ -27,6 +28,7 @@
 | [DraftTrackFreezeStaging](#drafttrackfreezestaging) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
 | [DraftTrackUnfreezeAllStaging](#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [DraftTrackUnfreezeStaging](#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
+| [EditionOstfpPreflight](#editionostfppreflight) | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 |
 | [EditionOstfpValidationReport](#editionostfpvalidationreport) | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 |
 | [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
 | [insertOstfpDeviceAutomationPoint](#insertostfpdeviceautomationpoint) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
@@ -42,6 +44,7 @@
 | [inspectOstfpMigrationSource](#inspectostfpmigrationsource) | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 |
 | [inspectOstfpPrefix](#inspectostfpprefix) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
 | [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 |
+| [inspectOstfpToolsEditScope](#inspectostfptoolseditscope) | ベロシティ・音階・ノート分割の提案を送る前に付随文書を確認したい | OSTFPの識別情報と、確認が必要な文書のパス、役割、理由を取得できる。 |
 | [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
 | [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | 別途入手した音素材がプロジェクトの求めるファイルか確認したい | ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。 |
 | [materializeOstfpHarmonyCandidate](#materializeostfpharmonycandidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
@@ -99,12 +102,14 @@
 | [OstfpVisitPlaybackInspection](#ostfpvisitplaybackinspection) | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 |
 | [OstfpVisitScoreTrackInspection](#ostfpvisitscoretrackinspection) | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 |
 | [packageScore](#packagescore) | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
+| [preflightEditionOstfp](#preflighteditionostfp) | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 |
 | [previewOstfpScoreSubtitleAddition](#previewostfpscoresubtitleaddition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
 | [ProductionWaveEvidenceReview](#productionwaveevidencereview) | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 |
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
+| [readCoreSourceTickPositions](#readcoresourcetickpositions) | WAVの開始位置からノート候補をスコア上の時刻に合わせたい | 音声フレームの位置をテンポ変更に沿ってSource Tickの既約分数に変換する。 |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 |
 | [removeOstfpDeviceAutomationPoint](#removeostfpdeviceautomationpoint) | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
@@ -168,7 +173,7 @@ addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Artif
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6428) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1653)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6620) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1653)
 
 ## addOstfpScoreSubtitle
 
@@ -188,7 +193,7 @@ addOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, 
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5689) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5874) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## appendCandidateHistorySnapshotAndReissueEvidence
 
@@ -208,7 +213,7 @@ appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: Ost
 
 **戻り値 / Returns** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3427) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3533) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot)
 
 ## attachDraftPackageEvidence
 
@@ -228,7 +233,7 @@ attachDraftPackageEvidence(source: Uint8Array, limits: OstfpLimits, role: Packag
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3382) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3444)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3488) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3670)
 
 ## AudioModelPlaybackError
 
@@ -248,7 +253,7 @@ AudioModelPlaybackError
 |---|---|
 | `constructor(readonly reason: "selection-conflict" \| "unresolved-plan" \| "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5451) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5636) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
 ## bindOstfpProductionWave
 
@@ -315,7 +320,33 @@ CoreSourceFramePosition
 
 **この型を使う操作 / Used by** [readCoreSourceFramePositions](archive.md#readcoresourceframepositions)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L1477)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1499)
+
+## CoreSourceTickPosition
+
+**使う場面 / When to use**　音声イベントがスコアのどのTickの間にあるか確認したい。
+
+**得られるもの / Outcome**　音声フレーム番号とSource Tickを分子と分母の文字列で受け取る。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Audio frame offset and its reduced exact Source Tick fraction.
+
+~~~typescript
+CoreSourceTickPosition
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `audioFrame: number` | — |
+| `numerator: string` | — |
+| `denominator: string` | — |
+
+**この型を使う操作 / Used by** [readCoreSourceTickPositions](archive.md#readcoresourcetickpositions)
+
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1567)
 
 ## DraftAudioModelDeferredRender
 
@@ -340,7 +371,7 @@ DraftAudioModelDeferredRender
 
 **この型を使う操作 / Used by** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3320)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3426)
 
 ## DraftAudioModelDiagnostic
 
@@ -363,7 +394,7 @@ DraftAudioModelDiagnostic
 
 **この型を使う操作 / Used by** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3315)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3421)
 
 ## DraftBoundTrackFreeze
 
@@ -432,7 +463,7 @@ DraftScoreMetadataEditOptions
 
 **この型を使う操作 / Used by** [replaceDraftScoreTitleAndReissueEvidence](archive.md#replacedraftscoretitleandreissueevidence) · [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3457)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3563)
 
 ## DraftTrackFreezeInspection
 
@@ -579,6 +610,35 @@ DraftTrackUnfreezeStaging
 
 [宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L63)
 
+## EditionOstfpPreflight
+
+**使う場面 / When to use**　OSTFPを開く前に、利用できる操作と追加検証を知りたい。
+
+**得られるもの / Outcome**　原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
+Portable opening assessment. Preview concerns saved retained audio only.
+
+~~~typescript
+EditionOstfpPreflight
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `version: 1` | — |
+| `originalIdentity: ArtifactIdentity \| null` | — |
+| `documentVersions: Readonly<{ package: string; score: string; documents: readonly Readonly<{ path: string; family: string; version: string }>[]; }> \| null` | — |
+| `operations: Readonly<Record<"read" \| "preserve" \| "edit" \| "preview" \| "offlineRender" \| "realTime", Operation>>` | — |
+| `retainedAudioCandidates: readonly Readonly<{ id: string; deviceId: string; graphId: string; assetId: string; assetStatus: string; savedRegionIds: readonly string[]; relationship: string \| null; issues: readonly string[]; }>[]` | — |
+| `findings: readonly Finding[]` | — |
+
+**この型を使う操作 / Used by** [preflightEditionOstfp](archive.md#preflighteditionostfp)
+
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L100)
+
 ## EditionOstfpValidationReport
 
 **使う場面 / When to use**　6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい。
@@ -605,7 +665,7 @@ EditionOstfpValidationReport
 
 **この型を使う操作 / Used by** [validateEditionOstfp](archive.md#validateeditionostfp)
 
-[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L13)
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L15)
 
 ## extractOstfpInterchangeOriginal
 
@@ -625,7 +685,7 @@ extractOstfpInterchangeOriginal(source: Uint8Array, limits: OstfpLimits, sourceI
 
 **戻り値 / Returns** `Promise<Readonly<{ sourceId: string; resourceId: string; mediaType: string; output: ByteSequence; identity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3099) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1060)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3180) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1258)
 
 ## insertOstfpDeviceAutomationPoint
 
@@ -645,7 +705,7 @@ insertOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifact
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6322) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6514) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
 
 ## inspectCandidateAudioCompSelection
 
@@ -665,7 +725,7 @@ inspectCandidateAudioCompSelection(source: Uint8Array, limits: OstfpLimits, grou
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6092) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1160)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6284) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1160)
 
 ## inspectDraftOstfpTrackFreezes
 
@@ -678,14 +738,14 @@ inspectCandidateAudioCompSelection(source: Uint8Array, limits: OstfpLimits, grou
 Check a freeze draft's embedded render and expected frame count without playing or rewriting the project.
 
 ~~~typescript
-inspectDraftOstfpTrackFreezes(source: Uint8Array, limits: OstfpLimits): Promise<DraftOstfpTrackFreezeInspection>
+inspectDraftOstfpTrackFreezes(source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<DraftOstfpTrackFreezeInspection>
 ~~~
 
-**呼び出し方 / Call** `await inspectDraftOstfpTrackFreezes(source, limits)`
+**呼び出し方 / Call** `await inspectDraftOstfpTrackFreezes(source, limits, externalAssets)`
 
 **戻り値 / Returns** `Promise<DraftOstfpTrackFreezeInspection>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L149) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L105)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L149) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-map-fallback.mjs#L82)
 
 ## inspectDraftTrackFreezes
 
@@ -718,14 +778,14 @@ inspectDraftTrackFreezes(source: Uint8Array, maxByteLength: number, activeScoreS
 Open an edition package for read-only inspection, including all supported companion forms.
 
 ~~~typescript
-inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OpenedOstfp<"6.0.0">>
+inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<OstfpWithExternalAssets<"6.0.0">>
 ~~~
 
-**呼び出し方 / Call** `await inspectEditionOstfp(source, limits)`
+**呼び出し方 / Call** `await inspectEditionOstfp(source, limits, externalAssets)`
 
-**戻り値 / Returns** `Promise<OpenedOstfp<"6.0.0">>`
+**戻り値 / Returns** `Promise<OstfpWithExternalAssets<"6.0.0">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3295) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3376) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.mjs#L18)
 
 ## inspectNativeOstfpCandidate
 
@@ -738,14 +798,14 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OpenedOstf
 Open the M5 candidate package within the scoped companion contract.
 
 ~~~typescript
-inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<OpenedOstfp<"6.0.0">>
+inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<OstfpWithExternalAssets<"6.0.0">>
 ~~~
 
 **呼び出し方 / Call** `await inspectNativeOstfpCandidate(source, limits)`
 
-**戻り値 / Returns** `Promise<OpenedOstfp<"6.0.0">>`
+**戻り値 / Returns** `Promise<OstfpWithExternalAssets<"6.0.0">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3289) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/check_candidate_score_roundtrip.mjs#L69)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3370) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/check_candidate_score_roundtrip.mjs#L69)
 
 ## inspectNativeOstfpDraft
 
@@ -758,14 +818,14 @@ inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<Op
 Open a draft-1 package and retain the exact outer and history member bytes.
 
 ~~~typescript
-inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpLimits): Promise<OpenedOstfp<"6.0.0-draft.1">>
+inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpLimits): Promise<OstfpWithExternalAssets<"6.0.0-draft.1">>
 ~~~
 
 **呼び出し方 / Call** `await inspectNativeOstfpDraft(source, limits)`
 
-**戻り値 / Returns** `Promise<OpenedOstfp<"6.0.0-draft.1">>`
+**戻り値 / Returns** `Promise<OstfpWithExternalAssets<"6.0.0-draft.1">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3283) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L802)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3364) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1000)
 
 ## inspectOstfp
 
@@ -785,7 +845,7 @@ inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OpenedOstfp>
 
 **戻り値 / Returns** `Promise<OpenedOstfp>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3037) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-retained-dsp-alternative) · [実際の呼び出し / Example](../../../examples/sdk/inspect_ostfp.mjs#L11)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3118) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-retained-dsp-alternative) · [実際の呼び出し / Example](../../../examples/sdk/check-adoption.mjs#L41)
 
 ## inspectOstfpAudioCompSelection
 
@@ -805,7 +865,7 @@ inspectOstfpAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId:
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; documentPath: string; existingCompId: string | null; requiresReview: boolean; renderReferences: readonly { ...; }[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6099) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1024)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6291) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1024)
 
 ## inspectOstfpHostInventory
 
@@ -825,7 +885,7 @@ inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>): Promise<{ 
 
 **戻り値 / Returns** `Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2548)
+[宣言 / Source](../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L124)
 
 ## inspectOstfpMigrationSource
 
@@ -845,7 +905,7 @@ inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits): Promise<Re
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; archiveIdentity: Readonly<ArtifactIdentity>; packageVersion: string; scoreVersion: string; memberPaths: readonly string[]; ... 6 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4572) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L602)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4757) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L800)
 
 ## inspectOstfpPrefix
 
@@ -885,7 +945,27 @@ inspectOstfpProductionHostExtension(source: Uint8Array, limits: OstfpLimits, nam
 
 **戻り値 / Returns** `Promise<Readonly<{ documentPath: string; production: ByteSequence; original: ByteSequence; data: unknown; inspectionScope: "legacy-production" | "package"; }> | null>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5919) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1603)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6111) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1603)
+
+## inspectOstfpToolsEditScope
+
+**使う場面 / When to use**　ベロシティ・音階・ノート分割の提案を送る前に付随文書を確認したい。
+
+**得られるもの / Outcome**　OSTFPの識別情報と、確認が必要な文書のパス、役割、理由を取得できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Inspect the shared package dependencies for velocity, scale and note split edits.
+
+~~~typescript
+inspectOstfpToolsEditScope(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>
+~~~
+
+**呼び出し方 / Call** `await inspectOstfpToolsEditScope(source, limits, options)`
+
+**戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
+
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6090) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L260)
 
 ## inspectOstfpVelocityEditScope
 
@@ -905,7 +985,7 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5905) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1416)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6104) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1416)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -925,7 +1005,7 @@ inspectSuppliedOstfpExternalAsset(project: OstfpInspection<CoreReadVersion>, ass
 
 **戻り値 / Returns** `Promise<Readonly<{ assetId: string; archiveIdentity: Readonly<ArtifactIdentity>; identity: Readonly<ArtifactIdentity>; declaredSha256: string | null; bytes: ByteSequence; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check_host_external_asset.mjs#L24)
+[宣言 / Source](../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-map.mjs#L78)
 
 ## materializeOstfpHarmonyCandidate
 
@@ -945,7 +1025,7 @@ materializeOstfpHarmonyCandidate(source: Uint8Array, expected: Readonly<Artifact
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5776) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L125)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5961) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L125)
 
 ## materializeOstfpMelodyCandidate
 
@@ -965,7 +1045,7 @@ materializeOstfpMelodyCandidate(source: Uint8Array, expected: Readonly<ArtifactI
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5789) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L21)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5974) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L21)
 
 ## materializeOstfpPhraseCandidate
 
@@ -985,7 +1065,7 @@ materializeOstfpPhraseCandidate(source: Uint8Array, expected: Readonly<ArtifactI
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5802) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L160)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5987) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L160)
 
 ## OpenedOstfp
 
@@ -1015,9 +1095,9 @@ OpenedOstfp
 | `inspectProductionSidechains(deviceId: string): readonly OstfpProductionSidechain[]` | — |
 | `inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus` | — |
 
-**この型を使う操作 / Used by** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionOstfp](archive.md#inspecteditionostfp) · [inspectGenerationSubmitBinding](generation.md#inspectgenerationsubmitbinding)
+**この型を使う操作 / Used by** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectGenerationSubmitBinding](generation.md#inspectgenerationsubmitbinding) · [inspectOstfp](archive.md#inspectostfp) · [makeFullProjectInventory](exchange.md#makefullprojectinventory) · [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L427)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L429)
 
 ## openProject
 
@@ -1030,14 +1110,14 @@ OpenedOstfp
 Open a standalone Score or an OSTFP by its bytes and declared edition.
 
 ~~~typescript
-openProject(source: Uint8Array, limits: OstfpLimits): Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OpenedOstfp<"6.0.0" | "5.4.0">>
+openProject(source: Uint8Array, limits: OstfpLimits): Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpWithExternalAssets<"6.0.0" | "5.4.0">>
 ~~~
 
 **呼び出し方 / Call** `await openProject(source, limits)`
 
-**戻り値 / Returns** `Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OpenedOstfp<"6.0.0" | "5.4.0">>`
+**戻り値 / Returns** `Promise<CoreInspection<"6.0.0"> | CoreInspection<"5.4.0"> | OstfpWithExternalAssets<"6.0.0" | "5.4.0">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3065) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edition-companion-resources) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L105)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3146) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edition-companion-resources) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L105)
 
 ## OstfpAudioCropCheck
 
@@ -1220,7 +1300,7 @@ OstfpFitAudioRegionFrame
 | `sourceFrame: Readonly<{ numerator: string; denominator: string }>` | — |
 | `pitchPolicy: "followRate" \| "preserve"` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L1495) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-source-frame-of-a-fit-audio-region)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1517) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-source-frame-of-a-fit-audio-region)
 
 ## OstfpFixedVisitEvents
 
@@ -1291,6 +1371,7 @@ OstfpInspection
 | `resourceUses: readonly OstfpResourceUseInspection[]` | — |
 | `unboundResources: readonly UnboundOstfpResource[]` | — |
 | `unresolvedExternalAssetIds: readonly string[]` | — |
+| `resolveExternalAsset(assetId: string): ByteSequence` | Return the verified host-supplied snapshot of a Manifest external asset. |
 | `readMember(path: string): ByteSequence` | パッケージ内のファイルを指定パスで読み出す。 |
 | `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` | 文書が参照する素材を特定して利用する。 |
 
@@ -1498,7 +1579,7 @@ OstfpNativeAudioRegionPlacement
 | `start: CoreSourceFramePosition` | — |
 | `end: CoreSourceFramePosition` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L1506) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1528) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
 
 ## OstfpNativePhase
 
@@ -1526,7 +1607,7 @@ type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sou
 type OstfpNativeSidechainBindingStatus = "device-mismatch" | "port-mismatch" | "width-mismatch" | "disabled" | "matched"
 ~~~
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L457)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L459)
 
 ## OstfpNativeSidechainPort
 
@@ -1552,7 +1633,7 @@ OstfpNativeSidechainPort
 | `portId: string` | — |
 | `channels: number` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L449) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L451) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
 
 ## OstfpNativeStateInspection
 
@@ -1600,7 +1681,7 @@ OstfpPlanSourceTick
 | `segmentIndex: number` | — |
 | `sourceTick: Readonly<{ numerator: string; denominator: string }>` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L1487) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#map-plan-output-frames-to-source-positions)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1509) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#map-plan-output-frames-to-source-positions)
 
 ## OstfpPlaybackAtInspection
 
@@ -1840,7 +1921,7 @@ OstfpProductionDeviceSlot
 | `state: OstfpNativeStateInspection \| null` | — |
 | `stateBytes: ByteSequence \| null` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L477)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L479)
 
 ## OstfpProductionRoute
 
@@ -1920,7 +2001,7 @@ OstfpProductionSidechain
 | `gainDb: number` | — |
 | `enabled: boolean` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L460) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L462) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
 
 ## OstfpRenderAlternativeInspection
 
@@ -2008,7 +2089,7 @@ OstfpScoreSubtitleEditPreview
 
 **この型を使う操作 / Used by** [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4666)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4851)
 
 ## OstfpScoreSubtitlePresenceEditPreview
 
@@ -2026,7 +2107,7 @@ OstfpScoreSubtitlePresenceEditPreview
 
 **この型を使う操作 / Used by** [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) · [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4668)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4853)
 
 ## OstfpScoreTitleEditPreview
 
@@ -2044,7 +2125,7 @@ OstfpScoreTitleEditPreview
 
 **この型を使う操作 / Used by** [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4665)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4850)
 
 ## OstfpScoreTitleImpact
 
@@ -2069,7 +2150,7 @@ OstfpScoreTitleImpact
 | `currentSha256: string` | — |
 | `resultingSha256?: string` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4646)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4831)
 
 ## OstfpSidechainInspection
 
@@ -2159,9 +2240,9 @@ OstfpVelocityEditReview
 | `role: string` | — |
 | `reasons: readonly string[]` | — |
 
-**この型を使う操作 / Used by** [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
+**この型を使う操作 / Used by** [inspectOstfpToolsEditScope](archive.md#inspectostfptoolseditscope) · [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5891)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6076)
 
 ## OstfpVelocityEditReviewError
 
@@ -2181,7 +2262,7 @@ OstfpVelocityEditReviewError
 |---|---|
 | `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5897) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6082) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## OstfpVisitPlaybackInspection
 
@@ -2248,14 +2329,34 @@ OstfpVisitScoreTrackInspection
 Create a three-member OSTFP from a standalone Score, preserving its original bytes.
 
 ~~~typescript
-packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: string): Promise<OpenedOstfp<"6.0.0" | "5.4.0">>
+packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: string): Promise<OstfpWithExternalAssets<"6.0.0" | "5.4.0">>
 ~~~
 
 **呼び出し方 / Call** `await packageScore(source, limits, projectId, title)`
 
-**戻り値 / Returns** `Promise<OpenedOstfp<"6.0.0" | "5.4.0">>`
+**戻り値 / Returns** `Promise<OstfpWithExternalAssets<"6.0.0" | "5.4.0">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3044) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L231)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.mjs#L17)
+
+## preflightEditionOstfp
+
+**使う場面 / When to use**　OSTFPを開く前に、利用できる操作と追加検証を知りたい。
+
+**得られるもの / Outcome**　原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
+Assess exact input retention and bounded OSTFP opening before host operations.
+
+~~~typescript
+preflightEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<EditionOstfpPreflight>
+~~~
+
+**呼び出し方 / Call** `await preflightEditionOstfp(source, limits, externalAssets)`
+
+**戻り値 / Returns** `Promise<EditionOstfpPreflight>`
+
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L123) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -2275,7 +2376,7 @@ previewOstfpScoreSubtitleAddition(source: Uint8Array, subtitle: string, limits: 
 
 **戻り値 / Returns** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5600) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5785) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewOstfpScoreSubtitleEdit
 
@@ -2295,7 +2396,7 @@ previewOstfpScoreSubtitleEdit(source: Uint8Array, subtitle: string, limits: Ostf
 
 **戻り値 / Returns** `Promise<Readonly<OstfpScoreSubtitleEditPreview>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5591) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5776) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewOstfpScoreSubtitleRemoval
 
@@ -2315,7 +2416,7 @@ previewOstfpScoreSubtitleRemoval(source: Uint8Array, limits: OstfpLimits): Promi
 
 **戻り値 / Returns** `Promise<Readonly<OstfpScoreSubtitlePresenceEditPreview>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5609) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5794) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewOstfpScoreTitleEdit
 
@@ -2335,7 +2436,7 @@ previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimit
 
 **戻り値 / Returns** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5582) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L912)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5767) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1110)
 
 ## ProductionWaveEvidenceReview
 
@@ -2380,7 +2481,27 @@ readCoreSourceFramePositions(source: Uint8Array, sourceTicks: readonly number[],
 
 **戻り値 / Returns** `readonly CoreSourceFramePosition[]`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L1519) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [実際の呼び出し / Example](../../../examples/sdk/preview-pitch-bend.mjs#L29)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1541) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-adoption.mjs#L30)
+
+## readCoreSourceTickPositions
+
+**使う場面 / When to use**　WAVの開始位置からノート候補をスコア上の時刻に合わせたい。
+
+**得られるもの / Outcome**　音声フレームの位置をテンポ変更に沿ってSource Tickの既約分数に変換する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Map nondecreasing audio frame offsets from an explicit Source Tick through the written tempo map.
+
+~~~typescript
+readCoreSourceTickPositions(source: Uint8Array, audioFrames: readonly number[], sampleRateHz: number, originSourceTick: number, maxInputBytes: number, maxChecks: number): readonly CoreSourceTickPosition[]
+~~~
+
+**呼び出し方 / Call** `readCoreSourceTickPositions(source, audioFrames, sampleRateHz, originSourceTick, maxInputBytes, maxChecks)`
+
+**戻り値 / Returns** `readonly CoreSourceTickPosition[]`
+
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L1574) · [実際の呼び出し / Example](../../../examples/sdk/preview-audio-note-alignment.mjs#L100)
 
 ## readOstfpDocumentBytes
 
@@ -2400,7 +2521,7 @@ readOstfpDocumentBytes(source: Uint8Array, limits: OstfpLimits, path: string): P
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "declared-document-bytes"; original: ByteSequence; packageVersion: "1.4.0" | "2.0.0" | "2.0.0-draft.1"; scoreVersion: "6.0.0" | "5.4.0" | "6.0.0-draft.1"; declaration: Readonly<...>; member: ByteSequence; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4548) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-declared-ostfp-document) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L60)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4733) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-declared-ostfp-document) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L60)
 
 ## removeCandidateProductionHostExtension
 
@@ -2420,7 +2541,7 @@ removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Ar
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6458) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1660)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6650) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1660)
 
 ## removeOstfpDeviceAutomationPoint
 
@@ -2440,7 +2561,7 @@ removeOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifact
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6330) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6522) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -2460,7 +2581,7 @@ removeOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5696) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5881) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceCandidatePackageTitleAndReissueEvidence
 
@@ -2480,7 +2601,7 @@ replaceCandidatePackageTitleAndReissueEvidence(source: Uint8Array, limits: Ostfp
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3418) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_tempo_save.mjs#L201)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3524) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_tempo_save.mjs#L201)
 
 ## replaceCandidateProductionHostExtension
 
@@ -2500,7 +2621,7 @@ replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<A
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6420) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1665)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6612) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1665)
 
 ## replaceCandidateScoreTitle
 
@@ -2520,7 +2641,7 @@ replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: strin
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3437) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/candidate_migration_roundtrip.mjs#L20)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3543) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/candidate_migration_roundtrip.mjs#L20)
 
 ## replaceDraftPackageTitleAndReissueEvidence
 
@@ -2540,7 +2661,7 @@ replaceDraftPackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimi
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3402) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3770)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3508) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3996)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 
@@ -2560,7 +2681,7 @@ replaceDraftScoreTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3409) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3446)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3515) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3672)
 
 ## replaceMinimalOstfpScoreTitle
 
@@ -2580,7 +2701,7 @@ replaceMinimalOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIde
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5668) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5853) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceOstfpDeviceAutomationPoint
 
@@ -2600,7 +2721,7 @@ replaceOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifac
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6314) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6506) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
 
 ## replaceOstfpPluginState
 
@@ -2620,7 +2741,7 @@ replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6184) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_opaque_plugin_state.mjs#L17)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6376) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_opaque_plugin_state.mjs#L17)
 
 ## replaceOstfpScoreSubtitle
 
@@ -2640,7 +2761,7 @@ replaceOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5682) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5867) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceOstfpScoreTitle
 
@@ -2660,7 +2781,7 @@ replaceOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>,
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L925)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5860) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1123)
 
 ## replaceOstfpSidechainGain
 
@@ -2680,7 +2801,7 @@ replaceOstfpSidechainGain(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6257) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/edit-sidechain-gain.mjs#L12)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6449) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check-shared-sidechain-hosts.mjs#L26)
 
 ## setCandidateScoreSubtitle
 
@@ -2700,7 +2821,7 @@ setCandidateScoreSubtitle(source: Uint8Array, limits: OstfpLimits, subtitle: str
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3443) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs#L24)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3549) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs#L24)
 
 ## setDraftScoreSubtitleAndReissueEvidence
 
@@ -2720,7 +2841,7 @@ setDraftScoreSubtitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3449) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3451)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3555) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3677)
 
 ## stageDraftTrackFreeze
 
@@ -2733,14 +2854,14 @@ setDraftScoreSubtitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits,
 Stage an externally rendered PCM WAVE as an explicit draft freeze. The host owns conditional persistence.
 
 ~~~typescript
-stageDraftTrackFreeze(source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array): Promise<DraftTrackFreezeStaging>
+stageDraftTrackFreeze(source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<DraftTrackFreezeStaging>
 ~~~
 
-**呼び出し方 / Call** `await stageDraftTrackFreeze(source, limits, request, render)`
+**呼び出し方 / Call** `await stageDraftTrackFreeze(source, limits, request, render, externalAssets)`
 
 **戻り値 / Returns** `Promise<DraftTrackFreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L201) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L144)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L205) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-map-fallback.mjs#L94)
 
 ## stageDraftTrackRerender
 
@@ -2753,14 +2874,14 @@ stageDraftTrackFreeze(source: Uint8Array, limits: OstfpLimits, request: DraftTra
 Replace one saved freeze with a new host render and retain the previous WAVE for existing references.
 
 ~~~typescript
-stageDraftTrackRerender(source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array): Promise<DraftTrackFreezeStaging>
+stageDraftTrackRerender(source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<DraftTrackFreezeStaging>
 ~~~
 
-**呼び出し方 / Call** `await stageDraftTrackRerender(source, limits, request, render)`
+**呼び出し方 / Call** `await stageDraftTrackRerender(source, limits, request, render, externalAssets)`
 
 **戻り値 / Returns** `Promise<DraftTrackFreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L208) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L152)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L213) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L152)
 
 ## stageDraftTrackUnfreeze
 
@@ -2773,14 +2894,14 @@ stageDraftTrackRerender(source: Uint8Array, limits: OstfpLimits, request: DraftT
 Stage removal of one freeze record while retaining the render and all existing mixer settings.
 
 ~~~typescript
-stageDraftTrackUnfreeze(source: Uint8Array, limits: OstfpLimits, channelId: string, expectedProjectSha256: string): Promise<DraftTrackUnfreezeStaging>
+stageDraftTrackUnfreeze(source: Uint8Array, limits: OstfpLimits, channelId: string, expectedProjectSha256: string, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<DraftTrackUnfreezeStaging>
 ~~~
 
-**呼び出し方 / Call** `await stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)`
+**呼び出し方 / Call** `await stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256, externalAssets)`
 
 **戻り値 / Returns** `Promise<DraftTrackUnfreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L302) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L70)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L311) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/check-mpe-frozen-handoff.mjs#L138)
 
 ## stageDraftTrackUnfreezeAll
 
@@ -2793,14 +2914,14 @@ stageDraftTrackUnfreeze(source: Uint8Array, limits: OstfpLimits, channelId: stri
 Validate all saved frozen tracks and clear their records in one candidate while retaining all render assets.
 
 ~~~typescript
-stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProjectSha256: string): Promise<DraftTrackUnfreezeAllStaging>
+stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProjectSha256: string, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<DraftTrackUnfreezeAllStaging>
 ~~~
 
-**呼び出し方 / Call** `await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)`
+**呼び出し方 / Call** `await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256, externalAssets)`
 
 **戻り値 / Returns** `Promise<DraftTrackUnfreezeAllStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L313) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L158)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L323) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L158)
 
 ## stageOstfpAudioVisitCompSelection
 
@@ -2880,7 +3001,7 @@ transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Read
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6436) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1641)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6628) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1641)
 
 ## UnboundOstfpResource
 
@@ -2922,7 +3043,7 @@ validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Re
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3353) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2921)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3459) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3147)
 
 ## validateCandidateAudioTakeGroups
 
@@ -2942,7 +3063,7 @@ validateCandidateAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChe
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4632) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1066)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4817) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1066)
 
 ## validateDraftAudioModel
 
@@ -2962,7 +3083,7 @@ validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3348) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2694)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3454) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2920)
 
 ## validateEditionOstfp
 
@@ -2975,14 +3096,14 @@ validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 Check a 6.0 OSTFP's bound members, Take Groups, Generation Context and Reproducibility graph.
 
 ~~~typescript
-validateEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<EditionOstfpValidationReport>
+validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>): Promise<EditionOstfpValidationReport>
 ~~~
 
-**呼び出し方 / Call** `await validateEditionOstfp(source, limits)`
+**呼び出し方 / Call** `await validateEditionOstfp(source, limits, externalAssets)`
 
 **戻り値 / Returns** `Promise<EditionOstfpValidationReport>`
 
-[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L22) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L180)
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L361)
 
 ## validateOstfp
 
@@ -3002,7 +3123,7 @@ validateOstfp(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ stage
 
 **戻り値 / Returns** `Promise<Readonly<{ stage: "manifest"; original: ByteSequence; manifest: ByteSequence | null; project: null; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; error: null; }> | ... 5 more ... | Readonly<...>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3183) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfpの段階別validator) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1009)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3264) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfpの段階別validator) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1207)
 
 ## validateOstfpAudioModel
 
@@ -3022,7 +3143,7 @@ validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3358) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3476)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3464) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3702)
 
 ## validateOstfpAudioTakeGroups
 
@@ -3042,7 +3163,7 @@ validateOstfpAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks 
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-audio-take-group-selection"; productionPresent: boolean; diagnostics: readonly OstfpAudioSelectionDiagnostic[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L4627) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L974)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L4812) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L974)
 
 ## validateOstfpCoreResourceStructure
 
@@ -3062,7 +3183,7 @@ validateOstfpCoreResourceStructure(source: Uint8Array, limits: OstfpLimits): Pro
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-core-resource-structure"; project: OpenedOstfp<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3148) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfpのscore資源行の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L969)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3229) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfpのscore資源行の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1167)
 
 ## validateOstfpManifestAssetStructure
 
@@ -3082,7 +3203,7 @@ validateOstfpManifestAssetStructure(source: Uint8Array, limits: OstfpLimits): Pr
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-manifest-asset-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3118) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L973)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3199) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1171)
 
 ## validateOstfpManifestStructure
 
@@ -3102,7 +3223,7 @@ validateOstfpManifestStructure(source: Uint8Array, limits: OstfpLimits): Promise
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-manifest-structure"; original: ByteSequence; manifest: ByteSequence; diagnostics: readonly Readonly<{ pointer: string; keyword: string; memberPath: string; }>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-manifest-140の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L974)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3206) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-manifest-140の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1172)
 
 ## validateOstfpResourceStructure
 
@@ -3122,7 +3243,7 @@ validateOstfpResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-resource-structure"; project: OpenedOstfp<"5.4.0">; diagnostics: readonly Readonly<{ memberPath: string; pointer: string; keyword: string; }>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3156) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1186)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3237) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1384)
 
 ## writeCandidateAudioCompSelection
 
@@ -3142,7 +3263,7 @@ writeCandidateAudioCompSelection(source: Uint8Array, expected: Readonly<Artifact
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5962) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1097)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6154) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1097)
 
 ## writeOstfpAudioCompSelection
 
@@ -3162,7 +3283,7 @@ writeOstfpAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIden
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5973) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L981)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6165) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L981)
 
 ## writeOstfpCompOutputVelocities
 
@@ -3182,7 +3303,7 @@ writeOstfpCompOutputVelocities(source: Uint8Array, expected: Readonly<ArtifactId
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5743) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L472)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5928) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L472)
 
 ## writeOstfpNoteSplits
 
@@ -3206,7 +3327,7 @@ writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, l
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5815) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L249)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6000) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L248)
 
 ## writeOstfpNoteVelocities
 
@@ -3230,7 +3351,7 @@ writeOstfpNoteVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5710) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L242)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5895) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L242)
 
 ## writeOstfpScaleAdditions
 
@@ -3250,7 +3371,7 @@ writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5761) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L253)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5946) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L252)
 
 ## writeOstfpVelocityBatch
 
@@ -3270,4 +3391,4 @@ writeOstfpVelocityBatch(source: Uint8Array, expected: Readonly<ArtifactIdentity>
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5728) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L556)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5913) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L556)

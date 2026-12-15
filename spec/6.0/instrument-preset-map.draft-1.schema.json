@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF Instrument Preset Map draft 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "draft", "source", "destination"],
+  "properties": {
+    "format": { "const": "OSTF-Instrument-Preset-Map" },
+    "draft": { "const": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scoreSha256", "planId", "visitId", "trackId", "clipId", "eventId"],
+      "properties": {
+        "scoreSha256": { "$ref": "#/$defs/sha256" },
+        "planId": { "$ref": "#/$defs/id" },
+        "visitId": { "$ref": "#/$defs/id" },
+        "trackId": { "$ref": "#/$defs/id" },
+        "clipId": { "$ref": "#/$defs/id" },
+        "eventId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archiveSha256", "renderer", "binding"],
+      "properties": {
+        "archiveSha256": { "$ref": "#/$defs/sha256" },
+        "renderer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": { "kind": { "$ref": "#/$defs/id" }, "id": { "$ref": "#/$defs/id" } }
+        },
+        "binding": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "channelId", "deviceId", "assetId", "sha256"],
+              "properties": {
+                "kind": { "const": "bound-state" },
+                "channelId": { "$ref": "#/$defs/id" },
+                "deviceId": { "$ref": "#/$defs/id" },
+                "assetId": { "$ref": "#/$defs/id" },
+                "sha256": { "$ref": "#/$defs/sha256" }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "assetId", "sha256", "bank", "program"],
+              "properties": {
+                "kind": { "const": "external-bank-program" },
+                "assetId": { "$ref": "#/$defs/id" },
+                "sha256": { "$ref": "#/$defs/sha256" },
+                "bank": { "type": "integer", "minimum": 0, "maximum": 16383 },
+                "program": { "type": "integer", "minimum": 0, "maximum": 127 }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^\\S+$" },
+    "sha256": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$" }
+  }
+}

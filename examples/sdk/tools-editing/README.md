@@ -859,6 +859,8 @@ The hosts report the same committed and Undo revisions. The client rejects an ou
 
 While a refresh is pending, the examples pass malformed notices to the client and verify that the outstanding read keeps its subscription and revision. The valid reply then refreshes the view.
 
+The same pending read also survives malformed snapshot replies. The examples check that these replies produce invalid-argument diagnostics and that a valid snapshot can still refresh the view. Replies for a different subscription, or received after the read is complete or the client disconnects, are ignored.
+
 The examples also reject unrecognized scope names, objects and arrays during grant replacement. The existing subscription can still apply the authorized scale edit and Undo it. Set the installed SDK paths to run this check against an npm package and a wheel.
 
 | Project revision | Background harmony | Note selection |
@@ -1172,6 +1174,8 @@ A valid prelaunch offer must still match the selected operation and target at re
 The same test probes three live offers after a valid prelaunch match. Removing a required host feature or adding an unadvertised revision returns capability-mismatch. Adding a requirement the host cannot meet returns unavailable. Both hosts retain both capability records and send only describe in all three cases.
 
 ### Plan search roots for the discovery draft
+
+[OSTF Tools discovery and installation draft](../../../docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 
 The offline example takes folder paths resolved by the host and reports the proposed order, starting with the user root, followed by user-registered roots and system roots. The example compares path names without accessing the filesystem. Actual directory discovery and deduplication of aliases such as symbolic links belong to the scan.
 

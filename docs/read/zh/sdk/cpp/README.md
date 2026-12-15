@@ -96,6 +96,12 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 `verifyOstfpManifestMembers` 将一个准确的,有限的 Manifest 截图传输到主机 JSON 解码器。解码器必须拒绝错误或双重的JSON,并向当地会员提供声明。SDK 然后检查 5.4 或候选版本,准确的路径覆盖,长度和 SHA-256 之前返回分数比特。链接 `ostfp_manifest_members.cpp` 身份的背后。完整的 JSON/schema 验证、外部媒体、分数序列和参考仍然分开。
 
+宿主选择已获授权的本地文件后，可以将不可变的字节快照传给 `preflightOstfpExternalAssets`。该预览先验证本地成员的标识，再在宿主指定的总字节上限内比对提供的字节与声明的 SHA-256。结果包含原始归档的标识、未解析的可选 ID，以及带目标 ID 和 Manifest 位置的全部外部素材诊断。宿主负责选择文件并保留原始项目。归档和参数错误使用 `ByteError`.
+
+Build `inspect_ostfp_read_only` 与 `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` ，然后通过以下选项运行共用的 OSTFP 交接示例 `--cpp-reader` 可将 C++ 结果与 Python 和 JavaScript 比较。此预览用于验证外部素材。素材绑定、播放和渲染各有独立的检查。 [共用交接示例](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+可选的 C 包库通过宿主自有的缓冲区提供相同的预检。使用 `OSTF_CPP_BUILD_PACKAGE_C_ABI=ON`。在独立的 CMake 项目中，请求 `package_c` 组件，该组件由以下包提供 `ostf_cpp` 和链接 `ostf::package_c`。包 ABI 有独立的版本查询。 [C 头文件](../../../../../sdk/cpp/include/ostf/package_c.h) · [C 调用示例](../../../../../examples/sdk/check_ostfp_package_c.c)
+
 <a id="optional-manifest-json-decoder"></a>
 ### 可选 Manifest JSON 解码器
 

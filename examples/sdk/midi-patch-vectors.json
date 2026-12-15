@@ -1,0 +1,23 @@
+{
+  "planId": "excerpt",
+  "visitId": "entry",
+  "selection": {"busId": "voice-bus", "channel": 3, "bankMsb": 0, "bankLsb": 5, "program": 17},
+  "target": {
+    "format": "clap",
+    "pluginId": "org.ostf.portable-dsp.sine-poly-preview",
+    "stateId": "voice-soft",
+    "sha256": "0c11fd2b61127359d75292741815439118b6d0f3fe0a868ddf9261e50979eaa3"
+  },
+  "cases": [
+    {"id": "exact", "archive": "explicit", "mode": "exact", "code": null},
+    {"id": "other-bank", "archive": "explicit", "mode": "other-bank", "code": "REFERENCE.PATCH_MAP_MISSING"},
+    {"id": "other-bus", "archive": "explicit", "mode": "other-bus", "code": "REFERENCE.PATCH_MAP_MISSING"},
+    {"id": "duplicate-map", "archive": "explicit", "mode": "duplicate", "code": "REFERENCE.PATCH_MAP_AMBIGUOUS"},
+    {"id": "instrument-unavailable", "archive": "explicit", "mode": "other-instrument", "code": "REFERENCE.PATCH_INSTRUMENT_UNAVAILABLE"},
+    {"id": "state-unavailable", "archive": "explicit", "mode": "missing-state", "code": "REFERENCE.PATCH_STATE_MISSING"},
+    {"id": "state-changed", "archive": "explicit", "mode": "stale-state", "code": "REFERENCE.PATCH_STATE_STALE"},
+    {"id": "bank-unspecified", "archive": "missing-bank", "mode": "exact", "code": "REFERENCE.MIDI_ENTRY_MISSING_BANK"},
+    {"id": "bank-order-ambiguous", "archive": "ambiguous-order", "mode": "exact", "code": "REFERENCE.MIDI_ENTRY_AMBIGUOUS_ORDER"},
+    {"id": "route-unresolved", "archive": "unresolved-channel", "mode": "exact", "code": "REFERENCE.MIDI_ENTRY_UNRESOLVED_ROUTE"}
+  ]
+}

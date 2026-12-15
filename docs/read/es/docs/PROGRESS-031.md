@@ -5,7 +5,614 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 3001–3013
+
+
+Se prepara SDK 1.1.0 como versión intermedia formal. La especificación de referencia es OSTF 6.0.0 y la base de compatibilidad publicada es SDK 1.0.0. Tras verificar los paquetes y sus hashes se publicará la versión.
+
+El ejemplo CLAP en Windows ahora puede consultar cadenas de espera en un hilo de observación. En Transit la calibración de mutex tuvo éxito y se comprobaron 201 callbacks y 96000 fotogramas estéreo a 48 kHz. No pudo atribuirse ninguna muestra de espera a un callback, por lo que la prueba quedó inconclusa. Los intentos en REAPER no produjeron una captura utilizable.
+
+Los ejemplos receptores en Python y JavaScript vinculan las grabaciones sostenidas al grafo guardado en el OSTFP que se abre. Coincidió todo el JSON en seis casos: condiciones normal y estricta, proyección original, ID de grafo incorrecto, documento DSP ausente y relación del compresor modificada. El diagnóstico localizó el campo modificado y el proyecto siguió siendo legible.
+
+El grafo compresor Portable DSP guardado coincidió con la entrada de detección medida en dos DAW independientes. En Windows x64 a 48 kHz, el grafo y la C ABI reprodujeron los 96000 fotogramas estéreo de cada captura byte a byte. La C ABI mantuvo el estado entre 488 y 950 bloques observados. La verificación se reprodujo tras trasladar el conjunto y rechazó el control sin documento DSP. Un host siguió sin cumplir la condición estricta de recursos en vivo.
+
+La matriz de adopción del SDK admite capturas MIDI 2.0 antes de guardar y al reabrir. Una prueba de traslado con trazas medidas del host de referencia reprodujo el Clip File guardado, el orden UMP y 8000 fotogramas PCM estéreo. Rechazó el cambio de un byte en el PCM reabierto e indicó su ubicación en el recibo. Otra ejecución cotejó los binarios locales. Queda por verificar la entrega en un DAW independiente tras guardar y reabrir.
+
+El ejemplo de aceptación MIDI 2.0 verifica un recibo que vincula el proyecto guardado, el ejecutable del host, el binario CLAP y las dos capturas. Pasaron 19 pruebas, incluida la detección de sustituciones y sesiones duplicadas. La reproducción confirmó la entrega en el host de referencia y su ausencia en el DAW independiente. Queda pendiente verificar la entrega tras guardar y reabrir en un DAW independiente.
+
+El SDK reconstruyó las entradas del mismo OSTFP y comparó el grafo Portable DSP guardado con la cadena lateral CLAP de REAPER 7.86. En Windows x64 a 48 kHz, los 3000 fotogramas estéreo coincidieron en cada etapa: conexión, desconexión, deshacer y reapertura. La captura precede a la salida al dispositivo. Las transferencias verificadas de estados y recursos son candidatas a una versión intermedia, pendiente de comprobar la distribución en tres sistemas operativos con un commit fijo.
+
+La transferencia de entrada lateral mediante DAWproject ahora puede calcular las formas de onda con detector activo y en silencio a partir de un grafo Portable DSP guardado. El DAWproject generado fue idéntico byte a byte al importado en Transit. Las cinco capturas conservadas coincidieron con las formas de onda del grafo, incluida la importación, el estado activo, la desconexión, Deshacer y la reapertura. Una relación de compresión distinta se rechazó antes de exportar, indicando la ubicación del campo guardado.
+
+Transit y REAPER procesaron una nueva captura de 96.000 tramas cada uno. La entrada del detector y el PCM coincidieron dentro de la tolerancia, y todos los callbacks observados cumplieron los plazos. La política estricta rechazó esta captura por la actividad registrada del proceso de Transit. Los lectores Python y JavaScript coincidieron en la ubicación del primer callback y sus contadores.
+
+La comprobación de un grafo guardado ahora verifica observaciones de un punto de conexión CLAP. La salida silenciosa en Windows x64 midió 300 bloques por ruta a 48 kHz y 480 tramas. No hubo asignaciones en el montón ni E/S dentro del alcance observado. Todos los bloques CLAP cumplieron el plazo y un bloque C ABI lo superó. La comprobación rechazó la observación con otro módulo CLAP.
+
+La comprobación de arranque rechaza un OSTFP ilegible o un grafo DSP incompatible antes de cargar la biblioteca. Con observaciones del punto de conexión vinculadas a los mismos binarios de C ABI 1, 48 kHz cumplió la condición de conservar la frecuencia y 96 kHz se rechazó porque el punto de conexión lo convirtió a 48 kHz. Se reprodujo la comparación de 96.000 tramas de dos hosts independientes y la política sin actividad de recursos rechazó la actividad registrada.
+
+Python y TypeScript rechazaron dos casos con un coeficiente o un ancho de entrada booleano. La comprobación previa de Windows x64 cargó C ABI 1, reconoció la configuración guardada válida y rechazó la incorrecta con un puntero en el orden original de nodos antes de comprobar el punto de conexión.
+
+El renderizador sin conexión de Portable DSP ahora localiza ID de entrada, nodos y extremos de conexiones no válidos. TypeScript y Python coincidieron en los JSON Pointer de ocho casos adicionales que usan el segundo grafo del documento guardado. En los 43 casos, los códigos, los mensajes y el PCM de las ejecuciones correctas coincidieron con las distribuciones locales anteriores.
+
+La evidencia del guardado y la reapertura nativos del DAW quedó vinculada a las pruebas del receptor para la misma partitura. Las dos exportaciones de MultitrackStudio Lite 11.4.2 contenían la misma interpretación, pero el modo estricto rechazó los cambios de grupo, atributos de altura y posición de eventos frente al UMP original. Un Clip File incrustado que difiere indica la ruta del miembro y la posición del paquete.
+
+El procesamiento MIDI 2.0 en el host CLAP de referencia produjo PCM idéntico al cambiar la división de bloques y al reabrir. La reproducción de la captura conservada de REAPER para la misma partitura confirmó notas MPE y PCM idénticos antes y después de reabrir. El control MIDI 2.0 indicó la falta de declaración y de entrega de UMP. Cambiar solo el destino UMP generó un diagnóstico JSON con la posición del paquete y la trama.
+
+Se volvió a abrir el mismo OSTFP y se renderizó con FluidSynth 2.6.3 para MPE y con el receptor de referencia para MIDI 2.0. En Windows x64 a 48 kHz cada ruta reprodujo exactamente su PCM tras la reapertura. La prueba MPE mantuvo la otra voz idéntica byte a byte y la prueba MIDI 2.0 detectó un índice de nota incorrecto.
+
+Se añadió un ejemplo de referencia que compara MIDI 1.0, MPE y MIDI 2.0 antes de exportar la misma partitura con dos notas superpuestas de igual altura. Python 3.11.0 y 3.13.9 produjeron el mismo JSON con el SDK instalado. La reproducción y el envío a puertos quedan fuera de esta comprobación.
+
+Tras extraer el ZIP de aceptación en otra ubicación, el wheel incluido reprodujo los mismos diagnósticos MIDI. La reproducción verificó 822 archivos del inventario.
+
+La copia de desarrollo de Windows superó las pruebas de distribución de npm y wheel. Se regeneraron los 18 esquemas preparados y las fuentes de la especificación, y las sumas SHA-256 de los paquetes coincidieron. La evaluación de la versión requiere pruebas de distribución en Windows, Ubuntu y macOS para el commit candidato fijado.
+
+Cuando falla la restauración nativa de varias pistas, cada pista puede usar su WAV de sustitución revisado. El host CLAP de referencia entregó dos estados guardados distintos a un plug-in de control incompatible y ambos se rechazaron. SDK 1.0.0 reprodujo ambos WAV byte a byte y mantuvo la ruta nativa de la otra pista si solo se aportaba un rechazo. Los recibos duplicados o con el estado de otra pista identificaron el recibo y conservaron el OSTFP original y la salida existente. El ZIP trasladado reprodujo la salida.
+
+Se verificaron una discrepancia de audición y un rechazo de estado nativo en dos pistas del mismo proyecto. Para reutilizar la audición se comprobaron el archivo y recibo originales, el preset, el WAV aprobado, las notas y el reloj. REAPER y Transit guardaron sus proyectos nativos y los reabrieron en procesos nuevos. Las cuatro exportaciones PCM24 a 48 kHz coincidieron exactamente con la suma estéreo aprobada de 10 240 fotogramas. El ZIP de 26 archivos reprodujo el resultado en otra carpeta y rechazó sustituciones con hashes recalculados de la referencia de medios, el PCM y el recibo original.
+
+Se reprodujo el caso mixto en REAPER con rutas directas al máster. La pista principal cambió al instrumento nativo solo al restaurar el estado correcto para la generación y ruta vigentes a tiempo. La reapertura en otro proceso reprodujo la decisión. Los cuatro controles mantuvieron el WAV principal. El WAV de la otra pista continuó en todos los casos y se cotejaron 30 720 fotogramas estéreo por captura a 48 kHz. Los ciclos con WAV coincidieron exactamente y el ciclo con cambio difirió como máximo en un código PCM24. La extracción del ZIP de 73 archivos produjo el mismo resultado.
+
+Transit 0.7.6 reprodujo el mismo caso mixto en Windows x64 con audio nulo a 48 kHz y bloques de 512 tramas. Se cotejaron 36 864 tramas estéreo en cada uno de los seis casos. Los comprobantes tardíos, ausentes, de una generación anterior o de otra ruta conservaron ambos WAV con exactitud. El instrumento principal sonó una trama antes en la primera reproducción y tras reabrir la sesión preparada. Sin alinear, la diferencia máxima fue de 19 019 códigos PCM24. Al aplicar el desfase observado a la comparación, la diferencia máxima de la pista principal y del máster fue de un código y el segundo WAV permaneció alineado. La comprobación se reprodujo trasladando el ZIP de 69 archivos. Quedan por verificar el cambio con precisión de muestra y la salida física.
+
+Se midieron los eventos MIDI que Transit entregó al instrumento CLAP en la primera ejecución, tras reabrir y en el caso de disponibilidad tardía. La partitura sitúa el inicio y la liberación en las tramas 25 576 y 28 651. El instrumento los recibió en 25 575 y 28 650 en los tres casos. La diferencia aparece antes del selector. La salida del instrumento también fue idéntica en el control que mantuvo los WAV. El ZIP de 48 archivos reprodujo la comprobación después de trasladarlo y el verificador rechazó un registro de inicio alterado en una trama.
+
+El selector de referencia incorpora una comprobación temporal opcional para los hosts que exigen alineación de muestra. Conserva el WAV de respaldo si no recibe antes del límite evidencia de la misma ruta, estado y generación. Un desfase identifica la primera posición distinta junto con la trama esperada y la observada. En Transit, con el estado del instrumento válido y sin evidencia temporal anticipada que cumpliera el requisito, se obtuvo source-timing-unavailable y coincidieron exactamente los dos WAV. Los próximos ensayos compararán otras frecuencias y tamaños de bloque y verificarán una ruta nativa alineada en un host real.
+
+Se repitió la comprobación de tiempos con un dispositivo WASAPI. Se solicitaron 128 tramas y se observaron bloques de 480. A 48 kHz, ambos WAV de respaldo coincidieron exactamente durante 36 864 tramas estéreo. El instrumento recibió los eventos de inicio y liberación una trama antes, igual que con el audio nulo de 512 tramas. La medición se hizo dentro de la devolución de llamada del host. Falta medir la salida física.
+
+Se ajustaron el dispositivo y el proyecto a 44,1 kHz y se midieron bloques WASAPI de 441 tramas. Al convertir el tiempo relativo al inicio del clip, las tramas esperadas de inicio y liberación fueron 25 495 y 28 320. El instrumento recibió los eventos exactamente en esas tramas en la primera reproducción y tras reabrir en otro proceso. Todavía no había prueba temporal antes del límite de cambio, por lo que se conservaron los dos WAV. El PCM del selector y el máster coincidió bit a bit tras reabrir. Un ZIP trasladado de 33 archivos reprodujo el resultado y rechazó cambios en la frecuencia y un desplazamiento de una trama en el inicio.
+
+En Transit a 44,1 kHz, la medición del ensayo habilitó el cambio al instrumento antes del límite, tanto en la primera reproducción como al reabrir en otro proceso. El adaptador comprueba que el proyecto actual coincide con el del ensayo salvo el título derivado del destino del guardado, y vincula las tramas de inicio y liberación observadas a la ruta actual. Se compararon 36 864 tramas estéreo por ejecución. Tras el cambio, el selector y la salida directa del instrumento coincidieron bit a bit. La diferencia máxima de la segunda ruta fue de 0,0625 códigos PCM24. El instrumento, el selector y el máster reprodujeron sus señales bit a bit tras reabrir. El ZIP trasladado de 66 archivos reprodujo el resultado y rechazó cambios en la generación del comprobante temporal, el tempo del ensayo y el WAV de respaldo. Falta medir el tiempo de la salida física.
+
+Se compararon dos intervalos a ambos lados del cambio al instrumento mediante el bucle de proceso de WASAPI. La reproducción comenzó tras el aviso de captura lista y se grabó por separado a 44,1 y 48 kHz. Los desplazamientos de los dos intervalos coincidieron en cada una de las cuatro grabaciones, incluida la primera reproducción y la reapertura. La diferencia absoluta máxima fue de 0,000424 a 44,1 kHz y de 0,003155 frente a una referencia convertida linealmente a 48 kHz. Se rechazó una captura simultánea con un intervalo alterado aunque WASAPI no indicara una discontinuidad. El ZIP trasladado de 109 archivos reprodujo el resultado. La medición cubre el bucle de proceso. Queda por medir la salida física.
+
+Se verificaron las mismas condiciones estrictas de tiempo en REAPER a 48 kHz. La entrada CLAP del ensayo y de la ejecución real recibió el inicio y la liberación en las tramas 25 576 y 28 651. Un comprobante válido seleccionó el instrumento nativo en la trama 24 576, tanto al reproducir por primera vez como tras reabrir en otro proceso. Un inicio desplazado una trama y la ausencia de comprobante conservaron exactamente ambos WAV de respaldo. Se compararon 30 720 tramas estéreo por caso. El ZIP de 54 archivos permitió repetir la verificación tras trasladarlo y se rechazaron las modificaciones del tiempo y del proyecto de ensayo. La medición cubre las devoluciones de llamada del instrumento y del host.
+
+El medidor del máster de REAPER silencia la salida de forma predeterminada, por lo que se habilitó expresamente el paso de audio para capturar la salida. Con WASAPI a 48 kHz se cotejaron 24 289 tramas estéreo de tres ventanas y del silencio entre ellas, tanto en la primera reproducción como tras reabrir en otro proceso. La captura del proceso coincidió bit a bit con el PCM del host. Al aplicar el nivel medido de Windows, la captura aislada del dispositivo tuvo un error absoluto máximo de 8,36×10⁻¹⁰ y un reloj continuo. El ZIP trasladado de 71 archivos reprodujo la verificación, y ambas comprobaciones rechazaron PCM alterado en el silencio. El alcance cubre la salida digital. La salida física sigue sin medirse.
+
+Los cuatro ZIP originales de pistas congeladas permiten verificar juntos los controles temporales de REAPER, su salida WASAPI y el bucle de proceso de Transit con SDK 1.0.0. El perfil de aceptación fija el SHA-256 y el tamaño de los archivos e indica el host, adaptador y alcance de medición registrados. El verificador extrae un ZIP de captura cada vez y borra los archivos temporales al terminar. La ejecución en Windows x64 reprodujo los informes y rechazó un archivo intercambiado y una edición de un byte que conservaba el tamaño. Los originales son registros de prueba locales y pueden contener rutas de la máquina de grabación.
+
+Las copias para terceros usan rutas relativas a medios en 22 proyectos guardados y eliminan los destinos de renderizado locales de los RPP. Los WAV están en las ubicaciones referenciadas y se conservan los bytes originales de OSTFP y PCM. Se registraron los valores SHA-256 de los proyectos y del conjunto antes y después del traslado, y se reprodujeron los tres resultados de tiempo, audio y cambio de fuente. El ZIP de 56 archivos se extrajo por separado y se verificó con el SDK 1.0.0 instalado sin abrir un DAW. Los controles rechazaron rutas locales inyectadas en texto RPP, Transit y OSTFP anidado.
+
+La prueba de aceptación solicita lectura, conservación de datos desconocidos, edición y renderizado sin conexión en una oferta. Comprueba la selección del visor y la del editor que conserva datos. El renderizado limitado a estéreo de 48 kHz requiere más comprobaciones. El mono a 44,1 kHz se rechaza con las ubicaciones de ambos límites. Los cuatro resultados coincidieron en Python y JavaScript con el código local y el SDK 1.0.0 instalado. La especificación y la API pública se mantienen.
+
+La DLL de la C ABI instalada en Windows ejecutó en serie la ganancia, el biquad y el retardo. A 48 y 96 kHz, los 17 fotogramas estéreo coincidieron con la referencia PCM con particiones de cuatro y siete fotogramas. En las 16 llamadas no se registraron asignaciones ni liberaciones del CRT de depuración compartido ni incrementos en los contadores de E/S del proceso. Los controles de lectura síncrona y de memoria sí registraron actividad.
+
+Un hilo observador muestreó la misma cadena de la C ABI de Windows. Cada una de las cinco ejecuciones procesó 32 768 bloques de 128 tramas a 48 kHz. En 115 observaciones activas no se detectaron esperas ni estados desconocidos. Se detectaron el mutex conocido y su propietario en todas las ejecuciones, y falló el control que introdujo una espera durante el procesamiento. Quedan fuera las esperas breves entre muestras, las no compatibles con el observador de Windows y los plazos del DAW.
+
+El ZIP de aceptación puede incluir ahora la prueba de cadenas de espera de Windows. La preparación comprueba los registros originales y el hash de la DLL y guarda las observaciones sin rutas de la máquina. La reproducción sin conexión recalcula las cinco ejecuciones y el control con espera insertada. Rechazó cuatro cambios en el registro, la frecuencia de muestreo, el número de ejecuciones y las esperas detectadas en el control.
+
+Los registros del dispositivo WASAPI permiten recalcular por separado el tiempo de DSP y el margen estimado de la cola. Con una salida a 48 kHz se capturaron 300 bloques a cada frecuencia de cliente de 44,1, 48 y 96 kHz. En los 900 bloques no hubo exceso de tiempo de DSP, cola vacía ni exceso del presupuesto estimado de cola. Se envió silencio, por lo que las interrupciones audibles quedan fuera de esta prueba.
+
+WASAPI a 48 kHz en Windows x64 envió audio durante 250 bloques en cada prueba. Los 96 000 fotogramas estéreo y sus dos márgenes coincidieron exactamente en la prueba normal, sin excesos de tiempo de DSP ni avisos de la cola. En el control, la cola se vació en el bloque 80 y ambos canales registraron cero donde se esperaba un pulso, sin excesos de DSP. El tiempo estimado a partir del paquete quedó dentro de la pausa de envío. El informe se puede comprobar con el hash del PCM. El siguiente paso es preparar una prueba de aceptación transportable. No se midió la salida física.
+
+El ZIP de aceptación incluye la prueba normal de WASAPI y el control de bloqueo. Tras extraerlo en otro directorio, la comprobación sin conexión reprodujo ambos resultados sin iniciar el ejecutable de prueba. El empaquetador rechazó las dos capturas en orden inverso antes de escribir el ZIP.
+
+El compresor con cadena lateral mono se comprobó durante 300 llamadas por frecuencia de cliente, a 48 y 96 kHz, con una salida WASAPI a 48 kHz. En ambas pruebas hubo cero excesos de DSP, colas vacías o excesos del presupuesto estimado de la cola. El PCM se comprobó antes del envío silencioso. El siguiente paso es capturar en bucle el PCM estéreo que depende del detector.
+
+Con WASAPI a 48 kHz, el compresor con cadena lateral mono coincidió en los 96 000 fotogramas estéreo, incluidos los pulsos atenuados por el detector y los que conservaron su amplitud. En el control de bloqueo del envío, la cola se vació en el bloque 80 y faltó un pulso en el fotograma relativo 33 120. Ambas capturas se pueden verificar desde el ZIP de aceptación. La medición cubre el retorno de audio del proceso.
+
+La misma prueba de cadena lateral con un cliente de 44,1 kHz en una mezcla de 48 kHz activó la conversión de frecuencia y la amplitud del primer pulso no superó la comparación exacta. El ZIP de aceptación incluye el registro de la discrepancia y la captura Float32. La reproducción desde otro directorio reprodujo la primera diferencia y rechazó un informe con su posición modificada.
+
+La C ABI reprodujo los límites de bloque medidos en dos DAW a 44,1 kHz y su salida se comparó directamente con las llamadas CLAP conservadas. Los 8 191 fotogramas estéreo coincidieron bit por bit en ambas ejecuciones. El intercambio de canales se detectó en el fotograma 0. Desconectar el detector o retrasarlo un fotograma produjo la primera diferencia en el fotograma 1 025. El ZIP de aceptación y una biblioteca C ABI local permiten reproducir la comparación.
+
+El anfitrión de referencia VST3 de Windows reabrió proyectos mono a 48 kHz y estéreo a 44,1 kHz en procesos nuevos. Los cuatro casos cubrieron OSTFP originales y con la ganancia del detector modificada. Las entradas principal y auxiliar activas, la salida principal, los bytes de estado tras el renderizado y 720 fotogramas PCM coincidieron al reabrir. La prueba estéreo detectó canales intercambiados, el detector desconectado y un retraso de un fotograma. La verificación rechazó cambios en el ancho auxiliar y los bytes de estado, y la reutilización del identificador de proceso.
+
+Un DAW VST3 independiente importó dos canales principales distintos a 44,1 kHz, el detector mono y el estado guardado. Desconectó la ruta del detector antes del fader, la restauró con Deshacer y reabrió el proyecto en un proceso nuevo. Las exportaciones estéreo activa, deshecha y reabierta coincidieron exactamente con los 720 fotogramas medidos en el anfitrión de referencia. Desconectar el detector cambió la salida. Los dos bloques de estado conservaron los bytes originales en los cuatro guardados. Se rechazaron evidencias con el proceso, el punto de toma, el módulo o el estado del controlador modificados.
+
+Se comprobó el mismo OSTFP en dos DAW VST3 independientes. Uno usó una entrada auxiliar mono y el otro solicitó una entrada auxiliar estéreo. En el segundo, el módulo de prueba dejó el segundo canal auxiliar sin conectar y rechazó cualquier muestra distinta de cero en ese canal. Los 720 fotogramas estéreo a 44,1 kHz coincidieron byte por byte en ambos anfitriones en las cuatro fases: conexión, desconexión, Deshacer y reapertura en un proceso nuevo. La evidencia conserva la identidad de cada módulo y el registro de negociación de buses. Se rechazó una comparación que presentaba los dos módulos distintos como un mismo binario.
+
+El mismo módulo VST3 capturó la entrada auxiliar de dos DAW. Uno duplicó el detector mono en el segundo canal, con 360 fotogramas no nulos de 720. El otro mantuvo el segundo canal en silencio. La compilación de prueba aceptó el silencio o las muestras idénticas. Las capturas activa, desconectada, deshecha y reabierta en un proceso nuevo coincidieron byte por byte en los 720 fotogramas estéreo de cada fase. Se rechazaron una señal auxiliar independiente y una captura modificada con el hash recalculado.
+
+La prueba en el host de referencia para Windows x64 también se ejecutó con el registro de entradas desactivado. A 44,1 kHz, 258 llamadas por configuración cubrieron 32 765 muestras por canal. A 48 kHz, 1033 llamadas por configuración cubrieron 131 069 muestras por canal. Las configuraciones silenciosa y duplicada coincidieron byte a byte con la PCM del detector mono. Durante el procesamiento, se observaron cero asignaciones y liberaciones de la CRT de depuración y cero aumentos de los contadores de E/S. A cada frecuencia, la calibración detectó una asignación, una liberación y una lectura síncrona. Pasaron siete pruebas de CTest y once pruebas de reproducción en Python. Quedan por verificar las esperas bloqueantes, los plazos en un DAW real y la salida física.
+
+Se midió la reproducción por software a 44,1 kHz en dos DAW de Windows x64 con el mismo binario VST3. Se verificaron 112 llamadas de REAPER desde el fotograma 4096 y 70 de Transit desde el principio. La salida izquierda coincidió byte a byte en los 28 669 fotogramas comunes. Las llamadas más largas duraron 3,3 y 10,0 microsegundos y ninguna excedió el periodo del bloque. La extracción en otra carpeta reprodujo los resultados. Se rechazaron tres controles que alteraban la entrada del detector, la posición de reproducción o la partición de entrada.
+
+El registro captura ambos canales de salida con los mismos límites de bloque. Con dispositivo a 48 kHz, REAPER y Transit coincidieron byte a byte con la referencia durante 32 765 fotogramas desde el principio. Las llamadas más largas duraron 4,4 y 3,7 microsegundos, respectivamente. Con reproducción por software a 44,1 kHz, ambos canales coincidieron durante los 28 669 fotogramas comunes. El ZIP de 49 archivos se verificó en otra carpeta. Se rechazó el PCM derecho alterado o recortado y la ausencia del registro del dispositivo. La captura se hizo a la salida del plug-in. La salida física y los plazos del DAW siguen pendientes.
+
+A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
+
+[Todos los registros](PROGRESS.md) · 3001–3100
+
+<a id="clapサイドチェインのコールバックを3つのレートで計測"></a>
+## Medir la llamada de audio de la cadena lateral CLAP a tres frecuencias
+
+El anfitrión WASAPI de referencia encaminó por separado el programa estéreo y el detector mono. Los 3900 bloques de las compilaciones Release a 44,1, 48 y 96 kHz y Debug a 48 kHz coincidieron con el PCM de referencia de la ABI C y conservaron la entrada del detector. El tiempo máximo fue de 2,389 ms en la ejecución continua de 3000 bloques a 48 kHz. No se observaron excesos de la duración del bloque ni E/S de proceso. El CRT de depuración registró cero asignaciones y liberaciones durante el procesamiento y seis de cada una en el control. El flujo de distribución de Windows incluye una prueba sin dispositivo de audio.
+
+<a id="独立dawでサイドチェインの保存再生undoを検証"></a>
+## Verificar el guardado, la reproducción y Deshacer de la cadena lateral en un DAW independiente
+
+Un DAW independiente en Windows x64 cargó el programa estéreo y el detector mono existentes. El detector alimentó el compresor CLAP con su salida principal desconectada. Los 3000 cuadros a 48 kHz coincidieron con la referencia antes de guardar, después de reabrir y después de deshacer la desconexión. Sin la ruta, la exportación coincidió con la señal seca. El hash del estado guardado del complemento coincidió con la referencia. La nueva comprobación de reproducción del proceso WASAPI también coincidió exactamente en ambos canales. Windows Performance Recorder rechazó el inicio de la traza del sistema y quedan pendientes las esperas del hilo.
+
+<a id="clapコールバックの時間メモリー確保ioを実測"></a>
+## Medir el tiempo, la asignación de memoria y la E/S de CLAP
+
+Un dispositivo de Windows a 48 kHz alojó el grafo fijo CLAP. Tres pruebas de 300 bloques a 44,1, 48 y 96 kHz y una prueba continua de 3000 bloques a 48 kHz coincidieron con el PCM de referencia. Ninguna llamada superó la duración observada de su bloque. La llamada más larga de la prueba de 3000 bloques duró 3,7654 ms y hubo un exceso independiente del plazo estimado de la cola del anfitrión. El CRT compartido de depuración registró cero asignaciones y liberaciones en 300 llamadas a 48 kHz y 15 de cada una en el control de activación y desactivación. Los contadores de E/S de Windows no registraron actividad durante las llamadas. Queda por medir las esperas individuales del hilo y otros asignadores.
+
+<a id="独立dawでゲイン平均化フィルターディレイを照合"></a>
+## Verificar la ganancia, el filtro de promedio y el retardo en un DAW independiente
+
+El grafo fijo de Portable DSP se añadió como ejemplo CLAP. Las pruebas de bloques divididos y reinicio pasaron a 44,1 y 48 kHz. El validador CLAP independiente aprobó 18 casos y omitió 26. En un DAW independiente de Windows x64, los 96 000 cuadros del impulso estéreo a 48 kHz coincidieron con la onda esperada. Guardar y reabrir en formato nativo dio una salida idéntica. La captura WASAPI del proceso también coincidió tras alinear el inicio. Quedan por medir la duración, la asignación de memoria y la E/S bloqueante durante las llamadas de audio.
+
+<a id="独立dawでportable-dspのclapゲインを保存再読込"></a>
+## Guardar y reabrir la ganancia CLAP de Portable DSP en un DAW independiente
+
+Un perfil aislado de Transit detectó la ganancia CLAP y guardó el ajuste de 0,5. La reproducción avanzó en el sistema de audio silencioso. Las exportaciones estéreo Float32 a 48 kHz, antes de guardar y después de reabrir, coincidieron con la mitad de la amplitud de control en los 96 000 fotogramas. Con un dispositivo abierto mediante WASAPI, la captura del proceso también coincidió exactamente en ambos canales tras alinear los 96 000 fotogramas. Quedan por medir la salida analógica, el tiempo de ejecución, la memoria y la E/S durante la llamada de audio.
+
+<a id="同一のdawprojectを2つの独立dawで保存再読込書き出し"></a>
+## Guardar, reabrir y exportar el mismo DAWproject en dos DAW independientes
+
+Dos DAW independientes en Windows x64 colocaron el mismo clip DAWproject en los fotogramas 12 000–42 000 y verificaron el movimiento, deshacer, guardar y reabrir en formato nativo. Con la sesión y la exportación a 48 kHz, Float32 coincidió con la forma de onda esperada a −3 dB, con un error absoluto máximo de 1,12×10⁻⁸ y silencio fuera del clip. Exportar de 44,1 a 48 kHz superó la tolerancia. El flujo de distribución verifica la referencia de pista y la conservación del WAV. Pasaron las 15 pruebas locales.
+
+<a id="同じdawprojectを別のdawで取り込めるトラック構造に変更"></a>
+## Exportar una estructura de pistas que otro DAW pueda leer
+
+Transit v0.7.6 indicó que omitía un clip de audio al abrir la estructura anterior. Al exportar con la referencia a la pista en el nodo Lanes superior, importó el mismo WAV en los fotogramas 12 000 a 42 000. Se verificó el guardado, el movimiento al inicio, la acción de deshacer y la reapertura del proyecto nativo. Los valores Float32 del recurso guardado coincidieron exactamente con los del PCM original tras la conversión. Ambos canales del render estéreo coincidieron con la referencia a −3 dB, con error absoluto máximo de 1,12×10⁻⁸ y silencio fuera del clip. Las dos estructuras pasaron las pruebas de esquema oficial y de navegador.
+
+<a id="独立dawのfloat32書き出しを配線ゲイン込みで照合"></a>
+## Comprobar la salida Float32 de un DAW independiente con la ganancia de su ruta
+
+Con la sesión y la exportación a 48 kHz, las exportaciones PCM16 de la mezcla y de la pista individual difirieron del WAV de origen. La mezcla Float32 coincidió con la referencia a −3 dB sin desplazamiento, con un error absoluto máximo de 1,12×10⁻⁸ y silencio exacto a ambos lados. El verificador aceptó −3 dB y detectó una discrepancia en el fotograma 12 005 con 0 dB. Pasaron la comparación exacta PCM16 existente y las ocho pruebas unitarias.
+
+<a id="dawprojectの直接取込で配置とundoを照合する試験を追加"></a>
+## Añadir una comprobación de la colocación y la acción de deshacer al importar DAWproject
+
+En Windows x64, Fender Studio Pro 8.0.0.110141 abrió directamente el archivo DAWproject y extrajo el WAV con el mismo hash. Los eventos guardados confirmaron la colocación inicial, el movimiento al comienzo y la restauración al deshacer. La sesión guardada volvió a abrirse. La mezcla mono PCM16 a 48 kHz difirió del WAV original desde el fotograma 1 del silencio inicial. El verificador aceptó el registro de colocación e informó de la diferencia en el PCM. Se superaron seis pruebas unitarias y la prueba existente de importación del WAV.
+
+<a id="保持済みwavを独立dawのネイティブバンドルに保存"></a>
+## Guardar el WAV retenido en el paquete nativo de un DAW independiente
+
+El WAV retenido y verificado se colocó en una pista de muestras de LMMS. El paquete creado por el DAW incluyó el WAV y lo referenció mediante una ruta relativa. Al reabrirlo en otro proceso y al trasladar la carpeta se volvió a obtener exactamente el mismo PCM estéreo a 48 kHz. La salida permaneció en silencio fuera de los fotogramas 12 000 a 42 000. La diferencia máxima con el WAV original en la posición prevista fue de 355 unidades PCM16. Al desplazar un fotograma la ventana interior, la diferencia máxima bajó a una unidad. La colocación exacta por muestra, la importación directa de DAWproject y la acción de deshacer quedan por verificar.
+
+<a id="独立dawのプロジェクトで保存した音色を再現"></a>
+## Recuperar un preset guardado en un proyecto de un DAW independiente
+
+En Windows x64, LMMS 1.3.0-alpha.2 guardó un proyecto nativo con el banco 3 y el preset 42 resueltos a partir de la visita y una nota A4 de prueba. Al reabrirlo en otro proceso se reprodujeron exactamente los 192 000 fotogramas de PCM16 estéreo a 48 kHz. El control con el banco 5 y el programa 17 de origen quedó en silencio. Volver a vincular explícitamente la copia del recurso reprodujo el mismo PCM. El guardado nativo conservó una ruta absoluta y el DAW rechazó la prueba con referencia relativa. La importación directa de OSTFP, la acción de deshacer y el funcionamiento en tiempo real quedan por verificar. [Procedimiento de aceptación](SDK_ADOPTION.md#map-the-same-program-to-an-external-instrument-preset)
+
+<a id="保存した音色の対応表を別プロセスで再読込"></a>
+## Reabrir el mapa de sonidos guardado en otro proceso
+
+Otro proceso de referencia volvió a abrir el mapa, el OSTFP y el SoundFont externo, eligió el mismo preset en la Visit y reprodujo el PCM Float32 exacto. Se rechazaron el mapa, el recurso y el archivo modificados, el recurso ausente y un banco inválido. Los rechazos no crearon el directorio de salida. [Pasos para reproducir](SDK_ADOPTION.md#map-the-same-program-to-an-external-instrument-preset)
+
+<a id="保存されたbankprogramを外部音源の別の音色に対応付ける"></a>
+## Mapear un banco y programa guardados a otro preset del instrumento receptor
+
+Dos receptores usaron la misma Visit con banco 0:5 y programa 17. Uno recuperó su estado CLAP y el otro seleccionó el banco 3 y preset 42 de un SoundFont externo autorizado. Tras verificar el ID y el hash del recurso, FluidSynth reprodujo y liberó la nota. Rechazó los números de origen directos. JavaScript volvió a comprobar las identidades guardadas del mapa, recurso, partitura y PCM. [Procedimiento de prueba](SDK_ADOPTION.md#map-the-same-program-to-an-external-instrument-preset)
+
+<a id="project-syncの読み直し中に不正な応答を診断"></a>
+## Diagnosticar respuestas malformadas durante una actualización de Project Sync
+
+Los clientes Project Sync de JavaScript y Python diagnostican respuestas malformadas durante una lectura pendiente y mantienen la solicitud. Siguen ignorando respuestas destinadas a otra suscripción, revisiones anteriores y respuestas tras completar la lectura o desconectar el cliente. Los paquetes npm y wheel anteriores reprodujeron excepciones de ejecución. Los paquetes reconstruidos aceptaron la revisión 2 y la revisión 3 de deshacer en los mismos ejemplos. [API Referencia](../sdk/API_REFERENCE.md#read-after-a-project-sync-notice)
+
+<a id="受け側のプロジェクト試験用に照合済みのwavと配置を用意"></a>
+## Preparar WAV verificados y posiciones para probar el proyecto receptor
+
+Tras verificar el WAV incorporado al DAWproject, el comando genera el WAV original a 48 kHz, un WAV silencioso para delimitar la exportación e información de colocación. El material existente reprodujo el clip de 30 000 muestras y el intervalo previsto. El control en el navegador siguió pasando. Audacity portátil mostró avisos de asociación de archivos y búsqueda de plugins. Tras reiniciar, el canal de comandos no estuvo disponible dentro del tiempo de espera. No se observó guardado ni reapertura en Audacity. [Pasos para reproducir](SDK_ADOPTION.md#check-the-receiving-applications-placement-and-undo)
+
+<a id="独立プレーヤーのwasapi出力を別プロセスで照合"></a>
+## Comprobar la reproducción WASAPI desde otro proceso
+
+En Windows se capturó la salida WASAPI de FluidSynth 2.6.3 por proceso como PCM Float32 a 48 kHz. Se verificaron el hash del SoundFont externo y los datos de interpretación, así como el intervalo y la liberación de las notas. Con presión, el pico izquierdo fue cerca del 50,4 % del control y el derecho coincidió. Ninguna captura tuvo discontinuidades de paquetes ni errores de marcas de tiempo. [Pasos para reproducir](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+<a id="独立プレーヤーで外部soundfontとmpeを再生"></a>
+## Reproducir SoundFont externo y MPE en un reproductor independiente
+
+La interpretación de OSTFP se entregó a un proceso independiente de FluidSynth como archivo MIDI estándar. Se verificó primero el SoundFont externo obligatorio. El PCM confirmó el inicio, la liberación y la presión en un canal. Se probó el renderizado rápido y el controlador de archivo con periodos de 128 y 512 muestras. La salida de dispositivo y las devoluciones de llamada de un DAW siguen sin verificar. [Pasos para reproducir](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+<a id="配布sdkから外部プリセットの引き継ぎを確認"></a>
+## Comprobar la transferencia de presets externos con SDK instalados
+
+El host de referencia vuelve a verificar la identidad del OSTFP seleccionado antes de leer el preset autorizado. Un proceso separado comprobó una selección coincidente y un archivo sustituido. La comparación entre sistemas incluye los informes del preset obligatorio ausente, incorrecto y correcto. [Procedimiento y criterios de aceptación](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+En Windows, FluidSynth 2.6.3 renderizó el SoundFont externo verificado. Las 10 240 muestras a 48 kHz produjeron el mismo hash de PCM Float32 que la carga directa. Se rechazaron los recursos ausentes y discrepantes, y se conservaron los bytes de la partitura y del archivo.
+
+<a id="必須外部素材をホストから渡してostfpを開く"></a>
+## Abrir OSTFP con los recursos externos obligatorios del host
+
+Los SDK de desarrollo de TypeScript y Python abren OSTFP con recursos obligatorios tras verificar el SHA-256. Ambas pruebas cubrieron datos ausentes, hashes coincidentes o incorrectos, hashes sin declarar, ID no declarados y límites excedidos. Se conservaron la identidad y las entradas originales. El acceso y procesamiento en un producto real siguen sin verificar. El siguiente paso es registrar los resultados de importación en una aplicación de terceros. [API y el uso.](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+<a id="受け側の配置undo再読込をwav照合に追加"></a>
+## Añadidas colocación, deshacer y reapertura a la comparación WAV
+
+El registro receptor vincula colocación, deshacer, rehacer y reapertura con los hashes del DAWproject original, el proyecto guardado y el WAV exportado. El control del navegador y un registro elaborado pasaron; se rechazó un deshacer que no restauró la posición. El guardado y la exportación en una aplicación independiente siguen sin verificar. [Pasos para reproducir](SDK_ADOPTION.md#check-the-receiving-applications-placement-and-undo)
+
+<a id="wasapiの遅延対照で波形と音声イベントを同時確認"></a>
+## Comparadas la forma de onda WASAPI y los eventos durante un retraso deliberado
+
+El retraso del bloque 80 vació la cola y ambos canales quedaron en silencio en la muestra relativa 33.123. ETW vinculó dos objetos al proceso y no registró eventos seleccionados de interrupción o descarte. Se rechazó como control una ejecución con una diferencia anterior. [Pasos para reproducir](SDK_ADOPTION.md#compare-an-intentional-buffer-stall-with-captured-samples)
+
+<a id="wasapiのプロセスループバックで波形を照合"></a>
+## Comparada la forma de onda del bucle WASAPI del proceso
+
+El bucle de proceso en Windows x64 verificó las 96.000 muestras estéreo de 48 kHz procesadas con ganancia, filtro y retardo y 64 muestras silenciosas a cada lado. Los controles rechazaron la pérdida de una muestra, un canal modificado y la falta de silencio. La salida física sigue sin verificarse. [Pasos para reproducir](SDK_ADOPTION.md#compare-the-process-loopback-waveform)
+
+<a id="wasapiのキュー警告を音声エンジンのイベントと照合"></a>
+## Avisos de cola WASAPI correlacionados con eventos del motor de audio
+
+La salida de Windows procesó 1.800 bloques silenciosos. Se correlacionaron 1.805 notificaciones del mismo cliente. El bloque 851 tuvo una notificación durante el aviso de cola y ningún evento de interrupción o descarte seleccionado. La continuidad audible sigue sin verificarse. [Pasos para reproducir](SDK_ADOPTION.md#match-render-warnings-to-windows-audio-engine-events)
+
+<a id="wasapiのdsp処理時間とバッファー提出時間を分けて確認"></a>
+## Medidos por separado los tiempos de DSP y entrega del búfer en WASAPI
+
+La salida Windows x64 procesó ganancia, filtro y retardo durante 6.000 bloques a 48 kHz, y cadena lateral durante 3.000 bloques a 44,1 kHz. Coincidió todo el PCM previo a la entrega. En la primera ejecución se observó un exceso del tiempo estimado de cola no vacía y tres lecturas de cola vacía. En la segunda no se observó ninguno. La medición no identifica interrupciones del dispositivo. [Pasos para reproducir](SDK_ADOPTION.md#measure-render-submission-separately-from-dsp)
+
+<a id="winmmのmpe送受信時刻を照合する試験を追加"></a>
+## Añadida la comprobación de tiempos MPE con WinMM
+
+Se compiló la sonda en Windows x64. Se verificaron la enumeración, el rechazo de puertos inválidos y secuencias incompletas, y ocho casos de comprobación de trazas. Windows MIDI Services y un bucle dedicado no estaban disponibles en este equipo, por lo que no se enviaron mensajes. [Pasos para reproducir](SDK_ADOPTION.md#capture-mpe-timing-on-a-dedicated-winmm-loopback)
+
+<a id="独立音源でmpeのプレッシャーとチャンネル再利用を検証"></a>
+## Presión MPE y reutilización de canales verificadas en un sintetizador independiente
+
+En Windows x64, FluidSynth 2.6.3 recibió bytes MIDI verificados contra OSTFP reabierto. La presión dejó el otro canal idéntico. Con inicialización, el canal reutilizado coincidió con una nota nueva. Al omitirla, la nota reutilizada quedó atenuada. All Sound Off silenció ambas notas activas en la muestra 5.120. MIDI-CI y la transmisión en vivo siguen sin verificar. [Pasos para reproducir](SDK_ADOPTION.md#compare-mpe-playback-in-an-independent-synthesizer)
+
+<a id="mpeのメンバーチャンネルを参照音源で検証"></a>
+## Canales miembro MPE verificados con un instrumento de referencia
+
+El instrumento C++ en Windows x64 recibió posiciones en muestras y bytes MIDI. El PCM a 48 kHz confirmó presión y liberación individual de notas La4 superpuestas, reutilización de canales y silencio tras el reinicio. Se rechazaron la omisión de la inicialización, una nota incorrecta y un byte adicional. La negociación MIDI-CI y el envío en vivo siguen sin verificar. [Pasos para reproducir](SDK_ADOPTION.md#render-mpe-member-messages-with-a-standalone-receiver)
+
+<a id="受け側dawのwav書き出しを絶対フレームで照合"></a>
+## Comparación del WAV devuelto por un DAW en tramas absolutas
+
+El verificador alinea la exportación al origen declarado y coteja el PCM conservado y el silencio alrededor. Los controles de Chrome fuera de línea pasaron con orígenes 0 y 250. Rechazó un retraso de una trama y la falta de silencio final. REAPER siguió en el escaneo VST pese a una configuración aislada y un índice existente, por lo que guardar y reabrir quedan pendientes.
+
+<a id="dawprojectの保存位置でweb-audioの出力を照合"></a>
+## Verificación de Web Audio en la posición guardada de DAWproject
+
+Chromium sin interfaz colocó el clip conservado, confirmó el silencio a ambos lados y cotejó 30.000 tramas tras cuantizar a PCM16. Registró la diferencia máxima en Float32 y rechazó un clip desplazado porque sus límites no coincidían.
+
+<a id="代替音声をdawprojectに配置して再読込を検証"></a>
+## Colocación de audio conservado en DAWproject y verificación de la reapertura
+
+El ZIP incorpora el WAV conservado de 30.000 tramas en el intervalo derivado de la partitura de 12.000 a 42.000. Al reabrir y validar con los esquemas oficiales Project y MetaData se comprobaron la posición en segundos, la ruta al master y el WAV incluido. Se rechazaron posiciones, destinos y WAV de comparación modificados.
+
+<a id="曲の途中に置いた代替音声をwavの部分範囲から書き出す"></a>
+## Exportación de un tramo WAV conservado situado más adelante en la partitura
+
+La alternativa en el Source Tick 240 comprueba por separado las tramas 12.000 a 42.000 de la partitura, 11 a 30.011 de la entrada, 19 a 30.019 del recurso conservado y 3 a 30.003 del DSP compensado. Python, JavaScript y el lector multimedia de Windows coincidieron en la salida de 30.000 tramas, que excluye las muestras de control fuera del tramo.
+
+<a id="windowsのメディア読み取り結果をostfpの代替音声と照合"></a>
+## Verificación del PCM del lector multimedia de Windows frente a la alternativa OSTFP
+
+Media Foundation leyó el WAV exportado. Las 36.000 tramas con cambio de tempo y las 48.000 con tempo fijo coincidieron byte a byte con la alternativa vinculada. El informe registra los Tick de la partitura, el intervalo del WAV y el intervalo del grafo tras compensar tres tramas. El SDK de Python publicado reprodujo el mismo PCM.
+
+<a id="代替wavの書き出し結果をjavascriptの受け側で照合"></a>
+## Verificación de la exportación WAV conservada con el receptor JavaScript
+
+JavaScript cotejó la exportación de Python y su informe con el OSTFP original, el informe de transferencia, el WAV y PCM y el preajuste suministrado. Rechazó cada una de las cinco sustituciones de identidad. El SDK npm publicado verificó la misma transferencia.
+
+<a id="外部素材のハッシュ不一致と引き継ぎレポートの変更を検出"></a>
+## Detección de discrepancias de hash de recursos externos y cambios en el informe de transferencia
+
+Si los bytes proporcionados por el anfitrión no coinciden con el SHA-256 declarado, se informa la ubicación exacta del campo del manifiesto. La exportación del WAV conservado puede cotejar los bytes exactos del informe con un hash suministrado aparte. Se rechaza un cambio de espacios y se conserva el WAV existente.
+
+<a id="不足している外部素材をostfpの事前診断で特定"></a>
+## Localización de recursos externos ausentes en la comprobación previa de OSTFP
+
+Python y TypeScript informan del ID del recurso, el miembro del manifiesto y el puntero JSON a la entrada de la matriz. Si falta un recurso obligatorio, la lectura se bloquea y se conservan el hash y el número de bytes de la fuente capturada. Los recursos opcionales ausentes aparecen como advertencias.
+
+<a id="反復境界を照合するostfpとwav受入素材を生成"></a>
+## Material de aceptación OSTFP y WAV para el límite de repetición
+
+El material reúne el OSTFP cotejado por Python y JavaScript, las entradas de detector y señal principal y las referencias WAV continua y con reinicio. Registra la diferencia de salida al convertir el detector a Float32 y detecta el primer error en la trama 55 si se usa la salida continua como resultado del reinicio. Queda pendiente una exportación del anfitrión receptor.
+
+<a id="反復境界でコンプレッサーの状態維持とリセットを比較"></a>
+## Comparación del estado del compresor y el reinicio en el límite de repetición
+
+Se probó la liberación guardada de ocho tramas con un detector silenciado durante la repetición. Python, JavaScript y la ABI de C 1 confirmaron que el estado continuo conserva la atenuación inicial y que el reinicio explícito da ganancia unitaria desde la primera trama repetida. El borrado de la anulación y Undo conservan los mismos ajustes.
+
+<a id="反復するvisitのモノ検出をネイティブabiで照合"></a>
+## Verificación del detector mono de Visit repetido mediante la ABI nativa
+
+Se compararon 110 tramas estéreo a 48 kHz con una selección Comp guardada, la repetición silenciada explícitamente y la anulación eliminada. El detector mono y su duplicación estéreo explícita produjeron bytes Float32 idénticos mediante la ABI de C 1. Coincidieron las divisiones de bloque en el límite de repetición y las que lo cruzaban. La diferencia absoluta máxima frente a la salida Float64 del SDK fue de unos 1,59×10⁻⁸.
+
+<a id="独立ホスト向けのサイドチェインwav受入素材を追加"></a>
+## Material WAV de cadena lateral para anfitriones independientes
+
+El verificador vincula el grafo guardado, exporta WAV para la señal principal y el detector mono y compara las capturas con el detector activo, tras la reapertura y con el detector en silencio. En Windows x64 aceptó las referencias a 44,1 y 48 kHz y rechazó una captura incorrecta del detector en silencio y un archivo de entrada modificado. Queda por comprobar el guardado, la reapertura y la exportación en un DAW independiente.
+
+El verificador devuelve diagnósticos legibles por máquina para exportaciones incompatibles y discrepancias de PCM. Una frecuencia de muestreo incorrecta en la captura del detector silenciado conserva los demás resultados.
+
+<a id="visitのモノ検出配線を明示マトリクスで保持"></a>
+## Conservar el detector mono de una Visit con una matriz explícita
+
+Una matriz explícita del grafo guardado duplica el detector mono en los dos canales del compresor estéreo. Python y JavaScript conservan la ruta al seleccionar, borrar y abrir de nuevo la Visit, y comparan el detector y el PCM tras las repeticiones. Se rechaza una fuente estéreo conectada directamente a la entrada mono.
+
+<a id="モノ検出のfloat64レンダーとネイティブfloat32出力を比較"></a>
+## Comparación del detector mono entre Float64 y Float32 nativo
+
+El renderizador serial admite un detector mono con programa estéreo. En 257 fotogramas por ruta a 44,1 kHz, el error máximo fue cero para ganancia, filtro y retardo y aproximadamente 1,49×10⁻⁸ para el compresor. El PCM nativo completo y por bloques desiguales tras reiniciar fue idéntico en ambas rutas.
+
+<a id="選択dspグラフと実測したネイティブ経路を照合"></a>
+## Comparación del grafo DSP seleccionado con la ruta nativa observada
+
+A 44,1 kHz se compararon las configuraciones de ganancia, filtro y retardo y de detección mono antes de verificar sus registros WASAPI. Se rechazaron para cada ruta un grafo distinto, una frecuencia incorrecta y un ID ausente. La comparación de grafos obtuvo el mismo resultado con el lector público del SDK 1.0.0.
+
+<a id="ostfpの事前診断に実行時abiの照会を接続"></a>
+## Consulta de la ABI en ejecución durante la apertura de OSTFP
+
+El ejemplo Python informa ahora de las versiones de documentos, la ABI cargada, las capacidades y los símbolos nativos. Coincidieron dos registros WASAPI a 44,1 kHz y se rechazaron cuatro con una frecuencia o un procesador distinto. Si falta la biblioteca, se puede preservar el original y la ruta nativa preparada aparece como no disponible.
+
+<a id="テンポが変わるostfpの代替wavを照合"></a>
+## Verificación del WAV conservado a través de un cambio de tempo
+
+El SDK convierte 960 ticks, con un cambio de 120 a 240 BPM, en 36 000 fotogramas. Python y JavaScript coinciden en el intervalo y el PCM16 tras compensar tres fotogramas, tanto en desarrollo como con SDK 1.0.0. Se rechazó el paquete que cambió el tempo y los resúmenes sin adaptar los tramos WAV.
+
+<a id="代替wavの再レンダーで遅延補償とテールを検証"></a>
+## Verificación de la compensación y la cola al reproducir el WAV conservado
+
+El grafo generó 48 007 fotogramas con un retardo y cola de siete y una compensación de tres. Al retirar los tres primeros, los 48 000 del intervalo de ticks guardado coincidieron con el WAV de referencia. JavaScript comparó el mismo PCM. Se rechazó una cola de dos fotogramas y se conservó el WAV existente.
+
+<a id="ostfpの代替wavをportable-dspの再レンダーと照合"></a>
+## Comparación del WAV conservado con una ejecución de Portable DSP
+
+El grafo Portable DSP guardado procesó 48000 fotogramas mono a 48 kHz en un intervalo de 960 ticks a tempo fijo. El PCM16 de Python coincidió exactamente con el WAV de referencia. JavaScript repitió el cálculo y verificó el resumen Float64 y los bytes del WAV exportado. La comparación rechazó la forma de onda anterior, ajena a ese cálculo.
+
+<a id="ostfpの代替音声を書き出すときに外部プリセットを照合"></a>
+## Verificación del preset externo al exportar el audio conservado en OSTFP
+
+La previsualización comprueba el preset facilitado por el host con el resumen declarado y conserva el OSTFP y el WAV. Rechaza los bytes incorrectos o demasiado grandes, la ausencia del resumen y los recursos obligatorios sin resolver. JavaScript compara byte por byte el WAV exportado por Python con el archivo original del paquete.
+
+<a id="別環境のサイドチェイン検証で保存プロジェクトと配線記録を照合"></a>
+## Vinculación del proyecto y el enrutamiento a la verificación de la cadena lateral
+
+La comparación WAV registra los resúmenes del proyecto y el enrutamiento y permite recalcular un informe anterior. A 44,1 y 48 kHz se verificaron los informes previos y nuevos del host de referencia y se rechazó un registro de enrutamiento sustituido. Dos arranques de un DAW independiente con perfil aislado se detuvieron durante la búsqueda de plugins, antes de exportar.
+
+<a id="wasapiのクライアントレートと実際のブロック長を比較"></a>
+## Comparación de frecuencias de cliente y tamaños de bloque en WASAPI
+
+En Windows x64 con mezcla compartida a 48 kHz, las rutas de ganancia, filtro y retardo y de compresión con detector mono procesaron 150 bloques cada una a 44,1, 48 y 96 kHz. El PCM antes del envío coincidió y ninguna llamada observada superó la duración de su bloque. A 44,1 kHz se observaron 441–889 y 441–448 fotogramas por bloque respectivamente. A 48 kHz ambas rutas procesaron 480 y a 96 kHz, 960–972.
+
+<a id="wasapiトレース照合の適合試験を配布工程に追加"></a>
+## Pruebas de aceptación de trazas WASAPI en la distribución
+
+Cinco pruebas autónomas comprueban el cruce de trazas externas con datos de ejemplo. El flujo de distribución de Windows las ejecuta desde el ZIP de fuentes extraído de Portable DSP. El resultado cuenta los intervalos de procesamiento por debajo de la resolución QPC. El comprobador rechaza una observación sin intervalos medibles.
+
+<a id="wasapiの処理窓を外部トレースと照合できるようにした"></a>
+## Preparación de los intervalos de WASAPI para el cruce con trazas externas
+
+Windows x64 registró el ID del hilo de audio y los intervalos QPC de dos rutas estéreo a 48 kHz, con 150 bloques cada una. Pasaron tres CTests, cuatro verificaciones de registros y ocho pruebas con trazas simuladas por ruta. Windows Performance Recorder no pudo habilitar el perfilado del sistema. Las esperas y la E/S síncrona quedan sin observación por ETW.
+
+<a id="dsp処理区間のwindowsプロセスioを測定"></a>
+## Medir la E/S del proceso de Windows durante el DSP
+
+En Windows x64, la compilación Release observó 300 bloques por cada ruta a 48 kHz. Detectó una lectura síncrona de control en cada ejecución y ninguna lectura, escritura u otra operación durante el DSP. Pasaron las dos autopruebas y la verificación de los comprobantes.
+
+<a id="wasapiのdsp処理中にデバッグcrtのヒープ操作を測定"></a>
+## Medir la actividad de memoria del CRT de depuración durante el DSP de WASAPI
+
+En Windows x64, la compilación Debug detectó cuatro operaciones de asignación y cuatro liberaciones al preparar y destruir el procesador de la DLL. A 48 kHz, 300 bloques por caso mostraron cero asignaciones y liberaciones en este CRT durante el procesamiento de ganancia, filtro y retardo y de cadena lateral. Pasaron tres pruebas sin dispositivo y la verificación de la medición guardada.
+
+<a id="wasapi観測を実際にロードしたdllに紐付け"></a>
+## Vincular las observaciones WASAPI con la DLL cargada
+
+La salida compartida de Windows x64 midió 300 bloques estéreo a 48 kHz en cada caso, con ganancia, filtro y retardo y con cadena lateral de detector mono. El PCM coincidió y ningún procesamiento excedió la duración del bloque. La cadena lateral registró una observación de relleno cero. Se rechazaron otra ruta de DLL y las observaciones o calificaciones modificadas.
+
+<a id="オフラインdspの拒否理由を要求内の位置に紐付け"></a>
+## Localizar en la solicitud los rechazos de DSP sin conexión
+
+Las API de renderizado de Python y TypeScript indican en la solicitud dónde se rechaza la frecuencia, el número de canales, el ID del grafo, la falta de detector o su puerto. El ejemplo registra la ubicación y la causa devueltas por el SDK.
+
+<a id="midi-20レシーバーをsdk配布時の適合試験に追加"></a>
+## Añadir el receptor MIDI 2.0 a la aceptación de la distribución del SDK
+
+La aceptación en Windows x64 utilizó el SDK 1.0.0 publicado e incluyó el receptor nativo. Se verificaron 53 archivos. Pasaron cinco pruebas de comparación, entre ellas el rechazo de un binario distinto, un error excesivo y un reinicio fallido. Sigue pendiente la ejecución alojada en los tres entornos.
+
+<a id="midi-20のumpをcレシーバーで鳴らす"></a>
+## Renderizar UMP de MIDI 2.0 con un receptor C++
+
+El receptor C++ para Windows x64 renderizó 2112 fotogramas a 48 kHz en un bloque y en bloques divididos. El PCM coincidió y el error máximo frente al cálculo independiente fue de aproximadamente 5,34×10⁻⁸. El reinicio durante una nota activa produjo silencio. Se rechazaron el canal incorrecto y la falta de inicialización.
+
+<a id="midi-20で重なる同音を別々に消音する参照例を追加"></a>
+## Añadir un ejemplo MIDI 2.0 que apaga notas superpuestas por separado
+
+La segunda nota La4 se apagó antes que la primera. Su índice se reutilizó mientras se mantenía la presión de la primera nota. La versión de desarrollo y el SDK publicado 1.0.0 verificaron diez paquetes y cuatro rechazos. La salida a hardware sigue sin verificarse.
+
+<a id="両サンプルレートで検出ルートだけを無効にしたostfpを照合"></a>
+## Verificar en ambas frecuencias los cambios de OSTFP limitados al detector
+
+La prueba de distribución CLAP en Windows x64 reabrió en procesos separados proyectos OSTFP a 44,1 kHz y 48 kHz tras cambiar únicamente el indicador de la ruta del detector. Los 3000 fotogramas de cada caso activo, reabierto y desactivado coincidieron exactamente. Se rechazaron los controles sin cambio de ruta o con el WAV principal alterado. La pantalla de inicio del DAW independiente mostró que la exploración de un VST3 instalado dejó de responder.
+
+<a id="サイドチェインの配布試験に441-khzと無効ルートの対照を追加"></a>
+## Añadir 44,1 kHz y un control sin detector a la prueba de distribución
+
+La prueba de distribución CLAP en Windows x64 comparó 3000 fotogramas por caso para la salida original, la reapertura y el detector desactivado a 48 kHz, además de la reapertura a 44,1 kHz. Todos los errores absolutos máximos fueron cero. El nuevo intento con una configuración separada de REAPER se detuvo al explorar VST, por lo que aún no se ha verificado la exportación de un DAW independiente.
+
+<a id="サイドチェインの再読込と検出ルート無効時のwavを個別に照合"></a>
+## Comparar por separado los WAV tras reabrir y con el detector desactivado
+
+En Windows x64 se compararon 3000 fotogramas de la salida CLAP de referencia a 48 kHz. Los casos con ruta activa, tras reabrir y con detector a cero coincidieron exactamente con lo esperado, y se rechazó el WAV procesado como control. Pasaron cuatro pruebas WAV. El DAW independiente se detuvo al explorar VST y su exportación sigue sin verificarse.
+
+<a id="同じostfpのサイドチェインをvst3とclapで照合"></a>
+## Verificar la cadena lateral de un OSTFP con VST3 y CLAP
+
+En Windows x64, procesos separados VST3 y CLAP leyeron el mismo recurso detector mono de un OSTFP. Las 512 muestras por canal a 48 kHz coincidieron con los resultados esperados. La edición de ganancia solo afectó a VST3 y se recuperaron ambos PCM originales. Python y JavaScript superaron las pruebas con el SDK de desarrollo y el publicado 1.0.0. También pasó la prueba existente de enrutamiento VST3.
+
+[Reproducir la prueba del detector compartido de VST3 y CLAP](SDK_ADOPTION.md#share-a-saved-detector-between-vst3-and-clap)
+
+<a id="他社daw向けのサイドチェインwav素材と照合を追加"></a>
+## Se añadieron archivos WAV y comparación para la exportación de cadena lateral de otro DAW
+
+Se prepararon WAV del programa estéreo y del detector mono desde un OSTFP verificado y se añadió la comparación de exportaciones. El anfitrión de referencia reabrió 3000 cuadros en otro proceso, con coincidencia exacta a 44,1 y 48 kHz. Se detectó un desplazamiento de un cuadro y la conversión a PCM24 quedó dentro de la tolerancia. Queda pendiente la exportación desde un DAW de terceros.
+
+[Reproducir la comprobación WAV de cadena lateral](SDK_ADOPTION.md#check-sidechain-wav-exports-from-another-host)
+
+Al repetir la prueba de distribución se reprodujo un aviso del validador independiente de CLAP por el procesamiento lento de valores subnormales. La cadena lateral x86-64 los trata como cero durante el DSP y la prueba confirmó que tanto el éxito como el rechazo restauran el modo de coma flotante del anfitrión.
+
+<a id="同じclapバイナリーの独立検証とostfp再現を照合"></a>
+## Vinculación de validación independiente y reproducción OSTFP al mismo binario CLAP
+
+En Windows, clap-validator 0.4.1 verificó el ciclo de vida del módulo de cadena lateral y aprobó 32 pruebas. Se guardaron los motivos de 12 omisiones. Con el mismo módulo se guardó y reabrió un OSTFP, y el anfitrión de referencia cotejó 4500 cuadros de PCM y la ruta del detector en otro proceso.
+
+[Reproducir la validación independiente de CLAP y la reapertura OSTFP](SDK_ADOPTION.md#retain-independent-clap-validation-with-sidechain-replay)
+
+<a id="独立ホストの編集ログを成果物と照合"></a>
+## Cotejo de registros de edición del anfitrión independiente con artefactos
+
+Un modo opcional del verificador de inicio de Tools coteja el registro del DAW con los artefactos de vista previa, guardado, reapertura y deshacer para Core y OSTFP. La captura del anfitrión de referencia en Windows y su revisión sin conexión verificaron cuatro casos y dieciséis eventos. Se rechazó un cambio en la reapertura incluso tras recalcular el resumen del registro. Falta una captura de un DAW de terceros.
+
+[Verificar el registro de transacciones del anfitrión independiente](SDK_ADOPTION.md#match-an-independent-host-transaction-log)
+
+<a id="windowsの音声出力でモノのサイドチェインを照合"></a>
+## Verificación de una cadena lateral mono en una salida de Windows
+
+La salida compartida de Windows verificó 3000 bloques estéreo a 48 kHz. El detector mono independiente aplicó la misma atenuación a ambos canales y coincidieron todas las muestras de salida y del detector. El procesamiento superó una vez la duración del bloque y se observó dos veces un relleno de cola de cero. También pasaron las pruebas básicas y de cadena lateral sin dispositivo.
+
+[Reproducir la prueba WASAPI de cadena lateral](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+<a id="windowsの共有音声出力で連続処理を観測"></a>
+## Observación del procesamiento continuo en una salida compartida de Windows
+
+La salida WASAPI predeterminada procesó 3000 bloques estéreo a 48 kHz. Coincidieron todas las muestras de ganancia, filtro y retardo, y el reloj de audio avanzó unos 30 segundos. La salida recibió silencio. Ningún procesamiento superó la duración de su bloque ni se observó la cola vacía. El mayor intervalo entre eventos fue de unos 29,05 ms.
+
+[Reproducir la observación WASAPI](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+<a id="3つのosで受入試験を比較するci経路を追加"></a>
+## Se añadió una vía de CI para comparar resultados de aceptación en tres sistemas operativos
+
+La CI de distribución está configurada para guardar y cotejar seis grupos con el SDK instalado y la ABI C en cada SO. En Windows aprobaron los seis grupos con el SDK 1.0.0 publicado y se verificaron 44 archivos. Las pruebas unitarias comprobaron el rechazo ante un SO o código distinto, pruebas omitidas, cambios en PCM o una biblioteca incorrecta. Queda pendiente ejecutar la CI de Linux y macOS.
+
+[Comparar resultados de aceptación entre sistemas operativos](SDK_ADOPTION.md#compare-portable-captures-across-operating-systems)
+
+<a id="参照受入試験の結果と成果物をまとめて保存"></a>
+## Registro conjunto de resultados y artefactos de aceptación
+
+Un punto de entrada ejecuta las pruebas existentes de capacidades, Portable DSP, Tools, MIDI y OSTFP. Registra por separado los resultados superados, fallidos y omitidos, y conserva el entorno, las trazas y los resúmenes. La verificación detectó archivos alterados, ausentes y adicionales.
+
+[Matriz de aceptación de referencia](SDK_ADOPTION.md#run-and-share-the-reference-acceptance-matrix)
+
+<a id="bankprogramを受信側の音色に割り当て"></a>
+## Asignación de Bank y Program al sonido del receptor
+
+El receptor cambió su asignación con el mismo OSTFP y restauró el sonido en otro proceso solo al coincidir bus, canal, banco y programa. Nueve rechazos diagnosticaron asignaciones ausentes o duplicadas, instrumentos o estados ausentes, estados alterados o selecciones de la partitura sin resolver y conservaron ambos archivos. Se verificó con Python y JavaScript en desarrollo y con el SDK 1.0.0 publicado.
+
+[Reproducir la asignación de sonido MIDI](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)
+
+<a id="ostfpから音源の保存状態を復元"></a>
+## Restauración del estado del instrumento desde OSTFP
+
+El anfitrión de referencia CLAP en Windows x64 guardó el estado del instrumento y lo restauró desde OSTFP en otro proceso. Coincidieron las 64 muestras de cada canal a 48 kHz y los bytes del estado guardado de nuevo. La ausencia del instrumento, un ID distinto o una versión incompatible preservaron el OSTFP. Se rechazó un miembro alterado durante la lectura. Las pruebas pasaron con Python y JavaScript en desarrollo y en el SDK 1.0.0 publicado.
+
+[Reproducir la transferencia del estado del instrumento](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
+
+<a id="反復とテンポ変更をまたぐdspシークを照合"></a>
+## Verificación de la búsqueda DSP en una repetición con cambio de tempo
+
+En Windows x64, a 48 y 96 kHz, la salida continua y la salida tras volver a procesar el prefijo coincidieron byte por byte. El reinicio en la misma posición limpió el estado de retardo y ganancia. También se comprobaron el bypass con latencia alineada y la cola. El SDK 1.0.0 publicado y una biblioteca ABI 1 anterior reprodujeron los resultados por separado. Queda pendiente medir los callbacks en un anfitrión real.
+
+[Reproducir las pruebas de búsqueda DSP](SDK_ADOPTION.md#seek-latency-matched-bypass-and-tail)
+
+La prueba del heap en C++ con ganancia y retardos fijos superó la verificación. No se observaron reservas ni liberaciones de memoria de C++ durante el cambio de bypass, el procesamiento de la cola ni el primer proceso tras un reinicio fuera del callback.
+
+Se midió por separado el anfitrión de referencia CLAP con cadena lateral a 48 kHz. Con 64 cuadros, 4 de las 20 000 llamadas CLAP excedieron el periodo del bloque. Con 1024 cuadros no hubo excesos. El PCM coincidió con el DSP directo en ambos tamaños.
+
+<a id="clap参照音源で同音ノートの途中停止を検証"></a>
+## Verificar la cancelación de notas solapadas en el instrumento CLAP de referencia
+
+Las notas OSTF se asignaron a ID de nota CLAP. Al cancelar una nota, otra de igual altura siguió sonando. El host de referencia de Windows x64 comparó la salida con PCM renderizado de forma independiente y comprobó que variar los bloques conservaba la salida.
+
+[Reproducir las pruebas de notas CLAP](SDK_ADOPTION.md#clap-note-identity-and-scoped-cancellation)
+
+<a id="mpeの独立した発音とチャンネル再利用を照合"></a>
+## Verificar notas MPE independientes y reutilización de canales
+
+Se solaparon dos notas A4 y se comprobó la presión dirigida, la liberación independiente y la inicialización al reutilizar un canal. Se rechazaron seis condiciones que incluyen canales insuficientes y una Upper Zone heredada. El SDK de desarrollo y el SDK 1.0.0 publicado reprodujeron el resultado en Python y JavaScript.
+
+[Reproducir las pruebas MPE](SDK_ADOPTION.md#mpe-note-identity-and-channel-reuse)
+
+<a id="visit入口の音色選択をmidi-10とmidi-20で照合"></a>
+## Comparar la selección de instrumento al entrar en una Visit con MIDI 1.0 y MIDI 2.0
+
+Se comprobaron seis casos de Bank Select y Program Change al inicio de una Visit. La versión de desarrollo y el SDK 1.0.0 publicado coincidieron en Python y JavaScript. Con una ruta configurada se produjeron mensajes MIDI 1.0 o un UMP MIDI 2.0. La falta de datos, el orden empatado y las rutas sin resolver impidieron la salida.
+
+[Reproducir las pruebas de entrada de Visit](SDK_ADOPTION.md#bank-and-program-at-a-visit-entry)
+
+<a id="ostfp事前判定から代替wavの書き出しまで検証"></a>
+## Verificar OSTFP desde el control previo hasta la exportación del WAV conservado
+
+El host de referencia usó un informe de confianza y un intervalo solicitado para exportar los bytes originales del WAV conservado. Rechazó dependencias cambiadas, un resumen incorrecto y un informe incompleto. Los intentos simultáneos publicaron un solo archivo completo y conservaron el OSTFP y las salidas existentes.
+
+[Instrucciones de exportación del WAV conservado](SDK_ADOPTION.md#export-the-checked-retained-wav)
+
+<a id="ostfpの読み取りと原本保持を個別に判定"></a>
+## Evaluar por separado la lectura y la conservación del original OSTFP
+
+La API de comprobación previa se añadió a las versiones de desarrollo de Python y TypeScript. Ambas devuelven los mismos resultados para un OSTFP válido y otro con un resumen WAV incorrecto. La preescucha, el renderizado sin conexión y la ejecución en tiempo real requieren comprobaciones independientes.
+
+[Contrato y ejemplos de comprobación previa](SDK_ADOPTION.md#ostfp-opening-preflight)
+
+<a id="ostfp引き継ぎで保存済み設定と代替音声を照合"></a>
+## Comprobar los ajustes guardados y el audio conservado al transferir OSTFP
+
+En Windows x64 coincidieron el código de desarrollo y el SDK 1.0.0 publicado en Python y JavaScript. Se comprobó la conservación de ajustes si falta el complemento, el estado y resumen del preset externo y los 48.000 fotogramas de audio conservado. Los cambios en la entrada, el grafo, los ajustes o el intervalo solicitado se rechazaron antes de decodificar.
+
+El validador correspondiente a la edición devuelve el código de error y la ruta del miembro si no coincide su SHA-256. Un error de integridad de bytes no tiene un JSON Pointer.
+
+[Reproducir la transferencia de OSTFP](SDK_ADOPTION.md#ostfp-handoff-with-retained-audio)
+
+<a id="同じ音高のノートを個別に制御する受入試験を追加"></a>
+## Prueba de aceptación para controlar notas de la misma altura por separado
+
+Los paquetes publicados del SDK 1.0.0 y el código de desarrollo coincidieron en los ID de nota, el destino de presión y los fotogramas al reabrir OSTFP con Python y JavaScript. La ABI C 1 en Windows x64 verificó el control y el fin de cada voz, el reinicio y la división de bloques. La pérdida en un canal MIDI 1.0 fijo se informa con ID y Tick.
+
+[Reproducir la prueba de notas solapadas](SDK_ADOPTION.md#stacked-note-instrument-acceptance)
+
+<a id="portable-dspの受入試験をc-abiに拡張"></a>
+## Aceptación de Portable DSP mediante la ABI C
+
+Una compilación nueva de Windows x64 y una DLL existente de la ABI C 1 coincidieron en ganancia, retardo, biquad y entrada lateral a 44,1 y 48 kHz. Se comprobaron las particiones, el reinicio y el rechazo de entradas no válidas. La prueba de memoria del procesador preparado se superó por separado. Queda por verificar la reproducción sostenida, los tiempos de las llamadas y la E/S en un host independiente.
+
+En el host CLAP de referencia, otro proceso verificó 4.500 fotogramas, los ajustes guardados y el enrutamiento tras reabrir. Las mediciones registraron llamadas que superaron el período del bloque.
+
+[Reproducir las pruebas de la ABI C](SDK_ADOPTION.md#native-processor-acceptance)
+
+<a id="第三者向けのsdk受入試験を整備"></a>
+## Preparar pruebas de aceptación del SDK para terceros
+
+JavaScript y Python coincidieron en los hallazgos de capacidades y las salidas DSP. Las pruebas cubren ofertas acotadas, rechazos y salidas de ganancia, retardo y filtro. En Windows se guardaron y reprodujeron 62 casos pareados de Tools y 18 de descubrimiento e inicio.
+
+[Adopción y aceptación para terceros](SDK_ADOPTION.md)
+
+<a id="空のクリップにノートを保存する公開core-apiを追加"></a>
+## Añadir una API pública de Core para preparar notas en un clip vacío
+
+Los SDK de desarrollo de TypeScript, JavaScript y Python permiten preparar notas sobre un score revisado. La API verifica el clip y el SHA-256 de origen, cambia solo su lista de notas, y se usa en los ejemplos WAV. Pasaron dieciocho pruebas en Windows.
+
+[Preparar un candidato Core desde WAV](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+<a id="音声フレームをsource-tickに変換するcore-apiを追加"></a>
+## Añadir una API de Core para convertir marcos de audio a ticks de origen
+
+TypeScript, JavaScript y Python convierten los marcos de audio en fracciones exactas reducidas desde un origen y una frecuencia de muestreo explícitos. Los ejemplos WAV usan esta API pública.
+
+[Alinear los marcos de audio con el score](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+<a id="wavからcoreへの保存候補をjavascriptとpythonで照合"></a>
+## Comparar candidatos WAV a Core en JavaScript y Python
+
+Catorce pruebas en Windows cubrieron la alineación y preparación con instalaciones aisladas de los paquetes publicados del SDK 1.0.0. Coincidieron los límites fraccionarios, incluido el tempo decimal, y cada implementación produjo los mismos bytes Core con la revisión de la otra.
+
+[Preparar un candidato en JavaScript](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-javascript)
+
+<a id="単音wavからcoreスコアの保存候補を作成"></a>
+## Preparar un score Core desde un WAV monofónico
+
+El ejemplo guarda las posiciones revisadas en un clip melódico vacío y modifica únicamente su lista de notas. Pasaron once pruebas con el SDK de Python 1.0.0 publicado. El validador no informó de diagnósticos para el Core generado a partir del WAV incluido.
+
+[Crear un Core candidato](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+<a id="wavのノート候補をテンポマップに合わせる"></a>
+## Alinear notas candidatas de WAV con el mapa de tempo
+
+El SDK de Python 1.0.0 publicado convierte los límites de las notas candidatas en ticks de origen fraccionarios desde un origen de WAV elegido. Pasaron siete pruebas en Windows, con cambios de tempo, candidatos que colapsan en la cuadrícula y conservación de los archivos.
+
+[Ejemplo de alineación de notas con ticks](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+<a id="単音wavのピッチ推定を追加"></a>
+## Añadir estimación de la altura para WAV monofónico
+
+El ejemplo en Python estima la altura en una o más ventanas de un canal seleccionado de un WAV PCM. El JSON conserva las posiciones de las ventanas sin estimación. Se superaron seis pruebas en Windows, incluidas la agrupación de ventanas contiguas y la separación mediante silencio. Ocho ventanas del WAV de nota sostenida incluido devolvieron entre 440,02 y 440,48 Hz.
+
+[Ejemplo de análisis de altura en WAV](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
 
 <a id="sdk-100を正式公開"></a>
 ## SDK 1.0.0 publicado

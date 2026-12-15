@@ -39,7 +39,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 **Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/expression.ts#L177) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L243)
+[Declaration](../../../../../../sdk/typescript/src/expression.ts#L177) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L435)
 
 ## renderPortableDspSerial
 
@@ -63,7 +63,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **Returns** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L468) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 
@@ -87,7 +87,7 @@ await sampleExpressionSourceLane(project, laneId, atTick, maxPoints)
 
 **Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/expression.ts#L50) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L209)
+[Declaration](../../../../../../sdk/typescript/src/expression.ts#L50) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L401)
 
 ## verifyDraftDspFallbackReplacement
 

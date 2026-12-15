@@ -1,11 +1,9 @@
 """Python reference Tool for the standard-I/O Editing Profile fixture."""
 
 import json
-from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
-from ostf_sdk import parse_draft_tool_proposal_request
+from preflight_editing_profile import sdk
 
 
 OPERATIONS = {"edit-note-velocity": "note-selection", "split-notes": "note-selection", "edit-scale": "harmony-range"}
@@ -46,7 +44,7 @@ def main(mode):
             for operation, target in OPERATIONS.items()
         ]}))
         return
-    request = parse_draft_tool_proposal_request(sys.stdin.buffer.read(65537))
+    request = sdk.parse_draft_tool_proposal_request(sys.stdin.buffer.read(65537))
     operation, target = request["operation"], request["target"]
     assert request["revision"] == 1 and OPERATIONS.get(operation) == target
     if mode == "decline":

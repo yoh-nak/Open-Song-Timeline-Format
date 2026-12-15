@@ -45,7 +45,7 @@ int main() {
 | 主题 | API |
 |---|---|
 | [发现工具并提出编辑建议](tools.md) | 18 |
-| [打开工程并解析资源](archive.md) | 71 |
+| [打开工程并解析资源](archive.md) | 75 |
 | [保留原始字节并查看诊断](bytes.md) | 9 |
 
 
@@ -119,6 +119,8 @@ int main() {
 | [inspectOstfpZip](archive.md#inspectostfpzip-1) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
 | [inspectOstfpZip32](archive.md#inspectostfpzip32) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | 先查看声明的版本，再选择读取器。 | 读取 Score 版本；对于包还读取 Manifest 版本。内容需另行检查。 |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | 区分必需素材错误与可选素材缺失 | 获取原始归档标识、诊断及尚未解析的可选素材 ID。 |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | 定位外部素材核对失败 | 获取诊断代码、目标 ID、JSON Pointer 和原因。 |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
@@ -128,9 +130,11 @@ int main() {
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | 提交宿主选定的外部素材供核对 | 将 Manifest 素材 ID 与已取得的不可变字节配对。 |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | 为声明的乐谱和工程包版本选择读取方式。 | 判断版本组合是已知还是不受支持。 |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | 在播放工程前核对外部素材 | 将宿主提供的素材 ID、字节数和 SHA-256 与 Manifest 核对。 |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | 将内嵌乐谱交给只读查看器。 | 核对成员与 Score 头后取得原始乐谱字节和版本系列。 |
 | [readOstfpBoundResource](archive.md#readostfpboundresource) | 从文档内的本地资源 ID 找到实际素材字节。 | 按文档路径、资源类型和 ID 追踪绑定。Declared 版还会检查原文档的资源声明。 |
 | [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) | 从文档内的本地资源 ID 找到实际素材字节。 | 按文档路径、资源类型和 ID 追踪绑定。Declared 版还会检查原文档的资源声明。 |
@@ -246,6 +250,8 @@ int main() {
 | [OstfNoteOverview](archive.md#ostfnoteoverview) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | 先查看声明的版本，再选择读取器。 | 读取 Score 版本；对于包还读取 Manifest 版本。内容需另行检查。 |
 | [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | 区分必需素材错误与可选素材缺失 | 获取原始归档标识、诊断及尚未解析的可选素材 ID。 |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | 定位外部素材核对失败 | 获取诊断代码、目标 ID、JSON Pointer 和原因。 |
 | [OstfPhrasingOverview](archive.md#ostfphrasingoverview) | 生成旋律候选前读取乐句组织要求。 | 检查作者指定的长度、起音密度、轮廓、动机等条件。 |
 | [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview) | 创建乐句时将其保持在该声部指定音域内。 | 读取指定的最低音、最高音和约束类型。 |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
@@ -258,6 +264,7 @@ int main() {
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | 提交宿主选定的外部素材供核对 | 将 Manifest 素材 ID 与已取得的不可变字节配对。 |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | 为声明的乐谱和工程包版本选择读取方式。 | 判断版本组合是已知还是不受支持。 |
@@ -275,6 +282,7 @@ int main() {
 | [OstfVisitPartOverview](archive.md#ostfvisitpartoverview) | 检查仅在第二遍反复时更改演奏指令的声部。 | 读取该 Visit 的目标轨道、演奏方式、已指定的角色及被替代的指令。 |
 | [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
 | [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) | 改变唱法时确定哪些声部允许修改歌词或旋律。 | 读取声部 ID、歌词与旋律策略、候选乐句集合等已保存的允许条件。 |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | 在播放工程前核对外部素材 | 将宿主提供的素材 ID、字节数和 SHA-256 与 Manifest 核对。 |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | 将内嵌乐谱交给只读查看器。 | 核对成员与 Score 头后取得原始乐谱字节和版本系列。 |
 | [project_sync_source_iid](bytes.md#project_sync_source_iid) | 我想看到订阅的界面。 | 获取阅读专用SnapShot获得的试用作用ID。 |
 | [project_sync_tool_iid](bytes.md#project_sync_tool_iid) | 我想在VST3的实例中找到同步响应。 | 获取使用同期界面视图的试用作用ID。 |

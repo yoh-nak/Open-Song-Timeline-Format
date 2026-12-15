@@ -11,11 +11,12 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 from check import HOSTS, check_project_outputs, fixture_selection, load_fixture_inputs
 from check_discovered_tool_approval import identify_selected_tool
 from draft_stdio import FRAME_LIMIT, close_tool, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
-from host import SqliteProject, open_score, run
+from host import SqliteProject, open_score, run, tool
 from publish_staged_tool import begin_stage, publish_stage, restore_retired_version, retire_version, review_stage
 from resolve_approved_tool_startup import APPROVAL_BOUNDS, ToolStartupError, resolve_approved_entry_point
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
@@ -32,6 +33,88 @@ TARGET = TARGET_PLATFORM, TARGET_ARCH, STDIO_TRANSPORT
 
 
 class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stale_sqlite_export_refuses_discovered_tool_before_launch(self):
+        _, _, original = load_fixture_inputs()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            installed = root / "installed"
+            manifest = install(installed, "1.2.0", target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            (manifest.parent / "bin/tool.py").write_bytes(FIXTURE.read_bytes())
+            saved = reference()
+            candidate = self.select_fixture([installed], saved)["candidate"]
+            marker = root / "tool-started"
+            database = SqliteProject(root)
+            revision = database.prepare(original)
+            project = root / "working.ostfp"
+            project.write_bytes(original)
+            with ZipFile(project, "a") as archive:
+                archive.comment = b"a stale copy with identical Score"
+            stale = project.read_bytes()
+            output = root / "output"
+            output.mkdir()
+            selection = fixture_selection("edit-note-velocity", "preview-apply", False)
+            selection.update(reopenSqlite=str(database.database), toolDiscovery={"roots": [str(installed)], "target": TARGET},
+                             framedTool={"reference": saved, "approval": identify_selected_tool(candidate, **APPROVAL_BOUNDS),
+                                         "interpreter": sys.executable, "fixtureArgs": ["propose", str(marker)]})
+            case = root / "selection.json"
+            case.write_bytes(json_bytes(selection))
+            command = [sys.executable, str(FIXTURE.with_name("host-framed-adapter.py")), "--sqlite", project, case, output]
+            result = await asyncio.to_thread(subprocess.check_output, command, timeout=20)
+            report = json.loads(result)
+            self.assertEqual((report["status"], report["diagnostic"], report["pointer"]),
+                             ("stale-before-proposal", "SDK.STALE_ARTIFACT", "/project/sha256"))
+            self.assertFalse(marker.exists())
+            self.assertFalse(any(output.iterdir()))
+            self.assertEqual(project.read_bytes(), stale)
+            self.assertEqual((database.read().revision, database.read().bytes.copy_bytes()), (revision, original))
+
+            project.write_bytes(original)
+            result = await asyncio.to_thread(subprocess.check_output, command, timeout=20)
+            report = json.loads(result)
+            self.assertEqual((report["status"], report["undoDepth"]), ("committed-and-undone", [0, 1, 0]))
+            self.assertTrue(marker.is_file())
+            saved = (output / "saved.ostfp").read_bytes()
+            self.assertNotEqual(saved, original)
+            self.assertEqual(open_score(project, saved), (output / "reopened.ostf").read_bytes())
+            self.assertEqual(project.read_bytes(), original)
+            self.assertNotEqual(database.read().revision, revision)
+            self.assertEqual(database.read().bytes.copy_bytes(), original)
+
+    async def test_reopened_sqlite_edit_requires_fresh_revision_even_for_identical_bytes(self):
+        _, _, original = load_fixture_inputs()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            database = SqliteProject(root)
+            old_revision = database.prepare(original)
+            updated = database.write("project", old_revision, original)
+            project = root / "working.ostfp"
+            project.write_bytes(original)
+            selection = fixture_selection("edit-note-velocity", "preview-apply", False)
+            selection["stdioToolCommand"] = [sys.executable, str(FIXTURE.with_name("tool.py"))]
+            result = {}
+
+            def exchange(mode, selection, output, request=None):
+                reply = tool(mode, selection, output, request)
+                if request is not None:
+                    database.write("project", updated.revision, original)
+                return reply
+
+            def unexpected_exchange(*args):
+                self.fail("The obsolete revision reached proposal negotiation.")
+
+            self.assertEqual(run(project, selection, root, result, database, reopen=True,
+                                 expected_revision=old_revision, exchange=unexpected_exchange),
+                             "stale-before-proposal")
+            self.assertEqual(result["pointer"], "/project/revision")
+            self.assertEqual(run(project, selection, root, result, database, reopen=True,
+                                 expected_revision=updated.revision, exchange=exchange),
+                             "stale-before-preview")
+            self.assertEqual((result["diagnostic"], result["pointer"], result["undoDepth"]),
+                             ("SDK.STALE_ARTIFACT", "/project/revision", [0, 0, 0]))
+            self.assertFalse((root / "preview.ostfp").exists())
+            self.assertFalse((root / "saved.ostfp").exists())
+            self.assertEqual(project.read_bytes(), original)
+
     def test_reference_hosts_refuse_missing_installed_sdk(self):
         with TemporaryDirectory() as directory:
             missing = str(Path(directory) / "missing-sdk")

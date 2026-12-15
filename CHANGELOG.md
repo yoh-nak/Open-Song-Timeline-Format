@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.0
+
+SDK 1.1.0 carries forward the stable operations and adds host adoption examples for capability checks, draft Tool transactions, saved asset and preset handoff, and Portable DSP comparison. [Release notes](docs/releases/SDK-1.1.0.md).
+
 ## SDK 1.0.0
 
 SDK 1.0.0 defines a stable scope of nine operations for TypeScript, JavaScript and Python and adds finite MusicXML repeat import for supported OSTFP projects to TypeScript and JavaScript. See the [release notes](docs/releases/SDK-1.0.0.md).

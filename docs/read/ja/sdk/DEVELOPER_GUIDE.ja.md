@@ -306,6 +306,8 @@ expression_bytes = result.member.copy_bytes()
 
 Scoreを変更して保存する際は、拡張内の参照も編集に追従するかを確認します。宣言とハッシュが一致した文書を読むだけでは、依存関係の確認は完了しません。[APIと診断](API_REFERENCE.md#read-a-declared-ostfp-document)
 
+能力照会、オフラインDSP、独立ホストの試験コマンドをまとめています。 [第三者向けの導入と受入試験](../docs/SDK_ADOPTION.md)
+
 ## SDKの対応機能を取得する
 
 配布試験の成果物を入手している場合は、`verification.json` の `implementationProfiles` に記録された各JSONを開くと、SDKを起動する前にそのビルドの宣言を読めます。規格側のScore・Manifestの版は候補カタログの `wireVersions` で確認できます。[配布物の照合方法](../docs/RELEASE_POLICY.ja.md)

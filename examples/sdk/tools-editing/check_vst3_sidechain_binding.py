@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from uuid import UUID
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk/python/src"))
@@ -23,10 +24,19 @@ def probe_inputs(probe, module, *options):
     return class_id, buses, result.stdout
 
 
-def check(probe, module, ordinary):
+def windows_tuid_to_class_id(tuid):
+    """Convert explicitly identified Windows COM byte order to canonical class ID text."""
+    if not re.fullmatch(r"[0-9A-Fa-f]{32}", tuid):
+        raise ValueError("The Windows TUID must contain exactly 32 hexadecimal digits.")
+    return UUID(bytes_le=bytes.fromhex(tuid)).hex.upper()
+
+
+def check(probe, module, ordinary, *, windows_tuid=None):
     _, standard_buses, standard_log = probe_inputs(probe, ordinary, "--fixture", "--parameter-audio")
     assert standard_buses == [(0, "main", 1)] and "35% -> 25.5% -> 35%" in standard_log
     plugin_id, buses, audio_log = probe_inputs(probe, module, "--fixture", "--sidechain-audio")
+    if windows_tuid is not None and windows_tuid_to_class_id(windows_tuid) != plugin_id:
+        raise ValueError("The Windows TUID and the loaded VST3 class identify different devices.")
     assert "VST3 auxiliary input matched four audio samples" in audio_log
     main_bus, aux_bus = buses
     assert main_bus == (0, "main", 1) and aux_bus == (1, "aux", 1)
@@ -69,5 +79,10 @@ if __name__ == "__main__":
     parser.add_argument("probe", type=Path)
     parser.add_argument("sidechain_fixture", type=Path)
     parser.add_argument("gain_fixture", type=Path)
+    parser.add_argument("--windows-tuid", help="Optional raw Windows COM-order TUID reported by a receiving host.")
     args = parser.parse_args()
-    check(args.probe.resolve(), args.sidechain_fixture.resolve(), args.gain_fixture.resolve())
+    try:
+        check(args.probe.resolve(), args.sidechain_fixture.resolve(), args.gain_fixture.resolve(),
+              windows_tuid=args.windows_tuid)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")

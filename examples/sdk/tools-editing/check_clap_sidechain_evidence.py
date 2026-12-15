@@ -140,19 +140,27 @@ def _pcm16_stereo(data):
     return ((left / 32768, right / 32768) for left, right in struct.iter_unpack("<hh", data))
 
 
-def _check_stereo_output(pcm, dry, key_samples, processor):
+def reference_sidechain_frames(dry, key_samples, processor, *, reset_before=()):
     envelope = 0.0
     release = exp(-1 / processor["releaseFrames"])
     slope = 1 - 1 / processor["ratio"]
-    for index, ((left, right), key_sample, (out_left, out_right)) in enumerate(
-        zip(dry, key_samples, struct.iter_unpack("<ff", pcm), strict=True)
-    ):
+    resets = frozenset(reset_before)
+    for frame, ((left, right), key_sample) in enumerate(zip(dry, key_samples, strict=True)):
+        if frame in resets:
+            envelope = 0.0
         peak = abs(key_sample)
         envelope = peak if peak > envelope else release * envelope + (1 - release) * peak
         level = 20 * log10(max(envelope, 1e-20))
         gain = 10 ** (-slope * max(0, level - processor["thresholdDbFs"]) / 20)
-        assert isclose(out_left, left * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "left", out_left)
-        assert isclose(out_right, right * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
+        yield left * gain, right * gain
+
+
+def _check_stereo_output(pcm, dry, key_samples, processor):
+    reference = reference_sidechain_frames(dry, key_samples, processor)
+    for index, ((left, right), (out_left, out_right)) in enumerate(zip(
+            reference, struct.iter_unpack("<ff", pcm), strict=True)):
+        assert isclose(out_left, left, rel_tol=1e-7, abs_tol=1e-8), (index, "left", out_left)
+        assert isclose(out_right, right, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
 
 
 def _native_input(package, production, channel_id, frames, channels, sample_rate):
@@ -162,7 +170,7 @@ def _native_input(package, production, channel_id, frames, channels, sample_rate
             "mixed": identity(struct.pack(f"<{len(samples)}f", *normalized))}, normalized
 
 
-def read_verified_native_detector(directory):
+def _read_verified_native_detector_audio(directory, *, include_inputs=False):
     observed = json.loads((directory / "observation.json").read_bytes())
     assert observed["format"] in (NATIVE_OBSERVATION, NATIVE_OBSERVATION_LAYOUT), "unexpected native detector observation format"
     has_layout = observed["format"] == NATIVE_OBSERVATION_LAYOUT
@@ -230,8 +238,22 @@ def read_verified_native_detector(directory):
     if has_layout:
         capture.update(pcm_layout(2, rate), frames=frames, channels=2, encoding="float32le-interleaved")
     assert observed["capture"] == capture and len(pcm) == frames * 8, "native output identity, layout or length differs"
+    if include_inputs:
+        dry = tuple(dry)
     _check_stereo_output(pcm, dry, normalized, {**PROCESSOR, "releaseFrames": (rate + 19) // 20})
-    return observed, archive, pcm
+    inputs = (pack_stereo(dry), struct.pack(f"<{frames}f", *normalized)) if include_inputs else (None, None)
+    return observed, archive, pcm, *inputs
+
+
+def read_verified_native_detector(directory):
+    observation, archive, pcm, _, _ = _read_verified_native_detector_audio(directory)
+    return observation, archive, pcm
+
+
+def read_verified_native_detector_inputs(directory):
+    """Return the checked observation and output plus stereo program and mono detector Float32 bytes."""
+    observation, _, pcm, program, detector = _read_verified_native_detector_audio(directory, include_inputs=True)
+    return observation, pcm, program, detector
 
 
 def verify_native_detector_evidence(directory):

@@ -48,13 +48,15 @@ def inspect_supplied_ostfp_external_asset(
 ) -> dict[str, object]:
     """Check bytes supplied by a host after authorization, without fetching the URI."""
     manifest = parse_json(project.read_member("manifest.json").copy_bytes())
-    declaration = next((asset for asset in manifest.get("externalAssets", []) if asset["id"] == asset_id), None)
+    index, declaration = next(((index, asset) for index, asset in enumerate(manifest.get("externalAssets", []))
+                               if asset["id"] == asset_id), (-1, None))
     if declaration is None:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.", pointer="/externalAssets")
     captured = ByteSequence.capture(source, max_byte_length)
     identity = captured.identify()
     declared_sha256 = declaration.get("sha256")
     if declared_sha256 is not None and identity.sha256 != declared_sha256:
-        raise SdkError("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.")
+        raise SdkError("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.",
+                       pointer=f"/externalAssets/{index}/sha256")
     return {"assetId": asset_id, "archiveIdentity": project.original.identify().as_dict(),
             "identity": identity.as_dict(), "declaredSha256": declared_sha256, "bytes": captured}

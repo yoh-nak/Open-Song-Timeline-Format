@@ -1,0 +1,1169 @@
+# SPDX-License-Identifier: MIT
+"""Acceptance checks for the host-independent retained audio export."""
+
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from importlib import import_module
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+import wave
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+
+HERE = Path(__file__).resolve().parent
+BASELINE = HERE.parents[1] / "reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp"
+
+
+def replace_reviewed_automation(project, receipt, changed, edit):
+    witness = json.loads(receipt.read_bytes())
+    with ZipFile(project) as source, ZipFile(changed, "w") as destination:
+        production = json.loads(source.read("production.json"))
+        edit(production)
+        members = {"production.json": json.dumps(production).encode()}
+        dsp = json.loads(source.read("dsp.json"))
+        dsp["productionSha256"] = sha256(members["production.json"]).hexdigest()
+        members["dsp.json"] = json.dumps(dsp).encode()
+        manifest = json.loads(source.read("manifest.json"))
+        for entry in manifest["documents"]:
+            if entry["path"] in members:
+                data = members[entry["path"]]
+                entry["sha256"] = sha256(data).hexdigest()
+                subject = Path(entry["path"]).stem
+                witness["subjects"][subject] = {"sha256": entry["sha256"], "byteLength": len(data)}
+        members["manifest.json"] = json.dumps(manifest).encode()
+        for entry in source.infolist():
+            changed_bytes = members.get(entry.filename)
+            destination.writestr(entry, source.read(entry) if changed_bytes is None else changed_bytes)
+    return json.dumps(witness).encode()
+
+
+class RetainedPreviewTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not BASELINE.is_file():
+            raise unittest.SkipTest("Run tools/bootstrap_baseline.py first.")
+        workspace = TemporaryDirectory()
+        cls.addClassCleanup(workspace.cleanup)
+        cls.root = Path(workspace.name)
+        cls.fixtures = cls.root / "fixtures"
+        subprocess.run([sys.executable, "-B", str(HERE / "check-ostfp-handoff.py"), str(BASELINE),
+                        "--export", str(cls.fixtures), "--with-portable-replay"], check=True, capture_output=True)
+        cls.receipt = cls.fixtures / "report.json"
+        cls.expected = json.loads(cls.receipt.read_bytes())
+
+    def replay(self, project, destination, duration=960, receipt=None, preset=None, check_portable_render=False,
+               receipt_sha256=None, start_tick=0, assets=()):
+        result = subprocess.run([
+            sys.executable, "-B", str(HERE / "ostfp_handoff_preview.py"), str(project),
+            str(receipt or self.receipt), str(destination), "--channel", "source",
+            "--start-tick", str(start_tick), "--duration-ticks", str(duration),
+            *(("--external-preset", str(preset)) if preset is not None else ()),
+            *(value for identifier, path in assets for value in ("--external-asset", identifier, str(path))),
+            *(("--receipt-sha256", receipt_sha256) if receipt_sha256 is not None else ()),
+            *(("--check-portable-render",) if check_portable_render else ()),
+        ], check=False, capture_output=True)
+        self.assertIn(result.returncode, (0, 2), result.stderr)
+        return result.returncode, json.loads(result.stdout)
+
+    def test_standalone_export_verifies_host_selected_audio_and_preset(self):
+        archive = self.fixtures / "portable-optional-audio.ostfp"
+        receipt = self.fixtures / "portable-optional-audio-report.json"
+        reviewed = json.loads(receipt.read_bytes())["subjects"]
+        intervals = {"start_tick": reviewed["coverage"]["startTick"],
+                     "duration": reviewed["coverage"]["durationTicks"]}
+        audio = self.fixtures / "external-audio.wav"
+        preset = self.fixtures / "external-preset.bin"
+        assets = (("optional-audio", audio), ("optional-preset", preset))
+        destination = self.root / "verified-standalone.wav"
+        source = archive.read_bytes()
+        code, report = self.replay(archive, destination, receipt=receipt, assets=assets,
+                                   check_portable_render=True, **intervals)
+        self.assertEqual(code, 0, report)
+        self.assertEqual([row["id"] for row in report["verifiedExternalAssets"]], ["optional-audio", "optional-preset"])
+        self.assertEqual(report["resourceBindingFindings"][0]["code"], "unbound-resource")
+        output = destination.read_bytes()
+        self.assertTrue(report["portableRender"]["matches"])
+        self.assertEqual(sha256(output).hexdigest(), report["wavSha256"])
+        reference = self.root / "without-optional-assets.wav"
+        baseline_code, baseline = self.replay(archive, reference, receipt=receipt, check_portable_render=True,
+                                             **intervals)
+        self.assertEqual(baseline_code, 0, baseline)
+        self.assertEqual(output, reference.read_bytes())
+
+        code, refusal = self.replay(archive, destination, receipt=receipt, assets=(("optional-audio", preset),),
+                                    **intervals)
+        self.assertEqual(code, 2)
+        self.assertEqual((refusal["findings"][0]["targetId"], refusal["findings"][0]["pointer"]),
+                         ("optional-audio", "/externalAssets/1/sha256"))
+        self.assertEqual(destination.read_bytes(), output)
+        self.assertEqual(archive.read_bytes(), source)
+
+        missing = self.root / "absent.wav"
+        unused = self.root / "not-written.wav"
+        code, refusal = self.replay(archive, unused, receipt=receipt, assets=(("optional-audio", missing),), **intervals)
+        self.assertEqual(code, 2)
+        self.assertEqual((refusal["code"], refusal["targetId"], refusal["pointer"]),
+                         ("SDK.UNRESOLVED_RESOURCE", "optional-audio", "/externalAssets"))
+        self.assertFalse(unused.exists())
+
+    def test_export_is_exact_and_keeps_the_package(self):
+        project = self.fixtures / "handoff.ostfp"
+        original = project.read_bytes()
+        destination = self.root / "accepted.wav"
+        exit_code, result = self.replay(project, destination)
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(result["archiveIdentity"]["sha256"], sha256(original).hexdigest())
+        self.assertEqual(result["receiptSha256"], sha256(self.receipt.read_bytes()).hexdigest())
+        self.assertEqual(result["wavSha256"], self.expected["subjects"]["retainedWav"]["sha256"])
+        self.assertEqual(result["pcmSha256"], self.expected["preview"]["pcmSha256"])
+        self.assertEqual(result["previewAssessment"]["status"], "requires-check")
+        self.assertEqual(result["relationship"], "unassessed")
+        self.assertEqual(result["sourceClockBoundaries"], [
+            {"tick": 0, "numerator": "0", "denominator": "1", "sampleFrame": 0},
+            {"tick": 960, "numerator": "48000", "denominator": "1", "sampleFrame": 48000},
+        ])
+        with ZipFile(project) as archive:
+            self.assertEqual(destination.read_bytes(), archive.read("assets/retained.wav"))
+        self.assertEqual(project.read_bytes(), original)
+
+    def test_declines_a_changed_subject_or_range_before_creating_output(self):
+        for subject in ("settings", "dsp", "input", "requestedCoverage"):
+            with self.subTest(subject=subject):
+                project = self.fixtures / ("handoff.ostfp" if subject == "requestedCoverage"
+                                           else f"changed-{subject}.ostfp")
+                destination = self.root / f"refused-{subject}.wav"
+                exit_code, result = self.replay(project, destination,
+                                                duration=961 if subject == "requestedCoverage" else 960)
+                self.assertEqual(exit_code, 2)
+                self.assertEqual(result["code"], "HANDOFF_SUBJECT_MISMATCH")
+                self.assertIn(subject, result["changedSubjects"])
+                self.assertFalse(destination.exists())
+
+    def test_filter_delay_receive_binds_scan_and_preserves_original_state(self):
+        sample = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-filter-delay-replay.ostfp"
+        receipt = self.fixtures / "portable-filter-delay-replay-report.json"
+        original = project.read_bytes()
+        reviewed = receipt.read_bytes()
+        pin = sha256(reviewed).hexdigest()
+        inventory = {"format": sample.inventory_contract.INVENTORY_FORMAT, "rendererKind": "clap", "rendererIds": []}
+        report, wav = sample.prepare(original, reviewed, pin, json.dumps(inventory).encode())
+        self.assertEqual(report["targetFrameRange"], [12000, 42000])
+        self.assertEqual(report["portableRender"]["compensationFrames"], 3)
+        self.assertEqual(report["portableRender"]["tailFrames"], 8)
+        self.assertTrue(report["portableRender"]["matches"])
+        self.assertEqual(report["nativeEffectDiagnostic"]["pointer"], "/devices/0/plugin")
+        self.assertEqual(report["savedState"]["byteLength"], 12)
+        self.assertIsNotNone(wav)
+        inventory["rendererIds"] = [report["nativeDiscovery"]["renderer"]["id"]]
+        refused, payload = sample.prepare(original, reviewed, pin, json.dumps(inventory).encode())
+        self.assertEqual(refused["code"], "HANDOFF_NATIVE_EFFECT_LISTED")
+        self.assertIsNone(payload)
+        self.assertEqual(original, project.read_bytes())
+
+        listed, state = sample.prepare(original, reviewed, pin, json.dumps(inventory).encode(), select_native=True)
+        self.assertEqual(listed["status"], "native-state-ready")
+        self.assertTrue(listed["requiresHostStateLoad"])
+        self.assertEqual(listed["targetFrameRange"], [12000, 42000])
+        self.assertEqual(listed["inputAssetFrameRange"], [11, 30011])
+        self.assertEqual(listed["savedState"]["sha256"], sha256(state).hexdigest())
+        with ZipFile(project) as archive:
+            self.assertEqual(state, archive.read("assets/example-native-state.bin"))
+        inventory["rendererIds"] = []
+        absent, absent_state = sample.prepare(original, reviewed, pin, json.dumps(inventory).encode(), select_native=True)
+        self.assertEqual(absent["code"], "HANDOFF_NATIVE_EFFECT_NOT_LISTED")
+        self.assertIsNone(absent_state)
+
+    def test_missing_effect_linear_replay_requires_the_declared_preset(self):
+        receiver = import_module("receive-retained-effect")
+        archive = self.fixtures / "portable-linear-required-preset.ostfp"
+        source = archive.read_bytes()
+        receipt = (self.fixtures / "portable-linear-required-preset-report.json").read_bytes()
+        preset = (self.fixtures / "external-preset.bin").read_bytes()
+        inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        for supplied, expected in ((None, "SDK.UNRESOLVED_RESOURCE"), (b"wrong", "SDK.STALE_ARTIFACT")):
+            with self.subTest(preset=supplied):
+                refused, payload = receiver.prepare(source, receipt, sha256(receipt).hexdigest(), inventory,
+                                                    external_preset=supplied)
+                self.assertEqual(refused["code"], "HANDOFF_PREVIEW_BLOCKED")
+                self.assertIn(expected, [finding["code"] for finding in refused["findings"]])
+                self.assertIsNone(payload)
+
+        accepted, payload = receiver.prepare(source, receipt, sha256(receipt).hexdigest(), inventory,
+                                             external_preset=preset)
+        self.assertEqual(accepted["status"], "retained-audio")
+        self.assertEqual(accepted["suppliedPreset"]["identity"]["sha256"], sha256(preset).hexdigest())
+        self.assertEqual(accepted["portableRender"]["frameCount"], 30000)
+        self.assertTrue(accepted["portableRender"]["matches"])
+        self.assertEqual(accepted["wavSha256"], sha256(payload).hexdigest())
+        self.assertEqual(archive.read_bytes(), source)
+        inventory = json.loads(inventory)
+        inventory["rendererIds"] = [accepted["nativeDiscovery"]["renderer"]["id"]]
+        blocked, state = receiver.prepare(source, receipt, sha256(receipt).hexdigest(),
+                                          json.dumps(inventory).encode(), external_preset=preset, select_native=True)
+        self.assertEqual(blocked["code"], "HANDOFF_NATIVE_MAPPING_UNSUPPORTED")
+        self.assertEqual(blocked["pointer"], "/automation")
+        self.assertIsNone(state)
+
+    def test_receiver_assessment_reports_optional_and_required_presets_without_writing(self):
+        receiver = import_module("receive-retained-effect")
+        inventory = self.root / "assess-scan.json"
+        inventory.write_text(json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                         "rendererKind": "clap", "rendererIds": []}), encoding="utf8")
+        optional = self.fixtures / "portable-filter-delay-replay.ostfp"
+        required = self.fixtures / "portable-linear-required-preset.ostfp"
+        preset = self.fixtures / "external-preset.bin"
+        wrong = self.root / "assess-wrong.bin"
+        wrong.write_bytes(b"wrong")
+        before = {path: path.read_bytes() for path in (optional, required, preset, wrong, inventory)}
+        paths_before = set(self.root.rglob("*"))
+        for project, supplied, expected in (
+            (optional, None, None), (optional, preset, None), (optional, wrong, "SDK.STALE_ARTIFACT"),
+            (required, None, "SDK.UNRESOLVED_RESOURCE"), (required, preset, None),
+        ):
+            with self.subTest(project=project.stem, supplied=supplied):
+                receipt = project.with_name(f"{project.stem}-report.json")
+                command = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"),
+                           str(project), str(receipt), "--receipt-sha256", sha256(receipt.read_bytes()).hexdigest(),
+                           "--inventory", str(inventory), "--assess-only"]
+                if supplied is not None:
+                    command.extend(("--external-preset", str(supplied)))
+                result = subprocess.run(command, check=False, capture_output=True)
+                report = json.loads(result.stdout)
+                if expected is not None:
+                    self.assertEqual(result.returncode, 1, report)
+                    self.assertIn(expected, [report.get("code"), *(f["code"] for f in report.get("findings", []))])
+                    self.assertNotIn("wavSha256", report)
+                    continue
+                self.assertEqual(result.returncode, 0, report)
+                self.assertEqual(report["delivery"], "assessment-only")
+                self.assertEqual(report["status"], "retained-audio")
+                self.assertTrue(report["portableRender"]["matches"])
+                self.assertEqual(report["targetFrameRange"], [12000, 42000])
+                self.assertEqual(len(report["wavSha256"]), 64)
+                subjects = json.loads(receipt.read_bytes())["subjects"]
+                self.assertEqual(report["retainedRenderSubjects"],
+                                 {name: subjects[name] for name in
+                                  ("score", "production", "dsp", "input", "settings", "retainedWav")})
+                if supplied is None:
+                    finding, = report["externalAssetFindings"]
+                    self.assertEqual((finding["code"], finding["targetId"], finding["pointer"]),
+                                     ("unresolved-external-asset", "optional-preset", "/externalAssets/0"))
+                else:
+                    self.assertEqual(report["externalAssetFindings"], [])
+        self.assertEqual(set(self.root.rglob("*")), paths_before)
+        self.assertEqual({path: path.read_bytes() for path in before}, before)
+
+    def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
+        receiver = import_module("receive-retained-effect")
+        inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        archive = self.fixtures / "portable-optional-audio.ostfp"
+        source = archive.read_bytes()
+        receipt = (self.fixtures / "portable-optional-audio-report.json").read_bytes()
+        pin = sha256(receipt).hexdigest()
+        report, rendered = receiver.prepare(source, receipt, pin, inventory)
+        self.assertEqual(report["status"], "retained-audio", report)
+        self.assertEqual(report["targetFrameRange"], [12000, 42000])
+        self.assertEqual(report["retainedRenderSubjects"]["input"], json.loads(receipt)["subjects"]["input"])
+        self.assertEqual([(f["targetId"], f["pointer"]) for f in report["externalAssetFindings"]],
+                         [("optional-preset", "/externalAssets/0"), ("optional-audio", "/externalAssets/1")])
+        reference_archive = self.fixtures / "portable-filter-delay-replay.ostfp"
+        reference_receipt = (self.fixtures / "portable-filter-delay-replay-report.json").read_bytes()
+        reference, expected = receiver.prepare(reference_archive.read_bytes(), reference_receipt,
+                                               sha256(reference_receipt).hexdigest(), inventory)
+        self.assertEqual(report["wavSha256"], reference["wavSha256"])
+        self.assertEqual(rendered, expected)
+        changed = BytesIO()
+        with ZipFile(BytesIO(source)) as original, ZipFile(changed, "w") as modified:
+            manifest = json.loads(original.read("manifest.json"))
+            manifest["externalAssets"][1]["onMissing"] = "fail"
+            for member in original.infolist():
+                data = json.dumps(manifest).encode() if member.filename == "manifest.json" else original.read(member)
+                modified.writestr(member, data)
+        refused, payload = receiver.prepare(changed.getvalue(), receipt, pin, inventory)
+        self.assertIsNone(payload)
+        self.assertEqual(refused["code"], "HANDOFF_PREVIEW_BLOCKED")
+        finding, = refused["findings"]
+        self.assertEqual((finding["code"], finding["targetId"], finding["pointer"]),
+                         ("SDK.UNRESOLVED_RESOURCE", "optional-audio", "/externalAssets/1"))
+
+        def move_into_retained_range(production):
+            optional = next(region for region in production["audioRegions"] if region["id"] == "external-region")
+            optional["startTick"] = report["coverage"]["startTick"] + 240
+
+        overlap = self.root / "optional-audio-overlap.ostfp"
+        updated = replace_reviewed_automation(archive, self.fixtures / "portable-optional-audio-report.json",
+                                              overlap, move_into_retained_range)
+        refusal, payload = receiver.prepare(overlap.read_bytes(), updated, sha256(updated).hexdigest(), inventory)
+        self.assertIsNone(payload)
+        self.assertEqual((refusal["code"], refusal["targetId"], refusal["pointer"]),
+                         ("HANDOFF_OVERLAPPING_REGION", "external-region", "/audioRegions/2"))
+        self.assertEqual(archive.read_bytes(), source)
+
+    def test_receiver_checks_multiple_authorized_files_without_binding_the_external_region(self):
+        receiver = import_module("receive-retained-effect")
+        archive = self.fixtures / "portable-optional-audio.ostfp"
+        receipt = self.fixtures / "portable-optional-audio-report.json"
+        audio = self.fixtures / "external-audio.wav"
+        preset = self.fixtures / "external-preset.bin"
+        before = {path: path.read_bytes() for path in (archive, receipt, audio, preset)}
+        inventory = self.root / "asset-list-scan.json"
+        inventory.write_text(json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                         "rendererKind": "clap", "rendererIds": []}), encoding="utf8")
+        cmd = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(archive), str(receipt),
+               "--receipt-sha256", sha256(before[receipt]).hexdigest(), "--inventory", str(inventory), "--assess-only"]
+        files = ["--external-asset", "optional-preset", str(preset), "--external-asset", "optional-audio", str(audio)]
+        accepted = subprocess.run([*cmd, *files], check=True, capture_output=True)
+        report = json.loads(accepted.stdout)
+        self.assertEqual(report["status"], "retained-audio")
+        self.assertEqual(report["externalAssetFindings"], [])
+        self.assertEqual(report["verifiedExternalAssets"], [
+            {"id": identifier, "status": "verified-host-bytes",
+             "identity": {"sha256": sha256(before[path]).hexdigest(), "byteLength": len(before[path])}}
+            for identifier, path in (("optional-audio", audio), ("optional-preset", preset))
+        ])
+        finding, = report["resourceBindingFindings"]
+        self.assertEqual((finding["code"], finding["targetId"], finding["memberPath"]),
+                         ("unbound-resource", "external-wave", "production.json"))
+        for asset_id, expected, pointer in (
+            ("optional-audio", "SDK.STALE_ARTIFACT", "/externalAssets/1/sha256"),
+            ("unlisted-audio", "SDK.UNRESOLVED_RESOURCE", "/externalAssets"),
+        ):
+            rejected = subprocess.run([*cmd, "--external-asset", asset_id, str(preset)], check=False, capture_output=True)
+            self.assertEqual(rejected.returncode, 1)
+            failure = json.loads(rejected.stdout)
+            finding, = failure["findings"]
+            self.assertEqual((finding["code"], finding["targetId"], finding["pointer"]),
+                             (expected, asset_id, pointer))
+            self.assertNotIn("wavSha256", failure)
+        duplicate = subprocess.run([*cmd, *files, "--external-asset", "optional-audio", "not-read"],
+                                   check=False, capture_output=True)
+        self.assertEqual(duplicate.returncode, 2)
+        self.assertIn(b"one file per nonempty external asset ID", duplicate.stderr)
+        alias = subprocess.run([*cmd, *files, "--external-preset", str(preset)], check=False, capture_output=True)
+        self.assertEqual(alias.returncode, 1)
+        refusal = json.loads(alias.stdout)
+        self.assertEqual((refusal["code"], refusal["targetId"]), ("SDK.INVALID_ARGUMENT", "optional-preset"))
+        mixed = subprocess.run([*cmd, "--external-asset", "optional-audio", str(audio), "--external-preset", str(preset)],
+                               check=True, capture_output=True)
+        mixed_report = json.loads(mixed.stdout)
+        self.assertEqual(mixed_report["verifiedExternalAssets"], report["verifiedExternalAssets"][:1])
+        self.assertEqual(mixed_report["suppliedPreset"], report["suppliedPreset"])
+        self.assertEqual(mixed_report["wavSha256"], report["wavSha256"])
+        missing = subprocess.run([*cmd, "--external-asset", "optional-audio", str(self.root / "absent.wav")],
+                                 check=False, capture_output=True)
+        self.assertEqual(missing.returncode, 1)
+        local_failure = json.loads(missing.stdout)
+        self.assertEqual((local_failure["code"], local_failure["targetId"], local_failure["pointer"]),
+                         ("SDK.UNRESOLVED_RESOURCE", "optional-audio", "/externalAssets"))
+        listed_inventory = json.loads(inventory.read_bytes())
+        listed_inventory["rendererIds"] = [report["nativeDiscovery"]["renderer"]["id"]]
+        native, state = receiver.prepare(before[archive], before[receipt], sha256(before[receipt]).hexdigest(),
+                                         json.dumps(listed_inventory).encode(),
+                                         external_assets={"optional-audio": before[audio]}, select_native=True)
+        self.assertEqual(native["status"], "native-state-ready", native)
+        self.assertIsNotNone(state)
+        self.assertEqual(native["verifiedExternalAssets"], report["verifiedExternalAssets"][:1])
+        self.assertEqual(native["resourceBindingFindings"], report["resourceBindingFindings"])
+        self.assertEqual([f["targetId"] for f in native["externalAssetFindings"]], ["optional-preset"])
+        placement = import_module("place-external-ostfp-audio").placement(
+            before[archive], {"optional-audio": before[audio]}, sha256(before[archive]).hexdigest(),
+            "optional-audio", "external-region",
+        )
+        self.assertEqual((placement["sourceFrameRange"], placement["targetFrameRange"]), ([17, 6017], [48000, 54000]))
+        self.assertNotIn("presetSha256", placement)
+        self.assertEqual({path: path.read_bytes() for path in before}, before)
+
+    def test_two_region_dawproject_keeps_independent_placements_and_silent_gap(self):
+        example = import_module("receive-two-region-dawproject")
+        archive = self.fixtures / "portable-optional-audio.ostfp"
+        source = archive.read_bytes()
+        receipt = (self.fixtures / "portable-optional-audio-report.json").read_bytes()
+        audio = (self.fixtures / "external-audio.wav").read_bytes()
+        inventory = json.dumps({"format": example.receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        report, bundle, expected = example.prepare(source, receipt, sha256(receipt).hexdigest(), inventory,
+                                                    audio, "optional-audio", "external-region")
+        self.assertEqual(report["silenceBetweenClips"], [42000, 48000])
+        self.assertEqual(report["external"]["sourceFrameRange"], [17, 6017])
+        tracks = []
+        with ZipFile(BytesIO(bundle)) as saved:
+            self.assertEqual(sorted(saved.namelist()), ["audio/external.wav", "audio/retained.wav",
+                                                       "metadata.xml", "project.xml"])
+            root = ElementTree.fromstring(saved.read("project.xml"))
+            for lane in root.findall("./Arrangement/Lanes/Lanes"):
+                clip = lane.find("./Clips/Clip")
+                first = round(float(clip.attrib["time"]) * 48000)
+                audio_file = clip.find("./Audio/File").attrib["path"]
+                frames, pcm = example.mono_pcm16(saved.read(audio_file))
+                tracks.append((first, first + frames, pcm))
+        self.assertEqual([(start, stop) for start, stop, _ in tracks], [(12000, 42000), (48000, 54000)])
+        _, raw = example.mono_pcm16(audio)
+        self.assertEqual(tracks[1][2], raw[34:12034])
+        host_pcm = bytearray(54128 * 2)
+        for first, end, pcm in tracks:
+            host_pcm[first * 2:end * 2] = pcm
+        match = example.compare_render(expected, example.encode_mono_pcm16(host_pcm), report)
+        self.assertEqual((match["status"], match["frames"]), ("matched", 54128))
+        for frame, zone in ((12000, "retained"), (42000, "silence-between"), (48000, "external")):
+            with self.subTest(zone=zone):
+                wrong = bytearray(host_pcm)
+                wrong[frame * 2] ^= 1
+                refused = example.compare_render(expected, example.encode_mono_pcm16(wrong), report)
+                self.assertEqual((refused["code"], refused["zone"], refused["frame"]),
+                                 ("HANDOFF_PCM_MISMATCH", zone, frame))
+        stereo_pcm = bytearray()
+        for offset in range(0, len(host_pcm), 2):
+            stereo_pcm.extend(host_pcm[offset:offset + 2] * 2)
+
+        def stereo_wave():
+            buffer = BytesIO()
+            with wave.open(buffer, "wb") as stream:
+                stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+                stream.writeframes(stereo_pcm)
+            return buffer.getvalue()
+
+        match = example.compare_render(expected, stereo_wave(), report, stereo=True)
+        self.assertEqual((match["status"], match["frames"]), ("matched", 54128))
+        stereo_pcm[48000 * 4 + 2] ^= 1
+        refused = example.compare_render(expected, stereo_wave(), report, stereo=True)
+        self.assertEqual((refused["code"], refused["zone"], refused["frame"], refused["channels"]),
+                         ("HANDOFF_PCM_MISMATCH", "external", 48000, ["right"]))
+        self.assertEqual(archive.read_bytes(), source)
+
+    def test_reviewing_saved_dawproject_refuses_stale_media_and_placement_before_browser(self):
+        example = import_module("receive-two-region-dawproject")
+        project = self.fixtures / "portable-optional-audio.ostfp"
+        receipt = self.fixtures / "portable-optional-audio-report.json"
+        audio = self.fixtures / "external-audio.wav"
+        inventory = self.root / "receiving-review-inventory.json"
+        inventory.write_text(json.dumps({"format": example.receiver.inventory_contract.INVENTORY_FORMAT,
+                                        "rendererKind": "clap", "rendererIds": []}), encoding="utf-8")
+        bundle = self.root / "receiving-review.dawproject"
+
+        def run(archive, observation, *args):
+            result = subprocess.run([
+                sys.executable, "-B", str(HERE / "receive-two-region-dawproject.py"), str(archive),
+                str(observation), str(inventory), str(audio), "--receipt-sha256",
+                sha256(observation.read_bytes()).hexdigest(), "--asset-id", "optional-audio",
+                "--region-id", "external-region", *map(str, args),
+            ], capture_output=True)
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            return result.returncode, json.loads(result.stdout)
+
+        status, exported = run(project, receipt, "--output", bundle)
+        self.assertEqual((status, exported["status"]), (0, "exported"), exported)
+        original = bundle.read_bytes()
+        status, reviewed = run(project, receipt, "--verify-project", bundle)
+        self.assertEqual((status, reviewed["receivingProject"]["status"]), (0, "matched"))
+        wrong = self.root / "receiving-review-changed-media.dawproject"
+        with ZipFile(BytesIO(original)) as saved, ZipFile(wrong, "w") as altered:
+            for member in saved.infolist():
+                data = saved.read(member)
+                if member.filename == example.EXTERNAL_PATH:
+                    data = data[:-1] + bytes([data[-1] ^ 1])
+                altered.writestr(member, data)
+
+        moved = self.root / "receiving-review-moved.ostfp"
+        new_receipt = self.root / "receiving-review-moved.json"
+
+        def move_region(production):
+            region, = (region for region in production["audioRegions"] if region["id"] == "external-region")
+            region["startTick"] += 240
+
+        new_receipt.write_bytes(replace_reviewed_automation(project, receipt, moved, move_region))
+        for source, observation, saved in ((project, receipt, wrong), (moved, new_receipt, bundle)):
+            with self.subTest(saved=saved.name):
+                before = {path: path.read_bytes() for path in (source, observation, saved, audio)}
+                status, refusal = run(source, observation, "--verify-project", saved,
+                                      "--browser", self.root / "not-launched")
+                self.assertEqual((status, refusal["code"], refusal["pointer"]),
+                                 (1, "SDK.STALE_ARTIFACT", "/receivingProject"), refusal)
+                self.assertEqual(refusal["observedSha256"], sha256(before[saved]).hexdigest())
+                self.assertNotIn("browserRenders", refusal)
+                self.assertEqual({path: path.read_bytes() for path in before}, before)
+        refreshed = self.root / "receiving-review-refreshed.dawproject"
+        status, current = run(moved, new_receipt, "--output", refreshed)
+        self.assertEqual((status, current["status"]), (0, "exported"), current)
+        self.assertEqual(current["retained"], exported["retained"] | {"subjects": current["retained"]["subjects"]})
+        self.assertEqual(current["external"]["targetFrameRange"], [54000, 60000])
+        status, revised = run(moved, new_receipt, "--verify-project", refreshed)
+        self.assertEqual((status, revised["receivingProject"]["status"]), (0, "matched"))
+
+    def test_native_replay_refuses_another_source_or_receipt_before_reading_the_capture(self):
+        project = self.fixtures / "portable-optional-audio.ostfp"
+        receipt = self.fixtures / "portable-optional-audio-report.json"
+        alternate = self.fixtures / "portable-linear-replay.ostfp"
+        inputs = {path: path.read_bytes() for path in (project, receipt, alternate)}
+        report = self.root / "native-review-identity.json"
+        report.write_text(json.dumps({
+            "status": "verified", "runs": {},
+            "archiveIdentity": {"sha256": sha256(inputs[project]).hexdigest(), "byteLength": len(inputs[project])},
+            "receiptSha256": sha256(inputs[receipt]).hexdigest(),
+        }), encoding="utf-8")
+        pin = sha256(report.read_bytes()).hexdigest()
+        edited_receipt = self.root / "edited-native-handoff-receipt.json"
+        edited_receipt.write_bytes(inputs[receipt] + b"\n")
+        missing = self.root / "not-opened"
+        retained = self.root / "retained-before-refusal"
+        retained.mkdir()
+        sentinel = retained / "saved.wav"
+        sentinel.write_bytes(b"existing render")
+        for source, reviewed, report_pin, pointer in (
+            (project, receipt, "0" * 64, "/nativeReview"),
+            (alternate, receipt, pin, "/nativeReview/archiveIdentity"),
+            (project, edited_receipt, pin, "/nativeReview/receiptSha256"),
+        ):
+            with self.subTest(pointer=pointer):
+                replay = subprocess.run([
+                    sys.executable, "-B", str(HERE / "check-two-region-native.py"), str(source), str(reviewed),
+                    str(missing), str(missing), str(missing), "--reaper", str(missing), "--retain", str(retained),
+                    "--receipt-sha256", sha256(reviewed.read_bytes()).hexdigest(),
+                    "--reviewed-native-report", str(report), "--reviewed-native-report-sha256", report_pin,
+                ], capture_output=True)
+                self.assertTrue(replay.stdout, replay.stderr)
+                refusal = json.loads(replay.stdout)
+                self.assertEqual((replay.returncode, refusal["code"], refusal["pointer"]),
+                                 (1, "SDK.STALE_ARTIFACT", pointer), refusal)
+                self.assertEqual(sentinel.read_bytes(), b"existing render")
+                self.assertFalse(missing.exists())
+        self.assertEqual({path: path.read_bytes() for path in inputs}, inputs)
+
+    def test_native_assessment_checks_the_current_handoff_projection(self):
+        example = import_module("receive-two-region-dawproject")
+        archive = self.fixtures / "portable-optional-audio.ostfp"
+        receipt = self.fixtures / "portable-optional-audio-report.json"
+        audio = self.fixtures / "external-audio.wav"
+        source = archive.read_bytes()
+        pin = sha256(receipt.read_bytes()).hexdigest()
+        scan = self.root / "native-assessment-scan.json"
+        scan.write_text(json.dumps({"format": example.receiver.inventory_contract.INVENTORY_FORMAT,
+                                    "rendererKind": "clap", "rendererIds": []}), encoding="utf-8")
+        handoff, _, _ = example.prepare(source, receipt.read_bytes(), pin, scan.read_bytes(), audio.read_bytes(),
+                                        "optional-audio", "external-region")
+        review = self.root / "native-assessment-report.json"
+        prior = {"status": "verified", "runs": {}, "archiveIdentity": handoff["archiveIdentity"],
+                 "receiptSha256": pin, "host": {"dawprojectSha256": handoff["dawprojectSha256"]}}
+
+        def assess(*options):
+            review.write_text(json.dumps(prior), encoding="utf-8")
+            result = subprocess.run([
+                sys.executable, "-B", str(HERE / "check-two-region-native.py"), str(archive), str(receipt),
+                str(scan), str(audio), "--receipt-sha256", pin, "--assess-only",
+                "--reviewed-native-report", str(review),
+                "--reviewed-native-report-sha256", sha256(review.read_bytes()).hexdigest(),
+                *options,
+            ], capture_output=True)
+            self.assertTrue(result.stdout, result.stderr)
+            return result.returncode, json.loads(result.stdout)
+
+        status, ready = assess()
+        self.assertEqual((status, ready["status"], ready["scope"]), (0, "ready", "reviewed-handoff-inputs"), ready)
+        self.assertEqual(ready["dawprojectSha256"], handoff["dawprojectSha256"])
+        prior["host"]["dawprojectSha256"] = "0" * 64
+        status, refused = assess()
+        self.assertEqual((status, refused["code"], refused["pointer"]),
+                         (1, "SDK.STALE_ARTIFACT", "/nativeReview/host/dawprojectSha256"), refused)
+        prior["host"]["dawprojectSha256"] = handoff["dawprojectSha256"]
+        executable = self.root / "native-host.bin"
+        executable.write_bytes(b"reviewed executable bytes")
+        expected_hash = sha256(executable.read_bytes()).hexdigest()
+        prior["reaper"] = {"host": {"dawprojectSha256": handoff["dawprojectSha256"],
+                                   "hostBinarySha256": expected_hash}}
+        options = ("--host-slot", "secondary", "--host-executable", str(executable))
+        status, ready = assess(*options)
+        self.assertEqual((status, ready["hostExecutable"]), (0, {"slot": "secondary", "sha256": expected_hash}))
+        executable.write_bytes(b"unreviewed executable bytes")
+        status, refused = assess(*options)
+        pointer = "/nativeReview/reaper/host/hostBinarySha256"
+        self.assertEqual((status, refused["code"], refused["pointer"]), (1, "SDK.STALE_ARTIFACT", pointer))
+        self.assertEqual(executable.read_bytes(), b"unreviewed executable bytes")
+        status, refused = assess(*options[:-1], str(self.root / "missing-host.bin"))
+        self.assertEqual((status, refused["code"], refused["pointer"]), (1, "SDK.UNRESOLVED_RESOURCE", pointer))
+
+    def test_refuses_repinning_static_fallback_over_saved_automation(self):
+        sample = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-filter-delay-replay.ostfp"
+        receipt = self.fixtures / "portable-filter-delay-replay-report.json"
+        changed = self.root / "changed-automation.ostfp"
+        def add_lane(production):
+            production["automation"] = [{
+                "id": "source-gain-step", "valueType": "number", "interpolation": "step",
+                "target": {"kind": "channel", "channelId": "source", "parameter": "gainDb"},
+                "points": [{"atTick": 240, "value": 0}, {"atTick": 480, "value": -6}],
+            }]
+
+        pin = replace_reviewed_automation(project, receipt, changed, add_lane)
+        inventory = {"format": sample.inventory_contract.INVENTORY_FORMAT, "rendererKind": "clap", "rendererIds": []}
+        report, payload = sample.prepare(changed.read_bytes(), pin, sha256(pin).hexdigest(),
+                                         json.dumps(inventory).encode())
+        self.assertIsNone(payload)
+        self.assertEqual(report["reasonCode"], "HANDOFF_AUTOMATION_REPLAY_UNSUPPORTED")
+        self.assertEqual((report["targetId"], report["memberPath"], report["pointer"]),
+                         ("source-gain-step", "production.json", "/automation/0"))
+        repinned = self.root / "changed-automation-report.json"
+        repinned.write_bytes(pin)
+        output = self.root / "existing-preview.wav"
+        output.write_bytes(b"previous result")
+        status, result = self.replay(changed, output, receipt=repinned, start_tick=240, check_portable_render=True)
+        self.assertEqual(status, 2)
+        self.assertEqual(result["reasonCode"], report["reasonCode"])
+        self.assertEqual(output.read_bytes(), b"previous result")
+
+    def test_replays_saved_input_gain_and_declines_a_stale_wav_after_edit(self):
+        sample = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-automated-replay.ostfp"
+        receipt = self.fixtures / "portable-automated-replay-report.json"
+        archive = project.read_bytes()
+        reviewed = receipt.read_bytes()
+        inventory = json.dumps({"format": sample.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        report, wav = sample.prepare(archive, reviewed, sha256(reviewed).hexdigest(), inventory)
+        self.assertEqual(report["targetFrameRange"], [12000, 42000])
+        self.assertEqual(report["portableRender"]["automation"], {
+            "laneId": "input-gain-steps", "initialGain": 0.5,
+            "steps": [{"frame": 12000, "linearGain": 1}, {"frame": 18000, "linearGain": 0.25}],
+        })
+        self.assertEqual(report["portableRender"]["comparedRawFrameRange"], [3, 30003])
+        self.assertEqual(report["portableRender"]["inputAssetFrameRange"], [11, 30011])
+        self.assertEqual(report["portableRender"]["retainedPcmSha256"],
+                         report["portableRender"]["renderedPcmSha256"])
+        self.assertEqual(len(wav), 60044)
+        self.assertEqual(project.read_bytes(), archive)
+
+        scan = json.loads(inventory)
+        scan["rendererIds"] = [report["nativeDiscovery"]["renderer"]["id"]]
+        scan_bytes = json.dumps(scan).encode()
+        pin = sha256(reviewed).hexdigest()
+        mapping = sample.REFERENCE_GAIN_MAPPING
+        result, state = sample.prepare(archive, reviewed, pin, scan_bytes, select_native=True,
+                                       automation_mapping=mapping)
+        self.assertIsNotNone(state)
+        self.assertEqual(result["automationPlan"], {
+            "laneId": "input-gain-steps", "clock": "project-audio-frame", "parameter": mapping,
+            "points": [
+                {"frame": 12000, "value": 0.5, "normalizedValue": 0.25},
+                {"frame": 24000, "value": 1, "normalizedValue": 0.5},
+                {"frame": 30000, "value": 0.25, "normalizedValue": 0.125},
+            ],
+        })
+        for wrong in ({**mapping, "maximum": 1}, {**mapping, "unit": "dB"}, {**mapping, "parameterId": False}):
+            with self.subTest(mapping=wrong):
+                rejected, data = sample.prepare(archive, reviewed, pin, scan_bytes, select_native=True,
+                                                automation_mapping=wrong)
+                self.assertEqual(rejected["code"], "HANDOFF_NATIVE_MAPPING_UNSUPPORTED")
+                self.assertIsNone(data)
+
+        changed = self.root / "edited-breakpoint.ostfp"
+        def edit_step(production):
+            production["automation"][0]["points"][2]["value"] = 0.5
+
+        repinned = replace_reviewed_automation(project, receipt, changed, edit_step)
+        rejected, payload = sample.prepare(changed.read_bytes(), repinned, sha256(repinned).hexdigest(), inventory)
+        self.assertIsNone(payload)
+        self.assertEqual(rejected["code"], "HANDOFF_PORTABLE_RENDER_MISMATCH")
+        # The input is zero on the step frame; the following sample differs.
+        self.assertEqual(rejected["portableRender"]["firstDifferentFrame"], 18005)
+
+    def test_linear_fallback_changes_slope_at_tempo_and_reads_the_end_point(self):
+        sample = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-linear-replay.ostfp"
+        receipt = self.fixtures / "portable-linear-replay-report.json"
+        reviewed = receipt.read_bytes()
+        inventory = json.dumps({"format": sample.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        report, wav = sample.prepare(project.read_bytes(), reviewed, sha256(reviewed).hexdigest(), inventory)
+        self.assertIsNotNone(wav)
+        self.assertEqual(report["portableRender"]["automation"], {
+            "laneId": "input-gain-linear",
+            "segments": [
+                {"startFrame": 0, "endFrame": 12000, "startGain": 22384 / 65536, "endGain": 34384 / 65536},
+                {"startFrame": 12000, "endFrame": 18000, "startGain": 34384 / 65536, "endGain": 46384 / 65536},
+                {"startFrame": 18000, "endFrame": 30000, "startGain": 46384 / 65536, "endGain": 22384 / 65536},
+            ],
+        })
+        self.assertTrue(report["portableRender"]["matches"])
+        scan = json.loads(inventory)
+        scan["rendererIds"] = [report["nativeDiscovery"]["renderer"]["id"]]
+        scan_bytes = json.dumps(scan).encode()
+        mapping = {**sample.REFERENCE_GAIN_MAPPING, "interpolation": "linear",
+                   "delivery": "sample-hold-per-frame", "maxEvents": 30000}
+        native, state = sample.prepare(project.read_bytes(), reviewed, sha256(reviewed).hexdigest(), scan_bytes,
+                                       select_native=True, automation_mapping=mapping)
+        self.assertIsNotNone(state)
+        plan = native["automationPlan"]
+        self.assertEqual(plan["eventCount"], 30000)
+        self.assertEqual([(row["startFrame"], row["endFrame"]) for row in plan["segments"]],
+                         [(12000, 24000), (24000, 30000), (30000, 42000)])
+        refused, state = sample.prepare(project.read_bytes(), reviewed, sha256(reviewed).hexdigest(), scan_bytes,
+                                        select_native=True, automation_mapping={**mapping, "maxEvents": 29999})
+        self.assertEqual(refused["code"], "SDK.RESOURCE_LIMIT")
+        self.assertIsNone(state)
+        changed = self.root / "edited-linear-end.ostfp"
+
+        def edit_end(production):
+            production["automation"][0]["points"][-1]["value"] = 0.5
+
+        repinned = replace_reviewed_automation(project, receipt, changed, edit_end)
+        rejected, payload = sample.prepare(changed.read_bytes(), repinned, sha256(repinned).hexdigest(), inventory)
+        self.assertIsNone(payload)
+        self.assertEqual(rejected["code"], "HANDOFF_PORTABLE_RENDER_MISMATCH")
+        self.assertEqual(rejected["portableRender"]["firstDifferentFrame"], 18010)
+
+    def test_linear_gain_uses_media_rate_and_refuses_fractional_coverage(self):
+        sample = import_module("receive-retained-effect")
+        mapping = {**sample.REFERENCE_GAIN_MAPPING, "interpolation": "linear",
+                   "delivery": "sample-hold-per-frame", "maxEvents": 60000}
+        base = {"format": sample.inventory_contract.INVENTORY_FORMAT, "rendererKind": "clap"}
+        missing = json.dumps({**base, "rendererIds": []}).encode()
+        listed = json.dumps({**base, "rendererIds": [mapping["renderer"]["id"]]}).encode()
+        name = "portable-linear-replay-96000"
+        source = (self.fixtures / f"{name}.ostfp").read_bytes()
+        receipt = (self.fixtures / f"{name}-report.json").read_bytes()
+        identity = sha256(receipt).hexdigest()
+        fallback, payload = sample.prepare(source, receipt, identity, missing)
+        self.assertEqual(fallback["status"], "retained-audio")
+        self.assertTrue(fallback["portableRender"]["matches"])
+        with wave.open(BytesIO(payload)) as output:
+            self.assertEqual((output.getframerate(), output.getnframes()), (96000, 60000))
+        native, state = sample.prepare(source, receipt, identity, listed, select_native=True, automation_mapping=mapping)
+        self.assertIsNotNone(state)
+        self.assertEqual(native["sampleRateHz"], 96000)
+        segments = native["automationPlan"]["segments"]
+        self.assertEqual([(row["startFrame"], row["endFrame"]) for row in segments],
+                         [(24000, 48000), (48000, 60000), (60000, 84000)])
+        self.assertEqual(native["automationPlan"]["eventCount"], 60000)
+        authored = json.loads((self.fixtures / f"{name}-native-reference.json").read_bytes())
+        self.assertEqual(authored["archiveIdentity"], native["archiveIdentity"])
+        self.assertEqual(import_module("check-native-linear-gain-playback").linear_reference(authored),
+                         (24000, 84000, "c8509bb6740c76e519f7675a8ef72af6b67ea59702f85614e2958fd918206eb9", 96000))
+        dawproject, payload = import_module("export-retained-dawproject").prepare_handoff(source, receipt)
+        self.assertIsNone(payload)
+        self.assertEqual(dawproject["code"], "HANDOFF_DAWPROJECT_SAMPLE_RATE_UNSUPPORTED")
+
+        name = "portable-linear-refused-44100"
+        project = self.fixtures / f"{name}.ostfp"
+        receipt_path = self.fixtures / f"{name}-report.json"
+        before = project.read_bytes()
+        destination = self.root / "fractional-coverage.wav"
+        destination.write_bytes(b"prior output")
+        status, refused = self.replay(project, destination, receipt=receipt_path, duration=960,
+                                      start_tick=240, check_portable_render=True)
+        self.assertEqual(status, 2)
+        self.assertEqual(refused["reasonCode"], "HANDOFF_FRAME_COVERAGE_MISMATCH")
+        self.assertEqual(refused["sourceClockBoundaries"][-1]["denominator"], "2")
+        self.assertEqual(project.read_bytes(), before)
+        self.assertEqual(destination.read_bytes(), b"prior output")
+
+    def test_verifies_an_optional_local_preset_without_using_it_for_preview(self):
+        project = self.fixtures / "handoff.ostfp"
+        original = project.read_bytes()
+        destination = self.root / "verified-preset.wav"
+        exit_code, result = self.replay(project, destination, preset=self.fixtures / "external-preset.bin")
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(result["suppliedPreset"], {"id": "optional-preset", "status": "verified-host-bytes",
+                                                   "identity": self.expected["suppliedPreset"]})
+        self.assertEqual(result["unresolvedExternalAssetIds"], ["optional-preset"])
+        self.assertEqual(result["settingsStatus"], "bound")
+        self.assertEqual(result["wavSha256"], self.expected["subjects"]["retainedWav"]["sha256"])
+
+        wrong = self.root / "wrong-preset.bin"
+        refused = self.root / "refused-preset.wav"
+        for payload, code in ((b"wrong preset", "SDK.STALE_ARTIFACT"), (b"x" * 4097, "SDK.RESOURCE_LIMIT")):
+            with self.subTest(code=code):
+                wrong.write_bytes(payload)
+                exit_code, result = self.replay(project, refused, preset=wrong)
+                self.assertEqual(exit_code, 2)
+                self.assertEqual(result["code"], code)
+                self.assertEqual(result["targetId"], "optional-preset")
+                if code == "SDK.STALE_ARTIFACT":
+                    self.assertEqual((result["memberPath"], result["pointer"]),
+                                     ("manifest.json", "/externalAssets/0/sha256"))
+                self.assertFalse(refused.exists())
+        self.assertEqual(project.read_bytes(), original)
+
+    def test_supplied_receipt_digest_must_match_exact_report_bytes(self):
+        project = self.fixtures / "handoff.ostfp"
+        expected_digest = sha256(self.receipt.read_bytes()).hexdigest()
+        destination = self.root / "pinned-receipt.wav"
+        exit_code, result = self.replay(project, destination, receipt_sha256=expected_digest)
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(result["receiptSha256"], expected_digest)
+        original_wav = destination.read_bytes()
+        repacked = self.root / "reformatted-receipt.json"
+        repacked.write_bytes(self.receipt.read_bytes() + b"\n")
+        exit_code, result = self.replay(project, destination, receipt=repacked, receipt_sha256=expected_digest)
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(result["code"], "HANDOFF_RECEIPT_MISMATCH")
+        self.assertEqual(result["receiptSha256"], sha256(repacked.read_bytes()).hexdigest())
+        self.assertEqual(destination.read_bytes(), original_wav)
+
+    def test_preserves_output_when_preflight_blocks_or_report_is_incomplete(self):
+        project = self.fixtures / "handoff.ostfp"
+        damaged = self.root / "bad-digest.ostfp"
+        with ZipFile(project) as original, ZipFile(damaged, "w") as changed:
+            for item in original.infolist():
+                payload = original.read(item)
+                if item.filename == "assets/retained.wav":
+                    payload = payload[:-1] + bytes([payload[-1] ^ 1])
+                changed.writestr(item, payload)
+        destination = self.root / "untouched.wav"
+        destination.write_bytes(b"existing WAV")
+        exit_code, result = self.replay(damaged, destination)
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(result["code"], "HANDOFF_PREVIEW_BLOCKED")
+        self.assertEqual(result["findings"][0]["memberPath"], "assets/retained.wav")
+        incomplete = self.root / "incomplete-report.json"
+        incomplete.write_text(json.dumps({"subjects": {"score": self.expected["subjects"]["score"]}}),
+                              encoding="utf-8")
+        exit_code, result = self.replay(project, destination, receipt=incomplete)
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(result["code"], "HANDOFF_UNSUPPORTED_PREVIEW")
+        self.assertEqual(destination.read_bytes(), b"existing WAV")
+
+    def test_missing_required_preset_and_unhashed_optional_preset_are_distinct(self):
+        source = self.fixtures / "handoff.ostfp"
+        preset = self.fixtures / "external-preset.bin"
+        for required in (True, False):
+            with self.subTest(required=required):
+                destination = self.root / f"preset-required-{required}.wav"
+                changed = self.root / f"preset-required-{required}.ostfp"
+                with ZipFile(source) as original, ZipFile(changed, "w") as archive:
+                    for item in original.infolist():
+                        payload = original.read(item)
+                        if item.filename == "manifest.json":
+                            manifest = json.loads(payload)
+                            declaration, = manifest["externalAssets"]
+                            if required:
+                                declaration["onMissing"] = "fail"
+                            else:
+                                del declaration["sha256"]
+                            payload = json.dumps(manifest).encode()
+                        archive.writestr(item, payload)
+                receipt = self.root / f"preset-required-{required}.json"
+                subjects = {**self.expected["subjects"], "externalPreset": declaration}
+                receipt.write_text(json.dumps({"subjects": subjects}), encoding="utf-8")
+                original_bytes = changed.read_bytes()
+                if required:
+                    wrong = self.root / "wrong-required-preset.bin"
+                    wrong.write_bytes(b"a different preset")
+                    existing = self.root / "previous-preset-preview.wav"
+                    previous_wav = (self.fixtures / "required-preset.wav").read_bytes()
+                    existing.write_bytes(previous_wav)
+                    for supplied, expected in ((None, "SDK.UNRESOLVED_RESOURCE"), (wrong, "SDK.STALE_ARTIFACT")):
+                        exit_code, result = self.replay(changed, destination, receipt=receipt, preset=supplied)
+                        self.assertEqual(exit_code, 2)
+                        self.assertEqual(result["code"], "HANDOFF_PREVIEW_BLOCKED")
+                        self.assertEqual(result["findings"][0]["code"], expected)
+                        self.assertFalse(destination.exists())
+                        exit_code, existing_result = self.replay(changed, existing, receipt=receipt, preset=supplied)
+                        self.assertEqual(exit_code, 2)
+                        self.assertEqual(existing_result, result)
+                        self.assertEqual(existing.read_bytes(), previous_wav)
+                        self.assertEqual(changed.read_bytes(), original_bytes)
+                    exit_code, result = self.replay(changed, destination, receipt=receipt, preset=preset)
+                    self.assertEqual(exit_code, 0, result)
+                    self.assertEqual(result["unresolvedExternalAssetIds"], [])
+                    self.assertEqual(result["suppliedPreset"]["identity"], self.expected["suppliedPreset"])
+                    self.assertEqual(sha256(destination.read_bytes()).hexdigest(), subjects["retainedWav"]["sha256"])
+                else:
+                    exit_code, result = self.replay(changed, destination, receipt=receipt, preset=preset)
+                    self.assertEqual(exit_code, 2)
+                    self.assertEqual(result["code"], "HANDOFF_PRESET_DIGEST_MISSING")
+                    self.assertEqual(result["targetId"], "optional-preset")
+                    self.assertFalse(destination.exists())
+                self.assertEqual(changed.read_bytes(), original_bytes)
+
+    def test_concurrent_outputs_create_one_complete_file(self):
+        project = self.fixtures / "handoff.ostfp"
+        destination = self.root / "contested.wav"
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = [job.result() for job in (pool.submit(self.replay, project, destination),
+                                                pool.submit(self.replay, project, destination))]
+        self.assertEqual(sorted(code for code, _ in results), [0, 2])
+        self.assertEqual(next(result["code"] for code, result in results if code == 2), "HANDOFF_OUTPUT_EXISTS")
+        self.assertEqual(sha256(destination.read_bytes()).hexdigest(), self.expected["subjects"]["retainedWav"]["sha256"])
+        self.assertEqual(list(self.root.glob(".ostf-preview-*")), [])
+
+    def test_dawproject_requires_matching_preset_and_preserves_the_offset_wav(self):
+        source = self.fixtures / "portable-offset-required-preset.ostfp"
+        receipt = self.fixtures / "portable-offset-required-preset-report.json"
+        digest = sha256(receipt.read_bytes()).hexdigest()
+        original = source.read_bytes()
+        preset = self.fixtures / "external-preset.bin"
+        destination = self.root / "required-offset.dawproject"
+        command = [sys.executable, "-B", str(HERE / "export-retained-dawproject.py"), str(source),
+                   str(receipt), str(destination)]
+        missing = subprocess.run(command, capture_output=True, check=False)
+        self.assertEqual(missing.returncode, 1)
+        self.assertEqual(json.loads(missing.stderr)["findings"][0]["code"], "SDK.UNRESOLVED_RESOURCE")
+        self.assertFalse(destination.exists())
+        command.extend(("--external-preset", str(preset), "--receipt-sha256", digest))
+        accepted = subprocess.run(command, capture_output=True, check=True)
+        report = json.loads(accepted.stdout)
+        self.assertEqual(report["suppliedPreset"]["identity"], self.expected["suppliedPreset"])
+        self.assertEqual(report["targetFrameRange"], [12000, 42000])
+        with ZipFile(destination) as exported:
+            clip = ElementTree.fromstring(exported.read("project.xml")).find(".//Clip")
+            self.assertEqual((clip.get("time"), clip.get("duration")), ("0.25", "0.625"))
+            self.assertEqual(sha256(exported.read(report["wavePath"])).hexdigest(), report["waveSha256"])
+        saved = destination.read_bytes()
+        self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(source.read_bytes(), original)
+        for member in ("assets/source.wav", "assets/retained.wav", "assets/example-native-state.bin"):
+            with self.subTest(missing_member=member):
+                damaged = self.root / f"missing-{Path(member).stem}.ostfp"
+                with ZipFile(source) as package, ZipFile(damaged, "w") as incomplete:
+                    assets = json.loads(package.read("manifest.json"))["assets"]
+                    index, target = next((index, row["id"]) for index, row in enumerate(assets)
+                                         if row["path"] == member)
+                    for item in package.infolist():
+                        if item.filename != member:
+                            incomplete.writestr(item, package.read(item))
+                damaged_bytes = damaged.read_bytes()
+                rejected = subprocess.run([*command[:3], str(damaged), *command[4:]], capture_output=True)
+                self.assertEqual(rejected.returncode, 1, rejected.stderr)
+                self.assertEqual(rejected.stdout, b"")
+                failure = json.loads(rejected.stderr)
+                self.assertEqual(failure["archiveIdentity"]["sha256"], sha256(damaged_bytes).hexdigest())
+                self.assertEqual(failure["code"], "HANDOFF_PREVIEW_BLOCKED")
+                self.assertEqual(failure["findings"][0], {
+                    "code": "SDK.INVALID_MANIFEST", "cause": f'Declared member "{member}" is absent from the ZIP.',
+                    "memberPath": "manifest.json", "pointer": f"/assets/{index}/path", "targetId": target,
+                })
+                self.assertEqual(destination.read_bytes(), saved)
+                self.assertEqual(damaged.read_bytes(), damaged_bytes)
+                self.assertEqual(source.read_bytes(), original)
+
+    def test_dawproject_bakes_checked_linear_automation_and_refuses_a_stale_render(self):
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = self.fixtures / "portable-linear-required-preset-report.json"
+        preset = self.fixtures / "external-preset.bin"
+        destination = self.root / "required-linear.dawproject"
+        original = source.read_bytes()
+        reference_wave = self.root / "linear-preview.wav"
+        code, preview = self.replay(source, reference_wave, receipt=receipt, preset=preset, start_tick=240,
+                                    check_portable_render=True)
+        self.assertEqual(code, 0, preview)
+        command = [sys.executable, "-B", str(HERE / "export-retained-dawproject.py"), str(source), str(receipt),
+                   str(destination), "--external-preset", str(preset)]
+        accepted = json.loads(subprocess.run(command, check=True, capture_output=True).stdout)
+        self.assertEqual(accepted["bakedAutomationLaneIds"], [preview["portableRender"]["automation"]["laneId"]])
+        self.assertIn("editable-source-automation", accepted["omitted"])
+        self.assertEqual(accepted["targetFrameRange"], [12000, 42000])
+        saved = destination.read_bytes()
+        with ZipFile(destination) as exported:
+            self.assertEqual(set(exported.namelist()), {"project.xml", "metadata.xml", "audio/retained.wav"})
+            self.assertEqual(exported.read(accepted["wavePath"]), reference_wave.read_bytes())
+        changed = self.root / "edited-linear-end-for-dawproject.ostfp"
+        changed_receipt = self.root / "edited-linear-end-for-dawproject.json"
+        changed_receipt.write_bytes(replace_reviewed_automation(
+            source, receipt, changed, lambda production: production["automation"][0]["points"][-1].update(value=0.5)))
+        wanted = self.root / "refused-linear.dawproject"
+        rejected = subprocess.run([*command[:3], str(changed), str(changed_receipt), str(wanted), *command[6:]],
+                                  capture_output=True)
+        self.assertEqual(rejected.returncode, 1, rejected.stderr)
+        refusal = json.loads(rejected.stderr)
+        self.assertEqual(refusal["code"], "HANDOFF_PORTABLE_RENDER_MISMATCH")
+        self.assertEqual(refusal["portableRender"]["firstDifferentFrame"], 18010)
+        self.assertFalse(wanted.exists())
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(source.read_bytes(), original)
+
+    def test_dawproject_preview_records_omissions_and_pins_the_export(self):
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = self.fixtures / "portable-linear-required-preset-report.json"
+        preset = self.fixtures / "external-preset.bin"
+        destination = self.root / "reviewed-linear.dawproject"
+        command = [sys.executable, "-B", str(HERE / "export-retained-dawproject.py"), str(source), str(receipt)]
+        options = ["--external-preset", str(preset)]
+        before = source.read_bytes()
+        preview = subprocess.run([*command, *options, "--preview"], check=True, capture_output=True)
+        review = json.loads(preview.stdout)
+        self.assertEqual(review["status"], "partial")
+        self.assertFalse(destination.exists())
+        self.assertEqual([loss["code"] for loss in review["losses"]], review["export"]["omitted"])
+        self.assertEqual(review["losses"][-1], {
+            "code": "editable-source-automation", "memberPath": "production.json", "pointer": "/automation",
+            "cause": "The verified gain is baked into the retained WAV.", "retainedInSource": True,
+            "renderedIn": "audio/retained.wav", "targetIds": ["input-gain-linear"],
+        })
+        pin = ["--review-sha256", review["reviewSha256"]]
+        reissued = self.root / "reviewed-linear-reissued.json"
+        reissued.write_bytes(receipt.read_bytes() + b"\n")
+        stale = subprocess.run([*command[:-1], str(reissued), str(destination), *options, *pin], capture_output=True)
+        self.assertEqual(stale.returncode, 1)
+        self.assertEqual(json.loads(stale.stderr)["code"], "SDK.STALE_ARTIFACT")
+        self.assertFalse(destination.exists())
+        accepted = subprocess.run([*command, str(destination), *options, *pin], check=True, capture_output=True)
+        self.assertEqual(json.loads(accepted.stdout), review["export"])
+        self.assertEqual(sha256(destination.read_bytes()).hexdigest(), review["export"]["dawprojectSha256"])
+        self.assertEqual(source.read_bytes(), before)
+
+    def test_portable_replay_matches_independently_authored_gain_and_rejects_unrelated_audio(self):
+        project = self.fixtures / "portable-replay.ostfp"
+        original = project.read_bytes()
+        receipt = self.fixtures / "portable-replay-report.json"
+        destination = self.root / "replayed.wav"
+        status, result = self.replay(project, destination, receipt=receipt, check_portable_render=True)
+        self.assertEqual(status, 0)
+        comparison = result["portableRender"]
+        self.assertEqual(comparison["frameCount"], 48000)
+        self.assertIs(comparison["matches"], True)
+        self.assertIsNone(comparison["firstDifferentFrame"])
+        self.assertEqual(comparison["renderedPcmSha256"], result["pcmSha256"])
+        self.assertEqual(result["relationship"], "unassessed")
+        with ZipFile(project) as archive:
+            self.assertEqual(destination.read_bytes(), archive.read("assets/retained.wav"))
+        self.assertEqual(project.read_bytes(), original)
+
+        authored = self.fixtures / "handoff.ostfp"
+        status, result = self.replay(authored, destination, check_portable_render=True)
+        self.assertEqual(status, 2)
+        self.assertEqual(result["code"], "HANDOFF_PORTABLE_RENDER_MISMATCH")
+        self.assertIs(result["portableRender"]["matches"], False)
+        self.assertIsInstance(result["portableRender"]["firstDifferentFrame"], int)
+        with ZipFile(project) as archive:
+            self.assertEqual(destination.read_bytes(), archive.read("assets/retained.wav"))
+
+    def test_delay_tail_is_aligned_to_coverage_and_short_tail_is_refused(self):
+        project = self.fixtures / "portable-delay-replay.ostfp"
+        receipt = self.fixtures / "portable-delay-replay-report.json"
+        destination = self.root / "aligned.wav"
+        status, result = self.replay(project, destination, receipt=receipt, check_portable_render=True)
+        self.assertEqual(status, 0)
+        comparison = result["portableRender"]
+        self.assertEqual(comparison["rawFrames"], 48007)
+        self.assertEqual(comparison["comparedRawFrameRange"], [3, 48003])
+        self.assertEqual(comparison["compensationFrames"], 3)
+        self.assertEqual(comparison["tailFrames"], 7)
+        self.assertEqual(comparison["renderedPcmSha256"], comparison["retainedPcmSha256"])
+        original_output = destination.read_bytes()
+        self.assertEqual(original_output[44:52], bytes(8))
+
+        shortened = self.root / "short-tail.ostfp"
+        with ZipFile(project) as original, ZipFile(shortened, "w") as changed:
+            dsp = json.loads(original.read("dsp.json"))
+            dsp["graphs"][0]["tailFrames"] = 2
+            replacement = json.dumps(dsp).encode()
+            manifest = json.loads(original.read("manifest.json"))
+            for entry in manifest["documents"]:
+                if entry["path"] == "dsp.json":
+                    entry["sha256"] = sha256(replacement).hexdigest()
+            overrides = {"manifest.json": json.dumps(manifest).encode(), "dsp.json": replacement}
+            for entry in original.infolist():
+                changed.writestr(entry, overrides.get(entry.filename, original.read(entry)))
+        witness = json.loads(receipt.read_bytes())
+        witness["subjects"]["dsp"] = {"sha256": sha256(replacement).hexdigest(), "byteLength": len(replacement)}
+        short_receipt = self.root / "short-tail-report.json"
+        short_receipt.write_text(json.dumps(witness), encoding="utf-8")
+        status, result = self.replay(shortened, destination, receipt=short_receipt, check_portable_render=True)
+        self.assertEqual(status, 2)
+        self.assertEqual(result["code"], "HANDOFF_UNSUPPORTED_PREVIEW")
+        self.assertIn("finite tail cannot cover", result["cause"])
+        self.assertEqual(destination.read_bytes(), original_output)
+
+    def test_exports_only_the_saved_nonzero_media_window(self):
+        project = self.fixtures / "portable-offset-replay.ostfp"
+        receipt = self.fixtures / "portable-offset-replay-report.json"
+        destination = self.root / "offset-replay.wav"
+        original = project.read_bytes()
+        status, result = self.replay(project, destination, receipt=receipt, check_portable_render=True, start_tick=240)
+        self.assertEqual(status, 0)
+        self.assertEqual(result["frames"], 30_000)
+        self.assertEqual(result["retainedAssetFrameRange"], [19, 30_019])
+        comparison = result["portableRender"]
+        self.assertEqual(comparison["inputAssetFrameRange"], [11, 30_011])
+        self.assertEqual(comparison["comparedRawFrameRange"], [3, 30_003])
+        self.assertEqual([(row["tick"], row["sampleFrame"]) for row in comparison["sourceClockBoundaries"]],
+                         [(240, 12_000), (480, 24_000), (1200, 42_000)])
+        exported = destination.read_bytes()
+        with ZipFile(project) as package:
+            archived = package.read("assets/retained.wav")
+        self.assertEqual(exported[44:], archived[44 + 19 * 2:44 + 30_019 * 2])
+        self.assertEqual(len(exported), 44 + 60_000)
+        self.assertEqual(project.read_bytes(), original)
+        status, result = self.replay(project, destination, receipt=receipt, check_portable_render=True, start_tick=239)
+        self.assertEqual(status, 2)
+        self.assertEqual(result["changedSubjects"], ["requestedCoverage"])
+        self.assertEqual(destination.read_bytes(), exported)
+
+    def test_tempo_change_derives_frame_coverage_from_the_score(self):
+        project = self.fixtures / "portable-tempo-replay.ostfp"
+        receipt = self.fixtures / "portable-tempo-replay-report.json"
+        destination = self.root / "tempo-replay.wav"
+        status, result = self.replay(project, destination, receipt=receipt, check_portable_render=True)
+        self.assertEqual(status, 0)
+        self.assertEqual(result["frames"], 36000)
+        comparison = result["portableRender"]
+        expected_clock = [(0, 0), (480, 24000), (960, 36000)]
+        self.assertEqual(comparison["sourceClockBoundaries"], [
+            {"tick": tick, "numerator": str(frame), "denominator": "1", "sampleFrame": frame}
+            for tick, frame in expected_clock
+        ])
+        self.assertEqual(comparison["comparedRawFrameRange"], [3, 36003])
+        self.assertEqual(comparison["renderedPcmSha256"], comparison["retainedPcmSha256"])
+
+        displaced, changed_receipt = self.rebind_tempo(project, receipt, 120, "portable")
+        original_output = destination.read_bytes()
+        status, result = self.replay(displaced, destination, receipt=changed_receipt, check_portable_render=True)
+        self.assertEqual(status, 2)
+        self.assertEqual(result["code"], "HANDOFF_UNSUPPORTED_PREVIEW")
+        self.assertIn("different frame coverage", result["cause"])
+        self.assertEqual(destination.read_bytes(), original_output)
+
+    def rebind_tempo(self, project, receipt, bpm, label):
+        """Rebind the affected subjects and leave both WAV crops unchanged."""
+        displaced = self.root / f"displaced-tempo-{label}.ostfp"
+        with ZipFile(project) as original, ZipFile(displaced, "w") as changed:
+            score, manifest, production, dsp = (json.loads(original.read(name))
+                                               for name in ("score.ostf", "manifest.json", "production.json", "dsp.json"))
+            score["timeline"]["tempoChanges"][-1]["bpm"] = bpm
+            overrides = {"score.ostf": json.dumps(score).encode()}
+            for owner in (manifest, production, dsp):
+                owner["score"]["sha256"] = sha256(overrides["score.ostf"]).hexdigest()
+            overrides["production.json"] = json.dumps(production).encode()
+            dsp["productionSha256"] = sha256(overrides["production.json"]).hexdigest()
+            overrides["dsp.json"] = json.dumps(dsp).encode()
+            for entry in manifest["documents"]:
+                if entry["path"] in overrides:
+                    entry["sha256"] = sha256(overrides[entry["path"]]).hexdigest()
+            overrides["manifest.json"] = json.dumps(manifest).encode()
+            for entry in original.infolist():
+                changed.writestr(entry, overrides.get(entry.filename, original.read(entry)))
+        witness = json.loads(receipt.read_bytes())
+        for name, member in (("score", "score.ostf"), ("production", "production.json"), ("dsp", "dsp.json")):
+            payload = overrides[member]
+            witness["subjects"][name] = {"sha256": sha256(payload).hexdigest(), "byteLength": len(payload)}
+        changed_receipt = self.root / f"displaced-tempo-{label}-report.json"
+        changed_receipt.write_text(json.dumps(witness), encoding="utf-8")
+        return displaced, changed_receipt
+
+    def test_retained_only_refuses_stale_clock_with_valid_rebound_digests(self):
+        project, receipt = self.rebind_tempo(self.fixtures / "handoff.ostfp", self.receipt, 240, "stored")
+        before = project.read_bytes()
+        destination = self.root / "stored-clock-refused.wav"
+        status, result = self.replay(project, destination, receipt=receipt)
+        self.assertEqual(status, 2)
+        self.assertEqual(result["code"], "HANDOFF_UNSUPPORTED_PREVIEW")
+        self.assertIn("different frame coverage", result["cause"])
+        self.assertFalse(destination.exists())
+        self.assertEqual(project.read_bytes(), before)
+        self.assertEqual(result["reasonCode"], "HANDOFF_FRAME_COVERAGE_MISMATCH")
+        self.assertEqual(result["targetId"], "retained-alternative")
+        self.assertEqual((result["memberPath"], result["pointer"]), ("dsp.json", "/renderAlternatives/0/coverage"))
+        self.assertEqual(result["sourceClockBoundaries"][-1]["sampleFrame"], 24000)
+        self.assertEqual(result["retainedAssetFrameRange"], [0, 48000])
+
+
+if __name__ == "__main__":
+    unittest.main()

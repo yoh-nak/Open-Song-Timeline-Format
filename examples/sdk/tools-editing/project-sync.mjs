@@ -40,7 +40,27 @@ assert.equal(session.savedRevision, 1);
 assert.equal(session.notice(grant.subscriptionId, 1), undefined);
 assert.equal(await session.apply(grant.subscriptionId, 1, "scope-recovery", "edit-scale", proposal), 2);
 assert.equal(await session.undo(), 3);
-assert.deepEqual(session.read(grant.subscriptionId, 3).view.copyBytes(), original.copyBytes());
+const oldReply = session.read(grant.subscriptionId, 3);
+assert.deepEqual(oldReply.view.copyBytes(), original.copyBytes());
+const oldClient = new ProjectSyncClient(oldReply);
+const readGrant = session.replaceSubscription(grant.subscriptionId, "notes");
+oldClient.disconnect();
+assert.equal(oldClient.snapshot, undefined);
+assert.equal(oldClient.accept(oldReply), false);
+assert.notEqual(readGrant.subscriptionId, grant.subscriptionId);
+assert.equal(readGrant.projectRevision, 3);
+assert.deepEqual(readGrant.view.copyBytes(), narrow.copyBytes());
+const staleArtifact = error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT";
+assert.throws(() => session.read(grant.subscriptionId, 3), staleArtifact);
+await assert.rejects(session.apply(grant.subscriptionId, 3, "queued-edit", "edit-scale", proposal), staleArtifact);
+await assert.rejects(session.apply(readGrant.subscriptionId, 3, "queued-edit", "edit-scale", proposal), invalidArgument);
+assert.equal(session.revision, 3);
+assert.equal(session.savedRevision, 1);
+assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), original.copyBytes());
+assert.equal(session.notice(readGrant.subscriptionId, 3), undefined);
+assert.equal(session.redo(), 4);
+assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), output.copyBytes());
+assert.deepEqual(session.read(readGrant.subscriptionId, 4).view.copyBytes(), narrow.copyBytes());
 session.close();
 assert.equal(host.publishCommitted(harmonyTool.projectRevision, views(output)), 2);
 assert.throws(() => host.publishCommitted(noteTool.projectRevision, views(original)), /revision changed/i);
@@ -61,9 +81,17 @@ assert.equal(client.notify({ subscriptionId: limitedTool.subscriptionId, project
 assert.deepEqual(client.readRequest(), request);
 assert.equal(client.snapshot, undefined);
 const refreshed = host.read(request.subscriptionId, request.projectRevision);
+for (const reply of [null, [], {}, { ...refreshed, subscriptionId: "" },
+  { ...refreshed, projectRevision: "2" }, { ...refreshed, view: new Uint8Array() }]) {
+  assert.throws(() => client.accept(reply), invalidArgument);
+  assert.deepEqual(client.readRequest(), request);
+  assert.equal(client.snapshot, undefined);
+}
 assert.equal(client.accept(host.read(limitedTool.subscriptionId, 2)), false);
+assert.equal(client.accept({ subscriptionId: limitedTool.subscriptionId, projectRevision: "bad", view: null }), false);
 assert.equal(client.accept(refreshed), true);
 assert.equal(client.accept(refreshed), false);
+assert.equal(client.accept(null), false);
 assert.equal(client.readRequest(), undefined);
 const background = decode(client.snapshot.view);
 assert.equal(background.harmony.scales[0].id, "sync.scale");
@@ -85,6 +113,7 @@ assert.equal(client.accept(afterUndo), true);
 assert.deepEqual(client.snapshot.view.copyBytes(), original.copyBytes());
 client.disconnect();
 assert.equal(client.accept(afterUndo), false);
+assert.equal(client.accept(null), false);
 assert.equal(client.notify(undoNotice), false);
 assert.equal(client.notify(null), false);
 assert.equal(client.readRequest(), undefined);
@@ -99,4 +128,6 @@ assert.deepEqual(reopened.view.copyBytes(), narrow.copyBytes());
 assert.equal(new ProjectSyncClient(reopened).notify(undoNotice), false);
 host.close();
 assert.throws(() => host.read(reopened.subscriptionId, 3), /closed/i);
-console.log(JSON.stringify({ editRevision: 2, undoRevision: 3, visibleNote: selectedNote, backgroundScale: "sync.scale" }));
+console.log(JSON.stringify({ editRevision: 2, undoRevision: 3, visibleNote: selectedNote, backgroundScale: "sync.scale",
+  grantReplacement: { revision: 3, retiredWrite: "SDK.STALE_ARTIFACT",
+    readOnlyWrite: "SDK.INVALID_ARGUMENT", redoRevision: 4 } }));

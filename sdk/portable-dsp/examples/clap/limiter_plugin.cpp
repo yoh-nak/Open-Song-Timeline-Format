@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: MIT
 #include <clap/clap.h>
 #include <portable_dsp/sample_peak_limiter.hpp>
+#include "scoped_denormal_flush.hpp"
 
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <new>
-
-#if defined(__x86_64__) || defined(_M_X64)
-#include <xmmintrin.h>
-#endif
 
 namespace {
 
@@ -21,18 +18,6 @@ constexpr clap_plugin_descriptor_t descriptor{
     "0.1.0-dev", "Stereo sample-peak limiter with a 1 ms lookahead", features,
 };
 constexpr std::size_t history_budget = 64 * 1024;
-
-#if defined(__x86_64__) || defined(_M_X64)
-struct ScopedDenormalFlush {
-    const unsigned original = _mm_getcsr();
-
-    ScopedDenormalFlush() noexcept {
-        constexpr unsigned flush_mask = 0x8040;  // Flush underflows and treat subnormal operands as zero.
-        _mm_setcsr(original | flush_mask);
-    }
-    ~ScopedDenormalFlush() { _mm_setcsr(original); }
-};
-#endif
 
 struct LimiterPlugin {
     clap_plugin_t api{};
@@ -104,7 +89,7 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
         return CLAP_PROCESS_ERROR;
     }
 #if defined(__x86_64__) || defined(_M_X64)
-    const ScopedDenormalFlush audio_mode;
+    const portable_dsp_clap::ScopedDenormalFlush audio_mode;
 #endif
     if (!self.limiter.process_planar(input.data32, output.data32, block->frames_count, 2)) {
         return CLAP_PROCESS_ERROR;

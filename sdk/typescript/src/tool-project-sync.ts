@@ -151,7 +151,12 @@ export class ProjectSyncClient {
 
   /** Accept a complete reply only if it satisfies the latest outstanding refresh. */
   accept(snapshot: ProjectSyncSnapshot): boolean {
-    if (!this.#connected || this.#snapshot || snapshot.subscriptionId !== this.#subscriptionId) return false;
+    if (!this.#connected || this.#snapshot) return false;
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) ||
+      typeof snapshot.subscriptionId !== "string" || !snapshot.subscriptionId) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a project snapshot with a subscription ID.");
+    }
+    if (snapshot.subscriptionId !== this.#subscriptionId) return false;
     this.#checkRevision(snapshot.projectRevision);
     if (snapshot.projectRevision < this.#minimumRevision) return false;
     this.#snapshot = this.#capture(snapshot);

@@ -89,6 +89,14 @@ Para comprobar las llamadas preparadas a través de la DLL de Windows instalada,
 
 La prueba también renderiza un banco de voces sinusoidales preparado en búferes planares y entrelazados. En el bloque entrelazado comprueba la reutilización de una voz tras su silenciamiento inmediato y los cambios de ganancia y frecuencia en voces activas.
 
+La prueba de la DLL instalada también conecta en serie ganancia, biquad y retardo ya preparados. Compara la salida estéreo con una referencia calculada de forma independiente a 48 y 96 kHz con particiones de cuatro y siete fotogramas. La rampa de ganancia cruza un límite de bloque, y los últimos bloques incluyen la cola del filtro retrasada y una última llamada corta. La prueba calibra la detección de lecturas síncronas y comprueba los contadores de E/S del proceso de Windows alrededor de cada llamada, junto con las operaciones de memoria del hilo de procesamiento. Las esperas de hilos y los plazos del dispositivo de audio exigen mediciones aparte.
+
+El mismo consumidor Debug registra una prueba separada de cadenas de espera. Otro hilo observa al trabajador durante el procesamiento continuo de bloques de 128 tramas a 48 kHz. Primero comprueba que Windows identifica el mutex de control y a su propietario. Se muestrean las cadenas compatibles con Windows. Las esperas breves entre observaciones, las no compatibles y los plazos del dispositivo de audio necesitan pruebas separadas.
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
+```
+
 Para medir el procesamiento con la biblioteca Release instalada, configura el ejemplo C con `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` y ejecuta `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. Mide una cadena estéreo planar a 48 kHz con FIR, compresor automatizado con detector mono separado y limitador con anticipación. Para bloques de 64, 256 y 1024 tramas, realiza 128 bloques de calentamiento y mide 20 000. Informa de la mediana, p95, p99, el máximo y el número de bloques que superaron el período de bloque. La medición incluye la planificación del hilo que llama. La preparación, el llenado de búferes y la E/S del dispositivo quedan fuera de la medición.
 
 Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
@@ -4732,6 +4740,63 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican picos y las líneas indican RMS, con escalas comunes de tiempo y amplitud. `levels.json` registra ambos valores por canal y ventana de 384 cuadros, junto con las huellas del proyecto y los WAV. En Windows, el RMS de cada canal para el archivo completo fue de 0,08593 antes del procesamiento y 0,02150 después, en una escala lineal normalizada.
 
 <a name="measure-polyphonic-clap-bends"></a>
+
+<a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
+## Estimar el contorno de altura y previsualizar notas candidatas
+
+El [ejemplo de Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py) analiza sin conexión un canal seleccionado. Cada ventana completa aporta su posición en la fuente, la altura en Hz y la periodicidad. Las ventanas sin una estimación utilizable quedan en el JSON con el motivo.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --hop-frames 2048 --window-count 8
+```
+
+<a id="preview-note-candidates-on-the-source-frame-grid"></a>
+### Previsualizar notas candidatas en la cuadrícula de origen
+
+Con `--min-note-windows 2`, se agrupan al menos dos ventanas contiguas con la misma nota MIDI más cercana a partir de La4 = 440 Hz. El silencio y los cambios de altura separan los grupos. El final es exclusivo y la resolución temporal depende de la ventana.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2
+```
+
+<a id="align-wav-note-candidates-to-the-score"></a>
+### Alinear notas candidatas de WAV con el score
+
+Los comandos requieren una compilación de desarrollo que incluya la API de ticks de origen de Core. Utiliza el SDK de Python de este checkout y compila el SDK de JavaScript desde la misma revisión. La API devuelve posiciones fraccionarias en el orden escrito y prolonga el último tempo. El llamante decide la cuantización y la colocación en clips.
+
+Ejecuta los dos comandos desde la raíz del repositorio con el SDK de Python instalado. El primero genera las notas candidatas y el segundo muestra su posición en el score. `--wav-origin-tick` fija el tick de origen para el fotograma cero del WAV. Los límites conservan sus fracciones exactas según el mapa de tempo.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2 > note-candidates.json
+python examples/sdk/preview-audio-note-alignment.py examples/6.0/a-path-into-the-chorus.ostf note-candidates.json --wav-origin-tick 960 --snap-ticks 120
+```
+
+`--snap-ticks 120` también muestra la cuadrícula más cercana de 120 ticks y el error de cada límite. En caso de empate, se elige el índice de cuadrícula par. Si los dos extremos coinciden al redondear, se conserva el intervalo exacto y se indica que la nota quedó reducida a un punto. Se sigue el orden escrito del score y los archivos solo se leen.
+
+<a id="stage-wav-note-candidates-in-an-empty-clip"></a>
+### Preparar notas WAV en un clip vacío
+
+Reutiliza el JSON del ejemplo WAV anterior. Revisa las posiciones de cuadrícula que produce el primer comando antes de ejecutar el segundo. Este vuelve a calcular la alineación con los bytes del score y del análisis y crea un archivo separado si todas las notas encajan. El ejemplo llama a la API pública de Core de la versión de desarrollo.
+
+```sh
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment.json
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment.json --track lead --clip lead-1 --stage-output candidate.ostf
+```
+
+El destino es un clip vacío y activo en una pista melódica activa sin grupos de tomas. Las notas existentes de esa pista no pueden solaparse con las candidatas. Solo se edita la lista de notas del clip y la velocidad queda sin asignar. El ejemplo se vuelve a abrir con la nota MIDI 69 desde el tick 1440 hasta el 1800.
+
+<a id="review-and-stage-wav-note-candidates-in-javascript"></a>
+<a id="stage-wav-note-candidates-in-javascript"></a>
+### Revisar y preparar notas WAV con JavaScript
+
+Reutiliza el JSON de análisis WAV. Compila primero el SDK de TypeScript con `npm ci --prefix sdk/typescript` y `npm run build --prefix sdk/typescript`. El ejemplo también admite una instalación aislada mediante `OSTF_TEST_INSTALLED_NPM` con el directorio del paquete.
+
+```sh
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment-js.json
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment-js.json --track lead --clip lead-1 --stage-output candidate-js.ostf
+```
+
+Python y JavaScript pueden preparar un Core a partir de la revisión del otro. Ambos ejemplos llaman a la API pública de Core para preparar el candidato. En Windows se cotejaron los valores JSON, los rechazos y los bytes del Core. La estimación de altura del WAV se realiza en Python.
 
 <a id="measure-128-pitch-bends-per-block"></a>
 ## Medir 128 cambios de Pitch Bend por bloque

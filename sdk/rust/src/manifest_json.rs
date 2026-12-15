@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::str::Chars;
 
 use crate::{ByteError, OstfpManifestProjection, OstfpMemberDeclaration, MAX_SAFE_COUNT};
@@ -303,6 +303,55 @@ fn project(root: &HashMap<String, Json<'_>>) -> Result<OstfpManifestProjection, 
 /// Decode the local member projection, rejecting duplicate JSON keys at every depth.
 pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjection, ByteError> {
     project(object(&parse(bytes)?)?)
+}
+
+pub(crate) struct ExternalAssetDeclaration {
+    pub id: String,
+    pub sha256: Option<[u8; 32]>,
+    pub required: bool,
+}
+
+pub(crate) fn decode_external_assets(bytes: &[u8])
+    -> Result<(OstfpManifestProjection, Vec<ExternalAssetDeclaration>), ByteError>
+{
+    let document = parse(bytes)?;
+    let root = object(&document)?;
+    let manifest = project(root)?;
+    let rows = match root.get("externalAssets") {
+        None => return Ok((manifest, Vec::new())),
+        Some(Json::Array(rows)) => rows,
+        _ => return Err(INVALID),
+    };
+    let Some(Json::Array(local_assets)) = root.get("assets") else { return Err(INVALID) };
+    let mut ids = HashSet::new();
+    for row in local_assets {
+        ids.insert(string(object(row)?, "id")?);
+    }
+    let mut declarations = Vec::new();
+    declarations.try_reserve_exact(rows.len()).map_err(|_| ByteError::ResourceLimit)?;
+    for row in rows {
+        let fields = object(row)?;
+        let id = string(fields, "id")?;
+        let sha256 = if fields.contains_key("sha256") {
+            Some(digest(&string(fields, "sha256")?)?)
+        } else {
+            None
+        };
+        let required = match string(fields, "onMissing")?.as_str() {
+            "fail" => true,
+            "warn" => false,
+            _ => return Err(INVALID),
+        };
+        if fields.len() != 5 + usize::from(sha256.is_some()) ||
+            !matches!(fields.get("authorizationRequired"), Some(Json::Bool(true))) ||
+            !valid_identifier(&id) || !ids.insert(id.clone()) ||
+            !string(fields, "uri")?.starts_with("https://") || string(fields, "purpose")?.is_empty()
+        {
+            return Err(INVALID);
+        }
+        declarations.push(ExternalAssetDeclaration { id, sha256, required });
+    }
+    Ok((manifest, declarations))
 }
 
 pub(crate) struct AssetMetadata {
@@ -797,6 +846,34 @@ fn check_resource_dependencies(rows: &[Json]) -> Result<(), ByteError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn validates_external_declarations_without_changing_local_projection() {
+        let pin = "0".repeat(64);
+        let asset = r#"{"id":"remote","uri":"https://example.invalid/asset","purpose":"preset","onMissing":"warn","authorizationRequired":true}"#;
+        let manifest = |external: &str| format!(r#"{{
+            "packageFormat":"OSTFP","packageVersion":"2.0.0",
+            "score":{{"format":"OSTF","version":"6.0.0","path":"score.ostf","sha256":"{pin}"}},
+            "documents":[],"assets":[],"externalAssets":{external}
+        }}"#);
+        let good = manifest(&format!("[{asset}]"));
+        let (local, external) = decode_external_assets(good.as_bytes()).unwrap();
+        assert_eq!(local, decode_ostfp_manifest_json(good.as_bytes()).unwrap());
+        assert_eq!(external.len(), 1);
+        assert_eq!(external[0].id, "remote");
+        assert_eq!(external[0].sha256, None);
+        assert!(!external[0].required);
+        for bad in [
+            format!("[{asset},{asset}]"),
+            format!("[{}]", asset.replace("https://", "file:///")),
+            format!("[{}]", asset.replace("true", "false")),
+            format!("[{},{}]", asset, asset.replace("remote", "other").replace(r#""purpose":"preset""#, r#""sha256":"bad","purpose":"preset""#)),
+        ] {
+            let bytes = manifest(&bad);
+            assert!(matches!(decode_external_assets(bytes.as_bytes()), Err(INVALID)));
+            assert_eq!(decode_ostfp_manifest_json(bytes.as_bytes()).unwrap(), local);
+        }
+    }
 
     #[test]
     fn compares_evidence_numbers_without_float_rounding() {

@@ -3,6 +3,7 @@
 
 import argparse
 import ctypes
+import json
 import re
 from pathlib import Path
 
@@ -43,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
     parser.add_argument("header", type=Path)
+    parser.add_argument("--inventory-json", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -60,6 +62,9 @@ def main():
     if (set(ids) != CAPABILITY_IDS or capability_id(len(ids)) is not None
             or capability_id(ctypes.c_size_t(-1).value) is not None):
         parser.exit(1, f"Unexpected Portable DSP C capability inventory: {ids!r}\n")
+    if args.inventory_json:
+        print(json.dumps({"symbols": sorted(declarations), "capabilityIds": sorted(value.decode("ascii") for value in ids)}))
+        return
     print(f"Loaded all {len(declarations)} public Portable DSP C symbols from the installed library.")
     print(f"Enumerated {len(ids)} unique Portable DSP C capability IDs.")
 

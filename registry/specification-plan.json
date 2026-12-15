@@ -4,6 +4,14 @@
   "purpose": "Development plan and fixed 5.4.0 family inventory for OSTF 6.0. Candidate wire versions and migration roles are tracked in the working contract.",
   "workingContract": "registry/native-migration-draft-1.json",
   "familyCompatibilityGuide": "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",
+  "instrumentPresetMapDraft": {
+    "status": "proposal",
+    "format": "OSTF-Instrument-Preset-Map",
+    "draft": 1,
+    "schema": "spec/6.0/instrument-preset-map.draft-1.schema.json",
+    "reference": "examples/sdk/check-instrument-preset-map.py",
+    "guide": "docs/SDK_ADOPTION.md#instrument-preset-map-draft-v1"
+  },
   "standaloneLiteFileNaming": {
     "status": "adopted-on-develop",
     "specification": "spec/6.0/SPECIFICATION.md#lite-filename",

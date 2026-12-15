@@ -89,6 +89,14 @@ WindowsでDLLをまたぐ処理を確認するには、DLLとCサンプルをMSV
 
 準備済みのサイン波ボイスプールも、プレーナーとインターリーブのバッファーでレンダーして検査します。インターリーブではノートの即時消音後のボイス枠の再利用と、発音中のゲイン・周波数の変更を確認します。
 
+インストール済みDLLの試験では、事前準備したゲイン・バイクワッド・ディレイを直列に処理する。48と96 kHzで、4フレーム分割と7フレーム分割のステレオ出力を、独立して計算した参照値と比較する。ゲインランプはブロック境界をまたぎ、終盤には遅延したフィルターの残りの信号と短い最終コールバックがある。同期読み取りの検出を校正し、処理スレッドのヒープ操作と、各コールバック前後のWindowsプロセスI/Oカウンターを確認する。スレッドの待機と音声デバイスの締切は別途計測する。
+
+同じDebugのCサンプルには待機チェーン専用の試験もある。48 kHz・128フレームの連続ブロックを処理するスレッドを、別スレッドから観測する。最初に、競合させた既知のミューテックスとその所有者をWindowsが報告できることを確認する。観測対象はWindowsが対応する待機チェーンで、観測点の間の短い待機、非対応の待機、音声デバイスの締切は別途確認する。
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
+```
+
 インストール済みのReleaseライブラリで処理時間を測るには、Cサンプルを `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` で構成し、`ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V` を実行します。48 kHzのチャンネル別ステレオバッファーを、FIR、モノラルの検出信号を使うオートメーション付きサイドチェーンコンプレッサー、先読みリミッターに通します。64、256、1024フレームごとに128ブロックのウォームアップ後、20,000ブロックの中央値、p95、p99、最大値とブロック周期を超えた回数を記録します。測定には呼び出し側スレッドの実行待ちが含まれます。初期化、バッファーへの入力、音声機器との入出力は計測対象外です。
 
 共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。
@@ -4732,6 +4740,63 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 元WAVは `source.wav` に保存されます。`levels.svg` は同じ時間軸と振幅スケールで、棒にピーク、線にRMSを示します。`levels.json` には384フレーム区間ごとの両チャンネルの計測値と、プロジェクト・WAVのハッシュが入ります。Windowsで計測した各チャンネルの全区間RMSは、0〜1の線形スケールで処理前が0.08593、処理後が0.02150でした。
 
 <a name="measure-polyphonic-clap-bends"></a>
+
+<a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
+## 単音WAVのピッチ推移とノート候補を確認する
+
+[Pythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py)は、選択した1チャンネルをオフラインで解析します。区間ごとに元のフレーム位置、ピッチ（Hz）、周期性をJSONで返します。推定できなかった区間にも位置と理由が残ります。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --hop-frames 2048 --window-count 8
+```
+
+<a id="preview-note-candidates-on-the-source-frame-grid"></a>
+### 元のフレーム位置でノート候補を確認する
+
+`--min-note-windows 2` を使うと、A4を440 Hzとした最も近いMIDI音高が2区間以上続く箇所をノート候補にまとめます。無音や音高の変化で候補を区切ります。終了フレームは候補の範囲に含めず、時刻の精度は区間長に従います。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2
+```
+
+<a id="align-wav-note-candidates-to-the-score"></a>
+### WAVのノート候補をスコアのTickに合わせる
+
+この実行例には、新しいCoreのSource Tick APIを含む開発版が必要です。このチェックアウトのPython SDKを使い、同じソースからJavaScript SDKをビルドしてください。APIはスコアの記述順で分数の位置を返し、最後のテンポ変更より先もそのテンポで計算します。グリッドへの丸めやクリップへの配置は呼び出し側が指定します。
+
+Python SDKをインストールした環境で、リポジトリのルートから実行します。1つ目のコマンドでノート候補を作り、2つ目でスコア上の位置を確認します。`--wav-origin-tick` はWAVのフレーム0に対応させるSource Tickです。スコアのテンポに従い、境界のTickを分数で返します。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2 > note-candidates.json
+python examples/sdk/preview-audio-note-alignment.py examples/6.0/a-path-into-the-chorus.ostf note-candidates.json --wav-origin-tick 960 --snap-ticks 120
+```
+
+`--snap-ticks 120` は120 Tick間隔のグリッドに丸めた場合の位置と、元の位置との差を表示します。ちょうど中間なら偶数番目のグリッドを選びます。両端が同じ位置に丸まった候補には専用の状態を返し、元の境界を保持します。プレビューはスコアの記述順で計算し、入力ファイルは読み取り専用です。
+
+<a id="stage-wav-note-candidates-in-an-empty-clip"></a>
+### WAVのノート候補を空のクリップに保存する
+
+上のWAV実行例で作ったノート候補のJSONを使います。最初のコマンドでグリッドに合わせた位置を確認してから、2つ目を実行します。スコアと解析の原本を使って位置を再計算し、候補がすべて収まる場合にだけ別ファイルを作ります。開発版SDKの公開Core APIで保存候補を作成します。
+
+```sh
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment.json
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment.json --track lead --clip lead-1 --stage-output candidate.ostf
+```
+
+対象はテイクグループがない有効なメロディートラック内の、有効で空のクリップです。同じトラックに重なる既存ノートがある場合は保存候補の作成を拒否します。対象のノート配列だけを書き換え、ベロシティは未設定です。この例ではMIDI音高69をSource Tick 1440から1800までのノートとして再読込できます。
+
+<a id="review-and-stage-wav-note-candidates-in-javascript"></a>
+<a id="stage-wav-note-candidates-in-javascript"></a>
+### JavaScriptでWAVのノート候補を確認して保存する
+
+同じWAV解析JSONを使います。リポジトリのルートで `npm ci --prefix sdk/typescript` と `npm run build --prefix sdk/typescript` を実行してください。配布済みのnpmパッケージを使う場合は、導入先のパッケージディレクトリを `OSTF_TEST_INSTALLED_NPM` で指定できます。
+
+```sh
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment-js.json
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment-js.json --track lead --clip lead-1 --stage-output candidate-js.ostf
+```
+
+PythonとJavaScriptは互いに作成したプレビューを読み込んで保存候補を作れます。両方の参照例が公開Core APIで保存候補を作成します。Windowsでは、JSONの値、拒否する入力、候補スコアのバイト列を照合しました。WAV自体のピッチ推定はPythonで行います。
 
 <a id="measure-128-pitch-bends-per-block"></a>
 ## 1ブロック128件のPitch Bendを測る

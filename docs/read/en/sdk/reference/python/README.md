@@ -59,8 +59,8 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 106 |
-| [Open packages and resolve resources](archive.md) | 160 |
-| [Read scores, notes, timing and history](score.md) | 52 |
+| [Open packages and resolve resources](archive.md) | 164 |
+| [Read scores, notes, timing and history](score.md) | 54 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -120,10 +120,12 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [CoreLyricWindow](score.md#corelyricwindow) | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. |
 | [CoreMigrationSource](score.md#coremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
+| [CoreNotePlacement](score.md#corenoteplacement) | Specify a pitch and song-wide start and end positions | Pass a MIDI pitch, an integer Source Tick range and a Note ID. |
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
 | [CoreSourceFramePosition](archive.md#coresourceframeposition) | Check the integer placement of an event near a half frame | Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer. |
+| [CoreSourceTickPosition](archive.md#coresourcetickposition) | Find the exact tick position of an audio event | Return the audio frame and exact Source Tick as numerator and denominator strings. |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -163,6 +165,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
 | [inspect_native_core_candidate](score.md#inspect_native_core_candidate) | Open a standalone score specifically as Core 6.0.0. | Inspect the header and supported scope, and retrieve the original bytes and basic information. |
 | [inspect_native_core_draft](score.md#inspect_native_core_draft) | Open an early experimental Core document. | Use the reader for the draft identifier to obtain the original bytes and a score overview. |
+| [inspect_ostfp_tools_edit_scope](archive.md#inspect_ostfp_tools_edit_scope) | Check companion documents before requesting velocity, scale or note split edits | Get the OSTFP identity and the path, role and reason for each document that needs review. |
 | [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
 | [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
@@ -244,6 +247,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_core_note_window](score.md#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
+| [read_core_source_tick_positions](archive.md#read_core_source_tick_positions) | Place WAV note candidates on the score from the WAV origin | Convert audio frame positions to reduced Source Tick fractions through tempo changes. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
@@ -275,6 +279,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [stage_core_note_placements](score.md#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
@@ -376,6 +381,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) | Assess an older project before migration. | Inspect the original, score and package versions, documents, assets and blockers. |
 | [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
 | [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
+| [inspect_ostfp_tools_edit_scope](archive.md#inspect_ostfp_tools_edit_scope) | Check companion documents before requesting velocity, scale or note split edits | Get the OSTFP identity and the path, role and reason for each document that needs review. |
 | [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. |
 | [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
@@ -441,6 +447,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [package_score](archive.md#package_score) | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
+| [preflight_edition_ostfp](archive.md#preflight_edition_ostfp) | Check available operations and required checks before opening an OSTFP | Assess exact retention, reading, preview, editing, rendering and real-time execution individually. |
 | [preview_musicxml_ostfp_repeat](migrate.md#preview_musicxml_ostfp_repeat) | Review a MusicXML repeat before importing it into OSTFP | Review the measure mapping, visit order and changed members. |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
@@ -898,6 +905,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftVelocityChange](tools.md#draftvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [encode_draft_scale_context](tools.md#encode_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [inspect_ostfp_tools_edit_scope](archive.md#inspect_ostfp_tools_edit_scope) | Check companion documents before requesting velocity, scale or note split edits | Get the OSTFP identity and the path, role and reason for each document that needs review. |
 | [negotiate_draft_tool](tools.md#negotiate_draft_tool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
 | [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
@@ -1065,10 +1073,12 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [CoreLyricWindow](score.md#corelyricwindow) | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. |
 | [CoreMigrationSource](score.md#coremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
+| [CoreNotePlacement](score.md#corenoteplacement) | Specify a pitch and song-wide start and end positions | Pass a MIDI pitch, an integer Source Tick range and a Note ID. |
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
 | [CoreSourceFramePosition](archive.md#coresourceframeposition) | Check the integer placement of an event near a half frame | Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer. |
+| [CoreSourceTickPosition](archive.md#coresourcetickposition) | Find the exact tick position of an audio event | Return the audio frame and exact Source Tick as numerator and denominator strings. |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -1266,6 +1276,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) | Assess an older project before migration. | Inspect the original, score and package versions, documents, assets and blockers. |
 | [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
 | [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
+| [inspect_ostfp_tools_edit_scope](archive.md#inspect_ostfp_tools_edit_scope) | Check companion documents before requesting velocity, scale or note split edits | Get the OSTFP identity and the path, role and reason for each document that needs review. |
 | [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
 | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
@@ -1416,6 +1427,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
+| [preflight_edition_ostfp](archive.md#preflight_edition_ostfp) | Check available operations and required checks before opening an OSTFP | Assess exact retention, reading, preview, editing, rendering and real-time execution individually. |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -1449,6 +1461,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_core_note_window](score.md#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
+| [read_core_source_tick_positions](archive.md#read_core_source_tick_positions) | Place WAV note candidates on the score from the WAV origin | Convert audio frame positions to reduced Source Tick fractions through tempo changes. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_draft_adoption](generation.md#read_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
@@ -1515,6 +1528,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
 | [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [stage_core_note_placements](score.md#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |

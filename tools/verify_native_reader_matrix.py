@@ -14,7 +14,8 @@ RUNNERS = {"ubuntu-24.04": "Linux", "macos-15": "Darwin", "windows-2022": "Windo
 COMPARABLE = ("sharedCasesPerReader", "rustUnitTests", "rustFixtureTests", "standaloneConsumers")
 
 
-def verify_matrix(directory, commit):
+def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False):
+    require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
     actual = {child.name for child in directory.iterdir() if child.is_dir()}
     if expected != actual:
@@ -25,10 +26,12 @@ def verify_matrix(directory, commit):
 
     platforms = {}
     common = None
+    package_c_fixtures = None
     for runner, system in RUNNERS.items():
         bundle = directory / (ARTIFACT_PREFIX + runner)
         report, receipt = verify(bundle, bundled_paths(bundle), commit, require_installed_consumer=True,
-                                 require_rust_crate=True, require_standalone_consumers=True)
+                                 require_rust_crate=True, require_standalone_consumers=True,
+                                 require_package_c=require_package_c)
         if report["platform"]["system"] != system:
             raise ValueError(f"{runner}: expected recorded platform {system}.")
         comparable = {field: report[field] for field in COMPARABLE}
@@ -38,6 +41,15 @@ def verify_matrix(directory, commit):
             differences = [field for field in COMPARABLE if comparable[field] != common[field]]
             raise ValueError(f"{runner}: native reader results differ for {', '.join(differences)}.")
         platforms[runner] = {"platform": report["platform"], "nativeReaderEvidence": receipt}
+        if require_package_c:
+            package_c = report["packageC"]
+            if require_package_c_overlap and package_c.get("overlapControls") != 2:
+                raise ValueError(f"{runner}: Package C overlap controls were not verified.")
+            if package_c_fixtures is None:
+                package_c_fixtures = package_c["fixtures"]
+            elif package_c["fixtures"] != package_c_fixtures:
+                raise ValueError(f"{runner}: Package C fixtures differ from the other runners.")
+            platforms[runner]["packageC"] = package_c
 
     return {"format": "OSTF-Native-Reader-Matrix-1", "sourceCommit": commit, **common, "platforms": platforms}
 
@@ -47,6 +59,9 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("commit")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--require-package-c", action="store_true", help="verify the Package C receipt from each runner")
+    parser.add_argument("--require-package-c-overlap", action="store_true",
+                        help="require both Package C output overlap controls on each runner")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -54,7 +69,8 @@ def main():
     checkout = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], cwd=root, text=True).strip()
     if checkout != args.commit:
         parser.error("verification checkout differs from the evidence commit")
-    result = verify_matrix(args.directory, args.commit)
+    result = verify_matrix(args.directory, args.commit, require_package_c=args.require_package_c,
+                           require_package_c_overlap=args.require_package_c_overlap)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

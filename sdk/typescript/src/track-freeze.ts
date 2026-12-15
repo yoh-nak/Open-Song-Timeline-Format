@@ -1,7 +1,7 @@
 import { ByteSequence, SdkError } from "./index.js";
 import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValidatedRootArrayItems,
   parseJson, removeValidatedObjectField, replaceValidatedNestedString, replaceValidatedRootArrayMember } from "./json.js";
-import { audioMemberIssue, openDraftTrackFreezeArchive } from "./package.js";
+import { audioMemberIssue, captureExternalOstfpAssets, openDraftTrackFreezeArchive } from "./package.js";
 import type { OstfpLimits } from "./zip.js";
 import { writeStoredOstfp } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -147,9 +147,13 @@ export function inspectDraftTrackFreezes(
 
 /** Check a freeze draft's embedded render and expected frame count without playing or rewriting the project. */
 export async function inspectDraftOstfpTrackFreezes(
-  source: Uint8Array, limits: OstfpLimits,
+  source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftOstfpTrackFreezeInspection> {
-  const project = await openDraftTrackFreezeArchive(source, limits);
+  const supplied = captureExternalOstfpAssets(externalAssets, limits);
+  return inspectOpenFreezeArchive(await openDraftTrackFreezeArchive(source, limits, supplied), limits);
+}
+
+async function inspectOpenFreezeArchive(project: DraftFreezeArchive, limits: OstfpLimits) {
   const manifest = parseJson(project.readMember("manifest.json").copyBytes()) as { documents: Fields[] };
   const descriptor = manifest.documents.find(document => document.role === "productionSession");
   if (!descriptor) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.");
@@ -200,20 +204,23 @@ export async function inspectDraftOstfpTrackFreezes(
 /** Stage an externally rendered PCM WAVE as an explicit draft freeze. The host owns conditional persistence. */
 export async function stageDraftTrackFreeze(
   source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftTrackFreezeStaging> {
-  return stageFreezeRender(source, limits, request, render, "freeze");
+  return stageFreezeRender(source, limits, request, render, "freeze", externalAssets);
 }
 
 /** Replace one saved freeze with a new host render and retain the previous WAVE for existing references. */
 export async function stageDraftTrackRerender(
   source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftTrackFreezeStaging> {
-  return stageFreezeRender(source, limits, request, render, "rerender");
+  return stageFreezeRender(source, limits, request, render, "rerender", externalAssets);
 }
 
 async function stageFreezeRender(
   source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array,
   operation: "freeze" | "rerender",
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftTrackFreezeStaging> {
   const { channelId, renderAssetId, endTick, inputProjectSha256 } = request ?? {};
   if (!id(channelId) || typeof renderAssetId !== "string" || !/^[A-Za-z0-9_-]+(?![\s\S])/u.test(renderAssetId) ||
@@ -221,7 +228,8 @@ async function stageFreezeRender(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, safe render ID, positive endpoint and input ZIP SHA-256.");
   }
   const wav = ByteSequence.capture(render, limits.maxExpandedBytes);
-  const project = await openDraftTrackFreezeArchive(source, limits);
+  const supplied = captureExternalOstfpAssets(externalAssets, limits);
+  const project = await openDraftTrackFreezeArchive(source, limits, supplied);
   if ((await project.original.identify()).sha256 !== inputProjectSha256) {
     throw new SdkError("SDK.STALE_ARTIFACT", "The input ZIP differs from the render source.");
   }
@@ -290,7 +298,8 @@ async function stageFreezeRender(
   nextManifest = appendValidatedRootArrayMember(nextManifest.copyBytes(), "bindings",
     { documentPath: path, resourceId: renderAssetId, assetId: renderAssetId, resourceKind: "productionAsset" }, limit);
   const staged = await writeFreezeArchive(project, path, updated, nextManifest, limits, [[renderPath, wav]]);
-  const inspected = await inspectDraftOstfpTrackFreezes(staged.copyBytes(), limits);
+  const inspected = await inspectOpenFreezeArchive(await openDraftTrackFreezeArchive(staged.copyBytes(), limits, supplied),
+                                                    limits);
   const saved = inspected.records.find(item => item.declaration.channelId === channelId);
   if (!saved || saved.issues.length || saved.declaration.issues.length) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Staged freeze failed declaration or render inspection.");
@@ -301,28 +310,31 @@ async function stageFreezeRender(
 /** Stage removal of one freeze record while retaining the render and all existing mixer settings. */
 export async function stageDraftTrackUnfreeze(
   source: Uint8Array, limits: OstfpLimits, channelId: string, expectedProjectSha256: string,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftTrackUnfreezeStaging> {
   if (!id(channelId) || !sha256(expectedProjectSha256)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and current ZIP SHA-256.");
   }
-  const staged = await stageUnfreeze(source, limits, expectedProjectSha256, channelId);
+  const staged = await stageUnfreeze(source, limits, expectedProjectSha256, channelId, externalAssets);
   return Object.freeze({ original: staged.original, output: staged.output, removed: staged.removed[0] ?? null });
 }
 
 /** Validate all saved frozen tracks and clear their records in one candidate while retaining all render assets. */
 export async function stageDraftTrackUnfreezeAll(
-  source: Uint8Array, limits: OstfpLimits, expectedProjectSha256: string,
+  source: Uint8Array, limits: OstfpLimits, expectedProjectSha256: string, externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftTrackUnfreezeAllStaging> {
   if (!sha256(expectedProjectSha256)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected the current ZIP SHA-256.");
   }
-  return stageUnfreeze(source, limits, expectedProjectSha256);
+  return stageUnfreeze(source, limits, expectedProjectSha256, undefined, externalAssets);
 }
 
 async function stageUnfreeze(
   source: Uint8Array, limits: OstfpLimits, expectedProjectSha256: string, channelId?: string,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<DraftTrackUnfreezeAllStaging> {
-  const project = await openDraftTrackFreezeArchive(source, limits);
+  const supplied = captureExternalOstfpAssets(externalAssets, limits);
+  const project = await openDraftTrackFreezeArchive(source, limits, supplied);
   if ((await project.original.identify()).sha256 !== expectedProjectSha256) {
     throw new SdkError("SDK.STALE_ARTIFACT", "The current ZIP differs from the reviewed unfreeze input.");
   }
@@ -368,7 +380,7 @@ async function stageUnfreeze(
   const nextManifest = replaceValidatedNestedString(manifestBytes.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, productionIndex);
   const staged = await writeFreezeArchive(project, path, updated, nextManifest, limits);
-  const verified = await openDraftTrackFreezeArchive(staged.copyBytes(), limits);
+  const verified = await openDraftTrackFreezeArchive(staged.copyBytes(), limits, supplied);
   return Object.freeze({ original: project.original, output: verified.original, removed: Object.freeze(removed) });
 }
 

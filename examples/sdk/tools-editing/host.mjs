@@ -5,7 +5,7 @@ import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DraftConnectionError, withFramedTool } from "./draft-stdio.mjs";
-import { sdkModule } from "./reference-sdk.mjs";
+import { reserveSplitNoteIds, sdkModule } from "./reference-sdk.mjs";
 
 const sdk = await import(sdkModule("index.js"));
 
@@ -192,7 +192,7 @@ async function run(exchange, setAcknowledgedShutdown) {
   await writeFile(join(outputDir, "proposal.json"), reply);
   const saved = await edit(reply, notes.map(({ note }) => note.id), requestInput);
   if ((await readScore(saved)).equals(score)) return "noop";
-  if (mode === "preview" || mode === "preview-apply") {
+  if (mode === "preview" || mode === "preview-apply" || mode === "preview-stale") {
     const workingDuringPreview = await readFile(workingFile);
     previewUndoDepth = undo.length;
     assert.deepEqual(workingDuringPreview, original);
@@ -243,8 +243,7 @@ async function edit(reply, ids, requestInput) {
       : sdk.writeDraftCoreNoteVelocities(score, limit, target, ids, changes).output;
     if (changes.every(change => change.after === change.before)) return original;
   } else if (operation === "split-notes") {
-    const count = sdk.parseDraftNoteSplits(reply, JSON.parse(requestInput)).reduce((sum, row) => sum + Math.max(0, row.strokes.length - 1), 0);
-    const reserved = Array.from({ length: count }, (_, index) => "js.split." + (index + 1));
+    const reserved = reserveSplitNoteIds(selection, sdk.parseDraftNoteSplits(reply, JSON.parse(requestInput)));
     result = packaged
       ? await sdk.writeOstfpNoteSplits(original, identity, limits, target.trackId, target.clipId, ids, reply, reserved, options)
       : (await sdk.writeDraftCoreNoteSplits(score, identity, limit, target.trackId, target.clipId, ids, reply, reserved)).output;
@@ -257,8 +256,38 @@ async function edit(reply, ids, requestInput) {
 }
 
 try {
-  const status = selection.framedTool ? await withFramedTool(resolveFramedStartup(selection.framedTool), run) : await run();
-  console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
+  const dependencies = packaged && host.operations.some(item => item.operation === operation)
+    ? await sdk.inspectOstfpToolsEditScope(original, limits, { candidate: true })
+    : undefined;
+  if (dependencies?.packageReviewRequired || dependencies?.reviews.length) {
+    const { packageReviewRequired, reviews } = dependencies;
+    const packageDependencies = {
+      packageReviewRequired,
+      reviews: reviews.map(({ documentPath, role, reasons }) => ({ memberPath: documentPath, role, reasons })),
+    };
+    console.log(JSON.stringify({ status: "dependency-review-required", diagnostic: "TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK",
+      packageDependencies, undoDepth: [...undoDepth, undo.length] }));
+  } else {
+    let sourceError;
+    if (operation === "split-notes") {
+      const identity = await sdk.ByteSequence.capture(score, limit).identify();
+      try {
+        await sdk.writeDraftCoreNoteSplits(score, identity, limit, target.trackId, target.clipId,
+          selection.noteIds, Buffer.from("[]"), []);
+      } catch (error) {
+        if (!(error instanceof sdk.SdkError)) throw error;
+        sourceError = { diagnostic: error.diagnostic.code, cause: error.diagnostic.message,
+          pointer: "/project/score" + (error.pointer ?? ""), targetId: target.clipId };
+      }
+    }
+    let status = "source-review-required";
+    if (!sourceError) {
+      status = selection.framedTool ? await withFramedTool(resolveFramedStartup(selection.framedTool), run) : await run();
+    }
+    const stalePreview = mode === "preview-stale" && status === "stale"
+      ? { diagnostic: "SDK.STALE_ARTIFACT", pointer: "/project/sha256" } : undefined;
+    console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth, ...sourceError, ...stalePreview }));
+  }
 } catch (error) {
   if (error instanceof DraftConnectionError) {
     console.log(JSON.stringify({ status: "connection-failed", reason: error.message,

@@ -233,6 +233,9 @@ def package_names(version):
     return names
 
 
+GRANT_REPLACEMENT = "project-sync-grant-replacement.json"
+
+
 def read_exports(directory, *, require_native_wire=False, **checks):
     def read_package(name):
         limit = SYNC_EXPORT_LIMITS.max_archive_bytes
@@ -248,6 +251,12 @@ def read_exports(directory, *, require_native_wire=False, **checks):
     version = trace_version(load_evidence_json(trace_bytes, "project-sync.json"), **checks)
     exports["project-sync.json"] = trace_bytes
     exports.update((name, read_package(name)) for name in package_names(version) if name not in exports)
+    grant_path = directory / GRANT_REPLACEMENT
+    if grant_path.exists():
+        with grant_path.open("rb") as report:
+            data = report.read(4097)
+        require(len(data) <= 4096, "Grant replacement evidence exceeds 4096 bytes")
+        exports[GRANT_REPLACEMENT] = data
     if require_native_wire or any((directory / name).exists() for name in VST3_WIRE):
         for name in VST3_WIRE:
             path = directory / name
@@ -305,12 +314,24 @@ def check_native_wire(exports, score, trace, note_ids):
     require(proposed == edit["attempt"]["proposal"], "Native response differs from the committed proposal")
 
 
+def check_grant_replacement(exports, trace):
+    report = load_evidence_json(exports[GRANT_REPLACEMENT], GRANT_REPLACEMENT)
+    require(report == {
+        "projectRevision": next(row["revision"] for row in trace["stages"] if row["stage"] == "undo"),
+        "retiredWrite": "SDK.STALE_ARTIFACT", "readOnlyWrite": "SDK.INVALID_ARGUMENT",
+        "undoArchiveSha256": sha256(exports["undone.ostfp"]),
+        "redoArchiveSha256": sha256(exports["redone.ostfp"]),
+        "reopenArchiveSha256": sha256(exports["reopened.ostfp"]),
+    }, "Grant replacement results differ from the native Project Sync checkpoints")
+
+
 def check_exports(exports, fixture, *, require_native_wire=False, selected_note_ids=None, **checks):
     trace = load_evidence_json(exports["project-sync.json"], "project-sync.json")
     version = trace_version(trace, **checks)
     names = package_names(version)
     wire = VST3_WIRE if require_native_wire or any(name in exports for name in VST3_WIRE) else ()
-    require(set(exports) == {*names, "project-sync.json", *wire}, "Project Sync export set differs from trace version")
+    grant = (GRANT_REPLACEMENT,) if GRANT_REPLACEMENT in exports else ()
+    require(set(exports) == {*names, "project-sync.json", *wire, *grant}, "Project Sync export set differs from trace version")
     if version == 5:
         check_storage_revisions(trace, exports, names)
     with ZipFile(BytesIO(fixture)) as original:
@@ -318,6 +339,9 @@ def check_exports(exports, fixture, *, require_native_wire=False, selected_note_
         score = json.loads(original.read(score_path))
         note = selected_note(score)
         check_trace(trace, note)
+        if grant:
+            require(version == 5, "Grant replacement evidence requires saved checkpoint tokens")
+            check_grant_replacement(exports, trace)
         if wire:
             check_native_wire(exports, score, trace, list(NOTE_IDS) if selected_note_ids is None else selected_note_ids)
         if version >= 2:

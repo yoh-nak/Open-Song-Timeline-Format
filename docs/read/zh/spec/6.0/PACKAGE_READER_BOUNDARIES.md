@@ -580,6 +580,8 @@ Efficient Exchange §10 的提议预测将符合所提供的标准和结果库�
 
 固定Manifest 1.4.0 `assets` 和 `externalAssets` 将其视为另一个宣言。目前的本地资产限制将解决ZIP中的资产。主持人列表将返回外部资产的URI和合并的任何SHA-256作为声明,而不会获得URI。无法在下载时获得的外部资产 `onMissing: warn` 未解决的报告,`onMissing: fail` 拒绝包装检查。文档中的无限制资源将以文档护照和类别为另一个状态报告。这是读者边界草案,Manifest的结构和过渡规则不会改变。
 
+开发版 SDK 读取清单 2.0.0 时可按素材 ID 接收宿主授权的字节。只有与声明的 SHA-256 相符才会解除缺失状态。已校验的字节不加入 ZIP 条目或内部绑定。使用素材渲染须另行验证。清单模式与固定版本的读取契约保持有效。 [接入指南](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 
 <a id="候補ostfpの保存済みaudio-compを選択する"></a>
 ## 候选人OSTFP 保存的 Audio Comp 选择

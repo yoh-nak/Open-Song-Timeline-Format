@@ -67,7 +67,7 @@ The source version. `sdk/rust` Select the cargo path dependency.`?` Returns the 
 
 | Topic | API |
 |---|---|
-| [Open packages and resolve resources](archive.md) | 17 |
+| [Open packages and resolve resources](archive.md) | 20 |
 | [Read scores, notes, timing and history](score.md) | 22 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 3 |
 
@@ -119,6 +119,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguish required asset failures from missing optional assets | Read the source archive identity, diagnostics and unresolved optional asset IDs. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Locate an external asset verification failure | Read the diagnostic code, target ID, JSON Pointer and cause. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
@@ -127,6 +129,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets) | Check external assets before playing the project | Check the host-supplied asset ID, byte length and SHA-256 against the Manifest. |
 | [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
 
 ### Distributed Session
@@ -166,6 +169,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_score_overview](score.md#inspect_score_overview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
 | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
 | [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguish required asset failures from missing optional assets | Read the source archive identity, diagnostics and unresolved optional asset IDs. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Locate an external asset verification failure | Read the diagnostic code, target ID, JSON Pointer and cause. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
@@ -176,6 +181,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets) | Check external assets before playing the project | Check the host-supplied asset ID, byte length and SHA-256 against the Manifest. |
 | [SampleFrameFraction](score.md#sampleframefraction) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
 | [ScoreClipOverview](score.md#scoreclipoverview) | Place a clip in an arrangement view and list its notes. | Read the clip ID, start, length and contained notes. |
 | [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | Show mid-song key changes on a timeline. | Follow each change position and the key effective there. |

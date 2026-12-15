@@ -1,0 +1,57 @@
+{
+  "profile": "OSTF-Implementation-Profile",
+  "profileVersion": "1.0.0",
+  "id": "instrument-adoption-example",
+  "implementation": {
+    "id": "org.ostf.examples.instrument-adoption",
+    "name": "Illustrative instrument declarations",
+    "version": "1.0.0"
+  },
+  "claims": [
+    {
+      "id": "independent-ump",
+      "module": "midi",
+      "moduleVersion": "1.0.0",
+      "actions": ["render"],
+      "families": [{"family": "OSTF", "versions": ["6.0.0"]}],
+      "scope": "bounded",
+      "limitations": ["Example declaration for the independent CLAP fixture's note port."],
+      "featureIds": ["org.ostf.reference.instrument.midi2-independent-ump-delivery.v1"],
+      "dependencyIds": [],
+      "basis": "authored-fixture",
+      "evidence": []
+    },
+    {
+      "id": "addressed-bend",
+      "module": "midi",
+      "moduleVersion": "1.0.0",
+      "actions": ["render"],
+      "families": [{"family": "OSTF", "versions": ["6.0.0"]}],
+      "scope": "bounded",
+      "limitations": ["Example declaration for addressed pitch expression at a CLAP receiver."],
+      "featureIds": ["org.ostf.reference.instrument.clap-bend-addressed-playback.v1"],
+      "dependencyIds": [],
+      "basis": "authored-fixture",
+      "evidence": []
+    },
+    {
+      "id": "retained-fallback",
+      "module": "production",
+      "moduleVersion": "1.0.0",
+      "actions": ["render"],
+      "families": [{"family": "OSTFP", "versions": ["2.0.0"]}],
+      "scope": "bounded",
+      "limitations": ["Example declaration for the live CLAP fixture using an externally verified PCM asset."],
+      "featureIds": ["org.ostf.reference.instrument.preset-live-fallback.v1"],
+      "dependencyIds": [],
+      "basis": "authored-fixture",
+      "evidence": []
+    }
+  ],
+  "offers": [
+    {"id": "ump-offer", "claimIds": ["independent-ump"], "dependencyIds": []},
+    {"id": "addressed-bend-offer", "claimIds": ["addressed-bend"], "dependencyIds": []},
+    {"id": "fallback-offer", "claimIds": ["retained-fallback"], "dependencyIds": []}
+  ],
+  "dependencies": []
+}

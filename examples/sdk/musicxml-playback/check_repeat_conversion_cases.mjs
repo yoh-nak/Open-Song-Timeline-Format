@@ -25,6 +25,47 @@ const plan = { id: planId, mode: "orderedFinite", defaultRealization: "fixed",
   })),
 };
 
+async function checkMultipartNotationExport() {
+  const directory = new URL("notation-multipart/", import.meta.url);
+  const [xml, base, midi, resultJson] = await Promise.all(["export.musicxml", "score.ostf", "playback.mid", "expected.json"]
+    .map(name => readFile(new URL(name, directory))));
+  const expected = JSON.parse(resultJson);
+  assert.equal(identity(xml).sha256, expected.musicXmlSha256);
+  assert.equal(identity(midi).sha256, expected.midiSha256);
+  const preview = await previewMusicXmlRepeat(xml, base, mapping, { planId });
+  assert.equal(preview.ppq, expected.ppq);
+  assert.deepEqual(preview.diagnostics.map(({ sourceLocation }) => [sourceLocation.partId, sourceLocation.measure]),
+    [["P1", "2"], ["P1", "4"], ["P2", "2"], ["P2", "4"]]);
+  const strict = await stageMusicXmlRepeat(xml, base, mapping, { planId, accepted: preview });
+  assert.equal(strict.status, "rejected");
+  assert.equal(strict.candidate, undefined);
+  const result = await stageMusicXmlRepeat(xml, base, mapping, { planId, accepted: preview, allowOmissions: true });
+  assert.equal(result.status, "partial");
+  assert.equal(result.report.source.sha256, expected.musicXmlSha256);
+  const candidate = result.candidate.copyBytes();
+  const [tempo] = JSON.parse(Buffer.from(candidate)).timeline.tempoChanges;
+  assert.equal(tempo.at, 0);
+  assert.equal(Math.round(60_000_000 / tempo.bpm), expected.tempoMicrosecondsPerQuarter);
+  const gates = readCoreVisitNoteWindow(candidate, planId, 0, 3840, 65536, 5000);
+  assert.equal(gates.length, 16);
+  for (const [track, onsets] of Object.entries(expected.noteOnsetsByTrack)) {
+    assert.deepEqual(gates.filter(gate => gate.note.trackId === track)
+      .map(gate => [gate.performanceStartTick, gate.note.pitch]), onsets);
+  }
+  const separator = '<part id="P2">';
+  const [first, second] = xml.toString("utf8").split(separator);
+  const withoutMarkers = second.replace(/<(?:repeat|ending)\b[^>]*(?:\/>|>[^<]*<\/ending>)/gu, "");
+  const marker = second.match(/<barline location="left">\s*<bar-style>heavy-light<\/bar-style>\s*<repeat direction="forward"\/>\s*<\/barline>/u)[0];
+  const earlierStart = second.replace(marker, "").replace("<note ", `${marker}<note `);
+  for (const changed of [withoutMarkers, earlierStart]) {
+    await assert.rejects(previewMusicXmlRepeat(Buffer.from(first + separator + changed), base, mapping, { planId }),
+      { code: "navigation-conflict", message: /P2/u });
+  }
+  console.log("PASS both notation tracks match the external MIDI onsets, and P2 navigation changes are refused");
+}
+
+await checkMultipartNotationExport();
+
 function identity(bytes) {
   return { byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
@@ -51,6 +92,28 @@ async function checkTypeScriptCoreRepeat(base, candidate, pythonPreview) {
   assert.equal(staged.status, "complete");
   assert.deepEqual(Buffer.from(staged.candidate.copyBytes()), candidate);
   assert.deepEqual(staged.report.output.sha256, identity(candidate).sha256);
+  const exported = await readFile(new URL("notation-app-export.musicxml", import.meta.url));
+  const exportedReview = await previewMusicXmlRepeat(exported, base, mapping, options);
+  assert.deepEqual(exportedReview.plan, accepted.plan);
+  assert.deepEqual(exportedReview.diagnostics.map(item => [item.code, item.sourceLocation.measure]),
+    [["ending-formatting-not-imported", "2"], ["ending-formatting-not-imported", "4"]]);
+  const exportedOptions = { ...options, accepted: exportedReview };
+  const strictExport = await stageMusicXmlRepeat(exported, base, mapping, exportedOptions);
+  assert.equal(strictExport.status, "rejected");
+  assert.equal(strictExport.candidate, undefined);
+  const partialExport = await stageMusicXmlRepeat(exported, base, mapping, { ...exportedOptions, allowOmissions: true });
+  assert.equal(partialExport.status, "partial");
+  assert.equal(partialExport.report.source.sha256, identity(exported).sha256);
+  assert.deepEqual(Buffer.from(partialExport.candidate.copyBytes()), candidate);
+  const declared = Buffer.from(xml.toString("utf8").replace("<score-partwise",
+    '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN"\n' +
+    ' "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise'));
+  const declaredReview = await previewMusicXmlRepeat(declared, base, mapping, options);
+  assert.deepEqual(declaredReview, { ...accepted, sourceSha256: identity(declared).sha256 });
+  const declaredResult = await stageMusicXmlRepeat(declared, base, mapping, { ...options, accepted: declaredReview });
+  assert.deepEqual(Buffer.from(declaredResult.candidate.copyBytes()), candidate);
+  await assert.rejects(stageMusicXmlRepeat(xml, base, mapping, { ...options, accepted: declaredReview }),
+    { code: "source-changed" });
   const reopened = await previewMusicXmlRepeat(xml, candidate, mapping, options);
   assert.equal(reopened.action, "reuse");
   const reused = await stageMusicXmlRepeat(xml, candidate, mapping, { ...options, accepted: reopened });

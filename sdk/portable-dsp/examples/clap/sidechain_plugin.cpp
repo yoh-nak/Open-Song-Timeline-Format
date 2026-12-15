@@ -3,6 +3,10 @@
 #include <portable_dsp/compressor.hpp>
 
 #include "clap_gain_state.hpp"
+#include "scoped_denormal_flush.hpp"
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+#include "note_trace.hpp"
+#endif
 
 #include <cmath>
 #include <cstdio>
@@ -73,6 +77,9 @@ struct SidechainPlugin {
     std::vector<portable_dsp::CompressorCurveEvent> events;
     uint32_t min_frames{};
     bool processing{};
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    portable_dsp_clap::NoteTrace trace{"sidechain"};
+#endif
 };
 
 SidechainPlugin& instance(const clap_plugin_t* plugin) noexcept {
@@ -102,11 +109,17 @@ bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_fr
         return false;
     }
     self.min_frames = min_frames;
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    self.trace.begin(rate, min_frames, max_frames);
+#endif
     return true;
 }
 
 void CLAP_ABI deactivate(const clap_plugin_t* plugin) noexcept {
     auto& self = instance(plugin);
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    self.trace.finish();
+#endif
     self.compressor.reset();
     std::vector<portable_dsp::CompressorCurveEvent>{}.swap(self.events);
     self.processing = false;
@@ -124,8 +137,7 @@ void CLAP_ABI reset(const clap_plugin_t* plugin) noexcept {
     if (auto& compressor = instance(plugin).compressor) compressor->reset();
 }
 
-clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_process_t* block) noexcept {
-    auto& self = instance(plugin);
+clap_process_status process_sidechain(SidechainPlugin& self, const clap_process_t* block) noexcept {
     if (!block || !self.processing || block->frames_count < self.min_frames || block->frames_count > self.events.size() ||
         block->audio_inputs_count != 2 || block->audio_outputs_count != 1 ||
         !block->audio_inputs || !block->audio_outputs) return CLAP_PROCESS_ERROR;
@@ -151,11 +163,28 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
             self.events[count - 1] = curve_event(curve, frame);
         }
     }
+#if defined(__x86_64__) || defined(_M_X64)
+    const portable_dsp_clap::ScopedDenormalFlush audio_mode;
+#endif
     if (!self.compressor->process_sidechain_planar(program.data32, output.data32, block->frames_count, 2,
                                                  detector.data32, 1, self.events.data(), count)) return CLAP_PROCESS_ERROR;
     if (curve != static_cast<uint32_t>(snapshot)) self.curve.apply_automation(snapshot, curve);
     output.constant_mask = 0;
     return CLAP_PROCESS_CONTINUE;
+}
+
+clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_process_t* block) noexcept {
+    auto& self = instance(plugin);
+#ifdef PORTABLE_DSP_CLAP_NOTE_TRACE
+    if (block) {
+        const auto status = self.trace.measure(block->frames_count, [&]() noexcept {
+            return process_sidechain(self, block);
+        });
+        if (status == CLAP_PROCESS_CONTINUE) self.trace.observe_stereo_block(*block);
+        return status;
+    }
+#endif
+    return process_sidechain(self, block);
 }
 
 uint32_t CLAP_ABI port_count(const clap_plugin_t*, bool is_input) noexcept { return is_input ? 2 : 1; }

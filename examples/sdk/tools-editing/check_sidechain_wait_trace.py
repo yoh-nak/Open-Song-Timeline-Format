@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: MIT
+"""Correlate normalized external Windows events with recorded CLAP callback windows."""
+
+from argparse import ArgumentParser
+from bisect import bisect_right
+from collections import defaultdict
+from pathlib import Path
+import json
+
+from check_sidechain_callback_clock import bounded_file, callback_clock, callback_period_budget, identity
+
+
+TRACE_FORMAT = "OSTF-Windows-QPC-Spans-1"
+CONTROL_FORMAT = "OSTF-Windows-QPC-Controls-1"
+KINDS = ("wait", "file-io")
+
+
+def bounds(record):
+    start, end = record.get("startQpc"), record.get("endQpc")
+    if type(start) is not int or type(end) is not int or not 0 <= start < end < 2**63:
+        raise ValueError("Expected a valid half-open QPC interval.")
+    return start, end
+
+
+def thread_key(record):
+    key = record.get("processId"), record.get("threadId")
+    if any(type(value) is not int or not 0 < value < 2**32 for value in key):
+        raise ValueError("Invalid process or thread identity.")
+    return key
+
+
+def match(plugin, trace, controls):
+    callback_period_budget(plugin)
+    clock = callback_clock(plugin)
+    return match_windows(clock, plugin["callbackClock"]["windows"], trace, controls,
+                         "OSTF-Sidechain-External-Callback-Trace-1")
+
+
+def match_gain(replay, size, trace):
+    callbacks = replay["restoredGain"]["callbacks"]
+    run = callbacks["runs"][str(size)]
+    qpc = run["qpc"]
+    windows = qpc["windows"]
+    if (callbacks["scope"] != "native-gain-insertion-output-on-dummy-device"
+            or type(size) is not int or size not in (256, 1024)
+            or run["blockFrames"] != size or run["playingCallbacks"] != len(windows)
+            or run["projectCoverage"] != [0, len(windows) * size]):
+        raise ValueError("Expected a restored gain playback replay at the selected block size.")
+    clock = callback_clock({"callbackClock": qpc,
+                            "callbackWindows": [[i * size, size] for i in range(len(windows))]})
+    controls = {"format": CONTROL_FORMAT, "clock": clock["clock"], "frequencyHz": clock["frequencyHz"],
+                "captureId": trace.get("captureId"), "markers": {}}
+    for kind, field in (("wait", "waitControl"), ("file-io", "readControl")):
+        thread, start, end = qpc[field]
+        controls["markers"][kind] = {"processId": clock["processId"], "threadId": thread,
+                                    "startQpc": start, "endQpc": end}
+    return match_windows(clock, windows, trace, controls, "OSTF-Gain-External-Callback-Trace-1")
+
+
+def match_windows(clock, callback_windows, trace, controls, result_format):
+    capture_id = trace.get("captureId")
+    if (trace.get("format") != TRACE_FORMAT or controls.get("format") != CONTROL_FORMAT
+            or any(record.get("clock") != clock["clock"] or type(record.get("frequencyHz")) is not int
+                   or record["frequencyHz"] != clock["frequencyHz"] for record in (trace, controls))
+            or not isinstance(capture_id, str) or not capture_id.strip() or len(capture_id) > 128
+            or controls.get("captureId") != capture_id):
+        raise ValueError("The trace and controls must identify one capture and the observed QPC clock.")
+    if type(trace.get("lostEvents")) is not int or trace["lostEvents"] != 0:
+        raise ValueError("An external trace with lost or unaccounted events cannot be checked.")
+    if trace.get("collectedKinds") not in (list(KINDS), list(reversed(KINDS))):
+        raise ValueError("The external trace must cover wait and file I/O events.")
+    collected = trace.get("collectedProcesses")
+    if (not isinstance(collected, list) or len(collected) > 1024
+            or any(type(pid) is not int or not 0 < pid < 2**32 for pid in collected)):
+        raise ValueError("Expected the process IDs covered by the external capture.")
+    collected = set(collected)
+    start, end = bounds(trace)
+    first, last = clock["captureRangeQpc"]
+    if clock["processId"] not in collected or not start <= first < last <= end:
+        raise ValueError("The external trace does not cover the callback process and time range.")
+
+    windows = defaultdict(list)
+    for frame, frames, tid, left, right in callback_windows:
+        windows[(clock["processId"], tid)].append((left, right, frame, frames))
+    ends = {key: [row[1] for row in rows] for key, rows in windows.items()}
+
+    def overlaps(key, left, right):
+        rows = windows.get(key, ())
+        for index in range(bisect_right(ends.get(key, ()), left), len(rows)):
+            window = rows[index]
+            if window[0] >= right:
+                break
+            yield window
+
+    markers = controls.get("markers")
+    if not isinstance(markers, dict) or set(markers) != set(KINDS):
+        raise ValueError("Expected independently marked wait and file I/O positive controls.")
+    control_windows = {}
+    for kind, marker in markers.items():
+        if not isinstance(marker, dict):
+            raise ValueError("Invalid positive control.")
+        key = thread_key(marker)
+        left, right = bounds(marker)
+        if key[0] not in collected or not start <= left < right <= end or any(overlaps(key, left, right)):
+            raise ValueError("Positive controls must be covered and must stay outside the measured callbacks.")
+        control_windows[kind] = key, left, right
+
+    events = trace.get("events")
+    if not isinstance(events, list) or len(events) > 10000:
+        raise ValueError("Expected at most 10000 normalized events.")
+    seen_controls, seen_events = set(), set()
+    hits = dict.fromkeys(KINDS, 0)
+    affected = {kind: set() for kind in KINDS}
+    for event in events:
+        if not isinstance(event, dict) or event.get("kind") not in KINDS:
+            raise ValueError("Unsupported normalized event kind.")
+        kind = event["kind"]
+        key = thread_key(event)
+        left, right = bounds(event)
+        event_key = kind, key, left, right
+        if key[0] not in collected or not start <= left < right <= end or event_key in seen_events:
+            raise ValueError("An event is duplicated or lies outside the declared capture.")
+        seen_events.add(event_key)
+        control_key, control_start, control_end = control_windows[kind]
+        if key == control_key and max(left, control_start) < min(right, control_end):
+            seen_controls.add(kind)
+        touched = list(overlaps(key, left, right))
+        if touched:
+            hits[kind] += 1
+            affected[kind].update(row[2] for row in touched)
+
+    if seen_controls != set(KINDS):
+        raise ValueError("The trace does not contain both marked positive controls.")
+    return {
+        "format": result_format, "captureId": capture_id, "callbackClock": clock,
+        "matchedEvents": hits, "affectedProjectFrames": {kind: sorted(affected[kind]) for kind in KINDS},
+        "scope": "normalized-windows-events-on-recorded-callback-threads",
+        "realTime": "requires-check",
+    }
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("callback_trace", type=Path)
+    parser.add_argument("external_trace", type=Path)
+    parser.add_argument("controls", type=Path, nargs="?")
+    parser.add_argument("--gain-block-frames", type=int, choices=(256, 1024),
+                        help="Read playback windows and control markers from a restored gain replay.")
+    args = parser.parse_args()
+    if (args.controls is None) == (args.gain_block_frames is None):
+        parser.error("Provide either separate controls for sidechain or --gain-block-frames for gain.")
+    try:
+        sources = [
+            ("callbackTrace", args.callback_trace, 1024 * 1024),
+            ("externalTrace", args.external_trace, 4 * 1024 * 1024),
+        ]
+        if args.controls is not None:
+            sources.append(("controls", args.controls, 16384))
+        inputs = {key: bounded_file(path, limit) for key, path, limit in sources}
+        documents = [json.loads(raw) for raw in inputs.values()]
+        if any(not isinstance(document, dict) for document in documents):
+            raise ValueError("All inputs must be JSON objects.")
+        result = (match(*documents) if args.gain_block_frames is None
+                  else match_gain(documents[0], args.gain_block_frames, documents[1]))
+        result["inputs"] = {key: identity(raw) for key, raw in inputs.items()}
+        print(json.dumps(result, indent=2, allow_nan=False))
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        parser.exit(1, f"Could not correlate the external trace: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

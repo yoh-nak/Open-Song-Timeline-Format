@@ -419,6 +419,8 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   readonly resourceUses: readonly OstfpResourceUseInspection[];
   readonly unboundResources: readonly UnboundOstfpResource[];
   readonly unresolvedExternalAssetIds: readonly string[];
+  /** Return the verified host-supplied snapshot of a Manifest external asset. */
+  resolveExternalAsset?(assetId: string): ByteSequence;
   readMember(path: string): ByteSequence;
   resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence;
 }
@@ -483,6 +485,26 @@ export interface OstfpProductionDeviceSlot {
   readonly plugin: Readonly<RecordValue> | null;
   readonly state: OstfpNativeStateInspection | null;
   readonly stateBytes: ByteSequence | null;
+}
+
+/** Internal error used to preserve the location and ID of an external manifest asset. */
+export class ExternalAssetError extends SdkError {
+  constructor(code: DiagnosticCode, message: string, readonly assetId: string, pointer: string) {
+    super(code, message, pointer);
+  }
+}
+
+export class MemberDeclarationError extends SdkError {
+  constructor(path: string, pointer: string, readonly targetId: string | undefined, duplicate: boolean) {
+    const cause = duplicate ? "is declared more than once" : "is absent from the ZIP";
+    super("SDK.INVALID_MANIFEST", `Declared member ${JSON.stringify(path)} ${cause}.`, pointer);
+  }
+}
+
+export class CompanionProfileError extends SdkError {
+  constructor(message: string, readonly memberPath: string, pointer: string, readonly documentId: string) {
+    super("SDK.INVALID_MANIFEST", message, pointer);
+  }
 }
 
 function invalid(message: string, pointer?: string): never {
@@ -1539,6 +1561,65 @@ function placementTempos(score: RecordValue, original: ByteSequence, spend: () =
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.");
   }
   return tempos;
+}
+
+/** Audio frame offset and its reduced exact Source Tick fraction. */
+export interface CoreSourceTickPosition {
+  readonly audioFrame: number;
+  readonly numerator: string;
+  readonly denominator: string;
+}
+
+/** Map nondecreasing audio frame offsets from an explicit Source Tick through the written tempo map. */
+export function readCoreSourceTickPositions(source: Uint8Array, audioFrames: readonly number[], sampleRateHz: number,
+  originSourceTick: number, maxInputBytes: number, maxChecks: number): readonly CoreSourceTickPosition[] {
+  const max = Number.MAX_SAFE_INTEGER;
+  if (!Array.isArray(audioFrames) || !integerIn(sampleRateHz, 1, 768000) ||
+      !integerIn(originSourceTick, 0, max) || !integerIn(maxChecks, 0, max)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected audio frames, a sample rate, a Source Tick and a check limit.");
+  }
+  function spend() {
+    if (maxChecks-- <= 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Core source Tick check limit exceeded.");
+  }
+  const original = ByteSequence.capture(source, maxInputBytes);
+  const {ppq} = inspectEditionCore(original);
+  const tempos = placementTempos(record(parseJson(original.copyBytes())), original, spend);
+  let index = sourceTempoIndex(tempos, originSourceTick);
+  let tick = originSourceTick;
+  const integrate = integrateSampleFrames(tempos, ppq, sampleRateHz, index, tick, 0, spend);
+  const factor = 60n * BigInt(sampleRateHz);
+  const pulses = BigInt(ppq);
+  let elapsed: FrameFraction = [0n, 1n];
+  let boundary: FrameFraction | null = null;
+  let previous = 0;
+  const result: CoreSourceTickPosition[] = [];
+  for (const audioFrame of audioFrames) {
+    spend();
+    if (!integerIn(audioFrame, previous, max)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nondecreasing safe audio frames.");
+    }
+    previous = audioFrame;
+    const frame = BigInt(audioFrame);
+    while (index + 1 < tempos.length) {
+      const next = tempos[index + 1]!.at;
+      boundary ??= integrate(next);
+      if (!boundary) throw new SdkError("SDK.RESOURCE_LIMIT", "Core source Tick precision limit exceeded.");
+      if (frame * boundary[1] < boundary[0]) break;
+      elapsed = boundary;
+      index++;
+      tick = next;
+      boundary = null;
+    }
+    const [n, d] = tempos[index]!.bpm;
+    const denominator = elapsed[1] * factor * d;
+    const position = frameFraction(BigInt(tick) * denominator + (frame * elapsed[1] - elapsed[0]) * pulses * n,
+      denominator);
+    if (!position || position[0] > BigInt(max) * position[1]) {
+      throw new SdkError("SDK.RESOURCE_LIMIT", "Core source Tick precision or range limit exceeded.");
+    }
+    result.push(Object.freeze({audioFrame, numerator: position[0].toString(), denominator: position[1].toString()}));
+  }
+  return Object.freeze(result);
 }
 
 function sourceFramePositions(sourceTicks: readonly number[], sampleRateHz: number, ppq: number,
@@ -3292,24 +3373,49 @@ export async function inspectNativeOstfpCandidate(source: Uint8Array, limits: Os
 }
 
 /** Open an edition package for read-only inspection, including all supported companion forms. */
-export async function inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits) {
+export async function inspectEditionOstfp(
+  source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>,
+) {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
-  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", { generalEditionReader: true });
+  return inspectEditionOstfpForValidation(original, limits, undefined, externalAssets);
 }
 
 /** Internal reader that supplies Score and companion locations to the bounded validator. */
 export async function inspectEditionOstfpForValidation(
-  source: Uint8Array, limits: OstfpLimits, reportMember: (path: string | null, reproducibility?: ByteSequence) => void,
+  original: ByteSequence, limits: OstfpLimits,
+  reportMember?: (path: string | null, reproducibility?: ByteSequence) => void,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
+  externalFindings?: ExternalAssetError[],
 ) {
-  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  const suppliedExternal = captureExternalOstfpAssets(externalAssets, limits);
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0",
-    { generalEditionReader: true, reportMember });
+    { generalEditionReader: true, ...(reportMember === undefined ? {} : { reportMember }), suppliedExternal,
+      ...(externalFindings === undefined ? {} : { externalFindings }) });
+}
+
+export function captureExternalOstfpAssets(externalAssets: ReadonlyMap<string, Uint8Array> | undefined,
+                                          limits: OstfpLimits): Map<string, ByteSequence> {
+  const suppliedExternal = new Map<string, ByteSequence>();
+  let remaining = limits.maxExpandedBytes;
+  for (const [id, data] of externalAssets ?? []) {
+    if (suppliedExternal.size >= limits.maxMembers || data.byteLength > remaining) {
+      throw new ExternalAssetError("SDK.RESOURCE_LIMIT", "Supplied external assets exceed caller limits.", id, "/externalAssets");
+    }
+    const captured = ByteSequence.capture(data, remaining);
+    remaining -= captured.byteLength;
+    suppliedExternal.set(id, captured);
+  }
+  return suppliedExternal;
 }
 
 /** Internal opt-in reader for the freeze draft. Other readers keep their published shape checks. */
-export async function openDraftTrackFreezeArchive(source: Uint8Array, limits: OstfpLimits) {
+export async function openDraftTrackFreezeArchive(
+  source: Uint8Array, limits: OstfpLimits, suppliedExternal?: ReadonlyMap<string, ByteSequence>,
+) {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
-  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", { draftTrackFreezes: true });
+  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", {
+    draftTrackFreezes: true, ...(suppliedExternal === undefined ? {} : { suppliedExternal }),
+  });
 }
 
 export interface DraftAudioModelDiagnostic extends Diagnostic {
@@ -3680,13 +3786,18 @@ function checkEditionCompanion(role: string, doc: RecordValue, scoreHash: string
   }
 }
 
+type OstfpWithExternalAssets<Version extends CoreReadVersion> =
+  OpenedOstfp<Version> & Required<Pick<OstfpInspection<Version>, "resolveExternalAsset">>;
+
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
   { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false, draftTrackFreezes = false,
-    reportMember }:
+    reportMember, suppliedExternal, externalFindings }:
     { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean;
-      draftTrackFreezes?: boolean; reportMember?: (path: string | null, reproducibility?: ByteSequence) => void } = {},
-): Promise<OpenedOstfp<Version>> {
+      draftTrackFreezes?: boolean; reportMember?: (path: string | null, reproducibility?: ByteSequence) => void;
+      suppliedExternal?: ReadonlyMap<string, ByteSequence>; externalFindings?: ExternalAssetError[] } = {},
+): Promise<OstfpWithExternalAssets<Version>> {
+  reportMember?.("manifest.json");
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
   const scoreVersion = typeof expectedVersion === "function" ? expectedVersion(manifest) : expectedVersion;
@@ -3694,7 +3805,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const native = scoreVersion !== "5.4.0";
   const packageVersion = candidate ? "2.0.0" : native ? "2.0.0-draft.1" : "1.4.0";
   if (manifest.packageFormat !== "OSTFP" || manifest.packageVersion !== packageVersion) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Expected OSTFP Manifest ${packageVersion}.`);
+    const pointer = manifest.packageFormat !== "OSTFP" ? "/packageFormat" : "/packageVersion";
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Expected OSTFP Manifest ${packageVersion}.`, pointer);
   }
   closed(manifest, "Manifest", "packageFormat packageVersion projectId title score documents assets bindings",
     native ? "externalAssets metadata extensions history migration" : "externalAssets metadata extensions");
@@ -3704,23 +3816,27 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   requiredString(manifest.title);
   const scoreDescriptor = closed(manifest.score, "Score descriptor", "path format version sha256");
   if (scoreDescriptor.format !== "OSTF" || scoreDescriptor.version !== scoreVersion) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Expected a Core ${scoreVersion} Score.`);
+    const pointer = scoreDescriptor.format !== "OSTF" ? "/score/format" : "/score/version";
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Expected a Core ${scoreVersion} Score.`, pointer);
   }
   const declared = new Set(["mimetype", "manifest.json"]);
 
-  async function addMember(descriptor: RecordValue) {
+  async function addMember(descriptor: RecordValue, pointer: string, targetId?: string) {
     const path = requiredString(descriptor.path);
     const sha256 = digest(descriptor.sha256);
     const data = members.get(path);
     if (data === undefined || declared.has(path)) {
-      invalid("Missing or duplicate member declaration.");
+      throw new MemberDeclarationError(path, pointer + "/path", targetId, declared.has(path));
     }
     declared.add(path);
-    if ((await data.identify()).sha256 !== sha256) invalid("Member SHA-256 mismatch.");
+    if ((await data.identify()).sha256 !== sha256) {
+      reportMember?.(path);
+      invalid("Member SHA-256 mismatch.");
+    }
     return { path, data, sha256 };
   }
 
-  const scoreMember = await addMember(scoreDescriptor);
+  const scoreMember = await addMember(scoreDescriptor, "/score");
   reportMember?.(scoreMember.path);
   const scoreRoot = record(parseJson(scoreMember.data.copyBytes()));
   const score = inspectCoreVersion(scoreMember.data, scoreRoot, scoreVersion);
@@ -3756,7 +3872,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       declaredRoles.add(role);
     }
   }
-  for (const descriptor of documents) {
+  for (const [index, descriptor] of documents.entries()) {
     closed(descriptor, "Document descriptor", "id role path family version sha256", "required");
     const id = identifier(descriptor.id);
     const role = requiredString(descriptor.role);
@@ -3766,20 +3882,32 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       invalid("Duplicate document ID or invalid required flag.");
     }
     documentIds.add(id);
-    const { path, data, sha256 } = await addMember(descriptor);
+    const descriptorPointer = `/documents/${index}`;
+    const { path, data, sha256 } = await addMember(descriptor, descriptorPointer, id);
     const editionProfile = editionProfiles.get(role);
     const full = candidate && editionProfile?.[0] === family && editionProfile[1] === version;
     if (full && !generalEditionReader) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This operation does not support the declared companion profile.");
     if (native && !full && (role === "generation" || role === "reproducibility")) {
-      if (seenRoles.has(role) || family !== (candidate ? candidatePackageEvidenceFamily : packageEvidenceFamily) ||
-          version !== (candidate ? candidatePackageEvidenceVersion : packageEvidenceVersion)) invalid("Invalid package evidence descriptor.");
+      if (seenRoles.has(role)) invalid("Invalid package evidence descriptor.");
+      const expectedFamily = candidate ? candidatePackageEvidenceFamily : packageEvidenceFamily;
+      const expectedVersion = candidate ? candidatePackageEvidenceVersion : packageEvidenceVersion;
+      if (family !== expectedFamily || version !== expectedVersion) {
+        const field = family !== expectedFamily ? "family" : "version";
+        throw new CompanionProfileError("Invalid package evidence descriptor.", "manifest.json", `${descriptorPointer}/${field}`, id);
+      }
       verifyPackageEvidenceMember(record(parseJson(manifestBytes, "round-trip")), role, id, data);
       seenRoles.set(role, sha256);
       continue;
     }
     if (native && !full && role === "distributedSession") {
-      if (seenRoles.has(role) || family !== (candidate ? preparedSessionCandidateFamily : "OSTF-Draft-Distributed-Session") ||
-          version !== (candidate ? preparedSessionCandidateVersion : "0.1.0-draft.1")) invalid("Invalid prepared Distributed Session descriptor.");
+      if (seenRoles.has(role)) invalid("Invalid prepared Distributed Session descriptor.");
+      const expectedFamily = candidate ? preparedSessionCandidateFamily : "OSTF-Draft-Distributed-Session";
+      const expectedVersion = candidate ? preparedSessionCandidateVersion : "0.1.0-draft.1";
+      if (family !== expectedFamily || version !== expectedVersion) {
+        const field = family !== expectedFamily ? "family" : "version";
+        throw new CompanionProfileError("Invalid prepared Distributed Session descriptor.", "manifest.json",
+          `${descriptorPointer}/${field}`, id);
+      }
       const inspectSnapshot = candidate ? inspectBoundCandidateSessionSnapshot : inspectBoundDraftSessionSnapshot;
       const snapshot = await inspectSnapshot(scoreMember.data, data);
       const { performancePlanId: planId, visitId } = snapshot.binding;
@@ -3803,11 +3931,14 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       const supplement = supplements.get(family);
       if (supplement !== undefined) {
         if (role !== "supplement" || !supplement.versions.includes(version)) {
-          invalid("Invalid recognized supplement role or version.");
+          const field = role !== "supplement" ? "role" : "version";
+          throw new CompanionProfileError("Invalid recognized supplement role or version.", "manifest.json",
+            `${descriptorPointer}/${field}`, id);
         }
         const doc = record(parseJson(data.copyBytes()));
         if (doc[supplement.familyKey] !== family || doc[supplement.versionKey] !== version) {
-          invalid("Recognized supplement discriminator disagrees with Manifest.");
+          const field = doc[supplement.familyKey] !== family ? supplement.familyKey : supplement.versionKey;
+          throw new CompanionProfileError("Recognized supplement discriminator disagrees with Manifest.", path, `/${field}`, id);
         }
       }
       opaque.push(path);
@@ -3816,10 +3947,19 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     }
     const [expectedFamily, baselineVersion, resourceKind] = profile;
     const expectedVersion = candidate ? draftVersion?.replace(/-draft\.1$/u, "") : native ? draftVersion : baselineVersion;
-    if (seenRoles.has(role) || (!full && (family !== expectedFamily || version !== expectedVersion))) invalid("Invalid companion family, version or role.");
+    if (seenRoles.has(role)) invalid("Invalid companion family, version or role.");
+    if (!full && (family !== expectedFamily || version !== expectedVersion)) {
+      const field = family !== expectedFamily ? "family" : "version";
+      throw new CompanionProfileError("Invalid companion family, version or role.", "manifest.json", `${descriptorPointer}/${field}`, id);
+    }
     seenRoles.set(role, sha256);
     const doc = record(parseJson(data.copyBytes()));
-    if (doc.profile !== family) invalid("Companion profile disagrees with Manifest.");
+    if (doc.profile !== family) {
+      throw new CompanionProfileError("Companion profile disagrees with Manifest.", path, "/profile", id);
+    }
+    if (role !== "distributedSession" && doc.profileVersion !== version) {
+      throw new CompanionProfileError("Companion version disagrees with Manifest.", path, "/profileVersion", id);
+    }
     if (full) {
       try {
         checkEditionCompanion(role, doc, scoreMember.sha256);
@@ -3842,7 +3982,10 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       }
     } else {
       const pin = record(doc.score);
-      if (doc.profileVersion !== version || pin.formatVersion !== score.version || pin.sha256 !== scoreMember.sha256 ||
+      if (pin.formatVersion !== score.version) {
+        throw new CompanionProfileError("Companion Score pin version disagrees with actual Score.", path, "/score/formatVersion", id);
+      }
+      if (pin.sha256 !== scoreMember.sha256 ||
           (pin.documentId !== undefined && requiredString(pin.documentId) !== scoreDocument.id) ||
           (pin.revisionId !== undefined && requiredString(pin.revisionId) !== scoreDocument.revisionId)) {
         invalid("Companion version or Score pin disagrees with actual Score.");
@@ -3874,14 +4017,14 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   }
 
   const purposes = new Set(["audioSource", "pluginState", "midi", "preset", "scoreAttachment", "other"]);
-  for (const descriptor of records(manifest.assets)) {
+  for (const [index, descriptor] of records(manifest.assets).entries()) {
     closed(descriptor, "Asset descriptor", "id path purpose sha256 mediaType sizeBytes", "license copyright");
     if ((descriptor.license !== undefined && typeof descriptor.license !== "string") ||
         (descriptor.copyright !== undefined && typeof descriptor.copyright !== "string")) {
       invalid("Asset rights notices must be strings.");
     }
     const id = identifier(descriptor.id);
-    const { data } = await addMember(descriptor);
+    const { data } = await addMember(descriptor, `/assets/${index}`, id);
     if (assets.has(id) || descriptor.sizeBytes !== data.byteLength ||
         !purposes.has(requiredString(descriptor.purpose)) || [...requiredString(descriptor.mediaType)].length < 3) {
       invalid("Invalid asset ID, size, purpose or media type.");
@@ -3896,20 +4039,51 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     if (outerLengthMatches.some(entry => entry.sha256 === outer.sha256)) invalid("History contains the outer ZIP identity.");
   }
 
-  const external = new Set<string>();
+  const externalIds = new Set<string>();
+  const unresolvedExternal: string[] = [];
+  const verifiedExternal = new Map<string, ByteSequence>();
+  const externalLocations = new Map<string, string>();
+  function rejectExternal(code: DiagnosticCode, cause: string, id: string, pointer: string): void {
+    const error = new ExternalAssetError(code, cause, id, pointer);
+    if (externalFindings === undefined) throw error;
+    externalFindings.push(error);
+  }
   if (manifest.externalAssets !== undefined) {
-    for (const descriptor of records(manifest.externalAssets)) {
+    for (const [index, descriptor] of records(manifest.externalAssets).entries()) {
       closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256");
       if (descriptor.sha256 !== undefined) digest(descriptor.sha256);
       const id = identifier(descriptor.id);
-      if (external.has(id) || assets.has(id) || descriptor.authorizationRequired !== true ||
+      if (externalIds.has(id) || assets.has(id) || descriptor.authorizationRequired !== true ||
           !requiredString(descriptor.uri).startsWith("https://") ||
           (descriptor.onMissing !== "warn" && descriptor.onMissing !== "fail")) invalid("Invalid external asset descriptor.");
       requiredString(descriptor.purpose);
-      if (descriptor.onMissing === "fail") throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Required external asset was not supplied.");
-      external.add(id);
+      externalIds.add(id);
+      const pointer = `/externalAssets/${index}`;
+      externalLocations.set(id, pointer);
+      const supplied = suppliedExternal?.get(id);
+      if (supplied !== undefined) {
+        if (descriptor.sha256 === undefined) {
+          rejectExternal("SDK.UNRESOLVED_RESOURCE", "External asset lacks a declared SHA-256.", id, `${pointer}/sha256`);
+        } else if ((await supplied.identify()).sha256 !== descriptor.sha256) {
+          rejectExternal("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.",
+            id, `${pointer}/sha256`);
+        } else {
+          verifiedExternal.set(id, supplied);
+        }
+      } else if (descriptor.onMissing === "fail") {
+        rejectExternal("SDK.UNRESOLVED_RESOURCE", "Required external asset was not supplied.", id, pointer);
+      } else {
+        unresolvedExternal.push(id);
+      }
     }
   }
+  for (const id of suppliedExternal?.keys() ?? []) {
+    if (!externalIds.has(id)) {
+      rejectExternal("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.", id, "/externalAssets");
+    }
+  }
+  const firstExternalFinding = externalFindings?.[0];
+  if (firstExternalFinding !== undefined) throw firstExternalFinding;
 
   const bindings = new Map<string, ByteSequence>();
   for (const binding of records(manifest.bindings)) {
@@ -4214,7 +4388,18 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     memberPaths: Object.freeze([...members.keys()]),
     opaqueDocumentPaths: Object.freeze(opaque),
     requiredOpaqueDocumentPaths: Object.freeze(requiredOpaque),
-    unresolvedExternalAssetIds: Object.freeze([...external]),
+    unresolvedExternalAssetIds: Object.freeze(unresolvedExternal),
+    resolveExternalAsset(assetId: string) {
+      if (typeof assetId !== "string" || !assetId.length) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a Manifest external asset ID.", "/externalAssets");
+      }
+      const snapshot = verifiedExternal.get(assetId);
+      if (snapshot === undefined) {
+        throw new ExternalAssetError("SDK.UNRESOLVED_RESOURCE", "No verified snapshot for this external asset.",
+          assetId, externalLocations.get(assetId) ?? "/externalAssets");
+      }
+      return snapshot;
+    },
     playback, storedRenderers,
     inspectFitAudioRegionFrame,
     inspectFitAudioRegionFrames,
@@ -5901,8 +6086,8 @@ export class OstfpVelocityEditReviewError extends SdkError {
   }
 }
 
-/** Inspect package and companion review requirements before proposing a velocity edit. */
-export async function inspectOstfpVelocityEditScope(
+/** Inspect the shared package dependencies for velocity, scale and note split edits. */
+export async function inspectOstfpToolsEditScope(
   source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {},
 ) {
   const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
@@ -5913,6 +6098,13 @@ export async function inspectOstfpVelocityEditScope(
     packageReviewRequired: manifestNeedsScoreReview(manifest),
     reviews: collectMusicalScoreEditReviews(inspection, records(manifest.documents)),
   });
+}
+
+/** Inspect package and companion review requirements before proposing a velocity edit. */
+export async function inspectOstfpVelocityEditScope(
+  source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {},
+) {
+  return inspectOstfpToolsEditScope(source, limits, options);
 }
 
 /** Read one opaque Production host extension without changing the package or its source bytes. */

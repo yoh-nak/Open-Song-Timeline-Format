@@ -322,6 +322,8 @@ expression_bytes = result.member.copy_bytes()
 
 Al cambiar y guardar el resultado, asegúrese de que las referencias en la extensión también siguen la edición. Sólo leyendo los documentos que coinciden con la Declaración y Hash, la confirmación de la dependencia no se completa.[Diagnóstico y API.](API_REFERENCE.md#read-a-declared-ostfp-document)
 
+Comandos para consultar capacidades, verificar DSP sin conexión y probar un anfitrión independiente. [Adopción y aceptación para terceros](../docs/SDK_ADOPTION.md)
+
 <a id="sdkの対応機能を取得する"></a>
 ## Conocer las funciones de SDK.
 

@@ -45,7 +45,7 @@ int main() {
 | Tema | API |
 |---|---|
 | [Descubrir herramientas y proponer ediciones](tools.md) | 18 |
-| [Abrir proyectos y resolver recursos](archive.md) | 71 |
+| [Abrir proyectos y resolver recursos](archive.md) | 75 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 9 |
 
 
@@ -119,6 +119,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [inspectOstfpZip](archive.md#inspectostfpzip-1) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
 | [inspectOstfpZip32](archive.md#inspectostfpzip32) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | Elige el lector tras consultar la versión declarada. | Lee la versión de la partitura y, en paquetes, la del Manifest. El contenido se comprueba aparte. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguir fallos de recursos obligatorios y ausencias de recursos opcionales | Obtén la identidad del archivo original, los diagnósticos y los ID de recursos opcionales pendientes. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Localizar un fallo de verificación de recursos externos | Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
@@ -128,9 +130,11 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | Entregar recursos externos seleccionados por el host | Vincula un ID de recurso del Manifest con bytes inmutables ya obtenidos. |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | Detecta colisiones entre rutas con grafías Unicode equivalentes. | Comprueba las formas de ruta admitidas y crea una clave de comparación. Usa la ruta original para leer el miembro. |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | Detecta colisiones entre rutas con grafías Unicode equivalentes. | Comprueba las formas de ruta admitidas y crea una clave de comparación. Usa la ruta original para leer el miembro. |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | Elegir un lector para las versiones declaradas de partitura y paquete. | Distingue las combinaciones de versiones conocidas de las incompatibles. |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | Comprobar recursos externos antes de reproducir el proyecto | Coteja el ID, la longitud y el SHA-256 del recurso entregado por el host con el Manifest. |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | Entrega la partitura interna a un visor de solo lectura. | Coteja el miembro y la cabecera de Score y obtén los bytes originales y su familia de versiones. |
 | [readOstfpBoundResource](archive.md#readostfpboundresource) | Obtén los bytes de un recurso a partir de su ID local en un documento. | Sigue el vínculo por ruta del documento, tipo e ID. La variante Declared también comprueba la declaración en el documento de origen. |
 | [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) | Obtén los bytes de un recurso a partir de su ID local en un documento. | Sigue el vínculo por ruta del documento, tipo e ID. La variante Declared también comprueba la declaración en el documento de origen. |
@@ -246,6 +250,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfNoteOverview](archive.md#ostfnoteoverview) | Dibuja notas con altura y golpes de percusión en carriles distintos. | Lee la posición, la duración y el destino de cada nota como altura o ranura de sonido. |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | Elige el lector tras consultar la versión declarada. | Lee la versión de la partitura y, en paquetes, la del Manifest. El contenido se comprueba aparte. |
 | [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguir fallos de recursos obligatorios y ausencias de recursos opcionales | Obtén la identidad del archivo original, los diagnósticos y los ID de recursos opcionales pendientes. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Localizar un fallo de verificación de recursos externos | Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa. |
 | [OstfPhrasingOverview](archive.md#ostfphrasingoverview) | Lee las condiciones de fraseo antes de generar una melodía. | Consulta la longitud, densidad de ataques, contorno y motivos indicados por el autor. |
 | [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview) | Mantén la frase generada dentro de la tesitura indicada para esa parte. | Lee las alturas mínima y máxima declaradas y el tipo de restricción. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
@@ -258,6 +264,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | Entregar recursos externos seleccionados por el host | Vincula un ID de recurso del Manifest con bytes inmutables ya obtenidos. |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | Detecta colisiones entre rutas con grafías Unicode equivalentes. | Comprueba las formas de ruta admitidas y crea una clave de comparación. Usa la ruta original para leer el miembro. |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | Detecta colisiones entre rutas con grafías Unicode equivalentes. | Comprueba las formas de ruta admitidas y crea una clave de comparación. Usa la ruta original para leer el miembro. |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | Elegir un lector para las versiones declaradas de partitura y paquete. | Distingue las combinaciones de versiones conocidas de las incompatibles. |
@@ -275,6 +282,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfVisitPartOverview](archive.md#ostfvisitpartoverview) | Examina una parte cuyas indicaciones cambian en la segunda pasada. | Consulta la pista, método de ejecución, función declarada e indicaciones sustituidas en esa Visit. |
 | [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) | Asocia el cursor de reproducción con la partitura antes y después de un salto. | Convierte las posiciones con el inicio en la partitura, el inicio en ejecución y la longitud del intervalo. |
 | [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) | Averigua qué voz permite variar la letra o la melodía. | Lee el ID de voz, las reglas de letra y melodía, los conjuntos de frases candidatas y las demás condiciones guardadas. |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | Comprobar recursos externos antes de reproducir el proyecto | Coteja el ID, la longitud y el SHA-256 del recurso entregado por el host con el Manifest. |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | Entrega la partitura interna a un visor de solo lectura. | Coteja el miembro y la cabecera de Score y obtén los bytes originales y su familia de versiones. |
 | [project_sync_source_iid](bytes.md#project_sync_source_iid) | Quiero ver la interfaz de suscripciones. | Obtenga el ID de prueba que se utiliza para obtener un snapshot dedicado a la lectura. |
 | [project_sync_tool_iid](bytes.md#project_sync_tool_iid) | Quiero encontrar la respuesta sincronizada en el instante real de VST3. | Obtenga el ID de prueba que se utiliza para la visualización de la interfaz de sincronización. |

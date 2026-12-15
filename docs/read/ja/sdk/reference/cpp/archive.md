@@ -46,6 +46,8 @@
 | [OstfNoteOverview](#ostfnoteoverview) | ピアノロールと打楽器レーンに保存済みのノートを描き分けたい。 | ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。 |
 | [OstfpDeclaredVersions](#ostfpdeclaredversions) | 検査に使う読取器を選ぶため、最初に宣言された版を知りたい。 | Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。 |
 | [OstfPerformancePlanOverview](#ostfperformanceplanoverview) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。 | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
+| [OstfpExternalAssetAssessment](#ostfpexternalassetassessment) | 照合結果から必須素材の問題と任意素材の欠落を判別したい | 元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。 |
+| [OstfpExternalAssetFinding](#ostfpexternalassetfinding) | 外部素材の照合で失敗した箇所を表示したい | 診断コード、対象ID、JSON Pointer、原因を取得できる。 |
 | [OstfPhrasingOverview](#ostfphrasingoverview) | メロディー候補を作る前にフレーズのまとまり方を読みたい。 | 長さ、発音の密度、輪郭やモチーフなど、作者が指定した条件を確認できる。 |
 | [OstfPitchRangeDirectionOverview](#ostfpitchrangedirectionoverview) | フレーズを作るときに、そのパートの指定音域に収めたい。 | 指定された最低音・最高音と制約の種類を取得できる。 |
 | [OstfpManifestProjection](#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい。 | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
@@ -58,6 +60,7 @@
 | [OstfpResourceBinding](#ostfpresourcebinding) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。 | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [OstfpStoredMember](#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpStoredZipInspection](#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpSuppliedExternalAsset](#ostfpsuppliedexternalasset) | ホストが選んだ外部素材を照合に渡したい | Manifestの素材IDと、取得済みの変更されないバイト列を組み合わせる。 |
 | [ostfpUnicode15PathKey](#ostfpunicode15pathkey) | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい。 | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。 |
 | [OstfpUnicodePathKey](#ostfpunicodepathkey) | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい。 | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。 |
 | [OstfpVersionFamily](#ostfpversionfamily) | 宣言された譜面とパッケージの版に対応する読取処理を選びたい | 既知の版の組み合わせか、未対応かを判別できる。 |
@@ -75,6 +78,7 @@
 | [OstfVisitPartOverview](#ostfvisitpartoverview) | 繰り返しの2回目だけ違う演奏指示を使うパートを確認したい。 | そのVisitで対象となるトラックと演奏方法、指定された役割や置き換える指示が分かる。 |
 | [OstfVisitSegmentOverview](#ostfvisitsegmentoverview) | ジャンプの前後で演奏カーソルを元の譜面に対応付けたい。 | 区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。 |
 | [OstfVocalFreedomOverview](#ostfvocalfreedomoverview) | 歌い回しを変えるとき、どの声部で歌詞や旋律を変えてよいか判断したい。 | 声部IDと歌詞・旋律に関する方針、候補フレーズ集合など、保存された許容条件を読める。 |
+| [preflightOstfpExternalAssets](#preflightostfpexternalassets) | 外部素材をプロジェクトで再生する前に照合したい | ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。 |
 | [prepareOstfpReadOnlyScore](#prepareostfpreadonlyscore) | 内包譜面を読み取り専用の表示器に渡したい。 | メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。 |
 | [readOstfpBoundResource](#readostfpboundresource) | 文書中のローカル資源IDから実際の素材バイトを渡したい。 | 文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。 |
 | [readOstfpDeclaredResource](#readostfpdeclaredresource) | 文書中のローカル資源IDから実際の素材バイトを渡したい。 | 文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。 |
@@ -243,7 +247,7 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **戻り値** `std::optional<OstfpPreparedSessionRoute>`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L359)
 
 ## inspectOstfpPrefix
 
@@ -283,7 +287,7 @@ OstfpReadOnlyInspection inspectOstfpReadOnly(const ByteSequence::Bytes& bytes, c
 
 **戻り値** `OstfpReadOnlyInspection`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L23) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L66)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L23) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L98)
 
 ## inspectOstfpStoredZip
 
@@ -323,7 +327,7 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **戻り値** `OstfpStoredZipInspection`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L46) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L309)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L46) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L30)
 
 ## inspectOstfpZip
 
@@ -343,7 +347,7 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **戻り値** `OstfpStoredZipInspection`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L51) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L309)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L51) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L30)
 
 ## inspectOstfpZip32
 
@@ -407,7 +411,7 @@ SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std:
 
 **戻り値** `SuppliedCoreResource`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L313) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../examples/sdk/check_recording.cpp#L14)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L338) · [操作の契約](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [実際の呼び出し](../../../../../../examples/sdk/check_recording.cpp#L14)
 
 ## OstfChordVoicing
 
@@ -535,7 +539,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **戻り値** `std::optional<OstfEffectiveKeyScale>`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L249) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L80)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L249) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L112)
 
 ## ostfElapsedSampleFrames
 
@@ -842,6 +846,57 @@ struct OstfPerformancePlanOverview final
 | `std::vector<OstfVisitOverview> visits` | — |
 
 [宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L219)
+
+## OstfpExternalAssetAssessment
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpexternalassetassessment) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfpexternalassetassessment) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfpexternalassetassessment)
+
+**使う場面**　照合結果から必須素材の問題と任意素材の欠落を判別したい。
+
+**得られるもの**　元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+~~~cpp
+struct OstfpExternalAssetAssessment final
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `ArtifactIdentity originalIdentity` | — |
+| `std::vector<OstfpExternalAssetFinding> findings` | — |
+| `std::vector<std::string> unresolvedOptionalAssetIds` | — |
+
+**この型を使う操作** [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets)
+
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L300) · [操作の契約](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## OstfpExternalAssetFinding
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpexternalassetfinding) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfpexternalassetfinding) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfpexternalassetfinding)
+
+**使う場面**　外部素材の照合で失敗した箇所を表示したい。
+
+**得られるもの**　診断コード、対象ID、JSON Pointer、原因を取得できる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+~~~cpp
+struct OstfpExternalAssetFinding final
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `std::string code` | — |
+| `std::string targetId` | — |
+| `std::string pointer` | — |
+| `std::string cause` | — |
+
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293)
 
 ## OstfPhrasingOverview
 
@@ -1162,6 +1217,31 @@ struct OstfpStoredZipInspection final
 **この型を使う操作** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions) · [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip) · [inspectOstfpZip](archive.md#inspectostfpzip) · [inspectOstfpZip](archive.md#inspectostfpzip-1)
 
 [宣言](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L19)
+
+## OstfpSuppliedExternalAsset
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset)
+
+**使う場面**　ホストが選んだ外部素材を照合に渡したい。
+
+**得られるもの**　Manifestの素材IDと、取得済みの変更されないバイト列を組み合わせる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+~~~cpp
+struct OstfpSuppliedExternalAsset final
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `std::string id` | — |
+| `ByteSequence bytes` | — |
+
+**この型を使う操作** [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets)
+
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L288)
 
 ## ostfpUnicode15PathKey
 
@@ -1593,6 +1673,26 @@ struct OstfVocalFreedomOverview final
 
 [宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L76)
 
+## preflightOstfpExternalAssets
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#preflightostfpexternalassets) · [ES](../../../../es/sdk/reference/cpp/archive.md#preflightostfpexternalassets) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#preflightostfpexternalassets)
+
+**使う場面**　外部素材をプロジェクトで再生する前に照合したい。
+
+**得られるもの**　ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+確認済みのローカルManifestと外部素材を照合します。呼び出し元が承認した不変のバイト列を渡します。診断がある外部素材は利用を保留します。アーカイブ、Manifest、引数の不備はByteErrorで返します。URIの取得と文書の束縛解決は別の操作です。
+
+~~~cpp
+OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipInspection& archive, const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes)
+~~~
+
+**戻り値** `OstfpExternalAssetAssessment`
+
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作の契約](../../API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L39)
+
 ## prepareOstfpReadOnlyScore
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore) · [ES](../../../../es/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore)
@@ -1631,7 +1731,7 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293) · [実際の呼び出し](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L318) · [実際の呼び出し](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
 
 ## readOstfpDeclaredResource
 
@@ -1651,7 +1751,7 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L298) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L323) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L345)
 
 ## readOstfpEmbeddedAsset
 
@@ -1671,7 +1771,7 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [実際の呼び出し](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L314) · [実際の呼び出し](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
 
 ## ReadOstfpRange
 
@@ -1742,7 +1842,7 @@ struct SuppliedCoreResource final
 
 **この型を使う操作** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L303)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L328)
 
 ## verifyCandidateCompanionScorePins
 
@@ -1762,7 +1862,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 
 **戻り値** `void`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
+[宣言](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [実際の呼び出し](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L357)
 
 ## verifyOstfpManifestMembers
 

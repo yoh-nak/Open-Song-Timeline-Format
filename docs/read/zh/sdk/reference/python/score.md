@@ -18,6 +18,7 @@
 | [CoreInterchangeInspection](#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [CoreLyricWindow](#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
 | [CoreMigrationSource](#coremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [CoreNotePlacement](#corenoteplacement) | 指定音高以及在全曲中的起止位置 | 指定 MIDI 音高、整数源 Tick 范围和音符 ID。 |
 | [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
 | [CoreResourceStructureInspection](#coreresourcestructureinspection) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
 | [CoreSongReferenceInspection](#coresongreferenceinspection) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
@@ -57,6 +58,7 @@
 | [replace_core_subtitle](#replace_core_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
 | [replace_core_title](#replace_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [stage_core_note_placements](#stage_core_note_placements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validate_core_interchange](#validate_core_interchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validate_core_resource_structure](#validate_core_resource_structure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -86,7 +88,7 @@ add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitl
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L274) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L275) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## CoreInspection
 
@@ -202,6 +204,35 @@ CoreMigrationSource
 **使用的** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L756)
+
+## CoreNotePlacement
+
+[EN](../../../../en/sdk/reference/python/score.md#corenoteplacement) · [JA](../../../../ja/sdk/reference/python/score.md#corenoteplacement) · [ES](../../../../es/sdk/reference/python/score.md#corenoteplacement)
+
+**使用场景**　指定音高以及在全曲中的起止位置。
+
+**可以获得什么**　指定 MIDI 音高、整数源 Tick 范围和音符 ID。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+调用方指定 ID 和整数源 Tick 边界的有音高音符。
+
+~~~python
+CoreNotePlacement
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `start_tick: int` | — |
+| `end_tick_exclusive: int` | — |
+| `pitch: int` | — |
+
+**使用的** [stage_core_note_placements](score.md#stage_core_note_placements)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L13)
 
 ## CoreResourceStructureDiagnostic
 
@@ -328,7 +359,7 @@ CoreSubtitleEditPreview
 
 **使用的** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L212)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L213)
 
 ## CoreSubtitlePresenceEditPreview
 
@@ -356,7 +387,7 @@ CoreSubtitlePresenceEditPreview
 
 **使用的** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L221)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L222)
 
 ## CoreTakeGroupDiagnostic
 
@@ -433,7 +464,7 @@ CoreTitleEditPreview
 
 **使用的** [preview_core_title_edit](score.md#preview_core_title_edit)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L156)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L157)
 
 ## CoreVisitNote
 
@@ -751,7 +782,7 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **返回值** `CoreMigrationSource`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L621)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L825)
 
 ## inspect_native_core_candidate
 
@@ -795,7 +826,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **返回值** `CoreInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3401)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3618)
 
 ## inspect_supplied_core_resource
 
@@ -895,7 +926,7 @@ preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byt
 
 **返回值** `CoreSubtitlePresenceEditPreview`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L236) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L237) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_core_subtitle_edit
 
@@ -917,7 +948,7 @@ preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_le
 
 **返回值** `CoreSubtitleEditPreview`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L229) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L230) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_core_subtitle_removal
 
@@ -939,7 +970,7 @@ preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -
 
 **返回值** `CoreSubtitlePresenceEditPreview`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L245) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L246) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_core_title_edit
 
@@ -961,7 +992,7 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 
 **返回值** `CoreTitleEditPreview`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L165) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## read_core_lyric_window
 
@@ -1013,7 +1044,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **返回值** `list[CoreWindowMidiEvent]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/preview-pitch-bend.py#L28)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [操作约定](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [调用示例](../../../../../../examples/sdk/check-clap-note-adoption.py#L24)
 
 ## read_core_note_window
 
@@ -1039,7 +1070,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **返回值** `list[CoreWindowNote]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) · [操作约定](../../API_REFERENCE.md#read-a-core-note-window) · [调用示例](../../../../../../examples/sdk/check-mpe-adoption.py#L72)
 
 ## read_core_phoneme_window
 
@@ -1091,7 +1122,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **返回值** `list[CoreVisitNote]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/musicxml-playback/check.py#L143)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [操作约定](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [调用示例](../../../../../../examples/sdk/check-clap-note-adoption.py#L22)
 
 ## remove_core_subtitle
 
@@ -1113,7 +1144,7 @@ remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L281) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L282) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_core_title
 
@@ -1135,7 +1166,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L197) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
 
 ## replace_core_subtitle
 
@@ -1157,7 +1188,7 @@ replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, sub
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L267) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L268) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_core_title
 
@@ -1179,7 +1210,7 @@ replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title:
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L189) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L190) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## set_candidate_core_subtitle
 
@@ -1201,7 +1232,29 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L203) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L204) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## stage_core_note_placements
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_core_note_placements) · [JA](../../../../ja/sdk/reference/python/score.md#stage_core_note_placements) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_placements)
+
+**使用场景**　在空旋律片段中暂存已确认的音高和时间。
+
+**可以获得什么**　核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+在一个启用的空旋律片段中暂存最多 64 个互不重叠的有音高音符。
+
+~~~python
+stage_core_note_placements(source: bytes | bytearray, notes: Sequence[CoreNotePlacement], *, track_id: str, clip_id: str, expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**调用方式** `stage_core_note_placements(source, notes, track_id=track_id, clip_id=clip_id, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L22) · [调用示例](../../../../../../examples/sdk/preview-audio-note-alignment.py#L116)
 
 ## validate_candidate_core_take_groups
 
@@ -1223,7 +1276,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **返回值** `CoreTakeGroupInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L535)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L550)
 
 ## validate_core_interchange
 
@@ -1245,7 +1298,7 @@ validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **返回值** `CoreInterchangeInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L764)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [操作约定](../../API_REFERENCE.md#interchange元資料の参照) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L968)
 
 ## validate_core_resource_structure
 
@@ -1267,7 +1320,7 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **返回值** `CoreResourceStructureInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L656)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [操作约定](../../API_REFERENCE.md#core-54-資源行の構造診断) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L860)
 
 ## validate_core_song_references
 
@@ -1311,7 +1364,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **返回值** `CoreSpecialTrackReferenceInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3159)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3376)
 
 ## validate_core_take_groups
 
@@ -1355,7 +1408,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **返回值** `CoreVocalReferenceInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3136)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3353)
 
 ## validate_native_ostfp_history
 

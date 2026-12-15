@@ -1,5 +1,6 @@
 """Read draft track freeze records without changing the Production document."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from math import inf
 import re
@@ -8,7 +9,7 @@ from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import (_append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items,
                     _remove_validated_object_field, _replace_validated_nested_string,
                     _replace_validated_root_array_member, parse_json)
-from ._package import _audio_member_issue, _open_draft_track_freeze_archive
+from ._package import _audio_member_issue, _capture_external_ostfp_assets, _open_draft_track_freeze_archive
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
 from ._generation_exchange import _draft_freeze_frame_counter, _pcm_wave_frames
@@ -160,9 +161,15 @@ def inspect_draft_track_freezes(
     return DraftTrackFreezeInspection(original, tuple(records))
 
 
-def inspect_draft_ostfp_track_freezes(source: bytes, limits: OstfpLimits) -> DraftOstfpTrackFreezeInspection:
+def inspect_draft_ostfp_track_freezes(
+    source: bytes, limits: OstfpLimits, *, external_assets: Mapping[str, bytes | bytearray] | None = None,
+) -> DraftOstfpTrackFreezeInspection:
     """Check a freeze draft's embedded render and expected frame count without playing or rewriting the project."""
-    project = _open_draft_track_freeze_archive(source, limits)
+    supplied = _capture_external_ostfp_assets(external_assets, limits)
+    return _inspect_open_freeze_archive(_open_draft_track_freeze_archive(source, limits, supplied), limits)
+
+
+def _inspect_open_freeze_archive(project, limits):
     manifest = parse_json(project.read_member("manifest.json").copy_bytes())
     descriptor = next((document for document in manifest["documents"] if document["role"] == "productionSession"), None)
     if descriptor is None:
@@ -213,28 +220,30 @@ def inspect_draft_ostfp_track_freezes(source: bytes, limits: OstfpLimits) -> Dra
 
 def stage_draft_track_freeze(
     source: bytes, limits: OstfpLimits, render: bytes, *, channel_id: str, render_asset_id: str,
-    end_tick: int, input_project_sha256: str,
+    end_tick: int, input_project_sha256: str, external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> DraftTrackFreezeStaging:
     """Stage an externally rendered PCM WAVE as a draft freeze. The host owns conditional persistence."""
     return _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256,
-                                rerender=False)
+                                rerender=False, external_assets=external_assets)
 
 
 def stage_draft_track_rerender(
     source: bytes, limits: OstfpLimits, render: bytes, *, channel_id: str, render_asset_id: str,
-    end_tick: int, input_project_sha256: str,
+    end_tick: int, input_project_sha256: str, external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> DraftTrackFreezeStaging:
     """Replace one saved freeze with a new host render while retaining the previous WAVE."""
     return _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256,
-                                rerender=True)
+                                rerender=True, external_assets=external_assets)
 
 
-def _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256, *, rerender):
+def _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256, *,
+                         rerender, external_assets):
     if (not _id(channel_id) or not isinstance(render_asset_id, str) or _RENDER_ID.fullmatch(render_asset_id) is None
             or type(end_tick) is not int or not _positive_integer(end_tick) or not _sha256(input_project_sha256)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, safe render ID, positive endpoint and input ZIP SHA-256.")
     wav = ByteSequence.capture(render, limits.max_expanded_bytes)
-    project = _open_draft_track_freeze_archive(source, limits)
+    supplied = _capture_external_ostfp_assets(external_assets, limits)
+    project = _open_draft_track_freeze_archive(source, limits, supplied)
     if project.original.identify().sha256 != input_project_sha256:
         raise SdkError("SDK.STALE_ARTIFACT", "The input ZIP differs from the render source.")
     pcm = _pcm_wave_frames(wav)
@@ -306,7 +315,8 @@ def _stage_freeze_render(source, limits, render, channel_id, render_asset_id, en
     binding = {"documentPath": path, "resourceId": render_asset_id, "assetId": render_asset_id, "resourceKind": "productionAsset"}
     next_manifest = _append_validated_root_array_member(next_manifest.copy_bytes(), "bindings", binding, limit)
     staged = _write_production_archive(project, path, updated, next_manifest, limits, ((render_path, wav),))
-    inspected = inspect_draft_ostfp_track_freezes(staged.copy_bytes(), limits)
+    inspected = _inspect_open_freeze_archive(_open_draft_track_freeze_archive(staged.copy_bytes(), limits, supplied),
+                                              limits)
     saved = next((row for row in inspected.records if row.declaration.channel_id == channel_id), None)
     if saved is None or saved.issues or saved.declaration.issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Staged freeze failed declaration or render inspection.")
@@ -315,25 +325,28 @@ def _stage_freeze_render(source, limits, render, channel_id, render_asset_id, en
 
 def stage_draft_track_unfreeze(
     source: bytes, limits: OstfpLimits, *, channel_id: str, expected_project_sha256: str,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> DraftTrackUnfreezeStaging:
     """Stage removal of one freeze record while retaining the render and all mixer settings."""
     if not _id(channel_id) or not _sha256(expected_project_sha256):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and current ZIP SHA-256.")
-    staged = _stage_unfreeze(source, limits, expected_project_sha256, channel_id)
+    staged = _stage_unfreeze(source, limits, expected_project_sha256, channel_id, external_assets=external_assets)
     return DraftTrackUnfreezeStaging(staged.original, staged.output, staged.removed[0] if staged.removed else None)
 
 
 def stage_draft_track_unfreeze_all(
     source: bytes, limits: OstfpLimits, *, expected_project_sha256: str,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> DraftTrackUnfreezeAllStaging:
     """Validate all saved frozen tracks and clear their records in one candidate while retaining all render assets."""
     if not _sha256(expected_project_sha256):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected the current ZIP SHA-256.")
-    return _stage_unfreeze(source, limits, expected_project_sha256)
+    return _stage_unfreeze(source, limits, expected_project_sha256, external_assets=external_assets)
 
 
-def _stage_unfreeze(source, limits, expected_project_sha256, channel_id=None):
-    project = _open_draft_track_freeze_archive(source, limits)
+def _stage_unfreeze(source, limits, expected_project_sha256, channel_id=None, *, external_assets):
+    supplied = _capture_external_ostfp_assets(external_assets, limits)
+    project = _open_draft_track_freeze_archive(source, limits, supplied)
     if project.original.identify().sha256 != expected_project_sha256:
         raise SdkError("SDK.STALE_ARTIFACT", "The current ZIP differs from the reviewed unfreeze input.")
     manifest_bytes = project.read_member("manifest.json").copy_bytes()
@@ -383,7 +396,7 @@ def _stage_unfreeze(source, limits, expected_project_sha256, channel_id=None):
     next_manifest = _replace_validated_nested_string(manifest_bytes, "documents", "sha256",
                                                      updated.identify().sha256, limit, index=production_index)
     staged = _write_production_archive(project, path, updated, next_manifest, limits)
-    verified = _open_draft_track_freeze_archive(staged.copy_bytes(), limits)
+    verified = _open_draft_track_freeze_archive(staged.copy_bytes(), limits, supplied)
     return DraftTrackUnfreezeAllStaging(project.original, verified.original, removed)
 
 

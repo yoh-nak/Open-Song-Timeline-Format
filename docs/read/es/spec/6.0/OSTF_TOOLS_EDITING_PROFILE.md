@@ -66,12 +66,16 @@ Utilice la selección de DAW para construir la entrada, luego utilice el codific
 
 Los autores tienen sus restricciones de entrada documentadas. Ver el [Título: SDK API](../../sdk/API_REFERENCE.md).
 
+Si un DAW edita notas sustituyendo un clip nativo, el host debe conservar dentro de la transacción todas las referencias dependientes y las identidades existentes de la partitura. Si no puede establecer que la sustitución sea segura, debe usar una ruta que conserve las dependencias o rechazar la propuesta antes de escribir. Comprueba otra vez el destino y sus dependencias en el límite de la transacción. El ID del clip nativo y su inventario de dependencias forman parte del estado del host.
+
 <a id="vst3-proposal-results-and-host-persistence"></a>
 ### Resultados de la propuesta VST3 y persistencia host
 
 Para la interfaz de propuesta común VST3, sólo un declive durante la consulta de tamaño significa no una propuesta. Una consulta de interfaz fallida, una copia fallida después de una consulta de tamaño exitosa, o una longitud copiada diferente es un fracaso de transporte. Un anfitrión debe dejar el proyecto inalterado en todos estos casos. No debe retirar la misma edición a través de una interfaz de operación heredada después de que las llamadas comunes declinen o fallen.
 
 Un alojador que utilice almacenamiento de proyecto comparado debe comparar y reemplazar la revisión esperada de forma atómica. Puede colocar el archivo editado completo primero. Undo debe comparar contra la revisión comprometida antes de restaurar el proyecto anterior; no debe sobreescribir una edición más nueva. Un fracaso de comparación y reemplazo deja la revisión actual intacta.
+
+El adaptador OSTFP incrustado ofrece una declaración opcional en borrador para el anfitrión que comprueba la revisión nativa esperada dentro de la misma transacción serializada que guarda la edición musical y el archivo vinculado. Declare la capacidad para la ruta del DAW que realiza esa comparación. La vista previa que exige esta capacidad conserva el requisito hasta Apply, donde el adaptador verifica la declaración vigente y pasa la revisión esperada a la transacción nativa. Una revisión obsoleta hace que se rechace toda la edición antes de modificar el proyecto. El siguiente ejemplo recoge el nombre de la capacidad local, los diagnósticos y la evidencia registrada del anfitrión. [ejemplo de edición incrustada con control de revisión](../../docs/SDK_ADOPTION.md#require-a-revision-check-inside-native-apply) .
 
 <a id="what-must-match-across-daws"></a>
 ## Lo que debe coincidir en los DAWs

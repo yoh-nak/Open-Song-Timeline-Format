@@ -40,7 +40,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 **返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L243)
+[声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L435)
 
 ## renderPortableDspSerial
 
@@ -64,7 +64,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **返回值** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L468) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 
@@ -88,7 +88,7 @@ await sampleExpressionSourceLane(project, laneId, atTick, maxPoints)
 
 **返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[声明](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作约定](../../API_REFERENCE.md#sample-an-expression-source-lane) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L209)
+[声明](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作约定](../../API_REFERENCE.md#sample-an-expression-source-lane) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L401)
 
 ## verifyDraftDspFallbackReplacement
 

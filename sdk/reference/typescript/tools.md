@@ -949,7 +949,7 @@ ProjectSyncClient
 | `accept(snapshot: ProjectSyncSnapshot): boolean` | ホストが権限と編集範囲を確認した提案を受理する。 Accept a complete reply only if it satisfies the latest outstanding refresh. |
 | `disconnect(): void` | Hide the view and ignore all late replies for this connection. |
 
-[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L113)
+[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L113) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## ProjectSyncHost
 
@@ -1001,7 +1001,7 @@ ProjectSyncSnapshot
 | `projectRevision: number` | — |
 | `view: ByteSequence` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L4)
+[宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L4) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## readDraftScaleContext
 
@@ -1335,7 +1335,7 @@ writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxByte
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L250)
+[宣言 / Source](../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L249)
 
 ## writeDraftCoreNoteVelocities
 
@@ -1379,7 +1379,7 @@ writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdent
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L254)
+[宣言 / Source](../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L253)
 
 ## writeDraftCoreVelocityBatch
 

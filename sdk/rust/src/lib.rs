@@ -10,7 +10,8 @@ pub use ostfp::{inspect_ostfp_prefix, OstfpPrefixInspection};
 mod manifest;
 pub use manifest::{inspect_ostfp_manifest_bindings, verify_ostfp_manifest_members, OstfpManifestProjection,
     OstfpMemberDeclaration, OstfpPreparedRoute, OstfpPreparedRouteDetails, OstfpPreparedSegment,
-    OstfpPreparedVisit, OstfpVerifiedBindings};
+    OstfpPreparedVisit, OstfpVerifiedBindings, preflight_ostfp_external_assets,
+    OstfpExternalAssetAssessment, OstfpExternalAssetFinding};
 mod manifest_json;
 pub use manifest_json::decode_ostfp_manifest_json;
 mod score;
@@ -44,7 +45,8 @@ pub mod core {
 /// Check supported Manifest bindings, archive members and explicitly supplied resources.
 pub mod validation {
     pub use crate::{
-        inspect_ostfp_manifest_bindings, inspect_supplied_core_resource,
+        inspect_ostfp_manifest_bindings, inspect_supplied_core_resource, preflight_ostfp_external_assets,
+        OstfpExternalAssetAssessment, OstfpExternalAssetFinding,
         verify_ostfp_manifest_members, ByteError, OstfpManifestProjection, OstfpMemberDeclaration,
         OstfpPreparedRoute, OstfpPreparedRouteDetails, OstfpPreparedSegment, OstfpPreparedVisit,
         OstfpVerifiedBindings, SuppliedCoreResource,

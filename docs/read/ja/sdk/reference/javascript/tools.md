@@ -432,7 +432,7 @@ ProjectSyncClient
 | `instance.accept(snapshot)` | ホストが権限と編集範囲を確認した提案を受理する。 最新の取得要求を満たす完全な応答だけを採用します。 |
 | `instance.disconnect()` | ビューを隠し、この接続への以後の応答を無視します。 |
 
-[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
+[宣言](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113) · [操作の契約](../../API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## ProjectSyncHost
 
@@ -728,7 +728,7 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L250)
+[宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L249)
 
 ## writeDraftCoreNoteVelocities
 
@@ -772,7 +772,7 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L254)
+[宣言](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L253)
 
 ## writeDraftCoreVelocityBatch
 

@@ -21,6 +21,7 @@ from host import LIMITS, sdk
 from resolve_approved_tool_startup import APPROVAL_BOUNDS
 from scan_discovery_layout import scan_roots
 from select_discovered_tool import select_tool
+from startup_host_transactions import check_host_transactions
 from test_draft_stdio import FIXTURE as FRAMED_FIXTURE, TARGET, TARGET_ARCH, TARGET_PLATFORM
 from test_scan_discovery_layout import entry
 from test_select_discovered_tool import FEATURES, HOST, install, reference
@@ -62,7 +63,8 @@ def source_fingerprints():
              directory / "host.py", directory / "host-framed-adapter.py", directory / "preflight_editing_profile.py",
              directory / "reference-sdk.mjs", directory / "draft-stdio.mjs", directory / "draft_stdio.py",
              directory / "resolve_approved_tool_startup.py",
-             directory / "scan_discovery_layout.py", directory / "select_discovered_tool.py", FRAMED_FIXTURE)
+             directory / "scan_discovery_layout.py", directory / "select_discovered_tool.py",
+             directory / "startup_host_transactions.py", FRAMED_FIXTURE)
     return {path.name: sha256(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}
 
 
@@ -526,6 +528,8 @@ def main():
     parser.add_argument("--host-build")
     parser.add_argument("--daw-executable", type=Path, help="DAW executable to fingerprint during capture or offline replay")
     parser.add_argument("--daw-log", type=Path, help="DAW transaction log to fingerprint after capture or during offline replay")
+    parser.add_argument("--require-host-transactions", action="store_true",
+                        help="Match the DAW's preview, save, reopen and Undo log to retained evidence")
     reports = parser.add_mutually_exclusive_group(required=True)
     reports.add_argument("--evidence", type=Path)
     reports.add_argument("--verify-evidence", type=Path)
@@ -545,8 +549,12 @@ def main():
                         help="Require the recorded platform that captured the evidence during offline replay")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Run the conformance checker without Python optimization.")
     if (args.daw_executable is None) != (args.daw_log is None):
         parser.error("--daw-executable and --daw-log must be supplied together")
+    if args.require_host_transactions and (not args.daw_log or not args.artifacts):
+        parser.error("--require-host-transactions needs the DAW executable, transaction log and artifact directory")
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
         parser.error("--source-commit requires a full lowercase Git commit ID")
     if args.verify_evidence:
@@ -564,6 +572,8 @@ def main():
             if report.get("dawEvidence") != file_fingerprints(
                     executableSha256=args.daw_executable, transactionLogSha256=args.daw_log):
                 parser.error("The supplied DAW executable or transaction log differs from the recorded SHA-256.")
+        if args.require_host_transactions and "hostTransactionAudit" not in report:
+            parser.error("The report has no DAW editing transaction audit.")
         if args.verify_reference_packages and report.get("referencePackages") != reference_packages():
             parser.error("The reference SDK packages differ from the report or were not recorded.")
         if args.source_commit is not None:
@@ -600,10 +610,18 @@ def main():
             parser.error("restart evidence requires conflict cases in the report")
         count = verify_retained(report, args.artifacts.resolve(strict=True),
                                 sqlite=report.get("adapterStorage") == "sqlite", restart=restart)
+        if "hostTransactionAudit" in report:
+            if not args.daw_log or not isinstance(report.get("dawEvidence"), dict):
+                parser.error("The report requires a DAW executable and transaction log for the audit.")
+            audit = check_host_transactions(args.daw_log, report, report["dawEvidence"]["transactionLogSha256"])
+            if report["hostTransactionAudit"] != audit:
+                parser.error("The DAW transaction audit differs from the recorded result.")
         print(f"Verified retained artifacts for {count} startup and editing cases")
         return
     if not args.host_adapter or not args.host_build:
         parser.error("--evidence requires --host-adapter and --host-build")
+    if args.require_host_transactions and not (args.require_discovery and args.require_initialize_trace):
+        parser.error("--require-host-transactions needs --require-discovery and --require-initialize-trace")
     if args.verify_adapter_executable is not None or args.verify_reference_packages or args.require_capture_platform:
         parser.error("Verification options require --verify-evidence")
     if args.require_restart and not args.require_conflicts:
@@ -693,6 +711,8 @@ def main():
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:
             report["persistentSqliteRestart"] = True
+    if args.require_host_transactions:
+        report["hostTransactionAudit"] = check_host_transactions(args.daw_log, report, daw_log["transactionLogSha256"])
     with args.evidence.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2)
         stream.write("\n")

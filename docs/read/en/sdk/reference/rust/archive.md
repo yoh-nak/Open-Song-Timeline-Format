@@ -18,6 +18,8 @@ Open packages and resolve resources
 | [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [inspect_ostfp_zip](#inspect_ostfp_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [inspect_ostfp_zip32](#inspect_ostfp_zip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpExternalAssetAssessment](#ostfpexternalassetassessment) | Distinguish required asset failures from missing optional assets | Read the source archive identity, diagnostics and unresolved optional asset IDs. |
+| [OstfpExternalAssetFinding](#ostfpexternalassetfinding) | Locate an external asset verification failure | Read the diagnostic code, target ID, JSON Pointer and cause. |
 | [OstfpManifestProjection](#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
 | [OstfpMemberDeclaration](#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpPrefixInspection](#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
@@ -28,6 +30,7 @@ Open packages and resolve resources
 | [OstfpStoredMember](#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpStoredZipInspection](#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [OstfpVerifiedBindings](#ostfpverifiedbindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [preflight_ostfp_external_assets](#preflight_ostfp_external_assets) | Check external assets before playing the project | Check the host-supplied asset ID, byte length and SHA-256 against the Manifest. |
 | [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
 
 ## decode_ostfp_manifest_json
@@ -68,7 +71,7 @@ pub fn inspect_ostfp_manifest_bindings( archive: &OstfpStoredZipInspection, max_
 
 **Returns** `Result<OstfpVerifiedBindings<'_>, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/manifest.rs#L300)
+[Declaration](../../../../../../sdk/rust/src/manifest.rs#L385)
 
 ## inspect_ostfp_prefix
 
@@ -108,7 +111,7 @@ pub fn inspect_ostfp_stored_zip( source: &[u8], max_archive_bytes: u64, max_memb
 
 **Returns** `Result<OstfpStoredZipInspection, ByteError>`
 
-[Declaration](../../../../../../sdk/rust/src/stored_zip.rs#L195)
+[Declaration](../../../../../../sdk/rust/src/stored_zip.rs#L195) · [Usage example](../../../../../../sdk/rust/examples/check_ostfp_external_assets.rs#L46)
 
 ## inspect_ostfp_zip
 
@@ -149,6 +152,62 @@ pub fn inspect_ostfp_zip32( source: &[u8], max_archive_bytes: u64, max_members: 
 **Returns** `bool, ) -> Result<OstfpStoredZipInspection, ByteError>`
 
 [Declaration](../../../../../../sdk/rust/src/stored_zip.rs#L208)
+
+## OstfpExternalAssetAssessment
+
+[JA](../../../../ja/sdk/reference/rust/archive.md#ostfpexternalassetassessment) · [ES](../../../../es/sdk/reference/rust/archive.md#ostfpexternalassetassessment) · [ZH](../../../../zh/sdk/reference/rust/archive.md#ostfpexternalassetassessment)
+
+**When to use**　Distinguish required asset failures from missing optional assets.
+
+**What you get**　Read the source archive identity, diagnostics and unresolved optional asset IDs.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Bounded asset check results tied to the exact original OSTFP bytes.
+
+~~~rust
+pub struct OstfpExternalAssetAssessment
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `archive_sha256: [u8; 32]` | — |
+| `archive_byte_length: u64` | — |
+| `findings: Vec<OstfpExternalAssetFinding>` | — |
+| `unresolved_optional_asset_ids: Vec<String>` | — |
+
+**Used by** [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets)
+
+[Declaration](../../../../../../sdk/rust/src/manifest.rs#L258) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## OstfpExternalAssetFinding
+
+[JA](../../../../ja/sdk/reference/rust/archive.md#ostfpexternalassetfinding) · [ES](../../../../es/sdk/reference/rust/archive.md#ostfpexternalassetfinding) · [ZH](../../../../zh/sdk/reference/rust/archive.md#ostfpexternalassetfinding)
+
+**When to use**　Locate an external asset verification failure.
+
+**What you get**　Read the diagnostic code, target ID, JSON Pointer and cause.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+A failed external asset check with a stable code and Manifest location.
+
+~~~rust
+pub struct OstfpExternalAssetFinding
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `error: ByteError` | — |
+| `target_id: String` | — |
+| `pointer: String` | — |
+| `cause: &'static str` | — |
+
+[Declaration](../../../../../../sdk/rust/src/manifest.rs#L249)
 
 ## OstfpManifestProjection
 
@@ -383,7 +442,7 @@ pub struct OstfpStoredZipInspection
 | `pub fn members(&self) -> &[OstfpStoredMember]` | List members within ZIP and select the file to remove. |
 | `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | Read the files in the package in the specified path. |
 
-**Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
+**Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets)
 
 [Declaration](../../../../../../sdk/rust/src/stored_zip.rs#L28)
 
@@ -423,6 +482,26 @@ pub struct OstfpVerifiedBindings<'a>
 **Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 
 [Declaration](../../../../../../sdk/rust/src/manifest.rs#L69)
+
+## preflight_ostfp_external_assets
+
+[JA](../../../../ja/sdk/reference/rust/archive.md#preflight_ostfp_external_assets) · [ES](../../../../es/sdk/reference/rust/archive.md#preflight_ostfp_external_assets) · [ZH](../../../../zh/sdk/reference/rust/archive.md#preflight_ostfp_external_assets)
+
+**When to use**　Check external assets before playing the project.
+
+**What you get**　Check the host-supplied asset ID, byte length and SHA-256 against the Manifest.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project)
+
+Verify local Manifest members and compare host-authorized external bytes by ID.  Findings for declared assets follow Manifest order, then undeclared inputs follow supplied order. Optional missing assets are reported separately. Bad archives, malformed declarations, duplicate input IDs and limit failures return a `ByteError`. The check performs no URI access or document binding.
+
+~~~rust
+pub fn preflight_ostfp_external_assets( archive: &OstfpStoredZipInspection, supplied: &[(&str, &[u8])], max_manifest_bytes: u64, max_member_bytes: u64, max_supplied_bytes: u64, ) -> Result<OstfpExternalAssetAssessment, ByteError>
+~~~
+
+**Returns** `Result<OstfpExternalAssetAssessment, ByteError>`
+
+[Declaration](../../../../../../sdk/rust/src/manifest.rs#L271) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../sdk/rust/examples/check_ostfp_external_assets.rs#L56)
 
 ## verify_ostfp_manifest_members
 

@@ -1,12 +1,14 @@
 """Verify the distributed WAV binding APIs on the same device-free OSTFP cases."""
 
+from array import array
 from contextlib import closing
 import hashlib
 from io import BytesIO
 import json
-from math import floor, log10, prod
+from math import exp, floor, log10, prod
 from os import environ
 from pathlib import Path
+import platform
 import struct
 import subprocess
 import sys
@@ -34,6 +36,97 @@ def encode(value):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def check_native_visit_sidechain(directory, library):
+    """Cross-check the saved mono matrix and both Visit boundaries at the native ABI."""
+    sys.path.insert(0, str(ROOT / "sdk/portable-dsp/examples/c-api"))
+    from portable_dsp_compressor import Compressor
+    from portable_dsp_runtime_inventory import check_runtime
+
+    runtime = check_runtime(library, "mono-sidechain-compressor")
+    if runtime["status"] != "available":
+        raise ValueError(runtime["findings"])
+    frames = 110
+    sample_rate = 48000
+    visit_boundary = 55
+    main_frame = (0.25, 0.125)
+    partitions = ((frames,), (visit_boundary, visit_boundary), (17, 37, 2, 54))
+    tolerance = 2 ** -23
+    report = {
+        "format": "OSTF-NativeVisitSidechain-1", "platform": platform.system(), "machine": platform.machine(),
+        "runtime": runtime, "sampleRateHz": sample_rate, "frames": frames, "visitBoundaryFrame": visit_boundary,
+        "programChannels": 2, "detectorChannels": 1, "mainFrame": main_frame, "absoluteTolerance": tolerance,
+        "blockPartitions": partitions, "cases": {},
+    }
+    native_outputs = {}
+    for label in ("open", "silent-repeat", "cleared", "release-open", "release-silent-repeat", "release-cleared"):
+        prefix = directory / f"visit-sidechain-stereo-mono-key-{label}"
+        archive = prefix.with_suffix(".ostfp").read_bytes()
+        detector = prefix.with_suffix(".f64").read_bytes()
+        reference = prefix.with_name(f"{prefix.name}-rendered.f64").read_bytes()
+        view = inspect_edition_ostfp(archive, LIMITS)
+        dsp = view.read_member("companions/dsp.json").copy_bytes()
+        graph, = (graph for graph in json.loads(dsp)["graphs"] if graph["id"] == "key-comp")
+        compressor, matrix = graph["nodes"]
+        assert compressor["kind"] == "compressor" and compressor["channels"] == 2
+        assert (matrix["kind"], matrix["inputChannels"], matrix["channels"], matrix["coefficients"]) == (
+            "matrix", 1, 2, [[1], [1]])
+        assert graph["sampleRateHz"] == sample_rate
+        mono = struct.unpack(f"<{frames}d", detector)
+        expected = struct.unpack(f"<{frames * 2}d", reference)
+        settings = {name: compressor[key] for name, key in (
+            ("threshold_db", "thresholdDb"), ("ratio", "ratio"), ("knee_db", "kneeDb"),
+            ("attack_frames", "attackFrames"), ("release_frames", "releaseFrames"), ("makeup_db", "makeupDb"))}
+        with Compressor(library, sample_rate_hz=sample_rate, max_block_frames=frames, channels=2, **settings) as node:
+            def render(parts, key_width, *, reset_at_visit=False):
+                node.reset()
+                output = array("f")
+                start = 0
+                for count in parts:
+                    if reset_at_visit and start == visit_boundary:
+                        node.reset()
+                    end = start + count
+                    block = array("f", main_frame * count)
+                    key = array("f", (sample for sample in mono[start:end] for _ in range(key_width)))
+                    original_key = key.tobytes()
+                    node.process_sidechain(block, key, detector_channels=key_width)
+                    assert key.tobytes() == original_key
+                    output.extend(block)
+                    start = end
+                assert start == frames
+                return output
+
+            actual = render(partitions[0], 1)
+            for parts in partitions:
+                # Peak-linking a duplicated detector is equivalent to consuming it as mono.
+                assert render(parts, 2).tobytes() == render(parts, 1).tobytes() == actual.tobytes()
+            if label == "release-silent-repeat":
+                restarted = render(partitions[1], 1, reset_at_visit=True)
+                assert restarted[:visit_boundary * 2] == actual[:visit_boundary * 2]
+                assert restarted[visit_boundary * 2:] == array("f", main_frame * visit_boundary)
+                assert actual[visit_boundary * 2] < restarted[visit_boundary * 2]
+                report["resetControl"] = {
+                    "firstContinuousFrame": list(actual[visit_boundary * 2:visit_boundary * 2 + 2]),
+                    "firstResetFrame": list(restarted[visit_boundary * 2:visit_boundary * 2 + 2]),
+                }
+        error = max(abs(actual_sample - expected_sample)
+                    for actual_sample, expected_sample in zip(actual, expected, strict=True))
+        assert error <= tolerance, (label, error)
+        native_outputs[label] = actual
+        report["cases"][label] = {
+            "archiveSha256": digest(archive), "dspSha256": digest(dsp), "detectorFloat64Sha256": digest(detector),
+            "referenceFloat64Sha256": digest(reference), "nativeFloat32Sha256": digest(struct.pack(f"<{len(actual)}f", *actual)),
+            "settings": settings, "maxAbsoluteError": error,
+        }
+    boundary = visit_boundary * 2
+    for prefix in ("", "release-"):
+        opened = native_outputs[f"{prefix}open"]
+        assert all(native_outputs[f"{prefix}{label}"][:boundary] == opened[:boundary]
+                   for label in ("silent-repeat", "cleared"))
+        assert native_outputs[f"{prefix}cleared"][boundary:] != opened[boundary:]
+    assert native_outputs["silent-repeat"][boundary:] == array("f", main_frame * visit_boundary)
+    return report
 
 
 def pcm_wav(channels, rate, frames=8, scale=1, *, reverse_stereo=False):
@@ -638,6 +731,14 @@ def check_visit_sidechain_detector(detached, directory):
     wav_kernel_id = "detector-kernel"
     wav_kernel_path = "recordings/detector-kernel.wav"
 
+    def insert_detector_matrix(graph):
+        graph["inputs"][1]["channels"] = 1
+        graph["nodes"].append({"id": "detector-width", "kind": "matrix", "inputChannels": 1,
+                               "channels": 2, "coefficients": [[1], [1]]})
+        graph["connections"][-1]["from"] = {"kind": "node", "id": "detector-width"}
+        graph["connections"].append({"from": {"kind": "input", "id": "detector"},
+                                     "to": {"kind": "node", "id": "detector-width", "port": "in"}})
+
     def kernel_wave(rate=48000, channels=1, padding=0):
         # Sentinels outside the selected two-frame window reveal an incorrect offset.
         frames = ((-0.25, 0.125), (1.0, 0.5), (0.75, -0.25), (0.125, -0.5)) + ((0, 0),) * padding
@@ -678,6 +779,12 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-original", "preFader", True, False, True, "alternate-comp", "passes"),
         ("stereo-silent-repeat", "preFader", True, False, True, None, "passes"),
         ("stereo-cleared", "preFader", True, False, True, "room-comp", "passes"),
+        ("stereo-mono-key-open", "preFader", True, False, True, "alternate-comp", "passes"),
+        ("stereo-mono-key-silent-repeat", "preFader", True, False, True, None, "passes"),
+        ("stereo-mono-key-cleared", "preFader", True, False, True, "room-comp", "passes"),
+        ("stereo-mono-key-release-open", "preFader", True, False, True, "alternate-comp", "passes"),
+        ("stereo-mono-key-release-silent-repeat", "preFader", True, False, True, None, "passes"),
+        ("stereo-mono-key-release-cleared", "preFader", True, False, True, "room-comp", "passes"),
         ("insert-pre", "preFader", True, False, True, "alternate-comp", "passes"),
         ("insert-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("insert-bypassed", "preFader", True, False, True, "alternate-comp", "passes"),
@@ -878,7 +985,9 @@ def check_visit_sidechain_detector(detached, directory):
         detector_mute_automated = bus_mute_automated or (track_mute_automated and not bus)
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
-        room_width = 1 if mixed_bus else channels
+        mono_key = label.startswith("stereo-mono-key-")
+        detector_width = 1 if mono_key else channels
+        room_width = 1 if mixed_bus else detector_width
         source_pan = 0.5 if input_automated or send_input or label.startswith("fir-wav-stereo-pan-") else 0
         automated_pan = bus_automated or label.startswith("fir-wav-stereo-pan-automation-")
         automated_gain = bus_automated or label.startswith("fir-wav-stereo-pan-automation-gain-")
@@ -892,6 +1001,7 @@ def check_visit_sidechain_detector(detached, directory):
         bound_fir = label.startswith("fir-resource-")
         wav_fir = input_fir or label.startswith("fir-wav-")
         threshold_db = -96 if fir else -24
+        release_frames = 8 if label.startswith("stereo-mono-key-release-") else 0
         insert = clip or label.startswith("insert-")
         source_order = ["source-fir"] if fir else ["source-gain"] if insert else []
         if clip:
@@ -904,7 +1014,7 @@ def check_visit_sidechain_detector(detached, directory):
         main_frame = (0.25, 0.125)[:channels]
         main = struct.pack(f"<{110 * channels}d", *(main_frame * 110))
         render_options = {"sampleRateHz": 48000, "channels": channels, "includeTail": False, "maxFrames": 110,
-                          "maxNodeSamples": 220 * channels, "maxDelaySamples": 0}
+                          "maxNodeSamples": (330 if mono_key else 220) * channels, "maxDelaySamples": 0}
         members = {name: detached.read_member(name).copy_bytes() for name in detached.member_paths}
         manifest = json.loads(members["manifest.json"])
         production = json.loads(members[PRODUCTION])
@@ -1070,11 +1180,13 @@ def check_visit_sidechain_detector(detached, directory):
                     graph, = member["graphs"]
                     graph.update(id="key-comp", name="Room key compressor", tailFrames=0, channels=channels,
                                  nodes=[{"id": "filter", "kind": "compressor", "channels": channels, "thresholdDb": threshold_db, "ratio": 4,
-                                         "kneeDb": 0, "attackFrames": 0, "releaseFrames": 0, "makeupDb": 0}])
+                                         "kneeDb": 0, "attackFrames": 0, "releaseFrames": release_frames, "makeupDb": 0}])
                     graph["inputs"][0]["channels"] = channels
-                    graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": channels, "required": False})
+                    graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": detector_width, "required": False})
                     graph["connections"].append({"from": {"kind": "input", "id": "detector"},
                                                  "to": {"kind": "node", "id": "filter", "port": "detector"}})
+                    if mono_key:
+                        insert_detector_matrix(graph)
                     if source_order:
                         if bound_fir:
                             asset = {"id": coefficients_id, "sha256": digest(coefficients), "mediaType": "application/octet-stream"}
@@ -1196,6 +1308,9 @@ def check_visit_sidechain_detector(detached, directory):
                 original_label, rival_label = "stereo-track-mute-contiguous-follow", "stereo-track-mute-contiguous-ignore"
             elif track_mute_automated:
                 original_label, rival_label = "stereo-track-mute-follow", "stereo-track-mute-ignore"
+            elif mono_key:
+                prefix = "stereo-mono-key-release-" if release_frames else "stereo-mono-key-"
+                original_label, rival_label = prefix + "open", prefix + "silent-repeat"
             elif channels == 2:
                 original_label, rival_label = "stereo-original", "stereo-silent-repeat"
             else:
@@ -1218,6 +1333,26 @@ def check_visit_sidechain_detector(detached, directory):
             assert archive == (directory / "visit-sidechain-stereo-bus-mixed-unity.ostfp").read_bytes()
         if power_downmix:
             assert archive == (directory / "visit-sidechain-mono-bus-downmix-average.ostfp").read_bytes()
+        if label == "stereo-original":
+            incompatible = dict(members)
+            incompatible_manifest = json.loads(encode(manifest))
+            dsp_path = "companions/dsp.json"
+            dsp = json.loads(incompatible[dsp_path])
+            insert_detector_matrix(dsp["graphs"][0])
+            incompatible[dsp_path] = encode(dsp)
+            next(row for row in incompatible_manifest["documents"] if row["path"] == dsp_path)["sha256"] = digest(incompatible[dsp_path])
+            incompatible["manifest.json"] = encode(incompatible_manifest)
+            bad = write_fixture_package(incompatible)
+            (directory / "visit-sidechain-stereo-source-mono-port.ostfp").write_bytes(bad)
+            bad_project = inspect_edition_ostfp(bad, LIMITS)
+            (dependency,) = (row for row in bad_project.portable_device_dependencies if row.device_id == "key-comp")
+            assert dependency.routing.sidechains[0].status == "width-mismatch"
+            try:
+                clear(bad_project.original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "width-matched sidechain" in str(failure)
+            else:
+                raise AssertionError("Visit editing must not implicitly downmix a stereo detector source.")
         if label == "stereo-bus-mixed-unity":
             mismatched_port = json.loads(encode(production))
             mismatched_port["sidechainConnections"][0]["sourceChannelId"] = "room-track"
@@ -1637,7 +1772,7 @@ def check_visit_sidechain_detector(detached, directory):
         assert (route.source_channel_id, route.target_channel_id, route.target_device_id, route.target_port_id) == (
             detector_source, "key-target", "key-comp", "detector")
         assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (
-            tap, follow, bus_muted if bus else muted, enabled, channels)
+            tap, follow, bus_muted if bus else muted, enabled, detector_width)
         if send_input:
             saved = json.loads(view.read_member(PRODUCTION).copy_bytes())
             room_send, = next(row for row in saved["channels"] if row["id"] == "room-track")["sends"]
@@ -1834,7 +1969,7 @@ def check_visit_sidechain_detector(detached, directory):
         if route.tap_point == "postFader":
             gain_values = frame_gain if automated_gain and not (input_automated or inner_automated) else [route.source_gain_db] * 110
             gains = [route_gain * 10 ** (gain_db / 20) for gain_db in gain_values]
-        dry = tuple(sample / (scale * 32768) for frame in mixed for sample in frame[:channels])
+        dry = tuple(sample / (scale * 32768) for frame in mixed for sample in frame[:detector_width])
         if bus:
             take, take_scale = mix_faded_overlap(view, boundaries, take_segments, channel_id="take-track")
             assert take_scale == scale and len(take) == len(mixed)
@@ -1981,13 +2116,13 @@ def check_visit_sidechain_detector(detached, directory):
             wet = actual
         # The reference hosts use linear stereo balance. Production leaves the pan law to the host.
         balances = [(1, 1)] * 110
-        if channels == 2 and route.tap_point == "postFader":
+        if detector_width == 2 and route.tap_point == "postFader":
             pan_values = frame_pan if automated_pan and not (input_automated or inner_automated) else [route.source_pan] * 110
             balances = [(1 - max(0, pan), 1 + min(0, pan)) for pan in pan_values]
         if detector_mute_automated:
             assert len(detector_gates) == 110
             wet = [sample if detector_gates[index // channels] else 0 for index, sample in enumerate(wet)]
-        samples = tuple(sample * gains[index // channels] * balances[index // channels][index % channels]
+        samples = tuple(sample * gains[index // detector_width] * balances[index // detector_width][index % detector_width]
                         for index, sample in enumerate(wet))
         assert len(mixed) == 110
         results[label] = samples
@@ -1998,13 +2133,27 @@ def check_visit_sidechain_detector(detached, directory):
         result = render_portable_dsp_serial(view, "key-comp", main, options)
         assert result["status"] == "complete" and result["completedFrames"] == 110
         assert result["sidechainIdentity"] == {"portId": "detector", "sha256": digest(key), "byteLength": len(key)}
-        peaks = (max(map(abs, samples[index:index + channels])) for index in range(0, len(samples), channels))
-        expected = tuple(sample * 10 ** (-0.75 * max(0, 20 * log10(max(peak, 1e-20)) - threshold_db) / 20)
-                         for peak in peaks for sample in main_frame)
+        peaks = (max(map(abs, samples[index:index + detector_width])) for index in range(0, len(samples), detector_width))
+        release = exp(-1 / release_frames) if release_frames else 0
+        envelope = 0
+        expected = []
+        for peak in peaks:
+            envelope = peak + release * max(0, envelope - peak)
+            gain = 10 ** (-0.75 * max(0, 20 * log10(max(envelope, 1e-20)) - threshold_db) / 20)
+            expected.extend(sample * gain for sample in main_frame)
         output = result["output"].copy_bytes()
-        rendered[label] = struct.unpack(f"<{len(samples)}d", output)
+        rendered[label] = struct.unpack(f"<{110 * channels}d", output)
         assert all(abs(actual - predict) <= 1e-14 for actual, predict in zip(rendered[label], expected))
         (directory / f"visit-sidechain-{label}-rendered.f64").write_bytes(output)
+        if label == "stereo-mono-key-release-silent-repeat":
+            assert samples[55:] == (0,) * 55 and rendered[label][110] < main_frame[0]
+            assert all(left <= right for left, right in zip(rendered[label][110:-2:2], rendered[label][112::2]))
+            assert rendered[label][-2:] == main_frame
+            restarted = render_portable_dsp_serial(view, "key-comp", main[110 * 8:], {
+                **render_options, "sidechain": {"portId": "detector", "inputF64le": key[55 * 8:]},
+            })
+            assert restarted["status"] == "complete" and restarted["completedFrames"] == 55
+            assert restarted["output"].copy_bytes() == main[110 * 8:]
         if label == "pre-ignore-mute":
             absent = render_portable_dsp_serial(view, "key-comp", main, render_options)
             assert absent["output"].copy_bytes() == main and "sidechainIdentity" not in absent
@@ -2433,6 +2582,11 @@ def check_visit_sidechain_detector(detached, directory):
     assert rendered["silent-repeat"] == rendered["pre-ignore-mute"][:55] + (0.25,) * 55
     assert rendered["cleared"][:55] == rendered["pre-ignore-mute"][:55]
     assert results["cleared"][55:] != pre[55:] and rendered["cleared"][55:] != rendered["pre-ignore-mute"][55:]
+    assert results["stereo-mono-key-open"] == pre
+    assert results["stereo-mono-key-silent-repeat"] == pre[:55] + (0,) * 55
+    assert results["stereo-mono-key-cleared"] == results["cleared"]
+    assert rendered["stereo-mono-key-silent-repeat"][110:] == (0.25, 0.125) * 55
+    assert rendered["stereo-mono-key-cleared"][110:] != rendered["stereo-mono-key-open"][110:]
     stereo = rendered["stereo-original"]
     assert rendered["stereo-cleared"][:110] == stereo[:110]
     assert rendered["stereo-silent-repeat"] == stereo[:110] + (0.25, 0.125) * 55
@@ -3340,6 +3494,20 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
+        if bundle := environ.get("OSTF_VISIT_SIDECHAIN_WAV_BUNDLE"):
+            sys.path.insert(0, str(ROOT / "examples/sdk/tools-editing"))
+            from check_visit_sidechain_wave import export_fixture
+
+            source = directory / "visit-sidechain-stereo-mono-key-release-silent-repeat"
+            export_fixture(source.with_suffix(".ostfp").read_bytes(), source.with_suffix(".f64").read_bytes(),
+                           source.with_name(f"{source.name}-rendered.f64").read_bytes(), Path(bundle))
+        if library := environ.get("OSTF_VISIT_SIDECHAIN_C_LIBRARY"):
+            evidence = check_native_visit_sidechain(directory, Path(library).resolve(strict=True))
+            if report := environ.get("OSTF_VISIT_SIDECHAIN_REPORT"):
+                with Path(report).open("x", encoding="utf-8") as output:
+                    json.dump(evidence, output, indent=2)
+                    output.write("\n")
+            print("PASS native stereo Visit PCM, mono detector and explicit matrix under three block partitions")
     print("PASS Production WAV binding: reviewed crop, Visit Comp edits, matching 48 kHz PCM, revision-checked save and Undo, and refusals")
 
 

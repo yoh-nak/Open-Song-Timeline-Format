@@ -46,6 +46,8 @@
 | [OstfNoteOverview](#ostfnoteoverview) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
 | [OstfpDeclaredVersions](#ostfpdeclaredversions) | 先查看声明的版本，再选择读取器。 | 读取 Score 版本；对于包还读取 Manifest 版本。内容需另行检查。 |
 | [OstfPerformancePlanOverview](#ostfperformanceplanoverview) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [OstfpExternalAssetAssessment](#ostfpexternalassetassessment) | 区分必需素材错误与可选素材缺失 | 获取原始归档标识、诊断及尚未解析的可选素材 ID。 |
+| [OstfpExternalAssetFinding](#ostfpexternalassetfinding) | 定位外部素材核对失败 | 获取诊断代码、目标 ID、JSON Pointer 和原因。 |
 | [OstfPhrasingOverview](#ostfphrasingoverview) | 生成旋律候选前读取乐句组织要求。 | 检查作者指定的长度、起音密度、轮廓、动机等条件。 |
 | [OstfPitchRangeDirectionOverview](#ostfpitchrangedirectionoverview) | 创建乐句时将其保持在该声部指定音域内。 | 读取指定的最低音、最高音和约束类型。 |
 | [OstfpManifestProjection](#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
@@ -58,6 +60,7 @@
 | [OstfpResourceBinding](#ostfpresourcebinding) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
 | [OstfpStoredMember](#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
 | [OstfpStoredZipInspection](#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpSuppliedExternalAsset](#ostfpsuppliedexternalasset) | 提交宿主选定的外部素材供核对 | 将 Manifest 素材 ID 与已取得的不可变字节配对。 |
 | [ostfpUnicode15PathKey](#ostfpunicode15pathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
 | [OstfpUnicodePathKey](#ostfpunicodepathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
 | [OstfpVersionFamily](#ostfpversionfamily) | 为声明的乐谱和工程包版本选择读取方式。 | 判断版本组合是已知还是不受支持。 |
@@ -75,6 +78,7 @@
 | [OstfVisitPartOverview](#ostfvisitpartoverview) | 检查仅在第二遍反复时更改演奏指令的声部。 | 读取该 Visit 的目标轨道、演奏方式、已指定的角色及被替代的指令。 |
 | [OstfVisitSegmentOverview](#ostfvisitsegmentoverview) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
 | [OstfVocalFreedomOverview](#ostfvocalfreedomoverview) | 改变唱法时确定哪些声部允许修改歌词或旋律。 | 读取声部 ID、歌词与旋律策略、候选乐句集合等已保存的允许条件。 |
+| [preflightOstfpExternalAssets](#preflightostfpexternalassets) | 在播放工程前核对外部素材 | 将宿主提供的素材 ID、字节数和 SHA-256 与 Manifest 核对。 |
 | [prepareOstfpReadOnlyScore](#prepareostfpreadonlyscore) | 将内嵌乐谱交给只读查看器。 | 核对成员与 Score 头后取得原始乐谱字节和版本系列。 |
 | [readOstfpBoundResource](#readostfpboundresource) | 从文档内的本地资源 ID 找到实际素材字节。 | 按文档路径、资源类型和 ID 追踪绑定。Declared 版还会检查原文档的资源声明。 |
 | [readOstfpDeclaredResource](#readostfpdeclaredresource) | 从文档内的本地资源 ID 找到实际素材字节。 | 按文档路径、资源类型和 ID 追踪绑定。Declared 版还会检查原文档的资源声明。 |
@@ -243,7 +247,7 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **返回值** `std::optional<OstfpPreparedSessionRoute>`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L359)
 
 ## inspectOstfpPrefix
 
@@ -283,7 +287,7 @@ OstfpReadOnlyInspection inspectOstfpReadOnly(const ByteSequence::Bytes& bytes, c
 
 **返回值** `OstfpReadOnlyInspection`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L23) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L66)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L23) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L98)
 
 ## inspectOstfpStoredZip
 
@@ -323,7 +327,7 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **返回值** `OstfpStoredZipInspection`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L46) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L309)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L46) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L30)
 
 ## inspectOstfpZip
 
@@ -343,7 +347,7 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **返回值** `OstfpStoredZipInspection`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L51) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L309)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L51) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L30)
 
 ## inspectOstfpZip32
 
@@ -407,7 +411,7 @@ SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std:
 
 **返回值** `SuppliedCoreResource`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L313) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/check_recording.cpp#L14)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L338) · [操作约定](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [调用示例](../../../../../../examples/sdk/check_recording.cpp#L14)
 
 ## OstfChordVoicing
 
@@ -535,7 +539,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **返回值** `std::optional<OstfEffectiveKeyScale>`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L249) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L80)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L249) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L112)
 
 ## ostfElapsedSampleFrames
 
@@ -842,6 +846,57 @@ struct OstfPerformancePlanOverview final
 | `std::vector<OstfVisitOverview> visits` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L219)
+
+## OstfpExternalAssetAssessment
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpexternalassetassessment) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfpexternalassetassessment) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfpexternalassetassessment)
+
+**使用场景**　区分必需素材错误与可选素材缺失。
+
+**可以获得什么**　获取原始归档标识、诊断及尚未解析的可选素材 ID。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~cpp
+struct OstfpExternalAssetAssessment final
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `ArtifactIdentity originalIdentity` | — |
+| `std::vector<OstfpExternalAssetFinding> findings` | — |
+| `std::vector<std::string> unresolvedOptionalAssetIds` | — |
+
+**使用的** [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets)
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L300) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## OstfpExternalAssetFinding
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpexternalassetfinding) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfpexternalassetfinding) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfpexternalassetfinding)
+
+**使用场景**　定位外部素材核对失败。
+
+**可以获得什么**　获取诊断代码、目标 ID、JSON Pointer 和原因。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~cpp
+struct OstfpExternalAssetFinding final
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `std::string code` | — |
+| `std::string targetId` | — |
+| `std::string pointer` | — |
+| `std::string cause` | — |
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293)
 
 ## OstfPhrasingOverview
 
@@ -1162,6 +1217,31 @@ struct OstfpStoredZipInspection final
 **使用的** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions) · [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip) · [inspectOstfpZip](archive.md#inspectostfpzip) · [inspectOstfpZip](archive.md#inspectostfpzip-1)
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L19)
+
+## OstfpSuppliedExternalAsset
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset) · [ES](../../../../es/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset)
+
+**使用场景**　提交宿主选定的外部素材供核对。
+
+**可以获得什么**　将 Manifest 素材 ID 与已取得的不可变字节配对。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+~~~cpp
+struct OstfpSuppliedExternalAsset final
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `ByteSequence bytes` | — |
+
+**使用的** [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets)
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L288)
 
 ## ostfpUnicode15PathKey
 
@@ -1593,6 +1673,26 @@ struct OstfVocalFreedomOverview final
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L76)
 
+## preflightOstfpExternalAssets
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#preflightostfpexternalassets) · [JA](../../../../ja/sdk/reference/cpp/archive.md#preflightostfpexternalassets) · [ES](../../../../es/sdk/reference/cpp/archive.md#preflightostfpexternalassets)
+
+**使用场景**　在播放工程前核对外部素材。
+
+**可以获得什么**　将宿主提供的素材 ID、字节数和 SHA-256 与 Manifest 核对。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+根据已验证的本地 Manifest 检查外部素材。调用方授权并提供不可变字节。诊断会阻止使用外部素材。归档、Manifest 或参数错误通过 ByteError 报告。URI 访问和文档绑定解析由单独操作处理。
+
+~~~cpp
+OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipInspection& archive, const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes)
+~~~
+
+**返回值** `OstfpExternalAssetAssessment`
+
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L39)
+
 ## prepareOstfpReadOnlyScore
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore) · [JA](../../../../ja/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore) · [ES](../../../../es/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore)
@@ -1631,7 +1731,7 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L318) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
 
 ## readOstfpDeclaredResource
 
@@ -1651,7 +1751,7 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L298) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L323) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L345)
 
 ## readOstfpEmbeddedAsset
 
@@ -1671,7 +1771,7 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L314) · [调用示例](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
 
 ## ReadOstfpRange
 
@@ -1742,7 +1842,7 @@ struct SuppliedCoreResource final
 
 **使用的** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L303)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L328)
 
 ## verifyCandidateCompanionScorePins
 
@@ -1762,7 +1862,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 
 **返回值** `void`
 
-[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
+[声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [调用示例](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L357)
 
 ## verifyOstfpManifestMembers
 

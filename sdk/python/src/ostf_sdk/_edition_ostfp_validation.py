@@ -1,12 +1,17 @@
 """Bounded validation of OSTFP packages with a 6.0 Core score."""
 
 from dataclasses import dataclass
+from typing import Mapping
 
 from . import ByteSequence, Diagnostic, SdkError
 from ._generation_exchange import inspect_edition_generation_context
 from ._implementation_profile import validate_reproducibility_graph
 from ._json import parse_json
-from ._package import OstfpCoreResourceStructureDiagnostic, OstfpInspection, _inspect_edition_ostfp_for_validation
+from ._package import (
+    OstfpCoreResourceStructureDiagnostic, OstfpInspection, _CompanionProfileError, _ExternalAssetError,
+    _MemberDeclarationError, _inspect_edition_ostfp_for_validation,
+)
+from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 from ._validation import _inspect_core_take_groups
 from ._zip import OstfpLimits
 
@@ -22,8 +27,20 @@ class EditionOstfpValidationReport:
     error_pointer: str | None = None
 
 
-def validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> EditionOstfpValidationReport:
+def validate_edition_ostfp(
+    source: bytes | bytearray, limits: OstfpLimits, *,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
+) -> EditionOstfpValidationReport:
     """Check bound members, Take Groups, Generation Context and the Reproducibility graph."""
+    report, _ = _validate_edition_ostfp(source, limits, external_assets)
+    return report
+
+
+def _validate_edition_ostfp(
+    source: bytes | bytearray | ByteSequence, limits: OstfpLimits,
+    external_assets: Mapping[str, bytes | bytearray] | None,
+    *, external_findings: list[_ExternalAssetError] | None = None,
+) -> tuple[EditionOstfpValidationReport, str | None]:
     project = None
     member_path = None
     diagnostics = []
@@ -46,7 +63,9 @@ def validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> Ed
                 pass
 
     try:
-        project = _inspect_edition_ostfp_for_validation(source, limits, report_member)
+        original = source if isinstance(source, ByteSequence) else ByteSequence.capture(source, limits.max_archive_bytes)
+        project = _inspect_edition_ostfp_for_validation(original, limits, report_member, external_assets,
+                                                       external_findings=external_findings)
         member_path = project.score_path
         diagnostics.extend(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, member_path)
                            for item in _inspect_core_take_groups(project.score, 100000).diagnostics)
@@ -61,5 +80,104 @@ def validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> Ed
             if doc["role"] == "reproducibility" and doc["family"] == "OSTF-Reproducibility":
                 report_graph(member_path, project.read_member(member_path))
     except SdkError as error:
-        return EditionOstfpValidationReport(project, tuple(diagnostics), error.diagnostic, member_path, error.pointer)
-    return EditionOstfpValidationReport(project, tuple(diagnostics))
+        # Preflight may continue through the asset declarations, retaining the reader's first refusal.
+        if external_findings:
+            error = external_findings[0]
+        target_id = None
+        if isinstance(error, _ExternalAssetError):
+            member_path, target_id = "manifest.json", error.asset_id
+        elif isinstance(error, _CompanionProfileError):
+            member_path, target_id = error.member_path, error.document_id
+        elif isinstance(error, _MemberDeclarationError):
+            member_path, target_id = "manifest.json", error.target_id
+        return EditionOstfpValidationReport(project, tuple(diagnostics), error.diagnostic, member_path, error.pointer), target_id
+    return EditionOstfpValidationReport(project, tuple(diagnostics)), None
+
+
+def preflight_edition_ostfp(
+    source: bytes | bytearray, limits: OstfpLimits, *,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
+) -> dict[str, object]:
+    """Assess exact input retention and bounded OSTFP opening before host operations."""
+    findings = []
+    versions = None
+    alternatives = []
+    snapshot = None
+    report = None
+    try:
+        snapshot = ByteSequence.capture(source, limits.max_archive_bytes)
+    except SdkError as error:
+        findings.append({"code": error.diagnostic.code, "cause": error.diagnostic.message})
+    else:
+        external_findings: list[_ExternalAssetError] = []
+        report, target_id = _validate_edition_ostfp(snapshot, limits, external_assets, external_findings=external_findings)
+        if report.error is not None:
+            finding = {"code": report.error.code, "cause": report.error.message}
+            if report.error_member_path is not None:
+                finding["memberPath"] = report.error_member_path
+            if report.error_pointer is not None:
+                finding["pointer"] = report.error_pointer
+            if target_id is not None:
+                finding["targetId"] = target_id
+            findings.append(finding)
+        findings.extend({"code": error.diagnostic.code, "cause": error.diagnostic.message,
+                         "memberPath": "manifest.json", "pointer": error.pointer, "targetId": error.asset_id}
+                        for error in external_findings[1:])
+        findings.extend({"code": item.keyword, "cause": "The bounded edition validator reported a finding.",
+                         "memberPath": item.member_path, "pointer": item.pointer} for item in report.diagnostics)
+
+    readable = report is not None and report.error is None and report.project is not None
+    if readable:
+        project = report.project
+        inventory = inspect_ostfp_host_inventory(project)
+        versions = {
+            "package": inventory["packageVersion"],
+            "score": inventory["score"]["version"],
+            "documents": [{key: row[key] for key in ("path", "family", "version")}
+                          for row in inventory["documents"]],
+        }
+        unresolved_assets = set(project.unresolved_external_asset_ids)
+        findings.extend({"code": "unresolved-external-asset", "cause": "The external asset was not supplied.",
+                         "targetId": descriptor["id"], "memberPath": "manifest.json",
+                         "pointer": f"/externalAssets/{index}"}
+                        for index, descriptor in enumerate(inventory["externalAssets"])
+                        if descriptor["id"] in unresolved_assets)
+        findings.extend({"code": "opaque-required-document", "cause": "A required companion has no semantic reader.",
+                         "memberPath": path} for path in project.required_opaque_document_paths)
+        findings.extend({"code": "unbound-resource", "cause": "The document resource has no local package binding.",
+                         "memberPath": row.document_path, "targetId": row.resource_id}
+                        for row in project.unbound_resources)
+        if project.stored_renderers is not None:
+            alternatives = [
+                {"id": row.id, "deviceId": row.device_id, "graphId": row.graph_id, "assetId": row.asset_id,
+                 "assetStatus": row.asset_status, "savedRegionIds": list(row.saved_region_ids),
+                 "relationship": row.relationship, "issues": list(row.issues)}
+                for row in project.stored_renderers.alternatives
+            ]
+
+    def operation(status, reason):
+        return {"status": status, "reason": reason}
+
+    def later(reason):
+        return operation("requires-check", reason) if readable else operation("blocked", "edition-unreadable")
+
+    preview = later("retained-audio-subjects-and-decoder-required")
+    if readable and not any(row["assetStatus"] == "bound" and row["savedRegionIds"] and not row["issues"]
+                            for row in alternatives):
+        preview = operation("blocked", "no-bound-retained-audio-candidate")
+    return {
+        "version": 1,
+        "originalIdentity": snapshot.identify().as_dict() if snapshot is not None else None,
+        "documentVersions": versions,
+        "operations": {
+            "read": operation("ready", "bounded-edition-read") if readable else operation("blocked", "edition-unreadable"),
+            "preserve": operation("ready", "exact-original-bytes") if snapshot is not None
+            else operation("blocked", "input-not-captured"),
+            "edit": later("edit-scope-and-dependencies-required"),
+            "preview": preview,
+            "offlineRender": later("render-invocation-and-resources-required"),
+            "realTime": later("runtime-abi-and-host-evidence-required"),
+        },
+        "retainedAudioCandidates": alternatives,
+        "findings": findings,
+    }

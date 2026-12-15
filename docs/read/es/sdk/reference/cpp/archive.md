@@ -46,6 +46,8 @@ Abrir proyectos y resolver recursos
 | [OstfNoteOverview](#ostfnoteoverview) | Dibuja notas con altura y golpes de percusión en carriles distintos. | Lee la posición, la duración y el destino de cada nota como altura o ranura de sonido. |
 | [OstfpDeclaredVersions](#ostfpdeclaredversions) | Elige el lector tras consultar la versión declarada. | Lee la versión de la partitura y, en paquetes, la del Manifest. El contenido se comprueba aparte. |
 | [OstfPerformancePlanOverview](#ostfperformanceplanoverview) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [OstfpExternalAssetAssessment](#ostfpexternalassetassessment) | Distinguir fallos de recursos obligatorios y ausencias de recursos opcionales | Obtén la identidad del archivo original, los diagnósticos y los ID de recursos opcionales pendientes. |
+| [OstfpExternalAssetFinding](#ostfpexternalassetfinding) | Localizar un fallo de verificación de recursos externos | Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa. |
 | [OstfPhrasingOverview](#ostfphrasingoverview) | Lee las condiciones de fraseo antes de generar una melodía. | Consulta la longitud, densidad de ataques, contorno y motivos indicados por el autor. |
 | [OstfPitchRangeDirectionOverview](#ostfpitchrangedirectionoverview) | Mantén la frase generada dentro de la tesitura indicada para esa parte. | Lee las alturas mínima y máxima declaradas y el tipo de restricción. |
 | [OstfpManifestProjection](#ostfpmanifestprojection) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
@@ -58,6 +60,7 @@ Abrir proyectos y resolver recursos
 | [OstfpResourceBinding](#ostfpresourcebinding) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
 | [OstfpStoredMember](#ostfpstoredmember) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpStoredZipInspection](#ostfpstoredzipinspection) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [OstfpSuppliedExternalAsset](#ostfpsuppliedexternalasset) | Entregar recursos externos seleccionados por el host | Vincula un ID de recurso del Manifest con bytes inmutables ya obtenidos. |
 | [ostfpUnicode15PathKey](#ostfpunicode15pathkey) | Detecta colisiones entre rutas con grafías Unicode equivalentes. | Comprueba las formas de ruta admitidas y crea una clave de comparación. Usa la ruta original para leer el miembro. |
 | [OstfpUnicodePathKey](#ostfpunicodepathkey) | Detecta colisiones entre rutas con grafías Unicode equivalentes. | Comprueba las formas de ruta admitidas y crea una clave de comparación. Usa la ruta original para leer el miembro. |
 | [OstfpVersionFamily](#ostfpversionfamily) | Elegir un lector para las versiones declaradas de partitura y paquete. | Distingue las combinaciones de versiones conocidas de las incompatibles. |
@@ -75,6 +78,7 @@ Abrir proyectos y resolver recursos
 | [OstfVisitPartOverview](#ostfvisitpartoverview) | Examina una parte cuyas indicaciones cambian en la segunda pasada. | Consulta la pista, método de ejecución, función declarada e indicaciones sustituidas en esa Visit. |
 | [OstfVisitSegmentOverview](#ostfvisitsegmentoverview) | Asocia el cursor de reproducción con la partitura antes y después de un salto. | Convierte las posiciones con el inicio en la partitura, el inicio en ejecución y la longitud del intervalo. |
 | [OstfVocalFreedomOverview](#ostfvocalfreedomoverview) | Averigua qué voz permite variar la letra o la melodía. | Lee el ID de voz, las reglas de letra y melodía, los conjuntos de frases candidatas y las demás condiciones guardadas. |
+| [preflightOstfpExternalAssets](#preflightostfpexternalassets) | Comprobar recursos externos antes de reproducir el proyecto | Coteja el ID, la longitud y el SHA-256 del recurso entregado por el host con el Manifest. |
 | [prepareOstfpReadOnlyScore](#prepareostfpreadonlyscore) | Entrega la partitura interna a un visor de solo lectura. | Coteja el miembro y la cabecera de Score y obtén los bytes originales y su familia de versiones. |
 | [readOstfpBoundResource](#readostfpboundresource) | Obtén los bytes de un recurso a partir de su ID local en un documento. | Sigue el vínculo por ruta del documento, tipo e ID. La variante Declared también comprueba la declaración en el documento de origen. |
 | [readOstfpDeclaredResource](#readostfpdeclaredresource) | Obtén los bytes de un recurso a partir de su ID local en un documento. | Sigue el vínculo por ruta del documento, tipo e ID. La variante Declared también comprueba la declaración en el documento de origen. |
@@ -243,7 +247,7 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **Devuelve** `std::optional<OstfpPreparedSessionRoute>`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L325)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L274) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L359)
 
 ## inspectOstfpPrefix
 
@@ -283,7 +287,7 @@ OstfpReadOnlyInspection inspectOstfpReadOnly(const ByteSequence::Bytes& bytes, c
 
 **Devuelve** `OstfpReadOnlyInspection`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L23) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L66)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_read_only.hpp#L23) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L98)
 
 ## inspectOstfpStoredZip
 
@@ -323,7 +327,7 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **Devuelve** `OstfpStoredZipInspection`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L46) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L309)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L46) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L30)
 
 ## inspectOstfpZip
 
@@ -343,7 +347,7 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **Devuelve** `OstfpStoredZipInspection`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L51) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L309)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L51) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L30)
 
 ## inspectOstfpZip32
 
@@ -407,7 +411,7 @@ SuppliedCoreResource inspectSuppliedCoreResource(const ByteSequence& score, std:
 
 **Devuelve** `SuppliedCoreResource`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L313) · [Contrato de la operación](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Ejemplo de uso](../../../../../../examples/sdk/check_recording.cpp#L14)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L338) · [Contrato de la operación](../../API_REFERENCE.md#check-a-supplied-core-resource-by-id) · [Ejemplo de uso](../../../../../../examples/sdk/check_recording.cpp#L14)
 
 ## OstfChordVoicing
 
@@ -535,7 +539,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **Devuelve** `std::optional<OstfEffectiveKeyScale>`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L249) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L80)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L249) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L112)
 
 ## ostfElapsedSampleFrames
 
@@ -842,6 +846,57 @@ struct OstfPerformancePlanOverview final
 | `std::vector<OstfVisitOverview> visits` | — |
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L219)
+
+## OstfpExternalAssetAssessment
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpexternalassetassessment) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfpexternalassetassessment) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfpexternalassetassessment)
+
+**Cuándo usarla**　Distingue fallos de recursos obligatorios y ausencias de recursos opcionales.
+
+**Qué se obtiene**　Obtén la identidad del archivo original, los diagnósticos y los ID de recursos opcionales pendientes.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~cpp
+struct OstfpExternalAssetAssessment final
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `ArtifactIdentity originalIdentity` | — |
+| `std::vector<OstfpExternalAssetFinding> findings` | — |
+| `std::vector<std::string> unresolvedOptionalAssetIds` | — |
+
+**Usado por** [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets)
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L300) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## OstfpExternalAssetFinding
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpexternalassetfinding) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfpexternalassetfinding) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfpexternalassetfinding)
+
+**Cuándo usarla**　Localiza un fallo de verificación de recursos externos.
+
+**Qué se obtiene**　Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~cpp
+struct OstfpExternalAssetFinding final
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `std::string code` | — |
+| `std::string targetId` | — |
+| `std::string pointer` | — |
+| `std::string cause` | — |
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293)
 
 ## OstfPhrasingOverview
 
@@ -1162,6 +1217,31 @@ struct OstfpStoredZipInspection final
 **Usado por** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions) · [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip) · [inspectOstfpZip](archive.md#inspectostfpzip) · [inspectOstfpZip](archive.md#inspectostfpzip-1)
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L19)
+
+## OstfpSuppliedExternalAsset
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset) · [JA](../../../../ja/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#ostfpsuppliedexternalasset)
+
+**Cuándo usarla**　Entrega recursos externos seleccionados por el host.
+
+**Qué se obtiene**　Vincula un ID de recurso del Manifest con bytes inmutables ya obtenidos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+~~~cpp
+struct OstfpSuppliedExternalAsset final
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `std::string id` | — |
+| `ByteSequence bytes` | — |
+
+**Usado por** [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets)
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L288)
 
 ## ostfpUnicode15PathKey
 
@@ -1593,6 +1673,26 @@ struct OstfVocalFreedomOverview final
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L76)
 
+## preflightOstfpExternalAssets
+
+[EN](../../../../en/sdk/reference/cpp/archive.md#preflightostfpexternalassets) · [JA](../../../../ja/sdk/reference/cpp/archive.md#preflightostfpexternalassets) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#preflightostfpexternalassets)
+
+**Cuándo usarla**　Comprueba recursos externos antes de reproducir el proyecto.
+
+**Qué se obtiene**　Coteja el ID, la longitud y el SHA-256 del recurso entregado por el host con el Manifest.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Comprueba los recursos externos contra un Manifest local verificado sin abrir sus URI. El llamador autoriza y entrega bytes inmutables. Los hallazgos bloquean el uso de recursos externos. ByteError informa de fallos de archivo, Manifest o argumentos. Los vínculos de documentos se comprueban por separado.
+
+~~~cpp
+OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipInspection& archive, const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes, std::uint64_t maxSuppliedBytes)
+~~~
+
+**Devuelve** `OstfpExternalAssetAssessment`
+
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L309) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L39)
+
 ## prepareOstfpReadOnlyScore
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore) · [JA](../../../../ja/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#prepareostfpreadonlyscore)
@@ -1631,7 +1731,7 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L293) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L318) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L307)
 
 ## readOstfpDeclaredResource
 
@@ -1651,7 +1751,7 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L298) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L311)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L323) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L345)
 
 ## readOstfpEmbeddedAsset
 
@@ -1671,7 +1771,7 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L289) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L314) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/ostfp_manifest_json_win.cpp#L35)
 
 ## ReadOstfpRange
 
@@ -1742,7 +1842,7 @@ struct SuppliedCoreResource final
 
 **Usado por** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L303)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L328)
 
 ## verifyCandidateCompanionScorePins
 
@@ -1762,7 +1862,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 
 **Devuelve** `void`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L323)
+[Declaración](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L278) · [Ejemplo de uso](../../../../../../examples/sdk/inspect_ostfp_read_only.cpp#L357)
 
 ## verifyOstfpManifestMembers
 

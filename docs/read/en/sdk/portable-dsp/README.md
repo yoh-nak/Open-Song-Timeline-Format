@@ -86,6 +86,14 @@ To check prepared calls across the installed Windows DLL, build and install the 
 
 The probe also renders a prepared sine voice pool in planar and interleaved buffers. The interleaved block checks voice slot reuse after a choke and gain and frequency updates on active voices.
 
+The installed DLL probe also runs a prepared gain, biquad and delay in series. It compares the stereo result against an independently computed reference at 48 and 96 kHz with four-frame and seven-frame partitions. The gain ramp crosses a block boundary, and the last blocks include the delayed filter tail and a short final callback. The probe calibrates synchronous read detection and checks Windows process I/O counters around each serial callback, along with heap operations on the callback thread. Thread waits and audio device deadlines require separate measurements.
+
+The same Debug consumer registers a separate wait-chain test. An observer samples the worker thread only while it processes a continuous series of 128-frame blocks at 48 kHz. The observer first verifies that Windows reports a known contended mutex and its owner. This samples wait chains supported by Windows. Short waits between snapshots, unsupported waits and device deadlines require separate evidence.
+
+```sh
+ctest --test-dir c-example-build -C Debug -R portable_dsp_c_wait_chain --verbose
+```
+
 To measure block processing with the installed Release library, configure the C example with `-DPORTABLE_DSP_BUILD_TIMING_EXAMPLE=ON` and run `ctest --test-dir c-example-build -C Release -R portable_dsp_c_timing -V`. It measures a planar stereo FIR, automated sidechain compressor and lookahead limiter at 48 kHz, with a separate mono detector. For each of 64, 256 and 1024 frames, it warms up for 128 blocks, measures 20,000 blocks, and reports the median, p95, p99, maximum and count exceeding the block period. The measurement includes caller-thread scheduling. It excludes construction, buffer filling and device I/O. The block period is reported for comparison.
 
 If you distribute the shared library, include the Portable DSP MIT notice and the notices required by the toolchain runtimes in your binary.
@@ -4562,6 +4570,62 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 The preview writes the archived source to `source.wav`. The bars in `levels.svg` show peak and the lines show RMS on the same time and amplitude scales. `levels.json` records both measurements for each channel and 384-frame window, together with the project and WAV hashes. On Windows, whole-file RMS per channel was 0.08593 before processing and 0.02150 after processing, on a normalized linear scale.
 
 <a name="measure-polyphonic-clap-bends"></a>
+
+<a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
+## Estimate a pitch contour and preview note candidates
+
+The [Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py) works offline on one selected channel. Each full window reports its zero-based source frame, pitch in Hz and periodicity. Windows without a usable estimate stay in the JSON with a reason. The CLI and Python functions share the same result.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --hop-frames 2048 --window-count 8
+```
+
+<a id="preview-note-candidates-on-the-source-frame-grid"></a>
+### Preview note candidates on the source frame grid
+
+Use `--min-note-windows 2` to group at least two adjacent windows with the same nearest MIDI pitch at A4 = 440 Hz. Silence and a changed pitch split runs. Results use an exclusive end frame. The window length determines the timing resolution.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2
+```
+
+<a id="align-wav-note-candidates-to-the-score"></a>
+### Align WAV note candidates to the score
+
+These commands require a development build containing the Core source-tick API. Use the Python SDK from this checkout and build the JavaScript SDK from the same source. The API returns exact source-order positions and can continue past the last tempo change at that tempo. It leaves quantization and clip placement to the caller.
+
+Run these commands from the repository root with the Python SDK installed. The first command produces the candidates and the second previews where they land on the score. `--wav-origin-tick` sets the Source Tick for WAV frame zero. The preview uses the written tempo map and retains exact fractional boundaries.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py examples/sdk/anchored-sustain/source.wav --start-frame 0 --frame-count 2048 --window-count 8 --min-note-windows 2 > note-candidates.json
+python examples/sdk/preview-audio-note-alignment.py examples/6.0/a-path-into-the-chorus.ostf note-candidates.json --wav-origin-tick 960 --snap-ticks 120
+```
+
+`--snap-ticks 120` also previews the nearest 120-tick grid line, with ties going to the even grid index. The report includes each boundary’s signed error. When both ends round to one grid line, the result records a collapsed candidate and keeps the exact boundaries. The preview uses source order and leaves both input files intact.
+
+<a id="stage-wav-note-candidates-in-an-empty-clip"></a>
+### Stage WAV note candidates in an empty Clip
+
+Reuse the note-candidate JSON from the WAV example above. Run the first command and inspect the grid preview before using the second command. It recomputes the alignment against the exact score and analysis bytes and writes a separate score only if every candidate fits. The example calls the development SDK’s public Core staging API.
+
+```sh
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment.json
+python examples/sdk/preview-audio-note-alignment.py examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment.json --track lead --clip lead-1 --stage-output candidate.ostf
+```
+
+The target is an enabled empty Clip on an enabled melodic Track without Take Groups. An existing Note on the target Track cannot overlap an imported candidate. The example writes only the target Note array and leaves velocity unset. The example reopens as MIDI pitch 69 from Source Tick 1440 to 1800.
+
+<a id="stage-wav-note-candidates-in-javascript"></a>
+### Review and stage WAV note candidates in JavaScript
+
+Use the same WAV analysis JSON. Build the repository’s TypeScript SDK first with `npm ci --prefix sdk/typescript` and `npm run build --prefix sdk/typescript`. The reference example can also load the isolated npm distribution when `OSTF_TEST_INSTALLED_NPM` names the installed package directory.
+
+```sh
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --wav-origin-tick 1440 --snap-ticks 120 > reviewed-alignment-js.json
+node examples/sdk/preview-audio-note-alignment.mjs examples/sdk/composition-with-intro.ostf note-candidates.json --review reviewed-alignment-js.json --track lead --clip lead-1 --stage-output candidate-js.ostf
+```
+
+Python and JavaScript can each stage a review produced by the other. Both examples call the public Core staging API. The Windows check compared the exact JSON values, refusal cases and bytes of the resulting Core. WAV pitch estimation runs in the Python example.
 
 ## Measure 128 pitch bends per block
 

@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.0
+
+SDK 1.1.0 conserva las operaciones estables y añade ejemplos de adopción para verificar capacidades, transacciones provisionales de Tools, transferencia de recursos y preajustes y comprobaciones de Portable DSP. [Liberación de notas](docs/releases/SDK-1.1.0.md).
+
 ## SDK 1.0.0
 
 El SDK 1.0.0 define nueve operaciones estables en TypeScript, JavaScript y Python y añade la importación de repeticiones finitas de MusicXML en proyectos OSTFP compatibles a TypeScript y JavaScript. Véanse las [notas de la versión](docs/releases/SDK-1.0.0.md).

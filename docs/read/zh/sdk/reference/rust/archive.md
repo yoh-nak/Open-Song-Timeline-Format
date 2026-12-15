@@ -19,6 +19,8 @@
 | [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
 | [inspect_ostfp_zip](#inspect_ostfp_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
 | [inspect_ostfp_zip32](#inspect_ostfp_zip32) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpExternalAssetAssessment](#ostfpexternalassetassessment) | 区分必需素材错误与可选素材缺失 | 获取原始归档标识、诊断及尚未解析的可选素材 ID。 |
+| [OstfpExternalAssetFinding](#ostfpexternalassetfinding) | 定位外部素材核对失败 | 获取诊断代码、目标 ID、JSON Pointer 和原因。 |
 | [OstfpManifestProjection](#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
 | [OstfpMemberDeclaration](#ostfpmemberdeclaration) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
 | [OstfpPrefixInspection](#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
@@ -29,6 +31,7 @@
 | [OstfpStoredMember](#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
 | [OstfpStoredZipInspection](#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
 | [OstfpVerifiedBindings](#ostfpverifiedbindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [preflight_ostfp_external_assets](#preflight_ostfp_external_assets) | 在播放工程前核对外部素材 | 将宿主提供的素材 ID、字节数和 SHA-256 与 Manifest 核对。 |
 | [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
 
 ## decode_ostfp_manifest_json
@@ -69,7 +72,7 @@ pub fn inspect_ostfp_manifest_bindings( archive: &OstfpStoredZipInspection, max_
 
 **返回值** `Result<OstfpVerifiedBindings<'_>, ByteError>`
 
-[声明](../../../../../../sdk/rust/src/manifest.rs#L300)
+[声明](../../../../../../sdk/rust/src/manifest.rs#L385)
 
 ## inspect_ostfp_prefix
 
@@ -109,7 +112,7 @@ pub fn inspect_ostfp_stored_zip( source: &[u8], max_archive_bytes: u64, max_memb
 
 **返回值** `Result<OstfpStoredZipInspection, ByteError>`
 
-[声明](../../../../../../sdk/rust/src/stored_zip.rs#L195)
+[声明](../../../../../../sdk/rust/src/stored_zip.rs#L195) · [调用示例](../../../../../../sdk/rust/examples/check_ostfp_external_assets.rs#L46)
 
 ## inspect_ostfp_zip
 
@@ -150,6 +153,62 @@ pub fn inspect_ostfp_zip32( source: &[u8], max_archive_bytes: u64, max_members: 
 **返回值** `bool, ) -> Result<OstfpStoredZipInspection, ByteError>`
 
 [声明](../../../../../../sdk/rust/src/stored_zip.rs#L208)
+
+## OstfpExternalAssetAssessment
+
+[EN](../../../../en/sdk/reference/rust/archive.md#ostfpexternalassetassessment) · [JA](../../../../ja/sdk/reference/rust/archive.md#ostfpexternalassetassessment) · [ES](../../../../es/sdk/reference/rust/archive.md#ostfpexternalassetassessment)
+
+**使用场景**　区分必需素材错误与可选素材缺失。
+
+**可以获得什么**　获取原始归档标识、诊断及尚未解析的可选素材 ID。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+有界素材检查结果与原始 OSTFP 的确切字节绑定。
+
+~~~rust
+pub struct OstfpExternalAssetAssessment
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `archive_sha256: [u8; 32]` | — |
+| `archive_byte_length: u64` | — |
+| `findings: Vec<OstfpExternalAssetFinding>` | — |
+| `unresolved_optional_asset_ids: Vec<String>` | — |
+
+**使用的** [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets)
+
+[声明](../../../../../../sdk/rust/src/manifest.rs#L258) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## OstfpExternalAssetFinding
+
+[EN](../../../../en/sdk/reference/rust/archive.md#ostfpexternalassetfinding) · [JA](../../../../ja/sdk/reference/rust/archive.md#ostfpexternalassetfinding) · [ES](../../../../es/sdk/reference/rust/archive.md#ostfpexternalassetfinding)
+
+**使用场景**　定位外部素材核对失败。
+
+**可以获得什么**　获取诊断代码、目标 ID、JSON Pointer 和原因。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+外部素材检查失败的稳定代码及其在 Manifest 中的位置。
+
+~~~rust
+pub struct OstfpExternalAssetFinding
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `error: ByteError` | — |
+| `target_id: String` | — |
+| `pointer: String` | — |
+| `cause: &'static str` | — |
+
+[声明](../../../../../../sdk/rust/src/manifest.rs#L249)
 
 ## OstfpManifestProjection
 
@@ -384,7 +443,7 @@ pub struct OstfpStoredZipInspection
 | `pub fn members(&self) -> &[OstfpStoredMember]` | 在 ZIP 中列出会员并选择提取的文件。 |
 | `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | 将包中的文件列入指定的路径。 |
 
-**使用的** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
+**使用的** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets)
 
 [声明](../../../../../../sdk/rust/src/stored_zip.rs#L28)
 
@@ -424,6 +483,26 @@ pub struct OstfpVerifiedBindings<'a>
 **使用的** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 
 [声明](../../../../../../sdk/rust/src/manifest.rs#L69)
+
+## preflight_ostfp_external_assets
+
+[EN](../../../../en/sdk/reference/rust/archive.md#preflight_ostfp_external_assets) · [JA](../../../../ja/sdk/reference/rust/archive.md#preflight_ostfp_external_assets) · [ES](../../../../es/sdk/reference/rust/archive.md#preflight_ostfp_external_assets)
+
+**使用场景**　在播放工程前核对外部素材。
+
+**可以获得什么**　将宿主提供的素材 ID、字节数和 SHA-256 与 Manifest 核对。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+检查 Manifest 的本地成员，并按 ID 核对宿主授权的外部字节。声明项的诊断按 Manifest 顺序排列，未声明项按输入顺序排列。缺少的可选素材单独报告。归档错误、声明格式错误、ID 重复或超限时返回 `ByteError`。该检查无需访问 URI 或解析文档绑定。
+
+~~~rust
+pub fn preflight_ostfp_external_assets( archive: &OstfpStoredZipInspection, supplied: &[(&str, &[u8])], max_manifest_bytes: u64, max_member_bytes: u64, max_supplied_bytes: u64, ) -> Result<OstfpExternalAssetAssessment, ByteError>
+~~~
+
+**返回值** `Result<OstfpExternalAssetAssessment, ByteError>`
+
+[声明](../../../../../../sdk/rust/src/manifest.rs#L271) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../sdk/rust/examples/check_ostfp_external_assets.rs#L56)
 
 ## verify_ostfp_manifest_members
 

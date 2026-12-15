@@ -5,7 +5,605 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 3001–3013
+
+
+SDK 1.1.0 is being prepared for an interim formal release. The specification reference is OSTF 6.0.0 and the published compatibility baseline is SDK 1.0.0. The candidate covers verified work to date. Formal publication follows package checks and hash verification for the candidate.
+
+The Windows CLAP reference fixture can now query wait chains from an observer thread. In Transit, the mutex calibration succeeded and replay checked 201 callbacks and 96,000 stereo frames at 48 kHz. Zero wait samples could be attributed to a callback, leaving wait status inconclusive. The REAPER attempts produced no usable capture.
+
+The Python and JavaScript receiving examples now bind sustained sidechain recordings to the saved graph in the OSTFP being opened. All JSON results matched in six cases covering the standard and strict policies, the original projection, a mismatched graph ID, a missing DSP document and a changed compressor ratio. The ratio diagnostic located the field in the DSP document while the project remained readable.
+
+The saved Portable DSP compressor graph matched detector inputs measured in two independent DAWs. On Windows x64 at 48 kHz, the saved graph and C ABI each reproduced 96,000 stereo frames from each capture byte for byte. The C ABI kept continuous state across 488 and 950 observed processing blocks. Relocation preserved the result, and a control without the DSP document was rejected. One host still failed the strict resource condition in the live observation.
+
+The SDK adoption matrix can now replay a paired MIDI 2.0 save and reopen capture. A relocation control using recorded reference-host traces reproduced the saved Clip File, ordered UMP and 8,000 stereo PCM frames. It refused a one-byte change to the reopened PCM at its receipt location. A separate run checked the supplied binary bytes. Positive delivery across an independent DAW save and reopen remains unverified.
+
+The MIDI 2.0 acceptance example now checks a receipt that binds the saved project, host executable, CLAP binary and both captures. Nineteen regression tests passed, including substitution and duplicate-session refusals. Replay reproduced delivery in the reference host and absent delivery in the independent DAW. Positive delivery across an independent DAW save and reopen remains unverified.
+
+The SDK rebuilt the inputs from the same OSTFP and compared the saved Portable DSP graph with the CLAP sidechain in REAPER 7.86. On Windows x64 at 48 kHz, 3,000 stereo frames matched exactly at each stage: active, detached, Undo and reopen. The capture was taken before device output. Verified saved-state and asset handoffs are candidates for an interim release, pending distribution checks on three operating systems at a pinned commit.
+
+The sidechain DAWproject handoff can now calculate the detector-active and detector-silent waveforms with a saved Portable DSP graph. The generated DAWproject was byte-identical to the one imported into Transit. All five retained captures matched the graph waveforms, including import, active, detached, Undo and reopen. A different compressor ratio was refused before export with the saved field location.
+
+Transit and REAPER each processed a fresh 96,000-frame capture. Detector input and PCM matched within tolerance and all observed callbacks met their deadlines. The strict resource policy refused this capture because of recorded Transit process activity. The Python and JavaScript readers agreed on the first callback location and its counter values.
+
+Saved-graph preflight can now verify a CLAP endpoint observation. Silent output on Windows x64 measured 300 blocks per route at 48 kHz and 480 frames. Neither route showed heap allocation or I/O in the observed scope. Every CLAP block met its deadline, and one C ABI block exceeded it. The preflight refused the observation with a different CLAP module.
+
+Startup preflight now refuses an unreadable OSTFP or unsupported DSP graph before loading the library. With endpoint observations bound to the same C ABI 1 binaries, 48 kHz met the rate-preservation requirement and 96 kHz was refused because the endpoint converted it to 48 kHz. The 96,000-frame comparison from two independent hosts replayed successfully, and the policy requiring no callback resource activity refused the recorded activity.
+
+Both Python and TypeScript refused two cases with boolean detector coefficients or input width. The Windows x64 preflight loaded C ABI 1, matched the valid saved configuration, and refused the invalid configuration with a pointer in the original node order before checking the endpoint.
+
+The Portable DSP offline renderer now locates invalid input IDs, nodes and connection endpoints. TypeScript and Python agreed on the JSON Pointers in eight additional cases using the second graph in the saved document. Across all 43 cases, codes, messages and successful PCM matched the earlier local distributions.
+
+Native DAW save and reopen evidence is now bound to the receiver checks for the same Score. Both MultitrackStudio Lite 11.4.2 exports contained the same performance, but strict mode refused differences from the source UMP in group, pitch attributes and event timing. A mismatched embedded Clip File reports the member path and packet position.
+
+MIDI 2.0 processing ran in the CLAP reference host and produced identical PCM across block partitions and reopening. Replaying the retained REAPER capture for the same Score confirmed identical MPE notes and PCM before and after reopening. The MIDI 2.0 control reported absent capability declaration and UMP delivery. Changing only the UMP target produced a JSON diagnostic with the packet position and frame.
+
+The same OSTFP was reopened and rendered through FluidSynth 2.6.3 for MPE and the MIDI 2.0 reference receiver. On Windows x64 at 48 kHz each route reproduced its PCM exactly after reopening. The MPE test kept the other voice byte-identical, and the MIDI 2.0 test detected a wrong Note Index.
+
+Added a reference example that checks MIDI 1.0, MPE and MIDI 2.0 before exporting the same score with two overlapping notes of the same pitch. Python 3.11.0 and 3.13.9 produced identical JSON using the installed SDK. Playback and port delivery are outside this check.
+
+The acceptance ZIP reproduced the same MIDI diagnostics from its bundled wheel after extraction to a new location. The replay verified 822 inventory files.
+
+The Windows development checkout passed the npm and wheel distribution suite. The 18 staged schemas and specification sources were regenerated, and the package SHA-256 digests matched. Release evaluation requires distribution tests on Windows, Ubuntu and macOS for the pinned candidate commit.
+
+When native restoration fails on multiple tracks, each track can now switch to its reviewed replacement WAV. The CLAP reference host submitted two distinct saved states to an incompatible control plug-in, which rejected both. SDK 1.0.0 reproduced both WAVs byte for byte and kept the other track on its native path when only one refusal was supplied. Duplicate receipts and substituted state from another track returned the receipt location while preserving the original OSTFP and the existing output. Relocating the acceptance ZIP reproduced the output.
+
+An audition mismatch and a native state refusal were replayed on separate tracks of the same project. Reusing the audition evidence required matching the original archive and receipt, preset, approved WAV, notes and clock. REAPER and Transit saved their native projects and reopened them in new processes. All four 48 kHz PCM24 exports matched the approved 10,240-frame stereo sum exactly. The relocated 26-file ZIP reproduced the comparison and refused repinned substitutions of a media reference, PCM and the original audition receipt.
+
+The mixed-reason case ran in REAPER with direct master routing. The lead changed to the native instrument only when its restored state matched the current generation and route before the boundary. Fresh-process reopen reproduced the decision. Late, withheld, stale and foreign controls kept the lead WAV. The peer WAV continued in all cases, with 30,720 stereo frames checked per run at 48 kHz. Retained cycles matched exactly and the switched cycle differed by at most one PCM24 code. The relocated 73-file ZIP reproduced the results.
+
+Transit 0.7.6 ran the same mixed case on Windows x64 using its null audio backend at 48 kHz with 512-frame callbacks. Each of the six cases was checked over 36,864 stereo frames. Late, withheld, stale and foreign readiness kept both retained WAVs exact. The native lead started one frame early on first playback and after reopening the prepared session. The unaligned difference peaked at 19,019 PCM24 codes. Accounting for the observed offset brought the lead and master differences within one code, and the peer WAV stayed aligned. The relocated 69-file ZIP reproduced the checks. Sample-aligned switching and physical output are unverified.
+
+The MIDI events delivered to the CLAP instrument in Transit were captured in the fresh, reopened and late-readiness cases. The score places onset and release at frames 25,576 and 28,651, and all three runs delivered them at 25,575 and 28,650. The difference arises upstream of the selector, and the instrument output was identical in the control that retained the WAVs. The relocated 48-file ZIP reproduced the result and the checker rejected a trace with a one-frame onset edit.
+
+The reference restore gate now offers an opt-in timing check for hosts that require sample-aligned playback. It keeps the retained WAV unless it receives evidence for the same route, state and generation before the boundary. A mismatch reports the first differing position and the expected and observed frames. In Transit, a valid instrument state without qualifying advance timing evidence produced source-timing-unavailable and both WAVs matched exactly. The next checks will compare additional rates and block sizes and verify a sample-aligned native route on a real host.
+
+The same timing check ran on a WASAPI device. The requested buffer was 128 frames and the observed callbacks were 480 frames. At 48 kHz both retained WAVs matched exactly over 36,864 stereo frames. The instrument's onset and release events arrived one frame early, matching the 512-frame null audio backend. Measurements were taken from the host callback. The timing at the physical output remains unmeasured.
+
+Both the device and project were set to 44.1 kHz, and the WASAPI callbacks measured 441 frames. Converting the score-relative time from the clip origin gave expected note-on and note-off frames of 25,495 and 28,320. The instrument received those exact frames on first playback and after reopening in a separate process. Timing proof was unavailable before the switch boundary, so both retained WAVs remained selected. The selector and master PCM each matched bit for bit after reopen. A relocated 33-file ZIP reproduced the results and rejected an altered rate and a one-frame onset change.
+
+At 44.1 kHz in Transit, measured rehearsal timing qualified the native switch before the boundary on first playback and after reopening in a separate process. The reference adapter checks that the current and rehearsal projects match apart from the title derived from the save destination, then binds the observed onset and release frames to the active route. The comparison covered 36,864 stereo frames per run. After the switch the selector and direct instrument PCM matched bit for bit, and the peer maximum difference was 0.0625 PCM24 code. Instrument, selector and master PCM each reproduced bit for bit across reopen. The relocated 66-file ZIP reproduced the result and rejected edits to the timing generation, rehearsal tempo and retained WAV. Timing at the physical output remains unmeasured.
+
+Two windows on either side of the native switch were checked through WASAPI process loopback. Playback followed a capture-ready notification, with 44.1 and 48 kHz recorded separately. The two window offsets matched within each of the four recordings covering first playback and reopen. Peak absolute difference was 0.000424 at 44.1 kHz and 0.003155 against a linearly converted reference at 48 kHz. A concurrent capture with altered window spacing was rejected even though WASAPI reported no discontinuity. A relocated 109-file ZIP reproduced the results. The measurements cover process loopback. Physical output timing remains unmeasured.
+
+The same strict timing conditions were tested in REAPER at 48 kHz. CLAP input in the rehearsal and live runs delivered onset and release at frames 25,576 and 28,651. Valid timing selected the native source at frame 24,576 on first playback and after reopening in another process. An onset modified by one frame and a missing timing receipt both preserved the two WAVs exactly. The comparison covered 30,720 stereo frames per case. A 54-file ZIP replay reproduced the result after relocation and rejected edited timing and rehearsal-project evidence. The measurements cover instrument and host callbacks.
+
+The REAPER master tap mutes its output by default, so pass-through was enabled explicitly for output capture. At 48 kHz over WASAPI, initial playback and a separate-process reopen each checked 24,289 stereo frames across three playback windows and their intervening silence. The process-only capture matched host PCM bit for bit. After applying the measured Windows playback level, the isolated endpoint capture had a peak absolute error of 8.36×10⁻¹⁰ and a continuous device clock. A relocated 71-file ZIP reproduced these checks, and both capture checks rejected modified PCM in silence. The capture covers digital output. The physical connector remains unmeasured.
+
+Four original frozen-track ZIPs can now replay the REAPER timing controls, REAPER WASAPI output and Transit process loopback together with SDK 1.0.0. The acceptance profile pins archive SHA-256 and size and identifies the recorded host, adapter and measurement scope. The runner extracts one recording ZIP at a time and cleans it up when finished. The Windows x64 run reproduced the reports and rejected a swapped archive and an equal-size one-byte edit. The original inputs are local test records and may contain paths from the recording machine.
+
+The third-party replay copies use relative media paths in 22 saved projects and clear the recording machine's RPP render destinations. WAVs sit at the referenced locations, and the original OSTFP and PCM bytes are preserved. The before-and-after project and suite SHA-256 values are recorded, and the three timing, audio and switching results reproduced. The 56-file ZIP was extracted separately and replayed with installed SDK 1.0.0 without launching a DAW. Controls refused injected local paths in RPP, Transit and nested OSTFP text.
+
+The acceptance example now requests reading, preservation of unknown data, editing and offline rendering from one offer. It checks selection of a read-only viewer and selection of an offer that also preserves and edits. The bounded 48 kHz stereo render requires further checks, and 44.1 kHz mono is refused with locations for both limits. All four results matched in Python and JavaScript from the checkout and installed SDK 1.0.0. The specification and public API are unchanged.
+
+The installed Windows C ABI DLL ran gain, biquad and delay in series. At 48 and 96 kHz, the 17 stereo frames matched the reference PCM for both four- and seven-frame partitions. Across 16 processing windows, shared Debug CRT allocations and releases and process I/O increments were all zero. The synchronous read and heap controls registered activity.
+
+A separate observer thread sampled the same Windows C ABI processing chain. Each of five runs processed 32,768 128-frame blocks at 48 kHz. No waits or unknown states were seen in 115 active snapshots. The known mutex and its owner were detected in every run, and a control with a wait in the processing window failed. Short waits between samples, waits unsupported by the Windows observer and DAW deadlines remain unverified.
+
+The acceptance ZIP can now include the Windows wait-chain test. Staging verifies the original logs and library hashes and retains observations without machine paths. Offline replay recalculates the five runs and the injected-wait control. It refused four changes to log bytes, sample rate, run count and the detected wait count in the control.
+
+The WASAPI device records now support separate recomputation of DSP time and estimated queue margin at submission. A 48 kHz endpoint drove 300 blocks at each client rate of 44.1, 48 and 96 kHz. The 900 blocks had no DSP budget overrun, empty queue or estimated queue-budget overrun. The probe submitted silence, and audible dropout was outside the test.
+
+Windows x64 WASAPI at 48 kHz submitted audio for 250 blocks in each of the baseline and stall control runs. The baseline matched all 96,000 stereo loopback frames and both guards, with zero DSP overruns and queue warnings. In the control the queue ran empty at block 80 and both channels were zero where a pulse was expected, with zero DSP overruns. The estimated sample time from the packet clock fell during the stall. The report can be replayed against the PCM hash. The next step is a relocatable acceptance fixture. Physical output was not measured.
+
+The acceptance ZIP includes the WASAPI baseline and stall control. After extraction to a different directory, offline replay reproduced both results without launching the test executable. Packaging refused the two runs in reverse order before writing the ZIP.
+
+The mono-sidechain compressor was also checked for 300 callbacks per client rate at 48 and 96 kHz on a 48 kHz WASAPI endpoint. Both runs had zero DSP overruns, empty queues or estimated queue-budget overruns. PCM was checked before silent submission. The next step is to capture detector-dependent stereo PCM through loopback.
+
+On 48 kHz WASAPI, the mono-sidechain compressor matched all 96,000 stereo frames, including pulses attenuated by the detector and pulses that retained their amplitude. In the submission stall control, the queue emptied at block 80 and a pulse was missing at relative frame 33,120. Both runs can be replayed from the acceptance ZIP. Measurements cover process loopback.
+
+Running the same sidechain test with a 44.1 kHz client on a 48 kHz mix enabled rate conversion, and the first pulse amplitude failed the exact comparison. The acceptance ZIP includes the mismatch record and Float32 capture. Replay from another directory reproduced the first difference and refused a report with an altered difference position.
+
+The C ABI was replayed at the measured block boundaries of two 44.1 kHz DAWs and compared directly with the retained CLAP callbacks. All 8,191 stereo frames matched bit for bit in both runs. A program channel swap was detected at frame 0. Disconnecting the detector or delaying it by one frame first differed at frame 1,025. The acceptance ZIP and a local C ABI library reproduce the comparison.
+
+The Windows VST3 reference host reopened 48 kHz mono and 44.1 kHz stereo projects in fresh processes. The four cases covered the original OSTFP and a detector-gain edit. Active main and auxiliary inputs, the main output, post-render state bytes and 720 frames of PCM matched after reopening. The stereo run detected a channel swap, a disconnected detector and a one-frame detector delay. Replay refused evidence with a changed auxiliary width, state bytes or a reused process ID.
+
+An independent VST3 DAW imported distinct 44.1 kHz stereo program channels, the mono detector and the saved state. It disconnected the pre-fader detector route, restored it with Undo and reopened the saved project in a fresh process. The active, undone and reopened stereo bounces matched all 720 measured reference-host frames exactly. Disconnecting changed the output. Both native state chunks matched the original bytes in all four saves. Replay refused altered process, tap, module and controller state evidence.
+
+Two independent VST3 DAWs were checked with the same OSTFP. One used a mono auxiliary input, and the other requested a stereo auxiliary input. For the latter, the test module kept the second auxiliary input unconnected and refused nonzero samples on it. All 720 stereo frames at 44.1 kHz matched byte for byte across the two hosts at all four stages: active, disconnected, Undo and fresh-process reopen. The evidence retains each module identity and the bus negotiation log. A comparison claiming the different modules were the same binary was refused.
+
+The same VST3 module captured auxiliary input from two DAWs. One duplicated the mono detector onto the second channel at 360 of the 720 frames with nonzero samples. The other kept the second channel silent throughout. The test build accepted silence or identical samples. The active, detached, Undo and fresh-process reopen captures from the two hosts matched byte for byte over 720 stereo frames at every phase. An independent auxiliary signal and an altered capture with a refreshed hash were both refused.
+
+The Windows x64 reference-host test also ran with input tracing disabled. At 44.1 kHz, 258 callbacks per layout covered 32,765 frames. At 48 kHz, 1,033 callbacks per layout covered 131,069 frames. Both the silent and duplicated layouts matched the mono detector PCM byte for byte. Debug CRT allocations, frees and process I/O counter increments were all zero during processing. Each rate's calibration detected one allocation, one free and one synchronous read. Seven CTests and eleven Python acceptance replay tests passed. Blocking waits, real DAW deadlines and physical output remain unverified.
+
+Software playback at 44.1 kHz was measured in two Windows x64 DAWs using the same VST3 binary. REAPER was checked from frame 4,096 in 112 calls and Transit from the start in 70 calls. Left output matched reference PCM byte for byte for the shared 28,669 frames. The longest processor calls were 3.3 and 10.0 microseconds, respectively, and none exceeded its block period. Relocating the acceptance ZIP reproduced the results. Controls that changed detector input, playback position or an input partition were rejected.
+
+The trace now records both output channels on the same callback boundaries. At 48 kHz with device playback, REAPER and Transit matched the reference PCM byte for byte in both channels over 32,765 frames from the start. The maximum processor call took 4.4 microseconds in REAPER and 3.7 in Transit. At 44.1 kHz with software playback, both channels matched in the common 28,669-frame window. The 49-file ZIP reproduced the result after relocation. Controls rejected modified or truncated right PCM and a missing device observation. The capture point was the plug-in output. Physical output and host-wide deadlines remain unverified.
+
+At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
+
+[All entries](PROGRESS.md) · 3001–3100
+
+<a id="clapサイドチェインのコールバックを3つのレートで計測"></a>
+## Measure the CLAP sidechain callback at three rates
+
+The WASAPI reference host routed the stereo program and mono detector separately. Across Release builds at 44.1, 48 and 96 kHz and a Debug build at 48 kHz, all 3,900 blocks matched the C ABI reference PCM and the detector input was preserved. The maximum processing time was 2.389 ms in the continuous 3,000-block run at 48 kHz. No block-duration overrun or process I/O was observed. The Debug CRT recorded zero allocations and frees during processing and detected six of each in the control. The Windows distribution workflow now includes a device-free check.
+
+<a id="独立dawでサイドチェインの保存再生undoを検証"></a>
+## Verify sidechain save, playback and Undo in an independent DAW
+
+An independent Windows x64 DAW loaded the existing stereo program and mono detector. The detector fed the CLAP compressor with its main output disconnected. All 3,000 frames at 48 kHz matched the reference before saving, after reopening and after undoing a route removal. With the route disconnected, the export matched the dry program. The saved plug-in state hash matched the reference. The new WASAPI process playback check also matched both channels exactly. Windows Performance Recorder rejected the system trace start, leaving thread waits unmeasured.
+
+<a id="clapコールバックの時間メモリー確保ioを実測"></a>
+## Measure timing, allocation and I/O in the CLAP callback
+
+A 48 kHz Windows endpoint hosted the fixed CLAP graph. Three 300-block client runs at 44.1, 48 and 96 kHz and a continuous 3,000-block run at 48 kHz matched the reference PCM. No callback exceeded its observed block duration. The longest callback was 3.7654 ms in the 3,000-block run, with one separate host queue-budget overrun. The shared Debug CRT observed no allocations or frees in 300 callbacks at 48 kHz, and counted 15 of each in the activation and deactivation control. Windows process I/O counters observed no activity during the callback windows. Individual thread waits and other allocators remain unmeasured.
+
+<a id="独立dawでゲイン平均化フィルターディレイを照合"></a>
+## Verify gain, averaging filter and delay in an independent DAW
+
+The fixed Portable DSP graph is now a CLAP reference example. Block splitting and reset passed at 44.1 and 48 kHz. The independent CLAP validator passed 18 cases and skipped 26. In an independent Windows x64 DAW, all 96,000 frames of the 48 kHz stereo impulse export matched the expected waveform. Native save and reopen produced identical output. The aligned WASAPI process capture matched the same waveform. Callback duration, memory allocation and blocking I/O remain unmeasured.
+
+<a id="独立dawでportable-dspのclapゲインを保存再読込"></a>
+## Save and reopen Portable DSP CLAP gain in an independent DAW
+
+An isolated Transit profile discovered the CLAP gain and saved a gain setting of 0.5. Playback advanced on its silent backend. Both 48 kHz stereo Float32 exports, before saving and after reopening, matched half the control amplitude across all 96,000 frames. With a hardware device open through WASAPI, the aligned process capture also matched exactly across 96,000 frames on both channels. Analog output and callback timing, memory and I/O remain unmeasured.
+
+<a id="同一のdawprojectを2つの独立dawで保存再読込書き出し"></a>
+## Save, reopen and export the same DAWproject in two independent DAWs
+
+Two independent Windows x64 DAWs placed the same DAWproject clip at frames 12,000–42,000 and verified moving it, Undo, native save and reopening. With the session and export both set to 48 kHz, the Float32 output matched the expected −3 dB waveform within 1.12×10⁻⁸ maximum absolute error, with silence outside the clip. Export from 44.1 kHz to 48 kHz exceeded the tolerance. The distribution workflow now tests track references and WAV preservation. All 15 local tests passed.
+
+<a id="同じdawprojectを別のdawで取り込めるトラック構造に変更"></a>
+## Export a track layout readable by another DAW
+
+Transit v0.7.6 reported an omitted audio clip when opening the earlier layout. A new export with the track reference on the parent Lanes node imported the same WAV at frames 12,000 to 42,000. The native session was saved, the clip moved to the beginning, Undo restored it, and the native project reopened. Its saved Float32 source matched the original PCM values exactly after conversion. Both channels of the stereo render matched the expected waveform at −3 dB with a maximum absolute error of 1.12×10⁻⁸ and zero outside the clip. Both layouts passed the upstream schema and browser checks.
+
+<a id="独立dawのfloat32書き出しを配線ゲイン込みで照合"></a>
+## Check an independent DAW's Float32 render with its route gain
+
+With the session and export both at 48 kHz, the master and separate track PCM16 exports differed from the source WAV. The Float32 master matched the original waveform at the declared −3 dB with no shift and a maximum absolute error of 1.12×10⁻⁸. The intervals before and after the clip were exactly silent. The checker accepted −3 dB and reported a mismatch at frame 12,005 when given 0 dB. The existing exact PCM16 check and all eight unit tests passed.
+
+<a id="dawprojectの直接取込で配置とundoを照合する試験を追加"></a>
+## Add a placement and Undo check for direct DAWproject import
+
+On Windows x64, Fender Studio Pro 8.0.0.110141 opened the DAWproject archive directly and extracted the WAV with the same hash. Saved events confirmed the imported placement, the move to the beginning and the Undo restoration. The saved session reopened. Its mono 48 kHz PCM16 mixdown differed from the source waveform, with the first difference at frame 1 in the leading silence. The checker accepted the placement receipt and reported the PCM mismatch. Six unit tests and the existing WAV-only path passed.
+
+<a id="保持済みwavを独立dawのネイティブバンドルに保存"></a>
+## Save the retained WAV in an independent DAW's native bundle
+
+The verified retained WAV was placed on an LMMS sample track. The host bundle embedded the WAV and referenced it by a relative path. Reopening in a new process and moving the bundle folder both reproduced the same stereo PCM at 48 kHz exactly. The output was silent outside frames 12,000 to 42,000. Compared with the original WAV at the target position, the maximum difference was 355 PCM16 units. In the interior comparison window, a one-frame shift reduced the maximum difference to one unit. Sample-exact placement, direct DAWproject import and host Undo remain unverified.
+
+<a id="独立dawのプロジェクトで保存した音色を再現"></a>
+## Recall a saved preset in an independent DAW project
+
+On Windows x64, LMMS 1.3.0-alpha.2 saved a native project with bank 3 and preset 42 resolved from the Visit and an authored A4 test note. Reopening in a new process reproduced all 192,000 frames of stereo 48 kHz PCM16 exactly. The control with source bank 5 and program 17 was silent. An explicit relink to the copied asset reproduced the same PCM. The native save retained an absolute path and the host refused the relative-reference trial. Direct OSTFP import, host Undo and real-time behavior remain unverified. [Acceptance procedure](SDK_ADOPTION.md#map-the-same-program-to-an-external-instrument-preset)
+
+<a id="保存した音色の対応表を別プロセスで再読込"></a>
+## Reopen the saved patch map in a separate process
+
+A separate reference process reopened the map, OSTFP and external SoundFont, selected the same preset at the Visit and reproduced the exact Float32 PCM. It rejected changed maps, materials and archives, a missing asset and an invalid Bank number. Refusals left the requested output directory uncreated. [Reproduction steps](SDK_ADOPTION.md#map-the-same-program-to-an-external-instrument-preset)
+
+<a id="保存されたbankprogramを外部音源の別の音色に対応付ける"></a>
+## Map a saved Bank and Program to another preset in the receiving instrument
+
+Two receivers used the same Visit with bank 0:5 and program 17. One recalled its CLAP state and the other selected bank 3 and preset 42 in an authorized external SoundFont. After the asset ID and hash were verified, FluidSynth played and released the note. It refused the source numbers when passed directly. The map, asset, score and PCM identities were saved and rechecked from JavaScript. [Test procedure](SDK_ADOPTION.md#map-the-same-program-to-an-external-instrument-preset)
+
+<a id="project-syncの読み直し中に不正な応答を診断"></a>
+## Diagnose malformed replies during a Project Sync refresh
+
+The JavaScript and Python Project Sync clients now diagnose malformed replies during a pending read and keep the request intact. They still ignore replies for other subscriptions, older revisions, and completed reads or disconnected clients. The previous npm package and wheel reproduced runtime exceptions. The rebuilt packages accepted the revision 2 refresh and revision 3 Undo in the same reference examples. [The API Reference](../sdk/API_REFERENCE.md#read-after-a-project-sync-notice)
+
+<a id="受け側のプロジェクト試験用に照合済みのwavと配置を用意"></a>
+## Stage checked WAVs and placement for receiver project testing
+
+After checking the embedded DAWproject WAV, the staging command emits the original 48 kHz WAV, a separate silent WAV for the export extent and placement information. The existing fixture reproduced the 30,000-frame clip and target range, and the browser control still passed. Portable Audacity showed prompts for file association and plugin scanning. After restarting, the command pipe stayed unavailable within the timeout. No Audacity save or reopen was observed. [Reproduction steps](SDK_ADOPTION.md#check-the-receiving-applications-placement-and-undo)
+
+<a id="独立プレーヤーのwasapi出力を別プロセスで照合"></a>
+## Check standalone WASAPI playback from a separate process
+
+On Windows, we captured FluidSynth 2.6.3 WASAPI output by process as 48 kHz Float32 PCM. We verified the external SoundFont hash and performance data, then checked note timing and release. With pressure, the left peak was about 50.4% of the control and the right peak matched. Neither capture recorded a packet discontinuity or timestamp error. [Reproduction steps](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+<a id="独立プレーヤーで外部soundfontとmpeを再生"></a>
+## Play an external SoundFont and MPE in an independent player
+
+The OSTFP performance was passed to a separate FluidSynth process as a Standard MIDI File. The required external SoundFont was verified first. The PCM confirmed onset, release and pressure on one channel. The test ran in fast rendering and through the file driver with 128- and 512-frame periods. Device output and DAW callbacks remain unverified. [Reproduction steps](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+<a id="配布sdkから外部プリセットの引き継ぎを確認"></a>
+## Check external preset handoff from installed SDKs
+
+The reference host rechecks the selected OSTFP identity before reading an authorized preset. A separate process exercised both a matching selection and a replaced archive. Cross-OS comparison now includes missing, mismatched and matching required preset reports. [Procedure and acceptance criteria](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+On Windows, FluidSynth 2.6.3 rendered the verified external SoundFont. All 10,240 frames at 48 kHz had the same Float32 PCM hash as the direct-load control. Missing and mismatched assets were refused, and the score and archive bytes were preserved.
+
+<a id="必須外部素材をホストから渡してostfpを開く"></a>
+## Open OSTFP with required external assets from the host
+
+The development TypeScript and Python SDKs open OSTFP with required host-supplied assets after verifying the manifest SHA-256. Both suites checked missing data, matching and mismatched hashes, absent hashes, undeclared IDs and budget overruns, and confirmed preservation of archive identity and original members. Access and audio processing in a real product remain unverified. Next, capture verification results during a third-party OSTFP import. [API and use.](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+<a id="受け側の配置undo再読込をwav照合に追加"></a>
+## Added receiving placement, Undo and reopen checks to WAV comparison
+
+The receiving record binds placement, Undo, Redo and reopen ranges to the original DAWproject, saved project and exported WAV hashes. The browser control and an authored host record passed; a receipt where Undo failed to restore the position was refused. Saving and exporting in an independent application remain unverified. [Reproduction steps](SDK_ADOPTION.md#check-the-receiving-applications-placement-and-undo)
+
+<a id="wasapiの遅延対照で波形と音声イベントを同時確認"></a>
+## Compared WASAPI waveform and audio events during an intentional stall
+
+The deliberate stall at block 80 emptied the queue, and both channels became silent at marker-relative frame 33,123. ETW linked two objects to the probe process and contained no selected glitch or drop event. A run with an earlier PCM difference was refused as a control. [Reproduction steps](SDK_ADOPTION.md#compare-an-intentional-buffer-stall-with-captured-samples)
+
+<a id="wasapiのプロセスループバックで波形を照合"></a>
+## Compared the WASAPI process loopback waveform
+
+Windows x64 process loopback matched all samples of 96,000 stereo frames at 48 kHz through gain, filter and delay, plus 64 silent frames on each side. The controls rejected a one-frame drop, a changed channel and missing silence. Physical output remains unverified. [Reproduction steps](SDK_ADOPTION.md#compare-the-process-loopback-waveform)
+
+<a id="wasapiのキュー警告を音声エンジンのイベントと照合"></a>
+## Matched WASAPI queue warnings to audio engine events
+
+The Windows endpoint processed 1,800 silent blocks. The trace matched 1,805 notifications for the same client. Block 851 had one notification during its queue warning and no selected glitch or drop record. Audible continuity remains unverified. [Reproduction steps](SDK_ADOPTION.md#match-render-warnings-to-windows-audio-engine-events)
+
+<a id="wasapiのdsp処理時間とバッファー提出時間を分けて確認"></a>
+## Measured WASAPI DSP and buffer submission times separately
+
+The Windows x64 output ran gain, filter and delay for 6,000 blocks at 48 kHz, then sidechain processing for 3,000 blocks at 44.1 kHz. All pre-submission PCM matched. The first run observed one estimated nonempty queue overrun and three empty readings; the second observed neither. These measurements cannot establish device underruns. [Reproduction steps](SDK_ADOPTION.md#measure-render-submission-separately-from-dsp)
+
+<a id="winmmのmpe送受信時刻を照合する試験を追加"></a>
+## Added a WinMM MPE send and receive timing check
+
+The probe built on Windows x64. Port enumeration, invalid port and incomplete note sequence refusals, and eight receive trace verification cases passed. Windows MIDI Services and a dedicated loopback were unavailable on this PC, so no messages were sent. [Reproduction steps](SDK_ADOPTION.md#capture-mpe-timing-on-a-dedicated-winmm-loopback)
+
+<a id="独立音源でmpeのプレッシャーとチャンネル再利用を検証"></a>
+## Verified MPE pressure and member reuse in an independent synthesizer
+
+On Windows x64, FluidSynth 2.6.3 received MIDI bytes verified against the reopened OSTFP. Pressure left the other channel byte-identical. With initialization, the reused channel matched a fresh note. Omitting initialization attenuated the reused note. All Sound Off silenced both active voices at frame 5,120. MIDI-CI and live device delivery remain unverified. [Reproduction steps](SDK_ADOPTION.md#compare-mpe-playback-in-an-independent-synthesizer)
+
+<a id="mpeのメンバーチャンネルを参照音源で検証"></a>
+## Verified MPE member channels with a reference instrument
+
+The Windows x64 C++ instrument received frame positions and MIDI bytes. PCM at 48 kHz verified pressure and release on individual overlapping A4 notes, channel reuse and silence after reset. Missing initialization on reuse, a wrong note number and an extra byte were refused. MIDI-CI negotiation and live device delivery remain unverified. [Reproduction steps](SDK_ADOPTION.md#render-mpe-member-messages-with-a-standalone-receiver)
+
+<a id="受け側dawのwav書き出しを絶対フレームで照合"></a>
+## Compared DAW return WAVs in absolute timeline frames
+
+The checker aligns exports to a declared origin and checks the retained PCM and surrounding silence. Chrome offline controls passed at export origins 0 and 250, and a one-frame shift and missing trailing silence were refused. REAPER remained in VST scanning with isolated settings and an existing plugin index, so its save and reopen remain unverified.
+
+<a id="dawprojectの保存位置でweb-audioの出力を照合"></a>
+## Verified Web Audio output at the saved DAWproject placement
+
+Offline Chromium placed the saved DAWproject retained clip, confirmed silence on both sides and matched all 30,000 frames after PCM16 quantization. It recorded the maximum Float32 difference and refused a moved clip because its boundaries differed.
+
+<a id="代替音声をdawprojectに配置して再読込を検証"></a>
+## Placed retained audio in DAWproject and verified reopening
+
+The ZIP embeds the 30,000-frame retained WAV at the score-derived interval of frames 12,000 to 42,000. Reopening the archive against the official Project and MetaData schemas verified the seconds placement, master route and embedded WAV. Changed positions, destinations and comparison WAVs were refused.
+
+<a id="曲の途中に置いた代替音声をwavの部分範囲から書き出す"></a>
+## Exported a retained WAV window placed later in the score
+
+The alternative at Source Tick 240 independently checks score frames 12,000 through 42,000, dry asset frames 11 through 30,011, retained asset frames 19 through 30,019 and compensated DSP frames 3 through 30,003. Python, JavaScript and the Windows media reader agreed on the 30,000-frame result, which excluded the sentinel samples outside the selected range.
+
+<a id="windowsのメディア読み取り結果をostfpの代替音声と照合"></a>
+## Verified Windows media reader PCM against the OSTFP alternative
+
+Media Foundation read the exported WAV. All 36,000 frames of the variable-tempo case and 48,000 frames of the fixed-tempo case matched the bound alternative byte for byte. The report records the written Ticks, the retained WAV interval and the graph range after three frames of compensation. The published Python SDK reproduced the same PCM.
+
+<a id="代替wavの書き出し結果をjavascriptの受け側で照合"></a>
+## Verified the retained WAV export with the JavaScript receiver
+
+JavaScript matched the Python export and its report to the source OSTFP, handoff report, WAV and PCM, and supplied preset. It rejected substitutions for each of the five identities, and the published npm SDK verified the same handoff.
+
+<a id="外部素材のハッシュ不一致と引き継ぎレポートの変更を検出"></a>
+## Detected external asset digest mismatches and changed handoff reports
+
+If host-supplied bytes do not match the declared SHA-256, the checker reports the exact Manifest field location. The retained WAV export can compare the exact handoff report bytes with a separately supplied digest. A whitespace-only change is refused and the existing WAV is preserved.
+
+<a id="不足している外部素材をostfpの事前診断で特定"></a>
+## Located missing external assets in OSTFP preflight
+
+Python and TypeScript now report the external asset ID, Manifest member path and array entry JSON Pointer. A missing required asset blocks reading and preserves the captured source hash and byte count. Missing optional assets remain visible as warnings.
+
+<a id="反復境界を照合するostfpとwav受入素材を生成"></a>
+## Generated an OSTFP and WAV acceptance fixture for the repeat boundary
+
+The fixture bundles the OSTFP checked by Python and JavaScript, the detector and program inputs, and the continuous and reset reference WAVs. It records the output difference from converting the detector to Float32 and finds the first mismatch at frame 55 when the continuous output is supplied as the reset result. A receiving host's export remains unverified.
+
+<a id="反復境界でコンプレッサーの状態維持とリセットを比較"></a>
+## Compared carried compressor state and reset at the repeat boundary
+
+The saved eight-frame release was tested with a silent detector during the repeat. Python, JavaScript and C ABI 1 confirmed attenuation at the start of the repeat with carried state and unity gain from the first repeated frame after an explicit reset. Clearing the override and Undo retain the same settings.
+
+<a id="反復するvisitのモノ検出をネイティブabiで照合"></a>
+## Verified the repeated Visit mono detector through the native ABI
+
+Compared 110 stereo frames at 48 kHz with a saved Comp selection, an explicitly silent repeat and a cleared override. The mono detector and its explicitly duplicated stereo counterpart produced identical Float32 bytes through C ABI 1. Block splits at and across the repeat boundary matched, and the maximum absolute difference from SDK Float64 output was about 1.59×10⁻⁸.
+
+<a id="独立ホスト向けのサイドチェインwav受入素材を追加"></a>
+## Added sidechain WAV fixtures for independent host acceptance
+
+The checker binds the saved graph, exports WAVs for the program and mono detector, and compares three captures separately: active, reopened and silent detector. On Windows x64 it accepted the reference WAVs at 44.1 and 48 kHz and rejected an incorrect silent-detector capture and a changed input file. A save, reopen and export from an independent DAW remain unverified.
+
+The checker reports incompatible exports and PCM mismatches as machine-readable diagnostics. A wrong sample rate in the silent detector capture leaves the other comparison results available.
+
+<a id="visitのモノ検出配線を明示マトリクスで保持"></a>
+## Preserve a Visit's mono detector route with an explicit matrix
+
+An explicit matrix in the saved DSP graph duplicates the mono detector to both channels of the stereo compressor. Python and JavaScript preserve the route through Visit selection, clearing and reopening, and compare detector and rendered PCM after repeats. A stereo source connected directly to the mono input is refused.
+
+<a id="モノ検出のfloat64レンダーとネイティブfloat32出力を比較"></a>
+## Compare mono detector Float64 rendering with native Float32
+
+Serial Portable DSP rendering now accepts a mono detector with a stereo program. Across 257 frames per path at 44.1 kHz, maximum absolute error was zero for gain/filter/delay and about 1.49×10⁻⁸ for detector compression. Whole-buffer native PCM and uneven blocks after reset were byte-identical on both paths.
+
+<a id="選択dspグラフと実測したネイティブ経路を照合"></a>
+## Match selected DSP graphs with observed native paths
+
+The 44.1 kHz gain/filter/delay and mono detector configurations matched their prepared host paths before the WASAPI receipts were checked. A different graph, wrong rate and missing ID were refused for each path. The graph comparison also agreed using the public SDK 1.0.0 reader.
+
+<a id="ostfpの事前診断に実行時abiの照会を接続"></a>
+## Add a live ABI inquiry to OSTFP preflight
+
+The Python example now reports the saved document revisions, loaded ABI version, capability IDs and required native exports. Two 44.1 kHz WASAPI receipts matched, and four receipts with a different rate or processor path were refused. With a missing library, preservation remains available and the prepared native path is reported unavailable.
+
+<a id="テンポが変わるostfpの代替wavを照合"></a>
+## Verify retained WAV coverage across a Score tempo change
+
+The SDK maps 960 ticks across a change from 120 to 240 BPM to 36,000 frames. Python and JavaScript in both the development and published SDK 1.0.0 agree on the stored interval and the PCM16 after three frames of compensation. Updating the tempo and the document hashes while keeping the original WAV crops caused a frame coverage refusal.
+
+<a id="代替wavの再レンダーで遅延補償とテールを検証"></a>
+## Verify compensation and tail when replaying the retained WAV
+
+The graph rendered 48,007 frames with a seven-frame delay and tail and a three-frame offset. After removing the first three raw frames, the 48,000 frames inside the saved Tick range matched the reference WAV. JavaScript compared the same PCM range. A two-frame tail was refused and the existing WAV was preserved.
+
+<a id="ostfpの代替wavをportable-dspの再レンダーと照合"></a>
+## Compare the retained OSTFP WAV with a Portable DSP replay
+
+The saved Portable DSP graph rendered 48000 mono frames at 48 kHz for a fixed-tempo range of 960 source ticks. Python PCM16 exactly matched the authored WAV. JavaScript reran the graph and matched the Float64 output hash and the exported WAV bytes. The unrelated earlier waveform was refused by the render comparison.
+
+<a id="ostfpの代替音声を書き出すときに外部プリセットを照合"></a>
+## Check the external preset when exporting retained OSTFP audio
+
+The preview checks the host-supplied preset against the declared digest and preserves the OSTFP and retained WAV. It refuses incorrect or oversized bytes, an absent digest and unresolved required material. JavaScript compares the WAV exported by Python with the original package member byte for byte.
+
+<a id="別環境のサイドチェイン検証で保存プロジェクトと配線記録を照合"></a>
+## Bind the saved host project and routing record to sidechain verification
+
+The WAV check now records the saved project and routing hashes and can recompute an earlier comparison. At 44.1 and 48 kHz, historical and new reference-host reports verified, and substituting the routing record was refused. Two independent DAW launches with an isolated profile stopped during plugin scanning, before export.
+
+<a id="wasapiのクライアントレートと実際のブロック長を比較"></a>
+## Compare WASAPI client rates and observed block lengths
+
+On Windows x64 with a shared 48 kHz mix, the gain/filter/delay and mono detector sidechain processed 150 blocks each at 44.1, 48 and 96 kHz. Pre-submit PCM matched and no observed call exceeded its block duration. At 44.1 kHz the gain path processed 441–889 frames per block and sidechain 441–448. At 48 kHz both processed 480, and at 96 kHz both processed 960–972.
+
+<a id="wasapiトレース照合の適合試験を配布工程に追加"></a>
+## Add WASAPI trace acceptance tests to the distribution check
+
+Five standalone tests exercise external trace matching with authored fixtures. The Windows distribution workflow runs them from the extracted Portable DSP source ZIP. The result includes the number of processing windows below the QPC resolution. The checker refuses an observation when none of its windows are measurable.
+
+<a id="wasapiの処理窓を外部トレースと照合できるようにした"></a>
+## Prepare WASAPI processing windows for external trace matching
+
+Windows x64 recorded the processing thread ID and QPC intervals for two stereo paths at 48 kHz, 150 blocks each. Three CTests, four receipt verifications and eight synthetic trace checks per path passed. Windows Performance Recorder could not enable system profiling, so waits and synchronous I/O remain unobserved through ETW.
+
+<a id="dsp処理区間のwindowsプロセスioを測定"></a>
+## Measure Windows process I/O during DSP processing
+
+On Windows x64, the Release build observed 300 blocks for both paths at 48 kHz. It detected one synchronous control read per run and no read, write or other I/O operations in the processing windows. Both self-tests and receipt verification passed.
+
+<a id="wasapiのdsp処理中にデバッグcrtのヒープ操作を測定"></a>
+## Measure debug CRT heap activity during WASAPI DSP processing
+
+On Windows x64, the Debug build detected four allocation operations and four frees during DLL preparation and destruction. At 48 kHz, 300 blocks per fixture produced zero allocation operations and frees through this CRT while processing gain/filter/delay and sidechain. Three device-free tests and the retained measurement verification passed.
+
+<a id="wasapi観測を実際にロードしたdllに紐付け"></a>
+## Bind WASAPI observations to the loaded DLL
+
+The Windows x64 shared output measured 300 stereo blocks at 48 kHz for both gain/filter/delay and the mono-detector sidechain. PCM matched and no processing exceeded its block duration. The sidechain reported one zero-padding observation. The checks refused a different DLL path, altered observations and altered qualification.
+
+<a id="オフラインdspの拒否理由を要求内の位置に紐付け"></a>
+## Locate offline DSP refusals within the request
+
+The public Python and TypeScript render APIs now locate rate, channel width, graph ID, missing detector and detector-port refusals within the request. The acceptance example records the location and cause returned by the SDK.
+
+<a id="midi-20レシーバーをsdk配布時の適合試験に追加"></a>
+## Add the MIDI 2.0 receiver to SDK distribution acceptance
+
+The Windows x64 acceptance run used the published SDK 1.0.0 and included the native receiver. The inventory verified 53 files. Five comparison tests passed, including refusal of a mismatched binary, excessive error and failed reset. The hosted run on all three environments is pending.
+
+<a id="midi-20のumpをcレシーバーで鳴らす"></a>
+## Render MIDI 2.0 UMP with a C++ receiver
+
+The Windows x64 C++ receiver rendered 2,112 frames at 48 kHz in one block and in split blocks. The PCM matched and the maximum error against independent calculations was about 5.34×10⁻⁸. Reset during an active note produced silence. A wrong channel and missing initialization were rejected.
+
+<a id="midi-20で重なる同音を別々に消音する参照例を追加"></a>
+## Add a MIDI 2.0 example that releases overlapping notes independently
+
+A later A4 was released before the first. Its Note Index was reused while pressure on the first note continued. The checkout and published SDK 1.0.0 both verified ten packets and four refusals. Hardware output remains unverified.
+
+<a id="両サンプルレートで検出ルートだけを無効にしたostfpを照合"></a>
+## Verify detector-only OSTFP changes at both rates
+
+The Windows x64 CLAP distribution run reopened OSTFP projects at 44.1 kHz and 48 kHz in separate processes after changing only the detector route flag. The 3,000 frames for each active, reopened and disabled case matched exactly. Controls with no route change or altered program WAV were refused. The independent DAW's startup screen showed that scanning an installed VST3 stopped responding.
+
+<a id="サイドチェインの配布試験に441-khzと無効ルートの対照を追加"></a>
+## Add 44.1 kHz and detector-off controls to sidechain distribution tests
+
+The Windows x64 CLAP distribution check compared 3,000 frames each for the 48 kHz original, reopened and detector-off outputs and the 44.1 kHz reopened output. All maximum absolute errors were zero. A retry with a separate REAPER configuration stalled during VST scanning, so independent DAW export remains unverified.
+
+<a id="サイドチェインの再読込と検出ルート無効時のwavを個別に照合"></a>
+## Compare reopened and detector-off WAVs separately
+
+The Windows x64 check compared 3,000 frames of CLAP reference output at 48 kHz. The active, reopened and zero-detector runs matched their expectations exactly, and the processed WAV was rejected as the control. Four WAV tests passed. The independent DAW startup stalled during VST scanning, so its export remains unverified.
+
+<a id="同じostfpのサイドチェインをvst3とclapで照合"></a>
+## Verify one OSTFP sidechain with VST3 and CLAP
+
+On Windows x64, separate VST3 and CLAP processes read the same mono detector asset in an OSTFP. The 512-frame renders at 48 kHz matched their own expectations. A gain edit affected only VST3 and both original PCM streams were recovered exactly. Python and JavaScript passed with both the development SDK and published SDK 1.0.0. The existing VST3 routing check also passed.
+
+[Reproduce the shared VST3 and CLAP detector test](SDK_ADOPTION.md#share-a-saved-detector-between-vst3-and-clap)
+
+## 他社DAW向けのサイドチェインWAV素材と照合を追加
+
+検証済みOSTFPからステレオ主入力とモノ検出入力をWAVにし、書き出しを照合できるようにした。44.1 kHzと48 kHzの両方で、別プロセスの参照ホストが再読込した3000フレームが完全一致した。1フレームのずれを検出し、PCM24への量子化後の出力も許容差内だった。第三者DAWによる書き出しは未検証。
+
+[サイドチェインWAVの再現手順](SDK_ADOPTION.md#check-sidechain-wav-exports-from-another-host)
+
+配布手順の再検証では、独立CLAP検証で非正規化数の処理が遅くなる警告を再現した。x86-64のサイドチェイン処理中だけ非正規化数をゼロとして扱い、正常終了と入力拒否の両方でホストの浮動小数点設定が復元されることを確認した。
+
+## 同じCLAPバイナリーの独立検証とOSTFP再現を照合
+
+Windowsでclap-validator 0.4.1によるサイドチェインエフェクトのライフサイクル検証を採取し、32項目が合格した。未実施の12項目は理由を保存した。同じモジュールでOSTFPを保存・再読込し、別プロセスで4500フレームのPCMと検出経路を照合した。
+
+[独立CLAP検証とOSTFP再現の手順](SDK_ADOPTION.md#retain-independent-clap-validation-with-sidechain-replay)
+
+## 独立ホストの編集ログを成果物と照合
+
+Tools起動チェッカーに、DAWの操作ログをCoreとOSTFPのプレビュー、保存、再読込、Undoの成果物と照合する任意モードを追加した。Windowsの参照ホストで4ケース・16イベントをライブ採取とオフライン再照合の両方で確認した。再読込の記録を書き換えてログのハッシュを再計算した場合も拒否した。第三者DAWによる採取は未実施。
+
+[独立ホストの操作ログ照合手順](SDK_ADOPTION.md#match-an-independent-host-transaction-log)
+
+## Windowsの音声出力でモノのサイドチェインを照合
+
+Windowsの共有出力で48 kHz・ステレオを3000ブロック検証した。独立したモノ検出信号に応じて左右を同じ比率で減衰し、出力と検出信号は全サンプルで期待値と一致した。処理がブロックの音声時間を超えた観測は1回、キューのパディングが0だった観測は2回。音声デバイスなしの基本処理とサイドチェインの試験も通過した。
+
+[WASAPIサイドチェイン試験の再現手順](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+## Windowsの共有音声出力で連続処理を観測
+
+WASAPIの既定出力で48 kHz・ステレオを3000ブロック処理し、ゲイン、フィルター、遅延のサンプルがすべて期待値と一致した。音声クロックは約30秒進んだ。無音を送信し、処理時間が各ブロックの音声時間を超えた回数と、キューが空だった観測回数はいずれも0だった。イベント間隔の最大値は約29.05 msだった。
+
+[WASAPI試験の再現手順](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+## 3つのOSで受入試験を比較するCI経路を追加
+
+配布CIで各OSのインストール済みSDKとC ABIを使用し、6項目の結果を保存して照合する構成にした。Windowsでは公開済みSDK 1.0.0で6項目が合格し、44ファイルの整合性を確認した。OSとソースの不一致、試験の未実施、PCMの変化、ライブラリの取り違えを比較時に拒否することを単体試験で確認した。LinuxとmacOSのCIは未実行。
+
+[OS間での比較手順](SDK_ADOPTION.md#compare-portable-captures-across-operating-systems)
+
+## 参照受入試験の結果と成果物をまとめて保存
+
+既存の能力照会、Portable DSP、Tools、MIDI、OSTFPの試験を一つの入口にまとめた。各試験の合格・失敗・未実施と、実行環境・ログ・成果物のハッシュを記録する。保存ファイルの改変、欠落、追加を再照合で検出できることを確認した。
+
+[Reference acceptance matrix](SDK_ADOPTION.md#run-and-share-the-reference-acceptance-matrix)
+
+## Bank／Programを受信側の音色に割り当て
+
+同じOSTFPで受信側の割り当て表を変え、Bus・チャンネル・Bank・Programが一致する場合だけ別プロセスで音色を復元した。割り当て不足・重複、音源や状態の不足、状態の変更、スコア側の指定不足など9件は診断付きで拒否し、スコアと状態のOSTFPを保持した。開発版と公開済みSDK 1.0.0のPython・JavaScriptで確認した。
+
+[音色割り当ての再現手順](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)
+
+## OSTFPから音源の保存状態を復元
+
+Windows x64のCLAP参照ホストで音源の状態を保存し、OSTFPから別プロセスに読み戻した。48 kHzで試験音の左右64サンプルを照合し、再保存した状態が元と一致した。未導入・ID不一致・状態版非対応は元のOSTFPを保持し、改変された素材は読込時に拒否した。開発版と公開済みSDK 1.0.0のPython・JavaScriptで確認した。
+
+[音源状態の引き継ぎ手順](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
+
+<a id="反復とテンポ変更をまたぐdspシークを照合"></a>
+## Verified DSP seek across a repeat and tempo change
+
+On Windows x64 at 48 and 96 kHz the continuous output and the output after replaying the prefix matched byte for byte. Resetting at the same position cleared the delay and gain state. The test also verified latency-matched bypass and the tail. Both the published SDK 1.0.0 and an earlier ABI 1 library reproduced the results in separate runs. Callback performance in a live host remains unverified.
+
+[Reproduce DSP seek checks](SDK_ADOPTION.md#seek-latency-matched-bypass-and-tail)
+
+ゲインと固定遅延を組み合わせたC++ヒープ試験も通過した。バイパス切替、末尾の処理、コールバック外でリセットした直後の処理で、C++のメモリー確保と解放は観測されなかった。
+
+別途、CLAPサイドチェーン参照ホストを48 kHzで計測した。64フレームではCLAPが20,000回中4回ブロック周期を超え、1024フレームでは超過がなかった。両サイズで直接DSPとPCMが一致した。
+
+<a id="clap参照音源で同音ノートの途中停止を検証"></a>
+## Verify cancellation of stacked notes in the CLAP reference instrument
+
+OSTF notes were assigned CLAP note IDs. Cancelling one note left another note of the same pitch playing. The Windows x64 reference host compared output with independently rendered PCM and verified that changing block partitions preserved the output.
+
+[Reproduce the CLAP note checks](SDK_ADOPTION.md#clap-note-identity-and-scoped-cancellation)
+
+<a id="mpeの独立した発音とチャンネル再利用を照合"></a>
+## Verify MPE note isolation and channel reuse
+
+The fixture overlaps two A4 notes and checks targeted pressure, isolated release and initialization before channel reuse. Six conditions, including unavailable channels and a legacy Upper Zone, were refused. The development and published SDK 1.0.0 reproduced the result in Python and JavaScript.
+
+[Reproduce the MPE checks](SDK_ADOPTION.md#mpe-note-identity-and-channel-reuse)
+
+<a id="visit入口の音色選択をmidi-10とmidi-20で照合"></a>
+## Compare Visit-entry instrument selection in MIDI 1.0 and MIDI 2.0
+
+Six cases checked Bank Select and Program Change at a Visit entry. The development and published SDK 1.0.0 agreed in Python and JavaScript. A configured host route produced MIDI 1.0 messages or a MIDI 2.0 UMP. Missing data, tied ordering and unresolved routes withheld output.
+
+[Reproduce the Visit-entry checks](SDK_ADOPTION.md#bank-and-program-at-a-visit-entry)
+
+<a id="ostfp事前判定から代替wavの書き出しまで検証"></a>
+## Verify OSTFP preflight through retained WAV export
+
+The reference host used a trusted handoff report and requested range to export the original retained WAV bytes. It refused changed dependencies, a digest mismatch and an incomplete report. Concurrent attempts at one destination published one complete file and preserved the OSTFP and existing outputs.
+
+[Retained WAV export instructions](SDK_ADOPTION.md#export-the-checked-retained-wav)
+
+<a id="ostfpの読み取りと原本保持を個別に判定"></a>
+## Assess OSTFP reading and original retention separately
+
+The development Python and TypeScript SDKs gained the preflight API. Both returned matching decisions for a valid OSTFP and one with a mismatched WAV digest. Preview, offline render and real-time execution require separate checks.
+
+[Preflight contract and examples](SDK_ADOPTION.md#ostfp-opening-preflight)
+
+<a id="ostfp引き継ぎで保存済み設定と代替音声を照合"></a>
+## Verify saved settings and retained audio in an OSTFP handoff
+
+On Windows x64, Python and JavaScript from the development tree and published SDK 1.0.0 agreed. The checks covered settings preservation for an unavailable example plug-in, unresolved and hash-checked external presets, and 48,000 frames of retained audio. Changes to the input, graph, settings or requested range were rejected before decoding the audio.
+
+If a member fails its SHA-256 check, the edition validator reports the member path alongside the error code. A byte-level integrity failure has no JSON Pointer.
+
+[Reproduce the OSTFP handoff](SDK_ADOPTION.md#ostfp-handoff-with-retained-audio)
+
+<a id="同じ音高のノートを個別に制御する受入試験を追加"></a>
+## Add instrument acceptance for separate control of stacked notes
+
+Published SDK 1.0.0 packages and the development tree agreed on note IDs, the pressure target and audio frames after reopening OSTFP in Python and JavaScript. Windows x64 C ABI 1 verified isolated control, release, reset and partitioning. Fixed-channel MIDI 1.0 losses are reported with IDs and Ticks.
+
+[Reproduce the stacked-note checks](SDK_ADOPTION.md#stacked-note-instrument-acceptance)
+
+<a id="portable-dspの受入試験をc-abiに拡張"></a>
+## Portable DSP acceptance expands to the C ABI
+
+A fresh Windows x64 build and an existing C ABI 1 DLL matched gain, delay, biquad and sidechain output at 44.1 and 48 kHz. The checks covered block partitions, reset and invalid input refusals. The prepared-processor heap test passed separately. Continuous playback, callback timing and I/O in an independent host remain unverified.
+
+In the CLAP reference host, a separate reopen process verified 4,500 frames, saved settings and routing. The callback benchmarks recorded calls that exceeded the block period.
+
+[Reproduce the C ABI checks](SDK_ADOPTION.md#native-processor-acceptance)
+
+<a id="第三者向けのsdk受入試験を整備"></a>
+## Prepare third-party SDK acceptance checks
+
+JavaScript and Python agreed on capability findings and DSP output. The checks cover bounded offers, refusal on mismatch, and gain, delay and filter output. On Windows, 62 paired Tool cases and 18 discovery/startup cases were captured and replayed from evidence.
+
+[Third-party adoption and acceptance](SDK_ADOPTION.md)
+
+<a id="空のクリップにノートを保存する公開core-apiを追加"></a>
+## Add a public Core API for staging Notes in an empty Clip
+
+The TypeScript, JavaScript and Python development SDKs can stage Notes in a reviewed score. The API checks the destination Clip and the original SHA-256, changes only its Note array and is used by the WAV examples. Eighteen tests passed on Windows.
+
+[Stage a Core candidate from WAV](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+<a id="音声フレームをsource-tickに変換するcore-apiを追加"></a>
+## Add a Core API for converting audio frames to Source Ticks
+
+TypeScript, JavaScript and Python now convert audio frames to reduced exact Source Tick fractions from an explicit origin and sample rate. The WAV note examples call this public API.
+
+[Align the audio frames with the score](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+<a id="wavからcoreへの保存候補をjavascriptとpythonで照合"></a>
+## Compare JavaScript and Python WAV-to-Core candidates
+
+Fourteen Windows tests covered alignment and staging with isolated installations of the published SDK 1.0.0 packages. Fractional boundaries matched, including decimal tempo. Each implementation produced the same Core bytes from the other’s review.
+
+[Stage a candidate in JavaScript](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-javascript)
+
+<a id="単音wavからcoreスコアの保存候補を作成"></a>
+## Stage a Core score from monophonic WAV
+
+The example writes the reviewed grid positions to an empty melodic Clip and changes only its Note array. Eleven alignment and staging tests passed with the published Python SDK 1.0.0. The Core validator reported no diagnostics for the candidate made from the bundled WAV.
+
+[Stage a Core candidate](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+<a id="wavのノート候補をテンポマップに合わせる"></a>
+## Align WAV note candidates to the tempo map
+
+The published Python SDK 1.0.0 maps candidate limits to fractional Source Ticks from a chosen WAV origin. Seven Windows tests passed, including tempo changes, candidates that collapse on the grid, and preservation of the input files.
+
+[Align note candidates to ticks](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+<a id="単音wavのピッチ推定を追加"></a>
+## Add monophonic WAV pitch estimation
+
+The Python example estimates pitch over one or more PCM WAV windows on a selected channel. The JSON keeps the source frame positions of windows without an estimate. Six Windows tests passed, including grouping adjacent windows and splitting candidates at silence. Eight windows from the bundled sustain WAV returned about 440.02–440.48 Hz.
+
+[WAV pitch analysis example](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
 
 <a id="sdk-100を正式公開"></a>
 ## SDK 1.0.0 published

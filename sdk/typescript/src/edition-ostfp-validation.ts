@@ -1,10 +1,12 @@
 import { SdkError } from "./errors.js";
 import type { Diagnostic } from "./errors.js";
-import type { ByteSequence } from "./index.js";
+import { ByteSequence } from "./index.js";
+import type { ArtifactIdentity } from "./index.js";
 import { inspectEditionGenerationContext } from "./generation_exchange.js";
 import { validateReproducibilityGraph } from "./implementation-profile.js";
 import { parseJson } from "./json.js";
-import { inspectEditionOstfpForValidation } from "./package.js";
+import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
+import { inspectEditionOstfpForValidation, CompanionProfileError, ExternalAssetError, MemberDeclarationError } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { inspectCoreTakeGroups } from "./validation.js";
 import type { OstfpLimits } from "./zip.js";
@@ -21,7 +23,17 @@ export interface EditionOstfpValidationReport {
 /** Check a 6.0 OSTFP's bound members, Take Groups, Generation Context and Reproducibility graph. */
 export async function validateEditionOstfp(
   source: Uint8Array, limits: OstfpLimits,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
 ): Promise<EditionOstfpValidationReport> {
+  const { report } = await validateCapturedEditionOstfp(source, limits, externalAssets);
+  return report;
+}
+
+async function validateCapturedEditionOstfp(
+  source: Uint8Array | ByteSequence, limits: OstfpLimits,
+  externalAssets?: ReadonlyMap<string, Uint8Array>,
+  externalFindings?: ExternalAssetError[],
+): Promise<{ report: EditionOstfpValidationReport; targetId: string | null }> {
   let project: EditionOstfpValidationReport["project"] = null;
   let memberPath: string | null = null;
   const diagnostics: Array<EditionOstfpValidationReport["diagnostics"][number]> = [];
@@ -33,7 +45,8 @@ export async function validateEditionOstfp(
     if (graph.truncated) diagnostics.push(Object.freeze({ memberPath: path, pointer: "", keyword: "SDK.RESOURCE_LIMIT" }));
   }
   try {
-    project = await inspectEditionOstfpForValidation(source, limits, (path, reproducibility) => {
+    const original = source instanceof ByteSequence ? source : ByteSequence.capture(source, limits.maxArchiveBytes);
+    project = await inspectEditionOstfpForValidation(original, limits, (path, reproducibility) => {
       memberPath = path;
       if (path !== null && reproducibility !== undefined) {
         try {
@@ -43,7 +56,7 @@ export async function validateEditionOstfp(
           if (!(error instanceof SdkError)) throw error;
         }
       }
-    });
+    }, externalAssets, externalFindings);
     memberPath = project.scorePath;
     for (const { code, pointer } of inspectCoreTakeGroups(project.score, 100000).diagnostics) {
       diagnostics.push(Object.freeze({ memberPath, pointer, keyword: code }));
@@ -66,9 +79,131 @@ export async function validateEditionOstfp(
     }
   } catch (error) {
     if (!(error instanceof SdkError)) throw error;
-    return Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: error.diagnostic,
-      errorMemberPath: memberPath, errorPointer: error.pointer ?? null });
+    // Preflight can continue through the asset declarations while retaining the reader's first refusal.
+    const rejected = externalFindings?.[0] ?? error;
+    const external = rejected instanceof ExternalAssetError ? rejected : undefined;
+    const companion = rejected instanceof CompanionProfileError ? rejected : undefined;
+    const member = rejected instanceof MemberDeclarationError ? rejected : undefined;
+    return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: rejected.diagnostic,
+      errorMemberPath: external || member ? "manifest.json" : companion?.memberPath ?? memberPath,
+      errorPointer: rejected.pointer ?? null }),
+      targetId: external?.assetId ?? companion?.documentId ?? member?.targetId ?? null };
   }
-  return Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: null,
-    errorMemberPath: null, errorPointer: null });
+  return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: null,
+    errorMemberPath: null, errorPointer: null }), targetId: null };
+}
+
+type Operation = Readonly<{ status: "ready" | "blocked" | "requires-check"; reason: string }>;
+type Finding = Readonly<{ code: string; cause: string; memberPath?: string; pointer?: string; targetId?: string }>;
+
+/** Portable opening assessment. Preview concerns saved retained audio only. */
+export interface EditionOstfpPreflight {
+  readonly version: 1;
+  readonly originalIdentity: ArtifactIdentity | null;
+  readonly documentVersions: Readonly<{
+    package: string;
+    score: string;
+    documents: readonly Readonly<{ path: string; family: string; version: string }>[];
+  }> | null;
+  readonly operations: Readonly<Record<"read" | "preserve" | "edit" | "preview" | "offlineRender" | "realTime", Operation>>;
+  readonly retainedAudioCandidates: readonly Readonly<{
+    id: string;
+    deviceId: string;
+    graphId: string;
+    assetId: string;
+    assetStatus: string;
+    savedRegionIds: readonly string[];
+    relationship: string | null;
+    issues: readonly string[];
+  }>[];
+  readonly findings: readonly Finding[];
+}
+
+/** Assess exact input retention and bounded OSTFP opening before host operations. */
+export async function preflightEditionOstfp(
+  source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>,
+): Promise<EditionOstfpPreflight> {
+  const findings: Finding[] = [];
+  let snapshot: ByteSequence | null = null;
+  let report: EditionOstfpValidationReport | null = null;
+  try {
+    snapshot = ByteSequence.capture(source, limits.maxArchiveBytes);
+  } catch (error) {
+    if (!(error instanceof SdkError)) throw error;
+    findings.push({ code: error.diagnostic.code, cause: error.diagnostic.message });
+  }
+  if (snapshot !== null) {
+    const externalFindings: ExternalAssetError[] = [];
+    const validation = await validateCapturedEditionOstfp(snapshot, limits, externalAssets, externalFindings);
+    report = validation.report;
+    if (report.error !== null) {
+      findings.push({
+        code: report.error.code, cause: report.error.message,
+        ...(report.errorMemberPath === null ? {} : { memberPath: report.errorMemberPath }),
+        ...(report.errorPointer === null ? {} : { pointer: report.errorPointer }),
+        ...(validation.targetId === null ? {} : { targetId: validation.targetId }),
+      });
+    }
+    for (const error of externalFindings.slice(1)) {
+      findings.push({ code: error.diagnostic.code, cause: error.diagnostic.message, memberPath: "manifest.json",
+        ...(error.pointer === undefined ? {} : { pointer: error.pointer }), targetId: error.assetId });
+    }
+    for (const item of report.diagnostics) {
+      findings.push({ code: item.keyword, cause: "The bounded edition validator reported a finding.",
+        memberPath: item.memberPath, pointer: item.pointer });
+    }
+  }
+
+  const project = report?.error === null ? report.project : null;
+  let documentVersions: EditionOstfpPreflight["documentVersions"] = null;
+  let retainedAudioCandidates: EditionOstfpPreflight["retainedAudioCandidates"] = [];
+  if (project !== null) {
+    const inventory = await inspectOstfpHostInventory(project);
+    documentVersions = {
+      package: inventory.packageVersion, score: inventory.score.version,
+      documents: inventory.documents.map(({ path, family, version }) => ({ path, family, version })),
+    };
+    const unresolvedAssets = new Set(project.unresolvedExternalAssetIds);
+    for (const [index, { id: targetId }] of inventory.externalAssets.entries()) {
+      if (unresolvedAssets.has(targetId)) {
+        findings.push({ code: "unresolved-external-asset", cause: "The external asset was not supplied.",
+          targetId, memberPath: "manifest.json", pointer: `/externalAssets/${index}` });
+      }
+    }
+    for (const memberPath of project.requiredOpaqueDocumentPaths) {
+      findings.push({ code: "opaque-required-document", cause: "A required companion has no semantic reader.", memberPath });
+    }
+    for (const { documentPath, resourceId } of project.unboundResources) {
+      findings.push({ code: "unbound-resource", cause: "The document resource has no local package binding.",
+        memberPath: documentPath, targetId: resourceId });
+    }
+    retainedAudioCandidates = (project.storedRenderers?.alternatives ?? []).map(
+      ({ id, deviceId, graphId, assetId, assetStatus, savedRegionIds, relationship, issues }) => ({
+        id, deviceId, graphId, assetId, assetStatus, savedRegionIds, relationship: relationship ?? null, issues,
+      }),
+    );
+  }
+
+  const operation = (status: Operation["status"], reason: string): Operation => ({ status, reason });
+  const later = (reason: string) => project === null
+    ? operation("blocked", "edition-unreadable") : operation("requires-check", reason);
+  const hasRetainedAudio = retainedAudioCandidates.some(
+    row => row.assetStatus === "bound" && row.savedRegionIds.length > 0 && row.issues.length === 0,
+  );
+  return {
+    version: 1,
+    originalIdentity: snapshot === null ? null : await snapshot.identify(),
+    documentVersions,
+    operations: {
+      read: project === null ? operation("blocked", "edition-unreadable") : operation("ready", "bounded-edition-read"),
+      preserve: snapshot === null ? operation("blocked", "input-not-captured") : operation("ready", "exact-original-bytes"),
+      edit: later("edit-scope-and-dependencies-required"),
+      preview: project !== null && !hasRetainedAudio ? operation("blocked", "no-bound-retained-audio-candidate")
+        : later("retained-audio-subjects-and-decoder-required"),
+      offlineRender: later("render-invocation-and-resources-required"),
+      realTime: later("runtime-abi-and-host-evidence-required"),
+    },
+    retainedAudioCandidates,
+    findings,
+  };
 }

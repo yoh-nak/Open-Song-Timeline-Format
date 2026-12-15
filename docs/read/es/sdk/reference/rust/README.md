@@ -68,7 +68,7 @@ Versión de la SORS. `sdk/rust` Se debe indicar la dependencia de Cargo.`?` Devo
 
 | Tema | API |
 |---|---|
-| [Abrir proyectos y resolver recursos](archive.md) | 17 |
+| [Abrir proyectos y resolver recursos](archive.md) | 20 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 22 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 3 |
 
@@ -121,6 +121,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
 | [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
 | [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguir fallos de recursos obligatorios y ausencias de recursos opcionales | Obtén la identidad del archivo original, los diagnósticos y los ID de recursos opcionales pendientes. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Localizar un fallo de verificación de recursos externos | Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
@@ -129,6 +131,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
 | [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | Usa los vínculos comprobados de los miembros para acceder a la partitura o a los recursos vinculados explícitamente. |
+| [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets) | Comprobar recursos externos antes de reproducir el proyecto | Coteja el ID, la longitud y el SHA-256 del recurso entregado por el host con el Manifest. |
 | [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | Usa los vínculos comprobados de los miembros para acceder a la partitura o a los recursos vinculados explícitamente. |
 
 <a id="distributed-session"></a>
@@ -170,6 +173,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [inspect_score_overview](score.md#inspect_score_overview) | Muestra la estructura de una canción y las notas de sus pistas en Rust. | Construye la vista con el título, PPQ, tempo, compás, secciones, pistas y clips. |
 | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
 | [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core | Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguir fallos de recursos obligatorios y ausencias de recursos opcionales | Obtén la identidad del archivo original, los diagnósticos y los ID de recursos opcionales pendientes. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Localizar un fallo de verificación de recursos externos | Obtén el código de diagnóstico, el ID de destino, el JSON Pointer y la causa. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
@@ -180,6 +185,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
 | [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | Usa los vínculos comprobados de los miembros para acceder a la partitura o a los recursos vinculados explícitamente. |
+| [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets) | Comprobar recursos externos antes de reproducir el proyecto | Coteja el ID, la longitud y el SHA-256 del recurso entregado por el host con el Manifest. |
 | [SampleFrameFraction](score.md#sampleframefraction) | Convertir un intervalo de partitura a la longitud de un búfer. | Obtén los frames transcurridos a la frecuencia indicada como fracción irreducible. El anfitrión decide el redondeo. |
 | [ScoreClipOverview](score.md#scoreclipoverview) | Coloca un clip en la vista de arreglo y muestra sus notas. | Lee el ID del clip, su inicio, duración y notas. |
 | [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | Muestra modulaciones de la canción en la línea temporal. | Consulta la posición de cada cambio y la tonalidad que entra en vigor. |

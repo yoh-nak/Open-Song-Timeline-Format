@@ -43,6 +43,196 @@ python examples/sdk/musicxml-playback/check.py
 
 検証ツールは、この例のXMLを作成時の期待値と比較します。読み取った再生順からCoreの再生プランを組み、ノートの発音位置も照合します。一般的なインポート、書き出し、再生レンダリングは今後の実装対象です。 [W3C MusicXML 4.0リファレンス](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
+<a id="notation-app-export"></a>
+
+<a id="replay-a-notation-application-export"></a>
+## 楽譜アプリの書き出しを再検証する
+
+対象の [試験用の入力ファイル](../../../../../../examples/sdk/musicxml-playback/notation-app-input.musicxml) には四分音符7つと2つの反復括弧が入っています。 [MusicXMLの書き出し原本](../../../../../../examples/sdk/musicxml-playback/notation-app-export.musicxml) はWindows x64上のMuseScore Studio 4.7.8の出力をそのまま保持したものです。変換時は `-o` オプションで生成しました。原本には標準のPartwise宣言が含まれます。SHA-256は次の値です。 `f544ad5ce1b39a031d796ab3488cb49f577bc423708d9ceeee69f552dd7b500e`.
+
+PythonとNode.jsの変換試験で四分音符毎分108拍と、小節順0、1、2、3、1、4、5、6を照合します。厳密モードではメトロノーム記号の配置や、小節2・4の反復括弧の書式が失われると変換を止めます。省略を明示的に許可すると、冒頭テンポまたは有限の反復プランを書き出します。変換レポートには書き出し原本のハッシュが残ります。
+
+同じ楽譜アプリによる [MIDI書き出し](../../../../../../examples/sdk/musicxml-playback/notation-app-playback.mid) で演奏結果も照合できます。書き出したMusicXMLを開き直すと、480 PPQで四分音符ごとに発音が1つずつあり、8個の音高は60、62、64、65、62、67、69、71でした。冒頭テンポは四分音符あたり555,556マイクロ秒で、108 BPMに対応する丸め後のMIDI値です。
+
+```sh
+python -m unittest discover -s examples/sdk/musicxml-playback -p "test_*.py" -k notation_app_export
+```
+
+<a id="notation-multipart-export"></a>
+
+<a id="compare-repeats-across-two-parts"></a>
+### 2パートの反復を比較する
+
+MuseScore Studio 4.7.8で、ピアノとチェロに同じ反復記号と反復括弧を指定したスコアを書き出しました。用意したCoreスコアのコピーに反復を取り込むと、両SDKが返す16音の音高と発音Tickは、楽譜アプリが書き出したMIDIと一致します。反復の変換ではCoreに保存済みのテンポが保たれます。チェロの記号を削除した場合と、反復開始を1小節早めた場合を個別に試すと、どちらも `navigation-conflict` を返し、対象パートとしてP2を示します。 [試験用の入力ファイル](../../../../../../examples/sdk/musicxml-playback/notation-multipart/input.musicxml) · [MusicXMLの書き出し原本](../../../../../../examples/sdk/musicxml-playback/notation-multipart/export.musicxml) · [MIDIの書き出し原本](../../../../../../examples/sdk/musicxml-playback/notation-multipart/playback.mid) · [用意したCoreスコア](../../../../../../examples/sdk/musicxml-playback/notation-multipart/score.ostf) · [発音位置の測定値とハッシュ](../../../../../../examples/sdk/musicxml-playback/notation-multipart/expected.json)
+
+```sh
+python -m unittest discover -s examples/sdk/musicxml-playback -p test_stage_repeat_plan.py -k multipart_notation_export
+```
+
+<a id="notation-dawproject-handoff"></a>
+
+<a id="hand-off-expanded-visit-notes-in-dawproject"></a>
+### 展開したVisitのノートをDAWprojectで引き継ぐ
+
+書き出しの参照例は、固定の有限プランと冒頭の単一テンポ・単一拍子を持つスコアのみのOSTFPを受け付けます。名前の付いたトラックごとに拍単位のMIDIクリップを1つ提案します。プレビューでは原本を識別し、発音・消音位置、既定値を補ったベロシティ、省略するスコア構造を示します。確認したプレビューを承認してから、新しいDAWprojectファイルを書き出します。反復指示や譜面の編集には元のOSTFPを保持します。
+
+```sh
+python examples/sdk/export-visit-dawproject.py two-part-repeat.ostfp --plan-id from-musicxml > visit-preview.json
+python examples/sdk/export-visit-dawproject.py two-part-repeat.ostfp --plan-id from-musicxml --accept visit-preview.json --output two-part-repeat.dawproject
+```
+
+非対応のMIDIイベントやノート項目がある場合は、保存前に標準出力の構造化された拒否結果を確認できます。元のスコア内のイベントIDまたはノートIDとJSON Pointerが含まれます。書き出し可能なプレビューでも、同音高の重なりをトラックと演奏Tickで示します。DAWprojectは両方のノートの長さを保持します。受信側で個別に鳴らせるかは別途確認します。
+
+同音高の重なりを別の編集可能なトラックに分けるには、プレビューと書き出しの双方で isolate-overlaps オプションを指定します。追加トラックはプレビューに表示されます。同じ音色を設定した音源を各トラックに別インスタンスとして割り当てます。WindowsのTransitでは1トラックに両方のノート長を保持していましたが、先行音は6,667フレームで消音されました。分離後は先行音が26,667、後続音が20,000フレームで消音されました。再読込後もイベントとステレオWAVが一致しました。
+
+同じ同音高分離済みDAWprojectを、独立した2つのWindows x64ホストで読み込み、保存してから開き直しました。両ホストで108 BPM・4分の1拍子と、3トラック計17音の開始・終了位置、音高、ベロシティーが一致しました。PPQ 480で、重なるC4は別トラックにあり、1音目は0〜480 tick、2音目は120〜360 tickです。2音目の終了を1 tickずらした観測は照合で拒否されます。この比較は保存された演奏データを対象とし、音源へのイベント送信と音声は別途1つのホストで検証しました。
+
+保存・再読込の照合後、音源イベント検証を実行できます。重なりを分離した音高を選び、レビュー済みスコアのTickをホストごとのサンプルレートでフレームに換算します。トレースの番号をスコアのトラックに対応付け、保存ファイルのハッシュを確認したうえで、ノートID、発音・消音位置、ベロシティーを照合します。CLAPは実測の音源イベントで検証し、VST3は合成入力で確認しました。ここで扱うのはイベント送信です。
+
+イベント採取用ディレクトリに capture.json を置きます。dawprojectSha256、sourceTrackId、pitch と、primary または peer をキーとする hosts を指定します。各ホストには protocol、sampleRate、instrumentSha256、レビュー順の tracks、before と after をキーにした nativeSha256 を入れます。ホストのサブディレクトリにトラック・段階ごとのトレースを置きます。最初のトラックは before-0.json と after-0.json です。
+
+```sh
+python examples/sdk/check-dawproject-note-delivery.py REOPEN_CAPTURE DELIVERY_CAPTURE
+```
+
+VST3の採取マニフェストでは、requiredProcessMode で処理モードを指定できます。0はリアルタイム、1はプリフェッチ、2はオフラインです。各トレースには観測したモードが出ます。検証したホストの書き出しでは、モード0で2つのC4の消音位置が一致しました。先頭のNote Onは再読込の前後とも1フレーム遅れ、書き出したパルスも同じ位置にありました。厳密なイベント照合では、処理モードとは別に発音位置の差を報告します。
+
+ノートIDを付けないCLAPホストも検証できます。各トラックが専用の音源インスタンスを使う場合に、addressing を isolated-instance に指定します。各ゲートは、指定したポート、チャンネル、音高で対応するNote OnとNote Offが1つずつ必要です。ノートIDとノート単位の表現は個別の能力として扱います。
+
+PCMの追加比較では、両ホストで同じCLAPバイナリとサンプルレートを使います。主ホストのステレオFloat32 WAVを primary/before.wav と primary/after.wav に置きます。相手ホストは、各インスタンスのFloat32コールバック出力を、対応するJSONと同名の .f32 として保存します。検証ツールは曲の時刻に合わせてコールバック音声を加算します。比較対象外のトラックは無音にします。48 kHz・30000フレームで、オフラインミックスとコールバック出力の合計は保存・再読込の前後とも完全一致しました。相手ホストはDAWproject取込ブリッジを使用しました。別音源を加えた対照は不一致でした。
+
+```sh
+python examples/sdk/check-dawproject-note-delivery.py REOPEN_CAPTURE DELIVERY_CAPTURE --compare-pcm
+```
+
+DAWprojectのノート受入試験を、再生検証に使うSDKパッケージと同じZIPにまとめられます。CLAPのゲートとPCMの一致、およびVST3の時刻と処理モードによる想定どおりの拒否を照合します。再生検証では同梱SDKをオフラインでインストールし、元のDAWを起動せずに採取データを読みます。他のSDK採用試験とともに dawprojectNoteReplay が出力されます。
+
+```sh
+python tools/package_adoption_acceptance.py SDK_ADOPTION_RUN OUTPUT.zip --dawproject-note-evidence MATRIX
+python -B examples/sdk/replay-adoption-bundle.py
+```
+
+音声を照合する場合は、分離元と分離先を左右の計測用パルス音源につなぎます。他のトラックは無音にし、音量の正規化を無効にして、セッションと同じサンプルレートで演奏範囲全体をステレオFloat32またはPCM24 WAVに書き出します。曲を開き直して再度書き出します。2つ目のWindows x64ホストでは、44.1 kHzで2つのC4が0と6125フレームに現れ、再読込後も9音とPCM全196000フレームが一致しました。パルス音源では発音位置を測定します。消音位置とベロシティーの検証には音源イベントのトレースを使います。
+
+```sh
+python examples/sdk/check-dawproject-pulse-render.py REOPEN_CAPTURE BEFORE.wav AFTER.wav --sample-rate 44100 --left-track piano --right-track piano.overlap.2
+```
+
+分離書き出しを2つのDAWで保存・再読込した記録を照合する場合は、レビュー済みスコアを使うモードを指定します。DAWprojectを再生成し、音高、ベロシティ、発音・消音位置をトラックごとに照合します。分離トラックを合わせ、元のノートがすべて含まれることも確かめます。照合対象は保存されたノートです。実際に鳴った内容は、受信側のイベントを別途記録して確認します。
+
+```sh
+python examples/sdk/check-dawproject-reopen.py CAPTURE --reviewed-score
+```
+
+書き出しツールは、対応外のノート項目、付随素材、正確に表現できない拍位置を拒否します。Transit 0.7.6で2トラックを取り込み、別プロセスで保存したプロジェクトを開き直しました。16音すべての音高と発音・消音位置、108 BPM、1/4拍子が一致しました。今回の照合範囲は、編集可能なMIDIクリップとプロジェクトの時間設定です。 [DAWprojectの形式とスキーマ](https://github.com/bitwig/dawproject#format-specification)
+
+Windows x64のFender Studio Pro 8.0.0.110141で、同一バイト列のDAWprojectを開きました。保存して閉じ、同じプロセスで開き直して別名で保存しても、名前付きの2つのクリップが保持されました。両DAWで16音すべての音高・発音・消音位置、7ビット換算のベロシティとプロジェクトの時間設定が一致しました。楽譜アプリが別途書き出したMIDIとも発音位置と音高が一致しました。最初に開いたときは両方の音源が未割り当てでした。
+
+Transitでは取り込んだ2トラックに参照CLAPパルス音源を割り当てました。Pianoは左、Celloは右にパルスを出します。初回保存と別プロセスでの再読込後で、48 kHzのステレオPCM24全213,333フレームが一致しました。16音すべての発音位置が楽譜MIDIと一致し、1フレーム遅らせたWAVは照合で拒否されました。検査用音源を明示的に割り当てたオフラインレンダーです。書き出したDAWprojectには編集できるノートと時間設定が入ります。
+
+<a id="measure-onsets-with-a-vst3-test-instrument"></a>
+#### VST3検査音源で発音位置を測る
+
+WindowsのVST3オプションビルドでOSTF Test Pulse LeftとOSTF Test Pulse Rightを生成します。検査用スコアではPianoに左、Celloに右の音源を割り当て、ゲインを等倍、ステレオバランスを中央にします。各Note Onはブロック内の指定位置にMIDI音高を128で割った振幅の1サンプルを出力します。例のように各発音位置に1トラックあたり1音がある素材を対象とします。保存して開き直し、ノーマライズとディザリングを無効にしてステレオPCM24 WAVを書き出します。既存の再生検証ツールがパルスを楽譜MIDIと比較します。
+
+VST3 SDKのインクルードルートと、インストール済みPortable DSPのCMakeパッケージディレクトリを指定します。
+
+```sh
+cmake -S sdk/portable-dsp/examples/vst3 -B BUILD -DPortableDSP_DIR=PORTABLE_DSP_CMAKE -DVST3_SDK_ROOT=VST3_SDK -DPORTABLE_DSP_VST3_TEST_PULSES=ON
+cmake --build BUILD --config Release
+ctest --test-dir BUILD -C Release --output-on-failure
+```
+
+参照ホストで44.1 kHzと48 kHzのブロック内オフセット0と3を検証しました。Transit 0.7.6で直接取り込んだプロジェクトをVST3音源に割り当てて書き出すと、左右とも最初のパルスはフレーム1でした。CLAP経由ではフレーム0で、残る14音とフレーム2以降の全サンプルは一致しました。再読込後にも差が再現し、発音位置の完全一致試験では拒否されました。VST3入力ログでは、両トラックとも最初のNote Onがプロジェクトフレーム0のブロック内オフセット1でホストから届きました。受信したすべての発音位置は実測した出力と一致しました。
+
+Fender Studio Proでは、直接取り込んだプロジェクトを同じVST3パルス音源で44.1 kHzでレンダーしました。左右とも最初のパルスはフレーム0で、16音すべての音高と発音フレームが楽譜MIDIと一致しました。初回保存と同じプロセスでの再読込後で、ステレオFloat32の全196,000フレームが一致しました。PCM24へ値を正確に換算すると、MIDIブリッジ経由の既存のTransit CLAP 44.1 kHzレンダーとも一致しました。前述のTransitの直接取り込み・VST3経路は48 kHzで測定しています。
+
+このテスト素材の再生チェッカーは、ステレオIEEE Float32またはPCM24のWAVEを受け付けます。発音位置をフレーム単位で比較し、振幅はPCM24で厳密に照合します。丸めやクリッピングが必要なFloat32サンプルは拒否します。WAVのサンプルレートは指定値との一致が必要で、元のWAVの識別情報は別に記録します。ホストがイベントを渡す時刻を比較するには、両方のセッションと書き出しを同じサンプルレートに設定してください。Studio Proの検証用コピーではセッション設定で44.1 kHzのみ選択できたため、直接取り込み・VST3経路同士を同じネイティブレートで比較する検証は未実施です。
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py SCORE.ostfp CAPTURE --sample-rate 44100 --peer-capture PEER
+```
+
+診断ビルドでは、下記のCMakeオプションで入力ログを有効にし、環境変数でホストプロセスに既存の書き込み可能な収録先を指定します。検査音源は処理中にイベントをバッファーに記録し、非アクティブ化時に左右別のJSONファイルを書き出します。ホストを実行するたびに別の収録先を使います。
+
+```text
+PORTABLE_DSP_VST3_NOTE_TRACE=ON
+OSTF_VST3_NOTE_TRACE_DIR=CAPTURE_DIR
+```
+
+<a id="replay-saved-observations"></a>
+#### 保存した観測記録の再照合
+
+次のディレクトリ構成を使います。ルートには元のOSTFP、書き出したDAWproject、書き出しコマンドが出力したJSONを置きます。ネイティブプロジェクトはハッシュの照合に使います。ホストまたは収録ツールが音楽データの観測値をJSONに記録します。
+
+```text
+CAPTURE/
+  source.ostfp
+  handoff.dawproject
+  review.json
+  primary/
+    before.project
+    after.project
+    observation.json
+  peer/
+    before.project
+    after.project
+    observation.json
+```
+
+```json
+{
+  "implementation": "Host Name and version, OS and architecture",
+  "dawprojectSha256": "<imported file SHA-256>",
+  "ppq": 960,
+  "phases": {
+    "before": {
+      "nativeSha256": "<before.project SHA-256>",
+      "tempoBpm": 108,
+      "meter": [1, 4],
+      "noteGates": { "Piano": [[0, 960, 60, 80]], "Cello": [[0, 960, 48, 80]] }
+    }
+  }
+}
+```
+
+抜粋では初回保存の各トラック1音を示します。初回保存のbeforeと再読込後に保存したafterの両方に全ノートを含めます。各行には発音Tick、消音Tick、MIDI音高、7ビットのベロシティを記録します。観測側のPPQと、書き出しと同じトラック名を使います。同一のバイト列を再生成するには、元の書き出しと同じSDK版を使います。
+
+```sh
+python examples/sdk/check-dawproject-reopen.py CAPTURE
+python examples/sdk/check-sdk-adoption.py MATRIX --dawproject-reopen-evidence CAPTURE
+python examples/sdk/check-sdk-adoption.py MATRIX --verify
+```
+
+書き出しバイト列をレビュー内容と照合し、ネイティブファイルのハッシュを確認します。正規化した観測値はSDKのプレビューと楽譜MIDIの発音位置と照合します。拒否試験では、2台目の観測記録のコピーで消音Tickを変更してください。記録された観測値とファイルの照合はDAWを起動せずに実行できます。新たな観測には各ホストまたは収録ツールが必要です。
+
+<a id="notation-daw-playback"></a>
+
+<a id="check-daw-playback-after-reopening-a-project"></a>
+### DAWプロジェクトを開き直して演奏を照合する
+
+用意したCoreスコアをOSTFPにまとめ、書き出したMusicXMLと [小節の対応表](../../../../../../examples/sdk/musicxml-playback/repeat-measure-map.json)を使って有限の反復を変換します。DAWに108 BPMの名前付きMIDIトラック2本として、Visitを展開したノートを取り込みます。DAWプロジェクトを保存し、別プロセスで開き直します。再読込の前後で、発音・消音位置を480 PPQのTickで記録したCSVを用意します。フィールドは `track,pitch,start,end`.
+
+試験用の音源は、発音の瞬間に振幅 `pitch / 128` のサンプルを1つ出力します。ピアノを左、チェロを右チャンネルへ送ります。8拍を48 kHzのステレオPCM24で書き出し、同じフォルダーに次のファイル名で保存します。 `before.csv`, `after.csv`, `before.wav` そして、 `after.wav`.
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py two-part-repeat.ostfp capture
+```
+
+検証ツールは保存したノートの発音・消音位置を確認し、レンダーした16音の発音位置を楽譜アプリのMIDIと比較します。WAV全体とPCMのハッシュは別々に記録します。Windows x64の参照試験では、開き直す前後で213,333フレームのPCMが完全に一致しました。別のDAWプロジェクトでチェロの最後の1音を変更すると、ノートと音声の検査はそれぞれその収録を拒否しました。
+
+`--peer-capture` に2つ目のDAWの収録フォルダーを指定します。検証ツールは各プロジェクトの再読込を個別に確認し、両DAWのPCMを比較します。Windows x64のREAPER 7.86とTransit 0.7.6で、各プロジェクトを開き直す前後の16音の発音・消音位置と、ステレオ音声の全213,333フレームが一致しました。両DAWには同じ方法でOSTFPからMIDIノートを渡し、それぞれで試験用のパルス音源を使用しました。レポートにはWAVごとのハッシュを記録します。
+
+44.1 kHzの収録を検証する場合は `--sample-rate 44100`を指定します。両DAWの保存・再読込前後で同じ16音を確認し、ステレオPCMの196,000フレームが一致しました。検証ツールは指定と異なるサンプルレートの収録を拒否し、同じレート内のPCMを比較します。
+
+両レートの証拠を保持するには、収録一式のルートに `two-part-repeat.ostfp` を置きます。1つ目と2つ目のDAWの収録は `44100/primary`, `44100/peer`, `48000/primary` そして、 `48000/peer`にそれぞれ格納し、各フォルダーに前後2つのCSV、2つのWAV、および保存したネイティブプロジェクトを置きます。プロジェクトのファイル名は `before.project` そして、 `after.project`です。採用マトリクスにこの収録一式を保持すれば、DAWを起動せずに再検証できます。
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py --suite CAPTURE_SET
+python examples/sdk/check-sdk-adoption.py OUTPUT --notation-repeat-evidence CAPTURE_SET --python-site PYTHON_SITE --npm NPM_PACKAGE
+python examples/sdk/check-sdk-adoption.py OUTPUT --verify --python-site PYTHON_SITE --npm NPM_PACKAGE
+```
+
 <a id="repeat-order-reader"></a>
 
 <a id="inspect-the-playback-order-of-written-measures"></a>
@@ -161,7 +351,9 @@ python examples/sdk/musicxml-playback/test_initial_tempo.py
 
 JSON結果にはパート、小節番号、小節内の子要素の1始まりの位置が入ります。`printedMark` は拍の単位、付点、元の10進表記を、`soundQuarterBpm` は明示的な再生テンポを保持します。`quarterBpmFromPrintedMark` と `selectedQuarterBpm` は `"135"` や `"865/8"` のような正確な有理数文字列です。`selectedFrom` は `sound` とメトロノーム換算のどちらを使ったかを記録します。呼び出し側は元XMLを保管し、後でNotationとCoreに割り当てられます。
 
-対象は非圧縮、名前空間なし、UTF-8、1 MiB以下で、DTDや実体宣言を含まないMusicXML 4.0 `score-partwise` です。最初のパートの第1小節でノート、backup、forwardより前にあるテンポ指示1つに対応します。1つの `sound tempo`、表示される `metronome` 1つ、または両方を含められます。拍単位は全・2分・4分・8分・16分音符で、付点は0〜3個です。テンポは32文字以内の正の10進表記です。「Allegro」などの語は元XMLに残ります。レイアウト、残りの楽譜、完全なスキーマ検証は抽出範囲外です。
+この例は、圧縮と名前空間を使わないMusicXML 4.0の `score-partwise` 文書をUTF-8で最大1 MiBまで受け付けます。最初のパートの最初の小節で、最初のnote、backup、forwardより前にあるテンポ指示を1つ扱えます。この指示には1つの `sound tempo`、表示される `metronome` 記号、またはその両方を指定できます。メトロノームの拍には全音符、二分音符、四分音符、八分音符、十六分音符を使え、付点は3つまで指定できます。テンポには最大32文字の正の十進数を使います。「Allegro」などの語は元のXMLに残ります。レイアウト、譜面の残りの情報、MusicXMLスキーマ全体の検証は対象外です。
+
+現在の開発版SDKは、MusicXML 4.0 Partwiseの任意の `PUBLIC` 宣言を、任意のXML宣言と空白に続くルート要素の手前で受け付けます。テンポと反復のプレビューでは元のXML全体のハッシュを計算します。認識した宣言は構文解析時に読み飛ばし、DTDは参照しません。他の宣言、内部サブセット、独自の実体定義は `unsupported-document`を返します。SDK 1.0.0では、これらの操作にこの宣言を含まない入力を使用します。 [MusicXML 4.0の例](https://www.w3.org/2021/06/musicxml40/tutorial/hello-world/)
 
 | 診断 | 該当する条件 |
 | --- | --- |

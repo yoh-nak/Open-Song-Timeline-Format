@@ -1,0 +1,28 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 24000,
+  "song": {"title": "Repeat through a tempo boundary"},
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [{"at": 0, "bpm": 120}, {"at": 4, "bpm": 60}],
+    "meterChanges": [{"at": 0, "numerator": 4, "denominator": 4}],
+    "duration": 8
+  },
+  "harmony": {"chords": [], "scales": []},
+  "tracks": [],
+  "soundSlots": [],
+  "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
+  "resources": [],
+  "performancePlans": [
+    {
+      "id": "transport",
+      "mode": "orderedFinite",
+      "defaultRealization": "fixed",
+      "visits": [
+        {"id": "first", "ordinal": 0, "sourceRange": {"start": 0, "duration": 8}, "parts": []},
+        {"id": "repeat", "ordinal": 1, "sourceRange": {"start": 0, "duration": 8}, "parts": []}
+      ]
+    }
+  ]
+}

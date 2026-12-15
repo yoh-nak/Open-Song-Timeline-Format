@@ -7,6 +7,52 @@
 
 
 
+离线 Python 示例在 PCM WAV 所选声道的有界窗口中估算音高轨迹。保留无有效音高的窗口，并将连续窗口分组为带有源帧边界的 MIDI 音符候选。TypeScript、JavaScript 和 C ABI 尚无等效分析入口。 [WAV 音高轨迹示例](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
+
+Python 示例使用乐曲速度图和明确的 WAV 起点，将音符候选边界映射为精确源 Tick。可选的网格预览报告舍入误差及长度为零的候选。CLI 已使用发布的 Python 1.0.0 wheel 验证。 [WAV 音符对齐示例](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+Python 示例将已确认的 WAV 音符候选暂存到一个启用的空旋律片段。它重新核验乐曲和分析结果，保留音符数组之外的字节，并拒绝重叠和长度为零的候选。示例已通过发布的 Python 1.0.0 wheel 验证。 [从 WAV 生成 Core 候选的示例](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+JavaScript 和 Python 示例互换已确认的 WAV 转 Core 对齐报告，并生成相同的 Core 字节。使用已发布的 SDK 1.0.0 软件包在 Windows 上验证了小数速度对齐、预览有效性及拒绝长度为零的候选。 [JavaScript WAV 转 Core 示例](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-javascript)
+
+Core API 可从指定起始 Tick 和采样率将按序音频帧位置转换为精确的分数源 Tick。TypeScript、JavaScript 和 Python 使用乐曲的速度图。WAV 音符示例现使用该公开 API。 [音频源 Tick 示例](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+Core 音符放置 API 可向已确认的 Core 6.0 乐曲中的启用空旋律片段添加最多 64 个按顺序排列且互不重叠的有音高音符。调用方提供片段和轨道 ID、原始乐曲 SHA-256、整数源 Tick 边界及音符 ID。SDK 保留该音符数组之外的字节，并拒绝目标轨道上的音符重叠。 [WAV 转 Core 示例](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+运行产品中立的接入检查，对比能力所见、离线 DSP 的精确输出以及独立 Tools 宿主边界。 [SDK 接入与验收](SDK_ADOPTION.md)
+
+运行参考验收矩阵以保存各检查结果、环境和产物摘要。原生能力需要相应的本地二进制文件。 [参考验收矩阵](SDK_ADOPTION.md#run-and-share-the-reference-acceptance-matrix)
+
+可选的 Windows CLAP 增益示例在保存状态的播放检查中加入经过校准的回调资源测量。它单独验证效果器输出的 PCM。阻塞等待和物理设备处理仍待验证。 [播放已恢复的增益](SDK_ADOPTION.md#verify-the-restored-gain-during-playback)
+
+Tools 启动检查器可将宿主事务日志与 Core 和 OSTFP 的预览、保存、重新打开及撤销产物核对。 [独立宿主事务审计](SDK_ADOPTION.md#match-an-independent-host-transaction-log)
+
+草案归档编辑验收使用参考存储、本地分帧 Tool 以及 Python 和 JavaScript SDK，检查两种 OSTFP 保存模式。测试比对已保存的谱面和保留的素材字节，并拒绝过时的 Profile 和修订。 [归档编辑参考测试](SDK_ADOPTION.md#hand-off-a-draft-tool-reference-in-ostfp)
+
+分发工作流已配置为在 Linux、macOS 和 Windows 上记录并比较可移植结果。 [跨平台比较](SDK_ADOPTION.md#compare-portable-captures-across-operating-systems)
+
+可选的 Windows 端点探针记录事件驱动的共享渲染，并在静音提交前将预备的原生增益、滤波器和延迟输出与预期样本进行比较。 [Windows 音频端点观测](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+可选的 Windows 端点探针还会在静音提交前检查独立单声道检测、联动立体声衰减及检测样本保持。
+
+独立 CLAP 验证可绑定到侧链复现模块，并与参考 OSTFP 和 PCM 证据一同保存。 [独立 CLAP 验证](SDK_ADOPTION.md#retain-independent-clap-validation-with-sidechain-replay)
+
+侧链分发示例可以导出已验证的主输入和检测器 WAV，并逐样本检查另一宿主导出的立体声 WAV。 [DAW WAV 导出检查](SDK_ADOPTION.md#check-sidechain-wav-exports-from-another-host)
+
+另一个 OSTFP 示例在三种原生绑定之间共享一个检测源，并检查局部增益编辑是否保留其他路由及已保存的设备状态。报告区分新采集的原生输出和参考结果。 [三种格式的侧链验收](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
+
+乐器交接示例验证绑定原生状态和可选外部预设的摘要，并分别报告乐器不可用和状态被拒绝。 [乐器交接验收](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
+
+参考接收方将精确匹配的 Bank 和 Program 映射到摘要固定的本地状态，并在试听前报告缺失或不唯一的映射。 [MIDI 音色映射验收](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)
+
+Instrument Preset Map 草案使用 SDK 1.0 提供 Python 预检查和 JavaScript 结果核验。可复现的素材涵盖一个固定 Visit 的 Program Change 和两种接收端绑定。Windows x64 上的 CLAP 和 FluidSynth 参考试听会先重新检查，再应用绑定状态或选择获授权音色库的预设。实际 DAW 集成需要单独验证。 [音色映射草案](SDK_ADOPTION.md#instrument-preset-map-draft-v1)
+
+原生验收示例使用现有 ABI 1 处理器，在两种采样率下验证精确定位、清空状态后的定位、延迟对齐的旁路及延迟尾音。 [定位验收](SDK_ADOPTION.md#seek-latency-matched-bypass-and-tail)
+
+TypeScript 和 Python 开发版提供版本 1 的 OSTFP 打开预检。它区分捕获原始字节和通过版本验证，并报告保存音频试听、离线渲染和宿主实时执行需要的额外检查。 [OSTFP 打开预检](SDK_ADOPTION.md#ostfp-opening-preflight)
+
+两种语言的版本检查、验证和预检都可接收宿主授权的外部字节。必需素材通过声明的 SHA-256 解析。SDK 保留原始字节与 ZIP 内绑定。访问、素材使用和渲染分别验证。 [外部素材输入](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>
@@ -25,6 +71,10 @@
 | `serial-dsp-hard-clip` | 使用明确指定的 PCM 输入，渲染支持范围内包含硬削波的独立串行 DSP 图。 | [renderPortableDspSerial](../sdk/reference/typescript/audio.md#renderportabledspserial) | [render_portable_dsp_serial](../sdk/reference/python/audio.md#render_portable_dsp_serial) |
 | `wave-pcm-comparison` | 使用明确阈值重新计算支持的 PCM16 和 PCM24 RIFF/WAVE 录音的比较结果。 | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
 | `offline-phrase` | 离线生成一个小节的内置乐句，并通过显式调用采用已验证的主旋律、贝斯和鼓候选。 | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
+
+开发版对这些操作接受可选的 MusicXML 4.0 Partwise 标准 `PUBLIC` 声明。用于审核和计算源文件哈希的 XML 字节包含该声明。参阅 [MusicXML 示例与输入限制](../examples/sdk/musicxml-playback/README.md).
+
+DAWproject 参考导出器使用已发布的 Python SDK，从经过审阅的有限 Visit 计划转交按拍计时的 MIDI 片段。它接受按固定顺序播放、仅含乐曲数据的 OSTFP。可选的采用测试可以复核两款独立宿主的音符和项目时钟观察记录。 [DAWproject 交接示例](../examples/sdk/musicxml-playback/README.md#notation-dawproject-handoff)
 
 已发布的 SDK 0.15.0 使用 Node.js 22.0.0 和 Python 3.11.0 在 Windows、Ubuntu 和 macOS 上通过九项操作检查。1.0 候选版须隔离安装自身提交构建的包，与公开基线核对，并将同样的操作和运行时验证绑定到该提交。SQLite 存储有单独的运行时要求。原生格式读取器、Tools 草案和插件集成仍为预览。Portable DSP C ABI 按平台和库构建核对。 [机器可读范围](../../../../sdk/SCOPE.json) · [发布验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json) · [兼容性审查](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
 
@@ -1205,6 +1255,8 @@ Windows 参考实现会在提交音频前拒绝把声明为立体声的源连到
 
 TypeScript 和 Python 将保存的侧链与宿主提供的原生输入元数据进行比较。Windows 参考测试验证了 CLAP 和 VST3。macOS 的 AUv3 参考测试重新打开保存的状态，匹配单声道辅助输入，并拒绝立体声源和误接主输入的情况。原生渲染的四个采样值均符合预期。 [检查原生输入](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
+在 Windows x64 上重新准备 VST3 参考处理器后，44.1 和 48 kHz 两种采样率下，两种分块的侧链 PCM 都完全一致。调用期间未观测到共享 Debug CRT 或进程 I/O 活动。结果仅覆盖参考处理器。DAW 调度和设备输出另行测量。
+
 macOS 的 AU 回放使用起始帧不同的主信号和检测信号 WAV 并通过测试。参考验证器可从提供的 OSTFP 重建输入截取范围，并离线复核保存的路由观测和 PCM 捕获。 [保存的 WAV 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
 
 macOS 的 AU 参考捕获已下载并在 Windows 复核。独立宿主验证器采用与 CLAP 适配器相同的重开参数顺序。它核对输入 OSTFP 原始字节、设备、端口、源截取范围和 PCM，并能离线重新验证保存的结果。 [AU 捕获产物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
@@ -1222,6 +1274,8 @@ macOS 上原生 AU 增益编辑及两份重开捕获通过了 Windows 的独立�
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 独立 Portable DSP 侧链 WAV 工具支持在联动峰值检测前调节检测增益。CLI、MCP 和保存测量的重放采用同一设置。Windows 测试覆盖衰减、紧凑 PCM24 检测信号无削波放大，以及含阈值与压缩比自动化的重放。
+
+[共享检测输入验收](SDK_ADOPTION.md#share-a-saved-detector-between-vst3-and-clap)
 
 独立 WAV 侧链事件更改不同参数时可以共用帧号。WAV 适配器会在调用原生压缩器前合并这些事件，拒绝同帧重复更改同一参数，并在测量报告中保留输入事件数量。
 
@@ -1671,6 +1725,8 @@ Project Sync 第 4 版跟踪验证已关闭实例的编辑订阅无法修改重�
 
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF Tools 编辑配置
+
+开发中的 SDK 为力度、音阶和音符拆分提供同一套包依赖检查。参考宿主在联系工具之前检查读取的 OSTFP。拆分时也在内存中以空提案检查源文件。独立 DAW 的验证结果另行记录。
 
 [编辑互操作规范](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)定义 DAW 所需操作与保存的音乐等价性。参考试验使用独立 Core 与仅含 Score 的 OSTFP，在 JavaScript 和 Python 宿主运行同一 Tool。Windows 还运行原生 VST3，在 Python 宿主测试检查修订的 SQLite 提交、重开和撤销。外部适配器通过参考环回验证验收接口。第三方 DAW 须通过其实际保存及撤销操作运行相同用例。
 

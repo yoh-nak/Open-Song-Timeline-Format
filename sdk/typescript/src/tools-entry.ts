@@ -10,6 +10,7 @@ export {
   ProjectSyncClient,
   ProjectSyncHost,
   encodeDraftToolProposalRequest,
+  inspectOstfpToolsEditScope,
   negotiateDraftTool,
   parseDraftGlobalMixInventory,
   parseDraftToolDescription,

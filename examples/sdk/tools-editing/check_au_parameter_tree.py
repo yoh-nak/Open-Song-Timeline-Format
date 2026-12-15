@@ -84,8 +84,13 @@ class AudioUnitParameterTree:
 
 
 @contextmanager
-def running_instances(probe, *, adapter=AudioUnitParameterTree):
-    with subprocess.Popen([str(probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
+def running_instances(probe, *, adapter=AudioUnitParameterTree, sidechain=False, sample_rate=48_000):
+    if sample_rate not in (44_100, 48_000) or (sample_rate != 48_000 and not sidechain):
+        raise ValueError("The requested sample rate is outside the AU fixture's supported layouts.")
+    command = [str(probe), *(("--sidechain",) if sidechain else ())]
+    if sample_rate != 48_000:
+        command.extend(("--rate", str(sample_rate)))
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
         try:
             instances = {key: adapter(process, key) for key in ("mix", "copy")}
             assert instances["mix"]._read()["status"] == "ready"
@@ -257,11 +262,12 @@ def build_timed_project(*, boundary=False, collision=False):
                             [gain_lane(lane, binding.device_id, LEAD, points)], score_override=score_override)
 
 
-def read_timed_points(catalog, *, boundary=False, collision=False):
+def read_timed_points(catalog, *, boundary=False, collision=False, archive=None):
     binding = BINDINGS["mix"]
     lane_id = "mix-timed-gain"
-    authored = build_timed_project(boundary=boundary, collision=collision)
-    project = inspect_edition_ostfp(authored.original.copy_bytes(), LIMITS)
+    if archive is None:
+        archive = build_timed_project(boundary=boundary, collision=collision).original.copy_bytes()
+    project = inspect_edition_ostfp(archive, LIMITS)
     score = project.read_member(project.score_path).copy_bytes()
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     lane, = [lane for lane in production["automation"] if lane["id"] == lane_id]
@@ -289,7 +295,7 @@ def check_rounded_collision(catalog):
         raise AssertionError("Rounded events were accepted at the same sample")
 
 
-def check_timed_render(instances, *, boundary=False):
+def check_timed_render(instances, *, boundary=False, archive=None):
     target = instances["mix"]
     session = ReferencePluginSession("auv3-render", instances, lambda _: True, lambda *_: True)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
@@ -297,11 +303,11 @@ def check_timed_render(instances, *, boundary=False):
         catalog = client.read_catalog("mix")
         if boundary:
             check_rounded_collision(catalog)
-        points = read_timed_points(catalog, boundary=boundary)
+        points = read_timed_points(catalog, boundary=boundary, archive=archive)
         first = [point for point in points if point["frameOffset"] < 512]
         following = [point for point in points if 512 <= point["frameOffset"] < 1024]
         assert len(first) == len(following) == 2
-        exercise_timed_offer(client, target, first, following)
+        measured = exercise_timed_offer(client, target, first, following)
     finally:
         client.close()
     baseline = [sample * 0.75 for sample in SOURCE_PCM]
@@ -311,6 +317,7 @@ def check_timed_render(instances, *, boundary=False):
     print(f"AUv3 consecutive Node.js proposals: frames {positions}; 1024 samples and gain readback matched.")
     if boundary:
         print("AUv3 OSTFP rejected the rounded frame 512 collision before scheduling.")
+    return measured
 
 
 def exercise_timed_offer(client, target, points, following):
@@ -390,6 +397,7 @@ def exercise_timed_offer(client, target, points, following):
     assert rendered_steps[-1] == (LEAD, [(point["frameOffset"], point["value"]) for point in next_points])
     final, = [row for row in client.read_catalog("mix")["parameters"] if row["id"] == LEAD]
     assert final["value"] == 12.5, final
+    return {"samples": reply["samples"] + second_reply["samples"], "readback": [lead["value"], final["value"]]}
 
 
 def expected_pcm(gain, points):

@@ -62,7 +62,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 **返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L243)
+[声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L435)
 
 ## renderPortableDspSerial
 
@@ -88,7 +88,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **返回值** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L468) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 
@@ -114,7 +114,7 @@ sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: st
 
 **返回值** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[声明](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作约定](../../API_REFERENCE.md#sample-an-expression-source-lane) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L209)
+[声明](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作约定](../../API_REFERENCE.md#sample-an-expression-source-lane) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L401)
 
 ## SerialDspInvocation
 
@@ -144,7 +144,7 @@ SerialDspInvocation
 
 **使用的** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L457)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L505)
 
 ## verifyDraftDspFallbackReplacement
 

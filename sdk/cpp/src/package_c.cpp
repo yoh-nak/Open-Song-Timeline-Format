@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: MIT
+#include "ostf/package_c.h"
+#include "ostf/ostfp_deflate_zlib.hpp"
+#include "ostf/ostfp_manifest_json.hpp"
+#include "ostf/ostfp_unicode15.hpp"
+
+#include <jsoncons/json.hpp>
+
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <new>
+#include <string_view>
+
+namespace {
+constexpr auto maxSafeCount = UINT64_C(9007199254740991);
+constexpr auto pointerLimit = static_cast<uint64_t>(std::numeric_limits<std::ptrdiff_t>::max());
+constexpr const char* statusNames[] = {
+    "SDK.OK", "SDK.BUFFER_TOO_SMALL", "SDK.INVALID_ARGUMENT", "SDK.RESOURCE_LIMIT",
+    "SDK.INVALID_PACKAGE_HEADER", "SDK.UNSUPPORTED_FORMAT", "SDK.INVALID_MANIFEST",
+    "SDK.UNRESOLVED_RESOURCE", "SDK.CRYPTO_UNAVAILABLE", "SDK.INTERNAL_ERROR",
+};
+
+bool validId(std::string_view id) {
+    constexpr std::string_view alnum = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    return alnum.find(id.front()) != std::string_view::npos &&
+        id.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._:-") ==
+            std::string_view::npos;
+}
+
+bool overlaps(const void* a, uint64_t aSize, const void* b, uint64_t bSize) noexcept {
+    if (aSize == 0 || bSize == 0) return false;
+    const auto left = reinterpret_cast<std::uintptr_t>(a);
+    const auto right = reinterpret_cast<std::uintptr_t>(b);
+    return left <= right ? right - left < aSize : left - right < bSize;
+}
+
+ostf::ByteSequence::Bytes copyBytes(const uint8_t* bytes, uint64_t size) {
+    return size == 0 ? ostf::ByteSequence::Bytes{} :
+        ostf::ByteSequence::Bytes(bytes, bytes + static_cast<std::ptrdiff_t>(size));
+}
+
+std::string encodeReport(const ostf::OstfpExternalAssetAssessment& assessment) {
+    using Json = jsoncons::json;
+    Json report(jsoncons::json_object_arg), original(jsoncons::json_object_arg);
+    original["byteLength"] = assessment.originalIdentity.byteLength;
+    original["sha256"] = assessment.originalIdentity.sha256;
+    report["originalIdentity"] = std::move(original);
+    Json findings(jsoncons::json_array_arg), unresolved(jsoncons::json_array_arg);
+    for (const auto& finding : assessment.findings) {
+        Json row(jsoncons::json_object_arg);
+        row["code"] = finding.code;
+        row["targetId"] = finding.targetId;
+        row["pointer"] = finding.pointer;
+        row["cause"] = finding.cause;
+        findings.push_back(std::move(row));
+    }
+    for (const auto& id : assessment.unresolvedOptionalAssetIds) unresolved.push_back(id);
+    report["findings"] = std::move(findings);
+    report["unresolvedOptionalAssetIds"] = std::move(unresolved);
+    return report.to_string();
+}
+}
+
+uint32_t OSTF_PACKAGE_C_CALL ostf_package_c_abi_version(void) {
+    return OSTF_PACKAGE_C_ABI_VERSION;
+}
+
+const char* OSTF_PACKAGE_C_CALL ostf_package_status_code_v1(int32_t status) {
+    return status >= OSTF_PACKAGE_C_OK && status <= OSTF_PACKAGE_C_INTERNAL_ERROR
+        ? statusNames[status] : statusNames[OSTF_PACKAGE_C_INTERNAL_ERROR];
+}
+
+int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_assets_v1(
+    const uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, uint64_t asset_count,
+    const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
+    uint64_t* report_size) {
+    if (!limits || !report_size || (!archive && archive_size) || (!assets && asset_count) ||
+        (!report && report_capacity) || report_capacity > pointerLimit) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    if (overlaps(report, report_capacity, report_size, sizeof(*report_size)))
+        return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    const auto overlapsOutput = [&](const void* input, uint64_t size) {
+        return overlaps(input, size, report, report_capacity) ||
+            overlaps(input, size, report_size, sizeof(*report_size));
+    };
+    if (overlapsOutput(limits, sizeof(*limits))) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    for (const auto limit : {limits->max_archive_bytes, limits->max_expanded_bytes, limits->max_members,
+            limits->max_manifest_bytes, limits->max_member_bytes, limits->max_supplied_bytes,
+            limits->max_supplied_assets}) {
+        if (limit > maxSafeCount) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    }
+    if (archive_size > limits->max_archive_bytes || archive_size > pointerLimit ||
+        asset_count > limits->max_supplied_assets ||
+        asset_count > pointerLimit / sizeof(ostf_package_external_asset_v1)) return OSTF_PACKAGE_C_RESOURCE_LIMIT;
+    if (overlapsOutput(archive, archive_size) ||
+        overlapsOutput(assets, asset_count * sizeof(*assets))) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+
+    try {
+        std::vector<ostf::OstfpSuppliedExternalAsset> supplied;
+        supplied.reserve(static_cast<std::size_t>(asset_count));
+        auto remaining = limits->max_supplied_bytes;
+        for (uint64_t index = 0; index < asset_count; ++index) {
+            const auto& asset = assets[index];
+            if (!asset.id || asset.id_size < 1 || asset.id_size > 128 || (!asset.bytes && asset.size))
+                return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+            if (asset.size > remaining || asset.size > pointerLimit) return OSTF_PACKAGE_C_RESOURCE_LIMIT;
+            if (overlapsOutput(asset.id, asset.id_size) || overlapsOutput(asset.bytes, asset.size))
+                return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+            const std::string_view id(asset.id, static_cast<std::size_t>(asset.id_size));
+            if (!validId(id)) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+            supplied.push_back({std::string(id),
+                ostf::ByteSequence::capture(copyBytes(asset.bytes, asset.size), remaining)});
+            remaining -= asset.size;
+        }
+
+        const auto parsed = ostf::inspectOstfpZip(copyBytes(archive, archive_size), limits->max_archive_bytes,
+            limits->max_members, limits->max_expanded_bytes, ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
+        const auto assessment = ostf::preflightOstfpExternalAssets(parsed, supplied, limits->max_manifest_bytes,
+            limits->max_member_bytes, limits->max_supplied_bytes);
+        const auto encoded = encodeReport(assessment);
+        *report_size = encoded.size();
+        if (report_capacity < encoded.size()) return OSTF_PACKAGE_C_BUFFER_TOO_SMALL;
+        std::memcpy(report, encoded.data(), encoded.size());
+        return OSTF_PACKAGE_C_OK;
+    } catch (const ostf::ByteError& error) {
+        for (auto status = OSTF_PACKAGE_C_INVALID_ARGUMENT; status < OSTF_PACKAGE_C_INTERNAL_ERROR; ++status) {
+            if (std::string_view(error.code()) == statusNames[status]) return status;
+        }
+        return OSTF_PACKAGE_C_INTERNAL_ERROR;
+    } catch (const std::bad_alloc&) {
+        return OSTF_PACKAGE_C_RESOURCE_LIMIT;
+    } catch (...) {
+        return OSTF_PACKAGE_C_INTERNAL_ERROR;
+    }
+}

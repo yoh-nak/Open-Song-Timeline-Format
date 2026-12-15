@@ -115,7 +115,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **戻り値 / Returns** `ArtifactIdentity`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/workshop/check-recording.py#L21)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_note_split.py#L117)
 
 ## SDK_VERSION
 
@@ -128,7 +128,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~python
-SDK_VERSION = '1.0.0'
+SDK_VERSION = '1.1.0'
 ~~~
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L7) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
@@ -151,4 +151,4 @@ SdkError
 |---|---|
 | `__init__(self, code: str, message: str, *, pointer: str \| None=None) -> None` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#local-diagnostics)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)

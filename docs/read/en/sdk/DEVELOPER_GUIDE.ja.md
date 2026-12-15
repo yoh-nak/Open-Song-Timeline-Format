@@ -322,6 +322,8 @@ expression_bytes = result.member.copy_bytes()
 
 When changing and saving the score, make sure that the references in the extension also follow the editing. Only by reading the declaration and the document that has been consistent with Hash, the confirmation of the dependence relationship will not be completed.[Fire and Diagnosis](API_REFERENCE.md#read-a-declared-ostfp-document)
 
+Commands for capability inquiry, offline DSP and independent host tests. [Third-party adoption and acceptance](../docs/SDK_ADOPTION.md)
+
 <a id="sdkの対応機能を取得する"></a>
 ## Get the SDK function.
 

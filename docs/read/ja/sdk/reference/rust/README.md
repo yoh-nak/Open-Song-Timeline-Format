@@ -67,7 +67,7 @@ fn main() -> Result<(), ByteError> {
 
 | 分野 | API |
 |---|---|
-| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 17 |
+| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 20 |
 | [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 22 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 3 |
 
@@ -120,6 +120,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | 照合結果から必須素材の問題と任意素材の欠落を判別したい | 元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。 |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | 外部素材の照合で失敗した箇所を表示したい | 診断コード、対象ID、JSON Pointer、原因を取得できる。 |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい。 | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。 | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
@@ -128,6 +130,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。 | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
+| [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets) | 外部素材をプロジェクトで再生する前に照合したい | ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。 |
 | [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。 | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
 
 <a id="distributed-session"></a>
@@ -169,6 +172,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [inspect_score_overview](score.md#inspect_score_overview) | Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい。 | 曲名・PPQ、テンポ、拍子、区間、トラックやクリップの概要から表示を組み立てられる。 |
 | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。 | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
 | [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | 照合結果から必須素材の問題と任意素材の欠落を判別したい | 元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。 |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | 外部素材の照合で失敗した箇所を表示したい | 診断コード、対象ID、JSON Pointer、原因を取得できる。 |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい。 | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。 | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
@@ -179,6 +184,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。 | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
+| [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets) | 外部素材をプロジェクトで再生する前に照合したい | ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。 |
 | [SampleFrameFraction](score.md#sampleframefraction) | 譜面の区間を音声バッファーの長さに換算したい | 指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。 |
 | [ScoreClipOverview](score.md#scoreclipoverview) | アレンジ画面にクリップを配置し、中のノートを一覧にしたい。 | クリップの識別子、開始位置、長さと格納ノートを参照できる。 |
 | [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | 途中の転調をタイムラインに表示したい。 | 変更位置とそこで有効になる調を追える。 |

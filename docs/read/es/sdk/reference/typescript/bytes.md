@@ -145,7 +145,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **Devuelve** `Promise<Readonly<ArtifactIdentity>>`
 
-[Declaración](../../../../../../sdk/typescript/src/index.ts#L124) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[Declaración](../../../../../../sdk/typescript/src/index.ts#L124) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 
@@ -160,7 +160,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 Versión semántica de SDK, también se ha informado en el perfil de implementación de este vinculo.
 
 ~~~typescript
-SDK_VERSION: "1.0.0"
+SDK_VERSION: "1.1.0"
 ~~~
 
 [Declaración](../../../../../../sdk/typescript/src/index.ts#L2) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -186,4 +186,4 @@ SdkError
 | `diagnostic: Readonly<Diagnostic>` | — |
 | `constructor(code: DiagnosticCode, message: string, readonly pointer?: string): SdkError` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/errors.ts#L24) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)
+[Declaración](../../../../../../sdk/typescript/src/errors.ts#L24) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph)

@@ -30,7 +30,7 @@
 |---|---|---|---|
 | `AiConnectionManager` | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L33) |
 | `ArtifactIdentity` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L27) |
-| `AudioModelPlaybackError` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5451) |
+| `AudioModelPlaybackError` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5636) |
 | `BaselineAudioRenderReplayOptions` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
 | `BaselinePreparedSessionProjection` | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L873) |
 | `BaselineSessionEventEvidence` | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L383) |
@@ -45,11 +45,14 @@
 | `ConversionResult` | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L726) |
 | `CoreInspection` | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 | [core.ts](../../../../sdk/typescript/src/core.ts#L16) |
 | `CoreLyricWindow` | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1804) |
-| `CoreSourceFramePosition` | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1477) |
-| `CoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [core.ts](../../../../sdk/typescript/src/core.ts#L207) |
-| `CoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L215) |
+| `CoreNotePlacement` | 指定音高以及在全曲中的起止位置 | 指定 MIDI 音高、整数源 Tick 范围和音符 ID。 | [note-staging.ts](../../../../sdk/typescript/src/note-staging.ts#L7) |
+| `CoreNotePlacementOptions` | 指定目标片段和已确认的原始文件 | 传入目标 ID、原始 SHA-256 和处理上限。 | [note-staging.ts](../../../../sdk/typescript/src/note-staging.ts#L15) |
+| `CoreSourceFramePosition` | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1499) |
+| `CoreSourceTickPosition` | 找出音频事件对应的精确 Tick | 返回音频帧，并以分子和分母字符串表示精确源 Tick。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1567) |
+| `CoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [core.ts](../../../../sdk/typescript/src/core.ts#L208) |
+| `CoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L216) |
 | `CoreTakeGroupDiagnostic` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1325) |
-| `CoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [core.ts](../../../../sdk/typescript/src/core.ts#L148) |
+| `CoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [core.ts](../../../../sdk/typescript/src/core.ts#L149) |
 | `CoreVisitNote` | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1707) |
 | `CoreWindowAlignment` | 显示一个音节在哪几个音符上延唱。 | 获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1796) |
 | `CoreWindowMidiEvent` | 按类型查看同时发生的操作，核对作者写入的通道及目标音符。 | 获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1925) |
@@ -57,8 +60,8 @@
 | `CoreWindowPhoneme` | 把作者写入的音素及原始时刻交给其他编辑器。 | 读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1853) |
 | `Diagnostic` | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 | [errors.ts](../../../../sdk/typescript/src/errors.ts#L19) |
 | `DiagnosticCode` | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 | [errors.ts](../../../../sdk/typescript/src/errors.ts#L2) |
-| `DraftAudioModelDeferredRender` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3320) |
-| `DraftAudioModelDiagnostic` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3315) |
+| `DraftAudioModelDeferredRender` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3426) |
+| `DraftAudioModelDiagnostic` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3421) |
 | `DraftAudioRenderMigrationDiagnostic` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1084) |
 | `DraftAudioRenderProvenanceDiagnostic` | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1467) |
 | `DraftAudioRenderProvenanceHop` | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1463) |
@@ -80,7 +83,7 @@
 | `DraftOwnedVelocityChange` | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L204) |
 | `DraftScaleAddition` | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L7) |
 | `DraftScalePlacement` | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L15) |
-| `DraftScoreMetadataEditOptions` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3457) |
+| `DraftScoreMetadataEditOptions` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3563) |
 | `DraftSessionInput` | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L8) |
 | `DraftSplitNote` | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L8) |
 | `DraftTimeCoordinate` | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L9) |
@@ -102,7 +105,8 @@
 | `DraftVelocityOwnerSpan` | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L72) |
 | `DraftVelocityScopeNote` | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L66) |
 | `DraftVelocityWriteTarget` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L199) |
-| `EditionOstfpValidationReport` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L13) |
+| `EditionOstfpPreflight` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L100) |
+| `EditionOstfpValidationReport` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L15) |
 | `EfficientCheckpointRecord` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L4) |
 | `EfficientCheckpointStorage` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L10) |
 | `EfficientCheckpointWrite` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L17) |
@@ -154,14 +158,14 @@
 | `MusicXmlTempoResult` | 显示起始速度导入是完整还是部分转换 | 区分完整、部分和拒绝结果，并查看候选与省略位置。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L48) |
 | `MusicXmlTempoStageOptions` | 检查审阅后原始 XML 或 Core 是否变更 | 用两个 SHA-256 与省略策略在应用前检查候选。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L26) |
 | `ObservationEvidenceOptions` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L816) |
-| `OpenedOstfp` | 检查已打开项目的音频帧或侧链 | 保留原始字节和引用，并在读取结果中提供音频帧映射和侧链路由。 | [package.ts](../../../../sdk/typescript/src/package.ts#L427) |
+| `OpenedOstfp` | 检查已打开项目的音频帧或侧链 | 保留原始字节和引用，并在读取结果中提供音频帧映射和侧链路由。 | [package.ts](../../../../sdk/typescript/src/package.ts#L429) |
 | `OstfpAudioCropCheck` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L239) |
 | `OstfpAudioSelectionDiagnostic` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L158) |
 | `OstfpAudioVisitInspection` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [package.ts](../../../../sdk/typescript/src/package.ts#L253) |
 | `OstfpAudioVisitSegment` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [package.ts](../../../../sdk/typescript/src/package.ts#L205) |
 | `OstfpAudioVisitSlice` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [package.ts](../../../../sdk/typescript/src/package.ts#L222) |
 | `OstfpAutomationValue` | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 | [package.ts](../../../../sdk/typescript/src/package.ts#L274) |
-| `OstfpFitAudioRegionFrame` | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1495) |
+| `OstfpFitAudioRegionFrame` | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1517) |
 | `OstfpFixedVisitEvents` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [package.ts](../../../../sdk/typescript/src/package.ts#L371) |
 | `OstfpInspection` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L394) |
 | `OstfpLimits` | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 | [zip.ts](../../../../sdk/typescript/src/zip.ts#L18) |
@@ -171,12 +175,12 @@
 | `OstfpMidiEntryProgram` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [package.ts](../../../../sdk/typescript/src/package.ts#L364) |
 | `OstfpMidiEntryState` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [package.ts](../../../../sdk/typescript/src/package.ts#L354) |
 | `OstfpMidiEntryWarning` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [package.ts](../../../../sdk/typescript/src/package.ts#L333) |
-| `OstfpNativeAudioRegionPlacement` | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1506) |
+| `OstfpNativeAudioRegionPlacement` | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1528) |
 | `OstfpNativePhase` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L213) |
-| `OstfpNativeSidechainBindingStatus` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L457) |
-| `OstfpNativeSidechainPort` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L449) |
+| `OstfpNativeSidechainBindingStatus` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L459) |
+| `OstfpNativeSidechainPort` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L451) |
 | `OstfpNativeStateInspection` | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 | [package.ts](../../../../sdk/typescript/src/package.ts#L180) |
-| `OstfpPlanSourceTick` | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1487) |
+| `OstfpPlanSourceTick` | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1509) |
 | `OstfpPlaybackAtInspection` | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 | [package.ts](../../../../sdk/typescript/src/package.ts#L311) |
 | `OstfpPlaybackAtRegion` | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 | [package.ts](../../../../sdk/typescript/src/package.ts#L283) |
 | `OstfpPlaybackInspection` | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 | [package.ts](../../../../sdk/typescript/src/package.ts#L172) |
@@ -186,22 +190,22 @@
 | `OstfpPortableDeviceInspection` | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 | [package.ts](../../../../sdk/typescript/src/package.ts#L123) |
 | `OstfpPortableRoutingInspection` | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 | [package.ts](../../../../sdk/typescript/src/package.ts#L116) |
 | `OstfpPrefixInspection` | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 | [ostfp.ts](../../../../sdk/typescript/src/ostfp.ts#L3) |
-| `OstfpProductionDeviceSlot` | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 | [package.ts](../../../../sdk/typescript/src/package.ts#L477) |
+| `OstfpProductionDeviceSlot` | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 | [package.ts](../../../../sdk/typescript/src/package.ts#L479) |
 | `OstfpProductionRoute` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L134) |
 | `OstfpProductionRoutingInspection` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L142) |
-| `OstfpProductionSidechain` | 读取已保存的侧链来源、增益和声像 | 通过连接 ID 读取来源声道及声像、目标设备和端口、增益、取样点和静音设置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L460) |
+| `OstfpProductionSidechain` | 读取已保存的侧链来源、增益和声像 | 通过连接 ID 读取来源声道及声像、目标设备和端口、增益、取样点和静音设置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L462) |
 | `OstfpRenderAlternativeInspection` | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 | [package.ts](../../../../sdk/typescript/src/package.ts#L187) |
 | `OstfpResourceMetadataIssue` | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L90) |
 | `OstfpResourceUseInspection` | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L97) |
-| `OstfpScoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4666) |
-| `OstfpScoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4668) |
-| `OstfpScoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4665) |
-| `OstfpScoreTitleImpact` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4646) |
+| `OstfpScoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4851) |
+| `OstfpScoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4853) |
+| `OstfpScoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4850) |
+| `OstfpScoreTitleImpact` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4831) |
 | `OstfpSidechainInspection` | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 | [package.ts](../../../../sdk/typescript/src/package.ts#L108) |
 | `OstfpSoloInspection` | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 | [package.ts](../../../../sdk/typescript/src/package.ts#L298) |
 | `OstfpStoredRenderersInspection` | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 | [package.ts](../../../../sdk/typescript/src/package.ts#L200) |
-| `OstfpVelocityEditReview` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5891) |
-| `OstfpVelocityEditReviewError` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5897) |
+| `OstfpVelocityEditReview` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6076) |
+| `OstfpVelocityEditReviewError` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6082) |
 | `OstfpVisitPlaybackInspection` | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 | [package.ts](../../../../sdk/typescript/src/package.ts#L385) |
 | `OstfpVisitScoreTrackInspection` | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 | [package.ts](../../../../sdk/typescript/src/package.ts#L320) |
 | `PackageEvidenceRole` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [package-evidence.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
@@ -223,23 +227,23 @@
 | `RhythmProviderResult` | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 | [rhythm-generation.ts](../../../../sdk/typescript/src/rhythm-generation.ts#L36) |
 | `SDK_VERSION` | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
 | `SdkError` | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
-| `SerialDspInvocation` | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L457) |
+| `SerialDspInvocation` | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L505) |
 | `ToolCapabilities` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L19) |
 | `ToolOperation` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L13) |
 | `ToolProposalRequest` | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L24) |
 | `UnboundOstfpResource` | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 | [package.ts](../../../../sdk/typescript/src/package.ts#L84) |
-| `addCandidateProductionHostExtension` | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6428) |
-| `addCoreSubtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [core.ts](../../../../sdk/typescript/src/core.ts#L269) |
-| `addOstfpScoreSubtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5689) |
+| `addCandidateProductionHostExtension` | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6620) |
+| `addCoreSubtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [core.ts](../../../../sdk/typescript/src/core.ts#L270) |
+| `addOstfpScoreSubtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5874) |
 | `adoptDraftDspFallbackReplacement` | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L91) |
 | `adoptDraftGenerationCandidate` | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L60) |
 | `adoptDraftRenderReplacementCandidate` | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L75) |
 | `advanceEfficientProposalStatus` | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1375) |
 | `appendCandidateHistorySnapshot` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L369) |
-| `appendCandidateHistorySnapshotAndReissueEvidence` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3427) |
+| `appendCandidateHistorySnapshotAndReissueEvidence` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3533) |
 | `assembleEfficientBlob` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L430) |
 | `attachBaselineGenerationContext` | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L287) |
-| `attachDraftPackageEvidence` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3382) |
+| `attachDraftPackageEvidence` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3488) |
 | `attachDraftSessionSnapshot` | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L266) |
 | `authorBaselineGenerationContext` | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L259) |
 | `authorBaselinePreparedSession` | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L678) |
@@ -282,7 +286,7 @@
 | `expandLite` | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L415) |
 | `expandLiteBytes` | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L8) |
 | `extractDraftOstfpBaselineBlockedCompanions` | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L820) |
-| `extractOstfpInterchangeOriginal` | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3099) |
+| `extractOstfpInterchangeOriginal` | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3180) |
 | `extractOstfpMigrationEvidence` | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L47) |
 | `extractOstfpMigrationReviewCompanions` | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L833) |
 | `generateBass` | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L79) |
@@ -293,10 +297,10 @@
 | `identifyBytes` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L124) |
 | `initializeBaselineSessionHistory` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
 | `initializeDraftAdoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
-| `insertOstfpDeviceAutomationPoint` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6322) |
+| `insertOstfpDeviceAutomationPoint` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6514) |
 | `inspectBaselineSessionStateEvent` | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L390) |
 | `inspectBoundInventory` | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L186) |
-| `inspectCandidateAudioCompSelection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6092) |
+| `inspectCandidateAudioCompSelection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6284) |
 | `inspectCandidateGenerationInput` | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L27) |
 | `inspectCore` | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 | [core.ts](../../../../sdk/typescript/src/core.ts#L25) |
 | `inspectCoreMigrationSource` | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L618) |
@@ -309,7 +313,7 @@
 | `inspectDraftOstfpTrackFreezes` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L149) |
 | `inspectDraftTrackFreezes` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L93) |
 | `inspectEditionGenerationContext` | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L343) |
-| `inspectEditionOstfp` | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3295) |
+| `inspectEditionOstfp` | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3376) |
 | `inspectEfficientBlobChunk` | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L404) |
 | `inspectEfficientBlobRequest` | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L392) |
 | `inspectEfficientCommitRequest` | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1419) |
@@ -337,15 +341,16 @@
 | `inspectMigratedGenerationLineage` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L174) |
 | `inspectNativeCoreCandidate` | 按 Core 6.0.0 指定版本读取独立乐谱。 | 核对版本头和支持范围，取得原始字节及基本信息。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L163) |
 | `inspectNativeCoreDraft` | 打开早期实验版 Core 文档。 | 通过对应草案标识的读取入口取得原件及乐谱概览。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L159) |
-| `inspectNativeOstfpCandidate` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3289) |
-| `inspectNativeOstfpDraft` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3283) |
-| `inspectOstfp` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3037) |
-| `inspectOstfpAudioCompSelection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6099) |
+| `inspectNativeOstfpCandidate` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3370) |
+| `inspectNativeOstfpDraft` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3364) |
+| `inspectOstfp` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3118) |
+| `inspectOstfpAudioCompSelection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6291) |
 | `inspectOstfpHostInventory` | 加载前盘点宿主需处理的文档与素材。 | 列出收到的项目内容，由宿主另行获取外部素材。 | [ostfp-host-inventory.ts](../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) |
-| `inspectOstfpMigrationSource` | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4572) |
+| `inspectOstfpMigrationSource` | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4757) |
 | `inspectOstfpPrefix` | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 | [ostfp.ts](../../../../sdk/typescript/src/ostfp.ts#L11) |
-| `inspectOstfpProductionHostExtension` | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5919) |
-| `inspectOstfpVelocityEditScope` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5905) |
+| `inspectOstfpProductionHostExtension` | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6111) |
+| `inspectOstfpToolsEditScope` | 请求力度编辑、音阶添加或音符拆分前检查附属文档 | 获取 OSTFP 标识以及每个待审查文档的路径、角色和原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6090) |
+| `inspectOstfpVelocityEditScope` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6104) |
 | `inspectPackagedObservationAvailability` | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L426) |
 | `inspectScorePerformancePlanRoute` | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L109) |
 | `inspectSuppliedCoreResource` | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L208) |
@@ -361,9 +366,9 @@
 | `materializeBassCandidate` | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L100) |
 | `materializeHarmonyCandidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L251) |
 | `materializeMelodyCandidate` | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L273) |
-| `materializeOstfpHarmonyCandidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5776) |
-| `materializeOstfpMelodyCandidate` | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5789) |
-| `materializeOstfpPhraseCandidate` | 一次将三个声部的乐句应用到现有项目 | 校验原 OSTFP 和 Core，将三个候选一并采用，再返回保留受支持混音路由及绑定附件的独立 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5802) |
+| `materializeOstfpHarmonyCandidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5961) |
+| `materializeOstfpMelodyCandidate` | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5974) |
+| `materializeOstfpPhraseCandidate` | 一次将三个声部的乐句应用到现有项目 | 校验原 OSTFP 和 Core，将三个候选一并采用，再返回保留受支持混音路由及绑定附件的独立 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5987) |
 | `materializePhraseCandidate` | 在一次编辑中将三个已审阅声部应用到 Score | 基于同一原始字节核对三个声部，获取包含三个选定片段音符的独立 Core。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L79) |
 | `materializeRhythmCandidate` | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 | [rhythm-generation.ts](../../../../sdk/typescript/src/rhythm-generation.ts#L157) |
 | `migrateCoreToNativeDraft` | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L478) |
@@ -372,8 +377,8 @@
 | `migrateDraftOstfpToCandidate` | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L636) |
 | `migrateOstfpToNativeDraft` | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L559) |
 | `negotiateDraftTool` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L87) |
-| `openProject` | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3065) |
-| `packageScore` | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3044) |
+| `openProject` | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3146) |
+| `packageScore` | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3125) |
 | `parseDraftGlobalMixInventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L157) |
 | `parseDraftNoteSplits` | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L445) |
 | `parseDraftScaleAdditions` | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L136) |
@@ -386,18 +391,19 @@
 | `planDraftVelocityClipEdits` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L209) |
 | `planNativeOstfpMigration` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L28) |
 | `planOstfpGenerationReissue` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L86) |
-| `previewCoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [core.ts](../../../../sdk/typescript/src/core.ts#L228) |
-| `previewCoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [core.ts](../../../../sdk/typescript/src/core.ts#L221) |
-| `previewCoreSubtitleRemoval` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L236) |
-| `previewCoreTitleEdit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [core.ts](../../../../sdk/typescript/src/core.ts#L157) |
+| `preflightEditionOstfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L123) |
+| `previewCoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [core.ts](../../../../sdk/typescript/src/core.ts#L229) |
+| `previewCoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [core.ts](../../../../sdk/typescript/src/core.ts#L222) |
+| `previewCoreSubtitleRemoval` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L237) |
+| `previewCoreTitleEdit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [core.ts](../../../../sdk/typescript/src/core.ts#L158) |
 | `previewDraftGlobalMixBatch` | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 | [tool-global-batch.ts](../../../../sdk/typescript/src/tool-global-batch.ts#L65) |
 | `previewMusicXmlInitialTempo` | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L181) |
 | `previewMusicXmlOstfpRepeat` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L186) |
 | `previewMusicXmlRepeat` | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L161) |
-| `previewOstfpScoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5600) |
-| `previewOstfpScoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5591) |
-| `previewOstfpScoreSubtitleRemoval` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5609) |
-| `previewOstfpScoreTitleEdit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5582) |
+| `previewOstfpScoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5785) |
+| `previewOstfpScoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5776) |
+| `previewOstfpScoreSubtitleRemoval` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5794) |
+| `previewOstfpScoreTitleEdit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5767) |
 | `projectCandidateCoreToBaseline` | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L541) |
 | `projectCandidateOstfpToBaseline` | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L890) |
 | `projectCoreToLite` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L60) |
@@ -413,37 +419,38 @@
 | `readCoreMidiEventWindow` | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1941) |
 | `readCoreNoteWindow` | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1621) |
 | `readCorePhonemeWindow` | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1867) |
-| `readCoreSourceFramePositions` | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1519) |
+| `readCoreSourceFramePositions` | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1541) |
+| `readCoreSourceTickPositions` | 从 WAV 起点将音符候选放到乐曲时间线上 | 沿速度变化将音频帧位置转换为约分后的源 Tick。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1574) |
 | `readCoreVisitNoteWindow` | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1715) |
 | `readDraftAdoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L32) |
 | `readDraftScaleContext` | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L21) |
 | `readGenerationProviderSubmission` | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2393) |
 | `readLiteNoteWindow` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L14) |
-| `readOstfpDocumentBytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4548) |
+| `readOstfpDocumentBytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4733) |
 | `recomputeImplementationObservationEquality` | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L890) |
 | `recomputeImplementationObservationPcm` | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1232) |
 | `recomputePackagedObservation` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L827) |
 | `reconstructEfficientBlobRecipe` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L834) |
 | `recordPackagedEqualityObservation` | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L926) |
-| `removeCandidateProductionHostExtension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6458) |
-| `removeCoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L276) |
-| `removeOstfpDeviceAutomationPoint` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6330) |
-| `removeOstfpScoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5696) |
-| `renderPortableDspSerial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L468) |
-| `replaceCandidateCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L193) |
-| `replaceCandidatePackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3418) |
-| `replaceCandidateProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6420) |
-| `replaceCandidateScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3437) |
-| `replaceCoreSubtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L262) |
-| `replaceCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L186) |
-| `replaceDraftPackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3402) |
-| `replaceDraftScoreTitleAndReissueEvidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3409) |
-| `replaceMinimalOstfpScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5668) |
-| `replaceOstfpDeviceAutomationPoint` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6314) |
-| `replaceOstfpPluginState` | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6184) |
-| `replaceOstfpScoreSubtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5682) |
-| `replaceOstfpScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5675) |
-| `replaceOstfpSidechainGain` | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6257) |
+| `removeCandidateProductionHostExtension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6650) |
+| `removeCoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L277) |
+| `removeOstfpDeviceAutomationPoint` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6522) |
+| `removeOstfpScoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5881) |
+| `renderPortableDspSerial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L516) |
+| `replaceCandidateCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L194) |
+| `replaceCandidatePackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3524) |
+| `replaceCandidateProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6612) |
+| `replaceCandidateScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3543) |
+| `replaceCoreSubtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L263) |
+| `replaceCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L187) |
+| `replaceDraftPackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3508) |
+| `replaceDraftScoreTitleAndReissueEvidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3515) |
+| `replaceMinimalOstfpScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5853) |
+| `replaceOstfpDeviceAutomationPoint` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6506) |
+| `replaceOstfpPluginState` | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6376) |
+| `replaceOstfpScoreSubtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5867) |
+| `replaceOstfpScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5860) |
+| `replaceOstfpSidechainGain` | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6449) |
 | `resolveDraftCoreCompOutputNotes` | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L104) |
 | `resolveDraftCoreVelocityCompSpans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L86) |
 | `resolveDraftVelocityCompSpans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L171) |
@@ -464,26 +471,27 @@
 | `saveGenerationProviderCheckpoint` | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2146) |
 | `selectDraftGlobalMixParameters` | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L261) |
 | `selectOffer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1386) |
-| `setCandidateCoreSubtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [core.ts](../../../../sdk/typescript/src/core.ts#L200) |
-| `setCandidateScoreSubtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3443) |
-| `setDraftScoreSubtitleAndReissueEvidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3449) |
+| `setCandidateCoreSubtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [core.ts](../../../../sdk/typescript/src/core.ts#L201) |
+| `setCandidateScoreSubtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3549) |
+| `setDraftScoreSubtitleAndReissueEvidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3555) |
+| `stageCoreNotePlacements` | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 | [note-staging.ts](../../../../sdk/typescript/src/note-staging.ts#L32) |
 | `stageDraftNoteSplits` | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L414) |
 | `stageDraftScaleAdditions` | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L90) |
-| `stageDraftTrackFreeze` | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L201) |
-| `stageDraftTrackRerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L208) |
-| `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
-| `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
+| `stageDraftTrackFreeze` | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L205) |
+| `stageDraftTrackRerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L213) |
+| `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L311) |
+| `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L323) |
 | `stageMusicXmlInitialTempo` | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) |
 | `stageMusicXmlOstfpRepeat` | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) |
 | `stageMusicXmlRepeat` | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) |
 | `stageOstfpAudioVisitCompSelection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L126) |
 | `stageOstfpNativeAudioRegionMove` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L138) |
-| `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6436) |
+| `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6628) |
 | `validateBaselineActiveGenerationContext` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
-| `validateCandidateAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3353) |
-| `validateCandidateAudioTakeGroups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4632) |
+| `validateCandidateAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3459) |
+| `validateCandidateAudioTakeGroups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4817) |
 | `validateCandidateCoreTakeGroups` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1402) |
 | `validateCoreInterchange` | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L10) |
 | `validateCoreResourceStructure` | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L230) |
@@ -491,19 +499,19 @@
 | `validateCoreSpecialTrackReferences` | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L69) |
 | `validateCoreTakeGroups` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1396) |
 | `validateCoreVocalReferences` | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L55) |
-| `validateDraftAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3348) |
+| `validateDraftAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3454) |
 | `validateDraftAudioRenderMigrations` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1407) |
 | `validateDraftAudioRenderScoreEdits` | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1412) |
-| `validateEditionOstfp` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L22) |
+| `validateEditionOstfp` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L24) |
 | `validateGenerationCandidate` | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1859) |
 | `validateNativeOstfpHistory` | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 | [native-history.ts](../../../../sdk/typescript/src/native-history.ts#L20) |
-| `validateOstfp` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3183) |
-| `validateOstfpAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3358) |
-| `validateOstfpAudioTakeGroups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4627) |
-| `validateOstfpCoreResourceStructure` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3148) |
-| `validateOstfpManifestAssetStructure` | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3118) |
-| `validateOstfpManifestStructure` | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3125) |
-| `validateOstfpResourceStructure` | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3156) |
+| `validateOstfp` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3264) |
+| `validateOstfpAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3464) |
+| `validateOstfpAudioTakeGroups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4812) |
+| `validateOstfpCoreResourceStructure` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3229) |
+| `validateOstfpManifestAssetStructure` | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3199) |
+| `validateOstfpManifestStructure` | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3206) |
+| `validateOstfpResourceStructure` | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3237) |
 | `validateReproducibilityGraph` | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L579) |
 | `verifyBaselineAudioRenderProjection` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1100) |
 | `verifyBaselinePreparedSessionProjection` | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1176) |
@@ -528,18 +536,18 @@
 | `verifyPackagedPcmAuditOrigins` | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1130) |
 | `verifyPcmAuditRecord` | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1102) |
 | `verifyPcmAuditScope` | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1185) |
-| `writeCandidateAudioCompSelection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5962) |
+| `writeCandidateAudioCompSelection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6154) |
 | `writeDraftCoreCompOutputVelocities` | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L126) |
 | `writeDraftCoreNoteSplits` | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L20) |
 | `writeDraftCoreNoteVelocities` | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L458) |
 | `writeDraftCoreScaleAdditions` | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L62) |
 | `writeDraftCoreVelocityBatch` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L43) |
-| `writeOstfpAudioCompSelection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5973) |
-| `writeOstfpCompOutputVelocities` | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5743) |
-| `writeOstfpNoteSplits` | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5815) |
-| `writeOstfpNoteVelocities` | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5710) |
-| `writeOstfpScaleAdditions` | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5761) |
-| `writeOstfpVelocityBatch` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5728) |
+| `writeOstfpAudioCompSelection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6165) |
+| `writeOstfpCompOutputVelocities` | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5928) |
+| `writeOstfpNoteSplits` | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6000) |
+| `writeOstfpNoteVelocities` | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5895) |
+| `writeOstfpScaleAdditions` | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5946) |
+| `writeOstfpVelocityBatch` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5913) |
 
 ## TypeScript / JavaScript · storage/sqlite
 
@@ -553,7 +561,7 @@
 |---|---|---|---|
 | `AiConnectionManager` | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L80) |
 | `ArtifactIdentity` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L90) |
-| `AudioModelPlaybackError` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6077) |
+| `AudioModelPlaybackError` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6255) |
 | `BaselineActiveGenerationContextDiagnostic` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |
 | `BaselineActiveGenerationContextValidation` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L484) |
 | `BaselineAudioRenderProjectionValidation` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1642) |
@@ -573,8 +581,8 @@
 | `BassProviderResult` | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 | [_bass_generation.py](../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L41) |
 | `BoundInventoryInspection` | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L129) |
 | `ByteSequence` | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L110) |
-| `CandidateAudioCompRenderReference` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6671) |
-| `CandidateAudioCompSelectionInspection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6678) |
+| `CandidateAudioCompRenderReference` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6856) |
+| `CandidateAudioCompSelectionInspection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6863) |
 | `CandidateAudioRenderMigrationVerification` | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1294) |
 | `CandidateGenerationInput` | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L32) |
 | `CandidateOstfpMigration` | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1172) |
@@ -584,16 +592,18 @@
 | `CoreInterchangeInspection` | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L17) |
 | `CoreLyricWindow` | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2026) |
 | `CoreMigrationSource` | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L756) |
+| `CoreNotePlacement` | 指定音高以及在全曲中的起止位置 | 指定 MIDI 音高、整数源 Tick 范围和音符 ID。 | [_note_staging.py](../../../../sdk/python/src/ostf_sdk/_note_staging.py#L13) |
 | `CoreResourceStructureDiagnostic` | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L231) |
 | `CoreResourceStructureInspection` | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L237) |
 | `CoreSongReferenceInspection` | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L32) |
-| `CoreSourceFramePosition` | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1744) |
+| `CoreSourceFramePosition` | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1771) |
+| `CoreSourceTickPosition` | 找出音频事件对应的精确 Tick | 返回音频帧，并以分子和分母字符串表示精确源 Tick。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1849) |
 | `CoreSpecialTrackReferenceInspection` | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L92) |
-| `CoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L212) |
-| `CoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L221) |
+| `CoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L213) |
+| `CoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L222) |
 | `CoreTakeGroupDiagnostic` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1526) |
 | `CoreTakeGroupInspection` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1532) |
-| `CoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L156) |
+| `CoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L157) |
 | `CoreVisitNote` | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1926) |
 | `CoreVocalReferenceInspection` | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L72) |
 | `CoreWindowAlignment` | 显示一个音节在哪几个音符上延唱。 | 获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2016) |
@@ -603,9 +613,9 @@
 | `DRAFT_VST3_TOOL_DISCOVERY_ID` | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L10) |
 | `Diagnostic` | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L75) |
 | `DraftAdoptionCheckpoint` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L26) |
-| `DraftAudioModelDeferredRender` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3692) |
-| `DraftAudioModelDiagnostic` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3684) |
-| `DraftAudioModelValidation` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3700) |
+| `DraftAudioModelDeferredRender` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3780) |
+| `DraftAudioModelDiagnostic` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3772) |
+| `DraftAudioModelValidation` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3788) |
 | `DraftAudioRenderMigrationDiagnostic` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L565) |
 | `DraftAudioRenderMigrationValidation` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L573) |
 | `DraftAudioRenderMigrationVerification` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L533) |
@@ -613,7 +623,7 @@
 | `DraftAudioRenderProvenanceHop` | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L808) |
 | `DraftAudioRenderProvenanceInspection` | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L819) |
 | `DraftAudioRenderProvenanceLimits` | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L800) |
-| `DraftBoundTrackFreeze` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L39) |
+| `DraftBoundTrackFreeze` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L40) |
 | `DraftCandidateRenderDependencies` | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L374) |
 | `DraftCandidateRenderReplacementVerification` | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L417) |
 | `DraftCandidateReportReissueError` | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) |
@@ -641,7 +651,7 @@
 | `DraftOstfpScaleHost` | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) |
 | `DraftOstfpScaleSelection` | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20) |
 | `DraftOstfpScaleSnapshot` | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14) |
-| `DraftOstfpTrackFreezeInspection` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L47) |
+| `DraftOstfpTrackFreezeInspection` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L48) |
 | `DraftScaleContext` | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L20) |
 | `DraftSessionSnapshotVerification` | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L251) |
 | `DraftTimeMapEvaluation` | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L15) |
@@ -649,13 +659,13 @@
 | `DraftToolParameterBlock` | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 | [_tool_parameter_proposal.py](../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L11) |
 | `DraftToolParameterCatalog` | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 | [_tool_parameter_catalog.py](../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L70) |
 | `DraftToolParameterDecision` | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 | [_tool_parameter_proposal.py](../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L19) |
-| `DraftTrackFreezeInspection` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L33) |
-| `DraftTrackFreezeRecordInspection` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L23) |
-| `DraftTrackFreezeStaging` | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L54) |
-| `DraftTrackUnfreezeAllStaging` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L68) |
-| `DraftTrackUnfreezeStaging` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L61) |
+| `DraftTrackFreezeInspection` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L34) |
+| `DraftTrackFreezeRecordInspection` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L24) |
+| `DraftTrackFreezeStaging` | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L55) |
+| `DraftTrackUnfreezeAllStaging` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L69) |
+| `DraftTrackUnfreezeStaging` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L62) |
 | `DraftVelocityChange` | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L15) |
-| `EditionOstfpValidationReport` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L15) |
+| `EditionOstfpValidationReport` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L20) |
 | `EfficientBlobChunk` | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L452) |
 | `EfficientBlobRequest` | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L442) |
 | `EfficientCheckpointRecord` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10) |
@@ -742,79 +752,79 @@
 | `NativeHistoryValidation` | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L27) |
 | `NativeOstfpMigration` | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1048) |
 | `NativeOstfpMigrationPlan` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L39) |
-| `OstfpAudioCropCheck` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L332) |
-| `OstfpAudioSelectionDiagnostic` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L202) |
-| `OstfpAudioTakeGroupValidation` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4948) |
-| `OstfpAudioVisitGroup` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L254) |
-| `OstfpAudioVisitInspection` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L344) |
-| `OstfpAudioVisitSegment` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L261) |
-| `OstfpAudioVisitSlice` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L317) |
-| `OstfpAutomationValue` | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L368) |
-| `OstfpCoreResourceStructureDiagnostic` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3470) |
-| `OstfpCoreResourceStructureInspection` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3525) |
-| `OstfpDocumentBytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5012) |
-| `OstfpFitAudioRegionFrame` | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1764) |
-| `OstfpFitPhase` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L309) |
-| `OstfpFixedVisitEvents` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L523) |
-| `OstfpFixedVisitGate` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L460) |
-| `OstfpFixedVisitMidiEvent` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L472) |
-| `OstfpFrameFraction` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L270) |
+| `OstfpAudioCropCheck` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L353) |
+| `OstfpAudioSelectionDiagnostic` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L223) |
+| `OstfpAudioTakeGroupValidation` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5126) |
+| `OstfpAudioVisitGroup` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L275) |
+| `OstfpAudioVisitInspection` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L365) |
+| `OstfpAudioVisitSegment` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L282) |
+| `OstfpAudioVisitSlice` | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L338) |
+| `OstfpAutomationValue` | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L389) |
+| `OstfpCoreResourceStructureDiagnostic` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3558) |
+| `OstfpCoreResourceStructureInspection` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3613) |
+| `OstfpDocumentBytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5190) |
+| `OstfpFitAudioRegionFrame` | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1791) |
+| `OstfpFitPhase` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L330) |
+| `OstfpFixedVisitEvents` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L544) |
+| `OstfpFixedVisitGate` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L481) |
+| `OstfpFixedVisitMidiEvent` | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L493) |
+| `OstfpFrameFraction` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L291) |
 | `OstfpGenerationReissuePlan` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L166) |
-| `OstfpInspection` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L594) |
-| `OstfpInterchangeOriginal` | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3441) |
+| `OstfpInspection` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L615) |
+| `OstfpInterchangeOriginal` | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3529) |
 | `OstfpLimits` | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 | [_zip.py](../../../../sdk/python/src/ostf_sdk/_zip.py#L12) |
-| `OstfpLiveAudioInspection` | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L356) |
-| `OstfpManifestAssetStructureInspection` | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3475) |
-| `OstfpManifestStructureInspection` | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3493) |
-| `OstfpMidiEntryOrder` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L495) |
-| `OstfpMidiEntryProgram` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L515) |
-| `OstfpMidiEntryState` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L504) |
-| `OstfpMidiEntryWarning` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L481) |
+| `OstfpLiveAudioInspection` | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L377) |
+| `OstfpManifestAssetStructureInspection` | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3563) |
+| `OstfpManifestStructureInspection` | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3581) |
+| `OstfpMidiEntryOrder` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L516) |
+| `OstfpMidiEntryProgram` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L536) |
+| `OstfpMidiEntryState` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L525) |
+| `OstfpMidiEntryWarning` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L502) |
 | `OstfpMigrationEvidence` | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L94) |
 | `OstfpMigrationEvidenceBinding` | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L75) |
 | `OstfpMigrationEvidenceExtraction` | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L102) |
 | `OstfpMigrationEvidenceResource` | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L82) |
-| `OstfpMigrationSource` | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4980) |
-| `OstfpNativeAudioRegionPlacement` | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1777) |
-| `OstfpNativePhase` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L298) |
-| `OstfpNativeSidechainBindingStatus` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L555) |
-| `OstfpNativeSidechainPort` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L545) |
-| `OstfpNativeStateInspection` | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L226) |
-| `OstfpPlanSourceTick` | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1754) |
-| `OstfpPlaybackAtInspection` | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L432) |
-| `OstfpPlaybackAtRegion` | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L378) |
-| `OstfpPlaybackDeviceState` | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L389) |
-| `OstfpPlaybackInspection` | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L216) |
-| `OstfpPlaybackNativeState` | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L396) |
-| `OstfpPlaybackRegionInspection` | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L175) |
-| `OstfpPlaybackRouteAt` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L406) |
-| `OstfpPlaybackRoutingAt` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L425) |
-| `OstfpPortableDeviceInspection` | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L134) |
-| `OstfpPortableRoutingInspection` | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L126) |
+| `OstfpMigrationSource` | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5158) |
+| `OstfpNativeAudioRegionPlacement` | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1804) |
+| `OstfpNativePhase` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L319) |
+| `OstfpNativeSidechainBindingStatus` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L576) |
+| `OstfpNativeSidechainPort` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L566) |
+| `OstfpNativeStateInspection` | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L247) |
+| `OstfpPlanSourceTick` | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1781) |
+| `OstfpPlaybackAtInspection` | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L453) |
+| `OstfpPlaybackAtRegion` | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L399) |
+| `OstfpPlaybackDeviceState` | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L410) |
+| `OstfpPlaybackInspection` | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L237) |
+| `OstfpPlaybackNativeState` | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L417) |
+| `OstfpPlaybackRegionInspection` | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L196) |
+| `OstfpPlaybackRouteAt` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L427) |
+| `OstfpPlaybackRoutingAt` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L446) |
+| `OstfpPortableDeviceInspection` | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L155) |
+| `OstfpPortableRoutingInspection` | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L147) |
 | `OstfpPrefixInspection` | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 | [_ostfp.py](../../../../sdk/python/src/ostf_sdk/_ostfp.py#L13) |
-| `OstfpProductionDeviceSlot` | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L578) |
-| `OstfpProductionHostExtension` | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6500) |
-| `OstfpProductionRoute` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L146) |
-| `OstfpProductionRoutingInspection` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L161) |
-| `OstfpProductionRoutingIssue` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L155) |
-| `OstfpProductionSidechain` | 读取已保存的侧链来源、增益和声像 | 通过连接 ID 读取来源声道及声像、目标设备和端口、增益、取样点和静音设置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L559) |
-| `OstfpRenderAlternativeInspection` | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L234) |
-| `OstfpResourceMetadataIssue` | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L95) |
-| `OstfpResourceStructureInspection` | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3543) |
-| `OstfpResourceUseInspection` | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L99) |
-| `OstfpScoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5146) |
-| `OstfpScoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5151) |
-| `OstfpScoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5141) |
-| `OstfpScoreTitleImpact` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5117) |
-| `OstfpSidechainInspection` | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L117) |
-| `OstfpSoloInspection` | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L417) |
-| `OstfpStoredRenderersInspection` | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L248) |
-| `OstfpValidationReport` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3572) |
-| `OstfpVelocityEditReview` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6467) |
-| `OstfpVelocityEditReviewError` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6473) |
-| `OstfpVelocityEditScope` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6480) |
-| `OstfpVisitPlaybackInspection` | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L535) |
-| `OstfpVisitScoreTrackInspection` | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L446) |
+| `OstfpProductionDeviceSlot` | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L599) |
+| `OstfpProductionHostExtension` | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6685) |
+| `OstfpProductionRoute` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L167) |
+| `OstfpProductionRoutingInspection` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L182) |
+| `OstfpProductionRoutingIssue` | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L176) |
+| `OstfpProductionSidechain` | 读取已保存的侧链来源、增益和声像 | 通过连接 ID 读取来源声道及声像、目标设备和端口、增益、取样点和静音设置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L580) |
+| `OstfpRenderAlternativeInspection` | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L255) |
+| `OstfpResourceMetadataIssue` | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L116) |
+| `OstfpResourceStructureInspection` | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3631) |
+| `OstfpResourceUseInspection` | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L120) |
+| `OstfpScoreSubtitleEditPreview` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5324) |
+| `OstfpScoreSubtitlePresenceEditPreview` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5329) |
+| `OstfpScoreTitleEditPreview` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5319) |
+| `OstfpScoreTitleImpact` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5295) |
+| `OstfpSidechainInspection` | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L138) |
+| `OstfpSoloInspection` | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L438) |
+| `OstfpStoredRenderersInspection` | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L269) |
+| `OstfpValidationReport` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3660) |
+| `OstfpVelocityEditReview` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6645) |
+| `OstfpVelocityEditReviewError` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6651) |
+| `OstfpVelocityEditScope` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6658) |
+| `OstfpVisitPlaybackInspection` | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L556) |
+| `OstfpVisitScoreTrackInspection` | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L467) |
 | `PCM_WAVE_S16LE_DECODER` | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1055) |
 | `PCM_WAVE_S24LE_DECODER` | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1056) |
 | `PcmComparisonUnavailableError` | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1072) |
@@ -844,19 +854,19 @@
 | `ToolCapabilities` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L19) |
 | `ToolOperation` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13) |
 | `ToolProposalRequest` | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29) |
-| `UnboundOstfpResource` | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L87) |
-| `add_candidate_production_host_extension` | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6770) |
-| `add_core_subtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L274) |
-| `add_ostfp_score_subtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6279) |
+| `UnboundOstfpResource` | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L108) |
+| `add_candidate_production_host_extension` | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6955) |
+| `add_core_subtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L275) |
+| `add_ostfp_score_subtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6457) |
 | `adopt_draft_dsp_fallback_replacement` | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L101) |
 | `adopt_draft_generation_candidate` | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L66) |
 | `adopt_draft_render_replacement_candidate` | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) |
 | `advance_efficient_proposal_status` | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1566) |
 | `append_candidate_history_snapshot` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L484) |
-| `append_candidate_history_snapshot_and_reissue_evidence` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3787) |
+| `append_candidate_history_snapshot_and_reissue_evidence` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3875) |
 | `assemble_efficient_blob` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) |
 | `attach_baseline_generation_context` | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) |
-| `attach_draft_package_evidence` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3754) |
+| `attach_draft_package_evidence` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3842) |
 | `attach_draft_session_snapshot` | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L324) |
 | `author_baseline_generation_context` | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L392) |
 | `author_baseline_prepared_session` | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L755) |
@@ -898,7 +908,7 @@
 | `expand_lite` | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L355) |
 | `expand_lite_bytes` | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L21) |
 | `extract_draft_ostfp_baseline_blocked_companions` | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1447) |
-| `extract_ostfp_interchange_original` | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3449) |
+| `extract_ostfp_interchange_original` | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3537) |
 | `extract_ostfp_migration_evidence` | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) |
 | `extract_ostfp_migration_review_companions` | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) |
 | `generate_bass` | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 | [_bass_generation.py](../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) |
@@ -909,10 +919,10 @@
 | `identify_bytes` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L162) |
 | `initialize_baseline_session_history` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) |
 | `initialize_draft_adoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) |
-| `insert_ostfp_device_automation_point` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7064) |
+| `insert_ostfp_device_automation_point` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7249) |
 | `inspect_baseline_session_state_event` | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) |
 | `inspect_bound_inventory` | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) |
-| `inspect_candidate_audio_comp_selection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6686) |
+| `inspect_candidate_audio_comp_selection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6871) |
 | `inspect_candidate_generation_input` | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L42) |
 | `inspect_core` | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L28) |
 | `inspect_core_migration_source` | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L769) |
@@ -922,10 +932,10 @@
 | `inspect_draft_history_project` | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L416) |
 | `inspect_draft_history_snapshot` | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L466) |
 | `inspect_draft_ostfp_baseline_companions` | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1421) |
-| `inspect_draft_ostfp_track_freezes` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L163) |
-| `inspect_draft_track_freezes` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L97) |
+| `inspect_draft_ostfp_track_freezes` | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L164) |
+| `inspect_draft_track_freezes` | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L98) |
 | `inspect_edition_generation_context` | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L506) |
-| `inspect_edition_ostfp` | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4025) |
+| `inspect_edition_ostfp` | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4113) |
 | `inspect_efficient_blob_chunk` | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) |
 | `inspect_efficient_blob_request` | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) |
 | `inspect_efficient_commit_request` | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1632) |
@@ -953,15 +963,16 @@
 | `inspect_migrated_generation_lineage` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) |
 | `inspect_native_core_candidate` | 按 Core 6.0.0 指定版本读取独立乐谱。 | 核对版本头和支持范围，取得原始字节及基本信息。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L193) |
 | `inspect_native_core_draft` | 打开早期实验版 Core 文档。 | 通过对应草案标识的读取入口取得原件及乐谱概览。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L188) |
-| `inspect_native_ostfp_candidate` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4019) |
-| `inspect_native_ostfp_draft` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3677) |
-| `inspect_ostfp` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3383) |
-| `inspect_ostfp_audio_comp_selection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6695) |
+| `inspect_native_ostfp_candidate` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4107) |
+| `inspect_native_ostfp_draft` | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3765) |
+| `inspect_ostfp` | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3471) |
+| `inspect_ostfp_audio_comp_selection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6880) |
 | `inspect_ostfp_host_inventory` | 加载前盘点宿主需处理的文档与素材。 | 列出收到的项目内容，由宿主另行获取外部素材。 | [_ostfp_host_inventory.py](../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) |
-| `inspect_ostfp_migration_source` | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5047) |
+| `inspect_ostfp_migration_source` | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5225) |
 | `inspect_ostfp_prefix` | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 | [_ostfp.py](../../../../sdk/python/src/ostf_sdk/_ostfp.py#L18) |
-| `inspect_ostfp_production_host_extension` | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6508) |
-| `inspect_ostfp_velocity_edit_scope` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6486) |
+| `inspect_ostfp_production_host_extension` | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6693) |
+| `inspect_ostfp_tools_edit_scope` | 请求力度编辑、音阶添加或音符拆分前检查附属文档 | 获取 OSTFP 标识以及每个待审查文档的路径、角色和原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6664) |
+| `inspect_ostfp_velocity_edit_scope` | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6677) |
 | `inspect_packaged_observation_availability` | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L444) |
 | `inspect_score_performance_plan_route` | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L123) |
 | `inspect_supplied_core_resource` | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L253) |
@@ -977,9 +988,9 @@
 | `materialize_bass_candidate` | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 | [_bass_generation.py](../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L126) |
 | `materialize_harmony_candidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) |
 | `materialize_melody_candidate` | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L285) |
-| `materialize_ostfp_harmony_candidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6380) |
-| `materialize_ostfp_melody_candidate` | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6394) |
-| `materialize_ostfp_phrase_candidate` | 一次将三个声部的乐句应用到现有项目 | 校验原 OSTFP 和 Core，将三个候选一并采用，再返回保留受支持混音路由及绑定附件的独立 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6408) |
+| `materialize_ostfp_harmony_candidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6558) |
+| `materialize_ostfp_melody_candidate` | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6572) |
+| `materialize_ostfp_phrase_candidate` | 一次将三个声部的乐句应用到现有项目 | 校验原 OSTFP 和 Core，将三个候选一并采用，再返回保留受支持混音路由及绑定附件的独立 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6586) |
 | `materialize_phrase_candidate` | 在一次编辑中将三个已审阅声部应用到 Score | 基于同一原始字节核对三个声部，获取包含三个选定片段音符的独立 Core。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) |
 | `materialize_rhythm_candidate` | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 | [_rhythm_generation.py](../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L183) |
 | `migrate_core_to_native_draft` | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L962) |
@@ -988,8 +999,8 @@
 | `migrate_draft_ostfp_to_candidate` | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) |
 | `migrate_ostfp_to_native_draft` | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) |
 | `negotiate_draft_tool` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) |
-| `open_project` | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3414) |
-| `package_score` | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3390) |
+| `open_project` | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3502) |
+| `package_score` | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3478) |
 | `parse_draft_global_mix_inventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) |
 | `parse_draft_note_splits` | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) |
 | `parse_draft_scale_additions` | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) |
@@ -1000,18 +1011,19 @@
 | `plan_draft_velocity_clip_edits` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) |
 | `plan_native_ostfp_migration` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) |
-| `preview_core_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L236) |
-| `preview_core_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L229) |
-| `preview_core_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L245) |
-| `preview_core_title_edit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L164) |
+| `preflight_edition_ostfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L97) |
+| `preview_core_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L237) |
+| `preview_core_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L230) |
+| `preview_core_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L246) |
+| `preview_core_title_edit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L165) |
 | `preview_draft_global_mix_batch` | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 | [_tool_global_batch.py](../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) |
 | `preview_musicxml_initial_tempo` | 在导入 Core 前审阅 MusicXML 起始速度 | 查看播放速度、印刷速度、两个文件标识和省略元素的位置。 | [_musicxml_tempo.py](../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L41) |
 | `preview_musicxml_ostfp_repeat` | 将 MusicXML 反复导入 OSTFP 前进行检查 | 核对小节映射、Visit 顺序及变更成员。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L116) |
 | `preview_musicxml_repeat` | 导入现有 Core 前先核对 MusicXML 反复 | 核对小节映射、Visit 顺序及三项输入的 SHA-256。 | [_musicxml_repeat.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L188) |
-| `preview_ostfp_score_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6185) |
-| `preview_ostfp_score_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6174) |
-| `preview_ostfp_score_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6196) |
-| `preview_ostfp_score_title_edit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6163) |
+| `preview_ostfp_score_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6363) |
+| `preview_ostfp_score_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6352) |
+| `preview_ostfp_score_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6374) |
+| `preview_ostfp_score_title_edit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6341) |
 | `project_candidate_core_to_baseline` | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) |
 | `project_candidate_ostfp_to_baseline` | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) |
 | `project_core_to_lite` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L68) |
@@ -1027,37 +1039,38 @@
 | `read_core_midi_event_window` | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) |
 | `read_core_note_window` | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) |
 | `read_core_phoneme_window` | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) |
-| `read_core_source_frame_positions` | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1791) |
+| `read_core_source_frame_positions` | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1818) |
+| `read_core_source_tick_positions` | 从 WAV 起点将音符候选放到乐曲时间线上 | 沿速度变化将音频帧位置转换为约分后的源 Tick。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L1857) |
 | `read_core_visit_note_window` | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) |
 | `read_draft_adoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) |
 | `read_draft_scale_context` | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) |
 | `read_generation_provider_submission` | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2861) |
 | `read_lite_note_window` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L17) |
-| `read_ostfp_document_bytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5021) |
+| `read_ostfp_document_bytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5199) |
 | `recompute_implementation_observation_equality` | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L941) |
 | `recompute_implementation_observation_pcm` | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1279) |
 | `recompute_packaged_observation` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L470) |
 | `reconstruct_efficient_blob_recipe` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) |
 | `record_packaged_equality_observation` | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
-| `remove_candidate_production_host_extension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6796) |
-| `remove_core_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L281) |
-| `remove_ostfp_device_automation_point` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7072) |
-| `remove_ostfp_score_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6287) |
-| `render_portable_dsp_serial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L534) |
-| `replace_candidate_core_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L196) |
-| `replace_candidate_package_title_and_reissue_evidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3799) |
-| `replace_candidate_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6762) |
-| `replace_candidate_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3870) |
-| `replace_core_subtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L267) |
-| `replace_core_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L189) |
-| `replace_draft_package_title_and_reissue_evidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3780) |
-| `replace_draft_score_title_and_reissue_evidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3809) |
-| `replace_minimal_ostfp_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6257) |
-| `replace_ostfp_device_automation_point` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7056) |
-| `replace_ostfp_plugin_state` | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6803) |
-| `replace_ostfp_score_subtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6271) |
-| `replace_ostfp_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6264) |
-| `replace_ostfp_sidechain_gain` | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7006) |
+| `remove_candidate_production_host_extension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6981) |
+| `remove_core_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L282) |
+| `remove_ostfp_device_automation_point` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7257) |
+| `remove_ostfp_score_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6465) |
+| `render_portable_dsp_serial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L578) |
+| `replace_candidate_core_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L197) |
+| `replace_candidate_package_title_and_reissue_evidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3887) |
+| `replace_candidate_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6947) |
+| `replace_candidate_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3958) |
+| `replace_core_subtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L268) |
+| `replace_core_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L190) |
+| `replace_draft_package_title_and_reissue_evidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3868) |
+| `replace_draft_score_title_and_reissue_evidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3897) |
+| `replace_minimal_ostfp_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6435) |
+| `replace_ostfp_device_automation_point` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7241) |
+| `replace_ostfp_plugin_state` | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6988) |
+| `replace_ostfp_score_subtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6449) |
+| `replace_ostfp_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6442) |
+| `replace_ostfp_sidechain_gain` | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7191) |
 | `resolve_draft_core_comp_output_notes` | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L83) |
 | `resolve_draft_core_velocity_comp_spans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L64) |
 | `resolve_draft_velocity_comp_spans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L150) |
@@ -1077,27 +1090,28 @@
 | `save_efficient_checkpoint` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
 | `save_generation_provider_checkpoint` | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2531) |
 | `select_draft_global_mix_parameters` | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) |
-| `select_offer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1411) |
-| `set_candidate_core_subtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L203) |
-| `set_candidate_score_subtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3876) |
-| `set_draft_score_subtitle_and_reissue_evidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3818) |
+| `select_offer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1412) |
+| `set_candidate_core_subtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L204) |
+| `set_candidate_score_subtitle` | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3964) |
+| `set_draft_score_subtitle_and_reissue_evidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3906) |
+| `stage_core_note_placements` | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 | [_note_staging.py](../../../../sdk/python/src/ostf_sdk/_note_staging.py#L22) |
 | `stage_draft_note_splits` | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L426) |
 | `stage_draft_scale_additions` | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) |
-| `stage_draft_track_freeze` | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L214) |
-| `stage_draft_track_rerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L223) |
-| `stage_draft_track_unfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L316) |
-| `stage_draft_track_unfreeze_all` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) |
+| `stage_draft_track_freeze` | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L221) |
+| `stage_draft_track_rerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L230) |
+| `stage_draft_track_unfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) |
+| `stage_draft_track_unfreeze_all` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L337) |
 | `stage_musicxml_initial_tempo` | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 | [_musicxml_tempo.py](../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L249) |
 | `stage_musicxml_ostfp_repeat` | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L126) |
 | `stage_musicxml_repeat` | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 | [_musicxml_repeat.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L196) |
 | `stage_ostfp_audio_visit_comp_selection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L148) |
 | `stage_ostfp_native_audio_region_crop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L125) |
 | `stage_ostfp_native_audio_region_move` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L138) |
-| `transfer_reviewed_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6778) |
+| `transfer_reviewed_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6963) |
 | `validate_baseline_active_generation_context` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |
-| `validate_candidate_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3723) |
-| `validate_candidate_audio_take_groups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5102) |
+| `validate_candidate_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3811) |
+| `validate_candidate_audio_take_groups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5280) |
 | `validate_candidate_core_take_groups` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) |
 | `validate_core_interchange` | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L23) |
 | `validate_core_resource_structure` | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L276) |
@@ -1105,19 +1119,19 @@
 | `validate_core_special_track_references` | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L97) |
 | `validate_core_take_groups` | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) |
 | `validate_core_vocal_references` | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L79) |
-| `validate_draft_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3718) |
+| `validate_draft_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3806) |
 | `validate_draft_audio_render_migrations` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L754) |
 | `validate_draft_audio_render_score_edits` | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L762) |
-| `validate_edition_ostfp` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L25) |
+| `validate_edition_ostfp` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L30) |
 | `validate_generation_candidate` | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1404) |
 | `validate_native_ostfp_history` | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) |
-| `validate_ostfp` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3583) |
-| `validate_ostfp_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3728) |
-| `validate_ostfp_audio_take_groups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5095) |
-| `validate_ostfp_core_resource_structure` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3531) |
-| `validate_ostfp_manifest_asset_structure` | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3482) |
-| `validate_ostfp_manifest_structure` | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3500) |
-| `validate_ostfp_resource_structure` | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3549) |
+| `validate_ostfp` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3671) |
+| `validate_ostfp_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3816) |
+| `validate_ostfp_audio_take_groups` | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5273) |
+| `validate_ostfp_core_resource_structure` | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3619) |
+| `validate_ostfp_manifest_asset_structure` | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3570) |
+| `validate_ostfp_manifest_structure` | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3588) |
+| `validate_ostfp_resource_structure` | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3637) |
 | `validate_reproducibility_graph` | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L675) |
 | `verify_baseline_audio_render_projection` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) |
 | `verify_baseline_prepared_session_projection` | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1740) |
@@ -1142,15 +1156,15 @@
 | `verify_packaged_pcm_audit_origins` | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1175) |
 | `verify_pcm_audit_record` | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1149) |
 | `verify_pcm_audit_scope` | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1231) |
-| `write_candidate_audio_comp_selection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6554) |
+| `write_candidate_audio_comp_selection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6739) |
 | `write_draft_core_comp_output_velocities` | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L110) |
 | `write_draft_core_note_splits` | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) |
 | `write_draft_core_note_velocities` | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) |
 | `write_draft_core_scale_additions` | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) |
 | `write_draft_core_velocity_batch` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L29) |
-| `write_ostfp_audio_comp_selection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6563) |
-| `write_ostfp_comp_output_velocities` | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6331) |
-| `write_ostfp_note_splits` | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6364) |
-| `write_ostfp_note_velocities` | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6300) |
-| `write_ostfp_scale_additions` | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6349) |
-| `write_ostfp_velocity_batch` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6316) |
+| `write_ostfp_audio_comp_selection` | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6748) |
+| `write_ostfp_comp_output_velocities` | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6509) |
+| `write_ostfp_note_splits` | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6542) |
+| `write_ostfp_note_velocities` | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6478) |
+| `write_ostfp_scale_additions` | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6527) |
+| `write_ostfp_velocity_batch` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6494) |

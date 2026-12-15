@@ -391,8 +391,12 @@ env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
 const syncExample = join(root, "examples", "sdk", "tools-editing");
 const jsSync = run(process.execPath, [join(syncExample, "project-sync.mjs")]);
 const pythonSync = run(python, ["-B", join(syncExample, "project_sync.py")]);
-assert.deepEqual(JSON.parse(jsSync), JSON.parse(pythonSync), "Installed Project Sync edit and Undo outcomes");
-console.log("PASS installed Project Sync rejects invalid scope changes and preserves the active grant");
+const syncReport = JSON.parse(jsSync);
+assert.deepEqual(syncReport, JSON.parse(pythonSync), "Installed Project Sync edit and Undo outcomes");
+assert.deepEqual(syncReport.grantReplacement, {
+  revision: 3, retiredWrite: "SDK.STALE_ARTIFACT", readOnlyWrite: "SDK.INVALID_ARGUMENT", redoRevision: 4,
+}, "Installed Project Sync grant replacement and preserved Redo");
+console.log("PASS installed Project Sync grant replacement and preserved history");
 run(process.execPath, ["--test", join(typescript, "tests", "music-generation.test.mjs")]);
 run(python, ["-I", join(pythonSource, "tests", "test_music_generation.py")]);
 const phraseSequenceFiles = [

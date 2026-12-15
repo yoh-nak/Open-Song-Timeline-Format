@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L281)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L319)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L275)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L313)
 
 ## readToolDescription
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L296)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L334)
 
 ## scale_proposal_iid
 

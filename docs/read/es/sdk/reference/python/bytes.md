@@ -128,7 +128,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **Devuelve** `ArtifactIdentity`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/check-recording.py#L21)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L162) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_native_note_split.py#L117)
 
 ## SDK_VERSION
 
@@ -143,7 +143,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 Versión semántica de SDK, también se ha informado en el perfil de implementación de este vinculo.
 
 ~~~python
-SDK_VERSION = '1.0.0'
+SDK_VERSION = '1.1.0'
 ~~~
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L7) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -168,4 +168,4 @@ SdkError
 |---|---|
 | `__init__(self, code: str, message: str, *, pointer: str \| None=None) -> None` | — |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph)

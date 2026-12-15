@@ -2,6 +2,52 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 
+The offline Python example estimates a pitch contour for one selected channel in bounded PCM WAV windows. It retains unvoiced windows and groups consecutive windows into MIDI note candidates with source-frame bounds. TypeScript, JavaScript and the C ABI have no equivalent analysis entry point yet. [WAV pitch contour example](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
+
+The Python alignment example maps note-candidate frame bounds to exact Source Ticks using the authored tempo map and an explicit WAV origin. Its optional grid preview reports rounding errors and collapsed candidates. The CLI was checked against the published Python 1.0.0 wheel. [WAV note alignment example](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+The Python example stages reviewed WAV note candidates in one enabled empty melodic Clip. Staging rechecks the score and analysis, preserves bytes outside the Note array and rejects collisions or collapsed candidates. The published Python 1.0.0 wheel verified the example. [WAV-to-Core staging example](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+JavaScript and Python reference examples exchange reviewed WAV-to-Core alignment reports and stage identical Core bytes. The released SDK 1.0.0 packages verified decimal-tempo alignment, review freshness and refusal of collapsed candidates on Windows. [JavaScript WAV-to-Core example](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-javascript)
+
+The Core source-tick API maps ordered audio frame offsets from an explicit origin tick and sample rate to exact fractional Source Ticks. TypeScript, JavaScript and Python use the authored tempo map. The WAV note examples now call this public clock API. [Audio source-tick example](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+The Core Note placement API stages up to 64 ordered, disjoint pitched Notes into an enabled empty melodic Clip of a reviewed Core 6.0 score. The caller supplies the Clip and Track IDs, exact score SHA-256, integer Source Tick boundaries and Note IDs. The SDK preserves bytes outside that Note array and rejects saved-note overlaps on the target Track. [WAV-to-Core example](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+Run the product-neutral adoption checks to compare capability findings, exact offline DSP output and the independent Tools host boundary. [SDK adoption and acceptance](SDK_ADOPTION.md)
+
+Run the reference acceptance matrix to retain per-check results, environment and artifact digests. Native capabilities require the corresponding local binaries. [Reference acceptance matrix](SDK_ADOPTION.md#run-and-share-the-reference-acceptance-matrix)
+
+The optional Windows CLAP gain example adds calibrated callback resource measurements to the saved-state playback check. It verifies the insertion PCM separately and leaves blocking waits and hardware-device processing unverified. [Restored gain playback](SDK_ADOPTION.md#verify-the-restored-gain-during-playback)
+
+The Tools startup checker can audit a host transaction log against the preview, save, reopen and Undo artifacts for Core and OSTFP. [Independent host transaction audit](SDK_ADOPTION.md#match-an-independent-host-transaction-log)
+
+The draft archive-edit acceptance check exercises both OSTFP save modes with reference storage, a local framed Tool and the Python and JavaScript SDKs. It compares the saved Score, checks retained media bytes and rejects stale profiles and revisions. [Archive-edit reference run](SDK_ADOPTION.md#hand-off-a-draft-tool-reference-in-ostfp)
+
+The distribution workflow is configured to capture and compare portable results on Linux, macOS and Windows. [Cross-platform comparison](SDK_ADOPTION.md#compare-portable-captures-across-operating-systems)
+
+The optional Windows endpoint probe records event-driven shared render and checks prepared native gain, filter and delay against a sample oracle before silent submission. [Windows audio endpoint observation](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+The optional Windows endpoint probe also checks a separate mono detector, linked stereo reduction and unchanged detector samples before silent submission.
+
+Independent CLAP validation can be bound to the sidechain replay module and retained alongside the reference OSTFP and PCM evidence. [Independent CLAP validation](SDK_ADOPTION.md#retain-independent-clap-validation-with-sidechain-replay)
+
+The sidechain distribution example can export checked program and detector WAV inputs and validate another host's stereo WAV sample by sample. [DAW WAV export check](SDK_ADOPTION.md#check-sidechain-wav-exports-from-another-host)
+
+A separate OSTFP example shares one detector across three native bindings and checks that scoped gain edits preserve the other routes and saved device states. The report distinguishes fresh native captures from reference results. [Three-format sidechain acceptance](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
+
+The instrument handoff example verifies bound native state and optional external preset digests and distinguishes an unavailable instrument from a refused state. [Instrument handoff acceptance](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
+
+A reference receiver maps an exact Bank and Program selection to a pinned local state and reports unmapped or ambiguous selections before audition. [MIDI patch map acceptance](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)
+
+The Instrument Preset Map draft has a Python reference preflight and a JavaScript receipt check using SDK 1.0. The reproducible fixture covers a fixed Visit's Program Change and two receiving bindings. The Windows x64 CLAP and FluidSynth reference audition checks apply the bound state or select the authorized sound bank preset after a fresh preflight. Live DAW integration remains a separate capability. [Preset map draft](SDK_ADOPTION.md#instrument-preset-map-draft-v1)
+
+The native acceptance example checks exact seek reconstruction, cleared-state seeks, latency-matched bypass and delay tail at two rates with existing ABI 1 processors. [Seek acceptance](SDK_ADOPTION.md#seek-latency-matched-bypass-and-tail)
+
+Development builds expose the version 1 OSTFP opening preflight in TypeScript and Python. The evaluation separates captured original bytes from successful edition validation and reports additional checks for saved preview, offline render and real-time host execution. [OSTFP opening preflight](SDK_ADOPTION.md#ostfp-opening-preflight)
+
+Edition inspection, validation and preflight accept optional, host-authorized external bytes in both bindings. A required asset can be resolved by its declared SHA-256. The SDK keeps source bytes and ZIP bindings intact. Host access, resource use and rendering are separate integration checks. [External asset input](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 <a id="sdk-1-0-stability-scope"></a>
 
 ## SDK 1.0 proposed stable operations
@@ -19,6 +65,10 @@ Each row describes the input and behavior tested for the proposed stability scop
 | `serial-dsp-hard-clip` | Render a bounded standalone serial DSP graph with hard clipping from explicit PCM input. | [renderPortableDspSerial](../sdk/reference/typescript/audio.md#renderportabledspserial) | [render_portable_dsp_serial](../sdk/reference/python/audio.md#render_portable_dsp_serial) |
 | `wave-pcm-comparison` | Recompute comparison measurements for supported PCM16 and PCM24 RIFF/WAVE recordings with explicit thresholds. | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
 | `offline-phrase` | Generate a built-in offline phrase for one bar and adopt the tested lead, bass and drum candidates through an explicit call. | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
+
+The development build accepts the optional standard MusicXML 4.0 Partwise `PUBLIC` declaration for these operations. The XML bytes used for review and source hashes include the declaration. See the [MusicXML example and input limits](../examples/sdk/musicxml-playback/README.md).
+
+The reference DAWproject exporter uses the published Python SDK to hand off beat-timed MIDI clips from a reviewed finite Visit plan. Its supported input is a score-only OSTFP with fixed playback. The optional adoption check replays two independent hosts' observations of notes and the project clock. [DAWproject handoff example](../examples/sdk/musicxml-playback/README.md#notation-dawproject-handoff)
 
 Published SDK 0.15.0 passed the nine operation checks on Windows, Ubuntu and macOS with Node.js 22.0.0 and Python 3.11.0. A 1.0 release candidate needs its own isolated packages checked against the public baseline, with the same operation and runtime evidence tied to its commit. SQLite storage has a separate runtime requirement. Native format readers, draft Tools and plug-in integrations retain their preview status. Portable DSP C ABI coverage is checked per platform and library build. [Machine-readable scope](../sdk/SCOPE.json) · [Published verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json) · [Compatibility review](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
 
@@ -1199,6 +1249,8 @@ The Windows reference rejects a stereo source declaration for a live mono detect
 
 TypeScript and Python compare a saved sidechain with host-supplied native input metadata. The Windows references verified CLAP and VST3. The macOS AUv3 reference reopened the saved state, matched the mono auxiliary input and rejected stereo and main-input bindings. Its native render matched four expected samples. [Native input check](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
+The Windows x64 VST3 reference processor preserved exact sidechain PCM across two block partitions at each of 44.1 and 48 kHz after reprepare. The shared Debug CRT and process I/O probes recorded no activity during those calls. The result covers the reference processor, with DAW scheduling and device output measured separately.
+
 The macOS AU replay passed with distinct saved WAV start frames for the program and detector. The reference verifier can now reconstruct the input crops from a supplied OSTFP and recheck a saved route observation and PCM capture offline. [Saved WAV result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
 
 The AU reference capture from macOS was downloaded and rechecked on Windows. The separate host checker uses the same reopen argument order as the CLAP adapter. It checks the unmodified input OSTFP, device, port, source crops and PCM, and can recheck the recorded result offline. [AU capture artifact](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
@@ -1216,6 +1268,8 @@ The native macOS AU gain edit and both reopen captures passed the standalone Win
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The standalone Portable DSP sidechain WAV tools accept detector gain before linked peak detection. CLI, MCP and saved-measurement replay share the setting. Windows tests cover attenuation, unclipped packed PCM24 detector boost, and replay with threshold and ratio automation.
+
+[Shared detector acceptance](SDK_ADOPTION.md#share-a-saved-detector-between-vst3-and-clap)
 
 Standalone WAV sidechain events may share a frame when they change different controls. The WAV adapter merges them before calling the native compressor. It rejects repeated changes to the same control in one frame and preserves the number of input events in the measurement report.
 
@@ -1662,6 +1716,8 @@ The local Node.js IPC example verifies that independent editor and effect client
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 ## OSTF Tools editing profile
+
+The development SDK exposes the same package dependency review for velocity, scale and split requests. The reference hosts check the captured OSTFP before contacting a Tool. They also check split source eligibility with an empty proposal in memory. These are reference-host checks, with independent DAW verification tracked separately.
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.
 

@@ -26,6 +26,12 @@ class MusicXmlTempoError(ValueError):
 
 
 TempoError = MusicXmlTempoError
+PARTWISE_DOCTYPE = re.compile(
+    r"(?P<prolog>(?:<\?xml[ \t\r\n][^?]*\?>)?[ \t\r\n]*)"
+    r"<!DOCTYPE[ \t\r\n]+score-partwise[ \t\r\n]+PUBLIC[ \t\r\n]+"
+    r"(['\"])-//Recordare//DTD MusicXML 4\.0 Partwise//EN\2[ \t\r\n]+"
+    r"(['\"])https?://www\.musicxml\.org/dtds/partwise\.dtd\3[ \t\r\n]*>"
+)
 
 
 def read_xml(source):
@@ -36,8 +42,13 @@ def read_xml(source):
     except UnicodeDecodeError as error:
         raise TempoError("unsupported-document", "The input must be UTF-8 XML.") from error
     encoding = XML_ENCODING.match(text)
+    # Remove only the recognized declaration from the parser input. The caller
+    # still uses the original bytes for size and conversion identity checks.
+    doctype = PARTWISE_DOCTYPE.match(text)
+    if doctype:
+        text = doctype["prolog"] + text[doctype.end():]
     if (encoding and encoding[1].lower() != "utf-8") or re.search(r"<!DOCTYPE|<!ENTITY", text):
-        raise TempoError("unsupported-document", "Use UTF-8 XML without DTD or entity declarations.")
+        raise TempoError("unsupported-document", "Use UTF-8 XML with no entity declarations and only the optional standard MusicXML 4.0 Partwise DOCTYPE.")
     try:
         score = ET.fromstring(text)
     except ET.ParseError as error:

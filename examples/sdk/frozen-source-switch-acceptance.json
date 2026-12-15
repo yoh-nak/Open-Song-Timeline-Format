@@ -1,0 +1,80 @@
+{
+  "format": "OSTF-FrozenSourceSwitchAcceptance-1",
+  "sdkVersion": "1.0.0",
+  "suiteSha256": "4fdeb16d1ccaa6c559678bd1b77b81e57d2648e7492e578c8e6056456c470a61",
+  "capturedOn": "Windows x64",
+  "archives": {
+    "review": {
+      "name": "OSTF-Multi-Preset-Two-DAW-Acceptance.zip",
+      "sha256": "f528eba1b7263c6547917f1cfc722fd31ddc2d7c998881efe6099a8cebd92ea0",
+      "compressedBytes": 76025,
+      "uncompressedBytes": 735914,
+      "members": 26
+    },
+    "reaperTiming": {
+      "name": "OSTF-REAPER-Qualified-Source-Timing-Windows.zip",
+      "sha256": "90bfb4994ea81a3b4ced743300544a7680e75f97745963562ef39309d643c370",
+      "compressedBytes": 170764,
+      "uncompressedBytes": 5323076,
+      "members": 54
+    },
+    "reaperOutput": {
+      "name": "OSTF-REAPER-Qualified-WASAPI-Output-Windows.zip",
+      "sha256": "6c339ecb4ada84796168d2ff3a08833c95d336ec617d3d9d5027f38c16b0ad70",
+      "compressedBytes": 285373,
+      "uncompressedBytes": 10836191,
+      "members": 71
+    },
+    "transitOutput": {
+      "name": "OSTF-Transit-Qualified-Process-Loopback-Windows.zip",
+      "sha256": "77e7b762f28c249537150d9b3d0b4dce77fcae3a14c02f4d34de6ce9efd41b40",
+      "compressedBytes": 599899,
+      "uncompressedBytes": 28020305,
+      "members": 109
+    }
+  },
+  "scope": {
+    "reaperTiming": {
+      "recordedHost": "REAPER 7.86",
+      "adapter": "CLAP",
+      "hostSampleRateHz": 48000,
+      "checks": [
+        "host-callback",
+        "instrument-midi-and-callback",
+        "native-switch",
+        "retained-on-unavailable-timing",
+        "retained-on-mismatched-timing",
+        "separate-process-reopen"
+      ]
+    },
+    "reaperOutput": {
+      "recordedHost": "REAPER 7.86",
+      "adapter": "CLAP",
+      "hostSampleRateHz": 48000,
+      "checks": [
+        "host-callback",
+        "native-switch",
+        "wasapi-process-loopback",
+        "isolated-wasapi-render-endpoint",
+        "separate-process-reopen"
+      ]
+    },
+    "transitOutput": {
+      "recordedHost": "Transit 0.7.6",
+      "adapter": "CLAP",
+      "hostSampleRateHz": 44100,
+      "checks": [
+        "host-callback",
+        "native-switch",
+        "wasapi-process-loopback-44100",
+        "wasapi-process-loopback-48000",
+        "separate-process-reopen"
+      ]
+    }
+  },
+  "uncaptured": [
+    "physical-output-connector",
+    "other-operating-systems",
+    "other-plugin-adapters"
+  ]
+}

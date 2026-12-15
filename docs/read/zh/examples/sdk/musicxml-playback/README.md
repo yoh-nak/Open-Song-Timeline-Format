@@ -43,6 +43,196 @@ python examples/sdk/musicxml-playback/check.py
 
 验证程序读取示例的 XML 并与编写好的预期结果比较，也会使用派生的播放顺序构造 Core 播放计划并核对代表性音符的播放位置。通用导入、导出和播放渲染仍待实现。 [W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
+<a id="notation-app-export"></a>
+
+<a id="replay-a-notation-application-export"></a>
+## 复现制谱应用的导出结果
+
+ [制谱输入](../../../../../../examples/sdk/musicxml-playback/notation-app-input.musicxml) 包含七个四分音符及两个反复结尾。 [捕获的 MusicXML](../../../../../../examples/sdk/musicxml-playback/notation-app-export.musicxml) 是在 Windows x64 上用 MuseScore Studio 4.7.8 原样导出的文件，由 `-o` 转换选项生成。它包含标准 Partwise 声明，SHA-256 为 `f544ad5ce1b39a031d796ab3488cb49f577bc423708d9ceeee69f552dd7b500e`.
+
+Python 和 Node.js 的转换检查验证了四分音符每分钟 108 拍，以及小节顺序 0、1、2、3、1、4、5、6。严格模式会在转换将省略节拍器布局或第 2、4 小节的反复结尾格式时停止。明确批准省略后，转换会写入开头速度或有限反复计划。转换报告记录未改动的导出文件的哈希。
+
+制谱应用的 [MIDI 导出](../../../../../../examples/sdk/musicxml-playback/notation-app-playback.mid) 来自重新打开导出的 MusicXML 后进行的独立回放检查。分辨率为 480 PPQ，共有八次音符起音，每个四分音符一次，音高依次是 60、62、64、65、62、67、69、71。开头速度为每个四分音符 555,556 微秒，是 108 BPM 在 MIDI 中取整后的数值。
+
+```sh
+python -m unittest discover -s examples/sdk/musicxml-playback -p "test_*.py" -k notation_app_export
+```
+
+<a id="notation-multipart-export"></a>
+
+<a id="compare-repeats-across-two-parts"></a>
+### 比较两个声部的反复
+
+MuseScore Studio 4.7.8 导出了一份钢琴与大提琴乐谱，两个声部具有相同的反复和结尾指示。将其导入准备好的 Core 乐谱副本后，两个 SDK 得出的 16 个音高与起音 tick 均与制谱软件的 MIDI 导出一致。反复转换保留 Core 中已有的速度。测试分别删除大提琴的反复标记，或将其左反复记号提前一个小节。两个用例都会报告 `navigation-conflict` 并指出 P2。 [制谱输入](../../../../../../examples/sdk/musicxml-playback/notation-multipart/input.musicxml) · [原始 MusicXML 导出](../../../../../../examples/sdk/musicxml-playback/notation-multipart/export.musicxml) · [原始 MIDI 导出](../../../../../../examples/sdk/musicxml-playback/notation-multipart/playback.mid) · [准备好的 Core 乐谱](../../../../../../examples/sdk/musicxml-playback/notation-multipart/score.ostf) · [实测音符起音与哈希](../../../../../../examples/sdk/musicxml-playback/notation-multipart/expected.json)
+
+```sh
+python -m unittest discover -s examples/sdk/musicxml-playback -p test_stage_repeat_plan.py -k multipart_notation_export
+```
+
+<a id="notation-dawproject-handoff"></a>
+
+<a id="hand-off-expanded-visit-notes-in-dawproject"></a>
+### 用 DAWproject 交接已展开的 Visit 音符
+
+参考导出器接受仅含乐谱的 OSTFP，要求固定的有限计划，以及开头各一项速度和拍号。它为每条命名轨道提出一个按拍定位的 MIDI 片段。预览会标识原始归档、解析音符起止、记录补入的默认力度，并列出省略的乐谱结构。请在写入新的 DAWproject 文件前批准预览。若要编辑反复指示和书面乐谱，请保留原始 OSTFP。
+
+```sh
+python examples/sdk/export-visit-dawproject.py two-part-repeat.ostfp --plan-id from-musicxml > visit-preview.json
+python examples/sdk/export-visit-dawproject.py two-part-repeat.ostfp --plan-id from-musicxml --accept visit-preview.json --output two-part-repeat.dawproject
+```
+
+保存前可在标准输出中查看不支持的 MIDI 事件或音符字段的结构化拒绝结果，包括原始乐谱中的 ID 和 JSON Pointer。成功的预览按轨道和演奏 Tick 报告同音高重叠。DAWproject 保留两个音符的时长，接收方仍需验证能否分别播放。
+
+预览和导出时都指定 isolate-overlaps，可将同音高重叠分配到额外的可编辑音轨。预览会列出新增音轨。请为每条音轨分配使用同一音色的独立乐器实例。Windows 上的 Transit 对照保留了两个音符时长，但单轨时首音在第 6667 帧提前消音。分轨后，首音在第 26667 帧消音，第二音在第 20000 帧消音。重新打开后，事件与各自的立体声 WAV 一致。
+
+两个独立的 Windows x64 宿主导入、保存并重新打开了同一个拆分重叠同音高音符的 DAWproject。两者都保留了三条轨道上的 17 个音符以及 108 BPM 和 1/4 拍号。在 PPQ 为 480 时，重叠的 C4 音符位于不同轨道，起止位置分别为 0 至 480 和 120 至 360 tick。复核会拒绝将第二个音符的结束位置改动 1 tick 的结果。此次比较涵盖保存的演奏数据。乐器事件传递与音频另在一个宿主中测量。
+
+在完成两个宿主的保存和重新打开检查后，可使用音符事件传递验证器。它将所选重叠音高的事件与已审核乐谱对照，并按每个宿主的采样率将 Tick 换算为帧。采集文件把每个跟踪序号关联到乐谱轨道，验证保存文件的哈希后再比较音符 ID、起止位置和力度。CLAP 使用实测乐器事件验证，VST3 使用合成输入检查。此验证仅涵盖事件传递。
+
+在事件采集目录中放置 capture.json。其中包含 dawprojectSha256、sourceTrackId、pitch 与以 primary 或 peer 为键的 hosts 对象。每个宿主声明 protocol、sampleRate、instrumentSha256、按审核顺序排列的 tracks，以及以 before 和 after 为键的 nativeSha256。在宿主子目录内按轨道和阶段存放跟踪文件，第一条轨道的文件名为 before-0.json 和 after-0.json。
+
+```sh
+python examples/sdk/check-dawproject-note-delivery.py REOPEN_CAPTURE DELIVERY_CAPTURE
+```
+
+VST3 采集清单可以通过 requiredProcessMode 指定处理模式。0 为实时、1 为预取、2 为离线。每个跟踪报告观测到的模式。本次宿主导出时使用模式 0，两个 C4 的消音帧均符合预期。重新打开前后，首个 Note On 都晚一帧，渲染脉冲也在该帧。精确事件检查会独立于所要求的处理模式报告时间差异。
+
+验证器也支持省略音符 ID 的 CLAP 宿主。仅在每条轨道使用独立乐器实例时，将 addressing 设为 isolated-instance。每组音符必须包含一对端口、通道和音高均匹配的 Note On 与 Note Off。音符 ID 与逐音符表情仍是独立能力。
+
+可选 PCM 对照要求两个宿主使用相同的 CLAP 二进制和采样率。将主宿主的立体声 Float32 混音放在 primary/before.wav 与 primary/after.wav。将对端每个实例的 Float32 回调输出保存为与 JSON 同名的 .f32 文件。验证器按项目时间对齐并叠加回调音频。其他轨道应静音。48 kHz 下，重新打开前后，离线混音与回调输出之和的 30000 帧均完全一致。对端通过 DAWproject 导入桥接。加入额外乐器的对照产生了差异。
+
+```sh
+python examples/sdk/check-dawproject-note-delivery.py REOPEN_CAPTURE DELIVERY_CAPTURE --compare-pcm
+```
+
+DAWproject 音符验收包可与复核所用的同一套 SDK 包一起提供。它检查已保留的 CLAP 音符事件及 PCM 一致性，以及 VST3 时间和处理模式不符时的预期拒绝。复核离线安装随附的 SDK 并读取采集文件，无需启动原始宿主。输出在其他 SDK 采用检查之外包含 dawprojectNoteReplay。
+
+```sh
+python tools/package_adoption_acceptance.py SDK_ADOPTION_RUN OUTPUT.zip --dawproject-note-evidence MATRIX
+python -B examples/sdk/replay-adoption-bundle.py
+```
+
+如需单独验证音频，将拆分前后的两条轨道分别接到左声道和右声道的测试脉冲乐器。其余轨道保持静音，关闭响度归一化，并以会话采样率将完整演奏范围导出为立体声 Float32 或 PCM24 WAV。重新打开后再次导出。在第二个 Windows x64 宿主上，44.1 kHz 下两个 C4 的起点位于帧 0 和 6125。重新打开后，九个脉冲和全部 196000 帧 PCM 均一致。脉冲乐器用于测量起音位置。请通过乐器事件跟踪验证消音位置与力度。
+
+```sh
+python examples/sdk/check-dawproject-pulse-render.py REOPEN_CAPTURE BEFORE.wav AFTER.wav --sample-rate 44100 --left-track piano --right-track piano.overlap.2
+```
+
+使用已审阅乐谱模式比较两个原生宿主保存并重新打开分轨导出的记录。复验会重新生成 DAWproject，并逐轨检查音高、力度和起止位置。它还合并分轨以核对原始音符是否全部保留。该检查验证已保存的音符，播放结果应另行记录宿主送达的事件。
+
+```sh
+python examples/sdk/check-dawproject-reopen.py CAPTURE --reviewed-score
+```
+
+导出器会拒绝不支持的音符字段、伴随媒体和无法精确表示的拍点位置。Transit 0.7.6 导入了两轨文件，并在新进程中重新打开保存的项目。重开后的 16 个音高、起止位置、108 BPM 和 1/4 拍号均一致。本次检查涵盖可编辑的 MIDI 片段和项目时序。 [DAWproject 格式与模式](https://github.com/bitwig/dawproject#format-specification)
+
+在 Windows x64 上，Fender Studio Pro 8.0.0.110141 打开了完全相同的 DAWproject。保存、关闭、在同一进程中重新打开并另存一份后，两个具名片段均得到保留。两款 DAW 的全部 16 个音符的起止位置、音高、换算为 7 位的力度以及项目时钟均一致。制谱应用独立导出的 MIDI 的起音位置和音高也一致。初次打开时，项目中的两个乐器均未分配。
+
+在 Transit 中，为导入的两轨分配了参考 CLAP 脉冲乐器。Piano 在左声道产生脉冲，Cello 在右声道产生脉冲。原生保存和在新进程中重新打开后得到的 48 kHz 立体声 PCM24 全部 213,333 帧一致。16 个起音位置与制谱 MIDI 一致，播放验证拒绝了延迟一帧的 WAV。这是显式分配测试乐器后的离线渲染。导出的 DAWproject 包含可编辑的音符和时间。
+
+<a id="measure-onsets-with-a-vst3-test-instrument"></a>
+#### 用 VST3 测试乐器测量起音位置
+
+Windows 上的可选 VST3 构建会生成 OSTF Test Pulse Left 和 OSTF Test Pulse Right。测试乐曲用左音源处理 Piano、右音源处理 Cello，增益设为一倍并保持立体声平衡居中。每个 Note On 在对应块内偏移处输出一个采样点，振幅为 MIDI 音高除以 128。该测试面向示例中每轨每个起音位置只有一个音符的情况。保存并重新打开后，关闭归一化和抖动，导出立体声 PCM24 WAV。现有的播放检查器将脉冲与制谱 MIDI 对照。
+
+指定 VST3 SDK 的头文件根目录以及已安装 Portable DSP 的 CMake 包目录。
+
+```sh
+cmake -S sdk/portable-dsp/examples/vst3 -B BUILD -DPortableDSP_DIR=PORTABLE_DSP_CMAKE -DVST3_SDK_ROOT=VST3_SDK -DPORTABLE_DSP_VST3_TEST_PULSES=ON
+cmake --build BUILD --config Release
+ctest --test-dir BUILD -C Release --output-on-failure
+```
+
+参考宿主验证了 44.1 和 48 kHz 下的块内偏移 0 和 3。Transit 0.7.6 使用 VST3 乐器渲染直接导入的项目时，两声道的起始脉冲都落在第 1 帧，使用 CLAP 时则落在第 0 帧。其余 14 个起音和第 2 帧起的所有采样均一致。重新打开原生项目后差异仍然存在，因此未通过起音精确校验。VST3 输入跟踪显示，两轨的首个 Note On 都由宿主在项目第 0 帧对应音频块内的偏移 1 处送出。接收到的全部起音位置均与实测输出一致。
+
+Fender Studio Pro 使用相同的 VST3 脉冲乐器，在 44.1 kHz 下渲染直接导入的项目。两声道的首个脉冲均位于第 0 帧，全部 16 个音符的音高和起音帧与制谱 MIDI 一致。初次保存和在同一进程中重新打开后的 196,000 帧立体声 Float32 PCM 完全一致。精确换算为 PCM24 后，数值与 44.1 kHz 下经 MIDI 桥接的已有 Transit CLAP 渲染一致。上文的 Transit 直接导入 VST3 路径测量使用的是 48 kHz。
+
+对于此测试素材，播放检查器支持立体声 IEEE Float32 或 PCM24 WAVE。它按帧比较脉冲位置，并以精确的 PCM24 值比较振幅。它拒绝需要舍入或削波的 Float32 采样值，要求 WAV 采样率与指定值一致，并单独记录原始 WAV 的标识。比较宿主调度时，两次采集应使用相同的原生会话采样率和导出采样率。Studio Pro 测试副本的会话设置只提供 44.1 kHz，所以两条直接导入的 VST3 路径仍缺少同一原生采样率下的观测。
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py SCORE.ostfp CAPTURE --sample-rate 44100 --peer-capture PEER
+```
+
+在诊断构建中用下列 CMake 选项启用输入跟踪，通过环境变量为宿主进程指定已有且可写的采集目录。测试乐器在处理期间缓存事件，在停用时分别写出左、右声道的 JSON。每次运行宿主时使用不同的采集目录。
+
+```text
+PORTABLE_DSP_VST3_NOTE_TRACE=ON
+OSTF_VST3_NOTE_TRACE_DIR=CAPTURE_DIR
+```
+
+<a id="replay-saved-observations"></a>
+#### 复核保存的观察记录
+
+请使用以下目录结构。在根目录保留原始 OSTFP、导出的 DAWproject 和导出命令生成的 JSON。原生项目用于比较哈希。宿主或采集工具将对音乐数据的观察写入 JSON。
+
+```text
+CAPTURE/
+  source.ostfp
+  handoff.dawproject
+  review.json
+  primary/
+    before.project
+    after.project
+    observation.json
+  peer/
+    before.project
+    after.project
+    observation.json
+```
+
+```json
+{
+  "implementation": "Host Name and version, OS and architecture",
+  "dawprojectSha256": "<imported file SHA-256>",
+  "ppq": 960,
+  "phases": {
+    "before": {
+      "nativeSha256": "<before.project SHA-256>",
+      "tempoBpm": 108,
+      "meter": [1, 4],
+      "noteGates": { "Piano": [[0, 960, 60, 80]], "Cello": [[0, 960, 48, 80]] }
+    }
+  }
+}
+```
+
+此片段展示初次保存时每轨的一个音符。请填写两个阶段的全部音符，before 对应初次保存，after 对应重新打开后另存。每行依次包含起音 Tick、结束 Tick、MIDI 音高和 7 位力度。使用采集所用的 PPQ 和与导出一致的轨道名称。重新生成相同字节时使用与原始导出相同的 SDK 版本。
+
+```sh
+python examples/sdk/check-dawproject-reopen.py CAPTURE
+python examples/sdk/check-sdk-adoption.py MATRIX --dawproject-reopen-evidence CAPTURE
+python examples/sdk/check-sdk-adoption.py MATRIX --verify
+```
+
+复核将核对已审阅的导出字节、原生文件哈希，并将归一化观察结果与 SDK 预览和制谱 MIDI 的起音位置比对。测试拒绝时，可在第二款 DAW 的观察副本中修改一个音符的结束 Tick。无需启动 DAW 即可复核观察记录和文件身份。采集新记录时需要相应宿主或采集工具。
+
+<a id="notation-daw-playback"></a>
+
+<a id="check-daw-playback-after-reopening-a-project"></a>
+### 重新打开项目后核对 DAW 播放
+
+将准备好的 Core 乐谱打包，然后根据已捕获的 MusicXML 和 [小节映射](../../../../../../examples/sdk/musicxml-playback/repeat-measure-map.json)准备有限反复。在 DAW 中以 108 BPM 将解析后的 Visit 音符导入两个命名的 MIDI 轨道。保存项目并用新进程重新打开。在重新打开前后，以 480 PPQ 的 tick 为单位导出音符启停数据，CSV 字段为 `track,pitch,start,end`.
+
+使用测试乐器，每次起音输出一个振幅为 `pitch / 128` 的采样。钢琴使用左声道，大提琴使用右声道。将八拍导出为 48 kHz 立体声 PCM24，并用以下文件名放在同一个目录中 `before.csv`, `after.csv`, `before.wav` 和 `after.wav`.
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py two-part-repeat.ostfp capture
+```
+
+验证工具检查保存的音符启停，将渲染中的 16 个起音与制谱应用的 MIDI 对照，并分别记录 WAV 与 PCM 的哈希。Windows x64 上的参考试验中，重新打开前后的 213,333 帧 PCM 完全一致。在单独的 DAW 项目中修改大提琴最后一个音符后，音符检查与音频检查均拒绝该捕获。
+
+`--peer-capture` 接受第二个 DAW 的捕获目录。验证工具分别检查两个项目重新打开后的结果，并比较两个 DAW 的 PCM。Windows x64 上的 REAPER 7.86 和 Transit 0.7.6 在重开各自项目的前后，16 个音符的起止位置以及全部 213,333 个立体声采样帧均一致。两个 DAW 使用同一个 OSTFP 到 MIDI 的桥接流程，并各自使用测试脉冲乐器。汇总报告分别保留每个 WAV 的哈希。
+
+对于 44.1 kHz 的捕获，请使用 `--sample-rate 44100`。两个 DAW 在保存和重新打开后都保留了同样的 16 个音符，196,000 个立体声 PCM 帧完全一致。验证工具会拒绝采样率错误的捕获，并在所选采样率内比较 PCM。
+
+要保留两个采样率的证据，请将 `two-part-repeat.ostfp` 放在捕获集的根目录。将第一个和第二个 DAW 的捕获分别存放在 `44100/primary`, `44100/peer`, `48000/primary` 和 `48000/peer`。每个捕获目录都包含两个 CSV、两个 WAV 以及原生项目文件，项目文件名为 `before.project` 和 `after.project`。采用验证矩阵可保留这套捕获，并在无需启动 DAW 的情况下重新检查。
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py --suite CAPTURE_SET
+python examples/sdk/check-sdk-adoption.py OUTPUT --notation-repeat-evidence CAPTURE_SET --python-site PYTHON_SITE --npm NPM_PACKAGE
+python examples/sdk/check-sdk-adoption.py OUTPUT --verify --python-site PYTHON_SITE --npm NPM_PACKAGE
+```
+
 <a id="repeat-order-reader"></a>
 
 <a id="inspect-the-playback-order-of-written-measures"></a>
@@ -161,7 +351,9 @@ python examples/sdk/musicxml-playback/test_initial_tempo.py
 
 JSON 结果标识声部、小节编号及小节内从 1 开始的子元素位置。`printedMark` 保留拍单位、附点和十进制原文；若有显式播放速度，`soundQuarterBpm` 保留该值。`quarterBpmFromPrintedMark` 与 `selectedQuarterBpm` 使用精确有理数字符串，如 `"135"` 或 `"865/8"`。`selectedFrom` 记录选择来自 `sound` 还是节拍器换算。调用方可保留原始 XML，之后映射至 Notation 与 Core。
 
-示例接受未压缩、无命名空间的 UTF-8 MusicXML 4.0 `score-partwise` 文档，最大 1 MiB，且无 DTD 或实体声明。只支持第一个声部第一小节中，首个音符、backup 或 forward 之前的一条速度指示。该指示可含一个 `sound tempo`、一个可见 `metronome`，或二者都含。拍单位支持全音符、二分、四分、八分或十六分音符，带零到三个附点。速度为最长 32 字符的正十进制字面值。“Allegro”等文字留在原 XML 中。排版、其余乐谱及完整架构验证不在此次提取范围内。
+此示例接受未经压缩、不使用命名空间的 MusicXML 4.0 `score-partwise` 文档。文档须采用 UTF-8 编码，大小上限为 1 MiB。仅支持第一个声部首小节中的一条速度指示，且须位于首个 note、backup 或 forward 元素之前。该指示可包含一个 `sound tempo`、一个可见的 `metronome` 标记，也可同时包含两者。节拍单位可以是全音符、二分音符、四分音符、八分音符或十六分音符，最多带三个附点。速度值为最多 32 个字符的正十进制数。“Allegro”等文字保留在原 XML 中。此次提取范围不含排版、乐谱其余部分及完整的 MusicXML 架构验证。
+
+当前开发版 SDK 接受可选的 MusicXML 4.0 Partwise `PUBLIC` 声明。它位于根元素前，紧跟可选的 XML 声明及其后的空白字符。速度与反复预览计算整个原始 XML 的哈希。解析器跳过已识别的声明，无需查找 DTD。其他声明、内部子集和自定义实体定义会返回 `unsupported-document`。SDK 1.0.0 的这些操作接受不带此声明的文件。 [MusicXML 4.0 示例](https://www.w3.org/2021/06/musicxml40/tutorial/hello-world/)
 
 | 诊断 | 触发条件 |
 | --- | --- |

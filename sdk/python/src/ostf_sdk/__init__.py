@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "1.0.0"
-SDK_VERSION = "1.0.0"
+__version__ = "1.1.0"
+SDK_VERSION = "1.1.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
@@ -423,19 +423,19 @@ __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_ass
 from ._package import (OstfpProductionHostExtension, add_candidate_production_host_extension, remove_candidate_production_host_extension,
                        CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection, inspect_candidate_audio_comp_selection, inspect_ostfp_audio_comp_selection, write_candidate_audio_comp_selection, write_ostfp_audio_comp_selection, inspect_ostfp_production_host_extension, replace_candidate_production_host_extension, transfer_reviewed_production_host_extension,
                        OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
-                       inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_splits, write_ostfp_note_velocities,
+                       inspect_ostfp_tools_edit_scope, inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_splits, write_ostfp_note_velocities,
                        write_ostfp_scale_additions, write_ostfp_velocity_batch)
 
 __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_velocity_changes", "resolve_draft_velocity_scope", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
-            "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope",
+            "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_tools_edit_scope", "inspect_ostfp_velocity_edit_scope",
             "write_ostfp_scale_additions", "write_ostfp_velocity_batch", "OstfpProductionHostExtension",
             "inspect_ostfp_production_host_extension", "add_candidate_production_host_extension",
             "CandidateAudioCompRenderReference", "CandidateAudioCompSelectionInspection", "inspect_candidate_audio_comp_selection", "inspect_ostfp_audio_comp_selection", "write_candidate_audio_comp_selection", "write_ostfp_audio_comp_selection", "remove_candidate_production_host_extension", "replace_candidate_production_host_extension", "transfer_reviewed_production_host_extension", "write_ostfp_comp_output_velocities", "write_ostfp_note_splits"]
 
 from ._lite_note_window import LiteWindowNote, read_lite_note_window
 from ._validation import CoreWindowNote, read_core_note_window, CoreVisitNote, read_core_visit_note_window
-from ._package import CoreSourceFramePosition, OstfpFitAudioRegionFrame, OstfpNativeAudioRegionPlacement, OstfpPlanSourceTick, read_core_source_frame_positions
-__all__ += ["CoreSourceFramePosition", "OstfpFitAudioRegionFrame", "OstfpNativeAudioRegionPlacement", "OstfpPlanSourceTick", "read_core_source_frame_positions"]
+from ._package import CoreSourceTickPosition, read_core_source_tick_positions, CoreSourceFramePosition, OstfpFitAudioRegionFrame, OstfpNativeAudioRegionPlacement, OstfpPlanSourceTick, read_core_source_frame_positions
+__all__ += ["CoreSourceTickPosition", "read_core_source_tick_positions", "CoreSourceFramePosition", "OstfpFitAudioRegionFrame", "OstfpNativeAudioRegionPlacement", "OstfpPlanSourceTick", "read_core_source_frame_positions"]
 from ._validation import CoreLyricWindow, CoreWindowAlignment, read_core_lyric_window
 from ._conversion import migrate_core_with_supplied_resources
 from ._validation import inspect_supplied_core_resource, CoreWindowMidiEvent, read_core_midi_event_window, CoreWindowPhoneme, read_core_phoneme_window
@@ -501,6 +501,9 @@ __all__ += ["MusicXmlTempoError", "MusicXmlInitialTempoPreview", "preview_musicx
 __all__ += ["MusicXmlRepeatPreview", "preview_musicxml_repeat", "stage_musicxml_repeat"]
 __all__ += ["MusicXmlOstfpRepeatPreview", "preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"]
 
-from ._edition_ostfp_validation import EditionOstfpValidationReport, validate_edition_ostfp
+from ._edition_ostfp_validation import EditionOstfpValidationReport, preflight_edition_ostfp, validate_edition_ostfp
 
-__all__ += ["EditionOstfpValidationReport", "validate_edition_ostfp"]
+__all__ += ["EditionOstfpValidationReport", "preflight_edition_ostfp", "validate_edition_ostfp"]
+
+from ._note_staging import CoreNotePlacement, stage_core_note_placements
+__all__ += ["CoreNotePlacement", "stage_core_note_placements"]

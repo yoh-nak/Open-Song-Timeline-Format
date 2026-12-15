@@ -44,7 +44,7 @@ int main() {
 | Topic | API |
 |---|---|
 | [Discover tools and propose edits](tools.md) | 18 |
-| [Open packages and resolve resources](archive.md) | 71 |
+| [Open packages and resolve resources](archive.md) | 75 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 9 |
 
 
@@ -117,6 +117,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspectOstfpZip](archive.md#inspectostfpzip-1) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [inspectOstfpZip32](archive.md#inspectostfpzip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | Choose a reader by inspecting the declared version first. | Read the score version and, for a package, the Manifest version. Inspect content separately. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguish required asset failures from missing optional assets | Read the source archive identity, diagnostics and unresolved optional asset IDs. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Locate an external asset verification failure | Read the diagnostic code, target ID, JSON Pointer and cause. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
 | [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
@@ -126,9 +128,11 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | Supply host-selected external assets for checking | Pair a Manifest asset ID with previously obtained immutable bytes. |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | Detect member paths that appear identical across Unicode spellings. | Check accepted path forms and build a comparison key. Use the original path to read the member. |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | Detect member paths that appear identical across Unicode spellings. | Check accepted path forms and build a comparison key. Use the original path to read the member. |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | Choose a reader for the declared score and package versions. | Distinguish recognized version combinations from unsupported ones. |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | Check external assets before playing the project | Check the host-supplied asset ID, byte length and SHA-256 against the Manifest. |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | Pass an embedded score to a read-only viewer. | Check the member and Score header, then access the original score bytes and version family. |
 | [readOstfpBoundResource](archive.md#readostfpboundresource) | Get asset bytes from a document-local resource ID. | Follow the binding by document path, resource type and ID. The Declared variant also checks the source document's declaration. |
 | [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource) | Get asset bytes from a document-local resource ID. | Follow the binding by document path, resource type and ID. The Declared variant also checks the source document's declaration. |
@@ -241,6 +245,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfNoteOverview](archive.md#ostfnoteoverview) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
 | [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions) | Choose a reader by inspecting the declared version first. | Read the score version and, for a package, the Manifest version. Inspect content separately. |
 | [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [OstfpExternalAssetAssessment](archive.md#ostfpexternalassetassessment) | Distinguish required asset failures from missing optional assets | Read the source archive identity, diagnostics and unresolved optional asset IDs. |
+| [OstfpExternalAssetFinding](archive.md#ostfpexternalassetfinding) | Locate an external asset verification failure | Read the diagnostic code, target ID, JSON Pointer and cause. |
 | [OstfPhrasingOverview](archive.md#ostfphrasingoverview) | Read phrasing constraints before generating a melody. | Inspect authored length, attack density, contour and motif conditions. |
 | [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview) | Keep a generated phrase in the specified part's pitch range. | Read the declared lowest and highest pitches and the constraint type. |
 | [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
@@ -253,6 +259,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpResourceBinding](archive.md#ostfpresourcebinding) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [OstfpStoredMember](archive.md#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
 | [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpSuppliedExternalAsset](archive.md#ostfpsuppliedexternalasset) | Supply host-selected external assets for checking | Pair a Manifest asset ID with previously obtained immutable bytes. |
 | [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey) | Detect member paths that appear identical across Unicode spellings. | Check accepted path forms and build a comparison key. Use the original path to read the member. |
 | [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey) | Detect member paths that appear identical across Unicode spellings. | Check accepted path forms and build a comparison key. Use the original path to read the member. |
 | [OstfpVersionFamily](archive.md#ostfpversionfamily) | Choose a reader for the declared score and package versions. | Distinguish recognized version combinations from unsupported ones. |
@@ -270,6 +277,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfVisitPartOverview](archive.md#ostfvisitpartoverview) | Inspect a part that changes playing instructions on the second pass. | Read the target track, playing method, declared role and overridden directions for that Visit. |
 | [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview) | Map the playback cursor to the score around a jump. | Convert positions using the interval's score start, playback start and length. |
 | [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview) | Decide which voice permits changing lyrics or melody during variation. | Read the voice ID, lyric and melody policies, candidate phrase sets and other stored permissions. |
+| [preflightOstfpExternalAssets](archive.md#preflightostfpexternalassets) | Check external assets before playing the project | Check the host-supplied asset ID, byte length and SHA-256 against the Manifest. |
 | [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore) | Pass an embedded score to a read-only viewer. | Check the member and Score header, then access the original score bytes and version family. |
 | [project_sync_source_iid](bytes.md#project_sync_source_iid) | I want to see the subscriber interface. | Get the test ID used to obtain a special snapshot. |
 | [project_sync_tool_iid](bytes.md#project_sync_tool_iid) | I want to find a real response in the VST3 instance. | Get the test ID used for the synchronization of the interface. |

@@ -16,6 +16,8 @@ Consultar partituras, notas, tiempos e historial
 | [addCoreSubtitle](#addcoresubtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
 | [CoreInspection](#coreinspection) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
 | [CoreLyricWindow](#corelyricwindow) | Enviar un pasaje vocal con su letra a otro editor. | Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad. |
+| [CoreNotePlacement](#corenoteplacement) | Indicar una altura y los límites de inicio y fin en el score | Indica la altura MIDI, el rango de ticks de origen enteros y el ID de la nota. |
+| [CoreNotePlacementOptions](#corenoteplacementoptions) | Especificar el clip de destino y el origen revisado | Indica los ID de destino, el SHA-256 original y los límites de trabajo. |
 | [CoreSubtitleEditPreview](#coresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
 | [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
@@ -47,6 +49,7 @@ Consultar partituras, notas, tiempos e historial
 | [replaceCoreSubtitle](#replacecoresubtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
 | [replaceCoreTitle](#replacecoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [stageCoreNotePlacements](#stagecorenoteplacements) | Preparar alturas y tiempos revisados en un clip melódico vacío | Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validateCoreInterchange](#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
@@ -76,7 +79,7 @@ addCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtit
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L269) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L270) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## CoreInspection
 
@@ -134,6 +137,65 @@ CoreLyricWindow
 
 [Declaración](../../../../../../sdk/typescript/src/validation.ts#L1804)
 
+## CoreNotePlacement
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corenoteplacement) · [JA](../../../../ja/sdk/reference/typescript/score.md#corenoteplacement) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corenoteplacement)
+
+**Cuándo usarla**　Indicar una altura y los límites de inicio y fin en el score.
+
+**Qué se obtiene**　Indica la altura MIDI, el rango de ticks de origen enteros y el ID de la nota.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Una nota con altura, ID asignado por el llamante y límites enteros en ticks de origen.
+
+~~~typescript
+CoreNotePlacement
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `endTickExclusive: number` | — |
+| `pitch: number` | — |
+
+**Usado por** [stageCoreNotePlacements](score.md#stagecorenoteplacements)
+
+[Declaración](../../../../../../sdk/typescript/src/note-staging.ts#L7)
+
+## CoreNotePlacementOptions
+
+[EN](../../../../en/sdk/reference/typescript/score.md#corenoteplacementoptions) · [JA](../../../../ja/sdk/reference/typescript/score.md#corenoteplacementoptions) · [ZH](../../../../zh/sdk/reference/typescript/score.md#corenoteplacementoptions)
+
+**Cuándo usarla**　Especificar el clip de destino y el origen revisado.
+
+**Qué se obtiene**　Indica los ID de destino, el SHA-256 original y los límites de trabajo.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Selecciona un clip existente y vincula la edición a los bytes exactos del Core revisado.
+
+~~~typescript
+CoreNotePlacementOptions
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `expectedSha256: string` | — |
+| `maxInputBytes: number` | — |
+| `maxChecks: number` | — |
+
+**Usado por** [stageCoreNotePlacements](score.md#stagecorenoteplacements)
+
+[Declaración](../../../../../../sdk/typescript/src/note-staging.ts#L15)
+
 ## CoreSubtitleEditPreview
 
 [EN](../../../../en/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [JA](../../../../ja/sdk/reference/typescript/score.md#coresubtitleeditpreview) · [ZH](../../../../zh/sdk/reference/typescript/score.md#coresubtitleeditpreview)
@@ -160,7 +222,7 @@ CoreSubtitleEditPreview
 
 **Usado por** [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit)
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L207)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L208)
 
 ## CoreSubtitlePresenceEditPreview
 
@@ -185,7 +247,7 @@ CoreSubtitlePresenceEditPreview
 
 **Usado por** [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) · [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval)
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L215)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L216)
 
 ## CoreTakeGroupDiagnostic
 
@@ -238,7 +300,7 @@ CoreTitleEditPreview
 
 **Usado por** [previewCoreTitleEdit](score.md#previewcoretitleedit)
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L148)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L149)
 
 ## CoreVisitNote
 
@@ -444,7 +506,7 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 
 **Devuelve** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4101)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4327)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -466,7 +528,7 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **Devuelve** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4141)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
 
 ## inspectCore
 
@@ -510,7 +572,7 @@ inspectCoreMigrationSource(source: Uint8Array, maxByteLength: number): Promise<R
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; identity: Readonly<ArtifactIdentity>; format: "OSTF"; version: string; inventoryStatus: "declared-only" | "core-metadata"; ... 4 more ...; blockers: readonly Readonly<...>[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L618) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L595)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L618) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L793)
 
 ## inspectNativeCoreCandidate
 
@@ -554,7 +616,7 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **Devuelve** `CoreInspection<"6.0.0-draft.1">`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4058)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4284)
 
 ## inspectSuppliedCoreResource
 
@@ -602,7 +664,7 @@ previewCoreSubtitleAddition(source: Uint8Array, subtitle: string, maxByteLength:
 
 **Devuelve** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L228) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L229) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewCoreSubtitleEdit
 
@@ -624,7 +686,7 @@ previewCoreSubtitleEdit(source: Uint8Array, subtitle: string, maxByteLength: num
 
 **Devuelve** `Promise<Readonly<CoreSubtitleEditPreview>>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L221) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L222) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewCoreSubtitleRemoval
 
@@ -646,7 +708,7 @@ previewCoreSubtitleRemoval(source: Uint8Array, maxByteLength: number): Promise<R
 
 **Devuelve** `Promise<Readonly<CoreSubtitlePresenceEditPreview>>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L236) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L237) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## previewCoreTitleEdit
 
@@ -668,7 +730,7 @@ previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): 
 
 **Devuelve** `Promise<Readonly<CoreTitleEditPreview>>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L157) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L158) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## readCoreLyricWindow
 
@@ -720,7 +782,7 @@ readCoreMidiEventWindow(source: Uint8Array, trackId: string, clipId: string, sta
 
 **Devuelve** `CoreWindowMidiEvent[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1941) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/preview-pitch-bend.mjs#L23)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1941) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-adoption.mjs#L23)
 
 ## readCoreNoteWindow
 
@@ -798,7 +860,7 @@ readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, e
 
 **Devuelve** `CoreVisitNote[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1715) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check_repeat_conversion_cases.mjs#L41)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1715) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-adoption.mjs#L22)
 
 ## removeCoreSubtitle
 
@@ -820,7 +882,7 @@ removeCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, max
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L276) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L277) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceCandidateCoreTitle
 
@@ -842,7 +904,7 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L193) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L38)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L194) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/shared-session-processes.mjs#L38)
 
 ## replaceCoreSubtitle
 
@@ -864,7 +926,7 @@ replaceCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, su
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L262) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L263) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replaceCoreTitle
 
@@ -886,7 +948,7 @@ replaceCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L186) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L187) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## setCandidateCoreSubtitle
 
@@ -908,7 +970,29 @@ setCandidateCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L200) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L201) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## stageCoreNotePlacements
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagecorenoteplacements) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagecorenoteplacements) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagecorenoteplacements)
+
+**Cuándo usarla**　Preparar alturas y tiempos revisados en un clip melódico vacío.
+
+**Qué se obtiene**　Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Prepara hasta 64 notas con altura y sin solapamientos en un clip melódico vacío y activo.
+
+~~~typescript
+stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[], options: CoreNotePlacementOptions): Promise<ByteSequence>
+~~~
+
+**Llamada** `await stageCoreNotePlacements(source, notes, options)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [Ejemplo de uso](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
 ## validateCandidateCoreTakeGroups
 
@@ -952,7 +1036,7 @@ validateCoreInterchange(source: Uint8Array, maxByteLength: number): Readonly<{ c
 
 **Devuelve** `Readonly<{ core: CoreInspection<"5.4.0">; requiredResourceIds: readonly string[]; deferredTargets: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#interchange元資料の参照) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1046)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#interchange元資料の参照) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1244)
 
 ## validateCoreResourceStructure
 
@@ -974,7 +1058,7 @@ validateCoreResourceStructure(source: Uint8Array, maxByteLength: number): Readon
 
 **Devuelve** `Readonly<{ scope: "core-resource-structure"; core: CoreInspection<"5.4.0">; diagnostics: readonly Readonly<{ pointer: string; keyword: string; }>[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L230) · [Contrato de la operación](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L945)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L230) · [Contrato de la operación](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1143)
 
 ## validateCoreSongReferences
 
@@ -1018,7 +1102,7 @@ validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): R
 
 **Devuelve** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2284)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2510)
 
 ## validateCoreTakeGroups
 
@@ -1062,7 +1146,7 @@ validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly
 
 **Devuelve** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2262)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2488)
 
 ## validateNativeOstfpHistory
 
@@ -1084,4 +1168,4 @@ validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteS
 
 **Devuelve** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4192)
+[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4418)

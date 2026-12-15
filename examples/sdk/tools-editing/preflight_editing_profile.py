@@ -18,6 +18,42 @@ from ostf_sdk import SdkError, negotiate_draft_tool, parse_draft_tool_descriptio
 if installed and Path(sdk.__file__).resolve() != sdk_entry.resolve():
     raise ImportError(f"Expected installed OSTF SDK at {sdk_entry}, got {sdk.__file__}")
 
+ARCHIVE_EDIT_MODES = {
+    "embedded-project": ("edit-transaction", "project-owned-ostfp", "shared-archive-note-undo"),
+    "standalone-export": ("edit-transaction", "standalone-ostfp-export"),
+}
+NATIVE_REVISION_GUARD = "native-revision-guard"
+
+
+def archive_edit_requirements(mode, *, require_native_revision_guard=False):
+    if mode not in ARCHIVE_EDIT_MODES:
+        raise ValueError("Unknown OSTFP edit mode.")
+    if require_native_revision_guard and mode != "embedded-project":
+        raise ValueError("The native revision guard applies to embedded project editing.")
+    required = ARCHIVE_EDIT_MODES[mode]
+    return (*required, NATIVE_REVISION_GUARD) if require_native_revision_guard else required
+
+
+def preflight_archive_edit(mode, host_features, instance_id, *, require_native_revision_guard=False):
+    """Evaluate a local host declaration without negotiating a different save mode."""
+    required = archive_edit_requirements(mode, require_native_revision_guard=require_native_revision_guard)
+    if not isinstance(host_features, list) or any(
+        not isinstance(feature, str) or not feature for feature in host_features
+    ):
+        raise ValueError("Expected archiveEditFeatures to be an array of host feature names.")
+    missing = [feature for feature in required if feature not in host_features]
+    result = {"mode": mode, "status": "host-feature-unavailable" if missing else "eligible"}
+    if require_native_revision_guard:
+        result["nativeRevisionGuard"] = True
+    if missing:
+        result["diagnostic"] = {
+            "code": "TOOLS.ARCHIVE_HOST_FEATURE_UNAVAILABLE",
+            "targetId": instance_id,
+            "pointer": "/archiveEditFeatures",
+            "missingHostFeatures": missing,
+        }
+    return result
+
 
 def read_description(path):
     with path.open("rb") as descriptor:

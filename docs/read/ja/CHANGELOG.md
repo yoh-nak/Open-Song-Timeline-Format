@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.0
+
+SDK 1.1.0は安定操作を引き継ぎ、能力照会、草案のToolトランザクション、素材とプリセットの引き継ぎ、Portable DSPの照合を行うホスト向け採用例を追加しました。 [リリースノート](docs/releases/SDK-1.1.0.md).
+
 ## SDK 1.0.0
 
 SDK 1.0.0ではTypeScript、JavaScript、Pythonの9操作を安定化対象とし、TypeScriptとJavaScriptに対応範囲内のMusicXML有限反復のOSTFP取り込みを追加しました。詳細は次の資料を参照してください。 [リリースノート](docs/releases/SDK-1.0.0.md).

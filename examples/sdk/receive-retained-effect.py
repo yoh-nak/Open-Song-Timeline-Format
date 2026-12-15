@@ -1,0 +1,173 @@
+# SPDX-License-Identifier: MIT
+"""Prepare retained audio or bound native effect state for a receiving host."""
+
+from argparse import ArgumentParser
+from importlib import import_module
+import json
+from pathlib import Path
+import re
+import wave
+
+from ostf_sdk import SdkError
+from ostfp_handoff_preview import (
+    LIMITS, PCM_FRAME_LIMIT, PRESET_LIMIT, ExternalAssetInputError, digest, external_asset_paths,
+    inspect_preview, read_external_assets, write_new_handoff_file,
+)
+from preset_map_inputs import read_bounded
+
+inventory_contract = import_module("check-instrument-preset-map-fallback")
+REFERENCE_GAIN_MAPPING = {
+    "renderer": {"kind": "clap", "id": "org.ostf.portable-dsp.gain-preview"},
+    "sourceParameterId": "input-level", "parameterId": 0, "unit": "linearGain",
+    "minimum": 0, "maximum": 2, "interpolation": "step",
+}
+
+
+def native_gain_plan(renderer, target, lane, mapping, start, frame_count):
+    if (not isinstance(mapping, dict) or renderer != REFERENCE_GAIN_MAPPING["renderer"]
+            or target.get("parameterId") != REFERENCE_GAIN_MAPPING["sourceParameterId"]
+            or type(mapping.get("parameterId")) is not int
+            or any(type(mapping.get(field)) not in (int, float) for field in ("minimum", "maximum"))):
+        return None
+    interpolation = mapping.get("interpolation")
+    plan = {"laneId": lane.get("laneId"), "clock": "project-audio-frame", "parameter": mapping}
+    if interpolation == "step" and mapping == REFERENCE_GAIN_MAPPING and "steps" in lane:
+        steps = [{"frame": 0, "linearGain": lane["initialGain"]}, *lane["steps"]]
+        return {**plan, "points": [{"frame": start + point["frame"], "value": point["linearGain"],
+                                    "normalizedValue": point["linearGain"] / 2} for point in steps]}
+    if interpolation == "linear" and "segments" in lane:
+        required = {**REFERENCE_GAIN_MAPPING, "interpolation": "linear", "delivery": "sample-hold-per-frame"}
+        limit = mapping.get("maxEvents")
+        if type(limit) is not int or not 1 <= limit <= PCM_FRAME_LIMIT or mapping != {**required, "maxEvents": limit}:
+            return None
+        if frame_count > limit:
+            raise SdkError("SDK.RESOURCE_LIMIT", "The adapter's declared event budget cannot cover the linear lane.",
+                           pointer="/automation/0")
+        segments = [{**row, "startFrame": start + row["startFrame"], "endFrame": start + row["endFrame"]}
+                    for row in lane["segments"]]
+        return {**plan, "segments": segments, "eventCount": frame_count}
+    return None
+
+
+def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, external_preset=None, external_assets=None,
+            select_native=False, automation_mapping=None):
+    if digest(receipt_bytes) != expected_receipt_sha256:
+        raise SdkError("SDK.STALE_ARTIFACT", "The handoff receipt does not match the reviewed bytes.", pointer="/receipt")
+    receipt = inventory_contract.load_json(receipt_bytes)
+    subjects = receipt["subjects"]
+    preview, payload, project = inspect_preview(source, subjects, subjects["coverage"], check_portable_render=True,
+                                                external_preset=external_preset, external_assets=external_assets)
+    if payload is None:
+        return preview, None
+    slot, = project.inspect_production_device_chain(subjects["coverage"]["sourceChannelId"])
+    renderer = {"kind": slot.plugin["format"], "id": slot.plugin["pluginId"]}
+    discovery = inventory_contract.renderer_availability(inventory_bytes, renderer)
+    if select_native:
+        production = inventory_contract.load_json(project.read_member("production.json").copy_bytes())
+        index, device = next((index, row) for index, row in enumerate(production["devices"]) if row["id"] == slot.device_id)
+        location = {"targetId": slot.device_id, "memberPath": "production.json", "nativeDiscovery": discovery}
+        if discovery["status"] != "listed":
+            return {**location, "status": "refused", "code": "HANDOFF_NATIVE_EFFECT_NOT_LISTED",
+                    "pointer": f"/devices/{index}/plugin", "cause": "The receiving scan does not list the saved effect."}, None
+        if production.get("sidechains"):
+            return {**location, "status": "refused", "code": "HANDOFF_NATIVE_MAPPING_UNSUPPORTED",
+                    "pointer": "/sidechains", "cause": "The native adapter still needs to map the saved sidechain routing."}, None
+        if slot.role != "effect" or not slot.enabled or slot.bypass or device.get("rendererSelection") != "native":
+            return {**location, "status": "refused", "code": "HANDOFF_NATIVE_ROUTE_UNSUPPORTED",
+                    "pointer": f"/devices/{index}", "cause": "Expected an enabled native effect on the saved source route."}, None
+        state = slot.state_bytes.copy_bytes()
+        start, end = preview["sourceClockBoundaries"][0], preview["sourceClockBoundaries"][-1]
+        plan = {}
+        if production.get("automation") or automation_mapping is not None:
+            lane = preview["portableRender"].get("automation", {})
+            target = production["automation"][0]["target"] if production.get("automation") else {}
+            try:
+                mapped = native_gain_plan(renderer, target, lane, automation_mapping,
+                                          start["sampleFrame"], end["sampleFrame"] - start["sampleFrame"])
+            except SdkError as error:
+                return {**location, "status": "refused", "code": error.diagnostic.code,
+                        "pointer": error.pointer, "cause": error.diagnostic.message}, None
+            if mapped is None:
+                return {**location, "status": "refused", "code": "HANDOFF_NATIVE_MAPPING_UNSUPPORTED",
+                        "pointer": "/automation", "cause": "Expected a checked gain lane and a compatible automation delivery map."}, None
+            plan["automationPlan"] = mapped
+        asset_fields = ["suppliedPreset"]
+        if external_assets:
+            asset_fields.extend(("verifiedExternalAssets", "resourceBindingFindings", "externalAssetFindings"))
+        return {**location, "status": "native-state-ready", "pointer": f"/devices/{index}/stateAssetId",
+                "archiveIdentity": preview["archiveIdentity"], "receiptSha256": expected_receipt_sha256,
+                "savedState": slot.state_bytes.identify().as_dict(),
+                "inputIdentity": subjects["input"], "inputAssetFrameRange": preview["portableRender"]["inputAssetFrameRange"],
+                "targetFrameRange": [start["sampleFrame"], end["sampleFrame"]],
+                "sampleRateHz": preview.get("sampleRateHz", 48000), "sourceAudioChannels": 1,
+                "coverage": preview["coverage"],
+                "requiresHostStateLoad": True, "requiresHostRouting": True, **plan,
+                **{key: preview[key] for key in asset_fields if key in preview}}, state
+    if discovery["status"] != "not-listed":
+        return {"status": "refused", "code": "HANDOFF_NATIVE_EFFECT_LISTED", "nativeDiscovery": discovery,
+                "targetId": slot.device_id, "cause": "This receiver exports only for an unavailable native effect."}, None
+    production = inventory_contract.load_json(project.read_member("production.json").copy_bytes())
+    device_index = next(index for index, row in enumerate(production["devices"]) if row["id"] == slot.device_id)
+    source_range = preview["sourceClockBoundaries"]
+    return {**preview, "receiptSha256": expected_receipt_sha256, "nativeDiscovery": discovery,
+            "targetFrameRange": [source_range[0]["sampleFrame"], source_range[-1]["sampleFrame"]],
+            "savedState": slot.state_bytes.identify().as_dict(), "wavSha256": digest(payload),
+            "retainedRenderSubjects": {name: subjects[name]
+                                       for name in ("score", "production", "dsp", "input", "settings", "retainedWav")},
+            "nativeEffectDiagnostic": {"code": "HANDOFF_NATIVE_EFFECT_NOT_LISTED", "targetId": slot.device_id,
+                                       "memberPath": "production.json", "pointer": f"/devices/{device_index}/plugin",
+                                       "cause": "The receiving scan does not list the saved native effect."}}, payload
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("receipt", type=Path)
+    parser.add_argument("--receipt-sha256", required=True)
+    parser.add_argument("--inventory", required=True, type=Path)
+    parser.add_argument("--external-preset", type=Path, help="Locally authorized bytes for the declared preset")
+    parser.add_argument("--external-asset", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
+                        help="Locally authorized bytes for a manifest asset ID. Repeat for each supplied asset.")
+    parser.add_argument("--native-automation-map", type=Path, help="Verified native mapping for one gain lane")
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--assess-only", action="store_true",
+                             help="Check retained WAV eligibility and report its digest without writing a file")
+    destination.add_argument("--output", type=Path, help="New retained WAV for a missing effect")
+    destination.add_argument("--native-state-output", type=Path, help="New opaque state file for a listed effect")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{64}", args.receipt_sha256):
+        parser.error("--receipt-sha256 requires a lowercase SHA-256 digest.")
+    if args.native_automation_map is not None and args.native_state_output is None:
+        parser.error("--native-automation-map requires --native-state-output.")
+    asset_paths = external_asset_paths(parser, args.external_asset)
+    try:
+        mapping = (inventory_contract.load_json(read_bounded(args.native_automation_map, 4096))
+                   if args.native_automation_map is not None else None)
+        assets = read_external_assets(asset_paths)
+        report, payload = prepare(read_bounded(args.archive, LIMITS.max_archive_bytes), read_bounded(args.receipt, 65536),
+                                  args.receipt_sha256, read_bounded(args.inventory, inventory_contract.INVENTORY_LIMIT),
+                                  external_preset=read_bounded(args.external_preset, PRESET_LIMIT)
+                                  if args.external_preset is not None else None,
+                                  external_assets=assets,
+                                  select_native=args.native_state_output is not None, automation_mapping=mapping)
+        if payload is not None and args.assess_only:
+            report["delivery"] = "assessment-only"
+        elif payload is not None:
+            write_new_handoff_file(args.output or args.native_state_output, payload)
+    except (EOFError, KeyError, OSError, TypeError, ValueError, wave.Error) as error:
+        code = error.diagnostic.code if isinstance(error, SdkError) else "HANDOFF_RECEIVE_REFUSED"
+        if isinstance(error, FileExistsError):
+            code = "HANDOFF_OUTPUT_EXISTS"
+        report = {"status": "refused", "code": code, "cause": str(error),
+                  "pointer": error.pointer if isinstance(error, SdkError) else None}
+        if isinstance(error, ExternalAssetInputError):
+            report["targetId"] = error.target_id
+            if isinstance(error.__cause__, OSError):
+                report["code"] = "HANDOFF_RECEIVE_REFUSED"
+        payload = None
+    print(json.dumps(report, indent=2))
+    return int(payload is None)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

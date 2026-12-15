@@ -322,6 +322,8 @@ expression_bytes = result.member.copy_bytes()
 
 当您更改和保存 Score 时,请确保扩展中的参考也遵循编辑。只读到宣言和哈希一致的文件,依赖关系的确认不会完成。[火灾与诊断](API_REFERENCE.md#read-a-declared-ostfp-document)
 
+此处汇集能力查询、离线 DSP 及独立宿主测试命令。 [第三方接入与验收](../docs/SDK_ADOPTION.md)
+
 <a id="sdkの対応機能を取得する"></a>
 ## SDK的功能可用。
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
+sys.path.append(str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
 
 from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
 from native_plugin_state_package import LIMITS, PRODUCTION, read_region_pcm16

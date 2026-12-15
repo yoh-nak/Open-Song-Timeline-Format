@@ -8,23 +8,27 @@ import type { OstfpInspection } from "./package.js";
 
 type Row = Record<string, unknown>;
 const bufferSamples = 8 * 1024 * 1024;
-function invalid(message: string): never { throw new SdkError("SDK.INVALID_STRUCTURE", message); }
-function unsupported(message: string): never { throw new SdkError("SDK.UNSUPPORTED_FORMAT", message); }
+function invalid(message: string, pointer?: string): never { throw new SdkError("SDK.INVALID_STRUCTURE", message, pointer); }
+function unsupported(message: string, pointer?: string): never { throw new SdkError("SDK.UNSUPPORTED_FORMAT", message, pointer); }
 function count(v: unknown): v is number { return typeof v === "number" && Number.isSafeInteger(v) && v >= 0; }
-function object(v: unknown): Row {
-  if (!v || typeof v !== "object" || Array.isArray(v)) invalid("Expected a Portable DSP object.");
+function object(v: unknown, pointer?: string): Row {
+  if (!v || typeof v !== "object" || Array.isArray(v)) invalid("Expected a Portable DSP object.", pointer);
   return v as Row;
 }
-function list(v: unknown): Row[] {
-  if (!Array.isArray(v)) invalid("Expected a Portable DSP array.");
-  return v.map(object);
+function list(v: unknown, pointer?: string): Row[] {
+  if (!Array.isArray(v)) invalid("Expected a Portable DSP array.", pointer);
+  return v.map((row, index) => object(row, pointer === undefined ? undefined : `${pointer}/${index}`));
 }
-function id(v: unknown): string {
-  if (typeof v !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$(?![\s\S])/u.test(v)) invalid("Invalid Portable DSP ID.");
+function id(v: unknown, pointer?: string): string {
+  if (typeof v !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$(?![\s\S])/u.test(v)) invalid("Invalid Portable DSP ID.", pointer);
   return v;
 }
-function fieldsOnly(value: Row, fields: string[]) {
-  if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
+function fieldsOnly(value: Row, fields: string[], pointer?: string) {
+  const extra = Object.keys(value).filter(key => !fields.includes(key));
+  if (!extra.length) return;
+  const location = pointer !== undefined && extra.length === 1
+    ? `${pointer}/${extra[0]!.replaceAll("~", "~0").replaceAll("/", "~1")}` : pointer;
+  unsupported("Unrecognized fields on an executed DSP object.", location);
 }
 
 function coefficientReader(project: OstfpInspection<CoreReadVersion>, path: string, resources: unknown) {
@@ -87,7 +91,7 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
   let remaining = maxChecks;
   const readCoefficients = coefficientReader(project, path, document.resources);
   const readAudioKernel = audioKernelReader(project, production, document.productionSha256);
-  for (const graph of list(document.graphs)) {
+  for (const [graphIndex, graph] of list(document.graphs).entries()) {
     const inputs = list(graph.inputs), nodes = list(graph.nodes), edges = list(graph.connections);
     remaining -= 1 + inputs.length + nodes.length + edges.length;
     if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
@@ -118,17 +122,19 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
         if (count(tapCount)) remaining -= tapCount * width;
         if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
       }
-      orderStages(graph, channels, id(main.id), undefined, fixedFir ? bufferSamples : 0, readCoefficients,
+      orderStages(graph, graphIndex, channels, id(main.id), undefined, fixedFir ? bufferSamples : 0, readCoefficients,
         (window, taps) => readAudioKernel(window, taps, graph.sampleRateHz));
       continue;
     }
     if (detector) {
-      if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector.channels !== channels ||
+      if (graph.role !== "effect" || (channels !== 1 && channels !== 2) ||
+          (detector.channels !== 1 && detector.channels !== channels) ||
           typeof detector.required !== "boolean" || detector.id === main.id ||
-          nodes.length !== 1 || nodes[0]?.kind !== "compressor") {
+          nodes.filter(node => node.kind === "compressor").length !== 1 ||
+          nodes.length !== 1 + nodes.filter(node => node.kind === "matrix").length) {
         unsupported("Visit Comp edits support one explicit detector port on a single compressor.");
       }
-      orderStages(graph, channels, id(main.id), id(detector.id), 0, noKernel, noKernel);
+      orderStages(graph, graphIndex, channels, id(main.id), id(detector.id), 0, noKernel, noKernel);
       continue;
     }
     for (const node of nodes) {
@@ -207,8 +213,8 @@ function biquad(value: number, channel: number, stage: Biquad & {history: Float6
   return output;
 }
 
-function biquadCoefficient(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) invalid("Invalid normalized biquad coefficient.");
+function biquadCoefficient(value: unknown, pointer: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) invalid("Invalid normalized biquad coefficient.", pointer);
   return value;
 }
 
@@ -322,44 +328,65 @@ function inRange(value: unknown, max: number): value is number {
   return typeof value === "number" && value >= 0 && value <= max;
 }
 
-function orderStages(graph: Row, channels: number, mainId: string, detectorId: string | undefined, maxDelaySamples: number,
+function orderStages(graph: Row, graphIndex: number, channels: number, mainId: string, detectorId: string | undefined, maxDelaySamples: number,
   readCoefficients: (resourceId: string, count: number) => number[],
   readAudioKernel: (kernel: AudioKernel, count: number) => number[][]) {
   const stages = new Map<string, Stage>();
+  let detectorMatrix: string | undefined;
   let delaySamples = 0;
-  for (const node of list(graph.nodes)) {
-    const key = id(node.id);
-    if (stages.has(key) || node.channels !== channels) invalid("Duplicate DSP node or channel mismatch.");
-    if (node.kind === "gain") {
-      fieldsOnly(node, ["id","kind","channels","gain"]);
-      if (typeof node.gain !== "number" || !Number.isFinite(node.gain) || Math.abs(node.gain) > 64) invalid("Invalid DSP gain.");
+  const graphPointer = `/graphs/${graphIndex}`;
+  for (const [nodeIndex, node] of list(graph.nodes, `${graphPointer}/nodes`).entries()) {
+    const nodePointer = `${graphPointer}/nodes/${nodeIndex}`;
+    const key = id(node.id, `${nodePointer}/id`);
+    if (stages.has(key) || key === detectorMatrix) invalid("Duplicate DSP node or channel mismatch.", `${nodePointer}/id`);
+    if (node.channels !== channels) invalid("Duplicate DSP node or channel mismatch.", `${nodePointer}/channels`);
+    if (node.kind === "matrix") {
+      fieldsOnly(node, ["id", "kind", "channels", "inputChannels", "coefficients"], nodePointer);
+      const rows = node.coefficients;
+      if (detectorMatrix !== undefined || channels !== 2 || node.inputChannels !== 1 ||
+          !Array.isArray(rows) || rows.length !== 2 ||
+          !rows.every(row => Array.isArray(row) && row.length === 1 && row[0] === 1) ||
+          !list(graph.inputs).some(port => port.id === detectorId && port.channels === 1)) {
+        unsupported("Only an explicit unity mono-to-stereo detector matrix is supported.", nodePointer);
+      }
+      detectorMatrix = key;
+    } else if (node.kind === "gain") {
+      fieldsOnly(node, ["id","kind","channels","gain"], nodePointer);
+      if (typeof node.gain !== "number" || !Number.isFinite(node.gain) || Math.abs(node.gain) > 64)
+        invalid("Invalid DSP gain.", `${nodePointer}/gain`);
       stages.set(key, {id: key, gain: node.gain});
     } else if (node.kind === "delay") {
-      fieldsOnly(node, ["id","kind","channels","delayFrames"]);
-      if (!count(node.delayFrames) || node.delayFrames < 1 || node.delayFrames > 16777216) invalid("Invalid DSP delay length.");
+      fieldsOnly(node, ["id","kind","channels","delayFrames"], nodePointer);
+      if (!count(node.delayFrames) || node.delayFrames < 1 || node.delayFrames > 16777216)
+        invalid("Invalid DSP delay length.", `${nodePointer}/delayFrames`);
       const length = node.delayFrames * channels;
-      if (length > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "Delay storage exceeds the sample budget.");
+      if (length > maxDelaySamples - delaySamples)
+        throw new SdkError("SDK.RESOURCE_LIMIT", "Delay storage exceeds the sample budget.", `${nodePointer}/delayFrames`);
       delaySamples += length;
       stages.set(key, {id: key, delaySamples: length});
     } else if (node.kind === "saturator") {
-      fieldsOnly(node, ["id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"]);
+      fieldsOnly(node, ["id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"], nodePointer);
       if ((node.algorithm !== "hard-clip" && node.algorithm !== "tanh") || !inRange(node.drive, 64) ||
           !inRange(node.ceiling, 16) || node.ceiling === 0 || !inRange(node.mix, 1)) {
         invalid("Invalid saturator algorithm or parameters.");
       }
       stages.set(key, {id: key, algorithm: node.algorithm, drive: node.drive, ceiling: node.ceiling, mix: node.mix});
     } else if (node.kind === "biquad") {
-      fieldsOnly(node, ["id", "kind", "channels", "b0", "b1", "b2", "a1", "a2"]);
-      const a1 = biquadCoefficient(node.a1), a2 = biquadCoefficient(node.a2);
+      fieldsOnly(node, ["id", "kind", "channels", "b0", "b1", "b2", "a1", "a2"], nodePointer);
+      const a1 = biquadCoefficient(node.a1, `${nodePointer}/a1`);
+      const a2 = biquadCoefficient(node.a2, `${nodePointer}/a2`);
       const magnitude = Math.abs(a1);
       // Compare the small difference directly near either end of the stability interval.
       const inside = magnitude < 0.5 ? magnitude < 1 + a2 : magnitude - 1 < a2;
-      if (!(Math.abs(a2) < 1 && inside)) invalid("Unstable normalized biquad denominator.");
+      if (Math.abs(a2) >= 1) invalid("Unstable normalized biquad denominator.", `${nodePointer}/a2`);
+      if (!inside) invalid("Unstable normalized biquad denominator.", nodePointer);
       stages.set(key, {id: key, coefficients: {
-        b0: biquadCoefficient(node.b0), b1: biquadCoefficient(node.b1), b2: biquadCoefficient(node.b2), a1, a2,
+        b0: biquadCoefficient(node.b0, `${nodePointer}/b0`),
+        b1: biquadCoefficient(node.b1, `${nodePointer}/b1`),
+        b2: biquadCoefficient(node.b2, `${nodePointer}/b2`), a1, a2,
       }});
     } else if (node.kind === "fir") {
-      fieldsOnly(node, ["id", "kind", "channels", "kernel"]);
+      fieldsOnly(node, ["id", "kind", "channels", "kernel"], nodePointer);
       const kernel = object(node.kernel);
       const resource = kernel.kind === "resource";
       const audioAsset = kernel.kind === "audioAsset";
@@ -388,7 +415,7 @@ function orderStages(graph: Row, channels: number, mainId: string, detectorId: s
         stages.set(key, {id: key, kernels: [coefficients], historySamples});
       }
     } else if (node.kind === "limiter") {
-      fieldsOnly(node, ["id", "kind", "channels", "ceilingDb", "lookaheadFrames", "releaseFrames"]);
+      fieldsOnly(node, ["id", "kind", "channels", "ceilingDb", "lookaheadFrames", "releaseFrames"], nodePointer);
       if (typeof node.ceilingDb !== "number" || !Number.isFinite(node.ceilingDb) ||
           node.ceilingDb < -120 || node.ceilingDb > 0 || !count(node.releaseFrames) || node.releaseFrames > 16777216 ||
           !count(node.lookaheadFrames) || node.lookaheadFrames > 16777216) {
@@ -402,7 +429,7 @@ function orderStages(graph: Row, channels: number, mainId: string, detectorId: s
       const release = frameCoefficient(node.releaseFrames);
       stages.set(key, {id: key, limiter: {ceiling, release, lookahead}});
     } else if (node.kind === "compressor") {
-      fieldsOnly(node, ["id", "kind", "channels", "thresholdDb", "ratio", "kneeDb", "attackFrames", "releaseFrames", "makeupDb"]);
+      fieldsOnly(node, ["id", "kind", "channels", "thresholdDb", "ratio", "kneeDb", "attackFrames", "releaseFrames", "makeupDb"], nodePointer);
       const {thresholdDb, ratio, kneeDb, attackFrames, releaseFrames, makeupDb} = node;
       if (typeof thresholdDb !== "number" || !(thresholdDb >= -120 && thresholdDb <= 24) ||
           typeof makeupDb !== "number" || !(makeupDb >= -120 && makeupDb <= 24) ||
@@ -412,46 +439,67 @@ function orderStages(graph: Row, channels: number, mainId: string, detectorId: s
       }
       stages.set(key, {id: key, compressor: {threshold: thresholdDb, slope: normalized(normalized(1 / ratio) - 1),
         knee: kneeDb, attack: frameCoefficient(attackFrames), release: frameCoefficient(releaseFrames), makeup: makeupDb}});
-    } else unsupported("Expected a static gain, delay, saturator, biquad, FIR, limiter or compressor node.");
+    } else unsupported("Expected a static gain, delay, saturator, biquad, FIR, limiter or compressor node.", `${nodePointer}/kind`);
   }
-  if (!stages.size) invalid("A graph requires at least one node.");
-  const incoming = new Map<string, Row>();
+  if (!stages.size) invalid("A graph requires at least one node.", `${graphPointer}/nodes`);
+  const incoming = new Map<string, { from: Row; pointer: string }>();
   const detectorNodes = new Set<string>();
-  for (const edge of list(graph.connections)) {
-    const to = object(edge.to), from = object(edge.from);
-    fieldsOnly(edge, ["from","to"]);
-    fieldsOnly(from, ["kind","id"]);
-    fieldsOnly(to, to.kind === "output" ? ["kind"] : ["kind","id","port"]);
-    if (to.kind === "node" && to.port === "detector") {
-      const target = id(to.id), stage = stages.get(target);
-      if (!stage || !("compressor" in stage) || detectorId === undefined || from.kind !== "input" || from.id !== detectorId) {
-        unsupported("Expected an explicit sidechain input connected to a compressor detector port.");
+  let matrixInput = false, matrixUsed = false;
+  const connectionsPointer = `${graphPointer}/connections`;
+  for (const [edgeIndex, edge] of list(graph.connections, connectionsPointer).entries()) {
+    const edgePointer = `${connectionsPointer}/${edgeIndex}`;
+    const fromPointer = `${edgePointer}/from`, toPointer = `${edgePointer}/to`;
+    const to = object(edge.to, toPointer), from = object(edge.from, fromPointer);
+    fieldsOnly(edge, ["from","to"], edgePointer);
+    fieldsOnly(from, ["kind","id"], fromPointer);
+    fieldsOnly(to, to.kind === "output" ? ["kind"] : ["kind","id","port"], toPointer);
+    if (detectorMatrix !== undefined && to.kind === "node" && to.id === detectorMatrix) {
+      if (matrixInput || to.port !== "in" || from.kind !== "input" || from.id !== detectorId) {
+        unsupported("The detector matrix needs one connection from the declared mono sidechain input.", edgePointer);
       }
-      if (detectorNodes.has(target)) invalid("Duplicate compressor detector connection.");
-      detectorNodes.add(target);
+      matrixInput = true;
       continue;
     }
-    if (to.kind !== "output" && (to.kind !== "node" || to.port !== "in")) unsupported("Expected one audio path without control connections.");
-    const target = to.kind === "output" ? "" : id(to.id);
-    if (incoming.has(target) || target && !stages.has(target)) invalid("Duplicate or missing DSP target.");
-    incoming.set(target, from);
+    if (to.kind === "node" && to.port === "detector") {
+      const target = id(to.id, `${toPointer}/id`), stage = stages.get(target);
+      const viaMatrix = detectorMatrix !== undefined && from.kind === "node" && from.id === detectorMatrix;
+      const direct = detectorMatrix === undefined && from.kind === "input" && from.id === detectorId;
+      if (!stage || !("compressor" in stage) || detectorId === undefined || !(viaMatrix || direct)) {
+        unsupported("Expected an explicit sidechain input connected to a compressor detector port.", edgePointer);
+      }
+      if (detectorNodes.has(target)) invalid("Duplicate compressor detector connection.", `${edgePointer}/to`);
+      detectorNodes.add(target);
+      matrixUsed ||= viaMatrix;
+      continue;
+    }
+    if (to.kind !== "output" && (to.kind !== "node" || to.port !== "in"))
+      unsupported("Expected one audio path without control connections.", `${edgePointer}/to`);
+    const target = to.kind === "output" ? "" : id(to.id, `${toPointer}/id`);
+    if (incoming.has(target) || target && !stages.has(target)) invalid("Duplicate or missing DSP target.", `${edgePointer}/to`);
+    incoming.set(target, { from, pointer: edgePointer });
   }
   const result: Stage[] = [], seen = new Set<string>();
   let target = "";
   while (true) {
-    const from = incoming.get(target);
-    if (!from) invalid("Disconnected DSP input.");
+    const connection = incoming.get(target);
+    if (!connection) invalid("Disconnected DSP input.", connectionsPointer);
+    const { from, pointer } = connection;
     if (from.kind === "input" && from.id === mainId) break;
-    if (from.kind !== "node") invalid("Unknown DSP source port.");
-    const key = id(from.id), stage = stages.get(key);
-    if (!stage || seen.has(key)) invalid("Unresolved or cyclic serial DSP path.");
+    if (from.kind !== "node") invalid("Unknown DSP source port.", `${pointer}/from`);
+    const key = id(from.id, `${pointer}/from/id`), stage = stages.get(key);
+    if (!stage || seen.has(key)) invalid("Unresolved or cyclic serial DSP path.", `${pointer}/from`);
     seen.add(key);
     result.push(stage);
     target = key;
   }
-  if (result.length !== stages.size) unsupported("All graph nodes must belong to the selected serial path.");
-  if (detectorId !== undefined && !detectorNodes.size) unsupported("The sidechain input requires a compressor detector connection.");
-  return { stages: result.reverse(), detectorNodes };
+  if (result.length !== stages.size) unsupported("All graph nodes must belong to the selected serial path.", `${graphPointer}/nodes`);
+  if (detectorId !== undefined && !detectorNodes.size)
+    unsupported("The sidechain input requires a compressor detector connection.", connectionsPointer);
+  if (detectorMatrix !== undefined && !(matrixInput && matrixUsed)) {
+    unsupported("The detector matrix must connect the sidechain input to the compressor detector.", connectionsPointer);
+  }
+  // The linked peak of two unity copies is the same as that of the original mono signal.
+  return { stages: result.reverse(), detectorNodes, detectorMatrix: detectorMatrix !== undefined };
 }
 
 export interface SerialDspInvocation {
@@ -471,7 +519,13 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a graph ID and a DSP invocation.");
   }
   const {sampleRateHz, channels, includeTail, maxFrames, maxNodeSamples, maxDelaySamples} = options;
-  if (!count(sampleRateHz) || !sampleRateHz || sampleRateHz > 768000 || ![1, 2].includes(channels) || typeof includeTail !== "boolean" ||
+  if (!count(sampleRateHz) || !sampleRateHz || sampleRateHz > 768000) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.", "/invocation/sampleRateHz");
+  }
+  if (![1, 2].includes(channels)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.", "/invocation/channels");
+  }
+  if (typeof includeTail !== "boolean" ||
       !count(maxFrames) || !count(maxFrames * channels * 8) || !count(maxNodeSamples) || !count(maxDelaySamples)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.");
   }
@@ -480,8 +534,12 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   if (!count(inputFrames)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.");
   const sidechain = options.sidechain;
   if (sidechain !== undefined && (!sidechain || typeof sidechain.portId !== "string" || !sidechain.portId ||
-      !(sidechain.inputF64le instanceof Uint8Array) || sidechain.inputF64le.byteLength !== input.byteLength)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and a stream matching the main input's frame count and width.");
+      !(sidechain.inputF64le instanceof Uint8Array))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and interleaved Float64 bytes.");
+  }
+  if (sidechain && ![inputFrames * 8, input.byteLength].includes(sidechain.inputF64le.byteLength)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one or two detector samples per main input frame.",
+      "/invocation/sidechain/inputF64le");
   }
   const detectorPortId = sidechain?.portId;
   const detectorInput = sidechain && ByteSequence.capture(sidechain.inputF64le, input.byteLength);
@@ -489,47 +547,72 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   if (!member) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No bound Portable DSP document.");
   if (member.family !== "OSTF-Portable-DSP" || !["1.0.0","1.1.0"].includes(member.version)) unsupported("Unsupported Portable DSP version.");
   const document = object(parseJson(project.readMember(member.path).copyBytes()));
-  const graphs = list(document.graphs).filter(g => g.id === graphId);
-  if (!graphs.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Graph ID not found.");
-  if (graphs.length !== 1) invalid("Ambiguous DSP graph.");
-  const graph = graphs[0]!;
+  const graphs = list(document.graphs, "/graphs");
+  const graphIndex = graphs.findIndex(graph => graph.id === graphId);
+  if (graphIndex === -1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Graph ID not found.", "/graphId");
+  if (graphs.some((graph, index) => index > graphIndex && graph.id === graphId)) invalid("Ambiguous DSP graph.");
+  const graph = graphs[graphIndex]!;
+  const graphPointer = `/graphs/${graphIndex}`;
   fieldsOnly(graph, ["id","name","role","sampleRateHz","channels","arithmetic","initialization","compensationFrames",
-    "tailFrames","inputs","nodes","connections","parameters","description","extensions","voicePolicy"]);
-  id(graph.id);
-  if (typeof graph.name !== "string" || !graph.name) invalid("Missing DSP graph name.");
+    "tailFrames","inputs","nodes","connections","parameters","description","extensions","voicePolicy"], graphPointer);
+  id(graph.id, `${graphPointer}/id`);
+  if (typeof graph.name !== "string" || !graph.name) invalid("Missing DSP graph name.", `${graphPointer}/name`);
   if ([document, graph].some(g => g.extensions !== undefined && Object.keys(object(g.extensions)).length) ||
       graph.arithmetic !== "float64-ordered" || graph.initialization !== "node-defined-reset" ||
       (graph.role !== "effect" && graph.role !== "utility") || "voicePolicy" in graph || list(graph.parameters).length) {
     unsupported("Expected an unautomated effect or utility with the defined reset and arithmetic.");
   }
-  const ports = list(graph.inputs), main = ports.find(port => port.binding === "main");
-  const detector = ports.find(port => port.binding === "sidechain");
+  const inputsPointer = `${graphPointer}/inputs`;
+  const ports = list(graph.inputs, inputsPointer);
+  const mainIndex = ports.findIndex(port => port.binding === "main");
+  const detectorIndex = ports.findIndex(port => port.binding === "sidechain");
+  const main = ports[mainIndex], detector = ports[detectorIndex];
   if (!main || main.required !== true || ports.length !== (detector ? 2 : 1)) {
-    unsupported("Expected one required main input and at most one sidechain input.");
+    const pointer = main && main.required !== true ? `${inputsPointer}/${mainIndex}/required` : inputsPointer;
+    unsupported("Expected one required main input and at most one sidechain input.", pointer);
   }
-  fieldsOnly(main, ["id","binding","channels","required","description"]);
-  if (graph.channels !== channels || main.channels !== channels || graph.sampleRateHz !== sampleRateHz) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.");
+  const mainPointer = `${inputsPointer}/${mainIndex}`, detectorPointer = `${inputsPointer}/${detectorIndex}`;
+  fieldsOnly(main, ["id","binding","channels","required","description"], mainPointer);
+  if (graph.sampleRateHz !== sampleRateHz) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.", "/invocation/sampleRateHz");
   }
-  const mainId = id(main.id);
-  const detectorId = detector === undefined ? undefined : id(detector.id);
+  if (graph.channels !== channels || main.channels !== channels) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.", "/invocation/channels");
+  }
+  const mainId = id(main.id, `${mainPointer}/id`);
+  const detectorId = detector === undefined ? undefined : id(detector.id, `${detectorPointer}/id`);
+  let detectorChannels = channels;
   if (detector) {
-    fieldsOnly(detector, ["id", "binding", "channels", "required", "description"]);
-    if (detectorId === mainId || typeof detector.required !== "boolean") invalid("Invalid sidechain input declaration.");
-    if (detector.channels !== channels) unsupported("The sidechain input must match the graph channel width.");
+    fieldsOnly(detector, ["id", "binding", "channels", "required", "description"], detectorPointer);
+    if (detectorId === mainId || typeof detector.required !== "boolean") {
+      const field = detectorId === mainId ? "id" : "required";
+      invalid("Invalid sidechain input declaration.", `${detectorPointer}/${field}`);
+    }
+    if (detector.channels !== 1 && detector.channels !== channels) {
+      unsupported("The sidechain input must be mono or match the graph channel width.", `${detectorPointer}/channels`);
+    }
+    detectorChannels = detector.channels === 1 ? 1 : channels;
   }
   if (detectorInput && detectorPortId !== detectorId) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "The sidechain stream must name the graph's declared sidechain port.");
+    throw new SdkError("SDK.INVALID_ARGUMENT", "The sidechain stream must name the graph's declared sidechain port.",
+      "/invocation/sidechain/portId");
   }
-  if (detector?.required && !detectorInput) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.");
+  if (detector?.required && !detectorInput) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.", "/invocation/sidechain");
+  }
+  if (detectorInput && detectorInput.byteLength !== inputFrames * detectorChannels * 8) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "The detector buffer must match the declared port width and main frame count.",
+      "/invocation/sidechain/inputF64le");
+  }
   if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
   const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
   const readCoefficients = coefficientReader(project, member.path, document.resources);
   const production = inventory.documents.find(entry => entry.role === "productionSession");
   const readAudioKernel = audioKernelReader(project, production, document.productionSha256);
-  const { stages, detectorNodes } = orderStages(graph, channels, mainId, detectorId, Math.min(maxDelaySamples, bufferSamples),
+  const { stages, detectorNodes, detectorMatrix } = orderStages(graph, graphIndex, channels, mainId, detectorId, Math.min(maxDelaySamples, bufferSamples),
     readCoefficients, (kernel, tapCount) => readAudioKernel(kernel, tapCount, sampleRateHz));
-  const workPerSample = stages.reduce((sum, stage) => sum + ("kernels" in stage ? stage.kernels[0]!.length : 1), detectorNodes.size);
+  const workPerSample = stages.reduce((sum, stage) => sum + ("kernels" in stage ? stage.kernels[0]!.length : 1),
+    detectorNodes.size + Number(detectorMatrix));
   if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");
   }
@@ -559,7 +642,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   phases.push({scalar});
   const frame = new Float64Array(channels);
-  const detectorFrame = new Float64Array(channels);
+  const detectorFrame = new Float64Array(detectorChannels);
   let completedFrames = 0;
   let failure: {frame: number; channel: number; nodeId: string | null} | null = null;
   render: for (; completedFrames < frames; completedFrames++) {
@@ -593,8 +676,8 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
         const stage = phase.dynamics;
         const external = detectorNodes.has(stage.id);
         if (external && detectorSamples && completedFrames < inputFrames) {
-          for (let channel = 0; channel < channels; channel++) {
-            const value = detectorSamples.getFloat64((firstSample + channel) * 8, true);
+          for (let channel = 0; channel < detectorChannels; channel++) {
+            const value = detectorSamples.getFloat64((completedFrames * detectorChannels + channel) * 8, true);
             if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: stage.id}; break render; }
             detectorFrame[channel] = value;
           }

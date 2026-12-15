@@ -1,0 +1,37 @@
+desc:OSTF Frozen Restore Master Capture
+options:gmem=OSTF_Frozen_Restore_Master
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+
+@block
+frame = floor(play_position * srate + 0.5);
+playing = play_state == 1 && srate == 48000;
+
+@sample
+playing && frame >= 4096 && frame < 34816 ? (
+    index = frame - 4096;
+    gmem[11] == 1 ? (
+        prior = gmem[18];
+        prior != 0 && prior != frame ? (
+            gmem[17] == 0 ? (
+                gmem[15] = prior;
+                gmem[16] = frame;
+            );
+            gmem[17] += 1;
+        );
+        gmem[18] = frame + 1;
+    ) : (
+        gmem[0] != index ? gmem[1] += 1;
+    );
+    gmem[32 + 2 * index] = spl0;
+    gmem[33 + 2 * index] = spl1;
+    gmem[0] += 1;
+);
+frame += 1;
+// The endpoint test explicitly enables pass-through; all other captures stay silent.
+gmem[10] != 1 ? (spl0 = 0; spl1 = 0;);

@@ -9,7 +9,7 @@ type Manifest = {
   score: { path: string; format: string; version: string; sha256: string };
   documents: { path: string; role: string; family: string; version: string; sha256: string; required?: boolean }[];
   assets: { id: string; path: string; purpose: string; mediaType: string; sha256: string; sizeBytes: number }[];
-  externalAssets?: { id: string; uri: string; purpose: string; onMissing: "warn"; authorizationRequired: true; sha256?: string }[];
+  externalAssets?: { id: string; uri: string; purpose: string; onMissing: "warn" | "fail"; authorizationRequired: true; sha256?: string }[];
   bindings: { documentPath: string; resourceKind: string; resourceId: string; assetId: string }[];
 };
 
@@ -42,13 +42,16 @@ export async function inspectSuppliedOstfpExternalAsset(
   project: OstfpInspection<CoreReadVersion>, assetId: string, source: Uint8Array, maxByteLength: number,
 ) {
   const manifest = parseJson(project.readMember("manifest.json").copyBytes()) as Manifest;
-  const declaration = manifest.externalAssets?.find(asset => asset.id === assetId);
-  if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.");
+  const assets = manifest.externalAssets ?? [];
+  const index = assets.findIndex(asset => asset.id === assetId);
+  const declaration = assets[index];
+  if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.", "/externalAssets");
   const bytes = ByteSequence.capture(source, maxByteLength);
   const identity = await bytes.identify();
   const declaredSha256 = declaration.sha256 ?? null;
   if (declaredSha256 !== null && identity.sha256 !== declaredSha256) {
-    throw new SdkError("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.");
+    throw new SdkError("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.",
+      `/externalAssets/${index}/sha256`);
   }
   return Object.freeze({ assetId, archiveIdentity: await project.original.identify(), identity, declaredSha256, bytes });
 }

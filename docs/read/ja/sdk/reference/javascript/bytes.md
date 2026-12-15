@@ -68,7 +68,7 @@ await identifyBytes(source, maxByteLength)
 
 **戻り値** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L124) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L124) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 
@@ -83,7 +83,7 @@ await identifyBytes(source, maxByteLength)
 SDKのセマンティックバージョンは、この結びつきの実施プロファイルにも記載されています。
 
 ~~~js
-SDK_VERSION: "1.0.0"
+SDK_VERSION: "1.1.0"
 ~~~
 
 [宣言](../../../../../../sdk/typescript/src/index.ts#L2) · [操作の契約](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -109,4 +109,4 @@ SdkError
 | `instance.diagnostic` | — |
 | `new SdkError(code, message, pointer)` | — |
 
-[宣言](../../../../../../sdk/typescript/src/errors.ts#L24) · [操作の契約](../../API_REFERENCE.md#local-diagnostics)
+[宣言](../../../../../../sdk/typescript/src/errors.ts#L24) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph)

@@ -1,0 +1,15 @@
+desc:OSTF CLAP channel bend tap
+options:gmem=OstfClapChannelBend
+
+@block
+position = floor(play_position * srate + 0.5);
+
+@sample
+(play_state & 1) && position >= 0 && position < 10000 ? (
+  gmem[0] = max(gmem[0], position + 1);
+  gmem[16 + position * 2] = spl0;
+  gmem[17 + position * 2] = spl1;
+);
+position += 1;
+spl0 = 0;
+spl1 = 0;

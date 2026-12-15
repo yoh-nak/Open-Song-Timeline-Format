@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: MIT
+"""Capture a saved retained-audio DAWproject lane with headless Chromium."""
+
+import argparse
+from base64 import b64decode, b64encode
+from hashlib import file_digest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
+import json
+from math import isfinite
+from pathlib import Path
+from queue import Empty, Queue
+from secrets import token_urlsafe
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
+from threading import Thread
+from zipfile import BadZipFile, ZipFile
+
+from ostfp_handoff_preview import digest, mono_pcm16
+
+
+def read_entry(archive, name, limit):
+    with archive.open(name) as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"{name} exceeds the acceptance limit.")
+    return data
+
+
+def browser_capture(browser, xml, wave, rate):
+    return browser_capture_members(browser, {
+        "xml": b64encode(xml).decode("ascii"), "wav": b64encode(wave).decode("ascii"), "outputRate": rate,
+    }, "retained-dawproject-web-audio.js")
+
+
+def browser_capture_members(browser, members, script_name):
+    script = Path(__file__).with_name(script_name).read_text(encoding="utf-8")
+    members = json.dumps(members)
+    endpoint = f"/capture/{token_urlsafe(24)}"
+    html = ('<!doctype html><meta charset="utf-8"><pre id="capture">pending</pre>'
+            f'<script type="module">const projectMembers = {members};\n'
+            f'const captureEndpoint = {json.dumps(endpoint)};\n{script}</script>').encode("utf-8")
+    reports = Queue(maxsize=1)
+
+    class CaptureHandler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_GET(self):
+            if self.path != "/":
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+
+        def do_POST(self):
+            length = self.headers.get("Content-Length", "")
+            if self.path != endpoint or not length.isdecimal() or not 1 <= int(length) <= 3_000_000:
+                self.send_error(400)
+                return
+            data = self.rfile.read(int(length))
+            self.send_response(204)
+            self.end_headers()
+            reports.put(data, block=False)
+
+    with TemporaryDirectory(prefix="ostf-web-audio-", ignore_cleanup_errors=True) as temporary:
+        runtime = Path(temporary)
+        with ThreadingHTTPServer(("127.0.0.1", 0), CaptureHandler) as server, (runtime / "browser.log").open("w+b") as log:
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            process = None
+            try:
+                process = subprocess.Popen([
+                    browser, "--headless", "--disable-gpu", "--disable-background-networking", "--no-first-run",
+                    f"--user-data-dir={runtime / 'browser'}", f"http://127.0.0.1:{server.server_port}/",
+                ], stdout=log, stderr=log)
+                data = reports.get(timeout=30)
+            except Empty as error:
+                log.seek(max(0, log.seek(0, 2) - 1000))
+                raise ValueError(f"The browser produced no completed offline capture: "
+                                 f"{log.read().decode(errors='replace')}") from error
+            finally:
+                if process is not None and process.poll() is None:
+                    process.terminate()
+                    process.wait(timeout=10)
+                server.shutdown()
+                worker.join()
+    capture = json.loads(data)
+    if capture.get("state") != "complete":
+        raise ValueError(capture.get("cause", "The browser rejected the project."))
+    return capture
+
+
+def target_frame_range(first, end, source_rate, output_rate):
+    if source_rate != 48000 or output_rate not in (44100, 48000) or not 0 <= first < end:
+        raise ValueError("Unsupported source rate, output rate or clip range.")
+    start_frame, start_remainder = divmod(first * output_rate, source_rate)
+    end_frame = end * output_rate // source_rate
+    if start_remainder or end_frame <= start_frame:
+        raise ValueError("The clip start must map to a whole output frame with at least one full frame in the range.")
+    return start_frame, end_frame
+
+
+def check(browser, dawproject, expected, output_rate=48000):
+    with dawproject.open("rb") as stream:
+        package = stream.read(2_000_001)
+    if len(package) > 2_000_000:
+        raise ValueError("The DAWproject bundle exceeds the acceptance limit.")
+    with ZipFile(BytesIO(package)) as archive:
+        if sorted(archive.namelist()) != ["audio/retained.wav", "metadata.xml", "project.xml"]:
+            raise ValueError("Expected the single-region retained DAWproject bundle.")
+        xml = read_entry(archive, "project.xml", 65536)
+        wave = read_entry(archive, "audio/retained.wav", 2_000_000)
+    frames, pcm = mono_pcm16(wave)
+    source_rate = expected["sampleRateHz"]
+    source_first, source_end = expected["sourceFrameRange"]
+    if (digest(wave) != expected["waveSha256"] or digest(pcm) != expected["pcmSha256"]
+            or frames != source_end - source_first or source_rate != 48000):
+        raise ValueError("The embedded audio differs from the verified OSTFP observation.")
+    first, end = target_frame_range(source_first, source_end, source_rate, output_rate)
+    capture = browser_capture(browser, xml, wave, output_rate)
+    if (capture["rate"], capture["first"], capture["end"], capture["tail"]) != (output_rate, first, end, 128):
+        raise ValueError("The browser clip boundaries differ from the verified OSTFP observation.")
+    actual = b64decode(capture["float32"], validate=True)
+    if len(actual) != (end + capture["tail"]) * 4:
+        raise ValueError("The offline render returned a different frame count.")
+    if any(sample for (sample,) in struct.iter_unpack("<f", actual[:first * 4] + actual[end * 4:])):
+        raise ValueError("The offline render is nonzero outside the saved clip.")
+    clip = actual[first * 4:end * 4]
+    if output_rate == source_rate:
+        error = 0.0
+        for frame, ((rendered,), (expected_sample,)) in enumerate(zip(
+                struct.iter_unpack("<f", clip), struct.iter_unpack("<h", pcm), strict=True), first):
+            if not isfinite(rendered) or round(rendered * 32768) != expected_sample:
+                raise ValueError(f"The offline render differs at frame {frame} after PCM16 quantization.")
+            error = max(error, abs(rendered - expected_sample / 32768))
+        comparison = {"pcm16Quantization": "nearest-ties-to-even", "maxFloat32DifferenceBeforeQuantization": error}
+    else:
+        decoded = b64decode(capture["decodedFloat32"], validate=True)
+        if decoded != clip or not any(value != 0 for value, in struct.iter_unpack("<f", decoded)):
+            raise ValueError("The offline render differs from the resampled clip or is silent.")
+        if not all(isfinite(value) for value, in struct.iter_unpack("<f", decoded)):
+            raise ValueError("The resampled clip has a non-finite sample.")
+        comparison = {"resamplingPolicy": "web-audio-decode-at-output-rate",
+                      "outputBoundaryPolicy": "exact-start-floor-end",
+                      "decodedFloat32Sha256": digest(decoded), "decodedFloat32MatchesScheduledClip": True}
+    with browser.open("rb") as stream:
+        browser_sha256 = file_digest(stream, "sha256").hexdigest()
+    report = {
+        "format": "OSTF-RetainedDawprojectWebAudioObservation-1",
+        "dawprojectSha256": digest(package), "browserSha256": browser_sha256, "browser": capture["browser"],
+        "archiveIdentity": expected["archiveIdentity"], "waveSha256": digest(wave),
+        "pcmSha256": digest(pcm), "capturedFloat32Sha256": digest(actual),
+        "sourceFrameRange": [source_first, source_end], "sourceSampleRateHz": source_rate,
+        "targetFrameRange": [first, end], "sampleRateHz": output_rate, "frames": end - first,
+        "leadingSilenceFrames": first, "trailingSilenceFrames": capture["tail"], "scope": "offline-web-audio",
+        **comparison,
+    }
+    return report, actual
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("browser", type=Path, help="Trusted local Chromium executable")
+    parser.add_argument("dawproject", type=Path)
+    parser.add_argument("observation", type=Path, help="Trusted native reader observation of the original OSTFP")
+    parser.add_argument("output", type=Path, help="New capture directory")
+    parser.add_argument("--output-rate", type=int, choices=(44100, 48000), default=48000)
+    args = parser.parse_args()
+    try:
+        with args.observation.open("rb") as stream:
+            observation = stream.read(65537)
+        if len(observation) > 65536:
+            raise ValueError("The OSTFP observation exceeds the acceptance limit.")
+        report, pcm = check(args.browser.resolve(strict=True), args.dawproject, json.loads(observation), args.output_rate)
+        args.output.mkdir()
+        (args.output / "capture.f32le").write_bytes(pcm)
+        (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    except (OSError, ValueError, KeyError, BadZipFile, subprocess.TimeoutExpired) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

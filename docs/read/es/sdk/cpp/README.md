@@ -96,6 +96,12 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 `verifyOstfpManifestMembers` Transmite una snapshot exacta y limitada de Manifest al decodificador JSON. El decoder debe rechazar JSON malformado o ambiguo y proporcionar declaraciones al miembro local. El SDK luego verifica la versión 5.4 o candidata parando, la cubierta exacta del camino, las longitudes y SHA-256 antes de devolver los bytes de puntuación. Enlace `ostfp_manifest_members.cpp` y la identidad en el fondo. La validación completa de JSON / esquema, los medios externos, la semántica de puntuación y las referencias permanecen separados.
 
+Tras elegir archivos locales autorizados, el anfitrión puede pasar sus copias inmutables de bytes a `preflightOstfpExternalAssets` . La vista previa verifica primero los miembros locales y compara luego los bytes suministrados con los valores SHA-256 declarados, dentro del límite total de bytes del anfitrión. El resultado incluye la identidad del archivo original, los ID opcionales sin resolver y los diagnósticos externos con su ID y puntero del manifiesto. El anfitrión elige los archivos y conserva el proyecto original. Los errores de archivo o de argumentos usan `ByteError`.
+
+Build `inspect_ostfp_read_only` con `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` y ejecute el ejemplo de transferencia OSTFP compartido con `--cpp-reader` para comparar el resultado de C++ con Python y JavaScript. Esta vista previa comprueba los recursos externos. La vinculación de recursos, la reproducción y el renderizado requieren sus propias comprobaciones. [Ejemplo compartido de transferencia](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+La biblioteca opcional de paquetes en C expone la misma comprobación previa a los anfitriones nativos con búferes de su propiedad. Compile e instale con `OSTF_CPP_BUILD_PACKAGE_C_ABI=ON`. En un proyecto CMake independiente, solicite el `package_c` como componente de `ostf_cpp` Y el enlace `ostf::package_c` . La ABI del paquete tiene su propia consulta de versión. [Cabecera de C](../../../../../sdk/cpp/include/ostf/package_c.h) · [Ejemplo de cliente en C](../../../../../examples/sdk/check_ostfp_package_c.c)
+
 <a id="optional-manifest-json-decoder"></a>
 ### Decodificador JSON Opcional
 

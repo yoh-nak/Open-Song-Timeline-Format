@@ -432,7 +432,7 @@ ProjectSyncClient
 | `instance.accept(snapshot)` | 主持人确认权限和编辑范围的提议接受。 只接受完整的回复,如果满足最新的突出更新。 |
 | `instance.disconnect()` | 隐藏视图并忽略所有迟到的回复这个连接。 |
 
-[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
+[声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113) · [操作约定](../../API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## ProjectSyncHost
 
@@ -728,7 +728,7 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L250)
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L249)
 
 ## writeDraftCoreNoteVelocities
 
@@ -772,7 +772,7 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L254)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L253)
 
 ## writeDraftCoreVelocityBatch
 

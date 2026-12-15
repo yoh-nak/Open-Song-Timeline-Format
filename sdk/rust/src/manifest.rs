@@ -244,6 +244,91 @@ pub fn verify_ostfp_manifest_members(
     verify_projection(archive, &manifest, sha256, max_member_bytes)
 }
 
+/// A failed external asset check with a stable code and Manifest location.
+#[derive(Debug, Eq, PartialEq)]
+pub struct OstfpExternalAssetFinding {
+    pub error: ByteError,
+    pub target_id: String,
+    pub pointer: String,
+    pub cause: &'static str,
+}
+
+/// Bounded asset check results tied to the exact original OSTFP bytes.
+#[derive(Debug, Eq, PartialEq)]
+pub struct OstfpExternalAssetAssessment {
+    pub archive_sha256: [u8; 32],
+    pub archive_byte_length: u64,
+    pub findings: Vec<OstfpExternalAssetFinding>,
+    pub unresolved_optional_asset_ids: Vec<String>,
+}
+
+/// Verify local Manifest members and compare host-authorized external bytes by ID.
+///
+/// Findings for declared assets follow Manifest order, then undeclared inputs
+/// follow supplied order. Optional missing assets are reported separately.
+/// Bad archives, malformed declarations, duplicate input IDs and limit failures
+/// return a `ByteError`. The check performs no URI access or document binding.
+pub fn preflight_ostfp_external_assets(
+    archive: &OstfpStoredZipInspection,
+    supplied: &[(&str, &[u8])],
+    max_manifest_bytes: u64,
+    max_member_bytes: u64,
+    max_supplied_bytes: u64,
+) -> Result<OstfpExternalAssetAssessment, ByteError> {
+    require_count(max_member_bytes)?;
+    require_count(max_supplied_bytes)?;
+    let mut selected = HashMap::new();
+    selected.try_reserve(supplied.len()).map_err(|_| ByteError::ResourceLimit)?;
+    let mut remaining = max_supplied_bytes;
+    for &(id, bytes) in supplied {
+        if selected.insert(id, bytes).is_some() {
+            return Err(ByteError::InvalidArgument);
+        }
+        remaining = remaining.checked_sub(bytes.len() as u64).ok_or(ByteError::ResourceLimit)?;
+    }
+
+    let bytes = archive.read_member("manifest.json", max_manifest_bytes)?.ok_or(ByteError::InvalidManifest)?;
+    let (manifest, declarations) = crate::manifest_json::decode_external_assets(bytes)?;
+    verify_projection(archive, &manifest, crate::sha256, max_member_bytes)?;
+
+    let mut assessment = OstfpExternalAssetAssessment {
+        archive_sha256: crate::sha256(archive.original().as_bytes())?,
+        archive_byte_length: archive.original().byte_length(),
+        findings: Vec::new(),
+        unresolved_optional_asset_ids: Vec::new(),
+    };
+    for (index, declaration) in declarations.into_iter().enumerate() {
+        let id = declaration.id;
+        let pointer = format!("/externalAssets/{index}");
+        let finding = match (selected.remove(id.as_str()), declaration.sha256) {
+            (None, _) if declaration.required =>
+                (ByteError::UnresolvedResource, pointer, "Required external asset was not supplied."),
+            (None, _) => {
+                assessment.unresolved_optional_asset_ids.push(id);
+                continue;
+            }
+            (Some(_), None) => (ByteError::UnresolvedResource, format!("{pointer}/sha256"),
+                "External asset lacks a declared SHA-256."),
+            (Some(bytes), Some(pin)) if crate::sha256(bytes)? != pin =>
+                (ByteError::StaleArtifact, format!("{pointer}/sha256"),
+                    "Supplied external asset does not match its declared SHA-256."),
+            (Some(_), Some(_)) => continue,
+        };
+        assessment.findings.push(OstfpExternalAssetFinding {
+            error: finding.0, target_id: id, pointer: finding.1, cause: finding.2,
+        });
+    }
+    for &(id, _) in supplied {
+        if selected.contains_key(id) {
+            assessment.findings.push(OstfpExternalAssetFinding {
+                error: ByteError::UnresolvedResource, target_id: id.into(), pointer: "/externalAssets".into(),
+                cause: "Expected a declared external asset ID.",
+            });
+        }
+    }
+    Ok(assessment)
+}
+
 fn verify_projection<'a>(
     archive: &'a OstfpStoredZipInspection,
     manifest: &OstfpManifestProjection,

@@ -43,6 +43,196 @@ python examples/sdk/musicxml-playback/check.py
 
 La comprobación lee el XML del ejemplo y lo compara con los resultados esperados. También compara las posiciones de notas representativas de un plan de Core construido a partir del orden de reproducción extraído. La importación, la exportación y la renderización generales quedan pendientes. [Referencia W3C de MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
+<a id="notation-app-export"></a>
+
+<a id="replay-a-notation-application-export"></a>
+## Reproducir una exportación de una aplicación de notación
+
+El [archivo de entrada](../../../../../../examples/sdk/musicxml-playback/notation-app-input.musicxml) contiene siete negras y dos casillas de repetición. El [MusicXML capturado](../../../../../../examples/sdk/musicxml-playback/notation-app-export.musicxml) es la salida intacta de MuseScore Studio 4.7.8 en Windows x64, generada con la opción `-o` para convertir. El archivo exportado contiene la declaración Partwise estándar. Su SHA-256 es `f544ad5ce1b39a031d796ab3488cb49f577bc423708d9ceeee69f552dd7b500e`.
+
+Las comprobaciones de conversión en Python y Node.js verifican 108 negras por minuto y el orden de compases 0, 1, 2, 3, 1, 4, 5, 6. La preparación estricta se detiene si se perdería la disposición del metrónomo o el formato de las casillas en los compases 2 y 4. Con la aprobación explícita de las omisiones, la conversión escribe el tempo inicial o el plan de repetición finito. El informe registra el hash del archivo exportado sin cambios.
+
+La [Exportación MIDI](../../../../../../examples/sdk/musicxml-playback/notation-app-playback.mid) tras reabrir el MusicXML capturado permite comprobar la reproducción por separado. A 480 PPQ contiene ocho inicios de nota, uno por negra, con alturas 60, 62, 64, 65, 62, 67, 69 y 71. El tempo inicial es de 555 556 microsegundos por negra, el valor MIDI redondeado para 108 BPM.
+
+```sh
+python -m unittest discover -s examples/sdk/musicxml-playback -p "test_*.py" -k notation_app_export
+```
+
+<a id="notation-multipart-export"></a>
+
+<a id="compare-repeats-across-two-parts"></a>
+### Comparar las repeticiones de dos partes
+
+MuseScore Studio 4.7.8 exportó una partitura para piano y violonchelo con las mismas indicaciones de repetición y casillas en ambas partes. Tras importar en una copia de la partitura Core preparada, ambos SDK coinciden con las alturas y los ticks de inicio de las 16 notas del MIDI exportado por la aplicación. La conversión de la repetición conserva el tempo guardado en Core. Las pruebas quitan las marcas del violonchelo o adelantan su inicio de repetición un compás. En ambos casos se devuelve `navigation-conflict` y se identifica P2. [Archivo de entrada](../../../../../../examples/sdk/musicxml-playback/notation-multipart/input.musicxml) · [MusicXML capturado](../../../../../../examples/sdk/musicxml-playback/notation-multipart/export.musicxml) · [MIDI capturado](../../../../../../examples/sdk/musicxml-playback/notation-multipart/playback.mid) · [Partitura Core preparada](../../../../../../examples/sdk/musicxml-playback/notation-multipart/score.ostf) · [Inicios de nota medidos y hashes](../../../../../../examples/sdk/musicxml-playback/notation-multipart/expected.json)
+
+```sh
+python -m unittest discover -s examples/sdk/musicxml-playback -p test_stage_repeat_plan.py -k multipart_notation_export
+```
+
+<a id="notation-dawproject-handoff"></a>
+
+<a id="hand-off-expanded-visit-notes-in-dawproject"></a>
+### Transferir las notas de las visitas expandidas con DAWproject
+
+El exportador de referencia admite un OSTFP con solo la partitura, un plan finito fijo, un único tempo inicial y un único compás inicial. Propone un clip MIDI medido en pulsos por cada pista con nombre. La vista previa identifica el archivo original, calcula el inicio y fin de las notas, indica las velocidades predeterminadas y enumera la estructura omitida. Aprueba la vista previa antes de escribir un DAWproject nuevo. Conserva el OSTFP original para editar las repeticiones y la partitura escrita.
+
+```sh
+python examples/sdk/export-visit-dawproject.py two-part-repeat.ostfp --plan-id from-musicxml > visit-preview.json
+python examples/sdk/export-visit-dawproject.py two-part-repeat.ostfp --plan-id from-musicxml --accept visit-preview.json --output two-part-repeat.dawproject
+```
+
+Antes de guardar, revise en la salida estándar el rechazo estructurado de eventos MIDI o campos de nota no admitidos. Incluye el ID y el puntero JSON de la partitura original. Una vista previa válida señala las notas solapadas de la misma altura por pista y posición de ejecución. DAWproject conserva ambas duraciones. La reproducción independiente debe verificarse en el receptor.
+
+Use isolate-overlaps tanto en la vista previa como al exportar para separar notas de igual altura en pistas editables adicionales. La vista previa enumera las pistas añadidas. Asigne a cada pista una instancia de instrumento separada con el mismo sonido. En Transit para Windows, una sola pista guardó ambas duraciones, pero apagó la primera nota en el fotograma 6667. Tras separar las pistas, los apagados llegaron en los fotogramas 26667 y 20000. Los eventos y cada WAV estéreo se reprodujeron al reabrir.
+
+Dos hosts independientes para Windows x64 importaron, guardaron y reabrieron el mismo DAWproject con las notas de igual altura separadas. Ambos conservaron las 17 notas de las tres pistas a 108 BPM y en compás de 1/4. A 480 PPQ, las notas C4 superpuestas van de 0 a 480 y de 120 a 360 ticks en pistas distintas. La comprobación rechaza un cambio de un tick en el segundo final. La comparación abarca los datos musicales guardados. La entrega de eventos al instrumento y el audio se midieron por separado en un host.
+
+Use el verificador de entrega de notas después de comprobar el guardado y la reapertura en dos hosts. Compara los eventos de la altura superpuesta seleccionada con la partitura revisada, convirtiendo ticks a fotogramas según la frecuencia de muestreo de cada host. La captura asocia cada traza con una pista y comprueba los hashes de los proyectos guardados antes de comparar identificadores de nota, posiciones y velocidades. CLAP se verificó con eventos registrados y VST3 con datos sintéticos. La comprobación abarca la entrega de eventos.
+
+Coloque capture.json en el directorio de entrega. Incluya dawprojectSha256, sourceTrackId, pitch y un objeto hosts con claves primary o peer. Cada host declara protocol, sampleRate, instrumentSha256, tracks en el orden revisado y nativeSha256 con claves before y after. Coloque una traza por pista y fase en el subdirectorio del host. Para la primera pista se usan before-0.json y after-0.json.
+
+```sh
+python examples/sdk/check-dawproject-note-delivery.py REOPEN_CAPTURE DELIVERY_CAPTURE
+```
+
+El manifiesto VST3 puede exigir un modo con requiredProcessMode. Use 0 para tiempo real, 1 para prelectura o 2 para procesamiento fuera de línea. Cada traza registra los modos observados. La exportación usó el modo 0 y terminó ambos C4 en los fotogramas esperados. El primer Note On llegó un fotograma tarde antes y después de reabrir, y el pulso renderizado quedó en ese mismo fotograma. La comprobación exacta informó de la diferencia de posición independientemente del modo solicitado.
+
+El verificador también admite hosts CLAP que omiten identificadores de nota. Use isolated-instance en addressing cuando cada pista tenga su propia instancia. Cada nota requiere un Note On y un Note Off coincidentes con el puerto, canal y altura esperados. Los identificadores y la expresión por nota son capacidades separadas.
+
+Para la comparación PCM opcional, use el mismo binario CLAP y la misma frecuencia en ambos hosts. Coloque las mezclas estéreo Float32 del host principal en primary/before.wav y primary/after.wav. Guarde la salida Float32 de cada instancia del segundo host junto a su traza JSON con extensión .f32. El verificador alinea las salidas con el reloj del proyecto y las suma. Silencie las demás pistas. Coincidieron exactamente la mezcla sin conexión y la suma de salidas durante 30000 fotogramas a 48 kHz antes y después de reabrir. El segundo host usó un puente de importación DAWproject. El control con un instrumento adicional produjo una discrepancia.
+
+```sh
+python examples/sdk/check-dawproject-note-delivery.py REOPEN_CAPTURE DELIVERY_CAPTURE --compare-pcm
+```
+
+El paquete de aceptación de notas DAWproject puede incluir los mismos SDK usados al repetir las pruebas. Comprueba la coincidencia de eventos CLAP y PCM y el rechazo esperado por la posición y el modo VST3. La repetición instala los SDK incluidos sin conexión y lee las capturas sin iniciar los hosts originales. El resultado incluye dawprojectNoteReplay junto con las demás comprobaciones del SDK.
+
+```sh
+python tools/package_adoption_acceptance.py SDK_ADOPTION_RUN OUTPUT.zip --dawproject-note-evidence MATRIX
+python -B examples/sdk/replay-adoption-bundle.py
+```
+
+Para comprobar el audio por separado, conecte las dos pistas enrutadas a los instrumentos de pulsos izquierdo y derecho. Silencie el resto, desactive la normalización y exporte toda la interpretación como WAV estéreo Float32 o PCM24 a la frecuencia de la sesión. Vuelva a exportar tras reabrir. En el segundo host Windows x64, los dos C4 comenzaron en los fotogramas 0 y 6125 a 44,1 kHz. Coincidieron los nueve pulsos y los 196000 fotogramas PCM tras reabrir. Los pulsos miden los inicios. Use una traza de instrumento para comprobar finales y velocidades.
+
+```sh
+python examples/sdk/check-dawproject-pulse-render.py REOPEN_CAPTURE BEFORE.wav AFTER.wav --sample-rate 44100 --left-track piano --right-track piano.overlap.2
+```
+
+Use el modo de partitura revisada para comparar el guardado y la reapertura de una exportación dividida en dos anfitriones. La repetición regenera el DAWproject y compara altura, velocidad e inicio y fin en cada pista. También reúne las pistas para verificar todas las notas originales. Comprueba las duraciones guardadas. Los eventos del receptor se registran por separado para comprobar la reproducción.
+
+```sh
+python examples/sdk/check-dawproject-reopen.py CAPTURE --reviewed-score
+```
+
+El exportador rechaza campos de nota incompatibles, material adjunto y posiciones de pulso que no puedan representarse exactamente. Transit 0.7.6 importó el archivo de dos pistas y volvió a abrir el proyecto guardado en otro proceso. Se conservaron las 16 alturas, los inicios y finales de las notas, los 108 BPM y el compás de 1/4. La prueba abarca clips MIDI editables y la referencia temporal del proyecto. [Formato y esquemas DAWproject](https://github.com/bitwig/dawproject#format-specification)
+
+En Windows x64, Fender Studio Pro 8.0.0.110141 abrió exactamente el mismo DAWproject. Guardarlo, cerrarlo, reabrirlo en el mismo proceso y guardar una segunda copia conservó los dos clips con sus nombres. Las dos DAW coincidieron en alturas, inicios, finales y velocidades de 7 bits de las 16 notas, y en el reloj del proyecto. El MIDI exportado independientemente por la aplicación de notación coincidió en inicios y alturas. El proyecto se abrió inicialmente con ambos instrumentos sin asignar.
+
+En Transit asignamos instrumentos CLAP de pulsos a las dos pistas importadas. Piano produjo pulsos a la izquierda y Cello a la derecha. El guardado nativo y el proyecto reabierto en un proceso nuevo produjeron los mismos 213 333 fotogramas de PCM24 estéreo a 48 kHz. Los 16 inicios coincidieron con el MIDI de notación y el verificador rechazó un WAV retrasado un fotograma. Es una renderización sin conexión con instrumentos de prueba asignados explícitamente. El DAWproject exportado contiene las notas editables y sus tiempos.
+
+<a id="measure-onsets-with-a-vst3-test-instrument"></a>
+#### Medir los inicios con un instrumento VST3 de prueba
+
+La compilación opcional de VST3 para Windows genera OSTF Test Pulse Left y OSTF Test Pulse Right. En la partitura de prueba, asigna el instrumento izquierdo a Piano y el derecho a Cello, con ganancia unitaria y balance estéreo centrado. Cada Note On produce una muestra en su posición dentro del bloque con una amplitud igual a la altura MIDI dividida entre 128. El instrumento de prueba está pensado para una nota por pista en cada inicio. Guarda, vuelve a abrir y exporta un WAV PCM24 estéreo con la normalización y el tramado desactivados. El verificador compara los pulsos con el MIDI de notación.
+
+Indica la raíz de cabeceras del SDK VST3 y el directorio del paquete CMake de una compilación instalada de Portable DSP.
+
+```sh
+cmake -S sdk/portable-dsp/examples/vst3 -B BUILD -DPortableDSP_DIR=PORTABLE_DSP_CMAKE -DVST3_SDK_ROOT=VST3_SDK -DPORTABLE_DSP_VST3_TEST_PULSES=ON
+cmake --build BUILD --config Release
+ctest --test-dir BUILD -C Release --output-on-failure
+```
+
+El host de referencia verificó los desplazamientos 0 y 3 a 44,1 y 48 kHz. Al renderizar en Transit 0.7.6 el proyecto importado directamente con los instrumentos VST3, los pulsos iniciales de ambos canales aparecieron en el fotograma 1. Con CLAP aparecieron en el fotograma 0. Coincidieron los otros 14 inicios y todas las muestras desde el fotograma 2. La diferencia persistió al reabrir el proyecto y falló la verificación exacta. El registro de entrada VST3 mostró que el anfitrión envió el primer Note On con desplazamiento 1 en el bloque del fotograma 0 del proyecto en ambas pistas. Todos los inicios recibidos coincidieron con la salida medida.
+
+Fender Studio Pro renderizó el proyecto importado directamente con los mismos instrumentos VST3 de pulsos a 44,1 kHz. Ambos pulsos iniciales aparecieron en el fotograma 0. Las alturas y los inicios de las 16 notas coincidieron con el MIDI de notación. El guardado inicial y la reapertura en el mismo proceso produjeron 196 000 fotogramas de PCM estéreo Float32 idénticos. Tras la conversión exacta a PCM24, los valores coincidieron con la renderización existente de Transit mediante CLAP y el puente MIDI a 44,1 kHz. La importación directa de Transit con VST3 descrita arriba se midió a 48 kHz.
+
+Para esta prueba, el verificador de reproducción admite WAVE estéreo IEEE Float32 o PCM24. Compara las posiciones de los pulsos en fotogramas y sus amplitudes como valores PCM24 exactos. Rechaza las muestras Float32 que requieren redondeo o recorte, exige la frecuencia WAV solicitada y registra por separado la identidad del WAV original. Para comparar la temporización del anfitrión, use la misma frecuencia nativa de sesión y de exportación en ambas capturas. La copia de prueba de Studio Pro solo ofrecía 44,1 kHz en la configuración de sesión. Sigue pendiente la comparación a una frecuencia nativa común de las dos rutas VST3 de importación directa.
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py SCORE.ostfp CAPTURE --sample-rate 44100 --peer-capture PEER
+```
+
+Activa el registro de entrada en la compilación de diagnóstico con la opción de CMake e indica al proceso anfitrión un directorio de captura existente y escribible con la variable de entorno siguiente. El instrumento almacena temporalmente los eventos durante el procesamiento y escribe archivos JSON separados para izquierda y derecha al desactivarse. Usa un directorio de captura distinto para cada ejecución.
+
+```text
+PORTABLE_DSP_VST3_NOTE_TRACE=ON
+OSTF_VST3_NOTE_TRACE_DIR=CAPTURE_DIR
+```
+
+<a id="replay-saved-observations"></a>
+#### Verificar las observaciones guardadas
+
+Usa la siguiente estructura de directorios. Conserva el OSTFP original, el DAWproject exportado y la salida JSON del comando de exportación en la raíz. Los proyectos nativos se usan para comparar sus hashes. El host o la herramienta de captura registra las observaciones musicales en JSON.
+
+```text
+CAPTURE/
+  source.ostfp
+  handoff.dawproject
+  review.json
+  primary/
+    before.project
+    after.project
+    observation.json
+  peer/
+    before.project
+    after.project
+    observation.json
+```
+
+```json
+{
+  "implementation": "Host Name and version, OS and architecture",
+  "dawprojectSha256": "<imported file SHA-256>",
+  "ppq": 960,
+  "phases": {
+    "before": {
+      "nativeSha256": "<before.project SHA-256>",
+      "tempoBpm": 108,
+      "meter": [1, 4],
+      "noteGates": { "Piano": [[0, 960, 60, 80]], "Cello": [[0, 960, 48, 80]] }
+    }
+  }
+}
+```
+
+El fragmento muestra el guardado inicial y una nota por pista. Incluye todas las notas de ambas fases, before para el guardado inicial y after para el guardado tras volver a abrir. Cada fila contiene el tick de inicio, el tick de fin, la altura MIDI y la velocidad de 7 bits. Usa el PPQ de cada captura y los mismos nombres de pista de la exportación. Para regenerar los mismos bytes, usa la versión del SDK de la exportación original.
+
+```sh
+python examples/sdk/check-dawproject-reopen.py CAPTURE
+python examples/sdk/check-sdk-adoption.py MATRIX --dawproject-reopen-evidence CAPTURE
+python examples/sdk/check-sdk-adoption.py MATRIX --verify
+```
+
+La verificación compara los bytes de la exportación revisada, los hashes de los archivos nativos y todas las observaciones normalizadas con la vista previa del SDK y los inicios del MIDI de notación. Para probar el rechazo, cambia el tick de fin de una nota en una copia de la observación de la segunda DAW. La verificación se ejecuta sin abrir las DAW y comprueba las observaciones registradas y la identidad de los archivos. Una nueva captura requiere cada host o su herramienta de captura.
+
+<a id="notation-daw-playback"></a>
+
+<a id="check-daw-playback-after-reopening-a-project"></a>
+### Comprobar la reproducción al reabrir un proyecto del DAW
+
+Empaqueta la partitura Core preparada y ejecuta la preparación de la repetición finita con el MusicXML capturado y la [asignación de compases](../../../../../../examples/sdk/musicxml-playback/repeat-measure-map.json). Importa en el DAW las notas resueltas de las visitas en dos pistas MIDI con nombre a 108 BPM. Guarda el proyecto y vuelve a abrirlo en otro proceso. Antes y después de reabrirlo, exporta las filas de inicio y fin de notas como CSV en ticks a 480 PPQ con los campos `track,pitch,start,end`.
+
+Usa un instrumento de prueba que emita una muestra de amplitud `pitch / 128` al inicio de cada nota. Envía el piano al canal izquierdo y el violonchelo al derecho. Exporta ocho pulsos como PCM24 estéreo a 48 kHz. Guarda las capturas en un mismo directorio con los nombres `before.csv`, `after.csv`, `before.wav` y `after.wav`.
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py two-part-repeat.ostfp capture
+```
+
+El verificador comprueba el inicio y el fin de las notas guardadas, compara 16 inicios audibles con el MIDI de la aplicación de notación y calcula por separado los hashes de los WAV y de su PCM. En Windows x64, la ejecución de referencia produjo PCM idéntico en los 213 333 cuadros antes y después de reabrir el proyecto. Al cambiar la última nota del violonchelo en un proyecto aparte, las comprobaciones de notas y audio rechazaron la captura.
+
+`--peer-capture` toma el directorio de capturas del segundo DAW. El verificador comprueba cada reapertura por separado y compara el PCM de los dos DAW. En Windows x64, REAPER 7.86 y Transit 0.7.6 coincidieron en el inicio y fin de las 16 notas y en los 213 333 cuadros estéreo antes y después de reabrir cada proyecto. La captura usó el mismo puente de OSTFP a MIDI y un instrumento de pulsos en cada DAW. El informe conjunto conserva la identidad de cada WAV por separado.
+
+Para capturas a 44,1 kHz, usa `--sample-rate 44100`. Las mismas 16 notas produjeron PCM idéntico en ambos DAW antes y después de reabrir, con 196 000 cuadros estéreo. El verificador rechaza una captura con una frecuencia incorrecta y compara PCM dentro de la frecuencia seleccionada.
+
+Para conservar ambas frecuencias, coloca el archivo `two-part-repeat.ostfp` en la raíz del conjunto. Guarda las capturas del primer y segundo DAW en `44100/primary`, `44100/peer`, `48000/primary` y `48000/peer`. Cada directorio de captura contiene dos CSV, dos WAV y los proyectos nativos guardados como `before.project` y `after.project`. La matriz de adopción puede conservar este conjunto y volver a verificarlo sin abrir los DAW.
+
+```sh
+python examples/sdk/musicxml-playback/check_notation_daw_playback.py --suite CAPTURE_SET
+python examples/sdk/check-sdk-adoption.py OUTPUT --notation-repeat-evidence CAPTURE_SET --python-site PYTHON_SITE --npm NPM_PACKAGE
+python examples/sdk/check-sdk-adoption.py OUTPUT --verify --python-site PYTHON_SITE --npm NPM_PACKAGE
+```
+
 <a id="repeat-order-reader"></a>
 
 <a id="inspect-the-playback-order-of-written-measures"></a>
@@ -161,7 +351,9 @@ python examples/sdk/musicxml-playback/test_initial_tempo.py
 
 El resultado JSON identifica parte, compás y posición del elemento hijo desde uno. `printedMark` conserva unidad, puntillos y texto decimal. `soundQuarterBpm` conserva el tempo explícito si existe. `quarterBpmFromPrintedMark` y `selectedQuarterBpm` son cadenas racionales exactas, como `"135"` o `"865/8"`. `selectedFrom` indica si el valor procede de `sound` o del cálculo de metrónomo. El llamador puede conservar el XML y trasladar los valores a Notation y Core después.
 
-El ejemplo admite un `score-partwise` MusicXML 4.0 UTF-8 sin comprimir ni espacio de nombres, de hasta 1 MiB, sin DTD ni declaraciones de entidades. Admite una dirección de tempo en el primer compás de la primera parte, antes de la primera nota, backup o forward. Puede incluir un `sound tempo`, una marca visible `metronome` o ambos. Admite redonda, blanca, negra, corchea o semicorchea con hasta tres puntillos. Los tempos son decimales positivos de hasta 32 caracteres. Palabras como «Allegro» permanecen en el XML. El diseño, el resto de la partitura y la validación de esquema completa quedan fuera de la extracción.
+El ejemplo acepta un documento MusicXML 4.0 sin comprimir ni espacio de nombres `score-partwise` codificado en UTF-8, de hasta 1 MiB. Admite una sola dirección de tempo en el primer compás de la primera parte, antes de la primera nota o elemento backup o forward. La dirección puede contener un único `sound tempo`, una indicación visible de `metronome` o ambos. La figura del metrónomo puede ser redonda, blanca, negra, corchea o semicorchea, con hasta tres puntillos. Los tempos son valores decimales positivos de hasta 32 caracteres. Textos como «Allegro» se conservan en el XML de entrada. La maquetación, el resto de la partitura y la validación integral del esquema MusicXML quedan fuera de esta extracción.
+
+El SDK en desarrollo acepta la declaración opcional de MusicXML 4.0 Partwise `PUBLIC` antes de la raíz, justo después de la declaración XML opcional y del espacio en blanco. Las vistas previas de tempo y repetición calculan el hash de todo el XML original. El analizador omite la declaración reconocida y no consulta la DTD. Las demás declaraciones, los subconjuntos internos y las entidades personalizadas generan `unsupported-document`. SDK 1.0.0 acepta en estas operaciones archivos sin esa declaración. [Ejemplo de MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/tutorial/hello-world/)
 
 | Diagnóstico | Cuándo se aplica |
 | --- | --- |

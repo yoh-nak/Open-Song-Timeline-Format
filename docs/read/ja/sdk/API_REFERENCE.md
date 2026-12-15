@@ -180,6 +180,8 @@ flowchart LR
 
 Project Syncの通知は、空でない購読IDを持つオブジェクトです。現在の購読に対する通知には、正の安全な整数で表した改訂番号も必要です。不正な引数を渡すと、現在のスナップショットや保留中の読み取りを維持したまま、次のエラーを返します。 `SDK.INVALID_ARGUMENT`。他の購読に対する通知と、切断後に届いた通知は無視します。 [Project Syncの実行例](../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
 
+読み直しが保留中なら、 `ProjectSyncClient.accept`にホストのスナップショットを渡します。Pythonでは `ProjectSyncSnapshot`を使います。TypeScriptでは対応するオブジェクトを受け取ります。応答の形式、保留中の改訂番号、ビューのいずれかが不正な場合は `SDK.INVALID_ARGUMENT` を返し、保留中の読み直しは維持されます。別の購読宛ての応答や必要な改訂より古い応答はfalseを返します。読み直し完了後や切断後の応答もfalseを返します。
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 2つのチャンネルから同じバスへ送る
 
@@ -494,6 +496,16 @@ print([note.pitch for note in notes])
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。グラフと同じレートでデコードしたフレームをメイン入力に渡します。静的なゲイン、整数ディレイ、ハードクリップとtanhのサチュレーション、バイクワッド、FIR、リミッター、コンプレッサーを接続できます。
 
+ゲイン、ディレイ長、バイクアッドの個別係数を検査した際に返る `SdkError.pointer` は、保存されたグラフとノードのインデックスに基づいて該当フィールドを指します。ディレイ履歴が容量を超えた場合も、そのディレイ長を指します。2つの分母係数の組み合わせで不安定になる場合はバイクアッドのノード全体を指します。使用中のPortable DSP文書で、そのフィールドを持つノードのIDを確認できます。欠落フィールドの場合は、本来あるべき位置を示します。既存のエラーコードと文言は共通です。
+
+サイドチェインや直列経路の検証では、選択したPortable DSP文書内の入力フィールドや接続をポインターで特定できます。接続が欠けている場合は接続配列を指します。呼び出し側が渡した検出ストリームのエラーには、呼び出し引数内の位置を返します。任意の検出ストリームを省略すると、その検出入力には無音を渡します。
+
+オフラインレンダラーは保存済みの構造を拒否すると、該当するグラフ、入力、ノード、接続へのJSON Pointerを返します。不正なノードID、重複ノード、チャンネル幅の不一致、未対応フィールドを含みます。未知フィールドが一つならエスケープしたフィールド名を、複数ならそのフィールドを含むオブジェクトを指します。
+
+検出入力のマトリクスには、数値の単位ゲイン係数と数値の入力幅が必要です。厳格なパラメーター検証では、どちらにも不正な真偽値を入れて拒否されることを確認します。
+
+エラーの位置は、レンダー要求を起点にしたオプションのJSON Pointerです。グラフID、指定したサンプルレートやチャンネル幅、サイドチェイン入力やそのポートIDを指すことがあります。呼び出し側は診断を記録するときに、要求したグラフIDとパッケージ内のメンバーの識別情報を付けられます。
+
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
 driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限（0より大きく16以下）です。mixは処理音を混ぜる割合で、0が原音、1が処理音だけです。原音を混ぜると出力がceilingを超えることがあります。mixが0でも計算がオーバーフローすると、直前の完全なフレームまでを返します。
@@ -544,7 +556,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 直列コンプレッサーは、検出用チャンネルのサンプルの絶対値のうち最大値を使います。検出ポートへのエッジがない場合は、自身の入力を使います。attackFramesとreleaseFramesで振幅を平滑化し、thresholdDb、ratio、kneeDb、makeupDbから一つのゲインを適用します。時間はグラフのフレーム数、ゲインはdBです。 [コンプレッサーで左右の音量バランスを保つ](../../../guides/ja/audio.md#linked-compressor)
 
-外部検出信号を一つ使うには、グラフで宣言したサイドチェーン入力をコンプレッサーの検出ポートに直接つなぎ、正確な入力IDを `options.sidechain.portId`。インターリーブしたfloat64leのバイト列を `options.sidechain.inputF64le` にメイン入力と同じチャンネル数、フレーム数で渡します。Pythonでも同じオプションキーを使います。ホストはグラフのレートに合わせた検出信号を用意し、Productionのルーティングを解決してからレンダラーを呼び出します。
+グラフが宣言するサイドチェイン入力を、コンプレッサーの検出ポートに接続します。モノラルの側鎖からステレオコンプレッサーへ接続する場合は、同じレベルのまま左右に複製するマトリクスを保存グラフに明示します。どちらのSDKでも、下のオプションキーで正確なポートIDと、リトルエンディアンのインターリーブFloat64バイト列を渡します。検出入力は宣言どおりのチャンネル数を使い、モノラルまたは主入力と同じ幅にできます。フレーム数とサンプルレートは主入力と揃えます。Productionの配線はレンダラー呼び出し前にホストが解決します。
 
 ```javascript
 const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
@@ -634,6 +646,8 @@ const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
 ## 宣言されたオファーを選択
 
 `selectOffer(source, maxByteLength, request)` そして、 `select_offer(source, max_byte_length, request)` 変えられないプロフィールを読み、文書の順序でそのオファーをチェックします。その結果、捕獲者を含む。 `original`で、The `selectedOfferId` (または) `null` / `None`)と、その `assessments` 検討されたオファーについて選挙は最初に止まる。 `declared-match`」それぞれの評価には、オファーID、状態、位置を含む発見が含まれています。
+
+依存関係の診断では、targetId が依存先IDを、profilePointer が元のプロファイルJSONにある availability の位置を示します。依存先の配列を並べ替えても、既存の path は変わりません。例えば配列のインデックス1は /dependencies/1/availability と報告されます。
 
 各要件供給 `module`, `family`, `version` そして、 `action`」オプション `moduleVersion` 相続モジュール契約の欠陥 `1.0.0`」オプション `featureIds` 異なる不正識別者である。これらの分野も適用されます。 `checkImplementationOffer` そして、 `check_implementation_offer` 単一のオファーで、完全な固定Lite変換主張は、両方の標準方向をカバーします。限られた主張は、範囲が解決されていない。宣言されたプライベート機能 翻訳者収益なし `feature-semantics-unchecked`」ホストはこれらの発見を検証し、実行前に自分のドメイン知識を適用することができます。 [4位 示例](../../../../examples/sdk/implementation-offers.json)
 
@@ -1089,6 +1103,13 @@ C++ プロジェクトヘッダーは、 `IToolDiscovery` そして、 `readTool
 同僚のレビューが書き込みをブロックすると、 `OstfpVelocityEditReviewError` 保存する → `SDK.UNSUPPORTED_FORMAT` 診断と追加 `reviews` マニフェストの順序で。各ページに書類が含まれています(`documentPath` / `document_path`役割と理由の検討。固定例で保存されたレンダー 05 adds `dsp-retained-render` 隣に `dsp-graph`」ブロックされた書き込みは編集パッケージを生成しない。
 
 `inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` OSTFP 1.4 の制限された、読みのみ検査を実施します。パス `{ candidate: true }` 第三のタイプスクリプトの論点として、または `candidate=True` Python で OSTFP の候補者に正確なアーカイブアイデンティティ、マニフェストレベルを返す。 `packageReviewRequired` / `package_review_required` フラッグと同様の注文された同伴のレビューは、作家によって使用されます。アイデンティティを書き込み作業に移す。著者は独立して選択、オリジナルのスピード値、現在のアーカイブバイトをチェックします。
+
+ベロシティ変更、音階の追加、ノート分割を依頼する前に、次の共通パッケージ検査を使います。ベロシティ専用APIと同じく、元のパッケージの識別情報、確認要否、文書ごとの理由を返します。パッケージを読むオプションは書き込み処理と揃えてください。書き込み前の処理に取得した識別情報を渡すと、途中で変更されたプロジェクトを拒否できます。選択範囲や提案内容は書き込み側で個別に検査されます。
+
+```text
+TypeScript / JavaScript  inspectOstfpToolsEditScope(source, limits, { candidate: true })
+Python                   inspect_ostfp_tools_edit_scope(source, limits, candidate=True)
+```
 
 提案された編集を収集したホストの場合、保守的な保存流は次のとおりです。
 
@@ -1662,6 +1683,14 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 一覧取得と外部素材の照合は、検査済みManifestの関連しないメタデータに高精度の値があっても使えます。呼び出し元は引き続き元のアーカイブのバイト列を参照できます。
 
+`preflightEditionOstfp` / `preflight_edition_ostfp` は複数の外部素材の阻害要因を `findings`で、対象素材のIDとManifest内の位置も返します。ホストは再試行の前に、欠落したファイル、ハッシュの不一致、未宣言のIDをまとめて表示できます。素材の確認に失敗すると読み込みと試聴は拒否されます。原本のバイトは保持できます。 `inspectEditionOstfp` / `inspect_edition_ostfp` と版別のバリデーターは引き続き最初の拒否を返します。 [共通の引き継ぎサンプル](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+`ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` はC++プレビューの `OstfpExternalAssetAssessment`を返します。ZIPの検査結果と、ホストが選択したファイルのバイト列を渡します。ローカルのメンバーを照合したうえで、外部素材の診断をManifest順に、未宣言の入力IDを入力順に返します。ホストは外部素材を使った再生を案内する前に結果を確認できます。このプレビューは素材の同一性を確認します。 [C++読込API](../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp)
+
+`validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` は `Result<OstfpExternalAssetAssessment, ByteError>` を返します。ZIPの検査結果と、外部素材IDとバイト列の組のスライスを渡します。診断の順序は共通で、素材の紐付けの前に、アーカイブと渡された素材のSHA-256を確認します。 [Rust読込API](../../../../sdk/rust/src/manifest.rs)
+
+`ostf_package_c_abi_version()` で、オプションのCパッケージライブラリのABIの版を確認できます。 `ostf_package_preflight_external_assets_v1` は、バイト数を制限したアーカイブ、呼び出し元が利用を許可した素材のバイト列、ホストの上限値を受け取ります。呼び出し元のバッファにUTF-8のレポートを書き込みます。バッファが足りない場合は必要なバイト数を返し、既存のバイトを保持します。OKはレポートが取得できたことを示します。ホストは再生前に診断を確認します。 [Cヘッダー](../../../../sdk/cpp/include/ostf/package_c.h)
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 
 <a id="archive-baseline-generation-during-migration"></a>
@@ -1957,7 +1986,7 @@ Visit編集は、素材を結び付けた通常のリージョンがfit方式か
 
 検出元トラックで通常のリージョンが重なる場合は、リージョンごとの制御を各信号に適用し、合流してから共通のチャンネルエフェクトへ送る。片方をミュートすると、そのリージョンからの新しい入力が止まる。チャンネルエフェクトは過去の入力による信号を返すことがあり、他のリージョンの信号は届き続ける。
 
-コンプレッサーを1つ含むグラフは、同じチャンネル数の検出器入力を1つ持てる。ミックスや検出器への入力経路がない別のAudio Trackからフェーダー前後のいずれかで供給できる。各デバイススロットには固定ゲイン、ハードクリップ、固定係数FIRのいずれか1ノードを持つ有効なグラフを配置できる。モノラルまたはステレオの検出用Busは、Audio TrackまたはBusから、メイン出力か、保存状態またはオートメーションで有効になるSendを通じて2経路以上の信号を受け取れる。上流の各Busも2経路以上を受け取る。ミキサーの入力では、モノラルまたはステレオのソースをモノラルまたはステレオのBusにつなげる。元のAudio Trackにはミックスや検出器からの入力経路がない。この経路はフィードバックと入力サイドチェーンを対象外とする。経路上の各チャンネルは検査上限の範囲で対応エフェクトを直列に使用できる。各Busは入力を合流した後でエフェクトを処理する。上流Busからはフェーダー後の信号を出力経路へ送る。編集APIはデバイス順、バイパス、検出器との接続、取り出し位置、ミュート設定を保持する。検出器への両方の取り出し位置はエフェクト通過後で、フェーダー後は検出側チャンネルのフェーダーとパンも反映する。範囲外の経路では `SDK.UNSUPPORTED_FORMAT`。必要な検出器に有効な接続がなければ `SDK.UNRESOLVED_RESOURCE`を返す。参照ホストは選択したVisitから検出器用PCMを組み立て、直列レンダラーに渡す。 [実行できる参考テスト](../../../../tools/check_production_wave_binding.py)
+コンプレッサーを1つ含むグラフでは、明示したマトリクスでモノラルのサイドチェイン信号を同じレベルのまま左右に複製し、ステレオの検出ポートへ送れます。主入力と同じ幅の検出信号は直接接続できます。ミックスや検出器への入力経路がない別のAudio Trackからフェーダー前後のいずれかで供給できる。各デバイススロットには固定ゲイン、ハードクリップ、固定係数FIRのいずれか1ノードを持つ有効なグラフを配置できる。モノラルまたはステレオの検出用Busは、Audio TrackまたはBusから、メイン出力か、保存状態またはオートメーションで有効になるSendを通じて2経路以上の信号を受け取れる。上流の各Busも2経路以上を受け取る。ミキサーの入力では、モノラルまたはステレオのソースをモノラルまたはステレオのBusにつなげる。元のAudio Trackにはミックスや検出器からの入力経路がない。この経路はフィードバックと入力サイドチェーンを対象外とする。経路上の各チャンネルは検査上限の範囲で対応エフェクトを直列に使用できる。各Busは入力を合流した後でエフェクトを処理する。上流Busからはフェーダー後の信号を出力経路へ送る。編集APIはデバイス順、バイパス、検出器との接続、取り出し位置、ミュート設定を保持する。検出器への両方の取り出し位置はエフェクト通過後で、フェーダー後は検出側チャンネルのフェーダーとパンも反映する。範囲外の経路では `SDK.UNSUPPORTED_FORMAT`。必要な検出器に有効な接続がなければ `SDK.UNRESOLVED_RESOURCE`を返す。参照ホストは選択したVisitから検出器用PCMを組み立て、直列レンダラーに渡す。 [実行できる参考テスト](../../../../tools/check_production_wave_binding.py)
 
 チャンネル数が異なるミキサー経路では、編集APIはチャンネル数、ゲイン、パンの意図を保持する。チャンネルの割り当て、ダウンミックス、パン則はホストが適用し、再現できない場合はその旨を報告する。Production Session §22.3ではパン則をホストに委ねている。検出器への直接接続では、グラフ入力とのチャンネル数の一致が必要となる。 [継承元の仕様](../../../../baseline/OSTF_5.4.0_GitHub_Release.zip)
 

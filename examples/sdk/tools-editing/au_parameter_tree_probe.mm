@@ -229,7 +229,7 @@ void capture(AUAudioUnit* unit) {
     publish(@{@"status": @"captured", @"data": [data base64EncodedStringWithOptions:0]});
 }
 
-void describe_inputs(AUAudioUnit* unit) {
+void describe_inputs(AUAudioUnit* unit, bool layout = false) {
     const auto description = unit.componentDescription;
     AUAudioUnitBusArray* inputs = unit.inputBusses;
     NSMutableArray* buses = [NSMutableArray arrayWithCapacity:inputs.count];
@@ -237,9 +237,28 @@ void describe_inputs(AUAudioUnit* unit) {
         AUAudioUnitBus* input = [inputs objectAtIndexedSubscript:index];
         [buses addObject:@{ @"index": @(index), @"channels": @(input.format.channelCount) }];
     }
-    publish(@{ @"status": @"input-buses", @"type": @(description.componentType),
+    NSDictionary* observation = @{ @"status": @"input-buses", @"type": @(description.componentType),
         @"subtype": @(description.componentSubType), @"manufacturer": @(description.componentManufacturer),
-        @"buses": buses });
+        @"buses": buses };
+    if (!layout) {
+        publish(observation);
+        return;
+    }
+    NSMutableDictionary* checked = [observation mutableCopy];
+    NSMutableArray* inputRates = [NSMutableArray arrayWithCapacity:inputs.count];
+    for (NSUInteger index = 0; index < inputs.count; ++index) {
+        AUAudioUnitBus* bus = [inputs objectAtIndexedSubscript:index];
+        [inputRates addObject:@(bus.format.sampleRate)];
+    }
+    AUAudioUnitBusArray* outputs = unit.outputBusses;
+    NSMutableArray* outputFormats = [NSMutableArray arrayWithCapacity:outputs.count];
+    for (NSUInteger index = 0; index < outputs.count; ++index) {
+        AVAudioFormat* format = [outputs objectAtIndexedSubscript:index].format;
+        [outputFormats addObject:@{@"channels": @(format.channelCount), @"sampleRateHz": @(format.sampleRate)}];
+    }
+    checked[@"inputSampleRatesHz"] = inputRates;
+    checked[@"outputs"] = outputFormats;
+    publish(checked);
 }
 
 void restore(AUAudioUnit* unit, std::istringstream& input) {
@@ -273,9 +292,10 @@ struct OfflineRender {
     Float64 reserved_ramp_end = 0;
     bool sidechain = false;
 
+    template<std::size_t ProgramSize = signal.size(), std::size_t DetectorSize = detector_signal.size()>
     void publish_samples(AUAudioFrameCount frames = signal.size(),
-                         const std::array<float, 4> program = signal,
-                         const std::array<float, 4> detector = detector_signal) {
+                         const std::array<float, ProgramSize> program = signal,
+                         const std::array<float, DetectorSize> detector = detector_signal) {
         std::array<float, timed_frames> output{};
         const UInt32 bytes = frames * sizeof(float);
         AudioBufferList buffers{1, {{1, bytes, output.data()}}};
@@ -292,8 +312,9 @@ struct OfflineRender {
                 AudioBuffer& buffer = input->mBuffers[0];
                 if (!buffer.mData || buffer.mDataByteSize < frames * sizeof(float)) return kAudio_ParamError;
                 auto* samples = static_cast<float*>(buffer.mData);
-                const auto& source = bus == 0 ? program : detector;
-                for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = source[index % source.size()];
+                for (AUAudioFrameCount index = 0; index < frames; ++index) {
+                    samples[index] = bus == 0 ? program[index % program.size()] : detector[index % detector.size()];
+                }
                 return noErr;
             });
         if (status != noErr) throw std::runtime_error("AUv3 offline render returned " + std::to_string(status));
@@ -309,11 +330,31 @@ struct OfflineRender {
     }
 };
 
-void render_inputs(OfflineRender& renderer, std::istringstream& input) {
+void render_program(OfflineRender& renderer, std::istringstream& input) {
+    AUAudioFrameCount frames = 0;
+    std::array<float, timed_frames> program{};
+    if (renderer.sidechain || !(input >> frames) || frames == 0 || frames > program.size()) {
+        throw std::runtime_error("Invalid external program frame count");
+    }
+    for (AUAudioFrameCount index = 0; index < frames; ++index) {
+        auto& sample = program[index];
+        if (!(input >> sample) || !std::isfinite(sample)) throw std::runtime_error("Invalid external program sample");
+    }
+    std::string trailing;
+    if (input >> trailing) throw std::runtime_error("Unexpected input after the external program");
+    renderer.publish_samples(frames, program);
+}
+
+void render_inputs(OfflineRender& renderer, std::istringstream& input, bool counted = false) {
     if (!renderer.sidechain) throw std::runtime_error("Explicit detector input requires the sidechain fixture");
-    std::array<float, 4> program{}, detector{};
+    AUAudioFrameCount frames = detector_signal.size();
+    if (counted && (!(input >> frames) || frames == 0 || frames > timed_frames)) {
+        throw std::runtime_error("Invalid frame count for the sidechain fixture");
+    }
+    std::array<float, timed_frames> program{}, detector{};
     for (auto* samples : {&program, &detector}) {
-        for (auto& sample : *samples) {
+        for (AUAudioFrameCount index = 0; index < frames; ++index) {
+            auto& sample = (*samples)[index];
             if (!(input >> sample) || !std::isfinite(sample)) {
                 throw std::runtime_error("Invalid input sample for the sidechain fixture");
             }
@@ -321,7 +362,7 @@ void render_inputs(OfflineRender& renderer, std::istringstream& input) {
     }
     std::string trailing;
     if (input >> trailing) throw std::runtime_error("Unexpected input after the sidechain block");
-    renderer.publish_samples(program.size(), program, detector);
+    renderer.publish_samples(frames, program, detector);
 }
 
 void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input, bool ramps) {
@@ -372,8 +413,11 @@ void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istrings
 int main(int argc, const char** argv) {
     @autoreleasepool {
         try {
-            const bool sidechain = argc == 2 && std::string(argv[1]) == "--sidechain";
-            if (argc != 1 && !sidechain) throw std::runtime_error("usage: au-parameter-tree [--sidechain]");
+            const bool sidechain = argc >= 2 && std::string(argv[1]) == "--sidechain";
+            const bool alternate_rate = argc == 4 && sidechain && std::string(argv[2]) == "--rate" &&
+                std::string(argv[3]) == "44100";
+            if (argc != 1 && !(argc == 2 && sidechain) && !alternate_rate)
+                throw std::runtime_error("usage: au-parameter-tree [--sidechain [--rate 44100]]");
             const auto description = sidechain ? sidechain_component : component;
             [AUAudioUnit registerSubclass:[OSTFParameterFixture class] asComponentDescription:description
                 name:@"OSTF: Parameter Tree Fixture" version:1];
@@ -386,6 +430,18 @@ int main(int argc, const char** argv) {
                 if (unit.parameterTree.allParameters.count != 2) {
                     const char* detail = error.localizedDescription.UTF8String;
                     throw std::runtime_error(detail ? detail : "fixture parameter tree is incomplete");
+                }
+                if (alternate_rate) {
+                    AVAudioFormat* format = [[AVAudioFormat alloc] initWithCommonFormat:AVAudioPCMFormatFloat32
+                        sampleRate:44100 channels:1 interleaved:NO];
+                    for (AUAudioUnitBusArray* buses in @[unit.inputBusses, unit.outputBusses]) {
+                        for (NSUInteger index = 0; index < buses.count; ++index) {
+                            if (![[buses objectAtIndexedSubscript:index] setFormat:format error:&error]) {
+                                const char* detail = error.localizedDescription.UTF8String;
+                                throw std::runtime_error(detail ? detail : "AU bus rejected 44.1 kHz");
+                            }
+                        }
+                    }
                 }
                 if (![unit allocateRenderResourcesAndReturnError:&error]) {
                     throw std::runtime_error(error.localizedDescription.UTF8String);
@@ -412,10 +468,13 @@ int main(int argc, const char** argv) {
                     if (!tree) throw std::runtime_error("unknown AUv3 fixture instance");
                     if (operation == "list") list(tree);
                     else if (operation == "inputs") describe_inputs(unit);
+                    else if (operation == "sidechain-layout") describe_inputs(unit, true);
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
                     else if (operation == "render-block") renders.at(key).publish_samples(timed_frames);
-                    else if (operation == "render-inputs") render_inputs(renders.at(key), input);
+                    else if (operation == "render-program") render_program(renders.at(key), input);
+                    else if (operation == "render-inputs" || operation == "render-inputs-block")
+                        render_inputs(renders.at(key), input, operation == "render-inputs-block");
                     else if (operation == "render-steps" || operation == "render-ramps") {
                         render_parameters(unit, renders.at(key), input, operation == "render-ramps");
                     }

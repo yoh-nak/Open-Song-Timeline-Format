@@ -1,0 +1,126 @@
+/* SPDX-License-Identifier: MIT */
+#include "ostf/package_c.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static uint8_t* read_bytes(const char* path, uint64_t limit, uint64_t* length) {
+    FILE* file = fopen(path, "rb");
+    uint8_t* bytes = NULL;
+    if (file != NULL && fseek(file, 0, SEEK_END) == 0) {
+        const long size = ftell(file);
+        if (size >= 0 && (uint64_t)size <= limit && fseek(file, 0, SEEK_SET) == 0) {
+            bytes = malloc(size == 0 ? 1 : (size_t)size);
+            if (bytes != NULL && fread(bytes, 1, (size_t)size, file) != (size_t)size) {
+                free(bytes);
+                bytes = NULL;
+            }
+            *length = (uint64_t)size;
+        }
+    }
+    if (file != NULL) fclose(file);
+    return bytes;
+}
+
+static int check_overlap(uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, size_t asset_count, const ostf_package_limits_v1* limits) {
+    uint64_t size = UINT64_C(0xabababababababab);
+    const uint64_t sentinel = size;
+    uint8_t original = archive[0];
+    if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+            limits, archive, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
+        size != sentinel || archive[0] != original) return 0;
+    if (archive_size >= sizeof(size)) {
+        uint64_t original_word, current_word;
+        memcpy(&original_word, archive, sizeof(original_word));
+        int32_t status = ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+            limits, NULL, 0, (uint64_t*)archive);
+        memcpy(&current_word, archive, sizeof(current_word));
+        if (status != OSTF_PACKAGE_C_INVALID_ARGUMENT || current_word != original_word) return 0;
+    }
+    if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+            limits, (uint8_t*)&size + 1, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
+        size != sentinel) return 0;
+    if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+            limits, (uint8_t*)limits, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
+        size != sentinel) return 0;
+    if (asset_count != 0) {
+        if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+                limits, (uint8_t*)assets, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
+            size != sentinel) return 0;
+        if (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+                limits, (uint8_t*)assets[0].id, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
+            size != sentinel) return 0;
+        if (assets[0].size && (ostf_package_preflight_external_assets_v1(archive, archive_size, assets, asset_count,
+                limits, (uint8_t*)assets[0].bytes, 1, &size) != OSTF_PACKAGE_C_INVALID_ARGUMENT ||
+            size != sentinel)) return 0;
+    }
+    return 1;
+}
+
+int main(int argc, char** argv) {
+    const uint64_t mib = UINT64_C(1024) * 1024;
+    const ostf_package_limits_v1 limits = {64 * mib, 128 * mib, 1024, mib, 64 * mib, 64 * mib, 128};
+    ostf_package_external_asset_v1 assets[128] = {0};
+    size_t asset_count = 0;
+    uint64_t archive_size = 0, report_size = 0;
+    uint8_t* report = NULL;
+    int result = 1;
+    int check_boundaries = argc >= 4 && strcmp(argv[2], "--check-overlap") == 0;
+    int option = check_boundaries ? 3 : 2;
+    int first_asset = option + 1;
+    if (argc < first_asset || strcmp(argv[option], "--external-assets") != 0 || (argc - first_asset) % 2 != 0 ||
+        (argc - first_asset) / 2 > 128) {
+        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] --external-assets [ID FILE ...]\n");
+        return 2;
+    }
+    if (ostf_package_c_abi_version() != OSTF_PACKAGE_C_ABI_VERSION) {
+        fprintf(stderr, "OSTFP package ABI version mismatch.\n");
+        return 1;
+    }
+    uint8_t* archive = read_bytes(argv[1], limits.max_archive_bytes, &archive_size);
+    if (archive == NULL) goto input_error;
+    uint64_t remaining = limits.max_supplied_bytes;
+    for (int i = first_asset; i < argc; i += 2) {
+        ostf_package_external_asset_v1* asset = &assets[asset_count++];
+        asset->id = argv[i];
+        asset->id_size = strlen(argv[i]);
+        asset->bytes = read_bytes(argv[i + 1], remaining, &asset->size);
+        if (asset->bytes == NULL) goto input_error;
+        remaining -= asset->size;
+    }
+    if (check_boundaries && (!archive_size || !check_overlap(archive, archive_size, assets, asset_count, &limits))) {
+        fprintf(stderr, "Output overlap was not refused with the original bytes intact.\n");
+        goto done;
+    }
+
+    uint8_t canary = 0xa5;
+    int32_t status = ostf_package_preflight_external_assets_v1(archive, archive_size,
+        assets, asset_count, &limits, &canary, 1, &report_size);
+    if (status != OSTF_PACKAGE_C_BUFFER_TOO_SMALL) {
+        fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));
+        goto done;
+    }
+    if (canary != 0xa5 || report_size <= 1 || report_size > mib) goto input_error;
+    report = malloc((size_t)report_size);
+    if (report == NULL) goto input_error;
+    status = ostf_package_preflight_external_assets_v1(archive, archive_size,
+        assets, asset_count, &limits, report, report_size, &report_size);
+    if (status != OSTF_PACKAGE_C_OK) {
+        fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));
+        goto done;
+    }
+    if (fwrite(report, 1, (size_t)report_size, stdout) == report_size && fputc('\n', stdout) != EOF) {
+        result = 0;
+    }
+    goto done;
+
+input_error:
+    fprintf(stderr, "Could not read the selected files or allocate the requested report.\n");
+done:
+    for (size_t i = 0; i < asset_count; ++i) free((void*)assets[i].bytes);
+    free(archive);
+    free(report);
+    return result;
+}

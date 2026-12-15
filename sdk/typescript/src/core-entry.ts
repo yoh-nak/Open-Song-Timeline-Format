@@ -1,8 +1,11 @@
 export {
   type ArtifactIdentity,
   type CoreInspection,
+  type CoreNotePlacement,
+  type CoreNotePlacementOptions,
   type CoreLyricWindow,
   type CoreSourceFramePosition,
+  type CoreSourceTickPosition,
   type CoreVisitNote,
   type CoreWindowAlignment,
   type CoreWindowMidiEvent,
@@ -20,6 +23,8 @@ export {
   readCoreNoteWindow,
   readCorePhonemeWindow,
   readCoreSourceFramePositions,
+  readCoreSourceTickPositions,
   readCoreVisitNoteWindow,
   readOstfpDocumentBytes,
+  stageCoreNotePlacements,
 } from "./index.js";

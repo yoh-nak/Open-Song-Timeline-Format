@@ -4,6 +4,7 @@ import hashlib
 import json
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
 from ostf_sdk import read_core_note_window
 from ostf_sdk.conversion import MusicXmlTempoError, preview_musicxml_initial_tempo, stage_musicxml_initial_tempo
@@ -23,6 +24,34 @@ def stage(xml, score, *, preview_xml=None, preview_score=None):
 
 
 class TempoStageTest(unittest.TestCase):
+    def test_notation_app_export_requires_approval_for_metronome_layout(self):
+        xml = Path(__file__).with_name("notation-app-export.musicxml").read_bytes()
+        captured_hash = "f544ad5ce1b39a031d796ab3488cb49f577bc423708d9ceeee69f552dd7b500e"
+        self.assertEqual(hashlib.sha256(xml).hexdigest(), captured_hash)
+        core = json.loads(SCORE)
+        core["timeline"]["tempoChanges"] = []
+        core["notation"]["marks"] = []
+        base = json.dumps(core, separators=(",", ":")).encode()
+        location = {"measure_id": MEASURE, "mark_id": MARK_ID}
+        preview = preview_musicxml_initial_tempo(xml, base, **location)
+        self.assertEqual(preview["source"]["selectedQuarterBpm"], "108")
+        self.assertEqual(preview["source"]["selectedFrom"], "sound")
+        self.assertEqual(preview["diagnostics"], [{
+            "code": "metronome-content-not-imported", "severity": "info",
+            "sourceLocation": {"partId": "P1", "measure": "0", "measureChild": 3,
+                               "directionChild": 1, "typeChild": 1, "element": "metronome"},
+        }])
+        checked = {"expected_source_sha256": preview["sourceSha256"], "expected_base_sha256": preview["baseSha256"]}
+        strict = stage_musicxml_initial_tempo(xml, base, **location, **checked)
+        self.assertEqual(strict.status, "rejected")
+        self.assertIsNone(strict.candidate)
+        staged = stage_musicxml_initial_tempo(xml, base, allow_omissions=True, **location, **checked)
+        self.assertEqual(staged.status, "partial")
+        self.assertEqual(staged.report["source"]["sha256"], captured_hash)
+        score = json.loads(staged.candidate.copy_bytes())
+        self.assertEqual(score["timeline"]["tempoChanges"], [{"at": 0, "bpm": 108}])
+        self.assertEqual(score["notation"]["marks"][0]["tempo"], {"beatType": "quarter", "dots": 0, "perMinute": 108})
+
     def test_public_api_requires_two_exact_input_digests(self):
         location = {"measure_id": MEASURE}
         preview = preview_musicxml_initial_tempo(bytearray(XML), bytearray(SCORE), **location)

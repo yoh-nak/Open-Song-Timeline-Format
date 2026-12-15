@@ -13,7 +13,7 @@ from zipfile import ZipFile
 from check import load_fixture_inputs, verify_saved
 from check_ostfp_reference import (
     PROPOSED_FAMILY, PROPOSED_PATH, SdkError, inspect_package_reference, plan_reference_title_write,
-    prepare_reference_member, verify_prepared_companion, verify_reference_title_edit,
+    prepare_reference_member, select_package_reference, verify_prepared_companion, verify_reference_title_edit,
 )
 from check_reference_binding import inspect_reference_binding
 from test_reference_binding import companion_bytes
@@ -31,6 +31,32 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_select_package_reference_and_exact_score_for_handoff(self):
+        _, _, package = load_fixture_inputs()
+        _, instances = fixture_payload(package)
+        proposal = prepare_reference_member(package, instances)
+        staged = package_with_fixture_document(package, proposal["memberUtf8"].encode(),
+                                               descriptor_updates=proposal["declaration"])
+        selected, score, binding = select_package_reference(staged, instances[0]["instanceId"])
+        self.assertEqual(selected, instances[0])
+        with ZipFile(BytesIO(package)) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertEqual(score, archive.read(manifest["score"]["path"]))
+        self.assertEqual(binding, {
+            "projectId": manifest["projectId"], "instanceId": selected["instanceId"],
+            "packageSha256": sha256(staged).hexdigest(), "memberPath": PROPOSED_PATH,
+            "memberSha256": proposal["declaration"]["sha256"],
+        })
+        with self.assertRaisesRegex(ValueError, "instance is absent"):
+            select_package_reference(staged, "other")
+        with self.assertRaisesRegex(ValueError, "reference-absent"):
+            select_package_reference(package, selected["instanceId"])
+        transplanted = package_with_fixture_document(package, proposal["memberUtf8"].encode(),
+                                                     project_id="other-project",
+                                                     descriptor_updates=proposal["declaration"])
+        with self.assertRaisesRegex(ValueError, "project-mismatch"):
+            select_package_reference(transplanted, selected["instanceId"])
+
     def test_verify_exact_title_edit_preserving_the_prepared_companion(self):
         _, _, package = load_fixture_inputs()
         _, instances = fixture_payload(package)

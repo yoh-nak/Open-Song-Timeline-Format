@@ -20,6 +20,8 @@ INSTALLED_CONSUMER_RESULT = "Installed C++ reader matched the expected OSTFP and
 RUST_PACKAGE_LOG = "rust-package.log"
 RUST_PACKAGE_RESULT = "Detached Rust consumer read the expected title and track from the local Cargo package."
 STANDALONE_CONSUMER_RESULT = "Standalone consumer matched exact sample frames and the saved resource identity."
+PACKAGE_C_REPORT = "package-c-replay.json"
+PACKAGE_C_FIXTURES = {"required-assets.ostfp", "handoff.ostfp", "external-preset.bin", "external-audio.wav"}
 
 
 def identity(source):
@@ -47,7 +49,8 @@ def shared_cases(log, filename):
     return counts
 
 
-def measure(directory, paths, system, *, require_installed_consumer=False, require_rust_crate=False):
+def measure(directory, paths, system, *, require_installed_consumer=False, require_rust_crate=False,
+            require_package_c=False):
     logs = {}
 
     def read(name):
@@ -111,13 +114,30 @@ def measure(directory, paths, system, *, require_installed_consumer=False, requi
         result["rustCrate"] = identity(crate.read_bytes())
     if standalone_consumers:
         result["standaloneConsumers"] = standalone_consumers
+    if require_package_c or (directory / PACKAGE_C_REPORT).exists():
+        receipt = json.loads(read(PACKAGE_C_REPORT))
+        consumer = identity((directory / ("package-c-consumer" + suffix)).read_bytes())
+        fixtures = receipt.get("fixtures", {})
+        if (receipt.get("status") != "matched" or receipt.get("abiVersion") != 1
+                or receipt.get("cases") != 5 or receipt.get("controls") != 2
+                or ("overlapControls" in receipt and (type(receipt["overlapControls"]) is not int
+                                                      or receipt["overlapControls"] != 2))
+                or receipt.get("platform") != system or not receipt.get("architecture")
+                or receipt.get("consumer") != consumer or fixtures.keys() != PACKAGE_C_FIXTURES
+                or any(type(value.get("byteLength")) is not int or value["byteLength"] <= 0
+                       or not re.fullmatch("[a-f0-9]{64}", value.get("sha256", "")) for value in fixtures.values())):
+            raise ValueError("Package C receipt differs from the recorded platform, binary, cases or fixture identities.")
+        result["packageC"] = receipt
     return result
 
 
-def record(directory, paths, *, require_installed_consumer=False, require_rust_crate=False):
+def record(directory, paths, *, require_installed_consumer=False, require_rust_crate=False,
+           require_package_c=False):
     system = platform.system()
     result = measure(directory, paths, system, require_installed_consumer=require_installed_consumer,
-                     require_rust_crate=require_rust_crate)
+                     require_rust_crate=require_rust_crate, require_package_c=require_package_c)
+    if "packageC" in result and result["packageC"]["architecture"] != platform.machine():
+        raise ValueError("Package C receipt architecture differs from the runner.")
     git = ("git", "--no-optional-locks", "-C", str(Path(__file__).resolve().parents[1]))
     return {
         "format": FORMAT,
@@ -144,7 +164,7 @@ def retain_binaries(directory, paths):
 
 
 def verify(directory, paths, source_commit, *, require_installed_consumer=False, require_rust_crate=False,
-           require_standalone_consumers=False):
+           require_standalone_consumers=False, require_package_c=False):
     report_bytes = (directory / "native-reader-evidence.json").read_bytes()
     report = json.loads(report_bytes)
     commit = report.get("sourceCommit")
@@ -159,7 +179,10 @@ def verify(directory, paths, source_commit, *, require_installed_consumer=False,
     if system not in {"Windows", "Linux", "Darwin"} or not isinstance(architecture, str) or not architecture:
         raise ValueError("Invalid recorded native reader platform.")
     result = measure(directory, paths, system, require_installed_consumer=require_installed_consumer,
-                     require_rust_crate=require_rust_crate or "rustCrate" in report)
+                     require_rust_crate=require_rust_crate or "rustCrate" in report,
+                     require_package_c=require_package_c or "packageC" in report)
+    if "packageC" in result and result["packageC"]["architecture"] != architecture:
+        raise ValueError("Package C receipt architecture differs from the report.")
     if report.get("standaloneConsumers") != result.get("standaloneConsumers"):
         raise ValueError("Native reader evidence mismatch: standaloneConsumers")
     if require_standalone_consumers and result.get("standaloneConsumers") != ["cpp", "rust"]:
@@ -182,6 +205,7 @@ def main():
     parser.add_argument("--require-installed-consumer", action="store_true",
                         help="require the installed C++ reader smoke result")
     parser.add_argument("--require-rust-crate", action="store_true", help="require the Rust package and consumer smoke result")
+    parser.add_argument("--require-package-c", action="store_true", help="require the installed Package C consumer receipt")
     parser.add_argument("--require-standalone-consumers", action="store_true",
                         help="require standalone score checks from both installed consumers when verifying")
     args = parser.parse_args()
@@ -194,12 +218,13 @@ def main():
     paths = {"cpp": args.cpp, "rust": args.rust} if args.cpp is not None else bundled_paths(args.directory)
     if args.verify:
         verify(args.directory, paths, args.source_commit, require_installed_consumer=args.require_installed_consumer,
-               require_rust_crate=args.require_rust_crate, require_standalone_consumers=args.require_standalone_consumers)
+               require_rust_crate=args.require_rust_crate, require_standalone_consumers=args.require_standalone_consumers,
+               require_package_c=args.require_package_c)
         return
     if args.retain_binaries:
         paths = retain_binaries(args.directory, paths)
     result = record(args.directory, paths, require_installed_consumer=args.require_installed_consumer,
-                    require_rust_crate=args.require_rust_crate)
+                    require_rust_crate=args.require_rust_crate, require_package_c=args.require_package_c)
     with (args.directory / "native-reader-evidence.json").open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

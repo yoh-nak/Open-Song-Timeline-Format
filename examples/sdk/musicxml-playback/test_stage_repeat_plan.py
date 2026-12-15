@@ -3,7 +3,9 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import unittest
+from zipfile import ZIP_STORED
 
 from ostf_sdk import SdkError, open_project, read_core_visit_note_window
 from ostf_sdk.conversion import (
@@ -65,6 +67,89 @@ def repeat_package(*, recording_mode=None, **options):
 
 
 class RepeatPlanPackageTest(unittest.TestCase):
+    def test_multipart_notation_export_matches_playback_and_refuses_disagreement(self):
+        fixture_dir = DIRECTORY / "notation-multipart"
+        xml = (fixture_dir / "export.musicxml").read_bytes()
+        base = (fixture_dir / "score.ostf").read_bytes()
+        expected = json.loads((fixture_dir / "expected.json").read_bytes())
+        self.assertEqual(digest(xml), expected["musicXmlSha256"])
+        self.assertEqual(digest((fixture_dir / "playback.mid").read_bytes()), expected["midiSha256"])
+        preview = preview_musicxml_repeat(xml, base, MAPPING, plan_id=PLAN_ID)
+        self.assertEqual(preview["ppq"], expected["ppq"])
+        self.assertEqual([(item["sourceLocation"]["partId"], item["sourceLocation"]["measure"])
+                          for item in preview["diagnostics"]], [("P1", "2"), ("P1", "4"), ("P2", "2"), ("P2", "4")])
+        options = {"plan_id": PLAN_ID, "accepted": preview}
+        refused = stage_musicxml_repeat(xml, base, MAPPING, **options)
+        self.assertEqual(refused.status, "rejected")
+        self.assertIsNone(refused.candidate)
+        result = stage_musicxml_repeat(xml, base, MAPPING, allow_omissions=True, **options)
+        self.assertEqual(result.status, "partial")
+        candidate = result.candidate.copy_bytes()
+        self.assertEqual(result.report["source"]["sha256"], expected["musicXmlSha256"])
+        tempo = json.loads(candidate)["timeline"]["tempoChanges"][0]
+        self.assertEqual(tempo["at"], 0)
+        self.assertEqual(round(60_000_000 / tempo["bpm"]), expected["tempoMicrosecondsPerQuarter"])
+        gates = read_core_visit_note_window(candidate, PLAN_ID, 0, 3840, 65536, 5000)
+        observed = {track: [[gate.performance_start_tick, gate.note.pitch] for gate in gates if gate.note.track_id == track]
+                    for track in expected["noteOnsetsByTrack"]}
+        self.assertEqual(observed, expected["noteOnsetsByTrack"])
+        self.assertEqual(len(gates), sum(map(len, observed.values())))
+
+        first, second = xml.split(b'<part id="P2">', 1)
+        without_markers = re.sub(rb"<(?:repeat|ending)\b[^>]*(?:/>|>[^<]*</ending>)", b"", second)
+        marker = re.search(rb'<barline location="left">\s*<bar-style>heavy-light</bar-style>\s*'
+                           rb'<repeat direction="forward"/>\s*</barline>', second)[0]
+        earlier_start = second.replace(marker, b"", 1).replace(b"<note ", marker + b"<note ", 1)
+        for replacement in (without_markers, earlier_start):
+            changed = first + b'<part id="P2">' + replacement
+            with self.assertRaises(TempoError) as refused:
+                preview_musicxml_repeat(changed, base, MAPPING, plan_id=PLAN_ID)
+            self.assertEqual(refused.exception.code, "navigation-conflict")
+            self.assertIn("P2", str(refused.exception))
+
+    def test_notation_app_export_requires_approval_for_ending_layout(self):
+        xml = (DIRECTORY / "notation-app-export.musicxml").read_bytes()
+        plan_id = PLAN_ID
+        preview = preview_musicxml_repeat(xml, CORE, MAPPING, plan_id=plan_id)
+        self.assertEqual([(item["code"], item["sourceLocation"]["measure"]) for item in preview["diagnostics"]],
+                         [("ending-formatting-not-imported", "2"), ("ending-formatting-not-imported", "4")])
+        strict = stage_musicxml_repeat(xml, CORE, MAPPING, plan_id=plan_id, accepted=preview)
+        self.assertEqual(strict.status, "rejected")
+        self.assertIsNone(strict.candidate)
+        outcome = stage_musicxml_repeat(xml, CORE, MAPPING, plan_id=plan_id, accepted=preview, allow_omissions=True)
+        self.assertEqual(outcome.status, "partial")
+        self.assertEqual(outcome.report["source"]["sha256"], digest(xml))
+        reopened = json.loads(outcome.candidate.copy_bytes())
+        visits = next(plan["visits"] for plan in reopened["performancePlans"] if plan["id"] == plan_id)
+        self.assertEqual([visit["sourceRange"]["start"] for visit in visits],
+                         [480, 960, 1440, 1920, 960, 2400, 2880, 3360])
+
+    def test_standard_partwise_doctype_keeps_exact_source_identity(self):
+        declaration = (b'<!DOCTYPE score-partwise PUBLIC\n'
+                       b' "-//Recordare//DTD MusicXML 4.0 Partwise//EN"\n'
+                       b' "http://www.musicxml.org/dtds/partwise.dtd">')
+        with_doctype = XML.replace(b"<score-partwise", declaration + b"\n<score-partwise", 1)
+        for base, preview, stage in (
+            (CORE, preview_musicxml_repeat, stage_musicxml_repeat),
+            (repeat_package(compression=ZIP_STORED)[0], preview_musicxml_ostfp_repeat, stage_musicxml_ostfp_repeat),
+        ):
+            with self.subTest(preview=preview.__name__):
+                plain = preview(XML, base, MAPPING, plan_id=PLAN_ID)
+                accepted = preview(with_doctype, base, MAPPING, plan_id=PLAN_ID)
+                self.assertEqual(accepted, {**plain, "sourceSha256": digest(with_doctype)})
+                before = stage(XML, base, MAPPING, plan_id=PLAN_ID, accepted=plain)
+                after = stage(with_doctype, base, MAPPING, plan_id=PLAN_ID, accepted=accepted)
+                self.assertEqual(after.candidate.copy_bytes(), before.candidate.copy_bytes())
+                self.assertEqual(after.report["source"]["sha256"], digest(with_doctype))
+                with self.assertRaises(TempoError) as failure:
+                    stage(XML, base, MAPPING, plan_id=PLAN_ID, accepted=accepted)
+                self.assertEqual(failure.exception.code, "source-changed")
+                for invalid in (declaration[:-1] + b' [<!ENTITY name "x">]>', declaration * 2,
+                                declaration.replace(b"www.musicxml.org", b"example.invalid")):
+                    with self.assertRaises(TempoError) as failure:
+                        preview(with_doctype.replace(declaration, invalid), base, MAPPING, plan_id=PLAN_ID)
+                    self.assertEqual(failure.exception.code, "unsupported-document")
+
     def test_formatting_loss_requires_explicit_permission_for_core_and_package(self):
         xml = XML.replace(b'<repeat direction="forward"/>', b'<repeat direction="forward" winged="straight"/>')
         xml = xml.replace(b'<ending number="1" type="start"/>', b'<ending number="1" type="start">First pass</ending>')

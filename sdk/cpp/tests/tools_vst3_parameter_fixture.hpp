@@ -13,6 +13,9 @@
 #include <iterator>
 #include <limits>
 #include <string_view>
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+#include "vst3_sidechain_callback_trace.hpp"
+#endif
 
 namespace parameter_fixture {
 using namespace Steinberg;
@@ -22,6 +25,16 @@ using namespace Steinberg::Vst;
 constexpr bool sidechainFixture = true;
 #else
 constexpr bool sidechainFixture = false;
+#endif
+#ifdef OSTF_VST3_SIDECHAIN_PADDED_DETECTOR
+constexpr bool paddedDetector = true;
+#else
+constexpr bool paddedDetector = false;
+#endif
+#ifdef OSTF_VST3_SIDECHAIN_DUPLICATED_DETECTOR
+constexpr bool duplicatedDetector = true;
+#else
+constexpr bool duplicatedDetector = false;
 #endif
 
 #ifdef OSTF_VST3_SWITCH_FIXTURE
@@ -48,7 +61,12 @@ constexpr bool metadataFixture = false;
 
 class Gain final : public IComponent, public IEditController, public IAudioProcessor {
 public:
-    ~Gain() { if (handler_) handler_->release(); }
+    ~Gain() {
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+        callbackTrace_.finish();
+#endif
+        if (handler_) handler_->release();
+    }
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
         if (!out) return kInvalidArgument;
         const auto is = [iid](const TUID expected) { return iid && std::memcmp(iid, expected, sizeof(TUID)) == 0; };
@@ -85,7 +103,7 @@ public:
         bus = {};
         bus.mediaType = type;
         bus.direction = direction;
-        bus.channelCount = 1;
+        bus.channelCount = index == 0 ? mainChannels_ : detectorChannels_;
         bus.busType = index == 0 ? kMain : kAux;
         bus.flags = BusInfo::kDefaultActive;
         std::copy_n(u"Mono", 5, bus.name);
@@ -100,6 +118,10 @@ public:
         return kResultOk;
     }
     tresult PLUGIN_API setActive(TBool active) override {
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+        if (active && !active_) callbackTrace_.begin(sampleRate_, mainChannels_ == 2);
+        if (!active && active_) callbackTrace_.finish();
+#endif
         active_ = active;
         return kResultOk;
     }
@@ -195,13 +217,23 @@ public:
     tresult PLUGIN_API setBusArrangements(SpeakerArrangement* inputs, int32 numInputs,
                                           SpeakerArrangement* outputs, int32 numOutputs) override {
         const auto inputCount = getBusCount(kAudio, kInput);
-        return inputs && outputs && numInputs == inputCount && numOutputs == 1 &&
-            std::all_of(inputs, inputs + inputCount, [](auto arrangement) { return arrangement == SpeakerArr::kMono; }) &&
-            outputs[0] == SpeakerArr::kMono ? kResultOk : kResultFalse;
+        const bool accepted = inputs && outputs && numInputs == inputCount && numOutputs == 1 && inputs[0] == outputs[0] &&
+            (inputs[0] == SpeakerArr::kMono || (sidechainFixture && inputs[0] == SpeakerArr::kStereo)) &&
+            (!sidechainFixture || inputs[1] == SpeakerArr::kMono ||
+                (paddedDetector && inputs[0] == SpeakerArr::kStereo && inputs[1] == SpeakerArr::kStereo));
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+        callbackTrace_.observeLayout(inputs, numInputs, outputs, numOutputs, accepted);
+#endif
+        if (!accepted) return kResultFalse;
+        mainChannels_ = inputs[0] == SpeakerArr::kStereo ? 2 : 1;
+        if constexpr (sidechainFixture)
+            detectorChannels_ = inputs[1] == SpeakerArr::kStereo ? 2 : 1;
+        return kResultOk;
     }
     tresult PLUGIN_API getBusArrangement(BusDirection direction, int32 index, SpeakerArrangement& arrangement) override {
         if (index < 0 || index >= getBusCount(kAudio, direction)) return kInvalidArgument;
-        arrangement = SpeakerArr::kMono;
+        const auto channels = index == 0 ? mainChannels_ : detectorChannels_;
+        arrangement = channels == 2 ? SpeakerArr::kStereo : SpeakerArr::kMono;
         return kResultOk;
     }
     tresult PLUGIN_API canProcessSampleSize(int32 size) override { return size == kSample32 ? kResultOk : kResultFalse; }
@@ -209,6 +241,9 @@ public:
     tresult PLUGIN_API setupProcessing(ProcessSetup& setup) override {
         if (setup.symbolicSampleSize != kSample32 || setup.maxSamplesPerBlock < 1) return kInvalidArgument;
         maxSamples_ = setup.maxSamplesPerBlock;
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+        sampleRate_ = setup.sampleRate;
+#endif
         return kResultOk;
     }
     tresult PLUGIN_API setProcessing(TBool processing) override {
@@ -216,19 +251,50 @@ public:
         return kResultOk;
     }
     tresult PLUGIN_API process(ProcessData& data) override {
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+        auto* inputResult = callbackTrace_.inputEnabled() ? callbackTrace_.copyInputs(data) : nullptr;
+        if (callbackTrace_.enabled()) {
+            const auto start = SidechainCallbackTrace::ticks();
+            const auto result = processFixture(data);
+            if (inputResult) *inputResult = result;
+            const auto end = SidechainCallbackTrace::ticks();
+            if (result == kResultOk) callbackTrace_.observe(data, start, end);
+            return result;
+        }
+        if (inputResult) return *inputResult = processFixture(data);
+#endif
+        return processFixture(data);
+    }
+    uint32 PLUGIN_API getTailSamples() override { return 0; }
+
+private:
+    tresult processFixture(ProcessData& data) {
         if (!active_ || !processing_ || data.symbolicSampleSize != kSample32 ||
             data.numSamples < 1 || data.numSamples > maxSamples_ ||
             data.numInputs != getBusCount(kAudio, kInput) || data.numOutputs != 1 ||
-            !monoBuffer(data.inputs) || !monoBuffer(data.outputs)) return kInvalidArgument;
+            !audioBuffer(data.inputs, mainChannels_) || !audioBuffer(data.outputs, mainChannels_)) return kInvalidArgument;
         if constexpr (sidechainFixture) {
-            if (sidechainActive_ && !monoBuffer(data.inputs + 1)) return kInvalidArgument;
+            const auto& detector = data.inputs[1];
+            if (sidechainActive_ && !audioBuffer(&detector, detectorChannels_)) return kInvalidArgument;
+            if constexpr (paddedDetector) {
+                if (sidechainActive_ && detectorChannels_ == 2) {
+                    const auto* padding = detector.channelBuffers32[1];
+                    const auto* primary = detector.channelBuffers32[0];
+                    const auto* end = padding + data.numSamples;
+                    if (!std::all_of(padding, end, [](auto sample) { return sample == 0; }) &&
+                        (!duplicatedDetector || !std::equal(padding, end, primary))) {
+                        return kInvalidArgument;
+                    }
+                }
+            }
         }
 
         if constexpr (automationFixture) return processAutomation(data);
 
         // The other fixtures exercise an immediate change at the start of a block.
         auto gain = processorGain_;
-        if (auto* changes = data.inputParameterChanges) {
+        if (auto* changes = data.inputParameterChanges;
+            changes && (!sidechainFixture || changes->getParameterCount() != 0)) {
             if (changes->getParameterCount() != 1) return kInvalidArgument;
             auto* queue = changes->getParameterData(0);
             int32 offset = -1;
@@ -236,27 +302,30 @@ public:
                 queue->getPoint(0, offset, gain) != kResultOk || offset != 0 || !valid(gain)) return kInvalidArgument;
         }
         processorGain_ = gain;
-        const auto* input = data.inputs[0].channelBuffers32[0];
-        auto* output = data.outputs[0].channelBuffers32[0];
         const auto signalGain = static_cast<Sample32>(levelChoice ? gain * 2 : gain);
+        const Sample32* key = nullptr;
         if constexpr (sidechainFixture) {
-            if (sidechainActive_) {
-                const auto* key = data.inputs[1].channelBuffers32[0];
+            if (sidechainActive_) key = data.inputs[1].channelBuffers32[0];
+        }
+        uint64 silenceFlags = 0;
+        for (int32 channel = 0; channel < mainChannels_; ++channel) {
+            const auto* input = data.inputs[0].channelBuffers32[channel];
+            auto* output = data.outputs[0].channelBuffers32[channel];
+            if (key) {
                 for (int32 index = 0; index < data.numSamples; ++index) {
                     output[index] = input[index] * signalGain * (1.0f - std::min(std::abs(key[index]), 1.0f));
                 }
-                data.outputs[0].silenceFlags = std::all_of(output, output + data.numSamples,
-                    [](auto sample) { return sample == 0.0f; }) ? 1 : 0;
-                return kResultOk;
+                if (std::all_of(output, output + data.numSamples, [](auto sample) { return sample == 0.0f; }))
+                    silenceFlags |= uint64{1} << channel;
+            } else {
+                for (int32 index = 0; index < data.numSamples; ++index) output[index] = input[index] * signalGain;
+                const auto channelFlag = uint64{1} << channel;
+                if (gain == 0 || (data.inputs[0].silenceFlags & channelFlag)) silenceFlags |= channelFlag;
             }
         }
-        for (int32 index = 0; index < data.numSamples; ++index) output[index] = input[index] * signalGain;
-        data.outputs[0].silenceFlags = gain == 0 ? 1 : data.inputs[0].silenceFlags;
+        data.outputs[0].silenceFlags = silenceFlags;
         return kResultOk;
     }
-    uint32 PLUGIN_API getTailSamples() override { return 0; }
-
-private:
     tresult processAutomation(ProcessData& data) {
         struct Change { int32 frame; ParamValue gain; };
         std::array<Change, 4> points{};
@@ -320,8 +389,9 @@ private:
         if (levelChoice) return value == 0 || value == .5 || value == 1;
         return signalSwitch ? value == 0 || value == 1 : std::isfinite(value) && value >= 0 && value <= 1;
     }
-    static bool monoBuffer(const AudioBusBuffers* bus) {
-        return bus && bus->numChannels == 1 && bus->channelBuffers32 && bus->channelBuffers32[0];
+    static bool audioBuffer(const AudioBusBuffers* bus, int32 channels) {
+        return bus && bus->numChannels == channels && bus->channelBuffers32 &&
+            std::all_of(bus->channelBuffers32, bus->channelBuffers32 + channels, [](auto* buffer) { return buffer; });
     }
     static constexpr ParamID gainId = automationFixture ? 20 : levelChoice ? 19 : signalSwitch ? 18 : 17;
     static constexpr ParamValue plainScale = levelChoice ? 2 : signalSwitch ? 1 : 100;
@@ -330,10 +400,16 @@ private:
     IComponentHandler* handler_{};
     bool recalledName_{};
     int32 maxSamples_ = 0;
+    int32 mainChannels_ = 1;
+    int32 detectorChannels_ = 1;
     bool active_ = false;
     bool sidechainActive_ = sidechainFixture;
     bool processing_ = false;
     ParamValue controllerGain_ = defaultGain;
     ParamValue processorGain_ = defaultGain;
+#ifdef OSTF_VST3_SIDECHAIN_HOST_TRACE
+    double sampleRate_{};
+    SidechainCallbackTrace callbackTrace_;
+#endif
 };
 }

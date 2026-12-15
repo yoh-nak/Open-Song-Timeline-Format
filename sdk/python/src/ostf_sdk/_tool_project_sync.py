@@ -152,8 +152,12 @@ class ProjectSyncClient:
 
     def accept(self, snapshot: ProjectSyncSnapshot) -> bool:
         """Accept only a complete reply satisfying the latest outstanding refresh."""
-        if (not self._connected or self._snapshot is not None
-                or snapshot.subscription_id != self._subscription_id):
+        if not self._connected or self._snapshot is not None:
+            return False
+        if (not isinstance(snapshot, ProjectSyncSnapshot) or not isinstance(snapshot.subscription_id, str)
+                or not snapshot.subscription_id):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a project snapshot with a subscription ID.")
+        if snapshot.subscription_id != self._subscription_id:
             return False
         self._check_revision(snapshot.project_revision)
         if snapshot.project_revision < self._minimum_revision:

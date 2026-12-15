@@ -895,6 +895,8 @@ Los dos hosts muestran las mismas revisiones para la confirmación y Undo. El cl
 
 Con una actualización pendiente, los ejemplos envían avisos mal formados al cliente y comprueban que la lectura pendiente conserva su suscripción y revisión. La respuesta válida actualiza la vista.
 
+La lectura pendiente se conserva ante respuestas de instantánea malformadas. Los ejemplos comprueban el diagnóstico de argumento inválido y actualizan la vista cuando llega una instantánea válida. Se ignoran las respuestas de otra suscripción, las posteriores al fin de la lectura y las recibidas tras la desconexión.
+
 Los ejemplos también rechazan nombres de ámbito desconocidos, objetos y listas al sustituir los permisos. La suscripción original todavía puede aplicar el cambio de escala autorizado y deshacerlo. Configura las rutas de los SDK instalados para ejecutar la prueba con un paquete npm y un wheel.
 
 | Revisión del proyecto | Armonía en segundo plano | Selección de notas |
@@ -1224,6 +1226,8 @@ La misma prueba comprueba tres respuestas en ejecución tras una oferta previa c
 
 <a id="plan-search-roots-for-the-discovery-draft"></a>
 ### Preparar rutas de búsqueda para el borrador de detección
+
+[Borrador de descubrimiento e instalación de OSTF Tools](../../../docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 
 El ejemplo sin conexión recibe las rutas resueltas por el host y muestra el orden propuesto: primero la ruta del usuario, después las rutas adicionales registradas y, por último, las rutas del sistema. Compara los nombres de las rutas sin acceder al sistema de archivos. La búsqueda de directorios y la deduplicación de alias, como los enlaces simbólicos, corresponden al escaneo.
 

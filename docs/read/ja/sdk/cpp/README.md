@@ -96,6 +96,12 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 `verifyOstfpManifestMembers` ホスト JSON デコーダーにマニフェストの正確で制限されたスナップショットを送信します。デコーダーは、誤ったまたは曖昧な JSON を拒否し、地元のメンバーの声明を提供しなければなりません。SDK は、スコアバイトを返す前に、 5.4 または候補バージョンのカップリング、正確なコースカバー、長さ、SHA-256 をチェックします。リンク `ostfp_manifest_members.cpp` アイデンティティの裏側。完全なJSON/スケジュール認証、外部メディア、スコアセマンティックおよび参照は別々に残ります。
 
+ホストは利用を許可したローカルファイルを選び、不変のバイト列を `preflightOstfpExternalAssets`に渡します。まずローカルのメンバーを照合し、ホストが定めた総バイト数の上限内で、渡された素材と宣言済みのSHA-256を照合します。結果にはアーカイブ原本の識別情報、解決できなかった任意素材のID、対象IDとManifest内の位置付きの外部素材の診断が含まれます。ホストがファイルを選択し、プロジェクトの原本を保持します。アーカイブや引数のエラーには `ByteError`.
+
+Build `inspect_ostfp_read_only` とのこと `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` を付けてOSTFP引き継ぎの共通サンプルを実行し、 `--cpp-reader` C++の結果をPython・JavaScriptと照合します。このプレビューは外部素材の確認に対応します。素材の紐付け、再生、レンダーには個別の検証が必要です。 [共通の引き継ぎサンプル](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+オプションのCパッケージライブラリでは、ネイティブホストが自分で確保したバッファを使って同じ事前確認を実行できます。 `OSTF_CPP_BUILD_PACKAGE_C_ABI=ON`でビルドしてインストールします。独立したCMakeプロジェクトでは `package_c` のコンポーネントを `ostf_cpp` そしてリンク `ostf::package_c`をリンクします。パッケージABIの版は専用のAPIで確認できます。 [Cヘッダー](../../../../../sdk/cpp/include/ostf/package_c.h) · [Cの呼び出し例](../../../../../examples/sdk/check_ostfp_package_c.c)
+
 <a id="optional-manifest-json-decoder"></a>
 ### オプション マニフェスト JSON デコーダー
 

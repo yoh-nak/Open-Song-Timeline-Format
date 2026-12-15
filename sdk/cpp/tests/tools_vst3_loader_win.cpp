@@ -105,6 +105,15 @@ int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
     bool parameterAudio = false;
     bool sidechainAudio = false;
+    bool paddedSidechainAudio = false;
+    bool duplicatedSidechainAudio = false;
+    bool sidechainProcess = false;
+    bool sidechainDetectorProcess = false;
+    bool sidechainPartitions = false;
+    const wchar_t* sidechainCapturePath = nullptr;
+    const wchar_t* sidechainRenderPath = nullptr;
+    bool sidechainStereo = false;
+    int sidechainRate = 0;
     bool audioInputs = false;
     bool parameterSession = false;
     bool metadataSession = false;
@@ -120,7 +129,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --sidechain-audio | --parameter-session | --switch-session | --choice-session | --metadata-session | --automation-session | --automation-seek]] [--audio-inputs] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --sidechain-audio | --sidechain-padded-audio | --sidechain-duplicated-audio | --sidechain-detector-process-check | --sidechain-process-check | --sidechain-partition-check | --sidechain-render FILE | --sidechain-render-stereo FILE | --parameter-session | --switch-session | --choice-session | --metadata-session | --automation-session | --automation-seek]] [--sidechain-rate 44100|48000] [--sidechain-partition-capture NEW_DIRECTORY] [--audio-inputs] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -132,6 +141,26 @@ int wmain(int argc, wchar_t** argv) {
             parameterAudio = true;
         } else if (option == L"--sidechain-audio" && !sidechainAudio) {
             sidechainAudio = true;
+        } else if ((option == L"--sidechain-padded-audio" || option == L"--sidechain-duplicated-audio") &&
+                   !paddedSidechainAudio) {
+            paddedSidechainAudio = true;
+            duplicatedSidechainAudio = option == L"--sidechain-duplicated-audio";
+        } else if ((option == L"--sidechain-process-check" || option == L"--sidechain-partition-check" ||
+                    option == L"--sidechain-detector-process-check") && !sidechainProcess) {
+            sidechainProcess = true;
+            sidechainDetectorProcess = option == L"--sidechain-detector-process-check";
+            sidechainPartitions = option == L"--sidechain-partition-check";
+        } else if (option == L"--sidechain-partition-capture" && !sidechainCapturePath && index + 1 < argc) {
+            sidechainCapturePath = argv[++index];
+        } else if ((option == L"--sidechain-render" || option == L"--sidechain-render-stereo") &&
+                   !sidechainRenderPath && index + 1 < argc) {
+            sidechainRenderPath = argv[++index];
+            sidechainStereo = option == L"--sidechain-render-stereo";
+        } else if (option == L"--sidechain-rate" && !sidechainRate && index + 1 < argc) {
+            const std::wstring_view rate(argv[++index]);
+            if (rate == L"44100") sidechainRate = 44100;
+            else if (rate == L"48000") sidechainRate = 48000;
+            else return usage();
         } else if (option == L"--audio-inputs" && !audioInputs) {
             audioInputs = true;
         } else if ((option == L"--automation-session" || option == L"--automation-seek") && !automationSession) {
@@ -166,23 +195,31 @@ int wmain(int argc, wchar_t** argv) {
             captureStatePath = argv[++index];
         } else return usage();
     }
-    if ((parameterAudio || sidechainAudio || parameterSession || automationSession) && (!fixture || !selected.empty())) return usage();
+    if ((parameterAudio || sidechainAudio || paddedSidechainAudio || sidechainProcess || parameterSession || automationSession) &&
+        (!fixture || !selected.empty())) return usage();
+    if (sidechainRenderPath && (!fixture || selected.empty())) return usage();
+    if (sidechainRate && !sidechainRenderPath && !sidechainProcess) return usage();
+    if (sidechainCapturePath && !sidechainPartitions) return usage();
     if (audioInputs && !fixture && selected.empty()) return usage();
-    if (int(parameterAudio) + int(sidechainAudio) + int(parameterSession) + int(automationSession) > 1) return usage();
-    const auto readBoundedFile = [](const wchar_t* path, std::string& output) {
+    if (int(parameterAudio) + int(sidechainAudio) + int(paddedSidechainAudio) + int(sidechainProcess) +
+        int(sidechainRenderPath != nullptr) + int(parameterSession) +
+        int(automationSession) > 1) return usage();
+    const auto readBoundedFile = [](const wchar_t* path, std::string& output, std::streamsize limit = 65536) {
         std::ifstream input(std::filesystem::path(path), std::ios::binary | std::ios::ate);
         const auto size = input.tellg();
-        if (size <= 0 || size > 65536) return false;
+        if (size <= 0 || size > limit) return false;
         output.resize(static_cast<std::size_t>(size));
         return !!input.seekg(0).read(output.data(), static_cast<std::streamsize>(size));
     };
-    std::string state, scaleContext, noteSplitSelection, proposalRequest;
+    std::string state, scaleContext, noteSplitSelection, proposalRequest, sidechainInput;
     if (statePath && (selected.empty() || !readBoundedFile(statePath, state))) return usage();
     if (captureStatePath && selected.empty()) return usage();
     if (scaleContextPath && !readBoundedFile(scaleContextPath, scaleContext)) return usage();
     if (noteSplitSelectionPath && !readBoundedFile(noteSplitSelectionPath, noteSplitSelection)) return usage();
     if (allowProposalDecline && !proposalRequestPath) return usage();
     if (proposalRequestPath && !readBoundedFile(proposalRequestPath, proposalRequest)) return usage();
+    if (sidechainRenderPath && !readBoundedFile(sidechainRenderPath, sidechainInput, sidechainStereo ? 98304 : 65536))
+        return usage();
     HMODULE module = LoadLibraryW(argv[1]);
     if (!module) {
         std::cerr << "Could not load VST3 module (Windows error " << GetLastError() << ")\n";
@@ -248,7 +285,7 @@ int wmain(int argc, wchar_t** argv) {
                 std::cerr << "VST3 component rejected saved state\n";
             }
         }
-        if (captureStatePath) {
+        const auto saveComponentState = [&] {
             auto* stream = new StateStream({}, true);
             const auto captured = component->getState(stream);
             if (captured != kResultOk || stream->writeFailed() || stream->bytes().empty()) {
@@ -261,7 +298,8 @@ int wmain(int argc, wchar_t** argv) {
                 if (!output) ++probeErrors;
             }
             stream->release();
-        }
+        };
+        if (captureStatePath && !sidechainRenderPath) saveComponentState();
         std::string description;
         draft::DiscoveryStage stage{};
         const auto result = draft::readToolDescription(*component, description, &stage);
@@ -337,6 +375,33 @@ int wmain(int argc, wchar_t** argv) {
                     std::cerr << "VST3 auxiliary input test failed: " << error << '\n';
                 } else {
                     std::cout << "VST3 auxiliary input matched four audio samples\n";
+                }
+            }
+            if (paddedSidechainAudio) {
+                if (const auto* error = parameter_probe::checkPaddedSidechain(*component, duplicatedSidechainAudio)) {
+                    ++probeErrors;
+                    std::cerr << "VST3 padded detector test failed: " << error << '\n';
+                } else {
+                    std::cout << "VST3 permitted detector transport matched mono; an independent auxiliary signal was refused\n";
+                }
+            }
+            if (sidechainProcess) {
+                if (const auto* error = parameter_probe::checkSidechainProcess(
+                        *component, *factory, info.cid, argv[1], sidechainRate ? sidechainRate : 48000, std::cout,
+                        sidechainPartitions, sidechainCapturePath, sidechainDetectorProcess)) {
+                    ++probeErrors;
+                    std::cerr << "VST3 sidechain process check failed: " << error << '\n';
+                }
+            }
+            if (sidechainRenderPath) {
+                if (const auto error = parameter_probe::renderSidechainInput(*component, sidechainInput, std::cout,
+                                                                          sidechainStereo, sidechainRate ? sidechainRate : 48000)) {
+                    ++probeErrors;
+                    std::cerr << "VST3 sidechain render failed: " << error << '\n';
+                } else if (captureStatePath && probeErrors == 0) {
+                    saveComponentState();
+                    if (probeErrors == 0)
+                        std::cout << "VST3 post-render state process: " << GetCurrentProcessId() << '\n';
                 }
             }
             const auto capture = [&] {

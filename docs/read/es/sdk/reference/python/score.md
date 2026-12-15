@@ -18,6 +18,7 @@ Consultar partituras, notas, tiempos e historial
 | [CoreInterchangeInspection](#coreinterchangeinspection) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [CoreLyricWindow](#corelyricwindow) | Enviar un pasaje vocal con su letra a otro editor. | Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad. |
 | [CoreMigrationSource](#coremigrationsource) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
+| [CoreNotePlacement](#corenoteplacement) | Indicar una altura y los límites de inicio y fin en el score | Indica la altura MIDI, el rango de ticks de origen enteros y el ID de la nota. |
 | [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
 | [CoreResourceStructureInspection](#coreresourcestructureinspection) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
 | [CoreSongReferenceInspection](#coresongreferenceinspection) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
@@ -57,6 +58,7 @@ Consultar partituras, notas, tiempos e historial
 | [replace_core_subtitle](#replace_core_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
 | [replace_core_title](#replace_core_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [stage_core_note_placements](#stage_core_note_placements) | Preparar alturas y tiempos revisados en un clip melódico vacío | Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas. |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validate_core_interchange](#validate_core_interchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [validate_core_resource_structure](#validate_core_resource_structure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
@@ -86,7 +88,7 @@ add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitl
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L274) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L275) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## CoreInspection
 
@@ -202,6 +204,35 @@ CoreMigrationSource
 **Usado por** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L756)
+
+## CoreNotePlacement
+
+[EN](../../../../en/sdk/reference/python/score.md#corenoteplacement) · [JA](../../../../ja/sdk/reference/python/score.md#corenoteplacement) · [ZH](../../../../zh/sdk/reference/python/score.md#corenoteplacement)
+
+**Cuándo usarla**　Indicar una altura y los límites de inicio y fin en el score.
+
+**Qué se obtiene**　Indica la altura MIDI, el rango de ticks de origen enteros y el ID de la nota.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Una nota con altura, ID asignado por el llamante y límites enteros en ticks de origen.
+
+~~~python
+CoreNotePlacement
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `start_tick: int` | — |
+| `end_tick_exclusive: int` | — |
+| `pitch: int` | — |
+
+**Usado por** [stage_core_note_placements](score.md#stage_core_note_placements)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L13)
 
 ## CoreResourceStructureDiagnostic
 
@@ -328,7 +359,7 @@ CoreSubtitleEditPreview
 
 **Usado por** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L212)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L213)
 
 ## CoreSubtitlePresenceEditPreview
 
@@ -356,7 +387,7 @@ CoreSubtitlePresenceEditPreview
 
 **Usado por** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L221)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L222)
 
 ## CoreTakeGroupDiagnostic
 
@@ -433,7 +464,7 @@ CoreTitleEditPreview
 
 **Usado por** [preview_core_title_edit](score.md#preview_core_title_edit)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L156)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L157)
 
 ## CoreVisitNote
 
@@ -751,7 +782,7 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **Devuelve** `CoreMigrationSource`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L621)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L825)
 
 ## inspect_native_core_candidate
 
@@ -795,7 +826,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **Devuelve** `CoreInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3401)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3618)
 
 ## inspect_supplied_core_resource
 
@@ -895,7 +926,7 @@ preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byt
 
 **Devuelve** `CoreSubtitlePresenceEditPreview`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L236) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L237) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_core_subtitle_edit
 
@@ -917,7 +948,7 @@ preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_le
 
 **Devuelve** `CoreSubtitleEditPreview`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L229) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L230) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_core_subtitle_removal
 
@@ -939,7 +970,7 @@ preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -
 
 **Devuelve** `CoreSubtitlePresenceEditPreview`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L245) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L246) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_core_title_edit
 
@@ -961,7 +992,7 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 
 **Devuelve** `CoreTitleEditPreview`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L164) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L165) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## read_core_lyric_window
 
@@ -1013,7 +1044,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **Devuelve** `list[CoreWindowMidiEvent]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/preview-pitch-bend.py#L28)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/check-clap-note-adoption.py#L24)
 
 ## read_core_note_window
 
@@ -1039,7 +1070,7 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **Devuelve** `list[CoreWindowNote]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) · [Contrato de la operación](../../API_REFERENCE.md#read-a-core-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/core-note-window/draw.py#L9)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) · [Contrato de la operación](../../API_REFERENCE.md#read-a-core-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/check-mpe-adoption.py#L72)
 
 ## read_core_phoneme_window
 
@@ -1091,7 +1122,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **Devuelve** `list[CoreVisitNote]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/check.py#L143)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [Contrato de la operación](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Ejemplo de uso](../../../../../../examples/sdk/check-clap-note-adoption.py#L22)
 
 ## remove_core_subtitle
 
@@ -1113,7 +1144,7 @@ remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L281) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L282) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_core_title
 
@@ -1135,7 +1166,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L197) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
 
 ## replace_core_subtitle
 
@@ -1157,7 +1188,7 @@ replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, sub
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L267) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L268) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_core_title
 
@@ -1179,7 +1210,7 @@ replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title:
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L189) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L190) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## set_candidate_core_subtitle
 
@@ -1201,7 +1232,29 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L203) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_core.py#L204) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+
+## stage_core_note_placements
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_core_note_placements) · [JA](../../../../ja/sdk/reference/python/score.md#stage_core_note_placements) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_note_placements)
+
+**Cuándo usarla**　Preparar alturas y tiempos revisados en un clip melódico vacío.
+
+**Qué se obtiene**　Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Prepara hasta 64 notas con altura y sin solapamientos en un clip melódico vacío y activo.
+
+~~~python
+stage_core_note_placements(source: bytes | bytearray, notes: Sequence[CoreNotePlacement], *, track_id: str, clip_id: str, expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**Llamada** `stage_core_note_placements(source, notes, track_id=track_id, clip_id=clip_id, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L22) · [Ejemplo de uso](../../../../../../examples/sdk/preview-audio-note-alignment.py#L116)
 
 ## validate_candidate_core_take_groups
 
@@ -1223,7 +1276,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **Devuelve** `CoreTakeGroupInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L535)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [Contrato de la operación](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L550)
 
 ## validate_core_interchange
 
@@ -1245,7 +1298,7 @@ validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **Devuelve** `CoreInterchangeInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [Contrato de la operación](../../API_REFERENCE.md#interchange元資料の参照) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L764)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [Contrato de la operación](../../API_REFERENCE.md#interchange元資料の参照) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L968)
 
 ## validate_core_resource_structure
 
@@ -1267,7 +1320,7 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **Devuelve** `CoreResourceStructureInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [Contrato de la operación](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L656)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [Contrato de la operación](../../API_REFERENCE.md#core-54-資源行の構造診断) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L860)
 
 ## validate_core_song_references
 
@@ -1311,7 +1364,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **Devuelve** `CoreSpecialTrackReferenceInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3159)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3376)
 
 ## validate_core_take_groups
 
@@ -1355,7 +1408,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **Devuelve** `CoreVocalReferenceInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3136)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3353)
 
 ## validate_native_ostfp_history
 

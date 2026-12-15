@@ -33,6 +33,58 @@ function identity(bytes) {
   return { byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
+export async function inspectRuntimeAdoption(directory, sdkVersion) {
+  const [javascript, python] = await Promise.all(
+    ["adoption-javascript.json", "adoption-python.json"].map(async name => {
+      try {
+        return await readFile(join(directory, name));
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        return undefined;
+      }
+    }),
+  );
+  if (!javascript && !python) return undefined;
+  assert.ok(javascript && python, "Expected both runtime floor adoption reports");
+  const observation = JSON.parse(javascript);
+  assert.deepEqual(observation, JSON.parse(python), "Runtime floor adoption observations differ by language");
+  assert.equal(observation.sdkVersion, sdkVersion, "Runtime floor adoption SDK version");
+  const vectors = JSON.parse(await readFile(new URL("../examples/sdk/adoption-vectors.json", import.meta.url)));
+  const workflow = JSON.parse(await readFile(new URL("../examples/sdk/" + vectors.offerWorkflows, import.meta.url)));
+  assert.equal(observation.offerWorkflows.profileSha256, identity(Buffer.from(JSON.stringify(workflow.profile))).sha256,
+    "Runtime floor adoption workflow profile identity");
+  assert.deepEqual(observation.offerWorkflows.cases,
+    workflow.cases.map(({ id, selected, inspect, status, findings }) => ({
+      id, selectedOfferId: selected, assessedOfferId: inspect, status, findings,
+    })), "Runtime floor adoption workflow results");
+  const refusalCodes = [
+    ["moduleVersion", "module-version-not-in-offer"],
+    ["version", "claim-not-in-offer"],
+    ["action", "claim-not-in-offer"],
+  ];
+  assert.deepEqual(observation.offerRefusals.map(({ requirementField }) => requirementField),
+    refusalCodes.map(([field]) => field), "Runtime floor adoption refusal inventory");
+  for (const [index, [, code]] of refusalCodes.entries()) {
+    const { status, findings } = observation.offerRefusals[index].assessment;
+    assert.equal(status, "unsupported");
+    assert.ok(findings.some(finding => finding.code === code), "Missing runtime floor adoption refusal: " + code);
+  }
+  const graphs = vectors.offlineDsp.cases.map(({ graphId, channels, output }) => {
+    const pcm = Buffer.alloc(output.length * 8);
+    output.forEach((sample, index) => pcm.writeDoubleLE(sample, index * 8));
+    return { targetId: graphId, frames: output.length / channels, outputSha256: identity(pcm).sha256 };
+  });
+  assert.deepEqual(observation.offlineDsp.map(({ targetId, frames, outputSha256 }) => ({ targetId, frames, outputSha256 })),
+    graphs, "Runtime floor offline DSP reference outputs");
+  for (const graph of observation.offlineDsp) {
+    assert.equal(graph.refusal.code, "SDK.INVALID_ARGUMENT");
+    assert.equal(graph.refusal.path, "/invocation/sampleRateHz");
+    assert.ok(graph.refusal.cause, "Expected the reason for refusing an incompatible sample rate");
+  }
+  return { javascript: identity(javascript), python: identity(python),
+    workflows: workflow.cases.length, refusals: observation.offerRefusals.length, offlineGraphs: observation.offlineDsp.length };
+}
+
 export async function inspectSdkRuntimeFloor(directory, distributionBytes, runtimePlatform, stability) {
   const distribution = JSON.parse(distributionBytes);
   const musicXmlBytes = await readFile(join(directory, "musicxml", "runtime-floor-replay.json"));
@@ -73,8 +125,9 @@ export async function inspectSdkRuntimeFloor(directory, distributionBytes, runti
       witnesses[operation][filename] = identity(bytes);
     }
   }
+  const adoption = await inspectRuntimeAdoption(directory, distribution.sdkVersion);
   return { reportVersion: 1, runtimePlatform, ...musicXml, musicXml: identity(musicXmlBytes),
-    apiGroups: identity(apiLog), operations: witnesses };
+    apiGroups: identity(apiLog), operations: witnesses, ...(adoption ? { adoption } : {}) };
 }
 
 export async function verifySdkRuntimeFloor(directory, distributionBytes, stability) {
@@ -83,5 +136,5 @@ export async function verifySdkRuntimeFloor(directory, distributionBytes, stabil
   assert.deepEqual(report, await inspectSdkRuntimeFloor(directory, distributionBytes, report.runtimePlatform, stability),
     "Runtime floor evidence differs from its report");
   return { ...identity(bytes), nodeVersion: report.nodeVersion, pythonVersion: report.pythonVersion,
-    operations: Object.keys(report.operations).length };
+    operations: Object.keys(report.operations).length, ...(report.adoption ? { adoption: report.adoption } : {}) };
 }

@@ -180,6 +180,8 @@ flowchart LR
 
 Project Sync 通知是一个包含非空订阅 ID 的对象。当前订阅的通知还必须带有正的安全整数修订号。无效参数会保留当前快照或待处理的读取，并返回 `SDK.INVALID_ARGUMENT`。客户端会忽略其他订阅的通知，以及断开连接后收到的所有通知。 [Project Sync 示例](../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
 
+读取尚未完成时，向 `ProjectSyncClient.accept` 传入宿主快照。Python 要求 `ProjectSyncSnapshot`，TypeScript 则接收对应的对象。响应封装格式错误，或待处理快照的修订号或视图无效时，返回 `SDK.INVALID_ARGUMENT` 并保留待处理读取。针对其他订阅或修订号早于所需版本的响应返回 false。读取完成或客户端断开后收到的响应也返回 false。
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 将两个通道发送到同一总线
 
@@ -494,6 +496,16 @@ print([note.pitch for note in notes])
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。请按图的采样率为主输入提供已解码的帧。串行节点支持静态增益、整数延时、硬削波和 tanh 饱和、双二阶滤波、FIR、限制器和压缩器。
 
+检查增益、延迟长度和单个双二阶系数时， `SdkError.pointer` 使用原始图和节点索引指向保存的 DSP 字段。延迟历史超限也会指向导致超限的延迟长度。若不稳定性取决于两个分母系数的组合，则指向整个双二阶节点。可在当前 Portable DSP 文档中读取包含该字段的节点 ID。缺失字段的指针仍表示该字段应在的位置。拒绝仍保留原有诊断代码和消息。
+
+验证侧链与串行路由时，指针可定位到所选 Portable DSP 文档中保存的输入字段或连接。缺失连接时，指针指向相应的连接数组。传入的检测流出现错误时，指针指向调用参数。省略可选检测流时，向已连接的检测器输入静音。
+
+离线渲染器拒绝已保存的结构时，会返回指向相应图、输入、节点或连接的 JSON Pointer。诊断涵盖无效节点 ID、重复节点、通道宽度不匹配和不受支持的字段。只有一个未知字段时使用转义后的字段名，有多个时则指向包含它们的对象。
+
+检测器矩阵要求使用数字类型的单位增益系数和输入宽度。严格检查包含两处误用布尔值的情况。
+
+可选错误指针相对于渲染请求。它可指向图 ID、请求的采样率或通道数，也可指向侧链输入或其端口 ID。记录诊断时，调用方可附上请求的图 ID 与包成员标识。
+
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
 drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号的振幅，大于 0 且不超过 16。mix 决定处理信号占输出的比例，0 为原始信号，1 为全削波信号。混合原始信号后，输出可能超过上限。即使 mix 为零，发生数值溢出也仅返回之前的完整帧。
@@ -544,7 +556,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 串行压缩器使用检测声道中绝对值最大的样本。压缩器的检测端口无连线时使用自身输入。它按 attackFrames 与 releaseFrames 平滑振幅，再根据 thresholdDb、ratio、kneeDb 与 makeupDb 施加统一增益。时间以图的帧数计，增益以 dB 计。 [用联动压缩器控制立体声动态](../../../guides/zh/audio.md#linked-compressor)
 
-使用外部检测流时，将图声明的侧链输入直接连到压缩器的检测端口，并把准确的输入 ID 写入 `options.sidechain.portId`。将交错排列的 float64le 字节传入 `options.sidechain.inputF64le` ，声道数和帧数须与主输入一致。Python 使用相同的选项键。宿主提供符合图采样率的检测流，并在调用渲染器之前解析 Production 路由。
+将图中声明的侧链输入接入压缩器检测端口。保存的单声道侧链接入立体声压缩器时，应显式使用单位增益复制矩阵。在两种 SDK 中均用下列选项提供准确的端口 ID 和交错小端 Float64 字节。检测器必须使用声明的通道数，可为单声道或与主输入等宽，帧数和采样率须与主输入一致。宿主在调用渲染器之前解析 Production 路由。
 
 ```javascript
 const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
@@ -634,6 +646,8 @@ const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
 ## 选择宣布的报价
 
 `selectOffer(source, maxByteLength, request)` 和 `select_offer(source, max_byte_length, request)` 阅读一个不可变的个人资料,并在文档顺序中查看其报价。结果包括被捕的 `original`但是,The `selectedOfferId` (或 `null` / `None`( ) ,以及 `assessments` 对审查的报价。选择在第一站停止 `declared-match`是的每个评估都包含报价ID、状态和位置相关的发现。
+
+依赖诊断使用 targetId 表示依赖 ID，使用 profilePointer 表示原始配置 JSON 中 availability 字段的位置。调整依赖数组顺序时，现有 path 保持稳定。例如，索引 1 的位置是 /dependencies/1/availability。
 
 每个需要供应 `module`, `family`, `version` 和 `action`是的可选 `moduleVersion` 继承模块合同的缺陷 `1.0.0`是的可选 `featureIds` 它是不同无情识别者的组合。这些领域也适用于 `checkImplementationOffer` 和 `check_implementation_offer` 单一的名称报价一个完整的固定Lite转换声明覆盖了两个标准方向。一个有限的要求保持范围未解决。未经翻译的私人特征 `feature-semantics-unchecked`是的主机可以检查这些发现并在执行之前应用自己的域名知识。 [四位例子](../../../../examples/sdk/implementation-offers.json)
 
@@ -1089,6 +1103,13 @@ C++ 草案标题声明 `IToolDiscovery` 和 `readToolDescription`是的主机在
 當同伴評論阻止寫作時, `OstfpVelocityEditReviewError` 保留了 `SDK.UNSUPPORTED_FORMAT` 诊断和添加 `reviews` 以示命令。每篇文章都包含文件路径(`documentPath` / `document_path`)角色和审查原因。固定示例中的保留的折扣 05 添加 `dsp-retained-render` 旁边 `dsp-graph`是的封锁的写作不会产生编辑包。
 
 `inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` 进行有限、仅阅读的 OSTFP 1.4 检查。护照 `{ candidate: true }` 作为第三个 TypeScript 论点或 `candidate=True` 在Python中为候选人 OSTFP。它返回了准确的档案身份,宣言级别 `packageReviewRequired` / `package_review_required` 旗帜和同样的订购伴侣评论由作家使用。将身份转移到写作操作中。作者独立检查选项、原始速度值和当前档案比特。
+
+请求调整力度、添加音阶或拆分音符前，请使用以下通用包检查。它返回与力度专用 API 相同的包标识、审查标记和逐文档原因。选择与写入器相同的包读取选项。准备更改时提供返回的标识，以便写入器拒绝已变化的项目。写入器分别检查选区和具体提案。
+
+```text
+TypeScript / JavaScript  inspectOstfpToolsEditScope(source, limits, { candidate: true })
+Python                   inspect_ostfp_tools_edit_scope(source, limits, candidate=True)
+```
 
 对于收集已提议编辑的主机,保守储蓄流是:
 
@@ -1673,6 +1694,14 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 已检查的清单在无关元数据中包含高精度值时，仍可获取清单信息并核验调用方提供的外部素材。调用方仍可访问原始归档字节。
 
+`preflightEditionOstfp` / `preflight_edition_ostfp` 会把多个外部素材阻塞项列在 `findings`，并附上目标素材 ID 和 Manifest 中的位置。宿主可以在重试前一起显示缺失文件、哈希不匹配和未声明的 ID。素材检查失败时，读取和试听会被阻止。原始字节仍可保留。 `inspectEditionOstfp` / `inspect_edition_ostfp` 和版本验证器仍返回首个拒绝原因。 [共用交接示例](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+`ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` 返回 C++ 预览中的 `OstfpExternalAssetAssessment`。请传入 ZIP 检查结果和由宿主选择的字节快照。评估会验证本地成员标识，按 Manifest 顺序报告外部素材诊断，再按输入顺序报告未声明的 ID。宿主可在提供外部素材播放前使用此结果。此预览检查素材的标识。 [C++ 读取 API](../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp)
+
+`validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` 在 Rust 预览中返回 `Result<OstfpExternalAssetAssessment, ByteError>` 。宿主传入 ZIP 检查结果以及素材 ID 与字节切片的配对。评估沿用相同的诊断顺序，并在解析素材绑定前检查归档和提供素材的 SHA-256。 [Rust 读取 API](../../../../sdk/rust/src/manifest.rs)
+
+`ostf_package_c_abi_version()` 用于识别可选 C 包库的 ABI 版本。 `ostf_package_preflight_external_assets_v1` 接收有上限的归档、调用方授权的素材字节区间以及宿主限制，并将 UTF-8 报告写入调用方的缓冲区。缓冲区不足时返回所需的字节数并保留原有字节。OK 表示报告已可用。宿主在提供播放前检查报告中的诊断。 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h)
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 接受已由主持人在授权后获得的比特。它返回包身份、资产身份、捕获的比特和其身份。SHA-256 必须匹配或呼叫升高 `SDK.STALE_ARTIFACT`是的一个零 `declaredSha256` 这意味着马尼菲特没有提供任何消化来检查。包装内容、链接和未解决的 ID 保留其保存值。
 
 <a id="archive-baseline-generation-during-migration"></a>
@@ -1969,7 +1998,7 @@ Visit 编辑还会保留已绑定素材、采用 fit 模式且音高策略为 fo
 
 普通区段在检测器源音轨上重叠时，分别将每个区段的控制应用于自己的信号，再混合后送入共享的通道效果。静音单个区段会停止其新输入。通道效果仍可能输出过去输入所产生的信号，其他区段也继续提供信号。
 
-仅含一个压缩器的图可有一个同通道数的检测器输入。没有混音或检测器输入路由的独立音轨可以供给任一种取样。每个启用的设备图可包含一个固定增益、硬削波或固定系数 FIR 节点。单声道或立体声检测器总线可以通过主输出、保存时已启用的发送或由自动化启用的发送接收两路或更多音轨或总线信号。每条上游总线也接收两路或更多信号。混音器可将单声道或立体声信号输入单声道或立体声总线。源音轨没有混音或检测器输入路由。该路径排除反馈和输入侧链。各通道均可在检查预算内串联支持的源效果器。各总线在输入求和后运行效果器。上游总线将推子后信号送往输出路由。编辑器保留设备顺序、旁通、检测连接、取样位置和静音策略。两种检测取样都在源效果之后，推子后还含检测器通道的推子和声像。不支持的路由返回 `SDK.UNSUPPORTED_FORMAT`。必需的检测器没有已启用的连接时返回 `SDK.UNRESOLVED_RESOURCE`。参考宿主从选中的 Visit 组装检测器 PCM，再传给串行渲染器。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
+仅含一个压缩器的图可通过显式的单位增益复制矩阵，将单声道侧链送入立体声检测端口。宽度相同的检测输入可以直接连接。没有混音或检测器输入路由的独立音轨可以供给任一种取样。每个启用的设备图可包含一个固定增益、硬削波或固定系数 FIR 节点。单声道或立体声检测器总线可以通过主输出、保存时已启用的发送或由自动化启用的发送接收两路或更多音轨或总线信号。每条上游总线也接收两路或更多信号。混音器可将单声道或立体声信号输入单声道或立体声总线。源音轨没有混音或检测器输入路由。该路径排除反馈和输入侧链。各通道均可在检查预算内串联支持的源效果器。各总线在输入求和后运行效果器。上游总线将推子后信号送往输出路由。编辑器保留设备顺序、旁通、检测连接、取样位置和静音策略。两种检测取样都在源效果之后，推子后还含检测器通道的推子和声像。不支持的路由返回 `SDK.UNSUPPORTED_FORMAT`。必需的检测器没有已启用的连接时返回 `SDK.UNRESOLVED_RESOURCE`。参考宿主从选中的 Visit 组装检测器 PCM，再传给串行渲染器。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
 
 对于通道数不同的混音路由，编辑器保留通道数、增益和声像意图。宿主应用自身的通道映射、下混和声像规则，并报告渲染不兼容。Production Session §22.3 将声像规则交由宿主确定。直接连接检测器时，信号与图输入的通道数仍须一致。 [继承的规范](../../../../baseline/OSTF_5.4.0_GitHub_Release.zip)
 

@@ -2,8 +2,15 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.0.0",
-  "pythonPackageVersion": "1.0.0",
+  "sdkVersion": "1.1.0",
+  "pythonPackageVersion": "1.1.0",
+  "sdkInterimRelease": {
+    "notes": "docs/releases/SDK-1.1.0.md",
+    "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
+    "specificationEdition": "6.0.0",
+    "stableScope": "existing nine SDK 1.0 operations",
+    "previewScope": "Product-neutral host and Tool adoption examples, instrument routes, Portable DSP and retained-audio handoff as documented"
+  },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",
     "baselineReceipt": "docs/releases/receipts/SDK-0.15.0.json",
@@ -381,6 +388,19 @@
   "cppPreview": {
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
+    "packageCPreview": {
+      "component": "package_c",
+      "abiVersion": 1,
+      "status": "preview-windows-x64-installed-reference-verified",
+      "scope": "OSTFP local member and caller-authorized external asset preflight, original archive identity and caller-owned JSON report",
+      "limits": "Control-thread checks for stored ZIP in the receipt. External resource binding, playback and other operating systems are outside this evidence."
+    },
+    "externalAssetPreflight": {
+      "api": "ostf::preflightOstfpExternalAssets",
+      "status": "preview-windows-x64-reference-verified",
+      "scope": "Local ZIP member verification, required and optional external asset findings, caller-authorized SHA-256 matching, exact archive identity",
+      "limits": "No external URI access. External resource binding, rendering, macOS and Linux verification, Rust and C ABI are outside this evidence."
+    },
     "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "standalone Core 5.4.0 and 6.0.0 resource identity from host-supplied bytes", "sample-frame selection duration from original Core decimal tempo tokens", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "verified prepared session Visit route, anchor and part settings", "primary melody Track and lyric document reference resolution", "Special Tracks 1.0 declaration overview and scoped Lyrics, Vocal and Chorus reference checks"],
     "macosInterop": {
       "platform": "macOS 15 arm64",
@@ -398,6 +418,12 @@
   "rustPreview": {
     "path": "rust",
     "status": "partial-source-and-interop-verification",
+    "externalAssetPreflight": {
+      "api": "validation::preflight_ostfp_external_assets",
+      "status": "preview-windows-x64-reference-verified",
+      "scope": "Local member identity and matching or missing external asset bytes with a caller-supplied aggregate limit",
+      "limits": "The sample uses stored ZIP. Applications may supply the existing Deflate callback. Resource binding, playback, C ABI and tests on other operating systems are outside this evidence."
+    },
     "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection",
       "basic Score overview", "elapsed source-score seconds across authored tempo changes",
       "reduced sample-frame duration from exact decimal Core tempo tokens at a supplied sample rate", "standalone Core 5.4.0 and 6.0.0 resource identity from host-supplied bytes", "prepared session Visit route", "package evidence subject verification"],

@@ -7,6 +7,52 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+El ejemplo de Python sin conexión estima el contorno de altura en ventanas acotadas de un canal seleccionado de WAV PCM. Conserva las ventanas sin voz y agrupa ventanas consecutivas en notas MIDI candidatas con límites en los marcos de origen. TypeScript, JavaScript y la ABI C aún carecen de una entrada equivalente. [Ejemplo de contorno de altura en WAV](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
+
+El ejemplo de Python convierte los límites en el WAV a ticks de origen exactos mediante el mapa de tempo y un origen explícito. La vista previa de cuantización indica el error y las notas que colapsan. La CLI se verificó con la rueda publicada de Python 1.0.0. [Ejemplo de alineación de notas WAV](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+El ejemplo de Python prepara las notas WAV revisadas en un clip melódico vacío y activo. Vuelve a comprobar el score y el análisis, conserva los bytes fuera de la lista de notas y rechaza los solapamientos y las notas de duración nula. Se verificó con la rueda de Python 1.0.0 publicada. [Ejemplo de preparación de WAV a Core](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+Los ejemplos en JavaScript y Python intercambian revisiones de alineación WAV a Core y preparan bytes Core idénticos. En Windows, los paquetes publicados del SDK 1.0.0 verificaron el tempo decimal, la vigencia de las revisiones y el rechazo de candidatos de duración nula. [Ejemplo de WAV a Core en JavaScript](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-javascript)
+
+La API de Core convierte posiciones de audio ordenadas en ticks de origen fraccionarios exactos a partir de un tick de inicio y una frecuencia de muestreo explícitos. TypeScript, JavaScript y Python usan el mapa de tempo escrito. Los ejemplos WAV invocan ahora esta API pública. [Ejemplo de ticks de origen para audio](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+La API de colocación de notas de Core prepara hasta 64 notas melódicas ordenadas y sin solapamientos en un clip vacío y activo de un score Core 6.0 revisado. El llamante indica los identificadores de pista, clip y notas, el SHA-256 exacto del score y los límites enteros de ticks de origen. El SDK conserva los bytes ajenos a la lista de notas y rechaza solapamientos en la pista destino. [Ejemplo de WAV a Core](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+Ejecuta las pruebas de adopción independientes del producto para comparar hallazgos de capacidades, salida DSP exacta y el límite de un anfitrión de Tools independiente. [Adopción y aceptación del SDK](SDK_ADOPTION.md)
+
+Ejecute la matriz de aceptación para guardar resultados por prueba, entorno y resúmenes de artefactos. Las capacidades nativas requieren los binarios locales correspondientes. [Matriz de aceptación de referencia](SDK_ADOPTION.md#run-and-share-the-reference-acceptance-matrix)
+
+El ejemplo opcional de ganancia CLAP para Windows añade mediciones calibradas de recursos durante la reproducción del estado guardado. Verifica por separado el PCM a la salida del efecto. Quedan por verificar las esperas bloqueantes y el procesamiento con dispositivos físicos. [Reproducción de ganancia restaurada](SDK_ADOPTION.md#verify-the-restored-gain-during-playback)
+
+La prueba de inicio de Tools puede cotejar el registro del anfitrión con los artefactos de vista previa, guardado, reapertura y deshacer para Core y OSTFP. [Auditoría de transacciones de un anfitrión independiente](SDK_ADOPTION.md#match-an-independent-host-transaction-log)
+
+La prueba de aceptación de edición de archivos cubre ambos modos de guardado de OSTFP con almacenamiento de referencia, una herramienta local con comunicación enmarcada y los SDK de Python y JavaScript. Compara la partitura guardada y los bytes de los recursos conservados, y rechaza perfiles y revisiones obsoletos. [Prueba de referencia de edición de archivos](SDK_ADOPTION.md#hand-off-a-draft-tool-reference-in-ostfp)
+
+El flujo de distribución está configurado para registrar y comparar resultados portátiles en Linux, macOS y Windows. [Comparación entre plataformas](SDK_ADOPTION.md#compare-portable-captures-across-operating-systems)
+
+La prueba opcional del dispositivo Windows registra la salida compartida basada en eventos y compara las muestras nativas de ganancia, filtro y retardo con los valores esperados antes de enviarlas como silencio. [Observación del dispositivo de audio de Windows](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+La prueba opcional de salida de Windows también verifica el detector mono independiente, la reducción estéreo enlazada y la conservación de las muestras del detector antes de enviar silencio.
+
+La validación independiente de CLAP puede vincularse al módulo de reproducción de cadena lateral y conservarse junto a las evidencias OSTFP y PCM de referencia. [Validación independiente de CLAP](SDK_ADOPTION.md#retain-independent-clap-validation-with-sidechain-replay)
+
+El ejemplo de distribución de cadena lateral puede exportar WAV comprobados de programa y detector y validar muestra a muestra el WAV estéreo de otro anfitrión. [Comprobación de la exportación WAV del DAW](SDK_ADOPTION.md#check-sidechain-wav-exports-from-another-host)
+
+Un ejemplo de OSTFP comparte un detector entre tres vinculaciones nativas y comprueba que cada edición de ganancia conserve las otras rutas y los estados guardados. El informe distingue las nuevas capturas nativas de los resultados de referencia. [Prueba de aceptación de cadena lateral en tres formatos](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
+
+El ejemplo de transferencia verifica los resúmenes del estado nativo vinculado y de un preset externo opcional, y distingue un instrumento no disponible de un estado rechazado. [Prueba de transferencia del instrumento](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
+
+El receptor de referencia vincula una selección exacta de Bank y Program con un estado local fijado por resumen e informa de asignaciones ausentes o ambiguas antes de la escucha. [Prueba de aceptación de la asignación MIDI](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)
+
+El borrador Instrument Preset Map incluye una comprobación previa en Python y una verificación del comprobante en JavaScript con el SDK 1.0. La prueba reproducible cubre un Program Change de una Visit fija y dos asignaciones de destino. Las pruebas de referencia con CLAP y FluidSynth en Windows x64 aplican el estado vinculado o eligen el preset del banco autorizado tras repetir la comprobación previa. La integración con un DAW es una capacidad independiente. [Borrador del mapa de presets](SDK_ADOPTION.md#instrument-preset-map-draft-v1)
+
+La prueba nativa verifica a dos frecuencias la reconstrucción exacta al buscar, la búsqueda con estado reiniciado, el bypass con latencia alineada y la cola del retardo con los procesadores ABI 1 existentes. [Prueba de aceptación de búsqueda](SDK_ADOPTION.md#seek-latency-matched-bypass-and-tail)
+
+Las compilaciones de desarrollo exponen la versión 1 de la comprobación previa de OSTFP en TypeScript y Python. Distingue los bytes originales capturados de una validación satisfactoria de la edición e indica verificaciones adicionales para la preescucha guardada, el renderizado sin conexión y la ejecución en tiempo real del host. [Comprobación previa para abrir OSTFP](SDK_ADOPTION.md#ostfp-opening-preflight)
+
+Ambas implementaciones aceptan bytes externos autorizados por el host en la inspección, validación y comprobación previa. Un recurso obligatorio se resuelve mediante su SHA-256 declarado. El SDK conserva los bytes originales y sus vínculos en el ZIP. El acceso, el uso y el renderizado se verifican por separado. [Entrada de recursos externos](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>
@@ -25,6 +71,10 @@ Cada fila describe las entradas y el comportamiento comprobados para la estabili
 | `serial-dsp-hard-clip` | Renderiza un grafo DSP en serie independiente y acotado con recorte duro a partir de una entrada PCM explícita. | [renderPortableDspSerial](../sdk/reference/typescript/audio.md#renderportabledspserial) | [render_portable_dsp_serial](../sdk/reference/python/audio.md#render_portable_dsp_serial) |
 | `wave-pcm-comparison` | Recalcula las mediciones comparativas de grabaciones RIFF/WAVE PCM16 y PCM24 admitidas con umbrales explícitos. | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
 | `offline-phrase` | Genera una frase de un compás sin conexión y adopta los candidatos de melodía principal, bajo y batería comprobados mediante una llamada explícita. | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
+
+La versión en desarrollo acepta la declaración estándar opcional de MusicXML 4.0 Partwise `PUBLIC` en estas operaciones. Los bytes XML que se revisan y se usan para calcular el hash incluyen la declaración. Consulta el [Ejemplo de MusicXML y límites de entrada](../examples/sdk/musicxml-playback/README.md).
+
+El exportador de referencia de DAWproject usa el SDK público de Python para transferir clips MIDI medidos en pulsos a partir de un plan Visit finito y revisado. Admite un OSTFP que contiene solo el score, con reproducción fija. La prueba de adopción opcional verifica las observaciones de notas y reloj del proyecto de dos hosts independientes. [Ejemplo de intercambio mediante DAWproject](../examples/sdk/musicxml-playback/README.md#notation-dawproject-handoff)
 
 El SDK 0.15.0 publicado pasó las pruebas de las nueve operaciones en Windows, Ubuntu y macOS con Node.js 22.0.0 y Python 3.11.0. Un candidato a 1.0 requiere probar sus propios paquetes aislados frente a la versión publicada y vincular las comprobaciones de operaciones y entornos a su commit. El almacenamiento SQLite tiene requisitos propios. Los lectores nativos y las integraciones preliminares de Tools y plug-ins siguen en vista previa. La cobertura de Portable DSP C ABI se comprueba por plataforma y compilación. [Alcance legible por máquina](../../../../sdk/SCOPE.json) · [Verificación publicada](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json) · [Revisión de compatibilidad](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
 
@@ -1205,6 +1255,8 @@ La referencia de Windows rechaza una fuente declarada como estéreo para un dete
 
 TypeScript y Python comparan una cadena lateral guardada con los metadatos de entrada nativa del anfitrión. Las referencias de Windows verificaron CLAP y VST3. La referencia AUv3 de macOS reabrió el estado guardado, validó la entrada auxiliar mono y rechazó la fuente estéreo y la conexión a la entrada principal. Su procesamiento nativo coincidió con las cuatro muestras esperadas. [Comprobación de entrada nativa](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [Resultado de macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
+Tras volver a preparar el procesador VST3 de referencia en Windows x64, el PCM de la cadena lateral coincidió exactamente entre dos particiones a 44.1 y 48 kHz. No se observó actividad del CRT de depuración compartido ni de E/S del proceso durante las llamadas. El resultado cubre el procesador de referencia. La planificación en el DAW y la salida del dispositivo se miden por separado.
+
 La prueba de AU en macOS pasó con distintos fotogramas de inicio en los WAV del programa y el detector. El verificador de referencia reconstruye los recortes de entrada a partir del OSTFP suministrado y vuelve a comprobar sin conexión la observación de ruta y la captura PCM guardadas. [Resultado con WAV guardados](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
 
 La captura AU de referencia de macOS se descargó y volvió a comprobar en Windows. El verificador de anfitrión separado usa el mismo orden de argumentos de reapertura que el adaptador CLAP. Comprueba el OSTFP de entrada, el dispositivo, el puerto, los recortes de origen y el PCM. El resultado guardado se puede comprobar sin conexión. [Artefacto de captura de AU](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
@@ -1222,6 +1274,8 @@ El cambio de ganancia nativo de AU en macOS y ambas capturas tras reabrir pasaro
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 Las herramientas WAV de cadena lateral de Portable DSP admiten ganancia del detector antes de medir el pico enlazado. La CLI, MCP y la repetición de la medición comparten el ajuste. Las pruebas de Windows cubren atenuación, amplificación del detector PCM24 empaquetado sin recorte y repetición con automatización de umbral y relación.
+
+[Prueba de detector compartido](SDK_ADOPTION.md#share-a-saved-detector-between-vst3-and-clap)
 
 Los eventos de cadena lateral WAV pueden compartir trama cuando cambian controles diferentes. El adaptador WAV los combina antes de llamar al compresor nativo. Rechaza cambios repetidos al mismo control en una trama y conserva el número de eventos de entrada en el informe.
 
@@ -1672,6 +1726,8 @@ El ejercicio opcional entre lenguajes abre en Python el punto de JavaScript. Un 
 
 <a id="ostf-tools-editing-profile"></a>
 ## Perfil de edición de OSTF Tools
+
+El SDK en desarrollo ofrece la misma revisión de dependencias para solicitudes de velocidad, escala y división de notas. Los hosts de referencia comprueban el OSTFP capturado antes de contactar con la herramienta. Para la división, también comprueban el origen con una propuesta vacía en memoria. La verificación en DAW independientes se registra por separado.
 
 La [especificación de interoperabilidad de edición](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) define operaciones requeridas del DAW y equivalencia musical guardada. La referencia ejecuta el mismo Tool en anfitriones JavaScript y Python sobre Core independiente y OSTFP con solo Score. En Windows también usa VST3 nativo y prueba confirmación SQLite con control de revisión, reapertura y deshacer en Python. La prueba de adaptador externo valida la interfaz con una conexión local de referencia. Un DAW de terceros debe ejecutar los mismos casos con sus operaciones reales de guardado y deshacer.
 

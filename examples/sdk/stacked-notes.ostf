@@ -1,0 +1,47 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 24000,
+  "song": {"title": "Two voices on A4"},
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [{"at": 0, "bpm": 120}],
+    "meterChanges": [{"at": 0, "numerator": 4, "denominator": 4}],
+    "duration": 8,
+    "barOrigin": 0
+  },
+  "harmony": {"chords": [], "scales": []},
+  "tracks": [
+    {
+      "id": "lead",
+      "name": "Lead",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "stacked",
+          "start": 0,
+          "duration": 8,
+          "notes": [
+            {"id": "first-a", "start": 0, "duration": 4, "pitch": 69, "velocity": 64},
+            {"id": "second-a", "start": 2, "duration": 4, "pitch": 69, "velocity": 96}
+          ],
+          "midiEvents": [
+            {"id": "first-pressure", "type": "polyPressure", "start": 3, "channel": 1, "pitch": 69,
+             "value": 32, "targetNoteId": "first-a"}
+          ]
+        }
+      ]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
+  "resources": [],
+  "performancePlans": [
+    {
+      "id": "stacked-plan",
+      "mode": "orderedFinite",
+      "defaultRealization": "fixed",
+      "visits": [{"id": "stacked-visit", "ordinal": 0, "sourceRange": {"start": 0, "duration": 8}, "parts": []}]
+    }
+  ]
+}

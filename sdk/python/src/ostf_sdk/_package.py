@@ -83,6 +83,27 @@ _RESOURCE_KINDS = {
 _PURPOSES = {"audioSource", "pluginState", "midi", "preset", "scoreAttachment", "other"}
 
 
+class _ExternalAssetError(SdkError):
+    def __init__(self, code: str, message: str, asset_id: str, pointer: str) -> None:
+        super().__init__(code, message, pointer=pointer)
+        self.asset_id = asset_id
+
+
+class _MemberDeclarationError(SdkError):
+    def __init__(self, path: str, pointer: str, target_id: str | None, *, duplicate: bool):
+        cause = "is declared more than once" if duplicate else "is absent from the ZIP"
+        super().__init__("SDK.INVALID_MANIFEST", f"Declared member {json.dumps(path, ensure_ascii=False)} {cause}.",
+                         pointer=pointer)
+        self.target_id = target_id
+
+
+class _CompanionProfileError(SdkError):
+    def __init__(self, message: str, member_path: str, pointer: str, document_id: str) -> None:
+        super().__init__("SDK.INVALID_MANIFEST", message, pointer=pointer)
+        self.member_path = member_path
+        self.document_id = document_id
+
+
 @dataclass(frozen=True, slots=True)
 class UnboundOstfpResource:
     document_path: str
@@ -636,6 +657,12 @@ class OstfpInspection:
     history: NativeHistoryValidation | None = None
 
     _prepared_anchor: tuple[str, str, int] | None = field(default=None, repr=False)
+    _resolve_external_asset: Callable[[str], ByteSequence] = field(
+        default=_missing_ostfp_reader_operation, repr=False, compare=False, kw_only=True)
+
+    def resolve_external_asset(self, asset_id: str) -> ByteSequence:
+        """Return the verified host-supplied snapshot of a Manifest external asset."""
+        return self._resolve_external_asset(asset_id)
 
     def inspect_prepared_session_route(self) -> dict[str, object] | None:
         """Return the verified snapshot anchor and finite Score route, if present."""
@@ -1816,6 +1843,67 @@ def _placement_tempos(score, original, spend):
     if not tempos or tempos[0][0] != 0:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.")
     return tempos
+
+
+@dataclass(frozen=True, slots=True)
+class CoreSourceTickPosition:
+    """Audio frame offset and its reduced exact Source Tick fraction."""
+
+    audio_frame: int
+    numerator: str
+    denominator: str
+
+
+def read_core_source_tick_positions(
+    source: bytes | bytearray, audio_frames: Sequence[int], sample_rate_hz: int, origin_source_tick: int,
+    max_input_bytes: int, max_checks: int,
+) -> tuple[CoreSourceTickPosition, ...]:
+    """Map nondecreasing audio frame offsets from an explicit Source Tick through the written tempo map."""
+    if (not isinstance(audio_frames, Sequence) or isinstance(audio_frames, (str, bytes, bytearray))
+            or type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 768000
+            or type(origin_source_tick) is not int or not 0 <= origin_source_tick <= MAX_SAFE_INTEGER
+            or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected audio frames, a sample rate, a Source Tick and a check limit.")
+
+    def spend() -> None:
+        nonlocal max_checks
+        if max_checks <= 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Core source Tick check limit exceeded.")
+        max_checks -= 1
+
+    original = ByteSequence.capture(source, max_input_bytes)
+    inspection = _inspect_edition_core(original)
+    score = _record(parse_json(original.copy_bytes()))
+    tempos = _placement_tempos(score, original, spend)
+    index = bisect_right(tempos, origin_source_tick, key=lambda point: point[0]) - 1
+    tick = origin_source_tick
+    integrate = _integrate_sample_frames(tempos, inspection.ppq, sample_rate_hz, index, tick, 0, spend)
+    factor = Fraction(60 * sample_rate_hz, inspection.ppq)
+    elapsed = Fraction(0)
+    boundary = None
+    positions = []
+    previous = 0
+    for frame in audio_frames:
+        spend()
+        if type(frame) is not int or not previous <= frame <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected nondecreasing safe audio frames.")
+        previous = frame
+        while index + 1 < len(tempos):
+            next_tick = tempos[index + 1][0]
+            if boundary is None:
+                boundary = integrate(next_tick)
+                if boundary is None:
+                    raise SdkError("SDK.RESOURCE_LIMIT", "Core source Tick precision limit exceeded.")
+            if frame < boundary:
+                break
+            index, tick, elapsed = index + 1, next_tick, boundary
+            boundary = None
+        position = tick + (frame - elapsed) * tempos[index][1] / factor
+        if (position > MAX_SAFE_INTEGER or position.numerator.bit_length() > 4096
+                or position.denominator.bit_length() > 4096):
+            raise SdkError("SDK.RESOURCE_LIMIT", "Core source Tick precision or range limit exceeded.")
+        positions.append(CoreSourceTickPosition(frame, str(position.numerator), str(position.denominator)))
+    return tuple(positions)
 
 
 def _source_frame_positions(source_ticks, sample_rate_hz, ppq, tempos, spend):
@@ -4022,22 +4110,43 @@ def inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimit
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0")
 
 
-def inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection:
-    """Inspect OSTFP 2.0.0 with the supported full or compact edition profiles."""
+def inspect_edition_ostfp(
+    source: bytes | bytearray, limits: OstfpLimits, *,
+    external_assets: Mapping[str, bytes | bytearray] | None = None,
+) -> OstfpInspection:
+    """Inspect OSTFP 2.0.0 with optional host-authorized, digest-pinned external bytes."""
     original = ByteSequence.capture(source, limits.max_archive_bytes)
-    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", general_edition_reader=True)
+    return _inspect_edition_ostfp_for_validation(original, limits, external_assets=external_assets)
 
 
-def _inspect_edition_ostfp_for_validation(source: bytes | bytearray, limits: OstfpLimits,
-                                         report_member: Callable[[str | None, ByteSequence | None], None]) -> OstfpInspection:
-    original = ByteSequence.capture(source, limits.max_archive_bytes)
+def _inspect_edition_ostfp_for_validation(original: ByteSequence, limits: OstfpLimits,
+                                         report_member: Callable[[str | None, ByteSequence | None], None] | None = None,
+                                         external_assets: Mapping[str, bytes | bytearray] | None = None, *,
+                                         external_findings: list[_ExternalAssetError] | None = None) -> OstfpInspection:
+    supplied = _capture_external_ostfp_assets(external_assets, limits)
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0",
-                                  general_edition_reader=True, report_member=report_member)
+                                  general_edition_reader=True, report_member=report_member, supplied_external=supplied,
+                                  external_findings=external_findings)
 
 
-def _open_draft_track_freeze_archive(source: bytes, limits: OstfpLimits) -> OstfpInspection:
+def _capture_external_ostfp_assets(external_assets: Mapping[str, bytes | bytearray] | None,
+                                   limits: OstfpLimits) -> dict[str, ByteSequence]:
+    supplied: dict[str, ByteSequence] = {}
+    remaining = limits.max_expanded_bytes
+    for identifier, data in (external_assets or {}).items():
+        if len(supplied) >= limits.max_members or len(data) > remaining:
+            raise _ExternalAssetError("SDK.RESOURCE_LIMIT", "Supplied external assets exceed caller limits.",
+                                      identifier, "/externalAssets")
+        supplied[identifier] = ByteSequence.capture(data, remaining)
+        remaining -= supplied[identifier].byte_length
+    return supplied
+
+
+def _open_draft_track_freeze_archive(source: bytes, limits: OstfpLimits,
+                                     supplied_external: Mapping[str, ByteSequence] | None = None) -> OstfpInspection:
     original = ByteSequence.capture(source, limits.max_archive_bytes)
-    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", draft_track_freezes=True)
+    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", draft_track_freezes=True,
+                                  supplied_external=supplied_external)
 
 
 def _check_edition_companion(role: str, doc: dict, score_sha: str) -> None:
@@ -4090,7 +4199,11 @@ def _inspect_ostfp_members(
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
     defer_reproducibility_graph: bool = False, general_edition_reader: bool = False, draft_track_freezes: bool = False,
     report_member: Callable[[str | None, ByteSequence | None], None] | None = None,
+    supplied_external: Mapping[str, ByteSequence] | None = None,
+    external_findings: list[_ExternalAssetError] | None = None,
 ) -> OstfpInspection:
+    if report_member is not None:
+        report_member("manifest.json", None)
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
     if score_version is None:
@@ -4104,7 +4217,8 @@ def _inspect_ostfp_members(
     native = score_version != "5.4.0"
     package_version = "2.0.0" if candidate else "2.0.0-draft.1" if native else "1.4.0"
     if manifest.get("packageFormat") != "OSTFP" or manifest.get("packageVersion") != package_version:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected OSTFP Manifest {package_version}.")
+        pointer = "/packageFormat" if manifest.get("packageFormat") != "OSTFP" else "/packageVersion"
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected OSTFP Manifest {package_version}.", pointer=pointer)
     _closed(manifest, "Manifest", "packageFormat packageVersion projectId title score documents assets bindings",
             "externalAssets metadata extensions history migration" if native else "externalAssets metadata extensions")
     for field_name in ("metadata", "extensions"):
@@ -4114,22 +4228,26 @@ def _inspect_ostfp_members(
     _string(manifest.get("title"))
     score_descriptor = _closed(manifest.get("score"), "Score descriptor", "path format version sha256")
     if score_descriptor.get("format") != "OSTF" or score_descriptor.get("version") != score_version:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected a Core {score_version} Score.")
+        pointer = "/score/format" if score_descriptor.get("format") != "OSTF" else "/score/version"
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected a Core {score_version} Score.", pointer=pointer)
 
     declared = {"mimetype", "manifest.json"}
 
-    def add_member(descriptor: dict[str, object]) -> tuple[str, ByteSequence, str]:
+    def add_member(descriptor: dict[str, object], pointer: str,
+                   target_id: str | None = None) -> tuple[str, ByteSequence, str]:
         path = _string(descriptor.get("path"))
         sha256 = _digest(descriptor.get("sha256"))
         data = members.get(path)
         if data is None or path in declared:
-            raise _invalid("Missing or duplicate member declaration.")
+            raise _MemberDeclarationError(path, pointer + "/path", target_id, duplicate=path in declared)
         declared.add(path)
         if data.identify().sha256 != sha256:
+            if report_member is not None:
+                report_member(path, None)
             raise _invalid("Member SHA-256 mismatch.")
         return path, data, sha256
 
-    score_path, score_data, score_sha = add_member(score_descriptor)
+    score_path, score_data, score_sha = add_member(score_descriptor, "/score")
     if report_member is not None:
         report_member(score_path, None)
     score_root = _record(parse_json(score_data.copy_bytes()))
@@ -4167,7 +4285,7 @@ def _inspect_ostfp_members(
             if role in declared_roles:
                 raise _invalid(f"Duplicate draft companion role: {role}.")
             declared_roles.add(role)
-    for descriptor in documents:
+    for index, descriptor in enumerate(documents):
         _closed(descriptor, "Document descriptor", "id role path family version sha256", "required")
         identifier = _identifier(descriptor.get("id"))
         role = _string(descriptor.get("role"))
@@ -4177,15 +4295,20 @@ def _inspect_ostfp_members(
         if identifier in document_ids or type(required) is not bool:
             raise _invalid("Duplicate document ID or invalid required flag.")
         document_ids.add(identifier)
-        path, data, sha256 = add_member(descriptor)
+        descriptor_pointer = f"/documents/{index}"
+        path, data, sha256 = add_member(descriptor, descriptor_pointer, identifier)
         full = candidate and _EDITION_PROFILES.get(role) == (family, version)
         if full and not general_edition_reader:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "This operation does not support the declared companion profile.")
         if native and not full and role in ("generation", "reproducibility"):
             expected_family = CANDIDATE_PACKAGE_EVIDENCE_FAMILY if candidate else PACKAGE_EVIDENCE_FAMILY
             expected_version = CANDIDATE_PACKAGE_EVIDENCE_VERSION if candidate else PACKAGE_EVIDENCE_VERSION
-            if role in seen_roles or family != expected_family or version != expected_version:
+            if role in seen_roles:
                 raise _invalid("Invalid package evidence descriptor.")
+            if family != expected_family or version != expected_version:
+                field = "family" if family != expected_family else "version"
+                raise _CompanionProfileError("Invalid package evidence descriptor.", "manifest.json",
+                                             f"{descriptor_pointer}/{field}", identifier)
             verify_package_evidence_member(_record(parse_json(manifest_bytes, require_number_round_trip=True)), role, identifier, data)
             seen_roles[role] = sha256
             continue
@@ -4195,8 +4318,12 @@ def _inspect_ostfp_members(
 
             expected_family = _PREPARED_SESSION_CANDIDATE_FAMILY if candidate else "OSTF-Draft-Distributed-Session"
             expected_version = _PREPARED_SESSION_CANDIDATE_VERSION if candidate else "0.1.0-draft.1"
-            if role in seen_roles or family != expected_family or version != expected_version:
+            if role in seen_roles:
                 raise _invalid("Invalid prepared Distributed Session descriptor.")
+            if family != expected_family or version != expected_version:
+                field = "family" if family != expected_family else "version"
+                raise _CompanionProfileError("Invalid prepared Distributed Session descriptor.", "manifest.json",
+                                             f"{descriptor_pointer}/{field}", identifier)
             inspect_snapshot = _inspect_bound_candidate_session_snapshot if candidate else _inspect_bound_draft_session_snapshot
             snapshot = inspect_snapshot(score_data, data)
             plan_id = snapshot.binding["performancePlanId"]
@@ -4223,10 +4350,14 @@ def _inspect_ostfp_members(
             if supplement is not None:
                 family_key, version_key, versions = supplement
                 if role != "supplement" or version not in versions:
-                    raise _invalid("Invalid recognized supplement role or version.")
+                    field = "role" if role != "supplement" else "version"
+                    raise _CompanionProfileError("Invalid recognized supplement role or version.", "manifest.json",
+                                                 f"{descriptor_pointer}/{field}", identifier)
                 doc = _record(parse_json(data.copy_bytes()))
                 if doc.get(family_key) != family or doc.get(version_key) != version:
-                    raise _invalid("Recognized supplement discriminator disagrees with Manifest.")
+                    field = family_key if doc.get(family_key) != family else version_key
+                    raise _CompanionProfileError("Recognized supplement discriminator disagrees with Manifest.",
+                                                 path, f"/{field}", identifier)
             opaque.append(path)
             if required:
                 required_opaque.append(path)
@@ -4236,12 +4367,18 @@ def _inspect_ostfp_members(
         expected_version = draft_version if native else baseline_version
         if candidate and draft_version is not None:
             expected_version = draft_version.removesuffix("-draft.1")
-        if role in seen_roles or (not full and (family != expected_family or version != expected_version)):
+        if role in seen_roles:
             raise _invalid("Invalid companion family, version or role.")
+        if not full and (family != expected_family or version != expected_version):
+            field = "family" if family != expected_family else "version"
+            raise _CompanionProfileError("Invalid companion family, version or role.", "manifest.json",
+                                         f"{descriptor_pointer}/{field}", identifier)
         seen_roles[role] = sha256
         doc = _record(parse_json(data.copy_bytes()))
         if doc.get("profile") != family:
-            raise _invalid("Companion profile disagrees with Manifest.")
+            raise _CompanionProfileError("Companion profile disagrees with Manifest.", path, "/profile", identifier)
+        if role != "distributedSession" and doc.get("profileVersion") != version:
+            raise _CompanionProfileError("Companion version disagrees with Manifest.", path, "/profileVersion", identifier)
         if full:
             try:
                 _check_edition_companion(role, doc, score_sha)
@@ -4264,8 +4401,10 @@ def _inspect_ostfp_members(
                 raise _invalid("Distributed companion Score pin or record type is invalid.")
         else:
             pin = _record(doc.get("score"))
-            if (doc.get("profileVersion") != version or pin.get("formatVersion") != score.version
-                    or pin.get("sha256") != score_sha
+            if pin.get("formatVersion") != score.version:
+                raise _CompanionProfileError("Companion Score pin version disagrees with actual Score.",
+                                             path, "/score/formatVersion", identifier)
+            if (pin.get("sha256") != score_sha
                     or ("documentId" in pin and _string(pin["documentId"]) != score_document.get("id"))
                     or ("revisionId" in pin and _string(pin["revisionId"]) != score_document.get("revisionId"))):
                 raise _invalid("Companion version or Score pin disagrees with actual Score.")
@@ -4290,12 +4429,12 @@ def _inspect_ostfp_members(
         raise _invalid("Companion Production pin disagrees with actual Production bytes.")
 
     assets: dict[str, tuple[ByteSequence, dict[str, object]]] = {}
-    for descriptor in _records(manifest.get("assets")):
+    for index, descriptor in enumerate(_records(manifest.get("assets"))):
         _closed(descriptor, "Asset descriptor", "id path purpose sha256 mediaType sizeBytes", "license copyright")
         if any(field in descriptor and not isinstance(descriptor[field], str) for field in ("license", "copyright")):
             raise _invalid("Asset rights notices must be strings.")
         identifier = _identifier(descriptor.get("id"))
-        _, data, _ = add_member(descriptor)
+        _, data, _ = add_member(descriptor, f"/assets/{index}", identifier)
         size = descriptor.get("sizeBytes")
         if (identifier in assets or type(size) is not float or size != data.byte_length
                 or _string(descriptor.get("purpose")) not in _PURPOSES
@@ -4312,20 +4451,58 @@ def _inspect_ostfp_members(
             if any(entry.sha256 == outer.sha256 for entry in possible_self):
                 raise _invalid("History contains the outer ZIP identity.")
 
-    external: dict[str, None] = {}
-    for descriptor in _records(manifest.get("externalAssets", [])):
+    external_ids: set[str] = set()
+    unresolved_external: list[str] = []
+    supplied_external = supplied_external or {}
+    verified_external: dict[str, ByteSequence] = {}
+    external_locations: dict[str, str] = {}
+
+    def reject_external(code: str, cause: str, asset_id: str, pointer: str) -> None:
+        error = _ExternalAssetError(code, cause, asset_id, pointer)
+        if external_findings is None:
+            raise error
+        external_findings.append(error)
+
+    for index, descriptor in enumerate(_records(manifest.get("externalAssets", []))):
         _closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256")
         if "sha256" in descriptor:
             _digest(descriptor["sha256"])
         identifier = _identifier(descriptor.get("id"))
         on_missing = descriptor.get("onMissing")
-        if (identifier in external or identifier in assets or descriptor.get("authorizationRequired") is not True
+        if (identifier in external_ids or identifier in assets or descriptor.get("authorizationRequired") is not True
                 or not _string(descriptor.get("uri")).startswith("https://") or on_missing not in ("warn", "fail")):
             raise _invalid("Invalid external asset descriptor.")
         _string(descriptor.get("purpose"))
-        if on_missing == "fail":
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Required external asset was not supplied.")
-        external[identifier] = None
+        external_ids.add(identifier)
+        pointer = f"/externalAssets/{index}"
+        external_locations[identifier] = pointer
+        if identifier in supplied_external:
+            declared = descriptor.get("sha256")
+            if declared is None:
+                reject_external("SDK.UNRESOLVED_RESOURCE", "External asset lacks a declared SHA-256.",
+                                identifier, f"{pointer}/sha256")
+            elif supplied_external[identifier].identify().sha256 != declared:
+                reject_external("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.",
+                                identifier, f"{pointer}/sha256")
+            else:
+                verified_external[identifier] = supplied_external[identifier]
+        elif on_missing == "fail":
+            reject_external("SDK.UNRESOLVED_RESOURCE", "Required external asset was not supplied.", identifier, pointer)
+        else:
+            unresolved_external.append(identifier)
+    for identifier in supplied_external:
+        if identifier not in external_ids:
+            reject_external("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.", identifier, "/externalAssets")
+    if external_findings:
+        raise external_findings[0]
+
+    def resolve_external_asset(asset_id: str) -> ByteSequence:
+        if not isinstance(asset_id, str) or not asset_id:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Manifest external asset ID.", pointer="/externalAssets")
+        if asset_id not in verified_external:
+            raise _ExternalAssetError("SDK.UNRESOLVED_RESOURCE", "No verified snapshot for this external asset.",
+                                      asset_id, external_locations.get(asset_id, "/externalAssets"))
+        return verified_external[asset_id]
 
     bindings: dict[tuple[str, str, str], ByteSequence] = {}
     for binding in _records(manifest.get("bindings")):
@@ -4928,10 +5105,11 @@ def _inspect_ostfp_members(
         production_routing,
         _inspect_portable_devices(routing_index, dsp_document, resource_use_inspections, draft_track_freezes),
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
-        tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
+        tuple(unresolved_external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
         history=history,
         _prepared_anchor=prepared_anchor,
+        _resolve_external_asset=resolve_external_asset,
         _inspect_production_sidechain=inspect_production_sidechain,
         _inspect_production_sidechains=inspect_production_sidechains,
         _inspect_native_sidechain_binding=inspect_native_sidechain_binding,
@@ -6483,10 +6661,10 @@ class OstfpVelocityEditScope:
     reviews: tuple[OstfpVelocityEditReview, ...]
 
 
-def inspect_ostfp_velocity_edit_scope(
+def inspect_ostfp_tools_edit_scope(
     source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool = False,
 ) -> OstfpVelocityEditScope:
-    """Inspect package and companion review requirements before proposing a velocity edit."""
+    """Inspect shared package dependencies for velocity, scale and note split edits."""
     inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
     inspection = inspect(source, limits)
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
@@ -6494,6 +6672,13 @@ def inspect_ostfp_velocity_edit_scope(
         inspection.original.identify(), _manifest_needs_score_review(manifest),
         _collect_musical_score_edit_reviews(inspection, _records(manifest.get("documents"))),
     )
+
+
+def inspect_ostfp_velocity_edit_scope(
+    source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool = False,
+) -> OstfpVelocityEditScope:
+    """Inspect package and companion review requirements before proposing a velocity edit."""
+    return inspect_ostfp_tools_edit_scope(source, limits, candidate=candidate)
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,0 +1,364 @@
+# SPDX-License-Identifier: MIT
+"""Check declarative receiver snapshots without claiming a live DAW capture."""
+
+from copy import deepcopy
+from importlib import import_module
+from io import BytesIO
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+receiver = import_module("check-retained-dawproject-capture")
+evidence = import_module("check-retained-dawproject-evidence")
+exporter = import_module("export-retained-dawproject")
+web_audio = import_module("check-retained-dawproject-web-audio")
+rate_conversion = import_module("check-retained-rate-conversion")
+lane_upgrade = import_module("upgrade-retained-dawproject")
+IDENTITY = {
+    "dawprojectSha256": "a" * 64, "savedHostProjectSha256": "b" * 64,
+    "exportWaveSha256": "c" * 64, "hostBuildDeclared": "Authored control",
+}
+REPORT = {**IDENTITY, "targetFrameRange": [12000, 42000], "exportFrameRange": [0, 43200]}
+RECEIPT = {
+    **IDENTITY, "format": receiver.HOST_TIMELINE_FORMAT, "exportFrameRange": REPORT["exportFrameRange"],
+    "sampleRateHz": 48000,
+    "stages": [{"stage": stage, "clipFrameRange": frames} for stage, frames in (
+        ("import", [0, 30000]), ("place", [12000, 42000]), ("undo", [0, 30000]),
+        ("redo", [12000, 42000]), ("reopen", [12000, 42000]),
+    )],
+}
+
+
+class RetainedReceivingTimelineTests(unittest.TestCase):
+    def test_retained_pair_keeps_each_opened_digest_and_requires_common_source(self):
+        def capture(host, project, source):
+            return {"targetFrameRange": [12000, 42000]}, {
+                "receiving-timeline.json": json.dumps({"hostBuildDeclared": host}).encode(),
+                "export.json": json.dumps({"dawprojectSha256": receiver.digest(project),
+                                           "archiveIdentity": {"sha256": source}}).encode(),
+                "handoff.dawproject": project,
+            }
+
+        primary = capture("Primary", b"legacy", "source-archive")
+        peer = capture("Peer", b"current", "source-archive")
+        with patch.object(evidence.UPGRADE, "upgrade", return_value=(b"current", "track")):
+            with patch.object(evidence, "verify", side_effect=[primary, peer]):
+                report, files = evidence.verify_pair(Path("primary"), Path("peer"))
+                self.assertEqual(report["hosts"]["Primary"]["openedDawprojectSha256"], receiver.digest(b"legacy"))
+                self.assertEqual(report["hosts"]["Peer"]["openedDawprojectSha256"], receiver.digest(b"current"))
+                self.assertEqual(files["primary/handoff.dawproject"], b"legacy")
+                self.assertEqual(files["peer/handoff.dawproject"], b"current")
+            with patch.object(evidence, "verify", side_effect=[primary, capture("Peer", b"current", "other")]):
+                with self.assertRaisesRegex(ValueError, "did not use the same source"):
+                    evidence.verify_pair(Path("primary"), Path("peer"))
+            with patch.object(evidence, "verify", side_effect=[primary, primary]):
+                with self.assertRaisesRegex(ValueError, "distinct receiving host"):
+                    evidence.verify_pair(Path("primary"), Path("peer"))
+
+    def test_retained_evidence_declares_mixdown_encoding_and_channel_gains(self):
+        profile = {"mediaEncoding": "pcm16", "mixdownEncoding": "float32", "gainsDb": [-3]}
+        _, mono = evidence.audio_profile(json.dumps(profile))
+        self.assertEqual(mono, (("mono", -3, None),))
+        _, stereo = evidence.audio_profile(json.dumps({**profile, "gainsDb": [-3, 0]}))
+        self.assertEqual(stereo, (("left", -3, "left"), ("right", 0, "right")))
+        _, exact = evidence.audio_profile(json.dumps({**profile, "mixdownEncoding": "pcm16", "gainsDb": []}))
+        self.assertEqual(exact, (("mono", None, None),))
+        for invalid in ({"gainsDb": []}, {"gainsDb": [False]}, {"gainsDb": [float("nan")]},
+                        {"gainsDb": [-3, 0, 0]}, {"mediaEncoding": "float64"}, {"mixdownEncoding": "pcm16"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                evidence.audio_profile(json.dumps({**profile, **invalid}))
+
+    def test_handoff_binds_original_archive_and_preset_even_when_audio_matches(self):
+        coverage = {"sourceChannelId": "source", "startTick": 240, "durationTicks": 960}
+        preset = {"id": "required-preset", "status": "verified-host-bytes",
+                  "identity": {"sha256": "e" * 64, "byteLength": 39}}
+        source = {"archiveIdentity": {"sha256": "a" * 64, "byteLength": 100},
+                  "receiptSha256": "b" * 64, "waveSha256": "c" * 64, "pcmSha256": "d" * 64,
+                  "coverage": coverage, "suppliedPreset": preset}
+        route = [12000, 42000]
+        handoff = {key: source[key] for key in ("archiveIdentity", "receiptSha256", "waveSha256",
+                                                "pcmSha256", "suppliedPreset")}
+        handoff.update(format="OSTF-RetainedDawprojectHandoff-1", dawprojectSha256="f" * 64,
+                       targetFrameRange=route, sampleRateHz=48000, wavePath=receiver.WAVE_PATH,
+                       sourceTickCoverage=coverage)
+        receiver.verify_export_handoff(handoff, source, handoff["dawprojectSha256"], route)
+        for changed, field in (({**source, "archiveIdentity": {"sha256": "0" * 64}}, "archiveIdentity"),
+                               ({**source, "receiptSha256": "0" * 64}, "receiptSha256"),
+                               ({**source, "suppliedPreset": None}, "suppliedPreset")):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                receiver.verify_export_handoff(handoff, changed, handoff["dawprojectSha256"], route)
+        baked = {"bakedAutomationLaneIds": ["input-gain-linear"]}
+        receiver.verify_export_handoff({**handoff, **baked}, {**source, **baked}, handoff["dawprojectSha256"], route)
+        with self.assertRaisesRegex(ValueError, "bakedAutomationLaneIds"):
+            receiver.verify_export_handoff(handoff, {**source, **baked}, handoff["dawprojectSha256"], route)
+
+    def test_process_capture_uses_exact_export_identity_and_stereo_extent(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            export, pcm, receipt = (root / name for name in ("export.wav", "loopback.raw", "capture.json"))
+            expected = struct.pack("<6f", 0, 0, .125, -.125, 0, 0)
+            fmt = struct.pack("<HHIIHH", 3, 2, 48000, 384000, 8, 32)
+            body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt
+            body += b"data" + struct.pack("<I", len(expected)) + expected
+            payload = b"RIFF" + struct.pack("<I", len(body)) + body
+            export.write_bytes(payload)
+            pcm.write_bytes(bytes(8) + expected + bytes(8))
+            receipt.write_text(json.dumps({"processId": 2, "sampleRateHz": 48000, "channels": 2,
+                                           "frames": 5, "packets": 1, "discontinuities": 0,
+                                           "timestampErrors": 0}), encoding="utf8")
+            report = {"exportFrameRange": [500, 503], "exportWaveSha256": receiver.digest(payload)}
+            observed = receiver.check_process_playback(report, export, pcm, receipt, 1)
+            self.assertEqual(observed["captureFrameRange"], [1, 4])
+            self.assertEqual(observed["exportTimelineFrameRange"], [500, 503])
+            self.assertTrue(observed["sampleValuesExactlyEqual"])
+            self.assertFalse(receiver.check_process_playback(report, export, pcm, receipt, 2)["matches"])
+            with self.assertRaisesRegex(ValueError, "export has changed"):
+                receiver.check_process_playback({**report, "exportWaveSha256": "0" * 64}, export, pcm, receipt, 1)
+
+    def test_legacy_lane_upgrade_preserves_media_and_is_idempotent(self):
+        wave = receiver.encode_mono_pcm16(struct.pack("<hhh", 8192, -4096, 0))
+        current = exporter.dawproject_payload(wave, 12000, 3)
+        with ZipFile(BytesIO(current)) as original:
+            xml = ElementTree.fromstring(original.read("project.xml"))
+            lanes = xml.find("Arrangement/Lanes")
+            track_lane = lanes[0]
+            clips = track_lane[0]
+            clips.set("track", track_lane.get("track"))
+            lanes[0] = clips
+            legacy = BytesIO()
+            with ZipFile(legacy, "w") as archive:
+                archive.writestr("project.xml", ElementTree.tostring(xml, encoding="utf-8"))
+                archive.writestr("metadata.xml", original.read("metadata.xml"))
+                archive.writestr(receiver.WAVE_PATH, wave)
+            updated, track = lane_upgrade.upgrade(legacy.getvalue())
+            self.assertEqual(track, "retained-track")
+            self.assertNotEqual(legacy.getvalue(), updated)
+            with ZipFile(BytesIO(updated)) as archive:
+                self.assertEqual(archive.read(receiver.WAVE_PATH), wave)
+                self.assertEqual(archive.read("metadata.xml"), original.read("metadata.xml"))
+                self.assertEqual(archive.read("project.xml"), original.read("project.xml"))
+        self.assertEqual(lane_upgrade.upgrade(updated), (updated, track))
+
+    def test_daw_rate_conversion_requires_a_declared_end_rounding_policy(self):
+        self.assertEqual(rate_conversion.output_range(12000, 42000, 44100, "up"), (11025, 38588))
+        self.assertEqual(rate_conversion.output_range(12000, 42000, 44100, "down"), (11025, 38587))
+        self.assertEqual(rate_conversion.output_range(12000, 42000, 96000, "up"), (24000, 84000))
+        with self.assertRaisesRegex(ValueError, "whole frame"):
+            rate_conversion.output_range(12001, 42001, 44100, "up")
+
+    def test_web_audio_frame_range_cross_rate_keeps_start_and_floors_end(self):
+        self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 48000), (12000, 42000))
+        self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 44100), (11025, 38587))
+        with self.assertRaisesRegex(ValueError, "start must map to a whole output frame"):
+            web_audio.target_frame_range(12001, 42001, 48000, 44100)
+
+    def test_web_audio_refuses_stale_media_before_launching_receiver(self):
+        source_pcm = struct.pack("<h", 42) * 320
+        wave = receiver.encode_mono_pcm16(source_pcm)
+        with TemporaryDirectory() as directory:
+            project = Path(directory) / "retained.dawproject"
+            altered_wave = receiver.encode_mono_pcm16(struct.pack("<h", -42) * 320)
+            project.write_bytes(exporter.dawproject_payload(altered_wave, 12000, 320))
+            observation = {"sourceFrameRange": [12000, 12320], "sampleRateHz": 48000,
+                           "waveSha256": web_audio.digest(wave), "pcmSha256": web_audio.digest(source_pcm)}
+            with patch.object(web_audio, "browser_capture") as capture:
+                with self.assertRaisesRegex(ValueError, "differs from the verified OSTFP observation"):
+                    web_audio.check(Path("browser"), project, observation, 44100)
+                capture.assert_not_called()
+
+    def test_export_scopes_the_audio_to_a_parent_track_lane(self):
+        wave = receiver.encode_mono_pcm16(struct.pack("<hhh", 8192, -4096, 0))
+        package = exporter.dawproject_payload(wave, 12000, 3)
+        with ZipFile(BytesIO(package)) as archive:
+            self.assertEqual(archive.read(receiver.WAVE_PATH), wave)
+            project = ElementTree.fromstring(archive.read("project.xml"))
+        track = project.find("Structure/Track[@id='retained-track']")
+        self.assertIsNotNone(track)
+        arrangement = project.find("Arrangement/Lanes")
+        self.assertIsNone(arrangement.find("Clips"))
+        lane = arrangement.find("Lanes[@track='retained-track']")
+        self.assertEqual(lane.get("timeUnit"), "seconds")
+        clips = lane.find("Clips")
+        self.assertIsNone(clips.get("track"))
+        clip = clips.find("Clip")
+        self.assertEqual(clip.get("time"), "0.25")
+        self.assertEqual(round(float(clip.get("duration")) * receiver.RATE), 3)
+        self.assertEqual(clip.find("Audio/File").attrib, {"path": receiver.WAVE_PATH, "external": "false"})
+
+    def test_float_render_uses_declared_gain_and_preserves_surrounding_silence(self):
+        source = struct.pack("<hh", 8192, -4096)
+        gain = 10 ** (-3 / 20)
+        capture = struct.pack("<ffff", 0, gain / 4, -gain / 8, 0)
+        first, peak = receiver.compare_float_render(capture, source, 10, 11, 13, -3)
+        self.assertIsNone(first)
+        self.assertLess(peak, receiver.FLOAT_TOLERANCE)
+        self.assertEqual(receiver.compare_float_render(capture, source, 10, 11, 13, 0)[0], 11)
+        noisy = struct.pack("<f", 1e-10) + capture[4:]
+        self.assertEqual(receiver.compare_float_render(noisy, source, 10, 11, 13, -3)[0], 10)
+        shifted = capture[4:] + bytes(4)
+        self.assertEqual(receiver.compare_float_render(shifted, source, 10, 11, 13, -3)[0], 10)
+        stereo = b"".join(struct.pack("<ff", 0, value) for (value,) in struct.iter_unpack("<f", capture))
+        self.assertIsNone(receiver.compare_float_render(stereo, source, 10, 11, 13, -3, "right")[0])
+        self.assertEqual(receiver.compare_float_render(stereo, source, 10, 11, 13, -3, "left")[0], 11)
+        with self.assertRaisesRegex(ValueError, "Non-finite Float32 sample at frame 12"):
+            receiver.compare_float_render(capture[:8] + struct.pack("<f", float("nan")) + capture[12:],
+                                          source, 10, 11, 13, -3)
+        with self.assertRaisesRegex(ValueError, "finite positive scale"):
+            receiver.compare_float_render(capture, source, 10, 11, 13, float("inf"))
+
+    def test_float_wave_requires_complete_mono_48_khz_frames(self):
+        samples = struct.pack("<f", 0.25)
+        fmt = struct.pack("<HHIIHH", 3, 1, 48000, 192000, 4, 32)
+
+        def wave(header, data_chunk):
+            body = b"WAVEfmt " + struct.pack("<I", len(header)) + header + data_chunk
+            return b"RIFF" + struct.pack("<I", len(body)) + body
+
+        data = b"data" + struct.pack("<I", len(samples)) + samples
+        self.assertEqual(receiver.float32_wave(wave(fmt, data), 1), (1, samples))
+        extensible = (struct.pack("<HHIIHHHHI", 65534, 1, 48000, 192000, 4, 32, 22, 32, 4)
+                      + receiver.FLOAT_WAVE_SUBTYPE)
+        self.assertEqual(receiver.float32_wave(wave(extensible, data), 1), (1, samples))
+        stereo = (struct.pack("<HHIIHHHHI", 65534, 2, 48000, 384000, 8, 32, 22, 32, 3)
+                  + receiver.FLOAT_WAVE_SUBTYPE)
+        stereo_data = b"data" + struct.pack("<I", len(samples) * 2) + samples * 2
+        self.assertEqual(receiver.float32_wave(wave(stereo, stereo_data), 2), (1, samples * 2))
+        with self.assertRaises(ValueError):
+            receiver.float32_wave(wave(stereo, stereo_data), 1)
+        bad_rate = struct.pack("<HHIIHH", 3, 1, 44100, 176400, 4, 32)
+        for bad in (wave(fmt, data)[:-1], wave(fmt, data + data), wave(bad_rate, data)):
+            with self.subTest(payload=bad), self.assertRaises(ValueError):
+                receiver.float32_wave(bad, 1)
+
+    def test_prepare_media_binds_source_and_keeps_placement_separate(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            project, timeline_path, source_path, output = map(root.joinpath, ("test.dawproject", "timeline.json", "source.json", "media"))
+            pcm = b"\x01\x00" * 3
+            wave = receiver.encode_mono_pcm16(pcm)
+            with ZipFile(project, "w") as archive:
+                archive.writestr(receiver.WAVE_PATH, wave)
+            timeline = {"format": "OSTF-RetainedDawprojectReopened-1",
+                        "dawprojectSha256": receiver.digest(project.read_bytes()),
+                        "targetFrameRange": [12, 15], "waveSha256": receiver.digest(wave)}
+            source = {"format": "OSTF-RetainedWaveNativeReaderObservation-1", "sampleRateHz": receiver.RATE,
+                      "archiveIdentity": {"sha256": "a" * 64}, "waveSha256": timeline["waveSha256"],
+                      "sourceFrameRange": timeline["targetFrameRange"], "pcmSha256": receiver.digest(pcm)}
+            timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+            source_path.write_text(json.dumps({**source, "pcmSha256": "0" * 64}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "retained PCM"):
+                receiver.prepare_receiving_media(project, timeline_path, source_path, output)
+            self.assertFalse(output.exists())
+            wide = [1_000_000, 1_000_003]
+            timeline_path.write_text(json.dumps({**timeline, "targetFrameRange": wide}), encoding="utf-8")
+            source_path.write_text(json.dumps({**source, "sourceFrameRange": wide}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "export extent"):
+                receiver.prepare_receiving_media(project, timeline_path, source_path, output)
+            self.assertFalse(output.exists())
+            timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            result = receiver.prepare_receiving_media(project, timeline_path, source_path, output)
+            self.assertEqual(result["importFrameRange"], [0, 3])
+            self.assertEqual(result["targetFrameRange"], [12, 15])
+            self.assertEqual((output / "retained.wav").read_bytes(), wave)
+            self.assertEqual(receiver.mono_pcm16((output / "silent-extent.wav").read_bytes()), (143, bytes(286)))
+
+    def test_prepare_cli_reports_missing_media_without_modifying_existing_output(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            good_project = root / "valid.dawproject"
+            damaged_project = root / "incomplete.dawproject"
+            timeline_path = root / "timeline.json"
+            source_path = root / "source.json"
+            output = root / "media"
+            pcm = b"\x01\x00" * 3
+            wave = receiver.encode_mono_pcm16(pcm)
+            good_project.write_bytes(exporter.dawproject_payload(wave, 12, 3))
+            with ZipFile(good_project) as valid, ZipFile(damaged_project, "w") as damaged:
+                for member in valid.infolist():
+                    if member.filename != receiver.WAVE_PATH:
+                        damaged.writestr(member, valid.read(member))
+            original = damaged_project.read_bytes()
+            sha256 = receiver.digest(original)
+            timeline = {"format": "OSTF-RetainedDawprojectReopened-1",
+                        "dawprojectSha256": receiver.digest(good_project.read_bytes()),
+                        "targetFrameRange": [12, 15], "waveSha256": receiver.digest(wave)}
+            source = {"format": "OSTF-RetainedWaveNativeReaderObservation-1", "sampleRateHz": receiver.RATE,
+                      "archiveIdentity": {"sha256": "a" * 64}, "waveSha256": timeline["waveSha256"],
+                      "sourceFrameRange": timeline["targetFrameRange"], "pcmSha256": receiver.digest(pcm)}
+            timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            receiver.prepare_receiving_media(good_project, timeline_path, source_path, output)
+            saved = {item.name: item.read_bytes() for item in output.iterdir()}
+            command = [sys.executable, "-B", str(Path(receiver.__file__)), "--prepare-receiving-media",
+                       str(output), str(damaged_project), str(timeline_path), str(source_path)]
+
+            stale = subprocess.run(command, capture_output=True)
+            self.assertEqual(stale.returncode, 2, stale.stderr)
+            self.assertEqual(stale.stdout, b"")
+            stale_report = json.loads(stale.stderr)
+            self.assertEqual(stale_report["dawprojectSha256"], sha256)
+            self.assertEqual(stale_report["findings"][0]["code"], "SDK.STALE_ARTIFACT")
+
+            timeline_path.write_text(json.dumps({**timeline, "dawprojectSha256": sha256}), encoding="utf-8")
+            missing = subprocess.run(command, capture_output=True)
+            self.assertEqual(missing.returncode, 2, missing.stderr)
+            self.assertEqual(missing.stdout, b"")
+            self.assertEqual(json.loads(missing.stderr), {"status": "refused", "dawprojectSha256": sha256,
+                "findings": [{"code": "SDK.UNRESOLVED_RESOURCE", "memberPath": receiver.WAVE_PATH,
+                              "cause": "The retained WAV member is missing."}]})
+            self.assertEqual(damaged_project.read_bytes(), original)
+            self.assertEqual({item.name: item.read_bytes() for item in output.iterdir()}, saved)
+
+    def test_exact_receipt_reports_declared_basis(self):
+        result = receiver.check_host_timeline(RECEIPT, REPORT)
+        self.assertEqual(result["inputMode"], "audio-media")
+        self.assertEqual(result["stages"], ["import", "place", "undo", "redo", "reopen"])
+        self.assertEqual(result["basis"], "declared-host-timeline-observations")
+
+    def test_direct_import_preserves_placement_and_undo_restores_it(self):
+        direct = {**RECEIPT, "inputMode": "dawproject", "stages": [
+            {"stage": stage, "clipFrameRange": frames} for stage, frames in (
+                ("import", [12000, 42000]), ("move", [0, 30000]),
+                ("undo", [12000, 42000]), ("reopen", [12000, 42000]),
+            )
+        ]}
+        self.assertEqual(receiver.check_host_timeline(direct, REPORT)["inputMode"], "dawproject")
+        for stage in (0, 2, 3):
+            wrong = deepcopy(direct)
+            wrong["stages"][stage]["clipFrameRange"] = [0, 30000]
+            with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, "different clip range"):
+                receiver.check_host_timeline(wrong, REPORT)
+        with self.assertRaises(ValueError):
+            receiver.check_host_timeline({**RECEIPT, "inputMode": "dawproject"}, REPORT)
+        with self.assertRaisesRegex(ValueError, "inputMode"):
+            receiver.check_host_timeline({**direct, "inputMode": None}, REPORT)
+
+    def test_wrong_export_clock_and_identity_are_refused(self):
+        for change in ({"exportFrameRange": [1, 43201]}, {"sampleRateHz": 48000.0},
+                       {"hostBuildDeclared": "Different host"}, {"savedHostProjectSha256": "d" * 64}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                receiver.check_host_timeline({**RECEIPT, **change}, REPORT)
+
+    def test_bad_undo_and_reopen_are_refused(self):
+        for stage, frames in ((2, [12000, 42000]), (3, [12000, 41999]), (4, [12001, 42001])):
+            wrong = deepcopy(RECEIPT)
+            wrong["stages"][stage]["clipFrameRange"] = frames
+            with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, "different clip range"):
+                receiver.check_host_timeline(wrong, REPORT)
+
+    def test_missing_or_misordered_stage_is_refused(self):
+        for stages in (RECEIPT["stages"][:-1], list(reversed(RECEIPT["stages"]))):
+            with self.subTest(stages=stages), self.assertRaises(ValueError):
+                receiver.check_host_timeline({**RECEIPT, "stages": stages}, REPORT)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -111,6 +111,10 @@ cargo test --manifest-path sdk/rust/Cargo.toml
 
 `verify_ostfp_manifest_members` 接受严格的 JSON 解码器和 SHA-256 呼叫回复。通过 SDK 的 `decode_ostfp_manifest_json` 和 `sha256` 对于合并的实施。解码器拒绝双重密钥,不效的 UTF-8 和跟踪数据,在 64 点捕获滑动,并接受平面非负面的全额代币,以便宣布比特长度。验证器检查 5.4 或 6.0 候选人版本对,本地声明,长度和哈希,然后返回准确的分数比特。音乐参考分辨率和完整格式验证仍然开放。 [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)
 
+用途 `validation::preflight_ostfp_external_assets` 。传入 ZIP 检查结果、素材 ID 与字节切片的配对，以及 Manifest、成员和素材总字节数上限。结果包含原始归档标识、结构化诊断和缺失的可选 ID。宿主在解析文档绑定或播放前使用此检查。
+
+ `check_ostfp_external_assets` 示例读取未压缩的 ZIP 测试素材，并可通过 `--rust-reader`。应用可以通过现有的宿主回调准备 Deflate ZIP 检查结果。 [共用交接示例](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 用途 `inspect_ostfp_manifest_bindings` 通过 ID 或文件路径、资源类型和资源 ID 的准确图形来验证本地资产。呼叫 `declared_resource` 在返回资产比特之前,还可以查看所提到的声明,在分数、生产会议、移动 DSP、音乐表达或 5.4 代和可再生性档案中。5.4 可再生性依赖图为失踪的ID、重复边缘和周期进行检查。此查询验证一个链接资产。完整的文档序列仍然开放。
 
 对于候选人 OSTFP 2.0.0,强制阅读器检查伴侣角色独特性,家庭/版本对和强制所有权。呼叫 `verify_candidate_companion_score_pins` 要查看在候选人生产会议、表达和可携带DSP中的分数点和任何生产会议点。对于这些同行,文件的个人资料和版本必须符合《宣言》,而得分点必须宣布。 `6.0.0` 和得分相匹配。任何生產依賴性消化器對整個生產成員比特進行檢查。对于准备分布式会议,它检查得分身份、终点访问顺序和源线、累积性能点限制以及可选的参与者投票和分配得分轨道。使用 `candidate_prepared_route` 以性能顺序和Snapshot anchor指数获得验证的访问。每个访问报告源位置、性能位置和时间在评分标签中。呼叫 candidate_prepared_route_details for the same route plus all source intervals per Visit, in playback order。呼叫 `verify_candidate_package_evidence` 要检查候选人对抗宣言的证据与遗忘的证据描述。十数值是没有二进制旋转的比较。对于非零值,其正常曝光率超过签署的64位范围,匹配需要相同的数字代币。呼叫 `verify_all_resource_declarations` 要检查任何明确的宣言对其持有文件的义务。呼叫 `reproducibility_resources` 根和其过渡的嵌入 5.4 依赖在深度第一声明顺序。每个资源 ID 都会出现一次。缺失或不符合的依赖性联系失败了搜索。

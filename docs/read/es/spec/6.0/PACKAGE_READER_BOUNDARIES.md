@@ -580,6 +580,8 @@ Los puntos de verificación conjuntos locales se almacenan en un solo registro d
 
 Manifiesto Físico 1.4.0 `assets` y `externalAssets` Se trata de otra declaración. La vinculación de activos locales actual se resuelve a los activos dentro del ZIP. La lista de anfitriones devolverá cualquier SHA-256 de los activos externos en declaración y no obtendrá un URI. Los activos externos que no están disponibles en el momento de la descarga. `onMissing: warn` Se informó sin resolver,`onMissing: fail` Se rechaza el control de los paquetes. Los recursos no vinculados en el documento se reportan junto con el pasaporte y el tipo de documentos como un estado diferente. Este es un proyecto de fronteras del lector y no cambia la estructura ni las reglas de transición del Manifest.
 
+El SDK de desarrollo acepta bytes autorizados por ID al leer una edición con manifiesto 2.0.0. La coincidencia con el SHA-256 declarado resuelve el recurso ausente. Los bytes quedan fuera de las entradas ZIP y los vínculos internos. El renderizado requiere su propia validación. Se mantienen el esquema y el contrato de lectura de ediciones fijas. [Guía de adopción](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 
 <a id="候補ostfpの保存済みaudio-compを選択する"></a>
 ## Seleccione el candidato de OSTFP almacenado Audio Comp

@@ -24,6 +24,18 @@ target_link_libraries(portable_dsp_planar_effect_chain PRIVATE PortableDSP::port
 add_executable(portable_dsp_sine_voice play_sine_voice.cpp)
 target_link_libraries(portable_dsp_sine_voice PRIVATE PortableDSP::portable_dsp)
 
+add_executable(portable_dsp_ump_rotation play_ump_rotation.cpp)
+target_link_libraries(portable_dsp_ump_rotation PRIVATE PortableDSP::portable_dsp)
+
+add_executable(portable_dsp_mpe_members play_mpe_members.cpp)
+target_link_libraries(portable_dsp_mpe_members PRIVATE PortableDSP::portable_dsp)
+
+if(WIN32)
+    add_executable(portable_dsp_mpe_winmm_probe probe_winmm_mpe.cpp)
+    target_compile_features(portable_dsp_mpe_winmm_probe PRIVATE cxx_std_17)
+    target_link_libraries(portable_dsp_mpe_winmm_probe PRIVATE winmm)
+endif()
+
 add_executable(portable_dsp_voice_delay mix_voice_delay.cpp)
 target_link_libraries(portable_dsp_voice_delay PRIVATE PortableDSP::portable_dsp)
 
@@ -49,6 +61,9 @@ if(MINGW)
 endif()
 
 enable_testing()
+if(TARGET portable_dsp_mpe_winmm_probe)
+    add_test(NAME portable_dsp_winmm_ci_parser COMMAND portable_dsp_mpe_winmm_probe --self-test-ci)
+endif()
 add_test(NAME portable_dsp_standalone COMMAND portable_dsp_example)
 add_test(NAME portable_dsp_standalone_gain_timeline COMMAND portable_dsp_gain_timeline)
 add_test(NAME portable_dsp_stereo_compressor COMMAND portable_dsp_stereo_compressor)

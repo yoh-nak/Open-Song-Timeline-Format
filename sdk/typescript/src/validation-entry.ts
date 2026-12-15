@@ -1,6 +1,8 @@
 export {
+  type EditionOstfpPreflight,
   type EditionOstfpValidationReport,
   type OstfpLimits,
+  preflightEditionOstfp,
   validateCandidateCoreTakeGroups,
   validateCoreResourceStructure,
   validateCoreSongReferences,

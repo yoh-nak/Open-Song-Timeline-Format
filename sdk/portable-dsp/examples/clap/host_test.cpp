@@ -10,7 +10,10 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <future>
 #include <iomanip>
 #include <initializer_list>
@@ -20,17 +23,24 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #if defined(__x86_64__) || defined(_M_X64)
 #include <xmmintrin.h>
 #endif
 
+#include "../common/transport_event_admission.hpp"
+#include "../common/loop_boundary_source.hpp"
+#include "../common/preset_audition_input.hpp"
+#include "../common/score_tuning_state.hpp"
+
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include "../common/windows_process_observation.hpp"
 #else
 #include <dlfcn.h>
 #endif
@@ -620,6 +630,96 @@ bool test_limiter_plugin(const clap_plugin_entry_t& entry) {
     return true;
 }
 
+template<class Observe>
+bool test_basic_graph(const clap_plugin_entry_t& entry, const Observe& observe, bool sustained = false) {
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || factory->get_plugin_count(factory) != 1) return false;
+    const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP graph test", "OSTF contributors", "", "0.1",
+                           [](const clap_host_t*, const char*) -> const void* { return nullptr; },
+                           host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
+    if (!plugin || !plugin->init(plugin.get())) return false;
+    const auto* tail = static_cast<const clap_plugin_tail_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_TAIL));
+    if (!tail || tail->get(plugin.get()) != 4 || plugin->get_extension(plugin.get(), CLAP_EXT_LATENCY) ||
+        plugin->activate(plugin.get(), 48000, 1, 65537)) return false;
+
+    const std::array<float, 9> expected_left{0, 0, 0, .125f, .125f, .0625f, .0625f, 0, 0};
+    const std::array<float, 9> expected_right{0, 0, 0, -.125f, -.125f, 0, 0, 0, 0};
+    constexpr uint32_t sustained_block = 144;
+    for (const uint32_t rate : {44100u, 48000u}) {
+        // Include short nonempty blocks below the advertised minimum.
+        if (!plugin->activate(plugin.get(), rate, 9, sustained ? sustained_block : 9) ||
+            !plugin->start_processing(plugin.get())) return false;
+        const auto check = [&](std::initializer_list<uint32_t> sizes, bool in_place) {
+            std::array<float, 9> left{.5f, 0, .25f}, right{-.5f}, out_left{}, out_right{};
+            uint32_t offset = 0;
+            for (const auto size : sizes) {
+                float* inputs[]{left.data() + offset, right.data() + offset};
+                float* outputs[]{out_left.data() + offset, out_right.data() + offset};
+                const clap_audio_buffer_t in{inputs, nullptr, 2, 0, 0};
+                clap_audio_buffer_t out{in_place ? inputs : outputs, nullptr, 2, 0, 3};
+                clap_process_t block{};
+                block.frames_count = size;
+                block.audio_inputs = &in;
+                block.audio_outputs = &out;
+                block.audio_inputs_count = block.audio_outputs_count = 1;
+                if (!observe(plugin.get(), block) || out.constant_mask != 0) return false;
+                offset += size;
+            }
+            const bool matched = (in_place ? left : out_left) == expected_left &&
+                                 (in_place ? right : out_right) == expected_right;
+            // Leave a pending impulse so the subsequent reset must clear actual history.
+            float sample_left = 1, sample_right = -1;
+            float* samples[]{&sample_left, &sample_right};
+            const clap_audio_buffer_t in{samples, nullptr, 2, 0, 0};
+            clap_audio_buffer_t out{samples, nullptr, 2, 0, 0};
+            clap_process_t block{};
+            block.frames_count = 1;
+            block.audio_inputs = &in;
+            block.audio_outputs = &out;
+            block.audio_inputs_count = block.audio_outputs_count = 1;
+            return matched && observe(plugin.get(), block) &&
+                   sample_left == 0 && sample_right == 0;
+        };
+        const bool whole = check({9}, false);
+        plugin->reset(plugin.get());
+        const bool split = check({1, 2, 1, 5}, true);
+        bool continued = true;
+        if (sustained && whole && split) {
+            plugin->reset(plugin.get());
+            std::array<float, sustained_block> silence_left{}, silence_right{}, left{}, right{};
+            float* inputs[]{silence_left.data(), silence_right.data()};
+            float* outputs[]{left.data(), right.data()};
+            const clap_audio_buffer_t in{inputs, nullptr, 2, 0, 0};
+            clap_audio_buffer_t out{outputs, nullptr, 2, 0, 0};
+            clap_event_transport_t transport{};
+            transport.header = {sizeof(transport), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_TRANSPORT, 0};
+            transport.flags = CLAP_TRANSPORT_HAS_SECONDS_TIMELINE | CLAP_TRANSPORT_IS_PLAYING;
+            clap_process_t block{};
+            block.frames_count = sustained_block;
+            block.transport = &transport;
+            block.audio_inputs = &in;
+            block.audio_outputs = &out;
+            block.audio_inputs_count = block.audio_outputs_count = 1;
+            for (int64_t frame = 0; frame < 512 * sustained_block; frame += sustained_block) {
+                transport.song_pos_seconds = frame * CLAP_SECTIME_FACTOR / rate;
+                block.steady_time = frame;
+                if (!observe(plugin.get(), block) || left != silence_left || right != silence_right) {
+                    continued = false;
+                    break;
+                }
+            }
+        }
+        plugin->stop_processing(plugin.get());
+        plugin->deactivate(plugin.get());
+        if (!whole || !split || !continued) return false;
+    }
+    return true;
+}
+
 bool check_sidechain_audio(const clap_plugin_t* plugin, double threshold = -18, double ratio = 4) {
     const std::array<float, 8> dry_left{0.5f, 0.25f, 0.5f, 0.25f, 0.5f, 0.25f, 0.5f, 0.25f};
     const std::array<float, 8> dry_right{-0.25f, -0.5f, 0.25f, 0.5f, -0.25f, -0.5f, 0.25f, 0.5f};
@@ -655,6 +755,26 @@ bool check_sidechain_audio(const clap_plugin_t* plugin, double threshold = -18, 
         const auto result = plugin->process(plugin, &block);
         return result == CLAP_PROCESS_CONTINUE ? (output.constant_mask == 0 ? result : CLAP_PROCESS_ERROR) : result;
     };
+#if defined(__x86_64__) || defined(_M_X64)
+    const auto saved_mode = _mm_getcsr();
+    const auto host_mode = saved_mode & ~0x8040u;
+    const float tiny = std::numeric_limits<float>::denorm_min();
+    left[0] = tiny;
+    right[0] = -tiny;
+    key[0] = tiny;
+    _mm_setcsr(host_mode);
+    const bool flushed = run(0, 1, out_right.data()) == CLAP_PROCESS_CONTINUE &&
+        _mm_getcsr() == host_mode && out_left[0] == 0 && out_right[0] == 0;
+    const bool key_unchanged = std::memcmp(key.data(), &tiny, sizeof tiny) == 0;
+    key[0] = std::numeric_limits<float>::infinity();
+    const bool rejected = run(0, 1, out_right.data()) == CLAP_PROCESS_ERROR && _mm_getcsr() == host_mode;
+    _mm_setcsr(saved_mode);
+    if (!flushed || !key_unchanged || !rejected) return false;
+    left = dry_left;
+    right = dry_right;
+    key = original_key;
+    plugin->reset(plugin);
+#endif
     if (run(0, 8, out_right.data()) != CLAP_PROCESS_CONTINUE || out_left != expected_left || out_right != expected_right ||
         left != dry_left || right != dry_right || key != original_key) return false;
 
@@ -1026,10 +1146,13 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin, double sample_
 }
 
 constexpr uint32_t sidechain_benchmark_frames = 256;
-bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate);
+struct NativeProcessObservation;
+bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate,
+                         NativeProcessObservation* observation = nullptr);
+bool observe_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, const char* module_path);
 
 bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session, double sample_rate,
-                           uint32_t benchmark_frames, bool automate) {
+                           uint32_t benchmark_frames, bool automate, const char* observed_module) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -1050,8 +1173,9 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
         detector.id == program.id || detector.in_place_pair != CLAP_INVALID_ID ||
         program.in_place_pair != output.id || output.in_place_pair != program.id ||
         !detector.port_type || std::strcmp(detector.port_type, CLAP_PORT_MONO) != 0 ||
-        plugin->activate(plugin.get(), 0, 1, 8) ||
-        !plugin->activate(plugin.get(), sample_rate, 1, parameter_session ? sidechain_session_max_frames :
+        plugin->activate(plugin.get(), 0, 1, 8)) return false;
+    if (observed_module) return observe_sidechain(plugin.get(), sample_rate, benchmark_frames, observed_module);
+    if (!plugin->activate(plugin.get(), sample_rate, 1, parameter_session ? sidechain_session_max_frames :
                           benchmark_frames ? benchmark_frames : 8)) return false;
     bool passed = false;
     StateStream saved;
@@ -1101,6 +1225,722 @@ uint32_t CLAP_ABI midi_event_count(const clap_input_events_t* events) {
 }
 const clap_event_header_t* CLAP_ABI midi_event_at(const clap_input_events_t* events, uint32_t index) {
     return &static_cast<const MidiEvents*>(events->ctx)->events[index].header;
+}
+
+struct NativeProcessObservation {
+#ifdef _WIN32
+    portable_dsp_example::HeapObservation heap;
+    portable_dsp_example::IoObservation io;
+    std::size_t blocks{};
+
+    template<class Callback>
+    bool measure_callback(Callback callback) {
+        if (!io.begin()) return false;
+        heap.begin();
+        const bool result = callback();
+        heap.end();
+        ++blocks;
+        return io.end(io.processing) && result;
+    }
+
+    bool measure(const clap_plugin_t* plugin, const clap_process_t& block, clap_process_status& result) {
+        if (!io.begin()) return false;
+        heap.begin();
+        result = plugin->process(plugin, &block);
+        heap.end();
+        ++blocks;
+        return io.end(io.processing);
+    }
+
+    bool process(const clap_plugin_t* plugin, const clap_process_t& block) {
+        clap_process_status result{};
+        return measure(plugin, block, result) && result == CLAP_PROCESS_CONTINUE;
+    }
+
+    bool report(unsigned rate = 48000, uint32_t block = 0) const {
+        if (rate) std::printf("{\"sampleRateHz\":%u,", rate);
+        else std::fputs("{\"sampleRatesHz\":[44100,48000],", stdout);
+        if (block) std::printf("\"blockFrames\":%u,\"frames\":%zu,", block, blocks * block);
+        std::printf("\"callbackCount\":%zu,\"crtAllocations\":%zu,\"crtFrees\":%zu,"
+                    "\"controlAllocations\":%zu,\"controlFrees\":%zu,"
+                    "\"readOperations\":%llu,\"writeOperations\":%llu,\"otherOperations\":%llu,"
+                    "\"controlReadOperations\":%llu}\n",
+                    blocks, heap.processing.allocations, heap.processing.frees,
+                    heap.control.allocations, heap.control.frees,
+                    io.processing[0], io.processing[1], io.processing[2], io.control[0]);
+        return blocks > 0 && heap.processing.allocations == 0 && heap.processing.frees == 0 &&
+               io.processing == portable_dsp_example::IoObservation::Counters{};
+    }
+#else
+    bool measure(const clap_plugin_t*, const clap_process_t&, clap_process_status&) { return false; }
+    bool process(const clap_plugin_t*, const clap_process_t&) { return false; }
+    bool report(unsigned = 48000, uint32_t = 0) const { return false; }
+#endif
+};
+
+bool observe_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, const char* module_path) {
+#ifdef _WIN32
+    NativeProcessObservation observation;
+    if (!observation.heap.install([&] {
+            // Calibration reaches allocations and frees in the actual plug-in module.
+            if (!plugin->activate(plugin, rate, 1, frames)) return false;
+            plugin->deactivate(plugin);
+            return true;
+        }) || !observation.io.calibrate(std::filesystem::path(module_path).c_str())) {
+        std::fputs("Could not calibrate the sidechain module's Debug CRT and synchronous read controls.\n", stderr);
+        return false;
+    }
+    if (!plugin->activate(plugin, rate, 1, frames)) return false;
+    bool passed = false;
+    if (plugin->start_processing(plugin)) {
+        passed = benchmark_sidechain(plugin, rate, frames, true, &observation);
+        plugin->stop_processing(plugin);
+    }
+    plugin->deactivate(plugin);
+    return passed;
+#else
+    (void)plugin;
+    (void)rate;
+    (void)frames;
+    (void)module_path;
+    std::fputs("The sidechain process observation requires the Windows reference host.\n", stderr);
+    return false;
+#endif
+}
+
+bool test_dense_gain(const clap_plugin_entry_t& entry, const char* module_path, uint32_t rate, uint32_t block_size) {
+#ifdef _WIN32
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory) return false;
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP dense gain test", "OSTF contributors", "", "0.1",
+                           [](const clap_host_t*, const char*) -> const void* { return nullptr; },
+                           host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* plugin) { plugin->destroy(plugin); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        factory->create_plugin(factory, &host, "org.ostf.portable-dsp.gain-preview"), destroy);
+    if (!plugin || !plugin->init(plugin.get())) return false;
+
+    NativeProcessObservation observation;
+    if (!observation.heap.install([&] {
+            if (!plugin->activate(plugin.get(), rate, 1, block_size)) return false;
+            plugin->deactivate(plugin.get());
+            return true;
+        }) || !observation.io.calibrate(std::filesystem::path(module_path).c_str())) {
+        std::fputs("Could not calibrate the gain module's Debug CRT and synchronous read controls.\n", stderr);
+        return false;
+    }
+
+    constexpr uint32_t frames = 30000;
+    std::vector<clap_event_param_value_t> changes(block_size);
+    const clap_input_events_t events{&changes,
+        [](const clap_input_events_t* list) {
+            return static_cast<uint32_t>(static_cast<const decltype(changes)*>(list->ctx)->size());
+        },
+        [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+            const auto& points = *static_cast<const decltype(changes)*>(list->ctx);
+            return index < points.size() ? &points[index].header : nullptr;
+        }};
+    std::vector<float> dry_left(block_size, .5f), dry_right(block_size, -.25f);
+    std::vector<float> left(block_size), right(block_size);
+    float* inputs[]{dry_left.data(), dry_right.data()}, *outputs[]{left.data(), right.data()};
+    const clap_audio_buffer_t input{inputs, nullptr, 2, 0, 0};
+    clap_audio_buffer_t output{outputs, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.audio_inputs_count = block.audio_outputs_count = 1;
+    block.audio_inputs = &input;
+    block.audio_outputs = &output;
+    block.in_events = &events;
+    if (!plugin->activate(plugin.get(), rate, 1, block_size)) return false;
+    if (!plugin->start_processing(plugin.get())) {
+        plugin->deactivate(plugin.get());
+        return false;
+    }
+
+    // Integer gain numerators make each frame and its expected stereo output exact in Float32.
+    constexpr std::array<uint32_t, 3> ends{12000, 18000, frames};
+    constexpr std::array<int, 3> slopes{1, 2, -2};
+    std::size_t segment = 0;
+    int gain = 22384;
+    uint32_t start = 0;
+    bool passed = true;
+    while (start < frames && passed) {
+        block.steady_time = start;
+        block.frames_count = std::min(block_size, frames - start);
+        changes.resize(block.frames_count);
+        for (uint32_t offset = 0; offset < block.frames_count; ++offset) {
+            if (start + offset == ends[segment]) ++segment;
+            changes[offset] = event(offset, gain / 65536.0);
+            gain += slopes[segment];
+        }
+        passed = observation.process(plugin.get(), block);
+        for (uint32_t offset = 0; passed && offset < block.frames_count; ++offset) {
+            const auto value = static_cast<float>(changes[offset].value);
+            passed = left[offset] == .5f * value && right[offset] == -.25f * value;
+            if (!passed) std::fprintf(stderr, "Dense gain output differs at frame %u.\n", start + offset);
+        }
+        start += block.frames_count;
+    }
+    plugin->stop_processing(plugin.get());
+    plugin->deactivate(plugin.get());
+    std::printf("Dense gain: %u frames checked, %u frames per full callback.\n", start, block_size);
+    return observation.report(rate) && passed;
+#else
+    (void)entry;
+    (void)module_path;
+    (void)rate;
+    (void)block_size;
+    return false;
+#endif
+}
+
+bool test_basic_graph_saved_gain(const clap_plugin_entry_t& entry, NativeProcessObservation& observation,
+                                 uint32_t rate) {
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || factory->get_plugin_count(factory) != 1) return false;
+    const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP saved gain test", "OSTF contributors", "", "0.1",
+                           [](const clap_host_t*, const char*) -> const void* { return nullptr; },
+                           host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
+    constexpr uint32_t size = 8;
+    if (!plugin || !plugin->init(plugin.get()) || !plugin->activate(plugin.get(), rate, 1, size)) return false;
+    if (!plugin->start_processing(plugin.get())) {
+        plugin->deactivate(plugin.get());
+        return false;
+    }
+
+    using Plane = std::array<float, size>;
+    Plane dry_left, dry_right, left{}, right{};
+    dry_left.fill(.5f);
+    dry_right.fill(-.25f);
+    float* inputs[]{dry_left.data(), dry_right.data()}, *outputs[]{left.data(), right.data()};
+    const clap_audio_buffer_t input{inputs, nullptr, 2, 0, 0};
+    clap_audio_buffer_t output{outputs, nullptr, 2, 0, 0};
+    clap_event_transport_t transport{};
+    transport.header = {sizeof(transport), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_TRANSPORT, 0};
+    transport.flags = CLAP_TRANSPORT_HAS_SECONDS_TIMELINE | CLAP_TRANSPORT_IS_PLAYING;
+    clap_process_t block{};
+    block.frames_count = size;
+    block.transport = &transport;
+    block.audio_inputs = &input;
+    block.audio_outputs = &output;
+    block.audio_inputs_count = block.audio_outputs_count = 1;
+    const auto check = [&](int64_t position, const Plane& expected, const clap_input_events_t* events = nullptr,
+                           bool in_place = false) {
+        transport.song_pos_seconds = position * CLAP_SECTIME_FACTOR / rate;
+        block.in_events = events;
+        output.data32 = in_place ? inputs : outputs;
+        dry_left.fill(.5f);
+        dry_right.fill(-.25f);
+        output.constant_mask = 3;
+        if (!observation.process(plugin.get(), block) || output.constant_mask != 0 ||
+            (in_place ? dry_left : left) != expected) return false;
+        block.steady_time += size;
+        for (std::size_t i = 0; i < size; ++i) {
+            if ((in_place ? dry_right : right)[i] != -.5f * expected[i]) return false;
+        }
+        return true;
+    };
+    // The initial level is .25. Frame 4 changes to .5. The jump skips the
+    // change at 62 to .75. The callback must use that level before 65 changes it back to .25.
+    const Plane initial{0, 0, 0, .0625f, .125f, .125f, .125f, .1875f};
+    const Plane sought{0, 0, 0, .1875f, .25f, .125f, .125f, .125f};
+    Plane steady;
+    steady.fill(.125f);
+    bool passed = check(0, initial) && check(64, sought);
+    for (int64_t frame = 72; passed && frame < 72 + 512 * size; frame += size) {
+        passed = check(frame, steady);
+    }
+    if (passed) {
+        plugin->reset(plugin.get());
+        passed = check(64, sought) && check(0, initial);
+    }
+    struct TransportEvents {
+        std::array<clap_event_transport_t, 2> entries{};
+        uint32_t count{};
+    } transport_events;
+    const clap_input_events_t in_events{
+        &transport_events,
+        [](const clap_input_events_t* list) { return static_cast<const TransportEvents*>(list->ctx)->count; },
+        [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+            return &static_cast<const TransportEvents*>(list->ctx)->entries[index].header;
+        }
+    };
+    const auto position_event = [&](uint32_t offset, int64_t position) {
+        auto event = transport;
+        event.header.time = offset;
+        event.song_pos_seconds = position * CLAP_SECTIME_FACTOR / rate;
+        return event;
+    };
+    if (passed) {
+        plugin->reset(plugin.get());
+        transport_events.entries[0] = position_event(4, 64);
+        transport_events.count = 1;
+        const Plane forward_jump{0, 0, 0, .0625f, 0, 0, 0, .1875f};
+        passed = check(0, forward_jump, &in_events, true);
+    }
+    if (passed) {
+        // Refuse an invalid later event before the earlier valid event can touch output or DSP state.
+        transport.song_pos_seconds = 68 * CLAP_SECTIME_FACTOR / rate;
+        transport_events.entries = {position_event(2, 70), position_event(size, 0)};
+        transport_events.count = 2;
+        block.in_events = &in_events;
+        output.data32 = outputs;
+        left.fill(1);
+        right.fill(-1);
+        const auto prior_left = left, prior_right = right;
+        clap_process_status status{};
+        passed = observation.measure(plugin.get(), block, status) && status == CLAP_PROCESS_ERROR &&
+                 left == prior_left && right == prior_right;
+        transport_events.entries[1] = position_event(5, 0);
+        const Plane backward_jump{.25f, .125f, .125f, .125f, .125f, 0, 0, 0};
+        const Plane continued_loop{.0625f, .125f, .125f, .125f, .1875f, .25f, .25f, .25f};
+        passed = passed && check(68, backward_jump, &in_events) && check(3, continued_loop);
+    }
+    plugin->stop_processing(plugin.get());
+    plugin->deactivate(plugin.get());
+    if (!passed) std::fputs("Saved gain or filter/delay history differs across the transport jump.\n", stderr);
+    return passed;
+}
+
+bool test_basic_graph_observation(const clap_plugin_entry_t& entry, const char* module_path, uint32_t saved_rate = 0) {
+#ifdef _WIN32
+    NativeProcessObservation observation;
+    if (!observation.heap.install([]() {
+            // The calibration runs outside processing through the same shared Debug CRT.
+            auto data = std::make_unique<std::vector<float>>(64);
+            return data->size() == 64;
+        }) || !observation.io.calibrate(std::filesystem::path(module_path).c_str())) {
+        std::fputs("Expected calibrated heap and synchronous read controls using the shared Windows Debug CRT.\n", stderr);
+        return false;
+    }
+    if (saved_rate) return test_basic_graph_saved_gain(entry, observation, saved_rate) && observation.report(saved_rate);
+    const bool passed = test_basic_graph(entry, [&](const auto* plugin, const auto& block) {
+        return observation.process(plugin, block);
+    }, true);
+    // This run exercises both fixed fixture rates. Zero denotes a mixed-rate observation.
+    return passed && observation.report(0);
+#else
+    (void)entry;
+    (void)module_path;
+    (void)saved_rate;
+    std::fputs("Heap and process I/O observation requires the Windows reference host.\n", stderr);
+    return false;
+#endif
+}
+
+bool check_mpe_audition(const clap_plugin_t* plugin, bool input_from_stdin,
+                        NativeProcessObservation* observation = nullptr, const clap_plugin_t* standby = nullptr) {
+    using portable_dsp::SineVoiceEvent;
+    using Kind = portable_dsp::SineVoiceEventKind;
+    constexpr uint32_t frames = 10240;
+    const std::array events{
+        midi_event(0, 0xd1, 0, 0), midi_event(0, 0x91, 69, 64),
+        midi_event(2048, 0xd2, 0, 0), midi_event(2048, 0x92, 69, 96),
+        midi_event(3072, 0xd1, 32, 0),
+        midi_event(4096, 0x81, 69, 0), midi_event(4096, 0xd1, 0, 0), midi_event(4096, 0x91, 69, 70),
+        midi_event(6144, 0x82, 69, 0), midi_event(8192, 0x81, 69, 0),
+    };
+    if (input_from_stdin) {
+        constexpr std::streamsize max_input = 512;
+        char buffer[max_input + 1]{};
+        std::cin.read(buffer, max_input + 1);
+        if (!std::cin.eof() || std::cin.gcount() > max_input) return false;
+        std::istringstream plan(std::string(buffer, static_cast<std::size_t>(std::cin.gcount())));
+        for (const auto& event : events) {
+            unsigned frame{}, status{}, first{}, second{};
+            if (!(plan >> frame >> status >> first >> second) || frame != event.header.time ||
+                status != event.data[0] || first != event.data[1] || second != event.data[2]) return false;
+        }
+        if (!(plan >> std::ws).eof()) return false;
+    }
+    const auto run = [&](float* left, float* right, uint32_t length,
+                         const clap_event_midi_t* input = nullptr, uint32_t count = 0,
+                         const clap_plugin_t* receiver = nullptr) -> clap_process_status {
+        const auto* target = receiver ? receiver : plugin;
+        MidiEvents values{input, count};
+        const clap_input_events_t incoming{&values, midi_event_count, midi_event_at};
+        float* channels[]{left, right};
+        clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.frames_count = length;
+        block.audio_outputs = &stereo;
+        block.audio_outputs_count = 1;
+        block.in_events = &incoming;
+        if (!observation) return target->process(target, &block);
+        clap_process_status result{};
+        // A measurement failure must not pass a negative plug-in status test.
+        return observation->measure(target, block, result) ? result : CLAP_PROCESS_SLEEP;
+    };
+    const std::array rejected{events[0], midi_event(0, 0x90, 69, 64)};
+    float invalid_left = .5f, invalid_right = -.5f;
+    if (run(&invalid_left, &invalid_right, 1, rejected.data(), static_cast<uint32_t>(rejected.size()))
+            != CLAP_PROCESS_ERROR || invalid_left != .5f || invalid_right != -.5f ||
+        run(&invalid_left, &invalid_right, 1, &events[1], 1) != CLAP_PROCESS_ERROR) return false;
+
+    std::vector<float> expected(frames), scratch(frames), previous;
+    const auto velocity_gain = [](float velocity) { return .125f * velocity / 127.0f; };
+    const SineVoiceEvent first[]{
+        {0, Kind::note_on, 1, 440, velocity_gain(64)},
+        {3072, Kind::note_gain, 1, 0, velocity_gain(64) * (32.0f / 127)},
+        {4096, Kind::note_off, 1},
+    };
+    const SineVoiceEvent second[]{{2048, Kind::note_on, 2, 440, velocity_gain(96)}, {6144, Kind::note_off, 2}};
+    const SineVoiceEvent reused[]{{4096, Kind::note_on, 3, 440, velocity_gain(70)}, {8192, Kind::note_off, 3}};
+    const auto render_solo = [&](const auto& voice_events) {
+        portable_dsp::SineVoice voice;
+        if (!voice.prepare({48000, frames, 1}, {48, 480}) ||
+            !voice.process(scratch.data(), frames, voice_events, std::size(voice_events))) return false;
+        for (std::size_t i = 0; i < expected.size(); ++i) expected[i] += scratch[i];
+        return true;
+    };
+    if (!render_solo(first) || !render_solo(second) || !render_solo(reused)) return false;
+    const auto render_range = [&](uint32_t partition, uint32_t start,
+                                  std::vector<float>& left, std::vector<float>& right, std::size_t& next,
+                                  const clap_plugin_t* receiver = nullptr) {
+        const auto end = start + static_cast<uint32_t>(left.size());
+        for (uint32_t frame = start; frame < end;) {
+            const auto length = std::min(partition, end - frame);
+            auto input = events;
+            uint32_t count = 0;
+            while (next < events.size() && events[next].header.time < frame + length) {
+                input[count] = events[next++];
+                input[count++].header.time -= frame;
+            }
+            if (run(left.data() + (frame - start), right.data() + (frame - start), length, input.data(), count, receiver)
+                != CLAP_PROCESS_CONTINUE) return false;
+            frame += length;
+        }
+        return left == right && next == static_cast<std::size_t>(std::count_if(events.begin(), events.end(),
+            [&](const auto& event) { return event.header.time < end; }));
+    };
+    const auto render = [&](uint32_t partition, uint32_t total) {
+        std::vector<float> left(total), right(total);
+        std::size_t next = 0;
+        if (!render_range(partition, 0, left, right, next)) return false;
+        for (std::size_t i = 0; i < left.size(); ++i)
+            if (std::abs(left[i] - expected[i]) > 1e-7f) return false;
+        if (total == frames) {
+            if (!previous.empty() && left != previous) return false;
+            previous = std::move(left);
+        }
+        return true;
+    };
+    const unsigned runs = observation ? 16u : 1u;
+    for (unsigned run_index = 0; run_index < runs; ++run_index) {
+        for (uint32_t partition : {257u, 509u}) {
+            plugin->reset(plugin);
+            if (!render(partition, frames)) return false;
+        }
+    }
+    // The session withdrawal fixture stops after pressure on the first of two held notes.
+    plugin->reset(plugin);
+    if (!render(257, 3120)) return false;
+    plugin->reset(plugin);
+    const std::array stale_release{midi_event(0, 0x81, 69, 0), midi_event(0, 0x82, 69, 0)};
+    for (const auto& event : stale_release)
+        if (run(&invalid_left, &invalid_right, 1, &event, 1) != CLAP_PROCESS_ERROR ||
+            invalid_left != .5f || invalid_right != -.5f) return false;
+    std::array<float, 509> silent_left{}, silent_right{};
+    silent_left.fill(.5f);
+    silent_right.fill(-.5f);
+    if (run(silent_left.data(), silent_right.data(), static_cast<uint32_t>(silent_left.size()))
+            != CLAP_PROCESS_CONTINUE || silent_left != silent_right ||
+        std::any_of(silent_left.begin(), silent_left.end(), [](float value) { return value != 0; }) ||
+        !render(257, frames)) return false;
+
+    // A seek first resets the instrument, then processes and discards the half-open prefix.
+    // Frame 4096 belongs to the audible suffix and carries all three ordered packets.
+    const auto rebuild_prefix = [&](uint32_t target, std::size_t& next, const clap_plugin_t* receiver = nullptr) {
+        const auto* instrument = receiver ? receiver : plugin;
+        instrument->reset(instrument);
+        next = 0;
+        std::vector<float> discarded_left(target), discarded_right(target);
+        return render_range(257, 0, discarded_left, discarded_right, next, instrument);
+    };
+    for (const uint32_t target : {3120u, 4096u, 4301u}) {
+        plugin->reset(plugin);
+        if (!render(257, 4700)) return false; // Leave different active state before seeking backwards.
+        std::size_t next = 0;
+        if (!rebuild_prefix(target, next)) return false;
+        std::vector<float> left(frames - target), right(frames - target);
+        if (!render_range(509, target, left, right, next) ||
+            !std::equal(left.begin(), left.end(), previous.begin() + target)) return false;
+    }
+    // Replaying only the held-note state cannot restore voice age, phase or envelopes.
+    plugin->reset(plugin);
+    const std::array chased{events[0], events[1], midi_event(0, 0xd2, 0, 0),
+                            midi_event(0, 0x92, 69, 96), midi_event(0, 0xd1, 32, 0)};
+    std::array<float, 64> chased_left{}, chased_right{};
+    if (run(chased_left.data(), chased_right.data(), static_cast<uint32_t>(chased_left.size()),
+            chased.data(), static_cast<uint32_t>(chased.size())) != CLAP_PROCESS_CONTINUE ||
+        std::equal(chased_left.begin(), chased_left.end(), previous.begin() + 3120)) return false;
+
+    // The MIDI wire bytes do not identify a transport generation. Check it before calling CLAP.
+    static constexpr uint32_t loop_start = 4096, loop_end = 6500, first_block_frames = 509, repeats = 3;
+    static constexpr auto first_block_capacity = std::tuple_size_v<decltype(events)> + 1;
+    using portable_dsp_example::TransportEventAdmission;
+    const auto render_loop_pass = [&](uint32_t generation, bool filter_stale, unsigned& stale_count) {
+        std::size_t next = 0;
+        if (!rebuild_prefix(loop_start, next)) return false;
+        std::array<clap_event_midi_t, first_block_capacity> block{};
+        std::size_t count = 0;
+        const portable_dsp_example::TransportStamp current{1, generation};
+        const auto enqueue = [&](clap_event_midi_t packet, uint32_t packet_generation) {
+            const portable_dsp_example::TransportStamp queued{current.route, packet_generation};
+            // The control deliberately strips the provenance that would have rejected the packet.
+            return portable_dsp_example::append_transport_event(current, filter_stale ? queued : current,
+                                                                 packet, block, count);
+        };
+        while (next < events.size() && events[next].header.time < loop_start + first_block_frames) {
+            auto event = events[next++];
+            event.header.time -= loop_start;
+            if (enqueue(event, generation) != TransportEventAdmission::accepted) return false;
+        }
+        // Insert after the current boundary packets. Without filtering this release hits the held A4.
+        if (count != 3) return false;
+        const auto late_release = enqueue(stale_release[1], generation - 1);
+        if (filter_stale) {
+            if (late_release != TransportEventAdmission::stale_generation) return false;
+            ++stale_count;
+        } else if (late_release != TransportEventAdmission::accepted) return false;
+        std::array<float, first_block_frames> first_left{}, first_right{};
+        if (run(first_left.data(), first_right.data(), first_block_frames, block.data(),
+                static_cast<uint32_t>(count)) != CLAP_PROCESS_CONTINUE ||
+            first_left != first_right) return false;
+        const bool expected_first = std::equal(first_left.begin(), first_left.end(), previous.begin() + loop_start);
+        if (!filter_stale) return !expected_first;
+        const auto continuation = loop_start + first_block_frames;
+        std::vector<float> left(loop_end - continuation), right(loop_end - continuation);
+        return expected_first && render_range(509, continuation, left, right, next) &&
+            std::equal(left.begin(), left.end(), previous.begin() + continuation);
+    };
+    unsigned stale_count = 0;
+    for (uint32_t generation = 1; generation <= repeats; ++generation) {
+        if (!render_loop_pass(generation, true, stale_count)) return false;
+    }
+    if (stale_count != repeats || !render_loop_pass(repeats + 1, false, stale_count)) return false;
+    std::uint64_t max_worker_prepare_ns = 0;
+    if (standby) {
+        // Prepare a second, separately activated instance before publishing it at a wrap.
+        // The loop cuts two held notes at its start and a held note at its exclusive end.
+        static constexpr uint32_t start = 3120, end = 6144, host_block = 509, cycles = 3;
+        static constexpr uint32_t loop_length = end - start;
+        const clap_plugin_t* active = plugin;
+        const clap_plugin_t* prepared = standby;
+        std::size_t active_next{};
+        if (!rebuild_prefix(start, active_next, active)) return false;
+        struct PreparedPass {
+            portable_dsp_example::TransportStamp stamp{};
+            std::size_t next{};
+            std::uint64_t elapsed_ns{};
+            bool rendered{};
+        };
+        const auto prepare_on_worker = [&](const clap_plugin_t* receiver, portable_dsp_example::TransportStamp stamp,
+                                           std::future<void> permit = {},
+                                           portable_dsp_example::PreparedLoopPublication* publication = nullptr,
+                                           std::optional<uint32_t> prefix_frames = {}) {
+            return std::async(std::launch::async, [&, receiver, stamp, permit = std::move(permit),
+                                                  publication, prefix_frames] {
+                if (permit.valid()) permit.wait();
+                const auto begin = std::chrono::steady_clock::now();
+                PreparedPass pass{stamp};
+                pass.rendered = rebuild_prefix(prefix_frames.value_or(start), pass.next, receiver);
+                pass.elapsed_ns = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now() - begin).count());
+                if (pass.rendered && publication) publication->publish({stamp, pass.next});
+                return pass;
+            });
+        };
+        const auto take_ready = [](std::future<PreparedPass>& work) -> std::optional<PreparedPass> {
+            if (!work.valid() || work.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+                return std::nullopt;
+            return work.get();
+        };
+        using portable_dsp_example::LoopBoundarySource;
+        using portable_dsp_example::PreparedLoopPublication;
+        using portable_dsp_example::TransportStamp;
+        using portable_dsp_example::select_loop_boundary_source;
+        // Only the offline test driver waits. Read the published payload itself
+        // before joining the worker so the handoff uses the slot's acquire load.
+        const auto await_publication = [](const PreparedLoopPublication& slot, std::future<PreparedPass>& worker) {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+            while (std::chrono::steady_clock::now() < deadline) {
+                if (const auto published = slot.ready()) return published;
+                if (worker.wait_for(std::chrono::seconds(0)) == std::future_status::ready) break;
+                std::this_thread::yield();
+            }
+            return slot.ready();
+        };
+        TransportStamp requested{1, 1};
+        std::promise<void> release_worker;
+        auto work = prepare_on_worker(prepared, requested, release_worker.get_future());
+        const bool refused_early_swap = !take_ready(work);
+        release_worker.set_value();
+        if (!refused_early_swap) return false;
+        unsigned splits = 0;
+        for (uint32_t emitted = 0; emitted < cycles * loop_length;) {
+            const auto project_frame = start + emitted % loop_length;
+            const auto length = std::min(host_block - emitted % host_block, end - project_frame);
+            const bool wraps = project_frame + length == end && emitted + length < cycles * loop_length;
+            // Coordinate the offline test outside process(). At the handoff use only the ready result.
+            if (wraps) work.wait();
+            std::vector<float> left(length), right(length);
+            if (!render_range(host_block, project_frame, left, right, active_next, active) ||
+                !std::equal(left.begin(), left.end(), previous.begin() + project_frame)) return false;
+            emitted += length;
+            if (!wraps) continue;
+            if (emitted % host_block != 0) ++splits;
+            const auto next_pass = take_ready(work);
+            if (!next_pass || !next_pass->rendered ||
+                select_loop_boundary_source(requested, next_pass->stamp, {}) != LoopBoundarySource::prepared_instrument)
+                return false;
+            max_worker_prepare_ns = std::max(max_worker_prepare_ns, next_pass->elapsed_ns);
+            std::swap(active, prepared);
+            active_next = next_pass->next;
+            if (emitted + loop_length < cycles * loop_length) {
+                ++requested.generation;
+                work = prepare_on_worker(prepared, requested);
+            }
+        }
+        if (splits != cycles - 1) return false;
+
+        // Hold the worker through the wrap. Use the verified continuous render as
+        // already decoded, authorized PCM, then try a fresh instrument at the next wrap.
+        const std::vector<float> retained(previous.begin() + start, previous.begin() + end);
+        std::vector<float> fallback_left(loop_length), fallback_right(loop_length);
+        const TransportStamp late_stamp{2, 1}, fresh_stamp{2, 2};
+        PreparedLoopPublication late_publication, fresh_publication;
+        std::promise<void> missed_boundary;
+        auto late_work = prepare_on_worker(standby, late_stamp, missed_boundary.get_future(), &late_publication);
+        const auto at_boundary = late_publication.ready();
+        const auto selected = select_loop_boundary_source(late_stamp,
+            at_boundary ? std::optional{at_boundary->stamp} : std::nullopt, late_stamp);
+        if (at_boundary || selected != LoopBoundarySource::retained_pcm) {
+            missed_boundary.set_value();
+            return false;
+        }
+        const auto remainder = host_block - loop_length % host_block;
+        std::copy_n(retained.begin(), remainder, fallback_left.begin());
+        std::copy_n(retained.begin(), remainder, fallback_right.begin());
+        missed_boundary.set_value();
+        const auto outdated = await_publication(late_publication, late_work);
+        if (!outdated || !same_transport(outdated->stamp, late_stamp)) return false;
+        std::copy(retained.begin() + remainder, retained.end(), fallback_left.begin() + remainder);
+        std::copy(retained.begin() + remainder, retained.end(), fallback_right.begin() + remainder);
+        if (fallback_left != retained || fallback_right != retained ||
+            select_loop_boundary_source(fresh_stamp, outdated->stamp, late_stamp) != LoopBoundarySource::silence)
+            return false;
+
+        // A changed loop has its own authorized waveform. A completed worker for
+        // the old interval must lose to that PCM even while fresh work is pending.
+        constexpr uint32_t changed_start = 4096, changed_end = 6500;
+        const std::vector<float> changed(previous.begin() + changed_start, previous.begin() + changed_end);
+        using Inbox = portable_dsp_example::TransportEventInbox<clap_event_midi_t, 1>;
+        const Inbox::Entry previous_release{late_stamp, stale_release[1]};
+        Inbox inbox;
+        fallback_left.resize(changed.size());
+        fallback_right.resize(changed.size());
+        std::promise<void> allow_updated_work;
+        auto fresh_work = prepare_on_worker(standby, fresh_stamp, allow_updated_work.get_future(),
+                                            &fresh_publication, changed_start);
+        const auto pending_route = select_loop_boundary_source(fresh_stamp, outdated->stamp, fresh_stamp);
+        const bool updated_work_pending = !fresh_publication.ready();
+        if (pending_route == LoopBoundarySource::retained_pcm) {
+            std::copy(changed.begin(), changed.end(), fallback_left.begin());
+            std::copy(changed.begin(), changed.end(), fallback_right.begin());
+        }
+        allow_updated_work.set_value();
+        if (!updated_work_pending || pending_route != LoopBoundarySource::retained_pcm) return false;
+        if (std::equal(fallback_left.begin(), fallback_left.end(), retained.begin()) ||
+            fallback_left != changed || fallback_right != changed ||
+            select_loop_boundary_source(fresh_stamp, TransportStamp{1, 2}, fresh_stamp) != LoopBoundarySource::retained_pcm)
+            return false;
+        const auto fresh = await_publication(fresh_publication, fresh_work);
+        if (!fresh || select_loop_boundary_source(fresh_stamp, fresh->stamp, fresh_stamp) !=
+                          LoopBoundarySource::prepared_instrument) return false;
+        // Deliver the already stamped release from a separate producer after
+        // publication. The offline test joins the producer outside rendering.
+        auto producer = std::async(std::launch::async, [&] {
+            return inbox.try_push(previous_release) && !inbox.try_push({fresh_stamp, stale_release[1]});
+        });
+        if (!producer.get()) return false;
+        Inbox::Entry late{};
+        if (!inbox.try_pop(late) || inbox.try_pop(late)) return false;
+
+        const auto render_boundary = [&](bool filter, std::size_t& next, float* left, float* right) {
+            std::array<clap_event_midi_t, first_block_capacity> block{};
+            std::size_t count = 0;
+            while (next < events.size() && events[next].header.time < changed_start + first_block_frames) {
+                auto current = events[next++];
+                current.header.time -= changed_start;
+                if (portable_dsp_example::append_transport_event(fresh_stamp, fresh_stamp, current, block, count) !=
+                    TransportEventAdmission::accepted) return false;
+            }
+            if (count != 3) return false;
+            const auto admission = portable_dsp_example::append_transport_event(fresh_stamp, filter ? late.stamp : fresh_stamp,
+                                                                                late.event, block, count);
+            if (admission != (filter ? TransportEventAdmission::stale_generation : TransportEventAdmission::accepted))
+                return false;
+            return run(left, right, first_block_frames, block.data(), static_cast<uint32_t>(count), standby) == CLAP_PROCESS_CONTINUE;
+        };
+        auto fresh_next = fresh->next_event;
+        if (!render_boundary(true, fresh_next, fallback_left.data(), fallback_right.data()) ||
+            !std::equal(fallback_left.begin(), fallback_left.begin() + first_block_frames, changed.begin()) ||
+            !std::equal(fallback_right.begin(), fallback_right.begin() + first_block_frames, changed.begin())) return false;
+        // The legitimate release later in the same interval still belongs to the
+        // current generation and must reproduce both channels of the reference.
+        std::vector<float> suffix_left(changed.size() - first_block_frames), suffix_right(suffix_left.size());
+        if (!render_range(host_block, changed_start + first_block_frames, suffix_left, suffix_right, fresh_next, standby) ||
+            !std::equal(suffix_left.begin(), suffix_left.end(), changed.begin() + first_block_frames)) return false;
+        std::array<float, first_block_frames> wrong_left{}, wrong_right{};
+        if (!rebuild_prefix(changed_start, fresh_next, standby) ||
+            !render_boundary(false, fresh_next, wrong_left.data(), wrong_right.data()) || wrong_left != wrong_right ||
+            std::equal(wrong_left.begin(), wrong_left.end(), changed.begin())) return false;
+
+        // A fresh replacement does not yet have the notes from before the loop start.
+        standby->reset(standby);
+        std::array<float, 32> cold_left{}, cold_right{};
+        if (run(cold_left.data(), cold_right.data(), static_cast<uint32_t>(cold_left.size()),
+                nullptr, 0, standby) != CLAP_PROCESS_CONTINUE ||
+            cold_left != cold_right ||
+            std::any_of(cold_left.begin(), cold_left.end(), [](float sample) { return sample != 0; }) ||
+            std::equal(cold_left.begin(), cold_left.end(), previous.begin() + start)) return false;
+    }
+    if (input_from_stdin) {
+        std::printf("{\"sampleRateHz\":48000,\"frames\":10240,\"blockFrames\":[257,509],"
+                  "\"identicalPartitions\":true,\"referencePcmTolerance\":1e-7,"
+                  "\"rejectedCollapsedChannel\":true,\"resetSilent\":true,"
+                  "\"recovery\":{\"clearedHeldNotes\":2,\"rejectedOldRelease\":true,\"restartedPcmIdentical\":true},"
+                  "\"seek\":{\"targetFrames\":[3120,4096,4301],\"prefixBlockFrames\":257,\"suffixBlockFrames\":509,"
+                  "\"exactContinuousPcm\":true,\"heldNotesOnlyMatched\":false},"
+                  "\"loopRestart\":{\"startFrame\":4096,\"endFrame\":6500,\"passes\":3,"
+                  "\"stalePacketsDropped\":3,\"diagnostic\":{\"code\":\"mpe-stale-transport-event\","
+                  "\"admissionCode\":\"%s\","
+                  "\"targetId\":\"second-a\",\"arrivalFrame\":4096,\"scheduledFrame\":6144},"
+                  "\"exactContinuousPcm\":true,\"unfilteredNoteOffChangedPcm\":true}",
+                  portable_dsp_example::transport_admission_code(TransportEventAdmission::stale_generation));
+        if (standby)
+            std::printf(",\"preparedLoop\":{\"startFrame\":3120,\"endFrameExclusive\":6144,\"passes\":3,"
+                        "\"hostBlockFrames\":509,\"midBlockWraps\":2,\"exactContinuousPcm\":true,"
+                        "\"coldReplacementMatched\":false,\"earlySwapRefused\":true,"
+                        "\"workerPreparedPasses\":2,\"maxWorkerPreparationNs\":%llu},"
+                        "\"lateLoopFallback\":{\"frames\":3024,\"selected\":\"retained-pcm\","
+                        "\"exactContinuousPcm\":true,\"stalePreparationRejected\":true,"
+                        "\"staleFallbackSelectsSilence\":true,\"freshPreparationMatched\":true},"
+                        "\"workerPublication\":{\"firstCycleKeptRetainedPcm\":true,"
+                        "\"supersededPreparationLostToAuthorizedPcm\":true,"
+                        "\"updatedRange\":[4096,6500],\"exactUpdatedPcm\":true},"
+                        "\"preparedLoopAdmission\":{\"boundaryFrame\":4096,\"staleGeneration\":1,"
+                        "\"activeGeneration\":2,\"admissionCode\":\"stale-transport-event\","
+                        "\"fullInboxRefused\":true,\"currentReleaseFrame\":6144,"
+                        "\"exactContinuousPcm\":true,\"unfilteredReleaseChangedPcm\":true}",
+                        static_cast<unsigned long long>(max_worker_prepare_ns));
+        std::puts("}");
+    }
+    return true;
 }
 
 bool check_sine_audio(const clap_plugin_t* plugin) {
@@ -1409,9 +2249,13 @@ bool check_recalled_sine(const clap_plugin_t* plugin) {
         block.audio_outputs_count = 1;
         passed = plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == std::array<float, 64>{};
         block.in_events = &input;
-        constexpr double phase = 6.2831853071795864769 * 440.0 * 55 / 48000.0;
-        passed = passed && plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == right &&
-            std::abs(left[55] - (Polyphonic ? .0625 : .125) * std::sin(phase)) < 1e-6;
+        constexpr double phase_step = 6.2831853071795864769 * 440.0 / 48000.0;
+        passed = passed && plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == right;
+        for (std::size_t frame = 0; frame < left.size() && passed; ++frame) {
+            const double attack = std::min(1.0, static_cast<double>(frame + 1) / 48);
+            const double expected = (Polyphonic ? .0625 : .125) * attack * std::sin(phase_step * frame);
+            passed = std::abs(left[frame] - expected) < 1e-6;
+        }
         plugin->stop_processing(plugin);
     }
     plugin->deactivate(plugin);
@@ -1480,6 +2324,13 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
     tune.expression_id = CLAP_NOTE_EXPRESSION_TUNING;
     auto volume = note_volume_event(12, .5, 0, 69);
     volume.note_id = 9;
+    auto invalid_pressure = volume;
+    invalid_pressure.header.time = 18;
+    invalid_pressure.expression_id = CLAP_NOTE_EXPRESSION_PRESSURE;
+    invalid_pressure.value = -0.25;
+    auto pressure = invalid_pressure;
+    pressure.header.time = 24;
+    pressure.value = 0.25;
     auto inaudible = tune;
     inaudible.header.time = 20;
     inaudible.value = 120;
@@ -1531,7 +2382,8 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
     left[0] = right[0] = 99;
     if (render({&first.header, &truncated.header}) != CLAP_PROCESS_ERROR ||
         left[0] != 99 || right[0] != 99 || received.count != 0) return false;
-    if (render({&first.header, &second.header, &tune.header, &volume.header, &invalid.header, &inaudible.header, &off.header})
+    if (render({&first.header, &second.header, &tune.header, &volume.header, &invalid.header,
+                &invalid_pressure.header, &inaudible.header, &pressure.header, &off.header})
             != CLAP_PROCESS_CONTINUE ||
         received.count != 0 || left != right) return false;
 
@@ -1546,6 +2398,7 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
     const SineVoiceEvent second_expected[]{
         {0, SineVoiceEventKind::note_on, 9, 440, .125f},
         {12, SineVoiceEventKind::note_gain, 9, 0, .0625f},
+        {24, SineVoiceEventKind::note_gain, 9, 0, .03125f},
     };
     std::array<float, frames> a{}, b{};
     const auto matches_mix = [&] {
@@ -1813,8 +2666,760 @@ bool check_native_note_stream(const clap_plugin_t* plugin, NativeRender render) 
            compare({77, 173, 240, 53, 2, 33, 62}, false, render == NativeRender::pcm);
 }
 
+// The foreign voice has the same pitch and channel, so a wildcard choke fails.
+bool check_stacked_adoption(const clap_plugin_t* plugin, const char* path, float output_gain = 1,
+                            std::vector<float>* observed = nullptr, NativeProcessObservation* observation = nullptr) {
+    using portable_dsp::SineVoiceEvent;
+    using Kind = portable_dsp::SineVoiceEventKind;
+    std::ifstream input(path, std::ios::binary | std::ios::ate);
+    if (!input || input.tellg() > 512) return false;
+    input.seekg(0);
+    struct Note { int32_t id; int16_t key; uint32_t velocity, start, end; };
+    Note first{}, second{};
+    std::string version;
+    uint32_t pressure_frame{}, pressure_value{};
+    if (!(input >> version >> first.id >> first.key >> first.velocity >> first.start >> first.end
+                           >> second.id >> second.key >> second.velocity >> second.start >> second.end
+                           >> pressure_frame >> pressure_value) || version != "OSTF-CLAP-STACKED-1") return false;
+    input >> std::ws;
+    constexpr uint32_t release = 480;
+    constexpr uint32_t foreign_id = 99;
+    if (!input.eof() || first.id <= 0 || second.id <= 0 || first.id == second.id ||
+        first.id == foreign_id || second.id == foreign_id || first.key < 0 || first.key > 127 ||
+        first.key != second.key || first.velocity == 0 || first.velocity > 127 ||
+        second.velocity == 0 || second.velocity > 127 || pressure_value == 0 || pressure_value > 127 ||
+        first.start != 0 || !(first.start < second.start && second.start < pressure_frame &&
+                             pressure_frame < first.end && first.end < second.end) ||
+        second.end > 16000 || second.end - first.end <= release + 1) return false;
+
+    const uint32_t stop_frame = first.end + release + 1;
+    const uint32_t foreign_end = second.end + 64;
+    const uint32_t frames = second.end + release + 64;
+    const Note foreign{foreign_id, first.key, 48, 0, foreign_end};
+    const auto note_event = [](const Note& note, uint32_t time, uint16_t type) {
+        return clap_event_note_t{{sizeof(clap_event_note_t), time, CLAP_CORE_EVENT_SPACE_ID, type, 0},
+                                note.id, 0, 0, note.key,
+                                type == CLAP_EVENT_NOTE_ON ? static_cast<double>(note.velocity) / 127 : 0.0};
+    };
+    const auto first_on = note_event(first, first.start, CLAP_EVENT_NOTE_ON);
+    const auto foreign_on = note_event(foreign, foreign.start, CLAP_EVENT_NOTE_ON);
+    const auto second_on = note_event(second, second.start, CLAP_EVENT_NOTE_ON);
+    const auto first_off = note_event(first, first.end, CLAP_EVENT_NOTE_OFF);
+    const auto foreign_choke = note_event(foreign, foreign.end, CLAP_EVENT_NOTE_CHOKE);
+    const auto gain_ratio = static_cast<double>(pressure_value) / 127;
+    auto gain = note_volume_event(pressure_frame, gain_ratio, 0, first.key);
+    gain.note_id = first.id;
+    const auto level = [](const Note& note) { return .125f * static_cast<float>(static_cast<double>(note.velocity) / 127); };
+    const auto frequency = 440 * std::exp2((first.key - 69) / 12.0);
+
+    float max_difference = 0;
+    const auto render = [&](bool cancel, uint32_t step, std::vector<float>& left) {
+        const auto second_end = note_event(second, cancel ? stop_frame : second.end,
+                                           cancel ? CLAP_EVENT_NOTE_CHOKE : CLAP_EVENT_NOTE_OFF);
+        constexpr std::size_t event_count = 7;
+        const std::array<const clap_event_header_t*, event_count> stream{
+            &first_on.header, &foreign_on.header, &second_on.header, &gain.header,
+            &first_off.header, &second_end.header, &foreign_choke.header,
+        };
+        std::vector<float> right(frames), expected(frames), scratch(frames);
+        const portable_dsp::ProcessSpec spec{48000, frames, 1};
+        const auto mix = [&](const auto& events) {
+            portable_dsp::SineVoice voice;
+            if (!voice.prepare(spec, {48, release}) || !voice.process(scratch.data(), frames, events, std::size(events))) return false;
+            for (std::size_t i = 0; i < frames; ++i) expected[i] += scratch[i];
+            return true;
+        };
+        const SineVoiceEvent first_events[]{{first.start, Kind::note_on, static_cast<uint32_t>(first.id), frequency, level(first)},
+            {pressure_frame, Kind::note_gain, static_cast<uint32_t>(first.id), 0, level(first) * static_cast<float>(gain_ratio)},
+            {first.end, Kind::note_off, static_cast<uint32_t>(first.id)}};
+        const SineVoiceEvent second_events[]{{second.start, Kind::note_on, static_cast<uint32_t>(second.id), frequency, level(second)},
+            {second_end.header.time, cancel ? Kind::note_choke : Kind::note_off, static_cast<uint32_t>(second.id)}};
+        const SineVoiceEvent foreign_events[]{{0, Kind::note_on, foreign_id, frequency, level(foreign)},
+            {foreign.end, Kind::note_choke, foreign_id}};
+        if (!mix(first_events) || !mix(foreign_events) || !mix(second_events)) return false;
+
+        struct Capture {
+            std::array<clap_event_note_t, 3> ends{};
+            std::size_t count{};
+            uint32_t offset{};
+            uint32_t length{};
+        } capture;
+        const clap_output_events_t output{&capture, [](const clap_output_events_t* list, const clap_event_header_t* header) {
+            auto& sink = *static_cast<Capture*>(list->ctx);
+            if (header->type != CLAP_EVENT_NOTE_END || header->size != sizeof(clap_event_note_t) ||
+                header->time >= sink.length || sink.count == sink.ends.size()) return false;
+            auto& note = sink.ends[sink.count++];
+            note = *reinterpret_cast<const clap_event_note_t*>(header);
+            note.header.time += sink.offset;
+            return true;
+        }};
+        plugin->reset(plugin);
+        std::size_t next = 0;
+        for (uint32_t offset = 0; offset < frames;) {
+            capture.offset = offset;
+            capture.length = std::min(step, frames - offset);
+            std::array<clap_event_note_t, event_count> notes{};
+            auto expression = gain;
+            std::vector<const clap_event_header_t*> pending;
+            while (next < stream.size() && stream[next]->time < offset + capture.length) {
+                const auto index = next++;
+                const auto* header = stream[index];
+                if (header->type == CLAP_EVENT_NOTE_EXPRESSION) {
+                    expression.header.time -= offset;
+                    pending.push_back(&expression.header);
+                } else {
+                    notes[index] = *reinterpret_cast<const clap_event_note_t*>(header);
+                    notes[index].header.time -= offset;
+                    pending.push_back(&notes[index].header);
+                }
+            }
+            const clap_input_events_t incoming{&pending,
+                [](const clap_input_events_t* events) {
+                    return static_cast<uint32_t>(static_cast<const std::vector<const clap_event_header_t*>*>(events->ctx)->size());
+                },
+                [](const clap_input_events_t* events, uint32_t index) {
+                    return (*static_cast<const std::vector<const clap_event_header_t*>*>(events->ctx))[index];
+                }};
+            float* buffers[]{left.data() + offset, right.data() + offset};
+            clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
+            clap_process_t block{};
+            block.frames_count = capture.length;
+            block.audio_outputs_count = 1;
+            block.audio_outputs = &stereo;
+            block.in_events = &incoming;
+            block.out_events = &output;
+            if (observation ? !observation->process(plugin, block)
+                            : plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
+            offset += capture.length;
+        }
+        if (capture.count != 3 || left != right || next != stream.size()) return false;
+        for (std::size_t i = 0; i < frames; ++i)
+            max_difference = std::max(max_difference, std::abs(left[i] - expected[i] * output_gain));
+        if (max_difference > 1e-7f) return false;
+        const auto ended = [&](std::size_t index, const Note& note, uint32_t frame) {
+            const auto& event = capture.ends[index];
+            return event.note_id == note.id && event.header.time == frame && event.port_index == 0 &&
+                   event.channel == 0 && event.key == note.key;
+        };
+        if (!ended(0, first, first.end + release)) return false;
+        if (!cancel) return ended(1, foreign, foreign.end) && ended(2, second, second.end + release);
+        if (!ended(1, second, stop_frame) || !ended(2, foreign, foreign.end)) return false;
+        return std::any_of(left.begin() + stop_frame, left.begin() + foreign.end, [](float sample) { return sample != 0; }) &&
+               std::all_of(left.begin() + foreign.end, left.end(), [](float sample) { return sample == 0; });
+    };
+    std::vector<float> ordinary(frames), cancelled(frames), partitioned(frames);
+    if (!render(false, 257, ordinary) || !render(true, 257, cancelled) ||
+        !render(true, 509, partitioned) || cancelled != partitioned ||
+        !std::equal(ordinary.begin(), ordinary.begin() + stop_frame, cancelled.begin())) return false;
+    if (observation) {
+        for (unsigned repetition = 0; repetition < 64; ++repetition) {
+            if (!render(true, 257, partitioned) || cancelled != partitioned) return false;
+        }
+        return true;
+    }
+    if (observed) {
+        *observed = std::move(ordinary);
+        return true;
+    }
+    std::printf("{\"sampleRateHz\":48000,\"frames\":%u,\"cancelFrame\":%u,\"endedBeforeCancel\":%d,"
+                "\"cancelledNoteId\":%d,\"unaffectedNoteId\":%u,\"unaffectedEndFrame\":%u,"
+                "\"blockFrames\":[257,509],\"partitionedPcmEqual\":true,\"directPcmTolerance\":1e-7,"
+                "\"maxAbsolutePcmDifference\":%.9g}\n",
+                frames, stop_frame, first.id, second.id, foreign_id, foreign.end, static_cast<double>(max_difference));
+    return true;
+}
+
+enum class InstrumentStateMode { none, save, recall };
+
+bool observe_isolated_instrument_gain(const clap_plugin_entry_t& entry, const char* module_path) {
+#ifdef _WIN32
+    constexpr uint32_t rate = 48000, frames = 12000, step_frame = 3600;
+    constexpr double ratio = 32.0 / 127;
+    constexpr float tolerance = 0x1p-22f;
+    constexpr unsigned repeats = 8;
+    constexpr std::array<uint32_t, 2> partitions{144, 1024};
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    const auto* descriptor = factory ? factory->get_plugin_descriptor(factory, 0) : nullptr;
+    if (!descriptor || std::strcmp(descriptor->id, "org.ostf.portable-dsp.sine-clap-notes-preview") != 0) return false;
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP isolated gain probe", "OSTF contributors", "", "0.1",
+                           nullptr, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* plugin) { plugin->destroy(plugin); };
+    using Plugin = std::unique_ptr<const clap_plugin_t, decltype(destroy)>;
+    const Plugin first(factory->create_plugin(factory, &host, descriptor->id), destroy);
+    const Plugin second(factory->create_plugin(factory, &host, descriptor->id), destroy);
+    if (!first || !second || !first->init(first.get()) || !second->init(second.get())) return false;
+
+    NativeProcessObservation observation;
+    if (!observation.heap.install([&] {
+            if (!first->activate(first.get(), rate, 1, partitions.back())) return false;
+            first->deactivate(first.get());
+            return true;
+        }) || !observation.io.calibrate(std::filesystem::path(module_path).c_str())) {
+        std::fputs("Could not calibrate the isolated gain module's Debug CRT and synchronous read controls.\n", stderr);
+        return false;
+    }
+
+    using Audio = std::array<float, frames>;
+    enum class Expression { clean, pressure, output_gain };
+    const auto render = [&](const clap_plugin_t* plugin, uint32_t block_frames, bool target, Expression expression,
+                            Audio& left) {
+        // Serialized reference preset with gain .5. Restore outside the callback on every run.
+        constexpr std::array<uint8_t, 12> preset{'P', 'D', 'S', 'P', 1, 0, 0, 0, 0, 0, 0, 63};
+        StateStream supplied;
+        supplied.size = preset.size();
+        std::memcpy(supplied.bytes.data(), preset.data(), preset.size());
+        const clap_istream_t stream{&supplied, read_state};
+        const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
+        if (!state || !state->load(plugin, &stream) || !plugin->activate(plugin, rate, 1, block_frames)) return false;
+        const bool started = plugin->start_processing(plugin);
+        const uint32_t on = target ? 0 : 2400;
+        const uint32_t off = target ? 4800 : 7200;
+        const int32_t id = target ? 7 : 9;
+        const auto note = [id](uint32_t type, uint32_t time, double velocity) {
+            return clap_event_note_t{{sizeof(clap_event_note_t), time, CLAP_CORE_EVENT_SPACE_ID,
+                                      static_cast<uint16_t>(type), 0}, id, 0, 0, 69, velocity};
+        };
+        Audio right{};
+        bool passed = started;
+        for (uint32_t offset = 0; passed && offset < frames;) {
+            const auto length = std::min(block_frames, frames - offset);
+            const auto contains = [&](uint32_t time) { return offset <= time && time < offset + length; };
+            auto start = note(CLAP_EVENT_NOTE_ON, contains(on) ? on - offset : 0, (target ? 64.0 : 96.0) / 127);
+            auto end = note(CLAP_EVENT_NOTE_OFF, contains(off) ? off - offset : 0, 0);
+            auto gain = event(contains(step_frame) ? step_frame - offset : 0, .5 * ratio);
+            auto pressure = note_volume_event(gain.header.time, ratio, 0, 69);
+            pressure.expression_id = CLAP_NOTE_EXPRESSION_PRESSURE;
+            pressure.note_id = id;
+            struct Events {
+                std::array<const clap_event_header_t*, 3> headers{};
+                uint32_t count{};
+            } events;
+            if (contains(on)) events.headers[events.count++] = &start.header;
+            if (expression != Expression::clean && contains(step_frame))
+                events.headers[events.count++] = expression == Expression::output_gain ? &gain.header : &pressure.header;
+            if (contains(off)) events.headers[events.count++] = &end.header;
+            const clap_input_events_t input{&events,
+                [](const clap_input_events_t* list) { return static_cast<const Events*>(list->ctx)->count; },
+                [](const clap_input_events_t* list, uint32_t index) {
+                    return static_cast<const Events*>(list->ctx)->headers[index];
+                }};
+            float* channels[]{left.data() + offset, right.data() + offset};
+            clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
+            clap_process_t block{};
+            block.steady_time = offset;
+            block.frames_count = length;
+            block.in_events = &input;
+            block.audio_outputs = &stereo;
+            block.audio_outputs_count = 1;
+            passed = observation.process(plugin, block);
+            offset += length;
+        }
+        if (started) plugin->stop_processing(plugin);
+        plugin->deactivate(plugin);
+        return passed && left == right;
+    };
+
+    Audio clean{}, native{}, untouched{}, actual{}, peer{}, short_pcm{};
+    if (!render(first.get(), partitions.front(), true, Expression::clean, clean) ||
+        !render(first.get(), partitions.front(), true, Expression::pressure, native) ||
+        !render(second.get(), partitions.front(), false, Expression::clean, untouched) ||
+        std::none_of(clean.begin() + step_frame, clean.begin() + 4800, [](float sample) { return sample != 0; }) ||
+        std::none_of(untouched.begin() + step_frame, untouched.begin() + 4800, [](float sample) { return sample != 0; }))
+        return false;
+    float max_error = 0;
+    for (auto size : partitions) {
+        for (unsigned run = 0; run < repeats; ++run) {
+            if (!render(first.get(), size, true, Expression::output_gain, actual) ||
+                !render(second.get(), size, false, Expression::clean, peer) || peer != untouched) return false;
+            if (size == partitions.front() && run == 0) short_pcm = actual;
+            if (actual != short_pcm) return false;
+            for (std::size_t i = 0; i < frames; ++i) {
+                const float expected = i < step_frame ? clean[i] : clean[i] * static_cast<float>(ratio);
+                const float error = std::abs(actual[i] - native[i]);
+                if (!std::isfinite(error) || error > tolerance || std::abs(actual[i] - expected) > tolerance ||
+                    (i < step_frame && error != 0)) return false;
+                max_error = std::max(max_error, error);
+            }
+        }
+    }
+    std::printf("{\"scope\":\"native-clap-isolated-output-gain-process-observation\","
+                "\"framesPerAudition\":%u,\"gainStepFrame\":%u,\"blockFrames\":[%u,%u],\"repetitions\":%u,"
+                "\"untargetedPcmEqual\":true,\"partitionedPcmEqual\":true,\"nativePressureMaxAbsoluteError\":%.9g}\n",
+                frames, step_frame, partitions.front(), partitions.back(), repeats, static_cast<double>(max_error));
+    return observation.report();
+#else
+    (void)entry;
+    (void)module_path;
+    std::fputs("CLAP Debug CRT and synchronous I/O observation requires the Windows reference host.\n", stderr);
+    return false;
+#endif
+}
+
+bool transfer_instrument_state(const clap_plugin_t* plugin, InstrumentStateMode mode, const char* adoption_path) {
+    const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
+    if (!params || !state) return false;
+    double before{};
+    if (!params->get_value(plugin, 0, &before) || before != 1) return false;
+    if (mode == InstrumentStateMode::save) {
+        EventList changes{event(0, 0), event(0, 1), event(0, .5)};
+        const clap_input_events_t events{&changes, event_count, get_event};
+        params->flush(plugin, &events, nullptr);
+    } else {
+        // Only consume the bounded, local state delivered by the reference caller.
+        std::array<char, 33> line{};
+        if (!std::cin.getline(line.data(), line.size())) return false;
+        const auto data = gain_session::from_hex(line.data());
+        if (data.empty()) return false;
+        StateStream supplied;
+        if (data.size() >= supplied.bytes.size()) return false;
+        supplied.size = data.size();
+        std::memcpy(supplied.bytes.data(), data.data(), data.size());
+        const clap_istream_t input{&supplied, read_state};
+        if (!state->load(plugin, &input)) {
+            double after{};
+            if (!params->get_value(plugin, 0, &after) || after != before) return false;
+            std::puts("{\"status\":\"state-refused\",\"gain\":1}");
+            return true;
+        }
+    }
+    double gain{};
+    if (!params->get_value(plugin, 0, &gain) || gain != .5) return false;
+    std::vector<float> observed;
+    if (adoption_path) {
+        if (!plugin->activate(plugin, 48000, 1, 640)) return false;
+        const bool started = plugin->start_processing(plugin);
+        const bool rendered = started && check_stacked_adoption(plugin, adoption_path, .5f, &observed);
+        if (started) plugin->stop_processing(plugin);
+        plugin->deactivate(plugin);
+        if (!rendered) return false;
+    } else if (!check_recalled_sine<true>(plugin)) {
+        return false;
+    }
+    StateStream saved;
+    const clap_ostream_t output{&saved, write_state};
+    if (!state->save(plugin, &output) || saved.size != 12) return false;
+    const auto hex = gain_session::to_hex(
+        std::string(reinterpret_cast<const char*>(saved.bytes.data()), saved.size));
+    std::printf("{\"status\":\"render-matched\",\"gain\":0.5,\"stateHex\":\"%s\"", hex.c_str());
+    if (adoption_path) {
+        // The stack check also verifies that both channels carry the same samples.
+        const auto pcm = gain_session::to_hex(std::string(reinterpret_cast<const char*>(observed.data()),
+                                                          observed.size() * sizeof(float)));
+        std::printf(",\"frames\":%zu,\"sampleRateHz\":48000,\"perChannelNativeFloat32Hex\":\"%s\"",
+                    observed.size(), pcm.c_str());
+    }
+    std::puts("}");
+    return true;
+}
+
+bool test_ump_plugin(const clap_plugin_entry_t& entry, const char* observation_module, bool capture_only,
+                     bool with_transport) {
+    static constexpr uint32_t frames = 8000;
+    struct Packet { uint32_t frame, header, value; };
+    std::vector<Packet> packets;
+    for (std::cin >> std::ws; !std::cin.eof(); std::cin >> std::ws) {
+        Packet packet{};
+        if (packets.size() == 64 ||
+            !(std::cin >> std::dec >> packet.frame >> std::hex >> packet.header >> packet.value) ||
+            packet.frame >= frames || (!packets.empty() && packet.frame < packets.back().frame)) return false;
+        packets.push_back(packet);
+    }
+    if (packets.empty()) return false;
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || factory->get_plugin_count(factory) != 1) return false;
+    ParameterNotices notices;
+    const clap_host_t host{CLAP_VERSION, &notices, "Portable DSP UMP test", "OSTF contributors", "", "0.1",
+        [](const clap_host_t* self, const char* extension) -> const void* {
+            static constexpr clap_host_note_ports_t ports{
+                [](const clap_host_t*) -> uint32_t { return CLAP_NOTE_DIALECT_MIDI2; },
+                [](const clap_host_t*, uint32_t) {},
+            };
+            return std::strcmp(extension, CLAP_EXT_NOTE_PORTS) == 0 ? &ports : host_extension(self, extension);
+        }, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
+    if (!descriptor) return false;
+    const bool dual = std::strcmp(descriptor->id, "org.ostf.portable-dsp.sine-ump-mpe-reference") == 0;
+    if (!dual && std::strcmp(descriptor->id, "org.ostf.portable-dsp.sine-ump-reference") != 0) return false;
+    const auto create = [&] { return factory->create_plugin(factory, &host, descriptor->id); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(create(), destroy);
+    if (!plugin || !plugin->init(plugin.get())) return false;
+    NativeProcessObservation observation;
+    if (observation_module) {
+#ifdef _WIN32
+        if (!observation.heap.install([&] {
+                const std::unique_ptr<const clap_plugin_t, decltype(destroy)> control(create(), destroy);
+                return control && control->init(control.get());
+            }) || !observation.io.calibrate(std::filesystem::path(observation_module).c_str())) {
+            std::fputs("Could not calibrate CLAP allocation, free and synchronous read controls.\n", stderr);
+            return false;
+        }
+#else
+        std::fputs("CLAP heap and I/O observation requires the Windows reference host.\n", stderr);
+        return false;
+#endif
+    }
+    const auto* notes = static_cast<const clap_plugin_note_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_NOTE_PORTS));
+    clap_note_port_info_t port{};
+    if (!notes || notes->count(plugin.get(), true) != 1 || !notes->get(plugin.get(), 0, true, &port) ||
+        port.preferred_dialect != CLAP_NOTE_DIALECT_MIDI2 ||
+        port.supported_dialects != (CLAP_NOTE_DIALECT_MIDI2 | (dual ? CLAP_NOTE_DIALECT_MIDI : 0)) ||
+        !plugin->activate(plugin.get(), 48000, 1, frames)) return false;
+    const auto started = plugin->start_processing(plugin.get());
+    enum class ExtraMidi { none, mixed_route, outside_route };
+    const auto render = [&](uint32_t block_size, std::array<float, frames>& left,
+                            ExtraMidi extra = ExtraMidi::none) {
+        plugin->reset(plugin.get());
+        std::array<float, frames> right{};
+        std::size_t next = 0;
+        for (uint32_t offset = 0; offset < frames;) {
+            const uint32_t length = std::min(block_size, frames - offset);
+            std::vector<clap_event_midi2_t> events;
+            while (next < packets.size() && packets[next].frame < offset + length) {
+                const auto& packet = packets[next++];
+                events.push_back({{sizeof(clap_event_midi2_t), packet.frame - offset, CLAP_CORE_EVENT_SPACE_ID,
+                                   CLAP_EVENT_MIDI2, 0}, 0, {packet.header, packet.value, 0, 0}});
+            }
+            constexpr uint32_t probe_frame = 3500;
+            const bool has_probe = extra != ExtraMidi::none && offset <= probe_frame && probe_frame < offset + length;
+            const auto probe_offset = has_probe ? probe_frame - offset : 0;
+            const bool mix = extra == ExtraMidi::mixed_route;
+            const clap_event_midi_t foreign{{sizeof(clap_event_midi_t), probe_offset, CLAP_CORE_EVENT_SPACE_ID,
+                                            CLAP_EVENT_MIDI, 0}, 0,
+                                           {static_cast<uint8_t>(mix ? 0xd1 : 0x98),
+                                            static_cast<uint8_t>(mix ? 0 : 69),
+                                            static_cast<uint8_t>(mix ? 0 : 100)}};
+            const auto insertion = std::upper_bound(events.begin(), events.end(), probe_offset,
+                [](uint32_t time, const clap_event_midi2_t& event) { return time < event.header.time; });
+            struct Input {
+                const std::vector<clap_event_midi2_t>& ump;
+                const clap_event_midi_t& foreign;
+                std::size_t foreign_index;
+                uint32_t foreign_count;
+            } event_list{events, foreign, static_cast<std::size_t>(insertion - events.begin()),
+                         has_probe ? (mix ? 1u : 257u) : 0u};
+            const clap_input_events_t input{
+                &event_list,
+                [](const clap_input_events_t* list) {
+                    const auto& rows = *static_cast<const Input*>(list->ctx);
+                    return static_cast<uint32_t>(rows.ump.size()) + rows.foreign_count;
+                },
+                [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+                    const auto& rows = *static_cast<const Input*>(list->ctx);
+                    if (index >= rows.foreign_index) {
+                        if (index - rows.foreign_index < rows.foreign_count) return &rows.foreign.header;
+                        index -= rows.foreign_count;
+                    }
+                    if (index < rows.ump.size()) return &rows.ump[index].header;
+                    return nullptr;
+                },
+            };
+            float* channels[] = {left.data() + offset, right.data() + offset};
+            clap_audio_buffer_t audio{};
+            audio.channel_count = 2;
+            audio.data32 = channels;
+            clap_process_t process{};
+            process.steady_time = offset;
+            process.frames_count = length;
+            process.audio_outputs = &audio;
+            process.audio_outputs_count = 1;
+            process.in_events = &input;
+            clap_event_transport_t transport{};
+            transport.header = {sizeof(transport), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_TRANSPORT, 0};
+            transport.flags = CLAP_TRANSPORT_HAS_SECONDS_TIMELINE | CLAP_TRANSPORT_IS_PLAYING;
+            transport.song_pos_seconds = (static_cast<int64_t>(offset) * CLAP_SECTIME_FACTOR) / 48000;
+            if (with_transport) process.transport = &transport;
+            if (mix) {
+                left.fill(0.25f);
+                right.fill(0.25f);
+                return plugin->process(plugin.get(), &process) == CLAP_PROCESS_ERROR && left == right &&
+                    std::all_of(left.begin(), left.end(), [](float sample) { return sample == 0.25f; });
+            }
+            if (observation_module ? !observation.process(plugin.get(), process)
+                                   : plugin->process(plugin.get(), &process) != CLAP_PROCESS_CONTINUE) return false;
+            offset += length;
+        }
+        return left == right;
+    };
+    std::array<float, frames> whole{}, split{};
+    const bool probe_routes = dual && !capture_only && !observation_module;
+    const bool checked_mix = !probe_routes || (started && render(frames, split, ExtraMidi::mixed_route));
+    const auto observed_extra = dual && observation_module ? ExtraMidi::outside_route : ExtraMidi::none;
+    const bool passed = started && checked_mix && (capture_only ? render(509, whole)
+        : render(frames, whole) && render(509, split, observed_extra) && whole == split);
+    const bool routed = passed && (!probe_routes || (render(509, split, ExtraMidi::outside_route) && whole == split));
+    if (started) plugin->stop_processing(plugin.get());
+    plugin->deactivate(plugin.get());
+    if (!routed) return false;
+    if (observation_module) return observation.report();
+    std::cout << std::setprecision(std::numeric_limits<float>::max_digits10);
+    for (float sample : whole) std::cout << sample << '\n';
+    return true;
+}
+
+bool check_preset_fallback_audio(const clap_plugin_t* plugin, const char* input_path, const char* observation_module) {
+    using portable_dsp_example::LoopBoundarySource;
+    using portable_dsp_example::PreparedLoopPublication;
+    using portable_dsp_example::TransportStamp;
+    using portable_dsp_example::select_loop_boundary_source;
+    using namespace portable_dsp_example::preset_audition;
+    constexpr uint32_t max_block = 509;
+    Input retained;
+    if (!retained.read(input_path)) return false;
+    StateStream saved{};
+    saved.size = retained.state.size();
+    std::copy(retained.state.begin(), retained.state.end(), saved.bytes.begin());
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
+    const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+    const clap_istream_t stream{&saved, read_state};
+    double gain{};
+    if (!state || !params || !state->load(plugin, &stream) || !params->get_value(plugin, 0, &gain) || gain != .5)
+        return false;
+
+    const auto& retained_left = retained.left;
+    const auto& retained_right = retained.right;
+    std::array<float, frames> left{}, right{};
+    if (std::none_of(retained_left.begin(), retained_left.end(), [](float value) { return value != 0; }))
+        return false;
+
+    NativeProcessObservation observation;
+    if (observation_module) {
+#ifdef _WIN32
+        if (!observation.heap.install([] {
+                auto control = std::make_unique<std::vector<float>>(64);
+                return control->size() == 64;
+            }) || !observation.io.calibrate(std::filesystem::path(observation_module).c_str())) {
+            std::fputs("Expected calibrated heap and read controls using the shared Windows Debug CRT.\n", stderr);
+            return false;
+        }
+#else
+        std::fputs("The calibrated heap and process I/O check requires the Windows reference host.\n", stderr);
+        return false;
+#endif
+    }
+    if (!plugin->activate(plugin, rate, 1, max_block)) return false;
+    if (!plugin->start_processing(plugin)) {
+        plugin->deactivate(plugin);
+        return false;
+    }
+    const auto simulate = [&](uint32_t partition, int& max_error, unsigned& split_count) {
+        plugin->reset(plugin);
+        constexpr TransportStamp late{7, 1}, stale{7, 2}, ready{7, 3};
+        constexpr std::array stamps{late, stale, ready};
+        constexpr std::array wanted{LoopBoundarySource::retained_pcm, LoopBoundarySource::silence,
+                                    LoopBoundarySource::prepared_instrument};
+        PreparedLoopPublication late_publication, ready_publication;
+        unsigned native_blocks = 0;
+        for (uint32_t pass = 0; pass < stamps.size(); ++pass) {
+            const auto requested = stamps[pass];
+            const auto* publication = pass == 2 ? &ready_publication : &late_publication;
+            // Publication is on a worker. The test joins it outside the callback.
+            if (pass == 2) std::async(std::launch::async, [&] { ready_publication.publish({ready, 0}); }).get();
+            const std::optional<TransportStamp> authorized{pass == 2 ? ready : late};
+            auto route = LoopBoundarySource::silence;
+            for (uint32_t offset = 0; offset < frames;) {
+                const auto absolute = pass * frames + offset;
+                const auto length = std::min(partition - absolute % partition, frames - offset);
+                const auto callback = [&] {
+                    if (offset == 0) {
+                        const auto prepared = publication->ready();
+                        route = select_loop_boundary_source(requested, prepared ? std::optional{prepared->stamp} : std::nullopt,
+                                                            authorized);
+                    }
+                    if (route == LoopBoundarySource::retained_pcm) {
+                        std::copy_n(retained_left.data() + offset, length, left.data() + offset);
+                        std::copy_n(retained_right.data() + offset, length, right.data() + offset);
+                    } else if (route == LoopBoundarySource::silence) {
+                        std::fill_n(left.data() + offset, length, 0.0f);
+                        std::fill_n(right.data() + offset, length, 0.0f);
+                    } else {
+                        ++native_blocks;
+                        std::array<clap_event_midi_t, 2> events{};
+                        uint32_t count = 0;
+                        if (offset <= note_on && note_on < offset + length) events[count++] = midi_event(note_on - offset, 0x90, 69, 80);
+                        if (offset <= note_off && note_off < offset + length) events[count++] = midi_event(note_off - offset, 0x80, 69, 0);
+                        MidiEvents midi{events.data(), count};
+                        const clap_input_events_t queue{&midi, midi_event_count, midi_event_at};
+                        float* channels[]{left.data() + offset, right.data() + offset};
+                        clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
+                        clap_process_t block{};
+                        block.steady_time = absolute;
+                        block.frames_count = length;
+                        block.audio_outputs = &stereo;
+                        block.audio_outputs_count = 1;
+                        block.in_events = &queue;
+                        return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
+                    }
+                    return true;
+                };
+#ifdef _WIN32
+                if (!(observation_module ? observation.measure_callback(callback) : callback())) return false;
+#else
+                if (!callback()) return false;
+#endif
+                if (route != wanted[pass]) return false;
+                // The result that missed the boundary cannot replace the selected PCM mid-cycle.
+                if (pass == 0 && offset == 0)
+                    std::async(std::launch::async, [&] { late_publication.publish({late, 0}); }).get();
+                offset += length;
+            }
+            if (pass + 1 < stamps.size() && ((pass + 1) * frames) % partition) ++split_count;
+            if (pass == 0 && (left != retained_left || right != retained_right)) return false;
+            if (pass < 2 && native_blocks != 0) return false;
+            if (pass == 1 && (!std::all_of(left.begin(), left.end(), [](float v) { return v == 0; }) || left != right))
+                return false;
+        }
+        if (native_blocks == 0) return false;
+        for (std::size_t i = 0; i < frames; ++i) {
+            for (const auto& [actual, reference] : {std::pair{left[i], retained_left[i]}, std::pair{right[i], retained_right[i]}}) {
+                if (!std::isfinite(actual) || std::abs(actual) >= 1) return false;
+                max_error = std::max(max_error, std::abs(static_cast<int>(std::lround(actual * pcm_scale)) -
+                                                        static_cast<int>(reference * pcm_scale)));
+            }
+        }
+        return max_error <= 1;
+    };
+    int max_error = 0;
+    unsigned splits = 0;
+    const bool passed = simulate(257, max_error, splits) && simulate(509, max_error, splits) && splits == 4;
+    plugin->stop_processing(plugin);
+    plugin->deactivate(plugin);
+    if (!passed) return false;
+    std::printf("{\"status\":\"verified\",\"framesPerCycle\":%u,\"blockFrames\":[257,509],"
+                "\"routes\":[\"retained-pcm\",\"silence\",\"prepared-instrument\"],\"boundarySplits\":%u,"
+                "\"retainedExact\":true,\"maxRestoredPcm24CodeError\":%d}\n", frames, splits, max_error);
+    return !observation_module || observation.report();
+}
+
+bool check_score_tuning(const clap_plugin_t* plugin, const char* path) {
+    using portable_dsp_example::ScoreTuningState;
+    uint32_t frames = 10000;
+    std::ifstream file(path, std::ios::binary);
+    const clap_istream_t stream{&file, [](const clap_istream_t* input, void* data, uint64_t size) -> int64_t {
+        auto& source = *static_cast<std::ifstream*>(input->ctx);
+        source.read(static_cast<char*>(data), static_cast<std::streamsize>(size));
+        return source.bad() ? -1 : source.gcount();
+    }};
+    ScoreTuningState score{};
+    if (!file || !score.load(&stream) || !score.count) return false;
+
+    struct Capture {
+        std::array<clap_event_note_t, 8> ends{};
+        uint32_t count{}, frame{}, length{};
+    };
+    struct Events {
+        std::array<clap_event_note_t, ScoreTuningState::limit> notes{};
+        std::array<clap_event_note_expression_t, ScoreTuningState::limit> tuning{};
+        std::array<const clap_event_header_t*, ScoreTuningState::limit> headers{};
+        uint32_t count{};
+    };
+    std::vector<std::array<uint32_t, 3>> expected_ends;
+    for (uint32_t i = 0; i < score.count; ++i) {
+        const auto& record = score.records[i];
+        if (record.kind == 1) {
+            frames = std::max(frames, record.frame + 481);
+            expected_ends.push_back({record.frame + 480, record.id, record.pitch});
+        }
+    }
+    if (frames > 96000) return false;
+    // NOTE_END notifications that share a frame are compared independently of voice slot order.
+    std::sort(expected_ends.begin(), expected_ends.end());
+
+    int64_t steady_frame = 0;
+    const auto render = [&](std::array<uint32_t, 2> partition, std::vector<float>& pcm) {
+        plugin->reset(plugin);
+        Capture capture{};
+        const clap_output_events_t out{&capture, [](const clap_output_events_t* list, const clap_event_header_t* header) {
+            auto& sink = *static_cast<Capture*>(list->ctx);
+            if (header->space_id != CLAP_CORE_EVENT_SPACE_ID || header->type != CLAP_EVENT_NOTE_END ||
+                header->size != sizeof(clap_event_note_t) || header->time >= sink.length ||
+                sink.count >= sink.ends.size()) return false;
+            auto& captured = sink.ends[sink.count++];
+            captured = *reinterpret_cast<const clap_event_note_t*>(header);
+            captured.header.time += sink.frame;
+            return true;
+        }};
+        std::array<float, 640> left{}, right{};
+        float* channels[]{left.data(), right.data()};
+        uint32_t next = 0;
+        for (std::size_t index = 0; capture.frame < frames; ++index) {
+            capture.length = std::min(partition[index % partition.size()], frames - capture.frame);
+            Events staged{};
+            while (next < score.count && score.records[next].frame < capture.frame + capture.length) {
+                const auto& e = score.records[next++];
+                const auto i = staged.count++;
+                const auto offset = e.frame - capture.frame;
+                if (e.kind == 2) {
+                    auto& target = staged.tuning[i];
+                    target = {{sizeof(target), offset, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_EXPRESSION, 0},
+                              CLAP_NOTE_EXPRESSION_TUNING, e.id, 0, 0, e.pitch, 240 * (e.value - .5)};
+                    staged.headers[i] = &target.header;
+                } else {
+                    auto& target = staged.notes[i];
+                    const auto kind = static_cast<uint16_t>(e.kind == 0 ? CLAP_EVENT_NOTE_ON : CLAP_EVENT_NOTE_OFF);
+                    target = {{sizeof(target), offset, CLAP_CORE_EVENT_SPACE_ID, kind, 0}, e.id, 0, 0, e.pitch, e.value};
+                    staged.headers[i] = &target.header;
+                }
+            }
+            const clap_input_events_t input{
+                &staged,
+                [](const clap_input_events_t* list) { return static_cast<const Events*>(list->ctx)->count; },
+                [](const clap_input_events_t* list, uint32_t i) { return static_cast<const Events*>(list->ctx)->headers[i]; }
+            };
+            clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
+            clap_event_transport_t transport{};
+            transport.header = {sizeof(transport), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_TRANSPORT, 0};
+            transport.flags = CLAP_TRANSPORT_HAS_SECONDS_TIMELINE | CLAP_TRANSPORT_IS_PLAYING;
+            transport.song_pos_seconds = (static_cast<int64_t>(capture.frame) * CLAP_SECTIME_FACTOR + 24000) / 48000;
+            clap_process_t block{};
+            block.steady_time = steady_frame;
+            block.transport = &transport;
+            block.frames_count = capture.length;
+            block.audio_outputs_count = 1;
+            block.audio_outputs = &stereo;
+            block.in_events = &input;
+            block.out_events = &out;
+            if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
+            steady_frame += capture.length;
+            for (uint32_t i = 0; i < capture.length; ++i) {
+                if (!std::isfinite(left[i]) || !std::isfinite(right[i])) return false;
+                pcm.push_back(left[i]);
+                pcm.push_back(right[i]);
+            }
+            capture.frame += capture.length;
+        }
+        if (next != score.count || capture.count != expected_ends.size()) return false;
+        std::vector<std::array<uint32_t, 3>> ends;
+        for (uint32_t i = 0; i < capture.count; ++i) {
+            const auto& e = capture.ends[i];
+            if (e.note_id < 1 || e.note_id > 8 || e.port_index != 0 || e.channel != 0 ||
+                e.key < 0 || e.key > 127) return false;
+            ends.push_back({e.header.time, static_cast<uint32_t>(e.note_id), static_cast<uint32_t>(e.key)});
+        }
+        std::sort(ends.begin(), ends.end());
+        return ends == expected_ends;
+    };
+    std::vector<float> first, second;
+    if (!render({257, 509}, first) || !render({113, 113}, second) ||
+        first.size() != second.size() ||
+        std::memcmp(first.data(), second.data(), first.size() * sizeof(float)) != 0) return false;
+    std::printf("{\"sampleRateHz\":48000,\"frames\":%u,\"blockPartitions\":[[257,509],[113]],\"endEvents\":[", frames);
+    for (std::size_t i = 0; i < expected_ends.size(); ++i)
+        std::printf("%s{\"frame\":%u,\"noteId\":%u,\"pitch\":%u}", i ? "," : "",
+                    expected_ends[i][0], expected_ends[i][1], expected_ends[i][2]);
+    std::printf("],\"pcm\":[");
+    for (std::size_t i = 0; i < first.size(); ++i)
+        std::printf("%s%.9g", i ? "," : "", static_cast<double>(first[i]));
+    std::puts("]}");
+    return true;
+}
+
 bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false,
-                      NativeRender render = NativeRender::check) {
+                      NativeRender render = NativeRender::check, const char* adoption_path = nullptr,
+                      InstrumentStateMode transfer = InstrumentStateMode::none,
+                      const char* observation_module = nullptr, bool mpe = false, bool mpe_input = false,
+                      const char* preset_fallback = nullptr, const char* score_path = nullptr) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -1824,7 +3429,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool na
     const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
     const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
         descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
-    const auto* expected_id = native ? "org.ostf.portable-dsp.sine-clap-notes-preview" :
+    const auto* expected_id = mpe ? "org.ostf.portable-dsp.sine-mpe-reference" :
+        native ? "org.ostf.portable-dsp.sine-clap-notes-preview" :
         polyphonic ? "org.ostf.portable-dsp.sine-poly-preview" : "org.ostf.portable-dsp.sine-preview";
     if (!plugin || std::strcmp(descriptor->id, expected_id) != 0 || !plugin->init(plugin.get())) return false;
     const auto* audio = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_AUDIO_PORTS));
@@ -1837,13 +3443,55 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool na
         !notes->get(plugin.get(), 0, true, &input) ||
         input.preferred_dialect != (native ? CLAP_NOTE_DIALECT_CLAP : CLAP_NOTE_DIALECT_MIDI) ||
         input.supported_dialects != input.preferred_dialect) return false;
-    if (native) {
-        if (!plugin->activate(plugin.get(), 48000, 1, 640)) return false;
-        const bool passed = plugin->start_processing(plugin.get()) &&
-                            check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get(), render);
-        plugin->stop_processing(plugin.get());
+    if (transfer != InstrumentStateMode::none) return transfer_instrument_state(plugin.get(), transfer, adoption_path);
+    if (preset_fallback) return check_preset_fallback_audio(plugin.get(), preset_fallback, observation_module);
+    if (mpe || native) {
+        NativeProcessObservation observation;
+        if (observation_module) {
+#ifdef _WIN32
+            if (!observation.heap.install([&]() {
+                    const auto* control = factory->create_plugin(factory, &host, expected_id);
+                    if (!control) return false;
+                    const bool initialized = control->init(control);
+                    control->destroy(control);
+                    return initialized;
+                }) || !observation.io.calibrate(std::filesystem::path(observation_module).c_str())) {
+                std::fputs("The CLAP allocation, free and synchronous read controls must be observed. "
+                           "Build the host, module and Portable DSP with the shared dynamic Debug CRT.\n", stderr);
+                return false;
+            }
+#else
+            std::fputs("CLAP heap and process I/O observation requires the Windows reference host.\n", stderr);
+            return false;
+#endif
+        }
+        auto* probe = observation_module ? &observation : nullptr;
+        if (!plugin->activate(plugin.get(), 48000, 1, mpe ? 509 : 640)) return false;
+        const bool started = plugin->start_processing(plugin.get());
+        bool passed = false;
+        if (started) {
+            if (mpe && probe)
+                passed = check_mpe_audition(plugin.get(), mpe_input, probe);
+            else if (mpe) {
+                const std::unique_ptr<const clap_plugin_t, decltype(destroy)> standby(
+                    factory->create_plugin(factory, &host, expected_id), destroy);
+                if (standby && standby->init(standby.get()) && standby->activate(standby.get(), 48000, 1, 509)) {
+                    const bool ready = standby->start_processing(standby.get());
+                    passed = ready && check_mpe_audition(plugin.get(), mpe_input, nullptr, standby.get());
+                    if (ready) standby->stop_processing(standby.get());
+                    standby->deactivate(standby.get());
+                }
+            }
+            else if (score_path)
+                passed = check_score_tuning(plugin.get(), score_path);
+            else if (adoption_path)
+                passed = check_stacked_adoption(plugin.get(), adoption_path, 1, nullptr, probe);
+            else
+                passed = check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get(), render);
+            plugin->stop_processing(plugin.get());
+        }
         plugin->deactivate(plugin.get());
-        return passed;
+        return passed && (!observation_module || observation.report());
     }
     for (double rate : {48000.0, 8000.0}) {
         if (!plugin->activate(plugin.get(), rate, 1, 256)) return false;
@@ -1904,7 +3552,8 @@ bool measure_blocks(Call process, double period_us, BlockTiming& result) {
     return true;
 }
 
-bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate) {
+bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate,
+                         NativeProcessObservation* observation) {
     portable_dsp::Compressor reference;
     const auto release_frames = static_cast<std::size_t>(std::ceil(rate / 20.0));
     if (!reference.prepare({rate, frames, 2}, {-18, 4, 0, 0, release_frames, 0})) return false;
@@ -1947,7 +3596,9 @@ bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t fram
         return reference.process_sidechain_planar(ref_inputs, ref_outputs, frames, 2, ref_detector, 1,
                                                  automate ? curve.data() : nullptr, automate ? curve.size() : 0);
     };
-    const auto run_clap = [&] { return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE; };
+    const auto run_clap = [&] {
+        return observation ? observation->process(plugin, block) : plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
+    };
     const auto matches = [&] { return direct_left == clap_left && direct_right == clap_right; };
     if (!run_direct() || !run_clap() || !matches() || std::abs(direct_left[0]) >= std::abs(left[0])) return false;
     if (automate) {
@@ -1958,8 +3609,13 @@ bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t fram
         if (std::abs(direct_left[change_frame - 1] - left[change_frame - 1] * gain(curve[0])) > 1e-7 ||
             std::abs(direct_left[change_frame] - left[change_frame] * gain(curve[1])) > 1e-7) return false;
     }
-    for (int block_index = 0; block_index < 32; ++block_index) {
+    const int repeats = observation ? 511 : 32;
+    for (int block_index = 0; block_index < repeats; ++block_index) {
         if (!run_direct() || !run_clap() || !matches()) return false;
+    }
+    if (observation) {
+        return left == original_left && right == original_right && detector == original_detector &&
+               observation->report(static_cast<unsigned>(rate), frames);
     }
 
     const double period_us = frames * 1000000.0 / rate;
@@ -2119,15 +3775,24 @@ int main(int argc, char** argv) {
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
         argc == 3 && std::strcmp(argv[2], "--metadata-session") == 0 ? GainSession::metadata : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
+    const bool basic_graph = argc == 3 && std::strcmp(argv[2], "--basic-graph") == 0;
+    const bool basic_graph_observed = argc == 3 && std::strcmp(argv[2], "--basic-graph-process-check") == 0;
+    const bool basic_graph_saved = argc == 4 && std::strcmp(argv[2], "--basic-graph-saved-gain-check") == 0 &&
+        (std::strcmp(argv[3], "44100") == 0 || std::strcmp(argv[3], "48000") == 0 || std::strcmp(argv[3], "96000") == 0);
+    const bool dense_gain = argc == 5 && std::strcmp(argv[2], "--gain-dense-process-check") == 0 &&
+        (std::strcmp(argv[3], "48000") == 0 || std::strcmp(argv[3], "96000") == 0) &&
+        (std::strcmp(argv[4], "256") == 0 || std::strcmp(argv[4], "480") == 0);
     const bool sidechain_44100 = argc == 4 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0 &&
         std::strcmp(argv[3], "44100") == 0;
     const bool sidechain_session = sidechain_44100 || (argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0);
-    const bool sidechain_automation_timing = argc >= 3 && std::strcmp(argv[2], "--sidechain-automation-benchmark") == 0;
-    const bool sidechain_timing = sidechain_automation_timing ||
+    const bool sidechain_observed = argc >= 3 && std::strcmp(argv[2], "--sidechain-process-check") == 0;
+    const bool sidechain_automated = sidechain_observed ||
+        (argc >= 3 && std::strcmp(argv[2], "--sidechain-automation-benchmark") == 0);
+    const bool sidechain_block_test = sidechain_automated ||
         (argc >= 3 && std::strcmp(argv[2], "--sidechain-benchmark") == 0);
     uint32_t sidechain_rate = sidechain_44100 ? 44100 : 48000;
-    uint32_t benchmark_frames = sidechain_timing ? sidechain_benchmark_frames : 0;
-    if (sidechain_timing && argc != 3) {
+    uint32_t benchmark_frames = sidechain_block_test ? sidechain_benchmark_frames : 0;
+    if (sidechain_block_test && argc != 3) {
         const auto read_positive = [](const char* text, uint32_t maximum, uint32_t& value) {
             const auto* end = text + std::strlen(text);
             const auto parsed = std::from_chars(text, end, value);
@@ -2139,21 +3804,39 @@ int main(int argc, char** argv) {
             return 1;
         }
     }
-    if (sidechain_automation_timing && benchmark_frames < 4) {
-        std::fputs("Sidechain automation timing requires at least 4 frames.\n", stderr);
+    if (sidechain_automated && benchmark_frames < 4) {
+        std::fputs("Sidechain automation requires at least 4 frames.\n", stderr);
         return 1;
     }
-    const bool sidechain = sidechain_session || sidechain_timing || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
+    const bool sidechain = sidechain_session || sidechain_block_test || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
+    const bool mpe_observed = argc == 3 && std::strcmp(argv[2], "--sine-mpe-process-check") == 0;
+    const bool mpe_input = mpe_observed || (argc == 3 && std::strcmp(argv[2], "--sine-mpe-adoption") == 0);
+    const bool mpe = mpe_input || (argc == 3 && std::strcmp(argv[2], "--sine-mpe") == 0);
+    const bool ump_observed = argc == 3 && std::strcmp(argv[2], "--sine-ump-process-check") == 0;
+    const bool ump_callback_render = argc == 3 && std::strcmp(argv[2], "--sine-ump-callback-render") == 0;
+    const bool ump_capture = ump_callback_render || (argc == 3 && std::strcmp(argv[2], "--sine-ump-capture") == 0);
+    const bool ump = ump_observed || ump_capture || (argc == 3 && std::strcmp(argv[2], "--sine-ump-adoption") == 0);
+    const bool instrument_save = argc == 3 && std::strcmp(argv[2], "--sine-state-save") == 0;
+    const bool instrument_recall = argc == 3 && std::strcmp(argv[2], "--sine-state-recall") == 0;
+    const bool native_save = argc == 4 && std::strcmp(argv[2], "--sine-native-adoption-save") == 0;
+    const bool native_recall = argc == 4 && std::strcmp(argv[2], "--sine-native-adoption-recall") == 0;
+    const bool fallback_observed = argc == 4 && std::strcmp(argv[2], "--sine-preset-fallback-process-check") == 0;
+    const bool fallback = fallback_observed || (argc == 4 && std::strcmp(argv[2], "--sine-preset-fallback") == 0);
     const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
     const bool native_pcm = argc == 3 && std::strcmp(argv[2], "--sine-native-pcm") == 0;
     const bool native_audition = argc == 3 && std::strcmp(argv[2], "--sine-native-audition") == 0;
+    const bool native_adoption = argc == 4 && std::strcmp(argv[2], "--sine-native-adoption") == 0;
+    const bool native_score = argc == 4 && std::strcmp(argv[2], "--sine-native-score-tuning") == 0;
+    const bool native_observed = argc == 4 && std::strcmp(argv[2], "--sine-native-process-check") == 0;
+    const bool isolated_gain_observed = argc == 3 && std::strcmp(argv[2], "--sine-isolated-gain-process-check") == 0;
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
-        !timing && !bend_timing && !volume_timing &&
+    if (argc != 2 && !limiter && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
+        !native_adoption && !native_score && !native_observed && !timing && !bend_timing && !volume_timing && !instrument_save && !instrument_recall &&
+        !native_save && !native_recall && !mpe && !ump && !fallback && !isolated_gain_observed &&
         session == GainSession::off) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
@@ -2171,15 +3854,40 @@ int main(int argc, char** argv) {
                 bend_timing ? SineBenchmark::bends : SineBenchmark::active;
             passed = benchmark_sine_pool(*entry, scenario);
         }
+        else if (instrument_save || instrument_recall || native_save || native_recall) {
+            const bool native = native_save || native_recall;
+            passed = test_sine_plugin(*entry, true, native, NativeRender::check, native ? argv[3] : nullptr,
+                instrument_save || native_save ? InstrumentStateMode::save : InstrumentStateMode::recall);
+        }
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
-        else if (native_sine || native_pcm || native_audition) {
+        else if (isolated_gain_observed) passed = observe_isolated_instrument_gain(*entry, argv[1]);
+        else if (fallback) passed = test_sine_plugin(*entry, true, false, NativeRender::check, nullptr,
+                                                    InstrumentStateMode::none, fallback_observed ? argv[1] : nullptr,
+                                                    false, false, argv[3]);
+        else if (ump) passed = test_ump_plugin(*entry, ump_observed ? argv[1] : nullptr, ump_capture,
+                                              !ump_callback_render);
+        else if (mpe) passed = test_sine_plugin(*entry, true, false, NativeRender::check, nullptr,
+                                               InstrumentStateMode::none, mpe_observed ? argv[1] : nullptr, true, mpe_input);
+        else if (native_score)
+            passed = test_sine_plugin(*entry, true, true, NativeRender::check, nullptr, InstrumentStateMode::none,
+                                      nullptr, false, false, nullptr, argv[3]);
+        else if (native_sine || native_pcm || native_audition || native_adoption || native_observed) {
             const auto render = native_audition ? NativeRender::audition :
                 native_pcm ? NativeRender::pcm : NativeRender::check;
-            passed = test_sine_plugin(*entry, true, true, render);
+            passed = test_sine_plugin(*entry, true, true, render, native_adoption || native_observed ? argv[3] : nullptr,
+                                      InstrumentStateMode::none, native_observed ? argv[1] : nullptr);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
+        else if (basic_graph_observed) passed = test_basic_graph_observation(*entry, argv[1]);
+        else if (basic_graph_saved) passed = test_basic_graph_observation(*entry, argv[1],
+                                                                         static_cast<uint32_t>(std::atoi(argv[3])));
+        else if (dense_gain) passed = test_dense_gain(*entry, argv[1], argv[3][0] == '4' ? 48000 : 96000,
+                                                      argv[4][0] == '2' ? 256 : 480);
+        else if (basic_graph) passed = test_basic_graph(*entry, [](const auto* plugin, const auto& block) {
+            return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
+        });
         else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_rate, benchmark_frames,
-                                                         sidechain_automation_timing);
+                                                         sidechain_automated, sidechain_observed ? argv[1] : nullptr);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote, unquote, urlsplit
 
 import sys
@@ -44,6 +45,11 @@ BANNER = {
 }
 SOURCE = {"en": "Source", "ja": "原文", "es": "Original", "zh": "原文"}
 FIXED = ROOT / "tools/reader_text.json"
+TOOLS_DISCOVERY_GUIDE = Path("docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md")
+MERMAID_FLOW_LABEL = re.compile(r'\["([^"]+)"\]')
+MERMAID_SEQUENCE_LABEL = re.compile(
+    r"(\s*(?:(?:actor|participant) \w+ as |opt |(?:Note over [\w,]+|\w+[-<>]+\w+): ))(.*)"
+)
 
 
 def read(p):
@@ -51,9 +57,18 @@ def read(p):
 
 
 def put(p, data):
-    if not p.is_file() or p.read_bytes() != data:
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(data)
+    if p.is_file() and p.read_bytes() == data:
+        return
+    p.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with NamedTemporaryFile(dir=p.parent, prefix=f".{p.name}.", suffix=".tmp", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(data)
+        temporary.replace(p)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 HANDWRITTEN = SIBLING_EDITIONS | JAPANESE_DRAFTS | AUTHORED_MANUALS
@@ -337,6 +352,16 @@ class Reader:
             out.append(chunk)
         return "".join(out)
 
+    def diagram_labels(self, line, language):
+        flow = MERMAID_FLOW_LABEL.sub(
+            lambda label: '["' + self.text(label[1], language).replace('"', "#quot;") + '"]', line,
+        )
+        sequence = MERMAID_SEQUENCE_LABEL.fullmatch(flow)
+        if sequence:
+            label = sequence[2]
+            return sequence[1] + (self.text(label, language) if KANJI.search(label) else label)
+        return flow
+
     def render(self, source, language, *, page=None, data=None):
         if page is None:
             page = edition(source, language)
@@ -344,6 +369,7 @@ class Reader:
             data = read(ROOT / source)
         lines = []
         fence = None
+        diagram = False
         seen = Counter()
         for line in data.splitlines():
             marker = re.match(r"^\s*(\x60{3,}|~{3,})", line)
@@ -351,10 +377,14 @@ class Reader:
                 not fence or marker[1][0] == fence[0] and len(marker[1]) >= len(fence)
             ):
                 fence = None if fence else marker[1]
+                diagram = bool(fence and line[marker.end():].strip() == "mermaid"
+                               and source == TOOLS_DISCOVERY_GUIDE)
                 lines.append(line)
                 continue
             if fence or not line.strip() or "images/nav/lang-en.svg" in line:
                 if fence or not line.strip():
+                    if diagram:
+                        line = self.diagram_labels(line, language)
                     lines.append(line)
                 continue
             h = re.match(r"^(#{1,6} )(.+)", line)

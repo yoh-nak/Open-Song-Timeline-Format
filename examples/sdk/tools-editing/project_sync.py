@@ -1,5 +1,6 @@
 """Repeat the background harmony and Undo exchange with the Python SDK."""
 
+from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -53,7 +54,25 @@ def main():
     assert session.notice(grant.subscription_id, 1) is None
     assert session.apply(grant.subscription_id, 1, "scope-recovery", "edit-scale", proposal) == 2
     assert session.undo() == 3
-    assert session.read(grant.subscription_id, 3).view.copy_bytes() == original.copy_bytes()
+    old_reply = session.read(grant.subscription_id, 3)
+    assert old_reply.view.copy_bytes() == original.copy_bytes()
+    old_client = ProjectSyncClient(old_reply)
+    read_grant = session.replace_subscription(grant.subscription_id, "notes")
+    old_client.disconnect()
+    assert old_client.snapshot is None and not old_client.accept(old_reply)
+    assert read_grant.subscription_id != grant.subscription_id and read_grant.project_revision == 3
+    assert read_grant.view.copy_bytes() == narrow.copy_bytes()
+    expect_error(lambda: session.read(grant.subscription_id, 3), "SDK.STALE_ARTIFACT")
+    expect_error(lambda: session.apply(grant.subscription_id, 3, "queued-edit", "edit-scale", proposal),
+                 "SDK.STALE_ARTIFACT")
+    expect_error(lambda: session.apply(read_grant.subscription_id, 3, "queued-edit", "edit-scale", proposal),
+                 "SDK.INVALID_ARGUMENT")
+    assert session.revision == 3 and session.saved_revision == 1
+    assert session.export_snapshot()[1].copy_bytes() == original.copy_bytes()
+    assert session.notice(read_grant.subscription_id, 3) is None
+    assert session.redo() == 4
+    assert session.export_snapshot()[1].copy_bytes() == output.copy_bytes()
+    assert session.read(read_grant.subscription_id, 4).view.copy_bytes() == narrow.copy_bytes()
     session.close()
     assert host.publish_committed(harmony_tool.project_revision, views(output)) == 2
     expect_error(lambda: host.publish_committed(note_tool.project_revision, views(original)), "SDK.STALE_ARTIFACT")
@@ -71,9 +90,16 @@ def main():
     assert not client.notify({"subscriptionId": limited_tool.subscription_id, "projectRevision": "2"})
     assert client.read_request() == request and client.snapshot is None
     refreshed = host.read(request["subscriptionId"], request["projectRevision"])
+    for reply in (None, [], {}, replace(refreshed, subscription_id=""),
+                  replace(refreshed, project_revision="2"), replace(refreshed, view=b"")):
+        expect_error(lambda: client.accept(reply), "SDK.INVALID_ARGUMENT")
+        assert client.read_request() == request and client.snapshot is None
     assert not client.accept(host.read(limited_tool.subscription_id, 2))
+    assert not client.accept(replace(refreshed, subscription_id=limited_tool.subscription_id,
+                                     project_revision="bad", view=None))
     assert client.accept(refreshed)
     assert not client.accept(refreshed)
+    assert not client.accept(None)
     assert client.read_request() is None
     background = json.loads(client.snapshot.view.copy_bytes())
     assert background["harmony"]["scales"][0]["id"] == "sync.scale"
@@ -94,6 +120,7 @@ def main():
     assert client.snapshot.view.copy_bytes() == original.copy_bytes()
     client.disconnect()
     assert not client.accept(after_undo)
+    assert not client.accept(None)
     assert not client.notify(undo_notice)
     assert not client.notify(None)
     assert client.read_request() is None and client.snapshot is None
@@ -106,7 +133,9 @@ def main():
     assert not ProjectSyncClient(reopened).notify(undo_notice)
     host.close()
     expect_error(lambda: host.read(reopened.subscription_id, 3), "SDK.STALE_ARTIFACT")
-    print(json.dumps({"editRevision": 2, "undoRevision": 3, "visibleNote": selected_note, "backgroundScale": "sync.scale"},
+    print(json.dumps({"editRevision": 2, "undoRevision": 3, "visibleNote": selected_note, "backgroundScale": "sync.scale",
+                      "grantReplacement": {"revision": 3, "retiredWrite": "SDK.STALE_ARTIFACT",
+                                           "readOnlyWrite": "SDK.INVALID_ARGUMENT", "redoRevision": 4}},
                      separators=(",", ":")))
 
 

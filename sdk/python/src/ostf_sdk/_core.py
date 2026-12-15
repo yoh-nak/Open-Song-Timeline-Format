@@ -37,7 +37,8 @@ def _inspect_core_value(original: ByteSequence, root: object, version: str = "5.
             or not isinstance(root.get("version"), str)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected Core format and version fields.")
     if root["format"] != "OSTF" or root["version"] != version:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected OSTF Core {version}.")
+        pointer = "/format" if root["format"] != "OSTF" else "/version"
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected OSTF Core {version}.", pointer=pointer)
     if root.keys() - _ROOT_FIELDS:
         raise SdkError("SDK.INVALID_STRUCTURE", "Core contains an undeclared root field.")
     song, ppq = root.get("song"), root.get("ppq")

@@ -25,7 +25,7 @@ from reader_locales import (
 )
 from reader_history import history_parts
 from reader_figures import localized_figures
-from render_reader_editions import HANDWRITTEN, sources, slug
+from render_reader_editions import HANDWRITTEN, Reader, TOOLS_DISCOVERY_GUIDE, sources, slug
 
 
 @lru_cache(None)
@@ -116,10 +116,12 @@ def main():
     identifiers = re.compile(
         r"(?<![a-fA-F0-9])(?:[a-fA-F0-9]{64}|[a-fA-F0-9]{40})(?![a-fA-F0-9])|[0-9]+\.[0-9]+\.[0-9]+(?:-draft\.[0-9]+)?"
     )
+    catalog = {}
     for language in LANGUAGES:
         segments = json.loads(
             (ROOT / "tools/reader_catalog" / f"{language}.json").read_text("utf8")
         )
+        catalog[language] = segments
         for source, translated in segments.items():
             lost = set(identifiers.findall(source)) - set(
                 identifiers.findall(translated)
@@ -128,6 +130,7 @@ def main():
                 failures.append(
                     f"{language} translation changed a source identifier: {sorted(lost)} in {source[:70]}"
                 )
+    diagram_reader = Reader((TOOLS_DISCOVERY_GUIDE,), catalog)
     local_links = 0
     symbols = 0
     plots = list(localized_figures())
@@ -169,7 +172,14 @@ def main():
                 if comparable_manual_blocks(blocks) != comparable_manual_blocks(inspect(source)[1]):
                     failures.append(f"Code or Mermaid structure differs from source: {page}")
             elif source not in HANDWRITTEN:
-                if blocks != inspect(source)[1]:
+                expected_blocks = inspect(source)[1]
+                if source == TOOLS_DISCOVERY_GUIDE:
+                    expected_blocks = [
+                        (block[0], *(diagram_reader.diagram_labels(line, lang) for line in block[1:-1]), block[-1])
+                        if block[0].strip() == "\x60\x60\x60mermaid" else block
+                        for block in expected_blocks
+                    ]
+                if blocks != expected_blocks:
                     failures.append(f"Code differs from source: {page}")
             if source in AUTHORED_MANUALS:
                 for anchor in sorted(inspect(source)[0] - anchors):

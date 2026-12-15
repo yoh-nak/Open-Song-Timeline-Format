@@ -22,6 +22,8 @@ HOST = {"revisions": [1], "operations": [
     {"operation": name, "target": target, "requiredHostFeatures": []}
     for name, target in OPERATIONS.items()
 ]}
+PRE_COMMIT_REFUSALS = {"dependency-review-required", "source-review-required",
+                      "stale-before-proposal", "stale-before-preview"}
 
 
 def tool(mode, selection, output, request=None):
@@ -49,6 +51,23 @@ def open_score(path, content):
     return sdk.inspect_native_core_candidate(content, LIMIT).original.copy_bytes()
 
 
+def package_edit_dependencies(content):
+    scope = sdk.inspect_ostfp_tools_edit_scope(content, LIMITS, candidate=True)
+    return {
+        "packageReviewRequired": scope.package_review_required,
+        "reviews": [{"memberPath": review.document_path, "role": review.role, "reasons": list(review.reasons)}
+                    for review in scope.reviews],
+    }
+
+
+def check_split_source(score, selection):
+    target = selection["target"]
+    identity = sdk.ByteSequence.capture(score, LIMIT).identify()
+    # Empty strokes exercise source and selection validation without drafting an edit.
+    sdk.write_draft_core_note_splits(score, identity, LIMIT, target["trackId"], target["clipId"],
+                                    selection["noteIds"], b"[]", [])
+
+
 def capture_notes(core, selection):
     track = next(row for row in core["tracks"] if row["id"] == selection["target"]["trackId"])
     clip = next(row for row in track["clips"] if row["id"] == selection["target"]["clipId"])
@@ -57,6 +76,21 @@ def capture_notes(core, selection):
     if len(notes) != len(ids):
         raise ValueError("Incomplete note selection.")
     return clip["start"], notes
+
+
+def capture_proposal_input(score, selection):
+    operation = selection["operation"]
+    if OPERATIONS[operation] == "harmony-range":
+        context = sdk.read_draft_scale_context(score, LIMIT, selection["startTick"], selection["endTick"])
+        return [], sdk.encode_draft_scale_context(context)
+    offset, notes = capture_notes(json.loads(score), selection)
+    ids = [note["id"] for note in notes]
+    if operation == "split-notes":
+        rows = [{"noteId": row["id"], "startTick": offset + row["start"],
+                 "endTick": offset + row["start"] + row["duration"]} for row in notes]
+    else:
+        rows = [{"noteId": row["id"], "before": row.get("velocity")} for row in notes]
+    return ids, json.dumps(rows, separators=(",", ":")).encode("utf-8")
 
 
 def stage(path, original, score, selection, selected, payload, reply):
@@ -85,7 +119,9 @@ def stage(path, original, score, selection, selected, payload, reply):
 
     split = sdk.parse_draft_note_splits(reply, json.loads(payload))
     count = sum(max(0, len(row["strokes"]) - 1) for row in split)
-    ids = [f"py.split.{index + 1}" for index in range(count)]
+    ids = selection.get("newNoteIds", [f"py.split.{index + 1}" for index in range(count)])
+    if not isinstance(ids, list) or any(not isinstance(identifier, str) or not identifier for identifier in ids):
+        raise ValueError("Expected a list of reserved note IDs.")
     if packaged:
         return sdk.write_ostfp_note_splits(original, stamp, LIMITS, track_id, clip_id,
                                            selected, reply, ids, candidate=True).copy_bytes()
@@ -133,8 +169,12 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
         assert competing_save.state == "saved"
     result = database.write("project", expected, edited)
     if result.state == "conflict":
-        assert "concurrent" in selection
-        assert database.read().bytes.copy_bytes() == competitor
+        current = database.read()
+        if "concurrent" in selection:
+            assert current.bytes.copy_bytes() == competitor
+        if selection["mode"] in {"preview-stale", "preview-apply"}:
+            observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/revision",
+                               expectedProjectRevision=expected, currentProjectRevision=current.revision)
         return "stale"
 
     assert result.state == "saved"
@@ -151,8 +191,8 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
         assert competing_save.state == "saved"
     undo = database.write("project", committed.revision, undo_stack[-1])
     if undo.state == "conflict":
-        assert "concurrentUndo" in selection
-        assert database.read().bytes.copy_bytes() == competitor
+        if "concurrentUndo" in selection:
+            assert database.read().bytes.copy_bytes() == competitor
         return "undo-stale"
     assert undo.state == "saved"
     undo_stack.pop()
@@ -170,21 +210,54 @@ def supports_edit(description, kind, features, operation):
     return agreement is not None and operation in agreement["operations"]
 
 
-def run(path, selection, output, observation, database=None, *, exchange=tool, reopen=False):
+def inspect_project_source(path, original, selection, observation):
+    operation = selection["operation"]
+    if operation in OPERATIONS and path.suffix == ".ostfp":
+        dependencies = package_edit_dependencies(original)
+        if dependencies["packageReviewRequired"] or dependencies["reviews"]:
+            observation.update(diagnostic="TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", packageDependencies=dependencies)
+            return None, "dependency-review-required"
+    score = open_score(path, original)
+    if operation == "split-notes":
+        try:
+            check_split_source(score, selection)
+        except sdk.SdkError as error:
+            observation.update(diagnostic=error.diagnostic.code, cause=error.diagnostic.message,
+                               pointer="/project/score" + (error.pointer or ""), targetId=selection["target"]["clipId"])
+            return None, "source-review-required"
+    return score, None
+
+
+def stale_checkpoint(observation, expected, current):
+    observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/revision",
+                       expectedProjectRevision=expected, currentProjectRevision=current)
+
+
+def run(path, selection, output, observation, database=None, *, exchange=tool, reopen=False,
+        expected_source=None, expected_revision=None):
     original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
-    score = open_score(path, original)
+    if expected_source is not None and original != expected_source:
+        observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256",
+                           cause="The project changed while the Tool was opening.")
+        return "stale-before-proposal"
+    score, refusal = inspect_project_source(path, original, selection, observation)
+    if refusal:
+        return refusal
+    operation, mode = selection["operation"], selection["mode"]
     expected = None
     if database is not None:
         if reopen:
             checkpoint = database.read()
+            if expected_revision is not None and checkpoint.revision != expected_revision:
+                stale_checkpoint(observation, expected_revision, checkpoint.revision)
+                return "stale-before-proposal"
             if checkpoint.bytes.copy_bytes() != original:
                 raise ValueError("working export differs from the reopened SQLite project")
             expected = checkpoint.revision
         else:
             expected = database.prepare(original)
-    operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
     features = set() if mode == "unavailable" else {FEATURE}
     declared = None
@@ -215,19 +288,7 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
     if not supports_edit(descriptor, kind, features, operation):
         return "unavailable"
 
-    ids = []
-    if kind == "harmony-range":
-        context = sdk.read_draft_scale_context(score, LIMIT, selection["startTick"], selection["endTick"])
-        payload = sdk.encode_draft_scale_context(context)
-    else:
-        offset, notes = capture_notes(json.loads(score), selection)
-        ids = [note["id"] for note in notes]
-        if operation == "split-notes":
-            rows = [{"noteId": row["id"], "startTick": offset + row["start"],
-                     "endTick": offset + row["start"] + row["duration"]} for row in notes]
-        else:
-            rows = [{"noteId": row["id"], "before": row.get("velocity")} for row in notes]
-        payload = json.dumps(rows, separators=(",", ":")).encode("utf-8")
+    ids, payload = capture_proposal_input(score, selection)
 
     request = sdk.encode_draft_tool_proposal_request(HOST, descriptor, kind, features, operation, payload)
     (output / "request.json").write_bytes(request)
@@ -238,12 +299,14 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
     edited = stage(path, original, score, selection, ids, payload, proposal)
     if open_score(path, edited) == score:
         return "noop"
-    if mode in {"preview", "preview-apply"}:
+    if mode in {"preview", "preview-apply", "preview-stale"}:
         if database is None:
             working_during_preview = path.read_bytes()
         else:
             snapshot = database.read()
-            assert snapshot.revision == expected
+            if snapshot.revision != expected:
+                stale_checkpoint(observation, expected, snapshot.revision)
+                return "stale-before-preview"
             working_during_preview = snapshot.bytes.copy_bytes()
         assert working_during_preview == original
         (output / ("preview" + path.suffix)).write_bytes(edited)
@@ -262,6 +325,8 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
     if "concurrent" in selection:
         replace(path, Path(selection["concurrent"]).read_bytes())
     if path.read_bytes() != original:
+        if mode == "preview-stale":
+            observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256")
         return "stale"
     replace(path, edited)
     undo.append(original)
@@ -294,7 +359,7 @@ if __name__ == "__main__":
         observation["status"] = run(args.working_file, selection, args.output_dir, observation, database)
     except sdk.SdkError as error:
         observation.update(status="rejected", diagnostic=error.diagnostic.code)
-    if database is not None:
+    if database is not None and observation["status"] not in PRE_COMMIT_REFUSALS:
         final_project = database.read().bytes.copy_bytes()
         if args.working_file.read_bytes() != final_project:
             replace(args.working_file, final_project)

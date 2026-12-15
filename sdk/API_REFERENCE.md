@@ -162,6 +162,8 @@ Pass the scope as a string. An array or object supplied as the scope is rejected
 
 A Project Sync notice is an object with a nonempty subscription ID. A notice for the active subscription also requires a positive safe-integer revision. Invalid arguments preserve the current snapshot or pending read and report `SDK.INVALID_ARGUMENT`. The client ignores notices for other subscriptions and all notices after disconnecting. [Project Sync example](../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
 
+While a read is pending, pass the host snapshot to `ProjectSyncClient.accept`. The Python binding expects a `ProjectSyncSnapshot`, and the TypeScript binding accepts the corresponding object. A malformed reply envelope or an invalid revision or view for the pending snapshot reports `SDK.INVALID_ARGUMENT` and leaves the pending read intact. A reply to a different subscription or a reply older than the required revision returns false. The client also returns false for replies received after the pending read has completed or the client has disconnected.
+
 ## Send two channels to one bus
 
 The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.
@@ -450,6 +452,16 @@ Import the renderer from `ostf-sdk-development/rendering` or `ostf_sdk.rendering
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. Supply decoded frames at the graph rate for its main input. The supported node chain includes static gain, integer delay, hard-clip and tanh saturation, biquad, FIR, limiter and compressor.
 
+For gain, delay length and individual biquad coefficient validation, `SdkError.pointer` identifies the saved DSP field using the original graph and node indices. The delay history budget refusal also points to the responsible delay length. An instability that depends on both denominator coefficients identifies the biquad node. Read the containing node's ID in the active Portable DSP document. A pointer to a missing field still identifies its intended position. These refusals keep their existing diagnostic codes and messages.
+
+For sidechain and serial routing validation, a saved input field or connection can be located through the pointer within the selected Portable DSP document. An absent connection points to the containing connection array. Errors in the supplied detector stream use the invocation pointer. An optional detector stream that is omitted supplies silence to its connected detector.
+
+The offline renderer reports a JSON Pointer to the saved graph, input, node or connection when it rejects the corresponding structure. This includes malformed node IDs, duplicate nodes, channel-width mismatches and unsupported fields. A single unknown field is identified by its escaped name. When several fields are unknown, the pointer identifies their containing object.
+
+A detector matrix requires numeric unity coefficients and a numeric input width. The strict parameter check includes malformed boolean values for both cases.
+
+The optional error pointer is relative to the render request. The renderer can identify the graph ID, the invocation sample rate or channel width, and the invocation sidechain input or its port ID. The caller can attach the requested graph ID and package member identity when recording the diagnostic.
+
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
 Drive multiplies the input amplitude (0 to 64). The ceiling bounds the processed signal (greater than 0, up to 16). Mix sets its share of the output (0 for the original, 1 for the fully clipped signal). A dry contribution can take the output past the ceiling. A numerical overflow stops the render at the last complete frame even with mix set to zero.
@@ -500,7 +512,7 @@ With positive lookahead L the limiter emits the sample from n−L and detects th
 
 The serial compressor uses the largest absolute sample across detector channels. When a compressor has no detector edge it uses its own input. It smooths amplitude with attackFrames and releaseFrames, then applies one gain from thresholdDb, ratio, kneeDb and makeupDb. Times use graph-rate frames and gains use dB. [Control stereo dynamics with a linked compressor](../docs/guides/en/audio.md#linked-compressor)
 
-For one external detector, connect the graph's declared sidechain input directly to the compressor detector port and provide the exact input ID in `options.sidechain.portId`. Supply interleaved float64le bytes in `options.sidechain.inputF64le` with the same channel width and frame count as the main input. Python uses the same option keys. The host supplies the detector stream at the graph rate and resolves any Production routing before calling the renderer.
+Connect the graph's declared sidechain input to the compressor detector port. Use an explicit unity duplication matrix if the saved mono sidechain feeds a stereo compressor. Supply its exact port ID and interleaved Float64 little-endian bytes using the option keys shown below in either SDK. Use the declared detector width, which can be mono or equal to the program width, and the same frame count and sample rate as the main input. The host resolves any Production routing before calling the renderer.
 
 ```javascript
 const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
@@ -582,6 +594,8 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 ## Selecting a declared offer
 
 `selectOffer(source, maxByteLength, request)` and `select_offer(source, max_byte_length, request)` read one immutable profile and check its offers in document order. The result includes the captured `original`, the `selectedOfferId` (or `null` / `None`), and the `assessments` for offers examined. Selection stops at the first `declared-match`. Each assessment contains the offer ID, status and location-bearing findings.
+
+Dependency findings include targetId for the dependency identifier and profilePointer for its availability field in the original profile JSON. The existing path remains stable if the dependency array is reordered. For example, a dependency at array index 1 is reported at /dependencies/1/availability.
 
 Each requirement supplies `module`, `family`, `version` and `action`. Optional `moduleVersion` defaults to the inherited module contract `1.0.0`. Optional `featureIds` is an array of distinct nonempty identifiers. These fields also apply to `checkImplementationOffer` and `check_implementation_offer` for a single named offer. A complete fixed Lite conversion claim covers both standard directions. A bounded claim keeps the scope unresolved. A declared private feature with no interpreter yields `feature-semantics-unchecked`. Hosts can inspect these findings and apply their own domain knowledge before execution. [Four-offer example](../examples/sdk/implementation-offers.json)
 
@@ -1018,6 +1032,13 @@ The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The ho
 When companion review blocks the write, `OstfpVelocityEditReviewError` retains the `SDK.UNSUPPORTED_FORMAT` diagnostic and adds `reviews` in Manifest order. Each entry contains the document path (`documentPath` / `document_path`), role and review reasons. A retained render in fixed example 05 adds `dsp-retained-render` alongside `dsp-graph`. A blocked write produces no edited package.
 
 `inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` performs bounded, read-only inspection of OSTFP 1.4. Pass `{ candidate: true }` as the third TypeScript argument or `candidate=True` in Python for candidate OSTFP. It returns the exact archive identity, the Manifest-level `packageReviewRequired` / `package_review_required` flag and the same ordered companion reviews used by the writer. Pass the identity to the write operation. The writer independently checks the selection, original velocity values and current archive bytes.
+
+Use the following shared package inspection before requesting a velocity change, scale addition or note split. It returns the same archive identity, package review flag and per-document reasons as the velocity-specific API. Select the current package reader with the same option as the writer. Use the returned archive identity when staging so the writer can reject a changed project. The writer checks the specific score selection and proposal separately.
+
+```text
+TypeScript / JavaScript  inspectOstfpToolsEditScope(source, limits, { candidate: true })
+Python                   inspect_ostfp_tools_edit_scope(source, limits, candidate=True)
+```
 
 For a host that has collected a proposed edit, a conservative save flow is:
 
@@ -1583,6 +1604,14 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 The inventory and supplied external asset check accept an inspected Manifest with higher-precision values in unrelated metadata. They leave the original archive bytes available to the caller.
 
+`preflightEditionOstfp` / `preflight_edition_ostfp` report multiple external asset blockers in `findings`, with the target asset ID and its Manifest pointer. A host can present missing files, hash mismatches and undeclared IDs together before retrying. Reading and preview stay blocked when asset checks fail. Captured original bytes remain available for preservation. `inspectEditionOstfp` / `inspect_edition_ostfp` and the edition validator continue to return the first refusal. [Shared handoff example](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+`ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` returns the C++ preview's `OstfpExternalAssetAssessment`. Pass a ZIP inspection and host-selected byte snapshots. The assessment verifies local member identities and reports external asset findings in Manifest order, then undeclared supplied IDs in input order. The host uses the result before offering external asset playback. This preview checks asset identity. [C++ reader API](cpp/include/ostf/ostfp_manifest_json.hpp)
+
+`validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` returns `Result<OstfpExternalAssetAssessment, ByteError>` in the Rust preview. The host passes a ZIP inspection and a slice of asset ID and byte-slice pairs. The assessment uses the same finding order and checks the archive and supplied SHA-256 values before resource bindings are resolved. [Rust reader API](rust/src/manifest.rs)
+
+`ostf_package_c_abi_version()` identifies the optional C package library ABI. `ostf_package_preflight_external_assets_v1` takes a bounded archive, caller-authorized byte spans, and host limits. It writes an exact-size UTF-8 report into caller-owned storage. A short buffer receives the required length and retains its bytes. An OK status means the report is available. The host checks its findings before offering playback. [C header](cpp/include/ostf/package_c.h)
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` accepts bytes already obtained by the host after authorization. It returns the package identity, asset ID, captured bytes and their identity. A declared SHA-256 must match or the call raises `SDK.STALE_ARTIFACT`. A null `declaredSha256` means the Manifest supplied no digest to check. Package contents, bindings and unresolved IDs retain their saved values.
 
 ## Archive baseline Generation during migration
@@ -1862,7 +1891,7 @@ Visit editing also preserves Region automation for bound ordinary Regions in fit
 
 When ordinary Regions overlap on a detector source track, apply each Region's controls to its own signal before summing into the shared channel effects. Muting one Region suppresses its new input. The channel effects can still return audio from earlier inputs, and the other Regions continue to contribute.
 
-A graph containing a single compressor can have one same-width detector input. A separate Audio Track without incoming mix or detector routes can supply either tap. Its device slots may contain enabled graphs with a single fixed gain, hard-clip or fixed-coefficient FIR node each. A mono or stereo detector Bus can receive two or more Audio Track or Bus routes through main outputs or Sends enabled in the saved state or by automation. Every upstream Bus must also receive two or more routes. Mixer inputs can connect mono or stereo sources to mono or stereo Buses. The source Audio Tracks have no incoming mix or detector routes. Feedback and incoming sidechains are outside this source path. Its channels may each use a serial chain of the supported source effects within the check budget. Each Bus processes its effects after summing its inputs. An upstream Bus sends its post-fader signal along its output route. The writer retains device order, bypass, detector connection, tap point and mute policy. Both detector taps take the signal after source effects. The post-fader tap also includes the detector channel's fader and pan. Unsupported routing yields `SDK.UNSUPPORTED_FORMAT`. A required detector with no enabled connection yields `SDK.UNRESOLVED_RESOURCE`. The reference hosts assemble detector PCM from the selected Visit and pass it to the serial renderer. [Runnable reference test](../tools/check_production_wave_binding.py)
+A graph containing a single compressor can feed a mono sidechain into its stereo detector through an explicit unity duplication matrix. A same-width detector can connect directly. A separate Audio Track without incoming mix or detector routes can supply either tap. Its device slots may contain enabled graphs with a single fixed gain, hard-clip or fixed-coefficient FIR node each. A mono or stereo detector Bus can receive two or more Audio Track or Bus routes through main outputs or Sends enabled in the saved state or by automation. Every upstream Bus must also receive two or more routes. Mixer inputs can connect mono or stereo sources to mono or stereo Buses. The source Audio Tracks have no incoming mix or detector routes. Feedback and incoming sidechains are outside this source path. Its channels may each use a serial chain of the supported source effects within the check budget. Each Bus processes its effects after summing its inputs. An upstream Bus sends its post-fader signal along its output route. The writer retains device order, bypass, detector connection, tap point and mute policy. Both detector taps take the signal after source effects. The post-fader tap also includes the detector channel's fader and pan. Unsupported routing yields `SDK.UNSUPPORTED_FORMAT`. A required detector with no enabled connection yields `SDK.UNRESOLVED_RESOURCE`. The reference hosts assemble detector PCM from the selected Visit and pass it to the serial renderer. [Runnable reference test](../tools/check_production_wave_binding.py)
 
 For mixed-width mixer routes, the writer preserves channel widths, gain and pan intent. The host applies its channel mapping, downmix and pan law and reports any rendering incompatibility. Production Session §22.3 leaves the pan law to the host. A direct detector connection and its graph input still require matching channel widths. [Inherited specification](../baseline/OSTF_5.4.0_GitHub_Release.zip)
 

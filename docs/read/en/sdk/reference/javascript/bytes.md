@@ -67,7 +67,7 @@ await identifyBytes(source, maxByteLength)
 
 **Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L124) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L124) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 
@@ -82,7 +82,7 @@ await identifyBytes(source, maxByteLength)
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~js
-SDK_VERSION: "1.0.0"
+SDK_VERSION: "1.1.0"
 ~~~
 
 [Declaration](../../../../../../sdk/typescript/src/index.ts#L2) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -108,4 +108,4 @@ SdkError
 | `instance.diagnostic` | — |
 | `new SdkError(code, message, pointer)` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/errors.ts#L24) · [Operation contract](../../API_REFERENCE.md#local-diagnostics)
+[Declaration](../../../../../../sdk/typescript/src/errors.ts#L24) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph)

@@ -13,16 +13,48 @@ constexpr std::uint64_t expandedLimit = 128 * 1024 * 1024;
 constexpr std::uint64_t manifestLimit = 1024 * 1024;
 constexpr std::uint64_t memberLimit = 64 * 1024 * 1024;
 
-ostf::ByteSequence::Bytes readArchive(const char* path) {
+ostf::ByteSequence::Bytes readArchive(const char* path, std::uint64_t limit = archiveLimit) {
     std::ifstream file(path, std::ios::binary | std::ios::ate);
     const std::streamoff length = file.tellg();
     if (length < 0) throw ostf::ByteError("SDK.INPUT_READ_FAILED");
-    if (static_cast<std::uint64_t>(length) > archiveLimit) throw ostf::ByteError("SDK.RESOURCE_LIMIT");
+    if (static_cast<std::uint64_t>(length) > limit) throw ostf::ByteError("SDK.RESOURCE_LIMIT");
     ostf::ByteSequence::Bytes bytes(static_cast<std::size_t>(length));
     file.seekg(0);
     if (length && !file.read(reinterpret_cast<char*>(bytes.data()), length))
         throw ostf::ByteError("SDK.INPUT_READ_FAILED");
     return bytes;
+}
+
+int inspectExternalAssets(int argc, char** argv) {
+    using Json = jsoncons::json;
+    const auto archive = ostf::inspectOstfpZip(readArchive(argv[1]), archiveLimit, 1024, expandedLimit,
+        ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
+    std::vector<ostf::OstfpSuppliedExternalAsset> supplied;
+    auto remaining = memberLimit;
+    for (int i = 3; i < argc; i += 2) {
+        auto bytes = ostf::ByteSequence::capture(readArchive(argv[i + 1], remaining), remaining);
+        remaining -= bytes.byteLength();
+        supplied.push_back({argv[i], std::move(bytes)});
+    }
+    const auto report = ostf::preflightOstfpExternalAssets(archive, supplied, manifestLimit, memberLimit, memberLimit);
+    Json result(jsoncons::json_object_arg), identity(jsoncons::json_object_arg), findings(jsoncons::json_array_arg);
+    identity["sha256"] = report.originalIdentity.sha256;
+    identity["byteLength"] = report.originalIdentity.byteLength;
+    result["originalIdentity"] = std::move(identity);
+    for (const auto& finding : report.findings) {
+        Json row(jsoncons::json_object_arg);
+        row["code"] = finding.code;
+        row["targetId"] = finding.targetId;
+        row["pointer"] = finding.pointer;
+        row["cause"] = finding.cause;
+        findings.push_back(std::move(row));
+    }
+    result["findings"] = std::move(findings);
+    Json unresolved(jsoncons::json_array_arg);
+    for (const auto& id : report.unresolvedOptionalAssetIds) unresolved.push_back(id);
+    result["unresolvedOptionalAssetIds"] = std::move(unresolved);
+    std::cout << result << '\n';
+    return report.findings.empty() ? 0 : 1;
 }
 
 jsoncons::json planJson(const ostf::OstfPerformancePlanOverview& plan) {
@@ -300,11 +332,13 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2 && argc != 3 && argc != 5) {
-        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins|--prepared-session-route|DOCUMENT_PATH RESOURCE_KIND RESOURCE_ID]\n";
+    const bool externalAssets = argc >= 3 && std::string_view(argv[2]) == "--external-assets";
+    if (externalAssets ? (argc - 3) % 2 != 0 : argc != 2 && argc != 3 && argc != 5) {
+        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins|--prepared-session-route|DOCUMENT_PATH RESOURCE_KIND RESOURCE_ID|--external-assets [ID FILE ...]]\n";
         return 2;
     }
     try {
+        if (externalAssets) return inspectExternalAssets(argc, argv);
         if (argc == 5) {
             const auto archive = ostf::inspectOstfpZip(readArchive(argv[1]), archiveLimit, 1024, expandedLimit,
                 ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);

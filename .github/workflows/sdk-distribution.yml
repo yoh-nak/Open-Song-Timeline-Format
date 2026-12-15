@@ -15,6 +15,7 @@ env:
   SDK_DISTRIBUTION_NODE_VERSION: '22.13.1'
   SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
   SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.15.0.json
+  SDK_CURRENT_PUBLIC_RECEIPT: docs/releases/receipts/SDK-1.0.0.json
 
 jobs:
   tools-editing-stdio:
@@ -36,6 +37,8 @@ jobs:
           python-version: '3.12'
       - name: Check offline Editing Profile capability preflight
         run: python examples/sdk/tools-editing/test_preflight_editing_profile.py
+      - name: Check independent host transaction log validation
+        run: python examples/sdk/tools-editing/test_startup_host_transactions.py
       - name: Check the draft Tool search order for each platform
         run: python examples/sdk/tools-editing/test_plan_discovery_roots.py
       - name: Scan temporary roots for draft Tool descriptors
@@ -91,6 +94,26 @@ jobs:
             --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --adapter-script examples/sdk/tools-editing/host.py `
             --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
+      - name: Check OSTFP companion dependencies and concurrent edits
+        shell: pwsh
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio/companion-edits'
+          python examples/sdk/tools-editing/check_companion_edits.py --artifacts $evidence --source-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python examples/sdk/tools-editing/check_companion_edits.py --verify $evidence --source-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify companion evidence rejects modified files
+        if: runner.os == 'Linux'
+        run: python examples/sdk/tools-editing/test_companion_replay.py
+      - name: Verify draft OSTFP save modes and stale Profile refusal
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $evidence = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio/archive-edit'
+          python examples/sdk/tools-editing/check_archive_edit_acceptance.py $evidence --source-commit $env:GITHUB_SHA
+          python examples/sdk/tools-editing/check_archive_edit_acceptance.py $evidence --verify --source-commit $env:GITHUB_SHA
+          python examples/sdk/tools-editing/test_external_archive_velocity.py
       - name: Capture draft Tool startup and editing through the host adapter command
         shell: pwsh
         run: |
@@ -117,12 +140,14 @@ jobs:
         run: |
           evidence="$RUNNER_TEMP/editing-profile-stdio-python"
           mkdir "$evidence"
-          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-preview-stale \
             --require-undo-conflict --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
             --tool-interpreter "$(command -v python)" --tool-script examples/sdk/tools-editing/tool.py \
             --host-adapter "$(command -v python)" --adapter-script examples/sdk/tools-editing/host.py \
             --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' \
             --evidence "$evidence/report.json" --artifacts "$evidence/exports"
+          python -B examples/sdk/tools-editing/check_sqlite_preview_revision.py "$evidence/revision"
+          python -B examples/sdk/tools-editing/check_sqlite_preview_revision.py "$evidence/revision" --verify
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:
@@ -171,6 +196,9 @@ jobs:
               windows-2022) capture_platform=Windows ;;
               macos-15) capture_platform=Darwin ;;
             esac
+            python examples/sdk/tools-editing/check_companion_edits.py --verify "$evidence/companion-edits" \
+              --source-commit "$GITHUB_SHA" --capture-platform "$capture_platform" --summary \
+              > "$RUNNER_TEMP/editing-profile-replay/companion-$target-replay.json"
             python examples/sdk/tools-editing/check_draft_startup_adapter.py \
               --verify-evidence "$evidence/startup-diagnostics.json" --artifacts "$evidence/startup-artifacts" \
               --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --require-capture-platform "$capture_platform" \
@@ -194,6 +222,14 @@ jobs:
             "$evidence/editing-profile-stdio-ubuntu-24.04" "$evidence/editing-profile-stdio-python-tool" \
             --source-commit "$GITHUB_SHA" --right-tool-script examples/sdk/tools-editing/tool.py \
             > "$evidence/tool-comparison.json"
+      - name: Compare draft archive-edit acceptance across runners
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-replay"
+          python examples/sdk/tools-editing/compare_archive_edit_acceptance.py --source-commit "$GITHUB_SHA" \
+            --capture Linux "$evidence/editing-profile-stdio-ubuntu-24.04/archive-edit" \
+            --capture Windows "$evidence/editing-profile-stdio-windows-2022/archive-edit" \
+            --capture Darwin "$evidence/editing-profile-stdio-macos-15/archive-edit" \
+            > "$evidence/archive-edit-comparison.json"
       - name: Check the proposed runtime subset rule against a live capture
         run: |
           evidence="$RUNNER_TEMP/editing-profile-replay"
@@ -219,6 +255,8 @@ jobs:
           path: |
             ${{ runner.temp }}/editing-profile-replay/tool-comparison.json
             ${{ runner.temp }}/editing-profile-replay/tool-preflight.json
+            ${{ runner.temp }}/editing-profile-replay/archive-edit-comparison.json
+            ${{ runner.temp }}/editing-profile-replay/companion-*-replay.json
           if-no-files-found: error
 
   tools-au-reference:
@@ -289,6 +327,20 @@ jobs:
       - name: Replay AUv3 Boolean and choice mappings through the shared Tools host
         run: |
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py --discrete "$RUNNER_TEMP/ostf-au-parameter-tree"
+      - name: Capture and replay AUv3 step timing at a saved tempo boundary
+        run: |
+          evidence="$RUNNER_TEMP/auv3-timed-evidence"
+          probe="$RUNNER_TEMP/ostf-au-parameter-tree"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_timed_evidence.py "$evidence" --capture --probe "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_timed_evidence.py "$evidence" --probe "$probe"
+      - name: Capture external WAV and AUv3 preset through a fresh process reopen
+        run: |
+          python3 tools/bootstrap_baseline.py
+          evidence="$RUNNER_TEMP/auv3-external-preset"
+          probe="$RUNNER_TEMP/ostf-au-parameter-tree"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/test_au_external_preset.py
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_external_preset.py "$evidence" +            --probe "$probe" --baseline reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_external_preset.py "$evidence" --probe "$probe"
       - name: Save and reopen typed AUv3 edits and verify exact OSTFP Undo
         run: |
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py --saved-discrete "$RUNNER_TEMP/ostf-au-parameter-tree"
@@ -313,6 +365,8 @@ jobs:
             ${{ runner.temp }}/auv3-checkpoint-trace.json
             ${{ runner.temp }}/auv3-direct-ostfp.json
             ${{ runner.temp }}/auv3-exports
+            ${{ runner.temp }}/auv3-timed-evidence
+            ${{ runner.temp }}/auv3-external-preset
           if-no-files-found: error
 
   tools-au-clap-reference:
@@ -332,12 +386,13 @@ jobs:
         run: |
           work="$RUNNER_TEMP/ostf-au-clap"
           mkdir -p "$work"
-          cmake -S sdk/portable-dsp -B "$work/core" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake -S sdk/portable-dsp -B "$work/core" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DPORTABLE_DSP_BUILD_C_API=ON
           cmake --build "$work/core" --parallel 2
           cmake --install "$work/core" --prefix "$work/install"
           cmake -S sdk/portable-dsp/examples/clap -B "$work/adapter" -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
-          cmake --build "$work/adapter" --parallel 2 --target portable_dsp_clap_test portable_dsp_gain_clap portable_dsp_sidechain_clap
+          cmake --build "$work/adapter" --parallel 2 --target portable_dsp_clap_test portable_dsp_gain_clap \
+            portable_dsp_sidechain_clap portable_dsp_sine_native_clap
           probe="$work/ostf-au-parameter-tree"
           xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm \
             -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
@@ -353,6 +408,16 @@ jobs:
           work="$RUNNER_TEMP/ostf-au-clap"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
+          PYTHONPATH=sdk/python/src python3 -B examples/sdk/check-dsp-parameter-contract.py --require-pointers \
+            --native "$work/install/lib/libportable_dsp_c.dylib" \
+            --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
+            > "$work/matched-clap-sidechain.json"
+          PYTHONPATH=sdk/python/src python3 -B examples/sdk/check-clap-stereo-sidechain.py \
+            "$work/stereo-sidechain" --prepare
+          PYTHONPATH=sdk/python/src python3 -B examples/sdk/check-clap-stereo-sidechain.py \
+            "$work/stereo-sidechain" --reference "$work/install/lib/libportable_dsp_c.dylib" \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
+            > "$work/stereo-sidechain/reference.json"
           python3 -B examples/sdk/tools-editing/check_au_sidechain_binding.py "$work/ostf-au-parameter-tree" \
             --evidence-directory "$work/au-sidechain-evidence"
           python3 -B examples/sdk/tools-editing/check_au_sidechain_evidence.py "$work/au-sidechain-evidence"
@@ -366,7 +431,12 @@ jobs:
             "$work/au-sidechain-evidence" "$work/au-sidechain-gain-edit" --verify
           python3 -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
-            "$work/sidechain-evidence" --host-build "$GITHUB_SHA"
+            "$work/sidechain-evidence" --host-build "$GITHUB_SHA" \
+            --native-library "$work/install/lib/libportable_dsp_c.dylib"
+          PYTHONPATH=sdk/python/src python -B examples/sdk/check-instrument-preset-transfer.py \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sine_native_clap.clap" \
+            "$work/native-note-handoff" --native-notes
+          node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall
       - uses: actions/upload-artifact@v4
         with:
           name: macos-au-sidechain-evidence
@@ -386,6 +456,16 @@ jobs:
         with:
           name: macos-clap-sidechain-evidence
           path: ${{ runner.temp }}/ostf-au-clap/sidechain-evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-clap-matched-sidechain
+          path: ${{ runner.temp }}/ostf-au-clap/matched-clap-sidechain.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-clap-stereo-sidechain-44100
+          path: ${{ runner.temp }}/ostf-au-clap/stereo-sidechain/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -472,9 +552,20 @@ jobs:
           project="$work/audition-project"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
+          PYTHONPATH=sdk/python/src python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers \
+            --native "$work/install/lib/libportable_dsp_c.so" \
+            --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
+            > "$work/matched-clap-sidechain.json"
+          PYTHONPATH=sdk/python/src python -B examples/sdk/check-clap-stereo-sidechain.py \
+            "$work/stereo-sidechain" --prepare
+          PYTHONPATH=sdk/python/src python -B examples/sdk/check-clap-stereo-sidechain.py \
+            "$work/stereo-sidechain" --reference "$work/install/lib/libportable_dsp_c.so" \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
+            > "$work/stereo-sidechain/reference.json"
           python -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
-            "$work/sidechain-evidence" --host-build "$GITHUB_SHA"
+            "$work/sidechain-evidence" --host-build "$GITHUB_SHA" \
+            --native-library "$work/install/lib/libportable_dsp_c.so"
           PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
@@ -490,6 +581,7 @@ jobs:
           name: portable-dsp-ostfp-audition
           path: |
             ${{ runner.temp }}/portable-dsp-clap/audition-project/filter.ostfp
+            ${{ runner.temp }}/portable-dsp-clap/native-note-handoff/
             ${{ runner.temp }}/portable-dsp-clap/audition-project/source.f64le
             ${{ runner.temp }}/portable-dsp-clap/audition-project/output.f64le
             ${{ runner.temp }}/portable-dsp-clap/audition-project/output.wav
@@ -502,6 +594,16 @@ jobs:
         with:
           name: portable-dsp-clap-sidechain-replay
           path: ${{ runner.temp }}/portable-dsp-clap/sidechain-evidence/sidechain-replay/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-matched-sidechain
+          path: ${{ runner.temp }}/portable-dsp-clap/matched-clap-sidechain.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-clap-stereo-sidechain-44100
+          path: ${{ runner.temp }}/portable-dsp-clap/stereo-sidechain/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -566,7 +668,7 @@ jobs:
             "-DCMAKE_PREFIX_PATH=$work/install" "-DCLAP_INCLUDE_DIR=$env:GITHUB_WORKSPACE/clap-sdk/include" `
             "-DCLAP_VALIDATOR_EXECUTABLE=$validator"
           cmake --build "$work/adapter" --config Release
-          ctest --test-dir "$work/adapter" -C Release --verbose
+          ctest --test-dir "$work/adapter" -C Release --verbose -E '^portable_dsp_clap_sidechain_validator$'
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
             "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll"
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
@@ -591,13 +693,61 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
+          $env:PYTHONPATH = 'sdk/python/src'
+          python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers `
+            --native "$work/install/bin/portable_dsp_c.dll" `
+            --clap "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sidechain_clap.clap" `
+            > "$work/matched-clap-sidechain.json"
+          python -B examples/sdk/check-clap-stereo-sidechain.py "$work/stereo-sidechain" --prepare
+          python -B examples/sdk/check-clap-stereo-sidechain.py "$work/stereo-sidechain" --reference `
+            "$work/install/bin/portable_dsp_c.dll" "$work/adapter/Release/portable_dsp_clap_test.exe" `
+            "$work/adapter/Release/portable_dsp_sidechain_clap.clap" > "$work/stereo-sidechain/reference.json"
           python -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py `
             "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sidechain_clap.clap" `
-            "$work/sidechain-evidence" --host-build $env:GITHUB_SHA
+            "$work/sidechain-evidence" --host-build $env:GITHUB_SHA --validator "$work/validator/clap-validator.exe" `
+            --native-library "$work/install/bin/portable_dsp_c.dll"
+          python -B examples/sdk/tools-editing/test_clap_validator_evidence.py
+          python -B examples/sdk/tools-editing/test_sidechain_daw_wave.py
+          python -B examples/sdk/tools-editing/test_sidechain_callback_clock.py
+          python -B examples/sdk/tools-editing/test_receive_ostfp_sidechain.py
+          python -B examples/sdk/check-instrument-preset-transfer.py `
+            "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sine_native_clap.clap" `
+            "$work/native-note-handoff" --native-notes
+          node examples/sdk/check-instrument-preset-transfer.mjs "$work/native-note-handoff" --native-notes --require-native-pcm --require-external-recall
+      - name: Check the WASAPI CLAP host without an audio device
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          cmake -S "$work/source/examples/c-api" -B "$work/wasapi-clap" `
+            "-DCMAKE_PREFIX_PATH=$work/install" "-DCLAP_INCLUDE_DIR=$env:GITHUB_WORKSPACE/clap-sdk/include" `
+            -DPORTABLE_DSP_BUILD_WASAPI_EXAMPLE=ON -DPORTABLE_DSP_WASAPI_CLAP=ON
+          cmake --build "$work/wasapi-clap" --config Release --target portable_dsp_c_wasapi
+          $probe = "$work/wasapi-clap/Release/portable_dsp_c_wasapi.exe"
+          & $probe --clap-graph "$work/adapter/Release/portable_dsp_basic_graph_clap.clap" --self-test
+          & $probe --clap-sidechain "$work/adapter/Release/portable_dsp_sidechain_clap.clap" `
+            --expect-library "$work/wasapi-clap/Release/portable_dsp_c.dll" --self-test
+          python -B -m unittest discover -s "$work/source/examples/c-api" -p 'test_wasapi*.py'
       - uses: actions/upload-artifact@v4
         with:
           name: windows-clap-sidechain-evidence
           path: ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-clap-matched-sidechain
+          path: ${{ runner.temp }}/portable-dsp-validator/matched-clap-sidechain.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-clap-stereo-sidechain-44100
+          path: ${{ runner.temp }}/portable-dsp-validator/stereo-sidechain/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-clap-native-note-handoff
+          path: ${{ runner.temp }}/portable-dsp-validator/native-note-handoff/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -621,6 +771,13 @@ jobs:
             $vst3Probe "$work/vst3/Release/ostf_vst3_sidechain_fixture.vst3" $vst3Module
           $clapProbe = "$work/adapter/Release/portable_dsp_clap_test.exe"
           $clapModule = "$work/adapter/Release/portable_dsp_gain_clap.clap"
+          $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/sdk/python/src"
+          python -B examples/sdk/tools-editing/check_shared_sidechain_hosts.py $vst3Probe `
+            "$work/vst3/Release/ostf_vst3_sidechain_fixture.vst3" $clapProbe `
+            "$work/adapter/Release/portable_dsp_sidechain_clap.clap" "$work/shared-sidechain" --daw-waves
+          node examples/sdk/tools-editing/check-shared-sidechain-hosts.mjs "$work/shared-sidechain"
+          python -B examples/sdk/tools-editing/check_vst3_archive_receiver.py $vst3Probe `
+            "$work/vst3/Release/ostf_vst3_sidechain_fixture.vst3" "$work/vst3-archive-receiver"
           $pipeChecker = 'examples/sdk/tools-editing/check_parameter_pipe.py'
           python $pipeChecker --read-only-instance bass --host-adapter python $pipeChecker --serve-native-read-only-fixture `
             $vst3Probe $vst3Module $clapProbe $clapModule
@@ -655,6 +812,13 @@ jobs:
             $vst3Probe $vst3Module $clapProbe $clapModule
       - uses: actions/upload-artifact@v4
         with:
+          name: windows-vst3-sidechain-reference-host
+          path: |
+            ${{ runner.temp }}/portable-dsp-validator/vst3/Release/ostf_vst3_fixture_probe.exe
+            ${{ runner.temp }}/portable-dsp-validator/vst3/Release/ostf_vst3_sidechain_fixture.vst3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
           name: windows-tools-checkpoint
           path: |
             ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
@@ -662,6 +826,8 @@ jobs:
             ${{ runner.temp }}/portable-dsp-validator/exports
             ${{ runner.temp }}/portable-dsp-validator/windows-vst3-pair-checkpoint.json
             ${{ runner.temp }}/portable-dsp-validator/vst3-pair-exports
+            ${{ runner.temp }}/portable-dsp-validator/shared-sidechain
+            ${{ runner.temp }}/portable-dsp-validator/vst3-archive-receiver
           if-no-files-found: error
       - name: Verify native grants and saved OSTFP over the optional Windows MCP adapter
         shell: pwsh
@@ -730,6 +896,59 @@ jobs:
             python $checker clap $mode "$clap/portable_dsp_clap_test.exe" "$clap/portable_dsp_${mode}_clap_fixture.clap"
           }
 
+  sidechain-process-evidence:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: free-audio/clap
+          ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
+          path: clap-sdk
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3_pluginterfaces
+          ref: 4f547e8e102b47de4a8b8aaf343c73b700786372
+          path: vst3-headers/pluginterfaces
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.SDK_DISTRIBUTION_PYTHON_VERSION }}
+      - name: Build and verify the Windows Debug callback fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'sidechain-process-evidence'
+          cmake -S sdk/portable-dsp -B "$work/core" -DPORTABLE_DSP_BUILD_C_API=ON
+          cmake --build "$work/core" --config Debug
+          cmake --install "$work/core" --config Debug --prefix "$work/install"
+          cmake -S sdk/portable-dsp/examples/c-api -B "$work/c-abi" `
+            "-DCMAKE_PREFIX_PATH=$work/install" -DPORTABLE_DSP_CHECK_DEBUG_HEAP=ON
+          cmake --build "$work/c-abi" --config Debug --target portable_dsp_c_prepared_heap
+          ctest --test-dir "$work/c-abi" -C Debug -R '^portable_dsp_c_(example|prepared_heap|wait_chain)$' --verbose
+          cmake -S sdk/portable-dsp/examples/clap -B "$work/clap" -DBUILD_TESTING=ON `
+            "-DCMAKE_PREFIX_PATH=$work/install" "-DCLAP_INCLUDE_DIR=$env:GITHUB_WORKSPACE/clap-sdk/include" `
+            -DPORTABLE_DSP_CLAP_SIDECHAIN_PROCESS_CHECK=ON
+          cmake --build "$work/clap" --config Debug --target portable_dsp_clap_test portable_dsp_sidechain_clap
+          cmake -S sdk/cpp -B "$work/vst3" -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON `
+            "-DOSTF_CPP_VST3_SDK_ROOT=$env:GITHUB_WORKSPACE/vst3-headers" -DOSTF_CPP_VST3_SIDECHAIN_PROCESS_CHECK=ON
+          cmake --build "$work/vst3" --config Debug --target ostf_vst3_fixture_probe ostf_vst3_sidechain_fixture
+          $checker = 'examples/sdk/check-sidechain-process-evidence.py'
+          python -B $checker "$work/receipt" --clap-bin "$work/clap/Debug" --vst3-bin "$work/vst3/Debug" `
+            --source-commit $env:GITHUB_SHA --vst3-partitions
+          Move-Item -LiteralPath "$work/receipt" -Destination "$work/retained"
+          python -B $checker "$work/retained" --verify --expect-checkout $env:GITHUB_SHA --vst3-partitions
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-sidechain-process-evidence
+          path: ${{ runner.temp }}/sidechain-process-evidence/retained/
+          if-no-files-found: error
+
   tools-vst3-project-sync:
     runs-on: windows-2022
     timeout-minutes: 10
@@ -770,15 +989,25 @@ jobs:
             "-DOSTF_CPP_JSONCONS_INCLUDE_DIR=$env:GITHUB_WORKSPACE/jsoncons/include"
           cmake --build "$work/build" --config Release --target ostf_vst3_fixture_probe ostf_vst3_profile_fixture
           $node = (Get-Command node).Source
+          $hostLog = "$evidence/host-transactions.json"
           python examples/sdk/tools-editing/check_project_sync.py `
             --vst3 "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3" `
             --host-adapter $node --adapter-script examples/sdk/tools-editing/project-sync-evidence-host.mjs `
             --host-build 'Windows SDK reference with native Editing Profile VST3 and separate reopen process' `
-            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA --require-storage-revisions --require-native-wire
+            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA --require-storage-revisions --require-native-wire `
+            --host-evidence $node $hostLog --require-host-transactions
           python examples/sdk/tools-editing/check_project_sync.py `
             --verify-evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA --require-storage-revisions --require-native-wire `
             --verify-adapter-executable $node --adapter-script examples/sdk/tools-editing/project-sync-evidence-host.mjs `
-            --verify-native "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3"
+            --verify-native "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3" `
+            --host-evidence $node $hostLog --require-host-transactions
+          $splitOptions = @('--javascript', '--vst3', "$work/build/Release/ostf_vst3_fixture_probe.exe", "$work/build/Release/ostf_vst3_profile_fixture.vst3")
+          python -B -m unittest discover -s examples/sdk/tools-editing -p test_preflight_clip_replacement.py
+          python -B examples/sdk/tools-editing/check_split_package_audio.py "$evidence/split-audio" @splitOptions > "$evidence/split-audio-report.json"
+          python -B examples/sdk/tools-editing/check_split_package_audio.py "$evidence/split-audio" --verify @splitOptions > "$evidence/split-audio-replay.json"
+          if ((Get-FileHash "$evidence/split-audio-report.json").Hash -ne (Get-FileHash "$evidence/split-audio-replay.json").Hash) {
+            throw 'The Editing Profile split evidence differed on read-only replay.'
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-project-sync-evidence
@@ -825,7 +1054,7 @@ jobs:
           work="$RUNNER_TEMP/sidechain-platforms"
           python -B examples/sdk/tools-editing/compare_clap_sidechain_platforms.py "$work/comparison.json" \
             --require-native-regions --require-tempo-change --require-fractional --require-native-reopen --require-native-44100 \
-            --require-saved-automation --require-reference-binaries \
+            --require-saved-automation --require-reference-binaries --require-seek-automation \
             --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
       - uses: actions/setup-node@v4
         with:
@@ -854,7 +1083,7 @@ jobs:
           if-no-files-found: error
 
   portable-dsp-clap-windows-foreign-replay:
-    needs: [portable-dsp-clap, tools-au-clap-reference, portable-dsp-clap-validator]
+    needs: [portable-dsp-clap, tools-au-clap-reference, portable-dsp-clap-validator, portable-dsp-clap-macos-foreign-replay]
     runs-on: windows-2022
     timeout-minutes: 5
     steps:
@@ -879,6 +1108,18 @@ jobs:
         with:
           name: portable-dsp-clap-sidechain-windows-host
           path: ${{ runner.temp }}/sidechain-foreign-replay/windows-host
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-vst3-sidechain-reference-host
+          path: ${{ runner.temp }}/sidechain-foreign-replay/vst3-host
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-combined-sidechain-evidence
+          path: ${{ runner.temp }}/sidechain-foreign-replay/macos-combined
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-direct-au-receiver-evidence
+          path: ${{ runner.temp }}/sidechain-foreign-replay/macos-direct-au
       - name: Replay Linux and macOS saved OSTFPs through native CLAP on Windows
         shell: pwsh
         run: |
@@ -899,10 +1140,41 @@ jobs:
             python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py $probe $module `
               --verify-automation $automation | Tee-Object -FilePath $log -Append
           }
+      - name: Reopen the macOS combined OSTFPs and compare Windows and macOS captures
+        shell: pwsh
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'sidechain-foreign-replay'
+          $mac = Join-Path $work 'macos-combined/combined-retained'
+          $win = Join-Path $work 'windows-combined'
+          python -B examples/sdk/tools-editing/check_three_format_sidechain.py $mac $win --reopen `
+            --clap "$work/windows-host/portable_dsp_clap_test.exe" "$work/windows-host/portable_dsp_sidechain_clap.clap" `
+            --vst3 "$work/vst3-host/ostf_vst3_fixture_probe.exe" "$work/vst3-host/ostf_vst3_sidechain_fixture.vst3"
+          python -B examples/sdk/replay-sidechain-format-evidence.py $mac --combined --peer $win --windows-macos |
+            Set-Content -LiteralPath "$work/combined-peer-comparison.json" -Encoding utf8
+          python -B examples/sdk/replay-direct-sidechain-auditions.py "$work/macos-direct-au" `
+            --require-au-two-rate-native --source-commit $env:GITHUB_SHA |
+            Set-Content -LiteralPath "$work/au-replay-on-windows.json" -Encoding utf8
+          $macAu = Get-Content -LiteralPath "$work/macos-direct-au/replay.json" -Raw | ConvertFrom-Json
+          $winAu = Get-Content -LiteralPath "$work/au-replay-on-windows.json" -Raw | ConvertFrom-Json
+          if (($macAu | ConvertTo-Json -Depth 30 -Compress) -cne ($winAu | ConvertTo-Json -Depth 30 -Compress)) {
+            throw 'The source-bound native AU suite differed when replayed on Windows.'
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-windows-foreign-replay
           path: ${{ runner.temp }}/sidechain-foreign-replay/foreign-replay.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-sidechain-windows-macos-evidence
+          path: |
+            ${{ runner.temp }}/sidechain-foreign-replay/windows-combined
+            ${{ runner.temp }}/sidechain-foreign-replay/combined-peer-comparison.json
+            ${{ runner.temp }}/sidechain-foreign-replay/au-replay-on-windows.json
           if-no-files-found: error
 
   portable-dsp-clap-macos-foreign-replay:
@@ -931,6 +1203,14 @@ jobs:
         with:
           name: portable-dsp-clap-sidechain-macos-host
           path: ${{ runner.temp }}/sidechain-foreign-replay/macos-host
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-tools-checkpoint
+          path: ${{ runner.temp }}/sidechain-foreign-replay/windows-tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-au-sidechain-evidence
+          path: ${{ runner.temp }}/sidechain-foreign-replay/au-input
       - name: Replay Linux and Windows saved OSTFPs through native CLAP on macOS
         shell: bash
         run: |
@@ -946,10 +1226,41 @@ jobs:
             python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py "$host" "$module" \
               --verify-automation "$work/$platform/sidechain-automation" | tee -a "$work/foreign-replay.txt"
           done
+      - name: Run native AU and CLAP against one three-format OSTFP
+        shell: bash
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          work="$RUNNER_TEMP/sidechain-foreign-replay"
+          probe="$work/ostf-au-parameter-tree"
+          xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm \
+            -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
+          python -B examples/sdk/tools-editing/check_three_format_sidechain.py \
+            "$work/windows-tools/shared-sidechain" "$work/au-input" "$work/combined-capture" \
+            --au-probe "$probe" --clap "$work/macos-host/portable_dsp_clap_test" "$work/macos-host/portable_dsp_sidechain_clap.clap"
+          python -B examples/sdk/replay-sidechain-format-evidence.py "$work/combined-capture" --combined \
+            --retain "$work/combined-retained" > "$work/combined-replay.json"
+          python -B examples/sdk/tools-editing/check_au_archive_receiver.py "$work/au-input" "$work/direct-au-receiver" \
+            --probe "$probe" --source-commit "$GITHUB_SHA"
+          python -B examples/sdk/replay-direct-sidechain-auditions.py "$work/direct-au-receiver" \
+            --require-au-two-rate-native --source-commit "$GITHUB_SHA" \
+            > "$work/direct-au-receiver/replay.json"
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-macos-foreign-replay
           path: ${{ runner.temp }}/sidechain-foreign-replay/foreign-replay.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-combined-sidechain-evidence
+          path: |
+            ${{ runner.temp }}/sidechain-foreign-replay/combined-retained
+            ${{ runner.temp }}/sidechain-foreign-replay/combined-replay.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-direct-au-receiver-evidence
+          path: ${{ runner.temp }}/sidechain-foreign-replay/direct-au-receiver
           if-no-files-found: error
 
   tools-checkpoint-evidence:
@@ -995,9 +1306,9 @@ jobs:
             --expect-fixture vst3-pair --require-saved-ostfp --require-device-bindings --require-instance-scope \
             --artifacts "$evidence/windows-tools-checkpoint/vst3-pair-exports" --require-device-isolation \
             --source-commit "$GITHUB_SHA"
-          python3 examples/sdk/tools-editing/check_project_sync.py \
-            --verify-evidence "$RUNNER_TEMP/windows-project-sync-evidence/project-sync-report.json" \
-            --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports" --source-commit "$GITHUB_SHA" --require-storage-revisions --require-native-wire
+          sync="$RUNNER_TEMP/windows-project-sync-evidence"
+          python3 -B examples/sdk/tools-editing/replay_project_sync_capture.py \
+            "$sync/project-sync-report.json" "$sync/exports" "$sync/host-transactions.json" --source-commit "$GITHUB_SHA"
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04
@@ -1047,11 +1358,30 @@ jobs:
           cmake -S "$work/source/tests/cmake-package" -B "$work/c-abi-probe" \
             -DCMAKE_PREFIX_PATH="$work/c-abi-install" -DEXPECTED_INSTALL_PREFIX="$work/c-abi-install" -DEXPECT_C_API=ON
           cp -R "$work/source/examples/c-api" "$work/c-consumer"
-          cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
+          cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install" -DPORTABLE_DSP_CHECK_RUNTIME_INVENTORY=ON
           cmake --build "$work/c-consumer-build" --config Release
           ctest --test-dir "$work/c-consumer-build" -C Release --output-on-failure
           python -B "$work/consumer/test_chord_wav.py" "$work/consumer-build/portable_dsp_chord" \
             --c-abi "$work/c-consumer/portable_dsp_sine_voice_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
+      - name: Package and replay the installed Portable DSP C ABI
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          output="$work/c-abi-acceptance"
+          prefix="$work/c-abi-install"
+          mkdir "$output"
+          archive="$output/Portable-DSP-C-ABI-Acceptance.zip"
+          python -B tools/package_portable_dsp_acceptance.py "$prefix" "$prefix/lib/libportable_dsp_c.so" \
+            "$archive" > "$output/package.json"
+          python -B tools/verify_portable_dsp_acceptance.py "$archive" \
+            --package-receipt "$output/package.json" --source-commit "$GITHUB_SHA" | tee "$output/verification.json"
+      - name: Retain the verified Portable DSP C ABI bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-c-abi-acceptance-linux
+          path: ${{ runner.temp }}/portable-dsp/c-abi-acceptance
+          if-no-files-found: error
+          retention-days: 14
       - name: Replay a historical C consumer with the installed shared library
         shell: bash
         run: |
@@ -1297,6 +1627,8 @@ jobs:
           $archive = Get-ChildItem -LiteralPath $stage -Filter 'Portable-DSP-source-*.zip'
           python -m zipfile -e $archive.FullName $work.FullName
           $source = Join-Path $work $archive.BaseName
+          python -B (Join-Path $source 'examples/c-api/test_wasapi_trace.py')
+          python -B (Join-Path $source 'examples/c-api/test_portable_dsp_runtime_inventory.py')
           $build = Join-Path $work 'build'
           $stagingInstall = Join-Path $work.FullName 'staging-install'
           $install = Join-Path $work.FullName 'installed Portable DSP'
@@ -1305,6 +1637,10 @@ jobs:
           cmake --install $build --config Release --prefix $stagingInstall
           Move-Item -LiteralPath $stagingInstall -Destination $install
           $library = Join-Path $install $env:PORTABLE_DSP_LIBRARY
+          $inventoryBuild = Join-Path $work.FullName 'runtime-inventory'
+          cmake -S "$source/examples/c-api" -B $inventoryBuild "-DCMAKE_PREFIX_PATH=$install" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_CHECK_RUNTIME_INVENTORY=ON
+          cmake --build $inventoryBuild --config Release
+          ctest --test-dir $inventoryBuild -C Release -R portable_dsp_runtime_inventory_controls --output-on-failure --no-tests=error
 
           # Each snapshot immediately precedes a specific optional ABI 1 feature.
           $beforeGainSmoother = '10d798f4269d86244501b90219c3e73c95f1ec06'
@@ -1374,6 +1710,28 @@ jobs:
           name: ostf-sdk-release-abi-${{ matrix.os }}
           path: ${{ runner.temp }}/portable-dsp-wav/published-sdk/abi-replay.json
           if-no-files-found: error
+      - name: Package and replay the installed Portable DSP C ABI
+        shell: pwsh
+        env:
+          PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav'
+          $output = New-Item -ItemType Directory -Path (Join-Path $work 'c-abi-acceptance')
+          $prefix = Join-Path $work 'installed Portable DSP'
+          $library = Join-Path $prefix $env:PORTABLE_DSP_LIBRARY
+          $archive = Join-Path $output.FullName 'Portable-DSP-C-ABI-Acceptance.zip'
+          python -B tools/package_portable_dsp_acceptance.py $prefix $library $archive > (Join-Path $output.FullName 'package.json')
+          python -B tools/verify_portable_dsp_acceptance.py $archive --package-receipt (Join-Path $output.FullName 'package.json') --source-commit $env:GITHUB_SHA |
+            Tee-Object -FilePath (Join-Path $output.FullName 'verification.json')
+      - name: Retain the verified Portable DSP C ABI bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-c-abi-acceptance-${{ matrix.os }}
+          path: ${{ runner.temp }}/portable-dsp-wav/c-abi-acceptance
+          if-no-files-found: error
+          retention-days: 14
       - name: Build independent C and C++ consumers of the installed package
         shell: pwsh
         env:
@@ -1748,15 +2106,119 @@ jobs:
             --runner-platform "$RUNNER_OS/$RUNNER_ARCH"
           printf 'directory=%s\n' "$1" >> "$GITHUB_OUTPUT"
 
+      - name: Capture portable SDK adoption evidence with the installed packages
+        env:
+          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
+        run: |
+          build="$RUNNER_TEMP/adoption-native"
+          prefix="$RUNNER_TEMP/adoption-native-install"
+          receiver_build="$RUNNER_TEMP/adoption-ump"
+          cmake -S sdk/portable-dsp -B "$build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
+          cmake --build "$build" --config Release --target portable_dsp_c --parallel 2
+          cmake --install "$build" --config Release --prefix "$prefix"
+          cmake -S sdk/portable-dsp/examples/standalone -B "$receiver_build" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$prefix"
+          cmake --build "$receiver_build" --config Release --target portable_dsp_ump_rotation --parallel 2
+          receiver="$receiver_build/portable_dsp_ump_rotation"
+          case "$RUNNER_OS" in
+            Linux) library="$build/libportable_dsp_c.so" ;;
+            macOS) library="$build/libportable_dsp_c.dylib" ;;
+            Windows)
+              library="$build/Release/portable_dsp_c.dll"
+              receiver="$receiver_build/Release/portable_dsp_ump_rotation.exe"
+              ;;
+            *) exit 1 ;;
+          esac
+          output="$RUNNER_TEMP/sdk-adoption"
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \
+            OSTF_TEST_INSTALLED_NPM="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
+            python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --native "$library" \
+            > "$SDK_DISTRIBUTION_DIR/dsp-parameter-contract.json"
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_sdk_adoption_matrix.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p 'test_basic_graph*.py'
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_native_dsp_preflight.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_retained_receiving_timeline.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p test_frozen_external_preset.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_wasapi_packet_clock.py
+          python -B examples/sdk/test_vst3_sidechain_marked_wasapi.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_clap_sidechain_marked_wasapi.py
+          python -B examples/sdk/check-sdk-adoption.py "$output" --retained-preview --source-commit "$GITHUB_SHA" \
+            --python-site "$SDK_DISTRIBUTION_DIR/python-site" \
+            --npm "$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
+            --distribution "$SDK_DISTRIBUTION_DIR" \
+            --native "$library" --sidechain --ump-receiver "$receiver"
+          python -B examples/sdk/check-sdk-adoption.py "$output" --verify \
+            --distribution "$SDK_DISTRIBUTION_DIR" --source-commit "$GITHUB_SHA" \
+            --python-site "$SDK_DISTRIBUTION_DIR/python-site" \
+            --npm "$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development"
+          note_wave="$RUNNER_TEMP/sdk-adoption-note-wave"
+          python -B -m unittest discover -s examples/sdk/tools-editing -p test_stacked_note_daw.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_addressed_note_reopen.py
+          python -B -m unittest discover -s examples/sdk/tools-editing -p test_vst3_note_trace.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p test_mpe_clap_delivery.py
+          python -B examples/sdk/tools-editing/render_stacked_note_reference.py "$library" "$note_wave"
+          python -B examples/sdk/tools-editing/check_stacked_note_daw.py \
+            "$note_wave/first.wav" "$note_wave/second.wav" "$note_wave/stacked.wav" "$note_wave/stacked-block509.wav" \
+            --first-off 4800 --second-off 7200 --release 480 \
+            --expression-wavs "$note_wave/expressed.wav" "$note_wave/expressed-block509.wav" \
+            --expression-frame 3600 --expression-ratio 0.25196850393700787 > "$note_wave/report.json"
+      - name: Replay MPE negotiation and recovery without MIDI devices
+        env:
+          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
+        run: |
+          export PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site"
+          evidence="$RUNNER_TEMP/ostf-midi-ci"
+          source_plan="$RUNNER_TEMP/sdk-adoption/mpe"
+          plan="$evidence/plan"
+          mkdir -p "$plan"
+          cp "$source_plan/report.json" "$source_plan/isolated-members.ostfp" "$plan/"
+          python -B -m unittest discover -s examples/sdk -p 'test_mpe_*.py' -v 2>&1 | tee "$evidence/python-tests.log"
+          python -B examples/sdk/check-mpe-ci-session.py "$plan" > "$evidence/session.json"
+          python -B examples/sdk/check-mpe-ci-session.py "$plan" --recovery > "$evidence/recovery.json"
+          python -B examples/sdk/check-mpe-ci-session.py "$plan" \
+            --verify "$evidence/session.json" "$evidence/recovery.json" \
+            --source-commit "$GITHUB_SHA" > "$evidence/verified.json"
+          if [ "$RUNNER_OS" = Windows ]; then
+            build="$RUNNER_TEMP/adoption-ump"
+            cmake --build "$build" --config Release --target portable_dsp_mpe_winmm_probe --parallel 2
+            ctest --test-dir "$build" -C Release -R '^portable_dsp_winmm_ci_parser$' \
+              --no-tests=error --output-on-failure | tee "$evidence/winmm-parser.log"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ostf-midi-ci-${{ matrix.os }}
+          path: ${{ runner.temp }}/ostf-midi-ci
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-adoption-note-wave-${{ matrix.os }}
+          path: ${{ runner.temp }}/sdk-adoption-note-wave
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-adoption-${{ matrix.os }}
+          path: ${{ runner.temp }}/sdk-adoption
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Compare isolated packages with the published SDK
         if: runner.os == 'Linux'
         env:
           SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
         run: |
-          receipt="$SDK_COMPATIBILITY_RECEIPT"
-          released="$RUNNER_TEMP/ostf-released-sdk"
-          mkdir "$released"
-          python - "$receipt" "$released" <<'PY'
+          node tools/test_typescript_export_declarations.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js"
+          node --test tools/test_sdk_stability_api_inventory.mjs
+          for receipt in "$SDK_COMPATIBILITY_RECEIPT" "$SDK_CURRENT_PUBLIC_RECEIPT"; do
+            report=released-api-compatibility.json
+            if [[ "$receipt" == "$SDK_CURRENT_PUBLIC_RECEIPT" ]]; then
+              report=current-public-api-compatibility.json
+            fi
+            version=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["sdkVersion"])' "$receipt")
+            released="$RUNNER_TEMP/ostf-released-sdk-$version"
+            mkdir "$released"
+            python - "$receipt" "$released" <<'PY'
           from hashlib import file_digest
           import json
           from pathlib import Path
@@ -1779,16 +2241,15 @@ jobs:
                   if path.stat().st_size != expected["byteLength"] or file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
                       raise ValueError(f"Published asset does not match its receipt: {name}")
           PY
-          # Keep the transitive XML dependency at the version in the released lockfile.
-          npm install --prefix "$released/consumer" --ignore-scripts --no-save --no-audit --no-fund \
-            "$released"/*.tgz xmlchars@2.2.0
-          installed="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development"
-          node tools/test_typescript_export_declarations.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js"
-          node --test tools/test_sdk_stability_api_inventory.mjs
-          node tools/check_sdk_release_api.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js" \
-            "$(command -v python)" "$receipt" "$released" "$installed" "$SDK_DISTRIBUTION_DIR/python-site" \
-            "$released/consumer/node_modules/ostf-sdk-development" "$SDK_DISTRIBUTION_DIR" \
-            > "$SDK_DISTRIBUTION_DIR/released-api-compatibility.json"
+            # Keep the transitive XML dependency at the version in the released lockfile.
+            npm install --prefix "$released/consumer" --ignore-scripts --no-save --no-audit --no-fund \
+              "$released"/*.tgz xmlchars@2.2.0
+            installed="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development"
+            node tools/check_sdk_release_api.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js" \
+              "$(command -v python)" "$receipt" "$released" "$installed" "$SDK_DISTRIBUTION_DIR/python-site" \
+              "$released/consumer/node_modules/ostf-sdk-development" "$SDK_DISTRIBUTION_DIR" \
+              > "$SDK_DISTRIBUTION_DIR/$report"
+          done
 
       - name: Retain verified candidate evidence
         uses: actions/upload-artifact@v4
@@ -1797,12 +2258,14 @@ jobs:
           path: |
             ${{ steps.distribution-evidence.outputs.directory }}/verification.json
             ${{ steps.distribution-evidence.outputs.directory }}/released-api-compatibility.json
+            ${{ steps.distribution-evidence.outputs.directory }}/current-public-api-compatibility.json
             ${{ steps.distribution-evidence.outputs.directory }}/*-implementation-profile.json
             ${{ steps.distribution-evidence.outputs.directory }}/*.tgz
             ${{ steps.distribution-evidence.outputs.directory }}/*.whl
             ${{ steps.distribution-evidence.outputs.directory }}/installed-cli.log
             ${{ steps.distribution-evidence.outputs.directory }}/installed-audio-model.log
             ${{ steps.distribution-evidence.outputs.directory }}/installed-session-checkpoint.json
+            ${{ steps.distribution-evidence.outputs.directory }}/dsp-parameter-contract.json
             ${{ steps.distribution-evidence.outputs.directory }}/lite-outcomes-*.json
             ${{ steps.distribution-evidence.outputs.directory }}/musicxml-tempo-conversion-cases.json
             ${{ steps.distribution-evidence.outputs.directory }}/musicxml-repeat-conversion-cases.json
@@ -1827,12 +2290,16 @@ jobs:
       - name: Build and reopen the complete edition source archive
         if: matrix.os == 'ubuntu-24.04'
         id: edition-source
+        env:
+          SDK_DISTRIBUTION_DIR: ${{ steps.distribution-evidence.outputs.directory }}
         run: |
+          python -B tools/test_edition_adoption_source.py
+          sdk_distribution="$(cd "$SDK_DISTRIBUTION_DIR" && pwd)"
           directory="$(python tools/package_source.py --edition)"
           replay="$(python tools/package_source.py --edition)"
           cmp "$directory"/*.zip "$replay"/*.zip
           cmp "$directory/source-package-receipt.json" "$replay/source-package-receipt.json"
-          python tools/verify_edition_source.py "$directory"/*.zip "$directory/source-package-receipt.json" "$GITHUB_SHA"
+          python tools/verify_edition_source.py "$directory"/*.zip "$directory/source-package-receipt.json" "$GITHUB_SHA" --require-detached-adoption
           unpacked="$(mktemp -d)"
           unzip -q "$directory"/*.zip -d "$unpacked"
           cd "$unpacked"/Open-Song-Timeline-Format-*
@@ -1840,7 +2307,19 @@ jobs:
           python tools/bootstrap_baseline.py
           python tools/check_edition_manuals.py .
           python tools/check_song_library.py
+          acceptance="$unpacked/sdk-adoption"
+          python -B examples/sdk/check-sdk-adoption.py "$acceptance" --source-commit "$GITHUB_SHA" \
+            --distribution "$sdk_distribution" \
+            --edition-source "$directory"/*.zip "$directory/source-package-receipt.json" \
+            --python-site "$sdk_distribution/python-site" \
+            --npm "$sdk_distribution/npm-consumer/node_modules/ostf-sdk-development"
+          python -B examples/sdk/check-sdk-adoption.py "$acceptance" --verify \
+            --distribution "$sdk_distribution" --source-commit "$GITHUB_SHA" \
+            --edition-source "$directory"/*.zip "$directory/source-package-receipt.json" \
+            --python-site "$sdk_distribution/python-site" \
+            --npm "$sdk_distribution/npm-consumer/node_modules/ostf-sdk-development"
           printf 'directory=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+          printf 'acceptance=%s\n' "$acceptance" >> "$GITHUB_OUTPUT"
 
       - name: Retain the edition source and receipt
         if: matrix.os == 'ubuntu-24.04'
@@ -1848,6 +2327,15 @@ jobs:
         with:
           name: ostf-edition-source
           path: ${{ steps.edition-source.outputs.directory }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Retain acceptance evidence from the extracted edition
+        if: matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-edition-acceptance
+          path: ${{ steps.edition-source.outputs.acceptance }}
           if-no-files-found: error
           retention-days: 14
 
@@ -1881,7 +2369,7 @@ jobs:
           retention-days: 14
 
   distribution-matrix-evidence:
-    needs: [distribution, portable-dsp-standalone, portable-dsp-wav]
+    needs: [distribution, portable-dsp-standalone, portable-dsp-wav, sidechain-process-evidence]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -1906,17 +2394,72 @@ jobs:
         with:
           pattern: ostf-sdk-release-abi-*
           path: ${{ runner.temp }}/sdk-release-abi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: portable-dsp-c-abi-acceptance-*
+          path: ${{ runner.temp }}/portable-dsp-c-abi-acceptance
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sdk-adoption-*
+          path: ${{ runner.temp }}/sdk-adoption-matrix
+      - uses: actions/download-artifact@v4
+        with:
+          name: ostf-edition-source
+          path: ${{ runner.temp }}/edition-source
+      - uses: actions/download-artifact@v4
+        with:
+          name: ostf-edition-acceptance
+          path: ${{ runner.temp }}/edition-acceptance
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-native-sidechain-process-evidence
+          path: ${{ runner.temp }}/windows-sidechain-process
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ostf-midi-ci-*
+          path: ${{ runner.temp }}/midi-ci-matrix
+      - name: Compare the portable adoption results across operating systems
+        run: |
+          python -B examples/sdk/check-sidechain-process-evidence.py "$RUNNER_TEMP/windows-sidechain-process" \
+            --verify --expect-checkout "$GITHUB_SHA" --vst3-partitions
+          evidence="$RUNNER_TEMP/sdk-adoption-matrix"
+          python -B examples/sdk/check-sdk-adoption.py "$RUNNER_TEMP/sdk-adoption-comparison.json" \
+            --source-commit "$GITHUB_SHA" --require-ump-receiver --require-addressed-ump --require-retained-variants \
+            --windows-sidechain-process-evidence "$RUNNER_TEMP/windows-sidechain-process" \
+            --capture Linux "$evidence/sdk-adoption-ubuntu-24.04" \
+            --capture Darwin "$evidence/sdk-adoption-macos-15" \
+            --capture Windows "$evidence/sdk-adoption-windows-2022"
+      - name: Compare the installed Portable DSP C ABI across operating systems
+        run: |
+          python -B tools/test_compare_portable_dsp_acceptance.py
+          python -B tools/compare_portable_dsp_acceptance.py "$RUNNER_TEMP/portable-dsp-c-abi-acceptance" \
+            --source-commit "$GITHUB_SHA" > "$RUNNER_TEMP/portable-dsp-c-abi-comparison.json"
+      - name: Compare saved MIDI-CI captures across operating systems
+        run: |
+          evidence="$RUNNER_TEMP/midi-ci-matrix"
+          PYTHONPATH=sdk/python/src python -B examples/sdk/compare-mpe-ci-captures.py \
+            --source-commit "$GITHUB_SHA" \
+            --capture Linux "$evidence/ostf-midi-ci-ubuntu-24.04" \
+            --capture Darwin "$evidence/ostf-midi-ci-macos-15" \
+            --capture Windows "$evidence/ostf-midi-ci-windows-2022" > "$RUNNER_TEMP/midi-ci-comparison.json"
       - name: Recheck and compare candidate distribution evidence
         run: |
+          node --test tools/test_edition_adoption_replay.mjs
           node tools/verify_sdk_distribution_matrix.mjs "$RUNNER_TEMP/distribution-matrix" "$GITHUB_SHA" \
             "$SDK_DISTRIBUTION_NODE_VERSION" "$SDK_DISTRIBUTION_PYTHON_VERSION" \
             "$(python -c 'import sys; print(sys.executable, end="")')" "$RUNNER_TEMP/distribution-matrix-report.json" \
-            "$SDK_COMPATIBILITY_RECEIPT" --runtime-floors "$RUNNER_TEMP/sdk-runtime-floors" \
-            --portable-dsp-abi "$RUNNER_TEMP/sdk-release-abi"
+            "$SDK_COMPATIBILITY_RECEIPT" --current-public-release "$SDK_CURRENT_PUBLIC_RECEIPT" \
+            --runtime-floors "$RUNNER_TEMP/sdk-runtime-floors" \
+            --portable-dsp-abi "$RUNNER_TEMP/sdk-release-abi" --adoption "$RUNNER_TEMP/sdk-adoption-matrix" \
+            --edition "$RUNNER_TEMP/edition-source" "$RUNNER_TEMP/edition-acceptance"
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-candidate-distribution-matrix
-          path: ${{ runner.temp }}/distribution-matrix-report.json
+          path: |
+            ${{ runner.temp }}/distribution-matrix-report.json
+            ${{ runner.temp }}/sdk-adoption-comparison.json
+            ${{ runner.temp }}/midi-ci-comparison.json
+            ${{ runner.temp }}/portable-dsp-c-abi-comparison.json
           if-no-files-found: error
           retention-days: 14
 
@@ -1945,6 +2488,7 @@ jobs:
         run: |
           python examples/sdk/musicxml-playback/test_repeat_order.py
           python examples/sdk/musicxml-playback/test_stage_repeat_plan.py
+          python examples/sdk/musicxml-playback/test_notation_daw_playback.py
           python examples/sdk/musicxml-playback/check.py
       - name: Verify offline DAW tempo diagnostics
         id: tempo-diagnostics
@@ -2165,6 +2709,7 @@ jobs:
           fi
           cmake -S sdk/cpp -B "$build" "${options[@]}" \
             -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON \
+            -DOSTF_CPP_BUILD_PACKAGE_C_ABI=ON \
             -DOSTF_CPP_JSONCONS_INCLUDE_DIR="$RUNNER_TEMP/jsoncons/include"
           cmake --build "$build" --config Release --parallel 2
           evidence="$RUNNER_TEMP/native-reader-evidence"
@@ -2979,15 +3524,42 @@ jobs:
             "Standalone consumer matched exact sample frames and the saved resource identity." \
             > "$RUNNER_TEMP/native-reader-evidence/cpp-installed.log"
 
+      - name: Replay Package C external assets through a relocated installation
+        run: |
+          prefix="$RUNNER_TEMP/ostf-package-c-relocated"
+          build="$RUNNER_TEMP/ostf-package-c-consumer"
+          fixtures="$RUNNER_TEMP/package-c-fixtures"
+          binaries="$build"
+          suffix=""
+          options=(-DCMAKE_BUILD_TYPE=Release)
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            binaries="$build/Release"
+            suffix=".exe"
+            options=(-G "Visual Studio 17 2022" -A x64)
+          fi
+          cmake -E copy_directory "$RUNNER_TEMP/ostf-cpp-installed" "$prefix"
+          cmake -S sdk/cpp/tests/package_c_consumer -B "$build" "${options[@]}" \
+            "-DCMAKE_PREFIX_PATH=$prefix" -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON \
+            -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON
+          cmake --build "$build" --config Release --parallel 2
+          PYTHONPATH=sdk/python/src python -B examples/sdk/check-ostfp-handoff.py \
+            reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export "$fixtures" > /dev/null
+          python -B examples/sdk/replay-package-c-adoption.py "$fixtures" \
+            --consumer "$binaries/check_ostfp_package_c$suffix" --require-overlap-controls \
+            | tee "$RUNNER_TEMP/native-reader-evidence/package-c-replay.json"
+          cmake -E copy "$binaries/check_ostfp_package_c$suffix" \
+            "$RUNNER_TEMP/native-reader-evidence/package-c-consumer$suffix"
+
       - name: Record the native reader verification
         run: |
           cpp="$RUNNER_TEMP/ostf-cpp-build"
           if [[ "$RUNNER_OS" == Windows ]]; then cpp="$cpp/Release"; fi
           python tools/record_native_reader_evidence.py "$RUNNER_TEMP/native-reader-evidence" \
-            "$cpp" sdk/rust/target/debug/examples --retain-binaries --require-installed-consumer --require-rust-crate
+            "$cpp" sdk/rust/target/debug/examples --retain-binaries --require-installed-consumer --require-rust-crate \
+            --require-package-c
           python tools/record_native_reader_evidence.py "$RUNNER_TEMP/native-reader-evidence" \
             --verify --source-commit "$GITHUB_SHA" --require-installed-consumer --require-rust-crate \
-            --require-standalone-consumers
+            --require-standalone-consumers --require-package-c
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-native-reader-evidence-${{ matrix.os }}
@@ -3013,7 +3585,7 @@ jobs:
       - name: Recheck and compare the three native reader previews
         run: |
           python tools/verify_native_reader_matrix.py "$RUNNER_TEMP/native-reader-matrix" "$GITHUB_SHA" \
-            "$RUNNER_TEMP/native-reader-matrix-report.json"
+            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-native-reader-matrix

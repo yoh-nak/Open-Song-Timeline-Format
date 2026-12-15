@@ -66,7 +66,7 @@ class ByteError final : public std::runtime_error
 | `explicit ByteError(const char* code)` | — |
 | `const char* code() const noexcept` | Obtain the reason for failure in processing with error code that can be identified by the application. |
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13)
+[Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory)
 
 ## ByteSequence
 

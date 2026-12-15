@@ -130,7 +130,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **戻り値 / Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言 / Source](../../../sdk/typescript/src/index.ts#L124) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/workshop/check-recording.mjs#L22)
+[宣言 / Source](../../../sdk/typescript/src/index.ts#L124) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 
@@ -143,7 +143,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~typescript
-SDK_VERSION: "1.0.0"
+SDK_VERSION: "1.1.0"
 ~~~
 
 [宣言 / Source](../../../sdk/typescript/src/index.ts#L2) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
@@ -167,4 +167,4 @@ SdkError
 | `diagnostic: Readonly<Diagnostic>` | — |
 | `constructor(code: DiagnosticCode, message: string, readonly pointer?: string): SdkError` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/errors.ts#L24) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#local-diagnostics)
+[宣言 / Source](../../../sdk/typescript/src/errors.ts#L24) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)

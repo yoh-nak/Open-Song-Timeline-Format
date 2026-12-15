@@ -1,5 +1,5 @@
 /** SDK semantic version, also reported in this binding's Implementation Profile. */
-export const SDK_VERSION = "1.0.0" as const;
+export const SDK_VERSION = "1.1.0" as const;
 export { openProject, packageScore } from "./package.js";
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
@@ -155,8 +155,8 @@ export {
 } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
-export { validateEditionOstfp, type EditionOstfpValidationReport } from "./edition-ostfp-validation.js";
-export { readCoreSourceFramePositions, type CoreSourceFramePosition, type OstfpFitAudioRegionFrame, type OstfpNativeAudioRegionPlacement, type OstfpPlanSourceTick } from "./package.js";
+export { preflightEditionOstfp, validateEditionOstfp, type EditionOstfpPreflight, type EditionOstfpValidationReport } from "./edition-ostfp-validation.js";
+export { readCoreSourceFramePositions, readCoreSourceTickPositions, type CoreSourceFramePosition, type CoreSourceTickPosition, type OstfpFitAudioRegionFrame, type OstfpNativeAudioRegionPlacement, type OstfpPlanSourceTick } from "./package.js";
 export { extractOstfpInterchangeOriginal } from "./package.js";
 export { authorMigratedGenerationContext, authorMigratedGenerationRequest, extractOstfpMigrationEvidence, inspectMigratedGenerationLineage, planOstfpGenerationReissue } from "./conversion.js";
 export { appendCandidateHistorySnapshot, authorMigratedReproducibilitySubject, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource } from "./conversion.js";
@@ -229,7 +229,7 @@ export { inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset } from "./
 export { parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "./tool-note-split.js";
 export type { DraftNoteSplit, DraftSplitNote } from "./tool-note-split.js";
 export type { DraftScaleAddition, DraftScalePlacement } from "./tool-scale.js";
-export { inspectCandidateAudioCompSelection, inspectOstfpAudioCompSelection, writeCandidateAudioCompSelection, writeOstfpAudioCompSelection, transferReviewedProductionHostExtension, addCandidateProductionHostExtension, removeCandidateProductionHostExtension, replaceCandidateProductionHostExtension, inspectOstfpProductionHostExtension, inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpCompOutputVelocities, writeOstfpNoteSplits, writeOstfpNoteVelocities, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "./package.js";
+export { inspectCandidateAudioCompSelection, inspectOstfpAudioCompSelection, writeCandidateAudioCompSelection, writeOstfpAudioCompSelection, transferReviewedProductionHostExtension, addCandidateProductionHostExtension, removeCandidateProductionHostExtension, replaceCandidateProductionHostExtension, inspectOstfpProductionHostExtension, inspectOstfpToolsEditScope, inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpCompOutputVelocities, writeOstfpNoteSplits, writeOstfpNoteVelocities, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "./package.js";
 export type { OstfpNativeSidechainBindingStatus, OstfpNativeSidechainPort, OstfpProductionDeviceSlot, OstfpProductionSidechain } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";
 
@@ -259,3 +259,5 @@ export {
 } from "./musicxml-repeat-stage.js";
 export { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat, type MusicXmlOstfpRepeatPreview,
   type MusicXmlOstfpRepeatOptions, type MusicXmlOstfpRepeatStageOptions, type MusicXmlOstfpRepeatResult } from "./musicxml-repeat-package.js";
+
+export { stageCoreNotePlacements, type CoreNotePlacement, type CoreNotePlacementOptions } from "./note-staging.js";

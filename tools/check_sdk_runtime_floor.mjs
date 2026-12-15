@@ -89,6 +89,11 @@ function compareExample(stem, ...options) {
 }
 await log("pcm.log", compareExample(join("pcm-depth", "compare")) + compareExample(join("pcm-depth", "compare-project")));
 await log("phrase.log", compareExample("offline-phrase", "--waltz"));
+const adoptionJs = run(node, [join(examples, "check-adoption.mjs")]);
+const adoptionPy = run(python, ["-I", "-B", "-c", pythonExample, site, join(examples, "check-adoption.py")]);
+assert.deepEqual(JSON.parse(adoptionJs), JSON.parse(adoptionPy), "SDK adoption observations differ by language");
+await log("adoption-javascript.json", adoptionJs);
+await log("adoption-python.json", adoptionPy);
 const report = await inspectSdkRuntimeFloor(output, distributionBytes, runtimePlatform, stability);
 await log("sdk-runtime-floor.json", JSON.stringify(report, null, 2) + "\n");
 console.log("Verified " + Object.keys(report.operations).length + " operations at the runtime floors.");

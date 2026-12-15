@@ -7,13 +7,29 @@ from pathlib import Path
 from shutil import copyfile
 
 from draft_stdio import close_tool, initialize_tool, json_bytes, propose_edit
-from host import FEATURE, HOST, SqliteProject, replace, run, sdk
+from host import FEATURE, HOST, PRE_COMMIT_REFUSALS, SqliteProject, inspect_project_source, replace, run, sdk
 from resolve_approved_tool_startup import ToolStartupError, resolve_approved_entry_point
 from scan_discovery_layout import scan_roots
 from select_discovered_tool import select_tool
 
 
 async def run_adapter(project, selection, output, observation, *, sqlite=False):
+    source = project.read_bytes()
+    _, refusal = inspect_project_source(project, source, selection, observation)
+    if refusal:
+        return refusal
+    existing = selection.get("reopenSqlite") if sqlite else None
+    database = SqliteProject(Path(existing).parent if existing else output) if sqlite else None
+    reopen_revision = None
+    if existing:
+        if Path(existing) != database.database or not database.database.is_file():
+            raise ValueError("expected an existing host-local SQLite checkpoint")
+        checkpoint = database.read()
+        if checkpoint.bytes.copy_bytes() != source:
+            observation.update(diagnostic="SDK.STALE_ARTIFACT", pointer="/project/sha256",
+                               cause="The working export differs from the SQLite checkpoint.")
+            return "stale-before-proposal"
+        reopen_revision = checkpoint.revision
     framed = selection["framedTool"]
     reference = framed["reference"]
     features = set() if selection["mode"] == "unavailable" else {FEATURE}
@@ -64,15 +80,12 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
                 return json_bytes(live["capabilities"])
             return asyncio.run_coroutine_threadsafe(request_proposal(request), loop).result()
 
-        existing = selection.get("reopenSqlite") if sqlite else None
-        database = SqliteProject(Path(existing).parent if existing else output) if sqlite else None
-        if existing and (Path(existing) != database.database or not database.database.is_file()):
-            raise ValueError("expected an existing host-local SQLite checkpoint")
         status = await asyncio.to_thread(
             run, project, selection, output, observation, database, exchange=exchange, reopen=bool(existing),
+            expected_source=source, expected_revision=reopen_revision,
         )
         await finish_tool()
-        if database is not None:
+        if database is not None and status not in PRE_COMMIT_REFUSALS:
             final_project = database.read().bytes.copy_bytes()
             if project.read_bytes() != final_project:
                 replace(project, final_project)

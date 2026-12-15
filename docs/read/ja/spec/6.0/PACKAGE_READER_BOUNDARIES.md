@@ -502,6 +502,8 @@ Efficient Exchange §10 の提案事前検査では、供給された基準・�
 
 固定Manifest 1.4.0の `assets` と `externalAssets` は別の宣言一覧として扱う。現行のローカル素材束縛はZIP内の素材へ解決する。ホスト向け一覧は外部素材のURIと照合用の任意のSHA-256を宣言として返し、URIを取得しない。読込時に取得できていない外部素材の `onMissing: warn` は未解決のまま報告し、`onMissing: fail` はパッケージ検査を拒否する。文書内の未束縛リソースは別の状態として文書パスと種別を添えて報告する。これは読み手側の境界の草案で、Manifestの構造や移行規則は変更しない。
 
+開発中のSDKでは、Manifest 2.0.0のエディション読込時に、ホストが許可済みのバイト列を素材IDで渡せる。Manifestに記録されたSHA-256と一致した場合にだけ外部素材の欠落を解消する。照合したバイト列はZIPメンバーや文書の内部束縛に追加しない。読込に成功した場合も、素材を使ったレンダーには対象処理の検証が必要となる。Manifestスキーマと固定版の読込契約は従来どおり。 [採用ガイド](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 
 ## 候補OSTFPの保存済みAudio Compを選択する
 

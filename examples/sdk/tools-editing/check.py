@@ -1,6 +1,7 @@
 """Run the same transport-neutral Tool against two independent SDK host samples."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import copy
 import hashlib
@@ -50,7 +51,9 @@ ADVERTISED_FIXTURE = HERE / "preflight-tool.json"
 ADVERTISED_CASES = {"unsupported-revision", ADVERTISED_EXPANSION}
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
-PREVIEW_CASES = {"preview", "preview-apply"}
+PREVIEW_CASES = {"preview", "preview-apply", "preview-stale"}
+STALE_COMMIT_CASES = {"stale", "preview-stale"}
+COMPETING_CASES = STALE_COMMIT_CASES | {"undo-conflict"}
 CHECKPOINT_FILE = "host.sqlite"
 
 
@@ -127,7 +130,7 @@ def verify_undo_depth(observation, mode):
 
 
 def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False, capability_refusal=False,
-                descriptor_rejection=False, advertised_expansion=False):
+                descriptor_rejection=False, advertised_expansion=False, *, preview_stale=False):
     for extension in FORMATS:
         for operation in OPERATIONS:
             cases = list(CASES)
@@ -142,6 +145,8 @@ def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False,
                 cases.append(("preview", "previewed"))
             if preview_apply:
                 cases.append(("preview-apply", "committed-and-undone"))
+            if preview_stale:
+                cases.append(("preview-stale", "stale"))
             if capability_refusal and operation == "edit-note-velocity":
                 cases.extend((mode, "unavailable") for mode in CAPABILITY_TOOLS)
             if descriptor_rejection and operation == "edit-note-velocity":
@@ -326,18 +331,28 @@ def check_project_outputs(files, state, observation, core, source, extension, op
         else:
             depth = observation["previewUndoDepth"]
             assert type(depth) is int and depth == before, (extension, operation, host, "preview changed Undo depth")
-            if host != "adapter":
+            if mode == "preview-apply" and host != "adapter":
                 assert candidate == files["saved" + extension], (extension, operation, host, "saved a different candidate")
+            if mode == "preview-stale":
+                assert observation["diagnostic"] == "SDK.STALE_ARTIFACT"
+                expected_pointers = {"/project/revision", "/project/sha256"} if host == "adapter" else {"/project/sha256"}
+                assert observation["pointer"] in ({"/project/revision"} if CHECKPOINT_FILE in files else expected_pointers)
     if mode in COMMIT_CASES:
         check_committed_score(files["saved" + extension], files["reopened.ostf"], core, source, extension, operation, host,
                               bounded=bounded)
 
 
 def check_sqlite_checkpoint(content, mode, source, competitor, exported, *, prior_revision=None):
-    expected = competitor if mode in {"stale", "undo-conflict"} else source
-    revision = 2 if mode == "stale" else 3 if mode in COMMIT_CASES else 1
+    expected = competitor if mode in COMPETING_CASES else source
+    revision = 2 if mode in STALE_COMMIT_CASES else 3 if mode in COMMIT_CASES else 1
     if prior_revision is not None:
         revision += prior_revision - 1
+    check_sqlite_rows(content, revision, expected)
+    if exported is not None:
+        assert exported == expected, "SQLite project differs from the working export"
+
+
+def check_sqlite_rows(content, revision, expected):
     with TemporaryDirectory(prefix="ostf-editing-checkpoint-") as directory:
         snapshot = Path(directory) / CHECKPOINT_FILE
         snapshot.write_bytes(content)
@@ -351,8 +366,6 @@ def check_sqlite_checkpoint(content, mode, source, competitor, exported, *, prio
                 "SELECT namespace, revision, data FROM ostf_checkpoints ORDER BY namespace LIMIT 3"
             ).fetchall()
     assert rows == [("project", revision, expected), ("unrelated", 1, b"unrelated project")], "Unexpected SQLite checkpoints"
-    if exported is not None:
-        assert exported == expected, "SQLite project differs from the working export"
 
 
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None,
@@ -376,28 +389,31 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
             configuration["stdioToolCommand"] = [str(path) for path in stdio_command]
         else:
             configuration["stdioTool"] = str(DISCOVERY_TOOLS.get(mode, STDIO_TOOLS["javascript"]))
-        if mode in {"stale", "undo-conflict"}:
+        if mode in COMPETING_CASES:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
-            configuration["concurrent" if mode == "stale" else "concurrentUndo"] = str(competing)
+            configuration["concurrent" if mode in STALE_COMMIT_CASES else "concurrentUndo"] = str(competing)
         case = directory / "case.json"
         case.write_text(json.dumps(configuration), encoding="utf-8")
 
-        output = subprocess.check_output([*command, working, case, directory], timeout=35)
+        try:
+            output = subprocess.check_output([*command, working, case, directory], timeout=35)
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"Tool fixture {extension} {operation} {mode} timed out in the {host} host.") from error
         result = json.loads(output)
         assert result["status"] == expected_status, (extension, operation, mode, host, result)
         state = working.read_bytes()
         undo_depth = None
         if host == "adapter":
             undo_depth = verify_undo_depth(result, mode)
-            expected_state = competitor if mode in {"stale", "undo-conflict"} else source
+            expected_state = competitor if mode in COMPETING_CASES else source
             assert json.loads(verify_saved(state, expected_state, extension)) == json.loads(
                 verify_saved(expected_state, expected_state, extension)), (extension, operation, mode, "final export")
         elif native and host == "py" and (mode in COMMIT_CASES or mode == "stale"):
             check_sqlite_checkpoint(read_artifact(directory / CHECKPOINT_FILE), mode, source, competitor, None)
             assert state == source
         else:
-            assert state == (competitor if mode in {"stale", "undo-conflict"} else source)
+            assert state == (competitor if mode in COMPETING_CASES else source)
         if mode in DISCOVERY_TOOLS:
             assert state == source, "An unnegotiated operation changed the project bytes"
             undo_depth = verify_undo_depth(result, mode)
@@ -434,8 +450,10 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         if mode == INVALID_DESCRIPTOR:
             assert result.get("diagnostic") == INVALID_DESCRIPTOR_CODE, "Expected invalid descriptor diagnostic"
             observed["diagnostic"] = result["diagnostic"]
-        if mode == "preview-apply":
+        if mode in {"preview-apply", "preview-stale"}:
             observed["previewUndoDepth"] = result["previewUndoDepth"]
+        if mode == "preview-stale":
+            observed.update(diagnostic=result["diagnostic"], pointer=result["pointer"])
         evidence.append(observed)
     return {"format": extension, "operation": operation, "case": mode, "outcomes": evidence}
 
@@ -474,7 +492,7 @@ def retain_artifacts(root, target, inputs, rows):
 
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
-                    adapter_script=None, require_capability_refusal=False, stdio_tool=None,
+                    adapter_script=None, require_capability_refusal=False, stdio_tool=None, require_preview_stale=False,
                     tool_script=None, tool_interpreter=None, require_descriptor_rejection=False,
                     require_description_evidence=False, require_advertised_recheck=False,
                     require_advertised_expansion=False):
@@ -488,6 +506,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     assert type(preview) is bool and (preview or not require_preview), "The report needs preview evidence"
     preview_apply = report.get("previewApplyEvidence", False)
     assert type(preview_apply) is bool and (preview_apply or not require_preview_apply), "The report needs preview Apply evidence"
+    preview_stale = report.get("previewStaleEvidence", False)
+    assert type(preview_stale) is bool and (preview_stale or not require_preview_stale), "The report needs stale preview evidence"
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
@@ -564,7 +584,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
         inputs[extension] = (source, competitor)
     matrix = case_matrix(native, preview, preview_apply, undo_conflict, capability_refusal, descriptor_rejection,
-                         advertised_expansion)
+                         advertised_expansion, preview_stale=preview_stale)
     for row, (extension, operation, mode, status) in zip(report["cases"], matrix, strict=True):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, outputs = case_files(extension, mode)
@@ -588,13 +608,17 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
                 )
                 assert state == source, "An unnegotiated operation changed the project bytes"
                 verify_undo_depth(observation, mode)
+            if mode == "preview-stale":
+                assert {path.name for path in directory.iterdir()} == {"work" + extension, *files}, (
+                    "A refused preview retained an unexpected file"
+                )
             if mode == INVALID_DESCRIPTOR:
                 assert observation.get("diagnostic") == INVALID_DESCRIPTOR_CODE, "Expected invalid descriptor diagnostic"
             assert observation["workingSha256"] == sha256(state)
             assert observation["files"] == {name: sha256(content) for name, content in files.items()}
             if CHECKPOINT_FILE in files:
                 check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
-            expected_state = competitor if mode in {"stale", "undo-conflict"} else source
+            expected_state = competitor if mode in COMPETING_CASES else source
             if host == "adapter":
                 verify_undo_depth(observation, mode)
                 assert json.loads(verify_saved(state, expected_state, extension, bounded=True)) == json.loads(
@@ -648,6 +672,8 @@ def main():
     parser.add_argument("--verify-evidence", type=Path, help="Compare an existing report with its retained artifacts without starting a host")
     parser.add_argument("--require-preview", action="store_true", help="Run preview-only cases or require them in a saved report")
     parser.add_argument("--require-preview-apply", action="store_true", help="Run preview-to-Apply cases or require them in a saved report")
+    parser.add_argument("--require-preview-stale", action="store_true",
+                        help="Require refusal when the project changes after preview and before Apply")
     parser.add_argument("--require-undo-conflict", action="store_true", help="Run stale Undo cases or require them in a saved report")
     parser.add_argument("--require-sqlite-checkpoint", action="store_true", help="Verify the portable reference adapter's saved SQLite rows")
     parser.add_argument("--require-capability-refusal", action="store_true",
@@ -661,6 +687,9 @@ def main():
     parser.add_argument("--require-advertised-expansion", action="store_true",
                         help="Require refusal of an operation that was not advertised before launch")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
+    parser.add_argument("--jobs", type=int, choices=(1, 2), default=1,
+                        help="Run one or two isolated fixture cases concurrently")
+    parser.add_argument("--progress", action="store_true", help="Report live case counts to standard error")
     args = parser.parse_args()
     if args.require_advertised_expansion:
         args.require_advertised_recheck = True
@@ -685,7 +714,7 @@ def main():
     if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
         parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
     if args.vst3 and (args.require_capability_refusal or args.require_descriptor_rejection or args.require_description_evidence
-                      or args.stdio_tool is not None or args.tool_script):
+                      or args.stdio_tool is not None or args.tool_script or args.require_preview_stale):
         parser.error("Standard-I/O Tool options cannot be used with --vst3.")
     if args.tool_script and args.stdio_tool is not None:
         parser.error("--tool-script and --stdio-tool are mutually exclusive.")
@@ -715,7 +744,8 @@ def main():
                                 require_descriptor_rejection=args.require_descriptor_rejection,
                                 require_description_evidence=args.require_description_evidence,
                                 require_advertised_recheck=args.require_advertised_recheck,
-                                require_advertised_expansion=args.require_advertised_expansion)
+                                require_advertised_expansion=args.require_advertised_expansion,
+                                require_preview_stale=args.require_preview_stale)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -742,14 +772,32 @@ def main():
             concurrent = make_project(competitor, demo) if package else competitor
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
             inputs[extension] = (base, concurrent)
-        matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict,
-                             args.require_capability_refusal, args.require_descriptor_rejection,
-                             args.require_advertised_expansion)
-        for extension, operation, mode, status in matrix:
+        matrix = tuple(case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict,
+                                   args.require_capability_refusal, args.require_descriptor_rejection,
+                                   args.require_advertised_expansion, preview_stale=args.require_preview_stale))
+        def run_case(case):
+            extension, operation, mode, status = case
             base, concurrent = inputs[extension]
-            rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
-                                 args.require_sqlite_checkpoint, stdio_command, args.require_description_evidence,
-                                 args.require_advertised_recheck))
+            return run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
+                            args.require_sqlite_checkpoint, stdio_command, args.require_description_evidence,
+                            args.require_advertised_recheck)
+
+        def collect(results):
+            for row in results:
+                rows.append(row)
+                if args.progress and (len(rows) % 12 == 0 or len(rows) == len(matrix)):
+                    print(f"Tools fixture pairs checked {len(rows)}/{len(matrix)}", file=sys.stderr, flush=True)
+
+        if args.progress:
+            print(f"Checking {len(matrix)} Tools fixture pairs with {args.jobs} worker(s)", file=sys.stderr, flush=True)
+        if args.jobs == 1:
+            collect(map(run_case, matrix))
+        else:
+            executor = ThreadPoolExecutor(max_workers=args.jobs)
+            try:
+                collect(executor.map(run_case, matrix))
+            finally:
+                executor.shutdown(cancel_futures=True)
         if sha256(tool_path.read_bytes()) != tool_sha256:
             raise ValueError("The Tool changed during the run.")
         if tool_interpreter is not None and sha256(tool_interpreter.read_bytes()) != tool_interpreter_digest:
@@ -767,6 +815,7 @@ def main():
                 "testRevision": 1,
                 "previewEvidence": args.require_preview,
                 "previewApplyEvidence": args.require_preview_apply,
+                **({"previewStaleEvidence": True} if args.require_preview_stale else {}),
                 "undoConflictEvidence": args.require_undo_conflict,
                 "sqliteCheckpointEvidence": args.require_sqlite_checkpoint,
                 **({"capabilityRefusalEvidence": True, "capabilityToolSha256": capability_tool_hashes()}

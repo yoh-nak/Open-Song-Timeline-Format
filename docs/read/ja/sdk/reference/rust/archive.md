@@ -19,6 +19,8 @@
 | [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [inspect_ostfp_zip](#inspect_ostfp_zip) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [inspect_ostfp_zip32](#inspect_ostfp_zip32) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpExternalAssetAssessment](#ostfpexternalassetassessment) | 照合結果から必須素材の問題と任意素材の欠落を判別したい | 元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。 |
+| [OstfpExternalAssetFinding](#ostfpexternalassetfinding) | 外部素材の照合で失敗した箇所を表示したい | 診断コード、対象ID、JSON Pointer、原因を取得できる。 |
 | [OstfpManifestProjection](#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい。 | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
 | [OstfpMemberDeclaration](#ostfpmemberdeclaration) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpPrefixInspection](#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。 | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
@@ -29,6 +31,7 @@
 | [OstfpStoredMember](#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい。 | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
 | [OstfpStoredZipInspection](#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。 | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
 | [OstfpVerifiedBindings](#ostfpverifiedbindings) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。 | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
+| [preflight_ostfp_external_assets](#preflight_ostfp_external_assets) | 外部素材をプロジェクトで再生する前に照合したい | ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。 |
 | [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。 | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
 
 ## decode_ostfp_manifest_json
@@ -69,7 +72,7 @@ pub fn inspect_ostfp_manifest_bindings( archive: &OstfpStoredZipInspection, max_
 
 **戻り値** `Result<OstfpVerifiedBindings<'_>, ByteError>`
 
-[宣言](../../../../../../sdk/rust/src/manifest.rs#L300)
+[宣言](../../../../../../sdk/rust/src/manifest.rs#L385)
 
 ## inspect_ostfp_prefix
 
@@ -109,7 +112,7 @@ pub fn inspect_ostfp_stored_zip( source: &[u8], max_archive_bytes: u64, max_memb
 
 **戻り値** `Result<OstfpStoredZipInspection, ByteError>`
 
-[宣言](../../../../../../sdk/rust/src/stored_zip.rs#L195)
+[宣言](../../../../../../sdk/rust/src/stored_zip.rs#L195) · [実際の呼び出し](../../../../../../sdk/rust/examples/check_ostfp_external_assets.rs#L46)
 
 ## inspect_ostfp_zip
 
@@ -150,6 +153,62 @@ pub fn inspect_ostfp_zip32( source: &[u8], max_archive_bytes: u64, max_members: 
 **戻り値** `bool, ) -> Result<OstfpStoredZipInspection, ByteError>`
 
 [宣言](../../../../../../sdk/rust/src/stored_zip.rs#L208)
+
+## OstfpExternalAssetAssessment
+
+[EN](../../../../en/sdk/reference/rust/archive.md#ostfpexternalassetassessment) · [ES](../../../../es/sdk/reference/rust/archive.md#ostfpexternalassetassessment) · [ZH](../../../../zh/sdk/reference/rust/archive.md#ostfpexternalassetassessment)
+
+**使う場面**　照合結果から必須素材の問題と任意素材の欠落を判別したい。
+
+**得られるもの**　元のアーカイブの識別情報と診断、未解決の任意素材IDが得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+元のOSTFPの正確なバイト列に結び付いた、上限付き素材照合の結果。
+
+~~~rust
+pub struct OstfpExternalAssetAssessment
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `archive_sha256: [u8; 32]` | — |
+| `archive_byte_length: u64` | — |
+| `findings: Vec<OstfpExternalAssetFinding>` | — |
+| `unresolved_optional_asset_ids: Vec<String>` | — |
+
+**この型を使う操作** [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets)
+
+[宣言](../../../../../../sdk/rust/src/manifest.rs#L258) · [操作の契約](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## OstfpExternalAssetFinding
+
+[EN](../../../../en/sdk/reference/rust/archive.md#ostfpexternalassetfinding) · [ES](../../../../es/sdk/reference/rust/archive.md#ostfpexternalassetfinding) · [ZH](../../../../zh/sdk/reference/rust/archive.md#ostfpexternalassetfinding)
+
+**使う場面**　外部素材の照合で失敗した箇所を表示したい。
+
+**得られるもの**　診断コード、対象ID、JSON Pointer、原因を取得できる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+外部素材の照合失敗を示す安定コードとManifest内の位置。
+
+~~~rust
+pub struct OstfpExternalAssetFinding
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `error: ByteError` | — |
+| `target_id: String` | — |
+| `pointer: String` | — |
+| `cause: &'static str` | — |
+
+[宣言](../../../../../../sdk/rust/src/manifest.rs#L249)
 
 ## OstfpManifestProjection
 
@@ -384,7 +443,7 @@ pub struct OstfpStoredZipInspection
 | `pub fn members(&self) -> &[OstfpStoredMember]` | ZIP内のメンバーを列挙し、取り出すファイルを選ぶ。 |
 | `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | パッケージ内のファイルを指定パスで読み出す。 |
 
-**この型を使う操作** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
+**この型を使う操作** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [preflight_ostfp_external_assets](archive.md#preflight_ostfp_external_assets)
 
 [宣言](../../../../../../sdk/rust/src/stored_zip.rs#L28)
 
@@ -424,6 +483,26 @@ pub struct OstfpVerifiedBindings<'a>
 **この型を使う操作** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 
 [宣言](../../../../../../sdk/rust/src/manifest.rs#L69)
+
+## preflight_ostfp_external_assets
+
+[EN](../../../../en/sdk/reference/rust/archive.md#preflight_ostfp_external_assets) · [ES](../../../../es/sdk/reference/rust/archive.md#preflight_ostfp_external_assets) · [ZH](../../../../zh/sdk/reference/rust/archive.md#preflight_ostfp_external_assets)
+
+**使う場面**　外部素材をプロジェクトで再生する前に照合したい。
+
+**得られるもの**　ホストが提供した素材のID・バイト数・SHA-256をManifestの宣言と照合する。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+Manifestのローカルメンバーと、ホストが承認した外部バイト列を素材IDで照合します。宣言済みの素材はManifest順、未宣言の素材は入力順に診断を返します。任意素材の欠落は別に報告します。不正なアーカイブや宣言、重複ID、上限超過の場合に返すのは `ByteError`。URIへのアクセスと文書の束縛解決は別の操作で行います。
+
+~~~rust
+pub fn preflight_ostfp_external_assets( archive: &OstfpStoredZipInspection, supplied: &[(&str, &[u8])], max_manifest_bytes: u64, max_member_bytes: u64, max_supplied_bytes: u64, ) -> Result<OstfpExternalAssetAssessment, ByteError>
+~~~
+
+**戻り値** `Result<OstfpExternalAssetAssessment, ByteError>`
+
+[宣言](../../../../../../sdk/rust/src/manifest.rs#L271) · [操作の契約](../../API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し](../../../../../../sdk/rust/examples/check_ostfp_external_assets.rs#L56)
 
 ## verify_ostfp_manifest_members
 

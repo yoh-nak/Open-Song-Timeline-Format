@@ -4,12 +4,9 @@ from argparse import ArgumentParser
 from hashlib import sha256
 import json
 from pathlib import Path
-import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
-from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project, replace_candidate_core_title
 
 from check_reference_binding import validated_instances
+from preflight_editing_profile import sdk
 from scan_discovery_layout import reject_constant, unique_object
 
 
@@ -17,12 +14,13 @@ FIXTURE_FAMILY = "org.example.tool-reference"
 PROPOSED_FAMILY = "OSTF-Tool-References"
 PROPOSED_PATH = "metadata/ostf-tool-references.json"
 PROPOSED_ID = "ostf-tool-references"
-LIMITS = OstfpLimits(1_000_000, 64, 1_000_000)
+LIMITS = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
+SdkError = sdk.SdkError
 
 
 def open_reference_package(source):
-    project = open_project(source, LIMITS)
-    if not isinstance(project, OstfpInspection):
+    project = sdk.open_project(source, LIMITS)
+    if not isinstance(project, sdk.OstfpInspection):
         raise ValueError("expected an OSTFP project")
     manifest = json.loads(project.read_member("manifest.json").copy_bytes())
     return project, manifest
@@ -58,6 +56,21 @@ def inspect_reference_member(project, manifest, family):
     if project_id != manifest["projectId"]:
         return {"status": "project-mismatch", "path": path}
     return {"status": "matched", "path": path, "instances": validated_instances(document.get("instances"))}
+
+
+def select_package_reference(source, instance_id):
+    """Read a scoped draft reference and the exact associated Score from an OSTFP."""
+    project, manifest = open_reference_package(source)
+    document = inspect_reference_member(project, manifest, PROPOSED_FAMILY)
+    if document["status"] != "matched":
+        raise ValueError(f"Cannot select a Tool reference: {document['status']}")
+    reference = next((row for row in document["instances"] if row["instanceId"] == instance_id), None)
+    if reference is None:
+        raise ValueError("The saved Tool instance is absent.")
+    return reference, project.score.original.copy_bytes(), {
+        "projectId": manifest["projectId"], "instanceId": instance_id, "packageSha256": sha256(source).hexdigest(),
+        "memberPath": document["path"], "memberSha256": sha256(project.read_member(document["path"]).copy_bytes()).hexdigest(),
+    }
 
 
 def plan_reference_title_write(source):
@@ -156,7 +169,7 @@ def verify_reference_title_edit(source, title, edited):
     if plan["status"] != "draft-companion-eligible":
         raise ValueError(f"source is outside the draft companion scope: {plan['status']}")
     score = original.score.original
-    expected = replace_candidate_core_title(
+    expected = sdk.replace_candidate_core_title(
         score.copy_bytes(), score.identify(), title, LIMITS.max_expanded_bytes,
     ).copy_bytes()
     result, edited_manifest = open_reference_package(edited)

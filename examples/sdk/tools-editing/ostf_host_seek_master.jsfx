@@ -1,0 +1,17 @@
+desc:OSTF Host Seek Master Capture
+options:gmem=OSTF_Host_Seek_Master
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+
+@sample
+(play_state & 1) && srate == 48000 && gmem[0] < 90000 ? (
+    offset = 8 + 2 * gmem[0];
+    gmem[offset] = spl0;
+    gmem[offset + 1] = spl1;
+    gmem[0] += 1;
+);

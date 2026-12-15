@@ -8,6 +8,8 @@ interface ParsedElement {
   text: string;
 }
 
+const partwiseDoctype = /^(?<prolog>(?:<\?xml[ \t\r\n][^?]*\?>)?[ \t\r\n]*)<!DOCTYPE[ \t\r\n]+score-partwise[ \t\r\n]+PUBLIC[ \t\r\n]+(['"])-\/\/Recordare\/\/DTD MusicXML 4\.0 Partwise\/\/EN\2[ \t\r\n]+(['"])https?:\/\/www\.musicxml\.org\/dtds\/partwise\.dtd\3[ \t\r\n]*>/u;
+
 function expandedName(uri: string, local: string): string {
   return uri ? `{${uri}}${local}` : local;
 }
@@ -23,8 +25,12 @@ export function readMusicXml(source: Uint8Array): ParsedElement {
     throw new MusicXmlTempoError("unsupported-document", "The input must be UTF-8 XML.");
   }
   const declaration = /^<\?xml\s[^?]*\bencoding\s*=\s*['"]([^'"]+)['"]/u.exec(xml);
+  // Recognize the standard declaration without giving either parser a DTD.
+  // Conversion previews and receipts continue to hash the original bytes.
+  const doctype = partwiseDoctype.exec(xml);
+  if (doctype) xml = doctype.groups!.prolog + xml.slice(doctype[0].length);
   if ((declaration && declaration[1]?.toLowerCase() !== "utf-8") || /<!DOCTYPE|<!ENTITY/u.test(xml)) {
-    throw new MusicXmlTempoError("unsupported-document", "Use UTF-8 XML without DTD or entity declarations.");
+    throw new MusicXmlTempoError("unsupported-document", "Use UTF-8 XML with no entity declarations and only the optional standard MusicXML 4.0 Partwise DOCTYPE.");
   }
 
   const parser = new SaxesParser({ xmlns: true });

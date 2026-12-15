@@ -7,6 +7,52 @@
 
 
 
+Pythonのオフライン解析例では、PCM WAVの指定チャンネルに区間を設けて音程の推移を推定します。推定できなかった区間を残し、隣接区間を元のフレーム範囲付きのMIDIノート候補にまとめます。TypeScript、JavaScript、C ABIでの同等機能は未実装です。 [WAVのピッチ推移を調べる例](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
+
+Pythonの位置合わせ例は、テンポマップとWAVの開始位置からノート候補の正確なSource Tickを求めます。グリッドへの丸めを指定すると、時刻の誤差と長さがゼロになる候補を示します。CLIは公開済みのPython 1.0.0のwheelで検証しました。 [WAVノート候補の位置合わせの例](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+Pythonの実行例では、確認済みのWAVノート候補を有効で空のメロディークリップに保存します。スコアと解析を照合し、ノート配列の外側のバイトを保持します。衝突や長さがゼロになる候補は拒否します。公開済みのPython 1.0.0のwheelで検証しました。 [WAVからCoreの保存候補を作る例](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+JavaScriptとPythonの参照例は、WAVのノート候補をCoreに位置合わせした確認結果を相互に読み込み、同じCoreバイトを出力します。公開済みSDK 1.0.0を使い、Windowsで小数テンポ、確認結果の有効性、丸めで長さがゼロになる候補の拒否を検証しました。 [JavaScriptのWAVからCoreへの実行例](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-javascript)
+
+CoreのSource Tick APIは、開始Tickとサンプルレートを指定すると、昇順の音声フレーム位置をSource Tickの既約分数に変換します。TypeScript、JavaScript、Pythonはスコアのテンポマップを使います。WAVのノート候補の実行例もこの公開APIを利用します。 [音声フレームをSource Tickに変換する例](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
+
+Coreのノート配置APIは、確認済みのCore 6.0スコアにある、有効で空のメロディークリップへ、開始時刻が昇順で重ならない最大64音を追加します。トラックとクリップのID、原本のSHA-256、整数Source Tickの境界とノートIDを呼び出し側が指定します。対象のノート配列の外側は原本のバイトを保持し、同じトラック上の既存ノートとの重なりを拒否します。 [WAVからCoreへの実行例](../sdk/portable-dsp/README.md#stage-wav-note-candidates-in-an-empty-clip)
+
+製品非依存の導入試験で、能力照会の所見、オフラインDSPの出力バイト、独立したToolsホストの境界を照合します。 [SDKの導入と受入試験](SDK_ADOPTION.md)
+
+参照受入試験で各試験の結果、実行環境、成果物のダイジェストを保存します。ネイティブの能力確認には対応するローカルバイナリーが必要です。 [参照受入試験の検証表](SDK_ADOPTION.md#run-and-share-the-reference-acceptance-matrix)
+
+Windows用のCLAPゲインの例では、保存済み状態の再生時に校正済みのコールバック資源計測を追加できます。ゲインの出力PCMは個別に検証し、ブロッキング待機と実機での処理は未検証です。 [復元したゲインの再生](SDK_ADOPTION.md#verify-the-restored-gain-during-playback)
+
+Tools起動チェッカーは、ホストの操作ログをCoreとOSTFPのプレビュー、保存、再読込、Undoの成果物と照合できます。 [独立ホストの操作ログ監査](SDK_ADOPTION.md#match-an-independent-host-transaction-log)
+
+ドラフトのOSTFP編集受入試験は、参照ストレージ、ローカルのフレーム化通信Tool、PythonとJavaScriptのSDKを使って両方の保存経路を検証します。保存したスコアと素材のバイト列を照合し、古いProfileや改訂を拒否します。 [OSTFP編集の参照試験](SDK_ADOPTION.md#hand-off-a-draft-tool-reference-in-ostfp)
+
+配布ワークフローはLinux、macOS、Windowsで移植可能な試験結果を記録して比較する構成です。 [OS間の比較](SDK_ADOPTION.md#compare-portable-captures-across-operating-systems)
+
+任意のWindows音声出力試験は、イベント駆動の共有モードで、準備済みのゲイン、フィルター、ディレイのサンプルを期待値と照合し、無音送信時の観測値を記録します。 [Windows音声出力の観測](SDK_ADOPTION.md#observe-a-windows-audio-endpoint)
+
+任意のWindows音声出力試験では、独立したモノ検出信号、ステレオを連動させた減衰、検出サンプルの保持も無音送信前に照合します。
+
+独立CLAP検証の証拠をサイドチェイン再現で使ったモジュールに結び付け、参照OSTFPとPCMの証拠と一緒に保存できます。 [独立したCLAP検証](SDK_ADOPTION.md#retain-independent-clap-validation-with-sidechain-replay)
+
+サイドチェインの配布検証例は、検証済みの主入力・検出入力WAVを書き出し、別のホストが書き出したステレオWAVをサンプル単位で照合できます。 [DAWのWAV書き出し照合](SDK_ADOPTION.md#check-sidechain-wav-exports-from-another-host)
+
+別のOSTFPサンプルでは3形式が1つの検出素材を共有します。ゲインを編集したとき、対象外の経路と保存済みのデバイス状態が保持されることを検証します。レポートでは、新しく取得したネイティブの出力と参照計算の結果を分けて記録します。 [3形式のサイドチェイン受入試験](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
+
+音源引き継ぎ例は、束縛済みのネイティブ状態と任意の外部プリセットをダイジェストで照合し、音源の利用不可と状態の読み込み拒否を個別に報告します。 [音源引き継ぎの受入試験](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
+
+参照受信側はBankとProgramの指定をダイジェストで固定されたローカル状態へ割り当て、割り当ての欠落や曖昧さを試聴前に報告します。 [MIDI音色割り当ての受入試験](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)
+
+Instrument Preset Map草案ではSDK 1.0を使い、Pythonで事前検査、JavaScriptで結果の照合を行います。固定VisitのProgram Changeと受け側の2種類の束縛を再現できます。Windows x64のCLAPとFluidSynthの参照試験では、改めて検査してから保存状態を適用するか、認可済み音源のプリセットを選択します。実DAWとの連携は別の能力です。 [音色の割り当て草案](SDK_ADOPTION.md#instrument-preset-map-draft-v1)
+
+ネイティブの受入例では、既存のABI 1プロセッサーを使い、2種類のレートでシーク時の状態再現とリセット、遅延を揃えたバイパス、末尾の残響を検証します。 [シークの受入試験](SDK_ADOPTION.md#seek-latency-matched-bypass-and-tail)
+
+TypeScriptとPythonの開発版に、OSTFPを開く前のバージョン1の事前判定を追加しました。原本バイトを取得できたかと版に応じた検証の成否を分け、保存済み音声の試聴、オフラインレンダー、ホストでのリアルタイム実行に必要な追加検証を示します。 [OSTFPを開く前の事前判定](SDK_ADOPTION.md#ostfp-opening-preflight)
+
+両言語のエディション検査・検証・事前確認では、ホストが許可した外部素材を任意で渡せる。必須素材は宣言済みSHA-256で照合する。SDKは元のバイト列とZIP内の束縛を維持する。ホストでのアクセス、素材の使用、レンダーは個別に検証する。 [外部素材の入力](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>
@@ -25,6 +71,10 @@
 | `serial-dsp-hard-clip` | 明示したPCM入力に対して、ハードクリップを含む対応範囲の独立した直列DSPグラフをレンダーします。 | [renderPortableDspSerial](../sdk/reference/typescript/audio.md#renderportabledspserial) | [render_portable_dsp_serial](../sdk/reference/python/audio.md#render_portable_dsp_serial) |
 | `wave-pcm-comparison` | 明示したしきい値を使い、対応するPCM16・PCM24のRIFF/WAVE録音の比較結果を再計算します。 | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
 | `offline-phrase` | 内蔵のオフライン生成で１小節のフレーズ候補を作り、検証済みのメロディー・ベース・ドラム候補を明示的な呼び出しで採用します。 | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
+
+開発版では、これらの操作でMusicXML 4.0 Partwiseの任意の標準 `PUBLIC` 宣言を受け付けます。確認と入力ハッシュの計算には、宣言を含むXMLのバイト列を使います。 [MusicXMLの例と入力上限](../examples/sdk/musicxml-playback/README.md).
+
+DAWprojectの参照エクスポーターは公開済みPython SDKを使い、レビュー済みの有限Visitから拍単位のMIDIクリップを引き継ぎます。入力は固定の演奏順を持つスコアのみのOSTFPです。採用試験のオプションで、独立した2つのホストのノートとプロジェクトの時間設定を再照合できます。 [DAWprojectへの引き継ぎ例](../examples/sdk/musicxml-playback/README.md#notation-dawproject-handoff)
 
 公開SDK 0.15.0はWindows・Ubuntu・macOSで、Node.js 22.0.0とPython 3.11.0を使った９操作の検証に合格しました。1.0の候補版では、候補コミットから作った配布物を隔離導入し、同じ操作とランタイムを公開版と照合します。SQLiteストレージには個別の実行条件があります。ネイティブの形式読取、草案段階のToolsとプラグイン連携はプレビューです。Portable DSP C ABIの対応範囲は、環境とライブラリのビルドごとに照合します。 [機械可読の対応範囲](../../../../sdk/SCOPE.json) · [公開時の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v0.15.0/SDK-0.15.0-verification.json) · [互換性の確認手順](../sdk/API_ARCHITECTURE.ja.md#released-api-compatibility)
 
@@ -1205,6 +1255,8 @@ Windows の参照実装では、実際の検出ポートがモノラルの場合
 
 TypeScript と Python は、保存済みのサイドチェーンをホストから受け取ったネイティブ入力情報と照合します。Windows では CLAP と VST3 を確認しました。macOS の AUv3 参照実装は保存状態を開き直し、モノラル補助入力との一致、ステレオ送信元とメイン入力への誤接続の拒否を確認しました。実際の出力4サンプルも期待値と一致しました。 [ネイティブ入力の照合](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [macOS の結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
+Windows x64のVST3参照プロセッサーは、再準備後も44.1 kHzと48 kHzのそれぞれで、2通りのブロック分割に対して同一のサイドチェインPCMを出力しました。これらの呼び出し中に、共有Debug CRTとプロセスI/Oの計測で増分は観測されませんでした。対象は参照プロセッサーで、DAWのスケジューリングとデバイス出力は別途計測します。
+
 macOS の AU 再生試験では、異なる開始フレームで切り出したメイン音声と検出信号を使って検証が通過しました。参照検証ツールは、渡された OSTFP から入力範囲を再構成し、保存されたポート照合記録と PCM をオフラインで再検証できます。 [保存済み WAV の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
 
 macOS で作成した AU の参照キャプチャを取得し、Windows で再検証しました。別プロセスのホスト検証では CLAP アダプターと同じ順序で再読込の引数を渡します。入力 OSTFP の原本、デバイス、ポート、素材範囲、PCM を照合し、記録した結果をオフラインで確認できます。 [AU のキャプチャ成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
@@ -1222,6 +1274,8 @@ macOS で実 AU のゲインを編集し、元のファイルと変更後のフ�
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 Portable DSPの単体WAVツールは、左右を連動させたピーク検出の前に検出ゲインを掛けられる。CLI、MCP、保存済み測定の再レンダーで同じ設定を使う。Windowsで、減衰、パックPCM24の検出信号をクリップせず増幅する処理、しきい値と圧縮比の自動化を含む再レンダーを確認した。
+
+[検出入力共有の受入試験](SDK_ADOPTION.md#share-a-saved-detector-between-vst3-and-clap)
 
 スタンドアロンのWAV用サイドチェインでは、変更する項目が異なれば、複数のイベントに同じフレームを指定できる。WAVアダプターはネイティブのコンプレッサーに渡す前にそれらをまとめる。同じフレームで同じ項目が重複した場合は拒否し、測定レポートには入力イベントの件数を保持する。
 
@@ -1672,6 +1726,8 @@ Project Syncトレース版4は、閉じたセッションの編集購読で、�
 
 <a id="ostf-tools-editing-profile"></a>
 ## OSTF Tools編集プロファイル
+
+開発中のSDKは、ベロシティ、音階、ノート分割に共通のパッケージ依存関係検査を提供します。参照ホストは、読み込んだOSTFPをToolへの接続前に照合します。ノート分割では、メモリー上で空の提案を使い、元のスコアも検査します。独立したDAWの検証状況は別途記録します。
 
 [編集の相互運用仕様](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)は、DAWに必要な操作と、保存結果が音楽的に等価となる条件を定義します。参照試験は単体CoreとScoreだけのOSTFPを使い、同じToolをJavaScriptとPythonのホストで実行します。Windows試験は実VST3も動かし、Pythonホストで改訂照合付きのSQLite確定、再読込、Undoを試します。外部アダプター試験は、参照ループバックで適合試験のインターフェースを確認します。第三者DAWでは同じケースを実際の保存・Undo経路で実行する必要があります。
 

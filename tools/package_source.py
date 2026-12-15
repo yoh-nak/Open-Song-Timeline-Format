@@ -98,7 +98,7 @@ def package_edition() -> int:
     baseline = members[pin["archive"]]
     if len(baseline) != pin["byteLength"] or sha(baseline) != pin["sha256"]:
         raise ValueError("Committed baseline differs from its lock")
-    names = sorted(members)
+    names = sorted(members.keys() | {"FILE_INDEX.md", "SHA256SUMS.txt"})
     specification = f"spec/{edition.rsplit('.', 1)[0]}/SPECIFICATION.md"
     if specification not in members:
         raise ValueError(f"Edition entry point is missing: {specification}")
@@ -106,12 +106,15 @@ def package_edition() -> int:
              f"TypeScript SDK `{npm_version}`. Python SDK `{wheel_version}`.", "",
              f"[Specification]({specification}) · [SDK manual](sdk/DEVELOPER_GUIDE.ja.md) · "
              "[Songs and projects](examples/README.md) · [SDK examples](examples/sdk/) · [License scopes](LICENSE-POLICY.md)", "",
-             "Run `python tools/bootstrap_baseline.py` to open links into the pinned 5.4 edition.", "",
-             *[f"- [{name}]({quote(name)})" for name in names]]
+             "Run `python tools/bootstrap_baseline.py` to open links into the pinned 5.4 edition.", ""]
+    if "docs/SDK_ADOPTION.md" in members:
+        index.extend(["[Replay the SDK adoption tests](docs/SDK_ADOPTION.md#replay-from-an-edition-source-zip)", ""])
+    index.extend(f"- [{name}]({quote(name)})" for name in names)
     members["FILE_INDEX.md"] = ("\n".join(index) + "\n").encode("utf-8")
     members["SHA256SUMS.txt"] = "".join(
         f"{sha(members[name])}  {name}\n" for name in names if name != "SHA256SUMS.txt"
     ).encode("utf-8")
+    modes.update({"FILE_INDEX.md": 0o100644, "SHA256SUMS.txt": 0o100644})
     artifacts = ROOT / "artifacts"
     artifacts.mkdir(exist_ok=True)
     target = Path(tempfile.mkdtemp(prefix="edition-source-", dir=artifacts))

@@ -1032,7 +1032,7 @@ ProjectSyncClient
 | `accept(snapshot: ProjectSyncSnapshot): boolean` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Aceptar una respuesta completa sólo si satisface el último refresco destacado. |
 | `disconnect(): void` | Esconde la vista y ignore todas las respuestas tardías para esta conexión. |
 
-[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113)
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L113) · [Contrato de la operación](../../API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## ProjectSyncHost
 
@@ -1088,7 +1088,7 @@ ProjectSyncSnapshot
 | `projectRevision: number` | — |
 | `view: ByteSequence` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L4)
+[Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L4) · [Contrato de la operación](../../API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## readDraftScaleContext
 
@@ -1454,7 +1454,7 @@ writeDraftCoreNoteSplits(source: Uint8Array, expected: ArtifactIdentity, maxByte
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L250)
+[Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L249)
 
 ## writeDraftCoreNoteVelocities
 
@@ -1502,7 +1502,7 @@ writeDraftCoreScaleAdditions(source: Uint8Array, expectedIdentity: ArtifactIdent
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L254)
+[Declaración](../../../../../../sdk/typescript/src/tool-scale.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L253)
 
 ## writeDraftCoreVelocityBatch
 

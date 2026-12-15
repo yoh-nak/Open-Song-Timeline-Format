@@ -1,22 +1,27 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyReleasedApiCompatibilityReport } from "./verify_released_api_compatibility_report.mjs";
 import { verifySdkRuntimeFloor } from "./verify_sdk_runtime_floor.mjs";
 import { verifyPortableDspReleaseAbi } from "./verify_portable_dsp_release_abi.mjs";
+import { identity, installedToolsChecks, verifyDetachedAdoptionReplay, verifyEditionAdoptionReplay,
+  verifyInstalledAdoption } from "./verify_edition_adoption_replay.mjs";
 
 const args = process.argv.slice(2);
+const detachedAdoption = args.at(-3) === "--adoption-bundle" ? args.splice(-3).slice(1) : undefined;
+const edition = args.at(-3) === "--edition" ? args.splice(-3).slice(1) : undefined;
+const adoption = args.at(-2) === "--adoption" ? args.splice(-2)[1] : undefined;
 const dspAbi = args.at(-2) === "--portable-dsp-abi" ? args.splice(-2)[1] : undefined;
 const sdkFloors = args.at(-2) === "--runtime-floors" ? args.splice(-2)[1] : undefined;
+const currentPublicReceiptPath = args.at(-2) === "--current-public-release" ? args.splice(-2)[1] : undefined;
 const [directory, sourceCommit, nodeVersion, pythonVersion, python, output, legacyReplayOrReceipt, releaseReceiptPath, extra] = args;
 if (!directory || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(sourceCommit ?? "") ||
     !/^\d+\.\d+\.\d+$/u.test(nodeVersion ?? "") || !/^\d+\.\d+\.\d+$/u.test(pythonVersion ?? "") ||
     !python || !output || extra !== undefined || (sdkFloors && (!legacyReplayOrReceipt || releaseReceiptPath !== undefined)) ||
-    (dspAbi && !sdkFloors)) {
-  console.error("Usage: node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH [LEGACY_WINDOWS_REPLAY_DIRECTORY [RELEASE_RECEIPT] | RELEASE_RECEIPT --runtime-floors FLOOR_EVIDENCE_DIRECTORY [--portable-dsp-abi ABI_EVIDENCE_DIRECTORY]]");
+    (dspAbi && !sdkFloors) || (currentPublicReceiptPath && !sdkFloors) || (detachedAdoption && !edition)) {
+  console.error("Usage: node tools/verify_sdk_distribution_matrix.mjs EVIDENCE_DIRECTORY COMMIT NODE_VERSION PYTHON_VERSION PYTHON REPORT_PATH [LEGACY_WINDOWS_REPLAY_DIRECTORY [RELEASE_RECEIPT] | RELEASE_RECEIPT [--current-public-release RECEIPT] --runtime-floors FLOOR_EVIDENCE_DIRECTORY [--portable-dsp-abi ABI_EVIDENCE_DIRECTORY]] [--adoption ADOPTION_EVIDENCE_DIRECTORY] [--edition SOURCE_DIRECTORY REPLAY_DIRECTORY [--adoption-bundle ARCHIVE REPLAY_REPORT]]");
   process.exit(2);
 }
 
@@ -27,6 +32,7 @@ const scope = JSON.parse(await readFile(join(root, "sdk", "SCOPE.json"), "utf8")
 const musicXmlRuntimeFloor = sdkFloors ? undefined : legacyReplayOrReceipt;
 const receiptFile = sdkFloors ? legacyReplayOrReceipt : releaseReceiptPath;
 const releaseReceipt = receiptFile && JSON.parse(await readFile(receiptFile));
+const currentPublicReceipt = currentPublicReceiptPath && JSON.parse(await readFile(currentPublicReceiptPath));
 const verifier = fileURLToPath(new URL("./verify_sdk_distribution_artifacts.mjs", import.meta.url));
 const runners = { "ubuntu-24.04": "Linux", "macos-15": "macOS", "windows-2022": "Windows" };
 const abiArtifacts = { "ubuntu-24.04": "linux", "macos-15": "macos-15", "windows-2022": "windows-2022" };
@@ -82,7 +88,7 @@ for (const [runner, os] of Object.entries(runners)) {
 
   platforms[runner] = {
     runtimePlatform: report.runtimePlatform,
-    distributionReport: { byteLength: bytes.byteLength, sha256: createHash("sha256").update(bytes).digest("hex") },
+    distributionReport: identity(bytes),
     npmArchive: report.npmArchive,
     pythonWheel: report.pythonWheel,
     publicSchemaCatalog: report.candidatePublicLayoutCatalog,
@@ -90,15 +96,25 @@ for (const [runner, os] of Object.entries(runners)) {
     musicXmlRepeatCases: report.installedMusicXmlRepeatCases,
     sqliteInterruptedWriters: comparable.sqliteInterruptedWriters,
   };
+  if (adoption) {
+    const matrixBytes = await readFile(join(adoption, "sdk-adoption-" + runner, "matrix.json"));
+    const matrix = JSON.parse(matrixBytes);
+    verifyInstalledAdoption(matrix, bytes, sourceCommit, scope.sdkVersion, runner);
+    platforms[runner].adoptionMatrix = identity(matrixBytes);
+    platforms[runner].installedToolsChecks = installedToolsChecks;
+  }
   if (replay) {
     const receipt = await readFile(join(musicXmlRuntimeFloor, "runtime-floor-replay.json"));
     platforms[runner].musicXmlRuntimeFloorReplay = {
-      byteLength: receipt.byteLength, sha256: createHash("sha256").update(receipt).digest("hex"),
+      ...identity(receipt),
     };
   }
   if (sdkFloors) {
     platforms[runner].sdkRuntimeFloorReplay = await verifySdkRuntimeFloor(
       join(sdkFloors, "ostf-sdk-runtime-floor-" + runner), bytes, scope.sdkOneStabilityProposal);
+    if (currentPublicReceipt) {
+      assert.ok(platforms[runner].sdkRuntimeFloorReplay.adoption, "Missing runtime floor adoption report for " + runner);
+    }
     console.log("Verified SDK runtime floors for " + runner);
   }
   if (dspAbi) {
@@ -115,6 +131,27 @@ for (const [runner, os] of Object.entries(runners)) {
     platforms[runner].releasedApiCompatibility =
       verifyReleasedApiCompatibilityReport(compatibility, releaseReceipt, sourceCommit, report,
         sdkFloors ? scope.sdkOneStabilityProposal : undefined);
+  }
+  if (os === "Linux" && currentPublicReceipt) {
+    const compatibility = await readFile(join(bundle, "current-public-api-compatibility.json"));
+    platforms[runner].currentPublicApiCompatibility =
+      verifyReleasedApiCompatibilityReport(compatibility, currentPublicReceipt, sourceCommit, report);
+  }
+  if (os === "Linux" && edition) {
+    const [source, replay] = edition;
+    const receipt = join(source, "source-package-receipt.json");
+    const archives = (await readdir(source)).filter(name => name.endsWith(".zip"));
+    assert.equal(archives.length, 1, "Expected one edition source archive");
+    execFileSync(python, ["-B", join(root, "tools/verify_edition_source.py"), join(source, archives[0]),
+      receipt, sourceCommit, detachedAdoption ? "--require-detached-adoption" : "--require-adoption"],
+    { stdio: "inherit", timeout: 60_000 });
+    platforms[runner].editionAdoptionReplay = verifyEditionAdoptionReplay(
+      await readFile(join(replay, "matrix.json")), await readFile(receipt), bytes, sourceCommit, scope.sdkVersion);
+    if (detachedAdoption) {
+      const [archivePath, replayReport] = detachedAdoption;
+      platforms[runner].detachedAdoptionReplay = verifyDetachedAdoptionReplay(
+        await readFile(replayReport), basename(archivePath), await readFile(archivePath), bytes, sourceCommit, scope.sdkVersion);
+    }
   }
 }
 

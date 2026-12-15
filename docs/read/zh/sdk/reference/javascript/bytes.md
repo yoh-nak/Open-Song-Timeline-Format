@@ -68,7 +68,7 @@ await identifyBytes(source, maxByteLength)
 
 **返回值** `Promise<Readonly<ArtifactIdentity>>`
 
-[声明](../../../../../../sdk/typescript/src/index.ts#L124) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[声明](../../../../../../sdk/typescript/src/index.ts#L124) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 
@@ -83,7 +83,7 @@ await identifyBytes(source, maxByteLength)
 SDK的语法版本,也提到在这个强制性的实施资料。
 
 ~~~js
-SDK_VERSION: "1.0.0"
+SDK_VERSION: "1.1.0"
 ~~~
 
 [声明](../../../../../../sdk/typescript/src/index.ts#L2) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
@@ -109,4 +109,4 @@ SdkError
 | `instance.diagnostic` | — |
 | `new SdkError(code, message, pointer)` | — |
 
-[声明](../../../../../../sdk/typescript/src/errors.ts#L24) · [操作约定](../../API_REFERENCE.md#local-diagnostics)
+[声明](../../../../../../sdk/typescript/src/errors.ts#L24) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph)

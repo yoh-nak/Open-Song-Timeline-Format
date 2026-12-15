@@ -779,7 +779,9 @@ for label, valid, encoded in json.load(sys.stdin):
 
 function checkPythonCandidate(bytes, expected, label, reportCode = false, standalone = false, maxMembers = 16) {
   if (!python) return;
+  const reportMode = typeof expected === "object" ? "location" : String(reportCode);
   const result = spawnSync(resolve(python), ["-I", "-c", `
+import json
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate
@@ -794,12 +796,18 @@ try:
         score, original = project.score, project.original
     assert original.copy_bytes() == source
 except SdkError as error:
-    print(error.diagnostic.code if sys.argv[2] == "true" else "rejected")
+    if sys.argv[2] == "location":
+        print(json.dumps({"code": error.diagnostic.code, "pointer": error.pointer,
+                          "memberPath": getattr(error, "member_path", None),
+                          "documentId": getattr(error, "document_id", None)}))
+    else:
+        print(error.diagnostic.code if sys.argv[2] == "true" else "rejected")
 else:
     print(score.version)
-`, pythonSource, String(reportCode), String(standalone), String(maxMembers)], { input: Buffer.from(bytes), encoding: "utf8" });
+`, pythonSource, reportMode, String(standalone), String(maxMembers)], { input: Buffer.from(bytes), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-  assert.equal(result.stdout.trim(), expected, label);
+  if (reportMode === "location") assert.deepEqual(JSON.parse(result.stdout), expected, label);
+  else assert.equal(result.stdout.trim(), expected, label);
 }
 
 const wirePairs = [[registry.baseline.manifest.packageVersion, registry.baseline.score.version],
@@ -1008,24 +1016,30 @@ console.log("Checked standalone candidate Interchange resource and digest valida
 const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
 assert.equal(inspection.score.version, wire.score.version);
 assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));
-for (const [label, descriptorChange, payload, manifestValid, payloadValid, message] of [
+const productionVersionPointer = `/documents/${packageManifest.documents.findIndex(row => row.role === "productionSession")}/version`;
+for (const [label, descriptorChange, payload, manifestValid, payloadValid, pointer] of [
   ["baseline Production descriptor version", { version: transitions.productionSession.baselineVersion },
-    production, false, true, /Invalid companion family, version or role/u],
+    production, false, true, productionVersionPointer],
   ["draft Production descriptor version", { version: target.productionSession.version },
-    production, false, true, /Invalid companion family, version or role/u],
+    production, false, true, productionVersionPointer],
   ["draft Production payload version", {}, { ...production, profileVersion: target.productionSession.version },
-    true, false, /Companion version or Score pin/u],
+    true, false, "/profileVersion"],
   ["draft Production Score pin", {}, { ...production, score: { ...scorePin, formatVersion: target.score.version } },
-    true, false, /Companion version or Score pin/u],
+    true, false, "/score/formatVersion"],
 ]) {
   const declaration = { ...packageManifest, documents: packageManifest.documents.map(row =>
     row.role === "productionSession" ? { ...row, ...descriptorChange, sha256: jsonHash(payload) } : row) };
   check("ostfp-manifest", declaration, manifestValid, label);
   check("production", payload, payloadValid, label);
   const archive = packageBytes(declaration, payload, expression).copyBytes();
-  await assert.rejects(inspectNativeOstfpCandidate(archive, limits),
-    error => error.diagnostic?.code === "SDK.INVALID_MANIFEST" && message.test(error.message), label);
-  checkPythonCandidate(archive, "SDK.INVALID_MANIFEST", label, true);
+  const expected = { code: "SDK.INVALID_MANIFEST", pointer, documentId: productionDescriptor.id,
+    memberPath: manifestValid ? productionDescriptor.path : "manifest.json" };
+  await assert.rejects(inspectNativeOstfpCandidate(archive, limits), error => {
+    assert.deepEqual({ code: error.diagnostic?.code, pointer: error.pointer,
+      memberPath: error.memberPath, documentId: error.documentId }, expected, label);
+    return true;
+  }, label);
+  checkPythonCandidate(archive, expected, label);
 }
 console.log("Checked Production descriptor, payload and Score wire version diagnostics with valid digests.");
 for (const [role, schemaName] of [["productionSession", "production"], ["expression", "expression"], ["dsp", "portable-dsp"]]) {

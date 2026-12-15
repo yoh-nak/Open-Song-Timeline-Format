@@ -1,6 +1,8 @@
 // Project writer and reader calls used by the draft reference preservation test.
 import { readFile } from "node:fs/promises";
-import * as sdk from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+
+const sdk = await import(sdkModule("index.js"));
 
 const [operation, path, value] = process.argv.slice(2);
 const limit = 1_000_000;

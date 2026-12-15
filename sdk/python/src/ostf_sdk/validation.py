@@ -1,6 +1,6 @@
 """Public entry point for scoped Core and OSTFP validation."""
 
-from ._edition_ostfp_validation import EditionOstfpValidationReport, validate_edition_ostfp
+from ._edition_ostfp_validation import EditionOstfpValidationReport, preflight_edition_ostfp, validate_edition_ostfp
 from ._package import (
     validate_ostfp,
     validate_ostfp_manifest_structure,
@@ -18,6 +18,7 @@ from ._zip import OstfpLimits
 __all__ = [
     "EditionOstfpValidationReport",
     "OstfpLimits",
+    "preflight_edition_ostfp",
     "validate_candidate_core_take_groups",
     "validate_core_resource_structure",
     "validate_core_song_references",

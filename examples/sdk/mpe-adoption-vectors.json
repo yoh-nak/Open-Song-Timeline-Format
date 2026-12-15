@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "id": "isolated-members",
+      "host": {"profile": "midi-ci-mpe", "manager": 1, "members": [2, 3]},
+      "status": "prepared",
+      "messages": [
+        [0, "first-a", "initial-pressure", [209, 0]],
+        [0, "first-a", "note-on", [145, 69, 64]],
+        [2, "second-a", "initial-pressure", [210, 0]],
+        [2, "second-a", "note-on", [146, 69, 96]],
+        [3, "first-a", "pressure", [209, 32]],
+        [4, "first-a", "note-off", [129, 69, 0]],
+        [4, "third-a", "initial-pressure", [209, 0]],
+        [4, "third-a", "note-on", [145, 69, 70]],
+        [6, "second-a", "note-off", [130, 69, 0]],
+        [8, "third-a", "note-off", [129, 69, 0]]
+      ]
+    },
+    {
+      "id": "one-member",
+      "host": {"profile": "midi-ci-mpe", "manager": 1, "members": [2]},
+      "status": "refused",
+      "diagnostic": {"code": "MPE_MEMBER_CAPACITY", "targetId": "second-a", "sourceTick": 2}
+    },
+    {
+      "id": "unconfigured-host",
+      "host": null,
+      "status": "refused",
+      "diagnostic": {"code": "MPE_PROFILE_UNCONFIRMED", "targetId": "lead"}
+    },
+    {
+      "id": "noncontiguous-zone",
+      "host": {"profile": "midi-ci-mpe", "manager": 1, "members": [2, 4]},
+      "status": "refused",
+      "diagnostic": {"code": "MPE_HOST_ZONE_INVALID", "targetId": "lead"}
+    },
+    {
+      "id": "legacy-upper-zone",
+      "savedZone": "upper",
+      "host": {"profile": "midi-ci-mpe", "manager": 1, "members": [2, 3]},
+      "status": "refused",
+      "diagnostic": {"code": "MPE_SAVED_ZONE_REQUIRES_MAPPING", "targetId": "lead"}
+    },
+    {
+      "id": "unsupported-expression",
+      "expressionType": "pitchBend",
+      "host": {"profile": "midi-ci-mpe", "manager": 1, "members": [2, 3]},
+      "status": "refused",
+      "diagnostic": {"code": "MPE_EXPRESSION_MAPPING_REQUIRED", "targetId": "first-pressure", "sourceTick": 3}
+    },
+    {
+      "id": "released-pressure-target",
+      "expressionTick": 4,
+      "host": {"profile": "midi-ci-mpe", "manager": 1, "members": [2, 3]},
+      "status": "refused",
+      "diagnostic": {"code": "MPE_PRESSURE_TARGET_INACTIVE", "targetId": "first-pressure", "sourceTick": 4}
+    }
+  ]
+}

@@ -88,6 +88,12 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 `verifyOstfpManifestMembers` passes an exact, bounded Manifest snapshot to the host JSON decoder. The decoder must reject malformed or ambiguous JSON and provide the local member declarations. The SDK then checks the 5.4 or candidate version pairing, exact path coverage, lengths and SHA-256 before returning the Score bytes. Link `ostfp_manifest_members.cpp` and the identity backend. Full JSON/schema validation, external media, Score semantics and references remain separate.
 
+After selecting locally authorized files, a host can pass their immutable byte snapshots to `preflightOstfpExternalAssets`. The preview checks local member identities first, then compares the supplied bytes against the declared SHA-256 values within the host's total byte limit. The result carries the original archive identity, the unresolved optional IDs and all external asset findings with the target ID and Manifest pointer. The host owns the file selection and retains the original project. Archive and argument failures use `ByteError`.
+
+Build `inspect_ostfp_read_only` with `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` and run the shared OSTFP handoff example with `--cpp-reader` to compare the C++ result with Python and JavaScript. This preview covers external asset verification. Resource binding, playback and rendering require their own checks. [Shared handoff example](../../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
+
+The optional C package library exposes the same preflight to native hosts using caller-owned buffers. Build and install with `OSTF_CPP_BUILD_PACKAGE_C_ABI=ON`. In an independent CMake project, request the `package_c` component from `ostf_cpp` and link `ostf::package_c`. The package ABI has its own version query. [C header](../../../../../sdk/cpp/include/ostf/package_c.h) · [C consumer example](../../../../../examples/sdk/check_ostfp_package_c.c)
+
 ### Optional Manifest JSON decoder
 
 Pass `ostf::decodeOstfpManifestJson` as the decoder to `verifyOstfpManifestMembers`. Build `src/ostfp_manifest_json.cpp` with a jsoncons 1.5.0 include root. jsoncons is separately obtained under the Boost Software License 1.0. The adapter rejects duplicate keys, comments, trailing data, invalid UTF-8 and nesting beyond 64 levels. It decodes the local member claims needed for byte verification. Full schema and musical reference validation remain open.

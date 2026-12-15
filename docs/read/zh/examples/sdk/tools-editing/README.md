@@ -895,6 +895,8 @@ python examples/sdk/tools-editing/project_sync.py
 
 刷新尚未完成时，示例向客户端发送格式错误的通知，并验证待处理的读取保留订阅和修订号。随后，有效响应会刷新视图。
 
+格式错误的快照响应会保留待处理读取。示例检查无效参数诊断，并确认有效快照随后仍可刷新视图。其他订阅的响应、读取完成后或客户端断开后收到的响应会被忽略。
+
 示例还会在替换授权时拒绝未知的范围名称、对象和数组。原有订阅仍可应用获准的音阶编辑并撤销。设置已安装 SDK 的路径即可使用 npm 包和 wheel 运行此检查。
 
 | 工程修订 | 后台和声 | 音符选区 |
@@ -1224,6 +1226,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 <a id="plan-search-roots-for-the-discovery-draft"></a>
 ### 为发现草案规划搜索目录
+
+[OSTF Tools 发现与安装草案](../../../docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 
 离线示例读取宿主已经解析的目录，并按建议顺序列出用户目录、用户登记的附加目录和系统目录。示例仅比较路径名称，无需访问文件系统。实际目录扫描和符号链接等别名的去重由扫描阶段处理。
 

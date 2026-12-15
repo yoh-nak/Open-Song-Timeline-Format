@@ -29,6 +29,7 @@ writeOstfpVelocityBatch | project core | 複数クリップにまたがる強弱
 writeDraftCoreCompOutputVelocities | core | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 writeOstfpCompOutputVelocities | project core | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 inspectOstfpVelocityEditScope OstfpVelocityEditScope OstfpVelocityEditReview OstfpVelocityEditReviewError | project core | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
+inspectOstfpToolsEditScope | project core tools | ベロシティ・音階・ノート分割の提案を送る前に付随文書を確認したい | OSTFPの識別情報と、確認が必要な文書のパス、役割、理由を取得できる。
 resolveDraftCoreCompOutputNotes inspectDraftCoreCompNoteLinks | core | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 resolveDraftCoreVelocityCompSpans resolveDraftVelocityCompSpans DraftVelocityCompRegion DraftToolTake | core | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 resolveDraftVelocityOwnerNotes DraftVelocityOwnerNotes resolveDraftVelocityOwnerSpans DraftVelocityOwnerSpan | core | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。

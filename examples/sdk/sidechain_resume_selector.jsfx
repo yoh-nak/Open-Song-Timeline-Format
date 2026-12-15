@@ -1,0 +1,53 @@
+desc:OSTF Sidechain Resume Reference
+options:gmem=OSTF_Native_Sidechain_Samples
+in_pin:native left
+in_pin:native right
+in_pin:retained left
+in_pin:retained right
+out_pin:left
+out_pin:right
+
+@init
+ext_noinit = 1;
+selected = 0;
+previous_end = -1;
+active_generation = -1;
+last_generation = -1;
+invalid_through = -1;
+
+@block
+frame = floor(play_position * srate + 0.5);
+playing = play_state & 1;
+previous_end >= 0 && (!playing || previous_end != frame) ? (
+    invalid_through = max(invalid_through, last_generation);
+    selected = 0;
+    gmem[17] += 1;
+    gmem[18] = invalid_through;
+    gmem[19] = previous_end;
+    gmem[20] = frame;
+);
+previous_end = playing ? frame + samplesblock : -1;
+gmem[14] = samplesblock;
+
+@sample
+playing ? (
+    generation = gmem[7];
+    generation != active_generation ? selected = 0;
+    // The host sets 10 last, after publishing the matching generation and ready frame.
+    frame == gmem[9] && gmem[10] && generation == gmem[8] &&
+        generation > invalid_through && gmem[13] < frame ? (
+        selected = 1;
+        active_generation = generation;
+    );
+    last_generation = generation;
+    gmem[15] = frame;
+    offset = frame - gmem[11];
+    offset >= 0 && offset < gmem[12] ? gmem[6100 + offset] = selected + 1;
+    frame += 1;
+);
+!selected ? (
+    spl0 = spl2;
+    spl1 = spl3;
+);
+spl2 = 0;
+spl3 = 0;

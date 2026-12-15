@@ -1,0 +1,95 @@
+{
+  "sourceTick": 3840,
+  "busId": "voice-bus",
+  "channel": 3,
+  "umpGroup": 4,
+  "cases": [
+    {
+      "id": "explicit",
+      "events": [
+        {"id": "earlier-bank", "start": 479, "type": "controlChange", "controller": 0, "value": 9},
+        {"id": "select-program", "start": 480, "type": "programChange", "order": 3, "program": 17},
+        {"id": "bank-msb", "start": 480, "type": "controlChange", "order": 1, "controller": 0, "value": 0},
+        {"id": "bank-lsb", "start": 480, "type": "controlChange", "order": 2, "controller": 32, "value": 5},
+        {"id": "later-bank", "start": 480, "type": "controlChange", "order": 4, "controller": 0, "value": 7}
+      ],
+      "status": "explicit",
+      "bank": [0, 5],
+      "earlierIds": ["earlier-bank"],
+      "delivery": "prepared",
+      "umpDelivery": "prepared",
+      "umpWords": ["44C20001", "11000005"],
+      "messages": [[178, 0, 0], [178, 32, 5], [194, 17]]
+    },
+    {
+      "id": "midi1-only-host",
+      "reuseEvents": "explicit",
+      "midi2Route": false,
+      "status": "explicit",
+      "bank": [0, 5],
+      "earlierIds": ["earlier-bank"],
+      "delivery": "prepared",
+      "umpDelivery": "ump-route-unavailable",
+      "umpWords": [],
+      "messages": [[178, 0, 0], [178, 32, 5], [194, 17]]
+    },
+    {
+      "id": "unmapped-host",
+      "reuseEvents": "explicit",
+      "hostRoute": false,
+      "status": "explicit",
+      "bank": [0, 5],
+      "earlierIds": ["earlier-bank"],
+      "delivery": "host-route-unavailable",
+      "umpDelivery": "ump-route-unavailable",
+      "umpWords": [],
+      "messages": []
+    },
+    {
+      "id": "missing-bank",
+      "events": [
+        {"id": "earlier-lsb", "start": 479, "type": "controlChange", "controller": 32, "value": 5},
+        {"id": "bank-msb", "start": 480, "type": "controlChange", "order": 1, "controller": 0, "value": 0},
+        {"id": "select-program", "start": 480, "type": "programChange", "order": 3, "program": 17}
+      ],
+      "status": "missing-bank",
+      "bank": [0, null],
+      "earlierIds": ["earlier-lsb"],
+      "delivery": "missing-bank",
+      "umpDelivery": "missing-bank",
+      "umpWords": [],
+      "messages": []
+    },
+    {
+      "id": "ambiguous-order",
+      "events": [
+        {"id": "bank-msb", "start": 480, "type": "controlChange", "order": 1, "controller": 0, "value": 0},
+        {"id": "bank-lsb", "start": 480, "type": "controlChange", "order": 3, "controller": 32, "value": 5},
+        {"id": "select-program", "start": 480, "type": "programChange", "order": 3, "program": 17}
+      ],
+      "status": "ambiguous-order",
+      "bank": [0, null],
+      "earlierIds": [],
+      "delivery": "ambiguous-order",
+      "umpDelivery": "ambiguous-order",
+      "umpWords": [],
+      "messages": []
+    },
+    {
+      "id": "unresolved-channel",
+      "trackMode": "multiChannel",
+      "events": [
+        {"id": "bank-msb", "start": 480, "type": "controlChange", "order": 1, "controller": 0, "value": 0},
+        {"id": "bank-lsb", "start": 480, "type": "controlChange", "order": 2, "controller": 32, "value": 5},
+        {"id": "select-program", "start": 480, "type": "programChange", "order": 3, "program": 17}
+      ],
+      "status": "unresolved-route",
+      "bank": null,
+      "earlierIds": [],
+      "delivery": "unresolved-route",
+      "umpDelivery": "unresolved-route",
+      "umpWords": [],
+      "messages": []
+    }
+  ]
+}
