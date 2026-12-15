@@ -14,8 +14,20 @@ RUNNERS = {"ubuntu-24.04": "Linux", "macos-15": "Darwin", "windows-2022": "Windo
 COMPARABLE = ("sharedCasesPerReader", "rustUnitTests", "rustFixtureTests", "standaloneConsumers")
 
 
+def verify_javascript_preview(recovery, runner):
+    retained = recovery["cases"].get("retainedPreview") or {}
+    exported = retained.get("cases", {}).get("verified", {}).get("preview", {})
+    peer = retained.get("javascriptReopenedWave")
+    if (not isinstance(peer, dict) or type(peer.get("byteLength")) is not int or peer["byteLength"] <= 0
+            or not isinstance(peer.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", peer["sha256"])
+            or exported.get("status") != "retained-audio" or peer["sha256"] != exported.get("wavSha256")):
+        raise ValueError(f"{runner}: expected a verified JavaScript reopen matching the Python preview WAV.")
+    return peer
+
+
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
-                  require_tools_recovery=False, require_retained_preview=False):
+                  require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False):
+    require_retained_preview = require_retained_preview or require_javascript_preview
     require_tools_recovery = require_tools_recovery or require_retained_preview
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
@@ -60,6 +72,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 raise ValueError(f"{runner}: missing the Package C and Tools recovery report.")
             if require_retained_preview and "retainedPreview" not in recovery["cases"]:
                 raise ValueError(f"{runner}: missing the retained preview recovery cases.")
+            if require_javascript_preview:
+                platforms[runner]["javascriptReopenedWave"] = verify_javascript_preview(recovery, runner)
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
             if tools_recovery is None:
                 tools_recovery = comparable
@@ -84,6 +98,8 @@ def main():
                         help="compare the Package C and Tools recovery results across runners")
     parser.add_argument("--require-retained-preview", action="store_true",
                         help="require the retained preview recovery cases from each runner")
+    parser.add_argument("--require-javascript-preview", action="store_true",
+                        help="require each JavaScript reopen WAV to match its verified Python preview")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -94,7 +110,8 @@ def main():
     result = verify_matrix(args.directory, args.commit, require_package_c=args.require_package_c,
                            require_package_c_overlap=args.require_package_c_overlap,
                            require_tools_recovery=args.require_tools_recovery,
-                           require_retained_preview=args.require_retained_preview)
+                           require_retained_preview=args.require_retained_preview,
+                           require_javascript_preview=args.require_javascript_preview)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

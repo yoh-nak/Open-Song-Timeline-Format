@@ -8,7 +8,9 @@
     "previousDistribution": "The earlier Ubuntu distribution run 49619696404 reached the full localized documentation gate and found three untranslated strings for the declaredVersions API field. The missing entries and their generated reader references are fixed.",
     "ubuntuNativeEvidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49621486900/artifacts/16918841515",
     "ubuntuNativeVerification": "Verified archive SHA-256 against GitHub and confirmed the Linux x86_64 JavaScript reopen produced the exact 96044-byte WAV recorded by the Windows local replay.",
-    "pending": "Windows and macOS CI on the changed replay. Check full distribution on the revision that also carries the localized reference fix.",
+    "windowsNativeEvidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49621486900/artifacts/16917169251",
+    "nativeMatrixVerification": "The matrix now requires the JavaScript WAV identity to match the successful Python preview. Windows x64 and Linux x86_64 artifact archives matched their GitHub digests, and both reports passed the new control with 96044 identical bytes. Missing identity, a substituted digest and zero length were rejected in both reports.",
+    "pending": "The macOS replay and the complete native matrix on this revision. Verify full distribution past the localized reference check.",
     "next": "Check the native-candidate jobs and retain the JavaScript waveform identity with the SDK distribution evidence."
   },
   "sdkAdoptionOpeningDeclaredVersions": {

@@ -3603,7 +3603,7 @@ jobs:
       - name: Recheck and compare the three native reader previews
         run: |
           python tools/verify_native_reader_matrix.py "$RUNNER_TEMP/native-reader-matrix" "$GITHUB_SHA" \
-            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap --require-tools-recovery --require-retained-preview
+            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap --require-javascript-preview
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-native-reader-matrix
