@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionCompanionScoreIdentity": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "develop",
+    "baseCommit": "c19c27e2b4dd69791b628a51b283cdb272dc5625",
+    "verification": "Rebuilt C ABI 1 and TypeScript on Windows x64. C, Python and JavaScript matched diagnoses at production.json /score/documentId and dsp.json /score/revisionId and accepted matching authored pins with the verified optional preset. Original archive identities matched and the independent native overview remained available.",
+    "evidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/companion-score-identity/score-identity-evidence.json",
+    "cleanupBytes": 10881842,
+    "pending": "Repeat installed conformance on Windows, macOS and Linux. The native opening preview remains bounded.",
+    "next": "Verify dependency recovery and retained preview during independent host reopen."
+  },
   "sdkAdoptionCompanionScorePins": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "develop",

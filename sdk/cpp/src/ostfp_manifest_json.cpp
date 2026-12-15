@@ -381,6 +381,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
 std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, const OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes) {
+    std::optional<Json> scoreDocument;
     for (const auto& companion : opening.companionDocuments) {
         const auto& document = companion.declaration;
         const auto source = archive.readMember(document.path, maxMemberBytes);
@@ -410,6 +411,25 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 if (!matches(pin, "sha256", opening.scoreSha256))
                     return OpeningCompanionFinding{document.path, "/score/sha256",
                         "Companion version or Score pin disagrees with actual Score.", companion.id};
+                if (pin.contains("documentId") || pin.contains("revisionId")) {
+                    if (!scoreDocument) {
+                        scoreDocument = readManifestJson(opening.score.value(), [](const Json& score) {
+                            return score.contains("document") && score.at("document").is_object()
+                                ? score.at("document") : Json(jsoncons::json_object_arg);
+                        });
+                    }
+                    for (const auto& [field, scoreField, pointer] : {
+                            std::tuple{"documentId", "id", "/score/documentId"},
+                            std::tuple{"revisionId", "revisionId", "/score/revisionId"}}) {
+                        if (!pin.contains(field)) continue;
+                        const auto& value = pin.at(field);
+                        if (!value.is_string() || value.as<std::string>().empty())
+                            return OpeningCompanionFinding{document.path, pointer, "Expected a nonempty string.", companion.id};
+                        if (!matches(*scoreDocument, scoreField, value.as<std::string>()))
+                            return OpeningCompanionFinding{document.path, pointer,
+                                "Companion Score identity disagrees with actual Score.", companion.id};
+                    }
+                }
                 if (document.role != productionProfile.role && root.contains("productionSha256") &&
                     (!opening.productionSha256 || !matches(root, "productionSha256", *opening.productionSha256)))
                     return OpeningCompanionFinding{document.path, "/productionSha256",

@@ -284,8 +284,14 @@ def check_production_opening(consumer, handoff, directory, limits):
              "Companion Score pin version disagrees with actual Score."),
             ("dspWrongScoreDigest", "dsp", "/score/sha256", "0" * 64,
              "Companion version or Score pin disagrees with actual Score."),
+            ("wrongScoreDocument", "productionSession", "/score/documentId", "another-song",
+             "Companion Score identity disagrees with actual Score."),
+            ("wrongScoreRevision", "dsp", "/score/revisionId", "stale-revision",
+             "Companion Score identity disagrees with actual Score."),
             ("wrongProductionDigest", "dsp", "/productionSha256", "0" * 64,
              "Companion Production pin disagrees with actual Production bytes."),
+            ("matchingScoreDocument", "dsp", "/score/documentId", None, None),
+            ("matchingScoreRevision", "dsp", "/score/revisionId", None, None),
         ):
             manifest = json.loads(source.read("manifest.json"))
             declaration = next(row for row in manifest["documents"] if row["role"] == role)
@@ -293,6 +299,9 @@ def check_production_opening(consumer, handoff, directory, limits):
             companion = json.loads(source.read(member_path))
             fields = pointer.split("/")[1:]
             target = companion if len(fields) == 1 else companion[fields[0]]
+            if cause is None:
+                score_document = json.loads(source.read(manifest["score"]["path"]))["document"]
+                value = score_document["id" if fields[-1] == "documentId" else "revisionId"]
             target[fields[-1]] = value
             companion_bytes = json.dumps(companion).encode("utf-8")
             declaration["sha256"] = sha256(companion_bytes).hexdigest()
@@ -306,6 +315,17 @@ def check_production_opening(consumer, handoff, directory, limits):
                         data = companion_bytes
                     destination.writestr(copy(member), data)
             original = read_bounded(damaged, limits.max_archive_bytes)
+            if cause is None:
+                preset = handoff / "external-preset.bin"
+                opening = sdk.preflight_edition_ostfp(original, limits, external_assets={
+                    "optional-preset": read_bounded(preset, 4096),
+                })
+                if opening["findings"] or opening["operations"]["read"]["status"] != "ready":
+                    raise ValueError(f"{label}: a matching Score identity blocked opening: {opening}")
+                cases[label] = compare_opening(
+                    consumer, damaged, {"optional-preset": preset}, opening, {"package": "2.0.0", "score": "6.0.0"},
+                )
+                continue
             opening = sdk.preflight_edition_ostfp(original, limits)
             native = json.loads(subprocess.check_output(
                 [consumer, damaged, "--check-overlap", "--opening", "--external-assets"],

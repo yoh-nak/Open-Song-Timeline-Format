@@ -3994,9 +3994,15 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       if (pin.sha256 !== scoreMember.sha256) {
         throw new CompanionProfileError("Companion version or Score pin disagrees with actual Score.", path, "/score/sha256", id);
       }
-      if ((pin.documentId !== undefined && requiredString(pin.documentId) !== scoreDocument.id) ||
-          (pin.revisionId !== undefined && requiredString(pin.revisionId) !== scoreDocument.revisionId)) {
-        invalid("Companion version or Score pin disagrees with actual Score.");
+      for (const [field, target] of [["documentId", "id"], ["revisionId", "revisionId"]] as const) {
+        if (pin[field] === undefined) continue;
+        const value = pin[field];
+        if (typeof value !== "string" || value.length === 0) {
+          throw new CompanionProfileError("Expected a nonempty string.", path, `/score/${field}`, id);
+        }
+        if (value !== scoreDocument[target]) {
+          throw new CompanionProfileError("Companion Score identity disagrees with actual Score.", path, `/score/${field}`, id);
+        }
       }
       if (doc.productionSha256 !== undefined) productionPins.push({ path, id, pin: doc.productionSha256 });
     }

@@ -1642,6 +1642,8 @@ The native opening preview also checks an authored Production SHA-256 in Musical
 
 The native opening preview compares the Portable DSP and Musical Expression Score pins with the verified Score version and SHA-256. A mismatch reports the companion ID, member path and exact Score pin field while keeping the original archive and independent Score overview available.
 
+When a companion declares a Score document ID or revision ID, the opening report compares it with the embedded Score. A mismatch reports the companion ID, member path and the corresponding Score identity field. The independent native Score overview and original archive remain available.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` accepts bytes already obtained by the host after authorization. It returns the package identity, asset ID, captured bytes and their identity. A declared SHA-256 must match or the call raises `SDK.STALE_ARTIFACT`. A null `declaredSha256` means the Manifest supplied no digest to check. Package contents, bindings and unresolved IDs retain their saved values.
 
 ## Archive baseline Generation during migration

@@ -1716,6 +1716,8 @@ La vista previa nativa de apertura también comprueba el SHA-256 de Production d
 
 La vista previa nativa de apertura compara las referencias a la partitura de Portable DSP y Musical Expression con la versión y el SHA-256 de la partitura verificada. El diagnóstico identifica el ID del documento complementario, su ruta y el campo de referencia. El archivo original y la vista general de la partitura siguen disponibles.
 
+Si un documento complementario declara un ID de documento o de revisión de la partitura, el informe de apertura lo compara con la partitura incluida. El diagnóstico indica el ID del documento, su ruta y el campo de identidad correspondiente. La vista general nativa de la partitura y el archivo original siguen disponibles.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` acepta los bajos ya obtenidos por el anfitrión después de la autorización. Devolve la identidad del paquete, el ID del activo, los bytes capturados y su identidad. Un declarado SHA-256 debe coincidir o la llamada se alza `SDK.STALE_ARTIFACT`. Un nulo `declaredSha256` significa que el Manifiesto no proporcionó digestión para comprobar. Los contenidos de los paquetes, los enlaces y los IDs no resueltos conservan sus valores guardados.
 
 <a id="archive-baseline-generation-during-migration"></a>

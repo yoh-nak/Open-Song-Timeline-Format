@@ -4414,9 +4414,15 @@ def _inspect_ostfp_members(
             if pin.get("sha256") != score_sha:
                 raise _CompanionProfileError("Companion version or Score pin disagrees with actual Score.",
                                              path, "/score/sha256", identifier)
-            if (("documentId" in pin and _string(pin["documentId"]) != score_document.get("id"))
-                    or ("revisionId" in pin and _string(pin["revisionId"]) != score_document.get("revisionId"))):
-                raise _invalid("Companion version or Score pin disagrees with actual Score.")
+            for field, target in (("documentId", "id"), ("revisionId", "revisionId")):
+                if field not in pin:
+                    continue
+                value = pin[field]
+                if not isinstance(value, str) or not value:
+                    raise _CompanionProfileError("Expected a nonempty string.", path, f"/score/{field}", identifier)
+                if value != score_document.get(target):
+                    raise _CompanionProfileError("Companion Score identity disagrees with actual Score.",
+                                                 path, f"/score/{field}", identifier)
             if "productionSha256" in doc:
                 production_pins.append((path, identifier, doc["productionSha256"]))
         if role == "productionSession":
