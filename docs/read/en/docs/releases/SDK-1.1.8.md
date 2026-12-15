@@ -6,7 +6,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-SDK 1.1.8 is a patch candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.
+SDK 1.1.8 is a patch release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.
 
 The opening assessment separates Manifest-declared versions from verified documents. C, Python and JavaScript hosts report failed asset selections and invalid Production channels with locations. The verified Score overview remains available in Package C when another member fails verification.
 

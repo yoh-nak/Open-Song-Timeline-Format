@@ -6,7 +6,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-SDK 1.1.8 es una versión candidata de parche para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y Package C ABI 1.
+SDK 1.1.8 es una versión de corrección para OSTF 6.0.0. Mantiene las nueve operaciones estables de SDK 1.0 y la ABI 1 de Package C.
 
 La evaluación de apertura distingue las versiones declaradas en el Manifest de los documentos verificados. Los hosts C, Python y JavaScript indican dónde falló la selección de recursos o dónde se encontró un canal de Production inválido. Package C conserva el resumen de la partitura verificada si falla otro miembro.
 
