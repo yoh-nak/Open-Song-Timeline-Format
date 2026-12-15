@@ -829,9 +829,11 @@ def _validate_draft_companion_shape(
             if "version" in extension:
                 _string(extension["version"])
             _record(extension["data"])
+        if not isinstance(document["channels"], list):
+            raise _invalid("Expected an array of objects.", "/channels")
         channels = _records(document["channels"])
         if not channels:
-            raise _invalid("Draft Production requires at least one channel.")
+            raise _invalid("Draft Production requires at least one channel.", "/channels")
         tracks: dict[str, int] = {}
         for track in _records(score["tracks"]):
             identifier = _string(track.get("id"))
@@ -4387,7 +4389,12 @@ def _inspect_ostfp_members(
                     report_member(path, None)
                 raise
         if native and not full:
-            _validate_draft_companion_shape(role, doc, score_root, draft_track_freezes=candidate and draft_track_freezes)
+            try:
+                _validate_draft_companion_shape(role, doc, score_root, draft_track_freezes=candidate and draft_track_freezes)
+            except SdkError:
+                if report_member is not None:
+                    report_member(path, None)
+                raise
             if _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True,
                                              allow_opaque_host_extensions=candidate):
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.")

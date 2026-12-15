@@ -132,6 +132,19 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         }
         if (!finding.empty()) findings.push_back(std::move(finding));
     }
+    const bool scoreReady = findings.empty();
+    if (scoreReady) {
+        const auto production = ostf::detail::inspectOpeningProduction(archive, opening.productionDocuments,
+            limits.max_member_bytes);
+        if (production) {
+            Json finding(jsoncons::json_object_arg);
+            finding["code"] = "SDK.INVALID_MANIFEST";
+            finding["memberPath"] = production->memberPath;
+            finding["cause"] = production->cause;
+            if (production->pointer) finding["pointer"] = production->pointer;
+            findings.push_back(std::move(finding));
+        }
+    }
     const bool blocked = !findings.empty();
     const auto gated = [&](const char* next) {
         return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
@@ -143,15 +156,14 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     operations["preview"] = gated("retained-audio-subjects-and-decoder-required");
     operations["offlineRender"] = gated("render-invocation-and-resources-required");
     operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
+    operations["readScore"] = scoreReady
+        ? operation("ready", "bounded-score-overview") : operation("blocked", "edition-unreadable");
     if (!blocked) {
-        operations["readScore"] = operation("ready", "bounded-score-overview");
         for (const auto& finding : opening.optionalFindings) {
             auto row = assetFinding(finding);
             row["memberPath"] = "manifest.json";
             findings.push_back(std::move(row));
         }
-    } else {
-        operations["readScore"] = operation("blocked", "edition-unreadable");
     }
     report["operations"] = std::move(operations);
     return report;

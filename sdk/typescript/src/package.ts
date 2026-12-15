@@ -558,8 +558,9 @@ function validateDraftCompanionShape(role: string, document: RecordValue, score:
         record(extension.data);
       }
     }
+    if (!Array.isArray(document.channels)) invalid("Expected an array of objects.", "/channels");
     const channels = records(document.channels);
-    if (!channels.length) invalid("Draft Production requires at least one channel.");
+    if (!channels.length) invalid("Draft Production requires at least one channel.", "/channels");
     const tracks = new Map<string, number>();
     for (const track of records(score.tracks)) {
       const id = requiredString(track.id);
@@ -3969,7 +3970,12 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       }
     }
     if (native && !full) {
-      validateDraftCompanionShape(role, doc, scoreRoot, candidate && draftTrackFreezes);
+      try {
+        validateDraftCompanionShape(role, doc, scoreRoot, candidate && draftTrackFreezes);
+      } catch (error) {
+        if (error instanceof SdkError) reportMember?.(path);
+        throw error;
+      }
       if (companionNeedsScoreReview(role, doc, true, true, candidate)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
     }
     if (role === "distributedSession") {

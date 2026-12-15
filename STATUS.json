@@ -1,4 +1,14 @@
 {
+  "sdkAdoptionProductionOpening": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-edit-recovery",
+    "baseCommit": "1c0179c611b3a9e0a07dccb56aa3c70717e88e26",
+    "verification": "Windows x64 Package C, Python and JavaScript agreed on SDK.INVALID_MANIFEST, production.json, /channels and exact archive identity for a scalar and empty channel list with matching member hash. C kept its independent Score overview available. The Native C recovery example passed, together with 75 Python and 82 TypeScript byte tests.",
+    "localEvidence": "artifacts/sdk-adoption-native/package-c-production-msvc-01/local-opening-evidence.json",
+    "cleanupBytes": 10758667,
+    "pending": "Installed macOS and Linux verification. The native opening remains bounded. Full companion semantics are checked by the edition reader.",
+    "next": "Freeze the verified opening-diagnostic scope for the next SDK patch candidate and review exact-commit distribution evidence. Continue broader companion validation separately."
+  },
   "sdkAdoptionPackageCMemberDiagnosis": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-edit-recovery",

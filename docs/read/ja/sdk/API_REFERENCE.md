@@ -1695,6 +1695,8 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 アーカイブと各ファイルのハッシュを照合した後、検査範囲内でスコアを読み取れない場合は、宣言された格納先を示す診断を返して処理を止めます。報告には原本の識別情報が残るため、呼び出し側はバイト列を保持し、修正後に再試行できます。 宣言されたファイルがSHA-256照合に失敗すると、開封の報告にZIP内のパス、不一致の診断、原本の識別情報が入ります。ホストが修正済みのアーカイブを開くまで、読込と実行は停止します。
 
+ネイティブ開封プレビューは、Production Session 0.8.0のプロファイルと、チャンネル一覧が空でない配列かどうかも確認します。検査で不備が見つかるとプロジェクト全体の操作を停止し、検証済みのスコア概要は引き続き読み取れます。付随文書の全検証はエディションのリーダーで行います。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 承認後、ホストが既に取得したバイトを受け入れる。パッケージアイデンティティ、資産ID、キャプチャされたバイト、そのアイデンティティを返します。宣言されたSHA-256は合致するか、呼び出しが上昇する必要があります。 `SDK.STALE_ARTIFACT`」ゼロ `declaredSha256` つまり、マニフェストは検証するための消化を提供しなかった。パッケージコンテンツ、リンク、未解決のIDは保存された値を保持します。
 
 <a id="archive-baseline-generation-during-migration"></a>

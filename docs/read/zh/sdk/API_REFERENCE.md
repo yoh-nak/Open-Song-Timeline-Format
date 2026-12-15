@@ -1706,6 +1706,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 归档及其成员的哈希值通过验证后，如果限定范围的读取器拒绝某份乐谱，报告会在其声明的成员路径处给出阻止操作的诊断。报告保留原始归档标识，使调用方可以保留原始字节，并在修复后重试。 如果某个声明的成员未通过 SHA-256 校验，打开报告会给出它在 ZIP 中的路径、不匹配诊断和原始归档标识。宿主打开修正后的归档之前，读取和执行仍处于阻止状态。
 
+原生打开预检还会检查 Production Session 0.8.0 的配置标识及其通道列表是否为非空数组。制作文档检查失败时会阻止项目级操作，已经单独验证的乐谱概览仍可读取。配套文档的完整校验由版本读取器执行。
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` 接受已由主持人在授权后获得的比特。它返回包身份、资产身份、捕获的比特和其身份。SHA-256 必须匹配或呼叫升高 `SDK.STALE_ARTIFACT`是的一个零 `declaredSha256` 这意味着马尼菲特没有提供任何消化来检查。包装内容、链接和未解决的 ID 保留其保存值。
 
 <a id="archive-baseline-generation-during-migration"></a>

@@ -1632,6 +1632,8 @@ The preview function `ostf_package_preflight_opening_v1` shares the Package C AB
 
 After the archive and its member hashes have been verified, a Score rejected by the bounded reader produces a blocking finding at its declared member path. The report retains the original archive identity so the caller can keep the exact input and retry after repair. If a declared member fails the SHA-256 check, the opening report gives its ZIP member path, the mismatch diagnostic and the original archive identity. Reading and execution stay blocked until the host opens a corrected archive.
 
+The native preview also checks the Production Session 0.8.0 profile and whether its channel list is a nonempty array. A failed production check blocks edition operations while the separately verified Score overview remains available. Full companion validation still takes place in the edition reader.
+
 `inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)` / `inspect_supplied_ostfp_external_asset(project, asset_id, source, max_byte_length)` accepts bytes already obtained by the host after authorization. It returns the package identity, asset ID, captured bytes and their identity. A declared SHA-256 must match or the call raises `SDK.STALE_ARTIFACT`. A null `declaredSha256` means the Manifest supplied no digest to check. Package contents, bindings and unresolved IDs retain their saved values.
 
 ## Archive baseline Generation during migration

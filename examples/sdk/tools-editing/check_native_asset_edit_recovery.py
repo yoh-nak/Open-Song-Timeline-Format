@@ -167,6 +167,52 @@ def check_stale_member_opening(consumer, handoff, directory, limits):
     return cases
 
 
+def check_production_opening(consumer, handoff, directory, limits):
+    cases = {}
+    with ZipFile(handoff / "handoff.ostfp") as source:
+        for label, value, cause in (
+            ("wrongType", 42, "Expected an array of objects."),
+            ("empty", [], "Draft Production requires at least one channel."),
+        ):
+            manifest = json.loads(source.read("manifest.json"))
+            declaration = next(row for row in manifest["documents"] if row["role"] == "productionSession")
+            member_path = declaration["path"]
+            production = json.loads(source.read(member_path))
+            production["channels"] = value
+            production_bytes = json.dumps(production).encode("utf-8")
+            declaration["sha256"] = sha256(production_bytes).hexdigest()
+            damaged = directory / f"production-{label}.ostfp"
+            with ZipFile(damaged, "x") as destination:
+                for member in source.infolist():
+                    data = source.read(member)
+                    if member.filename == "manifest.json":
+                        data = json.dumps(manifest).encode("utf-8")
+                    elif member.filename == member_path:
+                        data = production_bytes
+                    destination.writestr(copy(member), data)
+            original = read_bounded(damaged, limits.max_archive_bytes)
+            opening = sdk.preflight_edition_ostfp(original, limits)
+            native = json.loads(subprocess.check_output(
+                [consumer, damaged, "--check-overlap", "--opening", "--external-assets"],
+                cwd=consumer.parent, timeout=30,
+            ))
+            expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
+                         "pointer": "/channels", "cause": cause}]
+            for result in (opening, native):
+                operations = result["operations"]
+                if (result["findings"] != expected
+                        or result["originalIdentity"] != {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+                        or operations["preserve"]["status"] != "ready"
+                        or any(value["status"] != "blocked" for name, value in operations.items()
+                               if name not in ("preserve", "readScore"))):
+                    raise ValueError(f"{label}: failed to diagnose the Production Session: {result}")
+            if (native["operations"]["readScore"]["status"] != "ready"
+                    or read_bounded(damaged, limits.max_archive_bytes) != original):
+                raise ValueError(f"{label}: the independent Score overview or original archive changed.")
+            cases[label] = native
+    return cases
+
+
 def check_optional_opening(consumer, handoff, wrong, limits):
     project = handoff / "handoff.ostfp"
     original = read_bounded(project, limits.max_archive_bytes)
@@ -268,6 +314,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits)
+        result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits)
     return result
 
 

@@ -213,8 +213,10 @@ struct RegistryProfile {
     const char* field;
 };
 
+constexpr RegistryProfile productionProfile{
+    "productionSession", "OSTF-Production-Session", "productionAsset", "0.7.0", "0.8.0", "assets"};
 constexpr RegistryProfile profiles[] = {
-    {"productionSession", "OSTF-Production-Session", "productionAsset", "0.7.0", "0.8.0", "assets"},
+    productionProfile,
     {"dsp", "OSTF-Portable-DSP", "dspResource", "1.0.0", "1.1.0", "resources"},
     {"expression", "OSTF-Musical-Expression", "expressionResource", "1.0.0", "1.1.0", "resources"},
     {"generation", "OSTF-Generative-Music", "generationResource", "1.1.0", "", "resources"},
@@ -290,7 +292,16 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     auto score = detail::verifyManifestMembers(archive, [&](const ByteSequence& manifest) {
         return readManifestJson(manifest, [&](const Json& root) {
             auto local = projectManifest(root);
-            if (opening) opening->scorePath = local.score.path;
+            if (opening) {
+                opening->scorePath = local.score.path;
+                if (local.packageVersion == "2.0.0") {
+                    for (const auto& document : local.documents) {
+                        if (document.role == productionProfile.role && document.family == productionProfile.family &&
+                            document.version == productionProfile.candidate)
+                            opening->productionDocuments.push_back(document);
+                    }
+                }
+            }
             if (!root.contains("externalAssets")) return local;
             const auto& rows = required(root, "externalAssets");
             if (!rows.is_array()) invalid();
@@ -350,6 +361,36 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
         }
     }
     return result;
+}
+
+std::optional<detail::OpeningProductionFinding> detail::inspectOpeningProduction(
+    const OstfpStoredZipInspection& archive, const std::vector<OstfpMemberDeclaration>& documents,
+    std::uint64_t maxMemberBytes) {
+    for (const auto& document : documents) {
+        const auto source = archive.readMember(document.path, maxMemberBytes);
+        try {
+            const auto finding = readManifestJson(source, [&](const Json& root)
+                -> std::optional<OpeningProductionFinding> {
+                const auto matches = [&](const char* field, const std::string& expected) {
+                    return root.contains(field) && root.at(field).is_string() && root.at(field).as<std::string>() == expected;
+                };
+                if (!matches("profile", document.family))
+                    return OpeningProductionFinding{document.path, "/profile", "Companion profile disagrees with Manifest."};
+                if (!matches("profileVersion", document.version))
+                    return OpeningProductionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest."};
+                if (!root.contains("channels") || !root.at("channels").is_array())
+                    return OpeningProductionFinding{document.path, "/channels", "Expected an array of objects."};
+                if (root.at("channels").empty())
+                    return OpeningProductionFinding{document.path, "/channels", "Draft Production requires at least one channel."};
+                return std::nullopt;
+            });
+            if (finding) return finding;
+        } catch (const ByteError& error) {
+            if (std::string_view(error.code()) != "SDK.INVALID_MANIFEST") throw;
+            return OpeningProductionFinding{document.path, nullptr, "Expected a Production Session JSON object."};
+        }
+    }
+    return std::nullopt;
 }
 
 OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspection& archive,
