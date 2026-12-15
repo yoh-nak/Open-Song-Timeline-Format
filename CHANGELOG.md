@@ -8,7 +8,7 @@ The Tools edit-scope readers accept authorized external asset snapshots for edit
 
 The JavaScript and Python Tools reference hosts verify caller-selected files and report any remaining review before requesting a proposal.
 
-## SDK 1.1.2 candidate
+## SDK 1.1.2
 
 The retained-audio acceptance tool can replay a required-preset recovery against two recorded DAW sessions and report stale archive or receipt pins. [Release notes](docs/releases/SDK-1.1.2.md).
 

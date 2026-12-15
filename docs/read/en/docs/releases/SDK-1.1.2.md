@@ -6,10 +6,12 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-This OSTF 6.0.0 patch candidate extends the retained-audio handoff example. A receiving host can pin the OSTFP from its opening assessment before selecting the replacement audio.
+This OSTF 6.0.0 patch extends the retained-audio handoff example. A receiving host can pin the OSTFP from its opening assessment before selecting the replacement audio.
 
 The acceptance tool replays required-preset recovery against existing saved and reopened DAW recordings. It checks the render's subjects, frame range and WAV bytes, and identifies invalid inputs with machine-readable diagnostics. The native integration and host examples retain their preview scope.
 
-The planned distribution contains npm and wheel packages, the edition source ZIP and verification records. The SDK 1.0 stable operations carry forward. Distribution CI is required for this candidate.
+The release contains npm and wheel packages, the edition source ZIP and verification records. The SDK 1.0 stable operations carry forward. Windows, macOS and Ubuntu distribution verification passed before publication.
 
 [SDK scope](../../../../../sdk/SCOPE.json) · [Adoption guide](../SDK_ADOPTION.md) · [API reference](../../../../../sdk/reference/README.md)
+
+[GitHub release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.2) · [Publication receipt](../../../../releases/receipts/SDK-1.1.2.json)
