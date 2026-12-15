@@ -472,6 +472,8 @@ The Package C opening preview can rule out retained-audio playback when the Mani
 
 When the Manifest JSON or its version declarations are invalid, the Package C opening report preserves the archive identity, sets declaredVersions to null, and blocks project operations. A declaration finding names the affected JSON Pointer. The earlier asset-only C entry point continues to return its status error.
 
+If the ZIP container itself is damaged, the opening report returns SDK.INVALID_PACKAGE_HEADER and the SHA-256 of the bounded input. It blocks reading and all execution paths so the host can keep the exact bytes and request an intact archive.
+
 For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
 
 ```sh

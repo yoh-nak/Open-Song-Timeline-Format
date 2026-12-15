@@ -72,6 +72,39 @@ jsoncons::json operation(const char* status, const char* reason) {
     return result;
 }
 
+jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasProductionAssetBinding) {
+    using Json = jsoncons::json;
+    const auto gated = [&](const char* next) {
+        return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
+    };
+    Json operations(jsoncons::json_object_arg);
+    operations["preserve"] = operation("ready", "exact-original-bytes");
+    operations["read"] = gated("edition-companion-validation-required");
+    operations["edit"] = gated("edit-scope-and-dependencies-required");
+    operations["preview"] = !blocked && !hasProductionAssetBinding
+        ? operation("blocked", "no-bound-retained-audio-candidate")
+        : gated("retained-audio-subjects-and-decoder-required");
+    operations["offlineRender"] = gated("render-invocation-and-resources-required");
+    operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
+    operations["readScore"] = scoreReady
+        ? operation("ready", "bounded-score-overview") : operation("blocked", "edition-unreadable");
+    return operations;
+}
+
+jsoncons::json damagedZipReport(const ostf::ByteSequence::Bytes& bytes, uint64_t limit) {
+    using Json = jsoncons::json;
+    auto report = assetReport({ostf::ByteSequence::capture(bytes, limit).identify(), {}, {}});
+    report["version"] = 1;
+    report["packageAbiVersion"] = OSTF_PACKAGE_C_ABI_VERSION;
+    report["declaredVersions"] = Json::null();
+    Json finding(jsoncons::json_object_arg);
+    finding["code"] = "SDK.INVALID_PACKAGE_HEADER";
+    finding["cause"] = "Inconsistent ZIP directory, local record or member CRC.";
+    report.at("findings").push_back(std::move(finding));
+    report["operations"] = openingOperations(true, false, false);
+    return report;
+}
+
 jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     const std::vector<ostf::OstfpSuppliedExternalAsset>& supplied, const ostf_package_limits_v1& limits) {
     using Json = jsoncons::json;
@@ -174,20 +207,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         }
     }
     const bool blocked = !findings.empty();
-    const auto gated = [&](const char* next) {
-        return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
-    };
-    Json operations(jsoncons::json_object_arg);
-    operations["preserve"] = operation("ready", "exact-original-bytes");
-    operations["read"] = gated("edition-companion-validation-required");
-    operations["edit"] = gated("edit-scope-and-dependencies-required");
-    operations["preview"] = !blocked && !opening.hasProductionAssetBinding
-        ? operation("blocked", "no-bound-retained-audio-candidate")
-        : gated("retained-audio-subjects-and-decoder-required");
-    operations["offlineRender"] = gated("render-invocation-and-resources-required");
-    operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
-    operations["readScore"] = scoreReady
-        ? operation("ready", "bounded-score-overview") : operation("blocked", "edition-unreadable");
+    auto operations = openingOperations(blocked, scoreReady, opening.hasProductionAssetBinding);
     if (!blocked) {
         for (const auto& finding : opening.optionalFindings) {
             auto row = assetFinding(finding);
@@ -277,12 +297,27 @@ int32_t preflight(
             remaining -= asset.size;
         }
 
-        const auto parsed = ostf::inspectOstfpZip(copyBytes(archive, archive_size), limits->max_archive_bytes,
-            limits->max_members, limits->max_expanded_bytes, ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
-        const auto encoded = includeOpening
-            ? openingReport(parsed, supplied, *limits).to_string()
-            : assetReport(ostf::preflightOstfpExternalAssets(parsed, supplied, limits->max_manifest_bytes,
-                limits->max_member_bytes, limits->max_supplied_bytes)).to_string();
+        const auto bytes = copyBytes(archive, archive_size);
+        const auto inspect = [&]() -> std::optional<ostf::OstfpStoredZipInspection> {
+            try {
+                return ostf::inspectOstfpZip(bytes, limits->max_archive_bytes, limits->max_members,
+                    limits->max_expanded_bytes, ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
+            } catch (const ostf::ByteError& error) {
+                if (!includeOpening || std::string_view(error.code()) != "SDK.INVALID_PACKAGE_HEADER") throw;
+                return std::nullopt;
+            }
+        };
+        const auto parsed = inspect();
+        jsoncons::json assessment;
+        if (!parsed) {
+            assessment = damagedZipReport(bytes, limits->max_archive_bytes);
+        } else if (includeOpening) {
+            assessment = openingReport(*parsed, supplied, *limits);
+        } else {
+            assessment = assetReport(ostf::preflightOstfpExternalAssets(*parsed, supplied,
+                limits->max_manifest_bytes, limits->max_member_bytes, limits->max_supplied_bytes));
+        }
+        const auto encoded = assessment.to_string();
         *report_size = encoded.size();
         if (report_capacity < encoded.size()) return OSTF_PACKAGE_C_BUFFER_TOO_SMALL;
         std::memcpy(report, encoded.data(), encoded.size());

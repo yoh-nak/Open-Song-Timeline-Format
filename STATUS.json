@@ -1,4 +1,12 @@
 {
+  "sdkAdoptionDamagedZipNativeOpening": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-member-diagnostics",
+    "baseCommit": "7a86f7c4daa28d6fda8e22f8181eb922887b9a14",
+    "verification": "Windows Package C ABI 1, Python and JavaScript returned SDK.INVALID_PACKAGE_HEADER and the same exact truncated archive identity. The source and existing C asset-only error remained intact; the retained WAV and external asset recovery cases still passed.",
+    "pending": "Linux and macOS native installation and replay.",
+    "next": "Compare the preserved truncated archive report and normal recovery on Linux and macOS."
+  },
   "sdkAdoptionMalformedManifestOpening": {
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-member-diagnostics",

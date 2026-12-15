@@ -486,6 +486,8 @@ ManifestにProductionの素材参照がなければ、Package Cの開封プレ�
 
 ManifestのJSONや版宣言に不備がある場合、Package Cの開封レポートは元のアーカイブの識別情報を返し、declaredVersions を null にしてプロジェクト操作を不可と判定します。版宣言の診断には該当するJSON Pointerが入ります。従来の素材検査用C APIは従来どおりエラーのステータスを返します。
 
+ZIP自体が破損している場合、開封レポートは SDK.INVALID_PACKAGE_HEADER と、上限内で受け取った原本のSHA-256を返します。読込と後続操作を不可と判定するため、ホストはバイト列を保持して正常なアーカイブを再取得できます。
+
 C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
 
 ```sh

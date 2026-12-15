@@ -67,6 +67,38 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
     return native
 
 
+def check_damaged_zip(consumer, project, directory, reference_node):
+    # Remove part of the end-of-central-directory record without changing the prefix.
+    limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
+    original = read_bounded(project, limits.max_archive_bytes)[:-8]
+    damaged = directory / "truncated-archive.ostfp"
+    damaged.write_bytes(original)
+    identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+    native = json.loads(subprocess.check_output(
+        [consumer, damaged, "--check-overlap", "--opening", "--external-assets"],
+        cwd=consumer.parent, timeout=30,
+    ))
+    # Compare the host-facing capture and rejection contract on the same input.
+    reports = [native, sdk.preflight_edition_ostfp(original, limits)]
+    if reference_node is not None:
+        script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+        reports.append(json.loads(subprocess.check_output([reference_node, script, damaged], timeout=30)))
+    for report in reports:
+        finding, = report["findings"]
+        if (finding["code"] != "SDK.INVALID_PACKAGE_HEADER" or report["declaredVersions"] is not None
+                or report["originalIdentity"] != identity or report["operations"]["preserve"]["status"] != "ready"
+                or any(report["operations"][operation]["status"] != "blocked"
+                       for operation in ("read", "edit", "preview", "offlineRender", "realTime"))):
+            raise ValueError(f"The truncated archive was not preserved and blocked: {report}")
+    legacy = subprocess.run([consumer, damaged, "--external-assets"], capture_output=True, text=True,
+                            cwd=consumer.parent, timeout=30)
+    if (native["operations"]["readScore"]["status"] != "blocked" or legacy.returncode != 1 or legacy.stdout
+            or legacy.stderr.strip() != "SDK.INVALID_PACKAGE_HEADER"
+            or read_bounded(damaged, limits.max_archive_bytes) != original):
+        raise ValueError("Native score, legacy refusal or archive preservation changed for a truncated archive.")
+    return native
+
+
 def check_invalid_manifest_declarations(consumer, project, directory, reference_node):
     cases = {}
     limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
@@ -815,6 +847,7 @@ def check(consumer, directory, require_opening=False, require_freshness=False, r
             consumer, project, preset, directory, reference_node,
         )
     if require_opening:
+        results["damagedZipOpening"] = check_damaged_zip(consumer, project, directory, reference_node)
         results["invalidManifestDeclarations"] = check_invalid_manifest_declarations(
             consumer, project, directory, reference_node,
         )

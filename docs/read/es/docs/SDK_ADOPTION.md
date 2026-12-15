@@ -486,6 +486,8 @@ La vista previa de apertura del Package C indica que el audio conservado no se p
 
 Si el JSON del manifiesto o sus declaraciones de versión son inválidos, el informe de apertura de Package C conserva la identidad del archivo, devuelve declaredVersions con valor null y bloquea las operaciones del proyecto. El diagnóstico de la declaración indica el JSON Pointer afectado. La API C anterior para comprobar recursos sigue devolviendo su estado de error.
 
+Si el ZIP está dañado, el informe de apertura devuelve SDK.INVALID_PACKAGE_HEADER y el SHA-256 de la entrada dentro del límite. Bloquea la lectura y la ejecución para que el host pueda conservar los bytes exactos y solicitar un archivo intacto.
+
 En el consumidor C de referencia, indica el SHA-256 revisado con `--expected-archive-sha256` antes de indicar los archivos. Con los mismos bytes, se conserva el informe de apertura. Un cambio incluso en el comentario ZIP devuelve `SDK.STALE_ARTIFACT` En el `/originalIdentity/sha256` antes de abrir los archivos seleccionados.
 
 ```sh
