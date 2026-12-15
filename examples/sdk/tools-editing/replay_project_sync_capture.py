@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from re import fullmatch
 
+from check import is_regular_evidence_file
 from check_project_sync import (
     FIXTURE, VST3_WIRE, check_host_transactions, load_evidence_json, package_names,
     read_exports, require, sha256, verify_evidence,
@@ -37,7 +38,7 @@ def replay(report_path, directory, log_path, *, retain=None, source_commit=None)
     checks = {"require_native_wire": True, "require_storage_revisions": True}
     for name in ("project-sync.json", *package_names(5), *VST3_WIRE):
         path = directory / name
-        require(path.is_file() and path.resolve(strict=True) == path.absolute(),
+        require(is_regular_evidence_file(path),
                 f"Expected an ordinary evidence file for {name}.")
     exports = read_exports(directory, **checks)
     verify_evidence(report, exports, FIXTURE.read_bytes(), source_commit=source_commit, **checks)

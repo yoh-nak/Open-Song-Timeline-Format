@@ -15,7 +15,7 @@ from check_external_archive_velocity import NativeSaveMismatch, check_native_sav
 class NativeSaveTests(TestCase):
     def test_peer_comparison_requires_distinct_hosts_and_matching_edit(self):
         with TemporaryDirectory() as storage:
-            root = Path(storage)
+            root = Path(storage).resolve(strict=True)
 
             def fixture(name, digest, proposal):
                 folder = root / name
@@ -47,7 +47,7 @@ class NativeSaveTests(TestCase):
 
     def test_bundle_matches_the_exact_export_and_both_refusals(self):
         with TemporaryDirectory() as storage:
-            root = Path(storage)
+            root = Path(storage).resolve(strict=True)
             for name in replay_export.FILES:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,7 +84,7 @@ class NativeSaveTests(TestCase):
 
     def test_exact_save_and_fresh_notes_are_both_required(self):
         with TemporaryDirectory() as storage:
-            root = Path(storage)
+            root = Path(storage).resolve(strict=True)
             native = root / "native.project"
             notes = root / "notes.csv"
             saved = b"native session bytes"

@@ -459,14 +459,19 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
     return {"format": extension, "operation": operation, "case": mode, "outcomes": evidence}
 
 
-def read_artifact(path):
+def is_regular_evidence_file(path):
     absolute = path.absolute()
-    assert ".." not in absolute.parts and stat.S_ISREG(absolute.lstat().st_mode), (path, "Expected a regular evidence file")
+    if ".." in absolute.parts or not stat.S_ISREG(absolute.lstat().st_mode):
+        return False
     for entry in (absolute, *absolute.parents):
         info = entry.lstat()
-        assert not (stat.S_ISLNK(info.st_mode) or
-                    getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT), (
-            entry, "Evidence path contains a link or reparse point")
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            return False
+    return True
+
+
+def read_artifact(path):
+    assert is_regular_evidence_file(path), (path, "Expected a regular evidence file")
     with path.open("rb") as stream:
         content = stream.read(ARTIFACT_LIMIT + 1)
     assert len(content) <= ARTIFACT_LIMIT, (path, "Evidence file exceeds 4 MiB")

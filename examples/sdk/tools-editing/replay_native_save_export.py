@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from shutil import copyfile
 
-from check import read_artifact, read_wire, sha256
+from check import is_regular_evidence_file, read_artifact, read_wire, sha256
 from check_external_archive_velocity import NativeSaveMismatch, verify
 
 
@@ -25,7 +25,7 @@ FILES = (
 
 def retained_file(directory, name):
     path = directory / name
-    if path.resolve(strict=True) != path.absolute() or not path.is_file():
+    if not is_regular_evidence_file(path):
         raise ValueError(f"Expected an ordinary evidence file for {name}.")
     return path
 
