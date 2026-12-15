@@ -1,4 +1,15 @@
 {
+  "sdkAdoptionExpressionProductionPin": {
+    "status": "preview-windows-x64-reference-verified",
+    "branch": "codex/ostfp-companion-pin-diagnostics",
+    "baseCommit": "d3e74132bb1a6ffcdb105293d46186a9cf38b838",
+    "verification": "MSVC x64, Package C ABI 1, Python and JavaScript matched the exact member path, ID and JSON Pointer for a stale authored Musical Expression 1.1.0 Production digest. A correct reference passed the bounded checks and the native Score overview stayed available in both cases. Existing editable and retained recovery comparisons passed. Four reader editions were regenerated.",
+    "localEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/expression-production-pin/local-opening-evidence.json",
+    "javascriptEvidence": "artifacts/sdk-1.1.6-candidate-local/companion-pin-followup/expression-production-pin/javascript-opening-evidence.json",
+    "cleanupBytes": 60529083,
+    "pending": "Integrate after SDK 1.1.6 publication and run native distribution on Windows, macOS and Linux. This check covers the explicit Production digest, with the existing separate full opening and execution checks.",
+    "next": "Run the new Expression case in the native distribution acceptance matrix after integrating the follow-up branch."
+  },
   "sdkAdoptionInstalledPreviewReviewScope": {
     "status": "windows-x64-installed-development-wheel-verified",
     "branch": "codex/ostfp-companion-pin-diagnostics",

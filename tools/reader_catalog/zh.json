@@ -1,4 +1,6 @@
 {
+  "The native opening preview also checks an authored Production SHA-256 in Musical Expression 1.1.0. A stale reference blocks full opening and identifies the Expression document, ID and reference field. The Score overview and original archive remain available.": "原生打开预览也会核对 Musical Expression 1.1.0 中声明的 Production SHA-256。过期引用会阻止完整打开，并标明 Expression 文档的路径、ID 及引用字段。仍可查看乐曲概要并保留原始归档。",
+  "Musical Expression文書の制作セッション参照について、一致する場合と、古いSHA-256を参照する場合をC・Python・JavaScriptで照合した。不一致の診断に文書ID・パス・JSON Pointerが含まれ、スコア概要を参照でき、原本が保持されることを確認した。": "C、Python 和 JavaScript 对 Musical Expression 中指向 Production 的有效引用和过期引用给出一致结果。诊断包含文档 ID、成员路径和 JSON Pointer，乐曲概要仍可查看，原始归档完整保留。",
   "Changing ZIP timestamps changes the archive identity while preserving the reviewed member bytes. After rechecking those subjects, the same receipt can still authorize exporting the same saved WAV.": "修改 ZIP 时间戳会改变归档标识，同时保留已经审核的成员字节。重新核对这些审核对象后，同一凭据仍可授权导出同一份已保存的 WAV。",
   "ZIPの時刻だけを変更したコピーで、インストール済みPython SDKが同じ試聴レシートを再照合し、同じWAVを書き出せることを確認した。": "在仅更新 ZIP 时间戳的副本上验证了已安装的 Python SDK 可以重新核对现有试听凭据，并导出相同的 WAV。",
   "DSP参照の修復後に、旧レシートでの試聴を拒否してWAVを作成しないことを確認した。更新したDSPを明示的に確認したレシートでは、保存済みWAVが修復前の試聴結果とバイト単位で一致した。": "修复 DSP 引用后，测试确认旧凭据会拒绝试听并且不会创建 WAV。使用明确审核过变更后 DSP 的凭据时，已保存的 WAV 与修复前试听结果逐字节一致。",

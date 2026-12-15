@@ -13,9 +13,9 @@ import subprocess
 import sys
 import sysconfig
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
-from companion_edit_fixtures import PACKAGE_NOTE_SELECTION, write_required_preset_package
+from companion_edit_fixtures import PACKAGE_NOTE_SELECTION, write_expression_package, write_required_preset_package
 from host import SqliteProject, run, sdk
 
 
@@ -335,6 +335,67 @@ def check_production_opening(consumer, handoff, directory, limits):
     return cases
 
 
+def check_expression_opening(consumer, handoff, directory, limits):
+    migrated = directory / "expression-migrated.ostfp"
+    write_expression_package(migrated)
+    with ZipFile(handoff / "handoff.ostfp") as package:
+        production = json.loads(package.read("production.json"))
+    # The retained fixture's master is independent of its source tracks and devices.
+    master = next(channel for channel in production["channels"] if channel["kind"] == "master")
+    cases = {}
+    with ZipFile(migrated) as source:
+        for label in ("matching", "stale"):
+            manifest = json.loads(source.read("manifest.json"))
+            expression = next(row for row in manifest["documents"] if row["role"] == "expression")
+            member_path = expression["path"]
+            production_bytes = json.dumps({
+                "profile": production["profile"], "profileVersion": production["profileVersion"],
+                "score": {"formatVersion": "6.0.0", "sha256": manifest["score"]["sha256"]},
+                "channels": [master],
+            }).encode("utf-8")
+            digest = sha256(production_bytes).hexdigest()
+            manifest["documents"].append({
+                "id": "production", "role": "productionSession", "path": "production.json",
+                "family": production["profile"], "version": production["profileVersion"],
+                "sha256": digest, "required": True,
+            })
+            document = json.loads(source.read(member_path))
+            document["productionSha256"] = digest if label == "matching" else "0" * 64
+            expression_bytes = json.dumps(document).encode("utf-8")
+            expression["sha256"] = sha256(expression_bytes).hexdigest()
+            replacements = {"manifest.json": json.dumps(manifest).encode("utf-8"), member_path: expression_bytes}
+            project = directory / f"expression-{label}.ostfp"
+            with ZipFile(project, "x") as destination:
+                for member in source.infolist():
+                    data = replacements.get(member.filename)
+                    destination.writestr(copy(member), source.read(member) if data is None else data)
+                destination.writestr(ZipInfo("production.json", (2000, 1, 1, 0, 0, 0)), production_bytes)
+            original = read_bounded(project, limits.max_archive_bytes)
+            opening = sdk.preflight_edition_ostfp(original, limits)
+            native = json.loads(subprocess.check_output(
+                [consumer, project, "--check-overlap", "--opening", "--external-assets"],
+                cwd=consumer.parent, timeout=30,
+            ))
+            expected = [] if label == "matching" else [{
+                "code": "SDK.INVALID_MANIFEST", "memberPath": member_path, "targetId": expression["id"],
+                "pointer": "/productionSha256", "cause": "Companion Production pin disagrees with actual Production bytes.",
+            }]
+            identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
+            for result in (opening, native):
+                if (result["findings"] != expected or result["originalIdentity"] != identity
+                        or result["operations"]["preserve"]["status"] != "ready"):
+                    raise ValueError(f"{label}: unexpected Expression opening assessment: {result}")
+            python_read = "ready" if label == "matching" else "blocked"
+            native_read = "requires-check" if label == "matching" else "blocked"
+            if (opening["operations"]["read"]["status"] != python_read
+                    or native["operations"]["read"]["status"] != native_read
+                    or native["operations"]["readScore"]["status"] != "ready"
+                    or read_bounded(project, limits.max_archive_bytes) != original):
+                raise ValueError(f"{label}: the bounded Score overview or archive preservation changed.")
+            cases[label] = native
+    return cases
+
+
 def check_optional_opening(consumer, handoff, wrong, limits):
     project = handoff / "handoff.ostfp"
     original = read_bounded(project, limits.max_archive_bytes)
@@ -437,6 +498,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
         result["staleMemberOpening"] = check_stale_member_opening(consumer, handoff, directory, limits)
         result["productionOpening"] = check_production_opening(consumer, handoff, directory, limits)
+        result["expressionOpening"] = check_expression_opening(consumer, handoff, directory, limits)
     return result
 
 

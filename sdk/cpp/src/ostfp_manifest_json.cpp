@@ -217,10 +217,12 @@ constexpr RegistryProfile productionProfile{
     "productionSession", "OSTF-Production-Session", "productionAsset", "0.7.0", "0.8.0", "assets"};
 constexpr RegistryProfile dspProfile{
     "dsp", "OSTF-Portable-DSP", "dspResource", "1.0.0", "1.1.0", "resources"};
+constexpr RegistryProfile expressionProfile{
+    "expression", "OSTF-Musical-Expression", "expressionResource", "1.0.0", "1.1.0", "resources"};
 constexpr RegistryProfile profiles[] = {
     productionProfile,
     dspProfile,
-    {"expression", "OSTF-Musical-Expression", "expressionResource", "1.0.0", "1.1.0", "resources"},
+    expressionProfile,
     {"generation", "OSTF-Generative-Music", "generationResource", "1.1.0", "", "resources"},
     {"reproducibility", "OSTF-Reproducibility", "reproducibilityResource", "1.0.0", "", "resources"},
 };
@@ -307,7 +309,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                             return document.role == profile.role && document.family == profile.family &&
                                 document.version == profile.candidate;
                         };
-                        if (!known(productionProfile) && !known(dspProfile)) continue;
+                        if (!known(productionProfile) && !known(dspProfile) && !known(expressionProfile)) continue;
                         const auto& descriptor = descriptors.at(index);
                         const auto id = descriptor.contains("id") && descriptor.at("id").is_string()
                             ? text(descriptor, "id") : std::string{};
@@ -393,7 +395,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     return OpeningCompanionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", companion.id};
                 if (!matches(root, "profileVersion", document.version))
                     return OpeningCompanionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", companion.id};
-                if (document.role == dspProfile.role) {
+                if (document.role != productionProfile.role) {
                     if (root.contains("productionSha256") &&
                         (!opening.productionSha256 || !matches(root, "productionSha256", *opening.productionSha256)))
                         return OpeningCompanionFinding{document.path, "/productionSha256",
