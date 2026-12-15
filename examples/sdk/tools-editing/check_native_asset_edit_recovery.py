@@ -549,7 +549,50 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     return result
 
 
-def check(consumer, directory, require_opening=False):
+def check_archive_freshness(consumer, project, preset, directory):
+    identity = sha256(project.read_bytes()).hexdigest()
+    expected = ["--expected-archive-sha256", identity, "--external-assets"]
+    unguarded = subprocess.check_output(
+        [consumer, project, "--opening", "--external-assets", "required-preset", preset],
+        cwd=consumer.parent, timeout=30,
+    )
+    guarded = subprocess.check_output(
+        [consumer, project, "--opening", *expected, "required-preset", preset], cwd=consumer.parent, timeout=30,
+    )
+    if guarded != unguarded:
+        raise ValueError("Checking a matching archive identity changed the native opening report.")
+
+    stale = directory / "archive-changed-after-review.ostfp"
+    stale.write_bytes(project.read_bytes())
+    with ZipFile(stale, "a") as archive:
+        archive.comment = b"Changed since the host selected the preset."
+    stale_bytes = stale.read_bytes()
+    nonexistent = directory / "must-not-be-opened.bin"
+    native = subprocess.run(
+        [consumer, stale, "--opening", *expected, "required-preset", nonexistent],
+        cwd=consumer.parent, capture_output=True, timeout=30, check=False,
+    )
+    reference = subprocess.run(
+        [sys.executable, "-B", Path(__file__).resolve().parents[1] / "read-ostfp-preflight.py", stale,
+         "--expected-archive-sha256", identity, "--asset", f"required-preset={nonexistent}"],
+        capture_output=True, timeout=30, check=False,
+    )
+    if native.returncode != 1 or reference.returncode != 1 or native.stderr or reference.stderr:
+        raise ValueError(f"Expected a structured refusal: {native.stderr!r} {reference.stderr!r}")
+    report = json.loads(native.stdout)
+    expected_report = {
+        "status": "host-input-refused",
+        "findings": [{"code": "SDK.STALE_ARTIFACT", "targetId": "archive", "pointer": "/originalIdentity/sha256",
+                      "cause": "The archive changed since the previous assessment."}],
+    }
+    if report != expected_report or report != json.loads(reference.stdout):
+        raise ValueError("The C and Python stale archive refusals differ.")
+    if stale.read_bytes() != stale_bytes or sha256(project.read_bytes()).hexdigest() != identity:
+        raise ValueError("The guard modified an input archive.")
+    return report
+
+
+def check(consumer, directory, require_opening=False, require_freshness=False):
     project = directory / "working.ostfp"
     output = directory / "output"
     output.mkdir()
@@ -597,6 +640,8 @@ def check(consumer, directory, require_opening=False):
                 consumer, project, assets, opening, {"package": "2.0.0", "score": "6.0.0"},
             )
 
+    if require_freshness:
+        results["archiveFreshness"] = check_archive_freshness(consumer, project, preset, directory)
     if require_opening:
         results["unsupportedOpening"] = check_unsupported_opening(consumer, project, directory)
         results["invalidScoreOpening"] = check_invalid_score_opening(consumer, project, directory, preset)
@@ -615,6 +660,7 @@ if __name__ == "__main__":
     parser.add_argument("--retained-handoff", type=Path, help="Directory of the exported OSTFP handoff fixture.")
     parser.add_argument("--handoff-report-sha256", help="Reviewed SHA-256 of the handoff fixture's report.json.")
     parser.add_argument("--require-opening", action="store_true", help="Check the additive native opening API.")
+    parser.add_argument("--require-freshness", action="store_true", help="Check the native archive-identity guard.")
     args = parser.parse_args()
     if bool(args.retained_handoff) != bool(args.handoff_report_sha256) or (
         args.handoff_report_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.handoff_report_sha256)
@@ -623,7 +669,7 @@ if __name__ == "__main__":
     consumer = args.consumer.resolve(strict=True)
     with TemporaryDirectory() as workspace:
         directory = Path(workspace)
-        report = check(consumer, directory, args.require_opening)
+        report = check(consumer, directory, args.require_opening, args.require_freshness)
         if args.retained_handoff is not None:
             report["cases"]["retainedPreview"] = check_retained_preview(
                 consumer, args.retained_handoff.resolve(strict=True), args.handoff_report_sha256,

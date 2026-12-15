@@ -77,6 +77,7 @@ if(OSTF_CPP_BUILD_PACKAGE_C_ABI)
         target_link_options(ostf_package_c PRIVATE
             "LINKER:-exported_symbol,_ostf_package_c_abi_version"
             "LINKER:-exported_symbol,_ostf_package_status_code_v1"
+            "LINKER:-exported_symbol,_ostf_package_check_archive_sha256_v1"
             "LINKER:-exported_symbol,_ostf_package_preflight_external_assets_v1"
             "LINKER:-exported_symbol,_ostf_package_preflight_opening_v1")
     endif()

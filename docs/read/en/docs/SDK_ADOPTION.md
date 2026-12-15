@@ -451,6 +451,13 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 With both files verified, `operations.read` becomes `ready` and the archive identity stays the same. Editing, retained-audio preview, offline render and real-time processing still require their operation-specific checks. Removing a required selection blocks reading again. An outdated archive selection returns `SDK.STALE_ARTIFACT` before the host opens a file. A file that cannot be read reports its supplied ID and position. Both hosts keep the source bytes and issue a fresh report for each call.
 
+For the Package C reference consumer, pass the reviewed SHA-256 with `--expected-archive-sha256` before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports `SDK.STALE_ARTIFACT` at `/originalIdentity/sha256` before opening any selected file.
+
+```sh
+check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness
+```
+
 Generate the required preset and WAV from the pinned baseline example. Pass the trusted Python executable to the JavaScript acceptance runner to compare the two reference programs with the same expected operation reports, including stale selection and missing local file controls.
 
 ```sh

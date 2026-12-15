@@ -465,6 +465,13 @@ python examples/sdk/read-ostfp-preflight.py artifacts/handoff/required-assets.os
 
 両方のファイルを照合すると、 `operations.read` は `ready` になり、原本の同一性が保たれます。編集、保存済み音声の試聴、オフラインレンダー、リアルタイム処理にはそれぞれの検査が必要です。必須の素材指定を取り消すと読み込みは再び止まります。古い原本指定の場合は `SDK.STALE_ARTIFACT` を返してから終了し、素材を開きません。開けないファイルは指定されたIDと位置を返します。両ホストは原本を保持し、呼び出すたびに新しい判定を返します。
 
+C参照ホストでは確認済みのSHA-256を `--expected-archive-sha256` に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も `SDK.STALE_ARTIFACT` で、 `/originalIdentity/sha256` を返して、指定されたファイルの読込を止める。
+
+```sh
+check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expected-archive-sha256 ARCHIVE_SHA256 --external-assets required-preset artifacts/handoff/external-preset.bin required-audio artifacts/handoff/external-audio.wav
+python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness
+```
+
 固定したベースラインのサンプルから必須プリセットとWAVを生成します。JavaScriptの受入コマンドに信頼済みのPython実行ファイルを指定すると、両参照ホストを同じ期待結果と照合できます。古い原本指定とローカルファイルの欠落も確認します。
 
 ```sh

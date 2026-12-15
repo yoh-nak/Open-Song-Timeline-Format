@@ -1,4 +1,12 @@
 {
+  "For the Package C reference consumer, pass the reviewed SHA-256 with": "C参照ホストでは確認済みのSHA-256を",
+  "The optional Package C ABI 1 function": "Package C ABI 1の任意関数",
+  "before opening any selected file.": "を返して、指定されたファイルの読込を止める。",
+  "before the selected local files. The same archive produces the existing opening report. A byte change, including a changed ZIP comment, reports": "に渡してから素材を指定する。同じ原本では従来の開封レポートが返る。ZIPコメントだけを変更した場合も",
+  "compares a caller-owned archive against the previous report’s lowercase SHA-256 before the host opens any selected local asset. It returns": "は、ホストが指定したローカル素材を開く前に、原本バイト列を前回のレポートの小文字SHA-256と照合する。戻り値は",
+  "for an exact match or": "が一致、",
+  "for different bytes, without parsing ZIP members. The host passes the same immutable bytes to the opening preflight after a match.": "が不一致を示す。ZIP内部は解析しない。一致後は同じ不変のバイト列を開封プレビューに渡す。",
+  "C参照ホストに原本OSTFPのSHA-256照合を追加した。前回と同じバイト列では従来の開封レポートが返り、ZIPコメントだけを変更した原本では素材ファイルの読込前にPythonと同じ診断が返った。": "C参照ホストに原本OSTFPのSHA-256照合を追加した。前回と同じバイト列では従来の開封レポートが返り、ZIPコメントだけを変更した原本では素材ファイルの読込前にPythonと同じ診断が返った。",
   "CTestにCLAP収録の波形照合と第三者バリデーターを追加した。Windows x64の関連5件が通過した。バリデーターのDebug計測ではデノーマル（非正規化数）入力の処理時間について警告が1件出た。": "CTestにCLAP収録の波形照合と第三者バリデーターを追加した。Windows x64の関連5件が通過した。バリデーターのDebug計測ではデノーマル（非正規化数）入力の処理時間について警告が1件出た。",
   "収録用CLAPに共通DSPチェーンをつなぎ、48 kHzの参照ホストでタイムラインのフレーム0から96,000ステレオフレームを照合した。フレーム位置と波形の検証コマンドを追加した。独立DAWの隔離起動は収録開始に至らなかった。": "収録用CLAPに共通DSPチェーンをつなぎ、48 kHzの参照ホストでタイムラインのフレーム0から96,000ステレオフレームを照合した。フレーム位置と波形の検証コマンドを追加した。独立DAWの隔離起動は収録開始に至らなかった。",
   "CLAP参照ホストが既存ゲインプラグインのパラメーターIDを取得し、フレーム位置を指定したイベントを渡した。ホスト側のローパスとディレイをつなぎ、Windows x64で3種類のサンプルレートと4種類のブロック分割の波形、およびリセット後の無音を同じ期待値で照合した。": "CLAP参照ホストが既存ゲインプラグインのパラメーターIDを取得し、フレーム位置を指定したイベントを渡した。ホスト側のローパスとディレイをつなぎ、Windows x64で3種類のサンプルレートと4種類のブロック分割の波形、およびリセット後の無音を同じ期待値で照合した。",

@@ -450,6 +450,14 @@
       "scope": "OSTFP local member and caller-authorized external asset preflight, original archive identity and caller-owned JSON report",
       "limits": "Control-thread checks for stored ZIP in the receipt. External resource binding, playback and other operating systems are outside this evidence."
     },
+    "packageCArchiveFreshness": {
+      "api": "ostf_package_check_archive_sha256_v1",
+      "abiVersion": 1,
+      "status": "preview-windows-x64-reference-verified",
+      "scope": "Bounded exact archive identity comparison before host-authorized external assets are opened",
+      "staleStatus": "SDK.STALE_ARTIFACT",
+      "limits": "Caller retains and reuses the unchanged byte snapshot. This is a control-thread identity check. Full opening and operation readiness are separate."
+    },
     "packageCOpeningPreflight": {
       "api": "ostf_package_preflight_opening_v1",
       "abiVersion": 1,

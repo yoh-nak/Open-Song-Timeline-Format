@@ -76,10 +76,15 @@ int main(int argc, char** argv) {
     preflight_fn preflight = opening
         ? ostf_package_preflight_opening_v1 : ostf_package_preflight_external_assets_v1;
     if (opening) ++option;
+    const char* archive_sha256 = NULL;
+    if (argc > option + 1 && strcmp(argv[option], "--expected-archive-sha256") == 0) {
+        archive_sha256 = argv[option + 1];
+        option += 2;
+    }
     int first_asset = option + 1;
     if (argc < first_asset || strcmp(argv[option], "--external-assets") != 0 || (argc - first_asset) % 2 != 0 ||
         (argc - first_asset) / 2 > 128) {
-        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] [--opening] --external-assets [ID FILE ...]\n");
+        fprintf(stderr, "Usage: check_ostfp_package_c PROJECT.ostfp [--check-overlap] [--opening] [--expected-archive-sha256 HASH] --external-assets [ID FILE ...]\n");
         return 2;
     }
     if (ostf_package_c_abi_version() != OSTF_PACKAGE_C_ABI_VERSION) {
@@ -88,6 +93,21 @@ int main(int argc, char** argv) {
     }
     uint8_t* archive = read_bytes(argv[1], limits.max_archive_bytes, &archive_size);
     if (archive == NULL) goto input_error;
+    if (archive_sha256 != NULL) {
+        const int32_t identity = ostf_package_check_archive_sha256_v1(archive, archive_size,
+            limits.max_archive_bytes, archive_sha256, strlen(archive_sha256));
+        if (identity == OSTF_PACKAGE_C_STALE_ARTIFACT) {
+            printf("{\"status\":\"host-input-refused\",\"findings\":[{\"code\":\"%s\",\"targetId\":\"archive\","
+                   "\"pointer\":\"/originalIdentity/sha256\","
+                   "\"cause\":\"The archive changed since the previous assessment.\"}]}\n",
+                    ostf_package_status_code_v1(identity));
+            goto done;
+        }
+        if (identity != OSTF_PACKAGE_C_OK) {
+            fprintf(stderr, "%s\n", ostf_package_status_code_v1(identity));
+            goto done;
+        }
+    }
     uint64_t remaining = limits.max_supplied_bytes;
     for (int i = first_asset; i < argc; i += 2) {
         ostf_package_external_asset_v1* asset = &assets[asset_count++];

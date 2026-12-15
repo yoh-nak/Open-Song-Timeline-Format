@@ -1,4 +1,16 @@
 {
+  "sdkAdoptionPackageCArchiveFreshness": {
+    "status": "verified-windows-x64-reference",
+    "abiVersion": 1,
+    "compatibleDiagnostic": "SDK.STALE_ARTIFACT",
+    "pointer": "/originalIdentity/sha256",
+    "control": "Changed ZIP comment with unavailable selected preset, refused before local file reading",
+    "preserved": "Original bytes and existing opening report for a matching archive",
+    "notVerified": [
+      "Linux",
+      "macOS"
+    ]
+  },
   "sdkAdoptionClapPlanarTransportCapture": {
     "ctest": ["portable_dsp_clap_planar_chain_transport", "portable_dsp_clap_planar_chain_validator"],
     "independentValidator": {"version":"0.4.1","passed":17,"failed":0,"warnings":1,"skipped":26,"warning":"Debug subnormal processing time"},

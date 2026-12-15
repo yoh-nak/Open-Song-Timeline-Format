@@ -35,6 +35,7 @@ extern "C" {
 #define OSTF_PACKAGE_C_UNRESOLVED_RESOURCE INT32_C(7)
 #define OSTF_PACKAGE_C_CRYPTO_UNAVAILABLE INT32_C(8)
 #define OSTF_PACKAGE_C_INTERNAL_ERROR INT32_C(9)
+#define OSTF_PACKAGE_C_STALE_ARTIFACT INT32_C(10)
 
 typedef struct ostf_package_limits_v1 {
     uint64_t max_archive_bytes;
@@ -58,6 +59,16 @@ OSTF_PACKAGE_C_API uint32_t OSTF_PACKAGE_C_CALL ostf_package_c_abi_version(void)
 
 /* Static NUL-terminated diagnostic name, valid while the library is loaded. */
 OSTF_PACKAGE_C_API const char* OSTF_PACKAGE_C_CALL ostf_package_status_code_v1(int32_t status);
+
+/* Check the exact caller-provided bytes before opening host-selected assets.
+   expected_sha256 contains 64 lowercase hexadecimal bytes without a terminator.
+   max_archive_bytes bounds the supplied archive. No ZIP parsing or file access
+   takes place. The caller keeps the same immutable bytes for subsequent
+   preflight and retains ownership. This control-thread operation may allocate.
+   A mismatch returns OSTF_PACKAGE_C_STALE_ARTIFACT. */
+OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_check_archive_sha256_v1(
+    const uint8_t* archive, uint64_t archive_size, uint64_t max_archive_bytes,
+    const char* expected_sha256, uint64_t expected_size);
 
 /* Inspect local ZIP members and verify host-authorized bytes. No URI is opened.
    The UTF-8 JSON report contains originalIdentity, findings and

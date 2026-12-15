@@ -1702,6 +1702,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 `ostf_package_c_abi_version()` 用于识别可选 C 包库的 ABI 版本。 `ostf_package_preflight_external_assets_v1` 接收有上限的归档、调用方授权的素材字节区间以及宿主限制，并将 UTF-8 报告写入调用方的缓冲区。缓冲区不足时返回所需的字节数并保留原有字节。OK 表示报告已可用。宿主在提供播放前检查报告中的诊断。 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h)
 
+Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主打开所选素材前，用前次报告的小写 SHA-256 核对原始字节。它返回 `OSTF_PACKAGE_C_OK` 表示完全匹配，或返回 `OSTF_PACKAGE_C_STALE_ARTIFACT` 表示字节不同，无需解析 ZIP 成员。匹配后宿主将同一份不可变字节传给打开预检。 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h)
+
 预览函数 `ostf_package_preflight_opening_v1` 沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。 `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。缺少可选外部素材时，打开检查预览会报告 `unresolved-external-asset` ，并给出 Manifest 路径及 JSON Pointer。该警告仍允许读取限定范围内的乐谱概览。即使素材为可选项，提供的字节与声明的 SHA-256 不符也会阻止打开。
 
 缺少外部素材或其哈希不匹配时，Package C 可以在阻止完整打开 OSTFP 的同时提供范围受限的乐曲概要。乐曲概要仍要求版本组合受支持、嵌入字节通过核验，并且乐曲检查成功。如果乐曲本身也未通过检查，报告会指出两个问题并保留原始归档。
