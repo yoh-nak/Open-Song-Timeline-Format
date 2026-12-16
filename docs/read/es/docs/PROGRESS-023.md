@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Ambos SDK guardaron una melodía de dos compases con bytes idénticos y verificaron la edición y el rechazo de entradas no admitidas.
+
 El ejemplo de Python transpone una nota sostenida. Al subir 300 cents los 300 ms centrales del WAV incluido se midieron 523,28 Hz sin cambios en el PCM exterior.
 
 El candidato SDK 1.1.15 reúne la apertura verificada de OSTFP y los diagnósticos en tres lenguajes. Se comprueba la compatibilidad aislada con SDK 1.1.14 y la distribución del commit candidato en tres plataformas.

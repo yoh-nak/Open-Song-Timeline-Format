@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Un pentagrama en clave de sol, de 1 a 64 compases de 4/4 a 120 BPM y 480 PPQ. Usa alturas MIDI de 0 a 127 sin solaparlas en una rejilla de 240 ticks. Los huecos se rellenan con silencios. Una nota que cruza la barra se liga y suena una sola vez. No incluye maquetación, polifonía ni edición de OSTFP.
+
 El ejemplo de Python sin conexión transpone hasta ±600 cents una selección mono PCM16 a 16–48 kHz. Selecciona entre 50 ms y un segundo con una fundamental estable de 80–1000 Hz. Rechaza ventanas poco fiables y desviaciones de la mediana superiores a 15 cents. Conserva la duración en fotogramas y las muestras externas. No copia bloques auxiliares, conserva formantes ni ejecuta planes de Audio Model. [WAV](../sdk/portable-dsp/README.md#shift-a-steady-note-in-a-wav)
 
 El ejemplo de Python sin conexión estima el contorno de altura en ventanas acotadas de un canal seleccionado de WAV PCM. Conserva las ventanas sin voz y agrupa ventanas consecutivas en notas MIDI candidatas con límites en los marcos de origen. TypeScript, JavaScript y la ABI C aún carecen de una entrada equivalente. [Ejemplo de contorno de altura en WAV](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)

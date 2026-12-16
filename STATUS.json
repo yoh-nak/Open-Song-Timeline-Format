@@ -1,4 +1,16 @@
 {
+  "notationMelody": {
+    "branch": "develop",
+    "base": "edaa7bb3612f84d0005774b13769a5d6c64418b4",
+    "scope": "Development only, outside SDK 1.1.15 candidate. OSTF 6.0.0 standalone Core + Notation 1.0.0. Replace complete monophonic melody on exact prior outputs. No format migration.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py"
+    ],
+    "verified": "TypeScript compile and Python/Node cross-read of identical saved bytes, tied onset, rest coverage, move, delete, refusal. Node SDK candidate inspection on 64 bars with 0, 1 and 512 notes. Fresh OSTFP round-trip via packageScore/package_score passed both targeted SDK tests. API index regenerated and checked, four reader editions checked with no missing translations.",
+    "notRun": "Full suite, external DAW playback and engraving. No OSTFP writer or general score editing in this milestone.",
+    "next": "python examples/sdk/notation-melody/edit.py after compiling sdk/typescript. Add independently editable written spelling."
+  },
   "offlineSustainShift": {
     "branch": "develop",
     "base": "35ebe86f67369832420f82ad9b313d834bd4814c",

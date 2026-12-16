@@ -1,0 +1,122 @@
+"""Bounded single-voice score authoring with exact re-entry."""
+
+from collections.abc import Sequence
+import json
+import re
+
+from . import ByteSequence, SdkError
+from ._core_references import _inspect_notation
+from ._json import parse_json
+from ._note_staging import CoreNotePlacement
+
+_LIMIT = 1024 * 1024
+_BAR = 1920
+_VALUES = ((1920, "whole"), (960, "half"), (480, "quarter"), (240, "eighth"))
+
+
+def _rational(numerator, denominator=1):
+    return {"numerator": numerator, "denominator": denominator}
+
+
+def _quarters(ticks):
+    return _rational(ticks // 240, 2) if ticks % 480 else _rational(ticks // 480)
+
+
+def _spelling(pitch):
+    step = "CCDDEFFGGAAB"[pitch % 12]
+    sharp = pitch % 12 in (1, 3, 6, 8, 10)
+    return {"step": step, "alter": _rational(int(sharp)), "octave": pitch // 12 - 1}
+
+
+def _build(count, notes):
+    if (type(count) is not int or not 1 <= count <= 64 or not isinstance(notes, Sequence)
+            or isinstance(notes, (str, bytes, bytearray)) or len(notes) > count * 8):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most eight notes per bar.")
+    duration = count * _BAR
+    ids = {"melody", "clip"}
+    playback = []
+    for n in notes:
+        if (not isinstance(n, CoreNotePlacement) or not isinstance(n.id, str)
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,95}", n.id) or n.id in ids
+                or any(type(x) is not int for x in (n.pitch, n.start_tick, n.end_tick_exclusive))
+                or not 0 <= n.pitch <= 127 or not 0 <= n.start_tick < n.end_tick_exclusive <= duration
+                or n.start_tick % 240 or n.end_tick_exclusive % 240):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique IDs and pitched eighth-grid ranges inside the score.")
+        ids.add(n.id)
+        playback.append({"id": n.id, "start": n.start_tick,
+                         "duration": n.end_tick_exclusive - n.start_tick, "pitch": n.pitch})
+    playback.sort(key=lambda note: note["start"])
+    events, spans = [], []
+    cursor = 0
+
+    def fill(end, note=None):
+        nonlocal cursor
+        previous = None
+        segment = 0
+        while cursor < end:
+            length, value = next((size, name) for size, name in _VALUES if cursor % size == 0 and cursor + size <= end)
+            identity = f"event:{note['id']}:{segment}" if note else f"rest:{cursor}"
+            event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": "staff",
+                     "voiceId": "voice", "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
+                     "durationQuarter": _quarters(length), "value": {"type": value, "dots": 0}}
+            if note:
+                event["writtenPitch"] = _spelling(note["pitch"])
+            elif length == _BAR:
+                event["fullMeasureRest"] = True
+            events.append(event)
+            if note and previous:
+                spans.append({"id": "tie:" + identity, "kind": "tie", "tieRole": "both",
+                              "start": {"eventId": previous, "edge": "end"},
+                              "end": {"eventId": identity, "edge": "start"}})
+            previous = identity
+            segment += 1
+            cursor += length
+
+    for note in playback:
+        if note["start"] < cursor:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Melody notes overlap.")
+        fill(note["start"])
+        fill(note["start"] + note["duration"], note)
+    fill(duration)
+    notation = {
+        "profileVersion": "1.0.0", "id": "notation",
+        "parts": [{"id": "part", "name": "Melody", "order": 0}],
+        "staves": [{"id": "staff", "partId": "part", "number": 1, "kind": "standard",
+                    "initialAttributes": {"clef": {"sign": "G", "line": 2},
+                                          "meter": {"kind": "measured", "groups": [{"beats": [4], "beatType": 4}]}}}],
+        "voices": [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}],
+        "measures": [{"id": f"bar:{i}", "partId": "part", "order": i, "label": str(i + 1),
+                      "durationQuarter": _rational(4)} for i in range(count)],
+        "events": events, "spans": spans,
+    }
+    score = {
+        "format": "OSTF", "version": "6.0.0", "ppq": 480, "song": {"title": "Melody"},
+        "timeline": {"sections": [], "tempoChanges": [{"at": 0, "bpm": 120}],
+                     "meterChanges": [{"at": 0, "numerator": 4, "denominator": 4}], "duration": duration, "barOrigin": 0},
+        "harmony": {"chords": [], "scales": []},
+        "tracks": [{"id": "melody", "name": "Melody", "trackType": "melodic",
+                    "clips": [{"id": "clip", "start": 0, "duration": duration, "notes": playback}]}],
+        "soundSlots": [], "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
+        "resources": [], "notation": notation,
+    }
+    data = json.dumps(score, separators=(",", ":")).encode()
+    _inspect_notation(parse_json(data))
+    return data
+
+
+def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
+                          source: bytes | bytearray | None = None) -> ByteSequence:
+    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid."""
+    if source is not None:
+        data = ByteSequence.capture(source, _LIMIT).copy_bytes()
+        score = parse_json(data)
+        try:
+            old = score["tracks"][0]["clips"][0]["notes"]
+            if not isinstance(old, list) or len(old) > 512:
+                raise ValueError
+            prior = [CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]), int(n["pitch"])) for n in old]
+            if _build(len(score["notation"]["measures"]), prior) != data:
+                raise ValueError
+        except (KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
+    return ByteSequence.capture(_build(measure_count, notes), _LIMIT)

@@ -31,6 +31,7 @@
 | [replaceCoreTitle](#replacecoretitle) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
+| [stageNotationMelody](#stagenotationmelody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -477,6 +478,24 @@ await stageCoreNotePlacements(source, notes, options)
 **戻り値 / Returns** `Promise<ByteSequence>`
 
 [宣言 / Source](../../../sdk/typescript/src/note-staging.ts#L32) · [実際の呼び出し / Example](../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
+
+## stageNotationMelody
+
+**使う場面 / When to use**　小節をまたぐ旋律を入力して演奏と楽譜を保存したい。
+
+**得られるもの / Outcome**　単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid.
+
+~~~js
+stageNotationMelody(measureCount, notes, source)
+~~~
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L82) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.mjs#L5)
 
 ## validateCandidateCoreTakeGroups
 

@@ -28,6 +28,7 @@ from . import (
     read_core_visit_note_window,
     read_ostfp_document_bytes,
     stage_core_note_placements,
+    stage_notation_melody,
 )
 
 __all__ = [
@@ -58,4 +59,5 @@ __all__ = [
     "read_core_visit_note_window",
     "read_ostfp_document_bytes",
     "stage_core_note_placements",
+    "stage_notation_melody",
 ]

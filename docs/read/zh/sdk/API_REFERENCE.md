@@ -2177,3 +2177,29 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 `removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` 和 `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` 暂存从数值阶跃轨道移除一个已有点。传入精确基准 OSTFP ZIP 标识、轨道 ID 和非负整数 Source Tick。删除控制点及一个分隔符，更新 Manifest 的 Production 摘要并重新打开包。其余控制点标记及包成员保留。
 
 在已清空 tick，播放保持上一个点的值直至下一个点。若移除首点，则到新首点之前报告 `unresolved-baseline`。移除唯一点或传入无效参数返回 `SDK.INVALID_ARGUMENT`；缺少轨道或点返回 `SDK.UNRESOLVED_RESOURCE`；基准 ZIP 不同返回 `SDK.STALE_ARTIFACT`；不支持的结构、配套关系或依赖返回 `SDK.UNSUPPORTED_FORMAT`。宿主管理条件式保存及撤销。[原生删除重放](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+
+<a id="native-melody-editing"></a>
+## 单声部乐谱编辑
+
+新建 OSTF 6.0.0 单文件工程，或替换与上次输出逐字节一致的完整旋律。未列出的音符将被删除。请保留原始字节以便撤销，并在保存前检查冲突。不接受其他工程、重新排版的 JSON 或手工修改。
+
+单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。音高限 MIDI 0 至 127，按 240 tick 网格输入，音符不能重叠。空白处自动补休止符，跨小节的音符用延音线连接，只发音一次。暂不支持排版、多声部或 OSTFP 编辑。
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
+
+~~~text
+Source Tick    1440       1920       2400
+Notation         [ C♯4  ] ⌒ [ C♯4  ]
+Core             [====== C♯4 ======)
+
+measureCount / measure_count = 1..64
+notes = CoreNotePlacement[]   [startTick, endTickExclusive)
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   unique, except melody / clip
+source? = exact previous bytes (<= 1 MiB)
+-> ByteSequence
+SDK.INVALID_ARGUMENT = grid / range / ID / overlap
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+
+node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript
+python examples/sdk/notation-melody/edit.py
+~~~

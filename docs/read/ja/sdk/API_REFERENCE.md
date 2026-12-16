@@ -2165,3 +2165,29 @@ TypeScriptではpreviewDraftGlobalMixBatch、Pythonではpreview_draft_global_mi
 `removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` と `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` は、数値のデバイスステップレーンから既存ポイント1点を削除する候補を作ります。元OSTFP ZIPの正確な識別情報、レーンID、非負整数のSource Tickを渡します。ポイントと区切り1つを削除し、ManifestのProductionダイジェストを更新して開き直します。他のポイントのトークンとメンバーの内容は保持します。
 
 削除したtickでは、前のポイントの値を次まで保持します。先頭を削除した場合、次の先頭までは `unresolved-baseline` となります。唯一のポイントを削除するか引数が不正なら `SDK.INVALID_ARGUMENT`、レーンやポイントがなければ `SDK.UNRESOLVED_RESOURCE`、異なる元ZIPは `SDK.STALE_ARTIFACT`、未対応のレーン構造・付随文書構成・依存関係は `SDK.UNSUPPORTED_FORMAT` です。条件付き保存とUndoはホストが管理します。[ネイティブ削除の再現試験](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+
+<a id="native-melody-editing"></a>
+## 単旋律の楽譜編集
+
+OSTF 6.0.0の単体スコアを作成するか、前回の出力とバイト単位で一致するスコアの旋律全体を置き換えます。省いた音は削除されます。Undo用に原本を保持し、保存前に競合を確認してください。他のスコア、JSONの整形、手動変更は受け付けません。
+
+ト音記号の五線1段、4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。MIDI音高0〜127の音を240 tick刻みで重ならないよう指定します。空白を休符で埋め、小節線をまたぐ音はタイで結び、発音は1回に保ちます。浄書、複声部、OSTFP編集は対象外です。
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
+
+~~~text
+Source Tick    1440       1920       2400
+Notation         [ C♯4  ] ⌒ [ C♯4  ]
+Core             [====== C♯4 ======)
+
+measureCount / measure_count = 1..64
+notes = CoreNotePlacement[]   [startTick, endTickExclusive)
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   unique, except melody / clip
+source? = exact previous bytes (<= 1 MiB)
+-> ByteSequence
+SDK.INVALID_ARGUMENT = grid / range / ID / overlap
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+
+node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript
+python examples/sdk/notation-melody/edit.py
+~~~

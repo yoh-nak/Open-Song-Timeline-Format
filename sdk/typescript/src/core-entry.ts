@@ -27,4 +27,5 @@ export {
   readCoreVisitNoteWindow,
   readOstfpDocumentBytes,
   stageCoreNotePlacements,
+  stageNotationMelody,
 } from "./index.js";

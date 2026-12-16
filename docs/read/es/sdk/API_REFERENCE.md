@@ -2177,3 +2177,29 @@ Un tick ocupado o argumento inválido devuelve `SDK.INVALID_ARGUMENT`; otro ZIP,
 `removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` y `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` preparan la retirada de un punto del carril numérico por pasos. Pasa la identidad exacta del ZIP OSTFP base, el ID del carril y un Source Tick entero no negativo. Quita el punto y un separador, actualiza el hash de Production y reabre el ZIP; conserva los demás tokens y miembros.
 
 En el tick liberado se mantiene el valor anterior hasta el siguiente punto. Si se quitó el primero, se informa `unresolved-baseline` hasta el nuevo primer punto. Quitar el único punto o pasar un argumento inválido devuelve `SDK.INVALID_ARGUMENT`; ausencia de carril o punto, `SDK.UNRESOLVED_RESOURCE`; ZIP base distinto, `SDK.STALE_ARTIFACT`; y estructura o dependencia no compatible, `SDK.UNSUPPORTED_FORMAT`. El host controla el guardado condicional y Undo. [Prueba de eliminación nativa](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+
+<a id="native-melody-editing"></a>
+## Edición de una melodía
+
+Crea un archivo OSTF 6.0.0 o sustituye la melodía completa de un resultado anterior idéntico byte a byte. Se eliminan las notas omitidas. Conserva el original para deshacer y comprueba los conflictos antes de guardar. Se rechazan otros archivos, JSON reformateado y cambios manuales.
+
+Un pentagrama en clave de sol, de 1 a 64 compases de 4/4 a 120 BPM y 480 PPQ. Usa alturas MIDI de 0 a 127 sin solaparlas en una rejilla de 240 ticks. Los huecos se rellenan con silencios. Una nota que cruza la barra se liga y suena una sola vez. No incluye maquetación, polifonía ni edición de OSTFP.
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
+
+~~~text
+Source Tick    1440       1920       2400
+Notation         [ C♯4  ] ⌒ [ C♯4  ]
+Core             [====== C♯4 ======)
+
+measureCount / measure_count = 1..64
+notes = CoreNotePlacement[]   [startTick, endTickExclusive)
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   unique, except melody / clip
+source? = exact previous bytes (<= 1 MiB)
+-> ByteSequence
+SDK.INVALID_ARGUMENT = grid / range / ID / overlap
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+
+node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript
+python examples/sdk/notation-melody/edit.py
+~~~

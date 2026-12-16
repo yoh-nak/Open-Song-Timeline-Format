@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs saved identical bytes for a melody across two bars and verified edits and rejection of unsupported input.
+
 The offline Python example transposes a selected sustain. Raising the middle 300 ms of the bundled WAV by 300 cents measured 523.28 Hz with identical surrounding PCM.
 
 SDK 1.1.15 brings reviewed OSTFP opening and three-language diagnostics into one candidate. Qualification checks isolated compatibility with public SDK 1.1.14 and distribution on three platforms for the candidate commit.

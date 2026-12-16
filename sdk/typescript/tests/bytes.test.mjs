@@ -7028,3 +7028,19 @@ test("OSTFP host inventory and supplied assets tolerate exact opaque Manifest de
     assert.deepEqual(Buffer.from(project.readMember("manifest.json").copyBytes()), manifest);
   }
 });
+
+test("notation melody survives a fresh OSTFP with one attack and no ties on rests", async () => {
+  const limits = { maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 3 };
+  const expected = await readFile(new URL("../../../examples/sdk/notation-melody/tied.ostf", import.meta.url));
+  const note = { id: "held", startTick: 1440, endTickExclusive: 2400, pitch: 61 };
+  const bytes = sdk.stageNotationMelody(2, [note]).copyBytes();
+  assert.deepEqual(Buffer.from(bytes), expected);
+  const project = await sdk.packageScore(bytes, limits, "study", "Melody");
+  const saved = (await sdk.openProject(project.original.copyBytes(), limits)).score.original.copyBytes();
+  assert.deepEqual(saved, bytes);
+  const { notation } = JSON.parse(new TextDecoder().decode(saved));
+  assert.deepEqual(notation.spans.map(s => [s.kind, s.start.eventId, s.end.eventId]),
+    [["tie", "event:held:0", "event:held:1"]]);
+  assert.equal(sdk.readCoreNoteWindow(saved, 0, 3840, 200000, 100000).length, 1);
+  assert.throws(() => sdk.stageNotationMelody(2, [note, note], saved), errorCode("SDK.INVALID_ARGUMENT"));
+});

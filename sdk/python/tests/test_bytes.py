@@ -5016,5 +5016,23 @@ class HostInventoryPrecisionTests(unittest.TestCase):
                 self.assertEqual(project.read_member("manifest.json").copy_bytes(), manifest)
 
 
+class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_package(self):
+        expected = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/tied.ostf").read_bytes()
+        note = ostf_sdk.CoreNotePlacement("held", 1440, 2400, 61)
+        data = ostf_sdk.stage_notation_melody(2, [note]).copy_bytes()
+        self.assertEqual(data, expected)
+        limits = ostf_sdk.OstfpLimits(max_archive_bytes=200000, max_expanded_bytes=200000, max_members=3)
+        project = ostf_sdk.package_score(data, limits, "study", "Melody")
+        saved = ostf_sdk.open_project(project.original.copy_bytes(), limits).score.original.copy_bytes()
+        self.assertEqual(saved, data)
+        notation = json.loads(saved)["notation"]
+        self.assertEqual([(s["kind"], s["start"]["eventId"], s["end"]["eventId"]) for s in notation["spans"]],
+                         [("tie", "event:held:0", "event:held:1")])
+        self.assertEqual(len(ostf_sdk.read_core_note_window(saved, 0, 3840, 200000, 100000)), 1)
+        cleared = ostf_sdk.stage_notation_melody(2, [], saved).copy_bytes()
+        self.assertEqual(json.loads(cleared)["notation"]["spans"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

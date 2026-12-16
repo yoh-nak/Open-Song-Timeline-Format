@@ -262,3 +262,5 @@ export { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat, type MusicXmlOstf
   type MusicXmlOstfpRepeatOptions, type MusicXmlOstfpRepeatStageOptions, type MusicXmlOstfpRepeatResult } from "./musicxml-repeat-package.js";
 
 export { stageCoreNotePlacements, type CoreNotePlacement, type CoreNotePlacementOptions } from "./note-staging.js";
+
+export { stageNotationMelody } from "./notation-melody.js";

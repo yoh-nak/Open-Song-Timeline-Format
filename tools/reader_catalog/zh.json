@@ -1,4 +1,10 @@
 {
+  "`stage_notation_melody`": "`stage_notation_melody`",
+  "`stageNotationMelody`": "`stageNotationMelody`",
+  "Native melody editing": "单声部乐谱编辑",
+  "Create a standalone OSTF 6.0.0 score or replace the complete melody in an exact previous output. Omitted notes are deleted. Keep the original bytes for Undo and check freshness before saving. Other scores, reformatted JSON and manual changes are rejected.": "新建 OSTF 6.0.0 单文件工程，或替换与上次输出逐字节一致的完整旋律。未列出的音符将被删除。请保留原始字节以便撤销，并在保存前检查冲突。不接受其他工程、重新排版的 JSON 或手工修改。",
+  "Single treble staff, 1–64 bars of 4/4 at 120 BPM and 480 PPQ. Supply nonoverlapping MIDI pitches 0–127 on a 240-tick grid. Gaps become rests. A held note across a barline produces tied notes and one playback onset. No engraving, polyphony or OSTFP editing.": "单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。音高限 MIDI 0 至 127，按 240 tick 网格输入，音符不能重叠。空白处自动补休止符，跨小节的音符用延音线连接，只发音一次。暂不支持排版、多声部或 OSTFP 编辑。",
+  "両SDKで2小節にまたがる旋律の保存結果がバイト単位で一致し、再編集と対応外入力の拒否を確認した。": "两个 SDK 保存的跨小节旋律逐字节一致，已验证再次编辑和拒绝不支持的输入。",
   "The offline Python example shifts a steady mono PCM16 selection by up to ±600 cents at 16–48 kHz. Select 50 ms to one second with a stable 80–1000 Hz fundamental. It rejects unreliable windows and variation above 15 cents from the median. It preserves frame count and unselected PCM samples. It does not copy ancillary chunks, preserve formants or execute Audio Model plans.": "Python 离线示例可将 16–48 kHz 单声道 PCM16 选区移调 ±600 音分。请选择基频稳定在 80–1000 Hz 的 50 毫秒至 1 秒片段。若分析窗不可靠或偏离中位数超过 15 音分，程序会拒绝处理。总帧数及选区外的 PCM 保持不变。不复制附加块，不保留共振峰，也不执行 Audio Model 编辑计划。",
   "Pythonのオフライン例で単音の指定区間を移調できる。付属WAVの中央300 msを300セント上げ、出力を523.28 Hzと測定した。前後のPCMは原音と一致した。": "Python 离线示例支持持续音移调。将随附 WAV 中间 300 毫秒升高 300 音分后，实测为 523.28 Hz，前后 PCM 保持不变。",
   "SDK 1.1.15 is a compatible patch candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations, the OSTF schemas, and both native C ABI revisions.": "SDK 1.1.15 是 OSTF 6.0.0 的兼容补丁候选版。它保留 SDK 1.0 的九项稳定操作、OSTF 模式和两种原生 C ABI 修订版本。",
