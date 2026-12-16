@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3503
+[All entries](PROGRESS.md) · 3501–3504
+
+<a id="状態復元とネイティブのオフライン信号処理を個別に確認"></a>
+## Check native state restoration and offline signal processing separately
+
+Rebuilt the Windows x64 CLAP reference host and processed 30,000 frames at 48 kHz starting at input frame 11 of the reviewed WAV, using blocks of 127 and 256 frames. Both output channels matched the saved gain reference. The linear-automation example restored state and reported offline comparison outside its scope. The test also confirmed retained WAV delivery after state refusal. Regenerated the Python API reference locations rejected as stale in the previous CI.
 
 <a id="実clapの状態復元結果で代替音声を選択"></a>
 ## Use a real CLAP restore result to select retained audio

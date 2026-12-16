@@ -1,4 +1,12 @@
 {
+  "retainedClapOfflineObservation": {
+    "branch": "develop",
+    "baseCommit": "59b82cc7eb84d59a77e5d6ae9bb635faf9fe3466",
+    "source": "examples/sdk/assess-retained-clap-state.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "verified": "Windows x64: compiled the CLAP reference host and matched both 48 kHz output channels for 30,000 static-gain frames at block sizes 127 and 256. Restore failure still permits the reviewed retained WAV. A linear automation fixture restored state and separately reported offline comparison unsupported.",
+    "next": "Verify cross-platform distribution and reuse this sample in an independent host with project routing."
+  },
   "retainedClapStateObservation": {
     "branch": "develop",
     "baseCommit": "f5702030ae910654c6f56d08922568d36a0a7648",

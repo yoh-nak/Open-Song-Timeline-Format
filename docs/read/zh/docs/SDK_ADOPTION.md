@@ -5558,6 +5558,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 运行 `examples/sdk/assess-retained-clap-state.py` 时传入已审查的 OSTFP、交付记录、扫描结果及两个已批准的哈希，并用 `--host` 和 `--module` 指定本地编译的 CLAP 参考程序和模块。增益效果器拒绝恢复状态时，探针写入新的 `--observed-inventory`，并报告替代路径的审批摘要。将该清单和摘要传给接收端以确认 WAV。恢复成功时仅返回结果。探针无法运行时没有恢复结果。此检查的范围是状态恢复。
 
+添加 `--check-offline` 可将静态增益的离线处理与状态恢复分别验证。探针解析已审查的输入 WAV，裁出批准的源帧范围，然后将同一信号送入 CLAP 增益效果器的两个通道。分别以 127 帧和 256 帧的块处理，再将左右通道与对源样本应用增益的预期值比较。验证通过后，`offlineObservation` 会报告结果、帧数、采样率及 PCM 标识。带有自动化的增益在此项检查中返回 `unsupported`，仍可单独确认状态恢复成功。观测涵盖该片段上的原生增益处理，完整项目的路由和播放由接收 DAW 负责。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 

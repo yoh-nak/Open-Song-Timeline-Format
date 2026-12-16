@@ -5558,6 +5558,8 @@ Si el anfitrión receptor encuentra el efecto pero no puede cargarlo, restaurar 
 
 Ejecuta `examples/sdk/assess-retained-clap-state.py` con el OSTFP revisado, el registro, el escaneo y los dos hashes aprobados. Usa `--host` y `--module` para indicar los binarios de referencia CLAP compilados localmente. Si el efecto de ganancia rechaza la restauración, la prueba escribe un nuevo `--observed-inventory` y devuelve el hash de aprobación de la ruta alternativa. Pasa ambos al receptor para confirmar el WAV. Si la restauración funciona, devuelve el resultado sin crear un inventario. Si la prueba no puede ejecutarse, no hay resultado de restauración. Esta comprobación cubre la restauración del estado.
 
+Añade `--check-offline` para comprobar la ganancia nativa estática por separado de la restauración del estado. La prueba resuelve el WAV de entrada revisado, recorta los fotogramas aprobados y envía la misma señal a ambos canales del efecto CLAP. Procesa el fragmento con bloques de 127 y 256 fotogramas y compara ambos canales con los valores esperados al aplicar la ganancia. Si coincide, `offlineObservation` indica el resultado, número de fotogramas, frecuencia de muestreo e identidades PCM. La automatización produce `unsupported` para esta prueba y la restauración del estado puede confirmarse por separado. La observación abarca el procesamiento de ganancia del fragmento. El DAW receptor realiza el enrutamiento y la reproducción del proyecto completo.
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### Guardar la salida revisada desde un host JavaScript
 

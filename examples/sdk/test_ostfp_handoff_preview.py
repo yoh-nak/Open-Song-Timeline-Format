@@ -953,7 +953,8 @@ class RetainedPreviewTests(unittest.TestCase):
                                         "rendererKind": "clap", "rendererIds": [
                                             receiver.REFERENCE_GAIN_MAPPING["renderer"]["id"]]}), encoding="utf-8")
             args = [sys.executable, "-B", str(HERE / "assess-retained-clap-state.py"), str(source), str(review),
-                    str(scan), "--host", host, "--module", module, "--observed-inventory", str(observed)]
+                    str(scan), "--host", host, "--module", module, "--observed-inventory", str(observed),
+                    "--check-offline"]
             for state, expected in ((None, "state-restored"), (b"unsupported-state", "state-refused")):
                 archive = fixture.make_project(project, measured_fixture=True, with_filter=True, with_delay=True,
                                                with_tempo_change=True, with_media_offsets=True, state=state)
@@ -970,8 +971,18 @@ class RetainedPreviewTests(unittest.TestCase):
                 self.assertEqual(response["restoreObservation"], {"status": expected})
                 if expected == "state-restored":
                     self.assertEqual(response["status"], "native-state-ready")
+                    measured = response["offlineObservation"]
+                    self.assertEqual(measured["status"], "verified", measured)
+                    self.assertEqual(measured["sampleRateHz"], 48000)
+                    self.assertEqual(measured["channels"], 2)
+                    self.assertEqual(measured["blockSizes"], [127, 256])
+                    start, end = response["inputAssetFrameRange"]
+                    self.assertEqual(measured["frames"], end - start)
+                    self.assertEqual((start, end), (11, 30011))
+                    self.assertEqual(measured["comparison"], "exact-sample-values")
                     self.assertFalse(observed.exists())
                     continue
+                self.assertNotIn("offlineObservation", response)
                 self.assertEqual(response["status"], "retained-audio")
                 self.assertEqual(json.loads(observed.read_bytes())["nativeEffectFailure"]["reason"],
                                  "state-restore-failed")
@@ -992,6 +1003,23 @@ class RetainedPreviewTests(unittest.TestCase):
                 unavailable = subprocess.run(missing_host + pins, capture_output=True, timeout=30)
                 self.assertEqual(json.loads(unavailable.stdout)["code"], "HANDOFF_NATIVE_PROBE_UNAVAILABLE")
                 self.assertFalse((folder / "unused-inventory.json").exists())
+
+            automated = self.fixtures / "portable-linear-replay.ostfp"
+            automated_review = automated.with_name(f"{automated.stem}-report.json")
+            mapping = folder / "automation.json"
+            mapping.write_text(json.dumps({**receiver.REFERENCE_GAIN_MAPPING, "interpolation": "linear",
+                                           "delivery": "sample-hold-per-frame", "maxEvents": 30000}), encoding="utf-8")
+            automated_args = args.copy()
+            automated_args[3:5] = [str(automated), str(automated_review)]
+            response = json.loads(subprocess.check_output(automated_args + [
+                "--expected-archive-sha256", sha256(automated.read_bytes()).hexdigest(),
+                "--receipt-sha256", sha256(automated_review.read_bytes()).hexdigest(),
+                "--native-automation-map", str(mapping),
+            ], timeout=30))
+            self.assertEqual(response["restoreObservation"]["status"], "state-restored")
+            self.assertEqual(response["offlineObservation"], {
+                "status": "unsupported", "code": "HANDOFF_NATIVE_OFFLINE_UNSUPPORTED"})
+            self.assertEqual(observed.read_bytes(), expected_inventory)
 
     def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
         receiver = import_module("receive-retained-effect")

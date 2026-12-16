@@ -856,7 +856,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, externa
 
 **Devuelve** `OstfpInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/build-instrument-preset-map-fixture.py#L14)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/assess-retained-clap-state.py#L22)
 
 ## inspect_native_ostfp_candidate
 
@@ -1054,7 +1054,7 @@ inspect_ostfp_tools_edit_scope(source: bytes | bytearray, limits: OstfpLimits, *
 
 **Devuelve** `OstfpVelocityEditScope`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6824) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.py#L537)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6824) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.py#L540)
 
 ## inspect_ostfp_velocity_edit_scope
 
@@ -1076,7 +1076,7 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 **Devuelve** `OstfpVelocityEditScope`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6843) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.py#L539)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6843) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.py#L542)
 
 ## inspect_supplied_ostfp_external_asset
 
@@ -3869,7 +3869,7 @@ validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, extern
 
 **Devuelve** `EditionOstfpValidationReport`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.py#L382)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.py#L385)
 
 ## validate_ostfp
 

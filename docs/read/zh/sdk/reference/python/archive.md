@@ -856,7 +856,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, externa
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/build-instrument-preset-map-fixture.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/assess-retained-clap-state.py#L22)
 
 ## inspect_native_ostfp_candidate
 
@@ -1054,7 +1054,7 @@ inspect_ostfp_tools_edit_scope(source: bytes | bytearray, limits: OstfpLimits, *
 
 **返回值** `OstfpVelocityEditScope`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6824) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L537)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6824) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L540)
 
 ## inspect_ostfp_velocity_edit_scope
 
@@ -1076,7 +1076,7 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 **返回值** `OstfpVelocityEditScope`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6843) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L539)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6843) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L542)
 
 ## inspect_supplied_ostfp_external_asset
 
@@ -3869,7 +3869,7 @@ validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, extern
 
 **返回值** `EditionOstfpValidationReport`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L382)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L385)
 
 ## validate_ostfp
 

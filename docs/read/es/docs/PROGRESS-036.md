@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3503
+[Todos los registros](PROGRESS.md) · 3501–3504
+
+<a id="状態復元とネイティブのオフライン信号処理を個別に確認"></a>
+## Comprobar por separado la restauración y el procesamiento sin conexión
+
+Se recompiló el anfitrión CLAP de referencia en Windows x64 y se procesaron 30.000 fotogramas a 48 kHz desde el fotograma 11 del WAV revisado, con bloques de 127 y 256. Ambos canales coincidieron con la referencia de ganancia. El ejemplo con automatización lineal restauró el estado e indicó que la comparación quedaba fuera de alcance. La prueba también confirmó la entrega del WAV tras el rechazo de estado. Se regeneraron las ubicaciones de referencia de la API Python que el CI anterior marcó como obsoletas.
 
 <a id="実clapの状態復元結果で代替音声を選択"></a>
 ## Seleccionar el audio conservado con un resultado real de restauración CLAP

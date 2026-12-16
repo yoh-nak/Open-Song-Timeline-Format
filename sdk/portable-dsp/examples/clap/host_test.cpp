@@ -4012,7 +4012,58 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, SineBenchmark scenari
 
 }  // namespace
 
-static bool check_gain_state_file(const clap_plugin_entry_t& entry, const char* path) {
+static bool render_saved_gain(const clap_plugin_t* plugin, const std::vector<float>& dry, uint32_t block_size,
+                              uint32_t rate, std::vector<std::array<float, 2>>& rendered) {
+    if (!plugin->activate(plugin, rate, 1, block_size)) return false;
+    bool passed = plugin->start_processing(plugin);
+    if (passed) {
+        std::vector<float> in_left(block_size), in_right(block_size), left(block_size), right(block_size);
+        float* inputs[]{in_left.data(), in_right.data()}, *outputs[]{left.data(), right.data()};
+        const clap_audio_buffer_t input{inputs, nullptr, 2, 0, 0};
+        clap_audio_buffer_t output{outputs, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.audio_inputs = &input;
+        block.audio_outputs = &output;
+        block.audio_inputs_count = block.audio_outputs_count = 1;
+        for (size_t offset = 0; offset < dry.size(); offset += block_size) {
+            const auto frames = std::min<size_t>(block_size, dry.size() - offset);
+            block.frames_count = static_cast<uint32_t>(frames);
+            block.steady_time = static_cast<int64_t>(offset);
+            std::copy_n(dry.begin() + offset, frames, in_left.begin());
+            std::copy_n(dry.begin() + offset, frames, in_right.begin());
+            if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) {
+                passed = false;
+                break;
+            }
+            for (size_t i = 0; i < frames; ++i) rendered[offset + i] = {left[i], right[i]};
+        }
+        plugin->stop_processing(plugin);
+    }
+    plugin->deactivate(plugin);
+    return passed;
+}
+
+static bool check_saved_gain_audio(const clap_plugin_t* plugin, const char* dry_path, const char* output_path,
+                                   uint32_t rate) {
+    std::ifstream input(dry_path, std::ios::binary);
+    if (!input) return false;
+    std::vector<float> dry(96001);
+    input.read(reinterpret_cast<char*>(dry.data()), dry.size() * sizeof(float));
+    const auto count = input.gcount();
+    if (input.bad() || count <= 0 || count % sizeof(float) || count >= dry.size() * sizeof(float)) return false;
+    dry.resize(static_cast<size_t>(count) / sizeof(float));
+    if (!std::all_of(dry.begin(), dry.end(), [](float value) { return std::isfinite(value); })) return false;
+    std::vector<std::array<float, 2>> first(dry.size()), second(dry.size());
+    if (!render_saved_gain(plugin, dry, 127, rate, first) || !render_saved_gain(plugin, dry, 256, rate, second) ||
+        first != second) return false;
+    std::ofstream output(output_path, std::ios::binary);
+    for (const auto& frame : first) output.write(reinterpret_cast<const char*>(frame.data()), 2 * sizeof(float));
+    output.close();
+    return bool(output);
+}
+
+static bool check_gain_state_file(const clap_plugin_entry_t& entry, const char* path, const char* dry = nullptr,
+                                  const char* output = nullptr, uint32_t rate = 0) {
     std::ifstream file(path, std::ios::binary);
     if (!file) return false;
     std::array<char, 4097> bytes{};
@@ -4036,13 +4087,21 @@ static bool check_gain_state_file(const clap_plugin_entry_t& entry, const char* 
         bytes.read(static_cast<char*>(data), static_cast<std::streamsize>(std::min<uint64_t>(size, 4096)));
         return bytes.bad() ? -1 : bytes.gcount();
     }};
-    std::puts(state->load(plugin.get(), &stream) ?
-              "{\"status\":\"state-restored\"}" : "{\"status\":\"state-refused\"}");
+    const bool restored = state->load(plugin.get(), &stream);
+    if (restored && dry) {
+        std::puts(check_saved_gain_audio(plugin.get(), dry, output, rate) ?
+                  "{\"status\":\"state-restored\",\"offline\":\"rendered\"}" :
+                  "{\"status\":\"state-restored\",\"offline\":\"refused\"}");
+    } else {
+        std::puts(restored ? "{\"status\":\"state-restored\"}" : "{\"status\":\"state-refused\"}");
+    }
     return true;
 }
 
 int main(int argc, char** argv) {
     const bool gain_state_file = argc == 4 && std::strcmp(argv[2], "--gain-state-check") == 0;
+    const bool gain_offline_file = argc == 7 && std::strcmp(argv[2], "--gain-offline-check") == 0 &&
+        (std::strcmp(argv[6], "48000") == 0 || std::strcmp(argv[6], "96000") == 0);
     const bool signal_switch = argc == 3 && std::strcmp(argv[2], "--switch-session") == 0;
     const bool level_choice = argc == 3 && std::strcmp(argv[2], "--choice-session") == 0;
     const bool automation = argc == 3 && std::strcmp(argv[2], "--automation-session") == 0;
@@ -4114,7 +4173,7 @@ int main(int argc, char** argv) {
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !gain_state_file && !limiter && !planar_chain_transport && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
+    if (argc != 2 && !gain_offline_file && !gain_state_file && !limiter && !planar_chain_transport && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
         !native_adoption && !native_score && !native_observed && !timing && !bend_timing && !volume_timing && !instrument_save && !instrument_recall &&
         !native_save && !native_recall && !mpe && !ump && !fallback && !isolated_gain_observed &&
         session == GainSession::off) return 1;
@@ -4129,7 +4188,9 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        if (gain_state_file) passed = check_gain_state_file(*entry, argv[3]);
+        if (gain_offline_file) passed = check_gain_state_file(*entry, argv[3], argv[4], argv[5],
+                                                             static_cast<uint32_t>(std::atoi(argv[6])));
+        else if (gain_state_file) passed = check_gain_state_file(*entry, argv[3]);
         else if (timing || bend_timing || volume_timing) {
             const auto scenario = volume_timing ? SineBenchmark::note_volume :
                 bend_timing ? SineBenchmark::bends : SineBenchmark::active;
