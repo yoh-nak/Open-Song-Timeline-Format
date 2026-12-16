@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.14
+
+Adds reviewed retained audio and native-state delivery, a revision-guarded playback reference with Undo, and an independent DAW capture for Apply, reopen and Undo. [Release notes](docs/releases/SDK-1.1.14.md)
+
 ## SDK 1.1.13
 
 Adds a reproducible two-host playback acceptance fixture for required OSTFP presets, a late-enable control, and scoped callback activity observations. [Release notes](docs/releases/SDK-1.1.13.md)

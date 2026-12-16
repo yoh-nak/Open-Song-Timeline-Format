@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.14
+
+Añade la entrega revisada de audio conservado y estado nativo, una referencia de reproducción con revisión y Deshacer, y una captura independiente del DAW al aplicar, reabrir y deshacer. [Liberación de notas](docs/releases/SDK-1.1.14.md)
+
 ## SDK 1.1.13
 
 Añade material reproducible de aceptación de reproducción en dos hosts para presets obligatorios de OSTFP, un control de activación tardía y observaciones acotadas de actividad del callback. [Liberación de notas](docs/releases/SDK-1.1.13.md)

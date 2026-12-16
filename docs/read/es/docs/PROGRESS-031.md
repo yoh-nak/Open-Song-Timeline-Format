@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+La actualización candidata del SDK 1.1.14 reúne la revisión de recuperación, Aplicar y Deshacer vinculados a una revisión y la reproducción de la captura independiente del DAW. Antes de publicar se verifica la distribución del commit candidato y la compatibilidad con SDK 1.1.13.
+
 Un DAW independiente en Windows colocó el audio recuperado aprobado. Las capturas del maestro coincidieron al aplicar y al reabrir en un proceso separado. La operación Deshacer nativa dejó la salida dentro de la tolerancia de silencio.
 
 El audio recuperado se lee de la revisión actual del host y se coloca en los relojes de proyecto de 48 y 96 kHz. El PCM coincide con tres tamaños de bloque y la revisión después de Deshacer produce silencio.

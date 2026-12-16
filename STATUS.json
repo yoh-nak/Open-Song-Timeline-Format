@@ -1,4 +1,15 @@
 {
+  "sdk1114ReleaseCandidate": {
+    "state": "candidate-packages-locally-verified",
+    "version": "1.1.14",
+    "publishedComparison": "1.1.13",
+    "specificationVersion": "6.0.0",
+    "baseCommit": "b3ce096f8bdd102f77d054a492828a5a6a58254c",
+    "notes": "docs/releases/SDK-1.1.14.md",
+    "scope": "Reviewed handoff delivery, a guarded host revision and Undo, and independent Windows master-callback PCM replay.",
+    "localEvidence": "Built and isolated npm and wheel 1.1.14 on Windows. Published 1.1.13 API comparison retained 10 npm entry points, 335 JavaScript root names, 523 TypeScript root declarations, and 610 Python root names. The two changed TypeScript declarations carry only the new SDK version string. Bidirectional checkpoint and interrupted-write checks passed. The retained PCM replay matched at 48000 Hz. Two JavaScript handoff cases passed on NTFS, and the other three targeted cases passed on E. Four-language reader and API index checks passed.",
+    "next": "Verify the exact candidate commit and retained PCM in the distribution matrix, compare the 1.1.13 packages and verify the assets before publication."
+  },
   "sdkAdoptionRetainedRevisionDawCapture": {
     "branch": "develop",
     "baseCommit": "851d146d24cbcdca539664ce8f5a30cc3b239db1",

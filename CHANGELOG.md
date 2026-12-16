@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.14
+
+Adds reviewed retained audio and native-state delivery, a revision-guarded playback reference with Undo, and an independent DAW capture for Apply, reopen and Undo. [Release notes](docs/releases/SDK-1.1.14.md)
+
 ## SDK 1.1.13
 
 Adds a reproducible two-host playback acceptance fixture for required OSTFP presets, a late-enable control, and scoped callback activity observations. [Release notes](docs/releases/SDK-1.1.13.md)

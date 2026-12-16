@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.13",
-  "pythonPackageVersion": "1.1.13",
+  "sdkVersion": "1.1.14",
+  "pythonPackageVersion": "1.1.14",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.13.md",
+    "notes": "docs/releases/SDK-1.1.14.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Two independent DAW master captures for OSTFP preset recovery, including withdrawal and late activation, with separately calibrated callback activity evidence"
+    "previewScope": "Reviewed retained audio and native-state delivery, revision-guarded playback with Undo, and measured Windows DAW master playback after Apply and reopen"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

@@ -16,6 +16,7 @@ env:
   SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
   SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.15.0.json
   SDK_CURRENT_PUBLIC_RECEIPT: docs/releases/receipts/SDK-1.0.0.json
+  SDK_PREVIOUS_PATCH_RECEIPT: docs/releases/receipts/SDK-1.1.13.json
 
 jobs:
   tools-editing-stdio:
@@ -2243,10 +2244,12 @@ jobs:
         run: |
           node tools/test_typescript_export_declarations.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js"
           node --test tools/test_sdk_stability_api_inventory.mjs
-          for receipt in "$SDK_COMPATIBILITY_RECEIPT" "$SDK_CURRENT_PUBLIC_RECEIPT"; do
+          for receipt in "$SDK_COMPATIBILITY_RECEIPT" "$SDK_CURRENT_PUBLIC_RECEIPT" "$SDK_PREVIOUS_PATCH_RECEIPT"; do
             report=released-api-compatibility.json
             if [[ "$receipt" == "$SDK_CURRENT_PUBLIC_RECEIPT" ]]; then
               report=current-public-api-compatibility.json
+            elif [[ "$receipt" == "$SDK_PREVIOUS_PATCH_RECEIPT" ]]; then
+              report=previous-patch-api-compatibility.json
             fi
             version=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["sdkVersion"])' "$receipt")
             released="$RUNNER_TEMP/ostf-released-sdk-$version"
@@ -2292,6 +2295,8 @@ jobs:
             ${{ steps.distribution-evidence.outputs.directory }}/verification.json
             ${{ steps.distribution-evidence.outputs.directory }}/released-api-compatibility.json
             ${{ steps.distribution-evidence.outputs.directory }}/current-public-api-compatibility.json
+            ${{ steps.distribution-evidence.outputs.directory }}/previous-patch-api-compatibility.json
+            ${{ steps.distribution-evidence.outputs.directory }}/retained-revision-host-replay.json
             ${{ steps.distribution-evidence.outputs.directory }}/*-implementation-profile.json
             ${{ steps.distribution-evidence.outputs.directory }}/*.tgz
             ${{ steps.distribution-evidence.outputs.directory }}/*.whl
