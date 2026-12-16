@@ -6,6 +6,7 @@ from hashlib import sha256
 from importlib import import_module
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 from struct import pack
 import subprocess
@@ -932,6 +933,65 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(delivery["assessment"], fallback["assessment"])
             self.assertEqual(sha256(output.read_bytes()).hexdigest(), fallback["assessment"]["payload"]["sha256"])
         self.assertEqual({path: path.read_bytes() for path in saved}, saved)
+
+    def test_reference_clap_restore_chooses_retained_audio_only_on_real_refusal(self):
+        host = os.environ.get("OSTF_TEST_CLAP_RESTORE_HOST")
+        module = os.environ.get("OSTF_TEST_CLAP_RESTORE_MODULE")
+        if not host or not module:
+            self.skipTest("Set the CLAP reference host and gain module paths.")
+        fixture = import_module("check-ostfp-handoff")
+        receiver = import_module("receive-retained-effect")
+        draft = fixture.migrate_ostfp_to_native_draft(BASELINE.read_bytes(), fixture.LIMITS)
+        project = fixture.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), fixture.LIMITS).inspection
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            source = folder / "song.ostfp"
+            review = folder / "review.json"
+            scan = folder / "scan.json"
+            observed = folder / "observed.json"
+            scan.write_text(json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                        "rendererKind": "clap", "rendererIds": [
+                                            receiver.REFERENCE_GAIN_MAPPING["renderer"]["id"]]}), encoding="utf-8")
+            args = [sys.executable, "-B", str(HERE / "assess-retained-clap-state.py"), str(source), str(review),
+                    str(scan), "--host", host, "--module", module, "--observed-inventory", str(observed)]
+            for state, expected in ((None, "state-restored"), (b"unsupported-state", "state-refused")):
+                archive = fixture.make_project(project, measured_fixture=True, with_filter=True, with_delay=True,
+                                               with_tempo_change=True, with_media_offsets=True, state=state)
+                source.write_bytes(archive)
+                validated = fixture.inspect_edition_ostfp(archive, fixture.LIMITS)
+                _, _, subjects, _ = fixture.inspect_subjects(validated)
+                receipt = json.dumps({"subjects": subjects}).encode()
+                review.write_bytes(receipt)
+                pins = ["--expected-archive-sha256", sha256(archive).hexdigest(),
+                        "--receipt-sha256", sha256(receipt).hexdigest()]
+                completed = subprocess.run(args + pins, capture_output=True, timeout=30)
+                self.assertEqual(completed.returncode, 0, completed.stdout or completed.stderr)
+                response = json.loads(completed.stdout)
+                self.assertEqual(response["restoreObservation"], {"status": expected})
+                if expected == "state-restored":
+                    self.assertEqual(response["status"], "native-state-ready")
+                    self.assertFalse(observed.exists())
+                    continue
+                self.assertEqual(response["status"], "retained-audio")
+                self.assertEqual(json.loads(observed.read_bytes())["nativeEffectFailure"]["reason"],
+                                 "state-restore-failed")
+                wav = folder / "fallback.wav"
+                confirm = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(source), str(review),
+                           *pins, "--inventory", str(observed), "--output", str(wav),
+                           "--expected-assessment-sha256", response["assessment"]["sha256"]]
+                subprocess.check_output(confirm, timeout=30)
+                self.assertEqual(sha256(wav.read_bytes()).hexdigest(), response["assessment"]["payload"]["sha256"])
+                self.assertEqual(source.read_bytes(), archive)
+                expected_inventory = observed.read_bytes()
+                duplicate = subprocess.run(args + pins, capture_output=True, timeout=30)
+                self.assertEqual(json.loads(duplicate.stdout)["code"], "HANDOFF_OUTPUT_EXISTS")
+                self.assertEqual(observed.read_bytes(), expected_inventory)
+                missing_host = args.copy()
+                missing_host[args.index(host)] = str(folder / "missing-host")
+                missing_host[args.index(str(observed))] = str(folder / "unused-inventory.json")
+                unavailable = subprocess.run(missing_host + pins, capture_output=True, timeout=30)
+                self.assertEqual(json.loads(unavailable.stdout)["code"], "HANDOFF_NATIVE_PROBE_UNAVAILABLE")
+                self.assertFalse((folder / "unused-inventory.json").exists())
 
     def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
         receiver = import_module("receive-retained-effect")

@@ -96,7 +96,7 @@ def add_external_audio(manifest, production, audio, *, asset_id, on_missing, sta
     })
 
 
-def make_project(migrated, *, state=b"OSTF synthetic native settings\x00", graph_gain=None, change_input=False,
+def make_project(migrated, *, state=None, graph_gain=None, change_input=False,
                  measured_fixture=False, with_delay=False, with_tempo_change=False, with_media_offsets=False,
                  with_filter=False, automation_interpolation=None,
                  native_preflight_rate=None, require_preset=False, required_audio=None, playback_preset=None,
@@ -115,7 +115,10 @@ def make_project(migrated, *, state=b"OSTF synthetic native settings\x00", graph
     if with_filter:
         effect = import_module("place-external-ostfp-audio")
         device["plugin"] = {"format": "clap", "pluginId": effect.GAIN_PLUGIN}
-        state = effect.GAIN_HEADER + struct.pack("<f", 0.75)
+        if state is None:
+            state = effect.GAIN_HEADER + struct.pack("<f", 0.75)
+    if state is None:
+        state = b"OSTF synthetic native settings\x00"
     device["stateAssetId"] = "native-state"
     production["assets"].append({
         "id": "native-state", "uri": STATE_PATH, "purpose": "pluginState",

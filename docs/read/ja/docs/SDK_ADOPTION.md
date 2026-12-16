@@ -5556,6 +5556,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 エフェクトが見つかってもロード、状態復元、ルーティングができなかった場合、受信ホストはローカルのインベントリに `nativeEffectFailure` オブジェクトを追加できます。`archiveSha256` は審査済みOSTFPのハッシュ、`deviceId` は保存済みデバイスのID、`reason` は `load-failed`、`state-restore-failed`、`routing-unsupported` のいずれかです。ホストで実際に得られた結果を使います。入力が一致すると `HANDOFF_NATIVE_EFFECT_UNUSABLE` を返し、別途照合した代替WAVを利用できます。一致しなければ `SDK.STALE_ARTIFACT` を返します。どちらの参照ホストでも、審査時と受け渡し時に同じインベントリを使います。
 
+審査済みOSTFP、受け渡し記録、スキャン結果、承認済みの2つのハッシュを `examples/sdk/assess-retained-clap-state.py` に渡します。`--host` と `--module` にはローカルでビルドしたCLAP参照ホストとモジュールを指定します。ゲインエフェクトの状態復元が拒否された場合は、新しい `--observed-inventory` を保存し、代替経路の審査ハッシュを返します。そのインベントリとハッシュを受け取り例に渡してWAVを確定します。状態復元が成功した場合は結果だけを返します。ホストを起動できない場合は復元結果を返しません。この検査の対象は状態復元です。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### JavaScriptホストで承認済みの内容を書き出す
 

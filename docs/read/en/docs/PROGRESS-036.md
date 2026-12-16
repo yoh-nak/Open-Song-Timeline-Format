@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3502
+[All entries](PROGRESS.md) · 3501–3503
+
+<a id="実clapの状態復元結果で代替音声を選択"></a>
+## Use a real CLAP restore result to select retained audio
+
+Built Portable DSP and the CLAP reference host on Windows x64. The gain effect accepted one state and rejected another. Only rejection produced a new observation, and delivery confirmed the reviewed WAV while preserving the OSTFP. Failure to launch created no observation, and an existing observation was preserved. The test covers state restoration.
 
 <a id="検出はできても復元できないエフェクトの代替音声"></a>
 ## Use retained audio when a discovered effect cannot be restored

@@ -422,7 +422,7 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [3501–3502](PROGRESS-036.md) | — | Usar audio conservado si el efecto detectado no puede restaurarse |
+| [3501–3503](PROGRESS-036.md) | — | Seleccionar el audio conservado con un resultado real de restauración CLAP |
 | [3401–3500](PROGRESS-035.md) | — | Comprobar el OSTFP revisado antes de abrir los archivos de entrega |
 | [3301–3400](PROGRESS-034.md) | — | Reverificar el mismo Tuning derivado de OSTF en dos DAW |
 | [3201–3300](PROGRESS-033.md) | — | Verificar los cambios de ganancia y el orden del filtro y el retardo |

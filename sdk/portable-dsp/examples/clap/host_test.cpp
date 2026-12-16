@@ -4012,7 +4012,37 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, SineBenchmark scenari
 
 }  // namespace
 
+static bool check_gain_state_file(const clap_plugin_entry_t& entry, const char* path) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file) return false;
+    std::array<char, 4097> bytes{};
+    file.read(bytes.data(), bytes.size());
+    if (file.bad() || file.gcount() <= 0 || file.gcount() > 4096) return false;
+    std::istringstream input(std::string(bytes.data(), static_cast<std::size_t>(file.gcount())));
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory) return false;
+    constexpr char id[] = "org.ostf.portable-dsp.gain-preview";
+    ParameterNotices notices;
+    const clap_host_t host{CLAP_VERSION, &notices, "Portable DSP restore check", "OSTF contributors", "", "0.1",
+                           host_extension, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* plugin) { plugin->destroy(plugin); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        factory->create_plugin(factory, &host, id), destroy);
+    if (!plugin || std::strcmp(plugin->desc->id, id) != 0 || !plugin->init(plugin.get())) return false;
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_STATE));
+    if (!state || !state->load) return false;
+    const clap_istream_t stream{&input, [](const clap_istream_t* source, void* data, uint64_t size) -> int64_t {
+        auto& bytes = *static_cast<std::istringstream*>(source->ctx);
+        bytes.read(static_cast<char*>(data), static_cast<std::streamsize>(std::min<uint64_t>(size, 4096)));
+        return bytes.bad() ? -1 : bytes.gcount();
+    }};
+    std::puts(state->load(plugin.get(), &stream) ?
+              "{\"status\":\"state-restored\"}" : "{\"status\":\"state-refused\"}");
+    return true;
+}
+
 int main(int argc, char** argv) {
+    const bool gain_state_file = argc == 4 && std::strcmp(argv[2], "--gain-state-check") == 0;
     const bool signal_switch = argc == 3 && std::strcmp(argv[2], "--switch-session") == 0;
     const bool level_choice = argc == 3 && std::strcmp(argv[2], "--choice-session") == 0;
     const bool automation = argc == 3 && std::strcmp(argv[2], "--automation-session") == 0;
@@ -4084,7 +4114,7 @@ int main(int argc, char** argv) {
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !planar_chain_transport && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
+    if (argc != 2 && !gain_state_file && !limiter && !planar_chain_transport && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
         !native_adoption && !native_score && !native_observed && !timing && !bend_timing && !volume_timing && !instrument_save && !instrument_recall &&
         !native_save && !native_recall && !mpe && !ump && !fallback && !isolated_gain_observed &&
         session == GainSession::off) return 1;
@@ -4099,7 +4129,8 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        if (timing || bend_timing || volume_timing) {
+        if (gain_state_file) passed = check_gain_state_file(*entry, argv[3]);
+        else if (timing || bend_timing || volume_timing) {
             const auto scenario = volume_timing ? SineBenchmark::note_volume :
                 bend_timing ? SineBenchmark::bends : SineBenchmark::active;
             passed = benchmark_sine_pool(*entry, scenario);

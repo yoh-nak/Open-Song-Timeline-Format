@@ -1,4 +1,12 @@
 {
+  "retainedClapStateObservation": {
+    "branch": "develop",
+    "baseCommit": "f5702030ae910654c6f56d08922568d36a0a7648",
+    "source": "examples/sdk/assess-retained-clap-state.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "verified": "Windows x64: source-built CLAP gain effect accepted valid saved state and refused an incompatible state. Only refusal enabled confirmed retained WAV delivery. A missing host created no observation and an existing observation was preserved. CLAP sample state restoration only.",
+    "next": "Check CI for the same retained WAV handoff on Linux and Windows, then qualify offline readiness separately."
+  },
   "retainedEffectHostRestoreFailure": {
     "branch": "develop",
     "baseCommit": "e9fa5bfbacb40f4f285786a8ffae1e3a48b40e86",

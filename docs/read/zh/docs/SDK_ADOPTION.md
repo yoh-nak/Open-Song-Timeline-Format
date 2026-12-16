@@ -5556,6 +5556,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 如果接收宿主找到了效果器，却无法加载、恢复状态或建立路由，可以在本地清单中加入 `nativeEffectFailure` 对象。`archiveSha256` 填写已审查 OSTFP 的哈希，`deviceId` 填写已保存设备的 ID，`reason` 使用 `load-failed`、`state-restore-failed` 或 `routing-unsupported`。使用宿主实际得到的结果。输入匹配时，接收端报告 `HANDOFF_NATIVE_EFFECT_UNUSABLE`，并允许使用单独核验的替代 WAV。输入不匹配时返回 `SDK.STALE_ARTIFACT`。两个参考宿主都应在评估和交付时使用同一清单。
 
+运行 `examples/sdk/assess-retained-clap-state.py` 时传入已审查的 OSTFP、交付记录、扫描结果及两个已批准的哈希，并用 `--host` 和 `--module` 指定本地编译的 CLAP 参考程序和模块。增益效果器拒绝恢复状态时，探针写入新的 `--observed-inventory`，并报告替代路径的审批摘要。将该清单和摘要传给接收端以确认 WAV。恢复成功时仅返回结果。探针无法运行时没有恢复结果。此检查的范围是状态恢复。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 
