@@ -14,4 +14,8 @@ Las funciones preliminares de Portable DSP comprueban el grafo offline antes de 
 
 Las pruebas de distribución abarcan Windows, Ubuntu y macOS. Los tiempos del dispositivo y las observaciones de anfitriones independientes tienen alcances separados en la guía de adopción.
 
+El commit etiquetado superó la distribución y la aceptación nativa en Windows, Ubuntu y macOS. Las cinco descargas públicas coincidieron en tamaño y SHA-256 con los resultados verificados.
+
+[GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.11) · [CI de distribución](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49710334866) · [Registro de publicación](../../../../releases/receipts/SDK-1.1.11.json)
+
 [SDK alcance](../../../../../sdk/SCOPE.json) · [Guía de adopción](../SDK_ADOPTION.md) · [API de referencia](../../../../../sdk/reference/README.es.md)

@@ -14,4 +14,8 @@ Portable DSP 预览功能可在读取主输入 PCM 前检查离线图，并在�
 
 分发测试覆盖 Windows、Ubuntu 和 macOS。设备时序和独立宿主观察的范围在接入指南中分别说明。
 
+带标签的提交在 Windows、Ubuntu 和 macOS 上通过了分发与原生验收。5 个公开下载文件的大小和 SHA-256 与已验证记录一致。
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.11) · [发行 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49710334866) · [发布记录](../../../../releases/receipts/SDK-1.1.11.json)
+
 [SDK 范围](../../../../../sdk/SCOPE.json) · [采用指南](../SDK_ADOPTION.md) · [API 参考](../../../../../sdk/reference/README.zh.md)

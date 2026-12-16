@@ -14,4 +14,8 @@ The Portable DSP previews check a proposed offline graph before reading program 
 
 Distribution checks cover Windows, Ubuntu and macOS. Device timing and independent host observations have their own scope in the adoption guide.
 
+The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all five public downloads matched the verified artifacts.
+
+[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.11) · [Distribution CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49710334866) · [Publication receipt](../../../../releases/receipts/SDK-1.1.11.json)
+
 [SDK scope](../../../../../sdk/SCOPE.json) · [Adoption guide](../SDK_ADOPTION.md) · [API reference](../../../../../sdk/reference/README.md)

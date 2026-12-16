@@ -1,4 +1,7 @@
 {
+  "SDK 1.1.11を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。": "SDK 1.1.11 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and all five GitHub downloads matched the recorded sizes and SHA-256 digests.",
+  "SDK 1.1.11リリースノート": "SDK 1.1.11 release notes",
+  "正式版のSDK 1.1.11はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "The published SDK 1.1.11 is available on GitHub Releases. Specification and SDK editions are versioned independently. The scope manifest for this branch also lists work in progress.",
   "SDK 1.1.11候補": "SDK 1.1.11 candidate",
   "SDK 1.1.11候補にOSTFPの原本照合と、スクリプトおよびC ABIのDSP事前診断を収録した。候補コミットを固定し、3 OSの配布試験を行う。": "The SDK 1.1.11 candidate includes reviewed OSTFP archive checks and script and C ABI DSP preflight. Distribution checks run on the same candidate commit across all three operating systems.",
   "Portable DSPのC ABIに、コンプレッサーの検出入力とブロック構成を事前に確認するAPIを追加した。PCMやハンドルを渡さず、設定不備の項目と必要な作業領域を調べられる。": "Added a Portable DSP C ABI query for compressor detector inputs and block layout. It identifies rejected settings and required scratch space without a handle or PCM.",

@@ -1,4 +1,8 @@
 {
+  "SDK 1.1.11を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。": "SDK 1.1.11 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 5 个 GitHub 文件的大小和 SHA-256 均与记录一致。",
+  "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all five public downloads matched the verified artifacts.": "带标签的提交在 Windows、Ubuntu 和 macOS 上通过了分发与原生验收。5 个公开下载文件的大小和 SHA-256 与已验证记录一致。",
+  "SDK 1.1.11リリースノート": "SDK 1.1.11 发布说明",
+  "正式版のSDK 1.1.11はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "已发布的 SDK 1.1.11 可从 GitHub Releases 安装。规范和 SDK 独立管理版本。本分支的支持范围也包含开发中的功能。",
   "SDK 1.1.11候補": "SDK 1.1.11 候选版",
   "Adds a reviewed OSTFP archive check, PCM-free offline DSP preflight for the script SDKs, and compressor configuration preflight for Portable DSP C ABI 1.": "新增已审核的 OSTFP 归档检查、脚本 SDK 的无 PCM 离线预检，以及 Portable DSP C ABI 1 压缩器配置预检。",
   "SDK 1.1.11候補にOSTFPの原本照合と、スクリプトおよびC ABIのDSP事前診断を収録した。候補コミットを固定し、3 OSの配布試験を行う。": "SDK 1.1.11 候选版加入 OSTFP 归档检查和脚本及 C ABI 的 DSP 预检。三个操作系统使用同一候选提交进行分发测试。",

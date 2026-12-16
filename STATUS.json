@@ -4,12 +4,18 @@
     "sdkVersion": "1.1.11",
     "specificationEdition": "6.0.0",
     "baseCommit": "632fbfc867e24e58408acc29748e283ecbd6a7f6",
-    "status": "candidate-locally-verified",
+    "status": "published-and-download-verified",
     "priorCiRepairs": "Run 49706743340 rejected a changed rendering declaration in the stable-inventory aggregate; the final candidate emits the exact published 1.1.10 DSP rendering declaration and the existing reviewed 1.0-compatible digest. Run 49708618217 could not configure the detached C consumer because compressor_preflight.c was missing from the bundle inventory. The repaired Windows ZIP verified all 50 files and all three detached C consumer tests.",
     "localVerification": "Windows x64 candidate npm and wheel installed offline. Verified packaged commands, notices and installed bytes. Ran 45 DSP renders and six preflight checks, six refusal controls in two synthetic instrument hosts, and the official SDK 1.0 client, declaration and checkpoint comparison.",
     "cleanup": "Removed 4061553 bytes from the superseded local npm installation. Retained the final candidate packages, isolated installations and receipts on E.",
     "scope": "Existing nine stable SDK 1.0 operations. Includes archive pins, instrument recall and version-checked sidechain replay, and preview graph and native compressor preflight.",
-    "next": "Run three-platform distribution and native acceptance on the candidate commit, verify staged artifact identities, then publish and download-verify the authorized release."
+    "next": "Extend the documented preflight and stored render fallback to independently verified host views and add negative controls for mismatched recovery inputs.",
+    "sourceCommit": "ed79cc8d013e06e45be09fa33b7958018791c59d",
+    "releaseTag": "sdk-v1.1.11",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.11.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49710334866",
+    "verification": "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all five public downloads matched the verified artifacts.",
+    "independentInstrumentRecall": "Installed SDK 1.1.11 Python and npm replayed both independent Windows DAW captures and retained the reviewed OSTFP SHA-256. The JavaScript results matched the published 1.1.10 measurement with only the SDK version changed."
   },
   "portableDspCompressorCPreflight": {
     "branch": "develop",
