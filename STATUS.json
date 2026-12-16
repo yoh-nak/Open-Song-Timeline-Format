@@ -1,7 +1,22 @@
 {
+  "sdkAdoptionRelease113Candidate": {
+    "branch": "develop",
+    "baseCommit": "2dc3aa1748a280beafe0442ec4f0ef83f8ef31f9",
+    "sdkVersion": "1.1.13",
+    "specificationEdition": "6.0.0",
+    "status": "candidate-locally-verified",
+    "stableContract": "Existing nine SDK 1.0 operations and Package C and Portable DSP ABI 1.",
+    "localVerification": "Windows isolated npm and wheel installed as 1.1.13. Passed 11 live fixture tests, 18 retained receiving timeline tests and 62 adoption matrix tests. Local wheel used setuptools 84.2.1. CI builds use pinned setuptools 77.0.3.",
+    "evidence": {
+      "file": "examples/sdk/fixtures/retained-preset-host-acceptance.zip",
+      "sha256": "4a16c4ec6209204a32ccb5f41ed6cfa70c12cdffa88a67480458a3a746ade5b9"
+    },
+    "remaining": "The exact candidate must pass isolated installation and supported-platform distribution and the public release download checks. No host-native direct OSTFP import, physical output, or blocking-wait conformance is claimed.",
+    "next": "Build and test the candidate on Windows, Ubuntu and macOS, verify the exact commit's artifacts, and attach the two-host acceptance ZIP."
+  },
   "sdkAdoptionRetainedPresetMasterReplay": {
     "branch": "develop",
-    "baseCommit": "1df042e2992346a0d7e1e987976401c100c7ce48",
+    "baseCommit": "2dc3aa1748a280beafe0442ec4f0ef83f8ef31f9",
     "sdkVersion": "1.1.12",
     "source": [
       "examples/sdk/replay-retained-preset-live.py",
@@ -10,18 +25,19 @@
     ],
     "verification": "Windows x64 REAPER 7.86 and WASAPI at 48000 Hz. The master reported 144-frame blocks. Three separate processes captured 43000 stereo frames each, with zero frame discontinuities. Nonzero samples matched the recovered WAV exactly. Restored, withdrawn and reopened silence peaks were 1.5000000583807998e-16. Relocated replay and eleven regression tests passed with SDK 1.1.12.",
     "cleanup": "Removed the disposable E-drive DAW copy (57,572,352 bytes). Removed superseded generated controls and the single-host staging ZIP from E (1,401,625 bytes). Kept raw host captures and the two-host acceptance fixture. Removed 505,652 bytes of superseded E-drive probe profiles and copied plug-in files. Preserved the measured callback PCM and trace.",
-    "next": "Run hosted distribution and source verification for the pinned two-host evidence, assess the next compatible SDK candidate, and measure runtime resource usage separately.",
+    "next": "Verify the candidate distribution across all operating systems. Separately measure blocking waits with independently calibrated QPC/OS activity capture.",
     "evidence": {
       "path": "examples/sdk/fixtures/retained-preset-host-acceptance.zip",
-      "sha256": "27a1076fe15c935d26d2c68a7d7df9b910c20ce9d985642413b20390af1a3d3c",
+      "sha256": "4a16c4ec6209204a32ccb5f41ed6cfa70c12cdffa88a67480458a3a746ade5b9",
       "captureSha256": "3d210e3483bf4334f039ad52f9b59b06282bb5da9f953360587d8e2164fe9a43",
       "normalizedProject": "Only the media location was made relative when packaging the saved project.",
-      "callbackSha256": "9b169ba2c1f839c27398d98a354f0e6f8c7d31f1ccd256de07152dfa05e46a01"
+      "callbackSha256": "49b736f67ce70410181522e5eeb7a2c0908d681420e581e0e847e8b56b0d99fe"
     },
-    "remaining": "Native OSTFP import, physical output and callback resource use remain separate from the measured host master output.",
+    "remaining": "Native OSTFP import, physical output, allocations outside the measured CRT and blocking waits remain separate from the measured master output and resource scopes.",
     "secondHost": "Transit 0.7.6 Windows x64 preserved the empty session on refusing the exact OSTFP and imported the SDK-prepared DAWproject as one track. The 43000-frame offline export matched the original placement and the -3 dB center pan with a maximum Float32 difference of 1.0872356875912814e-08.",
     "distributionRegression": "Run 49730557093 failed on macOS and Ubuntu because their DAWproject ZIP creator OS byte differs from Windows. The regression now requires matching member names, media and XML contents, and checks the original and current exporter versions separately.",
-    "secondHostLive": "Transit 0.7.6 Windows x64, silent audio device at 48000 Hz, four distinct processes with 512-frame blocks. Restored and reopened gain events at frames 4096 and 6656. Late gain event at 18432 leaves a silent prefix and matches the independently saved offline master exactly afterward. No enable or audible data with the preset withdrawn. All four windows cover 43000 stereo frames, and relocated replay verifies the raw callback clock, event and PCM. Altered timing and a callback gap were refused."
+    "secondHostLive": "Transit 0.7.6 Windows x64, silent audio device at 48000 Hz, four distinct processes with 512-frame blocks. Restored and reopened gain events at frames 4096 and 6656. Late gain event at 18432 leaves a silent prefix and matches the independently saved offline master exactly afterward. No enable or audible data with the preset withdrawn. All four windows cover 43000 stereo frames, and relocated replay verifies the raw callback clock, event and PCM. Altered timing and a callback gap were refused.",
+    "callbackActivity": "A separate calibrated MSVC Debug CRT capture on the second host enabled at frame 18944 and matched 43000 stereo frames. Across 88 playing callbacks out of 97 recorded, observed callback-thread CRT allocations and frees and host-process I/O increments were zero. Positive controls recorded one allocation, one free and one read. Replay rejects an uncalibrated trace and reports deliberate activity."
   },
   "sdkAdoptionRelease112Candidate": {
     "branch": "develop",

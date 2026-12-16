@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.13
+
+Añade material reproducible de aceptación de reproducción en dos hosts para presets obligatorios de OSTFP, un control de activación tardía y observaciones acotadas de actividad del callback. [Liberación de notas](docs/releases/SDK-1.1.13.md)
+
 ## SDK 1.1.12
 
 Añade pruebas de recuperación y retirada de presets OSTFP, comprobación DSP offline vinculada a los medios revisados y un paquete de aceptación para dos sesiones DAW guardadas. [Liberación de notas](docs/releases/SDK-1.1.12.md)

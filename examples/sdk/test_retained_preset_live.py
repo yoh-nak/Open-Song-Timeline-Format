@@ -128,7 +128,7 @@ class RecordedPresetLiveTest(unittest.TestCase):
     def test_pinned_independent_master_capture(self):
         fixture = Path(__file__).resolve().parent / "fixtures" / "retained-preset-host-acceptance.zip"
         self.assertEqual(live.identity(fixture.read_bytes())["sha256"],
-                         "27a1076fe15c935d26d2c68a7d7df9b910c20ce9d985642413b20390af1a3d3c")
+                         "4a16c4ec6209204a32ccb5f41ed6cfa70c12cdffa88a67480458a3a746ade5b9")
         with TemporaryDirectory() as folder, ZipFile(fixture) as capture:
             capture.extractall(folder)
             evidence = live.replay(
@@ -139,11 +139,17 @@ class RecordedPresetLiveTest(unittest.TestCase):
             )
             self.check_offline_import(Path(folder), evidence["source"])
             replay = callback.replay(Path(folder), evidence,
-                                     "9b169ba2c1f839c27398d98a354f0e6f8c7d31f1ccd256de07152dfa05e46a01")
+                                     "49b736f67ce70410181522e5eeb7a2c0908d681420e581e0e847e8b56b0d99fe")
             self.assertEqual({name: row["enabledFrame"] for name, row in replay["phases"].items()},
                              {"restored": 4096, "withdrawn": None, "reopened": 6656, "late": 18432})
             for phase in replay["phases"].values():
                 self.assertEqual(phase["comparedStereoFrames"], 43000)
+            activity = replay["activity"]
+            self.assertEqual((activity["recordedCallbacks"], activity["playingCallbacks"]), (97, 88))
+            self.assertEqual(activity["enabledFrame"], 18944)
+            self.assertEqual(activity["resources"]["status"], "none-observed")
+            self.assertEqual(activity["resources"]["blockingIo"], "not-measured")
+            self.check_resource_observations(Path(folder), evidence)
             self.check_false_callback_observations(Path(folder), evidence)
         self.assertEqual(evidence["source"]["range"], [12000, 42000])
         self.assertEqual(evidence["sampleRateHz"], 48000)
@@ -151,6 +157,45 @@ class RecordedPresetLiveTest(unittest.TestCase):
             self.assertEqual(evidence["phases"][phase]["matchedStereoFrames"], 43000)
             self.assertIs(evidence["phases"][phase]["admitted"], admitted)
 
+    def check_resource_observations(self, folder, evidence):
+        root = folder / "callback"
+        contract_file = root / "observation.json"
+        trace_file, _ = callback.trace.playing_trace(root / "activity", "mix")
+        contract = contract_file.read_bytes()
+        raw = trace_file.read_bytes()
+        try:
+            for scenario in ("control failed", "allocation observed"):
+                with self.subTest(scenario=scenario):
+                    observation, edited = json.loads(contract), json.loads(raw)
+                    activity = edited["callbackResourceActivity"]
+                    if scenario == "control failed":
+                        activity["control"][2] = 0
+                    else:
+                        start, _ = edited["playingTimeline"]["blocks"][0]
+                        cursor = 0
+                        for (frames, _, _), counts in zip(edited["callbackTiming"]["blocks"],
+                                                          activity["blocks"], strict=True):
+                            if cursor == start:
+                                counts[0] = 1
+                                break
+                            cursor += frames
+                        else:
+                            self.fail("A playing callback must have a resource counter row.")
+                    data = json.dumps(edited).encode()
+                    trace_file.write_bytes(data)
+                    observation["activity"]["trace"] = live.identity(data)
+                    pin = json.dumps(observation).encode()
+                    contract_file.write_bytes(pin)
+                    if scenario == "control failed":
+                        with self.assertRaisesRegex(ValueError, "uncalibrated"):
+                            callback.replay(folder, evidence, live.identity(pin)["sha256"])
+                    else:
+                        resources = callback.replay(folder, evidence, live.identity(pin)["sha256"])["activity"]["resources"]
+                        self.assertEqual(resources["status"], "activity-observed")
+                        self.assertEqual(resources["totals"]["allocations"], 1)
+        finally:
+            trace_file.write_bytes(raw)
+            contract_file.write_bytes(contract)
 
     def check_false_callback_observations(self, folder, evidence):
         root = folder / "callback"

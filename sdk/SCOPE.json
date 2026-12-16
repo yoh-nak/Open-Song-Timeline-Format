@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.12",
-  "pythonPackageVersion": "1.1.12",
+  "sdkVersion": "1.1.13",
+  "pythonPackageVersion": "1.1.13",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.12.md",
+    "notes": "docs/releases/SDK-1.1.13.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Reviewed OSTFP preset recovery and withdrawal, result-bound offline DSP preflight, and a detached two-DAW acceptance bundle with recorded reopen evidence"
+    "previewScope": "Two independent DAW master captures for OSTFP preset recovery, including withdrawal and late activation, with separately calibrated callback activity evidence"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.13
+
+Adds a reproducible two-host playback acceptance fixture for required OSTFP presets, a late-enable control, and scoped callback activity observations. [Release notes](docs/releases/SDK-1.1.13.md)
+
 ## SDK 1.1.12
 
 Adds reference checks for OSTFP preset recovery and withdrawal, offline DSP preflight tied to reviewed media, and a detached acceptance bundle for two saved DAW sessions. [Release notes](docs/releases/SDK-1.1.12.md)

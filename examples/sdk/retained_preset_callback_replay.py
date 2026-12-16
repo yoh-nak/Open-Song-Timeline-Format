@@ -13,6 +13,7 @@ from preset_map_inputs import read_bounded, unique_object
 master = import_module("replay-retained-preset-live")
 trace = import_module("check-frozen-transit-seek")
 waveform = import_module("check-retained-dawproject-capture")
+linear = import_module("check-native-linear-gain-playback")
 PHASES = ("restored", "withdrawn", "reopened", "late")
 
 
@@ -77,43 +78,63 @@ def replay(directory, live_result, callback_sha256):
     measured = {}
     processes = set()
     for phase in PHASES:
-        observation = contract["phases"][phase]
-        folder = root / phase
-        report = load_json(folder / "observed.json")
-        pid = report["pid"]
-        if (report["phase"] != phase or type(pid) is not int or pid <= 0 or pid in processes
-                or report["pluginSha256"] != contract["tapSha256"]
-                or master.identity(read_bounded(folder / "observed.json", 65536)) != observation["control"]
-                or not all(report[key]["playing"] is True for key in ("before", "after", "end"))):
-            raise ValueError(f"{phase}: invalid control observation or process reuse.")
-        trace_file, document = trace.playing_trace(folder, "mix")
-        if master.identity(read_bounded(trace_file, trace.TRACE_LIMIT)) != observation["trace"]:
-            raise ValueError(f"{phase}: the callback trace differs from the reviewed bytes.")
-        blocks, skips, digest = trace.playing_capture(folder, sample_rate=sample_rate)
-        final_frame = blocks[-1][0] + len(blocks[-1][1]) // 2
-        if skips or final_frame < frames or digest != observation["pcmSha256"]:
-            raise ValueError(f"{phase}: incomplete or altered callback PCM.")
-        entry = switch_frame(document, sample_rate)
-        if phase == "withdrawn":
-            if report["pset"] is not None or entry is not None:
-                raise ValueError("A withdrawn preset enabled playback.")
-        elif (report["pset"] != {"value": 1} or entry is None
-              or not 0 < report["before"]["position"] <= entry < report["end"]["position"]):
-            raise ValueError(f"{phase}: activation was not observed during playback.")
-        if phase == "late":
-            if not first < entry < last or not any(left or right for left, right in expected[first:entry]):
-                raise ValueError("The late control did not delay otherwise audible media.")
-        elif entry is not None and entry >= first:
-            raise ValueError(f"{phase}: activation missed the start of the retained interval.")
-        for start, block in blocks:
-            for position, pair in enumerate(zip(block[::2], block[1::2]), start):
-                if position >= frames:
-                    break
-                reference = (0.0, 0.0) if entry is None or position < entry else expected[position]
-                if pair != reference:
-                    raise ValueError(f"{phase}: master PCM differs at project frame {position}.")
-        processes.add(pid)
-        measured[phase] = {"processId": pid, "enabledFrame": entry, "comparedStereoFrames": frames,
-                           "playingCallbacks": len(blocks), "endFrame": final_frame}
-    return {"scope": "retained-preset-host-master-blocks", "host": contract["host"],
-            "device": contract["device"], "sampleRateHz": sample_rate, "phases": measured}
+        row, _, _ = replay_phase(root / phase, phase, contract["phases"][phase],
+                                     expected, first, last, sample_rate, contract["tapSha256"], processes)
+        measured[phase] = row
+    result = {"scope": "retained-preset-host-master-blocks", "host": contract["host"],
+              "device": contract["device"], "sampleRateHz": sample_rate, "phases": measured}
+    if "activity" in contract:
+        observation = contract["activity"]
+        row, trace_file, document = replay_phase(
+            root / "activity", "late", observation, expected, first, last, sample_rate,
+            observation["tapSha256"], processes,
+        )
+        pcm = read_bounded(trace_file.with_suffix(".f32"), trace.CALLBACK_PCM_LIMIT)
+        playing = linear.playing_callbacks(document, pcm, sample_rate)
+        counters = linear.callback_resources(document, playing)
+        if counters["status"] == "not-measured":
+            raise ValueError("The promised callback activity is missing its calibration and counters.")
+        result["activity"] = {**row, "recordedCallbacks": len(document["callbackTiming"]["blocks"]),
+                              "tapSha256": observation["tapSha256"], "resources": counters}
+    return result
+
+
+def replay_phase(folder, phase, observation, expected, first, last, sample_rate, tap_sha256, processes):
+    report = load_json(folder / "observed.json")
+    pid = report["pid"]
+    if (report["phase"] != phase or type(pid) is not int or pid <= 0 or pid in processes
+            or report["pluginSha256"] != tap_sha256
+            or master.identity(read_bounded(folder / "observed.json", 65536)) != observation["control"]
+            or not all(report[key]["playing"] is True for key in ("before", "after", "end"))):
+        raise ValueError(f"{phase}: invalid control observation or process reuse.")
+    trace_file, document = trace.playing_trace(folder, "mix")
+    if master.identity(read_bounded(trace_file, trace.TRACE_LIMIT)) != observation["trace"]:
+        raise ValueError(f"{phase}: the callback trace differs from the reviewed bytes.")
+    blocks, skips, digest = trace.playing_capture(folder, sample_rate=sample_rate)
+    final_frame = blocks[-1][0] + len(blocks[-1][1]) // 2
+    frames = len(expected)
+    if skips or final_frame < frames or digest != observation["pcmSha256"]:
+        raise ValueError(f"{phase}: incomplete or altered callback PCM.")
+    entry = switch_frame(document, sample_rate)
+    if phase == "withdrawn":
+        if report["pset"] is not None or entry is not None:
+            raise ValueError("A withdrawn preset enabled playback.")
+    elif (report["pset"] != {"value": 1} or entry is None
+          or not 0 < report["before"]["position"] <= entry < report["end"]["position"]):
+        raise ValueError(f"{phase}: activation was not observed during playback.")
+    if phase == "late":
+        if not first < entry < last or not any(left or right for left, right in expected[first:entry]):
+            raise ValueError("The late control did not delay otherwise audible media.")
+    elif entry is not None and entry >= first:
+        raise ValueError(f"{phase}: activation missed the start of the retained interval.")
+    for start, block in blocks:
+        for position, pair in enumerate(zip(block[::2], block[1::2]), start):
+            if position >= frames:
+                break
+            reference = (0.0, 0.0) if entry is None or position < entry else expected[position]
+            if pair != reference:
+                raise ValueError(f"{phase}: master PCM differs at project frame {position}.")
+    processes.add(pid)
+    row = {"processId": pid, "enabledFrame": entry, "comparedStereoFrames": frames,
+           "playingCallbacks": len(blocks), "endFrame": final_frame}
+    return row, trace_file, document
