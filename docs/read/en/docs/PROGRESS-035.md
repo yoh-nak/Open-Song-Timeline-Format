@@ -427,6 +427,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 Corrected the Python and JavaScript receiving examples to stop before opening playback evidence for a blocked edition. A required replay identifies the selected graph. The focused Windows suite passed 11 tests using the installed candidate npm package. The original archive and independently checked Score remained available in a CLI run. This work is staged apart from SDK 1.1.18 until its publication verification completes.
 
+Both receiving examples replayed the same 96,000-frame capture from two independent hosts. The replay policy accepted the recorded PCM and timing. The zero-activity policy still blocked real-time readiness because one host recorded callback activity. The original archive and verified Score were unchanged.
+
 <a id="sdk-1118の公開候補を準備"></a>
 ## Prepare the SDK 1.1.18 release candidate
 

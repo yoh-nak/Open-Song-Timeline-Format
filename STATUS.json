@@ -8,6 +8,15 @@
     ],
     "verified": "Windows: 11 reference preflight tests passed with the installed candidate npm archive. After refusing an invalid external digest, both CLI readers retained the original archive and verified Score overview and skipped the supplied sidechain capture and report.",
     "evidenceSha256": "9da2043ee8e476cf8c8e9fd2d0c700876a31d309a8fd1bedd99ed3609ac38a4f",
+    "positiveReplay": {
+      "artifact": "sidechain-host-guard-positive-replay.json",
+      "sourceArchiveSha256": "fa010e6ee70b5734f410b6660fddac2455301bcb105c0623a003fbbb9f657c33",
+      "evidenceSha256": "ebe5ce34eca8396741d5807d7a4c39e5fd8b0bd82cf406cd4b5dac619135fcc1",
+      "captureFrames": 96000,
+      "hostCount": 2,
+      "replay": "replayed-retained-captures",
+      "zeroCallbackActivity": "blocked"
+    },
     "next": "Integrate after verifying SDK 1.1.18 publication, then run the reference-host tests in sdk-distribution.yml on all target platforms."
   },
   "sdk1118Candidate": {

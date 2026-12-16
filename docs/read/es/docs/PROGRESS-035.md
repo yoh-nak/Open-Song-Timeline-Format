@@ -427,6 +427,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 Los ejemplos de recepción de Python y JavaScript se detienen antes de abrir la evidencia de reproducción de una edición bloqueada. Si se exige esta comprobación, el diagnóstico identifica el grafo seleccionado. En Windows, 11 pruebas pasaron con el paquete npm candidato instalado. Una ejecución de CLI conservó el archivo original y el resumen de la partitura verificado por separado. El cambio se mantiene aparte de SDK 1.1.18 hasta verificar la publicación.
 
+Ambos ejemplos reprodujeron la misma captura de 96 000 fotogramas de dos anfitriones independientes. La política de reproducción aceptó el PCM y los tiempos registrados. La política de actividad cero siguió bloqueando la ejecución en tiempo real porque uno de los anfitriones registró actividad en la devolución de llamada. Se conservaron el archivo original y la partitura verificada.
+
 <a id="sdk-1118の公開候補を準備"></a>
 ## Preparar la versión candidata del SDK 1.1.18
 
