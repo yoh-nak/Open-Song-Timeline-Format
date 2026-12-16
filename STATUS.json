@@ -8,6 +8,15 @@
     "limits": "No voice isolation, real-time processing or real music quality claim.",
     "next": "Measure leakage against independently recorded sources."
   },
+  "offlineSustainShift": {
+    "branch": "develop",
+    "base": "35ebe86f67369832420f82ad9b313d834bd4814c",
+    "scope": "Python offline example only, mono PCM16 steady sustain, ±600 cents. No SDK export, formant preservation, Audio Model execution or format change.",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_shift_wav.py",
+    "verification": "Python 3.12.14 Windows, 3 shift and 6 analysis tests passed. examples/sdk/anchored-sustain/source.wav [4800,19200) +300 cents: 440.02 Hz input, measured 523.28 Hz at frame 10000 over 4096 frames. 24000 frames retained, exterior PCM identical. No perceptual or cross-platform checks.",
+    "next": "Measure harmonic aliasing and transitions on independent voice fixtures before extending beyond steady sustains.",
+    "command": "python -m unittest discover -s sdk/portable-dsp/examples/c-api/ -p test_portable_dsp_shift_wav.py"
+  },
   "sdk1115ReleaseCandidate": {
     "state": "local-verified-awaiting-distribution",
     "version": "1.1.15",

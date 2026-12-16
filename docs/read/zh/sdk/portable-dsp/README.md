@@ -10,6 +10,18 @@
 
 在 OSTF 仓库根目录执行 `python tools/package_source.py --portable-dsp`，可将已提交的 Portable DSP 源码打包为独立 ZIP。解压后从其根目录按下文构建。`SOURCE.json` 记录源提交，`SHA256SUMS.txt` 记录成员文件的校验值。
 
+<a id="shift-a-steady-note-in-a-wav"></a>
+## 移调 WAV 中的持续音
+
+Python 离线示例可将 16–48 kHz 单声道 PCM16 选区移调 ±600 音分。请选择基频稳定在 80–1000 Hz 的 50 毫秒至 1 秒片段。若分析窗不可靠或偏离中位数超过 15 音分，程序会拒绝处理。总帧数及选区外的 PCM 保持不变。不复制附加块，不保留共振峰，也不执行 Audio Model 编辑计划。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_shift_wav.py examples/sdk/anchored-sustain/source.wav shifted.wav --start-frame 4800 --frame-count 14400 --cents 300
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --start-frame 10000 --frame-count 4096
+```
+
+在 48 kHz 示例中，中间 300 毫秒从 440.02 Hz 升至 523.28 Hz。首尾各 100 毫秒的采样值完全相同。JSON 目标值是预测值，请单独测量输出。
+
 <a id="build-and-run"></a>
 ## 构建与运行
 

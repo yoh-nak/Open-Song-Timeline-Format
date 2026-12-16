@@ -9,6 +9,8 @@
 
 独立 C ABI 预览版 ostf_hpss_v1 将单声道或立体声 PCM 离线分成两个估计分量。Windows x64 的 C 测试使用 440 Hz 音和八个脉冲，最大重建误差为 2.98e-8。尚未验证实际音乐质量、流式处理和其他平台。
 
+Python 离线示例可将 16–48 kHz 单声道 PCM16 选区移调 ±600 音分。请选择基频稳定在 80–1000 Hz 的 50 毫秒至 1 秒片段。若分析窗不可靠或偏离中位数超过 15 音分，程序会拒绝处理。总帧数及选区外的 PCM 保持不变。不复制附加块，不保留共振峰，也不执行 Audio Model 编辑计划。 [WAV](../sdk/portable-dsp/README.md#shift-a-steady-note-in-a-wav)
+
 离线 Python 示例在 PCM WAV 所选声道的有界窗口中估算音高轨迹。保留无有效音高的窗口，并将连续窗口分组为带有源帧边界的 MIDI 音符候选。TypeScript、JavaScript 和 C ABI 尚无等效分析入口。 [WAV 音高轨迹示例](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
 
 Python 示例使用乐曲速度图和明确的 WAV 起点，将音符候选边界映射为精确源 Tick。可选的网格预览报告舍入误差及长度为零的候选。CLI 已使用发布的 Python 1.0.0 wheel 验证。 [WAV 音符对齐示例](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)

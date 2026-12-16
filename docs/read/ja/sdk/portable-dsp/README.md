@@ -10,6 +10,18 @@ Portable DSPのライブラリをC++アプリに組み込むと、音声処理�
 
 OSTFリポジトリのルートで `python tools/package_source.py --portable-dsp` を実行すると、現在のコミットのPortable DSPソースを単独ZIPにまとめられます。展開先から下記の手順でビルドできます。`SOURCE.json` は元コミット、`SHA256SUMS.txt` は収録ファイルのチェックサムです。
 
+<a id="shift-a-steady-note-in-a-wav"></a>
+## WAVの持続音を移調する
+
+Pythonのオフライン例では、16〜48 kHzのモノラルPCM16を±600セントまで移調できます。基本周波数が80〜1000 Hzで安定した50ミリ秒から1秒の区間を指定します。推定が不確かな窓や中央値から15セントを超える変動がある場合は処理を中止します。フレーム数と区間外のPCMは変わりません。付加チャンクの複製、フォルマントの保持、Audio Modelの編集計画の実行には未対応です。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_shift_wav.py examples/sdk/anchored-sustain/source.wav shifted.wav --start-frame 4800 --frame-count 14400 --cents 300
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --start-frame 10000 --frame-count 4096
+```
+
+48 kHzの例では中央の300ミリ秒が440.02 Hzから523.28 Hzに上がりました。前後各100ミリ秒は全サンプルが一致しました。JSONの目標値は予測値です。出力を別途測定してください。
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 

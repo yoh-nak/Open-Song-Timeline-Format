@@ -9,6 +9,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 La versión preliminar independiente de la ABI C ostf_hpss_v1 divide PCM mono o estéreo en dos estimaciones sin conexión. La prueba C en Windows x64 midió un error máximo de 2.98e-8 con un tono de 440 Hz y ocho impulsos. Quedan pendientes la música real, el flujo continuo y otros sistemas.
 
+El ejemplo de Python sin conexión transpone hasta ±600 cents una selección mono PCM16 a 16–48 kHz. Selecciona entre 50 ms y un segundo con una fundamental estable de 80–1000 Hz. Rechaza ventanas poco fiables y desviaciones de la mediana superiores a 15 cents. Conserva la duración en fotogramas y las muestras externas. No copia bloques auxiliares, conserva formantes ni ejecuta planes de Audio Model. [WAV](../sdk/portable-dsp/README.md#shift-a-steady-note-in-a-wav)
+
 El ejemplo de Python sin conexión estima el contorno de altura en ventanas acotadas de un canal seleccionado de WAV PCM. Conserva las ventanas sin voz y agrupa ventanas consecutivas en notas MIDI candidatas con límites en los marcos de origen. TypeScript, JavaScript y la ABI C aún carecen de una entrada equivalente. [Ejemplo de contorno de altura en WAV](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
 
 El ejemplo de Python convierte los límites en el WAV a ticks de origen exactos mediante el mapa de tempo y un origen explícito. La vista previa de cuantización indica el error y las notas que colapsan. La CLI se verificó con la rueda publicada de Python 1.0.0. [Ejemplo de alineación de notas WAV](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)
