@@ -34,4 +34,18 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
+<a id="install-for-an-external-c-project"></a>
+## 外部Cプロジェクトへの導入
+
+プレビューをビルドして指定先にインストールし、その場所を指定して外部Cサンプルを構成します。静的ライブラリを使う場合は、リンクのためにC++を有効にします。Windowsの共有ライブラリ版では、サンプルが実行ファイルと同じ場所にDLLをコピーします。
+
+```sh
+cmake --install build --config Release --prefix install
+cmake -S examples/installed-c -B build-client -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build build-client --config Release
+ctest --test-dir build-client -C Release --output-on-failure
+```
+
+インポートしたCMakeターゲットOSTFSeparation::ostf_separationをリンクし、PCMバッファーをostf_hpss_v1に渡します。インストールにはCヘッダーとMITライセンスが含まれます。 [外部Cサンプル](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
+
 [C](../../../../../sdk/source-separation/tests/hpss.c) · [Python](../../../../../sdk/source-separation/examples/separate.py) · [ostf_hpss.h](../../../../../sdk/source-separation/include/ostf_hpss.h)

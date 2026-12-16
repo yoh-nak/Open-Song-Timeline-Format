@@ -33094,5 +33094,35 @@
     "ja": "OSTF Source Separation",
     "es": "OSTF Source Separation",
     "zh": "OSTF Source Separation"
+  },
+  "Install for an external C project": {
+    "en": "Install for an external C project",
+    "ja": "外部Cプロジェクトへの導入",
+    "es": "Instalación para un proyecto externo en C",
+    "zh": "为外部 C 项目安装"
+  },
+  "Build and install the preview into a prefix, then configure the separate C example against that prefix. A static consumer must enable C++ for linking. On Windows the shared example copies the DLL alongside the executable.": {
+    "en": "Build and install the preview into a prefix, then configure the separate C example against that prefix. A static consumer must enable C++ for linking. On Windows the shared example copies the DLL alongside the executable.",
+    "ja": "プレビューをビルドして指定先にインストールし、その場所を指定して外部Cサンプルを構成します。静的ライブラリを使う場合は、リンクのためにC++を有効にします。Windowsの共有ライブラリ版では、サンプルが実行ファイルと同じ場所にDLLをコピーします。",
+    "es": "Compila e instala la versión preliminar en un directorio y configura el ejemplo independiente en C con esa ruta. Para enlazar la biblioteca estática, habilita C++. En Windows el ejemplo compartido copia la DLL junto al ejecutable.",
+    "zh": "构建预览版并安装到指定目录，然后使用该目录配置独立 C 示例。链接静态库时须启用 C++。在 Windows 上，共享库示例会将 DLL 复制到可执行文件所在目录。"
+  },
+  "Link to the imported CMake target OSTFSeparation::ostf_separation and call ostf_hpss_v1 on a PCM buffer. The install includes the C header and the MIT license.": {
+    "en": "Link to the imported CMake target OSTFSeparation::ostf_separation and call ostf_hpss_v1 on a PCM buffer. The install includes the C header and the MIT license.",
+    "ja": "インポートしたCMakeターゲットOSTFSeparation::ostf_separationをリンクし、PCMバッファーをostf_hpss_v1に渡します。インストールにはCヘッダーとMITライセンスが含まれます。",
+    "es": "Enlaza con el objetivo importado de CMake OSTFSeparation::ostf_separation y llama a ostf_hpss_v1 con un búfer PCM. La instalación incluye la cabecera de C y la licencia MIT.",
+    "zh": "链接 CMake 导入目标 OSTFSeparation::ostf_separation，并将 PCM 缓冲区传给 ostf_hpss_v1。安装内容包括 C 头文件和 MIT 许可证。"
+  },
+  "External C example": {
+    "en": "External C example",
+    "ja": "外部Cサンプル",
+    "es": "Ejemplo externo en C",
+    "zh": "外部 C 示例"
+  },
+  "HPSSの共有・静的ライブラリをCMakeでインストールできるようにした。Windows x64のMSVC Releaseで、移動したインストール先から別のCプロジェクトを構成し、両構成でPCMの再構成を確認した。Linux・macOSでの導入試験は未実施。": {
+    "ja": "HPSSの共有・静的ライブラリをCMakeでインストールできるようにした。Windows x64のMSVC Releaseで、移動したインストール先から別のCプロジェクトを構成し、両構成でPCMの再構成を確認した。Linux・macOSでの導入試験は未実施。",
+    "en": "HPSS shared and static libraries can now be installed with CMake. On Windows x64 with MSVC Release, a separate C project located the relocated installation and reconstructed PCM in both builds. Installation checks on Linux and macOS remain pending.",
+    "es": "CMake ya permite instalar las bibliotecas compartida y estática de HPSS. En Windows x64 con MSVC Release, un proyecto independiente en C localizó la instalación trasladada y reconstruyó PCM con ambas bibliotecas. Quedan por comprobar las instalaciones en Linux y macOS.",
+    "zh": "现可通过 CMake 安装 HPSS 共享库和静态库。在 Windows x64 的 MSVC Release 构建中，独立 C 项目从移动后的安装位置找到两种库，并验证了 PCM 重建。Linux 和 macOS 的安装验证尚未完成。"
   }
 }

@@ -34,4 +34,18 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
+<a id="install-for-an-external-c-project"></a>
+## 为外部 C 项目安装
+
+构建预览版并安装到指定目录，然后使用该目录配置独立 C 示例。链接静态库时须启用 C++。在 Windows 上，共享库示例会将 DLL 复制到可执行文件所在目录。
+
+```sh
+cmake --install build --config Release --prefix install
+cmake -S examples/installed-c -B build-client -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build build-client --config Release
+ctest --test-dir build-client -C Release --output-on-failure
+```
+
+链接 CMake 导入目标 OSTFSeparation::ostf_separation，并将 PCM 缓冲区传给 ostf_hpss_v1。安装内容包括 C 头文件和 MIT 许可证。 [外部 C 示例](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
+
 [C](../../../../../sdk/source-separation/tests/hpss.c) · [Python](../../../../../sdk/source-separation/examples/separate.py) · [ostf_hpss.h](../../../../../sdk/source-separation/include/ostf_hpss.h)
