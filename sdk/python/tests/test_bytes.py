@@ -1,6 +1,7 @@
 """Authored tests for later execution; no run is claimed in this starter."""
 
 from base64 import b64decode, b64encode
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import BytesIO, StringIO
@@ -59,12 +60,32 @@ from ostf_sdk.audio_analysis import (
     PCM_WAVE_S16LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm,
     verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope,
 )
-from ostf_sdk.convert_cli import main as convert_main
+from ostf_sdk.convert_cli import _write_new, main as convert_main
 
 VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-cases.json").read_text(encoding="utf-8"))
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_new_cli_output_has_only_one_concurrent_writer(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.ostf"
+            payloads = [b"first score", b"second score"]
+
+            def save(payload):
+                try:
+                    _write_new(output, payload)
+                except FileExistsError:
+                    return None
+                return payload
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                winners = [payload for payload in pool.map(save, payloads) if payload is not None]
+
+            self.assertEqual(len(winners), 1)
+            self.assertEqual(output.read_bytes(), winners[0])
+            self.assertEqual(list(root.iterdir()), [output])
+
     def test_core_source_frames_keep_decimal_tempo_and_round_ties_to_even(self):
         root = Path(__file__).resolve().parents[3]
         fixture = json.loads((root / "sdk/fixtures/core-source-frame-interop.json").read_bytes())

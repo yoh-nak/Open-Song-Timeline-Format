@@ -5542,6 +5542,8 @@ Pythonの参照レシーバーで評価し、一時出力を用意します。Ja
 
 JavaScript CLIは、一時ファイルからハードリンクを作成して、既存の出力先を上書きせずに新規ファイルを確定します。出力先には、WindowsのNTFSなどハードリンクに対応したファイルシステムを指定してください。WindowsでSDK 1.1.15のCI配布物を試したところ、exFATではリンクを作成できず、同じ保存操作はNTFSで成功しました。配布物や入力ファイルは外部ドライブに置いたまま実行できます。
 
+開発版SDKのPython版 ostf-convert は、WindowsのexFATにも新規出力できます。出力先と同じディレクトリに完全なファイルを一時保存し、既存の宛先を拒否するWindowsの名前変更で確定します。Windowsの試験では、OSTFスコアの保存と再読込、既存ファイルのバイト単位の保持、2プロセスによる同時保存で片方だけが成功することを確認しました。JavaScript CLIにはハードリンク対応の出力先が必要です。
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

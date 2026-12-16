@@ -127,7 +127,11 @@ def _write_new(destination: Path, payload: bytes) -> None:
         temporary = Path(staging) / "artifact"
         with temporary.open("xb") as stream:
             stream.write(payload)
-        os.link(temporary, destination)
+        if os.name == "nt":
+            # Windows rename rejects an existing destination, including on exFAT.
+            os.rename(temporary, destination)
+        else:
+            os.link(temporary, destination)
 
 
 def _read_projection_options(args: list[str]) -> dict | None:

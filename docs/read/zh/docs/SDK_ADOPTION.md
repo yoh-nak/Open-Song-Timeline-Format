@@ -5542,6 +5542,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 JavaScript CLI 通过暂存文件的硬链接来创建新输出，以避免覆盖已有路径。请选择支持硬链接的目标文件系统，例如 Windows 上的 NTFS。使用 SDK 1.1.15 的 CI 分发包测试时，exFAT 无法创建链接，同一保存操作在 NTFS 上成功。分发包和输入文件可以留在外部驱动器上。
 
+开发版 SDK 的 Python ostf-convert CLI 也可以在 Windows 的 exFAT 上创建新输出。它在目标目录暂存完整文件，并使用 Windows 的重命名操作；若目标已存在，该操作会拒绝覆盖。Windows 测试验证了 OSTF 乐谱的保存和重开、现有文件的逐字节保留，以及两个进程同时写入同一路径时只有一个成功。JavaScript CLI 仍要求输出位置支持硬链接。
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

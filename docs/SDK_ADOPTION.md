@@ -5344,6 +5344,8 @@ Use the Python receiver to assess and prepare a staged file. A JavaScript host c
 
 The JavaScript CLI creates new output without overwriting an existing path by publishing a staged file through a hard link. Choose a destination on a filesystem that supports hard links, such as NTFS on Windows. With the SDK 1.1.15 CI packages on Windows, the exFAT destination refused the link and the same save succeeded on NTFS. The packages and input files can stay on the external drive.
 
+In the development SDK, the Python ostf-convert CLI can also create new output on exFAT on Windows. It stages the complete file in the destination directory and uses Windows rename, which refuses an existing destination. The Windows test saved and reopened an OSTF score, preserved an existing file byte for byte and allowed only one of two processes to save to the same path. The JavaScript CLI filesystem requirement still applies.
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
