@@ -33046,5 +33046,53 @@
     "ja": "Pythonでチャンネル別の音声を扱うときは `gain.supports_planar` を確認し、`gain.process_planar(inputs, outputs, events=events)` を使います。チャンネルごとに、同じフレーム数の書き込み可能で連続したネイティブFloat32バッファーを渡します。`outputs` を省くと入力へ書き戻します。Pythonはバッファーを借用し、Cの処理側が重複を検査します。インターリーブとチャンネル別の処理で、同じハンドルとランプ状態を共有できます。 [チャンネル別の試験](examples/c-api/test_portable_dsp_gain_smoother.py)",
     "es": "Para audio separado por canal en Python, compruebe `gain.supports_planar` y llame a `gain.process_planar(inputs, outputs, events=events)`. Pase un búfer Float32 nativo, contiguo y escribible por canal, todos con el mismo número de cuadros. Omita `outputs` para escribir en las entradas. Python toma prestados los búferes y el procesador C comprueba los solapamientos. Las llamadas entrelazadas y planares pueden compartir el objeto y el estado de la rampa. [Pruebas planares](examples/c-api/test_portable_dsp_gain_smoother.py)",
     "zh": "Python 按声道处理时，先检查 `gain.supports_planar`，再调用 `gain.process_planar(inputs, outputs, events=events)`。每个声道提供连续且可写的原生 Float32 缓冲区，各声道帧数相同。省略 `outputs` 会写回输入平面。Python 借用缓冲区，由 C 处理器检查重叠。交错和分声道调用可共享句柄及渐变状态。 [分声道测试](examples/c-api/test_portable_dsp_gain_smoother.py)"
+  },
+  "[Separate sustained sounds and attacks offline](source-separation/README.md)": {
+    "en": "[Separate sustained sounds and attacks offline](source-separation/README.md)",
+    "ja": "[持続音と打音をオフラインで分ける](source-separation/README.md)",
+    "es": "[Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)",
+    "zh": "[离线分离持续音和打击音](source-separation/README.md)"
+  },
+  "Use this C++17 preview in an editor or a plug-in worker to turn down attacks during practice. Call the C function once per clip outside the audio callback. No OSTF file or model is required.": {
+    "en": "Use this C++17 preview in an editor or a plug-in worker to turn down attacks during practice. Call the C function once per clip outside the audio callback. No OSTF file or model is required.",
+    "ja": "練習用に打音を小さくするためのC++17プレビューです。エディターやプラグインのワーカースレッドでクリップごとに一度、C関数を呼びます。オーディオコールバック内では使えません。OSTFファイルやモデルは不要です。",
+    "es": "Esta versión preliminar en C++17 permite reducir los ataques al practicar. Llame a la función C una vez por clip desde un hilo de trabajo del editor o complemento, fuera del callback de audio. No requiere archivos OSTF ni modelos.",
+    "zh": "此 C++17 预览版可在练习时降低打击音量。在编辑器或插件的工作线程中对每个片段调用一次 C 函数。请勿在音频回调中调用。无需 OSTF 文件或模型。"
+  },
+  "Pass three disjoint buffers of frames × channels interleaved floats. Use positive frames and Hz, one or two channels and finite input in [-1, 1]. Both outputs keep the input clock and length. Peaks can exceed unity. Return codes are 0 for success, 1 for invalid arguments and 2 for allocation failure. Errors leave both outputs unchanged.": {
+    "en": "Pass three disjoint buffers of frames × channels interleaved floats. Use positive frames and Hz, one or two channels and finite input in [-1, 1]. Both outputs keep the input clock and length. Peaks can exceed unity. Return codes are 0 for success, 1 for invalid arguments and 2 for allocation failure. Errors leave both outputs unchanged.",
+    "ja": "重ならない3領域に各フレーム数×チャンネル数のfloatを交互配置します。フレーム数とHzは正、モノラルかステレオで、入力は有限の−1～1です。出力は原音と同じ時刻と長さで、振幅は1を超える場合があります。戻り値は成功0、引数不正1、メモリ確保失敗2です。失敗時は両出力を保持します。",
+    "es": "Use tres búferes disjuntos de frames × channels valores float intercalados. Indique cuadros y Hz positivos, uno o dos canales y entrada finita entre −1 y 1. Se conservan reloj y longitud. Los picos pueden superar la unidad. Devuelve 0 en caso de éxito, 1 por argumentos inválidos y 2 por falta de memoria. Los errores conservan las dos salidas.",
+    "zh": "三个互不重叠的缓冲区各含帧数乘以声道数个交错 float。帧数和采样率须为正，限单声道或立体声，输入为 −1 到 1 的有限值。输出保留原始时钟和长度，峰值可能超过 1。返回值 0 表示成功，1 表示参数无效，2 表示内存分配失败。出错时两路输出保持不变。"
+  },
+  "HPSS uses 1024-sample Hann windows every 256 samples at all rates. Nine-point time and frequency medians of channel-summed power give a shared soft mask. The remainder includes attacks and any leakage. Short clips have little context. This does not isolate vocals or individual instruments.": {
+    "en": "HPSS uses 1024-sample Hann windows every 256 samples at all rates. Nine-point time and frequency medians of channel-summed power give a shared soft mask. The remainder includes attacks and any leakage. Short clips have little context. This does not isolate vocals or individual instruments.",
+    "ja": "全サンプルレートで1024サンプルのHann窓を256サンプルずつ移動します。左右の合計パワーから時間・周波数方向に各9点の中央値を求め、共通のマスクで持続音を推定します。残りには打音と漏れが含まれ、短い素材では前後の情報が不足します。歌声や個別の楽器を取り出す機能はありません。",
+    "es": "HPSS usa ventanas Hann de 1024 muestras con salto de 256 a cualquier frecuencia de muestreo. Las medianas de nueve puntos en tiempo y frecuencia de la potencia sumada dan una máscara común. El resto incluye ataques y filtraciones. Los clips breves aportan poco contexto. No aísla voces ni instrumentos concretos.",
+    "zh": "所有采样率均使用 1024 点 Hann 窗，步长 256。对各声道功率之和沿时间和频率各取九点中值，得到共享软掩码。余量包含打击音和串音。短片段上下文有限。此功能无法单独提取人声或某一种乐器。"
+  },
+  "Build from this directory. The Python example writes three PCM16 WAV files at a shared gain in a new folder. Omit the input to synthesize four seconds. Adjust the library path for your build and use --dll-dir for Windows runtime dependencies.": {
+    "en": "Build from this directory. The Python example writes three PCM16 WAV files at a shared gain in a new folder. Omit the input to synthesize four seconds. Adjust the library path for your build and use --dll-dir for Windows runtime dependencies.",
+    "ja": "このディレクトリでビルドします。Python例は新規フォルダーに共通ゲインで3つのPCM16 WAVを書き出します。入力を省略すると4秒の音を合成します。ライブラリのパスを環境に合わせ、Windowsでランタイムの指定が必要なら --dll-dir を使います。",
+    "es": "Compile aquí. El ejemplo Python guarda tres archivos WAV PCM16 con ganancia común en una carpeta nueva. Omita la entrada para sintetizar cuatro segundos. Ajuste la ruta de la biblioteca y use --dll-dir para dependencias de Windows.",
+    "zh": "在此目录构建。Python 示例在新文件夹中以相同增益写入三个 PCM16 WAV。省略输入可合成四秒音频。请按构建结果调整库路径，Windows 运行库可通过 --dll-dir 指定。"
+  },
+  "The standalone C ABI preview ostf_hpss_v1 splits offline mono or stereo PCM into two estimates. A Windows x64 C test measured peak reconstruction error 2.98e-8 for a 440 Hz tone with eight impulses. Music quality, streaming and other platforms remain unverified.": {
+    "en": "The standalone C ABI preview ostf_hpss_v1 splits offline mono or stereo PCM into two estimates. A Windows x64 C test measured peak reconstruction error 2.98e-8 for a 440 Hz tone with eight impulses. Music quality, streaming and other platforms remain unverified.",
+    "ja": "単体C ABIプレビューのostf_hpss_v1はモノラルかステレオのPCMをオフラインで2成分に分けます。Windows x64のC試験で440 Hzと8個のインパルスを重ね、再合成の最大誤差は2.98e-8でした。実楽曲の品質、ストリーミング、他環境は未検証です。",
+    "es": "La versión preliminar independiente de la ABI C ostf_hpss_v1 divide PCM mono o estéreo en dos estimaciones sin conexión. La prueba C en Windows x64 midió un error máximo de 2.98e-8 con un tono de 440 Hz y ocho impulsos. Quedan pendientes la música real, el flujo continuo y otros sistemas.",
+    "zh": "独立 C ABI 预览版 ostf_hpss_v1 将单声道或立体声 PCM 离线分成两个估计分量。Windows x64 的 C 测试使用 440 Hz 音和八个脉冲，最大重建误差为 2.98e-8。尚未验证实际音乐质量、流式处理和其他平台。"
+  },
+  "Offline HPSS preview on codex/stem-hpss from 35ebe86f6. Clang 23.1.6 Release CTest and Python WAV round trip passed on Windows x64. Run ctest --test-dir build -V in sdk/source-separation after building. Next measure leakage on independent musical stems.": {
+    "en": "Offline HPSS preview on codex/stem-hpss from 35ebe86f6. Clang 23.1.6 Release CTest and Python WAV round trip passed on Windows x64. Run ctest --test-dir build -V in sdk/source-separation after building. Next measure leakage on independent musical stems.",
+    "ja": "35ebe86f6からcodex/stem-hpssでオフラインHPSSを実装。Windows x64でClang 23.1.6 ReleaseのCTestとPythonのWAV往復を確認。sdk/source-separationでビルド後に ctest --test-dir build -V を実行する。次は別録り素材で漏れを測る。",
+    "es": "Vista previa de HPSS en codex/stem-hpss desde 35ebe86f6. CTest con Clang 23.1.6 Release y la lectura y escritura WAV con Python pasaron en Windows x64. Ejecute ctest --test-dir build -V tras compilar en sdk/source-separation. Falta medir filtraciones con pistas independientes.",
+    "zh": "从 35ebe86f6 在 codex/stem-hpss 实现离线 HPSS。Windows x64 通过 Clang 23.1.6 Release CTest 和 Python WAV 往返测试。在 sdk/source-separation 构建后运行 ctest --test-dir build -V。下一步用独立录音测量串音。"
+  },
+  "OSTF Source Separation": {
+    "en": "OSTF Source Separation",
+    "ja": "OSTF Source Separation",
+    "es": "OSTF Source Separation",
+    "zh": "OSTF Source Separation"
   }
 }

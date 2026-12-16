@@ -2,6 +2,8 @@
 
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/README.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/README.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/README.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/README.md)
 
+[Separate sustained sounds and attacks offline](source-separation/README.md)
+
 正式版のSDK 1.1.14はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
 
 [Read the MIDI messages under a held note](../docs/guides/en/score.md#midi-messages) · [Read the consonant before a note](../docs/guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)

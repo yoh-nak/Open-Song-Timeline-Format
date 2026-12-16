@@ -1,4 +1,13 @@
 {
+  "sourceSeparationPreview": {
+    "state": "offline-hpss-preview",
+    "path": "sdk/source-separation",
+    "abi": "ostf_hpss_v1",
+    "base": "35ebe86f67369832420f82ad9b313d834bd4814c",
+    "checks": "Windows x64 Clang 23.1.6 Release CTest passed, peak error 2.98023224e-8. Python PCM16 demo and WAV input passed.",
+    "limits": "No voice isolation, real-time processing or real music quality claim.",
+    "next": "Measure leakage against independently recorded sources."
+  },
   "sdk1115ReleaseCandidate": {
     "state": "local-verified-awaiting-distribution",
     "version": "1.1.15",

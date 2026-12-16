@@ -7,6 +7,8 @@
 
 
 
+単体C ABIプレビューのostf_hpss_v1はモノラルかステレオのPCMをオフラインで2成分に分けます。Windows x64のC試験で440 Hzと8個のインパルスを重ね、再合成の最大誤差は2.98e-8でした。実楽曲の品質、ストリーミング、他環境は未検証です。
+
 Pythonのオフライン解析例では、PCM WAVの指定チャンネルに区間を設けて音程の推移を推定します。推定できなかった区間を残し、隣接区間を元のフレーム範囲付きのMIDIノート候補にまとめます。TypeScript、JavaScript、C ABIでの同等機能は未実装です。 [WAVのピッチ推移を調べる例](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
 
 Pythonの位置合わせ例は、テンポマップとWAVの開始位置からノート候補の正確なSource Tickを求めます。グリッドへの丸めを指定すると、時刻の誤差と長さがゼロになる候補を示します。CLIは公開済みのPython 1.0.0のwheelで検証しました。 [WAVノート候補の位置合わせの例](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)

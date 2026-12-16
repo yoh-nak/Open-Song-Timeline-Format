@@ -329,7 +329,11 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 
 在 48 kHz 下比较了同一次播放中的 VST3 输出和 WASAPI 进程回环。Transit 的 32,765 帧双声道样本值一致，右声道字节差异仅涉及零的符号。REAPER 主输出的左右样本值与 VST3 输出一致，但此前的进程回环信号少了 928 帧，而同时采集主输出的复测符合前 512 帧线性增益模型。两次比较区间均无数据包异常标志。将含 45 个文件的 ZIP 解压到另一位置后复现了结果。严格比较未通过 REAPER 的结果，修改进程 ID 或采集就绪时间的记录也被拒绝。
 
-[全部记录](PROGRESS.md) · 3401–3495
+[全部记录](PROGRESS.md) · 3401–3496
+
+## OSTF Source Separation
+
+从 35ebe86f6 在 codex/stem-hpss 实现离线 HPSS。Windows x64 通过 Clang 23.1.6 Release CTest 和 Python WAV 往返测试。在 sdk/source-separation 构建后运行 ctest --test-dir build -V。下一步用独立录音测量串音。
 
 <a id="インストラメントの実機再生とpressure未伝達の対照を保存"></a>
 ## 保留设备播放及压力未送达的对照记录
