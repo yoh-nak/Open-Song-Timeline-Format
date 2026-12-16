@@ -114,6 +114,35 @@ def verify_external_authorization(retained, runner):
         identities.add(identity["sha256"])
 
 
+def verify_mixed_external_recovery(retained, runner):
+    cases = retained.get("mixedExternalRecovery") or {}
+    if cases.keys() != {"blocked", "reopened", "stale"}:
+        raise ValueError(f"{runner}: missing the mixed external asset recovery sequence.")
+    blocked, reopened = cases["blocked"], cases["reopened"]
+    expected = [
+        ("SDK.UNRESOLVED_RESOURCE", "missing", "/externalAssets/0"),
+        ("SDK.INVALID_MANIFEST", "bad-authorization", "/externalAssets/1/authorizationRequired"),
+        ("SDK.STALE_ARTIFACT", "stale", "/externalAssets/2/sha256"),
+        ("SDK.UNRESOLVED_RESOURCE", "unpinned", "/externalAssets/3/sha256"),
+        ("SDK.UNRESOLVED_RESOURCE", "unknown", "/externalAssets"),
+    ]
+    operations = ("read", "edit", "preview", "offlineRender", "realTime")
+    if ([(row["code"], row["targetId"], row["pointer"]) for row in blocked["findings"]] != expected
+            or any(row.get("memberPath") != "manifest.json" for row in blocked["findings"])
+            or any(blocked["operations"][name]["status"] != "blocked"
+                   or reopened["operations"][name]["status"] != "requires-check" for name in operations)
+            or blocked["unresolvedOptionalAssetIds"] != ["optional-preset"]
+            or reopened["findings"] or reopened["unresolvedOptionalAssetIds"]
+            or reopened["originalIdentity"]["sha256"] == blocked["originalIdentity"]["sha256"]
+            or reopened["scoreOverview"] != blocked["scoreOverview"]
+            or any(report["operations"]["preserve"] != {"status": "ready", "reason": "exact-original-bytes"}
+                   or report["verifiedRuntimes"] != ["C", "Python", "JavaScript"] for report in (blocked, reopened))
+            or cases["stale"] != {"code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                                  "pointer": "/originalIdentity/sha256",
+                                  "cause": "The archive changed since the previous assessment."}):
+        raise ValueError(f"{runner}: mixed external asset recovery did not match the reviewed outcomes.")
+
+
 def verify_opening_boundaries(recovery, runner, *, require_cross_language=False):
     cases = recovery["cases"]
     invalid = cases.get("invalidManifestDeclarations") or {}
@@ -176,6 +205,7 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
     if require_cross_language:
         verify_optional_preset_opening(retained, runner)
         verify_external_authorization(retained, runner)
+        verify_mixed_external_recovery(retained, runner)
     preview_cases = retained.get("cases") or {}
     overview = preview_cases.get("verified", {}).get("scoreOverview") or {}
     score_identity = overview.get("identity") or {}

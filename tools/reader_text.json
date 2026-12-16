@@ -1,4 +1,10 @@
 {
+  "3言語の受入試験に、外部素材5件の診断が一つのOSTFPに混在するケースを追加した。Windowsで原因・対象ID・位置の一致、旧ハッシュでの拒否、修正後の再開封、スコアのバイト列保持を確認した。": {
+    "en": "The acceptance test now exercises five concurrent external-asset findings in one OSTFP. Windows matched causes, IDs and locations across three runtimes, rejected the old archive digest, reopened the corrected archive and preserved the exact Score bytes.",
+    "ja": "3言語の受入試験に、外部素材5件の診断が一つのOSTFPに混在するケースを追加した。Windowsで原因・対象ID・位置の一致、旧ハッシュでの拒否、修正後の再開封、スコアのバイト列保持を確認した。",
+    "es": "La prueba de aceptación incluye cinco diagnósticos simultáneos de recursos externos en un OSTFP. En Windows coincidieron las causas, los ID y las ubicaciones en tres entornos. Se rechazó el hash anterior, se reabrió el archivo corregido y se conservaron los bytes exactos de la partitura.",
+    "zh": "验收测试新增同一 OSTFP 同时出现五条外部素材诊断的用例。Windows 上的三种运行时对原因、目标 ID 和位置的判断一致，并验证了拒绝旧摘要、重新打开已修正的归档以及乐谱字节保持。"
+  },
   "外部素材の authorizationRequired が欠落・false・数値のときに、開封時検査が対象素材IDとManifestの項目位置を返すようにした。WindowsのC・Python・JavaScriptで不正な宣言3件と従来の復旧4状態を照合した。1.1.17の公開候補とは別に管理し、統合後に3環境で検証する。": {
     "en": "Opening preflight now identifies the external asset ID and Manifest field when authorizationRequired is missing, false or numeric. Windows matched three invalid declarations and four prior recovery states in C, Python and JavaScript. The change is staged separately from SDK 1.1.17 for three-platform verification after integration.",
     "ja": "外部素材の authorizationRequired が欠落・false・数値のときに、開封時検査が対象素材IDとManifestの項目位置を返すようにした。WindowsのC・Python・JavaScriptで不正な宣言3件と従来の復旧4状態を照合した。1.1.17の公開候補とは別に管理し、統合後に3環境で検証する。",

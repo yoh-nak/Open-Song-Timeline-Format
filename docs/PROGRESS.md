@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+3言語の受入試験に、外部素材5件の診断が一つのOSTFPに混在するケースを追加した。Windowsで原因・対象ID・位置の一致、旧ハッシュでの拒否、修正後の再開封、スコアのバイト列保持を確認した。
+
 外部素材の authorizationRequired が欠落・false・数値のときに、開封時検査が対象素材IDとManifestの項目位置を返すようにした。WindowsのC・Python・JavaScriptで不正な宣言3件と従来の復旧4状態を照合した。1.1.17の公開候補とは別に管理し、統合後に3環境で検証する。
 
 SDK 1.1.17の候補に開封診断と任意プリセット復旧の受入試験を収録した。元の実装コミットではWindowsとUbuntuで4状態と保存済みCompの24ケースを照合した。候補の配布と互換性はSDK 1.1.16を基準に3環境で再検証する。

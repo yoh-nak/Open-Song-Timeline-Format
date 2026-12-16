@@ -815,6 +815,78 @@ def check_external_authorization(consumer, source, preset, directory, limits, re
     return cases
 
 
+def check_mixed_external_recovery(consumer, source, preset, wrong, directory, limits, reference_node):
+    def variant(label, repaired):
+        project = directory / f"mixed-external-{label}.ostfp"
+        with ZipFile(source) as original, ZipFile(project, "w") as output:
+            manifest = json.loads(original.read("manifest.json"))
+            optional, = manifest["externalAssets"]
+            required = dict(optional, onMissing="fail")
+            unpinned = dict(required, id="unpinned")
+            if not repaired:
+                del unpinned["sha256"]
+            manifest["externalAssets"] = [
+                dict(required, id="missing"), dict(required, id="bad-authorization", authorizationRequired=repaired),
+                dict(required, id="stale"), unpinned, optional,
+            ]
+            for member in original.infolist():
+                payload = json.dumps(manifest).encode() if member.filename == "manifest.json" else original.read(member)
+                output.writestr(member, payload)
+        return project
+
+    broken, repaired = variant("broken", False), variant("repaired", True)
+    script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+    version = {"package": "2.0.0", "score": "6.0.0"}
+    expected = [
+        ("SDK.UNRESOLVED_RESOURCE", "missing", "/externalAssets/0"),
+        ("SDK.INVALID_MANIFEST", "bad-authorization", "/externalAssets/1/authorizationRequired"),
+        ("SDK.STALE_ARTIFACT", "stale", "/externalAssets/2/sha256"),
+        ("SDK.UNRESOLVED_RESOURCE", "unpinned", "/externalAssets/3/sha256"),
+        ("SDK.UNRESOLVED_RESOURCE", "unknown", "/externalAssets"),
+    ]
+    supplied = {"stale": wrong, "unpinned": preset, "bad-authorization": preset, "unknown": preset}
+    replacement = dict.fromkeys(("missing", "bad-authorization", "stale", "unpinned", "optional-preset"), preset)
+    outcomes = {}
+    for label, project, files, expected_findings in (
+        ("blocked", broken, supplied, expected), ("reopened", repaired, replacement, []),
+    ):
+        original = read_bounded(project, limits.max_archive_bytes)
+        digest = sha256(original).hexdigest()
+        assets = {identifier: read_bounded(file, 4096) for identifier, file in files.items()}
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=assets, include_score_overview=True,
+                                             expected_archive_sha256=digest)
+        findings = [(row["code"], row["targetId"], row["pointer"]) for row in opening["findings"]]
+        if findings != expected_findings or opening["operations"]["read"]["status"] != ("blocked" if findings else "ready"):
+            raise ValueError(f"{label}: mixed asset recovery did not produce the reviewed findings.")
+        optional_ids = ("optional-preset",) if label == "blocked" else ()
+        native = compare_opening(consumer, project, files, opening, version, optional_ids)
+        reports = [opening]
+        if reference_node is not None:
+            arguments = [part for identifier, file in files.items() for part in ("--asset", f"{identifier}={file}")]
+            peer = json.loads(subprocess.check_output(
+                [reference_node, script, project, "--score-overview", "--expected-archive-sha256", digest, *arguments],
+                timeout=30,
+            ))
+            for key in ("findings", "operations", "declaredVersions", "originalIdentity"):
+                if peer[key] != opening[key]:
+                    raise ValueError(f"{label}: JavaScript mixed asset recovery differs at {key}.")
+            reports.append(peer)
+        check_score_overview(project, native, reports)
+        if read_bounded(project, limits.max_archive_bytes) != original:
+            raise ValueError(f"{label}: checking multiple assets changed the original archive.")
+        native["verifiedRuntimes"] = ["C", "Python", "JavaScript"] if reference_node is not None else ["C", "Python"]
+        outcomes[label] = native
+
+    stale = sdk.preflight_edition_ostfp(read_bounded(repaired, limits.max_archive_bytes), limits,
+                                       expected_archive_sha256=outcomes["blocked"]["originalIdentity"]["sha256"])
+    if ([row["pointer"] for row in stale["findings"]] != ["/originalIdentity/sha256"]
+            or stale["findings"][0]["code"] != "SDK.STALE_ARTIFACT"
+            or outcomes["blocked"]["scoreOverview"] != outcomes["reopened"]["scoreOverview"]):
+        raise ValueError("Reviewing the updated archive did not preserve its Score or reject the stale pin.")
+    outcomes["stale"] = stale["findings"][0]
+    return outcomes
+
+
 def check_source_audio_without_retained_render(consumer, handoff, directory, limits, reference_node):
     project = directory / "source-audio-without-render.ostfp"
     audio = read_bounded(handoff / "external-audio.wav", limits.max_expanded_bytes)
@@ -967,6 +1039,9 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits, reference_node)
         result["externalAuthorizationOpening"] = check_external_authorization(
             consumer, handoff / "handoff.ostfp", handoff / "external-preset.bin", directory, limits, reference_node,
+        )
+        result["mixedExternalRecovery"] = check_mixed_external_recovery(
+            consumer, handoff / "handoff.ostfp", handoff / "external-preset.bin", wrong, directory, limits, reference_node,
         )
         result["sourceAudioWithoutRetainedRender"] = check_source_audio_without_retained_render(
             consumer, handoff, directory, limits, reference_node,

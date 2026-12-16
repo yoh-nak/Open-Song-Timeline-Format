@@ -1,4 +1,12 @@
 {
+  "mixedExternalAssetRecovery": {
+    "branch": "codex/ostfp-external-authorization",
+    "baseCommit": "2c8d1f43f40aba70c2b49364196596c75b96505c",
+    "source": "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
+    "verified": "Windows Package C ABI 1, Python and JavaScript agreed on the five ordered diagnostics and the corrected archive. Old archive pin refused, Score bytes and both source OSTFP archives preserved.",
+    "evidenceSha256": "2d2a5e1e8684f167ef44d8763095ac0d1f387fae2d278d77adb771f1733199a5",
+    "next": "Integrate after SDK 1.1.17 publication, then run the hosted three-platform matrix."
+  },
   "externalAssetAuthorizationOpeningDiagnostics": {
     "baseCommit": "a8bff7e827fc7c3421d78f54253082c62e607847",
     "sources": [
