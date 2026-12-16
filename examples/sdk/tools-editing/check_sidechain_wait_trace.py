@@ -4,10 +4,14 @@
 from argparse import ArgumentParser
 from bisect import bisect_right
 from collections import defaultdict
+from importlib import import_module
 from pathlib import Path
 import json
+import sys
 
-from check_sidechain_callback_clock import bounded_file, callback_clock, callback_period_budget, identity
+from check_sidechain_callback_clock import (
+    bounded_file, callback_clock, callback_period_budget, callback_wait_samples, identity,
+)
 
 
 TRACE_FORMAT = "OSTF-Windows-QPC-Spans-1"
@@ -48,13 +52,45 @@ def match_gain(replay, size, trace):
         raise ValueError("Expected a restored gain playback replay at the selected block size.")
     clock = callback_clock({"callbackClock": qpc,
                             "callbackWindows": [[i * size, size] for i in range(len(windows))]})
+    return match_playback_windows(clock, qpc, trace, "OSTF-Gain-External-Callback-Trace-1")
+
+
+def match_playback_windows(clock, qpc, trace, result_format):
     controls = {"format": CONTROL_FORMAT, "clock": clock["clock"], "frequencyHz": clock["frequencyHz"],
                 "captureId": trace.get("captureId"), "markers": {}}
     for kind, field in (("wait", "waitControl"), ("file-io", "readControl")):
         thread, start, end = qpc[field]
         controls["markers"][kind] = {"processId": clock["processId"], "threadId": thread,
                                     "startQpc": start, "endQpc": end}
-    return match_windows(clock, windows, trace, controls, "OSTF-Gain-External-Callback-Trace-1")
+    return match_windows(clock, qpc["windows"], trace, controls, result_format)
+
+
+def playback(trace, pcm, external, *, sampled=False):
+    # These helpers also qualify the clock for the saved-gain playback example.
+    sdk_examples = str(Path(__file__).resolve().parents[1])
+    if sdk_examples not in sys.path:
+        sys.path.insert(0, sdk_examples)
+    gain = import_module("check-native-linear-gain-playback")
+    rate = trace["sampleRate"]
+    if type(rate) is not int or not 1 <= rate <= 768000:
+        raise ValueError("Invalid playback sample rate.")
+    blocks = gain.playing_callbacks(trace, pcm, rate)
+    if any(type(status) is not int or status != 1 for _, _, _, _, status in blocks):
+        raise ValueError("External observations require completed playback callbacks.")
+    qpc = gain.callback_qpc_spans(trace, blocks)
+    if qpc is None:
+        raise ValueError("External observations require complete QPC playback windows.")
+    bundle = {"callbackClock": qpc, "callbackWindows": [[frame, size] for frame, _, size, _, _ in blocks]}
+    clock = callback_clock(bundle)
+    if not sampled:
+        return match_playback_windows(clock, qpc, external, "OSTF-Playback-External-Callback-Trace-1")
+    observer = external.get("observerProcessId")
+    if (external.get("processId") != clock["processId"] or external.get("frequencyHz") != clock["frequencyHz"]
+            or type(observer) is not int or not 0 < observer < 2**32 or observer == clock["processId"]):
+        raise ValueError("The independent samples must identify the playback process and QPC clock.")
+    result = callback_wait_samples({**bundle, "callbackWaitSamples": external}, target_id="playback")
+    return {**result, "observerProcessId": observer, "scope": "independent-sampled-playback-windows",
+            "realTime": "requires-check"}
 
 
 def match_windows(clock, callback_windows, trace, controls, result_format):
@@ -146,9 +182,14 @@ def main():
     parser.add_argument("controls", type=Path, nargs="?")
     parser.add_argument("--gain-block-frames", type=int, choices=(256, 1024),
                         help="Read playback windows and control markers from a restored gain replay.")
+    parser.add_argument("--playback-pcm", type=Path, help="Match raw CLAP playback QPC windows and stereo PCM.")
+    parser.add_argument("--wait-samples", action="store_true",
+                        help="With --playback-pcm, read independent sampled WCT states instead of event intervals.")
     args = parser.parse_args()
-    if (args.controls is None) == (args.gain_block_frames is None):
-        parser.error("Provide either separate controls for sidechain or --gain-block-frames for gain.")
+    if sum(value is not None for value in (args.controls, args.gain_block_frames, args.playback_pcm)) != 1:
+        parser.error("Provide separate controls, --gain-block-frames or --playback-pcm.")
+    if args.wait_samples and args.playback_pcm is None:
+        parser.error("--wait-samples requires --playback-pcm.")
     try:
         sources = [
             ("callbackTrace", args.callback_trace, 1024 * 1024),
@@ -160,8 +201,13 @@ def main():
         documents = [json.loads(raw) for raw in inputs.values()]
         if any(not isinstance(document, dict) for document in documents):
             raise ValueError("All inputs must be JSON objects.")
-        result = (match(*documents) if args.gain_block_frames is None
-                  else match_gain(documents[0], args.gain_block_frames, documents[1]))
+        if args.playback_pcm is not None:
+            inputs["callbackPcm"] = bounded_file(args.playback_pcm, 16 * 1024 * 1024)
+            result = playback(documents[0], inputs["callbackPcm"], documents[1], sampled=args.wait_samples)
+        elif args.gain_block_frames is not None:
+            result = match_gain(documents[0], args.gain_block_frames, documents[1])
+        else:
+            result = match(*documents)
         result["inputs"] = {key: identity(raw) for key, raw in inputs.items()}
         print(json.dumps(result, indent=2, allow_nan=False))
     except (KeyError, OSError, TypeError, ValueError) as error:

@@ -5714,6 +5714,28 @@ Set `OSTF_CLAP_CALLBACK_QPC_SPANS=1` を指定すると、同じ再生コール�
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py gain-replay.json external-qpc.json --gain-block-frames 256
 ```
 
+<a id="correlate-independent-observations-with-a-recorded-playback-callback"></a>
+###### 収録した再生コールバックと独立観測を照合する
+
+収録したCLAPコールバックのJSON、ステレオFloat32 PCM、正規化した外部Windowsイベントトレースを指定します。ブロック長が変化する場合も実測のプロジェクトフレーム区間を使います。ファイルI/Oや待機を対応付ける前に、QPC周波数、プロセス、スレッド、連続した観測範囲、イベント欠落、2種類の校正対照を検証します。
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json --playback-pcm CALLBACK.f32
+```
+
+独立したWait Chain TraversalサンプラーはMSVCとAdvapi32でビルドできます。専用テストホストのプロセスIDとミリ秒単位の測定時間を指定します。問い合わせの開始から終了までが同じスレッドのコールバック内に収まったときだけ、状態を対応付けます。イベントの連続収録の照合には外部イベントモードを使います。
+
+```text
+cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+callback-wct.exe PROCESS_ID 1850
+```
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json samples.json --playback-pcm callback.f32 --wait-samples
+```
+
+Windows x64の受入試験では、外部サンプラーでブロックされたミューテックスを校正し、ホストプロセスから44件の問い合わせ結果を取得しました。89回の再生コールバックの内側に完全に収まったものはありませんでした。リプレイは対応付け可能なサンプルがないと報告し、リアルタイム適合は未判定のままです。Windows Performance Recorderはこのアカウントでのカーネル収録を拒否したため、独立したカーネルイベントは含まれていません。 [独立サンプリングのフィクスチャ](../../../../examples/sdk/fixtures/retained-preset-independent-wct.zip)
+
 <a id="compare-restored-gain-across-two-native-hosts"></a>
 ###### 2つのホストで復元したゲインを比較する
 

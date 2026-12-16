@@ -1,4 +1,5 @@
 {
+  "公開SDK 1.1.13で再生コールバックの待機照合を共通化した。Windowsの別プロセスから取得した44件は、89回のコールバックの内側に完全に収まらなかったため、観測範囲外として保存した。カーネルの独立収録はWindowsのプロファイル権限で拒否された。": "Generalized callback wait correlation for SDK 1.1.13. None of the 44 queries from a separate Windows process fit wholly inside the 89 playback callbacks. The saved diagnostic reports no attributed samples. Windows denied the system profiling rights required to record independent kernel events.",
   "正式版のSDK 1.1.13はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "The published SDK 1.1.13 is available on GitHub Releases. Specification and SDK editions are versioned independently. The scope manifest for this branch also lists work in progress.",
   "SDK 1.1.13候補に、二社DAWの再生中の復旧と取り消し、遅延適用、校正付き資源カウンターの受入素材を収録した。規格はOSTF 6.0.0。配布CIとSDK 1.0からの互換性を候補コミットで確認する。": "The SDK 1.1.13 candidate includes two DAW live recovery and withdrawal captures, a late-enable control and calibrated resource observations. The format remains OSTF 6.0.0. Distribution CI and SDK 1.0 compatibility must be checked at the candidate commit.",
   "SDK 1.1.13候補": "SDK 1.1.13 candidate",

@@ -5515,6 +5515,27 @@ Set `OSTF_CLAP_CALLBACK_QPC_SPANS=1` to record Windows QPC bounds and thread IDs
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py gain-replay.json external-qpc.json --gain-block-frames 256
 ```
 
+###### Correlate independent observations with a recorded playback callback
+
+Pass the recorded CLAP callback JSON and its stereo Float32 PCM with a normalized external Windows event trace. The replay uses the actual callback frame spans, including changes in block size. It checks the QPC frequency, process, thread, continuous coverage, event loss and both calibration controls before attributing file I/O or waits.
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json --playback-pcm CALLBACK.f32
+```
+
+An independent Wait Chain Traversal sampler can be built with MSVC and Advapi32. Give it the process ID of the dedicated test host and a duration in milliseconds. The replay attributes a state only when the entire sampling query fits within a recorded callback on the same thread. Use the external events mode to check continuous event coverage.
+
+```text
+cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+callback-wct.exe PROCESS_ID 1850
+```
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json samples.json --playback-pcm callback.f32 --wait-samples
+```
+
+In the Windows x64 acceptance run, the external sampler calibrated a blocked mutex and returned 44 queries across the host process. None fit wholly inside the 89 recorded playback callbacks. The replay reports no attributed samples and keeps real-time qualification pending. Windows Performance Recorder denied kernel profiling for that account; the run contains no independent kernel events. [Independent sampling fixture](../examples/sdk/fixtures/retained-preset-independent-wct.zip)
+
 ###### Compare restored gain across two native hosts
 
 Pass a second host's native saves, separate offline WAV exports and continuous playback traces with `--restored-gain-peer`. Place these files in `restored-gain-peer/` when running the adoption matrix. Use one playback process per phase and perform the offline export separately so its callbacks cannot be mistaken for playback. The checker binds both hosts to the same gain binary and saved state. It verifies project routing and media paths, compares the effect insertion with the reference host sample for sample, and checks the offline master against both placed regions.

@@ -184,7 +184,7 @@ def callback_clock(trace):
             "captureRangeQpc": [windows[0][3], windows[-1][4]]}
 
 
-def callback_wait_samples(trace):
+def callback_wait_samples(trace, *, target_id="sidechain"):
     """Attribute sampled WCT states only to complete QPC windows on the same thread."""
     if "callbackClock" not in trace:
         raise ValueError("Wait-chain samples require callback QPC and thread identities.")
@@ -219,7 +219,7 @@ def callback_wait_samples(trace):
         covered.add(window_index)
         counts[state] += 1
         if state == "blocked" and first_wait is None:
-            first_wait = {"code": "sidechain-callback-wait-sampled", "targetId": "sidechain",
+            first_wait = {"code": f"{target_id}-callback-wait-sampled", "targetId": target_id,
                           "pointer": f"/callbackWaitSamples/samples/{index}", "threadId": thread,
                           "qpc": [start, end], "projectFrame": windows[window_index][0],
                           "cause": "Windows reported a blocked thread inside the measured callback."}

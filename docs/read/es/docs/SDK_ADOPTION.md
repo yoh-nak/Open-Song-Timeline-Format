@@ -5714,6 +5714,28 @@ Set `OSTF_CLAP_CALLBACK_QPC_SPANS=1` para registrar los límites QPC de Windows 
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py gain-replay.json external-qpc.json --gain-block-frames 256
 ```
 
+<a id="correlate-independent-observations-with-a-recorded-playback-callback"></a>
+###### Correlacionar observaciones independientes con el callback de reproducción grabado
+
+Proporciona el JSON de callbacks CLAP, su PCM estéreo Float32 y una traza externa normalizada de eventos de Windows. La repetición usa los intervalos reales, incluso con distintos tamaños de bloque. Verifica frecuencia QPC, proceso, hilo, cobertura continua, eventos perdidos y ambos controles de calibración antes de atribuir E/S o esperas.
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json --playback-pcm CALLBACK.f32
+```
+
+El muestreador independiente Wait Chain Traversal se puede compilar con MSVC y Advapi32. Indica el ID de proceso del host de prueba aislado y la duración en milisegundos. La repetición solo atribuye muestras cuya consulta completa cabe dentro de un callback en el mismo hilo. Usa el modo de eventos externos para comprobar la cobertura continua.
+
+```text
+cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+callback-wct.exe PROCESS_ID 1850
+```
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json samples.json --playback-pcm callback.f32 --wait-samples
+```
+
+En la prueba Windows x64, el observador externo calibró un mutex bloqueado y obtuvo 44 consultas en el proceso anfitrión. Ninguna quedó íntegramente dentro de los 89 callbacks de reproducción. La repetición no atribuye muestras y mantiene pendiente la calificación de tiempo real. Windows Performance Recorder denegó la captura de kernel para esa cuenta, por lo que la prueba carece de eventos independientes de kernel. [Material de muestreo independiente](../../../../examples/sdk/fixtures/retained-preset-independent-wct.zip)
+
 <a id="compare-restored-gain-across-two-native-hosts"></a>
 ###### Compara la ganancia restaurada entre dos anfitriones nativos
 

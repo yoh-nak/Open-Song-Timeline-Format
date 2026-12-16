@@ -1,4 +1,19 @@
 {
+  "sdkAdoptionIndependentWaitSampling": {
+    "branch": "develop",
+    "baseCommit": "fc8ea0511e8fe3fbdcddfb8516dfa6473c409016",
+    "sdkVersion": "1.1.13",
+    "instrumentedSourceCommit": "429c3eb7734918e61a82241adbe5c53b4f749497",
+    "fixture": {
+      "path": "examples/sdk/fixtures/retained-preset-independent-wct.zip",
+      "sha256": "f0152e0cc02022853f23926925d9354fa2daf364882efcf8664c223356c9216b"
+    },
+    "verification": "Windows x64 Transit 0.7.6 with the silent audio device and calibrated external WCT observer. Process and QPC frequencies agreed. The mutex control passed. None of 44 queries fully overlapped the same-thread portion of any of 89 verified playing callbacks. The result stays requires-check.",
+    "kernelTrace": "Windows Performance Recorder CPU and FileIO profiles refused with 0xc5585011. No system trace session remained running.",
+    "cleanup": "Removed the isolated DAW profile and copied instrumentation binary on E (277,024 bytes). Retained raw QPC, PCM and wait sample evidence.",
+    "regression": "Raw CLAP traces now replay against normalized external events and independent samples. Mixed block sizes, lost events, thread and process attribution, observer identity, calibration and sampled coverage are verified.",
+    "next": "Acquire a calibrated external kernel trace in an isolated Windows environment that grants system profile rights. Correlate the actual wait and read controls and callback windows without inferring absent events."
+  },
   "sdkAdoptionRelease113Candidate": {
     "branch": "develop",
     "baseCommit": "2dc3aa1748a280beafe0442ec4f0ef83f8ef31f9",

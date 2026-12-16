@@ -2165,6 +2165,7 @@ jobs:
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_native_dsp_preflight.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_retained_receiving_timeline.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_retained_preset_live.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/tools-editing/test_sidechain_wait_trace.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p test_frozen_external_preset.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_wasapi_packet_clock.py
           python -B examples/sdk/test_vst3_sidechain_marked_wasapi.py

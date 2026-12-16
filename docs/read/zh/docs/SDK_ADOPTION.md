@@ -5714,6 +5714,28 @@ Set `OSTF_CLAP_CALLBACK_QPC_SPANS=1` 可记录同一批播放回调的 Windows Q
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py gain-replay.json external-qpc.json --gain-block-frames 256
 ```
 
+<a id="correlate-independent-observations-with-a-recorded-playback-callback"></a>
+###### 将独立观测与已记录的播放回调关联
+
+提供已记录的 CLAP 回调 JSON、立体声 Float32 PCM 和归一化的外部 Windows 事件追踪。重放使用实际回调帧区间，包括块大小变化。归因文件 I/O 或等待前，它检查 QPC 频率、进程、线程、连续覆盖、事件丢失和两项校准对照。
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json --playback-pcm CALLBACK.f32
+```
+
+独立 Wait Chain Traversal 采样器可用 MSVC 和 Advapi32 构建。指定专用测试宿主的进程 ID 及毫秒时长。只有整个查询区间位于同一线程的已记录回调内时，才会归因。连续事件覆盖请用外部事件模式检查。
+
+```text
+cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+callback-wct.exe PROCESS_ID 1850
+```
+
+```sh
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json samples.json --playback-pcm callback.f32 --wait-samples
+```
+
+Windows x64 验收运行中，外部观察器校准了被阻塞的互斥体，并对宿主进程取得 44 次查询。89 次播放回调中没有任何一次完整包含查询区间。重放报告没有可归因样本，实时资格仍待确认。Windows Performance Recorder 拒绝该账号执行内核分析，此次无独立内核事件。 [独立采样素材](../../../../examples/sdk/fixtures/retained-preset-independent-wct.zip)
+
 <a id="compare-restored-gain-across-two-native-hosts"></a>
 ###### 比较两个原生宿主恢复后的增益
 

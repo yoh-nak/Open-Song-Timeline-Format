@@ -2,9 +2,13 @@
 """Verify multi-thread wait-trace correlation and incomplete-trace refusals."""
 
 from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
 from unittest import TestCase, main
+from zipfile import ZipFile
 
-from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain
+from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, playback
 
 
 def event(kind, pid, tid, start, end):
@@ -81,6 +85,77 @@ class SidechainWaitTraceTests(TestCase):
         self.assertEqual(result["affectedProjectFrames"], {"wait": [256], "file-io": []})
         with self.assertRaisesRegex(ValueError, "both marked positive controls"):
             match_gain(capture, 256, {**trace, "events": trace["events"][1:]})
+
+
+class PlaybackWaitTraceTests(TestCase):
+    def setUp(self):
+        self.clock = {"clock": "windows-qpc", "frequencyHz": 10000000}
+        self.raw = {
+            "sampleRate": 48000, "omitted": 0,
+            "callbackPcm": {"encoding": "float32-interleaved", "byteOrder": "little",
+                            "channels": 2, "frames": 192, "activationFrames": 192, "written": True},
+            "callbackTiming": {"omitted": 0, "blocks": [[64, 100, 1], [128, 100, 1]]},
+            "playingTimeline": {"omitted": 0, "blocks": [[0, 0], [64, round(64 * (1 << 31) / 48000)]]},
+            "callbackQpcSpans": {**self.clock, "complete": True, "processId": 20,
+                "readControl": [23, 2, 6], "waitControl": [23, 7, 12],
+                "blocks": [[21, 20, 30], [22, 40, 50]]},
+        }
+        self.raw_pcm = bytes(192 * 8)
+        self.events = {**self.clock, "captureId": "event-control", "format": TRACE_FORMAT,
+                       "lostEvents": 0, "startQpc": 0, "endQpc": 80, "collectedProcesses": [20],
+                       "collectedKinds": ["wait", "file-io"], "events": [
+                           event("file-io", 20, 23, 3, 4), event("wait", 20, 23, 8, 9),
+                           event("file-io", 20, 22, 42, 44),
+                       ]}
+        self.samples = {"method": "windows-wct-sampled", "mutexControlObserved": True, "omitted": 0,
+                        "processId": 20, "observerProcessId": 52, "frequencyHz": 10000000,
+                        "samples": [[21, 29, 31, "blocked"], [22, 42, 44, "blocked"]]}
+
+    def test_unequal_blocks_match_an_event_in_the_second_callback(self):
+        result = playback(self.raw, self.raw_pcm, self.events)
+        self.assertEqual(result["format"], "OSTF-Playback-External-Callback-Trace-1")
+        self.assertEqual(result["affectedProjectFrames"], {"wait": [], "file-io": [64]})
+        self.assertEqual(result["realTime"], "requires-check")
+
+    def test_sample_is_attributed_only_inside_a_callback_on_its_thread(self):
+        result = playback(self.raw, self.raw_pcm, self.samples, sampled=True)
+        self.assertEqual(result["status"], "wait-observed")
+        self.assertEqual(result["callbacksSampled"], 1)
+        self.assertEqual(result["states"]["unattributed"], 1)
+        self.assertEqual(result["findings"][0]["projectFrame"], 64)
+        self.assertEqual(result["realTime"], "requires-check")
+
+    def test_sample_outside_playback_cannot_prove_no_wait(self):
+        self.samples["samples"] = [[21, 29, 31, "running"]]
+        result = playback(self.raw, self.raw_pcm, self.samples, sampled=True)
+        self.assertEqual(result["status"], "no-attributed-samples")
+        self.assertEqual(result["realTime"], "requires-check")
+
+    def test_observer_must_be_distinct_and_report_the_capture_clock(self):
+        for changes in ({"observerProcessId": 20}, {"processId": 21}, {"frequencyHz": 9}):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "independent samples"):
+                playback(self.raw, self.raw_pcm, self.samples | changes, sampled=True)
+
+    def test_pinned_independent_wct_trace_cannot_claim_wait_free_playback(self):
+        fixture = Path(__file__).resolve().parents[1] / "fixtures" / "retained-preset-independent-wct.zip"
+        self.assertEqual(sha256(fixture.read_bytes()).hexdigest(),
+                         "f0152e0cc02022853f23926925d9354fa2daf364882efcf8664c223356c9216b")
+        with ZipFile(fixture) as bundle:
+            observed = json.loads(bundle.read("observation.json"))
+            expected = {key: value for key, value in observed.items() if key != "inputs"}
+            result = playback(json.loads(bundle.read("callback.json")), bundle.read("callback.f32"),
+                              json.loads(bundle.read("samples.json")), sampled=True)
+        self.assertEqual(result, expected)
+        self.assertEqual(result["status"], "no-attributed-samples")
+        self.assertEqual(result["totalCallbacks"], 89)
+        self.assertEqual(result["states"]["unattributed"], 44)
+
+    def test_failed_callback_and_lost_external_events_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "lost or unaccounted"):
+            playback(self.raw, self.raw_pcm, self.events | {"lostEvents": 1})
+        self.raw["callbackTiming"]["blocks"][1][2] = 0
+        with self.assertRaisesRegex(ValueError, "completed playback callbacks"):
+            playback(self.raw, self.raw_pcm, self.events)
 
 
 if __name__ == "__main__":
