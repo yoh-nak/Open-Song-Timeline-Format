@@ -89,6 +89,31 @@ def verify_optional_preset_opening(retained, runner):
             raise ValueError(f"{runner}: incorrect optional preset opening evidence for {name}.")
 
 
+def verify_external_authorization(retained, runner):
+    cases = retained.get("externalAuthorizationOpening") or {}
+    if cases.keys() != {"falseFlag", "missingFlag", "numericFlag"}:
+        raise ValueError(f"{runner}: missing external authorization witnesses.")
+    finding = {"code": "SDK.INVALID_MANIFEST", "targetId": "optional-preset",
+               "memberPath": "manifest.json", "pointer": "/externalAssets/0/authorizationRequired",
+               "cause": "External asset must require explicit host authorization."}
+    score = retained["optionalPresetOpening"]["verified"]["scoreOverview"]
+    blocked = {"status": "blocked", "reason": "edition-unreadable"}
+    operations = dict.fromkeys(("read", "edit", "preview", "offlineRender", "realTime"), blocked)
+    operations["readScore"] = {"status": "ready", "reason": "bounded-score-overview"}
+    operations["preserve"] = {"status": "ready", "reason": "exact-original-bytes"}
+    original = retained["optionalPresetOpening"]["verified"]["originalIdentity"]["sha256"]
+    identities = {original}
+    for name, case in cases.items():
+        identity = case["originalIdentity"]
+        if (case["findings"] != [finding] or case["scoreOverview"] != score
+                or case["operations"] != operations or "retainedAudioCandidates" in case
+                or case["unresolvedOptionalAssetIds"] or case["verifiedRuntimes"] != ["C", "Python", "JavaScript"]
+                or type(identity["byteLength"]) is not int or identity["byteLength"] <= 0
+                or not re.fullmatch("[0-9a-f]{64}", identity["sha256"]) or identity["sha256"] in identities):
+            raise ValueError(f"{runner}: invalid authorization evidence for {name}.")
+        identities.add(identity["sha256"])
+
+
 def verify_opening_boundaries(recovery, runner, *, require_cross_language=False):
     cases = recovery["cases"]
     invalid = cases.get("invalidManifestDeclarations") or {}
@@ -150,6 +175,7 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
     retained = cases.get("retainedPreview") or {}
     if require_cross_language:
         verify_optional_preset_opening(retained, runner)
+        verify_external_authorization(retained, runner)
     preview_cases = retained.get("cases") or {}
     overview = preview_cases.get("verified", {}).get("scoreOverview") or {}
     score_identity = overview.get("identity") or {}

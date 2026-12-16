@@ -4515,18 +4515,26 @@ def _inspect_ostfp_members(
         external_findings.append(error)
 
     for index, descriptor in enumerate(_records(manifest.get("externalAssets", []))):
-        _closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256")
+        if external_findings is None:
+            _closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256")
+        else:
+            _closed(descriptor, "External asset descriptor", "id uri purpose onMissing", "sha256 authorizationRequired")
         if "sha256" in descriptor:
             _digest(descriptor["sha256"])
         identifier = _identifier(descriptor.get("id"))
         on_missing = descriptor.get("onMissing")
-        if (identifier in external_ids or identifier in assets or descriptor.get("authorizationRequired") is not True
+        authorized_declaration = descriptor.get("authorizationRequired") is True
+        if (identifier in external_ids or identifier in assets or (external_findings is None and not authorized_declaration)
                 or not _string(descriptor.get("uri")).startswith("https://") or on_missing not in ("warn", "fail")):
             raise _invalid("Invalid external asset descriptor.")
         _string(descriptor.get("purpose"))
         external_ids.add(identifier)
         pointer = f"/externalAssets/{index}"
         external_locations[identifier] = pointer
+        if not authorized_declaration:
+            reject_external("SDK.INVALID_MANIFEST", "External asset must require explicit host authorization.",
+                            identifier, f"{pointer}/authorizationRequired")
+            continue
         if identifier in supplied_external:
             declared = descriptor.get("sha256")
             if declared is None:

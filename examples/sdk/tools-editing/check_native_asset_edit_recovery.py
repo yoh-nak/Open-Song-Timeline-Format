@@ -764,6 +764,57 @@ def check_optional_opening(consumer, handoff, wrong, limits, reference_node):
     return cases
 
 
+def check_external_authorization(consumer, source, preset, directory, limits, reference_node):
+    supplied = {"optional-preset": read_bounded(preset, 4096)}
+    versions = {"package": "2.0.0", "score": "6.0.0"}
+    finding = {"code": "SDK.INVALID_MANIFEST", "targetId": "optional-preset",
+               "memberPath": "manifest.json", "pointer": "/externalAssets/0/authorizationRequired",
+               "cause": "External asset must require explicit host authorization."}
+    cases = {}
+    for label, value in (("falseFlag", False), ("missingFlag", None), ("numericFlag", 1)):
+        project = directory / f"invalid-authorization-{label}.ostfp"
+        with ZipFile(source) as original_zip, ZipFile(project, "w") as mutated_zip:
+            manifest = json.loads(original_zip.read("manifest.json"))
+            descriptor, = manifest["externalAssets"]
+            if descriptor["id"] != "optional-preset" or descriptor["authorizationRequired"] is not True:
+                raise ValueError("The source must declare the reviewed preset and require host authorization.")
+            if value is None:
+                del descriptor["authorizationRequired"]
+            else:
+                descriptor["authorizationRequired"] = value
+            for member in original_zip.infolist():
+                payload = json.dumps(manifest).encode() if member.filename == "manifest.json" else original_zip.read(member)
+                mutated_zip.writestr(member, payload)
+
+        original = read_bounded(project, limits.max_archive_bytes)
+        digest = sha256(original).hexdigest()
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied,
+                                             expected_archive_sha256=digest, include_score_overview=True)
+        native = compare_opening(consumer, project, {"optional-preset": preset}, opening, versions)
+        if (opening["findings"] != [finding]
+                or any(opening["operations"][key]["status"] != "blocked"
+                       for key in ("read", "edit", "preview", "offlineRender", "realTime"))
+                or "retainedAudioCandidates" in native):
+            raise ValueError(f"{label}: unexpectedly accepted external asset authorization.")
+        peers = [opening]
+        if reference_node is not None:
+            script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+            peer = json.loads(subprocess.check_output(
+                [reference_node, script, project, "--expected-archive-sha256", digest, "--score-overview",
+                 "--asset", f"optional-preset={preset}"], timeout=30,
+            ))
+            for key in ("findings", "operations", "originalIdentity", "declaredVersions"):
+                if peer[key] != opening[key]:
+                    raise ValueError(f"{label}: JavaScript opening differs at {key}.")
+            peers.append(peer)
+        check_score_overview(project, native, peers)
+        if read_bounded(project, limits.max_archive_bytes) != original:
+            raise ValueError(f"{label}: opening changed the original archive.")
+        native["verifiedRuntimes"] = ["C", "Python", "JavaScript"] if reference_node is not None else ["C", "Python"]
+        cases[label] = native
+    return cases
+
+
 def check_source_audio_without_retained_render(consumer, handoff, directory, limits, reference_node):
     project = directory / "source-audio-without-render.ostfp"
     audio = read_bounded(handoff / "external-audio.wav", limits.max_expanded_bytes)
@@ -914,6 +965,9 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
         result["javascriptReopenedWave"] = {"byteLength": len(peer_wave), "sha256": sha256(peer_wave).hexdigest()}
     if require_opening:
         result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits, reference_node)
+        result["externalAuthorizationOpening"] = check_external_authorization(
+            consumer, handoff / "handoff.ostfp", handoff / "external-preset.bin", directory, limits, reference_node,
+        )
         result["sourceAudioWithoutRetainedRender"] = check_source_audio_without_retained_render(
             consumer, handoff, directory, limits, reference_node,
         )

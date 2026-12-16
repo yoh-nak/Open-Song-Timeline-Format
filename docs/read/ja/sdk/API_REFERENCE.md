@@ -1685,6 +1685,8 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 `preflightEditionOstfp` / `preflight_edition_ostfp` は複数の外部素材の阻害要因を `findings`で、対象素材のIDとManifest内の位置も返します。ホストは再試行の前に、欠落したファイル、ハッシュの不一致、未宣言のIDをまとめて表示できます。素材の確認に失敗すると読み込みと試聴は拒否されます。原本のバイトは保持できます。 `inspectEditionOstfp` / `inspect_edition_ostfp` と版別のバリデーターは引き続き最初の拒否を返します。 [共通の引き継ぎサンプル](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+開封時検査では、外部素材の権限宣言が欠落または不正な場合に SDK.INVALID_MANIFEST を返し、対象素材IDと /externalAssets/<index>/authorizationRequired を示します。ハッシュが一致する素材を指定しても、その宣言は無効です。ホストは検証済みスコアの概要を読み取り、元のアーカイブを保持できます。
+
 `ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` はC++プレビューの `OstfpExternalAssetAssessment`を返します。ZIPの検査結果と、ホストが選択したファイルのバイト列を渡します。ローカルのメンバーを照合したうえで、外部素材の診断をManifest順に、未宣言の入力IDを入力順に返します。ホストは外部素材を使った再生を案内する前に結果を確認できます。このプレビューは素材の同一性を確認します。 [C++読込API](../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp)
 
 `validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` は `Result<OstfpExternalAssetAssessment, ByteError>` を返します。ZIPの検査結果と、外部素材IDとバイト列の組のスライスを渡します。診断の順序は共通で、素材の紐付けの前に、アーカイブと渡された素材のSHA-256を確認します。 [Rust読込API](../../../../sdk/rust/src/manifest.rs)

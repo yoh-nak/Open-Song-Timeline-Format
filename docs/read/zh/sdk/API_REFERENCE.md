@@ -1696,6 +1696,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 `preflightEditionOstfp` / `preflight_edition_ostfp` 会把多个外部素材阻塞项列在 `findings`，并附上目标素材 ID 和 Manifest 中的位置。宿主可以在重试前一起显示缺失文件、哈希不匹配和未声明的 ID。素材检查失败时，读取和试听会被阻止。原始字节仍可保留。 `inspectEditionOstfp` / `inspect_edition_ostfp` 和版本验证器仍返回首个拒绝原因。 [共用交接示例](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+若外部素材的授权标记缺失或无效，打开预检会返回 SDK.INVALID_MANIFEST，并指出素材 ID 和 /externalAssets/<index>/authorizationRequired。即使提供字节的校验值匹配，声明仍无效。宿主可读取已验证的乐谱概要并保留原始归档。
+
 `ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` 返回 C++ 预览中的 `OstfpExternalAssetAssessment`。请传入 ZIP 检查结果和由宿主选择的字节快照。评估会验证本地成员标识，按 Manifest 顺序报告外部素材诊断，再按输入顺序报告未声明的 ID。宿主可在提供外部素材播放前使用此结果。此预览检查素材的标识。 [C++ 读取 API](../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp)
 
 `validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` 在 Rust 预览中返回 `Result<OstfpExternalAssetAssessment, ByteError>` 。宿主传入 ZIP 检查结果以及素材 ID 与字节切片的配对。评估沿用相同的诊断顺序，并在解析素材绑定前检查归档和提供素材的 SHA-256。 [Rust 读取 API](../../../../sdk/rust/src/manifest.rs)

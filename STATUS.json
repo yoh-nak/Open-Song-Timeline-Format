@@ -1,4 +1,17 @@
 {
+  "externalAssetAuthorizationOpeningDiagnostics": {
+    "baseCommit": "a8bff7e827fc7c3421d78f54253082c62e607847",
+    "sources": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts"
+    ],
+    "verified": "Windows MSVC ABI 1, Python and JavaScript agree on false, absent and numeric authorization flags and four prior optional preset recovery states. The rejected cases preserve the OSTFP and independently verified Score.",
+    "evidenceSha256": "9823f829d37e25c4e9c0396a511d807a8415bc558c8d81ba00a469973f6bfb71",
+    "savedCompRegression": "24 Windows controls passed; SHA-256 fd3783ef98d8210417416ec9dd6e262f1211ebd67d73ab851d487a16d2ad3a5a.",
+    "matrixVerifier": "Accepted the Windows result and rejected six altered reports.",
+    "next": "After SDK 1.1.17 publication, integrate this branch and compare the hosted three-platform native evidence."
+  },
   "sdk1117Candidate": {
     "version": "1.1.17",
     "specificationEdition": "6.0.0",

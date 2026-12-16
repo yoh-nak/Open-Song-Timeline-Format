@@ -308,6 +308,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
         std::string id;
         std::string sha256;
         bool required;
+        bool authorizedDeclaration;
     };
     std::vector<Declaration> declarations;
     std::vector<std::string> documentIds;
@@ -363,10 +364,13 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                 auto id = text(row, "id");
                 const auto uri = text(row, "uri");
                 const auto onMissing = text(row, "onMissing");
-                const auto& authorization = required(row, "authorizationRequired");
+                const bool hasAuthorization = row.contains("authorizationRequired");
+                const bool authorizedDeclaration = hasAuthorization && row.at("authorizationRequired").is_bool() &&
+                    row.at("authorizationRequired").as<bool>();
+                if (!opening && !authorizedDeclaration) invalid();
                 const bool hasDigest = row.contains("sha256");
                 auto digest = optionalText(row, "sha256");
-                if (row.size() != (hasDigest ? 6 : 5) || !authorization.is_bool() || !authorization.as<bool>() ||
+                if (row.size() != 4u + hasDigest + hasAuthorization ||
                     id.empty() || id.size() > 128 || alnum.find(id.front()) == std::string_view::npos ||
                     id.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._:-") !=
                         std::string::npos ||
@@ -374,7 +378,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                     text(row, "purpose").empty() || (onMissing != "warn" && onMissing != "fail") ||
                     (hasDigest && (digest.size() != 64 || digest.find_first_not_of("0123456789abcdef") !=
                         std::string::npos))) invalid();
-                declarations.push_back({std::move(id), std::move(digest), onMissing == "fail"});
+                declarations.push_back({std::move(id), std::move(digest), onMissing == "fail", authorizedDeclaration});
             }
             return local;
         });
@@ -385,6 +389,11 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     for (std::size_t index = 0; index < declarations.size(); ++index) {
         const auto& asset = declarations[index];
         const auto pointer = "/externalAssets/" + std::to_string(index);
+        if (!asset.authorizedDeclaration) {
+            result.findings.push_back({"SDK.INVALID_MANIFEST", asset.id, pointer + "/authorizationRequired",
+                "External asset must require explicit host authorization."});
+            continue;
+        }
         const auto selected = suppliedById.find(asset.id);
         if (selected == suppliedById.end()) {
             if (asset.required) {

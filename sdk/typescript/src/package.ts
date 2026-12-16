@@ -4106,16 +4106,26 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   }
   if (manifest.externalAssets !== undefined) {
     for (const [index, descriptor] of records(manifest.externalAssets).entries()) {
-      closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256");
+      if (externalFindings === undefined) {
+        closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256");
+      } else {
+        closed(descriptor, "External asset descriptor", "id uri purpose onMissing", "sha256 authorizationRequired");
+      }
       if (descriptor.sha256 !== undefined) digest(descriptor.sha256);
       const id = identifier(descriptor.id);
-      if (externalIds.has(id) || assets.has(id) || descriptor.authorizationRequired !== true ||
+      const authorizedDeclaration = descriptor.authorizationRequired === true;
+      if (externalIds.has(id) || assets.has(id) || (externalFindings === undefined && !authorizedDeclaration) ||
           !requiredString(descriptor.uri).startsWith("https://") ||
           (descriptor.onMissing !== "warn" && descriptor.onMissing !== "fail")) invalid("Invalid external asset descriptor.");
       requiredString(descriptor.purpose);
       externalIds.add(id);
       const pointer = `/externalAssets/${index}`;
       externalLocations.set(id, pointer);
+      if (!authorizedDeclaration) {
+        rejectExternal("SDK.INVALID_MANIFEST", "External asset must require explicit host authorization.",
+          id, `${pointer}/authorizationRequired`);
+        continue;
+      }
       const supplied = suppliedExternal?.get(id);
       if (supplied !== undefined) {
         if (descriptor.sha256 === undefined) {
