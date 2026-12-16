@@ -6022,7 +6022,7 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。当选段组的成员关系与静音标志一致时，已保存片段 ID 包含已保存的活动 Comp 的实体化输出。如果成员关系无法确认或配置未知，该字段可能省略。Comp 片段时序和 Visit 覆盖需要由对应版本的读取器检查。是否可试听仍取决于操作状态。
 
-如果 Production 音频片段出现在多个已保存的 Take 或 Comp 条目中，打开报告可返回 conflicting-region，指出 Production 成员路径、重复引用的 JSON Pointer 和片段 ID。该诊断说明保留渲染候选列表缺失的原因。完整版本读取和渲染仍各自执行检查。
+打开预检可以说明无法根据已保存选段组成员关系列出保留渲染候选项的原因。重复引用报告 conflicting-region，引用的片段缺失报告 missing-region，已保存的活动 Comp 缺失报告 missing-active-comp，通道无法承载该组选段时报告 invalid-take-group-channel。诊断包括已校验的 Production 成员、引用的 JSON Pointer，以及片段或选段组 ID。完整版本读取与渲染仍各自执行检查。
 
 在 Windows 上，Python 参考宿主在目标卷暂存新 OSTFP，然后通过拒绝覆盖已有文件的重命名完成保存。JavaScript 交接示例可使用显式选定的 Python 读取器以同样方式保存 WAV。两条路径均可在 exFAT 上运行。未指定 Python 读取器时，JavaScript 使用硬链接。
 

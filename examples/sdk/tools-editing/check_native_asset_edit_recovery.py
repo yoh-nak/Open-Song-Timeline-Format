@@ -1203,7 +1203,28 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("inactiveCompRender", {}, None, None),
         ("activeCompRender", {}, None, None),
         ("conflictingCompMembership", {}, None, None),
+        ("missingCompRegion", {}, None, None),
+        ("missingActiveComp", {}, None, None),
+        ("invalidTakeGroupChannel", {}, None, None),
     )
+    membership_findings = {
+        "conflictingCompMembership": (
+            "conflicting-region", "/comps/0/outputAudioRegionIds/0", "retained-region",
+            "Production audio Region belongs to more than one saved Take or Comp entry.",
+        ),
+        "missingCompRegion": (
+            "missing-region", "/comps/0/outputAudioRegionIds/1", "missing-comp-region",
+            "Saved Take or Comp refers to a missing Production audio Region.",
+        ),
+        "missingActiveComp": (
+            "missing-active-comp", "/activeCompId", "render-take-group",
+            "Saved active Comp is missing from the audio Take Group.",
+        ),
+        "invalidTakeGroupChannel": (
+            "invalid-take-group-channel", "/channelId", "render-take-group",
+            "Saved audio Take Group requires a Track or Audio Track channel.",
+        ),
+    }
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
         with ZipFile(handoff / "required-preset.ostfp") as source, ZipFile(project, "x") as output:
@@ -1212,7 +1233,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             dsp = json.loads(source.read(declaration["path"]))
             alternative, = dsp["renderAlternatives"]
             replacements = {}
-            if name in ("mutedSavedRegion", "inactiveCompRender", "activeCompRender", "conflictingCompMembership"):
+            if name in membership_findings or name in ("mutedSavedRegion", "inactiveCompRender", "activeCompRender"):
                 production, = (row for row in manifest["documents"] if row["role"] == "productionSession")
                 document = json.loads(source.read(production["path"]))
                 if document.get("audioTakeGroups"):
@@ -1235,8 +1256,16 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                                              "takeId": "take", "audioRegionId": take_region["id"]}],
                         }],
                     }]
-                if name == "conflictingCompMembership":
-                    document["audioTakeGroups"][0]["takes"][0]["audioRegionIds"].append(region["id"])
+                if name in membership_findings:
+                    group, = document["audioTakeGroups"]
+                    if name == "conflictingCompMembership":
+                        group["takes"][0]["audioRegionIds"].append(region["id"])
+                    elif name == "missingCompRegion":
+                        group["comps"][0]["outputAudioRegionIds"].append("missing-comp-region")
+                    elif name == "missingActiveComp":
+                        group["activeCompId"] = "absent-comp"
+                    elif name == "invalidTakeGroupChannel":
+                        group["channelId"] = "absent-channel"
                 payload = json.dumps(document).encode("utf-8")
                 replacements[production["path"]] = payload
                 production["sha256"] = dsp["productionSha256"] = sha256(payload).hexdigest()
@@ -1265,16 +1294,14 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             original = read_bounded(project, limits.max_archive_bytes)
             files = {"required-preset": preset}
             opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
-            if name == "conflictingCompMembership":
+            if name in membership_findings:
                 native = json.loads(subprocess.check_output(
                     [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
                     cwd=consumer.parent, timeout=30,
                 ))
-                expected_finding = {
-                    "code": "conflicting-region", "memberPath": production["path"],
-                    "pointer": "/audioTakeGroups/0/comps/0/outputAudioRegionIds/0", "targetId": region["id"],
-                    "cause": "Production audio Region belongs to more than one saved Take or Comp entry.",
-                }
+                code, pointer, target, cause = membership_findings[name]
+                expected_finding = {"code": code, "memberPath": production["path"],
+                                    "pointer": "/audioTakeGroups/0" + pointer, "targetId": target, "cause": cause}
                 if (native["findings"] != [expected_finding] or "retainedAudioCandidates" in native
                         or native["operations"]["preserve"]["status"] != "ready"
                         or read_bounded(project, limits.max_archive_bytes) != original):

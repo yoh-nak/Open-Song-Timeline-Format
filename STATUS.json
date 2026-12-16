@@ -1,4 +1,16 @@
 {
+  "nativeSavedCompMissingReferences": {
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "baseCommit": "05a511b4177e3f3dd42ccd95cd72da845bf71ca0",
+    "populatedFindings": {
+      "missingCompRegion": "missing-region",
+      "missingActiveComp": "missing-active-comp",
+      "invalidTakeGroupChannel": "invalid-take-group-channel"
+    },
+    "verificationSha256": "b7795091089c66b921c9879858d785295b0925aa6dc67ada7a1664772f0a5e69",
+    "verified": "The unchanged C client with the new Windows DLL and current Python and JavaScript passed 20 retained-render placement cases and original archive preservation in the handoff. The three new controls report an exact Production member, reference path and subject ID.",
+    "pending": "Integrate into develop after SDK 1.1.16 publication and verify the hosted native matrix."
+  },
   "referenceHostExfatExport": {
     "baseCommit": "5472b6e7a8edb7ddd0998b9007661f13485e2c9f",
     "scope": "Standalone archive export in the Python Tools reference host and WAV export in the Windows JavaScript handoff example with its explicitly selected Python reader.",
