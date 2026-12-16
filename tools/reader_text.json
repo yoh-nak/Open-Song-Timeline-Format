@@ -1,4 +1,16 @@
 {
+  "A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. The host can still preserve the source archive. Opening preflight leaves the candidate list unavailable and requires further checks before preview.": {
+    "en": "A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. The host can still preserve the source archive. Opening preflight leaves the candidate list unavailable and requires further checks before preview.",
+    "ja": "保持レンダーが参照するリージョンの mute が欠落しているか真偽値でない場合、Production内の該当項目に SDK.INVALID_MANIFEST を返します。ホストはOSTFP原本を保持できます。開封時には保持レンダー候補を一覧化せず、試聴に進むには追加の検査が必要です。",
+    "es": "Si el campo mute de una región vinculada a un render conservado falta o no es booleano, se devuelve SDK.INVALID_MANIFEST en ese campo de Production. El anfitrión puede conservar el archivo original. La comprobación de apertura omite la lista de candidatos y requiere verificaciones adicionales antes de la preescucha.",
+    "zh": "如果保留渲染引用的片段缺少 mute 字段，或其值不是布尔值，则在该 Production 片段的 mute 字段处返回 SDK.INVALID_MANIFEST。宿主仍可保留原始归档。打开预检省略候选列表，试听前需要进一步检查。"
+  },
+  "WindowsのPackage C引き継ぎ試験で保持レンダー24ケースを通過した。ミュート指定の欠落と文字列の誤指定は、どちらもProduction内の項目を特定し、OSTFP原本を保持した。3環境の統合検証は次回のdevelop統合後に行う。": {
+    "en": "The Windows Package C handoff passed 24 retained-render cases. A missing mute flag and a string in place of a boolean both identify the Production field and preserve the original archive. Hosted integration is pending.",
+    "ja": "WindowsのPackage C引き継ぎ試験で保持レンダー24ケースを通過した。ミュート指定の欠落と文字列の誤指定は、どちらもProduction内の項目を特定し、OSTFP原本を保持した。3環境の統合検証は次回のdevelop統合後に行う。",
+    "es": "La transferencia con Package C en Windows pasó 24 casos de render conservado. La ausencia del campo de silencio y el uso de una cadena en lugar de un booleano identifican el campo de Production y conservan el archivo original. La validación integrada queda pendiente.",
+    "zh": "Windows 上的 Package C 交接通过了 24 个保留渲染用例。静音字段缺失和误填字符串均能定位到 Production 字段，并保留原始归档。集成验证待开展。"
+  },
   "保存済みCompのCI集約では、8ケースについて候補一覧の有無、試聴の可否、原本保持と診断の位置を照合する。Windowsの実測レポートを受理し、診断の項目を個別に変えた30ケースを拒否した。3 OSでの実測は次回の開発ブランチ統合時に記録する。": {
     "ja": "保存済みCompのCI集約では、8ケースについて候補一覧の有無、試聴の可否、原本保持と診断の位置を照合する。Windowsの実測レポートを受理し、診断の項目を個別に変えた30ケースを拒否した。3 OSでの実測は次回の開発ブランチ統合時に記録する。",
     "en": "The saved Comp CI check compares candidate lists, preview readiness, original preservation and diagnostic locations in eight cases. It accepted the measured Windows report and rejected 30 controls with altered diagnostic fields. Record the three operating systems' results after integration into develop.",

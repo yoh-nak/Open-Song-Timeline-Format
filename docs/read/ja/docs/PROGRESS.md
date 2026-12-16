@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
 
+WindowsのPackage C引き継ぎ試験で保持レンダー24ケースを通過した。ミュート指定の欠落と文字列の誤指定は、どちらもProduction内の項目を特定し、OSTFP原本を保持した。3環境の統合検証は次回のdevelop統合後に行う。
+
 保存済みCompのCI集約では、8ケースについて候補一覧の有無、試聴の可否、原本保持と診断の位置を照合する。Windowsの実測レポートを受理し、診断の項目を個別に変えた30ケースを拒否した。3 OSでの実測は次回の開発ブランチ統合時に記録する。
 
 WindowsのMSVCビルドと既存のCクライアントで、保持レンダーの22ケースを確認した。チャンネルの不一致はコンプの参照箇所を示し、保存済み選択とミュート設定の矛盾はリージョンの該当項目を示す。どちらもOSTFP原本を保持する。検証証拠と統合手順はSTATUS.jsonに記録した。

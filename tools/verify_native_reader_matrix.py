@@ -243,6 +243,11 @@ def verify_saved_comp_opening(retained, runner):
                                   "Saved audio Take Group requires a Track or Audio Track channel."),
         ),
     }
+    malformed_mute = (
+        None, needs_decoder, ("SDK.INVALID_MANIFEST", "/audioRegions/1/mute", "retained-region",
+                              "Saved audio Region requires a boolean mute flag."),
+    )
+    expectations.update(invalidRetainedRegionMute=malformed_mute, missingRetainedRegionMute=malformed_mute)
     candidate = {
         "id": "retained-alternative",
         "deviceId": "fx",

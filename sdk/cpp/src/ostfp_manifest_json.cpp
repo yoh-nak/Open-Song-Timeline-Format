@@ -443,6 +443,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     std::vector<RetainedRenderReference> renderReferences;
     std::unordered_map<std::string, std::string> productionRegionAssets;
     std::unordered_set<std::string> mutedProductionRegions;
+    std::unordered_map<std::string, OpeningCompanionFinding> invalidRegionMutes;
     std::unordered_map<std::string, std::string> productionAssets;
     std::optional<std::unordered_set<std::string>> productionDevices;
     std::optional<std::unordered_set<std::string>> productionChannels;
@@ -580,17 +581,23 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     }
                     regionsKnown = !root.contains("audioRegions") || root.at("audioRegions").is_array();
                     if (regionsKnown && root.contains("audioRegions")) {
-                        for (const auto& region : root.at("audioRegions").array_range()) {
+                        const auto& regions = root.at("audioRegions");
+                        for (std::size_t index = 0; index < regions.size(); ++index) {
+                            const auto& region = regions.at(index);
                             const auto id = stringField(region, "id");
                             const auto assetId = stringField(region, "sourceAssetId");
                             if (id.empty() || assetId.empty() || !productionRegionAssets.emplace(id, assetId).second) {
                                 regionsKnown = false;
                                 break;
                             }
-                            if (!region.contains("mute") || !region.at("mute").is_bool())
+                            if (!region.contains("mute") || !region.at("mute").is_bool()) {
                                 candidateListKnown = false;
-                            else if (region.at("mute").as<bool>())
+                                invalidRegionMutes.emplace(id, OpeningCompanionFinding{
+                                    document.path, "/audioRegions/" + std::to_string(index) + "/mute",
+                                    "Saved audio Region requires a boolean mute flag.", id});
+                            } else if (region.at("mute").as<bool>()) {
                                 mutedProductionRegions.insert(id);
+                            }
                         }
                     }
                     if (candidateListKnown && regionsKnown && root.contains("audioTakeGroups")) {
@@ -741,6 +748,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return unresolved("Retained render references a missing Production audio Region.");
         if (region->second != binding.assetId)
             return unresolved("Retained render Region refers to a different audio asset.");
+        if (const auto mute = invalidRegionMutes.find(binding.regionId);
+            mute != invalidRegionMutes.end() && !opening.retainedMembershipFinding)
+            opening.retainedMembershipFinding = mute->second;
         // A muted Region cannot be an active Comp output. Unmuted Regions
         // can still require the edition reader's Take Group selection checks.
         if (mutedProductionRegions.find(binding.regionId) == mutedProductionRegions.end())

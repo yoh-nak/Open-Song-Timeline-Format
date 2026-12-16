@@ -1,4 +1,11 @@
 {
+  "nativeRetainedRegionMuteShape": {
+    "baseCommit": "36294dbd3f1a3af94375ba11f2d0250035556fb2",
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "verificationSha256": "5a1c8261c29cf7f1cebb60aa888a16fb72688c89047237492b465ee5f8506b80",
+    "verified": "Windows MSVC and the unchanged C client passed 24 retained-render recovery cases. Both malformed mute witnesses preserve the source and require further preview checks.",
+    "pending": "Run the native reader matrix on Windows, Linux and macOS after develop integration."
+  },
   "nativeSavedCompMatrixDiagnostics": {
     "baseCommit": "00289b7879add58259658c915723e0012eae619b",
     "verifier": "tools/verify_native_reader_matrix.py --require-saved-comp-opening",

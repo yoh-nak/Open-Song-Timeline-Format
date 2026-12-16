@@ -6026,6 +6026,8 @@ La comprobación de apertura puede explicar por qué la pertenencia guardada al 
 
 Una referencia de región duplicada, una región en otro canal o un indicador de silencio incompatible con la selección guardada devuelve conflicting-region. El diagnóstico señala la referencia o el indicador de silencio de la región.
 
+Si el campo mute de una región vinculada a un render conservado falta o no es booleano, se devuelve SDK.INVALID_MANIFEST en ese campo de Production. El anfitrión puede conservar el archivo original. La comprobación de apertura omite la lista de candidatos y requiere verificaciones adicionales antes de la preescucha.
+
 En Windows, el host de referencia en Python prepara el OSTFP nuevo en el volumen de destino y lo publica mediante un cambio de nombre que rechaza un archivo existente. El ejemplo JavaScript puede usar el lector Python seleccionado explícitamente para guardar un WAV del mismo modo. Ambos funcionan en exFAT. JavaScript usa un enlace duro si se ejecuta sin lector Python.
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>

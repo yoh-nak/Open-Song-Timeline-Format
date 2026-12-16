@@ -1208,6 +1208,8 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("missingCompRegion", {}, None, None),
         ("missingActiveComp", {}, None, None),
         ("invalidTakeGroupChannel", {}, None, None),
+        ("invalidRetainedRegionMute", {}, None, None),
+        ("missingRetainedRegionMute", {}, None, None),
     )
     membership_findings = {
         "compRegionWrongChannel": (
@@ -1235,6 +1237,11 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             "Saved audio Take Group requires a Track or Audio Track channel.",
         ),
     }
+    for name in ("invalidRetainedRegionMute", "missingRetainedRegionMute"):
+        membership_findings[name] = (
+            "SDK.INVALID_MANIFEST", None, "retained-region",
+            "Saved audio Region requires a boolean mute flag.",
+        )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
         with ZipFile(handoff / "required-preset.ostfp") as source, ZipFile(project, "x") as output:
@@ -1282,6 +1289,10 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                         group["activeCompId"] = "absent-comp"
                     elif name == "invalidTakeGroupChannel":
                         group["channelId"] = "absent-channel"
+                    elif name == "invalidRetainedRegionMute":
+                        region["mute"] = "false"
+                    elif name == "missingRetainedRegionMute":
+                        del region["mute"]
                 payload = json.dumps(document).encode("utf-8")
                 replacements[production["path"]] = payload
                 production["sha256"] = dsp["productionSha256"] = sha256(payload).hexdigest()
@@ -1309,7 +1320,6 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         if pointer_suffix is None:
             original = read_bounded(project, limits.max_archive_bytes)
             files = {"required-preset": preset}
-            opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
             if name in membership_findings:
                 native = json.loads(subprocess.check_output(
                     [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
@@ -1326,6 +1336,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                     raise ValueError("Ambiguous Take Group membership must leave native candidate identities unresolved.")
                 results[name] = native
                 continue
+            opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
             active = name == "activeCompRender"
             native = compare_opening(consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
                                      no_preview_candidate=not active)
