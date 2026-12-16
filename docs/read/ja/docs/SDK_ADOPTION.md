@@ -5542,6 +5542,18 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
 ```
 
+<a id="render-the-saved-playback-selection-on-the-project-timeline"></a>
+###### 保存済みの復旧音声をプロジェクトのタイムラインに配置する
+
+ホストの現在の改訂と一致するサンプルレートを使ってタイムラインを準備します。参照アダプターは選択済みの経路とWAVを一緒に読み取り、モノラルPCM16を保存済みの開始フレーム以上、終了フレーム未満の区間に配置します。区間外は無音です。上限内のオフライン区間を任意の順序で処理できます。Undoのあとに新しいタイムラインを準備すると現在の状態を取得できます。古い改訂からの準備は拒否されます。
+
+試験では48 kHzと96 kHzでPCMを照合し、3種類のブロック長とUndo後の無音を確認します。別の出力レートには別途レート変換が必要です。準備済みタイムラインは固定された読み取り結果です。無効化、コールバックの安全性、機器への出力は実ホストが管理します。
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
+```
+
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
 
 ```sh

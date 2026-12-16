@@ -1,4 +1,23 @@
 {
+  "sdkAdoptionRetainedTimelinePlayback": {
+    "branch": "develop",
+    "baseCommit": "7294a3ef58b9a96ce6a9d0854a41bdd221e6f1ba",
+    "testedSdkVersion": "1.1.13",
+    "sources": [
+      "examples/sdk/retained_playback_host.py",
+      "examples/sdk/test_ostfp_handoff_preview.py"
+    ],
+    "verification": "Three focused tests with the published Python wheel on Windows. Offline output matched the payload PCM exactly at project frames [12000, 42000) at 48000 Hz and [24000, 84000) at 96000 Hz under 127-, 1024-, and 3000-frame partitions. Exact silence outside the selection and after Undo, stale revision refusal, a wrong output rate and the frame budget were checked. The OSTFP bytes were preserved.",
+    "compatibility": "Reference-host addition only. The same persisted checkpoint is read without a migration. The clip rate comes from the checked WAV. The prepared timeline is an immutable offline snapshot; callback revalidation and device scheduling remain host work.",
+    "cleanup": "The tests generated only automatically removed temporary data on E. The Windows validator ZIP was verified in memory, so no redundant extraction was retained.",
+    "previousClapWarning": {
+      "runId": 49741891694,
+      "artifactId": 16973330805,
+      "archiveSha256": "800993367d166d80580b305934cb09a1f579ff5802c4525b2dbb8f7c87b6bd4d",
+      "observation": "The downloaded validator.json reports process-audio-denormals was 2.07x the reference time. Rejection was at result-review after exit 0. The adapter already scopes FTZ and DAZ on x86-64, and the next run passed that CLAP job. No causal conclusion follows from the ratio alone."
+    },
+    "next": "Connect the committed playback selection to an independently running DAW adapter and capture output on the actual timeline, including invalidation when the host undoes the selection."
+  },
   "sdkAdoptionRetainedPlaybackRevision": {
     "branch": "develop",
     "baseCommit": "d6021a3220ea58ce1cf512172a6c716a1232330a",

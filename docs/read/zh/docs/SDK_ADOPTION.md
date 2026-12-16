@@ -5542,6 +5542,18 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
 ```
 
+<a id="render-the-saved-playback-selection-on-the-project-timeline"></a>
+###### 在项目时间线上渲染已保存的音频选择
+
+按宿主当前修订和匹配的采样率准备时间线。参考适配器一起读取所选路由和 WAV，将单声道 PCM16 放入已保存的左闭右开帧范围，范围外返回静音。可以按任意顺序离线处理有限长度的窗口。撤销后需要重新准备时间线以渲染新状态。系统会拒绝使用旧修订重新准备。
+
+测试核对 48 kHz 和 96 kHz 的精确 PCM，使用三种块大小，并验证撤销后静音。目标采样率不同时需要单独转换。已准备的时间线是不可变的快照。实时宿主负责使旧快照失效、保证音频回调安全和控制设备输出。
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
+```
+
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
 
 ```sh

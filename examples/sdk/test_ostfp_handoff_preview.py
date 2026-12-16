@@ -526,6 +526,63 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(), archive)
             self.assertEqual(other.read()["archiveSha256"], sha256(archive).hexdigest())
 
+    def test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo(self):
+        from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
+
+        inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        cases = (
+            ("portable-linear-required-preset", 48000, 12000, 42000, "external-preset.bin"),
+            ("portable-linear-replay-96000", 96000, 24000, 84000, None),
+        )
+        with TemporaryDirectory(dir=self.root) as workspace:
+            for name, rate, first, end, preset_file in cases:
+                with self.subTest(rate=rate):
+                    archive_path = self.fixtures / f"{name}.ostfp"
+                    archive = archive_path.read_bytes()
+                    receipt = (self.fixtures / f"{name}-report.json").read_bytes()
+                    pin = sha256(receipt).hexdigest()
+                    preset = (self.fixtures / preset_file).read_bytes() if preset_file else None
+                    _, wav = receiver.prepare(archive, receipt, pin, inventory, external_preset=preset)
+                    with wave.open(BytesIO(wav)) as audio:
+                        self.assertEqual((audio.getframerate(), audio.getnframes()), (rate, end - first))
+                        expected_pcm = audio.readframes(end - first)
+                    database = Path(workspace) / f"{rate}.sqlite"
+                    host = RetainedPlaybackHost(database)
+                    original = host.open(archive)
+                    self.assertEqual(host.prepare_timeline(original, rate).render_pcm16(first, 10), bytes(20))
+                    approval = host.review(receipt, pin, inventory, preset=preset)
+                    applied = host.apply(approval, receipt, pin, inventory, preset=preset)
+                    reopened = RetainedPlaybackHost(database)
+                    timeline = reopened.prepare_timeline(applied, rate)
+                    self.assertEqual((timeline.revision, timeline.target_id), (applied, approval.target_id))
+
+                    origin, stop = first - 11, end + 17
+                    expected = bytes(22) + expected_pcm + bytes(34)
+                    self.assertEqual(timeline.render_pcm16(origin, stop - origin), expected)
+                    self.assertEqual(timeline.render_pcm16(end, 1), bytes(2))
+                    self.assertEqual(timeline.render_pcm16(first, 0), b"")
+                    for block_size in (127, 1024, 3000):
+                        blocks = (timeline.render_pcm16(offset, min(block_size, stop - offset))
+                                  for offset in range(origin, stop, block_size))
+                        self.assertEqual(b"".join(blocks), expected)
+
+                    with self.assertRaises(PlaybackRefused) as wrong_rate:
+                        reopened.prepare_timeline(applied, 44100)
+                    self.assertEqual(wrong_rate.exception.report["code"], "HANDOFF_PLAYBACK_RATE_MISMATCH")
+                    with self.assertRaises(PlaybackRefused) as over_limit:
+                        timeline.render_pcm16(0, receiver.PCM_FRAME_LIMIT + 1)
+                    self.assertEqual(over_limit.exception.report["code"], "SDK.RESOURCE_LIMIT")
+
+                    undone = reopened.undo(applied)
+                    again = RetainedPlaybackHost(database)
+                    with self.assertRaises(PlaybackRefused) as stale:
+                        again.prepare_timeline(applied, rate)
+                    self.assertEqual(stale.exception.report["pointer"], "/project/revision")
+                    self.assertEqual(again.prepare_timeline(undone, rate).render_pcm16(origin, stop - origin),
+                                     bytes(len(expected)))
+                    self.assertEqual(archive_path.read_bytes(), archive)
+
     def test_receiver_reviews_native_state_without_writing_then_checks_the_payload(self):
         receiver = import_module("receive-retained-effect")
         project = self.fixtures / "portable-filter-delay-replay.ostfp"

@@ -5542,6 +5542,18 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
 ```
 
+<a id="render-the-saved-playback-selection-on-the-project-timeline"></a>
+###### Renderizar la selección de audio guardada en la línea de tiempo del proyecto
+
+Prepara la línea de tiempo a partir de la revisión actual y la frecuencia de muestreo correspondiente. El adaptador de referencia lee juntos la ruta seleccionada y el WAV, coloca el PCM16 mono en el intervalo guardado con el extremo final excluido y devuelve silencio fuera de él. Admite ventanas sin conexión de tamaño acotado en cualquier orden. Tras Deshacer, prepara otra línea de tiempo para obtener el estado nuevo. La preparación con una revisión anterior se rechaza.
+
+La prueba comprueba el PCM exacto a 48 y 96 kHz, usa tres tamaños de bloque y verifica el silencio tras Deshacer. Una frecuencia de destino diferente requiere una conversión aparte. La línea de tiempo preparada es una instantánea inmutable. El host de reproducción gestiona la invalidación, la seguridad de la función de audio y la salida al dispositivo.
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
+```
+
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
 
 ```sh

@@ -6,11 +6,14 @@ from base64 import b64decode, b64encode
 from contextlib import closing
 from dataclasses import dataclass
 from importlib import import_module
+from io import BytesIO
 import json
 from pathlib import Path
 from uuid import uuid4
+import wave
 
 from ostf_sdk import ByteSequence, SqliteEfficientCheckpointStorage
+from ostfp_handoff_preview import mono_pcm16
 
 receiver = import_module("receive-retained-effect")
 MAX_CHECKPOINT_BYTES = 8_000_000
@@ -20,6 +23,36 @@ class PlaybackRefused(Exception):
     def __init__(self, report):
         super().__init__(report.get("cause", report["code"]))
         self.report = report
+
+
+def refuse(code, target, pointer, cause):
+    raise PlaybackRefused({"status": "refused", "code": code, "targetId": target,
+                           "pointer": pointer, "cause": cause})
+
+
+@dataclass(frozen=True)
+class RetainedTimeline:
+    """A prepared, same-rate PCM16 view of a single project revision for offline use."""
+
+    revision: str
+    sample_rate_hz: int
+    target_id: str | None = None
+    first_frame: int = 0
+    pcm: bytes = b""
+
+    def render_pcm16(self, first_frame, frame_count):
+        if (type(first_frame) is not int or type(frame_count) is not int or first_frame < 0 or frame_count < 0):
+            refuse("SDK.INVALID_ARGUMENT", "timeline", "/timeline/frameRange",
+                   "Use a nonnegative frame origin and frame count.")
+        if frame_count > receiver.PCM_FRAME_LIMIT:
+            refuse("SDK.RESOURCE_LIMIT", "timeline", "/timeline/frameRange", "The render window exceeds the host limit.")
+        begin = max(first_frame, self.first_frame)
+        end = min(first_frame + frame_count, self.first_frame + len(self.pcm) // 2)
+        if begin >= end:
+            return bytes(frame_count * 2)
+        return (bytes((begin - first_frame) * 2)
+                + self.pcm[(begin - self.first_frame) * 2:(end - self.first_frame) * 2]
+                + bytes((first_frame + frame_count - end) * 2))
 
 
 @dataclass(frozen=True)
@@ -43,29 +76,24 @@ class RetainedPlaybackHost:
         with closing(SqliteEfficientCheckpointStorage(self.database, MAX_CHECKPOINT_BYTES)) as store:
             record = store.read("retained-playback")
         if record is None:
-            self._refuse("SDK.INVALID_ARGUMENT", "project", "/project", "Open a project first.")
+            refuse("SDK.INVALID_ARGUMENT", "project", "/project", "Open a project first.")
         return record.revision, json.loads(record.bytes.copy_bytes())
-
-    @staticmethod
-    def _refuse(code, target, pointer, cause):
-        raise PlaybackRefused({"status": "refused", "code": code, "targetId": target,
-                               "pointer": pointer, "cause": cause})
 
     def _save(self, expected, state):
         wire = json.dumps(state, separators=(",", ":")).encode("utf-8")
         if len(wire) > MAX_CHECKPOINT_BYTES:
-            self._refuse("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the host's byte limit.")
+            refuse("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the host's byte limit.")
         with closing(SqliteEfficientCheckpointStorage(self.database, MAX_CHECKPOINT_BYTES)) as store:
             result = store.replace("retained-playback", expected, ByteSequence.capture(wire, MAX_CHECKPOINT_BYTES))
         if result.state != "saved":
-            self._refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
-                         "The project changed before the transaction committed.")
+            refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
+                   "The project changed before the transaction committed.")
         return self._token(result.revision, state)
 
     def open(self, archive):
         archive = bytes(archive)
         if len(archive) > receiver.LIMITS.max_archive_bytes:
-            self._refuse("SDK.RESOURCE_LIMIT", "archive", "/archive", "The OSTFP exceeds the reference host's byte limit.")
+            refuse("SDK.RESOURCE_LIMIT", "archive", "/archive", "The OSTFP exceeds the reference host's byte limit.")
         state = {"projectId": uuid4().hex, "archive": b64encode(archive).decode("ascii"),
                  "playback": None, "undo": []}
         return self._save(None, state)
@@ -76,17 +104,43 @@ class RetainedPlaybackHost:
         return {"revision": self._token(revision, state), "archiveSha256": receiver.digest(b64decode(state["archive"])),
                 "playback": playback["route"] if playback else None, "undoDepth": len(state["undo"])}
 
-    def copy_playback(self, expected_revision):
+    def _read_playback(self, expected_revision):
         revision, state = self._read()
         self._require_revision(expected_revision, revision, state)
         playback = state["playback"]
         if playback is None:
-            return None
+            return None, None
+        route = playback["route"]
         payload = b64decode(playback["wav"], validate=True)
-        if receiver.digest(payload) != playback["route"]["wavSha256"]:
-            self._refuse("SDK.INVALID_STRUCTURE", playback["route"]["targetId"], "/project/playback",
-                         "The saved playback bytes differ from the selected route.")
-        return payload
+        if receiver.digest(payload) != route["wavSha256"]:
+            refuse("SDK.INVALID_STRUCTURE", route["targetId"], "/project/playback",
+                   "The saved playback bytes differ from the selected route.")
+        return route, payload
+
+    def copy_playback(self, expected_revision):
+        return self._read_playback(expected_revision)[1]
+
+    def prepare_timeline(self, expected_revision, sample_rate_hz):
+        if type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 384_000:
+            refuse("SDK.INVALID_ARGUMENT", "timeline", "/timeline/sampleRateHz", "Choose a supported integer sample rate.")
+        route, payload = self._read_playback(expected_revision)
+        if payload is None:
+            return RetainedTimeline(expected_revision, sample_rate_hz)
+        target = route["targetId"]
+        try:
+            with wave.open(BytesIO(payload)) as audio:
+                media_rate = audio.getframerate()
+            frames, pcm = mono_pcm16(payload, media_rate)
+        except (EOFError, ValueError, wave.Error):
+            refuse("SDK.INVALID_STRUCTURE", target, "/project/playback", "The saved audio is not complete mono PCM16.")
+        if media_rate != sample_rate_hz:
+            refuse("HANDOFF_PLAYBACK_RATE_MISMATCH", target, "/timeline/sampleRateHz",
+                   f"The saved route uses {media_rate} Hz. Prepare it at that rate.")
+        first, end = route["targetFrameRange"]
+        if type(first) is not int or type(end) is not int or first < 0 or end - first != frames:
+            refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/targetFrameRange",
+                   "The saved range must match the complete PCM frame count.")
+        return RetainedTimeline(expected_revision, sample_rate_hz, target, first, pcm)
 
     def _prepare(self, state, receipt, receipt_sha256, inventory, preset, assets):
         archive = b64decode(state["archive"], validate=True)
@@ -95,12 +149,12 @@ class RetainedPlaybackHost:
                   ("preset", preset, receiver.PRESET_LIMIT))
         for field, data, limit in limits:
             if data is not None and len(data) > limit:
-                self._refuse("SDK.RESOURCE_LIMIT", field, f"/assessment/{field}",
-                             "The supplied file exceeds the receiver's byte limit.")
+                refuse("SDK.RESOURCE_LIMIT", field, f"/assessment/{field}",
+                       "The supplied file exceeds the receiver's byte limit.")
         if (len(assets) > receiver.LIMITS.max_members
                 or sum(map(len, assets.values())) > receiver.LIMITS.max_expanded_bytes):
-            self._refuse("SDK.RESOURCE_LIMIT", "externalAssets", "/assessment/externalAssets",
-                         "The supplied assets exceed the receiver's budget.")
+            refuse("SDK.RESOURCE_LIMIT", "externalAssets", "/assessment/externalAssets",
+                   "The supplied assets exceed the receiver's budget.")
         receipt, inventory = bytes(receipt), bytes(inventory)
         preset = None if preset is None else bytes(preset)
         assets = {key: bytes(data) for key, data in assets.items()}
@@ -119,20 +173,20 @@ class RetainedPlaybackHost:
 
     def _require_revision(self, requested, actual, state):
         if requested != self._token(actual, state):
-            self._refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
-                         "The request belongs to a different project or an obsolete revision.")
+            refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
+                   "The request belongs to a different project or an obsolete revision.")
 
     def apply(self, approval, receipt, receipt_sha256, inventory, *, preset=None, assets=None):
         revision, state = self._read()
         self._require_revision(approval.revision, revision, state)
         report, payload, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets)
         if assessment != approval.assessment_sha256 or report["targetId"] != approval.target_id:
-            self._refuse("SDK.STALE_ARTIFACT", approval.target_id, "/assessment/sha256",
-                         "The playback inputs changed since approval.")
+            refuse("SDK.STALE_ARTIFACT", approval.target_id, "/assessment/sha256",
+                   "The playback inputs changed since approval.")
         route = {key: report[key] for key in ("targetId", "coverage", "targetFrameRange", "wavSha256")}
         if state["playback"] and state["playback"]["route"] == route:
-            self._refuse("SDK.INVALID_ARGUMENT", approval.target_id, "/project/playback",
-                         "The approved playback is already selected.")
+            refuse("SDK.INVALID_ARGUMENT", approval.target_id, "/project/playback",
+                   "The approved playback is already selected.")
         state["undo"].append(state["playback"])
         state["playback"] = {"route": route, "wav": b64encode(payload).decode("ascii")}
         return self._save(revision, state)
@@ -141,7 +195,7 @@ class RetainedPlaybackHost:
         revision, state = self._read()
         self._require_revision(expected_revision, revision, state)
         if not state["undo"]:
-            self._refuse("SDK.INVALID_ARGUMENT", "project", "/project/undo", "There is no playback change to undo.")
+            refuse("SDK.INVALID_ARGUMENT", "project", "/project/undo", "There is no playback change to undo.")
         state["playback"] = state["undo"].pop()
         return self._save(revision, state)
 

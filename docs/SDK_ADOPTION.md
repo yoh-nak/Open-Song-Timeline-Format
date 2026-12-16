@@ -5343,6 +5343,17 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
 ```
 
+###### Render the saved playback selection on the project timeline
+
+Prepare the timeline from the current host revision and matching sample rate. The reference adapter reads the selected route and WAV together, places mono PCM16 at the saved half-open frame range, and returns silence outside the selected route. It accepts bounded offline windows in any order. After Undo, prepare a fresh timeline to render the new state. An attempt to prepare from the earlier revision is refused.
+
+The test checks exact PCM at 48 and 96 kHz, uses three block sizes, and verifies silence after Undo. A different destination rate requires a separate conversion. A prepared timeline is an immutable snapshot. A live host owns invalidation, callback safety and device output.
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
+```
+
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.
 
 ```sh
