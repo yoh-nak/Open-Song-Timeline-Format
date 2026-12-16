@@ -431,7 +431,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         std::string alternativeId;
         std::string assetId;
         std::string deviceId;
+        std::string graphId;
         std::string sourceChannelId;
+        bool completeCandidate;
         bool missingGraph;
         bool invalidCoverage;
         bool authorDeclared;
@@ -447,6 +449,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     std::unordered_set<std::string_view> boundProductionAssets;
     bool regionsKnown = false;
     bool assetsKnown = false;
+    bool candidateListKnown = !opening.mayHaveRetainedRender;
+    std::size_t productionCount = 0;
+    std::size_t dspCount = 0;
     const auto matches = [](const Json& object, const char* field, const std::string& expected) {
         return object.contains(field) && object.at(field).is_string() &&
             object.at(field).as<std::string>() == expected;
@@ -487,13 +492,17 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     return OpeningCompanionFinding{document.path, "/profile", "Companion profile disagrees with Manifest.", companion.id};
                 if (!matches(root, "profileVersion", document.version))
                     return OpeningCompanionFinding{document.path, "/profileVersion", "Companion version disagrees with Manifest.", companion.id};
+                if (document.role == dspProfile.role) ++dspCount;
                 if (document.role == dspProfile.role && root.contains("renderAlternatives")) {
                     const auto& alternatives = root.at("renderAlternatives");
                     if (alternatives.is_array() && !alternatives.empty() && !root.contains("productionSha256"))
                         return OpeningCompanionFinding{document.path, "/productionSha256",
                             "Draft retained-render association requires separate review.", companion.id,
                             "SDK.UNRESOLVED_RESOURCE"};
-                    if (!alternatives.is_array()) opening.mayHaveRetainedRender = true;
+                    if (!alternatives.is_array()) {
+                        opening.mayHaveRetainedRender = true;
+                        candidateListKnown = false;
+                    }
                     if (alternatives.is_array() && !alternatives.empty()) {
                         const auto graphs = declaredIds(root, "graphs");
                         for (std::size_t index = 0; index < alternatives.size(); ++index) {
@@ -504,13 +513,21 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             const auto id = stringField(alternative, "id");
                             if (!regions || ((id.empty() || assetId.empty()) && !regions->empty()))
                                 opening.mayHaveRetainedRender = true;
-                            if (id.empty() || assetId.empty()) continue;
+                            if (id.empty() || assetId.empty()) {
+                                candidateListKnown = false;
+                                continue;
+                            }
                             const auto pointer = "/renderAlternatives/" + std::to_string(index);
                             const auto graph = stringField(alternative, "graphId");
                             const auto* coverage = alternative.contains("coverage") ? &alternative.at("coverage") : nullptr;
                             renderReferences.push_back({document.path, pointer, id, assetId,
-                                stringField(alternative, "deviceId"),
+                                stringField(alternative, "deviceId"), graph,
                                 coverage ? stringField(*coverage, "sourceChannelId") : std::string{},
+                                regions && graphs && coverage && coverage->is_object() &&
+                                    coverage->contains("startTick") && coverage->at("startTick").is_number() &&
+                                    coverage->contains("durationTicks") && coverage->at("durationTicks").is_number() &&
+                                    stringField(alternative, "relationship") == "unassessed" &&
+                                    stringField(alternative, "basis") == "authored-fixture",
                                 graphs && !graph.empty() && graphs->find(graph) == graphs->end(),
                                 coverage && hasInvalidCoverage(*coverage),
                                 stringField(alternative, "basis") == "author-declaration",
@@ -523,6 +540,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                 auto regionId = region.is_string() ? region.as<std::string>() : std::string{};
                                 if (regionId.empty()) {
                                     opening.mayHaveRetainedRender = true;
+                                    candidateListKnown = false;
                                     continue;
                                 }
                                 const bool repeated = !seenRegions.insert(regionId).second;
@@ -533,6 +551,11 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                     }
                 }
                 if (document.role == productionProfile.role) {
+                    ++productionCount;
+                    if (root.contains("audioTakeGroups")) {
+                        const auto& groups = root.at("audioTakeGroups");
+                        if (!groups.is_array() || !groups.empty()) candidateListKnown = false;
+                    }
                     for (const auto& binding : opening.productionAssetBindings) {
                         if (binding.documentPath == document.path)
                             boundProductionAssets.insert(binding.resourceId);
@@ -568,7 +591,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                 regionsKnown = false;
                                 break;
                             }
-                            if (region.contains("mute") && region.at("mute").is_bool() && region.at("mute").as<bool>())
+                            if (!region.contains("mute") || !region.at("mute").is_bool())
+                                candidateListKnown = false;
+                            else if (region.at("mute").as<bool>())
                                 mutedProductionRegions.insert(id);
                         }
                     }
@@ -667,6 +692,25 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return OpeningCompanionFinding{reference.documentPath, reference.pointer + "/basis",
                 "Retained render author declaration requires separate review.", reference.alternativeId,
                 "SDK.UNRESOLVED_RESOURCE"};
+    }
+    if (candidateListKnown && productionCount == 1 && dspCount == 1 && regionsKnown && assetsKnown &&
+        productionDevices && productionChannels) {
+        std::unordered_map<std::string, std::vector<std::string>> savedRegions;
+        for (const auto& region : renderRegions) {
+            if (mutedProductionRegions.find(region.regionId) == mutedProductionRegions.end())
+                savedRegions[region.alternativeId].push_back(region.regionId);
+        }
+        std::unordered_set<std::string> ids;
+        std::vector<OpeningRetainedAudioCandidate> candidates;
+        for (const auto& reference : renderReferences) {
+            if (!reference.completeCandidate || reference.deviceId.empty() || reference.graphId.empty() ||
+                reference.sourceChannelId.empty() || productionAssets.at(reference.assetId) != "audioSource" ||
+                !ids.insert(reference.alternativeId).second)
+                return std::nullopt;
+            candidates.push_back({reference.alternativeId, reference.deviceId, reference.graphId, reference.assetId,
+                std::move(savedRegions[reference.alternativeId])});
+        }
+        opening.retainedAudioCandidates = std::move(candidates);
     }
     return std::nullopt;
 }

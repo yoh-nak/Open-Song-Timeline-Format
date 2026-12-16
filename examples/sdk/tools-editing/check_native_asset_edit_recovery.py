@@ -49,6 +49,8 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
         [consumer, project, "--check-overlap", "--opening", "--external-assets", *args],
         cwd=consumer.parent, timeout=30,
     ))
+    if "retainedAudioCandidates" in native and native["retainedAudioCandidates"] != opening["retainedAudioCandidates"]:
+        raise ValueError("Native and Python saved-audio candidates differ.")
     blocked = opening["operations"]["read"]["status"] == "blocked"
     pending = "blocked" if blocked else "requires-check"
     expected = dict.fromkeys(("read", "edit", "preview", "offlineRender", "realTime"), pending)
@@ -378,8 +380,18 @@ def check_stale_member_opening(consumer, handoff, directory, limits, reference_n
                 [consumer, stale, "--check-overlap", "--opening", "--external-assets"],
                 cwd=consumer.parent, timeout=30,
             ))
-            expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
-                         "cause": "Member SHA-256 mismatch."}]
+            digest_fields = {
+                "score": ("/score/sha256", None),
+                "companion": ("/documents/0/sha256", manifest["documents"][0]["id"]),
+                "asset": ("/assets/0/sha256", manifest["assets"][0]["id"]),
+            }
+            digest_field = digest_fields.get("companion" if kind == "companionAndInvalidScore" else kind)
+            expected = []
+            if digest_field is not None:
+                manifest_pointer, target_id = digest_field
+                expected = [{"code": "SDK.INVALID_MANIFEST", "memberPath": member_path,
+                             "cause": "Member SHA-256 mismatch.", "manifestPointer": manifest_pointer,
+                             **({"targetId": target_id} if target_id is not None else {})}]
             if kind in missing:
                 pointer, _, target_id = missing[kind]
                 expected = [{
@@ -394,7 +406,7 @@ def check_stale_member_opening(consumer, handoff, directory, limits, reference_n
                     "targetId": manifest["assets"][0]["id"],
                 }]
             results = [opening, native]
-            if reference_node is not None and (kind in missing or kind == duplicate):
+            if reference_node is not None and kind != "companionAndInvalidScore":
                 script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
                 results.append(json.loads(subprocess.check_output([reference_node, script, stale], timeout=30)))
             for result in results:
@@ -722,7 +734,12 @@ def check_optional_opening(consumer, handoff, wrong, limits):
             raise ValueError(f"{label}: unexpected optional asset diagnosis or readiness.")
         optional_ids = ("optional-preset",) if preset is None else ()
         compare_native(consumer, project, files, opening, optional_ids)
-        cases[label] = compare_opening(consumer, project, files, opening, versions, optional_ids)
+        native = compare_opening(consumer, project, files, opening, versions, optional_ids)
+        if status == "ready" and native.get("retainedAudioCandidates") != opening["retainedAudioCandidates"]:
+            raise ValueError(f"{label}: optional asset finding changed the retained audio candidates.")
+        if status == "blocked" and "retainedAudioCandidates" in native:
+            raise ValueError(f"{label}: refused opening exposed retained audio candidates.")
+        cases[label] = native
     if read_bounded(project, limits.max_archive_bytes) != original:
         raise ValueError("The optional asset assessment changed the original archive.")
     return cases
@@ -821,6 +838,8 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
             native_opening = compare_opening(
                 consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
             )
+            if label == "verified" and native_opening.get("retainedAudioCandidates") != opening["retainedAudioCandidates"]:
+                raise ValueError("Native opening did not identify the verified retained candidate.")
             score_reports = [opening]
             if reference_node is not None:
                 script = example.with_name("read-ostfp-preflight.mjs")
@@ -830,7 +849,8 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
                      "--score-overview", *asset_args], timeout=30,
                 ))
                 if (peer["originalIdentity"] != identity or peer["findings"] != opening["findings"]
-                        or peer["operations"] != operations):
+                        or peer["operations"] != operations
+                        or peer["retainedAudioCandidates"] != opening["retainedAudioCandidates"]):
                     raise ValueError(f"{label}: JavaScript disagreed about external asset recovery.")
                 score_reports.append(peer)
                 cases[label]["javascriptScoreOverview"] = peer.get("scoreOverview")
@@ -1248,6 +1268,11 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             if (opening["findings"] or opening["operations"]["read"]["status"] != "ready"
                     or opening["operations"]["preview"] != native["operations"]["preview"]):
                 raise ValueError(f"Unexpected edition opening assessment for {name}.")
+            if name in ("noSavedRegion", "mutedSavedRegion"):
+                if native.get("retainedAudioCandidates") != opening["retainedAudioCandidates"]:
+                    raise ValueError(f"Native opening lost the candidate's bound resource identity for {name}.")
+            elif "retainedAudioCandidates" in native:
+                raise ValueError("Take Group selection requires the edition reader.")
             if reference_node is not None:
                 script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
                 peer = json.loads(subprocess.check_output(
@@ -1256,7 +1281,8 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                 ))
                 if (peer["findings"] or peer["originalIdentity"] != native["originalIdentity"]
                         or peer["operations"]["read"]["status"] != "ready"
-                        or peer["operations"]["preview"] != native["operations"]["preview"]):
+                        or peer["operations"]["preview"] != native["operations"]["preview"]
+                        or peer["retainedAudioCandidates"] != opening["retainedAudioCandidates"]):
                     raise ValueError(f"JavaScript disagreed about the preview candidate for {name}.")
             if project.read_bytes() != original:
                 raise ValueError("Assessing placement changed the source archive.")

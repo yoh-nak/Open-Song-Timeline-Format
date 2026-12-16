@@ -19,6 +19,14 @@ struct OpeningOpaqueCompanion {
     std::size_t declarationIndex;
 };
 
+struct OpeningRetainedAudioCandidate {
+    std::string id;
+    std::string deviceId;
+    std::string graphId;
+    std::string assetId;
+    std::vector<std::string> savedRegionIds;
+};
+
 // Keep verified package facts for the opening report.
 struct OpeningAssetContext {
     std::string scorePath;
@@ -26,6 +34,7 @@ struct OpeningAssetContext {
     std::optional<std::string> productionSha256;
     std::vector<OstfpResourceBinding> productionAssetBindings;
     bool mayHaveRetainedRender = false;
+    std::optional<std::vector<OpeningRetainedAudioCandidate>> retainedAudioCandidates;
     std::vector<OpeningCompanionDocument> companionDocuments;
     std::vector<OpeningOpaqueCompanion> requiredOpaqueCompanions;
     std::optional<ByteSequence> score;

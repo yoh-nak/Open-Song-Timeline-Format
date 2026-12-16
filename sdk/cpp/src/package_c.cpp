@@ -266,6 +266,23 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             findings.push_back(std::move(finding));
         }
     }
+    if (!blocked && opening.retainedAudioCandidates) {
+        Json candidates(jsoncons::json_array_arg);
+        for (const auto& candidate : *opening.retainedAudioCandidates) {
+            Json row(jsoncons::json_object_arg), regions(jsoncons::json_array_arg);
+            row["id"] = candidate.id;
+            row["deviceId"] = candidate.deviceId;
+            row["graphId"] = candidate.graphId;
+            row["assetId"] = candidate.assetId;
+            row["assetStatus"] = "bound";
+            for (const auto& region : candidate.savedRegionIds) regions.push_back(region);
+            row["savedRegionIds"] = std::move(regions);
+            row["relationship"] = "unassessed";
+            row["issues"] = Json(jsoncons::json_array_arg);
+            candidates.push_back(std::move(row));
+        }
+        report["retainedAudioCandidates"] = std::move(candidates);
+    }
     if (scoreReady) report["scoreOverview"] = std::move(scoreOverview);
     report["operations"] = std::move(operations);
     return report;

@@ -5810,6 +5810,8 @@ For a required receipt companion, pass --expected-archive-sha256 and --receipt-s
 
 A retained render whose saved Production audio regions are all muted offers no preview candidate, including when they belong to an inactive Comp. An unmuted active Comp can remain a candidate that needs additional checks. Package C, Python and JavaScript agree on the tested cases. Full Take Group selection still belongs to the edition reader.
 
+Package C ABI 1 can include retainedAudioCandidates in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. When Take Group selection or an unknown profile requires the edition reader, the field may be absent. The operation status continues to govern whether preview can proceed.
+
 #### Hand the retained region to a DAWproject timeline
 
 A separate Windows x64 run opened this export directly in Transit 0.7.6 with null audio. The clip moved from frames [12000, 42000) to [0, 30000), Undo restored its original placement, and a fresh process reopened the saved project. At 48 kHz the saved mono media matched the reference PCM exactly. The stereo bounce differed by at most 1.12e-8 per channel after the expected -3 dB gain.

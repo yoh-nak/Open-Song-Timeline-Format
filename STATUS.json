@@ -1,4 +1,12 @@
 {
+  "nativeRetainedAudioCandidateIdentities": {
+    "source": "sdk/cpp/src/package_c.cpp",
+    "observationSha256": "9872304ff63b9958b484c2f258ee99860586cb2dcd909db6ec86f04957555a3a",
+    "restorationReportSha256": "425fb176ce3a6683289381490242d94c14c7937f7722db227aaaada11a94b061",
+    "restoration": "The Windows handoff test ran with current Python and built TypeScript. Missing and mismatched required presets blocked preview. A verified preset exposed a candidate pending decoder and subject checks. Independent Python and JavaScript receiver exports produced byte-identical WAV output. Damaged manifested members reported digest locations and available target IDs while preserving original bytes.",
+    "verified": "Windows Package C ABI 1 loaded with the unchanged SDK 1.1.15 C client. Sixteen cases and an ordinary positive control passed. Candidate, device, graph, bound asset and saved Region identities matched Python and JavaScript. Muted ordinary regions had an empty saved Region list, and Take Group or refused opening results omitted the optional native list.",
+    "pending": "The optional list does not authorize preview and the bounded native reader leaves full Take Group selection to the edition reader. Hosted Linux and macOS checks for this change are pending."
+  },
   "mutedRetainedCompOpening": {
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
     "reportSha256": "f34be3159838e27950bc6df256a76ecf3800b9ba8901d051976071e9524a057c",

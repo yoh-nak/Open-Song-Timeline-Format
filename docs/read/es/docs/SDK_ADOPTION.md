@@ -6020,6 +6020,8 @@ Para un comprobante adjunto obligatorio, indique --expected-archive-sha256 y --r
 
 Si todas las regiones de audio guardadas de Production de un render conservado están silenciadas, no hay candidato de preescucha, incluso si pertenecen a un Comp inactivo. Un Comp activo sin silencio puede seguir siendo candidato y requerir verificaciones adicionales. Package C, Python y JavaScript coincidieron en los casos probados. El lector de la edición sigue comprobando la selección completa del grupo de tomas.
 
+El informe de apertura de Package C ABI 1 puede incluir retainedAudioCandidates cuando el lector de alcance limitado identifica todas las alternativas de los documentos Production Session y Portable DSP verificados. Las entradas identifican la alternativa, el dispositivo, el grafo, el recurso de audio vinculado y las regiones guardadas. Si la selección de un grupo de tomas o un perfil desconocido requiere el lector de la edición, el campo puede faltar. El estado de la operación indica si se puede realizar la preescucha.
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject
 
