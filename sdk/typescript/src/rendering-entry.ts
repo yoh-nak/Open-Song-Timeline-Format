@@ -1,1 +1,2 @@
-export { renderPortableDspSerial, type SerialDspInvocation } from "./index.js";
+export { preflightPortableDspSerial, renderPortableDspSerial, type SerialDspInvocation,
+  type SerialDspPreflight, type SerialDspPreflightInvocation } from "./index.js";

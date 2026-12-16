@@ -9,6 +9,7 @@
 | API | 使う場面 / When to use | 得られるもの / Outcome |
 |---|---|---|
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [preflightPortableDspSerial](#preflightportabledspserial) | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 |
 | [renderPortableDspSerial](#renderportabledspserial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
@@ -35,6 +36,24 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [宣言 / Source](../../../sdk/typescript/src/expression.ts#L177) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L475)
 
+## preflightPortableDspSerial
+
+**使う場面 / When to use**　保存済みのDSPグラフを音声の読み込み前に検査したい。
+
+**得られるもの / Outcome**　主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。
+
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
+Validate a bounded offline invocation without supplying or processing PCM.
+
+~~~js
+await preflightPortableDspSerial(project, graphId, options)
+~~~
+
+**戻り値 / Returns** `Promise<SerialDspPreflight>`
+
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L646) · [実際の呼び出し / Example](../../../examples/sdk/check-dsp-parameter-contract.mjs#L26)
+
 ## renderPortableDspSerial
 
 **使う場面 / When to use**　保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい。
@@ -55,7 +74,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **戻り値 / Returns** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L516) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/check-adoption.mjs#L47)
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L664) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 

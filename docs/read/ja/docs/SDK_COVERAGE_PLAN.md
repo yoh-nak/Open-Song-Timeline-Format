@@ -76,6 +76,8 @@ JavaScriptとPythonの参照ホストは、許可されたローカルファイ�
 | `wave-pcm-comparison` | 明示したしきい値を使い、対応するPCM16・PCM24のRIFF/WAVE録音の比較結果を再計算します。 | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
 | `offline-phrase` | 内蔵のオフライン生成で１小節のフレーズ候補を作り、検証済みのメロディー・ベース・ドラム候補を明示的な呼び出しで採用します。 | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
 
+直列DSPの事前診断はPythonとJavaScriptの開発プレビューです。ホストがPCMを読み込む前に、チャンネル数とフレーム上限からオフライン実行の予定を検査します。
+
 開発版では、これらの操作でMusicXML 4.0 Partwiseの任意の標準 `PUBLIC` 宣言を受け付けます。確認と入力ハッシュの計算には、宣言を含むXMLのバイト列を使います。 [MusicXMLの例と入力上限](../examples/sdk/musicxml-playback/README.md).
 
 DAWprojectの参照エクスポーターは公開済みPython SDKを使い、レビュー済みの有限Visitから拍単位のMIDIクリップを引き継ぎます。入力は固定の演奏順を持つスコアのみのOSTFPです。採用試験のオプションで、独立した2つのホストのノートとプロジェクトの時間設定を再照合できます。 [DAWprojectへの引き継ぎ例](../examples/sdk/musicxml-playback/README.md#notation-dawproject-handoff)

@@ -55,7 +55,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [交换更改并保存事务](exchange.md) | 37 |
 | [检查与恢复会话](sessions.md) | 16 |
 | [跟踪生成输入、候选与采用](generation.md) | 93 |
-| [解释演奏表情与处理音频](audio.md) | 6 |
+| [解释演奏表情与处理音频](audio.md) | 9 |
 | [检查能力与可复现性](evidence.md) | 28 |
 | [读取 Lite 并转换格式](migrate.md) | 83 |
 | [打开工程并解析资源](archive.md) | 146 |
@@ -581,9 +581,12 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
 | [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
 | [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
 | [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [SerialDspInvocation](audio.md#serialdspinvocation) | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 |
+| [SerialDspPreflight](audio.md#serialdsppreflight) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
+| [SerialDspPreflightInvocation](audio.md#serialdsppreflightinvocation) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
 | [verifyDraftDspFallbackReplacement](audio.md#verifydraftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 
 <a id="distributed-session"></a>
@@ -1233,6 +1236,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
 | [preflightEditionOstfp](archive.md#preflighteditionostfp) | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
 | [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -1326,6 +1330,8 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [selectOffer](evidence.md#selectoffer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
 | [SerialDspInvocation](audio.md#serialdspinvocation) | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 |
+| [SerialDspPreflight](audio.md#serialdsppreflight) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
+| [SerialDspPreflightInvocation](audio.md#serialdsppreflightinvocation) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
 | [setCandidateCoreSubtitle](score.md#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [setCandidateScoreSubtitle](archive.md#setcandidatescoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |

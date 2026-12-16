@@ -56,7 +56,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
 | [Track generation inputs, candidates and adoption](generation.md) | 129 |
-| [Interpret expression and process audio](audio.md) | 5 |
+| [Interpret expression and process audio](audio.md) | 6 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 106 |
 | [Open packages and resolve resources](archive.md) | 164 |
@@ -645,6 +645,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [interpret_expression_velocity](audio.md#interpret_expression_velocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
 | [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. |
 | [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. |
+| [preflight_portable_dsp_serial](audio.md#preflight_portable_dsp_serial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | Process audio with a saved DSP graph and optionally give the compressor a separate detector signal | Get processed PCM, compensation and tail length from float PCM at the graph's sample rate and channel count. Address an external detector by input port ID. |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
 | [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
@@ -1428,6 +1429,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
 | [preflight_edition_ostfp](archive.md#preflight_edition_ostfp) | Check available operations and required checks before opening an OSTFP | Assess exact retention, reading, preview, editing, rendering and real-time execution individually. |
+| [preflight_portable_dsp_serial](audio.md#preflight_portable_dsp_serial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |

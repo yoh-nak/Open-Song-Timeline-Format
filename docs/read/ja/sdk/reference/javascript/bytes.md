@@ -48,7 +48,7 @@ ByteSequence
 
 **この型を使う操作** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L46) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L47) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## identifyBytes
 
@@ -68,7 +68,7 @@ await identifyBytes(source, maxByteLength)
 
 **戻り値** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L124) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L125) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 

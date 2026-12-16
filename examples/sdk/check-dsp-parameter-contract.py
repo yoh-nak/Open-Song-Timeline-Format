@@ -275,7 +275,52 @@ def verify_clap_sidechain(root, library, probe, module, profile, stimulus):
             "moduleSha256": sha256(module.read_bytes()).hexdigest(), "observations": observations}
 
 
-def run(library=None, *, require_pointers=False, clap=None):
+def check_preflight(root, archive, graph, options, input_frames, render_result):
+    from ostf_sdk import preflight_portable_dsp_serial
+
+    request = {**options, "inputFrames": input_frames}
+    request.pop("sidechain")
+    mono = {"portId": "key", "channels": 1}
+    ready = {**request, "sidechain": mono}
+    cases = {
+        "mono": (ready, None),
+        "missing": (request, ("SDK.UNRESOLVED_RESOURCE", "/invocation/sidechain")),
+        "wrong-port": ({**ready, "sidechain": {**mono, "portId": "other"}},
+                       ("SDK.INVALID_ARGUMENT", "/invocation/sidechain/portId")),
+        "stereo-detector": ({**ready, "sidechain": {**mono, "channels": 2}},
+                            ("SDK.INVALID_ARGUMENT", "/invocation/sidechain/channels")),
+        "empty-stereo-detector": ({**ready, "inputFrames": 0, "sidechain": {**mono, "channels": 2}},
+                                  ("SDK.INVALID_ARGUMENT", "/invocation/sidechain/channels")),
+        "work-limit": ({**ready, "maxNodeSamples": 0}, ("SDK.RESOURCE_LIMIT", None)),
+    }
+    path = root / "preflight.ostfp"
+    path.write_bytes(archive)
+    project = inspect_ostfp(archive, LIMITS)
+    reports = {}
+    for name, (query, expected) in cases.items():
+        try:
+            report = preflight_portable_dsp_serial(project, graph, query)
+        except SdkError as error:
+            report = {"status": error.diagnostic.code, "cause": error.diagnostic.message, "pointer": error.pointer}
+            if (report["status"], report["pointer"]) != expected:
+                raise
+        else:
+            if (expected is not None or report["status"] != "ready" or report["operation"] != "offline-render"
+                    or report["graphId"] != graph or report["main"]["channels"] != 2
+                    or report["sidechain"] != {**mono, "required": True, "source": "provided"}
+                    or report["requestedFrames"] * 2 != len(render_result["pcm"])
+                    or report["archiveIdentity"]["sha256"] != sha256(archive).hexdigest()):
+                raise ValueError(f"{name}: unexpected DSP preflight result: {report}.")
+        reports[name] = report
+    other = render_javascript(root,
+                              [{"path": path.name, "graph": graph, "options": {}, "preflight": query}
+                               for query, _ in cases.values()], expected_sdk_version=SDK_VERSION)
+    if list(reports.values()) != other:
+        raise ValueError("TypeScript and Python preflight results disagree.")
+    return reports
+
+
+def run(library=None, *, require_pointers=False, clap=None, require_preflight=False):
     if library is not None:
         sys.path.insert(0, str(NATIVE))
     profile = json.loads((HERE / "dsp-parameter-contract.json").read_bytes())
@@ -326,12 +371,18 @@ def run(library=None, *, require_pointers=False, clap=None):
             commands.append({"path": path.name, "graph": graph, "samples": samples, "options": options})
         if render_javascript(root, commands) != [row["result"] for row in (*reports, *sidechain_reports)]:
             raise ValueError("TypeScript and Python outcomes disagree.")
+        if require_preflight:
+            archive, graph, samples, options = make_sidechain_case({}, profile, stimulus)
+            validation = check_preflight(root, archive, graph, options, len(samples) // options["channels"],
+                                         sidechain_reports[0]["result"])
         clap_report = None if clap is None else verify_clap_sidechain(root, library, *clap, profile, stimulus)
     report = {"format": profile["format"], "sdkVersion": SDK_VERSION, "cases": reports, "languageAgreement": True,
               "diagnosticPointers": sum(row["result"].get("pointer") is not None for row in reports),
               "sidechainCases": sidechain_reports,
               "sidechainDiagnosticPointers": sum(row["result"].get("pointer") is not None for row in sidechain_reports),
               "nativeLibrarySha256": sha256(library.read_bytes()).hexdigest() if library is not None else None}
+    if require_preflight:
+        report["preflight"] = validation
     if library is not None:
         from check_adoption_native import run_sidechain
         report["nativeSidechain"] = run_sidechain(library, 48000, stimulus)
@@ -346,11 +397,13 @@ if __name__ == "__main__":
     parser.add_argument("--clap", type=Path, nargs=2, metavar=("HOST", "MODULE"),
                         help="Compare a built CLAP reference host and sidechain module with the SDKs and C ABI.")
     parser.add_argument("--require-pointers", action="store_true", help="Require current SDK field diagnostics.")
+    parser.add_argument("--require-preflight", action="store_true", help="Compare PCM-free offline preflight in both SDKs.")
     args = parser.parse_args()
     if args.clap is not None and args.native is None:
         parser.error("--clap requires --native.")
     try:
-        print(json.dumps(run(args.native, require_pointers=args.require_pointers, clap=args.clap),
+        print(json.dumps(run(args.native, require_pointers=args.require_pointers, clap=args.clap,
+                             require_preflight=args.require_preflight),
                          indent=2, allow_nan=False))
     except subprocess.CalledProcessError as error:
         parser.exit(1, error.stderr.decode("utf-8", errors="replace")[-3000:] + "\n")

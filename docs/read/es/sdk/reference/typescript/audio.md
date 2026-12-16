@@ -15,9 +15,12 @@ Interpretar la expresión y procesar audio
 |---|---|---|
 | [ExpressionVelocityReview](#expressionvelocityreview) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [preflightPortableDspSerial](#preflightportabledspserial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [renderPortableDspSerial](#renderportabledspserial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [SerialDspInvocation](#serialdspinvocation) | Definir el formato PCM y los límites de procesamiento para DSP en serie | Configura la frecuencia de muestreo, los canales, la cola y los límites de trabajo. Admite el ID del puerto de cadena lateral y el PCM cuando se necesitan. |
+| [SerialDspPreflight](#serialdsppreflight) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
+| [SerialDspPreflightInvocation](#serialdsppreflightinvocation) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 
 ## ExpressionVelocityReview
@@ -64,6 +67,28 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 [Declaración](../../../../../../sdk/typescript/src/expression.ts#L177) · [Contrato de la operación](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L475)
 
+## preflightPortableDspSerial
+
+[EN](../../../../en/sdk/reference/typescript/audio.md#preflightportabledspserial) · [JA](../../../../ja/sdk/reference/typescript/audio.md#preflightportabledspserial) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#preflightportabledspserial)
+
+**Cuándo usarla**　Comprobar un grafo DSP guardado antes de cargar el audio.
+
+**Qué se obtiene**　Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline.
+
+**Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+Valida una ejecución offline acotada sin suministrar ni procesar PCM.
+
+~~~typescript
+preflightPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string, options: SerialDspPreflightInvocation): Promise<SerialDspPreflight>
+~~~
+
+**Llamada** `await preflightPortableDspSerial(project, graphId, options)`
+
+**Devuelve** `Promise<SerialDspPreflight>`
+
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L646) · [Ejemplo de uso](../../../../../../examples/sdk/check-dsp-parameter-contract.mjs#L26)
+
 ## renderPortableDspSerial
 
 [EN](../../../../en/sdk/reference/typescript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#renderportabledspserial)
@@ -88,7 +113,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **Devuelve** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/check-adoption.mjs#L47)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L664) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 
@@ -145,6 +170,61 @@ SerialDspInvocation
 **Usado por** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
 [Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L505)
+
+## SerialDspPreflight
+
+[EN](../../../../en/sdk/reference/typescript/audio.md#serialdsppreflight) · [JA](../../../../ja/sdk/reference/typescript/audio.md#serialdsppreflight) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#serialdsppreflight)
+
+**Cuándo usarla**　Comprobar un grafo DSP guardado antes de cargar el audio.
+
+**Qué se obtiene**　Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline.
+
+**Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+~~~typescript
+SerialDspPreflight
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `status: "ready"` | — |
+| `operation: "offline-render"` | — |
+| `graphId: string` | — |
+| `archiveIdentity: Readonly<ArtifactIdentity>` | — |
+| `dspPath: string` | — |
+| `dspVersion: string` | — |
+| `dspSha256: string` | — |
+| `sampleRateHz: number` | — |
+| `inputFrames: number` | — |
+| `requestedFrames: number` | — |
+| `compensationFrames: number` | — |
+| `tailFrames: number` | — |
+| `main: Readonly<{ portId: string; channels: 1 \| 2 }>` | — |
+| `sidechain?: Readonly<{ portId: string; channels: 1 \| 2; required: boolean; source: "silence" \| "provided" }>` | — |
+
+**Usado por** [preflightPortableDspSerial](audio.md#preflightportabledspserial)
+
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L520)
+
+## SerialDspPreflightInvocation
+
+[EN](../../../../en/sdk/reference/typescript/audio.md#serialdsppreflightinvocation) · [JA](../../../../ja/sdk/reference/typescript/audio.md#serialdsppreflightinvocation) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#serialdsppreflightinvocation)
+
+**Cuándo usarla**　Comprobar un grafo DSP guardado antes de cargar el audio.
+
+**Qué se obtiene**　Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline.
+
+**Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+~~~typescript
+type SerialDspPreflightInvocation = Omit<SerialDspInvocation, "sidechain"> & { readonly inputFrames: number; readonly sidechain?: Readonly<{ portId: string; channels: 1 | 2 }>; }
+~~~
+
+**Usado por** [preflightPortableDspSerial](audio.md#preflightportabledspserial)
+
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L515)
 
 ## verifyDraftDspFallbackReplacement
 

@@ -39,7 +39,7 @@ ArtifactIdentity
 
 **この型を使う操作 / Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
-[宣言 / Source](../../../sdk/typescript/src/index.ts#L27) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#identity-value)
+[宣言 / Source](../../../sdk/typescript/src/index.ts#L28) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -69,7 +69,7 @@ ByteSequence
 
 **この型を使う操作 / Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[宣言 / Source](../../../sdk/typescript/src/index.ts#L46) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[宣言 / Source](../../../sdk/typescript/src/index.ts#L47) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## Diagnostic
 
@@ -130,7 +130,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **戻り値 / Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言 / Source](../../../sdk/typescript/src/index.ts#L124) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
+[宣言 / Source](../../../sdk/typescript/src/index.ts#L125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 

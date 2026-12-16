@@ -29,7 +29,7 @@
 | API | 使う場面 | 得られるもの | 宣言 |
 |---|---|---|---|
 | `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L33) |
-| `ArtifactIdentity` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L27) |
+| `ArtifactIdentity` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L28) |
 | `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5678) |
 | `BaselineAudioRenderReplayOptions` | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
 | `BaselinePreparedSessionProjection` | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。 | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L873) |
@@ -41,7 +41,7 @@
 | `BassGenerationRequest` | ベースを入れる位置とルート音を指定したい | 既存トラック、空のクリップ、小節の開始、MIDIのルート音を指定する。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L7) |
 | `BassProvider` | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L33) |
 | `BassProviderResult` | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L26) |
-| `ByteSequence` | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L46) |
+| `ByteSequence` | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L47) |
 | `ConversionResult` | CoreからLiteへの変換結果をアプリの画面に表示したい | 完全変換・許可した省略を含む部分変換・拒否を区別し、既存の報告から損失や拒否の位置を調べられる。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L726) |
 | `CoreInspection` | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。 | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 | [core.ts](../../../../sdk/typescript/src/core.ts#L16) |
 | `CoreLyricWindow` | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1804) |
@@ -228,6 +228,8 @@
 | `SDK_VERSION` | 配布パッケージを正しく導入できたか確認したい。 | 実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。 | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
 | `SdkError` | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。 | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
 | `SerialDspInvocation` | 直列DSPに渡すPCMの形式と処理の上限を決めたい | サンプルレート、チャンネル数、テール、処理や遅延の上限を指定できる。必要に応じてサイドチェーンの入力ポートIDとPCMを渡せる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L505) |
+| `SerialDspPreflight` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L520) |
+| `SerialDspPreflightInvocation` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L515) |
 | `ToolCapabilities` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L19) |
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L13) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい。 | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L24) |
@@ -294,7 +296,7 @@
 | `generateMelody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L250) |
 | `generatePhrase` | 1小節に3パートをまとめて提案したい | 同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L62) |
 | `generateRhythm` | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 | [rhythm-generation.ts](../../../../sdk/typescript/src/rhythm-generation.ts#L134) |
-| `identifyBytes` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L124) |
+| `identifyBytes` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](../../../../sdk/typescript/src/index.ts#L125) |
 | `initializeBaselineSessionHistory` | セッションの状態変更を記録し、再開時に読み直したい。 | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
 | `initializeDraftAdoption` | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
 | `insertOstfpDeviceAutomationPoint` | 空いているSource Tickにデバイスのステップオートメーション点を追加したい。 | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6669) |
@@ -392,6 +394,7 @@
 | `planNativeOstfpMigration` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。 | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L28) |
 | `planOstfpGenerationReissue` | 古い生成依頼やContextを移行先に結び直す準備をしたい。 | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L86) |
 | `preflightEditionOstfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L137) |
+| `preflightPortableDspSerial` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L646) |
 | `previewCoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい。 | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [core.ts](../../../../sdk/typescript/src/core.ts#L229) |
 | `previewCoreSubtitleEdit` | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [core.ts](../../../../sdk/typescript/src/core.ts#L222) |
 | `previewCoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [core.ts](../../../../sdk/typescript/src/core.ts#L237) |
@@ -436,7 +439,7 @@
 | `removeCoreSubtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [core.ts](../../../../sdk/typescript/src/core.ts#L277) |
 | `removeOstfpDeviceAutomationPoint` | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6677) |
 | `removeOstfpScoreSubtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5990) |
-| `renderPortableDspSerial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L516) |
+| `renderPortableDspSerial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L664) |
 | `replaceCandidateCoreTitle` | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](../../../../sdk/typescript/src/core.ts#L194) |
 | `replaceCandidatePackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3534) |
 | `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6767) |
@@ -1013,6 +1016,7 @@
 | `plan_native_ostfp_migration` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。 | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 古い生成依頼やContextを移行先に結び直す準備をしたい。 | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) |
 | `preflight_edition_ostfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L102) |
+| `preflight_portable_dsp_serial` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L690) |
 | `preview_core_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい。 | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L237) |
 | `preview_core_subtitle_edit` | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L230) |
 | `preview_core_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L246) |
@@ -1057,7 +1061,7 @@
 | `remove_core_subtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L282) |
 | `remove_ostfp_device_automation_point` | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7385) |
 | `remove_ostfp_score_subtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6559) |
-| `render_portable_dsp_serial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L578) |
+| `render_portable_dsp_serial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L713) |
 | `replace_candidate_core_title` | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L197) |
 | `replace_candidate_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3893) |
 | `replace_candidate_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7075) |

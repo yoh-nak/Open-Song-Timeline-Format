@@ -2614,6 +2614,12 @@ python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native AB
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
 
+Before reading PCM, call preflightPortableDspSerial or preflight_portable_dsp_serial with the frame count, main width, and sidechain port ID and width. The check uses the same graph, routing and resource validation as the raw offline renderer. It returns the reviewed archive and DSP member identities, requested output frames and whether the detector uses supplied input or silence. A ready report covers the proposed layout and processing budget. Sample values are checked during the render.
+
+```sh
+python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight
+```
+
 The published SDK 1.0.0 requires the detector input to have the same channel count as the main input. For this stereo-main and mono-detector fixture, both published 1.0.0 SDKs return SDK.INVALID_ARGUMENT. The same-width stereo control still matches the reference Float32 PCM in both 1.0.0 and 1.1.10. Use a release with mono-detector support, such as 1.1.10, for the original saved fixture.
 
 ###### Verify two overlapping instrument voices through device playback

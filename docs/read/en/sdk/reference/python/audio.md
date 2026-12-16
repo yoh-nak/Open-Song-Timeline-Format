@@ -14,6 +14,7 @@ Interpret expression and process audio
 |---|---|---|
 | [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
 | [interpret_expression_velocity](#interpret_expression_velocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [preflight_portable_dsp_serial](#preflight_portable_dsp_serial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [render_portable_dsp_serial](#render_portable_dsp_serial) | Process audio with a saved DSP graph and optionally give the compressor a separate detector signal | Get processed PCM, compensation and tail length from float PCM at the graph's sample rate and channel count. Address an external detector by input port ID. |
 | [sample_expression_source_lane](#sample_expression_source_lane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
 | [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
@@ -73,6 +74,26 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L221) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
 
+## preflight_portable_dsp_serial
+
+[JA](../../../../ja/sdk/reference/python/audio.md#preflight_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#preflight_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#preflight_portable_dsp_serial)
+
+**When to use**　Check a saved DSP graph before loading audio.
+
+**What you get**　Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render.
+
+**Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+Validate a bounded offline invocation without supplying or processing PCM.
+
+~~~python
+preflight_portable_dsp_serial(project, graph_id, options)
+~~~
+
+**Call** `preflight_portable_dsp_serial(project, graph_id, options)`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L690) · [Usage example](../../../../../../examples/sdk/check-dsp-parameter-contract.py#L302)
+
 ## render_portable_dsp_serial
 
 [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
@@ -95,7 +116,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **Call** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L578) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/check-adoption.py#L69)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L713) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/check-adoption.py#L69)
 
 ## sample_expression_source_lane
 

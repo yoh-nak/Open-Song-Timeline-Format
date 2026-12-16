@@ -55,7 +55,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 | [Exchange changes and persist transactions](exchange.md) | 30 |
 | [Inspect and resume sessions](sessions.md) | 13 |
 | [Track generation inputs, candidates and adoption](generation.md) | 60 |
-| [Interpret expression and process audio](audio.md) | 4 |
+| [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 21 |
 | [Read Lite and convert formats](migrate.md) | 57 |
 | [Open packages and resolve resources](archive.md) | 80 |
@@ -388,6 +388,7 @@ You can find in the documents and interoperability contracts that the API deals 
 |---|---|---|
 | [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) | Adopt a generated candidate that uses a DSP fallback render. | Check the fallback asset and binding before proceeding with supported adoption. |
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [renderPortableDspSerial](audio.md#renderportabledspserial) | Process audio with a saved DSP graph and optionally give the compressor a separate detector signal | Get processed PCM, compensation and tail length from float PCM at the graph's sample rate and channel count. Address an external detector by input port ID. |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
 | [verifyDraftDspFallbackReplacement](audio.md#verifydraftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
@@ -787,6 +788,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
 | [preflightEditionOstfp](archive.md#preflighteditionostfp) | Check available operations and required checks before opening an OSTFP | Assess exact retention, reading, preview, editing, rendering and real-time execution individually. |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |

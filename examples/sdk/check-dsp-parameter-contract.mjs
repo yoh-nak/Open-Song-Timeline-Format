@@ -17,11 +17,15 @@ function encode(samples) {
   return input;
 }
 
-for (const { path, graph, samples, options } of cases) {
+for (const { path, graph, samples, options, preflight } of cases) {
   const project = await sdk.inspectOstfp(await readFile(resolve(dirname(plan), path)), limits);
   const { sidechain, ...invocation } = options;
   if (sidechain) invocation.sidechain = {portId: sidechain.portId, inputF64le: encode(sidechain.samples)};
   try {
+    if (preflight !== undefined) {
+      outcomes.push(await sdk.preflightPortableDspSerial(project, graph, preflight));
+      continue;
+    }
     const result = await sdk.renderPortableDspSerial(project, graph, encode(samples), invocation);
     const bytes = Buffer.from(result.output.copyBytes());
     const pcm = Array.from({ length: bytes.length / 8 }, (_, index) => bytes.readDoubleLE(index * 8));

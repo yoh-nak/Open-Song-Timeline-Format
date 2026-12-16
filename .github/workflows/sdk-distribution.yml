@@ -422,7 +422,7 @@ jobs:
           work="$RUNNER_TEMP/ostf-au-clap"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
-          PYTHONPATH=sdk/python/src python3 -B examples/sdk/check-dsp-parameter-contract.py --require-pointers \
+          PYTHONPATH=sdk/python/src python3 -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight \
             --native "$work/install/lib/libportable_dsp_c.dylib" \
             --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
             > "$work/matched-clap-sidechain.json"
@@ -566,7 +566,7 @@ jobs:
           project="$work/audition-project"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
-          PYTHONPATH=sdk/python/src python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers \
+          PYTHONPATH=sdk/python/src python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight \
             --native "$work/install/lib/libportable_dsp_c.so" \
             --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
             > "$work/matched-clap-sidechain.json"
@@ -708,7 +708,7 @@ jobs:
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
           $env:PYTHONPATH = 'sdk/python/src'
-          python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers `
+          python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight `
             --native "$work/install/bin/portable_dsp_c.dll" `
             --clap "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sidechain_clap.clap" `
             > "$work/matched-clap-sidechain.json"
@@ -2158,7 +2158,7 @@ jobs:
           output="$RUNNER_TEMP/sdk-adoption"
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \
             OSTF_TEST_INSTALLED_NPM="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
-            python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --native "$library" \
+            python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight --native "$library" \
             > "$SDK_DISTRIBUTION_DIR/dsp-parameter-contract.json"
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_sdk_adoption_matrix.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p 'test_basic_graph*.py'

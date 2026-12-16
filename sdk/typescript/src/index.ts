@@ -6,7 +6,8 @@ export { readOstfpDocumentBytes } from "./package.js";
 export { makeEfficientProposal, makeFullProjectInventory, makeMusicalSnapshotInventory } from "./efficient_exchange.js";
 export { sampleExpressionSourceLane, interpretExpressionVelocity, type ExpressionVelocityReview } from "./expression.js";
 export { recordPackagedEqualityObservation, type EqualityObserver } from "./implementation-profile.js";
-export { renderPortableDspSerial, type SerialDspInvocation } from "./dsp-render.js";
+export { preflightPortableDspSerial, renderPortableDspSerial, type SerialDspInvocation,
+  type SerialDspPreflight, type SerialDspPreflightInvocation } from "./dsp-render.js";
 export { projectOstfpMusicalSnapshot } from "./musical-snapshot.js";
 export { generateHarmony, materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGeneratedChord,
   type HarmonyGenerationContext, type HarmonyGenerationRequest, type HarmonyProvider, type HarmonyProviderResult } from "./music-generation.js";

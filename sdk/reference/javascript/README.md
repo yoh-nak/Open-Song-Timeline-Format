@@ -48,7 +48,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 30 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 13 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 60 |
-| [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 4 |
+| [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 21 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 57 |
 | [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 80 |
@@ -381,6 +381,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 |---|---|---|
 | [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 |
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 |
 | [renderPortableDspSerial](audio.md#renderportabledspserial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [verifyDraftDspFallbackReplacement](audio.md#verifydraftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
@@ -779,6 +780,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
 | [preflightEditionOstfp](archive.md#preflighteditionostfp) | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 |
 | [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |

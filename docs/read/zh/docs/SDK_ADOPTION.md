@@ -2721,6 +2721,12 @@ python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native AB
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
 
+读取 PCM 前，调用 preflightPortableDspSerial 或 preflight_portable_dsp_serial，传入帧数、主输入声道数以及侧链端口 ID 和声道数。预检与离线渲染共用图、路由及资源上限校验，返回已检查的归档与 DSP 文档标识、请求输出帧数，并指明使用检测输入或静音。ready 表示拟用布局和资源上限通过检查。样本值在渲染时校验。
+
+```sh
+python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight
+```
+
 已发布的 SDK 1.0.0 要求检测输入与主输入的声道数相同。对于此立体声主输入和单声道检测输入素材，两个已发布的 1.0.0 SDK 都返回 SDK.INVALID_ARGUMENT。检测输入同为立体声的对照在 1.0.0 和 1.1.10 中均与 Float32 PCM 基准一致。复现原始素材时请使用支持单声道检测输入的版本，例如 1.1.10。
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>

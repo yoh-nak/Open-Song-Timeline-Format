@@ -1,4 +1,4 @@
-import { ByteSequence } from "./index.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 import { inspectWaveSamples, signedWavePcmReader } from "./generation_exchange.js";
 import { parseJson } from "./json.js";
@@ -512,37 +512,49 @@ export interface SerialDspInvocation {
   readonly sidechain?: Readonly<{ portId: string; inputF64le: Uint8Array }>;
 }
 
-/** Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input. */
-export async function renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string,
-  inputF64le: Uint8Array, options: SerialDspInvocation) {
+export type SerialDspPreflightInvocation = Omit<SerialDspInvocation, "sidechain"> & {
+  readonly inputFrames: number;
+  readonly sidechain?: Readonly<{ portId: string; channels: 1 | 2 }>;
+};
+
+export interface SerialDspPreflight {
+  readonly status: "ready";
+  readonly operation: "offline-render";
+  readonly graphId: string;
+  readonly archiveIdentity: Readonly<ArtifactIdentity>;
+  readonly dspPath: string;
+  readonly dspVersion: string;
+  readonly dspSha256: string;
+  readonly sampleRateHz: number;
+  readonly inputFrames: number;
+  readonly requestedFrames: number;
+  readonly compensationFrames: number;
+  readonly tailFrames: number;
+  readonly main: Readonly<{ portId: string; channels: 1 | 2 }>;
+  readonly sidechain?: Readonly<{ portId: string; channels: 1 | 2; required: boolean; source: "silence" | "provided" }>;
+}
+
+function validateInvocation(graphId: string, options: Omit<SerialDspInvocation, "sidechain">): void {
   if (!options || typeof options !== "object" || typeof graphId !== "string" || !graphId) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a graph ID and a DSP invocation.");
   }
-  const {sampleRateHz, channels, includeTail, maxFrames, maxNodeSamples, maxDelaySamples} = options;
+  const {sampleRateHz, channels, maxFrames, maxNodeSamples, maxDelaySamples} = options;
   if (!count(sampleRateHz) || !sampleRateHz || sampleRateHz > 768000) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.", "/invocation/sampleRateHz");
   }
   if (![1, 2].includes(channels)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.", "/invocation/channels");
   }
-  if (typeof includeTail !== "boolean" ||
+  if (typeof options.includeTail !== "boolean" ||
       !count(maxFrames) || !count(maxFrames * channels * 8) || !count(maxNodeSamples) || !count(maxDelaySamples)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.");
   }
-  const input = ByteSequence.capture(inputF64le, Math.min(bufferSamples, maxFrames * channels) * 8);
-  const inputFrames = input.byteLength / (8 * channels);
-  if (!count(inputFrames)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.");
-  const sidechain = options.sidechain;
-  if (sidechain !== undefined && (!sidechain || typeof sidechain.portId !== "string" || !sidechain.portId ||
-      !(sidechain.inputF64le instanceof Uint8Array))) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and interleaved Float64 bytes.");
-  }
-  if (sidechain && ![inputFrames * 8, input.byteLength].includes(sidechain.inputF64le.byteLength)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one or two detector samples per main input frame.",
-      "/invocation/sidechain/inputF64le");
-  }
-  const detectorPortId = sidechain?.portId;
-  const detectorInput = sidechain && ByteSequence.capture(sidechain.inputF64le, input.byteLength);
+}
+
+async function prepareSerialDsp(project: OstfpInspection<CoreReadVersion>, graphId: string,
+  options: Omit<SerialDspInvocation, "sidechain">, inputFrames: number, detectorPortId?: string,
+  detectorBytes?: number, declaredDetectorChannels?: number) {
+  const {sampleRateHz, channels, includeTail, maxFrames, maxNodeSamples, maxDelaySamples} = options;
   const inventory = await inspectOstfpHostInventory(project), member = inventory.documents.find(d => d.role === "dsp");
   if (!member) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No bound Portable DSP document.");
   if (member.family !== "OSTF-Portable-DSP" || !["1.0.0","1.1.0"].includes(member.version)) unsupported("Unsupported Portable DSP version.");
@@ -593,14 +605,18 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     }
     detectorChannels = detector.channels === 1 ? 1 : channels;
   }
-  if (detectorInput && detectorPortId !== detectorId) {
+  if (detectorPortId !== undefined && detectorPortId !== detectorId) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The sidechain stream must name the graph's declared sidechain port.",
       "/invocation/sidechain/portId");
   }
-  if (detector?.required && !detectorInput) {
+  if (detector?.required && detectorPortId === undefined) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.", "/invocation/sidechain");
   }
-  if (detectorInput && detectorInput.byteLength !== inputFrames * detectorChannels * 8) {
+  if (declaredDetectorChannels !== undefined && declaredDetectorChannels !== detectorChannels) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "The detector width must match the declared sidechain port.",
+      "/invocation/sidechain/channels");
+  }
+  if (detectorBytes !== undefined && detectorBytes !== inputFrames * detectorChannels * 8) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The detector buffer must match the declared port width and main frame count.",
       "/invocation/sidechain/inputF64le");
   }
@@ -616,6 +632,56 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");
   }
+  const plan = {
+    graphId, archiveIdentity: inventory.identity, dspPath: member.path, dspVersion: member.version, dspSha256: member.sha256,
+    sampleRateHz, inputFrames, requestedFrames: frames, compensationFrames: graph.compensationFrames, tailFrames: graph.tailFrames,
+    main: { portId: mainId, channels },
+    ...(detector && { sidechain: { portId: detectorId!, channels: detectorChannels, required: detector.required as boolean,
+      source: detectorPortId === undefined ? "silence" as const : "provided" as const } }),
+  };
+  return { plan, stages, detectorNodes };
+}
+
+/** Validate a bounded offline invocation without supplying or processing PCM. */
+export async function preflightPortableDspSerial(project: OstfpInspection<CoreReadVersion>,
+  graphId: string, options: SerialDspPreflightInvocation): Promise<SerialDspPreflight> {
+  validateInvocation(graphId, options);
+  const {inputFrames, channels, maxFrames, sidechain} = options;
+  if (!count(inputFrames)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a main input frame count.", "/invocation/inputFrames");
+  if (inputFrames > Math.min(maxFrames, Math.floor(bufferSamples / channels))) {
+    throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.", "/invocation/inputFrames");
+  }
+  if (sidechain !== undefined && (!sidechain || typeof sidechain.portId !== "string" || !sidechain.portId ||
+      ![1, 2].includes(sidechain.channels))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and one or two channels.", "/invocation/sidechain");
+  }
+  const { plan } = await prepareSerialDsp(project, graphId, options, inputFrames, sidechain?.portId, undefined,
+    sidechain?.channels);
+  return { status: "ready" as const, operation: "offline-render" as const, ...plan };
+}
+
+/** Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input. */
+export async function renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string,
+  inputF64le: Uint8Array, options: SerialDspInvocation) {
+  validateInvocation(graphId, options);
+  const {sampleRateHz, channels, maxFrames} = options;
+  const input = ByteSequence.capture(inputF64le, Math.min(bufferSamples, maxFrames * channels) * 8);
+  const inputFrames = input.byteLength / (8 * channels);
+  if (!count(inputFrames)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.");
+  const sidechain = options.sidechain;
+  if (sidechain !== undefined && (!sidechain || typeof sidechain.portId !== "string" || !sidechain.portId ||
+      !(sidechain.inputF64le instanceof Uint8Array))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and interleaved Float64 bytes.");
+  }
+  if (sidechain && ![inputFrames * 8, input.byteLength].includes(sidechain.inputF64le.byteLength)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one or two detector samples per main input frame.",
+      "/invocation/sidechain/inputF64le");
+  }
+  const detectorPortId = sidechain?.portId;
+  const detectorInput = sidechain && ByteSequence.capture(sidechain.inputF64le, input.byteLength);
+  const { plan, stages, detectorNodes } = await prepareSerialDsp(project, graphId, options,
+    inputFrames, detectorPortId, detectorInput?.byteLength);
+  const frames = plan.requestedFrames, detectorChannels = plan.sidechain?.channels ?? channels;
   const samples = new DataView(input.copyBytes().buffer);
   const detectorSamples = detectorInput && new DataView(detectorInput.copyBytes().buffer);
   const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
@@ -694,8 +760,8 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
       view.setFloat64((firstSample + channel) * 8, frame[channel]!, true);
     }
   }
-  return {status: failure ? "partial" as const : "complete" as const, failure, archiveIdentity: inventory.identity, dspSha256: member.sha256,
+  return {status: failure ? "partial" as const : "complete" as const, failure, archiveIdentity: plan.archiveIdentity, dspSha256: plan.dspSha256,
     graphId, inputIdentity: await input.identify(), sampleRateHz, channels, inputFrames, requestedFrames: frames, completedFrames,
     ...(detectorInput && { sidechainIdentity: { portId: detectorPortId!, ...await detectorInput.identify() } }),
-    compensationFrames: graph.compensationFrames, output: ByteSequence.capture(output.subarray(0, completedFrames * channels * 8), output.byteLength)};
+    compensationFrames: plan.compensationFrames, output: ByteSequence.capture(output.subarray(0, completedFrames * channels * 8), output.byteLength)};
 }

@@ -57,7 +57,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 54 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 15 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 129 |
-| [Interpretar la expresión y procesar audio](audio.md) | 5 |
+| [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
 | [Abrir proyectos y resolver recursos](archive.md) | 164 |
@@ -648,6 +648,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [interpret_expression_velocity](audio.md#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
 | [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
 | [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [preflight_portable_dsp_serial](audio.md#preflight_portable_dsp_serial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
@@ -1437,6 +1438,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
 | [preflight_edition_ostfp](archive.md#preflight_edition_ostfp) | Consultar operaciones disponibles y verificaciones antes de abrir un OSTFP | Evaluar por separado la conservación, la lectura, la preescucha, la edición, el renderizado y la ejecución en tiempo real. |
+| [preflight_portable_dsp_serial](audio.md#preflight_portable_dsp_serial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |

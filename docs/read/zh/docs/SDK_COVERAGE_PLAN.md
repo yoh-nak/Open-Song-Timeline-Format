@@ -76,6 +76,8 @@ JavaScript 和 Python 参考宿主接收经授权的本地文件后可以重新�
 | `wave-pcm-comparison` | 使用明确阈值重新计算支持的 PCM16 和 PCM24 RIFF/WAVE 录音的比较结果。 | [recomputeImplementationObservationPcm](../sdk/reference/typescript/evidence.md#recomputeimplementationobservationpcm) | [recompute_implementation_observation_pcm](../sdk/reference/python/evidence.md#recompute_implementation_observation_pcm) |
 | `offline-phrase` | 离线生成一个小节的内置乐句，并通过显式调用采用已验证的主旋律、贝斯和鼓候选。 | [generatePhrase](../sdk/reference/typescript/generation.md#generatephrase) · [materializePhraseCandidate](../sdk/reference/typescript/generation.md#materializephrasecandidate) | [generate_phrase](../sdk/reference/python/generation.md#generate_phrase) · [materialize_phrase_candidate](../sdk/reference/python/generation.md#materialize_phrase_candidate) |
 
+串行 DSP 预检是 Python 和 JavaScript 的开发预览功能。宿主读取 PCM 前，可根据声道数和帧数上限检查拟执行的离线路径。
+
 开发版对这些操作接受可选的 MusicXML 4.0 Partwise 标准 `PUBLIC` 声明。用于审核和计算源文件哈希的 XML 字节包含该声明。参阅 [MusicXML 示例与输入限制](../examples/sdk/musicxml-playback/README.md).
 
 DAWproject 参考导出器使用已发布的 Python SDK，从经过审阅的有限 Visit 计划转交按拍计时的 MIDI 片段。它接受按固定顺序播放、仅含乐曲数据的 OSTFP。可选的采用测试可以复核两款独立宿主的音符和项目时钟观察记录。 [DAWproject 交接示例](../examples/sdk/musicxml-playback/README.md#notation-dawproject-handoff)

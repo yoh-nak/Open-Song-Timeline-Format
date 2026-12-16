@@ -29,7 +29,7 @@
 | API | 使用场景 | 可以获得什么 | 声明 |
 |---|---|---|---|
 | `AiConnectionManager` | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L33) |
-| `ArtifactIdentity` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L27) |
+| `ArtifactIdentity` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L28) |
 | `AudioModelPlaybackError` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5678) |
 | `BaselineAudioRenderReplayOptions` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
 | `BaselinePreparedSessionProjection` | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L873) |
@@ -41,7 +41,7 @@
 | `BassGenerationRequest` | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L7) |
 | `BassProvider` | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L33) |
 | `BassProviderResult` | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L26) |
-| `ByteSequence` | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 | [index.ts](../../../../sdk/typescript/src/index.ts#L46) |
+| `ByteSequence` | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 | [index.ts](../../../../sdk/typescript/src/index.ts#L47) |
 | `ConversionResult` | 在应用中显示 Core 到 Lite 的转换结果 | 区分完整转换、含获准省略的部分转换和拒绝，并通过现有报告定位损失和拒绝。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L726) |
 | `CoreInspection` | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 | [core.ts](../../../../sdk/typescript/src/core.ts#L16) |
 | `CoreLyricWindow` | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1804) |
@@ -228,6 +228,8 @@
 | `SDK_VERSION` | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
 | `SdkError` | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
 | `SerialDspInvocation` | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L505) |
+| `SerialDspPreflight` | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L520) |
+| `SerialDspPreflightInvocation` | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L515) |
 | `ToolCapabilities` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L19) |
 | `ToolOperation` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L13) |
 | `ToolProposalRequest` | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L24) |
@@ -294,7 +296,7 @@
 | `generateMelody` | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L250) |
 | `generatePhrase` | 在同一小节中提议三个声部 | 获取绑定到同一原始 Core 的旋律、贝斯与节奏候选。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L62) |
 | `generateRhythm` | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 | [rhythm-generation.ts](../../../../sdk/typescript/src/rhythm-generation.ts#L134) |
-| `identifyBytes` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L124) |
+| `identifyBytes` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L125) |
 | `initializeBaselineSessionHistory` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
 | `initializeDraftAdoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
 | `insertOstfpDeviceAutomationPoint` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6669) |
@@ -392,6 +394,7 @@
 | `planNativeOstfpMigration` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L28) |
 | `planOstfpGenerationReissue` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L86) |
 | `preflightEditionOstfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L137) |
+| `preflightPortableDspSerial` | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L646) |
 | `previewCoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [core.ts](../../../../sdk/typescript/src/core.ts#L229) |
 | `previewCoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [core.ts](../../../../sdk/typescript/src/core.ts#L222) |
 | `previewCoreSubtitleRemoval` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L237) |
@@ -436,7 +439,7 @@
 | `removeCoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L277) |
 | `removeOstfpDeviceAutomationPoint` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6677) |
 | `removeOstfpScoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5990) |
-| `renderPortableDspSerial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L516) |
+| `renderPortableDspSerial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L664) |
 | `replaceCandidateCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L194) |
 | `replaceCandidatePackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3534) |
 | `replaceCandidateProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6767) |
@@ -1012,6 +1015,7 @@
 | `plan_native_ostfp_migration` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) |
 | `preflight_edition_ostfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L102) |
+| `preflight_portable_dsp_serial` | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L690) |
 | `preview_core_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L237) |
 | `preview_core_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L230) |
 | `preview_core_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L246) |
@@ -1056,7 +1060,7 @@
 | `remove_core_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L282) |
 | `remove_ostfp_device_automation_point` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7385) |
 | `remove_ostfp_score_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6559) |
-| `render_portable_dsp_serial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L578) |
+| `render_portable_dsp_serial` | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L713) |
 | `replace_candidate_core_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L197) |
 | `replace_candidate_package_title_and_reissue_evidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3893) |
 | `replace_candidate_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7075) |

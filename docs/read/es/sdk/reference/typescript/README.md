@@ -56,7 +56,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 37 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 16 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 93 |
-| [Interpretar la expresión y procesar audio](audio.md) | 6 |
+| [Interpretar la expresión y procesar audio](audio.md) | 9 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 83 |
 | [Abrir proyectos y resolver recursos](archive.md) | 146 |
@@ -582,9 +582,12 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
 | [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
 | [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [renderPortableDspSerial](audio.md#renderportabledspserial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [SerialDspInvocation](audio.md#serialdspinvocation) | Definir el formato PCM y los límites de procesamiento para DSP en serie | Configura la frecuencia de muestreo, los canales, la cola y los límites de trabajo. Admite el ID del puerto de cadena lateral y el PCM cuando se necesitan. |
+| [SerialDspPreflight](audio.md#serialdsppreflight) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
+| [SerialDspPreflightInvocation](audio.md#serialdsppreflightinvocation) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [verifyDraftDspFallbackReplacement](audio.md#verifydraftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 
 <a id="distributed-session"></a>
@@ -1234,6 +1237,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
 | [preflightEditionOstfp](archive.md#preflighteditionostfp) | Consultar operaciones disponibles y verificaciones antes de abrir un OSTFP | Evaluar por separado la conservación, la lectura, la preescucha, la edición, el renderizado y la ejecución en tiempo real. |
+| [preflightPortableDspSerial](audio.md#preflightportabledspserial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
@@ -1327,6 +1331,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [selectOffer](evidence.md#selectoffer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
 | [SerialDspInvocation](audio.md#serialdspinvocation) | Definir el formato PCM y los límites de procesamiento para DSP en serie | Configura la frecuencia de muestreo, los canales, la cola y los límites de trabajo. Admite el ID del puerto de cadena lateral y el PCM cuando se necesitan. |
+| [SerialDspPreflight](audio.md#serialdsppreflight) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
+| [SerialDspPreflightInvocation](audio.md#serialdsppreflightinvocation) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [setCandidateCoreSubtitle](score.md#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [setCandidateScoreSubtitle](archive.md#setcandidatescoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |

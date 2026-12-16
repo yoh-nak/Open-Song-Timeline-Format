@@ -45,7 +45,7 @@ ArtifactIdentity
 
 **Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L27) · [Operation contract](../../API_REFERENCE.md#identity-value)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L28) · [Operation contract](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -77,7 +77,7 @@ ByteSequence
 
 **Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L46) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L47) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## Diagnostic
 
@@ -144,7 +144,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L124) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L125) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L178)
 
 ## SDK_VERSION
 

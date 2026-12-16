@@ -2721,6 +2721,12 @@ python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native AB
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
 
+Antes de leer el PCM, llame a preflightPortableDspSerial o preflight_portable_dsp_serial con el número de fotogramas y de canales principales, más el ID y el número de canales del puerto de detección. Se comprueban el grafo, las rutas y los límites del renderizador offline, y se devuelven las identidades del archivo y del documento DSP, los fotogramas solicitados y el uso de la entrada o del silencio. El estado ready abarca las entradas y los límites propuestos. Las muestras se comprueban al renderizar.
+
+```sh
+python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight
+```
+
 El SDK 1.0.0 publicado exige el mismo número de canales en la entrada de detección y en la principal. Ambos SDK 1.0.0 publicados devuelven SDK.INVALID_ARGUMENT con esta entrada principal estéreo y detección mono. El control con ambas entradas estéreo coincide con la referencia Float32 en 1.0.0 y 1.1.10. Use una versión con detección mono, como 1.1.10, para el material original.
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>

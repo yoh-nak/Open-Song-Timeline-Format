@@ -14,6 +14,7 @@
 | API | 使用场景 | 可以获得什么 |
 |---|---|---|
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
+| [preflightPortableDspSerial](#preflightportabledspserial) | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 |
 | [renderPortableDspSerial](#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
@@ -42,6 +43,26 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [声明](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L475)
 
+## preflightPortableDspSerial
+
+[EN](../../../../en/sdk/reference/javascript/audio.md#preflightportabledspserial) · [JA](../../../../ja/sdk/reference/javascript/audio.md#preflightportabledspserial) · [ES](../../../../es/sdk/reference/javascript/audio.md#preflightportabledspserial)
+
+**使用场景**　在加载音频之前检查已保存的 DSP 图。
+
+**可以获得什么**　检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。
+
+**所属规范领域**　[表达和DSP](../../../../../OVERVIEW.zh.md#sound)
+
+在不提供或处理 PCM 的情况下验证有资源上限的离线调用。
+
+~~~js
+await preflightPortableDspSerial(project, graphId, options)
+~~~
+
+**返回值** `Promise<SerialDspPreflight>`
+
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L646) · [调用示例](../../../../../../examples/sdk/check-dsp-parameter-contract.mjs#L26)
+
 ## renderPortableDspSerial
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/javascript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/javascript/audio.md#renderportabledspserial)
@@ -64,7 +85,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **返回值** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/check-adoption.mjs#L47)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L664) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 

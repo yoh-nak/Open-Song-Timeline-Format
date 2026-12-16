@@ -1,4 +1,13 @@
 {
+  "portableDspSerialPreflight": {
+    "branch": "develop",
+    "baseCommit": "f55fcd471508d7ee1cb8508e6753f3023b7d3e80",
+    "status": "script-preview-windows-verified",
+    "scope": "preflightPortableDspSerial and preflight_portable_dsp_serial check a supplied raw offline layout and work budget without input PCM. They reuse render graph preparation and retain the archive and DSP member identities. Ready covers planning, with sample validation deferred to actual rendering.",
+    "verified": "Windows x64: TypeScript and Python agreed on all six preflight cases and 45 existing DSP/sidechain render cases including 26 sidechain error pointers. The Windows C ABI and CLAP reference produced matching PCM at the scoped rates. The released SDK 1.0 compatibility checker passed TypeScript consumers, Python call signatures and six bidirectional checkpoint handoffs using the released packages. Hard clipping passed eight cases across two DSP editions in each language. Regenerated the API indexes and checked 728 reader pages across four languages.",
+    "cleanup": "Removed one duplicated TypeScript compiler directory (23625066 bytes) from the E staging path after verifying the original compiler. Retained the built SDK and the measured test and compatibility reports.",
+    "next": "Confirm installed-package results with all three CI platforms. Extend operation-specific readiness to native graph planning or a host-provided processor capability record before claiming native/real-time parity."
+  },
   "portableDspPublishedSidechainLayoutAcceptance": {
     "branch": "develop",
     "baseCommit": "54561bbec7c8561cf92eee5bab6efd3b8aef6958",

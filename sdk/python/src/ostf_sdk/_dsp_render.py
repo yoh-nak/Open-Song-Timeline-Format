@@ -575,8 +575,7 @@ def _order_stages(graph, graph_index, channels, main_id, detector_id, max_delay_
     return ordered, detector_nodes, detector_matrix is not None
 
 
-def render_portable_dsp_serial(project, graph_id, input_f64le, options):
-    """Render raw interleaved float64le frames and retain complete frames on a numerical failure."""
+def _validate_invocation(graph_id, options):
     if not isinstance(options, dict) or not isinstance(graph_id, str) or not graph_id:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a graph ID and a DSP invocation.")
     rate, channels = options.get("sampleRateHz"), options.get("channels")
@@ -591,21 +590,13 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     if (type(tail) is not bool or not all(_count(v) for v in (maximum, max_work, max_delay))
             or not _count(maximum * channels * 8)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.")
-    source = ByteSequence.capture(input_f64le, min(_BUFFER_SAMPLES, int(maximum) * channels) * 8)
-    input_frames, leftover = divmod(source.byte_length, channels * 8)
-    if leftover:
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.")
-    detector_input, detector_port_id = None, None
-    if "sidechain" in options:
-        sidechain = options["sidechain"]
-        if (not isinstance(sidechain, dict) or not isinstance(sidechain.get("portId"), str) or not sidechain["portId"]
-                or not isinstance(sidechain.get("inputF64le"), (bytes, bytearray))):
-            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and interleaved Float64 bytes.")
-        if len(sidechain["inputF64le"]) not in (input_frames * 8, source.byte_length):
-            raise SdkError("SDK.INVALID_ARGUMENT", "Expected one or two detector samples per main input frame.",
-                           pointer="/invocation/sidechain/inputF64le")
-        detector_port_id = sidechain["portId"]
-        detector_input = ByteSequence.capture(sidechain["inputF64le"], source.byte_length)
+
+
+def _prepare_serial_dsp(project, graph_id, options, input_frames, detector_port_id, detector_bytes=None,
+                        declared_detector_channels=None):
+    rate, channels = options["sampleRateHz"], options["channels"]
+    tail, maximum = options["includeTail"], options["maxFrames"]
+    max_work, max_delay = options["maxNodeSamples"], options["maxDelaySamples"]
     inventory = inspect_ostfp_host_inventory(project)
     member = next((d for d in inventory["documents"] if d["role"] == "dsp"), None)
     if member is None:
@@ -661,13 +652,16 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         if not _count(detector.get("channels")) or detector["channels"] not in (1, channels):
             _unsupported("The sidechain input must be mono or match the graph channel width.", f"{detector_pointer}/channels")
         detector_channels = int(detector["channels"])
-    if detector_input is not None and detector_port_id != detector_id:
+    if detector_port_id is not None and detector_port_id != detector_id:
         raise SdkError("SDK.INVALID_ARGUMENT", "The sidechain stream must name the graph's declared sidechain port.",
                        pointer="/invocation/sidechain/portId")
-    if detector is not None and detector["required"] and detector_input is None:
+    if detector is not None and detector["required"] and detector_port_id is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.",
                        pointer="/invocation/sidechain")
-    if detector_input is not None and detector_input.byte_length != input_frames * detector_channels * 8:
+    if declared_detector_channels is not None and declared_detector_channels != detector_channels:
+        raise SdkError("SDK.INVALID_ARGUMENT", "The detector width must match the declared sidechain port.",
+                       pointer="/invocation/sidechain/channels")
+    if detector_bytes is not None and detector_bytes != input_frames * detector_channels * 8:
         raise SdkError("SDK.INVALID_ARGUMENT", "The detector buffer must match the declared port width and main frame count.",
                        pointer="/invocation/sidechain/inputF64le")
     if not _count(graph.get("compensationFrames")) or not _count(graph.get("tailFrames")):
@@ -683,6 +677,62 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                                                for _, operation, _ in stages)
     if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * work_per_sample > max_work:
         raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")
+    plan = dict(graphId=graph_id, archiveIdentity=inventory["identity"], dspPath=member["path"],
+                dspVersion=member["version"], dspSha256=member["sha256"], sampleRateHz=rate,
+                inputFrames=input_frames, requestedFrames=frames, compensationFrames=int(graph["compensationFrames"]),
+                tailFrames=int(graph["tailFrames"]), main=dict(portId=main_id, channels=channels))
+    if detector is not None:
+        plan["sidechain"] = dict(portId=detector_id, channels=detector_channels, required=detector["required"],
+                                 source="silence" if detector_port_id is None else "provided")
+    return plan, stages, detector_nodes
+
+
+def preflight_portable_dsp_serial(project, graph_id, options):
+    """Validate a bounded offline invocation without supplying or processing PCM."""
+    _validate_invocation(graph_id, options)
+    input_frames, channels = options.get("inputFrames"), options["channels"]
+    if not _count(input_frames):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a main input frame count.", pointer="/invocation/inputFrames")
+    if input_frames > min(options["maxFrames"], _BUFFER_SAMPLES // channels):
+        raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.",
+                       pointer="/invocation/inputFrames")
+    detector_port_id, detector_channels = None, None
+    if "sidechain" in options:
+        sidechain = options["sidechain"]
+        if (not isinstance(sidechain, dict) or not isinstance(sidechain.get("portId"), str) or not sidechain["portId"]
+                or type(sidechain.get("channels")) is not int or sidechain["channels"] not in (1, 2)):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and one or two channels.",
+                           pointer="/invocation/sidechain")
+        detector_port_id = sidechain["portId"]
+        detector_channels = sidechain["channels"]
+    plan, _, _ = _prepare_serial_dsp(project, graph_id, options, int(input_frames), detector_port_id,
+                                     declared_detector_channels=detector_channels)
+    return {"status": "ready", "operation": "offline-render", **plan}
+
+
+def render_portable_dsp_serial(project, graph_id, input_f64le, options):
+    """Render raw interleaved float64le frames and retain complete frames on a numerical failure."""
+    _validate_invocation(graph_id, options)
+    rate, channels, maximum = options["sampleRateHz"], options["channels"], options["maxFrames"]
+    source = ByteSequence.capture(input_f64le, min(_BUFFER_SAMPLES, int(maximum) * channels) * 8)
+    input_frames, leftover = divmod(source.byte_length, channels * 8)
+    if leftover:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.")
+    detector_input, detector_port_id = None, None
+    if "sidechain" in options:
+        sidechain = options["sidechain"]
+        if (not isinstance(sidechain, dict) or not isinstance(sidechain.get("portId"), str) or not sidechain["portId"]
+                or not isinstance(sidechain.get("inputF64le"), (bytes, bytearray))):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and interleaved Float64 bytes.")
+        if len(sidechain["inputF64le"]) not in (input_frames * 8, source.byte_length):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected one or two detector samples per main input frame.",
+                           pointer="/invocation/sidechain/inputF64le")
+        detector_port_id = sidechain["portId"]
+        detector_input = ByteSequence.capture(sidechain["inputF64le"], source.byte_length)
+    plan, stages, detector_nodes = _prepare_serial_dsp(project, graph_id, options, input_frames,
+                                                     detector_port_id, None if detector_input is None else detector_input.byte_length)
+    frames = plan["requestedFrames"]
+    detector_channels = plan.get("sidechain", {}).get("channels", channels)
     samples = source.copy_bytes()
     detector_samples = None if detector_input is None else detector_input.copy_bytes()
     output = bytearray(frames * channels * 8)
@@ -753,8 +803,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         for channel, value in enumerate(frame_values):
             struct.pack_into("<d", output, (first_sample + channel) * 8, value)
         completed += 1
-    return dict(status="partial" if failure else "complete", failure=failure, archiveIdentity=inventory["identity"],
-                dspSha256=member["sha256"], graphId=graph_id, inputIdentity=source.identify().as_dict(), sampleRateHz=rate,
+    return dict(status="partial" if failure else "complete", failure=failure, archiveIdentity=plan["archiveIdentity"],
+                dspSha256=plan["dspSha256"], graphId=graph_id, inputIdentity=source.identify().as_dict(), sampleRateHz=rate,
                 channels=channels, inputFrames=input_frames, requestedFrames=frames, completedFrames=completed,
-                compensationFrames=int(graph["compensationFrames"]), output=ByteSequence.capture(output[:completed * channels * 8], len(output)),
+                compensationFrames=plan["compensationFrames"], output=ByteSequence.capture(output[:completed * channels * 8], len(output)),
                 **({"sidechainIdentity": {"portId": detector_port_id, **detector_input.identify().as_dict()}} if detector_input is not None else {}))

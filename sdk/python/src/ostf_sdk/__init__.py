@@ -378,8 +378,8 @@ __all__ += ["DraftDspFallbackReplacement", "verify_draft_dsp_fallback_replacemen
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
 from ._expression import interpret_expression_velocity, sample_expression_source_lane
 from ._implementation_profile import record_packaged_equality_observation
-from ._dsp_render import render_portable_dsp_serial
-__all__.append("render_portable_dsp_serial")
+from ._dsp_render import preflight_portable_dsp_serial, render_portable_dsp_serial
+__all__.extend(["preflight_portable_dsp_serial", "render_portable_dsp_serial"])
 from ._music_generation import (
     HarmonyCandidate, HarmonyCoreOutput, HarmonyGeneratedChord, HarmonyGenerationContext,
     HarmonyGenerationRequest, HarmonyProvider, HarmonyProviderResult, generate_harmony, materialize_harmony_candidate,

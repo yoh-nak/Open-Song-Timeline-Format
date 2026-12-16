@@ -13,6 +13,7 @@ Interpret expression and process audio
 | API | When to use | What you get |
 |---|---|---|
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [preflightPortableDspSerial](#preflightportabledspserial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [renderPortableDspSerial](#renderportabledspserial) | Process audio with a saved DSP graph and optionally give the compressor a separate detector signal | Get processed PCM, compensation and tail length from float PCM at the graph's sample rate and channel count. Address an external detector by input port ID. |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
@@ -41,6 +42,26 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [Declaration](../../../../../../sdk/typescript/src/expression.ts#L177) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L475)
 
+## preflightPortableDspSerial
+
+[JA](../../../../ja/sdk/reference/javascript/audio.md#preflightportabledspserial) · [ES](../../../../es/sdk/reference/javascript/audio.md#preflightportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#preflightportabledspserial)
+
+**When to use**　Check a saved DSP graph before loading audio.
+
+**What you get**　Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render.
+
+**Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound)
+
+Validate a bounded offline invocation without supplying or processing PCM.
+
+~~~js
+await preflightPortableDspSerial(project, graphId, options)
+~~~
+
+**Returns** `Promise<SerialDspPreflight>`
+
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L646) · [Usage example](../../../../../../examples/sdk/check-dsp-parameter-contract.mjs#L26)
+
 ## renderPortableDspSerial
 
 [JA](../../../../ja/sdk/reference/javascript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/javascript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#renderportabledspserial)
@@ -63,7 +84,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **Returns** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/check-adoption.mjs#L47)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L664) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 

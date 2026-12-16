@@ -102,6 +102,14 @@
       "toolsAndPlugins": "OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "portableDspSerialPreflight": {
+    "status": "develop-preview",
+    "group": "rendering",
+    "typescript": "preflightPortableDspSerial",
+    "python": "preflight_portable_dsp_serial",
+    "scope": "Raw bounded offline graph and resource checks before supplying PCM, using the same planner as serial rendering. Input layout and resource limits are reported separately from per-sample and real-time observations.",
+    "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
+  },
   "musicXmlConversion": {
     "status": "develop",
     "firstReleasedSdkVersion": "0.13.0",

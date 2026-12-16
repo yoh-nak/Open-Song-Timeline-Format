@@ -14,6 +14,7 @@ Interpretar la expresión y procesar audio
 | API | Cuándo usarla | Qué se obtiene |
 |---|---|---|
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [preflightPortableDspSerial](#preflightportabledspserial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [renderPortableDspSerial](#renderportabledspserial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
@@ -42,6 +43,26 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [Declaración](../../../../../../sdk/typescript/src/expression.ts#L177) · [Contrato de la operación](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L475)
 
+## preflightPortableDspSerial
+
+[EN](../../../../en/sdk/reference/javascript/audio.md#preflightportabledspserial) · [JA](../../../../ja/sdk/reference/javascript/audio.md#preflightportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#preflightportabledspserial)
+
+**Cuándo usarla**　Comprobar un grafo DSP guardado antes de cargar el audio.
+
+**Qué se obtiene**　Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline.
+
+**Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+Valida una ejecución offline acotada sin suministrar ni procesar PCM.
+
+~~~js
+await preflightPortableDspSerial(project, graphId, options)
+~~~
+
+**Devuelve** `Promise<SerialDspPreflight>`
+
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L646) · [Ejemplo de uso](../../../../../../examples/sdk/check-dsp-parameter-contract.mjs#L26)
+
 ## renderPortableDspSerial
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/javascript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#renderportabledspserial)
@@ -64,7 +85,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **Devuelve** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L516) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/check-adoption.mjs#L47)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L664) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/check-adoption.mjs#L47)
 
 ## sampleExpressionSourceLane
 

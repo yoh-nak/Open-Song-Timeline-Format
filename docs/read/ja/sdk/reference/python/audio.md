@@ -15,6 +15,7 @@
 |---|---|---|
 | [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい。 | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
 | [interpret_expression_velocity](#interpret_expression_velocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [preflight_portable_dsp_serial](#preflight_portable_dsp_serial) | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 |
 | [render_portable_dsp_serial](#render_portable_dsp_serial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [sample_expression_source_lane](#sample_expression_source_lane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい。 | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
@@ -74,6 +75,26 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L221) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
 
+## preflight_portable_dsp_serial
+
+[EN](../../../../en/sdk/reference/python/audio.md#preflight_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#preflight_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#preflight_portable_dsp_serial)
+
+**使う場面**　保存済みのDSPグラフを音声の読み込み前に検査したい。
+
+**得られるもの**　主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。
+
+**関連する仕様分野**　[表現&DSP](../../../../../OVERVIEW.ja.md#sound)
+
+PCMの供給や処理を行わず、上限付きのオフライン実行を検証します。
+
+~~~python
+preflight_portable_dsp_serial(project, graph_id, options)
+~~~
+
+**呼び出し方** `preflight_portable_dsp_serial(project, graph_id, options)`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L690) · [実際の呼び出し](../../../../../../examples/sdk/check-dsp-parameter-contract.py#L302)
+
 ## render_portable_dsp_serial
 
 [EN](../../../../en/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
@@ -96,7 +117,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **呼び出し方** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L578) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し](../../../../../../examples/sdk/check-adoption.py#L69)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L713) · [操作の契約](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し](../../../../../../examples/sdk/check-adoption.py#L69)
 
 ## sample_expression_source_lane
 

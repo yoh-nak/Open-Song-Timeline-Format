@@ -15,6 +15,7 @@ Interpretar la expresión y procesar audio
 |---|---|---|
 | [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 | [interpret_expression_velocity](#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [preflight_portable_dsp_serial](#preflight_portable_dsp_serial) | Comprobar un grafo DSP guardado antes de cargar el audio | Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline. |
 | [render_portable_dsp_serial](#render_portable_dsp_serial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sample_expression_source_lane](#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
@@ -74,6 +75,26 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L221) · [Contrato de la operación](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
 
+## preflight_portable_dsp_serial
+
+[EN](../../../../en/sdk/reference/python/audio.md#preflight_portable_dsp_serial) · [JA](../../../../ja/sdk/reference/python/audio.md#preflight_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#preflight_portable_dsp_serial)
+
+**Cuándo usarla**　Comprobar un grafo DSP guardado antes de cargar el audio.
+
+**Qué se obtiene**　Comprueba las entradas principal y de detección, los fotogramas y los límites de recursos, e identifica el archivo original y el documento DSP para el renderizado offline.
+
+**Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
+
+Valida una ejecución offline acotada sin suministrar ni procesar PCM.
+
+~~~python
+preflight_portable_dsp_serial(project, graph_id, options)
+~~~
+
+**Llamada** `preflight_portable_dsp_serial(project, graph_id, options)`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L690) · [Ejemplo de uso](../../../../../../examples/sdk/check-dsp-parameter-contract.py#L302)
+
 ## render_portable_dsp_serial
 
 [EN](../../../../en/sdk/reference/python/audio.md#render_portable_dsp_serial) · [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
@@ -96,7 +117,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **Llamada** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L578) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/check-adoption.py#L69)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L713) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/check-adoption.py#L69)
 
 ## sample_expression_source_lane
 
