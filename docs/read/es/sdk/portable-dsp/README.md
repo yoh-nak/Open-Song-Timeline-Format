@@ -4953,6 +4953,7 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_sine_voice_pool_destroy` | Libera el grupo y su memoria fuera de la devolución de llamada de audio. |
 
 <a id="parametric-eq-wav"></a>
+<a id="offline-parametric-eq"></a>
 ## Ecualizador paramétrico sin conexión
 
 Atenúa 250 Hz y realza 3 kHz. Repite --band con Hz, Q y dB para aplicar de una a ocho bandas de campana fijas. Usa un archivo nuevo. La saturación cancela la exportación. PCM16 y PCM24 mono o estéreo. La entrada de 24 bits en 32 se guarda en tres bytes. Sin copia de metadatos ni automatización en tiempo real.

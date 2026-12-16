@@ -3539,7 +3539,7 @@ replace_ostfp_sidechain_gain(source: bytes | bytearray, expected: ArtifactIdenti
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7358) · [操作の契約](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し](../../../../../../examples/sdk/replay-direct-sidechain-auditions.py#L191)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7358) · [操作の契約](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し](../../../../../../examples/sdk/replay-direct-sidechain-auditions.py#L200)
 
 ## set_candidate_score_subtitle
 

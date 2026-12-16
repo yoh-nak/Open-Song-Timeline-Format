@@ -420,7 +420,26 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3514
+[All entries](PROGRESS.md) · 3501–3515
+
+<a id="2026-12-17--外部プリセットの復旧再検査"></a>
+## 2026-12-17 — External preset recovery and replay
+
+Added acceptance tests for required external AU presets. Five reference inputs were reconstructed on Windows from a retained macOS capture. Missing or mismatched presets reported the asset ID and Manifest location. After authorization the computed PCM matched at 44.1 and 48 kHz, and replay without authorization was refused. Native AU state readback and PCM will be checked on macOS CI. CLAP recovery passed on three operating systems, as did the API checks after the reference fix.
+
+In [distribution CI 49929734176](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49929734176), Linux, macOS and Windows reference hosts all restored the preset and rendered the same OSTFP generated on Linux. The run retained the source and all three reports. [Run 49931019004](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49931019004) includes the Python API reference correction. Removed 76,506,647 bytes of temporary API index archives and copies from drive E.
+
+The Linux recovery test passed in the three-platform distribution workflow. The distribution gate stopped because an existing Python API example anchor pointed to the wrong line. Regenerating the reference changed that link alone and the generator check passed.
+
+Added cross-platform replay of an OSTFP with a required CLAP preset. Windows x64 with SDK 1.1.19 rejected missing and mismatched presets and a stale archive pin. The authorized preset produced 48,000 frames matching the reference bytes at block sizes of 256 and 509 without changing the archive. CI transfers the Linux-generated OSTFP to macOS and Windows for verification.
+
+The CLAP recovery verifier now distinguishes events on the audio callback thread from concurrent events on another thread of the same host and from other processes. Sixteen regression tests passed. The process-filtered Windows file trace returned access denied (5) when enabling the provider. Its private session was stopped and its 65,536-byte temporary ETL was removed from drive E. Calibrated event capture still requires a Windows worker with access to the provider.
+
+A separate Windows wait-chain sampler ran during restored CLAP playback over WASAPI. PCM and mutex controls passed before and after reopening. None of the 48 or 50 queries matched one of the 101 selected callbacks by both thread and complete time interval. Replay can now associate event or wait samples with the PCM comparison window. Next comes calibrated scheduler and file I/O capture.
+
+On a second Windows x64 host, the callback and WASAPI process output matched all 48,000 reference frames before and after reopening. The maximum digital endpoint error was 1.93 × 10⁻⁹ at the observed volume. The verifier records both QPC anchors and rejected four altered inputs, including a modified channel. Next, use independent wait evidence to check I/O against the callback intervals.
+
+After restoring a required CLAP preset with SDK 1.1.19, the Windows x64 WASAPI host matched 48,000 consecutive reference frames at 48 kHz. The longest of 334 calls was 305.1 µs, within the 3 ms block duration. Calibrated Debug CRT counters showed no allocations or frees. Host-wide counters recorded one write and one other I/O operation, with attribution and blocking still unresolved. The four reader editions include commands and a second host is the next check.
 
 <a id="外部プリセットの復旧をvst3の参照ホストと独立dawで確認"></a>
 ## Verify external preset recovery in a VST3 reference host and independent DAW

@@ -420,7 +420,26 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3514
+[Todos los registros](PROGRESS.md) · 3501–3515
+
+<a id="2026-12-17--外部プリセットの復旧再検査"></a>
+## 2026-12-17 — Recuperación y repetición con presets externos
+
+Se añadieron pruebas de presets AU externos obligatorios. En Windows se reconstruyeron cinco entradas de referencia a partir de una captura de macOS. Los rechazos identificaron el recurso y su ubicación en el Manifest. Con autorización, el PCM calculado coincidió a 44,1 y 48 kHz. Se rechazó la verificación sin autorización. La lectura del estado AU y el PCM nativo quedan para el CI de macOS. La recuperación CLAP y las comprobaciones de API corregidas pasaron en tres sistemas.
+
+En el [CI de distribución 49929734176](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49929734176), los hosts de referencia de Linux, macOS y Windows restauraron el preset y renderizaron el mismo OSTFP generado en Linux. La ejecución conserva el original y los tres informes. La [ejecución 49931019004](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49931019004) incluye la corrección de la referencia de API de Python. Se retiraron de la unidad E 76.506.647 bytes de archivos y copias temporales del índice.
+
+La prueba de recuperación de Linux pasó en el flujo de distribución de tres plataformas. La comprobación de distribución se detuvo porque un enlace de ejemplo de la API de Python apuntaba a una línea antigua. Al regenerar la referencia cambió solo ese enlace y se superó la comprobación del generador.
+
+Se añadió la repetición entre plataformas de un OSTFP con un preset CLAP obligatorio. Windows x64 con SDK 1.1.19 rechazó el preset ausente o incorrecto y la identidad de archivo antigua. El preset autorizado produjo 48.000 fotogramas idénticos a la referencia en bloques de 256 y 509 sin cambiar el archivo. El CI transfiere el OSTFP generado en Linux a macOS y Windows.
+
+El verificador CLAP distingue eventos en el hilo de audio, coincidencias temporales en otros hilos del mismo host y otros procesos. Pasaron 16 pruebas de regresión. Windows denegó el acceso (5) al activar el proveedor de archivos filtrado por proceso. Se detuvo la sesión privada y se retiró de la unidad E su ETL temporal de 65.536 bytes. Aún hace falta un equipo Windows con acceso al proveedor para capturar eventos calibrados.
+
+Un muestreador independiente de cadenas de espera de Windows se ejecutó durante la reproducción CLAP por WASAPI. El PCM y el control de exclusión mutua pasaron antes y después de reabrir. Ninguna de las 48 o 50 consultas coincidió por hilo e intervalo completo con las 101 llamadas seleccionadas. Se pueden relacionar muestras de espera o eventos con el intervalo PCM. La captura calibrada de planificación y E/S queda pendiente.
+
+En un segundo host Windows x64, las llamadas de audio y la salida del proceso WASAPI coincidieron en los 48.000 fotogramas antes y después de reabrir. El error máximo de la salida digital fue 1,93 × 10⁻⁹ al volumen observado. El verificador registra ambos extremos QPC y rechazó cuatro entradas alteradas, incluido un canal modificado. El paso siguiente es contrastar E/S con los intervalos de audio mediante observación independiente.
+
+Tras restaurar un preset CLAP obligatorio con SDK 1.1.19, el host WASAPI de Windows x64 coincidió con 48.000 fotogramas a 48 kHz. La mayor de 334 llamadas duró 305,1 µs, dentro de los 3 ms del bloque. El CRT de depuración calibrado no registró asignaciones ni liberaciones. El proceso registró una escritura y otra operación de E/S, de origen y bloqueo desconocidos. Las cuatro ediciones incluyen los comandos; queda probar otro host.
 
 <a id="外部プリセットの復旧をvst3の参照ホストと独立dawで確認"></a>
 ## Verificar la recuperación del preset externo en un host VST3 de referencia y un DAW independiente

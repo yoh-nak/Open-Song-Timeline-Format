@@ -4953,6 +4953,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_sine_voice_pool_destroy` | 在音频回调之外释放声部池及其内存。 |
 
 <a id="parametric-eq-wav"></a>
+<a id="offline-parametric-eq"></a>
 ## 离线参数均衡器
 
 衰减 250 Hz 并提升 3 kHz。每个 --band 依次指定频率（Hz）、Q 和增益（dB），可串联一至八个固定钟形滤波器。请使用新文件名，发生削波时会取消导出。 支持单声道及立体声 PCM16 和 PCM24。32 位容器内的 24 位输入按三字节保存。不复制元数据，不支持实时自动化。

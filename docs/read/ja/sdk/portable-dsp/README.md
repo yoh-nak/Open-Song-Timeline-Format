@@ -4953,6 +4953,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_sine_voice_pool_destroy` | オーディオのコールバック外でプールとメモリーを解放する。 |
 
 <a id="parametric-eq-wav"></a>
+<a id="offline-parametric-eq"></a>
 ## オフラインのパラメトリックEQ
 
 250 Hzのこもりを抑え、3 kHzの輪郭を強めます。--band に周波数（Hz）、Q、ゲイン（dB）を順に指定し、固定のベル型フィルターを1～8段使えます。保存先は新規ファイルに限り、クリッピング時は書き出しを中止します。 モノラルとステレオのPCM16・PCM24に対応。32ビット容器の24ビット音声は3バイト詰めで保存します。メタデータの複製とリアルタイム制御は対象外です。
