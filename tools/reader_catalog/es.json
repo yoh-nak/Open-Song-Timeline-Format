@@ -1,4 +1,9 @@
 {
+  "SDK 1.1.14リリースノート": "Notas de la versión SDK 1.1.14",
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests.": "La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS para el commit etiquetado. Los siete archivos públicos coincidieron en tamaño y SHA-256 con los resultados verificados.",
+  "SDK 1.1.14を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、再取得した配布物7点のサイズとSHA-256が一致した。": "Se publicó SDK 1.1.14. La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS. Los tamaños y SHA-256 de los siete archivos descargados coincidieron.",
+  "SDK 1.1.14 is a compatible patch for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14 es una actualización compatible para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0, los esquemas de paquetes y ambas revisiones de ABI de C.",
+  "正式版のSDK 1.1.14はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "La versión publicada SDK 1.1.14 está disponible en GitHub Releases. La especificación y el SDK tienen versiones independientes. La tabla de alcance de esta rama incluye funciones en desarrollo.",
   "Measured capture": "Captura medida",
   "SDK 1.1.14候補": "SDK 1.1.14 candidato",
   "SDK 1.1.14 is a compatible patch candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14 es una actualización compatible candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0, los esquemas de paquetes y ambas revisiones de ABI de C.",

@@ -1,4 +1,8 @@
 {
+  "SDK 1.1.14リリースノート": "SDK 1.1.14 release notes",
+  "SDK 1.1.14を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、再取得した配布物7点のサイズとSHA-256が一致した。": "SDK 1.1.14 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and the sizes and SHA-256 digests of seven downloaded assets matched.",
+  "SDK 1.1.14 is a compatible patch for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14 is a compatible patch for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.",
+  "正式版のSDK 1.1.14はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "The published SDK 1.1.14 is available on GitHub Releases. Specification and SDK editions are versioned independently. The scope manifest for this branch also lists work in progress.",
   "SDK 1.1.14候補": "SDK 1.1.14 candidate",
   "SDK 1.1.14 is a compatible patch candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14 is a compatible patch candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.",
   "Receiving hosts can pin a reviewed retained WAV or native state to the actual project, material, inventory and output bytes. The Python and JavaScript reference receivers reject stale approvals before writing an output.": "Receiving hosts can pin a reviewed retained WAV or native state to the actual project, material, inventory and output bytes. The Python and JavaScript reference receivers reject stale approvals before writing an output.",

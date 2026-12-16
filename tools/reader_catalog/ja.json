@@ -1,4 +1,6 @@
 {
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests.": "タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入が通過しました。公開配布物7点のサイズとSHA-256は検証結果と一致しました。",
+  "SDK 1.1.14 is a compatible patch for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14はOSTF 6.0.0向けの互換パッチです。SDK 1.0の安定操作9件とパッケージスキーマ、両方のC ABIの版を引き継ぎます。",
   "Measured capture": "実測収録",
   "SDK 1.1.14 is a compatible patch candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14はOSTF 6.0.0向けの互換パッチ候補です。SDK 1.0の安定操作9件とパッケージスキーマ、両方のC ABIの版を引き継ぎます。",
   "Receiving hosts can pin a reviewed retained WAV or native state to the actual project, material, inventory and output bytes. The Python and JavaScript reference receivers reject stale approvals before writing an output.": "受信ホストは、評価済みの復旧WAVやネイティブ状態を、プロジェクト、素材、受信側一覧、出力の各バイト列に結び付けられます。PythonとJavaScriptの参照例は古い承認を出力前に拒否します。",

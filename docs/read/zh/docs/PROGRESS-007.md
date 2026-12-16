@@ -7,7 +7,7 @@
 
 
 
-SDK 1.1.14 候选版汇集恢复审核、与修订绑定的应用和撤销，以及独立 DAW 录制的复验。正式发布前验证候选提交的分发流程及与 SDK 1.1.13 的兼容性。
+SDK 1.1.14 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 7 个文件的大小和 SHA-256 均一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.14) · [发布记录](../../../releases/receipts/SDK-1.1.14.json) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49748253548)
 
 独立的 Windows DAW 放置了已批准的恢复音频。应用和在另一个进程重新打开时的主通道录制完全一致；DAW 自身撤销操作后的输出处于静音容差内。
 
