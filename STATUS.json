@@ -1,4 +1,13 @@
 {
+  "sdkAdoptionJavaScriptIndependentInstrumentRecall": {
+    "status": "reference-windows-x64-archived-hosts-verified",
+    "baseCommit": "5e833b76fee8a87688e31dc9bda40b4bf99b989e",
+    "branch": "develop",
+    "verified": "Using both the locally built and publicly downloaded SDK 1.1.10 npm package, the JavaScript example independently checked the same authorized preset, saved state and 24000-frame Float32 PCM as the Python replay for two distinct Windows DAWs. Frame 2400 remained the first inter-host difference.",
+    "controls": "Refused stale archive, missing preset, changed preset digest, preset different from saved native state, changed reopened PCM and unchanged alternate-preset PCM.",
+    "pending": "New DAW captures and installed QA on other operating systems, plus live and physical output qualification.",
+    "next": "Extend the same receiver checks to new independent host captures and other host platforms."
+  },
   "sdkAdoptionRelease110Candidate": {
     "sdkVersion": "1.1.10",
     "specificationEdition": "6.0.0",

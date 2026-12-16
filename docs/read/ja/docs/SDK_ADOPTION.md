@@ -4088,6 +4088,15 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 採取記録を確認済みのOSTFPに結び付けるには、前回の検査で記録したSHA-256を --archive-sha256 に渡します。ZIPコメントだけが変わった場合も、検証器はDAWプロジェクトとPCMを読む前に拒否します。TransitとREAPERの採取記録が、採取時に記録したOSTFPの識別情報と一致することを確認しました。
 
+JavaScriptの検証ツールは、保存済みプリセットとオフラインPCMを別のSDK実装で照合します。プリセットやホストの収録データを読む前に、確認済みのOSTFPかを検査します。各ホストの再オープン後のPCMは、そのホストの元のPCMと一致する必要があります。ホスト間で音声が初めて異なるフレームも報告します。
+
+```sh
+node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 REVIEWED_SHA256
+```
+
+JavaScriptで確認する範囲はプリセット状態の復元とオフラインでの保存・再オープンです。ノートイベントの伝達、リアルタイム処理、物理出力にはそれぞれ別の証跡が必要です。
+
+
 音源証跡の照会でも、preset-native-state-recall操作に事前確認したOSTFPのSHA-256を指定できる。一致した場合は結果に原本の識別情報が含まれる。不一致の場合はホストのキャプチャを再検証する前にSDK.STALE_ARTIFACTを返す。
 
 ```sh

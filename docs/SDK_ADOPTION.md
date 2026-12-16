@@ -3928,6 +3928,15 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 Pass --archive-sha256 with the digest recorded in the earlier OSTFP review to bind the capture replay to that source. Even a change to the ZIP comment is rejected before the verifier reads the native project and PCM. The Transit and REAPER captures passed against their previously recorded archive identity.
 
+The JavaScript verifier runs the same archived preset and offline PCM checks with an independent SDK binding. It checks the reviewed OSTFP before reading the preset or host captures. Each host must reproduce its own recorded PCM on reopen. The report also identifies the first frame that differs between hosts.
+
+```sh
+node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 REVIEWED_SHA256
+```
+
+The JavaScript result covers preset-state recall and offline save and reopen. Separate evidence is required for note-event delivery, real-time execution and physical output.
+
+
 The instrument evidence query also accepts the reviewed OSTFP digest with the preset-native-state-recall operation. A match includes the source archive identity in the result. A mismatch returns SDK.STALE_ARTIFACT before replaying the host capture.
 
 ```sh

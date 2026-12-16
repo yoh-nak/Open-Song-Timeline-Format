@@ -4088,6 +4088,15 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 通过 --archive-sha256 传入先前 OSTFP 审核记录的摘要，可将回放证据绑定到该归档。即使只修改 ZIP 注释，验证器也会在读取原生工程和 PCM 之前拒绝。Transit 和 REAPER 的采集记录均与之前记录的归档标识一致。
 
+JavaScript 验证器使用独立的 SDK 实现来核对已归档的预设和离线 PCM。它在读取预设或宿主采集文件之前验证已审查的 OSTFP。每个宿主重新打开后都必须再现自己原先的 PCM。报告还会给出不同宿主首次出现差异的帧。
+
+```sh
+node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 REVIEWED_SHA256
+```
+
+JavaScript 验证涵盖预设状态恢复以及离线保存和重新打开。音符事件传递、实时执行和物理输出需要各自的验证证据。
+
+
 查询音源验证记录时，preset-native-state-recall 操作也可指定事先审核的 OSTFP SHA-256。匹配时结果包含原始归档标识。不匹配时，在重新验证宿主采集数据之前返回 SDK.STALE_ARTIFACT。
 
 ```sh

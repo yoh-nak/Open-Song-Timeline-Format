@@ -1,4 +1,7 @@
 {
+  "The JavaScript verifier runs the same archived preset and offline PCM checks with an independent SDK binding. It checks the reviewed OSTFP before reading the preset or host captures. Each host must reproduce its own recorded PCM on reopen. The report also identifies the first frame that differs between hosts.": "JavaScript 验证器使用独立的 SDK 实现来核对已归档的预设和离线 PCM。它在读取预设或宿主采集文件之前验证已审查的 OSTFP。每个宿主重新打开后都必须再现自己原先的 PCM。报告还会给出不同宿主首次出现差异的帧。",
+  "The JavaScript result covers preset-state recall and offline save and reopen. Separate evidence is required for note-event delivery, real-time execution and physical output.": "JavaScript 验证涵盖预设状态恢复以及离线保存和重新打开。音符事件传递、实时执行和物理输出需要各自的验证证据。",
+  "保存済みの音源復元をJavaScriptでも検証できる参照例を追加した。Windows x64の独立2ホストで、許可済みプリセットと再オープン後のPCMがPythonの結果と一致した。変更済みOSTFP、素材の欠落・不一致、別の保存状態、再オープン後に変わった音声、別プリセットで変わらない音声を拒否した。": "新增用于校验已保存乐器恢复的 JavaScript 参考验证器。两款独立 Windows x64 宿主的归档采集在重新打开后，与授权预设及 Python 的 PCM 观测一致。验证器拒绝已变动的 OSTFP、缺失或不匹配的素材、不同的已保存状态、重新打开后发生变化的音频，以及更换预设后仍相同的音频。",
   "SDK 1.1.10を正式公開した。Windows・macOS・Ubuntuで配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。": "SDK 1.1.10 已正式发布。Windows、macOS 和 Ubuntu 的发行与原生验收均已通过。重新从 GitHub 下载的 5 份发行文件大小与 SHA-256 均与记录一致。",
   "SDK 1.1.10 is a patch release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.10 是面向 OSTF 6.0.0 的补丁版本。继续支持 SDK 1.0 的 9 项稳定操作和 Package C ABI 1。",
   "SDK 1.1.10リリースノート": "SDK 1.1.10 发布说明",

@@ -4088,6 +4088,15 @@ python examples/sdk/check-instrument-adoption.py MATRIX --operation preset-nativ
 
 Pasa --archive-sha256 con el hash registrado en la revisión anterior del OSTFP para asociar la reproducción de la captura a ese archivo. Incluso si solo cambia el comentario ZIP, el verificador lo rechaza antes de leer el proyecto nativo y el PCM. Las capturas de Transit y REAPER coincidieron con la identidad registrada del archivo.
 
+El verificador de JavaScript comprueba el preset archivado y el PCM sin conexión con una implementación independiente del SDK. Verifica el OSTFP revisado antes de leer el preset o las capturas de los hosts. Cada host debe reproducir su PCM original al reabrir. El informe también identifica el primer fotograma que difiere entre los hosts.
+
+```sh
+node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 REVIEWED_SHA256
+```
+
+El resultado de JavaScript abarca la restauración del estado del preset y el guardado y la reapertura sin conexión. La entrega de eventos de nota, la ejecución en tiempo real y la salida física requieren evidencia específica.
+
+
 La consulta de evidencia del instrumento también acepta el SHA-256 del OSTFP revisado para la operación preset-native-state-recall. Si coincide, el resultado incluye la identidad del archivo original. Si no coincide, devuelve SDK.STALE_ARTIFACT antes de volver a verificar la captura del host.
 
 ```sh
