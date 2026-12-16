@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+配布CI [49929734176](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49929734176) で、Linuxで生成した同一OSTFPのプリセット復旧と再レンダーがLinux・macOS・Windowsの参照ホストですべて通過した。素材と3 OS分の結果は同じ実行に保存した。Python API参照リンクの修正を含む再実行は [49931019004](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49931019004)。API索引を生成したEドライブの一時アーカイブとコピーのみを削除し、計76,506,647バイトを整理した。
+
 3 OSの配布CIでLinuxの復旧試験が通過した。共通の配布検証は既存のPython API参照リンクの行番号がずれていたため停止した。API索引を再生成して差分が該当リンク1か所だけであることを確認し、生成チェックを通過した。
 
 必須外部CLAPプリセットのOSTFPを別環境で再検査する試験を追加した。Windows x64のSDK 1.1.19で、未指定・ハッシュ不一致・古い原本ハッシュを拒否し、正しいプリセットで復旧した。256／509フレームの分割で48,000フレームのPCMが参照値とバイト一致し、原本を保持した。配布CIでLinux生成の同一OSTFPをmacOSとWindowsに渡す。3 OSの実測はワークフローの完了後に照合する。
