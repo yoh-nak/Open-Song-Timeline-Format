@@ -286,7 +286,26 @@ async function writeNewPreview(destination, bytes) {
   const staged = join(stage, "preview.wav");
   try {
     await writeFile(staged, bytes, { flag: "wx" });
-    await link(staged, destination);
+    const pythonReader = options["python-reader"];
+    if (process.platform === "win32" && pythonReader) {
+      // The explicitly selected Python reader can publish without hard links on Windows.
+      const rename = [
+        "import os, sys",
+        "try:",
+        "    os.rename(sys.argv[1], sys.argv[2])",
+        "except FileExistsError:",
+        "    sys.exit(3)",
+      ].join("\n");
+      const written = spawnSync(pythonReader, ["-I", "-B", "-c", rename, staged, resolve(destination)],
+        { encoding: "utf8", timeout: 30_000, windowsHide: true });
+      if (written.error) throw written.error;
+      if (written.status === 3) {
+        throw Object.assign(new Error("The preview destination already exists."), { code: "EEXIST" });
+      }
+      if (written.status !== 0) throw new Error(written.stderr.trim() || "Could not publish the WAV preview.");
+    } else {
+      await link(staged, destination);
+    }
   } finally {
     try {
       await unlink(staged);

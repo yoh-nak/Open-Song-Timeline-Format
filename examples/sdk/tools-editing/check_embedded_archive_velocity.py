@@ -18,7 +18,11 @@ def export_archive(destination, payload):
     with TemporaryDirectory(prefix=".ostf-output-", dir=destination.parent) as directory:
         staged = Path(directory) / "archive.ostfp"
         staged.write_bytes(payload)
-        os.link(staged, destination)
+        if os.name == "nt":
+            # Windows rename refuses an existing destination on the same volume.
+            os.rename(staged, destination)
+        else:
+            os.link(staged, destination)
 
 
 def verify(capture, handoff, source, instance_id, candidate, competing, *, export_reopened=None):

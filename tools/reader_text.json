@@ -1,4 +1,16 @@
 {
+  "WindowsのexFATで参照ホストからOSTFPとWAVを新規保存できるようにした。保存・交換後の再読込、同時書き込みの片方だけが成功すること、既存出力の維持と一時出力の消去を確認した。WAV側は明示されたPythonリーダーで保存を確定する。": {
+    "ja": "WindowsのexFATで参照ホストからOSTFPとWAVを新規保存できるようにした。保存・交換後の再読込、同時書き込みの片方だけが成功すること、既存出力の維持と一時出力の消去を確認した。WAV側は明示されたPythonリーダーで保存を確定する。",
+    "en": "The reference host can now export new OSTFP and WAV files on Windows exFAT. Reopening after export, exclusive concurrent publication, existing file preservation and staging cleanup passed. The WAV example uses the explicitly selected Python reader to publish the file.",
+    "es": "El host de referencia puede exportar nuevos archivos OSTFP y WAV en exFAT de Windows. Se verificaron la reapertura, la publicación concurrente exclusiva, la conservación de archivos existentes y la limpieza temporal. El ejemplo WAV usa el lector Python seleccionado explícitamente para publicar el archivo.",
+    "zh": "参考宿主现在可以在 Windows 的 exFAT 上导出新的 OSTFP 和 WAV。已通过重新打开、并发唯一写入、保留已有文件及清理暂存文件的验证。WAV 示例通过显式指定的 Python 读取器完成保存。"
+  },
+  "On Windows, the Python reference host stages a new OSTFP on the destination volume and publishes it with a rename that refuses an existing file. The JavaScript handoff example can use its explicitly selected Python reader to publish a WAV the same way. Both paths work on exFAT. JavaScript launched without a Python reader uses a hard link.": {
+    "en": "On Windows, the Python reference host stages a new OSTFP on the destination volume and publishes it with a rename that refuses an existing file. The JavaScript handoff example can use its explicitly selected Python reader to publish a WAV the same way. Both paths work on exFAT. JavaScript launched without a Python reader uses a hard link.",
+    "ja": "WindowsのPython参照ホストは、出力と同じドライブにOSTFPを一時保存し、既存ファイルを上書きしない移動で確定します。JavaScriptの受け渡し例では、明示的に指定したPythonリーダーを使ってWAVを同じ方法で保存できます。どちらもexFATで利用できます。Pythonリーダーを指定しないJavaScript実行では、ハードリンクを使います。",
+    "es": "En Windows, el host de referencia en Python prepara el OSTFP nuevo en el volumen de destino y lo publica mediante un cambio de nombre que rechaza un archivo existente. El ejemplo JavaScript puede usar el lector Python seleccionado explícitamente para guardar un WAV del mismo modo. Ambos funcionan en exFAT. JavaScript usa un enlace duro si se ejecuta sin lector Python.",
+    "zh": "在 Windows 上，Python 参考宿主在目标卷暂存新 OSTFP，然后通过拒绝覆盖已有文件的重命名完成保存。JavaScript 交接示例可使用显式选定的 Python 读取器以同样方式保存 WAV。两条路径均可在 exFAT 上运行。未指定 Python 读取器时，JavaScript 使用硬链接。"
+  },
   "保持レンダー候補を省略する場合に、保存済みテイクやコンプへの重複所属を知らせる補足診断を追加した。未変更のCクライアントを使うWindows受入で、重複した参照の位置とリージョンID、元アーカイブの保全を確認した。": {
     "ja": "保持レンダー候補を省略する場合に、保存済みテイクやコンプへの重複所属を知らせる補足診断を追加した。未変更のCクライアントを使うWindows受入で、重複した参照の位置とリージョンID、元アーカイブの保全を確認した。",
     "en": "Opening preflight now reports repeated saved Take or Comp membership when it withholds retained-render candidates. Windows acceptance with the unchanged C client checked the location of the duplicate reference, Region ID and exact archive preservation.",

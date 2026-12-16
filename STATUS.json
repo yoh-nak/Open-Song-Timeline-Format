@@ -1,4 +1,11 @@
 {
+  "referenceHostExfatExport": {
+    "baseCommit": "5472b6e7a8edb7ddd0998b9007661f13485e2c9f",
+    "scope": "Standalone archive export in the Python Tools reference host and WAV export in the Windows JavaScript handoff example with its explicitly selected Python reader.",
+    "verificationSha256": "7b9f37b88aff05e85c9675fc1e337b3a50bfb85bd5f26a966d244f4394957ed8",
+    "verified": "On Windows exFAT, OSTFP save and reopen agreed, exactly one of two concurrent exports succeeded, an existing destination was preserved, the WAV matched the reviewed reference and repeated output was refused, and no staging directories were left.",
+    "pending": "The JavaScript CLI and handoff example without a Python reader still rely on hard links. Integrate this downstream change separately from the SDK 1.1.16 release candidate."
+  },
   "nativeRetainedMembershipDiagnostic": {
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
     "baseCommit": "8fdbe5065108d9d5cd07ce35f87bdcbcfb5a9605",

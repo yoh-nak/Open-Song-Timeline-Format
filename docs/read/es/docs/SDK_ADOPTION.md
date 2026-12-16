@@ -6024,6 +6024,8 @@ El informe de apertura de Package C ABI 1 puede incluir retainedAudioCandidates 
 
 Si una región de audio de Production figura en más de una entrada Take o Comp guardada, el informe de apertura puede incluir un hallazgo conflicting-region. Identifica el miembro Production, el JSON Pointer de la referencia repetida y el ID de la región. El hallazgo explica la ausencia de la lista de candidatos conservados. La lectura completa de la edición y el renderizado conservan sus propias comprobaciones.
 
+En Windows, el host de referencia en Python prepara el OSTFP nuevo en el volumen de destino y lo publica mediante un cambio de nombre que rechaza un archivo existente. El ejemplo JavaScript puede usar el lector Python seleccionado explícitamente para guardar un WAV del mismo modo. Ambos funcionan en exFAT. JavaScript usa un enlace duro si se ejecuta sin lector Python.
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject
 

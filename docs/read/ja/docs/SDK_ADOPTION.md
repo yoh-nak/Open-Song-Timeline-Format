@@ -6024,6 +6024,8 @@ Package C ABI 1の開封レポートは、検証済みのProduction SessionとPo
 
 同じProductionの音声リージョンが保存済みのテイクやコンプに重複登録されている場合、開封レポートは conflicting-region 所見を返せます。Production文書のパス、重複した参照のJSON Pointer、リージョンIDを示します。所見は保持レンダー候補の一覧を省略した理由です。エディションの読込とレンダーにはそれぞれ別の検査が必要です。
 
+WindowsのPython参照ホストは、出力と同じドライブにOSTFPを一時保存し、既存ファイルを上書きしない移動で確定します。JavaScriptの受け渡し例では、明示的に指定したPythonリーダーを使ってWAVを同じ方法で保存できます。どちらもexFATで利用できます。Pythonリーダーを指定しないJavaScript実行では、ハードリンクを使います。
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 代替音声をDAWprojectのタイムラインへ渡す
 

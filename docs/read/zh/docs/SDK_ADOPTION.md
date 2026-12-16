@@ -6024,6 +6024,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 如果 Production 音频片段出现在多个已保存的 Take 或 Comp 条目中，打开报告可返回 conflicting-region，指出 Production 成员路径、重复引用的 JSON Pointer 和片段 ID。该诊断说明保留渲染候选列表缺失的原因。完整版本读取和渲染仍各自执行检查。
 
+在 Windows 上，Python 参考宿主在目标卷暂存新 OSTFP，然后通过拒绝覆盖已有文件的重命名完成保存。JavaScript 交接示例可使用显式选定的 Python 读取器以同样方式保存 WAV。两条路径均可在 exFAT 上运行。未指定 Python 读取器时，JavaScript 使用硬链接。
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线
 
