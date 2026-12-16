@@ -1,4 +1,12 @@
 {
+  "retainedEffectHostRestoreFailure": {
+    "branch": "develop",
+    "baseCommit": "e9fa5bfbacb40f4f285786a8ffae1e3a48b40e86",
+    "source": "examples/sdk/receive-retained-effect.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "verified": "Three Windows tests passed with the published SDK 1.1.18 npm package. A reported state-restore failure for the exact archive and device allowed the Python receiver to stage fallback WAV bytes and the JavaScript host to confirm delivery. Stale observations refused both routes and a changed inventory prevented output. Tests supplied the failure observation without loading a real plug-in.",
+    "next": "Connect this receiving example to the native host's recorded restore outcome and independently check offline playback readiness."
+  },
   "retainedEffectRoutePreflight": {
     "branch": "develop",
     "baseCommit": "8124734a218b0d067213f8889aed3f0cc82498d2",

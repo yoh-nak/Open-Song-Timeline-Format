@@ -5554,6 +5554,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 保留可用路径的 `assessment.sha256`，并在确认该项交付时作为 `--expected-assessment-sha256` 传入。`assessed` 表示两项检查均已完成。请分别查看每条路径的结果。
 
+如果接收宿主找到了效果器，却无法加载、恢复状态或建立路由，可以在本地清单中加入 `nativeEffectFailure` 对象。`archiveSha256` 填写已审查 OSTFP 的哈希，`deviceId` 填写已保存设备的 ID，`reason` 使用 `load-failed`、`state-restore-failed` 或 `routing-unsupported`。使用宿主实际得到的结果。输入匹配时，接收端报告 `HANDOFF_NATIVE_EFFECT_UNUSABLE`，并允许使用单独核验的替代 WAV。输入不匹配时返回 `SDK.STALE_ARTIFACT`。两个参考宿主都应在评估和交付时使用同一清单。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 

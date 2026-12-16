@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3501
+[All entries](PROGRESS.md) · 3501–3502
+
+<a id="検出はできても復元できないエフェクトの代替音声"></a>
+## Use retained audio when a discovered effect cannot be restored
+
+Three Windows tests covered preparing a retained WAV in Python from a host's state-restoration failure record and confirming the same approval digest and WAV bytes in JavaScript. An obsolete failure record blocked both routes. JavaScript also refused to create output when the record changed after approval. The fixture supplied the host failure record. Loading a real plug-in was outside this test.
 
 <a id="必須プリセット復旧後に代替音声とネイティブ状態を個別に判定"></a>
 ## Compare retained audio and native-state delivery after recovering a required preset

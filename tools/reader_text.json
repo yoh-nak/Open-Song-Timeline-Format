@@ -1,4 +1,22 @@
 {
+  "If the receiving host finds the effect but cannot load it, restore its state, or route it, it can add a `nativeEffectFailure` object to its local inventory. Set `archiveSha256` to the reviewed OSTFP hash, `deviceId` to the saved device ID, and `reason` to `load-failed`, `state-restore-failed`, or `routing-unsupported`. Use the host's actual result. With matching inputs, the receiver reports `HANDOFF_NATIVE_EFFECT_UNUSABLE` and allows the separately verified retained WAV. A mismatch returns `SDK.STALE_ARTIFACT`. Use the same inventory for assessment and delivery in either host.": {
+    "en": "If the receiving host finds the effect but cannot load it, restore its state, or route it, it can add a `nativeEffectFailure` object to its local inventory. Set `archiveSha256` to the reviewed OSTFP hash, `deviceId` to the saved device ID, and `reason` to `load-failed`, `state-restore-failed`, or `routing-unsupported`. Use the host's actual result. With matching inputs, the receiver reports `HANDOFF_NATIVE_EFFECT_UNUSABLE` and allows the separately verified retained WAV. A mismatch returns `SDK.STALE_ARTIFACT`. Use the same inventory for assessment and delivery in either host.",
+    "ja": "エフェクトが見つかってもロード、状態復元、ルーティングができなかった場合、受信ホストはローカルのインベントリに `nativeEffectFailure` オブジェクトを追加できます。`archiveSha256` は審査済みOSTFPのハッシュ、`deviceId` は保存済みデバイスのID、`reason` は `load-failed`、`state-restore-failed`、`routing-unsupported` のいずれかです。ホストで実際に得られた結果を使います。入力が一致すると `HANDOFF_NATIVE_EFFECT_UNUSABLE` を返し、別途照合した代替WAVを利用できます。一致しなければ `SDK.STALE_ARTIFACT` を返します。どちらの参照ホストでも、審査時と受け渡し時に同じインベントリを使います。",
+    "es": "Si el anfitrión receptor encuentra el efecto pero no puede cargarlo, restaurar su estado o enrutarlo, puede añadir un objeto `nativeEffectFailure` a su inventario local. Introduce el hash del OSTFP revisado en `archiveSha256`, el ID del dispositivo guardado en `deviceId` y `load-failed`, `state-restore-failed` o `routing-unsupported` en `reason`. Usa el resultado real del anfitrión. Si coinciden las entradas, el receptor informa `HANDOFF_NATIVE_EFFECT_UNUSABLE` y permite usar el WAV verificado por separado. Si difieren, devuelve `SDK.STALE_ARTIFACT`. Usa el mismo inventario para evaluar y entregar en ambos anfitriones.",
+    "zh": "如果接收宿主找到了效果器，却无法加载、恢复状态或建立路由，可以在本地清单中加入 `nativeEffectFailure` 对象。`archiveSha256` 填写已审查 OSTFP 的哈希，`deviceId` 填写已保存设备的 ID，`reason` 使用 `load-failed`、`state-restore-failed` 或 `routing-unsupported`。使用宿主实际得到的结果。输入匹配时，接收端报告 `HANDOFF_NATIVE_EFFECT_UNUSABLE`，并允许使用单独核验的替代 WAV。输入不匹配时返回 `SDK.STALE_ARTIFACT`。两个参考宿主都应在评估和交付时使用同一清单。"
+  },
+  "検出はできても復元できないエフェクトの代替音声": {
+    "en": "Use retained audio when a discovered effect cannot be restored",
+    "ja": "検出はできても復元できないエフェクトの代替音声",
+    "es": "Usar audio conservado si el efecto detectado no puede restaurarse",
+    "zh": "已发现的效果器无法恢复时使用保留音频"
+  },
+  "Windowsの関連3試験で、ホストが記録した状態復元の失敗からPythonで代替WAVを準備し、JavaScript側で同じ審査ハッシュとWAVのバイト列を確認した。古い失敗記録では両経路を拒否し、JavaScript側でも承認後に記録が変わると出力を作らなかった。復元失敗はテストが入力したホスト記録であり、実プラグインのロードはこの試験の対象外。": {
+    "en": "Three Windows tests covered preparing a retained WAV in Python from a host's state-restoration failure record and confirming the same approval digest and WAV bytes in JavaScript. An obsolete failure record blocked both routes. JavaScript also refused to create output when the record changed after approval. The fixture supplied the host failure record. Loading a real plug-in was outside this test.",
+    "ja": "Windowsの関連3試験で、ホストが記録した状態復元の失敗からPythonで代替WAVを準備し、JavaScript側で同じ審査ハッシュとWAVのバイト列を確認した。古い失敗記録では両経路を拒否し、JavaScript側でも承認後に記録が変わると出力を作らなかった。復元失敗はテストが入力したホスト記録であり、実プラグインのロードはこの試験の対象外。",
+    "es": "Tres pruebas en Windows verificaron que Python preparaba el WAV conservado a partir del fallo de restauración registrado por el anfitrión, y que JavaScript confirmaba el mismo hash de aprobación y los mismos bytes. Un registro obsoleto bloqueó ambas rutas. JavaScript tampoco creó la salida si el registro cambió tras aprobarlo. La prueba suministró el registro de fallo y no cargó un complemento real.",
+    "zh": "Windows 上的三项相关测试验证了 Python 可根据宿主记录的状态恢复失败准备替代 WAV，JavaScript 可确认相同的审批摘要和 WAV 字节。过期的失败记录会阻止两条路径。审批后记录发生变化时，JavaScript 也不创建输出。失败记录由测试素材提供，这次测试未加载实际插件。"
+  },
   "Assess native state and retained audio from the same reviewed project": {
     "en": "Assess native state and retained audio from the same reviewed project",
     "ja": "同じ審査済みプロジェクトでネイティブ状態と代替音声を判定",

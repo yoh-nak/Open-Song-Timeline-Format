@@ -49,6 +49,29 @@ def native_gain_plan(renderer, target, lane, mapping, start, frame_count):
     return None
 
 
+def assess_native_failure(inventory_bytes, discovery, preview, slot):
+    # The scan describes discovery. A separate host observation describes failed restoration.
+    inventory = inventory_contract.load_json(inventory_bytes)
+    if "nativeEffectFailure" not in inventory:
+        return None
+    target = inventory["nativeEffectFailure"]
+    pointer = "/inventory/nativeEffectFailure"
+    if (not isinstance(target, dict)
+            or target.keys() != {"archiveSha256", "deviceId", "reason"}
+            or not isinstance(target["archiveSha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", target["archiveSha256"])
+            or not isinstance(target["deviceId"], str) or not target["deviceId"]
+            or target["reason"] not in ("load-failed", "state-restore-failed", "routing-unsupported")):
+        raise SdkError("SDK.INVALID_DOCUMENT", "Expected a host failure for one saved effect.", pointer=pointer)
+    if (target["archiveSha256"] != preview["archiveIdentity"]["sha256"]
+            or target["deviceId"] != slot.device_id or discovery["status"] != "listed"):
+        raise SdkError("SDK.STALE_ARTIFACT", "The host failure does not match the reviewed archive and listed effect.",
+                       pointer=pointer)
+    return {"code": "HANDOFF_NATIVE_EFFECT_UNUSABLE", "targetId": slot.device_id,
+            "pointer": pointer, "reason": target["reason"],
+            "cause": "The receiving host reported that the saved effect could not be restored."}
+
+
 def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, external_preset=None, external_assets=None,
             select_native=False, automation_mapping=None, expected_archive_sha256=None):
     if expected_archive_sha256 is not None:
@@ -72,6 +95,13 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
     slot, = project.inspect_production_device_chain(subjects["coverage"]["sourceChannelId"])
     renderer = {"kind": slot.plugin["format"], "id": slot.plugin["pluginId"]}
     discovery = inventory_contract.renderer_availability(inventory_bytes, renderer)
+    try:
+        native_failure = assess_native_failure(inventory_bytes, discovery, preview, slot)
+    except SdkError as error:
+        return {"status": "refused", "code": error.diagnostic.code, "targetId": slot.device_id,
+                "pointer": error.pointer, "cause": error.diagnostic.message}, None
+    if select_native and native_failure is not None:
+        return {**native_failure, "status": "refused", "nativeDiscovery": discovery}, None
     if select_native:
         production = inventory_contract.load_json(project.read_member("production.json").copy_bytes())
         index, device = next((index, row) for index, row in enumerate(production["devices"]) if row["id"] == slot.device_id)
@@ -113,7 +143,7 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
                 "coverage": preview["coverage"],
                 "requiresHostStateLoad": True, "requiresHostRouting": True, **plan,
                 **{key: preview[key] for key in asset_fields if key in preview}}, state
-    if discovery["status"] != "not-listed":
+    if discovery["status"] == "listed" and native_failure is None:
         return {"status": "refused", "code": "HANDOFF_NATIVE_EFFECT_LISTED", "nativeDiscovery": discovery,
                 "targetId": slot.device_id, "cause": "This receiver exports only for an unavailable native effect."}, None
     production = inventory_contract.load_json(project.read_member("production.json").copy_bytes())
@@ -124,7 +154,7 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
             "savedState": slot.state_bytes.identify().as_dict(), "wavSha256": digest(payload),
             "retainedRenderSubjects": {name: subjects[name]
                                        for name in ("score", "production", "dsp", "input", "settings", "retainedWav")},
-            "nativeEffectDiagnostic": {"code": "HANDOFF_NATIVE_EFFECT_NOT_LISTED", "targetId": slot.device_id,
+            "nativeEffectDiagnostic": native_failure or {"code": "HANDOFF_NATIVE_EFFECT_NOT_LISTED", "targetId": slot.device_id,
                                        "memberPath": "production.json", "pointer": f"/devices/{device_index}/plugin",
                                        "cause": "The receiving scan does not list the saved native effect."}}, payload
 

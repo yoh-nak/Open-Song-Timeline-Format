@@ -5356,6 +5356,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Keep the ready route's `assessment.sha256` and pass it as `--expected-assessment-sha256` when confirming that specific delivery. The report's `assessed` status means both checks completed. Inspect each route for its own result.
 
+If the receiving host finds the effect but cannot load it, restore its state, or route it, it can add a `nativeEffectFailure` object to its local inventory. Set `archiveSha256` to the reviewed OSTFP hash, `deviceId` to the saved device ID, and `reason` to `load-failed`, `state-restore-failed`, or `routing-unsupported`. Use the host's actual result. With matching inputs, the receiver reports `HANDOFF_NATIVE_EFFECT_UNUSABLE` and allows the separately verified retained WAV. A mismatch returns `SDK.STALE_ARTIFACT`. Use the same inventory for assessment and delivery in either host.
+
 ###### Commit the reviewed payload from a JavaScript host
 
 Use the Python receiver to assess and prepare a staged file. A JavaScript host can then copy those prepared bytes into its chosen destination after recomputing the same assessment independently. Keep the approved digest in trusted host state. The host captures fresh inputs and the staged bytes, checks the digest before publishing, and creates only a new destination. The destination filesystem must support hard links.

@@ -5554,6 +5554,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Guarda `assessment.sha256` de la ruta disponible y pásalo como `--expected-assessment-sha256` para confirmar esa entrega. El estado `assessed` indica que se completaron ambas comprobaciones. Consulta el resultado de cada ruta.
 
+Si el anfitrión receptor encuentra el efecto pero no puede cargarlo, restaurar su estado o enrutarlo, puede añadir un objeto `nativeEffectFailure` a su inventario local. Introduce el hash del OSTFP revisado en `archiveSha256`, el ID del dispositivo guardado en `deviceId` y `load-failed`, `state-restore-failed` o `routing-unsupported` en `reason`. Usa el resultado real del anfitrión. Si coinciden las entradas, el receptor informa `HANDOFF_NATIVE_EFFECT_UNUSABLE` y permite usar el WAV verificado por separado. Si difieren, devuelve `SDK.STALE_ARTIFACT`. Usa el mismo inventario para evaluar y entregar en ambos anfitriones.
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### Guardar la salida revisada desde un host JavaScript
 

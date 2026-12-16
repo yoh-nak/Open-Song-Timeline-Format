@@ -422,7 +422,7 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [3501–3501](PROGRESS-036.md) | — | Compare retained audio and native-state delivery after recovering a required preset |
+| [3501–3502](PROGRESS-036.md) | — | Use retained audio when a discovered effect cannot be restored |
 | [3401–3500](PROGRESS-035.md) | — | Use the reviewed OSTFP identity before reading retained delivery files |
 | [3301–3400](PROGRESS-034.md) | — | Reverify the same OSTF-derived Tuning state in two DAWs |
 | [3201–3300](PROGRESS-033.md) | — | Verify saved gain steps and filter/delay processing order |

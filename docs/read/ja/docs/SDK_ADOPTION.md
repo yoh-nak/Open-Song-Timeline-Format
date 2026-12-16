@@ -5554,6 +5554,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 利用できる経路の `assessment.sha256` を保持し、その経路の受け渡しを確定する操作で `--expected-assessment-sha256` に渡します。レポートの `assessed` は両方の検査が終わったことを表します。可否は各経路の結果を参照します。
 
+エフェクトが見つかってもロード、状態復元、ルーティングができなかった場合、受信ホストはローカルのインベントリに `nativeEffectFailure` オブジェクトを追加できます。`archiveSha256` は審査済みOSTFPのハッシュ、`deviceId` は保存済みデバイスのID、`reason` は `load-failed`、`state-restore-failed`、`routing-unsupported` のいずれかです。ホストで実際に得られた結果を使います。入力が一致すると `HANDOFF_NATIVE_EFFECT_UNUSABLE` を返し、別途照合した代替WAVを利用できます。一致しなければ `SDK.STALE_ARTIFACT` を返します。どちらの参照ホストでも、審査時と受け渡し時に同じインベントリを使います。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### JavaScriptホストで承認済みの内容を書き出す
 

@@ -883,6 +883,40 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertTrue(available["nativeState"]["requiresHostStateLoad"])
             self.assertTrue(available["nativeState"]["requiresHostRouting"])
 
+            listed_inventory = json.loads(inventory.read_bytes())
+            failure = {"archiveSha256": pin, "deviceId": available["nativeState"]["targetId"],
+                       "reason": "state-restore-failed"}
+            listed_inventory["nativeEffectFailure"] = failure
+            inventory.write_text(json.dumps(listed_inventory), encoding="utf-8")
+            restored = json.loads(subprocess.check_output(
+                command + allowed + ["--native-automation-map", str(mapping)], timeout=30))["routes"]
+            self.assertEqual(restored["nativeState"]["code"], "HANDOFF_NATIVE_EFFECT_UNUSABLE")
+            self.assertEqual(restored["retainedAudio"]["nativeEffectDiagnostic"]["reason"], "state-restore-failed")
+            reviewed = restored["retainedAudio"]["assessment"]
+            staged = folder / "fallback-on-rejected-state.wav"
+            subprocess.check_output(command[:-1] + allowed + [
+                "--expected-assessment-sha256", reviewed["sha256"], "--output", str(staged)], timeout=30)
+            published = folder / "peer-fallback.wav"
+            peer = ["node", str(HERE / "commit-retained-delivery.mjs"), str(project), str(receipt), str(staged),
+                    "--inventory", str(inventory), "--external-preset", str(preset),
+                    "--expected-archive-sha256", pin, "--expected-assessment-sha256", reviewed["sha256"],
+                    "--output", str(published)]
+            failure["archiveSha256"] = "0" * 64
+            inventory.write_text(json.dumps(listed_inventory), encoding="utf-8")
+            stale = json.loads(subprocess.check_output(command + allowed, timeout=30))["routes"]
+            for route in stale.values():
+                self.assertEqual(route["code"], "SDK.STALE_ARTIFACT")
+                self.assertEqual(route["pointer"], "/inventory/nativeEffectFailure")
+            rejected = subprocess.run(peer, capture_output=True, timeout=30)
+            self.assertEqual(json.loads(rejected.stdout)["code"], "SDK.STALE_ARTIFACT")
+            self.assertFalse(published.exists())
+            failure["archiveSha256"] = pin
+            inventory.write_text(json.dumps(listed_inventory), encoding="utf-8")
+            self.assertEqual(json.loads(subprocess.check_output(peer, timeout=30))["assessment"], reviewed)
+            self.assertEqual(sha256(published.read_bytes()).hexdigest(), reviewed["payload"]["sha256"])
+            staged.unlink()
+            published.unlink()
+
             set_inventory(False)
             isolated = json.loads(subprocess.check_output(
                 command + allowed + ["--native-automation-map", str(folder / "absent.json")], timeout=30))["routes"]
