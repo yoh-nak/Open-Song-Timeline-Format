@@ -444,6 +444,8 @@ Windows x64の独立DAWで既定値と異なるプリセットを復旧し、接
 
 ## SDK 1.1.19の公開候補を準備
 
+SDK 1.1.19を正式公開した。公開した配布物8点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.19) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49907170452) · [公開証跡](../../../releases/receipts/SDK-1.1.19.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.19/OSTFP-external-asset-acceptance.json)
+
 OSTFPの保存状態と代替音声の受け渡し、複数CLAPの保存順、外部プリセットの復旧、圧縮器の極小信号域の最適化をSDK 1.1.19の候補にまとめた。SDK 1.0.0と正式版SDK 1.1.18との互換性、および候補コミットの3環境の配布結果を確認してから公開する。
 
 ## サイドチェイン圧縮器の極小信号域の計算を削減

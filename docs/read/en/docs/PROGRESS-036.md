@@ -450,6 +450,8 @@ A region ID that does not match saved audio now identifies the Production member
 <a id="sdk-1119の公開候補を準備"></a>
 ## Prepare the SDK 1.1.19 release candidate
 
+SDK 1.1.19 was published. The eight public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.19) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49907170452) · [Publication receipt](../../../releases/receipts/SDK-1.1.19.json) · [External asset acceptance evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.19/OSTFP-external-asset-acceptance.json)
+
 The SDK 1.1.19 candidate includes saved-state and retained-audio delivery, saved CLAP order, external preset recovery and reduced compressor work on quiet signals. Publication requires compatibility against SDK 1.0.0 and the published SDK 1.1.18, and distribution evidence from the candidate commit on all three platforms.
 
 <a id="サイドチェイン圧縮器の極小信号域の計算を削減"></a>

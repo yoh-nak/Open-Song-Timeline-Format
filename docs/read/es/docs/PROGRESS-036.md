@@ -450,6 +450,8 @@ Si el ID no corresponde a una región de audio guardada, el receptor identifica 
 <a id="sdk-1119の公開候補を準備"></a>
 ## Preparar la versión candidata del SDK 1.1.19
 
+Se publicó SDK 1.1.19. Los ocho archivos públicos descargados coinciden con el candidato verificado. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.19) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49907170452) · [Registro de publicación](../../../releases/receipts/SDK-1.1.19.json) · [Evidencia de aceptación de recursos externos](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.19/OSTFP-external-asset-acceptance.json)
+
 El SDK 1.1.19 candidato reúne la entrega de estado y audio conservado, el orden guardado de CLAP, la recuperación de presets y la optimización del compresor con señales muy bajas. La publicación exige compatibilidad con el SDK 1.0.0 y el SDK 1.1.18 publicado, y resultados de distribución del commit candidato en las tres plataformas.
 
 <a id="サイドチェイン圧縮器の極小信号域の計算を削減"></a>

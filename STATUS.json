@@ -49,14 +49,23 @@
     "next": "Review the CI reports, then add an independently reproduced route with sidechain input and the same state and asset identity checks."
   },
   "sdk1119Release": {
-    "state": "prepared-for-exact-ci",
+    "state": "published-and-download-verified",
     "version": "1.1.19",
     "specificationVersion": "6.0.0",
     "publishedComparison": "1.1.18",
     "baseCommit": "13d4e850891ea9b434d328e9b3c440505de17051",
     "notes": "docs/releases/SDK-1.1.19.md",
     "scope": "Existing stable SDK 1.0 operations and native ABI revisions; reviewed native and retained handoff reference and quieter-input compressor optimization.",
-    "next": "Verify exact candidate distribution and compatibility on Windows, Ubuntu and macOS before tagging."
+    "next": "Qualify operation-specific readiness for reviewed native instruments and offline DSP in an independent receiving host.",
+    "sourceCommit": "d597bac6f61f1e5f25ed6a10476738db89c6b739",
+    "tag": "sdk-v1.1.19",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49907170452",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.19.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All eight public downloads matched their verified sizes and SHA-256 digests.",
+    "artifactCleanup": {
+      "cDriveAvailableIncreaseBytes": 131559424,
+      "method": "Restored the sparse checkout after compatibility verification; retained the archives and receipts on E."
+    }
   },
   "compressorDetectorFloorGain": {
     "branch": "develop",

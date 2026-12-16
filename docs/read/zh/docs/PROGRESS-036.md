@@ -450,6 +450,8 @@ Windows x64 的 VST3 参考宿主在两个进程中用立体声主输入和单�
 <a id="sdk-1119の公開候補を準備"></a>
 ## 准备 SDK 1.1.19 候选版
 
+SDK 1.1.19 已正式发布。重新下载的 8 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.19) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49907170452) · [发布记录](../../../releases/receipts/SDK-1.1.19.json) · [外部素材验收证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.19/OSTFP-external-asset-acceptance.json)
+
 SDK 1.1.19 候选版汇总了保存状态与保留音频交付、CLAP 保存顺序、外部预设恢复及极小信号压缩优化。发布需确认与 SDK 1.0.0 和正式版 SDK 1.1.18 的兼容性，以及候选提交在三种环境的分发结果。
 
 <a id="サイドチェイン圧縮器の極小信号域の計算を削減"></a>

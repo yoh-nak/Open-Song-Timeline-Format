@@ -1,4 +1,34 @@
 {
+  "SDK 1.1.19 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
+    "en": "SDK 1.1.19 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
+    "ja": "SDK 1.1.19はOSTF 6.0.0に対応する正式リリースです。SDK 1.0の安定した9操作と既存のネイティブABIの版を引き継ぎます。",
+    "es": "SDK 1.1.19 es una versión compatible para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones ABI nativas existentes.",
+    "zh": "SDK 1.1.19 是面向 OSTF 6.0.0 的正式版本。它沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "SDK 1.1.19を正式公開した。公開した配布物8点を再取得し、公開候補の検証結果と一致することを確認した。": {
+    "en": "SDK 1.1.19 was published. The eight public downloads match the verified release candidate.",
+    "ja": "SDK 1.1.19を正式公開した。公開した配布物8点を再取得し、公開候補の検証結果と一致することを確認した。",
+    "es": "Se publicó SDK 1.1.19. Los ocho archivos públicos descargados coinciden con el candidato verificado.",
+    "zh": "SDK 1.1.19 已正式发布。重新下载的 8 个公开文件与已验证的候选版本一致。"
+  },
+  "Adds reviewed OSTFP native-state and retained audio delivery examples, ordered CLAP gain and preset checks, and a lower-cost quiet-signal path in the native compressor. [Release notes](docs/releases/SDK-1.1.19.md)": {
+    "en": "Adds reviewed OSTFP native-state and retained audio delivery examples, ordered CLAP gain and preset checks, and a lower-cost quiet-signal path in the native compressor. [Release notes](docs/releases/SDK-1.1.19.md)",
+    "ja": "OSTFPのネイティブ状態・代替音声の受け渡し例、CLAPゲインの保存順とプリセットの照合、圧縮器の極小信号域の計算削減を追加しました。 [リリースノート](docs/releases/SDK-1.1.19.md)",
+    "es": "Añade ejemplos de entrega de estado nativo y audio conservado de OSTFP, comprobaciones de orden y presets CLAP y un procesamiento de señales muy bajas más eficiente en el compresor. [Notas de lanzamiento](docs/releases/SDK-1.1.19.md)",
+    "zh": "加入 OSTFP 原生状态与保留音频的交付示例、CLAP 增益顺序与预设核验，并降低原生压缩器处理极小信号的开销。 [发布说明](docs/releases/SDK-1.1.19.md)"
+  },
+  "SDK 1.1.19リリースノート": {
+    "en": "SDK 1.1.19 release notes",
+    "ja": "SDK 1.1.19リリースノート",
+    "es": "Notas de la versión SDK 1.1.19",
+    "zh": "SDK 1.1.19 发布说明"
+  },
+  "正式版のSDK 1.1.19はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.19 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.19はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.19 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.19。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
   "The [VST3 DAW fixture](../examples/sdk/fixtures/reviewed-vst3-preset-host-acceptance.zip) adds a mono program, mono detector and a mono output mapped to the left of the captured stereo signal. It matches 2,400 frames at 48 kHz for active, detached, Undo and fresh-process reopen. The same native host replay command accepts its synthetic `device-state.bin` as the explicitly authorized preset. The [separate VST3 reference audition](../examples/sdk/fixtures/reviewed-vst3-preset-audition.zip) records matching state and PCM from two processes with a stereo program and a mono detector. Its direct audition replay uses `--external-preset CASE ASSET_ID LOCAL_FILE` to authorize a file for a single case.": {
     "en": "The [VST3 DAW fixture](../examples/sdk/fixtures/reviewed-vst3-preset-host-acceptance.zip) adds a mono program, mono detector and a mono output mapped to the left of the captured stereo signal. It matches 2,400 frames at 48 kHz for active, detached, Undo and fresh-process reopen. The same native host replay command accepts its synthetic `device-state.bin` as the explicitly authorized preset. The [separate VST3 reference audition](../examples/sdk/fixtures/reviewed-vst3-preset-audition.zip) records matching state and PCM from two processes with a stereo program and a mono detector. Its direct audition replay uses `--external-preset CASE ASSET_ID LOCAL_FILE` to authorize a file for a single case.",
     "ja": "[VST3のDAW試験素材](../examples/sdk/fixtures/reviewed-vst3-preset-host-acceptance.zip)は、モノの主入力と検出器を使い、モノ出力をステレオ収録の左に割り当てます。48 kHzの2,400フレームで接続あり・切断・Undo・別プロセスでの再読込が一致しました。同じホスト再検証コマンドに、合成素材の `device-state.bin` を承認済みプリセットとして明示指定できます。[VST3参照試聴の記録](../examples/sdk/fixtures/reviewed-vst3-preset-audition.zip)には、ステレオ主入力とモノ検出器での2プロセス分の状態とPCMが入っています。試聴の再検証では `--external-preset CASE ASSET_ID LOCAL_FILE` でケースごとにファイルを指定します。",

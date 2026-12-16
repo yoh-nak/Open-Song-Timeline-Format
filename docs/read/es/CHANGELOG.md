@@ -9,7 +9,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 ## SDK 1.1.19
 
-Añade ejemplos de entrega de estado nativo y audio conservado de OSTFP, comprobaciones de orden y presets CLAP y un procesamiento de señales muy bajas más eficiente en el compresor. [Notas de la versión candidata](docs/releases/SDK-1.1.19.md)
+Añade ejemplos de entrega de estado nativo y audio conservado de OSTFP, comprobaciones de orden y presets CLAP y un procesamiento de señales muy bajas más eficiente en el compresor. [Notas de lanzamiento](docs/releases/SDK-1.1.19.md)
 
 ## SDK 1.1.18
 
