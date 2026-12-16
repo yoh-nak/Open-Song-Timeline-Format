@@ -2677,6 +2677,15 @@ OSTF_CLAP_CALLBACK_QPC_SPANS=1
 python examples/sdk/check-clap-sidechain-device-callback.py CAPTURE CLAP_MODULE NATIVE_PROJECT TRACE_JSON
 ```
 
+Para la prueba de reproducción con un **preset CLAP externo obligatorio**, genera un OSTFP de un segundo con el host de referencia y el módulo CLAP sin instrumentación. Se obtienen la señal principal estéreo, el detector mono, el preset autorizado, el estado verificado y el PCM de referencia. Consulta las identidades y la ruta en `receipt.json`. En un host independiente, importa ambos WAV desde el fotograma cero, restaura `device-state.bin` y conecta el detector a `clap-port.2`. Guarda el proyecto y vuelve a abrirlo. Espera a que arranque el dispositivo de audio antes de reproducir a 48 kHz. Mantén la reproducción hasta superar el fotograma 48 000 y detenla para que el módulo instrumentado guarde la traza.
+
+```sh
+python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
+```
+
+En un host Windows x64 con WASAPI, el PCM de los fotogramas 0 a 47 999 coincidió exactamente. Las 334 llamadas que abarcaron ese intervalo procesaron bloques de 144 fotogramas y duraron como máximo 305,1 µs. Los contadores calibrados del CRT de depuración registraron cero asignaciones y liberaciones. El proceso del host registró una escritura y otra operación de E/S. La traza cubre la salida del procesador. Quedan por verificar la atribución y el bloqueo de E/S, la salida física y otros hosts y formatos.
+
 A 48 kHz, ambos DAW independientes para Windows x64 produjeron PCM idéntico en los 131 069 fotogramas de referencia y coincidieron en las comparaciones de retorno digital. Las llamadas más largas duraron 354,2 microsegundos en 274 bloques de 480 fotogramas y 184,9 microsegundos en 256 bloques de 512. El CRT de depuración calibrado del hilo de retorno registró cero asignaciones y liberaciones en ambas pruebas. Los contadores de E/S del proceso registraron 17 operaciones de otro tipo en la primera y ningún incremento en la segunda. Esos contadores no identifican el módulo responsable ni si hubo bloqueo. La duración medida corresponde al procesamiento interno en el intervalo observado.
 
 Para conservar las dos pruebas de callbacks, usa la estructura de reproducción CLAP anterior con el módulo instrumentado. En el directorio de cada DAW añade `trace/callback.json` y el archivo PCM que indica ese JSON en el mismo directorio. Conserva los bytes de la traza y el nombre original del PCM. La verificación comprueba la calibración de recursos, el procesamiento correcto dentro de la duración de los bloques medidos y las grabaciones digitales correspondientes.

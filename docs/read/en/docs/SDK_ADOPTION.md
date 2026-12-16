@@ -2575,6 +2575,15 @@ OSTF_CLAP_CALLBACK_QPC_SPANS=1
 python examples/sdk/check-clap-sidechain-device-callback.py CAPTURE CLAP_MODULE NATIVE_PROJECT TRACE_JSON
 ```
 
+For the **required external CLAP preset** playback test, generate the one-second OSTFP fixture with the reference host and uninstrumented CLAP module. The fixture supplies the stereo program, mono detector, authorized preset, verified state and reference PCM. Read `receipt.json` for the identities and route. In a separate host, import both WAV files at frame zero, restore `device-state.bin`, and connect the detector to `clap-port.2`. Save and reopen the project. Wait for the audio device to start before playing at 48 kHz. Keep the transport running beyond frame 48,000 and shut down playback cleanly so the traced module writes its data.
+
+```sh
+python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
+```
+
+A Windows x64 host using WASAPI produced identical PCM over frames 0–47,999. The 334 overlapping callbacks used 144-frame blocks and took at most 305.1 µs each. The calibrated Debug CRT counters showed zero allocations and frees. Host-process counters recorded one write and one other I/O operation. The trace covers processor output. I/O attribution and blocking, physical output, and results from additional hosts or formats remain unverified.
+
 At 48 kHz, both independent Windows x64 DAWs produced exact processor PCM over all 131,069 reference frames and matched the digital loopback comparisons. The longest measured calls were 354.2 microseconds across 274 blocks of 480 frames and 184.9 microseconds across 256 blocks of 512 frames. The calibrated callback-thread Debug CRT recorded zero allocations and frees in both trials. Host-process I/O counters recorded 17 other operations in the first trial and no increments in the second. These counters cannot attribute an operation to the plug-in or establish whether it blocked. The timings cover the processor body during the measured window.
 
 To retain both callback runs, use the CLAP playback bundle layout above with the traced module. In each host directory, add `trace/callback.json` and the PCM file named by that JSON in the same directory. Preserve the trace bytes and its PCM basename. Replay checks calibrated resource observations, successful processing within the measured block durations, and the corresponding digital recordings.

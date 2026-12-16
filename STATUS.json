@@ -1,4 +1,16 @@
 {
+  "requiredClapPresetContinuousCallbackEvidence": {
+    "branch": "develop",
+    "baseCommit": "8f53ab9cb28d9256bda0aa72018b42aff25cfc76",
+    "sources": [
+      "examples/sdk/tools-editing/prepare_restored_sidechain_callback.py",
+      "examples/sdk/check-restored-sidechain-callback.py"
+    ],
+    "verified": "SDK 1.1.19, Windows x64 WASAPI, stereo program with mono detector and required external CLAP preset: 48,000 contiguous processor PCM frames match the independent reference exactly at 48 kHz. 334 callbacks of 144 frames overlapped the window, max 305,100 ns, zero deadline overruns. Calibrated Debug CRT counters recorded zero allocations and frees. Host-process I/O recorded one write and one other operation.",
+    "pcmSha256": "1a2007475a56e69f0669281c97fb25a0e1039e9b1c84ae2bf811a7e86a767a2c",
+    "pending": "Blocking and attribution of I/O, endpoint capture, and a second host on the required preset path remain unverified.",
+    "next": "Measure the same generated test on another independent host, and correlate processor and endpoint recordings with shared QPC anchors."
+  },
   "vst3ExternalPresetHandoffEvidence": {
     "branch": "develop",
     "baseCommit": "a5e67609d325c222f5c070564374bb9350b7f5a1",

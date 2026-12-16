@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+SDK 1.1.19の必須外部CLAPプリセットを復旧し、Windows x64のWASAPIホストで48 kHzの連続48,000フレームを参照PCMと照合した。334回の処理は最長305.1 µsで、3 msを超えた処理はなかった。校正済みのDebug CRTで確保と解放は0件だった。ホストプロセスでは書き込み1件とその他のI/Oが1件あり、発生元とブロッキングは未特定。素材生成と再検査のコマンドを4言語のSDK導入ガイドに追記した。次は同じ素材を別の独立したホストで再生し、出力と計測時刻を照合する。
+
 SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [公開証跡](releases/receipts/SDK-1.1.17.json)
 
 外部素材IDが重複する場合と同梱素材IDに衝突する場合を開封診断で区別した。WindowsのC・Python・JavaScriptで原因・対象ID・位置を照合し、元のOSTFPと検証済みスコアの保持を確認した。

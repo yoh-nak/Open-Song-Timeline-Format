@@ -2677,6 +2677,15 @@ OSTF_CLAP_CALLBACK_QPC_SPANS=1
 python examples/sdk/check-clap-sidechain-device-callback.py CAPTURE CLAP_MODULE NATIVE_PROJECT TRACE_JSON
 ```
 
+测试恢复**必需的外部 CLAP 预设**后的播放时，先用参考宿主和未启用测量的 CLAP 模块生成一秒的 OSTFP 测试素材。素材包括立体声主输入、单声道检测输入、已授权的预设、已核验的状态和参考 PCM。文件标识和路由见 `receipt.json`。在独立宿主中，从第 0 帧导入两个 WAV、恢复 `device-state.bin`，并把检测输入连接到 `clap-port.2`。保存并重新打开工程。等待音频设备启动，再以 48 kHz 开始播放。播放超过第 48,000 帧后结束，让测量模块写出跟踪数据。
+
+```sh
+python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
+```
+
+Windows x64 的 WASAPI 宿主在第 0 至 47,999 帧输出了完全一致的 PCM。覆盖该区间的 334 次调用以 144 帧为一块，最长耗时 305.1 µs。校准后的调试 CRT 计数记录到零次内存分配和释放。宿主进程记录到一次写入和一次其他 I/O。跟踪范围是处理器输出。I/O 来源与阻塞、物理输出以及其他宿主或格式仍待验证。
+
 在 48 kHz 下，两个独立的 Windows x64 DAW 的处理器 PCM 均与全部 131,069 帧参考逐字节一致，数字回环也通过比较。274 个 480 帧块中最长的调用为 354.2 微秒，256 个 512 帧块中最长为 184.9 微秒。经过校准的回调线程 Debug CRT 在两次试验中均记录到零次分配和释放。宿主进程 I/O 计数器在第一次记录了 17 次其他操作，第二次无增量。这些计数只能报告整个进程的活动，操作归属和阻塞情况仍需另行验证。测得的耗时覆盖观测区间内的处理器本体。
 
 要保留两次回调试验，请将带跟踪功能的模块放入上述 CLAP 播放记录结构。在各宿主目录中添加 `trace/callback.json` 及该 JSON 指定的 PCM 文件，并将它们放在同一个目录。保留跟踪文件的原始字节及 PCM 文件名。复验会核对资源计数的校准、测得的处理调用是否在块时长内成功完成，以及对应的数字采集。

@@ -2677,6 +2677,15 @@ OSTF_CLAP_CALLBACK_QPC_SPANS=1
 python examples/sdk/check-clap-sidechain-device-callback.py CAPTURE CLAP_MODULE NATIVE_PROJECT TRACE_JSON
 ```
 
+**必須の外部CLAPプリセット**を復旧する再生試験では、参照ホストと計測なしのCLAPモジュールで1秒のOSTFP試験素材を生成します。ステレオの主入力、モノの検出入力、許可するプリセット、照合済みの状態、参照PCMが得られます。各ファイルの識別情報と経路は `receipt.json` にあります。独立したホストで両方のWAVをフレーム0に配置し、`device-state.bin` を復元して検出入力を `clap-port.2` につなぎます。プロジェクトを保存して開き直し、音声デバイスの起動を待って48 kHzで再生します。フレーム48,000を過ぎてから再生を止め、計測モジュールが記録を書き出すまで待ちます。
+
+```sh
+python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
+```
+
+Windows x64のWASAPIホストでは、フレーム0〜47,999のPCMが完全に一致しました。対象範囲に重なる334回の処理は144フレーム単位で、最長305.1 µsでした。校正済みのDebug CRT計測では確保と解放が0件でした。ホストプロセス全体では書き込み1件とその他のI/Oが1件記録されました。計測対象はプロセッサーの出力です。I/Oの発生元とブロッキング、物理出力、追加ホストや他形式での再現は未検証です。
+
 48 kHzで独立した2つのWindows x64 DAWを測定しました。CLAP本体は全131,069フレームが参照PCMとバイト単位で一致し、デジタルループバックの照合も通過しました。480フレームずつ274回の処理では最長354.2 µs、512フレームずつ256回では最長184.9 µsでした。校正済みのコールバックスレッドのDebug CRTでは、両試行とも確保・解放は0件でした。ホストプロセスのI/Oカウンターは最初の試行でその他の操作を17件記録し、2回目は増加しませんでした。これらのカウンターで分かる範囲はプロセス全体の件数です。プラグインへの帰属とブロッキングの有無は未確定です。処理時間の測定対象は記録区間のプロセッサー本体です。
 
 両方の処理計測を保存するには、上記のCLAP再生記録と同じ構成で、計測用モジュールを用います。各DAWのフォルダーに `trace/callback.json` と、そのJSONが指定するPCMファイルを同じ場所に入れます。トレースのバイト列とPCMのファイル名は原本を保ちます。再検証では、校正済みの資源計測、測定したブロック長に対応する時間内での処理成功、対応するデジタル収録を照合します。
