@@ -1,4 +1,11 @@
 {
+  "sdk115DetachedWindowsClapAutomationReplay": {
+    "candidateCommit": "35ebe86f67369832420f82ad9b313d834bd4814c",
+    "workflowRunId": 49766046306,
+    "reportSha256": "dda437d2d8460eac8e2835051c9636f253d22e81ea8251870781583529dfa51c",
+    "verified": "The separately installed candidate npm and wheel used the digest-verified Windows CLAP executable and plug-in to reopen three platforms' saved fixture pairs. At 44100 and 48000 Hz, eight saved curve points and eight stereo PCM frames matched per case. A modified curve receipt was refused.",
+    "pending": "This short fixture ran offline on Windows. The hosted macOS CLAP/AU replay remains a separate release check."
+  },
   "sdk115WindowsDetachedDestinationFilesystems": {
     "candidateCommit": "35ebe86f67369832420f82ad9b313d834bd4814c",
     "scope": "Windows isolated npm and wheel installations from CI release assets; destination hard-link behavior.",

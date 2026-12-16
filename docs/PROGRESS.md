@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+SDK 1.1.15のCI配布物を隔離したWindows x64環境で使い、Linux・macOS・Windowsが保存したCLAPサイドチェーンの試験入力を再生した。44.1 kHzと48 kHzの全6ケースで、各8点のカーブと8ステレオフレームのPCMが一致した。カーブを変更した対照入力は拒否した。
+
 SDK 1.1.15のCI配布物をWindowsの隔離環境に導入した。JavaScript CLIの新規保存はexFATでハードリンク作成を拒否され、同じ操作はNTFSで成功した。出力先の条件を4言語のガイドに追記した。
 
 必須付随文書付きのOSTFPを照合し、Windows Media Foundationで48 kHzの30,000フレームを読み取った。PCMはTransitの受入証拠と一致した。付随文書の識別情報が異なる証拠と古い照合値を拒否し、既存出力を保持した。

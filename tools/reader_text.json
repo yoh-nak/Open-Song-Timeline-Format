@@ -1,4 +1,10 @@
 {
+  "SDK 1.1.15のCI配布物を隔離したWindows x64環境で使い、Linux・macOS・Windowsが保存したCLAPサイドチェーンの試験入力を再生した。44.1 kHzと48 kHzの全6ケースで、各8点のカーブと8ステレオフレームのPCMが一致した。カーブを変更した対照入力は拒否した。": {
+    "ja": "SDK 1.1.15のCI配布物を隔離したWindows x64環境で使い、Linux・macOS・Windowsが保存したCLAPサイドチェーンの試験入力を再生した。44.1 kHzと48 kHzの全6ケースで、各8点のカーブと8ステレオフレームのPCMが一致した。カーブを変更した対照入力は拒否した。",
+    "en": "The SDK 1.1.15 CI packages replayed CLAP sidechain fixtures saved on Linux, macOS and Windows in an isolated Windows x64 environment. All six cases at 44.1 kHz and 48 kHz matched eight curve points and eight stereo PCM frames each. A changed curve was rejected.",
+    "es": "Los paquetes de CI del SDK 1.1.15 reprodujeron en un entorno Windows x64 aislado las muestras de sidechain CLAP guardadas en Linux, macOS y Windows. Los seis casos a 44,1 kHz y 48 kHz coincidieron en ocho puntos de curva y ocho fotogramas PCM estéreo cada uno. Se rechazó una curva modificada.",
+    "zh": "在隔离的 Windows x64 环境中，使用 SDK 1.1.15 的 CI 分发包重放了 Linux、macOS 和 Windows 保存的 CLAP 侧链测试素材。44.1 kHz 和 48 kHz 共六个用例全部匹配，每个包含八个曲线点和八帧立体声 PCM。修改过的曲线被拒绝。"
+  },
   "The JavaScript CLI creates new output without overwriting an existing path by publishing a staged file through a hard link. Choose a destination on a filesystem that supports hard links, such as NTFS on Windows. With the SDK 1.1.15 CI packages on Windows, the exFAT destination refused the link and the same save succeeded on NTFS. The packages and input files can stay on the external drive.": {
     "en": "The JavaScript CLI creates new output without overwriting an existing path by publishing a staged file through a hard link. Choose a destination on a filesystem that supports hard links, such as NTFS on Windows. With the SDK 1.1.15 CI packages on Windows, the exFAT destination refused the link and the same save succeeded on NTFS. The packages and input files can stay on the external drive.",
     "ja": "JavaScript CLIは、一時ファイルからハードリンクを作成して、既存の出力先を上書きせずに新規ファイルを確定します。出力先には、WindowsのNTFSなどハードリンクに対応したファイルシステムを指定してください。WindowsでSDK 1.1.15のCI配布物を試したところ、exFATではリンクを作成できず、同じ保存操作はNTFSで成功しました。配布物や入力ファイルは外部ドライブに置いたまま実行できます。",
