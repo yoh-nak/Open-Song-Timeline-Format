@@ -2578,7 +2578,15 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
-A Windows x64 host using WASAPI produced identical PCM over frames 0–47,999. The 334 overlapping callbacks used 144-frame blocks and took at most 305.1 µs each. The calibrated Debug CRT counters showed zero allocations and frees. Host-process counters recorded one write and one other I/O operation. The trace covers processor output. I/O attribution and blocking, physical output, and results from additional hosts or formats remain unverified.
+A Windows x64 host using WASAPI produced identical PCM over frames 0–47,999. The 334 overlapping callbacks used 144-frame blocks and took at most 305.1 µs each. The calibrated Debug CRT counters showed zero allocations and frees. Host-process counters recorded one write and one other I/O operation. This run measured processor output only. I/O attribution and blocking remain unverified.
+
+For the output comparison, place both clips at project frame 4,096 to leave silence before the signal and record isolated WASAPI process and endpoint loopbacks. Enable `OSTF_CLAP_CALLBACK_QPC_SPANS=1` and capture with packet-clock metadata and playback-level observations. Run the command below once for the initial playback and again after opening the saved project in a fresh host process. The process output must match the reference bytes. The endpoint comparison uses the observed device volume, and the report records QPC anchors at both ends of each capture.
+
+```sh
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000 --start 4096 --wasapi RECEIPT_JSON PROCESS_PCM ENDPOINT_PCM
+```
+
+A second independent Windows x64 host matched all 48,000 processor and process-loopback frames in both runs. Both endpoint captures matched at the observed −20.398 dB, with a maximum absolute error of 1.93 × 10⁻⁹ full scale. Each run covered 101 callbacks of 480 frames, peaking at 179.4 µs and 240.8 µs respectively, with zero measured Debug CRT allocations and frees. Host-process I/O attribution, blocking behavior and analog output remain unverified.
 
 At 48 kHz, both independent Windows x64 DAWs produced exact processor PCM over all 131,069 reference frames and matched the digital loopback comparisons. The longest measured calls were 354.2 microseconds across 274 blocks of 480 frames and 184.9 microseconds across 256 blocks of 512 frames. The calibrated callback-thread Debug CRT recorded zero allocations and frees in both trials. Host-process I/O counters recorded 17 other operations in the first trial and no increments in the second. These counters cannot attribute an operation to the plug-in or establish whether it blocked. The timings cover the processor body during the measured window.
 

@@ -2684,7 +2684,15 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
-Windows x64 的 WASAPI 宿主在第 0 至 47,999 帧输出了完全一致的 PCM。覆盖该区间的 334 次调用以 144 帧为一块，最长耗时 305.1 µs。校准后的调试 CRT 计数记录到零次内存分配和释放。宿主进程记录到一次写入和一次其他 I/O。跟踪范围是处理器输出。I/O 来源与阻塞、物理输出以及其他宿主或格式仍待验证。
+Windows x64 的 WASAPI 宿主在第 0 至 47,999 帧输出了完全一致的 PCM。覆盖该区间的 334 次调用以 144 帧为一块，最长耗时 305.1 µs。校准后的调试 CRT 计数记录到零次内存分配和释放。宿主进程记录到一次写入和一次其他 I/O。跟踪范围是处理器输出。I/O 来源及阻塞情况仍待验证。
+
+对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。
+
+```sh
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000 --start 4096 --wasapi RECEIPT_JSON PROCESS_PCM ENDPOINT_PCM
+```
+
+第二个独立 Windows x64 宿主在首次播放和重新打开后，处理器与进程回环的 48,000 帧均完全一致。两次数字端点捕获都与按观测音量 −20.398 dB 缩放的参考吻合，最大绝对误差为满量程的 1.93 × 10⁻⁹。每次覆盖 101 次调用，每块 480 帧，耗时峰值分别为 179.4 µs 和 240.8 µs。调试 CRT 未记录到内存分配或释放。宿主 I/O 的来源、阻塞情况及模拟输出仍待验证。
 
 在 48 kHz 下，两个独立的 Windows x64 DAW 的处理器 PCM 均与全部 131,069 帧参考逐字节一致，数字回环也通过比较。274 个 480 帧块中最长的调用为 354.2 微秒，256 个 512 帧块中最长为 184.9 微秒。经过校准的回调线程 Debug CRT 在两次试验中均记录到零次分配和释放。宿主进程 I/O 计数器在第一次记录了 17 次其他操作，第二次无增量。这些计数只能报告整个进程的活动，操作归属和阻塞情况仍需另行验证。测得的耗时覆盖观测区间内的处理器本体。
 

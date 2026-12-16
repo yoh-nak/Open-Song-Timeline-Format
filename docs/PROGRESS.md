@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+必須外部CLAPプリセットの試験を別のWindows x64ホストで実施した。初回と別プロセスでの再オープン後に、コールバックPCMとWASAPIのプロセス出力が48,000フレーム完全一致した。デジタル出力は観測音量との差がフルスケール比1.93 × 10⁻⁹以内。QPCの両端を記録する検証オプションと4言語の手順を追加し、出力を改変した対照など4件を拒否した。次は待機の原因を特定できる独立した計測を用いて、I/Oとコールバックの時間範囲を照合する。
+
 SDK 1.1.19の必須外部CLAPプリセットを復旧し、Windows x64のWASAPIホストで48 kHzの連続48,000フレームを参照PCMと照合した。334回の処理は最長305.1 µsで、3 msを超えた処理はなかった。校正済みのDebug CRTで確保と解放は0件だった。ホストプロセスでは書き込み1件とその他のI/Oが1件あり、発生元とブロッキングは未特定。素材生成と再検査のコマンドを4言語のSDK導入ガイドに追記した。次は同じ素材を別の独立したホストで再生し、出力と計測時刻を照合する。
 
 SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [公開証跡](releases/receipts/SDK-1.1.17.json)

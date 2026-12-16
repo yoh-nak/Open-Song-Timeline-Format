@@ -2684,7 +2684,15 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
-En un host Windows x64 con WASAPI, el PCM de los fotogramas 0 a 47 999 coincidió exactamente. Las 334 llamadas que abarcaron ese intervalo procesaron bloques de 144 fotogramas y duraron como máximo 305,1 µs. Los contadores calibrados del CRT de depuración registraron cero asignaciones y liberaciones. El proceso del host registró una escritura y otra operación de E/S. La traza cubre la salida del procesador. Quedan por verificar la atribución y el bloqueo de E/S, la salida física y otros hosts y formatos.
+En un host Windows x64 con WASAPI, el PCM de los fotogramas 0 a 47 999 coincidió exactamente. Las 334 llamadas que abarcaron ese intervalo procesaron bloques de 144 fotogramas y duraron como máximo 305,1 µs. Los contadores calibrados del CRT de depuración registraron cero asignaciones y liberaciones. El proceso del host registró una escritura y otra operación de E/S. La traza cubre la salida del procesador. Quedan por verificar la atribución y el bloqueo de E/S.
+
+Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.
+
+```sh
+python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000 --start 4096 --wasapi RECEIPT_JSON PROCESS_PCM ENDPOINT_PCM
+```
+
+En un segundo host Windows x64 independiente coincidieron los 48 000 fotogramas de las llamadas de procesamiento y de la salida del proceso, tanto al inicio como tras reabrir. Ambas capturas de la salida digital coincidieron al nivel observado de −20,398 dB, con un error absoluto máximo de 1,93 × 10⁻⁹ de escala completa. Cada prueba abarcó 101 llamadas de 480 fotogramas, con máximos de 179,4 µs y 240,8 µs, y sin asignaciones ni liberaciones observadas en el CRT de depuración. Quedan por verificar el origen y el bloqueo de E/S y la salida analógica.
 
 A 48 kHz, ambos DAW independientes para Windows x64 produjeron PCM idéntico en los 131 069 fotogramas de referencia y coincidieron en las comparaciones de retorno digital. Las llamadas más largas duraron 354,2 microsegundos en 274 bloques de 480 fotogramas y 184,9 microsegundos en 256 bloques de 512. El CRT de depuración calibrado del hilo de retorno registró cero asignaciones y liberaciones en ambas pruebas. Los contadores de E/S del proceso registraron 17 operaciones de otro tipo en la primera y ningún incremento en la segunda. Esos contadores no identifican el módulo responsable ni si hubo bloqueo. La duración medida corresponde al procesamiento interno en el intervalo observado.
 

@@ -1,4 +1,12 @@
 {
+  "requiredClapPresetSecondHostWasapiEvidence": {
+    "branch": "develop",
+    "baseCommit": "a4b8b331fb96760c78574d3aacdee677404fca0e",
+    "source": "examples/sdk/check-restored-sidechain-callback.py",
+    "verified": "Windows x64, SDK 1.1.19, a second independent WASAPI host. Initial and fresh-process reopened playback matched all 48,000 processor and process-loopback PCM frames. Stereo endpoint matched the observed -20.3979263 dB within 1.93e-9 full scale. 101 callbacks of 480 frames per phase, max 179.4/240.8 us, zero measured Debug CRT allocations/frees, no callback budget overruns. Rejected mismatched process, old packet clock, unavailable playback level and one altered endpoint channel.",
+    "pending": "Analog audio, blocking and process-wide I/O attribution, and cross-platform measurement are unverified.",
+    "next": "Use the shared callback and packet QPC coordinates with independently attributed wait evidence, keeping the audio and runtime safety results distinct."
+  },
   "requiredClapPresetContinuousCallbackEvidence": {
     "branch": "develop",
     "baseCommit": "8f53ab9cb28d9256bda0aa72018b42aff25cfc76",
