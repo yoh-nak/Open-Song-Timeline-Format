@@ -15,7 +15,14 @@
       "capturedBaseline": "Independent Windows DAW direct imports with mono and stereo outputs.",
       "scope": "Prior capture PCM reverified and current export compared to the captured normalized transfer. Only Project/Application version was ignored. WAV, placement and routing agree at 48000 Hz over [12000, 42000). No current-version DAW capture."
     },
-    "next": "Capture a new independent DAW session using the current reviewed companion export, and verify hosted Linux and macOS SDK tests."
+    "freshDawprojectCapture": {
+      "observationSha256": "ba0eca9d02970d3e50dfb1973906b6b8787947e40ef4b3b16ee39682b85da5ec",
+      "host": "Transit 0.7.6, Windows x64, null audio",
+      "dawprojectSha256": "40a3ed564b429cc1b2fe106cd3a668be749d277f696fb1dd9c3838d894828673",
+      "sourcePcmSha256": "95d0c838686fa732617906fd8bbc477b4efdbd6785e53b94ee624cb845b33bac",
+      "verified": "Direct import, move, Undo, save, separate-process reopen and bounce. Exact match of retained mono PCM, left and right mix maximum absolute error 1.1125068588579978e-08 with expected -3 dB. Source range [12000, 42000) at 48000 Hz."
+    },
+    "next": "Verify hosted macOS SDK tests and compare a second fresh independent receiving-host capture when available."
   },
   "embeddedDigestDiagnostic": {
     "branch": "develop",

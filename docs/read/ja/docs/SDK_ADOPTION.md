@@ -6013,7 +6013,9 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 代替音声をDAWprojectのタイムラインへ渡す
 
-必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。今回の出力による新規収録は未実施。
+別のWindows x64試験では、Transit 0.7.6のヌルオーディオ環境で今回のDAWprojectを直接開いた。クリップを12,000〜42,000フレームから0〜30,000フレームへ移動し、Undoで元の位置に戻した。保存したプロジェクトを別プロセスで再読込した。48 kHzの保存済みモノラル素材は参照PCMと一致し、ステレオ書き出しは想定の-3 dB適用後に左右とも最大誤差1.12e-8以内だった。
+
+必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。
 
 参照用の受入記録が必須のOSTFPでは、DAWprojectのプレビューと書き出しの両方に --expected-archive-sha256 と --receipt-sha256 を指定します。レビューは文書を特定し、元のOSTFPに残ることを記録します。検証済みのDAWprojectは同じ音声と絶対フレーム範囲を保持します。
 

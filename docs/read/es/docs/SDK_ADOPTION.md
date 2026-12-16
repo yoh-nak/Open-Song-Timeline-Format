@@ -6013,7 +6013,9 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject
 
-La exportación actual con comprobante obligatorio se comparó con el DAWproject de dos capturas archivadas de anfitriones receptores en Windows. El WAV, la disposición y el enrutamiento coincidieron al excluir únicamente el atributo de versión de Application. La repetición de las capturas originales confirmó los fotogramas 12000 a 42000 a 48 kHz. La exportación actual sigue pendiente de una grabación nueva.
+En una prueba independiente en Windows x64, Transit 0.7.6 abrió directamente esta exportación con audio nulo. El clip pasó de los fotogramas [12000, 42000) a [0, 30000). Deshacer restauró su posición y un nuevo proceso reabrió el proyecto guardado. A 48 kHz, el audio mono guardado coincidió exactamente con el PCM de referencia. La exportación estéreo difirió como máximo en 1,12e-8 por canal tras aplicar la ganancia esperada de -3 dB.
+
+La exportación actual con comprobante obligatorio se comparó con el DAWproject de dos capturas archivadas de anfitriones receptores en Windows. El WAV, la disposición y el enrutamiento coincidieron al excluir únicamente el atributo de versión de Application. La repetición de las capturas originales confirmó los fotogramas 12000 a 42000 a 48 kHz.
 
 Para un OSTFP con comprobante de referencia obligatorio, pasa --expected-archive-sha256 y --receipt-sha256 a la vista previa y la exportación DAWproject. La revisión identifica el documento conservado en el OSTFP de origen. El DAWproject conserva el mismo audio e intervalo absoluto de fotogramas.
 

@@ -6013,7 +6013,9 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线
 
-将包含必需凭据的当前导出与两份归档的 Windows 宿主收录所用 DAWproject 比较。仅排除 Application 的版本属性后，WAV、编排和路由一致。重新验证原收录后，48 kHz 下第 12000 至 42000 帧仍匹配。当前导出尚未重新收录。
+另一次 Windows x64 测试使用 Transit 0.7.6 的空音频后端直接打开了此次导出。片段从帧范围 [12000, 42000) 移至 [0, 30000)，撤销操作恢复了原始位置，随后在新进程中重新打开了保存的工程。采样率为 48 kHz 时，保存的单声道素材与参考 PCM 完全一致。应用预期的 -3 dB 增益后，立体声导出每个声道的最大误差为 1.12e-8。
+
+将包含必需凭据的当前导出与两份归档的 Windows 宿主收录所用 DAWproject 比较。仅排除 Application 的版本属性后，WAV、编排和路由一致。重新验证原收录后，48 kHz 下第 12000 至 42000 帧仍匹配。
 
 如果 OSTFP 包含必需的参考交接凭据，请在 DAWproject 预览与导出时都指定 --expected-archive-sha256 和 --receipt-sha256。审查记录指出保留在原 OSTFP 中的文档。经检查的 DAWproject 保持相同音频和绝对帧范围。
 
