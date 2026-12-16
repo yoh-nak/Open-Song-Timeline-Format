@@ -13,6 +13,12 @@ struct OpeningCompanionDocument {
     std::string id;
 };
 
+struct OpeningOpaqueCompanion {
+    std::string path;
+    std::string id;
+    std::size_t declarationIndex;
+};
+
 // Keep verified package facts for the opening report.
 struct OpeningAssetContext {
     std::string scorePath;
@@ -21,6 +27,7 @@ struct OpeningAssetContext {
     std::vector<OstfpResourceBinding> productionAssetBindings;
     bool mayHaveRetainedRender = false;
     std::vector<OpeningCompanionDocument> companionDocuments;
+    std::vector<OpeningOpaqueCompanion> requiredOpaqueCompanions;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;
     std::vector<OstfpExternalAssetFinding> optionalFindings;

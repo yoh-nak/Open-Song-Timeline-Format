@@ -334,6 +334,12 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                 } else {
                     for (std::size_t index = 0; index < local.documents.size(); ++index) {
                         const auto& document = local.documents[index];
+                        const auto& descriptor = descriptors.at(index);
+                        if ((document.role == "supplement" || document.role == "metadata") &&
+                            descriptor.contains("required") && descriptor.at("required").is_bool() &&
+                            descriptor.at("required").as<bool>()) {
+                            opening->requiredOpaqueCompanions.push_back({document.path, documentIds[index], index});
+                        }
                         if (document.role == productionProfile.role && !opening->productionSha256)
                             opening->productionSha256 = document.sha256;
                         const auto known = [&](const RegistryProfile& profile) {

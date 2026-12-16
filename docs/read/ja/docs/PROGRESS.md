@@ -7,6 +7,8 @@
 
 
 
+未知の付随文書とメタデータが必須の場合、C・Python・JavaScriptの開封診断が文書ID、ZIP内のパス、Manifestのrequired欄を返すようにした。任意と必須を3言語で照合した。意味を確認できない参照ホストは試聴を拒否し、入力OSTFPと既存WAVを維持した。
+
 埋め込み素材のsizeBytesが実データ長と異なる場合に、C・Python・JavaScriptで素材ID、ZIP内のパス、Manifest内の欄を揃えた。長さとSHA-256が両方異なる場合は長さを先に報告する。原本は保持でき、検証済みスコアの概要も読み取れる。
 
 同じOSTFPのスコア・付随文書・素材でSHA-256不一致を個別に作り、C・Python・JavaScriptで照合した。既存のZIPメンバーパスに加え、manifestPointerでManifestの宣言位置を返す。3言語で原本保持と読込拒否が一致し、スコアが正常なケースではスコア概要も照合した。

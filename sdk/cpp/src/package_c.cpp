@@ -73,20 +73,24 @@ jsoncons::json operation(const char* status, const char* reason) {
 }
 
 jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasRetainedCandidate,
-                                  const char* blockedReason = "edition-unreadable") {
+                                  const char* blockedReason = "edition-unreadable",
+                                  bool requiredOpaqueCompanion = false) {
     using Json = jsoncons::json;
     const auto gated = [&](const char* next) {
         return blocked ? operation("blocked", blockedReason) : operation("requires-check", next);
     };
+    const auto withSemantics = [&](const char* next) {
+        return gated(requiredOpaqueCompanion ? "required-companion-semantics-required" : next);
+    };
     Json operations(jsoncons::json_object_arg);
     operations["preserve"] = operation("ready", "exact-original-bytes");
     operations["read"] = gated("edition-companion-validation-required");
-    operations["edit"] = gated("edit-scope-and-dependencies-required");
+    operations["edit"] = withSemantics("edit-scope-and-dependencies-required");
     operations["preview"] = !blocked && !hasRetainedCandidate
         ? operation("blocked", "no-bound-retained-audio-candidate")
-        : gated("retained-audio-subjects-and-decoder-required");
-    operations["offlineRender"] = gated("render-invocation-and-resources-required");
-    operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
+        : withSemantics("retained-audio-subjects-and-decoder-required");
+    operations["offlineRender"] = withSemantics("render-invocation-and-resources-required");
+    operations["realTime"] = withSemantics("runtime-abi-and-host-evidence-required");
     operations["readScore"] = scoreReady
         ? operation("ready", "bounded-score-overview") : operation("blocked", blockedReason);
     return operations;
@@ -244,12 +248,22 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     }
     const bool blocked = !findings.empty();
     auto operations = openingOperations(blocked, scoreReady,
-        !opening.productionAssetBindings.empty() && opening.mayHaveRetainedRender);
+        !opening.productionAssetBindings.empty() && opening.mayHaveRetainedRender,
+        "edition-unreadable", !opening.requiredOpaqueCompanions.empty());
     if (!blocked) {
         for (const auto& finding : opening.optionalFindings) {
             auto row = assetFinding(finding);
             row["memberPath"] = "manifest.json";
             findings.push_back(std::move(row));
+        }
+        for (const auto& companion : opening.requiredOpaqueCompanions) {
+            Json finding(jsoncons::json_object_arg);
+            finding["code"] = "opaque-required-document";
+            finding["cause"] = "A required companion has no semantic reader.";
+            finding["memberPath"] = companion.path;
+            finding["manifestPointer"] = "/documents/" + std::to_string(companion.declarationIndex) + "/required";
+            if (!companion.id.empty()) finding["targetId"] = companion.id;
+            findings.push_back(std::move(finding));
         }
     }
     if (scoreReady) report["scoreOverview"] = std::move(scoreOverview);

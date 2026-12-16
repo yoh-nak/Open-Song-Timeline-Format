@@ -27,6 +27,27 @@ class Asset(c.Structure):
     _fields_ = [("id", c.c_char_p), ("id_size", c.c_uint64), ("bytes", c.c_void_p), ("size", c.c_uint64)]
 
 
+def with_opaque_companion(archive, role, required):
+    output = BytesIO()
+    path = "supplements/consumer-layout.json"
+    data = b'{"layout":"third-party layout information"}'
+    with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
+        manifest = json.loads(incoming.read("manifest.json"))
+        pointer = f"/documents/{len(manifest['documents'])}/required"
+        manifest["documents"].append({
+            "id": "test-layout", "path": path, "role": role, "family": "org.example.layout",
+            "version": "1.0.0", "sha256": sha256(data).hexdigest(), "required": required,
+        })
+        for entry in incoming.infolist():
+            payload = json.dumps(manifest).encode() if entry.filename == "manifest.json" else incoming.read(entry)
+            outgoing.writestr(copy(entry), payload)
+        outgoing.writestr(path, data)
+    return output.getvalue(), {
+        "code": "opaque-required-document", "cause": "A required companion has no semantic reader.",
+        "memberPath": path, "manifestPointer": pointer, "targetId": "test-layout",
+    }
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
@@ -146,8 +167,30 @@ def main():
             assert (report["operations"]["readScore"]["status"] == "ready") == (kind != "score")
         embedded[name] = (changed, changed_pin, native_report, script_report)
 
+    opaque = {}
+    for role in ("supplement", "metadata"):
+        for required in (False, True):
+            case = f"{role}-{'required' if required else 'optional'}"
+            changed, finding = with_opaque_companion(archive, role, required)
+            changed_pin = sha256(changed).hexdigest()
+            native_report = read(reviewed, (changed, len(changed), c.byref(verified), 1, c.byref(limit),
+                                            changed_pin.encode("ascii"), 64))
+            script_report = preflight_edition_ostfp(changed, script_limits, external_assets={"required-preset": preset},
+                                                    include_score_overview=True, expected_archive_sha256=changed_pin)
+            for report in (native_report, script_report):
+                assert report["findings"] == ([finding] if required else []), (case, report["findings"])
+                assert report["scoreOverview"] == matched["scoreOverview"]
+                assert report["originalIdentity"] == {"sha256": changed_pin, "byteLength": len(changed)}
+                assert report["operations"]["preserve"] == matched["operations"]["preserve"]
+                for operation in ("edit", "preview", "offlineRender", "realTime"):
+                    reason = "required-companion-semantics-required" if required else matched["operations"][operation]["reason"]
+                    assert report["operations"][operation] == {"status": "requires-check", "reason": reason}
+            assert native_report["operations"]["read"] == matched["operations"]["read"]
+            assert script_report["operations"]["read"] == python["recovered"]["operations"]["read"]
+            opaque[case] = (changed, changed_pin, native_report, script_report)
+
     encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]
-                        for kind, (blob, pin, _, _) in embedded.items()}
+                        for kind, (blob, pin, _, _) in (embedded | opaque).items()}
     javascript = json.loads(subprocess.check_output([
         "node", str(Path(__file__).with_name("reviewed-opening-js.mjs")), str(args.javascript_sdk.resolve()),
         str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(),
@@ -181,6 +224,13 @@ def main():
         assert javascript_report["findings"] == script_report["findings"]
         assert shared(native_report) == shared(script_report) == shared(javascript_report), kind
 
+    for case, (_, _, native_report, script_report) in opaque.items():
+        javascript_report = javascript["embedded"][case]
+        assert javascript_report["findings"] == script_report["findings"]
+        projected = shared(native_report)
+        projected["operations"] = {**projected["operations"], "read": script_report["operations"]["read"]}
+        assert projected == shared(script_report) == shared(javascript_report), case
+
     size = c.c_uint64(777)
     out = c.create_string_buffer(b"sentinel")
     assert reviewed(*original, b"G" * 64, 64, out, 8, c.byref(size)) == 2
@@ -200,6 +250,7 @@ def main():
                           "cases": {case: shared(report) for case, report in native.items()},
                           "recoveredScriptRead": python["recovered"]["operations"]["read"]},
         "embeddedDigestFailures": {kind: shared(embedded[kind][2]) for kind in ("score", "documents", "assets")},
+        "opaqueCompanions": {case: shared(report) for case, (_, _, report, _) in opaque.items()},
         "embeddedSizeFailures": {case: shared(embedded[case][2]) for case in ("asset-size", "asset-size-and-digest")},
         "noWriteControls": ["invalid-pin", "pin-overlap"],
     }))

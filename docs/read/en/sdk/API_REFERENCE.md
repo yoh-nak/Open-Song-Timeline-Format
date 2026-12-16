@@ -1654,6 +1654,8 @@ For a verified ZIP whose payload fails its declared SHA-256, manifestPointer ide
 
 For an embedded asset, a valid sizeBytes declaration that disagrees with the actual member length reports Member byte length mismatch. The report identifies the asset ID, ZIP member path and Manifest sizeBytes field. When both sizeBytes and SHA-256 disagree, the opening report identifies sizeBytes first.
 
+A required opaque supplement or metadata document reports opaque-required-document with its ID, member path and the Manifest required field. The Score can still be inspected and the original archive retained. Operations that would otherwise require checks for editing, saved audio preview, offline rendering or real-time execution identify required-companion-semantics-required. A host must establish the required semantics for the operation before continuing.
+
 The native preview also checks the Production Session 0.8.0 profile and whether its channel list is a nonempty array. A failed production check blocks edition operations while the separately verified Score overview remains available. Full companion validation still takes place in the edition reader.
 
 If Production Session 0.8.0 references a stale Score version or digest, the preview identifies the Production document and the exact Score reference field. It retains the original bytes and exposes the independently readable Score overview.

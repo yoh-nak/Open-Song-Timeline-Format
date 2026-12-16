@@ -397,7 +397,7 @@ def inspect_preview(source, receipt, request, *, external_preset=None, external_
     opening = preflight_edition_ostfp(source, LIMITS, **opening_options)
     assessment = opening["operations"]["preview"]
     result = {"archiveIdentity": opening["originalIdentity"], "previewAssessment": assessment}
-    if assessment["status"] == "blocked":
+    if assessment["status"] == "blocked" or assessment["reason"] == "required-companion-semantics-required":
         return {**result, "status": "refused", "code": "HANDOFF_PREVIEW_BLOCKED",
                 "findings": opening["findings"]}, None, None
 

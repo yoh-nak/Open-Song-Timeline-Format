@@ -7,7 +7,7 @@ import type { OstfpInspection } from "./package.js";
 type Manifest = {
   packageVersion: string;
   score: { path: string; format: string; version: string; sha256: string };
-  documents: { path: string; role: string; family: string; version: string; sha256: string; required?: boolean }[];
+  documents: { id: string; path: string; role: string; family: string; version: string; sha256: string; required?: boolean }[];
   assets: { id: string; path: string; purpose: string; mediaType: string; sha256: string; sizeBytes: number }[];
   externalAssets?: { id: string; uri: string; purpose: string; onMissing: "warn" | "fail"; authorizationRequired: true; sha256?: string }[];
   bindings: { documentPath: string; resourceKind: string; resourceId: string; assetId: string }[];

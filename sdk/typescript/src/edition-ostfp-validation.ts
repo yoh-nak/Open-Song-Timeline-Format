@@ -208,8 +208,12 @@ export async function preflightEditionOstfp(
           targetId, memberPath: "manifest.json", pointer: `/externalAssets/${index}` });
       }
     }
-    for (const memberPath of project.requiredOpaqueDocumentPaths) {
-      findings.push({ code: "opaque-required-document", cause: "A required companion has no semantic reader.", memberPath });
+    const requiredOpaquePaths = new Set(project.requiredOpaqueDocumentPaths);
+    for (const [index, { id, path }] of inventory.documents.entries()) {
+      if (requiredOpaquePaths.has(path)) {
+        findings.push({ code: "opaque-required-document", cause: "A required companion has no semantic reader.",
+          memberPath: path, manifestPointer: `/documents/${index}/required`, targetId: id });
+      }
     }
     for (const { documentPath, resourceId } of project.unboundResources) {
       findings.push({ code: "unbound-resource", cause: "The document resource has no local package binding.",
@@ -225,7 +229,8 @@ export async function preflightEditionOstfp(
   const operation = (status: Operation["status"], reason: string): Operation => ({ status, reason });
   const blockedReason = staleArchive ? "archive-review-required" : "edition-unreadable";
   const later = (reason: string) => project === null
-    ? operation("blocked", blockedReason) : operation("requires-check", reason);
+    ? operation("blocked", blockedReason) : operation("requires-check",
+      project.requiredOpaqueDocumentPaths.length ? "required-companion-semantics-required" : reason);
   const hasRetainedAudio = retainedAudioCandidates.some(
     row => row.assetStatus === "bound" && row.savedRegionIds.length > 0 && row.issues.length === 0,
   );

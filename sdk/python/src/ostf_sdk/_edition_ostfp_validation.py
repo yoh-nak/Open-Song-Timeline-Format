@@ -166,6 +166,7 @@ def preflight_edition_ostfp(
                          "memberPath": item.member_path, "pointer": item.pointer} for item in report.diagnostics)
 
     readable = report is not None and report.error is None and report.project is not None
+    required_opaque_paths = set()
     if readable:
         project = report.project
         inventory = inspect_ostfp_host_inventory(project)
@@ -181,8 +182,12 @@ def preflight_edition_ostfp(
                          "pointer": f"/externalAssets/{index}"}
                         for index, descriptor in enumerate(inventory["externalAssets"])
                         if descriptor["id"] in unresolved_assets)
+        required_opaque_paths = set(project.required_opaque_document_paths)
         findings.extend({"code": "opaque-required-document", "cause": "A required companion has no semantic reader.",
-                         "memberPath": path} for path in project.required_opaque_document_paths)
+                         "memberPath": descriptor["path"], "manifestPointer": f"/documents/{index}/required",
+                         "targetId": descriptor["id"]}
+                        for index, descriptor in enumerate(inventory["documents"])
+                        if descriptor["path"] in required_opaque_paths)
         findings.extend({"code": "unbound-resource", "cause": "The document resource has no local package binding.",
                          "memberPath": row.document_path, "targetId": row.resource_id}
                         for row in project.unbound_resources)
@@ -200,7 +205,9 @@ def preflight_edition_ostfp(
     blocked_reason = "archive-review-required" if stale_archive else "edition-unreadable"
 
     def later(reason):
-        return operation("requires-check", reason) if readable else operation("blocked", blocked_reason)
+        if not readable:
+            return operation("blocked", blocked_reason)
+        return operation("requires-check", "required-companion-semantics-required" if required_opaque_paths else reason)
 
     preview = later("retained-audio-subjects-and-decoder-required")
     if readable and not any(row["assetStatus"] == "bound" and row["savedRegionIds"] and not row["issues"]

@@ -1,4 +1,11 @@
 {
+  "requiredOpaqueCompanionDiagnostic": {
+    "branch": "develop",
+    "baseCommit": "83e31476880198d999c75418b9e0d8b1887f95d4",
+    "scope": "Locate required opaque supplements and metadata in preflight. Preserve bounded Score inspection and the original. Hosts must establish the required semantics before editing or processing.",
+    "verified": "Windows C ABI 1, Python and JavaScript matched both optional and required cases for supplement and metadata. The Python reference host refused preview and retained the original and existing output. The existing exact export still passed.",
+    "next": "Replay the same cases on Linux and macOS and verify the behavior of a host that implements the required companion semantics."
+  },
   "embeddedDigestDiagnostic": {
     "branch": "develop",
     "baseCommit": "4107fde544c22422482ff8a22b108244a903d328",
@@ -50,7 +57,8 @@
     "localCandidateEvidence": "Windows isolated npm and wheel installs matched their local archives. The published SDK 1.1.14 archives matched the public receipt. Compatibility retained 10 npm entry points, 335 JavaScript root names, 523 TypeScript root declarations and 610 Python root names. Six cross-version checkpoint handoffs and four interrupted handoff checks passed. The local wheel used the installed packaging backend. Production distribution uses the workflow pinned backend. The reader audit covered 748 pages and 103907 links.",
     "developmentEvidence": "Windows native/Tools acceptance, 1.1.14 C client replay, API inventory and four-language reader checks passed on the development baseline.",
     "candidateRevision": "Run 49764792834 failed its packaged installation-instructions checks on Windows and Ubuntu because the npm README still named 1.1.14. Both package READMEs now name 1.1.15, and the rebuilt local npm and wheel passed the same check. Four-language reader validation passed again. Qualify the corrected commit and its own source receipt.",
-    "next": "Verify the exact candidate commit and distribution artifacts on Windows, Ubuntu and macOS before publication."
+    "hostedWait": "Run 49766046306 completed distribution on Windows, Ubuntu and macOS. The native macOS job was cancelled before the first step, the native matrix job was skipped, and the foreign-replay job was still queued. GitHub returned 403 because the run is already active when retrying the cancelled job.",
+    "next": "After run 49766046306 is terminal, retry the cancelled macOS checks for the same 35ebe86f6736 commit. Publish only after native matrix and public asset verification."
   },
   "sdkAdoptionPackageReviewedOpening": {
     "branch": "develop",

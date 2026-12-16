@@ -142,6 +142,29 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(destination.read_bytes(), archive.read("assets/retained.wav"))
         self.assertEqual(project.read_bytes(), original)
 
+    def test_required_opaque_companion_refuses_retained_audio(self):
+        from test_package_c_reviewed_opening import with_opaque_companion
+
+        archive = (self.fixtures / "handoff.ostfp").read_bytes()
+        destination = self.root / "opaque-companion.wav"
+        project = self.root / "opaque-optional.ostfp"
+        optional, _ = with_opaque_companion(archive, "supplement", False)
+        project.write_bytes(optional)
+        code, report = self.replay(project, destination)
+        self.assertEqual(code, 0, report)
+        output = destination.read_bytes()
+
+        project = self.root / "opaque-required.ostfp"
+        required, finding = with_opaque_companion(archive, "supplement", True)
+        project.write_bytes(required)
+        code, report = self.replay(project, destination)
+        self.assertEqual(code, 2, report)
+        self.assertEqual(report["code"], "HANDOFF_PREVIEW_BLOCKED")
+        self.assertIn(finding, report["findings"])
+        self.assertEqual(report["previewAssessment"]["reason"], "required-companion-semantics-required")
+        self.assertEqual(project.read_bytes(), required)
+        self.assertEqual(destination.read_bytes(), output)
+
     def test_declines_a_changed_subject_or_range_before_creating_output(self):
         for subject in ("settings", "dsp", "input", "requestedCoverage"):
             with self.subTest(subject=subject):
