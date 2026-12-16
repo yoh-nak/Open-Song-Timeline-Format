@@ -10,7 +10,7 @@ from io import BytesIO
 import json
 import subprocess
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from ostf_sdk import OstfpLimits, preflight_edition_ostfp
 
@@ -42,7 +42,11 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
         for entry in incoming.infolist():
             payload = json.dumps(manifest).encode() if entry.filename == "manifest.json" else incoming.read(entry)
             outgoing.writestr(copy(entry), payload)
-        outgoing.writestr(path, data)
+        # Archive identity is compared across runners. Do not inherit the host clock or ZIP creator OS.
+        companion = ZipInfo(path)
+        companion.create_system = 3
+        companion.external_attr = 0o100644 << 16
+        outgoing.writestr(companion, data)
     return output.getvalue(), {
         "code": "opaque-required-document", "cause": "A required companion has no semantic reader.",
         "memberPath": path, "manifestPointer": pointer, "targetId": "test-layout",

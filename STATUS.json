@@ -40,6 +40,15 @@
     "verified": "MSVC Windows Package C ABI 1 and the unchanged C client passed the required-preset restoration and 17 retained Region cases. The conflicting Comp output reported the Production member, JSON Pointer and Region ID. The original archive stayed available.",
     "pending": "Run this downstream change in the multi-platform CI after SDK 1.1.16 publication. The release candidate remains pinned to the base commit."
   },
+  "sdk1116ReviewedOpeningFixtureDeterminism": {
+    "previousCandidate": "8fdbe5065108d9d5cd07ce35f87bdcbcfb5a9605",
+    "failedMatrixJob": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49812854257/job/153499471818",
+    "cause": "Opaque companion fixture used the default ZipFile.writestr filename overload. Four fixture archive hashes differed across macOS and Ubuntu, with identical lengths, operation decisions and diagnostics.",
+    "source": "examples/sdk/test_package_c_reviewed_opening.py",
+    "verified": "Two Windows C/Python/JavaScript runs produced the same complete reviewed opening report after fixing the ZIP member metadata.",
+    "observationSha256": "6aa053e50657d09b5165b5707eea11eaebf4273c78855140573b432f436582b4",
+    "next": "Verify exact distribution and native matrix for this updated SDK 1.1.16 candidate before publishing."
+  },
   "sdk1116ReleaseCandidate": {
     "state": "local-verified-awaiting-exact-distribution",
     "version": "1.1.16",
