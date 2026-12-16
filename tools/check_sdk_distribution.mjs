@@ -130,6 +130,8 @@ pip(["wheel", "--no-build-isolation", "--no-deps", "--no-index", "--wheel-dir", 
 const [wheelFile] = (await readdir(work)).filter(path => path.endsWith(".whl"));
 assert.ok(wheelFile, "Python build did not emit a wheel");
 const wheel = join(work, wheelFile);
+run(python, ["-I", join(root, "tools", "inspect_sdk_package_metadata.py"),
+  "--verify-install-instructions", tarball, wheel]);
 const distributionNotices = JSON.parse(run(python, ["-I", join(root, "tools", "inspect_sdk_package_metadata.py"),
   "--verify-distribution-notices", tarball, wheel]));
 console.log("Verified SDK distribution licenses and third-party notices.");

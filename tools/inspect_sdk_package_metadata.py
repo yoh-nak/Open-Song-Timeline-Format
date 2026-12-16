@@ -25,7 +25,7 @@ def npm_metadata(path):
     return result
 
 
-def wheel_metadata(path):
+def wheel_metadata_bytes(path):
     with ZipFile(path) as archive:
         members = []
         for member in archive.infolist():
@@ -34,7 +34,11 @@ def wheel_metadata(path):
                 members.append(member)
         if len(members) != 1 or members[0].file_size > MAX_METADATA_BYTES:
             raise ValueError("Expected one top-level dist-info/METADATA entry in the wheel")
-        headers = BytesParser().parsebytes(archive.read(members[0]), headersonly=True)
+        return archive.read(members[0])
+
+
+def wheel_metadata(path):
+    headers = BytesParser().parsebytes(wheel_metadata_bytes(path), headersonly=True)
     result = {}
     for field in ("Name", "Version"):
         values = headers.get_all(field, [])
@@ -90,6 +94,20 @@ def verify_installed(npm_path, wheel_path, npm_root, python_root):
     return {"npmArchive": archive_identity(npm_path), "pythonWheel": archive_identity(wheel_path)}
 
 
+def verify_install_instructions(npm_path, wheel_path):
+    with tarfile.open(npm_path, "r:gz") as archive:
+        readme = [entry for entry in archive if entry.name == "package/README.md"]
+        if len(readme) != 1 or not readme[0].isfile() or readme[0].size > MAX_METADATA_BYTES:
+            raise ValueError("Expected one regular README in the npm archive")
+        with archive.extractfile(readme[0]) as stream:
+            npm_lines = stream.read().decode("utf-8").splitlines()
+    if f"npm install ./{npm_path.name}" not in npm_lines:
+        raise ValueError(f"Packaged npm installation command must name {npm_path.name}")
+    wheel_lines = wheel_metadata_bytes(wheel_path).decode("utf-8").splitlines()
+    if f"python -m pip install --no-index ./{wheel_path.name}" not in wheel_lines:
+        raise ValueError(f"Packaged Python installation command must name {wheel_path.name}")
+
+
 def verify_distribution_notices(npm_path, wheel_path):
     sdk = Path(__file__).resolve().parents[1] / "sdk"
     common = ("LICENSE", "UNICODE-LICENSE")
@@ -129,6 +147,8 @@ if __name__ == "__main__":
         print(json.dumps(verify_installed(*(Path(path) for path in sys.argv[2:]))))
     elif sys.argv[1:2] == ["--verify-installed-npm"]:
         verify_installed_npm(*(Path(path) for path in sys.argv[2:]))
+    elif sys.argv[1:2] == ["--verify-install-instructions"]:
+        verify_install_instructions(*(Path(path) for path in sys.argv[2:]))
     elif sys.argv[1:2] == ["--verify-distribution-notices"]:
         print(json.dumps(verify_distribution_notices(*(Path(path) for path in sys.argv[2:]))))
     else:

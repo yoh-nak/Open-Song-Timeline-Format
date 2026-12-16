@@ -1,4 +1,5 @@
 {
+  "SDK 1.1.10候補の旧ビルドはCIの28件を通過したが、同梱のインストール例が1.1.9を指していた。案内を修正し、CIに配布ファイル名との照合を追加した。": "SDK 1.1.10 的上一轮候选构建通过了全部 28 个 CI 任务，但包内的安装示例仍指向 1.1.9。已修正示例，并加入 CI 检查以确认示例与实际包名一致。",
   "SDK 1.1.10候補を準備した。Windowsで実測結果が通り、改変した7件の証跡を拒否した。公開前に候補コミットの3環境CIとCLAP性能検査を確認する。": "已准备 SDK 1.1.10 候选版。Windows 验证通过了实测报告，并拒绝了七份改动后的报告。发布前需在三个平台上验证候选提交并确认 CLAP 性能测试通过。",
   "Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics.": "在 Package C、Python 和 JavaScript 中加入已验证的乐谱概览，并提供保留渲染与乐器恢复诊断。",
   "Candidate notes": "候选版说明",

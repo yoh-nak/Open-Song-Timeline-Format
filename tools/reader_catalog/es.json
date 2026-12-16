@@ -1,4 +1,5 @@
 {
+  "SDK 1.1.10候補の旧ビルドはCIの28件を通過したが、同梱のインストール例が1.1.9を指していた。案内を修正し、CIに配布ファイル名との照合を追加した。": "La compilación candidata anterior del SDK 1.1.10 pasó las 28 tareas de CI, pero los ejemplos incluidos de instalación apuntaban a 1.1.9. Se corrigieron los ejemplos y ahora la CI los coteja con los nombres de los paquetes.",
   "SDK 1.1.10候補を準備した。Windowsで実測結果が通り、改変した7件の証跡を拒否した。公開前に候補コミットの3環境CIとCLAP性能検査を確認する。": "Se preparó el candidato SDK 1.1.10. Windows aceptó el informe medido y rechazó siete informes alterados. Antes de publicar, se verificará el commit candidato en las tres plataformas y se confirmará la prueba de rendimiento CLAP.",
   "Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics.": "Añade un resumen verificado de la partitura en Package C, Python y JavaScript, con diagnósticos de audio conservado y restauración de instrumentos.",
   "Candidate notes": "Notas de la versión candidata",

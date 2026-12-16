@@ -5,7 +5,7 @@
     "baseCommit": "4249b128118d2a953d688ee2cc00d7cf8750c4db",
     "state": "candidate",
     "verified": "Windows x64 Package C ABI 1, Python and JavaScript agreed on Score overview during recovery. The matrix accepted the measured report and refused seven altered reports.",
-    "previousCI": "49687025187: Windows, Linux and macOS native candidates passed. Windows CLAP Save and Reopen stopped on the independent validator performance warning for process-audio-denormals.",
+    "previousCI": "49688348074 passed 28 jobs, including the Windows CLAP performance gate. The prepublication package check refused the npm tarball and wheel because the bundled install instructions named 1.1.9. Both were corrected and the CI package checker now tests the instructions.",
     "next": "Verify the exact candidate commit on Windows, Linux and macOS, confirm the CLAP check and publish after the release gate passes."
   },
   "sdkAdoptionRetainedRegionDiagnostics": {
