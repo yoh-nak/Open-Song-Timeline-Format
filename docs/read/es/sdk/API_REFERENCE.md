@@ -1719,6 +1719,8 @@ El informe de apertura de Package C ABI 1 puede incluir retainedAudioCandidates 
 
 La comprobación de apertura puede explicar por qué la pertenencia guardada al grupo de tomas impide mostrar candidatos conservados. Una referencia duplicada devuelve conflicting-region y una región ausente devuelve missing-region. Un Comp activo guardado ausente devuelve missing-active-comp. Un canal que no puede alojar el grupo devuelve invalid-take-group-channel. El hallazgo identifica el miembro Production verificado, el JSON Pointer de la referencia y el ID de la región o del grupo de tomas. La lectura completa y el renderizado conservan sus propias comprobaciones.
 
+Una referencia de región duplicada, una región en otro canal o un indicador de silencio incompatible con la selección guardada devuelve conflicting-region. El diagnóstico señala la referencia o el indicador de silencio de la región.
+
 El host puede pasar el SHA-256 registrado al revisar el OSTFP con expectedArchiveSha256 en JavaScript o expected_archive_sha256 en Python. El SDK calcula el hash del archivo capturado antes de analizar el ZIP o consultar los recursos proporcionados. Si el archivo ha cambiado, el informe conserva su identidad observada y devuelve SDK.STALE_ARTIFACT en /originalIdentity/sha256. La apertura queda bloqueada hasta que el host revise el archivo nuevo.
 
 Package C devuelve scoreOverview cuando readScore está disponible. Este campo preliminar contiene la ruta del miembro verificado, la versión del formato, el título, el PPQ y la identidad de sus bytes. Si la verificación de la partitura falla, el campo se omite.

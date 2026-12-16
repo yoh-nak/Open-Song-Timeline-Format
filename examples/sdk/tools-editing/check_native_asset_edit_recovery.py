@@ -1203,11 +1203,21 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("inactiveCompRender", {}, None, None),
         ("activeCompRender", {}, None, None),
         ("conflictingCompMembership", {}, None, None),
+        ("compRegionWrongChannel", {}, None, None),
+        ("compRegionWrongMute", {}, None, None),
         ("missingCompRegion", {}, None, None),
         ("missingActiveComp", {}, None, None),
         ("invalidTakeGroupChannel", {}, None, None),
     )
     membership_findings = {
+        "compRegionWrongChannel": (
+            "conflicting-region", "/comps/0/outputAudioRegionIds/0", "retained-region",
+            "Saved Take or Comp Region belongs to a different channel.",
+        ),
+        "compRegionWrongMute": (
+            "conflicting-region", None, "retained-region",
+            "Saved Region mute flag disagrees with Take or Comp selection.",
+        ),
         "conflictingCompMembership": (
             "conflicting-region", "/comps/0/outputAudioRegionIds/0", "retained-region",
             "Production audio Region belongs to more than one saved Take or Comp entry.",
@@ -1260,6 +1270,12 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                     group, = document["audioTakeGroups"]
                     if name == "conflictingCompMembership":
                         group["takes"][0]["audioRegionIds"].append(region["id"])
+                    elif name == "compRegionWrongChannel":
+                        region["channelId"] = next(row["id"] for row in document["channels"]
+                                                   if row["kind"] in ("track", "audioTrack")
+                                                   and row["id"] != group["channelId"])
+                    elif name == "compRegionWrongMute":
+                        region["mute"] = False
                     elif name == "missingCompRegion":
                         group["comps"][0]["outputAudioRegionIds"].append("missing-comp-region")
                     elif name == "missingActiveComp":
@@ -1300,8 +1316,10 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                     cwd=consumer.parent, timeout=30,
                 ))
                 code, pointer, target, cause = membership_findings[name]
+                location = (f"/audioRegions/{document['audioRegions'].index(region)}/mute"
+                            if pointer is None else "/audioTakeGroups/0" + pointer)
                 expected_finding = {"code": code, "memberPath": production["path"],
-                                    "pointer": "/audioTakeGroups/0" + pointer, "targetId": target, "cause": cause}
+                                    "pointer": location, "targetId": target, "cause": cause}
                 if (native["findings"] != [expected_finding] or "retainedAudioCandidates" in native
                         or native["operations"]["preserve"]["status"] != "ready"
                         or read_bounded(project, limits.max_archive_bytes) != original):

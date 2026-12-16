@@ -6024,6 +6024,8 @@ Package C ABI 1の開封レポートは、検証済みのProduction SessionとPo
 
 開封時の検査では、保存済みテイクグループの所属を確定できず、保持レンダー候補一覧を省略した理由を確認できます。重複参照は conflicting-region、参照先リージョンの欠落は missing-region、採用コンプの欠落は missing-active-comp、グループの所属先として使えないチャンネルは invalid-take-group-channel を返します。所見には照合済みProduction文書のパス、参照のJSON Pointer、リージョンまたはテイクグループのIDが入ります。エディションの読込とレンダーにはそれぞれ別の検査があります。
 
+リージョンの重複参照、所属チャンネルの不一致、保存済み選択とミュート設定の矛盾には conflicting-region を返します。診断の位置は、該当する参照またはリージョンの mute フィールドです。
+
 WindowsのPython参照ホストは、出力と同じドライブにOSTFPを一時保存し、既存ファイルを上書きしない移動で確定します。JavaScriptの受け渡し例では、明示的に指定したPythonリーダーを使ってWAVを同じ方法で保存できます。どちらもexFATで利用できます。Pythonリーダーを指定しないJavaScript実行では、ハードリンクを使います。
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>

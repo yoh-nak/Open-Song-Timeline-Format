@@ -1,4 +1,11 @@
 {
+  "nativeSavedCompChannelAndMute": {
+    "baseCommit": "4908b7ed3a65ca1c1c18eafc7e51624aa2811f70",
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "verificationSha256": "cf62308c0102a13b1709105c6f51baff0c9ca936631476266574e5c798cdd556",
+    "verified": "Windows MSVC Package C ABI and the unchanged C client passed 22 retained-render cases, including wrong channel and contradictory mute, with exact original archives.",
+    "pending": "Integrate after SDK 1.1.16 and verify the hosted native matrix."
+  },
   "nativeSavedCompMissingReferences": {
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
     "baseCommit": "05a511b4177e3f3dd42ccd95cd72da845bf71ca0",

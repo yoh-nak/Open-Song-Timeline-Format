@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
 
+WindowsのMSVCビルドと既存のCクライアントで、保持レンダーの22ケースを確認した。チャンネルの不一致はコンプの参照箇所を示し、保存済み選択とミュート設定の矛盾はリージョンの該当項目を示す。どちらもOSTFP原本を保持する。検証証拠と統合手順はSTATUS.jsonに記録した。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
 

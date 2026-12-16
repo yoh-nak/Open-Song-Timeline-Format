@@ -1719,6 +1719,8 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 打开预检可以说明无法根据已保存选段组成员关系列出保留渲染候选项的原因。重复引用报告 conflicting-region，引用的片段缺失报告 missing-region，已保存的活动 Comp 缺失报告 missing-active-comp，通道无法承载该组选段时报告 invalid-take-group-channel。诊断包括已校验的 Production 成员、引用的 JSON Pointer，以及片段或选段组 ID。完整版本读取与渲染仍各自执行检查。
 
+片段重复引用、片段所属通道不一致，或静音标志与已保存的选择冲突时，报告 conflicting-region。诊断指向相应引用或片段的 mute 字段。
+
 宿主可以用 JavaScript 的 expectedArchiveSha256 或 Python 的 expected_archive_sha256 传入审核 OSTFP 时记录的 SHA-256。SDK 在解析 ZIP 或读取提供的素材之前对捕获的原始归档进行哈希校验。如果归档已变化，报告会保留观察到的归档标识，并在 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。宿主重新审核新归档前，打开操作保持阻止。
 
 当 readScore 就绪时，Package C 会返回 scoreOverview。这个预览字段包含已验证乐谱成员的路径、格式版本、曲名、PPQ 和字节标识。乐谱验证失败时省略该字段。

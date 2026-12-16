@@ -1708,6 +1708,8 @@ Package C ABI 1の開封レポートは、検証済みのProduction SessionとPo
 
 開封時の検査では、保存済みテイクグループの所属を確定できず、保持レンダー候補一覧を省略した理由を確認できます。重複参照は conflicting-region、参照先リージョンの欠落は missing-region、採用コンプの欠落は missing-active-comp、グループの所属先として使えないチャンネルは invalid-take-group-channel を返します。所見には照合済みProduction文書のパス、参照のJSON Pointer、リージョンまたはテイクグループのIDが入ります。エディションの読込とレンダーにはそれぞれ別の検査があります。
 
+リージョンの重複参照、所属チャンネルの不一致、保存済み選択とミュート設定の矛盾には conflicting-region を返します。診断の位置は、該当する参照またはリージョンの mute フィールドです。
+
 ホストはOSTFP確認時に記録したSHA-256を、JavaScriptではexpectedArchiveSha256、Pythonではexpected_archive_sha256で渡せます。SDKはZIPを解析したり提供素材を調べたりする前に、取り込んだ原本のハッシュを照合します。差し替えがあれば実際の原本識別情報を保持し、/originalIdentity/sha256にSDK.STALE_ARTIFACTを返します。ホストが新しい原本を確認するまで、開封は拒否されます。
 
 Package CではreadScoreが利用可能なときにscoreOverviewを返します。このプレビュー項目には照合済みスコアのパス、形式の版、曲名、PPQ、バイト列の識別情報が入ります。スコアの照合に失敗した場合、この項目は含まれません。

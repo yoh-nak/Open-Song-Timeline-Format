@@ -6024,6 +6024,8 @@ El informe de apertura de Package C ABI 1 puede incluir retainedAudioCandidates 
 
 La comprobación de apertura puede explicar por qué la pertenencia guardada al grupo de tomas impide mostrar candidatos conservados. Una referencia duplicada devuelve conflicting-region y una región ausente devuelve missing-region. Un Comp activo guardado ausente devuelve missing-active-comp. Un canal que no puede alojar el grupo devuelve invalid-take-group-channel. El hallazgo identifica el miembro Production verificado, el JSON Pointer de la referencia y el ID de la región o del grupo de tomas. La lectura completa y el renderizado conservan sus propias comprobaciones.
 
+Una referencia de región duplicada, una región en otro canal o un indicador de silencio incompatible con la selección guardada devuelve conflicting-region. El diagnóstico señala la referencia o el indicador de silencio de la región.
+
 En Windows, el host de referencia en Python prepara el OSTFP nuevo en el volumen de destino y lo publica mediante un cambio de nombre que rechaza un archivo existente. El ejemplo JavaScript puede usar el lector Python seleccionado explícitamente para guardar un WAV del mismo modo. Ambos funcionan en exFAT. JavaScript usa un enlace duro si se ejecuta sin lector Python.
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>

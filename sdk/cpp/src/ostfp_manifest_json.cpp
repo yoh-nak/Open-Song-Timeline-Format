@@ -599,9 +599,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             if (!groups.is_array()) return false;
                             if (groups.empty()) return true;
                             if (!root.contains("audioRegions")) return false;
-                            std::unordered_map<std::string, std::string> regionChannels;
-                            for (const auto& region : root.at("audioRegions").array_range())
-                                regionChannels.emplace(stringField(region, "id"), stringField(region, "channelId"));
+                            const auto& regions = root.at("audioRegions");
+                            std::unordered_map<std::string, std::size_t> regionIndices;
+                            for (std::size_t index = 0; index < regions.size(); ++index)
+                                regionIndices.emplace(stringField(regions.at(index), "id"), index);
                             std::unordered_set<std::string> trackChannels;
                             for (const auto& channel : channels.array_range()) {
                                 const auto kind = stringField(channel, "kind");
@@ -625,16 +626,20 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                     const auto& itemId = rows.at(index);
                                     if (!itemId.is_string()) return false;
                                     const auto id = itemId.as<std::string>();
-                                    const auto region = regionChannels.find(id);
-                                    if (region == regionChannels.end())
+                                    const auto region = regionIndices.find(id);
+                                    if (region == regionIndices.end())
                                         return reportMembershipFinding(itemPointer + "/" + field + "/" + std::to_string(index),
                                             id, "missing-region", "Saved Take or Comp refers to a missing Production audio Region.");
-                                    if (region->second != channel) return false;
+                                    if (stringField(regions.at(region->second), "channelId") != channel)
+                                        return reportMembershipFinding(itemPointer + "/" + field + "/" + std::to_string(index),
+                                            id, "conflicting-region", "Saved Take or Comp Region belongs to a different channel.");
                                     if (!members.insert(id).second)
                                         return reportMembershipFinding(itemPointer + "/" + field + "/" + std::to_string(index),
                                             id, "conflicting-region",
                                             "Production audio Region belongs to more than one saved Take or Comp entry.");
-                                    if ((mutedProductionRegions.count(id) != 0) != muted) return false;
+                                    if ((mutedProductionRegions.count(id) != 0) != muted)
+                                        return reportMembershipFinding("/audioRegions/" + std::to_string(region->second) + "/mute",
+                                            id, "conflicting-region", "Saved Region mute flag disagrees with Take or Comp selection.");
                                 }
                                 return true;
                             };

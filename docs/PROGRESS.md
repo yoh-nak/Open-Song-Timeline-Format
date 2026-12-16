@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+WindowsのMSVCビルドと既存のCクライアントで、保持レンダーの22ケースを確認した。チャンネルの不一致はコンプの参照箇所を示し、保存済み選択とミュート設定の矛盾はリージョンの該当項目を示す。どちらもOSTFP原本を保持する。検証証拠と統合手順はSTATUS.jsonに記録した。
+
 保持レンダー候補を確定できない場合に、未登録のリージョン・採用コンプと、テイクグループの所属先になれないチャンネルを区別して表示する。WindowsのC・Python・JavaScript復旧確認では、保持レンダー20ケースと原本保全を照合した。
 
 WindowsのexFATで参照ホストからOSTFPとWAVを新規保存できるようにした。保存・交換後の再読込、同時書き込みの片方だけが成功すること、既存出力の維持と一時出力の消去を確認した。WAV側は明示されたPythonリーダーで保存を確定する。

@@ -5810,6 +5810,8 @@ Package C ABI 1 can include retainedAudioCandidates in its opening report when t
 
 Opening preflight can explain why saved Take Group membership prevents a retained candidate list. A repeated reference reports conflicting-region, and a missing referenced Region reports missing-region. A missing saved active Comp reports missing-active-comp. A channel that cannot own the group reports invalid-take-group-channel. The finding names the verified Production member, the reference's JSON Pointer and the Region or Take Group ID. Full edition reading and rendering keep their own checks.
 
+A repeated Region reference, a Region on another channel, or a mute flag that contradicts the saved selection reports conflicting-region. The finding points to the saved reference or to the Region's mute flag.
+
 On Windows, the Python reference host stages a new OSTFP on the destination volume and publishes it with a rename that refuses an existing file. The JavaScript handoff example can use its explicitly selected Python reader to publish a WAV the same way. Both paths work on exFAT. JavaScript launched without a Python reader uses a hard link.
 
 #### Hand the retained region to a DAWproject timeline

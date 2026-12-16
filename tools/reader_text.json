@@ -1,4 +1,16 @@
 {
+  "WindowsのMSVCビルドと既存のCクライアントで、保持レンダーの22ケースを確認した。チャンネルの不一致はコンプの参照箇所を示し、保存済み選択とミュート設定の矛盾はリージョンの該当項目を示す。どちらもOSTFP原本を保持する。検証証拠と統合手順はSTATUS.jsonに記録した。": {
+    "en": "Windows MSVC and the unchanged C client passed 22 retained-render cases. A channel mismatch points to the Comp reference. A mute flag inconsistent with the saved selection points to the Region field. Both findings preserve the original archive. STATUS.json records the evidence and the integration step.",
+    "ja": "WindowsのMSVCビルドと既存のCクライアントで、保持レンダーの22ケースを確認した。チャンネルの不一致はコンプの参照箇所を示し、保存済み選択とミュート設定の矛盾はリージョンの該当項目を示す。どちらもOSTFP原本を保持する。検証証拠と統合手順はSTATUS.jsonに記録した。",
+    "es": "La compilación con MSVC en Windows y el cliente C sin cambios pasaron 22 casos de renderizado conservado. Un canal incompatible señala la referencia del Comp. Un indicador de silencio incompatible con la selección guardada señala el campo de la región. Ambos diagnósticos conservan el archivo original. STATUS.json registra la evidencia y el paso de integración.",
+    "zh": "Windows MSVC 构建与未修改的 C 客户端通过了 22 个保留渲染用例。通道不匹配指向 Comp 引用，静音标志与已保存的选择冲突时指向片段字段。两种诊断均保留原始归档。STATUS.json 记录了验证证据和集成步骤。"
+  },
+  "A repeated Region reference, a Region on another channel, or a mute flag that contradicts the saved selection reports conflicting-region. The finding points to the saved reference or to the Region's mute flag.": {
+    "en": "A repeated Region reference, a Region on another channel, or a mute flag that contradicts the saved selection reports conflicting-region. The finding points to the saved reference or to the Region's mute flag.",
+    "ja": "リージョンの重複参照、所属チャンネルの不一致、保存済み選択とミュート設定の矛盾には conflicting-region を返します。診断の位置は、該当する参照またはリージョンの mute フィールドです。",
+    "es": "Una referencia de región duplicada, una región en otro canal o un indicador de silencio incompatible con la selección guardada devuelve conflicting-region. El diagnóstico señala la referencia o el indicador de silencio de la región.",
+    "zh": "片段重复引用、片段所属通道不一致，或静音标志与已保存的选择冲突时，报告 conflicting-region。诊断指向相应引用或片段的 mute 字段。"
+  },
   "保持レンダー候補を確定できない場合に、未登録のリージョン・採用コンプと、テイクグループの所属先になれないチャンネルを区別して表示する。WindowsのC・Python・JavaScript復旧確認では、保持レンダー20ケースと原本保全を照合した。": {
     "ja": "保持レンダー候補を確定できない場合に、未登録のリージョン・採用コンプと、テイクグループの所属先になれないチャンネルを区別して表示する。WindowsのC・Python・JavaScript復旧確認では、保持レンダー20ケースと原本保全を照合した。",
     "en": "Opening preflight now distinguishes missing Regions, missing active Comps, and channels that cannot own a Take Group when it withholds retained render candidates. Windows recovery checks with C, Python and JavaScript covered 20 retained-render cases and original archive preservation.",
