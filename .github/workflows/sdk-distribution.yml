@@ -3575,14 +3575,14 @@ jobs:
             -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON
           cmake --build "$build" --config Release --parallel 2
           PYTHONPATH=sdk/python/src python -B examples/sdk/check-ostfp-handoff.py \
-            reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export "$fixtures" > /dev/null
+            reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export "$fixtures" --with-portable-replay > /dev/null
           python -B examples/sdk/replay-package-c-adoption.py "$fixtures" \
             --consumer "$binaries/check_ostfp_package_c$suffix" --require-overlap-controls \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-replay.json"
           handoff_sha256="$(python -c 'from hashlib import sha256; from pathlib import Path; import sys; print(sha256(Path(sys.argv[1]).read_bytes()).hexdigest())' "$fixtures/report.json")"
           PYTHONPATH=sdk/python/src python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py \
             "$binaries/check_ostfp_package_c$suffix" --require-opening --require-freshness --reference-node node --retained-handoff "$fixtures" \
-            --handoff-report-sha256 "$handoff_sha256" \
+            --handoff-report-sha256 "$handoff_sha256" --portable-preset-recovery \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-tools-recovery.json"
           cmake -E copy "$binaries/check_ostfp_package_c$suffix" \
             "$RUNNER_TEMP/native-reader-evidence/package-c-consumer$suffix"
@@ -3622,7 +3622,7 @@ jobs:
       - name: Recheck and compare the three native reader previews
         run: |
           python tools/verify_native_reader_matrix.py "$RUNNER_TEMP/native-reader-matrix" "$GITHUB_SHA" \
-            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap --require-javascript-preview --require-member-opening --require-opening-boundaries
+            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap --require-javascript-preview --require-member-opening --require-opening-boundaries --require-portable-recovery
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-native-reader-matrix

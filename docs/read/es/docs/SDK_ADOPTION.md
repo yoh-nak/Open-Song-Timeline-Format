@@ -5773,6 +5773,8 @@ Para exportar tras la recuperación, indica el SHA-256 exacto del archivo obteni
 python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
 ```
 
+Con los ejemplos de reproducción portable, la matriz nativa comprueba un proyecto con automatización lineal al proporcionar, retirar y volver a proporcionar el mismo preset. Tras verificar el recurso, Package C permite continuar con las comprobaciones de cada operación. Los anfitriones de script verifican el procesamiento offline y comparan byte a byte el WAV de 30 000 fotogramas exportado tras la recuperación con el original.
+
 Para un cambio revisado de velocidad de nota, genera una vista previa de la salida Core exacta y conserva su identidad junto con la del archivo original. Cuando el host apruebe el alcance y la vista previa, pasa los datos externos autorizados y la identidad del Score revisado al escritor de la edición.
 
 ```ts

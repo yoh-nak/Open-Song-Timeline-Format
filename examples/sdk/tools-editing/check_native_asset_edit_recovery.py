@@ -821,6 +821,77 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     return result
 
 
+def check_portable_preset_recovery(consumer, handoff, directory, reference_node):
+    """Compare the opening decisions for the same archived linear DSP replay."""
+    name = "portable-linear-required-preset"
+    project = handoff / f"{name}.ostfp"
+    receipt = handoff / f"{name}-report.json"
+    limits = sdk.OstfpLimits(2_000_000, 32, 2_000_000)
+    original = read_bounded(project, limits.max_archive_bytes)
+    identity = sdk.ByteSequence.capture(original, limits.max_archive_bytes).identify().as_dict()
+    receipt_bytes = read_bounded(receipt, 65536)
+    receipt_sha256 = sha256(receipt_bytes).hexdigest()
+    coverage = json.loads(receipt_bytes)["subjects"]["coverage"]
+    preset = handoff / "external-preset.bin"
+    preset_bytes = read_bounded(preset, 4096)
+    examples = Path(__file__).resolve().parents[1]
+    source_wave = directory / "portable-before-withdrawal.wav"
+    reopened_wave = directory / "portable-after-recovery.wav"
+    review = ["--expected-archive-sha256", identity["sha256"]]
+    arguments = [*review, "--receipt-sha256", receipt_sha256, "--check-portable-render",
+                 "--channel", coverage["sourceChannelId"], "--start-tick", str(coverage["startTick"]),
+                 "--duration-ticks", str(coverage["durationTicks"])]
+    environment = dict(os.environ, PYTHONPATH=str(Path(sdk.__file__).resolve().parents[1]))
+    results = {}
+    for phase, authorized, destination in (("verified", True, source_wave), ("withdrawn", False, source_wave),
+                                           ("restored", True, reopened_wave)):
+        files = {"required-preset": preset} if authorized else {}
+        assets = {"required-preset": preset_bytes} if authorized else {}
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=assets, include_score_overview=True)
+        native = compare_opening(consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"})
+        selections = ["--asset", f"required-preset={preset}"] if authorized else []
+        javascript = json.loads(subprocess.check_output(
+            [reference_node, examples / "read-ostfp-preflight.mjs", project, *review, "--score-overview", *selections],
+            timeout=30,
+        ))
+        check_score_overview(project, native, (opening, javascript))
+        if any(javascript[key] != opening[key] for key in ("originalIdentity", "operations", "findings")):
+            raise ValueError(f"{phase}: the script readers disagreed.")
+        expected = "requires-check" if authorized else "blocked"
+        if any(opening["operations"][operation]["status"] != expected
+               for operation in ("edit", "preview", "offlineRender", "realTime")):
+            raise ValueError(f"{phase}: the opening report offered an unexpected operation.")
+        chosen = ["--external-preset", preset] if authorized else []
+        preview = subprocess.run(
+            [sys.executable, "-B", examples / "ostfp_handoff_preview.py", project, receipt, destination, *arguments, *chosen],
+            env=environment, capture_output=True, check=False, timeout=30,
+        )
+        selected = json.loads(preview.stdout)
+        if selected["archiveIdentity"] != identity or selected["receiptSha256"] != receipt_sha256:
+            raise ValueError(f"{phase}: preview used a different archive or receipt.")
+        if authorized:
+            plan = selected["portableRender"]["preflight"]
+            if (preview.returncode != 0 or selected["status"] != "retained-audio"
+                    or plan["archiveIdentity"] != identity or plan["invocation"]["status"] != "ready"
+                    or plan["invocation"]["operation"] != "offline-render"):
+                raise ValueError(f"{phase}: the reviewed selection did not produce an offline render.")
+        elif (preview.returncode != 2 or selected["code"] != "HANDOFF_PREVIEW_BLOCKED"
+              or selected["findings"] != opening["findings"] or "portableRender" in selected):
+            raise ValueError("Withdrawing the preset did not prevent offline processing.")
+        wav = read_bounded(destination, limits.max_expanded_bytes)
+        wave_identity = {"sha256": sha256(wav).hexdigest(), "byteLength": len(wav)}
+        if authorized and selected["wavSha256"] != wave_identity["sha256"]:
+            raise ValueError(f"{phase}: the WAV differs from the preview report.")
+        results[phase] = {"nativeOpening": native, "scriptOperations": opening["operations"],
+                          "preview": selected, "waveIdentity": wave_identity}
+    if (results["verified"] != results["restored"]
+            or results["verified"]["waveIdentity"] != results["withdrawn"]["waveIdentity"]
+            or read_bounded(project, limits.max_archive_bytes) != original
+            or read_bounded(receipt, 65536) != receipt_bytes):
+        raise ValueError("Recovery changed the reviewed archive, receipt or WAV.")
+    return results
+
+
 def compare_host_input_refusal(consumer, project, identity, files, finding, reference_node=None):
     expected = {"status": "host-input-refused", "findings": [finding]}
     args = ["--expected-archive-sha256", identity]
@@ -1137,6 +1208,8 @@ if __name__ == "__main__":
     parser.add_argument("consumer", type=Path, help="Path to the installed Package C consumer executable.")
     parser.add_argument("--retained-handoff", type=Path, help="Directory of the exported OSTFP handoff fixture.")
     parser.add_argument("--handoff-report-sha256", help="Reviewed SHA-256 of the handoff fixture's report.json.")
+    parser.add_argument("--portable-preset-recovery", action="store_true",
+                        help="Reassess a linear DSP replay after withdrawal and restoration of its preset.")
     parser.add_argument("--require-opening", action="store_true", help="Check the additive native opening API.")
     parser.add_argument("--require-freshness", action="store_true", help="Check the archive-identity guard and host file refusals.")
     parser.add_argument("--reference-node", help="Also compare against the JavaScript reference host.")
@@ -1147,6 +1220,8 @@ if __name__ == "__main__":
         args.handoff_report_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.handoff_report_sha256)
     ):
         parser.error("Supply --retained-handoff and its lowercase --handoff-report-sha256 together.")
+    if args.portable_preset_recovery and not (args.retained_handoff and args.require_opening and args.reference_node):
+        parser.error("--portable-preset-recovery requires the retained fixture and both opening readers.")
     consumer = args.consumer.resolve(strict=True)
     with TemporaryDirectory() as workspace:
         directory = Path(workspace)
@@ -1155,5 +1230,9 @@ if __name__ == "__main__":
             report["cases"]["retainedPreview"] = check_retained_preview(
                 consumer, args.retained_handoff.resolve(strict=True), args.handoff_report_sha256,
                 directory, args.require_opening, args.reference_node,
+            )
+        if args.portable_preset_recovery:
+            report["cases"]["portablePresetRecovery"] = check_portable_preset_recovery(
+                consumer, args.retained_handoff.resolve(strict=True), directory, args.reference_node,
             )
         print(json.dumps(report, indent=2))

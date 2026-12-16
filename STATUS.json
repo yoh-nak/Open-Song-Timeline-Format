@@ -1,4 +1,20 @@
 {
+  "sdkAdoptionNativePortablePresetRecovery": {
+    "branch": "develop",
+    "baseCommit": "e56179650e9a7fe3a7cf62070fa7f73d317bdd10",
+    "status": "reference-host-verified-on-windows",
+    "sdkVersion": "1.1.11",
+    "checks": "Windows x64: Package C ABI 1, installed Python and JavaScript agreed on the same Score, archive and operation-specific opening across recovery, withdrawal and restoration. Python exported 30,000 frames twice with identical bytes and kept the earlier WAV during the refusal. The evidence verifier accepted the report and rejected four altered or missing reports.",
+    "waveSha256": "51f5b9e70e59f2c8c56a56fa8594c466d5447ac0b88312530d948fa3b16db8d8",
+    "cleanup": "Removed 8,883,508 logical bytes from the regenerable failed adoption-withdrawal-windows output on E. Kept the matrix and nonempty error logs; official artifacts and successful evidence were retained.",
+    "source": [
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
+      "tools/verify_native_reader_matrix.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "remaining": "Run the new matrix on macOS and Linux. This round measures independent reference hosts; it does not measure native DAW replacement or real-time processing.",
+    "next": "Locate archived linear gain DAW captures and bind their existing reopen verification to the verified fallback using examples/sdk/check-retained-effect-reopen.py --required-preset-recovery."
+  },
   "sdkAdoptionRetainedPresetWithdrawal": {
     "branch": "develop",
     "baseCommit": "5ce3067973695851a306f9a42669d738e8fe3a14",

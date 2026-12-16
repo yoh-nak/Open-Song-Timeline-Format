@@ -5570,6 +5570,8 @@ To export after recovery, pass the exact archive SHA-256 from the previous asses
 python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
 ```
 
+With the portable replay fixtures, the native reader matrix checks a linear automation project before withdrawal, after withdrawal and after restoring the same preset. Package C reports that the archive is ready for operation-specific checks once the asset is verified. The script hosts perform the offline check, and the new export after recovery must match the original 30,000-frame WAV byte for byte.
+
 For a reviewed direct Note velocity edit, preview the exact Core output and retain its identity along with the original archive identity. After the host approves the scope and the preview, pass the authorized external bytes and the reviewed Score identity to the edition writer.
 
 ```ts

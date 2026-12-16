@@ -5773,6 +5773,8 @@ node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
 python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
 ```
 
+Portable DSPの再現素材を使い、ネイティブリーダーの受入試験で、線形オートメーション付きの同じプロジェクトをプリセットの指定時、取り消し時、再指定時に確認します。素材を照合すると、Package Cは対象操作ごとの確認に進めることを返します。スクリプトホストはオフライン処理を検査し、再指定後に書き出した30,000フレームのWAVを最初のWAVとバイト単位で照合します。
+
 ノートのベロシティを編集するときは、正確なCore出力をプレビューし、その識別情報と元のアーカイブの識別情報を記録します。ホストが編集範囲とプレビューを承認した後、利用を許可された外部素材のバイト列とレビュー済みスコアの識別情報を、対象版の書き込みAPIへ渡します。
 
 ```ts

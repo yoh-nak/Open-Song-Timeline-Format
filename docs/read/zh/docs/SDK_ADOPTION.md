@@ -5773,6 +5773,8 @@ node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
 python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
 ```
 
+原生读取器矩阵使用可移植重放素材核对含线性自动化的同一项目，依次检查提供预设、撤回预设和重新提供同一预设。确认素材后，Package C 表示可以继续检查具体操作。脚本宿主执行离线检查，恢复后导出的 30,000 帧 WAV 必须与首次导出的 WAV 逐字节一致。
+
 对于经过审核的直接音符力度编辑，请预览确切的 Core 输出，并保留该输出与原始归档的标识。宿主批准范围和预览后，将授权的外部字节和已审核 Score 的标识传给对应版本的写入接口。
 
 ```ts

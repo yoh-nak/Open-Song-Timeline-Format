@@ -185,13 +185,52 @@ def verify_opening_boundaries(recovery, runner):
             raise ValueError(f"{runner}: incorrect retained-region refusal for {name}.")
 
 
+def verify_portable_preset_recovery(recovery, runner):
+    cases = recovery["cases"].get("portablePresetRecovery") or {}
+    if set(cases) != {"verified", "withdrawn", "restored"} or cases["verified"] != cases["restored"]:
+        raise ValueError(f"{runner}: the recovered portable preview does not match after reopening.")
+    verified = cases["verified"]
+    refused = cases["withdrawn"]
+    preview = verified["preview"]
+    wave = verified["waveIdentity"]
+    archive = preview["archiveIdentity"]
+    plan = preview["portableRender"]["preflight"]
+    if (preview["status"] != "retained-audio" or preview["frames"] != 30000
+            or wave["byteLength"] != 60044 or wave["sha256"] != preview["wavSha256"]
+            or not re.fullmatch(r"[0-9a-f]{64}", wave["sha256"])
+            or plan["archiveIdentity"] != archive or plan["invocation"]["status"] != "ready"
+            or plan["invocation"]["operation"] != "offline-render"):
+        raise ValueError(f"{runner}: missing the verified 30,000-frame offline preview.")
+    for case, expected in ((verified, "requires-check"), (refused, "blocked")):
+        native = case["nativeOpening"]
+        if (native["originalIdentity"] != archive or case["preview"]["archiveIdentity"] != archive
+                or case["waveIdentity"] != wave):
+            raise ValueError(f"{runner}: withdrawing the preset changed the archive or saved WAV identity.")
+        script_read = "ready" if case is verified else "blocked"
+        if (native["operations"]["read"]["status"] != expected
+                or case["scriptOperations"]["read"]["status"] != script_read):
+            raise ValueError(f"{runner}: the Package C or script read decision differs after preset assessment.")
+        for operations in (native["operations"], case["scriptOperations"]):
+            if (operations["preserve"]["status"] != "ready" or operations["readScore"]["status"] != "ready"
+                    or any(operations[name]["status"] != expected
+                           for name in ("edit", "preview", "offlineRender", "realTime"))):
+                raise ValueError(f"{runner}: incorrect operation readiness after preset assessment.")
+    refused_preview = refused["preview"]
+    if (refused_preview["code"] != "HANDOFF_PREVIEW_BLOCKED" or "portableRender" in refused_preview
+            or refused_preview["receiptSha256"] != preview["receiptSha256"]
+            or refused["nativeOpening"]["findings"] != refused_preview["findings"]
+            or not any(finding["code"] == "SDK.UNRESOLVED_RESOURCE" and finding["targetId"] == "required-preset"
+                       and finding["pointer"] == "/externalAssets/0" for finding in refused_preview["findings"])):
+        raise ValueError(f"{runner}: the withdrawn preset did not block the reviewed invocation.")
+
+
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
                   require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
-                  require_member_opening=False, require_opening_boundaries=False):
+                  require_member_opening=False, require_opening_boundaries=False, require_portable_recovery=False):
     require_retained_preview = (
         require_retained_preview or require_javascript_preview or require_member_opening or require_opening_boundaries
     )
-    require_tools_recovery = require_tools_recovery or require_retained_preview
+    require_tools_recovery = require_tools_recovery or require_retained_preview or require_portable_recovery
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
     actual = {child.name for child in directory.iterdir() if child.is_dir()}
@@ -241,6 +280,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 verify_member_opening(recovery, runner)
             if require_opening_boundaries:
                 verify_opening_boundaries(recovery, runner)
+            if require_portable_recovery:
+                verify_portable_preset_recovery(recovery, runner)
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
             if tools_recovery is None:
                 tools_recovery = comparable
@@ -271,6 +312,8 @@ def main():
                         help="verify Manifest locations and operation readiness for missing or duplicate ZIP members")
     parser.add_argument("--require-opening-boundaries", action="store_true",
                         help="verify archive, version and source audio opening controls for each runner")
+    parser.add_argument("--require-portable-recovery", action="store_true",
+                        help="require the shared offline preview and preset recovery cases on each runner")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -284,7 +327,8 @@ def main():
                            require_retained_preview=args.require_retained_preview,
                            require_javascript_preview=args.require_javascript_preview,
                            require_member_opening=args.require_member_opening,
-                           require_opening_boundaries=args.require_opening_boundaries)
+                           require_opening_boundaries=args.require_opening_boundaries,
+                           require_portable_recovery=args.require_portable_recovery)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")
