@@ -1270,7 +1270,13 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                     [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
                     cwd=consumer.parent, timeout=30,
                 ))
-                if ("retainedAudioCandidates" in native or native["operations"]["preserve"]["status"] != "ready"
+                expected_finding = {
+                    "code": "conflicting-region", "memberPath": production["path"],
+                    "pointer": "/audioTakeGroups/0/comps/0/outputAudioRegionIds/0", "targetId": region["id"],
+                    "cause": "Production audio Region belongs to more than one saved Take or Comp entry.",
+                }
+                if (native["findings"] != [expected_finding] or "retainedAudioCandidates" in native
+                        or native["operations"]["preserve"]["status"] != "ready"
                         or read_bounded(project, limits.max_archive_bytes) != original):
                     raise ValueError("Ambiguous Take Group membership must leave native candidate identities unresolved.")
                 results[name] = native

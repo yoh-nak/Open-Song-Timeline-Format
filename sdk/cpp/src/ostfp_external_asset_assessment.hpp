@@ -27,6 +27,14 @@ struct OpeningRetainedAudioCandidate {
     std::vector<std::string> savedRegionIds;
 };
 
+struct OpeningCompanionFinding {
+    std::string memberPath;
+    std::string pointer;
+    const char* cause;
+    std::string targetId{};
+    const char* code = "SDK.INVALID_MANIFEST";
+};
+
 // Keep verified package facts for the opening report.
 struct OpeningAssetContext {
     std::string scorePath;
@@ -35,6 +43,7 @@ struct OpeningAssetContext {
     std::vector<OstfpResourceBinding> productionAssetBindings;
     bool mayHaveRetainedRender = false;
     std::optional<std::vector<OpeningRetainedAudioCandidate>> retainedAudioCandidates;
+    std::optional<OpeningCompanionFinding> retainedMembershipFinding;
     std::vector<OpeningCompanionDocument> companionDocuments;
     std::vector<OpeningOpaqueCompanion> requiredOpaqueCompanions;
     std::optional<ByteSequence> score;
@@ -58,14 +67,6 @@ OpeningVersionAssessment inspectOpeningVersions(const OstfpStoredZipInspection& 
 // Called with the verified Score member and its declared Core version.
 OstfScoreOverview inspectOpeningScoreOverview(const ByteSequence& score, std::string_view expectedVersion,
     const char*& unsupportedHeaderPointer);
-
-struct OpeningCompanionFinding {
-    std::string memberPath;
-    std::string pointer;
-    const char* cause;
-    std::string targetId{};
-    const char* code = "SDK.INVALID_MANIFEST";
-};
 
 std::optional<OpeningCompanionFinding> inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,

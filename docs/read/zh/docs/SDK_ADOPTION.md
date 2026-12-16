@@ -6022,6 +6022,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。当选段组的成员关系与静音标志一致时，已保存片段 ID 包含已保存的活动 Comp 的实体化输出。如果成员关系无法确认或配置未知，该字段可能省略。Comp 片段时序和 Visit 覆盖需要由对应版本的读取器检查。是否可试听仍取决于操作状态。
 
+如果 Production 音频片段出现在多个已保存的 Take 或 Comp 条目中，打开报告可返回 conflicting-region，指出 Production 成员路径、重复引用的 JSON Pointer 和片段 ID。该诊断说明保留渲染候选列表缺失的原因。完整版本读取和渲染仍各自执行检查。
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线
 

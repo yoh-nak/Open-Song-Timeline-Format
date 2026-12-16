@@ -1,4 +1,16 @@
 {
+  "保持レンダー候補を省略する場合に、保存済みテイクやコンプへの重複所属を知らせる補足診断を追加した。未変更のCクライアントを使うWindows受入で、重複した参照の位置とリージョンID、元アーカイブの保全を確認した。": {
+    "ja": "保持レンダー候補を省略する場合に、保存済みテイクやコンプへの重複所属を知らせる補足診断を追加した。未変更のCクライアントを使うWindows受入で、重複した参照の位置とリージョンID、元アーカイブの保全を確認した。",
+    "en": "Opening preflight now reports repeated saved Take or Comp membership when it withholds retained-render candidates. Windows acceptance with the unchanged C client checked the location of the duplicate reference, Region ID and exact archive preservation.",
+    "es": "La comprobación de apertura ahora informa de la pertenencia duplicada a Take o Comp guardados al omitir los candidatos de render conservados. La prueba en Windows con el cliente C sin cambios verificó la ubicación de la referencia duplicada, el ID de región y la conservación exacta del archivo.",
+    "zh": "打开预检省略保留渲染候选项时，会报告已保存 Take 或 Comp 的重复成员关系。使用未经修改的 C 客户端在 Windows 验证了重复引用的位置、片段 ID 和原始归档的逐字节保留。"
+  },
+  "If a Production audio Region appears in more than one saved Take or Comp entry, the opening report can include a conflicting-region finding. It identifies the Production member, the repeated reference's JSON Pointer and the Region ID. The finding explains why the retained candidate list is unavailable. Full edition reading and rendering keep their own checks.": {
+    "en": "If a Production audio Region appears in more than one saved Take or Comp entry, the opening report can include a conflicting-region finding. It identifies the Production member, the repeated reference's JSON Pointer and the Region ID. The finding explains why the retained candidate list is unavailable. Full edition reading and rendering keep their own checks.",
+    "ja": "同じProductionの音声リージョンが保存済みのテイクやコンプに重複登録されている場合、開封レポートは conflicting-region 所見を返せます。Production文書のパス、重複した参照のJSON Pointer、リージョンIDを示します。所見は保持レンダー候補の一覧を省略した理由です。エディションの読込とレンダーにはそれぞれ別の検査が必要です。",
+    "es": "Si una región de audio de Production figura en más de una entrada Take o Comp guardada, el informe de apertura puede incluir un hallazgo conflicting-region. Identifica el miembro Production, el JSON Pointer de la referencia repetida y el ID de la región. El hallazgo explica la ausencia de la lista de candidatos conservados. La lectura completa de la edición y el renderizado conservan sus propias comprobaciones.",
+    "zh": "如果 Production 音频片段出现在多个已保存的 Take 或 Comp 条目中，打开报告可返回 conflicting-region，指出 Production 成员路径、重复引用的 JSON Pointer 和片段 ID。该诊断说明保留渲染候选列表缺失的原因。完整版本读取和渲染仍各自执行检查。"
+  },
   "SDK 1.1.15 publication receipt": {
     "en": "SDK 1.1.15 publication receipt",
     "ja": "SDK 1.1.15公開照合記録",

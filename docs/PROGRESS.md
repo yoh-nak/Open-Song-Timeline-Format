@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+保持レンダー候補を省略する場合に、保存済みテイクやコンプへの重複所属を知らせる補足診断を追加した。未変更のCクライアントを使うWindows受入で、重複した参照の位置とリージョンID、元アーカイブの保全を確認した。
+
 SDK 1.1.16を公開候補として準備した。1.1.15の配布物を直近の互換性基準にし、候補自身の3環境で配布と受入を確認する。
 
 公開済みSDK 1.1.15の配布物と現行SDKを照合し、Pythonの呼び出し形式592件と、旧版・開発版をまたぐチェックポイントの保存・復元を確認した。配布CIが検出したScore APIの翻訳不足を補い、4言語版を再生成した。

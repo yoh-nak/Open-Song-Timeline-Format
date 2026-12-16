@@ -97,6 +97,7 @@ OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_a
    retainedAudioCandidates lists their IDs and references, including a
    saved active Comp's output if membership and mute flags are consistent.
    The field can be absent if saved membership cannot be verified.
+   A conflicting-region finding can identify a repeated saved member ID.
    Full edition reading and later operations require their own checks. */
 OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_opening_v1(
     const uint8_t* archive, uint64_t archive_size,

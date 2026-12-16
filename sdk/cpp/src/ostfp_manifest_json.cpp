@@ -611,19 +611,29 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             std::unordered_set<std::string> groupIds;
                             std::unordered_set<std::string> members;
                             const auto checkMembers = [&](const Json& item, const char* field,
-                                                          const std::string& channel, bool muted) {
+                                                          const std::string& channel, bool muted,
+                                                          const std::string& itemPointer) {
                                 if (!item.contains(field) || !item.at(field).is_array()) return false;
-                                for (const auto& itemId : item.at(field).array_range()) {
+                                const auto& rows = item.at(field);
+                                for (std::size_t index = 0; index < rows.size(); ++index) {
+                                    const auto& itemId = rows.at(index);
                                     if (!itemId.is_string()) return false;
                                     const auto id = itemId.as<std::string>();
                                     const auto region = regionChannels.find(id);
-                                    if (region == regionChannels.end() || region->second != channel ||
-                                        !members.insert(id).second || (mutedProductionRegions.count(id) != 0) != muted)
+                                    if (region == regionChannels.end() || region->second != channel) return false;
+                                    if (!members.insert(id).second) {
+                                        opening.retainedMembershipFinding = OpeningCompanionFinding{
+                                            document.path, itemPointer + "/" + field + "/" + std::to_string(index),
+                                            "Production audio Region belongs to more than one saved Take or Comp entry.",
+                                            id, "conflicting-region"};
                                         return false;
+                                    }
+                                    if ((mutedProductionRegions.count(id) != 0) != muted) return false;
                                 }
                                 return true;
                             };
-                            for (const auto& group : groups.array_range()) {
+                            for (std::size_t groupIndex = 0; groupIndex < groups.size(); ++groupIndex) {
+                                const auto& group = groups.at(groupIndex);
                                 const auto id = stringField(group, "id");
                                 const auto channel = stringField(group, "channelId");
                                 if (id.empty() || !groupIds.insert(id).second || channel.empty() ||
@@ -638,12 +648,18 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                 const auto compIds = declaredIds(group, "comps");
                                 if (!takeIds || !compIds || (!active.empty() && !compIds->count(active)))
                                     return false;
-                                for (const auto& take : group.at("takes").array_range()) {
-                                    if (!checkMembers(take, "audioRegionIds", channel, true)) return false;
+                                const auto groupPointer = "/audioTakeGroups/" + std::to_string(groupIndex);
+                                const auto& takes = group.at("takes");
+                                const auto& comps = group.at("comps");
+                                for (std::size_t index = 0; index < takes.size(); ++index) {
+                                    if (!checkMembers(takes.at(index), "audioRegionIds", channel, true,
+                                                      groupPointer + "/takes/" + std::to_string(index))) return false;
                                 }
-                                for (const auto& comp : group.at("comps").array_range()) {
+                                for (std::size_t index = 0; index < comps.size(); ++index) {
+                                    const auto& comp = comps.at(index);
                                     if (!checkMembers(comp, "outputAudioRegionIds", channel,
-                                                      stringField(comp, "id") != active)) return false;
+                                                      stringField(comp, "id") != active,
+                                                      groupPointer + "/comps/" + std::to_string(index))) return false;
                                 }
                             }
                             return true;
@@ -748,6 +764,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 "Retained render author declaration requires separate review.", reference.alternativeId,
                 "SDK.UNRESOLVED_RESOURCE"};
     }
+    if (renderReferences.empty()) opening.retainedMembershipFinding.reset();
     if (candidateListKnown && productionCount == 1 && dspCount == 1 && regionsKnown && assetsKnown &&
         productionDevices && productionChannels) {
         std::unordered_map<std::string, std::vector<std::string>> savedRegions;

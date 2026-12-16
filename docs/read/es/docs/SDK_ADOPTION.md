@@ -6022,6 +6022,8 @@ Si todas las regiones de audio guardadas de Production de un render conservado e
 
 El informe de apertura de Package C ABI 1 puede incluir retainedAudioCandidates cuando el lector de alcance limitado identifica todas las alternativas de los documentos Production Session y Portable DSP verificados. Las entradas identifican la alternativa, el dispositivo, el grafo, el recurso de audio vinculado y las regiones guardadas. Los identificadores de regiones guardadas incluyen la salida materializada del Comp activo guardado si la pertenencia al grupo de tomas y el estado de silencio son coherentes. El campo puede faltar si la pertenencia queda sin resolver o el perfil es desconocido. Los tiempos de los segmentos del Comp y las selecciones por Visit requieren comprobaciones del lector de la edición. El estado de la operación indica si se puede realizar la preescucha.
 
+Si una región de audio de Production figura en más de una entrada Take o Comp guardada, el informe de apertura puede incluir un hallazgo conflicting-region. Identifica el miembro Production, el JSON Pointer de la referencia repetida y el ID de la región. El hallazgo explica la ausencia de la lista de candidatos conservados. La lectura completa de la edición y el renderizado conservan sus propias comprobaciones.
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject
 

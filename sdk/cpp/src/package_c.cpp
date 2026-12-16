@@ -256,6 +256,15 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             row["memberPath"] = "manifest.json";
             findings.push_back(std::move(row));
         }
+        if (const auto& conflict = opening.retainedMembershipFinding) {
+            Json finding(jsoncons::json_object_arg);
+            finding["code"] = conflict->code;
+            finding["cause"] = conflict->cause;
+            finding["memberPath"] = conflict->memberPath;
+            finding["pointer"] = conflict->pointer;
+            finding["targetId"] = conflict->targetId;
+            findings.push_back(std::move(finding));
+        }
         for (const auto& companion : opening.requiredOpaqueCompanions) {
             Json finding(jsoncons::json_object_arg);
             finding["code"] = "opaque-required-document";

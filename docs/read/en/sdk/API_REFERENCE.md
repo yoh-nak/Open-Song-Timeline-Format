@@ -1642,6 +1642,8 @@ The preview function `ostf_package_preflight_opening_v1` shares the Package C AB
 
 Package C ABI 1 can include retainedAudioCandidates in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. Saved Region IDs include the materialized output of the saved active Comp when Take Group membership and mute flags agree. Unresolved membership or an unknown profile can leave the field absent. Comp segment timing and Visit overrides require edition-level checks. The operation status continues to govern whether preview can proceed.
 
+If a Production audio Region appears in more than one saved Take or Comp entry, the opening report can include a conflicting-region finding. It identifies the Production member, the repeated reference's JSON Pointer and the Region ID. The finding explains why the retained candidate list is unavailable. Full edition reading and rendering keep their own checks.
+
 A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchiveSha256 in JavaScript or expected_archive_sha256 in Python. The SDK hashes its captured archive before parsing the ZIP or consulting supplied assets. If the archive differs, the report preserves the observed identity and returns SDK.STALE_ARTIFACT at /originalIdentity/sha256. Opening stays blocked until the host reviews the new archive.
 
 Package C reports scoreOverview whenever readScore is ready. This preview field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.

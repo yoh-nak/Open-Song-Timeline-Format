@@ -5812,6 +5812,8 @@ A retained render whose saved Production audio regions are all muted offers no p
 
 Package C ABI 1 can include retainedAudioCandidates in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. Saved Region IDs include the materialized output of the saved active Comp when Take Group membership and mute flags agree. Unresolved membership or an unknown profile can leave the field absent. Comp segment timing and Visit overrides require edition-level checks. The operation status continues to govern whether preview can proceed.
 
+If a Production audio Region appears in more than one saved Take or Comp entry, the opening report can include a conflicting-region finding. It identifies the Production member, the repeated reference's JSON Pointer and the Region ID. The finding explains why the retained candidate list is unavailable. Full edition reading and rendering keep their own checks.
+
 #### Hand the retained region to a DAWproject timeline
 
 A separate Windows x64 run opened this export directly in Transit 0.7.6 with null audio. The clip moved from frames [12000, 42000) to [0, 30000), Undo restored its original placement, and a fresh process reopened the saved project. At 48 kHz the saved mono media matched the reference PCM exactly. The stereo bounce differed by at most 1.12e-8 per channel after the expected -3 dB gain.

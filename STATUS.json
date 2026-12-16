@@ -1,4 +1,12 @@
 {
+  "nativeRetainedMembershipDiagnostic": {
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "baseCommit": "8fdbe5065108d9d5cd07ce35f87bdcbcfb5a9605",
+    "branch": "codex/ostfp-saved-membership-diagnostic",
+    "verificationSha256": "fbea25a5af5b4a93d03ed293cdf09598f456cba8503b2683a28ec2b2d9e10288",
+    "verified": "MSVC Windows Package C ABI 1 and the unchanged C client passed the required-preset restoration and 17 retained Region cases. The conflicting Comp output reported the Production member, JSON Pointer and Region ID. The original archive stayed available.",
+    "pending": "Run this downstream change in the multi-platform CI after SDK 1.1.16 publication. The release candidate remains pinned to the base commit."
+  },
   "sdk1116ReleaseCandidate": {
     "state": "local-verified-awaiting-exact-distribution",
     "version": "1.1.16",
