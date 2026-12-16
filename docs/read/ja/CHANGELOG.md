@@ -7,6 +7,12 @@
 
 
 
+<a id="sdk-1110-candidate"></a>
+## SDK 1.1.10候補
+
+Package C、Python、JavaScriptで照合済みスコアの概要を取得できます。保存済みレンダーの検査と音源復元の診断も追加しました。 [候補版ノート](docs/releases/SDK-1.1.10.md).
+
+
 ## SDK 1.1.9
 
 OSTFPの開封診断と保存済みレンダーの診断を改善します。ホスト間の編集、再開封、Undoの証跡を配布レポートに追加します。 [リリースノート](docs/releases/SDK-1.1.9.md).

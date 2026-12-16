@@ -1,4 +1,12 @@
 {
+  "SDK 1.1.10候補を準備した。Windowsで実測結果が通り、改変した7件の証跡を拒否した。公開前に候補コミットの3環境CIとCLAP性能検査を確認する。": "已准备 SDK 1.1.10 候选版。Windows 验证通过了实测报告，并拒绝了七份改动后的报告。发布前需在三个平台上验证候选提交并确认 CLAP 性能测试通过。",
+  "Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics.": "在 Package C、Python 和 JavaScript 中加入已验证的乐谱概览，并提供保留渲染与乐器恢复诊断。",
+  "Candidate notes": "候选版说明",
+  "Package C, Python and JavaScript can read the same verified Score overview while a missing or mismatched external asset blocks full OSTFP reading.": "即使外部素材缺失或不匹配导致无法完整读取 OSTFP，Package C、Python 和 JavaScript 仍可读取相同的已验证乐谱概览。",
+  "Publication requires distribution and native acceptance evidence for the exact release commit on Windows, macOS and Ubuntu.": "正式发布前需在 Windows、macOS 和 Ubuntu 上验证发布提交的分发包和原生验收结果。",
+  "Retained-render checks identify missing or mismatched Production references, invalid coverage and review requirements. Instrument recall can require the SHA-256 of the previously reviewed OSTFP.": "保留渲染检查会识别缺失或不匹配的 Production 引用、无效时间范围以及需要复核的情况。乐器恢复可要求提供先前已复核 OSTFP 的 SHA-256。",
+  "SDK 1.1.10 candidate": "SDK 1.1.10 候选版",
+  "SDK 1.1.10 is a patch candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.10 是适用于 OSTF 6.0.0 的补丁候选版，沿用 SDK 1.0 的九项稳定操作和 Package C ABI 1。",
   "Package C ABI 1の開封プレビューでも、照合済みのスコアのパス・版・曲名・PPQ・識別情報をscoreOverviewに返す。Windows x64で既存のCコンシューマー、Python、JavaScriptを使い、必須素材の欠落・不一致・復旧を比較した。次はdevelopのLinux・macOSの受入試験で照合する。": "Package C ABI 1 的打开预览在 scoreOverview 中返回已验证乐谱的路径、版本、曲名、PPQ 和标识。在 Windows x64 上，现有 C 客户端、Python 和 JavaScript 在必需素材缺失、不匹配和恢复时结果一致。接下来在 Linux 和 macOS 上运行 develop 的验收测试。",
   "Package C reports scoreOverview whenever readScore is ready. This preview field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.": "当 readScore 就绪时，Package C 会返回 scoreOverview。这个预览字段包含已验证乐谱成员的路径、格式版本、曲名、PPQ 和字节标识。乐谱验证失败时省略该字段。",
   "SDK 1.1.9を正式公開した。Windows・macOS・Ubuntuで配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。": "SDK 1.1.9 已正式发布。Windows、macOS 和 Ubuntu 的发行与原生验收均已通过。重新从 GitHub 下载的 5 份发行文件大小与 SHA-256 均与记录一致。",

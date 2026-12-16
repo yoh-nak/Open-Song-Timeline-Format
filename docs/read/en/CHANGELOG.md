@@ -7,6 +7,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.10 candidate
+
+Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics. [Candidate notes](docs/releases/SDK-1.1.10.md).
+
+
 ## SDK 1.1.9
 
 Refines OSTFP opening and retained-render diagnostics. Adds cross-host edit, reopen and Undo evidence to the distribution report. [Release notes](docs/releases/SDK-1.1.9.md).

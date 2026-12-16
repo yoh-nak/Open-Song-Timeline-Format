@@ -1,4 +1,13 @@
 {
+  "sdkAdoptionRelease110Candidate": {
+    "sdkVersion": "1.1.10",
+    "specificationEdition": "6.0.0",
+    "baseCommit": "4249b128118d2a953d688ee2cc00d7cf8750c4db",
+    "state": "candidate",
+    "verified": "Windows x64 Package C ABI 1, Python and JavaScript agreed on Score overview during recovery. The matrix accepted the measured report and refused seven altered reports.",
+    "previousCI": "49687025187: Windows, Linux and macOS native candidates passed. Windows CLAP Save and Reopen stopped on the independent validator performance warning for process-audio-denormals.",
+    "next": "Verify the exact candidate commit on Windows, Linux and macOS, confirm the CLAP check and publish after the release gate passes."
+  },
   "sdkAdoptionRetainedRegionDiagnostics": {
     "nativeScoreOverview": "Preview, Package C ABI 1. Windows x64 native consumer, Python and JavaScript matched member path, version, title, PPQ and exact Score identity across required-asset recovery. Broken Score inspection omits the field. Existing native binary used the rebuilt DLL without recompilation. Hosted Linux and macOS checks for the new revision are pending.",
     "status": "preview-windows-x64-reference-verified",

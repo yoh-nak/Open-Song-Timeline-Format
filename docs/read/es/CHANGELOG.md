@@ -7,6 +7,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-1110-candidate"></a>
+## SDK 1.1.10 candidato
+
+Añade un resumen verificado de la partitura en Package C, Python y JavaScript, con diagnósticos de audio conservado y restauración de instrumentos. [Notas de la versión candidata](docs/releases/SDK-1.1.10.md).
+
+
 ## SDK 1.1.9
 
 Mejora los diagnósticos de apertura OSTFP y renderizados conservados. Añade al informe de distribución las evidencias de edición, reapertura y deshacer entre hosts. [Liberación de notas](docs/releases/SDK-1.1.9.md).

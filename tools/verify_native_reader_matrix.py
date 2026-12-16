@@ -103,7 +103,8 @@ def verify_opening_boundaries(recovery, runner):
         if (len(findings) != 1 or findings[0].get("code") != code
                 or findings[0].get("pointer") != pointer or findings[0].get("memberPath") != member
                 or not findings[0].get("cause") or "declaredVersions" not in case
-                or case["declaredVersions"] != versions or case.get("operations") != refused):
+                or case["declaredVersions"] != versions or case.get("operations") != refused
+                or "scoreOverview" in case):
             raise ValueError(f"{runner}: incorrect refusal for {name}.")
 
     retained = cases.get("retainedPreview") or {}
@@ -120,10 +121,15 @@ def verify_opening_boundaries(recovery, runner):
         operations = preview_case.get("operations") or {}
         native = preview_case.get("nativeOpening") or {}
         if (preview_case.get("scoreOverview") != overview
+                or native.get("scoreOverview") != overview
+                or preview_case.get("javascriptScoreOverview") != overview
                 or operations.get("readScore") != {"status": "ready", "reason": "bounded-score-overview"}
                 or operations["readScore"] != (native.get("operations") or {}).get("readScore")
                 or operations.get("read", {}).get("status") != ("ready" if label == "verified" else "blocked")):
             raise ValueError(f"{runner}: Score overview or edition readiness differs for {label}.")
+    invalid_score = cases.get("invalidScoreOpening") or {}
+    if (invalid_score.get("operations") != refused or "scoreOverview" in invalid_score):
+        raise ValueError(f"{runner}: invalid Score must be refused without an overview.")
     region_cases = retained.get("retainedRegionOpening") or {}
     no_preview_cases = (
         ("sourceAudioWithoutRetainedRender", retained.get("sourceAudioWithoutRetainedRender")),

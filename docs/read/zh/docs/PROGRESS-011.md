@@ -7,6 +7,8 @@
 
 
 
+已准备 SDK 1.1.10 候选版。Windows 验证通过了实测报告，并拒绝了七份改动后的报告。发布前需在三个平台上验证候选提交并确认 CLAP 性能测试通过。
+
 Package C ABI 1 的打开预览在 scoreOverview 中返回已验证乐谱的路径、版本、曲名、PPQ 和标识。在 Windows x64 上，现有 C 客户端、Python 和 JavaScript 在必需素材缺失、不匹配和恢复时结果一致。接下来在 Linux 和 macOS 上运行 develop 的验收测试。
 
 Python 和 JavaScript 的打开报告可在外部素材缺失时选择返回已验证的乐谱概览。它会给出乐谱路径、曲名、版本、PPQ 和哈希，并单独报告能否读取整个项目。

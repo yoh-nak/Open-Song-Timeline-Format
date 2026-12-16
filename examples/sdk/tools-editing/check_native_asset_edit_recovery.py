@@ -764,6 +764,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
                         or peer["operations"]["read"] != operations["read"]):
                     raise ValueError(f"{label}: JavaScript disagreed about external asset recovery.")
                 score_reports.append(peer)
+                cases[label]["javascriptScoreOverview"] = peer.get("scoreOverview")
             check_score_overview(project, native_opening, score_reports)
             cases[label]["nativeOpening"] = native_opening
             cases[label]["scoreOverview"] = opening["scoreOverview"]

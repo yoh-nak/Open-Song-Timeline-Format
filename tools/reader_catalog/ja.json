@@ -1,4 +1,11 @@
 {
+  "Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics.": "Package C、Python、JavaScriptで照合済みスコアの概要を取得できます。保存済みレンダーの検査と音源復元の診断も追加しました。",
+  "Candidate notes": "候補版ノート",
+  "Package C, Python and JavaScript can read the same verified Score overview while a missing or mismatched external asset blocks full OSTFP reading.": "外部素材の欠落や不一致でOSTFP全体を開けない場合でも、Package C、Python、JavaScriptから同じ照合済みスコアの概要を取得できます。",
+  "Publication requires distribution and native acceptance evidence for the exact release commit on Windows, macOS and Ubuntu.": "公開対象のコミットで、Windows、macOS、Ubuntuの配布検証とネイティブ受入試験を行います。",
+  "Retained-render checks identify missing or mismatched Production references, invalid coverage and review requirements. Instrument recall can require the SHA-256 of the previously reviewed OSTFP.": "保存済みレンダーの検査では、Production参照の欠落や不一致、無効な時間範囲、追加確認が必要な条件を示します。音源復元では事前に確認したOSTFPのSHA-256を指定できます。",
+  "SDK 1.1.10 candidate": "SDK 1.1.10候補",
+  "SDK 1.1.10 is a patch candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.10はOSTF 6.0.0向けのパッチ候補です。SDK 1.0の安定版9操作とPackage C ABI 1を引き継ぎます。",
   "Package C reports scoreOverview whenever readScore is ready. This preview field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.": "Package CではreadScoreが利用可能なときにscoreOverviewを返します。このプレビュー項目には照合済みスコアのパス、形式の版、曲名、PPQ、バイト列の識別情報が入ります。スコアの照合に失敗した場合、この項目は含まれません。",
   "SDK 1.1.9 is a patch release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.9はOSTF 6.0.0向けのパッチリリースです。SDK 1.0の安定契約9操作とPackage C ABI 1を引き継ぎます。",
   "The tagged commit passed distribution and native acceptance on Windows, macOS and Ubuntu. All five downloads matched their recorded sizes and SHA-256 digests.": "タグを付けたコミットはWindows・macOS・Ubuntuで配布とネイティブ受入の試験を通過しました。配布物5点のサイズとSHA-256は記録と一致しました。",
