@@ -5562,6 +5562,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 要检查其他宿主，请将同一已审查的源音频片段和保存的原生状态放在报告所示的目标帧范围内，再以报告中的采样率从项目帧零导出立体声 Float32 WAV。通过 `--peer-wav` 传入导出文件。探针比较有效区间内的两个通道，并检查前后静音。保存并重新打开宿主工程后重复核对。若不匹配，将报告首个不同的帧和通道（左为 0，右为 1）。其他宿主的结果记录在 `peerObservation` 中，与参考宿主的 `offlineObservation` 分开。
 
+要检查多个参考 CLAP 增益实例，请运行 `examples/sdk/assess-ostfp-clap-chain.py`，并指定 `--expected-archive-sha256`、`--region`、`--host` 与 `--module`。接收端按保存的通道顺序核对每个活动插槽的设备 ID 和状态，仅记录停用和旁通的插槽。状态恢复失败时会指出具体插槽并停止链路处理。若要与独立宿主比较，请通过 `--peer-wav` 传入从项目帧零开始的立体声 Float32 文件。示例检查 48 或 96 kHz 下一个单位增益原生区段、混音器之前最多八个插槽。自动化、侧链和选段需要接收端支持对应操作。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 

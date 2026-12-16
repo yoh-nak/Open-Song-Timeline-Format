@@ -46,6 +46,42 @@ def replace_reviewed_automation(project, receipt, changed, edit):
     return json.dumps(witness).encode()
 
 
+def chain_fixture(base, second, order):
+    with ZipFile(base) as source:
+        manifest, production, dsp = (json.loads(source.read(path)) for path in (
+            "manifest.json", "production.json", "dsp.json"))
+        channel = next(row for row in production["channels"] if row["id"] == "source")
+        original, = channel["deviceIds"]
+        initial = next(row for row in production["devices"] if row["id"] == original)
+        channel["deviceIds"] = [original if name == "original" else name for name in order]
+        changed = {}
+        for name, bypass, state in (("gain-two", False, second), ("gain-bypassed", True, b"opaque")):
+            asset_id, asset_path = f"{name}-state", f"assets/{name}.bin"
+            changed[asset_path] = state
+            common = {"purpose": "pluginState", "sha256": sha256(state).hexdigest(),
+                      "mediaType": "application/octet-stream"}
+            production["devices"].append({**initial, "id": name, "bypass": bypass, "stateAssetId": asset_id})
+            production["assets"].append({**common, "id": asset_id, "uri": asset_path,
+                                         "byteLength": len(state)})
+            manifest["assets"].append({**common, "id": asset_id, "path": asset_path, "sizeBytes": len(state)})
+            manifest["bindings"].append({"documentPath": "production.json", "resourceKind": "productionAsset",
+                                         "resourceId": asset_id, "assetId": asset_id})
+        changed["production.json"] = json.dumps(production).encode()
+        dsp["productionSha256"] = sha256(changed["production.json"]).hexdigest()
+        changed["dsp.json"] = json.dumps(dsp).encode()
+        for row in manifest["documents"]:
+            if row["path"] in changed:
+                row["sha256"] = sha256(changed[row["path"]]).hexdigest()
+        changed["manifest.json"] = json.dumps(manifest).encode()
+        result = BytesIO()
+        with ZipFile(result, "w") as destination:
+            for member in source.infolist():
+                destination.writestr(member, changed.pop(member.filename, None) or source.read(member))
+            for name, payload in changed.items():
+                destination.writestr(name, payload)
+    return original, result.getvalue()
+
+
 class RetainedPreviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1049,6 +1085,60 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(response["offlineObservation"], {
                 "status": "unsupported", "code": "HANDOFF_NATIVE_OFFLINE_UNSUPPORTED"})
             self.assertEqual(observed.read_bytes(), expected_inventory)
+
+    def test_reference_clap_chain_keeps_each_instance_and_refuses_broken_active_state(self):
+        host = os.environ.get("OSTF_TEST_CLAP_RESTORE_HOST")
+        module = os.environ.get("OSTF_TEST_CLAP_RESTORE_MODULE")
+        if not host or not module:
+            self.skipTest("Set the CLAP reference host and gain module paths.")
+        base = self.fixtures / "portable-filter-delay-replay.ostfp"
+
+        def run(command, pin):
+            result = subprocess.run(command + ["--expected-archive-sha256", pin], capture_output=True, timeout=45)
+            self.assertTrue(result.stdout, result.stderr)
+            return result.returncode, json.loads(result.stdout)
+
+        with TemporaryDirectory(dir=self.root) as workspace:
+            target = Path(workspace) / "chain.ostfp"
+            command = [sys.executable, "-B", str(HERE / "assess-ostfp-clap-chain.py"), str(target),
+                       "--host", host, "--module", module, "--region", "source-region"]
+            good = b"PDSG\x01\x00\x00\x00" + pack("<f", 0.7)
+            order = ["original", "gain-bypassed", "gain-two"]
+            original, archive = chain_fixture(base, good, order)
+            pin = sha256(archive).hexdigest()
+            target.write_bytes(archive)
+            code, report = run(command, pin)
+            self.assertEqual(code, 0, report)
+            self.assertEqual(report["targetFrameRange"], [12000, 42000])
+            first, skipped, second = report["devices"]
+            self.assertEqual([first["targetId"], skipped["targetId"], second["targetId"]],
+                             [original, "gain-bypassed", "gain-two"])
+            self.assertEqual(skipped["status"], "bypassed")
+            self.assertEqual(first["savedState"]["sha256"],
+                             sha256(b"PDSG\x01\x00\x00\x00" + pack("<f", 0.75)).hexdigest())
+            self.assertEqual(second["savedState"]["sha256"], sha256(good).hexdigest())
+            self.assertEqual(second["outputFloat32Sha256"], report["outputFloat32Sha256"])
+
+            _, flipped = chain_fixture(base, good, [*reversed(order)])
+            target.write_bytes(flipped)
+            stale_code, stale = run(command, pin)
+            self.assertEqual(stale_code, 1, stale)
+            self.assertEqual(stale["code"], "SDK.STALE_ARTIFACT")
+            flipped_code, reversed_result = run(command, sha256(flipped).hexdigest())
+            self.assertEqual(flipped_code, 0, reversed_result)
+            self.assertEqual([row["targetId"] for row in reversed_result["devices"]],
+                             ["gain-two", "gain-bypassed", original])
+            self.assertNotEqual(reversed_result["outputFloat32Sha256"], report["outputFloat32Sha256"])
+
+            _, invalid = chain_fixture(base, b"incompatible", order)
+            target.write_bytes(invalid)
+            code, denied = run(command, sha256(invalid).hexdigest())
+            self.assertEqual(code, 1, denied)
+            self.assertEqual(denied["targetId"], "gain-two")
+            self.assertEqual(denied["code"], "HANDOFF_NATIVE_EFFECT_UNUSABLE")
+            self.assertTrue(denied["pointer"].endswith("/stateAssetId"))
+            self.assertNotIn("outputFloat32Sha256", denied)
+            self.assertEqual(target.read_bytes(), invalid)
 
     def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
         receiver = import_module("receive-retained-effect")

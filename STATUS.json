@@ -1,4 +1,14 @@
 {
+  "retainedClapInstanceOrder": {
+    "branch": "develop",
+    "baseCommit": "6a08e7579a4a0f89a68597ccce357cc47089054b",
+    "source": "examples/sdk/assess-ostfp-clap-chain.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "archiveSha256": "20199b7d7359c745156f90e3fb87efa94c35247632eafad6a1dd0e9145dd2228",
+    "orderedPeerActiveFloat32Sha256": "9e20297e1c43647a5bf9e2e29bc800346d6ef2d7c2de7aafbb287d8ff71919df",
+    "verified": "Windows x64: two actual CLAP gain states, bypass and stale controls, per-device state refusal, and a separate DAW capture. Both outputs matched in saved order at 48 kHz. The reverse-order export first differed at frame 12002, left channel.",
+    "next": "Verify updated CLAP CI, then evaluate versioned support for richer routing and reviewed preset recovery."
+  },
   "retainedClapPeerObservation": {
     "branch": "develop",
     "baseCommit": "2bcafb35bec210b07225eb926dfda020804f05db",

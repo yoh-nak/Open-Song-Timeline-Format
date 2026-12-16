@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3505
+[All entries](PROGRESS.md) · 3501–3506
+
+<a id="同種のclapを複数並べたときの保存順と状態を照合"></a>
+## Check saved state and order for repeated CLAP effects
+
+On Windows x64, two active CLAP gain slots restored distinct saved states and processed the input in order while skipping a bypassed slot. An independent DAW in the saved active order matched the reference stereo PCM for 30,000 frames at 48 kHz. The reversed export first differed in the left channel at frame 12,002. The acceptance test also confirmed that refusing the second state identifies its saved device and state location and does not report a completed PCM result.
 
 <a id="独立dawで保存再オープンしたゲイン処理を照合"></a>
 ## Verify native gain after saving and reopening in an independent DAW

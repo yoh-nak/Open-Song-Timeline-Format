@@ -5562,6 +5562,8 @@ Añade `--check-offline` para comprobar la ganancia nativa estática por separad
 
 Para comprobar otro anfitrión, coloca el mismo recorte revisado con el estado nativo guardado en el intervalo indicado y exporta WAV Float32 estéreo desde el fotograma cero del proyecto con la frecuencia indicada. Pasa la exportación mediante `--peer-wav`. La prueba compara ambos canales en el intervalo activo y comprueba el silencio en ambos extremos. Repite tras guardar y volver a abrir el proyecto. Si hay diferencias, indica el primer fotograma y canal (0 para el izquierdo y 1 para el derecho). `peerObservation` se informa por separado de `offlineObservation` del anfitrión de referencia.
 
+Para varias instancias de la ganancia CLAP de referencia, ejecuta `examples/sdk/assess-ostfp-clap-chain.py` con `--expected-archive-sha256`, `--region`, `--host` y `--module`. El receptor comprueba los slots activos por su ID de dispositivo y estado, siguiendo el orden guardado del canal. Registra los slots desactivados u omitidos sin procesarlos. Un fallo de estado identifica el slot y detiene la cadena. Para una comparación independiente, pasa una exportación estéreo Float32 desde el fotograma cero con `--peer-wav`. El ejemplo comprueba hasta ocho slots antes del mezclador, para una región nativa con ganancia unitaria a 48 o 96 kHz. La automatización, las entradas auxiliares y la selección de tomas requieren un receptor compatible.
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### Guardar la salida revisada desde un host JavaScript
 
