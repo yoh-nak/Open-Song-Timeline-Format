@@ -773,7 +773,8 @@ def check_external_authorization(consumer, source, preset, directory, limits, re
     cases = {}
     controls = (("falseFlag", False), ("missingFlag", None), ("numericFlag", 1),
                 ("duplicateExternal", "optional-preset"), ("embeddedCollision", "package-source-audio"))
-    for label, value in controls:
+    invalid_digests = {"shortDigest": "f" * 63, "uppercaseDigest": "A" * 64, "numericDigest": 1}
+    for label, value in (*controls, *invalid_digests.items()):
         project = directory / f"invalid-external-declaration-{label}.ostfp"
         expected = finding
         supplied = {"optional-preset": preset_bytes}
@@ -782,7 +783,11 @@ def check_external_authorization(consumer, source, preset, directory, limits, re
             descriptor, = manifest["externalAssets"]
             if descriptor["id"] != "optional-preset" or descriptor["authorizationRequired"] is not True:
                 raise ValueError("The source must declare the reviewed preset and require host authorization.")
-            if isinstance(value, str):
+            if label in invalid_digests:
+                descriptor["sha256"] = value
+                expected = dict(finding, pointer="/externalAssets/0/sha256",
+                                cause="External asset SHA-256 must be 64 lowercase hexadecimal characters.")
+            elif isinstance(value, str):
                 manifest["externalAssets"].append(dict(descriptor, id=value))
                 cause = ("External asset ID is declared more than once." if label == "duplicateExternal"
                          else "External asset ID conflicts with an embedded asset ID.")

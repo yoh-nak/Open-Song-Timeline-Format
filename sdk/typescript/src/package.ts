@@ -4111,7 +4111,15 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       } else {
         closed(descriptor, "External asset descriptor", "id uri purpose onMissing", "sha256 authorizationRequired");
       }
-      if (descriptor.sha256 !== undefined) digest(descriptor.sha256);
+      let invalidDigest = false;
+      if (descriptor.sha256 !== undefined) {
+        try {
+          digest(descriptor.sha256);
+        } catch (error) {
+          if (externalFindings === undefined || !(error instanceof SdkError)) throw error;
+          invalidDigest = true;
+        }
+      }
       const id = identifier(descriptor.id);
       const authorizedDeclaration = descriptor.authorizationRequired === true;
       const embeddedCollision = assets.has(id);
@@ -4132,6 +4140,11 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       if (!authorizedDeclaration) {
         rejectExternal("SDK.INVALID_MANIFEST", "External asset must require explicit host authorization.",
           id, `${pointer}/authorizationRequired`);
+        continue;
+      }
+      if (invalidDigest) {
+        rejectExternal("SDK.INVALID_MANIFEST", "External asset SHA-256 must be 64 lowercase hexadecimal characters.",
+          id, `${pointer}/sha256`);
         continue;
       }
       const supplied = suppliedExternal?.get(id);

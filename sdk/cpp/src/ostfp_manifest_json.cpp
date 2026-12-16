@@ -370,15 +370,16 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                     row.at("authorizationRequired").as<bool>();
                 if (!opening && !authorizedDeclaration) invalid();
                 const bool hasDigest = row.contains("sha256");
-                auto digest = optionalText(row, "sha256");
-                if (row.size() != 4u + hasDigest + hasAuthorization ||
+                auto digest = hasDigest && row.at("sha256").is_string()
+                    ? row.at("sha256").as<std::string>() : std::string{};
+                const bool invalidDigest = hasDigest && (digest.size() != 64 ||
+                    digest.find_first_not_of("0123456789abcdef") != std::string::npos);
+                if ((!opening && invalidDigest) || row.size() != 4u + hasDigest + hasAuthorization ||
                     id.empty() || id.size() > 128 || alnum.find(id.front()) == std::string_view::npos ||
                     id.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._:-") !=
                         std::string::npos ||
                     uri.compare(0, 8, "https://") != 0 ||
-                    text(row, "purpose").empty() || (onMissing != "warn" && onMissing != "fail") ||
-                    (hasDigest && (digest.size() != 64 || digest.find_first_not_of("0123456789abcdef") !=
-                        std::string::npos))) invalid();
+                    text(row, "purpose").empty() || (onMissing != "warn" && onMissing != "fail")) invalid();
                 const bool duplicate = !declaredIds.insert(id).second;
                 const char* invalidField = nullptr;
                 const char* invalidCause = nullptr;
@@ -391,6 +392,9 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                 } else if (!authorizedDeclaration) {
                     invalidField = "/authorizationRequired";
                     invalidCause = "External asset must require explicit host authorization.";
+                } else if (invalidDigest) {
+                    invalidField = "/sha256";
+                    invalidCause = "External asset SHA-256 must be 64 lowercase hexadecimal characters.";
                 }
                 if (!opening && invalidField) invalid();
                 declarations.push_back({std::move(id), std::move(digest), onMissing == "fail", invalidField, invalidCause});

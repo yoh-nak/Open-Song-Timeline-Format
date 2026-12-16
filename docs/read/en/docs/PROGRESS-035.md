@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3401–3496
+[All entries](PROGRESS.md) · 3401–3497
+
+<a id="開封時に外部素材のsha-256欄の誤りを特定"></a>
+## Locate malformed external asset SHA-256 declarations during opening
+
+On Windows, the C ABI 1, Python and JavaScript readers agreed on the asset ID and Manifest pointer for short, uppercase and numeric SHA-256 values. They preserved the original archive and verified Score overview. The unchanged C client rejected all three invalid inputs through the earlier entry point. The same run passed the four optional preset states and mixed recovery. Next, compare the hosted results on Windows, Ubuntu and macOS.
 
 ## OSTF Source Separation
 

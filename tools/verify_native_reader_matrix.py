@@ -99,6 +99,9 @@ def verify_external_authorization(retained, runner):
                                          cause="External asset ID is declared more than once.")
     expected["embeddedCollision"] = dict(finding, targetId="package-source-audio", pointer="/externalAssets/1/id",
                                           cause="External asset ID conflicts with an embedded asset ID.")
+    digest_finding = dict(finding, pointer="/externalAssets/0/sha256",
+                          cause="External asset SHA-256 must be 64 lowercase hexadecimal characters.")
+    expected.update(dict.fromkeys(("shortDigest", "uppercaseDigest", "numericDigest"), digest_finding))
     if cases.keys() != expected.keys():
         raise ValueError(f"{runner}: missing external declaration witnesses.")
     score = retained["optionalPresetOpening"]["verified"]["scoreOverview"]

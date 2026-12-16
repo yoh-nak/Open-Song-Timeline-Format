@@ -1,4 +1,12 @@
 {
+  "externalAssetDigestOpeningDiagnostics": {
+    "branch": "develop",
+    "baseCommit": "e847eee7336840ca2a13f65cd5430afe6124f557",
+    "diagnostic": "SDK.INVALID_MANIFEST at manifest.json#/externalAssets/<index>/sha256",
+    "verified": "Windows Package C ABI 1, Python and compiled JavaScript agreed on eight external declaration cases, four optional preset states and the three mixed recovery results. Old C client refused short, uppercase and numeric manifest digests through its existing API. The opening APIs retained original archives and verified Score overviews.",
+    "evidenceSha256": "dffb15e6368014d86545ade8efbf1a01878b3dd2b2705fe618cb21bda13277c8",
+    "next": "Run and compare the exact develop revision in sdk-distribution.yml on all three platforms before staging a patch release."
+  },
   "externalAssetIdCollisionOpening": {
     "branch": "codex/ostfp-external-authorization",
     "baseCommit": "2c8f6267de8f9f7bb273d6d2e745bfc415f58f68",

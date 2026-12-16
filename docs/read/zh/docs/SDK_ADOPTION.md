@@ -470,6 +470,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets 
 
 原生读取器验收在同一份已核对归档上比较可选预设的四种状态。省略预设时保留乐谱概览并允许读取版本。提供大小相同但摘要不同的文件时，会阻止读取并指向预设的 SHA-256。恢复后撤回预设会还原最初的诊断和就绪状态。
 
+外部素材声明中的 SHA-256 格式有误时，`SDK.INVALID_MANIFEST` 会报告素材 ID、`manifest.json` 和 `/externalAssets/<index>/sha256`。该版本的读取会被阻止，原始 OSTFP 和已验证的乐谱概览仍可使用。提供了素材字节但未声明摘要时返回 `SDK.UNRESOLVED_RESOURCE`。字节与有效摘要不匹配时返回 `SDK.STALE_ARTIFACT`。修正声明后，请先核对新归档的标识，再重新提供素材。
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

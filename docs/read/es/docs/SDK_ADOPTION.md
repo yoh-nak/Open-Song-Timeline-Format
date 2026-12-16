@@ -470,6 +470,8 @@ Para reproducir los casos de presets opcionales ausentes, no coincidentes y veri
 
 La aceptación del lector nativo compara cuatro estados del preset opcional en el mismo archivo revisado. Omitirlo conserva la vista general de la partitura y permite leer la edición. Un archivo del mismo tamaño con otro hash bloquea la edición y señala el SHA-256 del preset. Tras la recuperación, retirar el preset restablece el diagnóstico y la disponibilidad iniciales.
 
+Una declaración de recurso externo con un SHA-256 mal formado devuelve `SDK.INVALID_MANIFEST` con el ID del recurso, `manifest.json` y `/externalAssets/<index>/sha256`. La lectura de la edición se bloquea y siguen disponibles el OSTFP original y el resumen verificado de la partitura. Si se entregan bytes sin un hash declarado, se devuelve `SDK.UNRESOLVED_RESOURCE`. Si los bytes no coinciden con un hash válido, se devuelve `SDK.STALE_ARTIFACT`. Tras corregir la declaración, revisa la identidad del nuevo archivo antes de volver a entregar el recurso.
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

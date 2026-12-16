@@ -457,6 +457,8 @@ To replay missing, mismatched and verified optional presets, run the Python comp
 
 The native reader acceptance compares four optional-preset states on one reviewed archive. Leaving the preset out preserves the Score overview and permits edition reading. Supplying a same-size file with a different digest blocks the edition and points to the preset SHA-256. After recovery, withdrawing the preset restores the initial diagnostic and readiness.
 
+An external asset declaration with a malformed SHA-256 produces `SDK.INVALID_MANIFEST` with its asset ID, `manifest.json` and `/externalAssets/<index>/sha256`. The edition remains blocked while the original OSTFP and verified Score overview remain available. A missing digest for supplied bytes produces `SDK.UNRESOLVED_RESOURCE`. Bytes that disagree with a valid digest produce `SDK.STALE_ARTIFACT`. After correcting a declaration, review the new archive identity before supplying the file again.
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

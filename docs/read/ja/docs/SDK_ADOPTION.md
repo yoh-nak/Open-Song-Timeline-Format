@@ -470,6 +470,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets 
 
 ネイティブリーダーの受入試験では、確認済みの同じOSTFPで任意プリセットの4状態を照合します。未指定のときはスコア概要を保持し、エディションを読み込めます。同じサイズでハッシュが異なるファイルを指定すると、プリセットのSHA-256を示して読込を拒否します。正常な素材で復旧したあとに指定を撤回すると、最初の診断と操作可否に戻ります。
 
+外部素材のSHA-256欄が所定の形式に合わないと、`SDK.INVALID_MANIFEST` に素材ID、`manifest.json`、`/externalAssets/<index>/sha256` が入ります。版の読込が止まっても、元のOSTFPと照合済みのスコア概要は保持できます。ファイルを渡した時にSHA-256が未記載なら `SDK.UNRESOLVED_RESOURCE`、有効なSHA-256とファイルの内容が一致しなければ `SDK.STALE_ARTIFACT` です。宣言を直したら、新しいアーカイブの識別情報を確認してから素材を渡し直します。
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

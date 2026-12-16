@@ -4519,8 +4519,14 @@ def _inspect_ostfp_members(
             _closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256")
         else:
             _closed(descriptor, "External asset descriptor", "id uri purpose onMissing", "sha256 authorizationRequired")
+        invalid_digest = False
         if "sha256" in descriptor:
-            _digest(descriptor["sha256"])
+            try:
+                _digest(descriptor["sha256"])
+            except SdkError:
+                if external_findings is None:
+                    raise
+                invalid_digest = True
         identifier = _identifier(descriptor.get("id"))
         on_missing = descriptor.get("onMissing")
         authorized_declaration = descriptor.get("authorizationRequired") is True
@@ -4541,6 +4547,10 @@ def _inspect_ostfp_members(
         if not authorized_declaration:
             reject_external("SDK.INVALID_MANIFEST", "External asset must require explicit host authorization.",
                             identifier, f"{pointer}/authorizationRequired")
+            continue
+        if invalid_digest:
+            reject_external("SDK.INVALID_MANIFEST", "External asset SHA-256 must be 64 lowercase hexadecimal characters.",
+                            identifier, f"{pointer}/sha256")
             continue
         if identifier in supplied_external:
             declared = descriptor.get("sha256")
