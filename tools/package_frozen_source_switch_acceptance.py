@@ -7,14 +7,14 @@ from hashlib import sha256
 from importlib import import_module
 from io import BytesIO
 import json
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 
 from package_source import ARCHIVE_TIME, ROOT, write_verified_source_zip
-from package_frozen_acceptance import json_bytes, relocate_project
+from package_frozen_acceptance import assert_no_local_path, assert_transit_media, json_bytes, relocate_project
 
 SDK = ROOT / "examples/sdk"
 sys.path.insert(0, str(SDK))
@@ -24,32 +24,6 @@ STEM = "OSTF-Frozen-Source-Switch-Acceptance"
 CAPTURES = ("reaperTiming", "reaperOutput", "transitOutput")
 MEDIA = {"lead.wav", "peer.wav"}
 REVIEW_MEDIA = {"media-1.wav", "media-2.wav"}
-PATH_TEXT = re.compile(
-    rb"(?i)(?<![a-z0-9])[a-z]:[/\\]|(?<![a-z0-9:/])/(?:Users|home|tmp|Volumes|mnt|private)/"
-    rb"|file:/+|(?<!\\)\\\\[^\s\\]+\\"
-)
-TEXT_EXTENSIONS = {".json", ".rpp", ".transit", ".txt", ".b64", ".tsv", ".ostf"}
-
-
-def assert_no_local_path(name, payload):
-    suffix = Path(name).suffix
-    if suffix in TEXT_EXTENSIONS and PATH_TEXT.search(payload):
-        raise ValueError(f"A local path remains in the staged archive member {name}.")
-    if suffix == ".ostfp":
-        with ZipFile(BytesIO(payload)) as package:
-            for member in package.infolist():
-                if Path(member.filename).suffix in TEXT_EXTENSIONS:
-                    assert_no_local_path(f"{name}/{member.filename}", package.read(member))
-
-
-def assert_transit_media(root):
-    for path in root.rglob("*.transit"):
-        for source in json.loads(path.read_bytes())["sources"]:
-            name = source["path"]
-            relative = PurePosixPath(name)
-            if (relative.as_posix() != name or relative.is_absolute() or PureWindowsPath(name).drive
-                    or ".." in relative.parts or not (path.parent / relative).is_file()):
-                raise ValueError(f"Transit project {path.name} lacks a relative media file.")
 
 
 def capture_zip(root):

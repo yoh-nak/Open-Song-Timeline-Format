@@ -5462,6 +5462,12 @@ La reproducción rechaza los bytes del preajuste si faltan o fueron modificados.
 
 Indica el informe de recuperación nativa revisado y su SHA-256 para vincular la apertura en Package C y la comprobación DSP del script con las sesiones DAW grabadas. La reproducción comprueba el mismo archivo, recibo, preset, posición e identidad del WAV. También comprueba el rechazo tras la retirada y el WAV restaurado antes de comparar los proyectos guardados.
 
+El ZIP de aceptación de recuperación incluye el wheel público de Python, el informe revisado de Package C y las capturas guardadas de ambos DAW. El empaquetador comprueba las sesiones originales, hace portables las rutas de medios y exportación de REAPER y vuelve a comprobar las sesiones trasladadas. Desde la carpeta extraída se comprueba el inventario y se repite la comparación sin conexión, sin instalar los DAW ni acceder al repositorio.
+
+```sh
+python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
+```
+
 Usa el modo de evaluación para comprobar el WAV alternativo antes de elegir un destino. El informe identifica el archivo original, el audio de entrada, el documento del grafo DSP, los ajustes guardados, el intervalo de muestras, la huella verificada del WAV y los recursos externos opcionales que faltan. Si el escaneo no encuentra el efecto y se validan el comprobante y las muestras PCM, el WAV puede usarse aunque falte un preset opcional. La evaluación se rechaza si falta un preset obligatorio o si la huella del preset suministrado es incorrecta. La evaluación no escribe archivos y permite volver a abrir el proyecto guardado.
 
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.

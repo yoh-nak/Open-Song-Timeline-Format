@@ -5267,6 +5267,12 @@ The replay refuses missing and changed preset bytes before preview. After recove
 
 Pass the reviewed native recovery report and its SHA-256 to tie Package C opening and the script DSP preflight to the recorded DAW sessions. The replay checks the same archive, receipt, preset, placement and WAV identity. It also checks the blocked decision after withdrawal and the restored WAV before comparing the saved projects.
 
+The DAW recovery acceptance ZIP carries the released Python wheel, the reviewed Package C report and both saved DAW captures. Before packaging, the builder checks the original sessions, makes only the REAPER media and render paths portable, and checks the relocated sessions again. From the extracted bundle, verify the inventory and repeat the offline comparison without the repository or either DAW.
+
+```sh
+python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
+```
+
 Use assessment-only mode to check a retained WAV before choosing an output path. The report identifies the original archive, source audio, DSP graph document, saved settings, frame range, verified WAV digest and any missing optional external asset. When the scan omits the effect and the receipt and PCM checks pass, a missing optional preset still allows the retained WAV. A missing required preset or a supplied preset with the wrong digest refuses the assessment. The assessment writes no files and leaves the saved project available for reopening.
 
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.

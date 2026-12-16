@@ -4,13 +4,15 @@
 
 from argparse import ArgumentParser
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from package_source import ROOT, write_verified_source_zip
 
@@ -161,6 +163,34 @@ def stage_reaper_switch_capture(capture, report_sha256, staged, env, suite_sha25
                                 ("audio.tsv", 1024), ("restored.tsv", 1024)):
                 (restored / name).write_bytes(read_limited(capture / size / "restored" / name, limit))
             stage_switch_taps(capture / size / "restored", restored, ("mix",))
+
+
+PATH_TEXT = re.compile(
+    rb"(?i)(?<![a-z0-9])[a-z]:[/\\]|(?<![a-z0-9:/])/(?:Users|home|tmp|Volumes|mnt|private)/"
+    rb"|file:/+|(?<!\\)\\\\[^\s\\]+\\"
+)
+TEXT_EXTENSIONS = {".json", ".rpp", ".transit", ".txt", ".b64", ".tsv", ".ostf"}
+
+
+def assert_no_local_path(name, payload):
+    suffix = Path(name).suffix
+    if suffix in TEXT_EXTENSIONS and PATH_TEXT.search(payload):
+        raise ValueError(f"A local path remains in the staged archive member {name}.")
+    if suffix == ".ostfp":
+        with ZipFile(BytesIO(payload)) as package:
+            for member in package.infolist():
+                if Path(member.filename).suffix in TEXT_EXTENSIONS:
+                    assert_no_local_path(f"{name}/{member.filename}", package.read(member))
+
+
+def assert_transit_media(root):
+    for path in root.rglob("*.transit"):
+        for source in json.loads(path.read_bytes())["sources"]:
+            name = source["path"]
+            relative = PurePosixPath(name)
+            if (relative.as_posix() != name or relative.is_absolute() or PureWindowsPath(name).drive
+                    or ".." in relative.parts or not (path.parent / relative).is_file()):
+                raise ValueError(f"Transit project {path.name} lacks a relative media file.")
 
 
 def relocate_project(staged, name, members, allowed_media):

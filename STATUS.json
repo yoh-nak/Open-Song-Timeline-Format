@@ -1,4 +1,24 @@
 {
+  "sdkAdoptionDetachedDawRecoveryBundle": {
+    "branch": "develop",
+    "baseCommit": "d60174bed0f7566a2e0260020f59e27c3dc28cd2",
+    "status": "detached-offline-replay-verified-on-windows",
+    "sdkVersion": "1.1.11",
+    "source": [
+      "tools/package_daw_recovery_acceptance.py",
+      "examples/sdk/replay-daw-recovery-acceptance.py"
+    ],
+    "bundle": {
+      "name": "OSTF-DAW-Recovery-Acceptance.zip",
+      "byteLength": 1152702,
+      "sha256": "54d1ab28afc7a98eb52ccb55223a3a273e001e3dd89354418f0b84abd74b68e8",
+      "verifiedFiles": 44
+    },
+    "checks": "Verified the published 1.1.11 wheel against its release receipt. The packager rechecked both original DAW sessions, normalized the REAPER media and render paths, and rechecked the relocated sessions. From the independently extracted ZIP the offline replay matched all observations and refused a one-byte modification.",
+    "cleanup": "Reproduced the exact ZIP and removed the 1,152,702-byte duplicate from E. Only the verified original and replay report were retained.",
+    "remaining": "The ZIP is a locally verified evidence artifact. Direct OSTFP opening, live DAW switching and release packaging for a new SDK version remain separate.",
+    "next": "Scope SDK 1.1.12 as a preview-compatible follow-up, stage the exact candidate and retain the verified evidence bundle with the distribution report."
+  },
   "sdkAdoptionDawReopenNativeRecoveryBinding": {
     "branch": "develop",
     "baseCommit": "64ed87f9e25003f27f4989355ffdb59852ecd0df",

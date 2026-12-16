@@ -5462,6 +5462,12 @@ python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp
 
 提供已审核的原生恢复报告及其 SHA-256，将 Package C 的打开结果和脚本 DSP 预检与已保存的 DAW 会话关联。重放会核对同一个归档、凭据、预设、放置范围和 WAV 标识，也会核对撤回后的阻止决定以及恢复后的 WAV，然后比较已保存的工程。
 
+DAW 恢复验收 ZIP 包含公开发布的 Python wheel、已审核的 Package C 报告和两个 DAW 的已保存捕获。打包时先检查原始工程，再让 REAPER 的媒体和导出路径可移植，并重新检查迁移后的工程。解压后可离线核对文件清单和重放结果，无需仓库或 DAW。
+
+```sh
+python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
+```
+
 选择输出路径之前，可使用仅评估模式检查备用 WAV。报告会标识源归档、输入音频、DSP 图文档、已保存设置、帧范围、已核验的 WAV 哈希值和缺失的可选外部素材。如果扫描未发现该效果器，且核验凭据和 PCM 检查通过，即使缺少可选预设也可以使用备用 WAV。如果缺少必需预设，或所提供预设的哈希值不符，评估会拒绝。评估不会写入文件，已保存的工程仍可重新打开。
 
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
