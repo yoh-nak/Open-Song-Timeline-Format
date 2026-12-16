@@ -5540,6 +5540,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Pythonの参照レシーバーで評価し、一時出力を用意します。JavaScriptホストは同じ確認ハッシュを独立に再計算し、一時出力のバイト列を指定した出力先にコピーできます。承認済みハッシュは信頼できるホスト状態に保存します。ホストは現在の入力と一時出力を読み取り、公開前にハッシュを検証して、新規ファイルだけを作成します。出力先のファイルシステムにはハードリンクの対応が必要です。
 
+JavaScript CLIは、一時ファイルからハードリンクを作成して、既存の出力先を上書きせずに新規ファイルを確定します。出力先には、WindowsのNTFSなどハードリンクに対応したファイルシステムを指定してください。WindowsでSDK 1.1.15のCI配布物を試したところ、exFATではリンクを作成できず、同じ保存操作はNTFSで成功しました。配布物や入力ファイルは外部ドライブに置いたまま実行できます。
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

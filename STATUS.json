@@ -1,4 +1,10 @@
 {
+  "sdk115WindowsDetachedDestinationFilesystems": {
+    "candidateCommit": "35ebe86f67369832420f82ad9b313d834bd4814c",
+    "scope": "Windows isolated npm and wheel installations from CI release assets; destination hard-link behavior.",
+    "verified": "The candidate wheel and npm distribution installed. saxes 6.0.0 and xmlchars 2.2.0 matched the candidate npm lock. JavaScript CLI new-file publication failed at link on exFAT, with EISDIR and no replacement. The same save completed on NTFS while the packages stayed on exFAT.",
+    "next": "Keep the hard-link requirement visible in CLI documentation and establish a non-overwriting commit primitive before claiming exFAT output support."
+  },
   "requiredOpaqueCompanionDiagnostic": {
     "branch": "develop",
     "baseCommit": "83e31476880198d999c75418b9e0d8b1887f95d4",

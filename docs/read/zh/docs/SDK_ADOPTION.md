@@ -5540,6 +5540,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 使用 Python 接收端进行评估并准备临时文件。JavaScript 宿主可独立重算同一评估摘要，再将准备好的字节复制到选定位置。请将批准的摘要保存在可信的宿主状态中。宿主读取当前输入及临时文件，在发布前核对摘要，并且只创建新文件。目标文件系统须支持硬链接。
 
+JavaScript CLI 通过暂存文件的硬链接来创建新输出，以避免覆盖已有路径。请选择支持硬链接的目标文件系统，例如 Windows 上的 NTFS。使用 SDK 1.1.15 的 CI 分发包测试时，exFAT 无法创建链接，同一保存操作在 NTFS 上成功。分发包和输入文件可以留在外部驱动器上。
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

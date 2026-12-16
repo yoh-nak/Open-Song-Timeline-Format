@@ -5342,6 +5342,8 @@ Use --assess-only --assess-native to review native plug-in state without writing
 
 Use the Python receiver to assess and prepare a staged file. A JavaScript host can then copy those prepared bytes into its chosen destination after recomputing the same assessment independently. Keep the approved digest in trusted host state. The host captures fresh inputs and the staged bytes, checks the digest before publishing, and creates only a new destination. The destination filesystem must support hard links.
 
+The JavaScript CLI creates new output without overwriting an existing path by publishing a staged file through a hard link. Choose a destination on a filesystem that supports hard links, such as NTFS on Windows. With the SDK 1.1.15 CI packages on Windows, the exFAT destination refused the link and the same save succeeded on NTFS. The packages and input files can stay on the external drive.
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

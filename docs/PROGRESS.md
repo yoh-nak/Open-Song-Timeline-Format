@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+SDK 1.1.15のCI配布物をWindowsの隔離環境に導入した。JavaScript CLIの新規保存はexFATでハードリンク作成を拒否され、同じ操作はNTFSで成功した。出力先の条件を4言語のガイドに追記した。
+
 必須付随文書付きのOSTFPを照合し、Windows Media Foundationで48 kHzの30,000フレームを読み取った。PCMはTransitの受入証拠と一致した。付随文書の識別情報が異なる証拠と古い照合値を拒否し、既存出力を保持した。
 
 照合済みOSTFPと受入記録の2つのSHA-256を適合マトリクスに保存し、再検証時に同じ値を使うようにした。Windows x64でTransitの実収録をマトリクスに取り込み、48ファイルの照合と受入結果の再計算を確認した。

@@ -5540,6 +5540,8 @@ Usa --assess-only --assess-native para revisar el estado nativo sin escribirlo. 
 
 Usa el receptor Python para evaluar y preparar un archivo temporal. Un host JavaScript puede copiar esos bytes a su destino tras recalcular la misma evaluación de forma independiente. Guarda el hash aprobado en el estado de confianza del host. El host lee los datos actuales y el archivo preparado, verifica el hash antes de publicar y solo crea un destino nuevo. El sistema de archivos de destino debe admitir enlaces duros.
 
+La CLI de JavaScript publica un archivo preparado mediante un enlace físico para crear una salida nueva sin sobrescribir una ruta existente. Elija un destino en un sistema de archivos compatible con enlaces físicos, como NTFS en Windows. Los paquetes de CI del SDK 1.1.15 no pudieron crear el enlace en exFAT y la misma operación funcionó en NTFS. Los paquetes y los archivos de entrada pueden permanecer en la unidad externa.
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
