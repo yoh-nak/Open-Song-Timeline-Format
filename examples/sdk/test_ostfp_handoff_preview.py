@@ -8,7 +8,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
-from struct import pack
+from struct import iter_unpack, pack
 import subprocess
 import sys
 from threading import Barrier
@@ -909,6 +909,7 @@ class RetainedPreviewTests(unittest.TestCase):
                 self.assertEqual(route["code"], "SDK.STALE_ARTIFACT")
                 self.assertEqual(route["pointer"], "/inventory/nativeEffectFailure")
             rejected = subprocess.run(peer, capture_output=True, timeout=30)
+            self.assertTrue(rejected.stdout, rejected.stderr)
             self.assertEqual(json.loads(rejected.stdout)["code"], "SDK.STALE_ARTIFACT")
             self.assertFalse(published.exists())
             failure["archiveSha256"] = pin
@@ -980,6 +981,34 @@ class RetainedPreviewTests(unittest.TestCase):
                     self.assertEqual(measured["frames"], end - start)
                     self.assertEqual((start, end), (11, 30011))
                     self.assertEqual(measured["comparison"], "exact-sample-values")
+
+                    target_start, target_end = response["targetFrameRange"]
+                    preview = import_module("ostfp_handoff_preview")
+                    _, pcm = preview.mono_pcm16(validated.read_member("assets/source.wav").copy_bytes())
+                    active = b"".join(pack("<ff", sample * 0.75 / 32768, sample * 0.75 / 32768)
+                                      for sample, in iter_unpack("<h", pcm[start * 2:end * 2]))
+                    peer = folder / "independent-float.wav"
+                    samples = bytes(target_start * 8) + active + bytes(128 * 8)
+                    fmt = pack("<HHIIHH", 3, 2, 48000, 48000 * 8, 8, 32)
+                    header = b"WAVEfmt " + pack("<I", len(fmt)) + fmt + b"data" + pack("<I", len(samples))
+                    waveform = b"RIFF" + pack("<I", len(header) + len(samples)) + header + samples
+                    peer.write_bytes(waveform)
+                    peer_args = args + pins + ["--peer-wav", str(peer)]
+                    reproduced = json.loads(subprocess.check_output(peer_args, timeout=30))
+                    self.assertEqual(reproduced["peerObservation"]["status"], "verified")
+                    self.assertEqual(reproduced["peerObservation"]["targetFrameRange"], [target_start, target_end])
+                    self.assertEqual(reproduced["peerObservation"]["peerActiveFloat32Sha256"],
+                                     sha256(active).hexdigest())
+                    # One nonzero sample immediately before the project clip must be refused.
+                    offset = 8 + len(header) + (target_start - 1) * 8 + 4
+                    peer.write_bytes(waveform[:offset] + pack("<f", 0.5) + waveform[offset + 4:])
+                    failed = subprocess.run(peer_args, capture_output=True, timeout=30)
+                    self.assertEqual(failed.returncode, 1, failed.stdout or failed.stderr)
+                    rejected = json.loads(failed.stdout)
+                    self.assertEqual(rejected["offlineObservation"]["status"], "verified")
+                    self.assertEqual(rejected["peerObservation"]["code"], "HANDOFF_PEER_PCM_MISMATCH")
+                    self.assertEqual(rejected["peerObservation"]["firstDifferentFrame"], target_start - 1)
+                    self.assertEqual(rejected["peerObservation"]["channel"], 1)
                     self.assertFalse(observed.exists())
                     continue
                 self.assertNotIn("offlineObservation", response)

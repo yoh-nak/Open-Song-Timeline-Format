@@ -856,7 +856,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, externa
 
 **戻り値** `OstfpInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/assess-retained-clap-state.py#L22)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/assess-retained-clap-state.py#L23)
 
 ## inspect_native_ostfp_candidate
 

@@ -855,7 +855,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, externa
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/assess-retained-clap-state.py#L22)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/assess-retained-clap-state.py#L23)
 
 ## inspect_native_ostfp_candidate
 

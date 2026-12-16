@@ -1,4 +1,18 @@
 {
+  "retainedClapPeerObservation": {
+    "branch": "develop",
+    "baseCommit": "2bcafb35bec210b07225eb926dfda020804f05db",
+    "source": "examples/sdk/assess-retained-clap-state.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "verified": "Windows x64 independent DAW and native reference host matched the reviewed static gain crop at 48 kHz with section [12000, 42000) and silence outside it, both initially and after saving and reopening. The negative fixture identified the right-channel difference at project frame 11999.",
+    "archiveSha256": "e44c61576ff4d06a7f222ce3ef1b3d4ccd1fdb980a0c7e86815bad8bf56a97ac",
+    "savedSessionSha256": "6d40c670f412804a2157376349f3979a3a070d281aa30325b66530c09354ec77",
+    "activeFloat32Sha256": "259f927b2a5f9fab1febb9b6c379582bcd7561e8eec06af59b08dc88814f7616",
+    "initialWavSha256": "576ab910f7997c04dd53ec85348c4d68b6fef0fffc74e703af2238ca516fd728",
+    "reopenedWavSha256": "55f42f59b51133b1ef87fce10293a2ad9873df134123ad4275feeddd3557adc9",
+    "distributionFix": "CI run 49897458792 failed when the route assessment test tried to use an unbuilt source checkout of the JavaScript SDK. The workflow now runs the test with its installed npm package.",
+    "next": "Check distribution results, then evaluate independent-host routing and restoration for more than one device."
+  },
   "retainedClapOfflineObservation": {
     "branch": "develop",
     "baseCommit": "59b82cc7eb84d59a77e5d6ae9bb635faf9fe3466",

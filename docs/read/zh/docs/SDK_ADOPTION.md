@@ -5560,6 +5560,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 添加 `--check-offline` 可将静态增益的离线处理与状态恢复分别验证。探针解析已审查的输入 WAV，裁出批准的源帧范围，然后将同一信号送入 CLAP 增益效果器的两个通道。分别以 127 帧和 256 帧的块处理，再将左右通道与对源样本应用增益的预期值比较。验证通过后，`offlineObservation` 会报告结果、帧数、采样率及 PCM 标识。带有自动化的增益在此项检查中返回 `unsupported`，仍可单独确认状态恢复成功。观测涵盖该片段上的原生增益处理，完整项目的路由和播放由接收 DAW 负责。
 
+要检查其他宿主，请将同一已审查的源音频片段和保存的原生状态放在报告所示的目标帧范围内，再以报告中的采样率从项目帧零导出立体声 Float32 WAV。通过 `--peer-wav` 传入导出文件。探针比较有效区间内的两个通道，并检查前后静音。保存并重新打开宿主工程后重复核对。若不匹配，将报告首个不同的帧和通道（左为 0，右为 1）。其他宿主的结果记录在 `peerObservation` 中，与参考宿主的 `offlineObservation` 分开。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 

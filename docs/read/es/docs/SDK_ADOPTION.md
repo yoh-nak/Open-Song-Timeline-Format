@@ -5560,6 +5560,8 @@ Ejecuta `examples/sdk/assess-retained-clap-state.py` con el OSTFP revisado, el r
 
 Añade `--check-offline` para comprobar la ganancia nativa estática por separado de la restauración del estado. La prueba resuelve el WAV de entrada revisado, recorta los fotogramas aprobados y envía la misma señal a ambos canales del efecto CLAP. Procesa el fragmento con bloques de 127 y 256 fotogramas y compara ambos canales con los valores esperados al aplicar la ganancia. Si coincide, `offlineObservation` indica el resultado, número de fotogramas, frecuencia de muestreo e identidades PCM. La automatización produce `unsupported` para esta prueba y la restauración del estado puede confirmarse por separado. La observación abarca el procesamiento de ganancia del fragmento. El DAW receptor realiza el enrutamiento y la reproducción del proyecto completo.
 
+Para comprobar otro anfitrión, coloca el mismo recorte revisado con el estado nativo guardado en el intervalo indicado y exporta WAV Float32 estéreo desde el fotograma cero del proyecto con la frecuencia indicada. Pasa la exportación mediante `--peer-wav`. La prueba compara ambos canales en el intervalo activo y comprueba el silencio en ambos extremos. Repite tras guardar y volver a abrir el proyecto. Si hay diferencias, indica el primer fotograma y canal (0 para el izquierdo y 1 para el derecho). `peerObservation` se informa por separado de `offlineObservation` del anfitrión de referencia.
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### Guardar la salida revisada desde un host JavaScript
 

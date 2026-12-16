@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3504
+[Todos los registros](PROGRESS.md) · 3501–3505
+
+<a id="独立dawで保存再オープンしたゲイン処理を照合"></a>
+## Verificar la ganancia nativa tras guardar y volver a abrir en un DAW independiente
+
+Un DAW independiente en Windows x64 usó el estado del mismo OSTFP y el recorte WAV desde el fotograma de entrada 11. Su primera exportación a 48 kHz y la posterior al guardado y reapertura en otro proceso coincidieron con el PCM estéreo de referencia desde el fotograma 12.000 hasta el 41.999, con silencio fuera de la región en 42.128 fotogramas. La prueba negativa añadió una muestra en el canal derecho justo antes del inicio y comprobó la ubicación indicada.
 
 <a id="状態復元とネイティブのオフライン信号処理を個別に確認"></a>
 ## Comprobar por separado la restauración y el procesamiento sin conexión

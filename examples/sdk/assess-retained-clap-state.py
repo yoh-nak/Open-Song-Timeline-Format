@@ -14,6 +14,7 @@ from ostfp_handoff_preview import LIMITS, PRESET_LIMIT, digest, mono_pcm16, writ
 from preset_map_inputs import read_bounded
 
 receiver = import_module("receive-retained-effect")
+capture = import_module("check-retained-dawproject-capture")
 
 
 def offline_input(source, report, preset):
@@ -54,8 +55,43 @@ def verify_offline(observation, rendered_path, dry, state, rate):
     return {"status": "refused", "code": "HANDOFF_NATIVE_OFFLINE_MISMATCH"}
 
 
+def verify_peer_wav(path, report, rendered_path):
+    first, end = report["targetFrameRange"]
+    identity = {"sampleRateHz": report["sampleRateHz"], "channels": 2, "targetFrameRange": [first, end]}
+    location = {"targetId": report["targetId"], "pointer": "/peerWav"}
+    try:
+        wav = read_bounded(path, LIMITS.max_expanded_bytes)
+    except SdkError as error:
+        return {**identity, **location, "status": "refused", "code": error.diagnostic.code,
+                "cause": error.diagnostic.message}
+    except OSError:
+        return {**identity, **location, "status": "refused", "code": "HANDOFF_PEER_WAVE_UNAVAILABLE",
+                "cause": "The receiving host could not read the peer WAV."}
+    try:
+        count, samples = capture.float32_wave(wav, 2, sample_rate=report["sampleRateHz"])
+    except ValueError as error:
+        return {**identity, **location, "status": "refused", "code": "HANDOFF_PEER_WAVE_INVALID",
+                "cause": str(error)}
+    if not 0 <= first < end <= count:
+        return {**identity, **location, "status": "refused", "code": "HANDOFF_PEER_FRAME_RANGE_MISMATCH",
+                "cause": "The peer WAV ends before the reviewed clip ends."}
+    reference = read_bounded(rendered_path, (end - first) * 8)
+    if len(reference) != (end - first) * 8:
+        return {**identity, **location, "status": "refused", "code": "HANDOFF_NATIVE_OFFLINE_MISMATCH",
+                "cause": "The native output does not match the reviewed target range."}
+    active = struct.iter_unpack("<ff", reference)
+    for frame, measured in enumerate(struct.iter_unpack("<ff", samples)):
+        expected = next(active) if first <= frame < end else (0.0, 0.0)
+        if measured != expected:
+            return {**identity, **location, "status": "refused", "code": "HANDOFF_PEER_PCM_MISMATCH",
+                    "cause": "A peer sample differs from the approved placement or native output.",
+                    "firstDifferentFrame": frame, "channel": 0 if measured[0] != expected[0] else 1}
+    return {**identity, "status": "verified", "frames": count, "comparison": "exact-sample-values",
+            "peerWavSha256": digest(wav), "peerActiveFloat32Sha256": digest(samples[first * 8:end * 8])}
+
+
 def observe(source, receipt, inventory, *, archive_pin, receipt_pin, host, module, preset=None, mapping=None,
-            check_offline=False):
+            check_offline=False, peer_wav=None):
     options = {"expected_archive_sha256": archive_pin, "external_preset": preset}
     report, state = receiver.prepare(source, receipt, receipt_pin, inventory, select_native=True,
                                      automation_mapping=mapping, **options)
@@ -65,7 +101,7 @@ def observe(source, receipt, inventory, *, archive_pin, receipt_pin, host, modul
             or not 0 < len(state) <= 4096):
         return {"status": "refused", "code": "HANDOFF_NATIVE_PROBE_UNSUPPORTED", "targetId": report["targetId"],
                 "pointer": report["pointer"], "cause": "The reference probe requires a bounded CLAP gain state."}, None
-    offline = None
+    offline = peer = None
     dry = None
     rate = report["sampleRateHz"]
     if check_offline:
@@ -96,6 +132,8 @@ def observe(source, receipt, inventory, *, archive_pin, receipt_pin, host, modul
                 raise ValueError("Unexpected restore response.")
             if dry is not None and observation["status"] == "state-restored":
                 offline = verify_offline(observation, rendered_path, dry, state, rate)
+                if peer_wav is not None and offline["status"] == "verified":
+                    peer = verify_peer_wav(peer_wav, report, rendered_path)
     except (OSError, ValueError, subprocess.SubprocessError):
         return {"status": "refused", "code": "HANDOFF_NATIVE_PROBE_UNAVAILABLE", "targetId": report["targetId"],
                 "pointer": report["pointer"], "cause": "The reference host did not report a restore result."}, None
@@ -103,6 +141,8 @@ def observe(source, receipt, inventory, *, archive_pin, receipt_pin, host, modul
         results = {"restoreObservation": {"status": "state-restored"}}
         if offline is not None:
             results["offlineObservation"] = offline
+        if peer_wav is not None:
+            results["peerObservation"] = peer or {"status": "unavailable", "code": "HANDOFF_NATIVE_OFFLINE_UNVERIFIED"}
         return {**report, **results}, None
 
     updated = receiver.inventory_contract.load_json(inventory)
@@ -127,6 +167,7 @@ def main():
     parser.add_argument("--external-preset", type=Path)
     parser.add_argument("--native-automation-map", type=Path)
     parser.add_argument("--check-offline", action="store_true", help="Verify the native static gain on the reviewed crop")
+    parser.add_argument("--peer-wav", type=Path, help="Stereo Float32 WAV from another host, starting at project frame zero")
     parser.add_argument("--host", required=True, type=Path, help="Locally authorized CLAP reference executable")
     parser.add_argument("--module", required=True, type=Path, help="Locally authorized reference gain module")
     parser.add_argument("--observed-inventory", required=True, type=Path, help="New inventory if restore fails")
@@ -143,7 +184,8 @@ def main():
             args.native_automation_map) else None
         report, updated = observe(source, receipt, inventory, archive_pin=args.expected_archive_sha256,
                                   receipt_pin=args.receipt_sha256, host=args.host, module=args.module,
-                                  preset=preset, mapping=mapping, check_offline=args.check_offline)
+                                  preset=preset, mapping=mapping, check_offline=args.check_offline or args.peer_wav is not None,
+                                  peer_wav=args.peer_wav)
         if updated is not None:
             write_new_handoff_file(args.observed_inventory, updated)
     except SdkError as error:
@@ -155,7 +197,8 @@ def main():
     except (OSError, TypeError, ValueError, KeyError) as error:
         report = {"status": "refused", "code": "HANDOFF_NATIVE_PROBE_UNAVAILABLE", "cause": str(error)}
     print(json.dumps(report, indent=2))
-    return int(report["status"] == "refused")
+    peer_verified = report.get("peerObservation", {}).get("status") == "verified"
+    return int(report["status"] == "refused" or (args.peer_wav is not None and not peer_verified))
 
 
 if __name__ == "__main__":
