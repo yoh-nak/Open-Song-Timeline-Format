@@ -41,6 +41,8 @@ Tools起動チェッカーは、ホストの操作ログをCoreとOSTFPのプレ
 
 別のOSTFPサンプルでは3形式が1つの検出素材を共有します。ゲインを編集したとき、対象外の経路と保存済みのデバイス状態が保持されることを検証します。レポートでは、新しく取得したネイティブの出力と参照計算の結果を分けて記録します。 [3形式のサイドチェイン受入試験](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
 
+必須プリセットの照合例には、Windows x64での復旧、取り消し、別プロセスでの再オープンを収録したマスターPCMが付属します。同じ復旧素材について、別のホストでのDAWproject取り込みとオフライン書き出し、OSTFPの直接読み込みを拒否した際の既存セッション保持も記録しています。試験は確認済みのプロジェクトを再検査し、両経路で音声の配置を照合します。第二のホストでのライブ切り替えとOSTFPの直接インポートは引き続き検証対象です。 [復旧したプリセットの再生受入](SDK_ADOPTION.md#check-recovered-preset-playback-at-the-host-master)
+
 音源引き継ぎ例は、束縛済みのネイティブ状態と任意の外部プリセットをダイジェストで照合し、音源の利用不可と状態の読み込み拒否を個別に報告します。 [音源引き継ぎの受入試験](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
 
 参照受信側はBankとProgramの指定をダイジェストで固定されたローカル状態へ割り当て、割り当ての欠落や曖昧さを試聴前に報告します。 [MIDI音色割り当ての受入試験](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)

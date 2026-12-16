@@ -41,6 +41,8 @@ El ejemplo de distribución de cadena lateral puede exportar WAV comprobados de 
 
 Un ejemplo de OSTFP comparte un detector entre tres vinculaciones nativas y comprueba que cada edición de ganancia conserve las otras rutas y los estados guardados. El informe distingue las nuevas capturas nativas de los resultados de referencia. [Prueba de aceptación de cadena lateral en tres formatos](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
 
+La repetición del preset obligatorio incluye una captura maestra fija en Windows x64 para restauración, retirada y reapertura en un proceso nuevo. Para el mismo audio, el material incluye una importación independiente de DAWproject, un rechazo directo de OSTFP que preservó la sesión y el PCM exportado sin conexión. La prueba vuelve a comprobar el proyecto revisado y las posiciones de muestra en ambas rutas. Quedan pendientes la conmutación en vivo en un segundo host y la importación directa de OSTFP. [Aceptación de reproducción del preset recuperado](SDK_ADOPTION.md#check-recovered-preset-playback-at-the-host-master)
+
 El ejemplo de transferencia verifica los resúmenes del estado nativo vinculado y de un preset externo opcional, y distingue un instrumento no disponible de un estado rechazado. [Prueba de transferencia del instrumento](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
 
 El receptor de referencia vincula una selección exacta de Bank y Program con un estado local fijado por resumen e informa de asignaciones ausentes o ambiguas antes de la escucha. [Prueba de aceptación de la asignación MIDI](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)

@@ -41,6 +41,8 @@ Tools 启动检查器可将宿主事务日志与 Core 和 OSTFP 的预览、保�
 
 另一个 OSTFP 示例在三种原生绑定之间共享一个检测源，并检查局部增益编辑是否保留其他路由及已保存的设备状态。报告区分新采集的原生输出和参考结果。 [三种格式的侧链验收](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
 
+必需预设重放附有固定的 Windows x64 主输出捕获，覆盖恢复、撤回和新进程重新打开。对于同一份恢复音频，素材还包括独立的 DAWproject 导入、拒绝直接打开 OSTFP 后原会话被保留的记录及导出的 PCM。测试复核已审查的工程，并在两条路径中检查样本位置。第二个宿主的实时切换和直接导入 OSTFP 仍待验证。 [恢复预设的播放验收](SDK_ADOPTION.md#check-recovered-preset-playback-at-the-host-master)
+
 乐器交接示例验证绑定原生状态和可选外部预设的摘要，并分别报告乐器不可用和状态被拒绝。 [乐器交接验收](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
 
 参考接收方将精确匹配的 Bank 和 Program 映射到摘要固定的本地状态，并在试听前报告缺失或不唯一的映射。 [MIDI 音色映射验收](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)

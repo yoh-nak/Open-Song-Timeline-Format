@@ -36,6 +36,8 @@ The sidechain distribution example can export checked program and detector WAV i
 
 A separate OSTFP example shares one detector across three native bindings and checks that scoped gain edits preserve the other routes and saved device states. The report distinguishes fresh native captures from reference results. [Three-format sidechain acceptance](SDK_ADOPTION.md#share-one-detector-between-clap-vst3-and-au)
 
+The retained-preset replay includes a pinned Windows x64 master capture for restoration, withdrawal and fresh-process reopen. The fixture also supplies an independent offline DAWproject import, a direct OSTFP refusal with the existing session preserved, and the exported PCM for the same recovered material. The test rechecks the reviewed project and confirms the sample positions in both paths. Live switching on a second host and direct OSTFP import remain open. [Retained-preset playback acceptance](SDK_ADOPTION.md#check-recovered-preset-playback-at-the-host-master)
+
 The instrument handoff example verifies bound native state and optional external preset digests and distinguishes an unavailable instrument from a refused state. [Instrument handoff acceptance](SDK_ADOPTION.md#transfer-instrument-state-between-hosts)
 
 A reference receiver maps an exact Bank and Program selection to a pinned local state and reports unmapped or ambiguous selections before audition. [MIDI patch map acceptance](SDK_ADOPTION.md#resolve-a-midi-patch-in-the-receiving-host)

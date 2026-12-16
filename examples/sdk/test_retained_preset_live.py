@@ -9,6 +9,7 @@ from struct import pack
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 import wave
 
 live = import_module("replay-retained-preset-live")
@@ -94,11 +95,89 @@ class PresetLiveReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid boundary admission"):
             self.run_replay()
 
+    def test_tiny_master_residue_is_allowed_in_silence(self):
+        row = self.capture["phases"]["withdrawn"]
+        row["pcm"] = self.put("withdrawn.f32le", pack("<10f", *([1.5e-16] * 10)))
+        peak = self.run_replay()["phases"]["withdrawn"]["silencePeak"]
+        self.assertGreater(peak, 0)
+        self.assertLessEqual(peak, live.MAX_SILENCE_PEAK)
+
+    def test_silence_above_limit_is_refused(self):
+        row = self.capture["phases"]["withdrawn"]
+        row["pcm"] = self.put("withdrawn.f32le", pack("<10f", *([1e-14] * 10)))
+        with self.assertRaisesRegex(ValueError, "withdrawn: master PCM"):
+            self.run_replay()
+
+    def test_nonzero_samples_must_be_exact(self):
+        row = self.capture["phases"]["restored"]
+        pcm = pack("<10f", 0, 0, 0, 0, .25000003, .25, -.5, -.5, 0, 0)
+        row["pcm"] = self.put("restored.f32le", pcm)
+        with self.assertRaisesRegex(ValueError, "differs at frame 2"):
+            self.run_replay()
+
     def test_withdrawal_with_wrongly_latched_audio_fails(self):
         pcm = (self.directory / "restored.f32le").read_bytes()
         self.capture["phases"]["withdrawn"]["pcm"] = self.put("withdrawn.f32le", pcm)
         with self.assertRaisesRegex(ValueError, "withdrawn: master PCM"):
             self.run_replay()
+
+
+class RecordedPresetLiveTest(unittest.TestCase):
+    def test_pinned_independent_master_capture(self):
+        fixture = Path(__file__).resolve().parent / "fixtures" / "retained-preset-host-acceptance.zip"
+        self.assertEqual(live.identity(fixture.read_bytes())["sha256"],
+                         "242dbb2c16fd90086df110158227628aab7b77ad31bc5d796f280ef8d1fd8516")
+        with TemporaryDirectory() as folder, ZipFile(fixture) as capture:
+            capture.extractall(folder)
+            evidence = live.replay(
+                Path(folder),
+                "327f5ee24b2449683a97847a77da3bd92fea6b5fdc77333bb39059885cc0e3d1",
+                "35fd4116ac5ca753fccf116a8a2ec07edef62821bfa0cf23871322e057a7fbb4",
+                "3d210e3483bf4334f039ad52f9b59b06282bb5da9f953360587d8e2164fe9a43",
+            )
+            self.check_offline_import(Path(folder), evidence["source"])
+        self.assertEqual(evidence["source"]["range"], [12000, 42000])
+        self.assertEqual(evidence["sampleRateHz"], 48000)
+        for phase, admitted in (("restored", True), ("withdrawn", False), ("reopened", True)):
+            self.assertEqual(evidence["phases"][phase]["matchedStereoFrames"], 43000)
+            self.assertIs(evidence["phases"][phase]["admitted"], admitted)
+
+
+    def check_offline_import(self, folder, source):
+        files = folder / "offline"
+        report = json.loads((files / "observation.json").read_bytes())
+        self.assertEqual(report["scope"], "offline-adapter-import")
+        self.assertEqual(report["archiveSha256"], source["archive"]["sha256"])
+        self.assertFalse(report["directAccepted"])
+        self.assertTrue(report["sameStateAfterDirectAttempt"])
+        self.assertTrue(report["preparedImportAccepted"])
+        self.assertEqual([report["beforeTrackCount"], report["afterTrackCount"], report["preparedTrackCount"]],
+                         [0, 0, 1])
+        self.assertEqual(report["audioPlacement"], source["range"])
+        review = (folder / "recovery-receipt.json").read_bytes()
+        selected, wav = live.receiver.prepare(
+            (folder / "recovery.ostfp").read_bytes(), review, source["review"]["sha256"],
+            (folder / "missing-inventory.json").read_bytes(),
+            external_preset=(folder / "external-preset.bin").read_bytes(),
+        )
+        self.assertEqual(selected["status"], "retained-audio")
+        self.assertEqual(live.identity(wav), source["wave"])
+        start, end = source["range"]
+        exporter = import_module("export-retained-dawproject")
+        self.assertEqual((files / "prepared.dawproject").read_bytes(),
+                         exporter.dawproject_payload(wav, start, end - start))
+        capture = import_module("check-retained-dawproject-capture")
+        frames, observed = capture.float32_wave((files / "restored.wav").read_bytes(), 2)
+        self.assertEqual(frames, report["restoredFrames"])
+        self.assertEqual(report["panCenterDb"], -3)
+        with wave.open(BytesIO(wav), "rb") as stream:
+            pcm = stream.readframes(end - start)
+        peaks = []
+        for channel in ("left", "right"):
+            mismatch, peak = capture.compare_float_render(observed, pcm, 0, start, end, -3, channel)
+            self.assertIsNone(mismatch)
+            peaks.append(peak)
+        self.assertAlmostEqual(max(peaks), report["maxFloat32Error"], places=12)
 
 
 if __name__ == "__main__":

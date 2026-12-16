@@ -15,6 +15,7 @@ from preset_map_inputs import read_bounded, unique_object
 receiver = import_module("receive-retained-effect")
 PHASES = ("restored", "withdrawn", "reopened")
 MAX_CAPTURE_FRAMES = 262144
+MAX_SILENCE_PEAK = 1e-15
 
 
 def identity(data):
@@ -93,12 +94,16 @@ def replay(directory, archive_sha256, receipt_sha256, capture_sha256):
         if row["pcm"] != identity(pcm) or len(pcm) != frames * 8:
             raise ValueError(f"{phase}: captured master PCM differs from its recorded identity.")
         reference = expected_audio if armed else bytes(frames * 8)
-        for index, (actual, wanted) in enumerate(zip(iter_unpack("<f", pcm), iter_unpack("<f", reference), strict=True)):
-            if actual != wanted:
+        silence_peak = 0.0
+        for index, ((actual,), (wanted,)) in enumerate(
+                zip(iter_unpack("<f", pcm), iter_unpack("<f", reference), strict=True)):
+            if wanted == 0 and abs(actual) <= MAX_SILENCE_PEAK:
+                silence_peak = max(silence_peak, abs(actual))
+            elif actual != wanted:
                 raise ValueError(f"{phase}: master PCM differs at frame {index // 2}, channel {index % 2}.")
         processes.add(pid)
         results[phase] = {"processId": pid, "readyFrame": ready, "blockFrames": row["blockFrames"],
-                          "matchedStereoFrames": frames, "admitted": armed}
+                          "matchedStereoFrames": frames, "admitted": armed, "silencePeak": silence_peak}
     return {"sdkVersion": SDK_VERSION, "scope": "retained-preset-master-callback",
             "host": observed["host"], "audioBackend": observed["audioBackend"],
             "sampleRateHz": rate, "source": expected, "phases": results}

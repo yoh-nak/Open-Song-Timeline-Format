@@ -1,16 +1,23 @@
 {
   "sdkAdoptionRetainedPresetMasterReplay": {
     "branch": "develop",
-    "baseCommit": "fefb6f03187c2d9e377b7003320189dcd13be5ff",
+    "baseCommit": "79642bc9ecba9048de4afc1fd10dd65f3a1ed28f",
     "sdkVersion": "1.1.12",
     "source": [
       "examples/sdk/replay-retained-preset-live.py",
       "examples/sdk/test_retained_preset_live.py"
     ],
-    "verification": "Installed SDK 1.1.12 reproduced the released 30,000-frame WAV exactly. The replay accepted a generated 43,000-frame control and passed seven regression tests. These observations do not measure a host audio callback.",
-    "cleanup": "Removed the disposable E-drive DAW copy (57,572,352 bytes). Kept the recovered source, launch script and generated controls.",
-    "blocker": "The isolated Windows REAPER launch did not reach the capture script. No direct OSTFP import, live PCM or independent second host evidence was produced.",
-    "next": "Start the capture script in an isolated audio host session, record actual master PCM for restoration, withdrawal and fresh reopen, and run examples/sdk/replay-retained-preset-live.py with the reviewed capture SHA-256."
+    "verification": "Windows x64 REAPER 7.86 and WASAPI at 48000 Hz. The master reported 144-frame blocks. Three separate processes captured 43000 stereo frames each, with zero frame discontinuities. Nonzero samples matched the recovered WAV exactly. Restored, withdrawn and reopened silence peaks were 1.5000000583807998e-16. Relocated replay and eleven regression tests passed with SDK 1.1.12.",
+    "cleanup": "Removed the disposable E-drive DAW copy (57,572,352 bytes). Removed superseded generated controls and the single-host staging ZIP from E (1,401,625 bytes). Kept raw host captures and the two-host acceptance fixture.",
+    "next": "Replay the exact required-preset restoration, withdrawal and fresh reopen in the second host's live master callback. Verify the callback stream separately from the pinned offline export.",
+    "evidence": {
+      "path": "examples/sdk/fixtures/retained-preset-host-acceptance.zip",
+      "sha256": "242dbb2c16fd90086df110158227628aab7b77ad31bc5d796f280ef8d1fd8516",
+      "captureSha256": "3d210e3483bf4334f039ad52f9b59b06282bb5da9f953360587d8e2164fe9a43",
+      "normalizedProject": "Only the media location was made relative when packaging the saved project."
+    },
+    "remaining": "Live switching on a second host, native OSTFP import, physical output and callback resource usage still require separate evidence.",
+    "secondHost": "Transit 0.7.6 Windows x64 preserved the empty session on refusing the exact OSTFP and imported the SDK-prepared DAWproject as one track. The 43000-frame offline export matched the original placement and the -3 dB center pan with a maximum Float32 difference of 1.0872356875912814e-08."
   },
   "sdkAdoptionRelease112Candidate": {
     "branch": "develop",
