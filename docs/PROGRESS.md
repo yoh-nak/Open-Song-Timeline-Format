@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+Transitへ渡したDAWprojectの元OSTFPを、Windows x64のC ABI 1、Python、JavaScriptで照合した。必須付随文書の位置、試聴に追加確認が必要な理由、古い承認の拒否、原本保持の判定が一致した。C ABIの文書読込には追加検証が必要で、PythonとJavaScriptでは検証範囲内の読込が可能だった。
+
 別のWindows x64試験では、Transit 0.7.6のヌルオーディオ環境で今回のDAWprojectを直接開いた。クリップを12,000〜42,000フレームから0〜30,000フレームへ移動し、Undoで元の位置に戻した。保存したプロジェクトを別プロセスで再読込した。48 kHzの保存済みモノラル素材は参照PCMと一致し、ステレオ書き出しは想定の-3 dB適用後に左右とも最大誤差1.12e-8以内だった。
 
 必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。
