@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.15
+
+Package CにOSTFPの開封照合を追加し、C、Python、JavaScriptの開封診断を揃えます。 [リリースノート](docs/releases/SDK-1.1.15.md)
+
 ## SDK 1.1.14
 
 復旧音声とネイティブ状態の承認付き受け渡し、改訂付きの再生とUndo、独立DAWでの適用・再読込・Undoの収録を追加します。 [リリースノート](docs/releases/SDK-1.1.14.md)

@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.15
+
+Adds reviewed OSTFP opening through Package C and consistent opening diagnostics in C, Python and JavaScript. [Release notes](docs/releases/SDK-1.1.15.md)
+
 ## SDK 1.1.14
 
 Adds reviewed retained audio and native-state delivery, a revision-guarded playback reference with Undo, and an independent DAW capture for Apply, reopen and Undo. [Release notes](docs/releases/SDK-1.1.14.md)

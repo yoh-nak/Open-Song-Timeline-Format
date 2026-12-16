@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.15
+
+通过 Package C 增加 OSTFP 审阅后打开功能，并统一 C、Python 和 JavaScript 的打开诊断。 [释放笔记](docs/releases/SDK-1.1.15.md)
+
 ## SDK 1.1.14
 
 新增经审核的保留音频和原生状态交付、与修订绑定且支持撤销的播放参考，以及独立 DAW 应用、重新打开和撤销的录制。 [释放笔记](docs/releases/SDK-1.1.14.md)

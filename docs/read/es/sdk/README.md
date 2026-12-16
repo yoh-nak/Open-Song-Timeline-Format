@@ -25,7 +25,7 @@ Para leer las notas en orden de reproducción, indica un Performance Plan fijo y
 
 [Grupos funcionales de API y migración al SDK 1.0](API_ARCHITECTURE.ja.md)
 
-[Notas de la versión SDK 1.1.14](../docs/releases/SDK-1.1.14.md)
+[Notas de la versión SDK 1.1.14](../docs/releases/SDK-1.1.14.md) · [Candidato SDK 1.1.15](../docs/releases/SDK-1.1.15.md)
 
 <a id="目的別の図解"></a>
 ## Guías ilustradas por tarea

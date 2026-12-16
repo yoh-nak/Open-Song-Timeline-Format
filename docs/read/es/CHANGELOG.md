@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.15
+
+Añade la apertura verificada de OSTFP mediante Package C y diagnósticos de apertura coherentes en C, Python y JavaScript. [Liberación de notas](docs/releases/SDK-1.1.15.md)
+
 ## SDK 1.1.14
 
 Añade la entrega revisada de audio conservado y estado nativo, una referencia de reproducción con revisión y Deshacer, y una captura independiente del DAW al aplicar, reabrir y deshacer. [Liberación de notas](docs/releases/SDK-1.1.14.md)

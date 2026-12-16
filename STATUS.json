@@ -1,4 +1,16 @@
 {
+  "sdk1115ReleaseCandidate": {
+    "state": "local-verified-awaiting-distribution",
+    "version": "1.1.15",
+    "specificationVersion": "6.0.0",
+    "publishedComparison": "1.1.14",
+    "baseCommit": "bb460be8cb7ba31424cb04825230e76e0154fc6b",
+    "notes": "docs/releases/SDK-1.1.15.md",
+    "scope": "Compatible SDK patch carrying optional Package C ABI 1 reviewed opening and cross-language OSTFP diagnostics.",
+    "localCandidateEvidence": "Windows isolated npm and wheel installs matched their local archives. The published SDK 1.1.14 archives matched the public receipt. Compatibility retained 10 npm entry points, 335 JavaScript root names, 523 TypeScript root declarations and 610 Python root names. Six cross-version checkpoint handoffs and four interrupted handoff checks passed. The local wheel used the installed packaging backend. Production distribution uses the workflow pinned backend. The reader audit covered 748 pages and 103907 links.",
+    "developmentEvidence": "Windows native/Tools acceptance, 1.1.14 C client replay, API inventory and four-language reader checks passed on the development baseline.",
+    "next": "Verify the exact candidate commit and distribution artifacts on Windows, Ubuntu and macOS before publication."
+  },
   "sdkAdoptionPackageReviewedOpening": {
     "branch": "develop",
     "baseCommit": "3d2a3242e2268c0f0d3a6e1390d77d10d6f99070",

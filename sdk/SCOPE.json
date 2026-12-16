@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.14",
-  "pythonPackageVersion": "1.1.14",
+  "sdkVersion": "1.1.15",
+  "pythonPackageVersion": "1.1.15",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.14.md",
+    "notes": "docs/releases/SDK-1.1.15.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Reviewed retained audio and native-state delivery, revision-guarded playback with Undo, and measured Windows DAW master playback after Apply and reopen"
+    "previewScope": "Reviewed OSTFP opening through Package C and aligned opening diagnostics across C, Python and JavaScript"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

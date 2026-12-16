@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "1.1.14"
-SDK_VERSION = "1.1.14"
+__version__ = "1.1.15"
+SDK_VERSION = "1.1.15"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [

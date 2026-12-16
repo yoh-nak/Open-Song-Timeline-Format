@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+SDK 1.1.15 brings reviewed OSTFP opening and three-language diagnostics into one candidate. Qualification checks isolated compatibility with public SDK 1.1.14 and distribution on three platforms for the candidate commit.
+
 After verifying the embedded Score hash, C, Python and JavaScript check its version and format. A version mismatch points to /version, and a format mismatch points to /format in the Score. The original archive remains available for exact preservation.
 
 The C, Python and JavaScript reference hosts agree on unsupported OSTFP packages and incompatible Score declarations. The positions are `/packageVersion` and `/score/version`. Both cases allow retaining the original archive and block reads, edits and other operations.
