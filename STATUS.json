@@ -3,8 +3,9 @@
     "branch": "develop",
     "baseCommit": "0bc4cb6692eaf9bd047a42ad00647d0e75f67438",
     "source": "examples/sdk/tools-editing/replay_restored_sidechain_callback.py",
-    "verified": "Windows x64, installed SDK 1.1.19: rejected missing preset, tampered preset and stale source pin; retained the original OSTFP. Two fresh reference-host renders of 48,000 frames (256- and 509-frame blocks) restored the same state and matched reference PCM byte for byte.",
-    "pending": "The new Ubuntu, macOS and Windows cross-platform workflow is pending actual hosted runs. It covers offline recovery and does not qualify the host callback or hardware.",
+    "verified": "Windows x64, installed SDK 1.1.19: rejected missing preset, tampered preset and stale source pin; retained the original OSTFP. Two fresh reference-host renders of 48,000 frames (256- and 509-frame blocks) restored the same state and matched reference PCM byte for byte. Ubuntu hosted recovery and exact block-partition checks passed in that run. Regenerated and checked the API index after detecting a stale Python example anchor in the distribution gate.",
+    "firstWorkflowRun": 49929734176,
+    "pending": "macOS and Windows foreign-file replay and the complete distribution run are still being verified. The gate required regeneration of an existing Python example link.",
     "next": "Review the source-bound replay artifacts for all three platforms and compare archive identity, refusals and PCM results."
   },
   "requiredClapPresetEventAttribution": {

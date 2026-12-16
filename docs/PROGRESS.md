@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+3 OSの配布CIでLinuxの復旧試験が通過した。共通の配布検証は既存のPython API参照リンクの行番号がずれていたため停止した。API索引を再生成して差分が該当リンク1か所だけであることを確認し、生成チェックを通過した。
+
 必須外部CLAPプリセットのOSTFPを別環境で再検査する試験を追加した。Windows x64のSDK 1.1.19で、未指定・ハッシュ不一致・古い原本ハッシュを拒否し、正しいプリセットで復旧した。256／509フレームの分割で48,000フレームのPCMが参照値とバイト一致し、原本を保持した。配布CIでLinux生成の同一OSTFPをmacOSとWindowsに渡す。3 OSの実測はワークフローの完了後に照合する。
 
 CLAP復旧再生のイベント検証で、音声コールバックと同じスレッドのイベント、同じホストの別スレッドで同時に起きたイベント、別プロセスのイベントを区別した。待機・I/Oの回帰試験は16件通過。Windowsの独立トレースは専用セッションを作成できたが、PIDを指定したファイルイベント取得で EnableTraceEx2 が 5（アクセス拒否）を返した。試験セッションを終了し、Eドライブの未取得ETL 65,536バイトを削除した。権限のあるWindows環境で校正付きのイベント記録を取得する工程が残る。
