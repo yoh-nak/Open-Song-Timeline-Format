@@ -1727,6 +1727,8 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 ZIP 结构通过验证后，若成员内容与声明的 SHA-256 不一致，manifestPointer 指向 manifest.json 中的哈希字段，memberPath 指向 ZIP 内的成员。文档或素材声明了 ID 时，targetId 返回该 ID。
 
+嵌入素材的 sizeBytes 声明合法但与实际成员长度不符时，报告返回长度不匹配，并给出素材 ID、ZIP 内的路径以及清单中 sizeBytes 字段的位置。sizeBytes 和 SHA-256 都不匹配时，报告优先指出 sizeBytes。
+
 原生打开预检还会检查 Production Session 0.8.0 的配置标识及其通道列表是否为非空数组。制作文档检查失败时会阻止项目级操作，已经单独验证的乐谱概览仍可读取。配套文档的完整校验由版本读取器执行。
 
 如果 Production Session 0.8.0 引用了过时的乐谱版本或哈希，预览会定位制作文档及具体的乐谱引用字段。它保留原始字节，并允许单独读取已验证的乐谱概览。

@@ -1652,6 +1652,8 @@ After the archive and its member hashes have been verified, a Score rejected by 
 
 For a verified ZIP whose payload fails its declared SHA-256, manifestPointer identifies the digest field in manifest.json while memberPath continues to identify the ZIP payload. A declared document or asset ID is returned as targetId.
 
+For an embedded asset, a valid sizeBytes declaration that disagrees with the actual member length reports Member byte length mismatch. The report identifies the asset ID, ZIP member path and Manifest sizeBytes field. When both sizeBytes and SHA-256 disagree, the opening report identifies sizeBytes first.
+
 The native preview also checks the Production Session 0.8.0 profile and whether its channel list is a nonempty array. A failed production check blocks edition operations while the separately verified Score overview remains available. Full companion validation still takes place in the edition reader.
 
 If Production Session 0.8.0 references a stale Score version or digest, the preview identifies the Production document and the exact Score reference field. It retains the original bytes and exposes the independently readable Score overview.

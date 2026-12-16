@@ -42,11 +42,16 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
         }
     }
 
-    const auto reject = [&](const std::string& path, const char* cause) {
-        if (failure) failure->emplace(MemberVerificationFailure{path, cause, std::nullopt});
+    const auto reject = [&](const std::string& path, const char* cause,
+                            std::string manifestPointer = {}, std::string_view targetId = {}) {
+        if (failure) {
+            auto& detail = failure->emplace(MemberVerificationFailure{path, cause, std::nullopt});
+            detail.manifestPointer = std::move(manifestPointer);
+            detail.targetId = targetId;
+        }
         throw ByteError("SDK.INVALID_MANIFEST");
     };
-    const auto verify = [&](const OstfpMemberDeclaration& declaration, bool requiresLength,
+    const auto verify = [&](const OstfpMemberDeclaration& declaration, const char* lengthField,
                             const std::string& pointer, std::string_view targetId) {
         const auto entry = remaining.find(declaration.path);
         if (entry == remaining.end()) {
@@ -60,10 +65,12 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
             }
             throw ByteError("SDK.INVALID_MANIFEST");
         }
-        if (requiresLength && !declaration.byteLength)
+        if (lengthField && !declaration.byteLength)
             reject(declaration.path, "Member byte length is required.");
-        if (declaration.byteLength && *declaration.byteLength != entry->second->byteLength)
-            reject(declaration.path, "Member byte length mismatch.");
+        if (declaration.byteLength && *declaration.byteLength != entry->second->byteLength) {
+            reject(declaration.path, "Member byte length mismatch.",
+                lengthField ? pointer + "/" + lengthField : std::string{}, targetId);
+        }
         if (declaration.sha256.size() != 64 ||
             declaration.sha256.find_first_not_of("0123456789abcdef") != std::string::npos)
             reject(declaration.path, "Expected a lowercase SHA-256 digest.");
@@ -71,31 +78,24 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
         auto bytes = member.inflated
             ? member.inflated->snapshotRange(0, member.byteLength, maxMemberBytes)
             : archive.original.snapshotRange(member.dataOffset, member.byteLength, maxMemberBytes);
-        if (bytes.identify().sha256 != declaration.sha256) {
-            if (failure) {
-                auto& detail = failure->emplace(MemberVerificationFailure{
-                    member.path, "Member SHA-256 mismatch.", std::nullopt});
-                detail.manifestPointer = pointer + "/sha256";
-                detail.targetId = targetId;
-            }
-            throw ByteError("SDK.INVALID_MANIFEST");
-        }
+        if (bytes.identify().sha256 != declaration.sha256)
+            reject(member.path, "Member SHA-256 mismatch.", pointer + "/sha256", targetId);
         remaining.erase(entry);
         return bytes;
     };
 
-    auto score = verify(manifest.score, false, "/score", {});
+    auto score = verify(manifest.score, nullptr, "/score", {});
     try {
         for (std::size_t index = 0; index < manifest.documents.size(); ++index) {
             const std::string_view id = index < documentIds.size() ? std::string_view(documentIds[index]) : std::string_view{};
-            verify(manifest.documents[index], false, "/documents/" + std::to_string(index), id);
+            verify(manifest.documents[index], nullptr, "/documents/" + std::to_string(index), id);
         }
         for (std::size_t index = 0; index < manifest.assets.size(); ++index) {
             const auto& asset = manifest.assets[index];
-            verify(asset, true, "/assets/" + std::to_string(index), asset.assetId);
+            verify(asset, "sizeBytes", "/assets/" + std::to_string(index), asset.assetId);
         }
         for (std::size_t index = 0; index < manifest.history.size(); ++index)
-            verify(manifest.history[index], true, "/history/" + std::to_string(index), {});
+            verify(manifest.history[index], "byteLength", "/history/" + std::to_string(index), {});
         if (!remaining.empty()) {
             for (const auto& member : archive.members) {
                 if (remaining.count(member.path)) reject(member.path, "ZIP member is not declared in the Manifest.");

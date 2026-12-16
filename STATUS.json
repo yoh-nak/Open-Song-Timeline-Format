@@ -4,7 +4,8 @@
     "baseCommit": "4107fde544c22422482ff8a22b108244a903d328",
     "scope": "OSTFP preflight. Add manifestPointer and the declared document or asset ID to embedded member SHA-256 mismatch reports. Preserve the existing error code, ZIP member path and original archive.",
     "verified": "Windows MSVC Package C ABI 1, Python and JavaScript reports matched for Score, companion and asset digest mismatches, plus the five existing reviewed-opening cases. Focused Python and JavaScript validation regressions passed.",
-    "next": "Verify hosted Linux and macOS replays, then inspect embedded member length and indispensable companion diagnostics."
+    "lengthEvidence": "Windows Package C ABI 1, Python and JavaScript agreed on /assets/0/sizeBytes for a one-byte difference and when both size and digest differed. Both retained the exact input and verified Score overview. Prior five reviewed-opening and three embedded checksum cases passed in the same replay.",
+    "next": "Verify the hosted Linux and macOS replay of size and digest diagnostics, then align indispensable companion findings."
   },
   "notationMelody": {
     "verifiedCommit": "f473f55f8",

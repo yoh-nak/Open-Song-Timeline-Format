@@ -7,6 +7,8 @@
 
 
 
+埋め込み素材のsizeBytesが実データ長と異なる場合に、C・Python・JavaScriptで素材ID、ZIP内のパス、Manifest内の欄を揃えた。長さとSHA-256が両方異なる場合は長さを先に報告する。原本は保持でき、検証済みスコアの概要も読み取れる。
+
 同じOSTFPのスコア・付随文書・素材でSHA-256不一致を個別に作り、C・Python・JavaScriptで照合した。既存のZIPメンバーパスに加え、manifestPointerでManifestの宣言位置を返す。3言語で原本保持と読込拒否が一致し、スコアが正常なケースではスコア概要も照合した。
 
 HPSSの共有・静的ライブラリをCMakeでインストールできるようにした。Windows x64のMSVC Releaseで、移動したインストール先から別のCプロジェクトを構成し、両構成でPCMの再構成を確認した。Linux・macOSでの導入試験は未実施。

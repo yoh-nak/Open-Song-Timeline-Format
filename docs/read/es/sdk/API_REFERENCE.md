@@ -1727,6 +1727,8 @@ Tras verificar el archivo y los hashes de sus miembros, si el lector acotado rec
 
 Si el ZIP supera la comprobación estructural pero un miembro no coincide con el SHA-256 declarado, manifestPointer señala el campo del hash en manifest.json y memberPath identifica el miembro del ZIP. Si el documento o recurso declara un ID, targetId lo devuelve.
 
+Si una declaración válida de sizeBytes de un recurso incrustado difiere del tamaño real del miembro, el informe indica una discrepancia de longitud. Indica el ID del recurso, su ruta en el ZIP y la ubicación del campo sizeBytes en el manifiesto. Si también difiere el SHA-256, el informe indica primero el campo sizeBytes.
+
 La vista previa nativa también comprueba el perfil Production Session 0.8.0 y que la lista de canales sea un arreglo no vacío. Un fallo bloquea las operaciones de la edición y permite consultar la vista general de la partitura que se verificó por separado. El lector de la edición realiza la validación completa de los documentos adjuntos.
 
 Si Production Session 0.8.0 apunta a una versión o un hash obsoleto de la partitura, la vista previa identifica el documento de producción y el campo exacto de referencia. Conserva los bytes originales y permite consultar la vista general de la partitura por separado.

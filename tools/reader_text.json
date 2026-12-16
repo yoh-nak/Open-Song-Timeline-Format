@@ -33136,5 +33136,17 @@
     "en": "C, Python and JavaScript replayed separate SHA-256 mismatches for the score, a companion and an asset in the same OSTFP. The diagnostic retains the ZIP member path and adds manifestPointer for the Manifest declaration. All three preserved the original and refused edition reading. They also matched the score overview when its bytes passed verification.",
     "es": "C, Python y JavaScript comprobaron por separado discrepancias SHA-256 en el score, un documento adjunto y un recurso del mismo OSTFP. El diagnóstico conserva la ruta ZIP y añade manifestPointer para la declaración en el manifiesto. Los tres conservaron el original y rechazaron la lectura de la edición. La vista del score coincidió cuando sus bytes eran válidos.",
     "zh": "C、Python 和 JavaScript 在同一个 OSTFP 上分别验证了乐曲、附属文档和素材的 SHA-256 不匹配。诊断保留 ZIP 成员路径，并通过 manifestPointer 指出清单的声明位置。三者均保留原始文件并拒绝读取整个项目。乐曲字节通过验证时，三者的乐曲概览一致。"
+  },
+  "For an embedded asset, a valid sizeBytes declaration that disagrees with the actual member length reports Member byte length mismatch. The report identifies the asset ID, ZIP member path and Manifest sizeBytes field. When both sizeBytes and SHA-256 disagree, the opening report identifies sizeBytes first.": {
+    "en": "For an embedded asset, a valid sizeBytes declaration that disagrees with the actual member length reports Member byte length mismatch. The report identifies the asset ID, ZIP member path and Manifest sizeBytes field. When both sizeBytes and SHA-256 disagree, the opening report identifies sizeBytes first.",
+    "ja": "埋め込み素材のsizeBytesが有効な値でも、実際のメンバーの長さと異なると、長さの不一致を報告します。報告には素材ID、ZIP内のパス、ManifestのsizeBytes欄の位置が入ります。sizeBytesとSHA-256が両方異なる場合は、sizeBytesを先に報告します。",
+    "es": "Si una declaración válida de sizeBytes de un recurso incrustado difiere del tamaño real del miembro, el informe indica una discrepancia de longitud. Indica el ID del recurso, su ruta en el ZIP y la ubicación del campo sizeBytes en el manifiesto. Si también difiere el SHA-256, el informe indica primero el campo sizeBytes.",
+    "zh": "嵌入素材的 sizeBytes 声明合法但与实际成员长度不符时，报告返回长度不匹配，并给出素材 ID、ZIP 内的路径以及清单中 sizeBytes 字段的位置。sizeBytes 和 SHA-256 都不匹配时，报告优先指出 sizeBytes。"
+  },
+  "埋め込み素材のsizeBytesが実データ長と異なる場合に、C・Python・JavaScriptで素材ID、ZIP内のパス、Manifest内の欄を揃えた。長さとSHA-256が両方異なる場合は長さを先に報告する。原本は保持でき、検証済みスコアの概要も読み取れる。": {
+    "ja": "埋め込み素材のsizeBytesが実データ長と異なる場合に、C・Python・JavaScriptで素材ID、ZIP内のパス、Manifest内の欄を揃えた。長さとSHA-256が両方異なる場合は長さを先に報告する。原本は保持でき、検証済みスコアの概要も読み取れる。",
+    "en": "C, Python and JavaScript now match the asset ID, ZIP path and Manifest field when the length of an embedded asset disagrees with sizeBytes. If both length and SHA-256 disagree, the report identifies length first. The original remains available for exact retention, and the verified score overview can still be read.",
+    "es": "C, Python y JavaScript coinciden en el ID del recurso, la ruta ZIP y el campo del manifiesto cuando la longitud de un recurso incrustado difiere de sizeBytes. Si también difiere el SHA-256, el informe indica primero la longitud. Se conservan los bytes originales y se puede consultar la vista del score verificado.",
+    "zh": "嵌入素材长度与 sizeBytes 不符时，C、Python 和 JavaScript 返回一致的素材 ID、ZIP 路径和清单字段。长度与 SHA-256 都不符时优先报告长度。原始字节仍可保留，已验证的乐曲概览仍可读取。"
   }
 }

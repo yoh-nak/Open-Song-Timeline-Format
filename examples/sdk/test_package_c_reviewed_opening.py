@@ -106,12 +106,22 @@ def main():
         "damaged": preflight_edition_ostfp(replacement, script_limits, include_score_overview=True),
     }
     embedded = {}
-    for kind in ("score", "documents", "assets"):
+    cases = (
+        ("score", "score", ("sha256",)),
+        ("documents", "documents", ("sha256",)),
+        ("assets", "assets", ("sha256",)),
+        ("asset-size", "assets", ("sizeBytes",)),
+        ("asset-size-and-digest", "assets", ("sizeBytes", "sha256")),
+    )
+    for name, kind, fields in cases:
         output = BytesIO()
         with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
             manifest = json.loads(incoming.read("manifest.json"))
             descriptor = manifest[kind] if kind == "score" else manifest[kind][0]
-            descriptor["sha256"] = "0" * 64
+            if "sizeBytes" in fields:
+                descriptor["sizeBytes"] += 1
+            if "sha256" in fields:
+                descriptor["sha256"] = "0" * 64
             for entry in incoming.infolist():
                 payload = json.dumps(manifest).encode() if entry.filename == "manifest.json" else incoming.read(entry)
                 outgoing.writestr(copy(entry), payload)
@@ -121,8 +131,10 @@ def main():
                                         changed_pin.encode("ascii"), 64))
         script_report = preflight_edition_ostfp(changed, script_limits, external_assets={"required-preset": preset},
                                                 include_score_overview=True, expected_archive_sha256=changed_pin)
-        pointer = "/score/sha256" if kind == "score" else f"/{kind}/0/sha256"
-        expected_finding = {"code": "SDK.INVALID_MANIFEST", "cause": "Member SHA-256 mismatch.",
+        field = fields[0]
+        pointer = "/score/sha256" if kind == "score" else f"/{kind}/0/{field}"
+        cause = "Member byte length mismatch." if field == "sizeBytes" else "Member SHA-256 mismatch."
+        expected_finding = {"code": "SDK.INVALID_MANIFEST", "cause": cause,
                             "memberPath": descriptor["path"], "manifestPointer": pointer}
         if kind != "score":
             expected_finding["targetId"] = descriptor["id"]
@@ -132,7 +144,7 @@ def main():
             assert report["operations"]["preserve"]["status"] == "ready"
             assert report["operations"]["read"]["status"] == "blocked"
             assert (report["operations"]["readScore"]["status"] == "ready") == (kind != "score")
-        embedded[kind] = (changed, changed_pin, native_report, script_report)
+        embedded[name] = (changed, changed_pin, native_report, script_report)
 
     encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]
                         for kind, (blob, pin, _, _) in embedded.items()}
@@ -187,7 +199,8 @@ def main():
         "crossLanguage": {"runtimes": ["C", "Python", "JavaScript"],
                           "cases": {case: shared(report) for case, report in native.items()},
                           "recoveredScriptRead": python["recovered"]["operations"]["read"]},
-        "embeddedDigestFailures": {kind: shared(report) for kind, (_, _, report, _) in embedded.items()},
+        "embeddedDigestFailures": {kind: shared(embedded[kind][2]) for kind in ("score", "documents", "assets")},
+        "embeddedSizeFailures": {case: shared(embedded[case][2]) for case in ("asset-size", "asset-size-and-digest")},
         "noWriteControls": ["invalid-pin", "pin-overlap"],
     }))
 

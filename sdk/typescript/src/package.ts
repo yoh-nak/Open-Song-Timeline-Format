@@ -501,9 +501,9 @@ export class MemberDeclarationError extends SdkError {
   }
 }
 
-export class MemberDigestError extends SdkError {
-  constructor(readonly manifestPointer: string, readonly targetId: string | undefined) {
-    super("SDK.INVALID_MANIFEST", "Member SHA-256 mismatch.");
+export class MemberIdentityError extends SdkError {
+  constructor(cause: string, readonly manifestPointer: string, readonly targetId: string | undefined) {
+    super("SDK.INVALID_MANIFEST", cause);
   }
 }
 
@@ -3849,7 +3849,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   }
   const declared = new Set(["mimetype", "manifest.json"]);
 
-  async function addMember(descriptor: RecordValue, pointer: string, targetId?: string) {
+  async function addMember(descriptor: RecordValue, pointer: string, targetId?: string, checkSize = false) {
     const path = requiredString(descriptor.path);
     const sha256 = digest(descriptor.sha256);
     const data = members.get(path);
@@ -3857,9 +3857,14 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       throw new MemberDeclarationError(path, pointer + "/path", targetId, declared.has(path));
     }
     declared.add(path);
+    const size = descriptor.sizeBytes;
+    if (checkSize && typeof size === "number" && Number.isSafeInteger(size) && size >= 0 && size !== data.byteLength) {
+      reportMember?.(path);
+      throw new MemberIdentityError("Member byte length mismatch.", pointer + "/sizeBytes", targetId);
+    }
     if ((await data.identify()).sha256 !== sha256) {
       reportMember?.(path);
-      throw new MemberDigestError(pointer + "/sha256", targetId);
+      throw new MemberIdentityError("Member SHA-256 mismatch.", pointer + "/sha256", targetId);
     }
     return { path, data, sha256 };
   }
@@ -4072,7 +4077,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       invalid("Asset rights notices must be strings.");
     }
     const id = identifier(descriptor.id);
-    const { data } = await addMember(descriptor, `/assets/${index}`, id);
+    const { data } = await addMember(descriptor, `/assets/${index}`, id, true);
     if (assets.has(id) || descriptor.sizeBytes !== data.byteLength ||
         !purposes.has(requiredString(descriptor.purpose)) || [...requiredString(descriptor.mediaType)].length < 3) {
       invalid("Invalid asset ID, size, purpose or media type.");

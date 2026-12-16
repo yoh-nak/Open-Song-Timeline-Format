@@ -97,9 +97,9 @@ class _MemberDeclarationError(SdkError):
         self.target_id = target_id
 
 
-class _MemberDigestError(SdkError):
-    def __init__(self, manifest_pointer: str, target_id: str | None) -> None:
-        super().__init__("SDK.INVALID_MANIFEST", "Member SHA-256 mismatch.")
+class _MemberIdentityError(SdkError):
+    def __init__(self, cause: str, manifest_pointer: str, target_id: str | None) -> None:
+        super().__init__("SDK.INVALID_MANIFEST", cause)
         self.manifest_pointer = manifest_pointer
         self.target_id = target_id
 
@@ -4259,17 +4259,23 @@ def _inspect_ostfp_members(
     declared = {"mimetype", "manifest.json"}
 
     def add_member(descriptor: dict[str, object], pointer: str,
-                   target_id: str | None = None) -> tuple[str, ByteSequence, str]:
+                   target_id: str | None = None, *, check_size: bool = False) -> tuple[str, ByteSequence, str]:
         path = _string(descriptor.get("path"))
         sha256 = _digest(descriptor.get("sha256"))
         data = members.get(path)
         if data is None or path in declared:
             raise _MemberDeclarationError(path, pointer + "/path", target_id, duplicate=path in declared)
         declared.add(path)
+        size = descriptor.get("sizeBytes")
+        if (check_size and type(size) is float and 0 <= size <= MAX_SAFE_INTEGER
+                and size.is_integer() and size != data.byte_length):
+            if report_member is not None:
+                report_member(path, None)
+            raise _MemberIdentityError("Member byte length mismatch.", pointer + "/sizeBytes", target_id)
         if data.identify().sha256 != sha256:
             if report_member is not None:
                 report_member(path, None)
-            raise _MemberDigestError(pointer + "/sha256", target_id)
+            raise _MemberIdentityError("Member SHA-256 mismatch.", pointer + "/sha256", target_id)
         return path, data, sha256
 
     score_path, score_data, score_sha = add_member(score_descriptor, "/score")
@@ -4478,7 +4484,7 @@ def _inspect_ostfp_members(
         if any(field in descriptor and not isinstance(descriptor[field], str) for field in ("license", "copyright")):
             raise _invalid("Asset rights notices must be strings.")
         identifier = _identifier(descriptor.get("id"))
-        _, data, _ = add_member(descriptor, f"/assets/{index}", identifier)
+        _, data, _ = add_member(descriptor, f"/assets/{index}", identifier, check_size=True)
         size = descriptor.get("sizeBytes")
         if (identifier in assets or type(size) is not float or size != data.byte_length
                 or _string(descriptor.get("purpose")) not in _PURPOSES
