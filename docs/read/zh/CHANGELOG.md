@@ -7,6 +7,11 @@
 
 
 
+<a id="sdk-1118-candidate"></a>
+## SDK 1.1.18 候选版
+
+打开 OSTFP 时定位无效的外部授权、ID 冲突和格式错误的摘要，并验证多项素材问题的恢复。 [候选版本说明](docs/releases/SDK-1.1.18.md)
+
 ## SDK 1.1.17
 
 打开预览改进了已保存 Comp 的诊断，并在 C、Python 和 JavaScript 中验证可选预设的恢复。 [释放笔记](docs/releases/SDK-1.1.17.md)

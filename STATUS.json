@@ -1,4 +1,15 @@
 {
+  "sdk1118Candidate": {
+    "version": "1.1.18",
+    "specificationEdition": "6.0.0",
+    "implementationCommit": "352bce49a44809a691c0b00d28d55c76f984908b",
+    "implementationRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49873362401",
+    "previousPublicReceipt": "docs/releases/receipts/SDK-1.1.17.json",
+    "implementationCiIssue": "Windows and Ubuntu distribution caught stale generated API source links; regenerated API index and localized readers were checked locally in the candidate.",
+    "state": "candidate",
+    "verified": "Focused Windows Package C ABI 1, compiled JavaScript and Python verification is recorded in externalAssetDigestOpeningDiagnostics.",
+    "next": "Run and compare Windows, Ubuntu and macOS evidence at the exact candidate commit before publishing."
+  },
   "externalAssetDigestOpeningDiagnostics": {
     "branch": "develop",
     "baseCommit": "e847eee7336840ca2a13f65cd5430afe6124f557",

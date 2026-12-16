@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.17",
-  "pythonPackageVersion": "1.1.17",
+  "sdkVersion": "1.1.18",
+  "pythonPackageVersion": "1.1.18",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.17.md",
+    "notes": "docs/releases/SDK-1.1.18.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "OSTFP opening diagnostics for saved Comp membership and external preset recovery across Package C ABI 1, Python and JavaScript"
+    "previewScope": "OSTFP external asset declaration diagnostics and mixed recovery across Package C ABI 1, Python and JavaScript"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

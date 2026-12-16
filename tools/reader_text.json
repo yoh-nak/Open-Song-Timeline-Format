@@ -1,4 +1,52 @@
 {
+  "SDK 1.1.18 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
+    "en": "SDK 1.1.18 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
+    "ja": "SDK 1.1.18はOSTF 6.0.0に対応する公開候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を引き継ぎます。",
+    "es": "SDK 1.1.18 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones ABI nativas existentes.",
+    "zh": "SDK 1.1.18 是面向 OSTF 6.0.0 的候选版本。它沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "When opening an OSTFP, the C, Python and JavaScript readers report the asset ID and Manifest location for invalid authorization declarations, duplicate or conflicting IDs and malformed SHA-256 values. Valid digest mismatches and missing required assets retain distinct diagnoses. A host can repeat its readiness check after reviewing a corrected archive and providing the required bytes.": {
+    "en": "When opening an OSTFP, the C, Python and JavaScript readers report the asset ID and Manifest location for invalid authorization declarations, duplicate or conflicting IDs and malformed SHA-256 values. Valid digest mismatches and missing required assets retain distinct diagnoses. A host can repeat its readiness check after reviewing a corrected archive and providing the required bytes.",
+    "ja": "OSTFPを開く際、C・Python・JavaScriptは不正な承認宣言、IDの重複・衝突、SHA-256の形式違反について、素材IDとManifest内の位置を返します。有効なハッシュとの不一致と、必須素材の欠落はそれぞれ別の診断になります。ホストは修正済みアーカイブを確認して必要な素材を渡し、操作の可否を再検査できます。",
+    "es": "Al abrir un OSTFP, los lectores de C, Python y JavaScript indican el ID del recurso y su posición en el manifiesto si la declaración de autorización es inválida, si un ID está duplicado o en conflicto, o si un SHA-256 tiene un formato inválido. Una discrepancia con un hash válido y la falta de un recurso obligatorio producen diagnósticos distintos. El anfitrión puede revisar un archivo corregido, entregar los bytes requeridos y volver a comprobar las operaciones.",
+    "zh": "打开 OSTFP 时，C、Python 和 JavaScript 会为授权声明无效、ID 重复或冲突以及 SHA-256 格式错误报告素材 ID 和清单位置。有效摘要不匹配与缺少必需素材有各自的诊断。宿主可以核对修正后的归档，再提供所需字节并重新检查操作可用性。"
+  },
+  "Windows acceptance compared eight invalid declarations, four optional preset states and a mixed recovery sequence. It verified exact archive and Score preservation, rejection of a stale archive identity, and rejection of invalid digests by the existing C client.": {
+    "en": "Windows acceptance compared eight invalid declarations, four optional preset states and a mixed recovery sequence. It verified exact archive and Score preservation, rejection of a stale archive identity, and rejection of invalid digests by the existing C client.",
+    "ja": "Windowsの受入試験では、不正な宣言8件、任意プリセットの4状態、複数の問題が混在する復旧手順を照合しました。アーカイブとスコアのバイト列保持、古いアーカイブ識別情報の拒否、既存Cクライアントによる不正なSHA-256の拒否を確認しました。",
+    "es": "Las pruebas en Windows compararon ocho declaraciones inválidas, cuatro estados de preset opcional y una recuperación mixta. Verificaron la conservación exacta del archivo y de la partitura, el rechazo de una identidad obsoleta y el rechazo de hashes inválidos por el cliente C existente.",
+    "zh": "Windows 验收对比了八种无效声明、四种可选预设状态及一组混合恢复流程，并确认归档与乐谱的字节保持、过期归档标识遭到拒绝，以及现有 C 客户端拒绝无效摘要。"
+  },
+  "[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [API reference](../../sdk/API_REFERENCE.md) · [SDK 1.1.17 publication receipt](receipts/SDK-1.1.17.json)": {
+    "en": "[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [API reference](../../sdk/API_REFERENCE.md) · [SDK 1.1.17 publication receipt](receipts/SDK-1.1.17.json)",
+    "ja": "[導入ガイド](../SDK_ADOPTION.md) · [SDK対応範囲](../../sdk/SCOPE.json) · [APIリファレンス](../../sdk/API_REFERENCE.md) · [SDK 1.1.17公開証跡](receipts/SDK-1.1.17.json)",
+    "es": "[Guía de adopción](../SDK_ADOPTION.md) · [Alcance del SDK](../../sdk/SCOPE.json) · [Referencia de API](../../sdk/API_REFERENCE.md) · [Registro de publicación del SDK 1.1.17](receipts/SDK-1.1.17.json)",
+    "zh": "[接入指南](../SDK_ADOPTION.md) · [SDK 支持范围](../../sdk/SCOPE.json) · [API 参考](../../sdk/API_REFERENCE.md) · [SDK 1.1.17 发布凭据](receipts/SDK-1.1.17.json)"
+  },
+  "Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Candidate notes](docs/releases/SDK-1.1.18.md)": {
+    "en": "Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Candidate notes](docs/releases/SDK-1.1.18.md)",
+    "ja": "OSTFPの開封時に不正な承認宣言、ID衝突、ハッシュの形式違反を特定し、複数の問題が混在する素材の復旧を検証しました。 [候補版ノート](docs/releases/SDK-1.1.18.md)",
+    "es": "Localiza autorizaciones externas inválidas, colisiones de ID y hashes mal formados al abrir OSTFP y comprueba la recuperación de varios recursos. [Notas de la versión candidata](docs/releases/SDK-1.1.18.md)",
+    "zh": "打开 OSTFP 时定位无效的外部授权、ID 冲突和格式错误的摘要，并验证多项素材问题的恢复。 [候选版本说明](docs/releases/SDK-1.1.18.md)"
+  },
+  "SDK 1.1.18 candidate": {
+    "en": "SDK 1.1.18 candidate",
+    "ja": "SDK 1.1.18 公開候補",
+    "es": "SDK 1.1.18 candidato",
+    "zh": "SDK 1.1.18 候选版"
+  },
+  "SDK 1.1.18の公開候補を準備": {
+    "en": "Prepare the SDK 1.1.18 release candidate",
+    "ja": "SDK 1.1.18の公開候補を準備",
+    "es": "Preparar la versión candidata del SDK 1.1.18",
+    "zh": "准备 SDK 1.1.18 候选版"
+  },
+  "外部素材の承認・ID・SHA-256の診断と複数の問題が混在する復旧をSDK 1.1.18の候補にまとめた。対応規格はOSTF 6.0.0。配布CIではSDK 1.0.0と正式版SDK 1.1.17に対する互換性を確認する。公開判定には候補コミットの実測結果を使う。": {
+    "en": "Prepared SDK 1.1.18 with external asset authorization, ID and SHA-256 diagnostics and mixed recovery. The scope retains OSTF 6.0.0. The distribution workflow compares it with both SDK 1.0.0 and the published SDK 1.1.17. Publication waits for evidence from the exact candidate commit.",
+    "ja": "外部素材の承認・ID・SHA-256の診断と複数の問題が混在する復旧をSDK 1.1.18の候補にまとめた。対応規格はOSTF 6.0.0。配布CIではSDK 1.0.0と正式版SDK 1.1.17に対する互換性を確認する。公開判定には候補コミットの実測結果を使う。",
+    "es": "Se preparó el SDK 1.1.18 con diagnósticos de autorización, ID y SHA-256 de recursos externos y una recuperación mixta. El alcance conserva OSTF 6.0.0. El flujo de distribución compara la compatibilidad con SDK 1.0.0 y con el SDK 1.1.17 publicado. La publicación espera los resultados del commit candidato.",
+    "zh": "SDK 1.1.18 候选版汇总了外部素材授权、ID、SHA-256 诊断和混合恢复功能，适用规范仍为 OSTF 6.0.0。分发流程会与 SDK 1.0.0 及已发布的 SDK 1.1.17 比较兼容性。发布以候选提交的实测结果为依据。"
+  },
   "An external asset declaration with a malformed SHA-256 produces `SDK.INVALID_MANIFEST` with its asset ID, `manifest.json` and `/externalAssets/<index>/sha256`. The edition remains blocked while the original OSTFP and verified Score overview remain available. A missing digest for supplied bytes produces `SDK.UNRESOLVED_RESOURCE`. Bytes that disagree with a valid digest produce `SDK.STALE_ARTIFACT`. After correcting a declaration, review the new archive identity before supplying the file again.": {
     "en": "An external asset declaration with a malformed SHA-256 produces `SDK.INVALID_MANIFEST` with its asset ID, `manifest.json` and `/externalAssets/<index>/sha256`. The edition remains blocked while the original OSTFP and verified Score overview remain available. A missing digest for supplied bytes produces `SDK.UNRESOLVED_RESOURCE`. Bytes that disagree with a valid digest produce `SDK.STALE_ARTIFACT`. After correcting a declaration, review the new archive identity before supplying the file again.",
     "ja": "外部素材のSHA-256欄が所定の形式に合わないと、`SDK.INVALID_MANIFEST` に素材ID、`manifest.json`、`/externalAssets/<index>/sha256` が入ります。版の読込が止まっても、元のOSTFPと照合済みのスコア概要は保持できます。ファイルを渡した時にSHA-256が未記載なら `SDK.UNRESOLVED_RESOURCE`、有効なSHA-256とファイルの内容が一致しなければ `SDK.STALE_ARTIFACT` です。宣言を直したら、新しいアーカイブの識別情報を確認してから素材を渡し直します。",

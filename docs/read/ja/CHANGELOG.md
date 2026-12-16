@@ -7,6 +7,11 @@
 
 
 
+<a id="sdk-1118-candidate"></a>
+## SDK 1.1.18 公開候補
+
+OSTFPの開封時に不正な承認宣言、ID衝突、ハッシュの形式違反を特定し、複数の問題が混在する素材の復旧を検証しました。 [候補版ノート](docs/releases/SDK-1.1.18.md)
+
 ## SDK 1.1.17
 
 開封プレビューでは保存済みCompの診断を改善し、C・Python・JavaScriptで任意プリセットの復旧を検証します。 [リリースノート](docs/releases/SDK-1.1.17.md)

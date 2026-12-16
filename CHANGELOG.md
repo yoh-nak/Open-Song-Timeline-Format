@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.18 candidate
+
+Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Candidate notes](docs/releases/SDK-1.1.18.md)
+
 ## SDK 1.1.17
 
 The opening preview improves saved Comp diagnostics and verifies optional preset recovery across C, Python and JavaScript. [Release notes](docs/releases/SDK-1.1.17.md)
