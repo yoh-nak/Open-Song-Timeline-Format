@@ -5798,6 +5798,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 #### Hand the retained region to a DAWproject timeline
 
+The current export with a required receipt was compared with the DAWproject used in two archived Windows receiving-host captures. The WAV, arrangement and routing matched after removing only the Application version attribute. The original captures were replayed and still match at frames 12000 through 42000 at 48 kHz. The current export has no new host recording.
+
 For an OSTFP with the required reference receipt companion, pass both --expected-archive-sha256 and --receipt-sha256 to the DAWproject preview and export. The review locates the companion and records that its document remains in the source OSTFP. The checked DAWproject carries the same audio member and absolute frame range.
 
 The example writes one checked retained-audio clip to a DAWproject ZIP. It places the clip in seconds at the exact Source Tick-derived frame and embeds the already verified PCM16 WAV. The source OSTFP is kept separately. The export report lists the omitted muted source route, native devices and presets, and Score and tempo map. The projected clip uses its absolute audio placement across the tempo change.

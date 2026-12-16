@@ -6013,6 +6013,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线
 
+将包含必需凭据的当前导出与两份归档的 Windows 宿主收录所用 DAWproject 比较。仅排除 Application 的版本属性后，WAV、编排和路由一致。重新验证原收录后，48 kHz 下第 12000 至 42000 帧仍匹配。当前导出尚未重新收录。
+
 如果 OSTFP 包含必需的参考交接凭据，请在 DAWproject 预览与导出时都指定 --expected-archive-sha256 和 --receipt-sha256。审查记录指出保留在原 OSTFP 中的文档。经检查的 DAWproject 保持相同音频和绝对帧范围。
 
 该示例将一个经过核对的保留音频片段写入 DAWproject ZIP。在源 Tick 推导出的准确帧位置以秒为单位定位，并嵌入已核对的 PCM16 WAV。源 OSTFP 单独保留。导出报告列出了省略的已静音原路由、原生设备和预设、Score 与速度图。片段跨越速度变化时仍采用原有绝对音频位置。

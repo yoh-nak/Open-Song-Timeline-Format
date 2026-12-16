@@ -8,7 +8,14 @@
     "independentReferenceHost": "Windows Python and JavaScript hosts independently reopened the same approved archive and matched the retained WAV, PCM SHA-256, source frames and companion report. JavaScript rejected changed receipt bytes, stale pins, unsupported roles and an existing output. SDK distribution CI now runs this two-host case.",
     "checkpointReferenceHost": "Windows SQLite reference host reviewed, applied, reopened and undid retained audio together with the required companion review. The approved 30000 PCM frames matched after reopening. Missing or stale archive approval and a missing preset preserved the original. Native state selection still needs a native companion interpreter.",
     "dawprojectHandoff": "Windows conversion review checks both reviewed digests and records its required companion omission. The complete DAWproject remained byte-identical to the prior conversion, with 48 kHz frames [12000, 42000). Stale and mismatched inputs preserved existing output.",
-    "next": "Replay a new independent DAW capture with the approved companion recorded in the conversion evidence, and verify hosted Linux and macOS SDK tests."
+    "historicalDawprojectReplay": {
+      "comparisonSha256": "c420c46277a3e7b7d7584c0adda8618cd98c244a6cf83d16a131c8d6b82c9ea1",
+      "currentArchiveSha256": "db608f5d60023939d8ab77eb593cbbde405cd460678cec8298312ab916a7f6e1",
+      "currentDawprojectSha256": "40a3ed564b429cc1b2fe106cd3a668be749d277f696fb1dd9c3838d894828673",
+      "capturedBaseline": "Independent Windows DAW direct imports with mono and stereo outputs.",
+      "scope": "Prior capture PCM reverified and current export compared to the captured normalized transfer. Only Project/Application version was ignored. WAV, placement and routing agree at 48000 Hz over [12000, 42000). No current-version DAW capture."
+    },
+    "next": "Capture a new independent DAW session using the current reviewed companion export, and verify hosted Linux and macOS SDK tests."
   },
   "embeddedDigestDiagnostic": {
     "branch": "develop",

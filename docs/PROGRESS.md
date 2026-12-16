@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。今回の出力による新規収録は未実施。
+
 DAWproject変換で必須の受入記録を照合し、変換レビューにその文書が原本に残ることを記録した。同じ音声を使う従来のDAWprojectとZIP全体がバイト一致し、48 kHzの12,000〜42,000フレームの配置を確認した。
 
 SQLite参照ホストで必須付随文書の照合結果と復旧音声の選択を同じ改訂に保存した。別接続で30,000フレームのPCMを照合し、Undoで音声と照合結果が消えることを確認した。原本は保持し、未承認・古い承認・プリセットの欠落を拒否した。

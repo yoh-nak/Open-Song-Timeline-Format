@@ -33208,5 +33208,17 @@
     "en": "The DAWproject conversion checks the required handoff receipt and records that the companion remains in the source. Its complete ZIP matched the prior conversion byte for byte, with audio at frames 12000 through 42000 at 48 kHz.",
     "es": "La conversión DAWproject verifica el comprobante obligatorio y registra que el documento permanece en el origen. Su ZIP coincide byte a byte con la salida anterior y conserva la colocación entre los fotogramas 12000 y 42000 a 48 kHz.",
     "zh": "DAWproject 转换验证必需的交接凭据，并记录该文档留在源文件中。整个 ZIP 与先前输出逐字节一致，音频范围为 48 kHz 下第 12000 至 42000 帧。"
+  },
+  "The current export with a required receipt was compared with the DAWproject used in two archived Windows receiving-host captures. The WAV, arrangement and routing matched after removing only the Application version attribute. The original captures were replayed and still match at frames 12000 through 42000 at 48 kHz. The current export has no new host recording.": {
+    "en": "The current export with a required receipt was compared with the DAWproject used in two archived Windows receiving-host captures. The WAV, arrangement and routing matched after removing only the Application version attribute. The original captures were replayed and still match at frames 12000 through 42000 at 48 kHz. The current export has no new host recording.",
+    "ja": "必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。今回の出力による新規収録は未実施。",
+    "es": "La exportación actual con comprobante obligatorio se comparó con el DAWproject de dos capturas archivadas de anfitriones receptores en Windows. El WAV, la disposición y el enrutamiento coincidieron al excluir únicamente el atributo de versión de Application. La repetición de las capturas originales confirmó los fotogramas 12000 a 42000 a 48 kHz. La exportación actual sigue pendiente de una grabación nueva.",
+    "zh": "将包含必需凭据的当前导出与两份归档的 Windows 宿主收录所用 DAWproject 比较。仅排除 Application 的版本属性后，WAV、编排和路由一致。重新验证原收录后，48 kHz 下第 12000 至 42000 帧仍匹配。当前导出尚未重新收录。"
+  },
+  "必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。今回の出力による新規収録は未実施。": {
+    "en": "The current export with a required receipt was compared with the DAWproject used in two archived Windows receiving-host captures. The WAV, arrangement and routing matched after removing only the Application version attribute. The original captures were replayed and still match at frames 12000 through 42000 at 48 kHz. The current export has no new host recording.",
+    "ja": "必須の受入記録付きの出力を、Windowsの独立DAW 2実装で過去に収録したDAWprojectと照合した。Applicationの版だけを比較から除くと、WAV、配置、ルーティングが一致した。既存の保存・再読込の証跡を再検証し、48 kHzの12,000〜42,000フレームを確認した。今回の出力による新規収録は未実施。",
+    "es": "La exportación actual con comprobante obligatorio coincide con el WAV, la disposición y el enrutamiento del proyecto usado por dos anfitriones de Windows, salvo el atributo de versión de Application. Se volvieron a verificar las capturas archivadas, entre los fotogramas 12000 y 42000 a 48 kHz. Queda pendiente una grabación con la exportación actual.",
+    "zh": "当前带必需交接凭据的 DAWproject 与两个 Windows 宿主归档收录所使用的项目在 WAV、布局和路由上一致，比较只排除 Application 版本。重新验证原收录后，确认了 48 kHz 的第 12000 至 42000 帧。当前导出尚未重新收录。"
   }
 }
