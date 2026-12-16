@@ -1,4 +1,64 @@
 {
+  "SDK 1.1.15 publication receipt": {
+    "en": "SDK 1.1.15 publication receipt",
+    "ja": "SDK 1.1.15公開照合記録",
+    "es": "Constancia de publicación de SDK 1.1.15",
+    "zh": "SDK 1.1.15 发布核对记录"
+  },
+  "SDK 1.1.16 is a release candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.16 is a release candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.16はOSTF 6.0.0向けのリリース候補です。SDK 1.0の安定操作9件と既存のネイティブABIの改訂番号を引き継ぎます。",
+    "es": "SDK 1.1.16 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de las ABI nativas.",
+    "zh": "SDK 1.1.16 是面向 OSTF 6.0.0 的候选版本，沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 修订版。"
+  },
+  "Package C ABI 1 can identify saved retained audio candidates after verifying the associated OSTFP references. The report includes materialized outputs of the saved active Comp when its membership and mute flags agree. Preview still requires subject matching and decoder checks. Inactive Comps contribute no saved Regions.": {
+    "en": "Package C ABI 1 can identify saved retained audio candidates after verifying the associated OSTFP references. The report includes materialized outputs of the saved active Comp when its membership and mute flags agree. Preview still requires subject matching and decoder checks. Inactive Comps contribute no saved Regions.",
+    "ja": "Package C ABI 1は、OSTFPの参照を照合したあと、保存済み音声の候補を特定できます。所属とミュートが整合する場合、保存時に採用されたコンプの実体化済み出力を報告します。試聴前に処理対象とデコーダーを別途確認します。未採用コンプの保存リージョンは候補の対象外です。",
+    "es": "Package C ABI 1 identifica los candidatos de audio conservado tras comprobar las referencias de OSTFP. El informe incluye las salidas materializadas del Comp activo guardado si la pertenencia y el estado de silencio coinciden. Para la preescucha se comprueban los elementos de origen y el decodificador. Los Comps inactivos no aportan regiones guardadas.",
+    "zh": "Package C ABI 1 可在核对 OSTFP 引用后识别已保存音频候选项。当成员关系与静音标志一致时，报告包括已保存活动 Comp 的实体化输出。试听前仍须核对处理对象和解码器。非活动 Comp 不提供已保存片段。"
+  },
+  "On Windows, the Python Converter can write a new output on exFAT while preserving existing files. The JavaScript Converter reports when the destination needs hard-link support.": {
+    "en": "On Windows, the Python Converter can write a new output on exFAT while preserving existing files. The JavaScript Converter reports when the destination needs hard-link support.",
+    "ja": "WindowsのPython ConverterはexFATに新規出力を保存し、既存ファイルを保護します。JavaScript Converterは出力先にハードリンク対応が必要な場合に、その理由を返します。",
+    "es": "En Windows, el conversor de Python puede guardar una salida nueva en exFAT y protege los archivos existentes. El conversor de JavaScript indica cuándo el destino necesita admitir enlaces duros.",
+    "zh": "在 Windows 上，Python Converter 可在 exFAT 创建新输出并保护现有文件。JavaScript Converter 会在输出位置需要支持硬链接时说明原因。"
+  },
+  "Preview features include editable standalone monophonic scores with rests and ties, and an independent C++ harmonic and percussive separation example for offline use.": {
+    "en": "Preview features include editable standalone monophonic scores with rests and ties, and an independent C++ harmonic and percussive separation example for offline use.",
+    "ja": "プレビューには、休符とタイを含む再編集可能な単体の単旋律スコアと、C++で倍音成分と打楽器的成分を分離する独立したオフライン例が含まれます。",
+    "es": "Las funciones de vista previa incluyen partituras monofónicas independientes y editables con silencios y ligaduras, y un ejemplo autónomo en C++ de separación armónica y percusiva sin conexión.",
+    "zh": "预览功能包括带休止符和延音线的可编辑独立单声部乐曲，以及独立的 C++ 离线谐波与打击成分分离示例。"
+  },
+  "Publication requires distribution and compatibility results from the exact candidate commit on Windows, Ubuntu and macOS.": {
+    "en": "Publication requires distribution and compatibility results from the exact candidate commit on Windows, Ubuntu and macOS.",
+    "ja": "正式公開は、同じ候補コミットでWindows、Ubuntu、macOSの配布と互換性の結果を照合してから行います。",
+    "es": "La publicación requiere verificar la distribución y la compatibilidad en Windows, Ubuntu y macOS para el mismo commit candidato.",
+    "zh": "正式发布前，需要核对同一候选提交在 Windows、Ubuntu 和 macOS 上的分发及兼容性结果。"
+  },
+  "Adds saved retained audio identities to the Package C opening preview and improves Converter output diagnostics. It also includes standalone melody editing and offline audio separation previews.": {
+    "en": "Adds saved retained audio identities to the Package C opening preview and improves Converter output diagnostics. It also includes standalone melody editing and offline audio separation previews.",
+    "ja": "Package Cの開封プレビューに保存済み音声の候補IDを追加し、Converterの出力診断を改善。単体の旋律編集とオフライン音声分離のプレビューを収録。",
+    "es": "Añade identidades del audio guardado a la apertura preliminar de Package C y mejora los diagnósticos del conversor. Incluye funciones preliminares de edición de melodías y separación de audio sin conexión.",
+    "zh": "Package C 打开预览新增已保存音频候选项的标识，并改善转换器输出诊断，同时收录独立旋律编辑和离线音频分离预览。"
+  },
+  "SDK 1.1.16 candidate": {
+    "en": "SDK 1.1.16 candidate",
+    "ja": "SDK 1.1.16候補",
+    "es": "SDK 1.1.16 candidato",
+    "zh": "SDK 1.1.16 候选版"
+  },
+  "Candidate notes": {
+    "en": "Candidate notes",
+    "ja": "候補ノート",
+    "es": "Notas de la versión candidata",
+    "zh": "候选版说明"
+  },
+  "SDK 1.1.16を公開候補として準備した。1.1.15の配布物を直近の互換性基準にし、候補自身の3環境で配布と受入を確認する。": {
+    "ja": "SDK 1.1.16を公開候補として準備した。1.1.15の配布物を直近の互換性基準にし、候補自身の3環境で配布と受入を確認する。",
+    "en": "Prepared SDK 1.1.16 as a release candidate. The published 1.1.15 packages are the immediate compatibility baseline for distribution and acceptance on all three systems.",
+    "es": "Se preparó SDK 1.1.16 como versión candidata. Los paquetes publicados de 1.1.15 son la referencia inmediata de compatibilidad para la distribución y la aceptación en los tres sistemas.",
+    "zh": "已准备 SDK 1.1.16 候选版本。使用公开的 1.1.15 软件包作为直接兼容性基准，在三个系统上验证候选提交的分发与验收。"
+  },
   "公開済みSDK 1.1.15の配布物と現行SDKを照合し、Pythonの呼び出し形式592件と、旧版・開発版をまたぐチェックポイントの保存・復元を確認した。配布CIが検出したScore APIの翻訳不足を補い、4言語版を再生成した。": {
     "ja": "公開済みSDK 1.1.15の配布物と現行SDKを照合し、Pythonの呼び出し形式592件と、旧版・開発版をまたぐチェックポイントの保存・復元を確認した。配布CIが検出したScore APIの翻訳不足を補い、4言語版を再生成した。",
     "en": "Compatibility checks against the public SDK 1.1.15 packages covered 592 Python call signatures and checkpoint saving and recovery across the released and development SDKs. The missing Score API translations identified by distribution CI were added and all four reader editions regenerated.",

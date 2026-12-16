@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.15",
-  "pythonPackageVersion": "1.1.15",
+  "sdkVersion": "1.1.16",
+  "pythonPackageVersion": "1.1.16",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.15.md",
+    "notes": "docs/releases/SDK-1.1.16.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Reviewed OSTFP opening through Package C and aligned opening diagnostics across C, Python and JavaScript"
+    "previewScope": "Retained audio candidate identities in Package C ABI 1, verified external asset recovery, standalone melody editing, and independent offline audio separation examples"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

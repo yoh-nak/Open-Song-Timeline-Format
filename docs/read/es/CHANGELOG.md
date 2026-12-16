@@ -7,6 +7,11 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-1116-candidate"></a>
+## SDK 1.1.16 candidato
+
+Añade identidades del audio guardado a la apertura preliminar de Package C y mejora los diagnósticos del conversor. Incluye funciones preliminares de edición de melodías y separación de audio sin conexión. [Notas de la versión candidata](docs/releases/SDK-1.1.16.md)
+
 ## SDK 1.1.15
 
 Añade la apertura verificada de OSTFP mediante Package C y diagnósticos de apertura coherentes en C, Python y JavaScript. [Liberación de notas](docs/releases/SDK-1.1.15.md)

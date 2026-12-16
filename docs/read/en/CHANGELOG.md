@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.16 candidate
+
+Adds saved retained audio identities to the Package C opening preview and improves Converter output diagnostics. It also includes standalone melody editing and offline audio separation previews. [Candidate notes](docs/releases/SDK-1.1.16.md)
+
 ## SDK 1.1.15
 
 Adds reviewed OSTFP opening through Package C and consistent opening diagnostics in C, Python and JavaScript. [Release notes](docs/releases/SDK-1.1.15.md)

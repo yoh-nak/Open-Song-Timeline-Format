@@ -7,6 +7,11 @@
 
 
 
+<a id="sdk-1116-candidate"></a>
+## SDK 1.1.16候補
+
+Package Cの開封プレビューに保存済み音声の候補IDを追加し、Converterの出力診断を改善。単体の旋律編集とオフライン音声分離のプレビューを収録。 [候補ノート](docs/releases/SDK-1.1.16.md)
+
 ## SDK 1.1.15
 
 Package CにOSTFPの開封照合を追加し、C、Python、JavaScriptの開封診断を揃えます。 [リリースノート](docs/releases/SDK-1.1.15.md)

@@ -1,4 +1,16 @@
 {
+  "sdk1116ReleaseCandidate": {
+    "state": "local-verified-awaiting-exact-distribution",
+    "version": "1.1.16",
+    "specificationVersion": "6.0.0",
+    "publishedComparison": "1.1.15",
+    "baseCommit": "47d0e89b127f95b246ddcca8803656b095881fc8",
+    "notes": "docs/releases/SDK-1.1.16.md",
+    "scope": "Stable SDK 1.0 operations with compatible retained-render and converter improvements; standalone melody and source separation remain previews.",
+    "localEvidence": "Windows local npm and wheel builds were isolated and matched to their archives. The published SDK 1.1.15 baselines and cross-version consumers passed. All 756 reader pages and 104331 local links passed. Hosted packages are built and checked independently.",
+    "localApiCompatibilitySha256": "da75a84797f0f6849861c7e8d6f21643e97426ea17755e6b36ea73af87daf611",
+    "next": "Verify public SDK 1.1.15 compatibility against the exact 1.1.16 npm and wheel on CI and verify the native matrix before publication."
+  },
   "sdk1115WorkingApiCompatibility": {
     "sourceCommit": "a9864a72d0082cdd20ea7298aa08b3df9f9c0b6e",
     "publicBaseline": "sdk-v1.1.15",
