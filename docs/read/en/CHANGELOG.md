@@ -7,7 +7,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## SDK 1.1.16 candidate
+## SDK 1.1.17 candidate
+
+The opening preview improves saved Comp diagnostics and verifies optional preset recovery across C, Python and JavaScript. [Candidate notes](docs/releases/SDK-1.1.17.md)
+
+## SDK 1.1.16
 
 Adds saved retained audio identities to the Package C opening preview and improves Converter output diagnostics. It also includes standalone melody editing and offline audio separation previews. [Candidate notes](docs/releases/SDK-1.1.16.md)
 

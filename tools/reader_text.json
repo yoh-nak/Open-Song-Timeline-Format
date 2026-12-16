@@ -1,4 +1,46 @@
 {
+  "SDK 1.1.16 publication receipt": {
+    "en": "SDK 1.1.16 publication receipt",
+    "ja": "SDK 1.1.16の公開確認記録",
+    "es": "Registro de publicación del SDK 1.1.16",
+    "zh": "SDK 1.1.16 发布确认记录"
+  },
+  "SDK 1.1.17 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
+    "en": "SDK 1.1.17 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
+    "ja": "SDK 1.1.17はOSTF 6.0.0向けのリリース候補です。SDK 1.0の安定操作9件と既存のネイティブABIの改訂番号を引き継ぎます。",
+    "es": "SDK 1.1.17 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de las ABI nativas.",
+    "zh": "SDK 1.1.17 是面向 OSTF 6.0.0 的候选版本，沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 修订版。"
+  },
+  "The OSTFP opening preview identifies invalid saved Comp membership, channel assignments and mute fields. Findings identify the affected Production member, reference location and subject when available. Existing companion exceptions retain their document ID field.": {
+    "en": "The OSTFP opening preview identifies invalid saved Comp membership, channel assignments and mute fields. Findings identify the affected Production member, reference location and subject when available. Existing companion exceptions retain their document ID field.",
+    "ja": "OSTFPの開封プレビューは、保存済みCompの所属、チャンネル割り当て、ミュート項目の不整合を検出します。取得できる場合は、該当するProductionメンバー、参照位置、対象IDを診断に含めます。既存の付随文書例外では従来の文書IDフィールドを保持します。",
+    "es": "La vista previa de apertura de OSTFP detecta incoherencias en los miembros del Comp guardado, los canales asignados y los campos de silencio. Cuando están disponibles, los hallazgos incluyen el miembro Production, la ubicación de la referencia y el ID afectado. Las excepciones de documentos adjuntos conservan su campo de ID.",
+    "zh": "OSTFP 打开预览可检测已保存 Comp 的成员、通道分配和静音字段异常。诊断在可用时指出相关 Production 成员、引用位置及目标 ID。现有附属文档异常保留文档 ID 字段。"
+  },
+  "The acceptance fixture checks missing, mismatched, verified and withdrawn optional presets through the C, Python and JavaScript readers. It compares readiness and diagnoses while checking that the original archive and verified Score retain their exact bytes.": {
+    "en": "The acceptance fixture checks missing, mismatched, verified and withdrawn optional presets through the C, Python and JavaScript readers. It compares readiness and diagnoses while checking that the original archive and verified Score retain their exact bytes.",
+    "ja": "受入試験では同じOSTFPで任意プリセットの未指定、ハッシュ不一致、復旧、提供撤回をC・Python・JavaScriptで確認します。各操作の可否と診断を照合し、元のアーカイブと検証済みスコアのバイト列が保持されることを確認します。",
+    "es": "La prueba de aceptación usa el mismo OSTFP para comprobar preajustes opcionales ausentes, no coincidentes, verificados y retirados mediante los lectores de C, Python y JavaScript. Compara la disponibilidad y los diagnósticos y verifica los bytes exactos del archivo original y de la partitura verificada.",
+    "zh": "验收使用同一 OSTFP，通过 C、Python 和 JavaScript 检查可选预设的缺失、不匹配、通过校验和撤回，并核对操作可用性、诊断、原始归档及已验证乐谱的字节。"
+  },
+  "SDK 1.1.17 candidate": {
+    "en": "SDK 1.1.17 candidate",
+    "ja": "SDK 1.1.17候補",
+    "es": "SDK 1.1.17 candidato",
+    "zh": "SDK 1.1.17 候选版"
+  },
+  "The opening preview improves saved Comp diagnostics and verifies optional preset recovery across C, Python and JavaScript.": {
+    "en": "The opening preview improves saved Comp diagnostics and verifies optional preset recovery across C, Python and JavaScript.",
+    "ja": "開封プレビューでは保存済みCompの診断を改善し、C・Python・JavaScriptで任意プリセットの復旧を検証します。",
+    "es": "La vista previa de apertura mejora los diagnósticos del Comp guardado y verifica la recuperación de preajustes opcionales en C, Python y JavaScript.",
+    "zh": "打开预览改进了已保存 Comp 的诊断，并在 C、Python 和 JavaScript 中验证可选预设的恢复。"
+  },
+  "SDK 1.1.17の候補に開封診断と任意プリセット復旧の受入試験を収録した。元の実装コミットではWindowsとUbuntuで4状態と保存済みCompの24ケースを照合した。候補の配布と互換性はSDK 1.1.16を基準に3環境で再検証する。": {
+    "en": "The SDK 1.1.17 candidate includes opening diagnostics and optional preset recovery acceptance. On the implementation commit, Windows and Ubuntu agreed on four states and 24 saved Comp cases. The candidate will be checked for distribution and compatibility on three systems against SDK 1.1.16.",
+    "ja": "SDK 1.1.17の候補に開封診断と任意プリセット復旧の受入試験を収録した。元の実装コミットではWindowsとUbuntuで4状態と保存済みCompの24ケースを照合した。候補の配布と互換性はSDK 1.1.16を基準に3環境で再検証する。",
+    "es": "El candidato SDK 1.1.17 incluye los diagnósticos de apertura y las pruebas de recuperación de preajustes opcionales. En el commit de implementación se cotejaron los cuatro estados y 24 casos de Comp guardado en Windows y Ubuntu. La distribución y la compatibilidad del candidato se comprobarán en tres sistemas con SDK 1.1.16 como referencia.",
+    "zh": "SDK 1.1.17 候选版纳入打开诊断与可选预设恢复验收。实现提交已在 Windows 和 Ubuntu 核对四种状态和 24 个已保存 Comp 用例。候选版将在三个系统上以 SDK 1.1.16 为基准重新验证分发与兼容性。"
+  },
   "公開後の配布CIで、付随文書の例外に互換性の問題が見つかった。従来の documentId を復元し、開封時検査では引き続き該当リージョンを特定する。": {
     "en": "The post-release distribution run found a compatibility regression in the companion error metadata. The established documentId field is restored, and preflight continues to identify the affected Region.",
     "ja": "公開後の配布CIで、付随文書の例外に互換性の問題が見つかった。従来の documentId を復元し、開封時検査では引き続き該当リージョンを特定する。",

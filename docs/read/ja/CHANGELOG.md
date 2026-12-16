@@ -7,8 +7,12 @@
 
 
 
-<a id="sdk-1116-candidate"></a>
-## SDK 1.1.16候補
+<a id="sdk-1117-candidate"></a>
+## SDK 1.1.17候補
+
+開封プレビューでは保存済みCompの診断を改善し、C・Python・JavaScriptで任意プリセットの復旧を検証します。 [候補ノート](docs/releases/SDK-1.1.17.md)
+
+## SDK 1.1.16
 
 Package Cの開封プレビューに保存済み音声の候補IDを追加し、Converterの出力診断を改善。単体の旋律編集とオフライン音声分離のプレビューを収録。 [候補ノート](docs/releases/SDK-1.1.16.md)
 

@@ -1,4 +1,13 @@
 {
+  "sdk1117Candidate": {
+    "version": "1.1.17",
+    "specificationEdition": "6.0.0",
+    "previousPublicReceipt": "docs/releases/receipts/SDK-1.1.16.json",
+    "implementationCommit": "2304d3479b6fb2d14ccbedc3a32853b90ffc6914",
+    "implementationRun": "49849778153",
+    "verified": "Ubuntu and Windows native acceptance agreed on all four optional-preset states, archive and Score byte identities, and 24 saved Comp controls.",
+    "next": "Run SDK distribution, compatibility and acceptance on Windows, Ubuntu and macOS for the exact 1.1.17 candidate commit, then publish and verify the downloads."
+  },
   "companionErrorCompatibilityAfter1116": {
     "failedRun": "49847197663",
     "source": "sdk/python/src/ostf_sdk/_package.py and sdk/typescript/src/package.ts",

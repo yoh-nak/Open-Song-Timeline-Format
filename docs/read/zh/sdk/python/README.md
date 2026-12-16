@@ -13,7 +13,7 @@
 
 [描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/python/README.md)
 
-Python SDK 编辑 **1.1.16** 打包为供 GitHub Releases 使用的 wheel。它读取 Core 乐谱和 OSTFP 包，保留原始字节，并提供限定范围的编辑、验证和转换。运行时使用 Python 标准库。 [SDK 发布列表](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+Python SDK 编辑 **1.1.17** 打包为供 GitHub Releases 使用的 wheel。它读取 Core 乐谱和 OSTFP 包，保留原始字节，并提供限定范围的编辑、验证和转换。运行时使用 Python 标准库。 [SDK 发布列表](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 要在性能顺序中显示重复的行,请 `read_core_visit_note_window`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
@@ -23,7 +23,7 @@ Python SDK 编辑 **1.1.16** 打包为供 GitHub Releases 使用的 wheel。它�
 使用 Python 3.11 或更高版本的项目虚拟环境。安装下载的轮子。
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-1.1.16-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-1.1.17-py3-none-any.whl
 ```
 
 测试从 develop 构建的包时，请在安装命令中使用实际文件名。使用下方示例查询已安装的 SDK 版本和能力。上方下载链接指向已发布的版本。

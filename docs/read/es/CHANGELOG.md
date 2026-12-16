@@ -7,8 +7,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-<a id="sdk-1116-candidate"></a>
-## SDK 1.1.16 candidato
+<a id="sdk-1117-candidate"></a>
+## SDK 1.1.17 candidato
+
+La vista previa de apertura mejora los diagnósticos del Comp guardado y verifica la recuperación de preajustes opcionales en C, Python y JavaScript. [Notas de la versión candidata](docs/releases/SDK-1.1.17.md)
+
+## SDK 1.1.16
 
 Añade identidades del audio guardado a la apertura preliminar de Package C y mejora los diagnósticos del conversor. Incluye funciones preliminares de edición de melodías y separación de audio sin conexión. [Notas de la versión candidata](docs/releases/SDK-1.1.16.md)
 

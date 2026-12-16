@@ -7,8 +7,12 @@
 
 
 
-<a id="sdk-1116-candidate"></a>
-## SDK 1.1.16 候选版
+<a id="sdk-1117-candidate"></a>
+## SDK 1.1.17 候选版
+
+打开预览改进了已保存 Comp 的诊断，并在 C、Python 和 JavaScript 中验证可选预设的恢复。 [候选版说明](docs/releases/SDK-1.1.17.md)
+
+## SDK 1.1.16
 
 Package C 打开预览新增已保存音频候选项的标识，并改善转换器输出诊断，同时收录独立旋律编辑和离线音频分离预览。 [候选版说明](docs/releases/SDK-1.1.16.md)
 
