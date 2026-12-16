@@ -5,7 +5,8 @@
     "scope": "Locate required opaque supplements and metadata in preflight. Preserve bounded Score inspection and the original. Hosts must establish the required semantics before editing or processing.",
     "verified": "Windows C ABI 1, Python and JavaScript matched both optional and required cases for supplement and metadata. The Python reference host refused preview and retained the original and existing output. The existing exact export still passed.",
     "supportedReferenceHost": "The Python retained-audio host interprets its example receipt supplement only on the reviewed archive, checks the embedded receipt identity, replays the existing subject and Tick checks and matches the retained WAV. Windows checks covered stale archive, changed embedded receipt, missing review and out-of-range refusal.",
-    "next": "Replay both required companion cases on Linux and macOS and extend operation-specific host acceptance separately from saved-audio audition."
+    "independentReferenceHost": "Windows Python and JavaScript hosts independently reopened the same approved archive and matched the retained WAV, PCM SHA-256, source frames and companion report. JavaScript rejected changed receipt bytes, stale pins, unsupported roles and an existing output. SDK distribution CI now runs this two-host case.",
+    "next": "Verify the required companion replay in packaged Linux and macOS SDKs and extend operation-specific host acceptance separately from saved-audio audition."
   },
   "embeddedDigestDiagnostic": {
     "branch": "develop",

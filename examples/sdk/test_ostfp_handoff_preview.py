@@ -208,6 +208,61 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(project.read_bytes(), changed)
         self.assertEqual(output.read_bytes(), previous_output)
 
+    def test_javascript_reopens_reviewed_required_receipt(self):
+        from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY
+        from test_package_c_reviewed_opening import with_opaque_companion
+
+        source = (self.fixtures / "handoff.ostfp").read_bytes()
+        receipt = self.receipt.read_bytes()
+        receipt_sha = sha256(receipt).hexdigest()
+        archive, _ = with_opaque_companion(source, "supplement", True, family=REFERENCE_RECEIPT_FAMILY, data=receipt)
+        project = self.root / "peer-review.ostfp"
+        project.write_bytes(archive)
+        python_wav = self.root / "peer-python.wav"
+        javascript_wav = self.root / "peer-javascript.wav"
+        archive_sha = sha256(archive).hexdigest()
+        code, expected = self.replay(project, python_wav, receipt_sha256=receipt_sha, archive_sha256=archive_sha)
+        self.assertEqual(code, 0, expected)
+
+        def reopen(pin, reviewed_receipt=receipt_sha):
+            process = subprocess.run([
+                "node", str(HERE / "check-ostfp-handoff.mjs"), str(self.fixtures),
+                "--reviewed-companion-archive", str(project), "--expected-archive-sha256", pin,
+                "--receipt-sha256", reviewed_receipt, "--export-reviewed-companion-preview", str(javascript_wav),
+            ], check=False, capture_output=True)
+            self.assertTrue(process.stdout, process.stderr)
+            return process.returncode, json.loads(process.stdout)
+
+        code, refused = reopen(archive_sha, "0" * 64)
+        self.assertEqual((code, refused["code"]), (2, "HANDOFF_RECEIPT_MISMATCH"))
+        self.assertFalse(javascript_wav.exists())
+        code, actual = reopen(archive_sha)
+        self.assertEqual(code, 0, actual)
+        for field in ("archiveIdentity", "receiptSha256", "reviewedRequiredCompanions",
+                      "coverage", "sourceClockBoundaries", "frames", "wavSha256", "pcmSha256"):
+            with self.subTest(field=field):
+                self.assertEqual(actual[field], expected[field])
+        self.assertEqual(javascript_wav.read_bytes(), python_wav.read_bytes())
+        code, duplicate = reopen(archive_sha)
+        self.assertEqual((code, duplicate["code"]), (2, "HANDOFF_OUTPUT_EXISTS"))
+
+        changed, _ = with_opaque_companion(source, "supplement", True,
+                                           family=REFERENCE_RECEIPT_FAMILY, data=receipt + b"\\n")
+        project.write_bytes(changed)
+        code, refused = reopen(archive_sha)
+        self.assertEqual((code, refused["code"]), (2, "SDK.STALE_ARTIFACT"))
+        code, refused = reopen(sha256(changed).hexdigest())
+        self.assertEqual((code, refused["code"]), (2, "HANDOFF_PREVIEW_BLOCKED"))
+        self.assertEqual(javascript_wav.read_bytes(), python_wav.read_bytes())
+        self.assertEqual(project.read_bytes(), changed)
+
+        unsupported, _ = with_opaque_companion(source, "metadata", True,
+                                               family=REFERENCE_RECEIPT_FAMILY, data=receipt)
+        project.write_bytes(unsupported)
+        code, refused = reopen(sha256(unsupported).hexdigest())
+        self.assertEqual((code, refused["code"]), (2, "HANDOFF_PREVIEW_BLOCKED"))
+        self.assertEqual(javascript_wav.read_bytes(), python_wav.read_bytes())
+
     def test_declines_a_changed_subject_or_range_before_creating_output(self):
         for subject in ("settings", "dsp", "input", "requestedCoverage"):
             with self.subTest(subject=subject):

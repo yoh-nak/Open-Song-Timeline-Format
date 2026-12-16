@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+同じ必須の受入記録付きOSTFPをPythonとJavaScriptの参照ホストで開き、保存済みWAV、PCM、Tickからフレームへの対応が一致した。JavaScript側で古いアーカイブ承認、異なる受入記録、未対応の文書種別、既存の出力先を拒否することも確認した。
+
 参照ホストで必須の受入記録を解釈し、OSTFPと外部で確認した記録のSHA-256が揃った場合に保存済み音声を再評価できるようにした。承認範囲のWAVが一致し、古い承認、埋め込み文書との差異、範囲外のリクエストでは既存出力を保持した。
 
 未知の付随文書とメタデータが必須の場合、C・Python・JavaScriptの開封診断が文書ID、ZIP内のパス、Manifestのrequired欄を返すようにした。任意と必須を3言語で照合した。意味を確認できない参照ホストは試聴を拒否し、入力OSTFPと既存WAVを維持した。

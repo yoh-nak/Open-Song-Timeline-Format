@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { writeSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { link, lstat, mkdtemp, open, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -15,6 +16,10 @@ const { positionals: [directory, exportedWave, portableMeasurement, suppliedRepl
     "rust-reader": { type: "string" },
     "c-reader": { type: "string" },
     "opening-report": { type: "string" },
+    "reviewed-companion-archive": { type: "string" },
+    "expected-archive-sha256": { type: "string" },
+    "receipt-sha256": { type: "string" },
+    "export-reviewed-companion-preview": { type: "string" },
     "export-required-preview": { type: "string" },
     "preview-report": { type: "string" }, "supplied-preset": { type: "string" },
     "supplied-asset": { type: "string", multiple: true },
@@ -26,6 +31,10 @@ const { positionals: [directory, exportedWave, portableMeasurement, suppliedRepl
   },
 });
 if (!directory) throw new Error("Pass the fixture directory created by check-ostfp-handoff.py --export.");
+if (options["reviewed-companion-archive"] === undefined &&
+    ["expected-archive-sha256", "receipt-sha256", "export-reviewed-companion-preview"].some(key => options[key] !== undefined)) {
+  throw new Error("Pass --reviewed-companion-archive when reviewing or exporting a required receipt.");
+}
 if (options["supplied-asset"] && !(portableMeasurement && exportedWave)) {
   throw new Error("Supply a measured Portable DSP export when checking explicit asset IDs.");
 }
@@ -74,6 +83,11 @@ if (options["cpp-reader"] || options["rust-reader"] || options["c-reader"]) {
     "Generate the current external-asset fixtures before running the native reader.");
 }
 const parseMember = (project, path) => JSON.parse(Buffer.from(project.readMember(path).copyBytes()));
+if (options["reviewed-companion-archive"] !== undefined) {
+  const result = await reviewCompanionPreview();
+  writeSync(1, JSON.stringify(result) + "\n");
+  process.exit(result.status === "retained-audio" ? 0 : 2);
+}
 
 function sourceClock(project, coverage) {
   const scoreBytes = project.score.original.copyBytes();
@@ -282,6 +296,68 @@ async function writeNewPreview(destination, bytes) {
       await rmdir(stage);
     }
   }
+}
+
+async function reviewCompanionPreview() {
+  const archivePin = options["expected-archive-sha256"];
+  const receiptPin = options["receipt-sha256"];
+  const refused = (code, fields = {}) => ({ status: "refused", code, ...fields });
+  if (![archivePin, receiptPin].every(pin => typeof pin === "string" && pin.length === 64 && /^[a-f0-9]{64}$/u.test(pin))) {
+    return refused("HANDOFF_PREVIEW_BLOCKED", { cause: "Both the archive and receipt SHA-256 pins are required." });
+  }
+  const receiptIdentity = await sdk.identifyBytes(reportBytes, 65536);
+  if (receiptIdentity.sha256 !== receiptPin) return refused("HANDOFF_RECEIPT_MISMATCH");
+
+  const source = await readBounded(options["reviewed-companion-archive"], limits.maxArchiveBytes);
+  const opening = await sdk.preflightEditionOstfp(source, limits, undefined, { expectedArchiveSha256: archivePin });
+  const { operations, originalIdentity: archiveIdentity, findings } = opening;
+  if (operations.preview.reason === "archive-review-required") {
+    return refused("SDK.STALE_ARTIFACT", { archiveIdentity, findings });
+  }
+  if (operations.preview.reason !== "required-companion-semantics-required") {
+    return refused("HANDOFF_PREVIEW_BLOCKED", { archiveIdentity, findings });
+  }
+  const project = await sdk.inspectEditionOstfp(source, limits);
+  assert.deepEqual(await project.original.identify(), archiveIdentity);
+  const required = new Set(project.requiredOpaqueDocumentPaths);
+  const inventory = await sdk.inspectOstfpHostInventory(project);
+  const reviewedRequiredCompanions = [];
+  for (const document of inventory.documents) {
+    if (!required.has(document.path)) continue;
+    if (document.role !== "supplement" || document.family !== "org.example.ostf.handoff-receipt" ||
+        document.version !== "1.0.0" ||
+        !isDeepStrictEqual(await project.readMember(document.path).identify(), receiptIdentity)) {
+      return refused("HANDOFF_PREVIEW_BLOCKED", { archiveIdentity, findings });
+    }
+    reviewedRequiredCompanions.push({ id: document.id, memberPath: document.path, identity: receiptIdentity });
+  }
+  assert.equal(reviewedRequiredCompanions.length, required.size);
+  assert.ok(reviewedRequiredCompanions.length);
+  const [alternative] = project.storedRenderers.alternatives;
+  const retained = project.resolveResource("production.json", "productionAsset", alternative.assetId);
+  if (!isDeepStrictEqual(await inspectPreviewSubjects(project, retained), report.subjects)) {
+    return refused("HANDOFF_SUBJECT_MISMATCH", { archiveIdentity });
+  }
+  const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkEntry));
+  const wave = inspectPcmWave(retained);
+  const clock = sourceClock(project, report.subjects.coverage);
+  assert.ok(wave);
+  assert.deepEqual([wave.sampleRate, wave.channels, wave.bits, wave.frameCount], [48000, 1, 16, clock.frames]);
+  const output = Buffer.from(retained.copyBytes());
+  const pcm = output.subarray(wave.dataOffset, wave.dataOffset + wave.frameCount * wave.alignment);
+  const pcmIdentity = await sdk.identifyBytes(pcm, limits.maxExpandedBytes);
+  const destination = options["export-reviewed-companion-preview"];
+  if (destination !== undefined) {
+    try {
+      await writeNewPreview(destination, output);
+    } catch (error) {
+      if (error.code === "EEXIST") return refused("HANDOFF_OUTPUT_EXISTS", { archiveIdentity });
+      throw error;
+    }
+  }
+  return { status: "retained-audio", archiveIdentity, receiptSha256: receiptPin, reviewedRequiredCompanions,
+    coverage: report.subjects.coverage, sourceClockBoundaries: clock.boundaries, frames: wave.frameCount,
+    wavSha256: report.subjects.retainedWav.sha256, pcmSha256: pcmIdentity.sha256 };
 }
 
 async function checkPreviewReport(project, alternative, retained, observed, receiptBytes, checkPreset) {

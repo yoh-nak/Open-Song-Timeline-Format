@@ -33172,5 +33172,17 @@
     "en": "The reference host reassesses saved audio when the required receipt matches a separately reviewed receipt and the OSTFP matches its reviewed SHA-256. The approved WAV matched. Stale approval, a changed embedded receipt and a request outside the approved range preserved existing output.",
     "es": "El anfitrión de referencia reevalúa el audio guardado si el comprobante obligatorio coincide con el revisado por separado y el OSTFP coincide con su SHA-256 revisado. El WAV aprobado coincidió. Se conservaron las salidas existentes ante una autorización antigua, un comprobante cambiado o una solicitud fuera del intervalo.",
     "zh": "当必需交接凭据与独立复核的凭据一致、且 OSTFP 通过已复核的 SHA-256 校验时，参考宿主重新评估已保存音频。获批的 WAV 一致。授权过期、内嵌凭据变化或越界请求均保留现有输出。"
+  },
+  "Reopen the same OSTFP in the JavaScript reference host using the fixture directory that contains report.json. Supply the two reviewed digests and choose a new WAV path. The host reassesses the required supplement, validates the saved audio subjects and derives the frame boundaries from the Score. Its WAV and PCM hashes can be compared directly with the Python result.": {
+    "en": "Reopen the same OSTFP in the JavaScript reference host using the fixture directory that contains report.json. Supply the two reviewed digests and choose a new WAV path. The host reassesses the required supplement, validates the saved audio subjects and derives the frame boundaries from the Score. Its WAV and PCM hashes can be compared directly with the Python result.",
+    "ja": "report.jsonを含む受入素材のフォルダーを指定し、JavaScript参照ホストで同じOSTFPを開きます。確認済みの2つのSHA-256と、新しいWAVの出力先を指定します。ホストが必須付随文書と保存済み音声の対象データを再確認し、スコアからフレーム境界を計算します。WAVとPCMのハッシュをPythonの結果と直接比較できます。",
+    "es": "Vuelve a abrir el mismo OSTFP en el anfitrión JavaScript con el directorio de pruebas que contiene report.json. Indica los dos SHA-256 revisados y una ruta nueva para el WAV. El anfitrión reevalúa el suplemento obligatorio, valida los datos del audio guardado y deriva los límites de fotogramas del score. Puedes comparar directamente los hashes de WAV y PCM con el resultado de Python.",
+    "zh": "使用包含 report.json 的测试目录，在 JavaScript 参考宿主中重新打开同一 OSTFP。指定两个已复核的 SHA-256 和新的 WAV 路径。宿主重新评估必需附属文档，核验保存音频关联的数据，并根据乐曲计算帧边界。可将 WAV 和 PCM 哈希值直接与 Python 结果比较。"
+  },
+  "同じ必須の受入記録付きOSTFPをPythonとJavaScriptの参照ホストで開き、保存済みWAV、PCM、Tickからフレームへの対応が一致した。JavaScript側で古いアーカイブ承認、異なる受入記録、未対応の文書種別、既存の出力先を拒否することも確認した。": {
+    "ja": "同じ必須の受入記録付きOSTFPをPythonとJavaScriptの参照ホストで開き、保存済みWAV、PCM、Tickからフレームへの対応が一致した。JavaScript側で古いアーカイブ承認、異なる受入記録、未対応の文書種別、既存の出力先を拒否することも確認した。",
+    "en": "Python and JavaScript reference hosts opened the same OSTFP with a required handoff receipt and matched the saved WAV, PCM and Tick-to-frame boundaries. JavaScript also refused a stale archive pin, a different receipt, an unsupported document role and an existing output path.",
+    "es": "Los anfitriones de referencia Python y JavaScript abrieron el mismo OSTFP con un comprobante obligatorio y coincidieron en WAV, PCM y los límites entre ticks y fotogramas. JavaScript también rechazó un SHA-256 antiguo del archivo, un comprobante distinto, un rol de documento incompatible y una ruta de salida existente.",
+    "zh": "Python 和 JavaScript 参考宿主打开同一个带必需交接凭据的 OSTFP，得到一致的 WAV、PCM 及 Tick 到帧的边界。JavaScript 还拒绝了过期的归档哈希、不同的凭据、不支持的文档角色和已有的输出路径。"
   }
 }

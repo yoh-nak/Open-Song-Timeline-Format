@@ -4084,6 +4084,12 @@ El host de referencia abre el OSTFP con el complemento nativo ausente. Conserva 
 
 El anfitrión de referencia puede comprobar un comprobante obligatorio para escuchar audio guardado. Requiere los SHA-256 del OSTFP y del comprobante revisado por separado. El suplemento privado org.example.ostf.handoff-receipt 1.0.0 debe contener los bytes revisados del comprobante. El anfitrión comprueba también los datos guardados y el intervalo de ticks antes de escribir un WAV nuevo. [Prueba de aceptación](../../../../examples/sdk/test_ostfp_handoff_preview.py)
 
+Vuelve a abrir el mismo OSTFP en el anfitrión JavaScript con el directorio de pruebas que contiene report.json. Indica los dos SHA-256 revisados y una ruta nueva para el WAV. El anfitrión reevalúa el suplemento obligatorio, valida los datos del audio guardado y deriva los límites de fotogramas del score. Puedes comparar directamente los hashes de WAV y PCM con el resultado de Python.
+
+```sh
+node examples/sdk/check-ostfp-handoff.mjs FIXTURES --reviewed-companion-archive PROJECT.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --export-reviewed-companion-preview NEW.wav
+```
+
 El ejemplo compara las identidades de la partitura, Production, el documento del grafo DSP, la entrada, los ajustes y el WAV conservado. Comprueba el canal de origen y el intervalo en Tick antes de decodificar. Si cambia la entrada, el grafo, los ajustes o el intervalo solicitado, se rechaza antes de decodificar el PCM. La relación sigue sin evaluarse porque la forma de onda se creó por separado.
 
 El script de Python exporta el OSTFP aceptado, tres archivos modificados y el informe. El de JavaScript reabre cada archivo y verifica el recurso conservado, la ruta, los ajustes, el preset y las dependencias modificadas. El ejemplo usa el material fijo de 5.4 y las migraciones admitidas para crear un OSTFP 2.0. [Prueba de transferencia en Python](../../../../examples/sdk/check-ostfp-handoff.py) · [Comprobación de archivos en JavaScript](../../../../examples/sdk/check-ostfp-handoff.mjs)

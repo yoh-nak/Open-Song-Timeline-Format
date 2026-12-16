@@ -4084,6 +4084,12 @@ node examples/sdk/check-midi-entry.mjs artifacts/midi-entry
 
 参照ホストは、保存済み音声の試聴に必要な受入記録を照合できます。OSTFPと外部で確認した受入記録のSHA-256を両方指定します。例専用のorg.example.ostf.handoff-receipt 1.0.0付随文書は、確認済み記録と完全に一致している必要があります。ホストは保存された対象データと要求されたTick範囲を確認してから、新しいWAVを書き出します。 [参照ホストの受入試験](../../../../examples/sdk/test_ostfp_handoff_preview.py)
 
+report.jsonを含む受入素材のフォルダーを指定し、JavaScript参照ホストで同じOSTFPを開きます。確認済みの2つのSHA-256と、新しいWAVの出力先を指定します。ホストが必須付随文書と保存済み音声の対象データを再確認し、スコアからフレーム境界を計算します。WAVとPCMのハッシュをPythonの結果と直接比較できます。
+
+```sh
+node examples/sdk/check-ostfp-handoff.mjs FIXTURES --reviewed-companion-archive PROJECT.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --export-reviewed-companion-preview NEW.wav
+```
+
 例では、スコア、Production、DSPグラフ文書、入力、設定、保存済みWAVを期待する識別情報と照合します。PCMをデコードする前に、宣言済みのソースチャンネルとTick範囲も確認します。入力、グラフ、設定、要求範囲が違うと、PCMをデコードする前に拒否します。試験素材には別途作成した波形が入っているため、元の処理との関係は未評価です。
 
 Pythonのスクリプトは受理したOSTFP、3種類の変更済みアーカイブ、報告書を書き出します。JavaScriptで各アーカイブを開き、代替素材、経路、設定、外部プリセット、依存関係の不一致を照合します。固定された5.4の試験素材を既存の移行手順でOSTFP 2.0に変換します。 [Pythonの引き継ぎ試験](../../../../examples/sdk/check-ostfp-handoff.py) · [JavaScriptのアーカイブ確認](../../../../examples/sdk/check-ostfp-handoff.mjs)
