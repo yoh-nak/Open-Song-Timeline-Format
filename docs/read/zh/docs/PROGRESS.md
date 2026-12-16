@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS.md)
 
+SDK 1.1.16 已正式发布。重新下载的 7 个公开文件与已验证的候选版本一致。 [GitHub 正式发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [分发 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公开核对记录](../../../releases/receipts/SDK-1.1.16.json)
+
 Windows 回放中，三种接口均阻止了两个静音字段错误用例的编辑和渲染。C 客户端保留了经过校验的乐谱概览和原始 OSTFP 归档。
 
 Windows 交接试验通过了 24 个保留渲染用例。C、Python 和 JavaScript 对两个无效静音字段报告了相同的位置和原因。

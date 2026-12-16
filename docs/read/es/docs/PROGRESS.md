@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
 
+Se publicó SDK 1.1.16. Los siete archivos públicos descargados coinciden con el candidato verificado. [Publicación en GitHub](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [CI de distribución](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [Constancia de publicación](../../../releases/receipts/SDK-1.1.16.json)
+
 En la repetición en Windows, las tres interfaces bloquearon la edición y el renderizado en los dos casos de silencio incorrecto. El cliente C conservó la vista general de la partitura verificada y el archivo OSTFP original.
 
 La prueba de transferencia en Windows pasó 24 casos de render conservado. C, Python y JavaScript coincidieron en la ubicación y la causa de los dos campos de silencio incorrectos.

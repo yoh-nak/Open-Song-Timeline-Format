@@ -6,7 +6,7 @@
 
 
 
-SDK 1.1.16はOSTF 6.0.0向けのリリース候補です。SDK 1.0の安定操作9件と既存のネイティブABIの改訂番号を引き継ぎます。
+SDK 1.1.16はOSTF 6.0.0向けの正式リリースです。SDK 1.0の安定操作9件と既存のネイティブABIの改訂番号を引き継ぎます。
 
 Package C ABI 1は、OSTFPの参照を照合したあと、保存済み音声の候補を特定できます。所属とミュートが整合する場合、保存時に採用されたコンプの実体化済み出力を報告します。試聴前に処理対象とデコーダーを別途確認します。未採用コンプの保存リージョンは候補の対象外です。
 
@@ -14,6 +14,8 @@ WindowsのPython ConverterはexFATに新規出力を保存し、既存ファイ�
 
 プレビューには、休符とタイを含む再編集可能な単体の単旋律スコアと、C++で倍音成分と打楽器的成分を分離する独立したオフライン例が含まれます。
 
-正式公開は、同じ候補コミットでWindows、Ubuntu、macOSの配布と互換性の結果を照合してから行います。
+タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入が通過しました。公開配布物7点のサイズとSHA-256は検証結果と一致しました。
+
+[正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公開証跡](../../../../releases/receipts/SDK-1.1.16.json)
 
 [採用ガイド](../SDK_ADOPTION.md) · [SDK 範囲](../../../../../sdk/SCOPE.json) · [API 参照](../../sdk/API_REFERENCE.md) · [SDK 1.1.15公開照合記録](../../../../releases/receipts/SDK-1.1.15.json)

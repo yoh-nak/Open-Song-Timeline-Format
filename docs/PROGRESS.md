@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+SDK 1.1.16を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公開証跡](releases/receipts/SDK-1.1.16.json)
+
 Windowsの再現試験で、ミュート指定の不備2ケースについて3言語で編集とレンダーを拒否した。Cクライアントは検証済みのスコア概要とOSTFP原本を保持した。
 
 Windowsの引き継ぎ試験で保持レンダー24ケースを確認した。不正なミュート指定2ケースではC・Python・JavaScript間で診断の位置と原因が一致した。

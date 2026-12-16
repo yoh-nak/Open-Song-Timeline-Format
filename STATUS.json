@@ -1,4 +1,12 @@
 {
+  "sdk1116ArtifactCleanup": {
+    "scope": [
+      "Byte-verified duplicate Rust and Cargo extractions",
+      "Rebuildable intermediates of the old detached Rust example"
+    ],
+    "freeBytesRecovered": 297783296,
+    "retained": "Original installer archives, packaged Rust crate, native acceptance evidence, build logs and all release artifacts."
+  },
   "invalidRetainedRegionMuteOperationParity": {
     "baseCommit": "b09c777d797f160938c71921c63a0296a54e0b80",
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
@@ -74,7 +82,7 @@
     "next": "Verify exact distribution and native matrix for this updated SDK 1.1.16 candidate before publishing."
   },
   "sdk1116ReleaseCandidate": {
-    "state": "local-verified-awaiting-exact-distribution",
+    "state": "published-and-download-verified",
     "version": "1.1.16",
     "specificationVersion": "6.0.0",
     "publishedComparison": "1.1.15",
@@ -83,7 +91,12 @@
     "scope": "Stable SDK 1.0 operations with compatible retained-render and converter improvements; standalone melody and source separation remain previews.",
     "localEvidence": "Windows local npm and wheel builds were isolated and matched to their archives. The published SDK 1.1.15 baselines and cross-version consumers passed. All 756 reader pages and 104331 local links passed. Hosted packages are built and checked independently.",
     "localApiCompatibilitySha256": "da75a84797f0f6849861c7e8d6f21643e97426ea17755e6b36ea73af87daf611",
-    "next": "Verify public SDK 1.1.15 compatibility against the exact 1.1.16 npm and wheel on CI and verify the native matrix before publication."
+    "next": "Integrate and verify the next OSTFP diagnostics on develop.",
+    "sourceCommit": "2212af6513345532fdc549d1919070354101a9d4",
+    "tag": "sdk-v1.1.16",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.16.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests."
   },
   "sdk1115WorkingApiCompatibility": {
     "sourceCommit": "a9864a72d0082cdd20ea7298aa08b3df9f9c0b6e",
