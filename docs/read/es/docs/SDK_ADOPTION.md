@@ -5542,6 +5542,8 @@ Usa el receptor Python para evaluar y preparar un archivo temporal. Un host Java
 
 La CLI de JavaScript publica un archivo preparado mediante un enlace físico para crear una salida nueva sin sobrescribir una ruta existente. Elija un destino en un sistema de archivos compatible con enlaces físicos, como NTFS en Windows. Los paquetes de CI del SDK 1.1.15 no pudieron crear el enlace en exFAT y la misma operación funcionó en NTFS. Los paquetes y los archivos de entrada pueden permanecer en la unidad externa.
 
+La CLI de JavaScript en desarrollo indica cómo elegir un destino escribible compatible con enlaces físicos si falla la publicación por enlace. Las pruebas de Windows cubrieron una salida nueva en exFAT, una entrada ausente y una salida existente en NTFS. Se verificaron el diagnóstico de entrada y el rechazo de sobrescritura.
+
 En el SDK de desarrollo, la CLI ostf-convert de Python también puede crear archivos nuevos en exFAT en Windows. Prepara el archivo completo en el directorio de destino y usa el renombrado de Windows, que rechaza un destino existente. La prueba guardó y volvió a abrir una partitura OSTF, conservó un archivo existente byte por byte y permitió guardar en la misma ruta a solo uno de dos procesos. El requisito de enlaces físicos sigue vigente para la CLI de JavaScript.
 
 ```sh

@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+開発版JavaScript CLIは、新規出力をハードリンクで確定できない場合に、ハードリンク対応の書き込み可能な出力先を案内します。WindowsでexFATへの新規保存、入力欠落、NTFSの既存出力をそれぞれ試験し、入力の診断と上書き拒否を確認しました。
+
 開発版のPython変換CLIでWindowsのexFATに新規保存できるようにした。出力と原本を照合し、既存出力の保持、同時保存の片方だけが成功すること、一時出力が残らないことを確認した。SDK 1.1.15の候補とJavaScript CLIの出力条件は従来どおり。
 
 SDK 1.1.15のCI配布物を隔離したWindows x64環境で使い、Linux・macOS・Windowsが保存したCLAPサイドチェーンの試験入力を再生した。44.1 kHzと48 kHzの全6ケースで、各8点のカーブと8ステレオフレームのPCMが一致した。カーブを変更した対照入力は拒否した。

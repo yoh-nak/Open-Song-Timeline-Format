@@ -1,4 +1,10 @@
 {
+  "javascriptCliOutputLinkDiagnostic": {
+    "source": "sdk/typescript/bin/ostf-convert.mjs",
+    "observationSha256": "ffe17a6e1c56b35aa5c9cbad6cad9f8489d3ee6440573a04be3b28269bc117db",
+    "verified": "Windows x64 checks used the development CLI with the SDK 1.1.15 CI distribution. The exFAT control produced generic CLI.IO; the development CLI retained CLI.IO and identified the hard-link output requirement. Missing input and NTFS overwrite refusal remained distinct. Original and existing output bytes were retained and no staged output remained.",
+    "pending": "JavaScript CLI still requires hard-link support for output and the frozen 1.1.15 candidate does not include the new diagnostic."
+  },
   "windowsPythonConverterExfatOutput": {
     "source": "sdk/python/src/ostf_sdk/convert_cli.py",
     "scope": "Publish staged Python converter files on Windows using same-volume rename with destination-exists refusal.",

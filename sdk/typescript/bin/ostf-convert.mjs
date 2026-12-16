@@ -283,6 +283,8 @@ async function main(args) {
     if (error instanceof LiteCollapseError && error.report) console.log(JSON.stringify(error.report));
     else if (error instanceof SdkError) console.error(`${error.diagnostic.code}: ${error.diagnostic.message}`);
     else if (error?.code === "EEXIST") console.error("CLI.OUTPUT_EXISTS: Output already exists.");
+    else if (error?.syscall === "link")
+      console.error("CLI.IO: Could not publish the new output. Choose a destination that supports hard links and is writable.");
     else if (typeof error?.code === "string" && error.syscall) console.error("CLI.IO: Could not read input or create output.");
     else throw error;
     return 1;
