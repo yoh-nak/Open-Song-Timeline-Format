@@ -7,9 +7,12 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace portable_dsp {
 namespace {
+
+constexpr double detector_gain_floor = 1e-20;
 
 double normalized(double value) noexcept {
     return std::abs(value) < std::numeric_limits<double>::min() ? 0.0 : value;
@@ -109,7 +112,7 @@ bool Compressor::process_planar(const float* const* inputs, float* const* output
 }
 
 double Compressor::gain_for(double envelope, double threshold, double slope) const noexcept {
-    const double level = (20.0 * std::log(std::max(envelope, 1e-20))) / std::log(10.0);
+    const double level = (20.0 * std::log(std::max(envelope, detector_gain_floor))) / std::log(10.0);
     const double over = normalized(level - threshold);
     double reduction = 0.0;
     if (over >= half_knee_) {
@@ -128,11 +131,13 @@ bool Compressor::process_block(Block block, Detector detector, std::size_t detec
     double envelope = envelope_;
     double threshold = threshold_, slope = slope_;
     std::size_t next_event = 0;
+    std::optional<double> floor_gain;
     constexpr double max_sample = std::numeric_limits<float>::max();
     for (std::size_t frame = 0; frame < frames; ++frame) {
         if (next_event < event_count && events[next_event].frame_offset == frame) {
             threshold = events[next_event].threshold_db;
             slope = 1.0 / events[next_event++].ratio - 1.0;
+            floor_gain.reset();
         }
         double peak = 0.0;
         for (std::size_t channel = 0; channel < detector_channels; ++channel) {
@@ -144,7 +149,14 @@ bool Compressor::process_block(Block block, Detector detector, std::size_t detec
         }
         const double a = peak > envelope ? attack_ : release_;
         envelope = normalized(normalized(a * envelope) + normalized(normalized(1.0 - a) * peak));
-        const double gain = gain_for(envelope, threshold, slope);
+        double gain;
+        if (envelope <= detector_gain_floor) {
+            // The curve clamps every envelope in this range to the same value.
+            if (!floor_gain) floor_gain = gain_for(detector_gain_floor, threshold, slope);
+            gain = *floor_gain;
+        } else {
+            gain = gain_for(envelope, threshold, slope);
+        }
         for (std::size_t channel = 0; channel < channels_; ++channel) {
             const double sample = normalized(block.input(frame, channel) * gain);
             if (!(std::abs(sample) <= max_sample)) {

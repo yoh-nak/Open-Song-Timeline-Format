@@ -1640,6 +1640,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
 CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 ```
 
+The native compressor reuses the gain for detector envelopes at or below its existing numerical floor within a block and recalculates it after a curve change. The PCM and caller's floating-point mode remain part of the comparison. In one Windows x64 reference run, subnormal-input median time for 256 frames at 48 kHz went from 13.9 to 6.2 microseconds. The same run still recorded some blocks that exceeded the period. The independent validator remains a separate required check.
+
 The Gain CLAP example uses the same floating-point guard during gain processing. Its host test checks positive and negative subnormal input and verifies that success and error both restore the caller's floating-point flags.
 
 Use Python and JavaScript packages from the same SDK release for the saved graph replay. The JavaScript renderer reports the version loaded by the process that renders the audio, and the replay checks it against the imported Python SDK before accepting either waveform. Native playback reports the C ABI version and the library hash separately.

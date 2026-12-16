@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3507
+[All entries](PROGRESS.md) · 3501–3508
+
+<a id="サイドチェイン圧縮器の極小信号域の計算を削減"></a>
+## Reduce repeated gain calculations for very quiet sidechain inputs
+
+Reused a block-local compressor gain below the existing detector floor and recomputed it after curve events. Windows x64 exercised 16 CTest cases and the Python and WAV C ABI tests. An 8,191-frame stereo fixture at 44.1 kHz produced byte-identical PCM in the old and new CLAP, Python, JavaScript and C ABI. Reference-host subnormal-input median times moved from 13.9 to 6.2 µs at 48 kHz/256 frames, and from 3.6–3.7 to 1.6 µs at 44.1 kHz/64 frames. Both layouts still had blocks that exceeded their period. The local independent CLAP validator passed 32 cases including the prior warning case.
 
 <a id="外部プリセットを補って複数デバイスの処理可否を再判定"></a>
 ## Recheck a multi-device chain after supplying an external preset

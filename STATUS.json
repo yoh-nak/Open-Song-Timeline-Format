@@ -1,4 +1,13 @@
 {
+  "compressorDetectorFloorGain": {
+    "branch": "develop",
+    "baseCommit": "28056c240e50952ff2e8e8333f11bc1b0e739bd4",
+    "source": "sdk/portable-dsp/src/compressor.cpp",
+    "test": "sdk/portable-dsp/tests/compressor.cpp",
+    "verified": "Windows x64: 16 CTest passed. C ABI Python and WAV suites passed 31 cases with five skips for missing legacy libraries. Common 8191-frame stereo PCM matched in old and new CLAP, script SDKs and C ABI. Independent CLAP validator passed 32 cases and skipped 12.",
+    "timing": "20,000 callbacks per row. Subnormal-input median fell from 13.9 to 6.2 microseconds at 48000 Hz / 256 frames and from 3.6–3.7 to 1.6 at 44100 Hz / 64 frames. Over-period observations remained.",
+    "next": "Check Windows independent validator and cross-platform distribution for this revision without changing the gate."
+  },
   "retainedClapPresetRecovery": {
     "branch": "develop",
     "baseCommit": "7efc0734545869ef3571de312f3e3aa8501f946b",

@@ -1702,6 +1702,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
 CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 ```
 
+El compresor nativo reutiliza dentro de un bloque la ganancia de las envolventes del detector iguales o inferiores al mínimo numérico existente y la vuelve a calcular tras un cambio de curva. Se comparan el PCM y el modo de coma flotante del anfitrión. En una ejecución de referencia de Windows x64, la mediana con entradas subnormales para 256 fotogramas a 48 kHz bajó de 13,9 a 6,2 microsegundos. Algunos bloques de esa prueba excedieron el período. El validador independiente sigue siendo una comprobación obligatoria separada.
+
 El ejemplo Gain CLAP utiliza la misma protección de coma flotante durante el procesamiento de ganancia. Su prueba con un host comprueba entradas subnormales positivas y negativas y verifica que la configuración de coma flotante del llamador se restaura tanto al completar el proceso como al rechazarlo.
 
 Para reproducir el grafo guardado, use paquetes Python y JavaScript de la misma versión del SDK. El proceso que renderiza el audio informa de la versión de JavaScript que cargó. La reproducción la coteja con el SDK importado por Python antes de aceptar el audio. La reproducción nativa informa por separado de la versión de la ABI C y del hash de la biblioteca.

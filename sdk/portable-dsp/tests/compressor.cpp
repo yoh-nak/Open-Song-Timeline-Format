@@ -163,6 +163,30 @@ bool check_curve_events() {
     return compressor.process_sidechain_planar(inputs, outputs, 1, 1, detector, 1) && output[0] == 0.25f;
 }
 
+bool check_detector_gain_floor() {
+    constexpr portable_dsp::ProcessSpec spec{48000, 6, 1};
+    constexpr portable_dsp::CompressorSettings settings{0, 1, 0, 0, 0, 6};
+    constexpr std::array<float, 6> program{0.5f, -0.5f, 0.5f, -0.5f, 0.5f, -0.5f};
+    const float quiet = std::numeric_limits<float>::denorm_min();
+    const std::array<float, 6> key{0, quiet, 1e-21f, 1, -quiet, 0};
+    const double threshold = 20 * std::log10(0.25);
+    const portable_dsp::CompressorCurveEvent full_event{2, threshold, 2}, split_event{0, threshold, 2};
+    portable_dsp::Compressor whole, segmented;
+    std::array<float, 6> actual{}, split{};
+    const float* inputs[]{program.data()}, *detector[]{key.data()};
+    float* outputs[]{actual.data()}, *split_outputs[]{split.data()};
+    const float* remaining_inputs[]{program.data() + 2}, *remaining_detector[]{key.data() + 2};
+    float* remaining_outputs[]{split.data() + 2};
+    if (!whole.prepare(spec, settings) || !segmented.prepare(spec, settings) ||
+        !whole.process_sidechain_planar(inputs, outputs, 6, 1, detector, 1, &full_event, 1) ||
+        !segmented.process_sidechain_planar(inputs, split_outputs, 2, 1, detector, 1) ||
+        !segmented.process_sidechain_planar(remaining_inputs, remaining_outputs, 4, 1, remaining_detector, 1,
+                                          &split_event, 1) || actual != split) return false;
+    const auto quiet_output = static_cast<float>(0.5 * std::pow(10.0, 6.0 / 20.0));
+    return actual[0] == quiet_output && actual[1] == -quiet_output && actual[2] == quiet_output &&
+           actual[3] == -quiet_output / 2 && actual[4] == quiet_output && actual[5] == -quiet_output;
+}
+
 bool check_transactionality() {
     constexpr portable_dsp::ProcessSpec spec{48000, 2, 2};
     constexpr portable_dsp::CompressorSettings settings{-6, 2, 12, 0, 3, 24};
@@ -198,7 +222,7 @@ bool check_transactionality() {
 
 int main() {
     if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_sidechain() ||
-        !check_planar_sidechain() || !check_curve_events() || !check_transactionality()) {
+        !check_planar_sidechain() || !check_detector_gain_floor() || !check_curve_events() || !check_transactionality()) {
         std::fputs("Compressor stereo, layout or transactional verification failed.\n", stderr);
         return 1;
     }

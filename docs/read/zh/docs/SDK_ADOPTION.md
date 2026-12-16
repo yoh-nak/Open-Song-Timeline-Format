@@ -1702,6 +1702,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
 CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 ```
 
+原生压缩器在同一块内对不超过现有计算下限的检测包络复用增益，曲线发生变化后重新计算。比较范围包括 PCM 和调用方的浮点模式。在一次 Windows x64 参考测量中，48 kHz、256 帧、次正规数输入的处理时间中位数从 13.9 微秒降至 6.2 微秒。该次测量仍有一些块超过处理周期。独立验证器仍是单独的必需检查。
+
 Gain CLAP 示例在增益处理期间使用相同的浮点保护。宿主测试会验证正负次正规数输入，并确认处理成功与拒绝时都会恢复调用方的浮点标志。
 
 复现已保存图时请使用同一 SDK 发行版的 Python 和 JavaScript 包。渲染音频的进程报告实际加载的 JavaScript 版本，复现工具先将其与 Python 导入的 SDK 版本比对，再接受音频结果。原生回放单独报告 C ABI 版本和库的哈希。

@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3507
+[Todos los registros](PROGRESS.md) · 3501–3508
+
+<a id="サイドチェイン圧縮器の極小信号域の計算を削減"></a>
+## Reducir los cálculos repetidos de ganancia con entradas auxiliares muy bajas
+
+Se reutilizó la ganancia dentro del bloque por debajo del mínimo del detector y se recalculó tras los eventos de curva. En Windows x64 se ejecutaron 16 pruebas de CTest y las pruebas Python y WAV de la ABI C. Un ejemplo estéreo de 8.191 fotogramas a 44,1 kHz produjo PCM idéntico en la versión CLAP anterior y nueva, Python, JavaScript y la ABI C. La mediana con entradas subnormales bajó de 13,9 a 6,2 µs a 48 kHz con 256 fotogramas, y de 3,6–3,7 a 1,6 µs a 44,1 kHz con 64. Ambas configuraciones conservaron bloques que superaron su período. El validador CLAP independiente local aprobó 32 casos, incluido el que había advertido.
 
 <a id="外部プリセットを補って複数デバイスの処理可否を再判定"></a>
 ## Reevaluar una cadena de varios dispositivos tras suministrar un preset externo
