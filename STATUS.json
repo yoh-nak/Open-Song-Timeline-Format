@@ -1,4 +1,15 @@
 {
+  "sidechainExternalPresetPreparationReplay": {
+    "branch": "develop",
+    "baseCommit": "268c2175f9903df43dbb4153a89650ffb8c66d16",
+    "sources": [
+      "examples/sdk/tools-editing/prepare_native_sidechain_host_inputs.py",
+      "examples/sdk/replay-native-sidechain-host.py"
+    ],
+    "verified": "Windows x64 with the installed SDK 1.1.19: 23 tests passed. The staging CLI and reauthorized reference replay matched the previously measured four-frame stereo CLAP output, and the external preset path remained local.",
+    "pending": "Independent DAW native import, save, reopen and render for this externally authorized preset has not been measured.",
+    "next": "Import the two prepared inputs and the verified bound state in an independent DAW. Capture the active, detached, Undo and reopened results using the new replay option."
+  },
   "sidechainExternalPresetAudition": {
     "branch": "develop",
     "baseCommit": "7870206ea11c23a609e1c7088d169ba774aa38cc",

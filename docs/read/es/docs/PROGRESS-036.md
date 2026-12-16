@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3511
+[Todos los registros](PROGRESS.md) · 3501–3512
+
+<a id="外部ホストのサイドチェーン受け渡し記録からプリセットを再照合"></a>
+## Volver a verificar el preset en el recibo de sidechain del host externo
+
+El recibo de preparación para el host externo registra las identidades del preset y del dispositivo. La repetición vuelve a exigir autorización local explícita. Pasaron 23 pruebas en Windows. El PCM de referencia preparado por la CLI coincidió con los cuatro fotogramas medidos anteriormente en el host CLAP real. Se rechazaron la falta de autorización, otro ID, cambios de bytes y alteraciones del recibo o estado guardado. Sigue pendiente una nueva captura en un DAW independiente.
 
 <a id="外部プリセットを照合して保存済みサイドチェーンを試聴"></a>
 ## Audicionar una ruta de sidechain después de comprobar un preset externo

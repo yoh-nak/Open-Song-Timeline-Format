@@ -11,7 +11,9 @@ import sys
 from check_clap_sidechain_evidence import identity
 from check_sidechain_daw_wave import float_wave
 from ostf_sdk import OstfpNativeSidechainPort, SdkError
-from receive_ostfp_sidechain import LIMITS, VST3_REFERENCE_PLUGIN, bounded_file, prepare
+from receive_ostfp_sidechain import (
+    LIMITS, VST3_REFERENCE_PLUGIN, bounded_file, prepare, read_reviewed_preset, reviewed_preset_options,
+)
 
 
 REFERENCE_VST3_PRESET = "device-state.vstpreset"
@@ -31,10 +33,11 @@ def reference_vst3_preset(state):
 
 
 def prepare_host_inputs(archive, route, port, channels, rate, frames, *, expected_sha256,
-                        export_reference_preset=False, graph_id=None):
+                        export_reference_preset=False, graph_id=None, external_preset=None):
     """Return the route receipt and exact bytes for a host to stage before committing."""
+    preset_options = reviewed_preset_options(external_preset)
     report, state, program, detector = prepare(
-        archive, route, port, channels, rate, frames, expected_sha256=expected_sha256,
+        archive, route, port, channels, rate, frames, expected_sha256=expected_sha256, **preset_options,
     )
     media = {}
     for name, samples, width in (("program", program, channels), ("detector", detector, 1)):
@@ -47,6 +50,7 @@ def prepare_host_inputs(archive, route, port, channels, rate, frames, *, expecte
         exporter = import_module("export-sidechain-dawproject")
         report["portableGraph"], _ = exporter.verify_portable_graph(
             archive, graph_id, state, port, report["clock"], program, detector,
+            external_assets=preset_options.get("external_assets"),
         )
     return {
         **report,
@@ -70,16 +74,20 @@ def main():
     parser.add_argument("--reference-vst3-preset", action="store_true",
                         help="Also write a .vstpreset for the VST3 reference fixture")
     parser.add_argument("--dsp-graph", help="Require this saved graph to match the selected CLAP reference device")
+    parser.add_argument("--external-preset", nargs=2, metavar=("ASSET_ID", "FILE"),
+                        help="Verify a locally authorized external preset against the saved device state")
     parser.add_argument("--output", type=Path, required=True, help="New output directory")
     args = parser.parse_args()
     if args.dsp_graph is not None:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     port = OstfpNativeSidechainPort(args.device, args.format, args.plugin, args.port, 1)
     try:
+        archive = bounded_file(args.archive, LIMITS.max_archive_bytes)
+        preset = read_reviewed_preset(archive, args.sha256, args.external_preset)
         receipt, files = prepare_host_inputs(
-            bounded_file(args.archive, LIMITS.max_archive_bytes), args.route, port, args.channels, args.rate, args.frames,
+            archive, args.route, port, args.channels, args.rate, args.frames,
             expected_sha256=args.sha256, export_reference_preset=args.reference_vst3_preset,
-            graph_id=args.dsp_graph,
+            graph_id=args.dsp_graph, external_preset=preset,
         )
         args.output.mkdir()
         for name, data in files.items():

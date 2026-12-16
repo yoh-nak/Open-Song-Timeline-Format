@@ -422,7 +422,7 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [3501–3511](PROGRESS-036.md) | — | Audicionar una ruta de sidechain después de comprobar un preset externo |
+| [3501–3512](PROGRESS-036.md) | — | Volver a verificar el preset en el recibo de sidechain del host externo |
 | [3401–3500](PROGRESS-035.md) | — | Comprobar el OSTFP revisado antes de abrir los archivos de entrega |
 | [3301–3400](PROGRESS-034.md) | — | Reverificar el mismo Tuning derivado de OSTF en dos DAW |
 | [3201–3300](PROGRESS-033.md) | — | Verificar los cambios de ganancia y el orden del filtro y el retardo |

@@ -27,7 +27,7 @@ from stage_native_sidechain_restore import stage_native_restore
 from stage_native_sidechain_fallback import REVIEW_FORMAT, encode, render_subjects, stage_retained_restore
 from review_native_sidechain_resume import OBSERVATION_FORMAT, review_resume
 from sidechain_resume_boundary import admit_sidechain_boundary
-from test_receive_ostfp_sidechain import PORT, fixture, prepare
+from test_receive_ostfp_sidechain import PORT, STATE, fixture, prepare, with_external_preset
 
 
 class SidechainHandoffTest(unittest.TestCase):
@@ -61,6 +61,18 @@ class SidechainHandoffTest(unittest.TestCase):
         self.assertEqual(receipt["portableGraph"], reference)
         evidence = {**inputs, "source.ostfp": archive, "receipt.json": json.dumps(receipt).encode()}
         self.assertEqual(native_replayer.verified_preparation(evidence), receipt)
+        recovered = with_external_preset(archive, STATE.data)
+        authorized = ("reviewed-preset", STATE.data)
+        linked, linked_media = prepare_host_inputs(
+            recovered, "detector", PORT, 2, 48000, 4, expected_sha256=exporter.identity(recovered)["sha256"],
+            graph_id=graph["id"], external_preset=authorized,
+        )
+        self.assertEqual(linked["portableGraph"], reference)
+        self.assertEqual(linked_media, inputs)
+        recovered_files = {**linked_media, "source.ostfp": recovered, "receipt.json": json.dumps(linked).encode()}
+        self.assertEqual(native_replayer.verified_preparation(recovered_files, external_preset=authorized), linked)
+        self.assertEqual(replayer.checker.reference_pcm(recovered, linked, external_preset=authorized),
+                         replayer.checker.reference_pcm(archive, receipt))
         tampered = deepcopy(receipt)
         tampered["portableGraph"]["activePcmF32le"]["sha256"] = "0" * 64
         evidence["receipt.json"] = json.dumps(tampered).encode()
@@ -226,6 +238,42 @@ class SidechainHandoffTest(unittest.TestCase):
         with self.assertRaises(exporter.SdkError) as stale:
             prepare_host_inputs(archive, "detector", PORT, 2, 48000, 4, expected_sha256="0" * 64)
         self.assertEqual(stale.exception.diagnostic.code, "RECEIVER.STALE_ARCHIVE")
+
+    def test_native_host_replay_requires_fresh_local_preset_authorization(self):
+        original = fixture()
+        archive = with_external_preset(original, STATE.data)
+        preset = ("reviewed-preset", STATE.data)
+        receipt, media = prepare_host_inputs(
+            archive, "detector", PORT, 2, 48000, 4,
+            expected_sha256=exporter.identity(archive)["sha256"], external_preset=preset,
+        )
+        self.assertEqual(set(media), {"program.wav", "detector.wav", "device-state.bin"})
+        self.assertEqual(receipt["verifiedPreset"]["identity"], receipt["nativeState"])
+        self.assertEqual(receipt["verifiedPreset"]["deviceId"], PORT.device_id)
+        self.assertNotIn("LOCAL_FILE", json.dumps(receipt))
+        files = {**media, "source.ostfp": archive, "receipt.json": json.dumps(receipt).encode()}
+        with self.assertRaisesRegex(ValueError, "requires local authorization"):
+            native_replayer.verified_preparation(files)
+        with self.assertRaisesRegex(ValueError, "preset ID differs"):
+            native_replayer.verified_preparation(files, external_preset=("wrong-id", STATE.data))
+        with self.assertRaises(SdkError) as wrong_bytes:
+            native_replayer.verified_preparation(files, external_preset=(preset[0], b"wrong"))
+        self.assertEqual(wrong_bytes.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        self.assertEqual(native_replayer.verified_preparation(files, external_preset=preset), receipt)
+
+        baseline, _ = prepare_host_inputs(
+            original, "detector", PORT, 2, 48000, 4,
+            expected_sha256=exporter.identity(original)["sha256"],
+        )
+        self.assertEqual(replayer.checker.reference_pcm(archive, receipt, external_preset=preset),
+                         replayer.checker.reference_pcm(original, baseline))
+        modified = deepcopy(receipt)
+        modified["verifiedPreset"]["deviceId"] = "different-device"
+        altered_files = {**files, "receipt.json": json.dumps(modified).encode()}
+        with self.assertRaisesRegex(ValueError, "prepared input bytes differ"):
+            native_replayer.verified_preparation(altered_files, external_preset=preset)
+        with self.assertRaisesRegex(ValueError, "prepared input bytes differ"):
+            native_replayer.verified_preparation({**files, "device-state.bin": b"different-state"}, external_preset=preset)
 
     def test_native_restore_preserves_material_and_separates_detector_from_main(self):
         source = fixture()

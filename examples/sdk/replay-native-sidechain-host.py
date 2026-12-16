@@ -17,6 +17,7 @@ packet_clock = import_module("check-wasapi-packet-clock")
 direct = import_module("replay-direct-sidechain-auditions")
 from check_sidechain_daw_wave import MAX_CAPTURE_RECEIPT_BYTES, MAX_PLAYBACK_BYTES, compare_playback, compare_samples, read_wave
 from prepare_native_sidechain_host_inputs import LIMITS, REFERENCE_VST3_PRESET, bounded_file, identity, prepare_host_inputs
+from receive_ostfp_sidechain import read_reviewed_preset
 
 FORMAT = "OSTF-NativeSidechainHostRouting-1"
 PHASES = ("active", "detached", "undo", "reopened")
@@ -70,17 +71,23 @@ def verify_playback(files, temporary, observation, clock, reference):
     return {"method": "process-loopback", "captures": captures}
 
 
-def verified_preparation(files):
+def verified_preparation(files, *, external_preset=None):
     receipt = json.loads(files["receipt.json"], object_pairs_hook=unique_object)
     source = files["source.ostfp"]
     clock = receipt["clock"]
     graph = receipt.get("portableGraph")
+    recorded = receipt.get("verifiedPreset")
+    if recorded is not None and external_preset is None:
+        raise ValueError("The recorded external preset requires local authorization for replay.")
+    if external_preset is not None and (recorded is None or recorded.get("assetId") != external_preset[0]):
+        raise ValueError("The authorized preset ID differs from the recorded preparation.")
     expected, prepared = prepare_host_inputs(
         source, receipt["connection"]["id"], OstfpNativeSidechainPort(**receipt["port"]),
         receipt["program"]["channels"], clock["sampleRateHz"], clock["frames"],
         expected_sha256=receipt["archive"]["sha256"],
         export_reference_preset=REFERENCE_VST3_PRESET in files,
         graph_id=graph["graphId"] if graph is not None else None,
+        external_preset=external_preset,
     )
     if receipt != expected or any(files.get(name) != data for name, data in prepared.items()):
         raise ValueError("The saved receipt or prepared input bytes differ from the source OSTFP.")
@@ -195,7 +202,7 @@ def verify_vst3_stereo(observation, files, receipt):
             **({"inputComparison": measured_input} if measured_input is not None else {})}
 
 
-def replay(directory, *, require_vst3_stereo=False):
+def replay(directory, *, require_vst3_stereo=False, preset_file=None):
     limits = {
         "source.ostfp": LIMITS.max_archive_bytes,
         "receipt.json": 65536,
@@ -218,7 +225,9 @@ def replay(directory, *, require_vst3_stereo=False):
         limits.update(VST3_INPUT_LIMITS)
     files = {name: bounded_file(routing_check.evidence.evidence_file(directory, name), limit)
              for name, limit in limits.items()}
-    receipt = verified_preparation(files)
+    declared = json.loads(files["receipt.json"], object_pairs_hook=unique_object)
+    preset = read_reviewed_preset(files["source.ostfp"], declared["archive"]["sha256"], preset_file)
+    receipt = verified_preparation(files, external_preset=preset)
     observation = json.loads(files["routing.json"], object_pairs_hook=unique_object)
     source = files["source.ostfp"]
     clock = receipt["clock"]
@@ -237,7 +246,9 @@ def replay(directory, *, require_vst3_stereo=False):
         projects = {phase: snapshot / f"{phase}.project" for phase in PHASES}
         for path in (*bounces.values(), *projects.values()):
             path.write_bytes(files[path.name])
-        reference = routing_check.checker.reference_pcm(source, receipt, output_layout=observation.get("hostOutputLayout", "stereo"))
+        reference = routing_check.checker.reference_pcm(
+            source, receipt, output_layout=observation.get("hostOutputLayout", "stereo"), external_preset=preset,
+        )
         result = routing_check.checker.compare_captures(source, receipt, bounces=bounces, projects=projects,
                                                         reference=reference)
         host = routing_check.verify_phases(observation, receipt, result, PHASES, tap_point=tap)
@@ -257,6 +268,7 @@ def replay(directory, *, require_vst3_stereo=False):
         "clock": clock,
         "routingEvidence": "receiver-reported-with-artifact-identities",
         **({"portableGraph": receipt["portableGraph"]} if "portableGraph" in receipt else {}),
+        **({"verifiedPreset": receipt["verifiedPreset"]} if "verifiedPreset" in receipt else {}),
         **({"hostOutputLayout": observation["hostOutputLayout"]} if "hostOutputLayout" in observation else {}),
         "comparison": result,
         **({"playback": playback} if playback is not None else {}),
@@ -297,6 +309,8 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--retain", type=Path)
+    parser.add_argument("--external-preset", nargs=2, metavar=("ASSET_ID", "FILE"),
+                        help="Reauthorize the recorded external preset from a local file")
     parser.add_argument("--require-vst3-stereo", action="store_true", help="Require stereo VST3 state, route and reopen evidence.")
     parser.add_argument("--peer", type=Path, help="Compare a second independent host using the same stereo VST3 fixture.")
     parser.add_argument("--compare-detector-transports", action="store_true",
@@ -305,9 +319,10 @@ def main():
     if args.compare_detector_transports and args.peer is None:
         parser.error("--compare-detector-transports requires --peer.")
     try:
-        result, files = replay(args.directory, require_vst3_stereo=args.require_vst3_stereo or args.peer is not None)
+        result, files = replay(args.directory, require_vst3_stereo=args.require_vst3_stereo or args.peer is not None,
+                               preset_file=args.external_preset)
         if args.peer is not None:
-            peer, _ = replay(args.peer, require_vst3_stereo=True)
+            peer, _ = replay(args.peer, require_vst3_stereo=True, preset_file=args.external_preset)
             comparisons = compare_vst3_stereo_hosts(result, peer, args.directory, args.peer,
                                                      compare_detector_transports=args.compare_detector_transports)
             result = {"scope": "paired-native-vst3-stereo-reopen", "first": result, "peer": peer,

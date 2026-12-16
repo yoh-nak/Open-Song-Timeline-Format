@@ -13,7 +13,7 @@ from preset_map_inputs import unique_object
 exporter = import_module("export-sidechain-dawproject")
 direct = import_module("replay-direct-sidechain-auditions")
 from check_sidechain_daw_wave import TOLERANCE, compare_samples, host_artifact_identity
-from receive_ostfp_sidechain import REFERENCE_PLUGIN, VST3_REFERENCE_PLUGIN, prepare
+from receive_ostfp_sidechain import REFERENCE_PLUGIN, VST3_REFERENCE_PLUGIN, prepare, reviewed_preset_options
 
 
 def check(source, report, dawproject, *, bounces, projects, host_build):
@@ -35,7 +35,7 @@ def check(source, report, dawproject, *, bounces, projects, host_build):
             **({"portableGraph": review["portableGraph"]} if portable is not None else {}), **result}
 
 
-def reference_pcm(source, report, *, output_layout="stereo"):
+def reference_pcm(source, report, *, output_layout="stereo", external_preset=None):
     clock = report["clock"]
     route_id = report["connection"]["id"]
     port = OstfpNativeSidechainPort(**report["port"])
@@ -47,12 +47,21 @@ def reference_pcm(source, report, *, output_layout="stereo"):
         ("vst3", VST3_REFERENCE_PLUGIN, 1, "mono-to-left"),
     ):
         raise ValueError("The observed output layout is outside the supported CLAP or VST3 reference fixtures.")
-    _, state, program, detector = prepare(source, route_id, port, width, clock["sampleRateHz"], clock["frames"])
+    preset_options = reviewed_preset_options(external_preset)
+    prepared, state, program, detector = prepare(
+        source, route_id, port, width, clock["sampleRateHz"], clock["frames"],
+        expected_sha256=report["archive"]["sha256"], **preset_options,
+    )
+    if prepared.get("verifiedPreset") != report.get("verifiedPreset"):
+        raise ValueError("The locally authorized preset differs from the recorded preparation.")
     portable = report.get("portableGraph")
     if portable is not None:
         if output_layout != "stereo":
             raise ValueError("The saved graph reference requires the stereo output layout.")
-        receipt, pcm = exporter.verify_portable_graph(source, portable["graphId"], state, port, clock, program, detector)
+        receipt, pcm = exporter.verify_portable_graph(
+            source, portable["graphId"], state, port, clock, program, detector,
+            external_assets=preset_options.get("external_assets"),
+        )
         if receipt != portable:
             raise ValueError("The saved graph reference differs from its export receipt.")
         return pcm

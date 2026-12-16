@@ -66,6 +66,24 @@ def check_archive_pin(archive, expected_sha256):
         refuse("STALE_ARCHIVE", "The selected OSTFP differs from the expected identity.", "/archive")
 
 
+def read_reviewed_preset(archive, expected_sha256, selection):
+    if selection is None:
+        return None
+    check_archive_pin(archive, expected_sha256)
+    asset_id, filename = selection
+    try:
+        return asset_id, bounded_file(Path(filename), LIMITS.max_expanded_bytes)
+    except (OSError, ValueError):
+        refuse("PRESET_INPUT", "Could not read the authorized preset within the size limit.", "/externalAssets")
+
+
+def reviewed_preset_options(preset):
+    if preset is None:
+        return {}
+    asset_id, data = preset
+    return {"external_assets": {asset_id: data}, "preset_asset_id": asset_id}
+
+
 def verify_external_preset(package, asset_id, slot):
     manifest = json.loads(package.read_member("manifest.json").copy_bytes())
     for index, declaration in enumerate(manifest.get("externalAssets", [])):
@@ -367,17 +385,10 @@ def main():
             refuse("INPUT_IO", str(error), "/archive")
         except ValueError as error:
             refuse("ARCHIVE_LIMIT", str(error), "/archive")
-        asset_id, external_assets = None, None
-        if args.external_preset:
-            check_archive_pin(archive, args.expected_sha256)
-            asset_id, filename = args.external_preset
-            try:
-                external_assets = {asset_id: bounded_file(Path(filename), LIMITS.max_expanded_bytes)}
-            except (OSError, ValueError):
-                refuse("PRESET_INPUT", "Could not read the authorized preset within the size limit.", "/externalAssets")
+        preset = read_reviewed_preset(archive, args.expected_sha256, args.external_preset)
         report, state, program, detector = prepare(
             archive, args.route, port, args.program_channels, args.rate, args.frames,
-            expected_sha256=args.expected_sha256, external_assets=external_assets, preset_asset_id=asset_id,
+            expected_sha256=args.expected_sha256, **reviewed_preset_options(preset),
         )
         if binaries:
             if args.clap:

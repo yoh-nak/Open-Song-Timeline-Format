@@ -30,11 +30,11 @@ FORMAT = "OSTF-SidechainDawprojectHandoff-1"
 TRACKS = (("program", "Program"), ("detector", "Detector"))
 
 
-def verify_portable_graph(source, graph_id, state, port, clock, program, detector):
+def verify_portable_graph(source, graph_id, state, port, clock, program, detector, *, external_assets=None):
     if port.format != "clap" or port.plugin_id != REFERENCE_PLUGIN or len(program) != 2 * len(detector):
         raise SdkError("HANDOFF.GRAPH_UNSUPPORTED_DEVICE", "The graph comparison requires the stereo CLAP reference compressor.",
                        pointer="/port")
-    project = inspect_edition_ostfp(source, LIMITS)
+    project = inspect_edition_ostfp(source, LIMITS, external_assets=external_assets)
     inventory = inspect_ostfp_host_inventory(project)
     member = next((row for row in inventory["documents"] if row["role"] == "dsp"), None)
     if member is None:
