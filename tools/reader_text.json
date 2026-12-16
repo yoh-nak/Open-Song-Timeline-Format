@@ -1,4 +1,10 @@
 {
+  "3環境の受入報告に保存済みコンプの候補IDの検証を加えた。実測したWindows報告を受理し、候補やケースの欠落、リージョンIDの差し替え、重複した原本ID、復号前の試聴許可など7種類の改変を拒否した。": {
+    "ja": "3環境の受入報告に保存済みコンプの候補IDの検証を加えた。実測したWindows報告を受理し、候補やケースの欠落、リージョンIDの差し替え、重複した原本ID、復号前の試聴許可など7種類の改変を拒否した。",
+    "en": "The three-platform acceptance report now checks retained candidate identity for saved Comps. The verifier accepted the measured Windows report and rejected seven alterations covering missing evidence, wrong Region IDs, a repeated archive identity, and preview readiness without decoder checks.",
+    "es": "El informe de aceptación de tres plataformas ahora comprueba la identidad de las alternativas conservadas para Comps guardados. El verificador aceptó el informe medido en Windows y rechazó siete alteraciones, entre ellas evidencias ausentes, identificadores de región incorrectos, una identidad de archivo repetida y preescucha sin comprobar el decodificador.",
+    "zh": "三平台验收报告现在检查已保存 Comp 的保留渲染候选项身份。验证器接受了 Windows 实测报告，并拒绝了七种篡改，包括证据缺失、片段 ID 错误、原始归档身份重复及未经解码检查就允许试听。"
+  },
   "GitHub ActionsのLinux・Windowsで、移設したPackage C SDKを使うOSTFP素材復旧試験と保存済みコンプの照合が通った。配布検証が検出したAPIリファレンスのずれを、現行のSDK宣言から再生成して修正した。macOSのネイティブ試験は実行待ち。": {
     "ja": "GitHub ActionsのLinux・Windowsで、移設したPackage C SDKを使うOSTFP素材復旧試験と保存済みコンプの照合が通った。配布検証が検出したAPIリファレンスのずれを、現行のSDK宣言から再生成して修正した。macOSのネイティブ試験は実行待ち。",
     "en": "GitHub Actions passed OSTFP asset recovery and saved Comp checks using the relocated Package C SDK on Linux and Windows. The API reference was regenerated from current SDK declarations to address the stale references found by distribution checks. The macOS native job was queued.",

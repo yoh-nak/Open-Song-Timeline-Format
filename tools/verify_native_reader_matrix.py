@@ -209,6 +209,42 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
             raise ValueError(f"{runner}: incorrect retained-region refusal for {name}.")
 
 
+def verify_saved_comp_opening(retained, runner):
+    cases = retained.get("retainedRegionOpening") or {}
+    expectations = {
+        "activeCompRender": (["retained-region"],
+                             {"status": "requires-check", "reason": "retained-audio-subjects-and-decoder-required"}),
+        "inactiveCompRender": ([], {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}),
+        "conflictingCompMembership": (None, {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}),
+    }
+    candidate = {
+        "id": "retained-alternative",
+        "deviceId": "fx",
+        "graphId": "portable-alternative",
+        "assetId": "retained-audio",
+        "assetStatus": "bound",
+        "relationship": "unassessed",
+        "issues": [],
+    }
+    identities = set()
+    for name, (saved_regions, preview) in expectations.items():
+        case = cases.get(name) or {}
+        identity = case.get("originalIdentity") or {}
+        digest = identity.get("sha256")
+        operations = case.get("operations") or {}
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or digest in identities
+                or type(identity.get("byteLength")) is not int or identity["byteLength"] <= 0
+                or operations.get("preserve") != {"status": "ready", "reason": "exact-original-bytes"}
+                or operations.get("preview") != preview):
+            raise ValueError(f"{runner}: incorrect saved Comp opening for {name}.")
+        if saved_regions is None:
+            if "retainedAudioCandidates" in case:
+                raise ValueError(f"{runner}: conflicting Comp membership must omit the candidate list.")
+        elif case.get("retainedAudioCandidates") != [{**candidate, "savedRegionIds": saved_regions}]:
+            raise ValueError(f"{runner}: incorrect retained candidate identity for {name}.")
+        identities.add(digest)
+
+
 def verify_portable_preset_recovery(recovery, runner):
     cases = recovery["cases"].get("portablePresetRecovery") or {}
     if set(cases) != {"verified", "withdrawn", "restored"} or cases["verified"] != cases["restored"]:
@@ -251,9 +287,10 @@ def verify_portable_preset_recovery(recovery, runner):
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
                   require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
                   require_member_opening=False, require_opening_boundaries=False, require_portable_recovery=False,
-                  require_reviewed_opening=False):
+                  require_reviewed_opening=False, require_saved_comp_opening=False):
     require_retained_preview = (
         require_retained_preview or require_javascript_preview or require_member_opening or require_opening_boundaries
+        or require_saved_comp_opening
     )
     require_tools_recovery = require_tools_recovery or require_retained_preview or require_portable_recovery or require_reviewed_opening
     reviewed_opening = None
@@ -312,6 +349,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                             raise ValueError(f"{runner}: missing cross-language evidence for {name}.")
             if require_portable_recovery:
                 verify_portable_preset_recovery(recovery, runner)
+            if require_saved_comp_opening:
+                verify_saved_comp_opening(recovery["cases"]["retainedPreview"], runner)
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}
             if tools_recovery is None:
                 tools_recovery = comparable
@@ -357,6 +396,8 @@ def main():
                         help="require the shared offline preview and preset recovery cases on each runner")
     parser.add_argument("--require-reviewed-opening", action="store_true",
                         help="require matching reviewed Package C opening evidence on each runner")
+    parser.add_argument("--require-saved-comp-opening", action="store_true",
+                        help="verify retained candidate identities for saved, inactive and conflicting Comp membership")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -372,7 +413,8 @@ def main():
                            require_member_opening=args.require_member_opening,
                            require_opening_boundaries=args.require_opening_boundaries,
                            require_portable_recovery=args.require_portable_recovery,
-                           require_reviewed_opening=args.require_reviewed_opening)
+                           require_reviewed_opening=args.require_reviewed_opening,
+                           require_saved_comp_opening=args.require_saved_comp_opening)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

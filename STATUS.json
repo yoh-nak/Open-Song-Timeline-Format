@@ -1,4 +1,11 @@
 {
+  "nativeSavedCompMatrixValidation": {
+    "source": "tools/verify_native_reader_matrix.py",
+    "baseCommit": "bc94fd2e6a590454fd0f3d4e51a7051177b3e86f",
+    "windowsInputSha256": "d7bc9def6c98867c2a4a530a091ba75e6b0ef9246a5c35096b277627d5244d83",
+    "verified": "The local verifier accepted the measured Windows restoration report and rejected seven altered reports. The existing matrix workflow now passes --require-saved-comp-opening. The flag is opt-in for replay of historical evidence.",
+    "pending": "Run the new matrix check on the three CI bundles for its source commit. macOS was queued and the distribution run for the base commit was still running when this validation was recorded."
+  },
   "nativeSavedCompHostedVerification": {
     "testedCommit": "972814f25a20570800dcf8858ccdabea79101398",
     "workflowRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49806179786",
