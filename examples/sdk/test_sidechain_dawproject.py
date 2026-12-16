@@ -16,6 +16,8 @@ from zipfile import ZipFile
 
 from ostf_sdk import SdkError, inspect_edition_ostfp, replace_ostfp_sidechain_gain
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools-editing"))
+
 exporter = import_module("export-sidechain-dawproject")
 replayer = import_module("replay-sidechain-dawproject-receiver")
 native_replayer = import_module("replay-native-sidechain-host")
@@ -274,6 +276,25 @@ class SidechainHandoffTest(unittest.TestCase):
             native_replayer.verified_preparation(altered_files, external_preset=preset)
         with self.assertRaisesRegex(ValueError, "prepared input bytes differ"):
             native_replayer.verified_preparation({**files, "device-state.bin": b"different-state"}, external_preset=preset)
+
+    def test_packaged_external_preset_host_evidence_replays(self):
+        archive = Path(__file__).resolve().parent / "fixtures/reviewed-sidechain-preset-host-acceptance.zip"
+        names = {"source.ostfp", "receipt.json", "routing.json", "device-state.bin", "program.wav", "detector.wav"}
+        names.update(f"{phase}.{ext}" for phase in native_replayer.PHASES for ext in ("wav", "project"))
+        with TemporaryDirectory() as directory, ZipFile(archive) as fixture_bundle:
+            root = Path(directory)
+            self.assertCountEqual(fixture_bundle.namelist(), names)
+            for name in names:
+                (root / name).write_bytes(fixture_bundle.read(name))
+            with self.assertRaisesRegex(ValueError, "requires local authorization"):
+                native_replayer.replay(root)
+            result, _ = native_replayer.replay(root, preset_file=("reviewed-preset", root / "device-state.bin"))
+            self.assertEqual(result["clock"]["frames"], 2400)
+            self.assertEqual(result["verifiedPreset"]["assetId"], "reviewed-preset")
+            self.assertTrue(result["comparison"]["matches"])
+            self.assertFalse(result["comparison"]["activeUndoReopenSameBytes"])
+            for observation in result["comparison"]["captures"].values():
+                self.assertEqual(observation["maxAbsoluteError"], 0.0)
 
     def test_native_restore_preserves_material_and_separates_detector_from_main(self):
         source = fixture()

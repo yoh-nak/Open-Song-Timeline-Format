@@ -734,6 +734,7 @@ jobs:
           python -B examples/sdk/tools-editing/test_sidechain_daw_wave.py
           python -B examples/sdk/tools-editing/test_sidechain_callback_clock.py
           python -B examples/sdk/tools-editing/test_receive_ostfp_sidechain.py
+          python -B examples/sdk/test_sidechain_dawproject.py SidechainHandoffTest.test_packaged_external_preset_host_evidence_replays
           python -B examples/sdk/check-instrument-preset-transfer.py `
             "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sine_native_clap.clap" `
             "$work/native-note-handoff" --native-notes

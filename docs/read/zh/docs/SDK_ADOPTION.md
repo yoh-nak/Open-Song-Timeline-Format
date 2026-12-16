@@ -2336,6 +2336,8 @@ python examples/sdk/check-sdk-adoption.py EVIDENCE --verify
 
 准备使用已核对外部预设的工程时，在准备和复验命令中均指定 `--external-preset ASSET_ID LOCAL_FILE`。回执会记录预设 ID、设备 ID、位置和哈希。将已授权的文件路径保存在接收宿主的本地设置中。准备文件包含设备保存状态和两路音频输入。复验会先再次核对 Manifest、保存状态、回执及音频输入，再解释宿主录制结果。
 
+[已录制的侧链测试材料](../../../../examples/sdk/fixtures/reviewed-sidechain-preset-host-acceptance.zip)包含 Windows DAW 对启用、断开、撤销和在新进程中重新打开的离线录制。每个阶段的 2,400 帧 48 kHz 立体声均匹配，各次 WAV 容器的哈希不同。复验此合成材料时，请解压后传入 `--external-preset reviewed-preset DIRECTORY/device-state.bin`。此材料中显式选择的预设与绑定状态的字节相同。
+
 使用参考 CLAP 侧链时，可通过原生输入准备命令的 DSP 图选项指定已保存的图 ID。重放从源 OSTFP 定位同一附属文档，并重新计算检测输入开启和静音时的参考音频。在 Windows x64 的 DAW 中以 48 kHz 运行时，接通、断开、撤销和重新打开四个阶段各自的 3000 个立体声帧逐字节一致。SDK 准备 OSTFP 输入，宿主重建原生工程。此次采集点位于设备输出前的主总线。
 
 对于左右声道不同的 VST3 测试，请保留独立宿主在各阶段观测到的立体声主输入和单声道检测输入，以及组件和控制器的状态字节。严格复核会检查已保存的取样位置，要求在新进程中重开，并将启用、撤销和重开后的导出直接与参考宿主的实测输出比较。回执记录两个宿主使用的确切模块。本比较使用已保存的工程和离线导出。

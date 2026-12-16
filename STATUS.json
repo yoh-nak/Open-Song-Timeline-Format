@@ -1,4 +1,13 @@
 {
+  "independentSidechainExternalPresetHostEvidence": {
+    "branch": "develop",
+    "baseCommit": "45957b53b64633a5de482aeea79863d78301208c",
+    "fixture": "examples/sdk/fixtures/reviewed-sidechain-preset-host-acceptance.zip",
+    "fixtureSha256": "8e87e8e630ba16db83358908733b4cde15215a45d927cfea80d8265225fad776",
+    "verified": "Windows x64 independent DAW, 48 kHz, 2400 stereo frames per phase. Non-default state, active/detached routing, Undo and fresh-process reopen matched separate reference PCM exactly. WAV hashes differ. Detached replay checks explicit local authorization and the saved track, device and state identities.",
+    "pending": "An independent AU or VST3 capture of the externally authorized route, and real-time callback safety for that route, are not established.",
+    "next": "Use the same preset identity and explicit authorization checks in a second independent adapter and separately measure continuous real-time playback."
+  },
   "sidechainExternalPresetPreparationReplay": {
     "branch": "develop",
     "baseCommit": "268c2175f9903df43dbb4153a89650ffb8c66d16",
