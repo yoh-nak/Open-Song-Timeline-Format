@@ -270,6 +270,67 @@ def check_invalid_score_opening(consumer, project, directory, preset):
     return native
 
 
+def check_embedded_score_header_opening(consumer, project, directory, preset, reference_node):
+    results = {}
+    limits = sdk.OstfpLimits(2_000_000, 32, 2_000_000)
+    path = "scores/embedded-header.ostf"
+    script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+    assets = {"required-preset": read_bounded(preset, 4096)}
+    blocked = {"status": "blocked", "reason": "edition-unreadable"}
+    operations = dict.fromkeys(("read", "readScore", "edit", "preview", "offlineRender", "realTime"), blocked)
+    operations["preserve"] = {"status": "ready", "reason": "exact-original-bytes"}
+    runtimes = ["C", "Python", "JavaScript"] if reference_node else ["C", "Python"]
+    with ZipFile(project) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        score_path = manifest["score"]["path"]
+        score = json.loads(source.read(score_path))
+        for name, key, value in (("legacyVersion", "version", "5.4.0"),
+                                 ("unknownVersion", "version", "99.0.0"),
+                                 ("wrongFormat", "format", "OSTF-Lite")):
+            # The header is checked before body fields, even for a recognized legacy version.
+            data = json.dumps({**score, key: value, "song": {**score["song"], "title": 42}}).encode("utf-8")
+            declared = {**manifest, "score": {**manifest["score"], "path": path, "sha256": sha256(data).hexdigest()}}
+            variant = directory / f"embedded-header-{name}.ostfp"
+            with ZipFile(variant, "x") as destination:
+                for original in source.infolist():
+                    member = copy(original)
+                    if original.filename == score_path:
+                        member.filename = path
+                        content = data
+                    elif original.filename == "manifest.json":
+                        content = json.dumps(declared).encode("utf-8")
+                    else:
+                        content = source.read(original)
+                    destination.writestr(member, content)
+
+            original = read_bounded(variant, limits.max_archive_bytes)
+            digest = sha256(original).hexdigest()
+            native = json.loads(subprocess.check_output([
+                consumer, variant, "--opening", "--expected-archive-sha256", digest,
+                "--external-assets", "required-preset", preset,
+            ], cwd=consumer.parent, timeout=30))
+            reports = [native, sdk.preflight_edition_ostfp(
+                original, limits, external_assets=assets, include_score_overview=True, expected_archive_sha256=digest,
+            )]
+            if reference_node:
+                reports.append(json.loads(subprocess.check_output([
+                    reference_node, script, variant, "--score-overview", "--expected-archive-sha256", digest,
+                    "--asset", f"required-preset={preset}",
+                ], timeout=30)))
+            finding = {"code": "SDK.UNSUPPORTED_FORMAT", "memberPath": path, "pointer": f"/{key}",
+                       "cause": "Expected OSTF Core 6.0.0."}
+            for runtime, report in zip(runtimes, reports, strict=True):
+                if (report["findings"] != [finding] or report["operations"] != operations
+                        or report["declaredVersions"] != {"package": "2.0.0", "score": "6.0.0"}
+                        or report["originalIdentity"] != {"sha256": digest, "byteLength": len(original)}
+                        or report.get("scoreOverview") is not None):
+                    raise ValueError(f"{name}: incorrect embedded header report from {runtime}: {report}")
+            if read_bounded(variant, limits.max_archive_bytes) != original:
+                raise ValueError(f"{name}: opening changed the original archive.")
+            results[name] = {**native, "verifiedRuntimes": runtimes}
+    return results
+
+
 def check_stale_member_opening(consumer, handoff, directory, limits, reference_node):
     project = handoff / "handoff.ostfp"
     cases = {}
@@ -1045,6 +1106,9 @@ def check(consumer, directory, require_opening=False, require_freshness=False, r
         results["unsupportedOpening"] = unsupported["package"]
         results["incompatibleScoreOpening"] = unsupported["score"]
         results["invalidScoreOpening"] = check_invalid_score_opening(consumer, project, directory, preset)
+        results["embeddedScoreHeaderOpening"] = check_embedded_score_header_opening(
+            consumer, project, directory, preset, reference_node,
+        )
 
     return {
         "platform": platform.system(), "architecture": platform.machine() or sysconfig.get_platform(),

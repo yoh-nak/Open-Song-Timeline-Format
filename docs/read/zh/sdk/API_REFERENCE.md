@@ -1707,6 +1707,8 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 <a id="recheck-a-reviewed-archive-in-package-c"></a>
 #### 在 Package C 中重新检查已评估存档
 
+如果已通过哈希校验的乐谱头部不兼容，Package C 的打开函数会在实际乐谱成员内的 /version 或 /format 返回 SDK.UNSUPPORTED_FORMAT。此前通过 manifest.json 的 /score/version 和 SDK.INVALID_MANIFEST 识别嵌入乐谱版本不一致的客户端，应支持新的诊断位置和代码。清单中声明的版本发生冲突时，仍报告清单内的位置。
+
 可选函数 ostf_package_preflight_reviewed_opening_v1 在一次 Package C ABI 1 调用中完成存档 SHA-256 核对和打开评估。请传入已审核的 64 字节小写摘要。匹配时返回原有的打开报告。不匹配时在 /originalIdentity/sha256 报告 SDK.STALE_ARTIFACT 并保持可保留原始字节。不匹配时跳过 ZIP 解析和素材内容检查。
 
 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h) · [验收示例](../../../../examples/sdk/test_package_c_reviewed_opening.py)

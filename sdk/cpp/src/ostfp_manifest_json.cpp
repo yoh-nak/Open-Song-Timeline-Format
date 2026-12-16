@@ -1254,11 +1254,23 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
 }
 
 OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
+    const char* unsupportedHeaderPointer = nullptr;
+    return detail::inspectOpeningScoreOverview(score, {}, unsupportedHeaderPointer);
+}
+
+OstfScoreOverview detail::inspectOpeningScoreOverview(const ByteSequence& score, std::string_view expectedVersion,
+    const char*& unsupportedHeaderPointer) {
+    unsupportedHeaderPointer = nullptr;
     try {
-        return readManifestJson(score, [](const Json& root) {
+        return readManifestJson(score, [&](const Json& root) {
             auto version = text(root, "version");
-            if (text(root, "format") != "OSTF" || (version != "5.4.0" && version != "6.0.0"))
+            const bool wrongFormat = text(root, "format") != "OSTF";
+            const bool wrongVersion = expectedVersion.empty()
+                ? version != "5.4.0" && version != "6.0.0" : version != expectedVersion;
+            if (wrongFormat || wrongVersion) {
+                unsupportedHeaderPointer = wrongFormat ? "/format" : "/version";
                 throw ByteError("SDK.UNSUPPORTED_FORMAT");
+            }
             const auto ticks = integerField(root, "ppq", 1, 960000);
             const auto& song = required(root, "song");
             OstfScoreOverview overview{std::move(version), text(song, "title"),

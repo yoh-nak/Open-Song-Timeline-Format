@@ -1632,6 +1632,8 @@ The optional Package C ABI 1 function `ostf_package_check_archive_sha256_v1` com
 
 #### Recheck a reviewed archive in Package C
 
+For a hash-verified Score with an incompatible header, the Package C opening functions report SDK.UNSUPPORTED_FORMAT at /version or /format within the actual Score member. Clients that previously matched SDK.INVALID_MANIFEST at manifest.json and /score/version for an embedded version mismatch should accept the new location and code. A conflicting version declared by the Manifest continues to use the Manifest location.
+
 The optional function ostf_package_preflight_reviewed_opening_v1 puts the archive SHA-256 check and the opening assessment in one Package C ABI 1 call. Pass a reviewed lowercase 64-byte digest. A match returns the existing opening report. A mismatch reports SDK.STALE_ARTIFACT at /originalIdentity/sha256 and leaves exact original preservation available. The SDK skips ZIP parsing and asset-content inspection after a mismatch.
 
 [C header](../../../../sdk/cpp/include/ostf/package_c.h) · [Acceptance example](../../../../examples/sdk/test_package_c_reviewed_opening.py)

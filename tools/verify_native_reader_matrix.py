@@ -64,7 +64,7 @@ def verify_member_opening(recovery, runner):
             raise ValueError(f"{runner}: invalid operation readiness for {name}.")
 
 
-def verify_opening_boundaries(recovery, runner):
+def verify_opening_boundaries(recovery, runner, *, require_cross_language=False):
     cases = recovery["cases"]
     invalid = cases.get("invalidManifestDeclarations") or {}
     malformed = "SDK.INVALID_MANIFEST"
@@ -106,6 +106,21 @@ def verify_opening_boundaries(recovery, runner):
                 or case["declaredVersions"] != versions or case.get("operations") != refused
                 or "scoreOverview" in case):
             raise ValueError(f"{runner}: incorrect refusal for {name}.")
+
+    embedded = cases.get("embeddedScoreHeaderOpening")
+    if require_cross_language or embedded is not None:
+        pointers = {"legacyVersion": "/version", "unknownVersion": "/version", "wrongFormat": "/format"}
+        if not isinstance(embedded, dict) or embedded.keys() != pointers.keys():
+            raise ValueError(f"{runner}: missing embedded Score header cases.")
+        for name, pointer in pointers.items():
+            case = embedded[name]
+            check_identity(case, name)
+            if (case.get("findings") != [{"code": unsupported, "memberPath": "scores/embedded-header.ostf",
+                                         "pointer": pointer, "cause": "Expected OSTF Core 6.0.0."}]
+                    or case.get("declaredVersions") != {"package": "2.0.0", "score": "6.0.0"}
+                    or case.get("operations") != refused or "scoreOverview" in case
+                    or case.get("verifiedRuntimes") != ["C", "Python", "JavaScript"]):
+                raise ValueError(f"{runner}: incorrect embedded Score header evidence for {name}.")
 
     retained = cases.get("retainedPreview") or {}
     preview_cases = retained.get("cases") or {}
@@ -281,7 +296,7 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
             if require_member_opening:
                 verify_member_opening(recovery, runner)
             if require_opening_boundaries:
-                verify_opening_boundaries(recovery, runner)
+                verify_opening_boundaries(recovery, runner, require_cross_language=require_reviewed_opening)
                 if require_reviewed_opening:
                     for name in ("unsupportedOpening", "incompatibleScoreOpening"):
                         if recovery["cases"][name].get("verifiedRuntimes") != ["C", "Python", "JavaScript"]:

@@ -4,6 +4,8 @@
 #include "ostf/ostfp_manifest_json.hpp"
 #include "ostfp_manifest_verification.hpp"
 
+#include <string_view>
+
 namespace ostf::detail {
 
 struct OpeningCompanionDocument {
@@ -36,6 +38,10 @@ struct OpeningVersionAssessment {
 
 OpeningVersionAssessment inspectOpeningVersions(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes);
+
+// Called with the verified Score member and its declared Core version.
+OstfScoreOverview inspectOpeningScoreOverview(const ByteSequence& score, std::string_view expectedVersion,
+    const char*& unsupportedHeaderPointer);
 
 struct OpeningCompanionFinding {
     std::string memberPath;

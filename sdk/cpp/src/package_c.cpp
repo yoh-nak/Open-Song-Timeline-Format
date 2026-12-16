@@ -198,32 +198,32 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     bool scoreReady = false;
     if (supported && scoreBytes) {
         Json finding(jsoncons::json_object_arg);
+        const char* unsupportedHeaderPointer = nullptr;
         try {
-            const auto score = ostf::inspectOstfScoreOverview(*scoreBytes);
-            if (score.version != versions->scoreVersion) {
-                finding["code"] = "SDK.INVALID_MANIFEST";
-                finding["memberPath"] = "manifest.json";
-                finding["pointer"] = "/score/version";
-                finding["cause"] = "The declared Score version does not match the embedded Score.";
-            } else {
-                const auto identity = scoreBytes->identify();
-                Json overview(jsoncons::json_object_arg), scoreIdentity(jsoncons::json_object_arg);
-                scoreIdentity["byteLength"] = identity.byteLength;
-                scoreIdentity["sha256"] = identity.sha256;
-                overview["memberPath"] = opening.scorePath;
-                overview["version"] = score.version;
-                overview["title"] = score.title;
-                overview["ppq"] = score.ppq;
-                overview["identity"] = std::move(scoreIdentity);
-                scoreOverview = std::move(overview);
-            }
+            const auto score = ostf::detail::inspectOpeningScoreOverview(*scoreBytes, versions->scoreVersion,
+                unsupportedHeaderPointer);
+            const auto identity = scoreBytes->identify();
+            Json overview(jsoncons::json_object_arg), scoreIdentity(jsoncons::json_object_arg);
+            scoreIdentity["byteLength"] = identity.byteLength;
+            scoreIdentity["sha256"] = identity.sha256;
+            overview["memberPath"] = opening.scorePath;
+            overview["version"] = score.version;
+            overview["title"] = score.title;
+            overview["ppq"] = score.ppq;
+            overview["identity"] = std::move(scoreIdentity);
+            scoreOverview = std::move(overview);
         } catch (const ostf::ByteError& error) {
             const std::string_view code(error.code());
             if (code != "SDK.INVALID_STRUCTURE" && code != "SDK.UNSUPPORTED_FORMAT" &&
                 code != "SDK.UNRESOLVED_RESOURCE") throw;
             finding["code"] = std::string(code);
             finding["memberPath"] = opening.scorePath;
-            finding["cause"] = "The embedded Score failed the bounded native inspection.";
+            if (unsupportedHeaderPointer) {
+                finding["pointer"] = unsupportedHeaderPointer;
+                finding["cause"] = "Expected OSTF Core " + versions->scoreVersion + ".";
+            } else {
+                finding["cause"] = "The embedded Score failed the bounded native inspection.";
+            }
         }
         scoreReady = finding.empty();
         if (!scoreReady) findings.push_back(std::move(finding));

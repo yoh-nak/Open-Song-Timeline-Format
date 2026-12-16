@@ -1696,6 +1696,8 @@ Package C ABI 1の任意関数 `ostf_package_check_archive_sha256_v1` は、ホ�
 <a id="recheck-a-reviewed-archive-in-package-c"></a>
 #### Package Cで評価済みアーカイブを再検査する
 
+ハッシュ照合済みのスコアで版や形式が適合しない場合、Package Cの開封関数は実際のスコアメンバーの /version または /format に SDK.UNSUPPORTED_FORMAT を返します。埋め込みスコアの版の不一致を manifest.json の /score/version と SDK.INVALID_MANIFEST で処理していたクライアントは、新しい位置とコードにも対応してください。Manifestの宣言版に問題がある場合は、引き続きManifest上の位置を返します。
+
 任意の関数 ostf_package_preflight_reviewed_opening_v1 は、アーカイブのSHA-256照合と開封をPackage C ABI 1の一度の呼び出しで行います。評価済みの64バイトの小文字ハッシュを渡します。一致すると従来の開封報告を返します。不一致では /originalIdentity/sha256 にSDK.STALE_ARTIFACTを返し、原本のバイト列は保持できます。ZIPの展開と素材の内容検査は省略されます。
 
 [Cヘッダー](../../../../sdk/cpp/include/ostf/package_c.h) · [受入試験例](../../../../examples/sdk/test_package_c_reviewed_opening.py)

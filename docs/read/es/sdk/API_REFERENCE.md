@@ -1707,6 +1707,8 @@ La función opcional de Package C ABI 1 `ostf_package_check_archive_sha256_v1` c
 <a id="recheck-a-reviewed-archive-in-package-c"></a>
 #### Reevaluar un archivo revisado en Package C
 
+Si el hash de la partitura se ha verificado pero su cabecera es incompatible, las funciones de apertura de Package C devuelven SDK.UNSUPPORTED_FORMAT en /version o /format dentro del miembro real. Los clientes que detectaban la discrepancia con SDK.INVALID_MANIFEST en /score/version de manifest.json deben aceptar la nueva ubicación y el nuevo código. Si el conflicto está en la versión declarada en el manifiesto, se sigue indicando la ubicación del manifiesto.
+
 La función opcional ostf_package_preflight_reviewed_opening_v1 combina la comprobación SHA-256 y la evaluación de apertura en una llamada de Package C ABI 1. Usa un hash revisado de 64 bytes en minúsculas. Si coincide, devuelve el mismo informe de apertura. Si difiere, informa de SDK.STALE_ARTIFACT en /originalIdentity/sha256 y permite conservar los bytes originales. No lee el contenido del ZIP ni de los recursos cuando difiere.
 
 [Cabecera de C](../../../../sdk/cpp/include/ostf/package_c.h) · [Ejemplo de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
