@@ -72,10 +72,11 @@ jsoncons::json operation(const char* status, const char* reason) {
     return result;
 }
 
-jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasRetainedCandidate) {
+jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasRetainedCandidate,
+                                  const char* blockedReason = "edition-unreadable") {
     using Json = jsoncons::json;
     const auto gated = [&](const char* next) {
-        return blocked ? operation("blocked", "edition-unreadable") : operation("requires-check", next);
+        return blocked ? operation("blocked", blockedReason) : operation("requires-check", next);
     };
     Json operations(jsoncons::json_object_arg);
     operations["preserve"] = operation("ready", "exact-original-bytes");
@@ -87,8 +88,24 @@ jsoncons::json openingOperations(bool blocked, bool scoreReady, bool hasRetained
     operations["offlineRender"] = gated("render-invocation-and-resources-required");
     operations["realTime"] = gated("runtime-abi-and-host-evidence-required");
     operations["readScore"] = scoreReady
-        ? operation("ready", "bounded-score-overview") : operation("blocked", "edition-unreadable");
+        ? operation("ready", "bounded-score-overview") : operation("blocked", blockedReason);
     return operations;
+}
+
+jsoncons::json staleOpeningReport(const ostf::ArtifactIdentity& identity) {
+    using Json = jsoncons::json;
+    auto report = assetReport({identity, {}, {}});
+    report["version"] = 1;
+    report["packageAbiVersion"] = OSTF_PACKAGE_C_ABI_VERSION;
+    report["declaredVersions"] = Json::null();
+    Json finding(jsoncons::json_object_arg);
+    finding["code"] = "SDK.STALE_ARTIFACT";
+    finding["targetId"] = "archive";
+    finding["pointer"] = "/originalIdentity/sha256";
+    finding["cause"] = "The archive changed since the previous assessment.";
+    report.at("findings").push_back(std::move(finding));
+    report["operations"] = openingOperations(true, false, false, "archive-review-required");
+    return report;
 }
 
 jsoncons::json damagedZipReport(const ostf::ByteSequence::Bytes& bytes, uint64_t limit) {
@@ -274,11 +291,20 @@ int32_t OSTF_PACKAGE_C_CALL ostf_package_check_archive_sha256_v1(
 }
 
 namespace {
+int32_t writeAssessment(const jsoncons::json& assessment, uint8_t* report, uint64_t capacity,
+                        uint64_t* reportSize) {
+    const auto encoded = assessment.to_string();
+    *reportSize = encoded.size();
+    if (capacity < encoded.size()) return OSTF_PACKAGE_C_BUFFER_TOO_SMALL;
+    std::memcpy(report, encoded.data(), encoded.size());
+    return OSTF_PACKAGE_C_OK;
+}
+
 int32_t preflight(
     const uint8_t* archive, uint64_t archive_size,
     const ostf_package_external_asset_v1* assets, uint64_t asset_count,
     const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
-    uint64_t* report_size, bool includeOpening) {
+    uint64_t* report_size, bool includeOpening, std::string_view expected = {}) {
     if (!limits || !report_size || (!archive && archive_size) || (!assets && asset_count) ||
         (!report && report_capacity) || report_capacity > pointerLimit) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
     if (overlaps(report, report_capacity, report_size, sizeof(*report_size)))
@@ -287,7 +313,8 @@ int32_t preflight(
         return overlaps(input, size, report, report_capacity) ||
             overlaps(input, size, report_size, sizeof(*report_size));
     };
-    if (overlapsOutput(limits, sizeof(*limits))) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    if (overlapsOutput(limits, sizeof(*limits)) || overlapsOutput(expected.data(), expected.size()))
+        return OSTF_PACKAGE_C_INVALID_ARGUMENT;
     for (const auto limit : {limits->max_archive_bytes, limits->max_expanded_bytes, limits->max_members,
             limits->max_manifest_bytes, limits->max_member_bytes, limits->max_supplied_bytes,
             limits->max_supplied_assets}) {
@@ -300,8 +327,16 @@ int32_t preflight(
         overlapsOutput(assets, asset_count * sizeof(*assets))) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
 
     try {
+        std::optional<ostf::ByteSequence::Bytes> reviewed;
+        std::optional<ostf::ArtifactIdentity> stale;
+        if (!expected.empty()) {
+            reviewed = copyBytes(archive, archive_size);
+            auto identity = ostf::ByteSequence::capture(*reviewed, limits->max_archive_bytes).identify();
+            if (identity.sha256 != expected) stale = std::move(identity);
+        }
+
         std::vector<ostf::OstfpSuppliedExternalAsset> supplied;
-        supplied.reserve(static_cast<std::size_t>(asset_count));
+        if (!stale) supplied.reserve(static_cast<std::size_t>(asset_count));
         auto remaining = limits->max_supplied_bytes;
         for (uint64_t index = 0; index < asset_count; ++index) {
             const auto& asset = assets[index];
@@ -310,14 +345,16 @@ int32_t preflight(
             if (asset.size > remaining || asset.size > pointerLimit) return OSTF_PACKAGE_C_RESOURCE_LIMIT;
             if (overlapsOutput(asset.id, asset.id_size) || overlapsOutput(asset.bytes, asset.size))
                 return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+            remaining -= asset.size;
+            if (stale) continue;
             const std::string_view id(asset.id, static_cast<std::size_t>(asset.id_size));
             if (!validId(id)) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
             supplied.push_back({std::string(id),
-                ostf::ByteSequence::capture(copyBytes(asset.bytes, asset.size), remaining)});
-            remaining -= asset.size;
+                ostf::ByteSequence::capture(copyBytes(asset.bytes, asset.size), asset.size)});
         }
 
-        const auto bytes = copyBytes(archive, archive_size);
+        if (stale) return writeAssessment(staleOpeningReport(*stale), report, report_capacity, report_size);
+        const auto bytes = reviewed ? std::move(*reviewed) : copyBytes(archive, archive_size);
         const auto inspect = [&]() -> std::optional<ostf::OstfpStoredZipInspection> {
             try {
                 return ostf::inspectOstfpZip(bytes, limits->max_archive_bytes, limits->max_members,
@@ -337,11 +374,7 @@ int32_t preflight(
             assessment = assetReport(ostf::preflightOstfpExternalAssets(*parsed, supplied,
                 limits->max_manifest_bytes, limits->max_member_bytes, limits->max_supplied_bytes));
         }
-        const auto encoded = assessment.to_string();
-        *report_size = encoded.size();
-        if (report_capacity < encoded.size()) return OSTF_PACKAGE_C_BUFFER_TOO_SMALL;
-        std::memcpy(report, encoded.data(), encoded.size());
-        return OSTF_PACKAGE_C_OK;
+        return writeAssessment(assessment, report, report_capacity, report_size);
     } catch (const ostf::ByteError& error) {
         for (auto status = OSTF_PACKAGE_C_INVALID_ARGUMENT; status < OSTF_PACKAGE_C_INTERNAL_ERROR; ++status) {
             if (std::string_view(error.code()) == statusNames[status]) return status;
@@ -370,4 +403,17 @@ int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_opening_v1(
     const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
     uint64_t* report_size) {
     return preflight(archive, archive_size, assets, asset_count, limits, report, report_capacity, report_size, true);
+}
+
+int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_reviewed_opening_v1(
+    const uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, uint64_t asset_count,
+    const ostf_package_limits_v1* limits, const char* expected_sha256, uint64_t expected_size,
+    uint8_t* report, uint64_t report_capacity, uint64_t* report_size) {
+    if (!expected_sha256 || expected_size != 64) return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    const std::string_view expected(expected_sha256, 64);
+    if (expected.find_first_not_of("0123456789abcdef") != std::string_view::npos)
+        return OSTF_PACKAGE_C_INVALID_ARGUMENT;
+    return preflight(archive, archive_size, assets, asset_count, limits,
+                     report, report_capacity, report_size, true, expected);
 }

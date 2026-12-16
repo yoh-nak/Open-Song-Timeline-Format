@@ -226,11 +226,13 @@ def verify_portable_preset_recovery(recovery, runner):
 
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
                   require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
-                  require_member_opening=False, require_opening_boundaries=False, require_portable_recovery=False):
+                  require_member_opening=False, require_opening_boundaries=False, require_portable_recovery=False,
+                  require_reviewed_opening=False):
     require_retained_preview = (
         require_retained_preview or require_javascript_preview or require_member_opening or require_opening_boundaries
     )
-    require_tools_recovery = require_tools_recovery or require_retained_preview or require_portable_recovery
+    require_tools_recovery = require_tools_recovery or require_retained_preview or require_portable_recovery or require_reviewed_opening
+    reviewed_opening = None
     require_package_c = require_package_c or require_package_c_overlap
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
     actual = {child.name for child in directory.iterdir() if child.is_dir()}
@@ -288,7 +290,18 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
             elif tools_recovery != comparable:
                 raise ValueError(f"{runner}: Package C and Tools recovery reports differ.")
 
+        if require_reviewed_opening:
+            opening = report.get("packageCReviewedOpening")
+            if opening is None:
+                raise ValueError(f"{runner}: missing the Package C reviewed opening report.")
+            if reviewed_opening is None:
+                reviewed_opening = opening
+            elif opening != reviewed_opening:
+                raise ValueError(f"{runner}: Package C reviewed opening differs from the other runners.")
+
     result = {"format": "OSTF-Native-Reader-Matrix-1", "sourceCommit": commit, **common, "platforms": platforms}
+    if reviewed_opening is not None:
+        result["packageCReviewedOpening"] = reviewed_opening
     if tools_recovery is not None:
         result["packageCToolsRecovery"] = tools_recovery
     return result
@@ -314,6 +327,8 @@ def main():
                         help="verify archive, version and source audio opening controls for each runner")
     parser.add_argument("--require-portable-recovery", action="store_true",
                         help="require the shared offline preview and preset recovery cases on each runner")
+    parser.add_argument("--require-reviewed-opening", action="store_true",
+                        help="require matching reviewed Package C opening evidence on each runner")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")
@@ -328,7 +343,8 @@ def main():
                            require_javascript_preview=args.require_javascript_preview,
                            require_member_opening=args.require_member_opening,
                            require_opening_boundaries=args.require_opening_boundaries,
-                           require_portable_recovery=args.require_portable_recovery)
+                           require_portable_recovery=args.require_portable_recovery,
+                           require_reviewed_opening=args.require_reviewed_opening)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

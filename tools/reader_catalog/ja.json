@@ -1,4 +1,9 @@
 {
+  "Acceptance example": "受入試験例",
+  "Check a reviewed archive from Package C": "Package Cで評価済みのアーカイブを再確認する",
+  "The native Package C host can check the reviewed SHA-256 and obtain the opening result in one call. A changed archive keeps its actual byte identity and returns a stale finding before ZIP parsing or reading the supplied asset contents.": "Package Cのホストは評価済みのSHA-256と開封結果を一度の呼び出しで確認できます。アーカイブが変わっている場合は現在のバイト識別子を保持し、ZIPの展開や供給済み素材の読み取り前に古い判定を報告します。",
+  "Recheck a reviewed archive in Package C": "Package Cで評価済みアーカイブを再検査する",
+  "The optional function ostf_package_preflight_reviewed_opening_v1 puts the archive SHA-256 check and the opening assessment in one Package C ABI 1 call. Pass a reviewed lowercase 64-byte digest. A match returns the existing opening report. A mismatch reports SDK.STALE_ARTIFACT at /originalIdentity/sha256 and leaves exact original preservation available. The SDK skips ZIP parsing and asset-content inspection after a mismatch.": "任意の関数 ostf_package_preflight_reviewed_opening_v1 は、アーカイブのSHA-256照合と開封をPackage C ABI 1の一度の呼び出しで行います。評価済みの64バイトの小文字ハッシュを渡します。一致すると従来の開封報告を返します。不一致では /originalIdentity/sha256 にSDK.STALE_ARTIFACTを返し、原本のバイト列は保持できます。ZIPの展開と素材の内容検査は省略されます。",
   "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests.": "タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入が通過しました。公開配布物7点のサイズとSHA-256は検証結果と一致しました。",
   "SDK 1.1.14 is a compatible patch for OSTF 6.0.0. The nine stable SDK 1.0 operations, package schemas and both C ABI revisions carry forward.": "SDK 1.1.14はOSTF 6.0.0向けの互換パッチです。SDK 1.0の安定操作9件とパッケージスキーマ、両方のC ABIの版を引き継ぎます。",
   "Measured capture": "実測収録",

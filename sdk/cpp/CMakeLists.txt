@@ -79,7 +79,8 @@ if(OSTF_CPP_BUILD_PACKAGE_C_ABI)
             "LINKER:-exported_symbol,_ostf_package_status_code_v1"
             "LINKER:-exported_symbol,_ostf_package_check_archive_sha256_v1"
             "LINKER:-exported_symbol,_ostf_package_preflight_external_assets_v1"
-            "LINKER:-exported_symbol,_ostf_package_preflight_opening_v1")
+            "LINKER:-exported_symbol,_ostf_package_preflight_opening_v1"
+            "LINKER:-exported_symbol,_ostf_package_preflight_reviewed_opening_v1")
     endif()
     install(TARGETS ostf_package_c EXPORT ostf_cpp_package_c_targets)
     install(EXPORT ostf_cpp_package_c_targets NAMESPACE ostf:: DESTINATION "${ostf_cpp_config_dir}")

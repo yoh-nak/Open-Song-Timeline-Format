@@ -5364,6 +5364,10 @@ The replay reconstructs the approved OSTFP route with the installed SDK and comp
 python -B examples/sdk/replay-retained-revision-host.py
 ```
 
+###### Check a reviewed archive from Package C
+
+The native Package C host can check the reviewed SHA-256 and obtain the opening result in one call. A changed archive keeps its actual byte identity and returns a stale finding before ZIP parsing or reading the supplied asset contents.
+
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.
 
 ```sh

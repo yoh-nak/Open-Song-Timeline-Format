@@ -5565,6 +5565,11 @@ Windowsの実測素材には、受信DAWのマスターコールバックで取�
 python -B examples/sdk/replay-retained-revision-host.py
 ```
 
+<a id="check-a-reviewed-archive-from-package-c"></a>
+###### Package Cで評価済みのアーカイブを再確認する
+
+Package Cのホストは評価済みのSHA-256と開封結果を一度の呼び出しで確認できます。アーカイブが変わっている場合は現在のバイト識別子を保持し、ZIPの展開や供給済み素材の読み取り前に古い判定を報告します。
+
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
 
 ```sh

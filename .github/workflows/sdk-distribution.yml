@@ -3588,6 +3588,15 @@ jobs:
           cmake --build "$build" --config Release --parallel 2
           PYTHONPATH=sdk/python/src python -B examples/sdk/check-ostfp-handoff.py \
             reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp --export "$fixtures" --with-portable-replay > /dev/null
+          case "$RUNNER_OS" in
+            Windows) package_library="$prefix/bin/ostf_package_c.dll" ;;
+            macOS) package_library="$prefix/lib/libostf_package_c.dylib" ;;
+            Linux) package_library="$prefix/lib/libostf_package_c.so" ;;
+            *) exit 1 ;;
+          esac
+          python -B examples/sdk/test_package_c_reviewed_opening.py "$package_library" \
+            "$fixtures/portable-linear-required-preset.ostfp" "$fixtures/external-preset.bin" \
+            | tee "$RUNNER_TEMP/native-reader-evidence/package-c-reviewed-opening.json"
           python -B examples/sdk/replay-package-c-adoption.py "$fixtures" \
             --consumer "$binaries/check_ostfp_package_c$suffix" --require-overlap-controls \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-replay.json"
@@ -3634,7 +3643,7 @@ jobs:
       - name: Recheck and compare the three native reader previews
         run: |
           python tools/verify_native_reader_matrix.py "$RUNNER_TEMP/native-reader-matrix" "$GITHUB_SHA" \
-            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap --require-javascript-preview --require-member-opening --require-opening-boundaries --require-portable-recovery
+            "$RUNNER_TEMP/native-reader-matrix-report.json" --require-package-c-overlap --require-javascript-preview --require-member-opening --require-opening-boundaries --require-portable-recovery --require-reviewed-opening
       - uses: actions/upload-artifact@v4
         with:
           name: ostf-native-reader-matrix

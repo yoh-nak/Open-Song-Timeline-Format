@@ -5565,6 +5565,11 @@ Windows 实测样本包含从接收 DAW 主通道回调采集的 48 kHz、43000 
 python -B examples/sdk/replay-retained-revision-host.py
 ```
 
+<a id="check-a-reviewed-archive-from-package-c"></a>
+###### 在 Package C 中复核已评估的存档
+
+Package C 宿主能够在一次调用中核对已审核的 SHA-256 并获得打开结果。如果存档发生变化，会保留当前字节标识，并在解析 ZIP 或读取提供的素材之前给出过期诊断。
+
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
 
 ```sh

@@ -1,4 +1,12 @@
 {
+  "Package C ABI 1の同じ呼び出しで、評価済みのOSTFPのSHA-256と開封結果を照合できる入口を追加した。古い承認はアーカイブ展開前に診断し、正しい承認で従来と同じ開封結果になることをWindowsで確認した。参照クライアントの既存オプションから新しい入口を呼び、指定した素材がなくても古い承認を先に診断することを確認した。CIに3環境で診断と保全可否を照合する証跡を追加し、旧版の証跡は従来どおり検証できることを確認した。": "Package C ABI 1 新增同一次调用中核对 OSTFP 的已审核 SHA-256 与打开评估的入口。Windows 试验验证了 ZIP 解析前拒绝旧评估，以及匹配时维持原有报告。 参考客户端的现有选项使用已审核的打开调用。即使缺少选定素材，也会先报告批准已过期。 CI 现在在三个环境之间核对诊断和保留状态，旧版正式发布的证据仍可验证。",
+  "Package C ABI 1の同じ呼び出しで、評価済みのOSTFPのSHA-256と開封結果を照合できる入口を追加した。古い承認はアーカイブ展開前に診断し、正しい承認で従来と同じ開封結果になることをWindowsで確認した。参照クライアントの既存オプションから新しい入口を呼び、指定した素材がなくても古い承認を先に診断することを確認した。": "Package C ABI 1 新增同一次调用中核对 OSTFP 的已审核 SHA-256 与打开评估的入口。Windows 试验验证了 ZIP 解析前拒绝旧评估，以及匹配时维持原有报告。 参考客户端的现有选项使用已审核的打开调用。即使缺少选定素材，也会先报告批准已过期。",
+  "Acceptance example": "验收示例",
+  "Check a reviewed archive from Package C": "在 Package C 中复核已评估的存档",
+  "The native Package C host can check the reviewed SHA-256 and obtain the opening result in one call. A changed archive keeps its actual byte identity and returns a stale finding before ZIP parsing or reading the supplied asset contents.": "Package C 宿主能够在一次调用中核对已审核的 SHA-256 并获得打开结果。如果存档发生变化，会保留当前字节标识，并在解析 ZIP 或读取提供的素材之前给出过期诊断。",
+  "Recheck a reviewed archive in Package C": "在 Package C 中重新检查已评估存档",
+  "The optional function ostf_package_preflight_reviewed_opening_v1 puts the archive SHA-256 check and the opening assessment in one Package C ABI 1 call. Pass a reviewed lowercase 64-byte digest. A match returns the existing opening report. A mismatch reports SDK.STALE_ARTIFACT at /originalIdentity/sha256 and leaves exact original preservation available. The SDK skips ZIP parsing and asset-content inspection after a mismatch.": "可选函数 ostf_package_preflight_reviewed_opening_v1 在一次 Package C ABI 1 调用中完成存档 SHA-256 核对和打开评估。请传入已审核的 64 字节小写摘要。匹配时返回原有的打开报告。不匹配时在 /originalIdentity/sha256 报告 SDK.STALE_ARTIFACT 并保持可保留原始字节。不匹配时跳过 ZIP 解析和素材内容检查。",
+  "Package C ABI 1の同じ呼び出しで、評価済みのOSTFPのSHA-256と開封結果を照合できる入口を追加した。古い承認はアーカイブ展開前に診断し、正しい承認で従来と同じ開封結果になることをWindowsで確認した。": "Package C ABI 1 新增同一次调用中核对 OSTFP 的已审核 SHA-256 与打开评估的入口。Windows 试验验证了 ZIP 解析前拒绝旧评估，以及匹配时维持原有报告。",
   "SDK 1.1.14リリースノート": "SDK 1.1.14 发布说明",
   "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests.": "带标签的提交在 Windows、Ubuntu 和 macOS 上通过分发及原生验收。7 个公开下载文件的大小和 SHA-256 均与验证记录一致。",
   "SDK 1.1.14を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、再取得した配布物7点のサイズとSHA-256が一致した。": "SDK 1.1.14 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 7 个文件的大小和 SHA-256 均一致。",

@@ -1704,6 +1704,13 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主打开所选素材前，用前次报告的小写 SHA-256 核对原始字节。它返回 `OSTF_PACKAGE_C_OK` 表示完全匹配，或返回 `OSTF_PACKAGE_C_STALE_ARTIFACT` 表示字节不同，无需解析 ZIP 成员。匹配后宿主将同一份不可变字节传给打开预检。 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h)
 
+<a id="recheck-a-reviewed-archive-in-package-c"></a>
+#### 在 Package C 中重新检查已评估存档
+
+可选函数 ostf_package_preflight_reviewed_opening_v1 在一次 Package C ABI 1 调用中完成存档 SHA-256 核对和打开评估。请传入已审核的 64 字节小写摘要。匹配时返回原有的打开报告。不匹配时在 /originalIdentity/sha256 报告 SDK.STALE_ARTIFACT 并保持可保留原始字节。不匹配时跳过 ZIP 解析和素材内容检查。
+
+[C 头文件](../../../../sdk/cpp/include/ostf/package_c.h) · [验收示例](../../../../examples/sdk/test_package_c_reviewed_opening.py)
+
 预览函数 `ostf_package_preflight_opening_v1` 沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。 `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。缺少可选外部素材时，打开检查预览会报告 `unresolved-external-asset` ，并给出 Manifest 路径及 JSON Pointer。该警告仍允许读取限定范围内的乐谱概览。即使素材为可选项，提供的字节与声明的 SHA-256 不符也会阻止打开。
 
 宿主可以用 JavaScript 的 expectedArchiveSha256 或 Python 的 expected_archive_sha256 传入审核 OSTFP 时记录的 SHA-256。SDK 在解析 ZIP 或读取提供的素材之前对捕获的原始归档进行哈希校验。如果归档已变化，报告会保留观察到的归档标识，并在 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。宿主重新审核新归档前，打开操作保持阻止。

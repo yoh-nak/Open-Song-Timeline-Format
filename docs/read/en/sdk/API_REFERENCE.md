@@ -1630,6 +1630,12 @@ The inventory and supplied external asset check accept an inspected Manifest wit
 
 The optional Package C ABI 1 function `ostf_package_check_archive_sha256_v1` compares a caller-owned archive against the previous report’s lowercase SHA-256 before the host opens any selected local asset. It returns `OSTF_PACKAGE_C_OK` for an exact match or `OSTF_PACKAGE_C_STALE_ARTIFACT` for different bytes, without parsing ZIP members. The host passes the same immutable bytes to the opening preflight after a match. [C header](../../../../sdk/cpp/include/ostf/package_c.h)
 
+#### Recheck a reviewed archive in Package C
+
+The optional function ostf_package_preflight_reviewed_opening_v1 puts the archive SHA-256 check and the opening assessment in one Package C ABI 1 call. Pass a reviewed lowercase 64-byte digest. A match returns the existing opening report. A mismatch reports SDK.STALE_ARTIFACT at /originalIdentity/sha256 and leaves exact original preservation available. The SDK skips ZIP parsing and asset-content inspection after a mismatch.
+
+[C header](../../../../sdk/cpp/include/ostf/package_c.h) · [Acceptance example](../../../../examples/sdk/test_package_c_reviewed_opening.py)
+
 The preview function `ostf_package_preflight_opening_v1` shares the Package C ABI 1 buffer and error contract. Its versioned JSON report adds the declared OSTFP and Score versions and a status and reason for each operation. `preserve: ready` means the caller can retain its exact original archive bytes. `readScore: ready` covers the bounded Score overview. Full edition reading, editing, retained-audio preview, offline rendering and real-time execution each require their own checks. Unsupported version pairs and blocking asset findings prevent those operations. The caller supplies only authorized bytes and keeps the original archive for retry. When an optional external asset is missing, the opening preview reports `unresolved-external-asset` with its Manifest path and JSON Pointer. The warning leaves the bounded Score overview available. Supplied bytes that fail the declared SHA-256 check block opening even for an optional asset.
 
 A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchiveSha256 in JavaScript or expected_archive_sha256 in Python. The SDK hashes its captured archive before parsing the ZIP or consulting supplied assets. If the archive differs, the report preserves the observed identity and returns SDK.STALE_ARTIFACT at /originalIdentity/sha256. Opening stays blocked until the host reviews the new archive.

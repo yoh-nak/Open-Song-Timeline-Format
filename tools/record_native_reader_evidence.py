@@ -22,6 +22,7 @@ RUST_PACKAGE_RESULT = "Detached Rust consumer read the expected title and track 
 STANDALONE_CONSUMER_RESULT = "Standalone consumer matched exact sample frames and the saved resource identity."
 PACKAGE_C_REPORT = "package-c-replay.json"
 PACKAGE_C_TOOLS_REPORT = "package-c-tools-recovery.json"
+PACKAGE_C_REVIEWED_OPENING_REPORT = "package-c-reviewed-opening.json"
 PACKAGE_C_FIXTURES = {"required-assets.ostfp", "handoff.ostfp", "external-preset.bin", "external-audio.wav"}
 
 
@@ -138,6 +139,25 @@ def measure(directory, paths, system, *, require_installed_consumer=False, requi
                 or recovery["consumerSha256"] != package_c["consumer"]["sha256"]):
             raise ValueError("Package C and Tools recovery evidence refers to a different reader.")
         result["packageCToolsRecovery"] = recovery
+    if (directory / PACKAGE_C_REVIEWED_OPENING_REPORT).exists():
+        opening = json.loads(read(PACKAGE_C_REVIEWED_OPENING_REPORT))
+        case = result.get("packageCToolsRecovery", {}).get("cases", {}).get("portablePresetRecovery")
+        operations = opening["staleOperations"]
+        blocked = {"status": "blocked", "reason": "archive-review-required"}
+        finding = opening["staleFinding"]
+        if (case is None or opening["status"] != "matched"
+                or opening["abiVersion"] != result["packageC"]["abiVersion"]
+                or opening["matchedArchive"] != case["verified"]["nativeOpening"]["originalIdentity"]
+                or opening["staleArchive"] == opening["matchedArchive"]
+                or finding["code"] != "SDK.STALE_ARTIFACT" or finding["targetId"] != "archive"
+                or finding["pointer"] != "/originalIdentity/sha256"
+                or operations != {
+                    "preserve": {"status": "ready", "reason": "exact-original-bytes"},
+                    **dict.fromkeys(("read", "readScore", "edit", "preview", "offlineRender", "realTime"), blocked),
+                }
+                or opening["noWriteControls"] != ["invalid-pin", "pin-overlap"]):
+            raise ValueError("Invalid Package C reviewed opening evidence.")
+        result["packageCReviewedOpening"] = opening
     return result
 
 
@@ -197,6 +217,8 @@ def verify(directory, paths, source_commit, *, require_installed_consumer=False,
         raise ValueError("Native reader evidence mismatch: standaloneConsumers")
     if report.get("packageCToolsRecovery") != result.get("packageCToolsRecovery"):
         raise ValueError("Native reader evidence mismatch: packageCToolsRecovery")
+    if report.get("packageCReviewedOpening") != result.get("packageCReviewedOpening"):
+        raise ValueError("Native reader evidence mismatch: packageCReviewedOpening")
     if require_standalone_consumers and result.get("standaloneConsumers") != ["cpp", "rust"]:
         raise ValueError("Standalone score checks are required for both installed consumers.")
     for field, value in result.items():

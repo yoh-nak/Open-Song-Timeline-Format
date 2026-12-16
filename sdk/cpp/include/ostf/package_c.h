@@ -100,6 +100,17 @@ OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_opening_v1
     const ostf_package_limits_v1* limits, uint8_t* report, uint64_t report_capacity,
     uint64_t* report_size);
 
+/* Assess the same archive bytes that match the reviewed SHA-256. The pin is
+   exactly 64 lowercase hexadecimal bytes without a terminator. On mismatch,
+   the JSON report retains the actual identity and records SDK.STALE_ARTIFACT.
+   Opening is blocked and exact preservation remains available. ZIP and asset
+   contents are not inspected. Use the same output and lifetime rules as above. */
+OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_reviewed_opening_v1(
+    const uint8_t* archive, uint64_t archive_size,
+    const ostf_package_external_asset_v1* assets, uint64_t asset_count,
+    const ostf_package_limits_v1* limits, const char* expected_sha256, uint64_t expected_size,
+    uint8_t* report, uint64_t report_capacity, uint64_t* report_size);
+
 #ifdef __cplusplus
 }
 #endif

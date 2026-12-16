@@ -474,6 +474,13 @@
       "staleStatus": "SDK.STALE_ARTIFACT",
       "limits": "Caller retains and reuses the unchanged byte snapshot. This is a control-thread identity check. Full opening and operation readiness are separate."
     },
+    "packageCReviewedOpening": {
+      "api": "ostf_package_preflight_reviewed_opening_v1",
+      "abiVersion": 1,
+      "status": "preview-windows-x64-reference-verified",
+      "scope": "Same-call opening of the exact reviewed bytes with structured stale archive refusal and preservation status",
+      "limits": "Control-thread preview. Linux and macOS acceptance awaits CI. Does not qualify later editing or audio execution."
+    },
     "packageCOpeningPreflight": {
       "api": "ostf_package_preflight_opening_v1",
       "abiVersion": 1,

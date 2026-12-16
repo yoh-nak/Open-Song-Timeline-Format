@@ -5565,6 +5565,11 @@ La reproducción reconstruye la ruta OSTFP aprobada con el SDK instalado y compa
 python -B examples/sdk/replay-retained-revision-host.py
 ```
 
+<a id="check-a-reviewed-archive-from-package-c"></a>
+###### Volver a comprobar un archivo revisado desde Package C
+
+El host Package C comprueba el SHA-256 revisado y obtiene el resultado de apertura en una llamada. Si el archivo cambia, conserva la identidad de los bytes actuales e informa de una evaluación obsoleta antes de analizar el ZIP o leer el material suministrado.
+
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
 
 ```sh

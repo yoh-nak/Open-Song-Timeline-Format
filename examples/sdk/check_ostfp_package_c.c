@@ -52,6 +52,18 @@ static void refuse_asset(int32_t status, const char* id, size_t index) {
 typedef int32_t (OSTF_PACKAGE_C_CALL *preflight_fn)(const uint8_t*, uint64_t,
     const ostf_package_external_asset_v1*, uint64_t, const ostf_package_limits_v1*, uint8_t*, uint64_t, uint64_t*);
 
+static int32_t run_preflight(preflight_fn fallback, const char* opening_pin,
+    const uint8_t* archive, uint64_t archive_size, const ostf_package_external_asset_v1* assets,
+    uint64_t asset_count, const ostf_package_limits_v1* limits,
+    uint8_t* report, uint64_t report_capacity, uint64_t* report_size) {
+    if (opening_pin == NULL) {
+        return fallback(archive, archive_size, assets, asset_count, limits,
+            report, report_capacity, report_size);
+    }
+    return ostf_package_preflight_reviewed_opening_v1(archive, archive_size, assets, asset_count,
+        limits, opening_pin, strlen(opening_pin), report, report_capacity, report_size);
+}
+
 static int check_overlap(preflight_fn preflight, uint8_t* archive, uint64_t archive_size,
     const ostf_package_external_asset_v1* assets, size_t asset_count, const ostf_package_limits_v1* limits) {
     uint64_t size = UINT64_C(0xabababababababab);
@@ -168,8 +180,9 @@ int main(int argc, char** argv) {
         goto done;
     }
 
+    const char* opening_pin = opening ? archive_sha256 : NULL;
     uint8_t canary = 0xa5;
-    int32_t status = preflight(archive, archive_size,
+    int32_t status = run_preflight(preflight, opening_pin, archive, archive_size,
         assets, asset_count, &limits, &canary, 1, &report_size);
     if (status != OSTF_PACKAGE_C_BUFFER_TOO_SMALL) {
         fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));
@@ -178,7 +191,7 @@ int main(int argc, char** argv) {
     if (canary != 0xa5 || report_size <= 1 || report_size > mib) goto input_error;
     report = malloc((size_t)report_size);
     if (report == NULL) goto input_error;
-    status = preflight(archive, archive_size,
+    status = run_preflight(preflight, opening_pin, archive, archive_size,
         assets, asset_count, &limits, report, report_size, &report_size);
     if (status != OSTF_PACKAGE_C_OK) {
         fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));

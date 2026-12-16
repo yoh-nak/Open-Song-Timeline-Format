@@ -1693,6 +1693,13 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 Package C ABI 1の任意関数 `ostf_package_check_archive_sha256_v1` は、ホストが指定したローカル素材を開く前に、原本バイト列を前回のレポートの小文字SHA-256と照合する。戻り値は `OSTF_PACKAGE_C_OK` が一致、 `OSTF_PACKAGE_C_STALE_ARTIFACT` が不一致を示す。ZIP内部は解析しない。一致後は同じ不変のバイト列を開封プレビューに渡す。 [Cヘッダー](../../../../sdk/cpp/include/ostf/package_c.h)
 
+<a id="recheck-a-reviewed-archive-in-package-c"></a>
+#### Package Cで評価済みアーカイブを再検査する
+
+任意の関数 ostf_package_preflight_reviewed_opening_v1 は、アーカイブのSHA-256照合と開封をPackage C ABI 1の一度の呼び出しで行います。評価済みの64バイトの小文字ハッシュを渡します。一致すると従来の開封報告を返します。不一致では /originalIdentity/sha256 にSDK.STALE_ARTIFACTを返し、原本のバイト列は保持できます。ZIPの展開と素材の内容検査は省略されます。
+
+[Cヘッダー](../../../../sdk/cpp/include/ostf/package_c.h) · [受入試験例](../../../../examples/sdk/test_package_c_reviewed_opening.py)
+
 プレビュー関数 `ostf_package_preflight_opening_v1` はPackage C ABI 1と同じバッファとエラーの契約を使います。版付きのJSON報告に、OSTFPとスコアの宣言版および各操作の状態と理由が加わります。 `preserve: ready` は呼び出し側が原本をバイト単位で保持できることを示します。 `readScore: ready` は検査範囲内のスコア概要を読み取れることを示します。エディション全体の読込、編集、保存済み音声の試聴、オフラインレンダー、リアルタイム実行は個別に検査します。未対応の版の組み合わせや必須素材の診断により、これらの操作は停止します。呼び出し側は許可済みのバイト列を渡し、再試行に備えて原本を保持します。任意の外部素材が欠けている場合、開封のプレビューは `unresolved-external-asset` をManifestのパスとJSON Pointer付きで返します。この警告があっても、検査範囲内のスコア概要を読めます。渡されたバイト列が宣言済みSHA-256と一致しないときは、任意素材であっても開封を停止します。
 
 ホストはOSTFP確認時に記録したSHA-256を、JavaScriptではexpectedArchiveSha256、Pythonではexpected_archive_sha256で渡せます。SDKはZIPを解析したり提供素材を調べたりする前に、取り込んだ原本のハッシュを照合します。差し替えがあれば実際の原本識別情報を保持し、/originalIdentity/sha256にSDK.STALE_ARTIFACTを返します。ホストが新しい原本を確認するまで、開封は拒否されます。
