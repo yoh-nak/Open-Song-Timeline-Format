@@ -2197,6 +2197,12 @@ python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE 
 python examples/sdk/replay-direct-sidechain-auditions.py OUTPUT
 ```
 
+Los mismos casos AU pueden exigir un preset externo autorizado explícitamente. El material declara por SHA-256 la lista binaria de propiedades capturada y conserva en el OSTFP el estado vinculado al dispositivo. Antes de reproducir se comprueba el rechazo de archivos ausentes o con bytes distintos. Con `--probe`, el host de referencia de macOS restaura el estado autorizado y verifica la lista de propiedades leída y el PCM a ambas frecuencias. Para verificar la captura, vuelve a autorizar `authorized-preset.plist` para cada caso. El estado y la declaración son datos sintéticos de aceptación.
+
+```sh
+python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE OUTPUT --required-external-preset --probe AU_PROBE
+```
+
 <a id="replay-retained-direct-auditions"></a>
 ###### Volver a verificar las escuchas directas guardadas
 

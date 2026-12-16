@@ -1347,6 +1347,25 @@ jobs:
           python -B examples/sdk/replay-direct-sidechain-auditions.py "$work/direct-au-receiver" \
             --require-au-two-rate-native --source-commit "$GITHUB_SHA" \
             > "$work/direct-au-receiver/replay.json"
+          required="$work/required-au-preset"
+          python -B examples/sdk/tools-editing/check_au_archive_receiver.py "$work/au-input" "$required"             --probe "$probe" --source-commit "$GITHUB_SHA" --required-external-preset
+          if python -B examples/sdk/replay-direct-sidechain-auditions.py "$required" > "$work/au-unreviewed.txt" 2>&1; then
+            echo "Replay unexpectedly accepted the required AU preset without authorization" >&2
+            exit 1
+          fi
+          grep -F 'requires local authorization' "$work/au-unreviewed.txt"
+          presets=()
+          for case_dir in "$required"/*; do
+            if [ -f "$case_dir/receipt.json" ]; then
+              presets+=(--external-preset "${case_dir##*/}" reviewed-preset "$required/authorized-preset.plist")
+            fi
+          done
+          python -B examples/sdk/replay-direct-sidechain-auditions.py "$required"             --source-commit "$GITHUB_SHA" "${presets[@]}" > "$required/replay.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-required-au-sidechain-preset
+          path: ${{ runner.temp }}/sidechain-foreign-replay/required-au-preset/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-macos-foreign-replay

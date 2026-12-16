@@ -2197,6 +2197,12 @@ python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE 
 python examples/sdk/replay-direct-sidechain-auditions.py OUTPUT
 ```
 
+同じAUの試験で、外部プリセットを必須にできます。収録したバイナリのプロパティリストをSHA-256で宣言し、機器の保存状態もOSTFP内に保持します。試聴前に未指定とハッシュ不一致を拒否します。`--probe` を指定するとmacOSの参照ホストで許可済みの状態を復元し、読み戻したプロパティリストと2つのサンプルレートのPCMを照合します。保存済み結果を再検証する場合は、対象とするケースごとに `authorized-preset.plist` を明示的に指定します。保存状態とプリセット宣言は合成の受入試験素材です。
+
+```sh
+python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE OUTPUT --required-external-preset --probe AU_PROBE
+```
+
 <a id="replay-retained-direct-auditions"></a>
 ###### 保存した直接試聴を再検証
 

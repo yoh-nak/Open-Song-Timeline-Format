@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+必須外部AUプリセットの受入試験を追加した。保存したmacOS収録を使い、Windowsで5件の参照入力を再構成した。プリセット未指定と不一致の診断に素材IDとManifestの位置があり、許可後に44.1／48 kHzの算出PCMが参照と一致した。許可なしの再検証も拒否した。macOS CIで実際のAU状態読み戻しとPCMを確認する。CLAPの3 OSでの復旧は完了し、API参照の修正後は3 OSのAPIチェックも通過した。
+
 配布CI [49929734176](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49929734176) で、Linuxで生成した同一OSTFPのプリセット復旧と再レンダーがLinux・macOS・Windowsの参照ホストですべて通過した。素材と3 OS分の結果は同じ実行に保存した。Python API参照リンクの修正を含む再実行は [49931019004](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49931019004)。API索引を生成したEドライブの一時アーカイブとコピーのみを削除し、計76,506,647バイトを整理した。
 
 3 OSの配布CIでLinuxの復旧試験が通過した。共通の配布検証は既存のPython API参照リンクの行番号がずれていたため停止した。API索引を再生成して差分が該当リンク1か所だけであることを確認し、生成チェックを通過した。

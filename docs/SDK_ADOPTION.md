@@ -2108,6 +2108,12 @@ python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE 
 python examples/sdk/replay-direct-sidechain-auditions.py OUTPUT
 ```
 
+The same AU cases can require an explicitly authorized external preset. The fixture declares the captured binary property list by SHA-256 and keeps the device's bound state in the OSTFP. It checks missing and mismatched bytes before audition. With `--probe`, the macOS reference host restores the approved state and checks the readback property list and PCM at both sample rates. Reauthorize `authorized-preset.plist` separately for each case you replay. The saved state and preset declaration are synthetic acceptance data.
+
+```sh
+python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE OUTPUT --required-external-preset --probe AU_PROBE
+```
+
 ###### Replay retained direct auditions
 
 Put each original OSTFP and its receiver output in a case directory. Save the receiver's JSON as receipt.json and its measured PCM as output.f32le. For a preparation-only case, keep the prepared receipt and reference.f32le. AU cases also need the prior verified project.ostfp, observation.json and capture.f32le under au-prior.

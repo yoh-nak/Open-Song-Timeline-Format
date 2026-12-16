@@ -2197,6 +2197,12 @@ python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE 
 python examples/sdk/replay-direct-sidechain-auditions.py OUTPUT
 ```
 
+同一组 AU 试验可要求显式授权的外部预设。测试素材使用 SHA-256 声明已采集的二进制属性列表，同时在 OSTFP 中保留设备的绑定状态。试听前验证缺少预设与字节不匹配时的拒绝结果。使用 `--probe` 时，macOS 参考宿主会恢复已授权的状态，并比对回读的属性列表和两个采样率下的 PCM。重放已保存结果时，应为每个用例分别授权 `authorized-preset.plist`。保存状态和预设声明均为合成验收数据。
+
+```sh
+python examples/sdk/tools-editing/check_au_archive_receiver.py PRIOR_AU_CAPTURE OUTPUT --required-external-preset --probe AU_PROBE
+```
+
 <a id="replay-retained-direct-auditions"></a>
 ###### 复验已保存的直接试听
 
