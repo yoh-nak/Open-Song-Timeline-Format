@@ -425,6 +425,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+已准备 SDK 1.1.20。两种本地软件包在隔离环境中均报告了候选版号。安装后的 wheel 通过七项接收器回归测试。macOS 原生 AU 恢复测试也通过。发布需核对该候选提交在三个操作系统上的分发和兼容性结果。
+
 新增了必需外部 AU 预设的验收测试。在 Windows 上根据保留的 macOS 录制重建了五组参考输入。缺少或不匹配的预设会报告资源 ID 和 Manifest 位置。授权后，44.1 kHz 和 48 kHz 的计算 PCM 均匹配，未授权重放会被拒绝。macOS CI 将验证原生 AU 状态回读和 PCM。CLAP 恢复及修正后的 API 检查已在三个系统通过。
 
 在[分发 CI 49929734176](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49929734176)中，Linux、macOS 和 Windows 的参考宿主均成功恢复预设并重新渲染同一份在 Linux 生成的 OSTFP。该运行保留了原始素材和三份报告。[运行 49931019004](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49931019004)包含 Python API 参考链接修复。已从 E 盘删除 76,506,647 字节的临时 API 索引归档和副本。

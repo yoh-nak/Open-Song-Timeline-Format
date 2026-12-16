@@ -1,11 +1,19 @@
 {
+  "sdk1120Candidate": {
+    "baseCommit": "7078dbbaba9b4607b6b528a401161adf8a6ad191",
+    "status": "candidate",
+    "specificationEdition": "6.0.0",
+    "scope": "Required external preset recovery, independent Windows CLAP output evidence and fixed offline parametric EQ",
+    "verified": "Local 1.1.20 wheel and npm archive built and loaded in isolation. Seven Python receiver regressions passed with the installed candidate. AU offline acceptance passed on macOS in run 49932566561.",
+    "pending": "Candidate distribution, compatibility and published asset integrity on the exact candidate revision."
+  },
   "requiredAuPresetOfflineReplay": {
     "branch": "develop",
     "baseCommit": "728bc836873a33249b8cd0bbd8a786e951b9a7f6",
     "source": "examples/sdk/tools-editing/check_au_archive_receiver.py",
     "verified": "Windows x64, installed SDK 1.1.19: five preparation-only AU cases reconstructed from a retained macOS capture. Missing/wrong external preset rejected with asset ID and Manifest location. Reauthorized reference PCM replay matched exactly at 44.1/48 kHz and replay without authorization was refused.",
-    "pending": "Native macOS AU state restoration and PCM after reauthorization are pending the CI run.",
-    "next": "Verify the nine native AU cases and the separate unapproved replay refusal in the macOS foreign replay job."
+    "pending": "The native macOS reference host passed all nine cases in run 49932566561. The evidence covers offline processing.",
+    "next": "Carry the verified AU evidence into the SDK 1.1.20 candidate and verify the exact candidate commit."
   },
   "portableDspEffectsEq": {
     "branch": "codex/portable-dsp-effects",

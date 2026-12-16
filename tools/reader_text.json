@@ -34294,5 +34294,47 @@
     "ja": "2026-12-17 — 外部プリセットの復旧・再検査",
     "es": "2026-12-17 — Recuperación y repetición con presets externos",
     "zh": "2026-12-17 — 外部预设恢复与复验"
+  },
+  "SDK 1.1.20 is a release candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.20 is a release candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.20はOSTF 6.0.0向けの公開候補です。SDK 1.0の安定操作9件と既存のネイティブABI版を引き継ぎます。",
+    "es": "SDK 1.1.20 es un candidato de publicación para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.20 是面向 OSTF 6.0.0 的发布候选版，沿用 SDK 1.0 的九项稳定操作和现有原生 ABI 版本。"
+  },
+  "Reference hosts reopen an OSTFP after explicitly authorizing a required external preset. The CLAP offline test uses the same archive on Linux, macOS and Windows. The macOS AU reference verifies restored state and PCM at 44.1 and 48 kHz. The Windows VST3 examples cover archive reopening and independent-host output.": {
+    "en": "Reference hosts reopen an OSTFP after explicitly authorizing a required external preset. The CLAP offline test uses the same archive on Linux, macOS and Windows. The macOS AU reference verifies restored state and PCM at 44.1 and 48 kHz. The Windows VST3 examples cover archive reopening and independent-host output.",
+    "ja": "参照ホストは、必須の外部プリセットを明示的に許可してからOSTFPを開き直します。CLAPのオフライン試験ではLinux・macOS・Windowsで同じ原本を使います。macOSのAU参照ホストでは44.1 kHzと48 kHzで復元した状態とPCMを照合します。WindowsのVST3例では原本の再読込と独立ホストの出力を検証します。",
+    "es": "Los hosts de referencia vuelven a abrir un OSTFP tras autorizar expresamente un preset externo obligatorio. La prueba CLAP sin conexión usa el mismo archivo en Linux, macOS y Windows. En macOS, la referencia AU comprueba el estado restaurado y el PCM a 44,1 y 48 kHz. Los ejemplos VST3 de Windows comprueban la reapertura y la salida de un host independiente.",
+    "zh": "参考宿主在显式授权必需的外部预设后重新打开 OSTFP。CLAP 离线测试在 Linux、macOS 和 Windows 上使用同一个归档。macOS 的 AU 参考宿主在 44.1 kHz 和 48 kHz 校验恢复的状态及 PCM。Windows 的 VST3 示例验证重新打开原始归档及独立宿主的输出。"
+  },
+  "Two Windows WASAPI hosts produced matching CLAP callback PCM on the reviewed route. The second also matched process output and volume-adjusted digital endpoint PCM. The tests leave wait attribution, analog output and other real-time environments unverified.": {
+    "en": "Two Windows WASAPI hosts produced matching CLAP callback PCM on the reviewed route. The second also matched process output and volume-adjusted digital endpoint PCM. The tests leave wait attribution, analog output and other real-time environments unverified.",
+    "ja": "2つのWindows WASAPIホストで、試験したCLAP経路のコールバックPCMが一致しました。2つ目ではプロセス出力とデバイス音量を反映したデジタル出力も一致しました。待機の発生元、アナログ出力、ほかのリアルタイム環境は未検証です。",
+    "es": "Dos hosts WASAPI de Windows produjeron el mismo PCM CLAP en las llamadas de la ruta probada. El segundo también coincidió en la salida del proceso y en la salida digital al aplicar el volumen medido. Quedan por verificar el origen de las esperas, la salida analógica y otros entornos de tiempo real.",
+    "zh": "两个 Windows WASAPI 宿主在经验证的 CLAP 路由上产生了相符的回调 PCM。第二个宿主还验证了进程输出以及按观测音量校正的数字端点 PCM。等待归因、模拟输出及其他实时环境仍待验证。"
+  },
+  "The standalone Portable DSP WAV example applies up to eight fixed parametric EQ bands. The preview covers mono and stereo PCM16 and PCM24. Publication requires distribution and compatibility results from this exact candidate commit on Windows, Ubuntu and macOS.": {
+    "en": "The standalone Portable DSP WAV example applies up to eight fixed parametric EQ bands. The preview covers mono and stereo PCM16 and PCM24. Publication requires distribution and compatibility results from this exact candidate commit on Windows, Ubuntu and macOS.",
+    "ja": "単体のPortable DSP WAVサンプルは、固定のパラメトリックEQを最大8バンド適用します。プレビューの対象はモノラルとステレオのPCM16・PCM24です。公開には、この候補コミットのWindows・Ubuntu・macOSでの配布と互換性の検証が必要です。",
+    "es": "El ejemplo WAV independiente de Portable DSP aplica hasta ocho bandas fijas de ecualización paramétrica. La vista previa cubre PCM16 y PCM24 mono y estéreo. Para publicar hacen falta resultados de distribución y compatibilidad del mismo commit candidato en Windows, Ubuntu y macOS.",
+    "zh": "独立的 Portable DSP WAV 示例可应用最多八段固定参数均衡。预览范围为单声道或立体声 PCM16 和 PCM24。发布需核实该候选提交在 Windows、Ubuntu 和 macOS 上的分发与兼容性结果。"
+  },
+  "Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Candidate notes](docs/releases/SDK-1.1.20.md)": {
+    "en": "Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Candidate notes](docs/releases/SDK-1.1.20.md)",
+    "ja": "必須外部プリセットの複数OSでの復旧試験、実ホストでのCLAP再生の記録、単体のパラメトリックEQ WAVサンプルを追加します。 [候補版ノート](docs/releases/SDK-1.1.20.md)",
+    "es": "Añade recuperación de presets obligatorios en varias plataformas, evidencia de reproducción CLAP y un ejemplo WAV independiente de ecualización paramétrica. [Notas de la versión candidata](docs/releases/SDK-1.1.20.md)",
+    "zh": "新增必需预设的跨平台恢复验证、原生宿主中的 CLAP 播放证据及独立的参数均衡 WAV 示例。 [候选版说明](docs/releases/SDK-1.1.20.md)"
+  },
+  "[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [API reference](../../sdk/API_REFERENCE.md) · [SDK 1.1.19 publication receipt](receipts/SDK-1.1.19.json)": {
+    "en": "[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [API reference](../../sdk/API_REFERENCE.md) · [SDK 1.1.19 publication receipt](receipts/SDK-1.1.19.json)",
+    "ja": "[導入ガイド](../SDK_ADOPTION.md) · [SDK対応範囲](../../sdk/SCOPE.json) · [APIリファレンス](../../sdk/API_REFERENCE.md) · [SDK 1.1.19の公開証跡](receipts/SDK-1.1.19.json)",
+    "es": "[Guía de adopción](../SDK_ADOPTION.md) · [Alcance del SDK](../../sdk/SCOPE.json) · [Referencia de API](../../sdk/API_REFERENCE.md) · [Comprobante de publicación de SDK 1.1.19](receipts/SDK-1.1.19.json)",
+    "zh": "[采用指南](../SDK_ADOPTION.md) · [SDK 范围](../../sdk/SCOPE.json) · [API 参考](../../sdk/API_REFERENCE.md) · [SDK 1.1.19 发布记录](receipts/SDK-1.1.19.json)"
+  },
+  "SDK 1.1.20候補を準備した。ローカルのwheelとnpmアーカイブを隔離して読み込み、版番号を照合した。候補wheelで受信の回帰試験7件が通過。macOSのAU復旧試験も通過した。公開判定は候補コミットの3 OS配布・互換性結果を使う。": {
+    "en": "Prepared SDK 1.1.20. Both local packages reported the candidate version when loaded in isolation. Seven receiver regressions passed with the installed wheel. Native AU recovery also passed on macOS. Publication requires the distribution and compatibility results from the candidate commit on all three operating systems.",
+    "ja": "SDK 1.1.20候補を準備した。ローカルのwheelとnpmアーカイブを隔離して読み込み、版番号を照合した。候補wheelで受信の回帰試験7件が通過。macOSのAU復旧試験も通過した。公開判定は候補コミットの3 OS配布・互換性結果を使う。",
+    "es": "Se preparó SDK 1.1.20. Ambos paquetes locales indicaron la versión candidata al cargarlos en aislamiento. Siete regresiones del receptor pasaron con el wheel instalado. La recuperación nativa de AU también pasó en macOS. La publicación requiere los resultados de distribución y compatibilidad del commit candidato en los tres sistemas operativos.",
+    "zh": "已准备 SDK 1.1.20。两种本地软件包在隔离环境中均报告了候选版号。安装后的 wheel 通过七项接收器回归测试。macOS 原生 AU 恢复测试也通过。发布需核对该候选提交在三个操作系统上的分发和兼容性结果。"
   }
 }

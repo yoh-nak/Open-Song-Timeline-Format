@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.20
+
+Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Candidate notes](docs/releases/SDK-1.1.20.md)
+
 ## SDK 1.1.19
 
 Adds reviewed OSTFP native-state and retained audio delivery examples, ordered CLAP gain and preset checks, and a lower-cost quiet-signal path in the native compressor. [Release notes](docs/releases/SDK-1.1.19.md)

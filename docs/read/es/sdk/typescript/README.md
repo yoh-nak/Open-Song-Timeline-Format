@@ -13,7 +13,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [El lenguaje ilustrado de referencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/typescript/README.md)
 
-El Node.js SDK **1.1.19** se prepara en un archivo npm para GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición acotada, validación y conversión. Un host puede consultar qué operaciones de Lite, Expression, Portable DSP y Reproducibility admite el SDK en ejecución. [Versiones del SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+El Node.js SDK **1.1.20** se prepara en un archivo npm para GitHub Releases. Lee partituras Core y paquetes OSTFP, conserva los bytes originales y ofrece edición acotada, validación y conversión. Un host puede consultar qué operaciones de Lite, Expression, Portable DSP y Reproducibility admite el SDK en ejecución. [Versiones del SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Especificaciones y alcance de SDK](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteWindow`. Cada resultado mantiene su nota de fuente y la puerta se escucha en ese paso. [El ejemplo trabajado](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11/examples/sdk/visit-note-window) Una pista ahora puede descansar explícitamente en sólo un paso. [Exemplos de Per-track](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
@@ -23,7 +23,7 @@ Para mostrar barras repetidas en orden de rendimiento, llame `readCoreVisitNoteW
 Instala el archivo descargado desde el directorio de tu aplicación. npm obtiene las dependencias del analizador MusicXML si faltan en la caché local.
 
 ```sh
-npm install ./ostf-sdk-development-1.1.19.tgz
+npm install ./ostf-sdk-development-1.1.20.tgz
 ```
 
 Para probar un paquete construido desde develop, usa su nombre real en el comando de instalación. Consulta la versión y las capacidades del SDK instalado con el ejemplo siguiente. El enlace de descarga anterior abre la versión publicada.

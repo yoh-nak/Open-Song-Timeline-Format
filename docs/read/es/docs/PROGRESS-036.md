@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se preparó SDK 1.1.20. Ambos paquetes locales indicaron la versión candidata al cargarlos en aislamiento. Siete regresiones del receptor pasaron con el wheel instalado. La recuperación nativa de AU también pasó en macOS. La publicación requiere los resultados de distribución y compatibilidad del commit candidato en los tres sistemas operativos.
+
 Se añadieron pruebas de presets AU externos obligatorios. En Windows se reconstruyeron cinco entradas de referencia a partir de una captura de macOS. Los rechazos identificaron el recurso y su ubicación en el Manifest. Con autorización, el PCM calculado coincidió a 44,1 y 48 kHz. Se rechazó la verificación sin autorización. La lectura del estado AU y el PCM nativo quedan para el CI de macOS. La recuperación CLAP y las comprobaciones de API corregidas pasaron en tres sistemas.
 
 En el [CI de distribución 49929734176](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49929734176), los hosts de referencia de Linux, macOS y Windows restauraron el preset y renderizaron el mismo OSTFP generado en Linux. La ejecución conserva el original y los tres informes. La [ejecución 49931019004](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49931019004) incluye la corrección de la referencia de API de Python. Se retiraron de la unidad E 76.506.647 bytes de archivos y copias temporales del índice.
