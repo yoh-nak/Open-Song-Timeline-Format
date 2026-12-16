@@ -13,7 +13,7 @@
 
 [イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/typescript/README.md)
 
-Node.js SDK について **1.1.11** はGitHub Releases向けのnpmアーカイブに収録します。CoreスコアとOSTFPを読み取り、原本を保持し、対象を限定した編集、検証、変換を提供します。ホストは実行中のSDKにLite、Expression、Portable DSP、Reproducibilityの対応操作を問い合わせられます。 [SDKのリリース一覧](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+Node.js SDK について **1.1.12** はGitHub Releases向けのnpmアーカイブに収録します。CoreスコアとOSTFPを読み取り、原本を保持し、対象を限定した編集、検証、変換を提供します。ホストは実行中のSDKにLite、Expression、Portable DSP、Reproducibilityの対応操作を問い合わせられます。 [SDKのリリース一覧](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 パフォーマンスの順序で繰り返しバーを表示するには、電話 `readCoreVisitNoteWindow`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
@@ -23,7 +23,7 @@ Node.js SDK について **1.1.11** はGitHub Releases向けのnpmアーカイ�
 アプリの作業フォルダーで、ダウンロードしたアーカイブをインストールします。MusicXMLパーサーの依存関係がローカルキャッシュにない場合は、npmが取得します。
 
 ```sh
-npm install ./ostf-sdk-development-1.1.11.tgz
+npm install ./ostf-sdk-development-1.1.12.tgz
 ```
 
 開発ブランチから作ったパッケージを試す場合は、インストールコマンドに手元のファイル名を指定してください。導入したSDKの版と対応機能は下の例で確認できます。上のダウンロード先は公開版です。

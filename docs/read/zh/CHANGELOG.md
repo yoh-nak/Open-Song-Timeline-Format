@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.12
+
+新增 OSTFP 预设恢复与撤回的参考检查、绑定已审核素材的离线 DSP 预检，以及两个已保存 DAW 会话的独立验收包。 [释放笔记](docs/releases/SDK-1.1.12.md)
+
 ## SDK 1.1.11
 
 新增已审核的 OSTFP 归档检查、脚本 SDK 的无 PCM 离线预检，以及 Portable DSP C ABI 1 压缩器配置预检。 [释放笔记](docs/releases/SDK-1.1.11.md)

@@ -1,0 +1,13 @@
+# OSTF SDK 1.1.12
+
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-1.1.12.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-1.1.12.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-1.1.12.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-1.1.12.md)
+
+SDK 1.1.12 is a patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and both C ABI revisions.
+
+The reference receivers pin the OSTFP archive and reviewed receipt, recheck required presets after withdrawal or restoration, and preserve an already exported WAV on refusal.
+
+The offline DSP example ties its frame layout and media identities to the reviewed graph. Package C, Python and JavaScript compare opening decisions. The retained REAPER and Transit sessions reproduce the same 30,000-frame fallback and their saved reopen renders.
+
+The detached DAW recovery evidence ZIP uses the published SDK 1.1.11 Python wheel for independent offline replay. The SDK 1.1.12 package checks use the new candidate packages.
+
+[SDK scope](../../sdk/SCOPE.json) · [Adoption guide](../SDK_ADOPTION.md) · [API reference](../../sdk/reference/README.md)

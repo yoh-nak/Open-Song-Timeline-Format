@@ -1,4 +1,21 @@
 {
+  "sdkAdoptionRelease112Candidate": {
+    "branch": "develop",
+    "baseCommit": "2b36a53d8777f811241dd568b166e2afb09b30ff",
+    "sdkVersion": "1.1.12",
+    "specificationEdition": "6.0.0",
+    "status": "candidate-locally-verified",
+    "stableContract": "The nine SDK 1.0 operations and both C ABI version numbers are carried forward.",
+    "distributionEvidence": "The candidate CI must pass SDK compatibility, isolated installation, language and native reader checks on Windows, Ubuntu and macOS.",
+    "localVerification": "Isolated TypeScript package and Python wheel installation passed. Installed adoption reports matched and 62 adoption matrix tests passed. The local wheel used setuptools 84.2.1. Official wheels use the CI-pinned setuptools 77.0.3.",
+    "detachedDawEvidence": {
+      "filename": "OSTF-DAW-Recovery-Acceptance.zip",
+      "embeddedPublishedSdkVersion": "1.1.11",
+      "sha256": "54d1ab28afc7a98eb52ccb55223a3a273e001e3dd89354418f0b84abd74b68e8"
+    },
+    "remaining": "Verify the exact commit's CI and download checks before publication. The saved DAW observations cover offline reopen; direct OSTFP import and real-time switching remain separate.",
+    "next": "Download the candidate CI artifacts, verify the expected checksums and attach the independently replayed DAW acceptance ZIP with the SDK packages."
+  },
   "sdkAdoptionDetachedDawRecoveryBundle": {
     "branch": "develop",
     "baseCommit": "d60174bed0f7566a2e0260020f59e27c3dc28cd2",

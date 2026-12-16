@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.12
+
+Adds reference checks for OSTFP preset recovery and withdrawal, offline DSP preflight tied to reviewed media, and a detached acceptance bundle for two saved DAW sessions. [Release notes](docs/releases/SDK-1.1.12.md)
+
 ## SDK 1.1.11
 
 Adds a reviewed OSTFP archive check, PCM-free offline DSP preflight for the script SDKs, and compressor configuration preflight for Portable DSP C ABI 1. [Release notes](docs/releases/SDK-1.1.11.md)

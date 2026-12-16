@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.12
+
+Añade pruebas de recuperación y retirada de presets OSTFP, comprobación DSP offline vinculada a los medios revisados y un paquete de aceptación para dos sesiones DAW guardadas. [Liberación de notas](docs/releases/SDK-1.1.12.md)
+
 ## SDK 1.1.11
 
 Añade la verificación del archivo OSTFP revisado, la comprobación offline sin PCM en los SDK de scripts y la comprobación del compresor en la ABI C 1 de Portable DSP. [Liberación de notas](docs/releases/SDK-1.1.11.md)

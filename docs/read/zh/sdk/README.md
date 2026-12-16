@@ -24,7 +24,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 
 [功能 API 分组与 SDK 1.0 迁移](API_ARCHITECTURE.ja.md)
 
-[SDK 1.1.11 发布说明](../docs/releases/SDK-1.1.11.md)
+[SDK 1.1.11 发布说明](../docs/releases/SDK-1.1.11.md) · [SDK 1.1.12 候选版](../docs/releases/SDK-1.1.12.md)
 
 <a id="目的別の図解"></a>
 ## 按任务查阅图解指南
