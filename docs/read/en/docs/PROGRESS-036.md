@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3513
+[All entries](PROGRESS.md) · 3501–3514
+
+<a id="外部プリセットの復旧をvst3の参照ホストと独立dawで確認"></a>
+## Verify external preset recovery in a VST3 reference host and independent DAW
+
+The Windows x64 VST3 reference host restored the saved state in two processes with a stereo program and a mono detector. The auxiliary bus and 2,400 PCM frames matched. The independent DAW used a mono program and detector. Active, detached, Undo and fresh-process reopen matched with audio on the left and silence on the right. Both captures have separate acceptance fixtures that require local preset reauthorization. Eighteen Windows sidechain tests passed.
 
 <a id="独立dawで外部プリセットを復旧しサイドチェーンを再読込"></a>
 ## Restore an external preset and reopen a sidechain in an independent DAW

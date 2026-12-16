@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3513
+[Todos los registros](PROGRESS.md) · 3501–3514
+
+<a id="外部プリセットの復旧をvst3の参照ホストと独立dawで確認"></a>
+## Verificar la recuperación del preset externo en un host VST3 de referencia y un DAW independiente
+
+El host VST3 de referencia en Windows x64 restauró el estado en dos procesos con programa estéreo y detector mono. Coincidieron el bus auxiliar y los 2.400 fotogramas PCM. El DAW independiente usó programa y detector mono. Coincidieron la ruta activa, la desconexión, deshacer y la reapertura en otro proceso, con audio a la izquierda y silencio a la derecha. Ambos casos tienen material de aceptación separado y requieren volver a autorizar el preset local. Pasaron 18 pruebas de sidechain en Windows.
 
 <a id="独立dawで外部プリセットを復旧しサイドチェーンを再読込"></a>
 ## Restaurar un preset externo y reabrir una ruta de sidechain en un DAW independiente

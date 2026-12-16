@@ -277,24 +277,60 @@ class SidechainHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "prepared input bytes differ"):
             native_replayer.verified_preparation({**files, "device-state.bin": b"different-state"}, external_preset=preset)
 
-    def test_packaged_external_preset_host_evidence_replays(self):
-        archive = Path(__file__).resolve().parent / "fixtures/reviewed-sidechain-preset-host-acceptance.zip"
-        names = {"source.ostfp", "receipt.json", "routing.json", "device-state.bin", "program.wav", "detector.wav"}
-        names.update(f"{phase}.{ext}" for phase in native_replayer.PHASES for ext in ("wav", "project"))
+    def test_packaged_vst3_external_preset_audition_requires_local_authorization(self):
+        direct = import_module("replay-direct-sidechain-auditions")
+        archive = Path(__file__).resolve().parent / "fixtures/reviewed-vst3-preset-audition.zip"
+        case = "vst3-external"
+        names = {"cases.json"} | {f"{case}/{name}" for name in (
+            "project.ostfp", "receipt.json", "output.f32le", "reopened.json", "reopened.f32le",
+        )}
         with TemporaryDirectory() as directory, ZipFile(archive) as fixture_bundle:
             root = Path(directory)
+            (root / case).mkdir()
             self.assertCountEqual(fixture_bundle.namelist(), names)
             for name in names:
                 (root / name).write_bytes(fixture_bundle.read(name))
+            # The synthetic fixture deliberately uses the captured state bytes for the external preset.
+            receipt = json.loads((root / case / "receipt.json").read_bytes())
+            preset = root / "authorized-preset.bin"
+            preset.write_bytes(bytes.fromhex(receipt["live"]["postProcessStateHex"]))
             with self.assertRaisesRegex(ValueError, "requires local authorization"):
-                native_replayer.replay(root)
-            result, _ = native_replayer.replay(root, preset_file=("reviewed-preset", root / "device-state.bin"))
-            self.assertEqual(result["clock"]["frames"], 2400)
-            self.assertEqual(result["verifiedPreset"]["assetId"], "reviewed-preset")
-            self.assertTrue(result["comparison"]["matches"])
-            self.assertFalse(result["comparison"]["activeUndoReopenSameBytes"])
-            for observation in result["comparison"]["captures"].values():
-                self.assertEqual(observation["maxAbsoluteError"], 0.0)
+                direct.replay(root, require_vst3_reopen=True)
+            with self.assertRaisesRegex(ValueError, "outside this audition inventory"):
+                direct.replay(root, preset_files={"wrong-case": ("reviewed-preset", preset)})
+            report, retained = direct.replay(
+                root, require_vst3_reopen=True, preset_files={case: ("reviewed-preset", preset)},
+            )
+            self.assertEqual(report["cases"][case]["verifiedPreset"]["identity"], receipt["nativeState"])
+            self.assertEqual(report["cases"][case]["maxAbsoluteError"], 0.0)
+            self.assertEqual(report["cases"][case]["clock"]["frames"], 2400)
+            self.assertEqual(len(set(report["nativeVst3ReopenedPcm"][case]["processes"])), 2)
+            self.assertEqual(retained.keys(), names)
+
+    def test_packaged_external_preset_host_evidence_replays(self):
+        fixtures = Path(__file__).resolve().parent / "fixtures"
+        names = {"source.ostfp", "receipt.json", "routing.json", "device-state.bin", "program.wav", "detector.wav"}
+        names.update(f"{phase}.{ext}" for phase in native_replayer.PHASES for ext in ("wav", "project"))
+        for filename, extra, layout in (
+            ("reviewed-sidechain-preset-host-acceptance.zip", set(), None),
+            ("reviewed-vst3-preset-host-acceptance.zip", {native_replayer.REFERENCE_VST3_PRESET}, "mono-to-left"),
+        ):
+            with self.subTest(fixture=filename), TemporaryDirectory() as directory, ZipFile(fixtures / filename) as bundle:
+                root = Path(directory)
+                members = names | extra
+                self.assertCountEqual(bundle.namelist(), members)
+                for name in members:
+                    (root / name).write_bytes(bundle.read(name))
+                with self.assertRaisesRegex(ValueError, "requires local authorization"):
+                    native_replayer.replay(root)
+                result, _ = native_replayer.replay(root, preset_file=("reviewed-preset", root / "device-state.bin"))
+                self.assertEqual(result.get("hostOutputLayout"), layout)
+                self.assertEqual(result["clock"]["frames"], 2400)
+                self.assertEqual(result["verifiedPreset"]["assetId"], "reviewed-preset")
+                self.assertTrue(result["comparison"]["matches"])
+                self.assertFalse(result["comparison"]["activeUndoReopenSameBytes"])
+                for observation in result["comparison"]["captures"].values():
+                    self.assertEqual(observation["maxAbsoluteError"], 0.0)
 
     def test_native_restore_preserves_material_and_separates_detector_from_main(self):
         source = fixture()

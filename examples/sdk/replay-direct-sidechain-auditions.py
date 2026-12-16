@@ -21,7 +21,7 @@ from check_clap_sidechain_evidence import PROCESSOR, REFERENCE_PORT, reference_s
 from check_sidechain_callback_clock import bounded_file
 from receive_ostfp_sidechain import (
     AU_BLOCK, AU_MAX_STATE, AU_REFERENCE_PLUGIN, MAX_BLOCK, RATES, REFERENCE_PLUGIN, VST3_BLOCK, VST3_REFERENCE_PLUGIN,
-    identify_component, identity, prepare, vst3_route_layout,
+    identify_component, identity, prepare, read_reviewed_preset, reviewed_preset_options, vst3_route_layout,
 )
 from native_plugin_state_package import LIMITS
 
@@ -118,11 +118,19 @@ def verify_au_readback(receipt, state, restored):
         raise ValueError("The retained AU state readback differs from the archive's property list.")
 
 
-def verify_case(receipt, archive, data, prior, restored=None):
+def verify_case(receipt, archive, data, prior, restored=None, *, external_preset=None):
     clock, port = receipt["clock"], receipt["port"]
     channels = receipt["program"]["channels"]
-    prepared, state, program, detector = prepare(archive, receipt["connection"]["id"], OstfpNativeSidechainPort(**port),
-                                                  channels, clock["sampleRateHz"], clock["frames"])
+    recorded = receipt.get("verifiedPreset")
+    if recorded is not None and external_preset is None:
+        raise ValueError("The recorded external preset requires local authorization for replay.")
+    if external_preset is not None and (recorded is None or recorded.get("assetId") != external_preset[0]):
+        raise ValueError("The authorized preset ID differs from the recorded audition.")
+    prepared, state, program, detector = prepare(
+        archive, receipt["connection"]["id"], OstfpNativeSidechainPort(**port),
+        channels, clock["sampleRateHz"], clock["frames"], expected_sha256=receipt["archive"]["sha256"],
+        **reviewed_preset_options(external_preset),
+    )
     status = receipt["status"]
     if status not in ("prepared", "auditioned"):
         raise ValueError("Expected a prepared reference or an auditioned receipt.")
@@ -165,6 +173,7 @@ def verify_case(receipt, archive, data, prior, restored=None):
     return {"scope": "native-capture-replay" if status == "auditioned" else "reference-pcm",
             "format": kind, "archive": prepared["archive"], "clock": clock, "port": port, "pcm": identity(data),
             "maxAbsoluteError": peak,
+            **({"verifiedPreset": prepared["verifiedPreset"]} if recorded is not None else {}),
             **({"environment": receipt["environment"], "binaries": receipt["binaries"]}
                if status == "auditioned" else {})}
 
@@ -213,7 +222,7 @@ def check_au_partitions(rows, receipts, files):
 
 
 def replay(directory, *, require_au_two_rate_native=False, require_vst3_route_readback=False,
-           require_vst3_reopen=False, source_commit=None):
+           require_vst3_reopen=False, source_commit=None, preset_files=None):
     files = {}
 
     def take(name, limit):
@@ -230,6 +239,9 @@ def replay(directory, *, require_au_two_rate_native=False, require_vst3_route_re
             or not all(isinstance(name, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name) for name in cases)
             or len(set(cases)) != len(cases) or "au-prior" in cases):
         raise ValueError("Expected a bounded list of unique audition case names.")
+    preset_files = {} if preset_files is None else preset_files
+    if preset_files.keys() - set(cases):
+        raise ValueError("External preset authorization names a case outside this audition inventory.")
     prior = None
     if (directory / "au-prior").is_dir():
         prior = verify_capture(take("au-prior/project.ostfp", LIMITS.max_archive_bytes), take("au-prior/capture.f32le", 16),
@@ -245,7 +257,8 @@ def replay(directory, *, require_au_two_rate_native=False, require_vst3_route_re
         state_name = f"{name}/restored-state.plist"
         restored = take(state_name, AU_MAX_STATE) if (directory / state_name).exists() else None
         output = take(f"{name}/{pcm_name}", 48000 * 8)
-        rows[name] = verify_case(receipt, archive, output, prior, restored)
+        preset = read_reviewed_preset(archive, receipt["archive"]["sha256"], preset_files.get(name))
+        rows[name] = verify_case(receipt, archive, output, prior, restored, external_preset=preset)
         receipts[name] = receipt
         reopened_name, reopened_pcm = f"{name}/reopened.json", f"{name}/reopened.f32le"
         if (directory / reopened_name).exists() or (directory / reopened_pcm).exists():
@@ -253,7 +266,7 @@ def replay(directory, *, require_au_two_rate_native=False, require_vst3_route_re
                 raise ValueError("Reopened VST3 evidence requires a native VST3 audition.")
             reopened = read_json(take(reopened_name, 65536))
             pcm = take(reopened_pcm, 48000 * 8)
-            checked = verify_case(reopened, archive, pcm, prior)
+            checked = verify_case(reopened, archive, pcm, prior, external_preset=preset)
             live, fresh = receipt["live"], reopened["live"]
             if (checked != rows[name] or pcm != output or "activeBusLayout" not in live
                     or fresh.get("processId") == live["processId"]
@@ -290,14 +303,19 @@ def main():
     parser.add_argument("--require-vst3-reopen", action="store_true",
                         help="Require matching active bus, post-render state and PCM files from VST3 reopen.")
     parser.add_argument("--source-commit", help="Require this recorded source checkout")
+    parser.add_argument("--external-preset", nargs=3, action="append", default=[], metavar=("CASE", "ASSET_ID", "FILE"),
+                        help="Reauthorize one external preset file for an audition case")
     args = parser.parse_args()
     if args.source_commit is not None and not re.fullmatch(r"[a-f0-9]{40}", args.source_commit):
         parser.error("--source-commit expects a full lowercase Git commit ID.")
+    preset_files = {case: (asset, file) for case, asset, file in args.external_preset}
+    if len(preset_files) != len(args.external_preset):
+        parser.error("Pass at most one external preset per audition case.")
     try:
         report, files = replay(args.directory, require_au_two_rate_native=args.require_au_two_rate_native,
                                require_vst3_route_readback=args.require_vst3_route_readback,
                                require_vst3_reopen=args.require_vst3_reopen,
-                               source_commit=args.source_commit)
+                               source_commit=args.source_commit, preset_files=preset_files)
         if args.retain is not None:
             args.retain.mkdir()
             for name, data in files.items():

@@ -1,4 +1,15 @@
 {
+  "vst3ExternalPresetHandoffEvidence": {
+    "branch": "develop",
+    "baseCommit": "a5e67609d325c222f5c070564374bb9350b7f5a1",
+    "fixtures": {
+      "examples/sdk/fixtures/reviewed-vst3-preset-audition.zip": "30c62964d5fa9dc374960afae2abd71e8efb49df69c013c97f9ee507f534a04f",
+      "examples/sdk/fixtures/reviewed-vst3-preset-host-acceptance.zip": "875289b6594a0c72cfe19f55bc69fbfbf297b81bea96084773bc7df1d578e7bb"
+    },
+    "verified": "Windows x64 48 kHz: stereo plus mono auxiliary VST3 reference in two processes, independent DAW mono-to-left in four offline phases. Exact state and 2400 PCM frames. Local reauthorization required. 18 regression tests passed.",
+    "pending": "AU external preset recovery and continuous real-time callback measurements for this route are not covered.",
+    "next": "Exercise an AU external preset at prepare and reopen, and measure continuous real-time sidechain callbacks independently of the offline captures."
+  },
   "independentSidechainExternalPresetHostEvidence": {
     "branch": "develop",
     "baseCommit": "45957b53b64633a5de482aeea79863d78301208c",
