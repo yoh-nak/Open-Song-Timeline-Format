@@ -4524,13 +4524,20 @@ def _inspect_ostfp_members(
         identifier = _identifier(descriptor.get("id"))
         on_missing = descriptor.get("onMissing")
         authorized_declaration = descriptor.get("authorizationRequired") is True
-        if (identifier in external_ids or identifier in assets or (external_findings is None and not authorized_declaration)
+        embedded_collision = identifier in assets
+        duplicate = identifier in external_ids
+        if ((external_findings is None and (embedded_collision or duplicate or not authorized_declaration))
                 or not _string(descriptor.get("uri")).startswith("https://") or on_missing not in ("warn", "fail")):
             raise _invalid("Invalid external asset descriptor.")
         _string(descriptor.get("purpose"))
         external_ids.add(identifier)
         pointer = f"/externalAssets/{index}"
         external_locations[identifier] = pointer
+        if embedded_collision or duplicate:
+            cause = ("External asset ID conflicts with an embedded asset ID." if embedded_collision
+                     else "External asset ID is declared more than once.")
+            reject_external("SDK.INVALID_MANIFEST", cause, identifier, f"{pointer}/id")
+            continue
         if not authorized_declaration:
             reject_external("SDK.INVALID_MANIFEST", "External asset must require explicit host authorization.",
                             identifier, f"{pointer}/authorizationRequired")

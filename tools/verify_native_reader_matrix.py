@@ -91,11 +91,16 @@ def verify_optional_preset_opening(retained, runner):
 
 def verify_external_authorization(retained, runner):
     cases = retained.get("externalAuthorizationOpening") or {}
-    if cases.keys() != {"falseFlag", "missingFlag", "numericFlag"}:
-        raise ValueError(f"{runner}: missing external authorization witnesses.")
     finding = {"code": "SDK.INVALID_MANIFEST", "targetId": "optional-preset",
                "memberPath": "manifest.json", "pointer": "/externalAssets/0/authorizationRequired",
                "cause": "External asset must require explicit host authorization."}
+    expected = dict.fromkeys(("falseFlag", "missingFlag", "numericFlag"), finding)
+    expected["duplicateExternal"] = dict(finding, pointer="/externalAssets/1/id",
+                                         cause="External asset ID is declared more than once.")
+    expected["embeddedCollision"] = dict(finding, targetId="package-source-audio", pointer="/externalAssets/1/id",
+                                          cause="External asset ID conflicts with an embedded asset ID.")
+    if cases.keys() != expected.keys():
+        raise ValueError(f"{runner}: missing external declaration witnesses.")
     score = retained["optionalPresetOpening"]["verified"]["scoreOverview"]
     blocked = {"status": "blocked", "reason": "edition-unreadable"}
     operations = dict.fromkeys(("read", "edit", "preview", "offlineRender", "realTime"), blocked)
@@ -105,12 +110,12 @@ def verify_external_authorization(retained, runner):
     identities = {original}
     for name, case in cases.items():
         identity = case["originalIdentity"]
-        if (case["findings"] != [finding] or case["scoreOverview"] != score
+        if (case["findings"] != [expected[name]] or case["scoreOverview"] != score
                 or case["operations"] != operations or "retainedAudioCandidates" in case
                 or case["unresolvedOptionalAssetIds"] or case["verifiedRuntimes"] != ["C", "Python", "JavaScript"]
                 or type(identity["byteLength"]) is not int or identity["byteLength"] <= 0
                 or not re.fullmatch("[0-9a-f]{64}", identity["sha256"]) or identity["sha256"] in identities):
-            raise ValueError(f"{runner}: invalid authorization evidence for {name}.")
+            raise ValueError(f"{runner}: invalid external declaration evidence for {name}.")
         identities.add(identity["sha256"])
 
 

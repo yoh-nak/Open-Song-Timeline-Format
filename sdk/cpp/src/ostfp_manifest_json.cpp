@@ -308,7 +308,8 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
         std::string id;
         std::string sha256;
         bool required;
-        bool authorizedDeclaration;
+        const char* invalidField;
+        const char* invalidCause;
     };
     std::vector<Declaration> declarations;
     std::vector<std::string> documentIds;
@@ -374,11 +375,25 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
                     id.empty() || id.size() > 128 || alnum.find(id.front()) == std::string_view::npos ||
                     id.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._:-") !=
                         std::string::npos ||
-                    localIds.count(id) || !declaredIds.insert(id).second || uri.compare(0, 8, "https://") != 0 ||
+                    uri.compare(0, 8, "https://") != 0 ||
                     text(row, "purpose").empty() || (onMissing != "warn" && onMissing != "fail") ||
                     (hasDigest && (digest.size() != 64 || digest.find_first_not_of("0123456789abcdef") !=
                         std::string::npos))) invalid();
-                declarations.push_back({std::move(id), std::move(digest), onMissing == "fail", authorizedDeclaration});
+                const bool duplicate = !declaredIds.insert(id).second;
+                const char* invalidField = nullptr;
+                const char* invalidCause = nullptr;
+                if (localIds.count(id)) {
+                    invalidField = "/id";
+                    invalidCause = "External asset ID conflicts with an embedded asset ID.";
+                } else if (duplicate) {
+                    invalidField = "/id";
+                    invalidCause = "External asset ID is declared more than once.";
+                } else if (!authorizedDeclaration) {
+                    invalidField = "/authorizationRequired";
+                    invalidCause = "External asset must require explicit host authorization.";
+                }
+                if (!opening && invalidField) invalid();
+                declarations.push_back({std::move(id), std::move(digest), onMissing == "fail", invalidField, invalidCause});
             }
             return local;
         });
@@ -389,9 +404,8 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     for (std::size_t index = 0; index < declarations.size(); ++index) {
         const auto& asset = declarations[index];
         const auto pointer = "/externalAssets/" + std::to_string(index);
-        if (!asset.authorizedDeclaration) {
-            result.findings.push_back({"SDK.INVALID_MANIFEST", asset.id, pointer + "/authorizationRequired",
-                "External asset must require explicit host authorization."});
+        if (asset.invalidField) {
+            result.findings.push_back({"SDK.INVALID_MANIFEST", asset.id, pointer + asset.invalidField, asset.invalidCause});
             continue;
         }
         const auto selected = suppliedById.find(asset.id);

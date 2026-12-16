@@ -1,4 +1,16 @@
 {
+  "If an external ID is repeated or also belongs to an embedded asset, opening preflight reports SDK.INVALID_MANIFEST at the external declaration's id field. The cause distinguishes duplicate external IDs from collisions with embedded assets. A verified Score overview and exact archive retention remain available.": {
+    "en": "If an external ID is repeated or also belongs to an embedded asset, opening preflight reports SDK.INVALID_MANIFEST at the external declaration's id field. The cause distinguishes duplicate external IDs from collisions with embedded assets. A verified Score overview and exact archive retention remain available.",
+    "ja": "外部素材IDが重複するか、同梱素材にも割り当てられている場合、開封時検査は外部宣言のid項目にSDK.INVALID_MANIFESTを返します。診断の原因から、外部IDの重複と同梱素材との衝突を区別できます。検証済みスコアの概要と元のアーカイブは保持できます。",
+    "es": "Si un ID externo se repite o también pertenece a un recurso incluido, la comprobación de apertura devuelve SDK.INVALID_MANIFEST en el campo id de la declaración externa. La causa distingue los ID externos duplicados de las colisiones con recursos incluidos. Se conservan el resumen verificado de la partitura y los bytes exactos del archivo.",
+    "zh": "外部素材 ID 重复或与内嵌素材 ID 冲突时，打开预检会在外部声明的 id 字段报告 SDK.INVALID_MANIFEST。诊断原因会区分外部 ID 重复与内嵌素材冲突，并保留已验证的乐谱概要及原始归档字节。"
+  },
+  "外部素材IDが重複する場合と同梱素材IDに衝突する場合を開封診断で区別した。WindowsのC・Python・JavaScriptで原因・対象ID・位置を照合し、元のOSTFPと検証済みスコアの保持を確認した。": {
+    "en": "Opening diagnostics now distinguish repeated external asset IDs from collisions with embedded asset IDs. Windows C, Python and JavaScript agreed on the cause, target and location and verified original OSTFP and Score preservation.",
+    "ja": "外部素材IDが重複する場合と同梱素材IDに衝突する場合を開封診断で区別した。WindowsのC・Python・JavaScriptで原因・対象ID・位置を照合し、元のOSTFPと検証済みスコアの保持を確認した。",
+    "es": "Los diagnósticos de apertura distinguen los ID externos repetidos de las colisiones con ID de recursos incluidos. En Windows, C, Python y JavaScript coincidieron en la causa, el objetivo y la ubicación y verificaron la preservación del OSTFP y de la partitura.",
+    "zh": "打开诊断现在区分外部素材 ID 重复和与内嵌素材 ID 冲突。Windows 上的 C、Python 与 JavaScript 对原因、目标及位置的判断一致，并确认保留原始 OSTFP 和已验证的乐谱。"
+  },
   "3言語の受入試験に、外部素材5件の診断が一つのOSTFPに混在するケースを追加した。Windowsで原因・対象ID・位置の一致、旧ハッシュでの拒否、修正後の再開封、スコアのバイト列保持を確認した。": {
     "en": "The acceptance test now exercises five concurrent external-asset findings in one OSTFP. Windows matched causes, IDs and locations across three runtimes, rejected the old archive digest, reopened the corrected archive and preserved the exact Score bytes.",
     "ja": "3言語の受入試験に、外部素材5件の診断が一つのOSTFPに混在するケースを追加した。Windowsで原因・対象ID・位置の一致、旧ハッシュでの拒否、修正後の再開封、スコアのバイト列保持を確認した。",

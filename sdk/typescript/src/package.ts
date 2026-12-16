@@ -4114,13 +4114,21 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       if (descriptor.sha256 !== undefined) digest(descriptor.sha256);
       const id = identifier(descriptor.id);
       const authorizedDeclaration = descriptor.authorizationRequired === true;
-      if (externalIds.has(id) || assets.has(id) || (externalFindings === undefined && !authorizedDeclaration) ||
+      const embeddedCollision = assets.has(id);
+      const duplicate = externalIds.has(id);
+      if ((externalFindings === undefined && (embeddedCollision || duplicate || !authorizedDeclaration)) ||
           !requiredString(descriptor.uri).startsWith("https://") ||
           (descriptor.onMissing !== "warn" && descriptor.onMissing !== "fail")) invalid("Invalid external asset descriptor.");
       requiredString(descriptor.purpose);
       externalIds.add(id);
       const pointer = `/externalAssets/${index}`;
       externalLocations.set(id, pointer);
+      if (embeddedCollision || duplicate) {
+        const cause = embeddedCollision ? "External asset ID conflicts with an embedded asset ID."
+          : "External asset ID is declared more than once.";
+        rejectExternal("SDK.INVALID_MANIFEST", cause, id, `${pointer}/id`);
+        continue;
+      }
       if (!authorizedDeclaration) {
         rejectExternal("SDK.INVALID_MANIFEST", "External asset must require explicit host authorization.",
           id, `${pointer}/authorizationRequired`);

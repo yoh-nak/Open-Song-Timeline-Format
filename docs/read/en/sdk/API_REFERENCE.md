@@ -1624,6 +1624,8 @@ The inventory and supplied external asset check accept an inspected Manifest wit
 
 Opening preflight reports an absent or invalid external authorization flag as `SDK.INVALID_MANIFEST` at `/externalAssets/<index>/authorizationRequired` with the affected asset ID. Supplying bytes that match the checksum cannot make this declaration valid. Hosts can still read the verified Score overview and preserve the original archive.
 
+If an external ID is repeated or also belongs to an embedded asset, opening preflight reports SDK.INVALID_MANIFEST at the external declaration's id field. The cause distinguishes duplicate external IDs from collisions with embedded assets. A verified Score overview and exact archive retention remain available.
+
 `ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` returns the C++ preview's `OstfpExternalAssetAssessment`. Pass a ZIP inspection and host-selected byte snapshots. The assessment verifies local member identities and reports external asset findings in Manifest order, then undeclared supplied IDs in input order. The host uses the result before offering external asset playback. This preview checks asset identity. [C++ reader API](../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp)
 
 `validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` returns `Result<OstfpExternalAssetAssessment, ByteError>` in the Rust preview. The host passes a ZIP inspection and a slice of asset ID and byte-slice pairs. The assessment uses the same finding order and checks the archive and supplied SHA-256 values before resource bindings are resolved. [Rust reader API](../../../../sdk/rust/src/manifest.rs)

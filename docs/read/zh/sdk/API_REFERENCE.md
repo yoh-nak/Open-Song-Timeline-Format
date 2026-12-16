@@ -1698,6 +1698,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 若外部素材的授权标记缺失或无效，打开预检会返回 SDK.INVALID_MANIFEST，并指出素材 ID 和 /externalAssets/<index>/authorizationRequired。即使提供字节的校验值匹配，声明仍无效。宿主可读取已验证的乐谱概要并保留原始归档。
 
+外部素材 ID 重复或与内嵌素材 ID 冲突时，打开预检会在外部声明的 id 字段报告 SDK.INVALID_MANIFEST。诊断原因会区分外部 ID 重复与内嵌素材冲突，并保留已验证的乐谱概要及原始归档字节。
+
 `ostf::preflightOstfpExternalAssets(archive, supplied, maxManifestBytes, maxMemberBytes, maxSuppliedBytes)` 返回 C++ 预览中的 `OstfpExternalAssetAssessment`。请传入 ZIP 检查结果和由宿主选择的字节快照。评估会验证本地成员标识，按 Manifest 顺序报告外部素材诊断，再按输入顺序报告未声明的 ID。宿主可在提供外部素材播放前使用此结果。此预览检查素材的标识。 [C++ 读取 API](../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp)
 
 `validation::preflight_ostfp_external_assets(archive, supplied, max_manifest_bytes, max_member_bytes, max_supplied_bytes)` 在 Rust 预览中返回 `Result<OstfpExternalAssetAssessment, ByteError>` 。宿主传入 ZIP 检查结果以及素材 ID 与字节切片的配对。评估沿用相同的诊断顺序，并在解析素材绑定前检查归档和提供素材的 SHA-256。 [Rust 读取 API](../../../../sdk/rust/src/manifest.rs)

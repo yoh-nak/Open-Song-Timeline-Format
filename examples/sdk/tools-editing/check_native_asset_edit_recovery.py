@@ -765,20 +765,30 @@ def check_optional_opening(consumer, handoff, wrong, limits, reference_node):
 
 
 def check_external_authorization(consumer, source, preset, directory, limits, reference_node):
-    supplied = {"optional-preset": read_bounded(preset, 4096)}
+    preset_bytes = read_bounded(preset, 4096)
     versions = {"package": "2.0.0", "score": "6.0.0"}
     finding = {"code": "SDK.INVALID_MANIFEST", "targetId": "optional-preset",
                "memberPath": "manifest.json", "pointer": "/externalAssets/0/authorizationRequired",
                "cause": "External asset must require explicit host authorization."}
     cases = {}
-    for label, value in (("falseFlag", False), ("missingFlag", None), ("numericFlag", 1)):
-        project = directory / f"invalid-authorization-{label}.ostfp"
+    controls = (("falseFlag", False), ("missingFlag", None), ("numericFlag", 1),
+                ("duplicateExternal", "optional-preset"), ("embeddedCollision", "package-source-audio"))
+    for label, value in controls:
+        project = directory / f"invalid-external-declaration-{label}.ostfp"
+        expected = finding
+        supplied = {"optional-preset": preset_bytes}
         with ZipFile(source) as original_zip, ZipFile(project, "w") as mutated_zip:
             manifest = json.loads(original_zip.read("manifest.json"))
             descriptor, = manifest["externalAssets"]
             if descriptor["id"] != "optional-preset" or descriptor["authorizationRequired"] is not True:
                 raise ValueError("The source must declare the reviewed preset and require host authorization.")
-            if value is None:
+            if isinstance(value, str):
+                manifest["externalAssets"].append(dict(descriptor, id=value))
+                cause = ("External asset ID is declared more than once." if label == "duplicateExternal"
+                         else "External asset ID conflicts with an embedded asset ID.")
+                expected = dict(finding, targetId=value, pointer="/externalAssets/1/id", cause=cause)
+                supplied[value] = preset_bytes
+            elif value is None:
                 del descriptor["authorizationRequired"]
             else:
                 descriptor["authorizationRequired"] = value
@@ -790,18 +800,19 @@ def check_external_authorization(consumer, source, preset, directory, limits, re
         digest = sha256(original).hexdigest()
         opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied,
                                              expected_archive_sha256=digest, include_score_overview=True)
-        native = compare_opening(consumer, project, {"optional-preset": preset}, opening, versions)
-        if (opening["findings"] != [finding]
+        native = compare_opening(consumer, project, dict.fromkeys(supplied, preset), opening, versions)
+        if (opening["findings"] != [expected]
                 or any(opening["operations"][key]["status"] != "blocked"
                        for key in ("read", "edit", "preview", "offlineRender", "realTime"))
                 or "retainedAudioCandidates" in native):
-            raise ValueError(f"{label}: unexpectedly accepted external asset authorization.")
+            raise ValueError(f"{label}: unexpectedly accepted an invalid external asset declaration.")
         peers = [opening]
         if reference_node is not None:
             script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+            selections = [part for identifier in supplied for part in ("--asset", f"{identifier}={preset}")]
             peer = json.loads(subprocess.check_output(
-                [reference_node, script, project, "--expected-archive-sha256", digest, "--score-overview",
-                 "--asset", f"optional-preset={preset}"], timeout=30,
+                [reference_node, script, project, "--expected-archive-sha256", digest, "--score-overview", *selections],
+                timeout=30,
             ))
             for key in ("findings", "operations", "originalIdentity", "declaredVersions"):
                 if peer[key] != opening[key]:

@@ -1,4 +1,11 @@
 {
+  "externalAssetIdCollisionOpening": {
+    "branch": "codex/ostfp-external-authorization",
+    "baseCommit": "2c8f6267de8f9f7bb273d6d2e745bfc415f58f68",
+    "verified": "Windows C ABI 1, Python and JavaScript passed two ID collision controls, three authorization controls, four optional preset states and mixed recovery.",
+    "evidenceSha256": "5a0b8bf23be64708e6ba27d0934f3ca7f6c5f282f72e73dfee28d0bcdb33df12",
+    "next": "After SDK 1.1.17 publication, integrate the branch and compare the three-platform matrix results."
+  },
   "mixedExternalAssetRecovery": {
     "branch": "codex/ostfp-external-authorization",
     "baseCommit": "2c8d1f43f40aba70c2b49364196596c75b96505c",
