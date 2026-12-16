@@ -491,6 +491,32 @@ class RetainedPreviewTests(unittest.TestCase):
                 self.assertTrue(result.stdout, result.stderr)
                 return result.returncode, json.loads(result.stdout)
 
+            archive_pin = ["--expected-archive-sha256", reviewed["archive"]["sha256"]]
+            expected_refusal = {"status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                                "pointer": "/originalIdentity/sha256",
+                                "cause": "The archive changed since the previous assessment."}
+            changed = folder / "changed.ostfp"
+            changed.write_bytes(saved[project])
+            with ZipFile(changed, "a") as archive:
+                archive.comment = b"changed since approval"
+            absent = str(folder / "must-not-open")
+            protected = folder / "protected.wav"
+            protected.write_bytes(b"existing output")
+            python_stale = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(changed), absent,
+                            "--receipt-sha256", reviewed["receipt"]["sha256"], "--inventory", absent,
+                            "--external-preset", absent, "--output", str(protected), *archive_pin]
+            js_stale = ["node", str(HERE / "commit-retained-delivery.mjs"), str(changed), absent, absent,
+                        "--inventory", absent, "--external-preset", absent, "--output", str(protected),
+                        *archive_pin, *pin]
+            for command in (python_stale, js_stale):
+                stale = subprocess.run(command, capture_output=True, timeout=20, check=False)
+                self.assertEqual(stale.returncode, 1, stale.stderr)
+                self.assertEqual(json.loads(stale.stdout), expected_refusal)
+                self.assertEqual(protected.read_bytes(), b"existing output")
+                self.assertFalse(Path(absent).exists())
+            self.assertEqual(project.read_bytes(), saved[project])
+
+            js.extend(archive_pin)
             args = ("--external-preset", str(preset))
             inventory.write_bytes(original_inventory + b" ")
             self.assertEqual(run(*args)[1]["code"], "SDK.STALE_ARTIFACT")

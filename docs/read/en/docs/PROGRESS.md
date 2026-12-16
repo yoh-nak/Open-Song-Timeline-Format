@@ -422,7 +422,7 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [3401–3499](PROGRESS-035.md) | — | Stop sidechain capture replay when the edition cannot open |
+| [3401–3500](PROGRESS-035.md) | — | Use the reviewed OSTFP identity before reading retained delivery files |
 | [3301–3400](PROGRESS-034.md) | — | Reverify the same OSTF-derived Tuning state in two DAWs |
 | [3201–3300](PROGRESS-033.md) | — | Verify saved gain steps and filter/delay processing order |
 | [3101–3200](PROGRESS-032.md) | — | Distinguish unavailable intervals from PCM differences with packet timestamps |

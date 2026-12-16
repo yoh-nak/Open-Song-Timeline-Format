@@ -5546,6 +5546,8 @@ Usa --assess-only --assess-native para revisar el estado nativo sin escribirlo. 
 
 Usa el receptor Python para evaluar y preparar un archivo temporal. Un host JavaScript puede copiar esos bytes a su destino tras recalcular la misma evaluación de forma independiente. Guarda el hash aprobado en el estado de confianza del host. El host lee los datos actuales y el archivo preparado, verifica el hash antes de publicar y solo crea un destino nuevo. El sistema de archivos de destino debe admitir enlaces duros.
 
+Pasa el SHA-256 del archivo revisado como `--expected-archive-sha256` al anfitrión JavaScript. Si el OSTFP ha cambiado, devuelve `SDK.STALE_ARTIFACT` para `archive` en `/originalIdentity/sha256` antes de leer los datos preparados u otros archivos de la entrega. Si el archivo sigue igual, el hash de la revisión aún vincula los recursos autorizados y los datos preparados. El receptor de Python devuelve el mismo diagnóstico del archivo.
+
 La CLI de JavaScript publica un archivo preparado mediante un enlace físico para crear una salida nueva sin sobrescribir una ruta existente. Elija un destino en un sistema de archivos compatible con enlaces físicos, como NTFS en Windows. Los paquetes de CI del SDK 1.1.15 no pudieron crear el enlace en exFAT y la misma operación funcionó en NTFS. Los paquetes y los archivos de entrada pueden permanecer en la unidad externa.
 
 La CLI de JavaScript en desarrollo indica cómo elegir un destino escribible compatible con enlaces físicos si falla la publicación por enlace. Las pruebas de Windows cubrieron una salida nueva en exFAT, una entrada ausente y una salida existente en NTFS. Se verificaron el diagnóstico de entrada y el rechazo de sobrescritura.
@@ -5555,6 +5557,7 @@ En el SDK de desarrollo, la CLI ostf-convert de Python también puede crear arch
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-archive-sha256 ARCHIVE_SHA256 \
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 

@@ -5348,6 +5348,8 @@ Use --assess-only --assess-native to review native plug-in state without writing
 
 Use the Python receiver to assess and prepare a staged file. A JavaScript host can then copy those prepared bytes into its chosen destination after recomputing the same assessment independently. Keep the approved digest in trusted host state. The host captures fresh inputs and the staged bytes, checks the digest before publishing, and creates only a new destination. The destination filesystem must support hard links.
 
+Pass the reviewed archive SHA-256 as `--expected-archive-sha256` in the JavaScript host. If the OSTFP changed, the host returns `SDK.STALE_ARTIFACT` for `archive` at `/originalIdentity/sha256` before reading the staged payload or other delivery inputs. For an unchanged archive, the assessment digest still binds the authorized assets and prepared payload. The same archive diagnostic is available in the Python receiver.
+
 The JavaScript CLI creates new output without overwriting an existing path by publishing a staged file through a hard link. Choose a destination on a filesystem that supports hard links, such as NTFS on Windows. With the SDK 1.1.15 CI packages on Windows, the exFAT destination refused the link and the same save succeeded on NTFS. The packages and input files can stay on the external drive.
 
 The development JavaScript CLI explains how to choose a writable destination with hard-link support when hard-link publication fails. Windows checks covered new output on exFAT, a missing input, and an existing NTFS output. The input diagnostic and overwrite refusal were verified.
@@ -5357,6 +5359,7 @@ In the development SDK, the Python ostf-convert CLI can also create new output o
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-archive-sha256 ARCHIVE_SHA256 \
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 

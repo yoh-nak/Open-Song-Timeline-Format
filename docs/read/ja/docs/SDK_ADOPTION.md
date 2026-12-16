@@ -5546,6 +5546,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Pythonの参照レシーバーで評価し、一時出力を用意します。JavaScriptホストは同じ確認ハッシュを独立に再計算し、一時出力のバイト列を指定した出力先にコピーできます。承認済みハッシュは信頼できるホスト状態に保存します。ホストは現在の入力と一時出力を読み取り、公開前にハッシュを検証して、新規ファイルだけを作成します。出力先のファイルシステムにはハードリンクの対応が必要です。
 
+JavaScriptホストでは、審査済みOSTFPのSHA-256を `--expected-archive-sha256` で指定します。OSTFPが変わっていれば、準備済みファイルや他の受け渡し用入力を読む前に、対象 `archive`、位置 `/originalIdentity/sha256` の `SDK.STALE_ARTIFACT` を返します。OSTFPが同じ場合も、審査結果のハッシュで承認済み素材と準備済みファイルを照合します。Pythonの受け取り例も同じアーカイブ診断を返します。
+
 JavaScript CLIは、一時ファイルからハードリンクを作成して、既存の出力先を上書きせずに新規ファイルを確定します。出力先には、WindowsのNTFSなどハードリンクに対応したファイルシステムを指定してください。WindowsでSDK 1.1.15のCI配布物を試したところ、exFATではリンクを作成できず、同じ保存操作はNTFSで成功しました。配布物や入力ファイルは外部ドライブに置いたまま実行できます。
 
 開発版JavaScript CLIは、新規出力をハードリンクで確定できない場合に、ハードリンク対応の書き込み可能な出力先を案内します。WindowsでexFATへの新規保存、入力欠落、NTFSの既存出力をそれぞれ試験し、入力の診断と上書き拒否を確認しました。
@@ -5555,6 +5557,7 @@ JavaScript CLIは、一時ファイルからハードリンクを作成して、
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-archive-sha256 ARCHIVE_SHA256 \
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 

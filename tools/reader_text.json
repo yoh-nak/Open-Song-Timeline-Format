@@ -1,4 +1,22 @@
 {
+  "Pass the reviewed archive SHA-256 as `--expected-archive-sha256` in the JavaScript host. If the OSTFP changed, the host returns `SDK.STALE_ARTIFACT` for `archive` at `/originalIdentity/sha256` before reading the staged payload or other delivery inputs. For an unchanged archive, the assessment digest still binds the authorized assets and prepared payload. The same archive diagnostic is available in the Python receiver.": {
+    "en": "Pass the reviewed archive SHA-256 as `--expected-archive-sha256` in the JavaScript host. If the OSTFP changed, the host returns `SDK.STALE_ARTIFACT` for `archive` at `/originalIdentity/sha256` before reading the staged payload or other delivery inputs. For an unchanged archive, the assessment digest still binds the authorized assets and prepared payload. The same archive diagnostic is available in the Python receiver.",
+    "ja": "JavaScriptホストでは、審査済みOSTFPのSHA-256を `--expected-archive-sha256` で指定します。OSTFPが変わっていれば、準備済みファイルや他の受け渡し用入力を読む前に、対象 `archive`、位置 `/originalIdentity/sha256` の `SDK.STALE_ARTIFACT` を返します。OSTFPが同じ場合も、審査結果のハッシュで承認済み素材と準備済みファイルを照合します。Pythonの受け取り例も同じアーカイブ診断を返します。",
+    "es": "Pasa el SHA-256 del archivo revisado como `--expected-archive-sha256` al anfitrión JavaScript. Si el OSTFP ha cambiado, devuelve `SDK.STALE_ARTIFACT` para `archive` en `/originalIdentity/sha256` antes de leer los datos preparados u otros archivos de la entrega. Si el archivo sigue igual, el hash de la revisión aún vincula los recursos autorizados y los datos preparados. El receptor de Python devuelve el mismo diagnóstico del archivo.",
+    "zh": "在 JavaScript 宿主中，通过 `--expected-archive-sha256` 传入已审查 OSTFP 的 SHA-256。OSTFP 有变动时，宿主会在读取暂存文件或其他交付输入前返回 `SDK.STALE_ARTIFACT`，目标为 `archive`，位置为 `/originalIdentity/sha256`。归档一致时，审查摘要仍用于核对已授权素材和暂存文件。Python 接收端会返回同样的归档诊断。"
+  },
+  "受け渡し資料を開く前に審査済みOSTFPを照合": {
+    "en": "Use the reviewed OSTFP identity before reading retained delivery files",
+    "ja": "受け渡し資料を開く前に審査済みOSTFPを照合",
+    "es": "Comprobar el OSTFP revisado antes de abrir los archivos de entrega",
+    "zh": "在读取交付文件之前核对已审查的 OSTFP"
+  },
+  "JavaScriptの受け取り例もPythonと同じ位置でOSTFPの変更を拒否し、準備済みファイルやプリセットが欠けていても先にアーカイブの変更を返すようにした。Windowsの3試験で既存出力の保持、審査済みの受け渡し、従来のコマンドによる状態の受け渡し、ホストのチェックポイントとUndoを確認した。": {
+    "en": "The JavaScript receiving host now rejects a changed OSTFP at the same location as the Python receiver, before opening a missing payload or preset. Three Windows tests covered rejection with an existing output, successful reviewed delivery from the installed npm package, state delivery with the previous command, and a host checkpoint with Undo.",
+    "ja": "JavaScriptの受け取り例もPythonと同じ位置でOSTFPの変更を拒否し、準備済みファイルやプリセットが欠けていても先にアーカイブの変更を返すようにした。Windowsの3試験で既存出力の保持、審査済みの受け渡し、従来のコマンドによる状態の受け渡し、ホストのチェックポイントとUndoを確認した。",
+    "es": "El anfitrión JavaScript ahora rechaza un OSTFP modificado en la misma ubicación que el receptor Python, antes de abrir datos preparados o un preset ausente. Tres pruebas en Windows cubrieron la conservación de una salida existente, la entrega revisada con el npm instalado, la entrega de estado con el comando anterior y el punto de control del anfitrión con deshacer.",
+    "zh": "JavaScript 接收宿主现在会在尝试读取缺失的暂存文件或预设前，在与 Python 相同的位置拒绝已改动的 OSTFP。Windows 的三项测试覆盖了保留已有输出、使用已安装 npm 包完成已审查交付、使用原有命令交付状态，以及宿主检查点与撤销。"
+  },
   "External asset acceptance evidence": {
     "en": "External asset acceptance evidence",
     "ja": "外部素材の受入証跡",

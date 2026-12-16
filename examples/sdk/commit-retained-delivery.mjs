@@ -106,6 +106,7 @@ async function main() {
       "native-automation-map": { type: "string" },
       operation: { type: "string" },
       "expected-assessment-sha256": { type: "string" },
+      "expected-archive-sha256": { type: "string" },
       output: { type: "string" },
     },
   });
@@ -118,12 +119,25 @@ async function main() {
     throw diagnostic("HANDOFF_INVALID_ARGUMENT", "delivery", "",
                      "Supply the archive, receipt, prepared payload, inventory, approved digest and new destination.");
   }
+  const archivePin = values["expected-archive-sha256"];
+  let archiveIdentity;
+  if (archivePin !== undefined) {
+    if (!/^[a-f0-9]{64}$/u.test(archivePin)) {
+      throw diagnostic("HANDOFF_INVALID_ARGUMENT", "archive", "/originalIdentity/sha256",
+                       "Supply a lowercase SHA-256 digest from the earlier archive assessment.");
+    }
+    archiveIdentity = identity(await readInput(archive, 2_000_000, "archive", "/assessment/archive"));
+    if (archiveIdentity.sha256 !== archivePin) {
+      throw diagnostic("SDK.STALE_ARTIFACT", "archive", "/originalIdentity/sha256",
+                       "The archive changed since the previous assessment.");
+    }
+  }
   const payload = await readInput(prepared, 2_000_000, "payload", "/assessment/payload");
   const record = {
     format: "OSTF-RetainedEffectDelivery-1",
     sdkVersion: SDK_VERSION,
     operation,
-    archive: identity(await readInput(archive, 2_000_000, "archive", "/assessment/archive")),
+    archive: archiveIdentity ?? identity(await readInput(archive, 2_000_000, "archive", "/assessment/archive")),
     receipt: identity(await readInput(receipt, 65_536, "receipt", "/assessment/receipt")),
     inventory: identity(await readInput(values.inventory, 65_536, "inventory", "/assessment/inventory")),
     preset: await optionalIdentity(values["external-preset"], "preset", "/assessment/preset"),

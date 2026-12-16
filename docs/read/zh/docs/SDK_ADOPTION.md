@@ -5546,6 +5546,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 使用 Python 接收端进行评估并准备临时文件。JavaScript 宿主可独立重算同一评估摘要，再将准备好的字节复制到选定位置。请将批准的摘要保存在可信的宿主状态中。宿主读取当前输入及临时文件，在发布前核对摘要，并且只创建新文件。目标文件系统须支持硬链接。
 
+在 JavaScript 宿主中，通过 `--expected-archive-sha256` 传入已审查 OSTFP 的 SHA-256。OSTFP 有变动时，宿主会在读取暂存文件或其他交付输入前返回 `SDK.STALE_ARTIFACT`，目标为 `archive`，位置为 `/originalIdentity/sha256`。归档一致时，审查摘要仍用于核对已授权素材和暂存文件。Python 接收端会返回同样的归档诊断。
+
 JavaScript CLI 通过暂存文件的硬链接来创建新输出，以避免覆盖已有路径。请选择支持硬链接的目标文件系统，例如 Windows 上的 NTFS。使用 SDK 1.1.15 的 CI 分发包测试时，exFAT 无法创建链接，同一保存操作在 NTFS 上成功。分发包和输入文件可以留在外部驱动器上。
 
 如果通过硬链接创建新输出失败，开发版 JavaScript CLI 会提示选择支持硬链接且可写的目标位置。Windows 测试覆盖了在 exFAT 上新建输出、输入缺失以及 NTFS 上已存在的输出，并核对了输入诊断和拒绝覆盖行为。
@@ -5555,6 +5557,7 @@ JavaScript CLI 通过暂存文件的硬链接来创建新输出，以避免覆�
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-archive-sha256 ARCHIVE_SHA256 \
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 

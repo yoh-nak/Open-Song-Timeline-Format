@@ -1,4 +1,12 @@
 {
+  "retainedDeliveryArchivePin": {
+    "branch": "develop",
+    "baseCommit": "8ce7226555e8f6759528fa96416fee3630cd97c5",
+    "source": "examples/sdk/commit-retained-delivery.mjs",
+    "diagnostic": "SDK.STALE_ARTIFACT with archive at /originalIdentity/sha256",
+    "verified": "Three focused tests passed on Windows with the published npm package. Both receivers refused the changed archive before missing delivery files and preserved the existing output. Exact delivery, the previous unpinned native-state command and playback checkpoint Undo passed.",
+    "next": "Confirm the three-platform reference-host replay in SDK distribution CI. Evaluate installed native-state delivery and retained-audio readiness independently on the same reviewed package."
+  },
   "sidechainEvidenceOpeningGuard": {
     "branch": "codex/ostfp-sidechain-opening-guard",
     "baseCommit": "0a1efadbe53e3f9c0764a6636d343ae191922f42",
