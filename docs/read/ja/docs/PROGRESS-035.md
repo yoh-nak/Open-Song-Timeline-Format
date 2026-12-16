@@ -430,6 +430,8 @@ PythonとJavaScriptの受け取り例で、版の読込が拒否されたとき�
 
 ## SDK 1.1.18の公開候補を準備
 
+SDK 1.1.18を正式公開した。公開した配布物8点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.18) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49874943241) · [公開証跡](../../../releases/receipts/SDK-1.1.18.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.18/OSTFP-external-asset-acceptance.json)
+
 外部素材の承認・ID・SHA-256の診断と複数の問題が混在する復旧をSDK 1.1.18の候補にまとめた。対応規格はOSTF 6.0.0。配布CIではSDK 1.0.0と正式版SDK 1.1.17に対する互換性を確認する。公開判定には候補コミットの実測結果を使う。
 
 ## 開封時に外部素材のSHA-256欄の誤りを特定

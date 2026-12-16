@@ -432,6 +432,8 @@ Ambos ejemplos reprodujeron la misma captura de 96 000 fotogramas de dos anfitri
 <a id="sdk-1118の公開候補を準備"></a>
 ## Preparar la versión candidata del SDK 1.1.18
 
+Se publicó SDK 1.1.18. Los ocho archivos públicos descargados coinciden con el candidato verificado. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.18) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49874943241) · [Registro de publicación](../../../releases/receipts/SDK-1.1.18.json) · [Evidencia de aceptación de recursos externos](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.18/OSTFP-external-asset-acceptance.json)
+
 Se preparó el SDK 1.1.18 con diagnósticos de autorización, ID y SHA-256 de recursos externos y una recuperación mixta. El alcance conserva OSTF 6.0.0. El flujo de distribución compara la compatibilidad con SDK 1.0.0 y con el SDK 1.1.17 publicado. La publicación espera los resultados del commit candidato.
 
 <a id="開封時に外部素材のsha-256欄の誤りを特定"></a>

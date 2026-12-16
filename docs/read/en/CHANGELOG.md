@@ -7,9 +7,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## SDK 1.1.18 candidate
+## SDK 1.1.18
 
-Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Candidate notes](docs/releases/SDK-1.1.18.md)
+Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Release notes](docs/releases/SDK-1.1.18.md)
 
 ## SDK 1.1.17
 

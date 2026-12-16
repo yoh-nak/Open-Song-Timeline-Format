@@ -432,6 +432,8 @@ Both receiving examples replayed the same 96,000-frame capture from two independ
 <a id="sdk-1118の公開候補を準備"></a>
 ## Prepare the SDK 1.1.18 release candidate
 
+SDK 1.1.18 was published. The eight public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.18) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49874943241) · [Publication receipt](../../../releases/receipts/SDK-1.1.18.json) · [External asset acceptance evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.18/OSTFP-external-asset-acceptance.json)
+
 Prepared SDK 1.1.18 with external asset authorization, ID and SHA-256 diagnostics and mixed recovery. The scope retains OSTF 6.0.0. The distribution workflow compares it with both SDK 1.0.0 and the published SDK 1.1.17. Publication waits for evidence from the exact candidate commit.
 
 <a id="開封時に外部素材のsha-256欄の誤りを特定"></a>

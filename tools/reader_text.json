@@ -1,4 +1,52 @@
 {
+  "External asset acceptance evidence": {
+    "en": "External asset acceptance evidence",
+    "ja": "外部素材の受入証跡",
+    "es": "Evidencia de aceptación de recursos externos",
+    "zh": "外部素材验收证据"
+  },
+  "外部素材の受入証跡": {
+    "en": "External asset acceptance evidence",
+    "ja": "外部素材の受入証跡",
+    "es": "Evidencia de aceptación de recursos externos",
+    "zh": "外部素材验收证据"
+  },
+  "SDK 1.1.18 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
+    "en": "SDK 1.1.18 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
+    "ja": "SDK 1.1.18はOSTF 6.0.0に対応する正式リリースです。SDK 1.0の安定した9操作と既存のネイティブABIの版を引き継ぎます。",
+    "es": "SDK 1.1.18 es una versión compatible para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones ABI nativas existentes.",
+    "zh": "SDK 1.1.18 是面向 OSTF 6.0.0 的正式版本。它沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All eight public downloads matched their verified sizes and SHA-256 digests.": {
+    "en": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All eight public downloads matched their verified sizes and SHA-256 digests.",
+    "ja": "タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入が通過しました。公開配布物8点のサイズとSHA-256は検証結果と一致しました。",
+    "es": "La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS para el commit etiquetado. Los ocho archivos públicos coincidieron en tamaño y SHA-256 con los resultados verificados.",
+    "zh": "带标签的提交在 Windows、Ubuntu 和 macOS 上通过分发及原生验收。8 个公开下载文件的大小和 SHA-256 均与验证记录一致。"
+  },
+  "SDK 1.1.18を正式公開した。公開した配布物8点を再取得し、公開候補の検証結果と一致することを確認した。": {
+    "en": "SDK 1.1.18 was published. The eight public downloads match the verified release candidate.",
+    "ja": "SDK 1.1.18を正式公開した。公開した配布物8点を再取得し、公開候補の検証結果と一致することを確認した。",
+    "es": "Se publicó SDK 1.1.18. Los ocho archivos públicos descargados coinciden con el candidato verificado.",
+    "zh": "SDK 1.1.18 已正式发布。重新下载的 8 个公开文件与已验证的候选版本一致。"
+  },
+  "Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Release notes](docs/releases/SDK-1.1.18.md)": {
+    "en": "Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Release notes](docs/releases/SDK-1.1.18.md)",
+    "ja": "OSTFPの開封時に不正な承認宣言、ID衝突、ハッシュの形式違反を特定し、複数の問題が混在する素材の復旧を検証しました。 [リリースノート](docs/releases/SDK-1.1.18.md)",
+    "es": "Localiza autorizaciones externas inválidas, colisiones de ID y hashes mal formados al abrir OSTFP y comprueba la recuperación de varios recursos. [Notas de lanzamiento](docs/releases/SDK-1.1.18.md)",
+    "zh": "打开 OSTFP 时定位无效的外部授权、ID 冲突和格式错误的摘要，并验证多项素材问题的恢复。 [发布说明](docs/releases/SDK-1.1.18.md)"
+  },
+  "SDK 1.1.18リリースノート": {
+    "en": "SDK 1.1.18 release notes",
+    "ja": "SDK 1.1.18リリースノート",
+    "es": "Notas de la versión SDK 1.1.18",
+    "zh": "SDK 1.1.18 发布说明"
+  },
+  "正式版のSDK 1.1.18はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.18 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.18はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.18 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.18。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
   "独立した2ホストの96,000フレームの収録を両方の受け取り例で検証した。通常の再生方針はPCMとタイミングを受理し、コールバック活動ゼロの方針は片方のホストで活動が記録されていたため、リアルタイム実行を拒否した。OSTFP原本と照合済みのスコアは変化しなかった。": {
     "en": "Both receiving examples replayed the same 96,000-frame capture from two independent hosts. The replay policy accepted the recorded PCM and timing. The zero-activity policy still blocked real-time readiness because one host recorded callback activity. The original archive and verified Score were unchanged.",
     "ja": "独立した2ホストの96,000フレームの収録を両方の受け取り例で検証した。通常の再生方針はPCMとタイミングを受理し、コールバック活動ゼロの方針は片方のホストで活動が記録されていたため、リアルタイム実行を拒否した。OSTFP原本と照合済みのスコアは変化しなかった。",

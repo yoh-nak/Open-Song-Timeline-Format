@@ -432,6 +432,8 @@ Python 和 JavaScript 接收示例会在读取受阻时停止打开播放证据�
 <a id="sdk-1118の公開候補を準備"></a>
 ## 准备 SDK 1.1.18 候选版
 
+SDK 1.1.18 已正式发布。重新下载的 8 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.18) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49874943241) · [发布记录](../../../releases/receipts/SDK-1.1.18.json) · [外部素材验收证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.18/OSTFP-external-asset-acceptance.json)
+
 SDK 1.1.18 候选版汇总了外部素材授权、ID、SHA-256 诊断和混合恢复功能，适用规范仍为 OSTF 6.0.0。分发流程会与 SDK 1.0.0 及已发布的 SDK 1.1.17 比较兼容性。发布以候选提交的实测结果为依据。
 
 <a id="開封時に外部素材のsha-256欄の誤りを特定"></a>

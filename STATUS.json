@@ -26,9 +26,20 @@
     "implementationRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49873362401",
     "previousPublicReceipt": "docs/releases/receipts/SDK-1.1.17.json",
     "implementationCiIssue": "Windows and Ubuntu distribution caught stale generated API source links; regenerated API index and localized readers were checked locally in the candidate.",
-    "state": "candidate",
+    "state": "published-and-download-verified",
     "verified": "Focused Windows Package C ABI 1, compiled JavaScript and Python verification is recorded in externalAssetDigestOpeningDiagnostics.",
-    "next": "Run and compare Windows, Ubuntu and macOS evidence at the exact candidate commit before publishing."
+    "next": "Qualify operation-specific readiness for reviewed native instruments and offline DSP in an independent receiving host.",
+    "sourceCommit": "0a1efadbe53e3f9c0764a6636d343ae191922f42",
+    "tag": "sdk-v1.1.18",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49874943241",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.18.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All eight public downloads matched their verified sizes and SHA-256 digests.",
+    "artifactCleanup": {
+      "candidateSourceDuplicateBytes": 47699285,
+      "previousEditionExpansionBytes": 145218310,
+      "replayEditionExpansionBytes": 181389998,
+      "retained": "Verified source archives, their receipts and the replay results."
+    }
   },
   "externalAssetDigestOpeningDiagnostics": {
     "branch": "develop",
