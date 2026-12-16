@@ -4096,6 +4096,8 @@ node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 
 
 JavaScriptで確認する範囲はプリセット状態の復元とオフラインでの保存・再オープンです。ノートイベントの伝達、リアルタイム処理、物理出力にはそれぞれ別の証跡が必要です。
 
+配布試験では2ホスト分の合成データを生成し、隔離導入したPython wheelとnpmパッケージで照合します。6件の拒否対照を含む試験結果をハッシュで固定します。実DAWの結果を再現する場合は、収録したデータを使用します。
+
 
 音源証跡の照会でも、preset-native-state-recall操作に事前確認したOSTFPのSHA-256を指定できる。一致した場合は結果に原本の識別情報が含まれる。不一致の場合はホストのキャプチャを再検証する前にSDK.STALE_ARTIFACTを返す。
 

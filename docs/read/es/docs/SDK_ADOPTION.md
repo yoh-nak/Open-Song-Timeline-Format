@@ -4096,6 +4096,8 @@ node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 
 
 El resultado de JavaScript abarca la restauración del estado del preset y el guardado y la reapertura sin conexión. La entrega de eventos de nota, la ejecución en tiempo real y la salida física requieren evidencia específica.
 
+Las pruebas de distribución generan una captura sintética de dos hosts y la reproducen con el wheel de Python y el paquete npm instalados. El informe registra seis controles de rechazo y su resultado queda fijado mediante un hash. Para reproducir una observación de un DAW real, utilice los datos de la captura original.
+
 
 La consulta de evidencia del instrumento también acepta el SHA-256 del OSTFP revisado para la operación preset-native-state-recall. Si coincide, el resultado incluye la identidad del archivo original. Si no coincide, devuelve SDK.STALE_ARTIFACT antes de volver a verificar la captura del host.
 

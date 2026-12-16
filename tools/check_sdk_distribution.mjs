@@ -278,6 +278,12 @@ console.log(run(python, ["-I", join(root, "tools", "check_production_wave_bindin
   join(installed, "dist", "index.js"), pythonTarget]));
 const exchangePeers = run(python, ["-I", join(root, "tools", "check_exchange_peer_transfer.py"), process.execPath, npmTarget, pythonTarget]);
 console.log(exchangePeers);
+const instrumentRecallLogName = "installed-instrument-recall.json";
+const instrumentRecallLog = join(work, instrumentRecallLogName);
+const instrumentRecall = run(python, ["-I", "-B", join(root, "tools", "check_instrument_recall_acceptance.py"),
+  process.execPath, installed, pythonTarget, work, metadata.version]);
+await writeFile(instrumentRecallLog, instrumentRecall);
+console.log("Verified synthetic independent-host instrument recall with the installed SDKs.");
 const { describeCapabilities, checkImplementationOffer } = await import(pathToFileURL(join(installed, "dist", "index.js")));
 const installedNpm = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
 assert.equal(installedNpm.name, metadata.name, "Installed npm package name");
@@ -720,6 +726,7 @@ const verification = {
   nativeToolInputs,
   installedToolsEditingTests: "passed",
   installedReviewedOstfpEditing: "passed",
+  installedInstrumentRecall: { filename: instrumentRecallLogName, ...await identify(instrumentRecallLog) },
   installedStrictLiteReports: "passed",
   installedLiteOutcomeLogs,
   installedMusicXmlTempoCases: { filename: tempoCaseLogName, ...await identify(tempoCases) },

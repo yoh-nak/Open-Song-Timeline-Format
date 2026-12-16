@@ -160,6 +160,16 @@ if (python !== undefined) {
   }
 }
 
+if (report.installedInstrumentRecall !== undefined) {
+  const evidence = report.installedInstrumentRecall;
+  assert.equal(evidence.filename, "installed-instrument-recall.json");
+  const observation = JSON.parse(await verify(join(directory, evidence.filename), evidence));
+  assert.deepEqual(observation, {
+    status: "passed", scope: "synthetic-offline-save-reopen", sdkVersion: report.sdkVersion,
+    hosts: 2, refusalControls: 6,
+  });
+}
+
 if (report.installedCliLog !== undefined || report.installedPreparedSessionRouteCli !== undefined) {
   assert.equal(report.installedCliSmoke, "passed");
   assert.equal(report.installedCliLog.filename, "installed-cli.log");

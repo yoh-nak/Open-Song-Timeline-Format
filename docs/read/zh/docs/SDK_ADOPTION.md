@@ -4096,6 +4096,8 @@ node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 
 
 JavaScript 验证涵盖预设状态恢复以及离线保存和重新打开。音符事件传递、实时执行和物理输出需要各自的验证证据。
 
+分发测试生成双宿主合成采集数据，并使用已安装的 Python wheel 和 npm 包重放。报告包含六个拒绝对照，并用哈希固定测试结果。复现实际 DAW 的观测时，请使用原始采集数据。
+
 
 查询音源验证记录时，preset-native-state-recall 操作也可指定事先审核的 OSTFP SHA-256。匹配时结果包含原始归档标识。不匹配时，在重新验证宿主采集数据之前返回 SDK.STALE_ARTIFACT。
 

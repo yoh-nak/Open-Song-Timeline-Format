@@ -3936,6 +3936,8 @@ node examples/sdk/check-instrument-recall-capture.mjs EVIDENCE --archive-sha256 
 
 The JavaScript result covers preset-state recall and offline save and reopen. Separate evidence is required for note-event delivery, real-time execution and physical output.
 
+The distribution tests generate a synthetic two-host capture and replay it with the installed Python wheel and npm package. The report hashes the result and records six refusal controls. To reproduce a real DAW observation, use the recorded capture inputs.
+
 
 The instrument evidence query also accepts the reviewed OSTFP digest with the preset-native-state-recall operation. A match includes the source archive identity in the result. A mismatch returns SDK.STALE_ARTIFACT before replaying the host capture.
 

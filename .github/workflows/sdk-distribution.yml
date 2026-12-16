@@ -2288,6 +2288,7 @@ jobs:
             ${{ steps.distribution-evidence.outputs.directory }}/*.tgz
             ${{ steps.distribution-evidence.outputs.directory }}/*.whl
             ${{ steps.distribution-evidence.outputs.directory }}/installed-cli.log
+            ${{ steps.distribution-evidence.outputs.directory }}/installed-instrument-recall.json
             ${{ steps.distribution-evidence.outputs.directory }}/installed-audio-model.log
             ${{ steps.distribution-evidence.outputs.directory }}/installed-session-checkpoint.json
             ${{ steps.distribution-evidence.outputs.directory }}/dsp-parameter-contract.json

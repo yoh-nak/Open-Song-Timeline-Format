@@ -1,5 +1,6 @@
 {
   "sdkAdoptionJavaScriptIndependentInstrumentRecall": {
+    "syntheticDistributionAcceptance": "Public SDK 1.1.10 npm and wheel matched source identity, preset, saved-state and PCM observations in two synthetic captures. Six refusal controls passed. CI now retains a hashed result from the isolated package run; the new cross-platform workflow is pending.",
     "status": "reference-windows-x64-archived-hosts-verified",
     "baseCommit": "5e833b76fee8a87688e31dc9bda40b4bf99b989e",
     "branch": "develop",

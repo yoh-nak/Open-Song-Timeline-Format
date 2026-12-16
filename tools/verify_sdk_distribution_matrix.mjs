@@ -82,6 +82,7 @@ for (const [runner, os] of Object.entries(runners)) {
     distributionNotices: report.distributionNotices,
     musicXmlTempoCases: report.installedMusicXmlTempoCases,
     musicXmlRepeatCases: report.installedMusicXmlRepeatCases,
+    instrumentRecall: report.installedInstrumentRecall,
     sqliteInterruptedWriters: report.installedSessionCheckpointInterop?.sqliteInterruptedWriters,
   };
   common ??= comparable;
@@ -95,6 +96,7 @@ for (const [runner, os] of Object.entries(runners)) {
     publicSchemaCatalog: report.candidatePublicLayoutCatalog,
     musicXmlTempoCases: report.installedMusicXmlTempoCases,
     musicXmlRepeatCases: report.installedMusicXmlRepeatCases,
+    instrumentRecall: report.installedInstrumentRecall,
     sqliteInterruptedWriters: comparable.sqliteInterruptedWriters,
   };
   if (adoption) {
