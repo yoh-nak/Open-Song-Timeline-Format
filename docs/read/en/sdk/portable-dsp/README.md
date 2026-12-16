@@ -9,6 +9,17 @@ Use the standalone Portable DSP library for signal processing and sine instrumen
 
 From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages the committed Portable DSP sources as a separate ZIP. Extract it, enter its enclosing directory, and use the build instructions below. `SOURCE.json` identifies the source commit. `SHA256SUMS.txt` records the member checksums.
 
+## Shift a steady note in a WAV
+
+The offline Python example shifts a steady mono PCM16 selection by up to ±600 cents at 16–48 kHz. Select 50 ms to one second with a stable 80–1000 Hz fundamental. It rejects unreliable windows and variation above 15 cents from the median. It preserves frame count and unselected PCM samples. It does not copy ancillary chunks, preserve formants or execute Audio Model plans.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_shift_wav.py examples/sdk/anchored-sustain/source.wav shifted.wav --start-frame 4800 --frame-count 14400 --cents 300
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --start-frame 10000 --frame-count 4096
+```
+
+In the 48 kHz example the middle 300 ms rose from 440.02 Hz to 523.28 Hz. The first and last 100 ms remained sample-identical. The JSON target is a prediction. Measure the output separately.
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.

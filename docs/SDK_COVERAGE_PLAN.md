@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 
+The offline Python example shifts a steady mono PCM16 selection by up to ±600 cents at 16–48 kHz. Select 50 ms to one second with a stable 80–1000 Hz fundamental. It rejects unreliable windows and variation above 15 cents from the median. It preserves frame count and unselected PCM samples. It does not copy ancillary chunks, preserve formants or execute Audio Model plans. [WAV](../sdk/portable-dsp/README.md#shift-a-steady-note-in-a-wav)
+
 The offline Python example estimates a pitch contour for one selected channel in bounded PCM WAV windows. It retains unvoiced windows and groups consecutive windows into MIDI note candidates with source-frame bounds. TypeScript, JavaScript and the C ABI have no equivalent analysis entry point yet. [WAV pitch contour example](../sdk/portable-dsp/README.md#estimate-a-pitch-contour-from-a-pcm-wav)
 
 The Python alignment example maps note-candidate frame bounds to exact Source Ticks using the authored tempo map and an explicit WAV origin. Its optional grid preview reports rounding errors and collapsed candidates. The CLI was checked against the published Python 1.0.0 wheel. [WAV note alignment example](../sdk/portable-dsp/README.md#align-wav-note-candidates-to-the-score)

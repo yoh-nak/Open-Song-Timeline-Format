@@ -10,6 +10,18 @@ Usa Portable DSP como biblioteca independiente de procesamiento de sonido e inst
 
 Desde el repositorio OSTF, `python tools/package_source.py --portable-dsp` prepara un ZIP independiente con el código confirmado. Extrae el ZIP y sigue las instrucciones desde su carpeta raíz. `SOURCE.json` identifica el commit y `SHA256SUMS.txt` registra las sumas de los archivos.
 
+<a id="shift-a-steady-note-in-a-wav"></a>
+## Transportar una nota sostenida en un WAV
+
+El ejemplo de Python sin conexión transpone hasta ±600 cents una selección mono PCM16 a 16–48 kHz. Selecciona entre 50 ms y un segundo con una fundamental estable de 80–1000 Hz. Rechaza ventanas poco fiables y desviaciones de la mediana superiores a 15 cents. Conserva la duración en fotogramas y las muestras externas. No copia bloques auxiliares, conserva formantes ni ejecuta planes de Audio Model.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_shift_wav.py examples/sdk/anchored-sustain/source.wav shifted.wav --start-frame 4800 --frame-count 14400 --cents 300
+python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --start-frame 10000 --frame-count 4096
+```
+
+En el ejemplo de 48 kHz los 300 ms centrales pasaron de 440,02 a 523,28 Hz. Los primeros y últimos 100 ms conservaron cada muestra. El objetivo JSON es una predicción. Mide la salida por separado.
+
 <a id="build-and-run"></a>
 ## Compilar y ejecutar
 
