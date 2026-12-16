@@ -5560,6 +5560,8 @@ python examples/sdk/ostfp_handoff_preview.py artifacts/handoff-replay/portable-r
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff-replay artifacts/handoff-replay/measurement.wav artifacts/handoff-replay/measurement.json
 ```
 
+オフライン再現では、切り出した素材を浮動小数点入力に変換する前に事前診断を記録します。確認済みのOSTFP原本、ProductionとDSPの文書、入力WAV、指定された素材をSHA-256とバイト数で識別します。PythonとJavaScriptは、同じグラフに対して処理のフレーム構成、遅延補正とテールを照合します。オートメーション用に静的なグラフを準備した場合は、その使用を記録し、元の文書の識別情報も保持します。
+
 もう一つの試験素材では、7フレームの遅延、3フレームの補償オフセット、入力をゼロにした7フレームのテールを使います。48,007フレームを再生成し、補償前の3番から48,002番までの48,000フレームを照合します。残りのテールは保存されたTick範囲の外にあります。補償後の照合区間に対して宣言されたテールが短すぎる場合は書き出しを拒否します。
 
 ```sh

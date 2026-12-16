@@ -16,7 +16,8 @@ from zipfile import ZipFile
 
 from ostf_sdk import (
     OstfpLimits, SdkError, inspect_edition_ostfp, inspect_ostfp_host_inventory,
-    inspect_supplied_ostfp_external_asset, read_core_source_frame_positions, render_portable_dsp_serial,
+    inspect_supplied_ostfp_external_asset, preflight_portable_dsp_serial, read_core_source_frame_positions,
+    render_portable_dsp_serial,
 )
 from preset_map_inputs import read_bounded
 
@@ -203,8 +204,8 @@ def apply_retained_input_gain(project, automation, declaration, graph, clock, sa
 
 def open_static_replay(project, dsp, graph, external_assets):
     """Build an in-memory render input after the declared gain has been applied."""
-    graph["parameters"] = []
-    dsp_bytes = json.dumps(dsp, separators=(",", ":")).encode()
+    graphs = [{**item, "parameters": []} if item is graph else item for item in dsp["graphs"]]
+    dsp_bytes = json.dumps({**dsp, "graphs": graphs}, separators=(",", ":")).encode()
     manifest = json.loads(project.read_member("manifest.json").copy_bytes())
     member, = (item for item in manifest["documents"] if item["path"] == "dsp.json")
     member["sha256"] = digest(dsp_bytes)
@@ -216,7 +217,7 @@ def open_static_replay(project, dsp, graph, external_assets):
     return inspect_edition_ostfp(output.getvalue(), LIMITS, external_assets=external_assets)
 
 
-def compare_portable_render(project, coverage, retained_pcm, placements, clock, external_assets=None):
+def compare_portable_render(project, subjects, coverage, retained_pcm, placements, clock, external_assets=None):
     production = json.loads(project.read_member("production.json").copy_bytes())
     dsp = json.loads(project.read_member("dsp.json").copy_bytes())
     declaration, = dsp["renderAlternatives"]
@@ -228,30 +229,50 @@ def compare_portable_render(project, coverage, retained_pcm, placements, clock, 
     dry = project.resolve_resource("production.json", "productionAsset", source["sourceAssetId"])
     dry_placement = placements[0]
     sample_rate_hz = dry_placement.sample_rate_hz
-    _, full_dry_pcm = mono_pcm16(dry.copy_bytes(), sample_rate_hz)
-    input_range, dry_pcm = pcm_window(full_dry_pcm, dry_placement, sample_rate_hz)
     frames = dry_placement.source_frame_count
     if len(retained_pcm) != frames * 2:
         raise ValueError("The written Tick interval and the saved PCM crop have different frame coverage.")
     graph_id = declaration["graphId"]
     graph, = (item for item in dsp["graphs"] if item["id"] == graph_id)
-    samples = [sample / 32768 for sample, in struct.iter_unpack("<h", dry_pcm)]
     automation = production.get("automation")
-    if automation:
-        samples, lane_measurement = apply_retained_input_gain(project, automation, declaration, graph, clock, samples,
-                                                             sample_rate_hz)
-        project = open_static_replay(project, dsp, graph, external_assets)
-    input_f64le = struct.pack(f"<{frames}d", *samples)
     offset, tail = graph["compensationFrames"], graph["tailFrames"]
     if not 0 <= offset <= tail <= PORTABLE_REPLAY_TAIL_LIMIT:
         raise ValueError("The declared finite tail cannot cover this aligned preview within its resource limit.")
     # The one source region supplies the complete invocation. The SDK processes
     # the declared zero-input tail; only the presentation interval is exported.
     raw_frames = frames + tail
-    result = render_portable_dsp_serial(project, graph_id, input_f64le, {
+    options = {
         "sampleRateHz": sample_rate_hz, "channels": 1, "includeTail": True,
         "maxFrames": raw_frames, "maxNodeSamples": raw_frames * 8, "maxDelaySamples": PORTABLE_REPLAY_TAIL_LIMIT,
-    })
+    }
+    prepared = open_static_replay(project, dsp, graph, external_assets) if automation else project
+    plan = preflight_portable_dsp_serial(prepared, graph_id, {**options, "inputFrames": frames})
+    if (plan["archiveIdentity"] != prepared.original.identify().as_dict()
+            or plan["dspSha256"] != prepared.read_member(plan["dspPath"]).identify().as_dict()["sha256"]):
+        raise ValueError("The DSP preflight identifies different prepared bytes.")
+    if (plan["requestedFrames"] != raw_frames or plan["compensationFrames"] != offset
+            or plan["tailFrames"] != tail):
+        raise ValueError("The DSP preflight differs from the reviewed frame layout.")
+    # A derived static graph can have different serialization in each SDK.
+    invocation = {key: value for key, value in plan.items() if key not in ("archiveIdentity", "dspSha256")}
+    preflight = {
+        "archiveIdentity": project.original.identify().as_dict(),
+        "productionIdentity": subjects["production"], "dspIdentity": subjects["dsp"],
+        "inputIdentity": subjects["input"], "preparedStaticGraph": bool(automation),
+        "verifiedExternalAssets": {
+            identifier: {"sha256": digest(data), "byteLength": len(data)}
+            for identifier, data in sorted((external_assets or {}).items())
+        },
+        "invocation": invocation,
+    }
+    _, full_dry_pcm = mono_pcm16(dry.copy_bytes(), sample_rate_hz)
+    input_range, dry_pcm = pcm_window(full_dry_pcm, dry_placement, sample_rate_hz)
+    samples = [sample / 32768 for sample, in struct.iter_unpack("<h", dry_pcm)]
+    if automation:
+        samples, lane_measurement = apply_retained_input_gain(project, automation, declaration, graph, clock, samples,
+                                                             sample_rate_hz)
+    input_f64le = struct.pack(f"<{frames}d", *samples)
+    result = render_portable_dsp_serial(prepared, graph_id, input_f64le, options)
     if (result["status"] != "complete" or result["completedFrames"] != raw_frames
             or result["compensationFrames"] != offset):
         raise ValueError("The handoff comparison requires a complete render with the declared alignment.")
@@ -270,6 +291,7 @@ def compare_portable_render(project, coverage, retained_pcm, placements, clock, 
         zip(quantized, (sample for sample, in struct.iter_unpack("<h", retained_pcm)), strict=True))
         if rendered != saved), None)
     return {"graphId": graph_id, "frameCount": frames, "quantization": "pcm16-nearest-ties-to-even",
+            "preflight": preflight,
             "rawFrames": raw_frames, "compensationFrames": offset, "tailFrames": tail,
             "sourceClockBoundaries": clock,
             "comparedRawFrameRange": [offset, end_frame], "inputAssetFrameRange": input_range,
@@ -330,7 +352,7 @@ def prepare_preview(project, expected, request, *, check_portable_render=False, 
     if len(pcm) != len(full_pcm):
         payload = encode_mono_pcm16(pcm, sample_rate_hz)
     try:
-        comparison = (compare_portable_render(project, request, pcm, placements, clock, external_assets)
+        comparison = (compare_portable_render(project, actual, request, pcm, placements, clock, external_assets)
                       if check_portable_render else None)
     except UnsupportedHandoffAutomation as error:
         return error.report(), None
@@ -384,7 +406,9 @@ def inspect_preview(source, receipt, request, *, external_preset=None, external_
         measured, payload = prepare_preview(project, receipt, request, check_portable_render=check_portable_render,
                                             **opening_options)
     except SdkError as error:
-        return {**result, "status": "refused", "code": error.diagnostic.code, "cause": error.diagnostic.message}, None, None
+        location = {"pointer": error.pointer} if error.pointer else {}
+        return {**result, "status": "refused", "code": error.diagnostic.code, "cause": error.diagnostic.message,
+                **location}, None, None
     except (ValueError, KeyError, wave.Error, EOFError) as error:
         return {**result, "status": "refused", "code": "HANDOFF_UNSUPPORTED_PREVIEW", "cause": str(error)}, None, None
     if payload is None:

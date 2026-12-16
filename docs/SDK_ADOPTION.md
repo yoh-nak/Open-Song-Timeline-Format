@@ -5365,6 +5365,8 @@ python examples/sdk/ostfp_handoff_preview.py artifacts/handoff-replay/portable-r
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff-replay artifacts/handoff-replay/measurement.wav artifacts/handoff-replay/measurement.json
 ```
 
+The offline replay report records a preflight before converting the source crop to floating-point input. It identifies the reviewed archive, Production and DSP documents, source WAV and supplied assets by SHA-256 and byte length. Python and JavaScript compare the frame layout, delay compensation and tail against the same declared graph. When the receiver prepares a static copy for automation, the report marks that copy and retains the identities of the original documents.
+
 A second fixture adds a seven-frame delay, a three-frame compensation offset and a seven-frame zero-input tail. It renders 48,007 raw frames and compares exactly 48,000 from raw frame 3 through 48,002. The remaining tail falls outside the saved Tick range. The preview refuses an invocation whose declared tail is too short to cover the aligned interval.
 
 ```sh

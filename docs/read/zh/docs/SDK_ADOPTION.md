@@ -5560,6 +5560,8 @@ python examples/sdk/ostfp_handoff_preview.py artifacts/handoff-replay/portable-r
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff-replay artifacts/handoff-replay/measurement.wav artifacts/handoff-replay/measurement.json
 ```
 
+离线重放报告会在将裁剪后的源素材转换为浮点输入前进行预检，通过 SHA-256 和字节长度标识已审核的归档、Production 与 DSP 文档、源 WAV 和所提供的素材。Python 和 JavaScript 根据同一个已声明的图核对帧布局、延迟补偿和尾音。若为自动化准备了静态副本，报告会记录这一点并保留原始文档的标识。
+
 第二个测试素材加入七帧延迟、三帧补偿偏移和七帧零输入尾音。处理产生 48,007 个原始帧，并从第 3 帧到第 48,002 帧比对共 48,000 帧。剩余尾音在保存的 Tick 范围之外。声明的尾音不足以覆盖对齐区间时，预览拒绝导出。
 
 ```sh

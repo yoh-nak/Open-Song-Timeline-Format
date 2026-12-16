@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { link, lstat, mkdtemp, open, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -87,7 +88,9 @@ function sourceClock(project, coverage) {
 async function renderRetainedEffect(project, declaration, dry, boundaries, externalAssets) {
   const dsp = parseMember(project, "dsp.json");
   const graph = dsp.graphs.find(row => row.id === declaration.graphId);
-  const lanes = parseMember(project, "production.json").automation ?? [];
+  const production = parseMember(project, "production.json");
+  const lanes = production.automation ?? [];
+  const original = project;
   const frames = dry.length / 2;
   const rawFrames = frames + graph.tailFrames;
   const offset = graph.compensationFrames;
@@ -160,6 +163,31 @@ async function renderRetainedEffect(project, declaration, dry, boundaries, exter
       project.score.original, members, limits);
     project = await sdk.inspectEditionOstfp(prepared.copyBytes(), limits, externalAssets);
   }
+  const options = {
+    sampleRateHz: 48000, channels: 1, includeTail: true,
+    maxFrames: rawFrames, maxNodeSamples: rawFrames * 8, maxDelaySamples: 4096,
+  };
+  let preflight;
+  if (typeof sdk.preflightPortableDspSerial === "function") {
+    const { archiveIdentity, dspSha256, ...invocation } = await sdk.preflightPortableDspSerial(
+      project, declaration.graphId, { ...options, inputFrames: frames },
+    );
+    assert.deepEqual(archiveIdentity, await project.original.identify());
+    assert.equal(dspSha256, (await project.readMember(invocation.dspPath).identify()).sha256);
+    assert.deepEqual([invocation.requestedFrames, invocation.compensationFrames, invocation.tailFrames],
+      [rawFrames, offset, graph.tailFrames]);
+    const source = production.audioRegions.find(row => row.id === "source-region");
+    const verifiedExternalAssets = Object.fromEntries(Array.from(externalAssets ?? [], ([id, bytes]) => [id, {
+      sha256: createHash("sha256").update(bytes).digest("hex"), byteLength: bytes.byteLength,
+    }]));
+    preflight = {
+      archiveIdentity: await original.original.identify(),
+      productionIdentity: await original.readMember("production.json").identify(),
+      dspIdentity: await original.readMember("dsp.json").identify(),
+      inputIdentity: await original.resolveResource("production.json", "productionAsset", source.sourceAssetId).identify(),
+      preparedStaticGraph: Boolean(automation), verifiedExternalAssets, invocation,
+    };
+  }
   const input = Buffer.alloc(frames * 8);
   const steps = automation?.steps ?? [];
   const segments = automation?.segments;
@@ -177,10 +205,7 @@ async function renderRetainedEffect(project, declaration, dry, boundaries, exter
     }
     input.writeDoubleLE(dry.readInt16LE(frame * 2) / 32768 * gain, frame * 8);
   }
-  const render = await sdk.renderPortableDspSerial(project, declaration.graphId, input, {
-    sampleRateHz: 48000, channels: 1, includeTail: true,
-    maxFrames: rawFrames, maxNodeSamples: rawFrames * 8, maxDelaySamples: 4096,
-  });
+  const render = await sdk.renderPortableDspSerial(project, declaration.graphId, input, options);
   assert.equal(render.status, "complete");
   assert.equal(render.completedFrames, rawFrames);
   assert.equal(render.compensationFrames, offset);
@@ -193,7 +218,7 @@ async function renderRetainedEffect(project, declaration, dry, boundaries, exter
     const rounded = lower + Number(fraction > 0.5 || (fraction === 0.5 && lower % 2 !== 0));
     pcm.writeInt16LE(rounded, frame * 2);
   }
-  return { pcm, identity: await render.output.identify(), automation };
+  return { pcm, identity: await render.output.identify(), automation, preflight };
 }
 
 async function readBounded(path, limit) {
@@ -897,6 +922,9 @@ if (exportedWave) {
     const render = await renderRetainedEffect(outputProject, declaration, dry, boundaries, replayAssets);
     assert.equal(render.identity.sha256, observed.portableRender.renderedFloat64Sha256);
     assert.deepEqual(render.automation, observed.portableRender.automation);
+    if (Object.hasOwn(observed.portableRender, "preflight")) {
+      assert.deepEqual(render.preflight, observed.portableRender.preflight);
+    }
     assert.deepEqual(render.pcm, wav);
     if (options["edited-automation"]) {
       const edited = await sdk.inspectEditionOstfp(

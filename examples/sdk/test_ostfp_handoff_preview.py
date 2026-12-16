@@ -89,6 +89,14 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(report["resourceBindingFindings"][0]["code"], "unbound-resource")
         output = destination.read_bytes()
         self.assertTrue(report["portableRender"]["matches"])
+        preflight = report["portableRender"]["preflight"]
+        self.assertEqual(preflight["archiveIdentity"], report["archiveIdentity"])
+        self.assertEqual(preflight["dspIdentity"], reviewed["dsp"])
+        self.assertEqual(preflight["productionIdentity"], reviewed["production"])
+        self.assertEqual(preflight["inputIdentity"], reviewed["input"])
+        self.assertEqual(preflight["verifiedExternalAssets"], {
+            entry["id"]: entry["identity"] for entry in report["verifiedExternalAssets"]
+        })
         self.assertEqual(sha256(output).hexdigest(), report["wavSha256"])
         reference = self.root / "without-optional-assets.wav"
         baseline_code, baseline = self.replay(archive, reference, receipt=receipt, check_portable_render=True,
@@ -1058,6 +1066,11 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(status, 0)
         comparison = result["portableRender"]
         self.assertEqual(comparison["rawFrames"], 48007)
+        plan = comparison["preflight"]["invocation"]
+        self.assertEqual((plan["status"], plan["operation"]), ("ready", "offline-render"))
+        self.assertEqual((plan["inputFrames"], plan["requestedFrames"], plan["compensationFrames"]),
+                         (48000, 48007, 3))
+        self.assertEqual(plan["main"]["channels"], 1)
         self.assertEqual(comparison["comparedRawFrameRange"], [3, 48003])
         self.assertEqual(comparison["compensationFrames"], 3)
         self.assertEqual(comparison["tailFrames"], 7)
@@ -1065,27 +1078,36 @@ class RetainedPreviewTests(unittest.TestCase):
         original_output = destination.read_bytes()
         self.assertEqual(original_output[44:52], bytes(8))
 
-        shortened = self.root / "short-tail.ostfp"
-        with ZipFile(project) as original, ZipFile(shortened, "w") as changed:
-            dsp = json.loads(original.read("dsp.json"))
-            dsp["graphs"][0]["tailFrames"] = 2
-            replacement = json.dumps(dsp).encode()
-            manifest = json.loads(original.read("manifest.json"))
-            for entry in manifest["documents"]:
-                if entry["path"] == "dsp.json":
-                    entry["sha256"] = sha256(replacement).hexdigest()
-            overrides = {"manifest.json": json.dumps(manifest).encode(), "dsp.json": replacement}
-            for entry in original.infolist():
-                changed.writestr(entry, overrides.get(entry.filename, original.read(entry)))
-        witness = json.loads(receipt.read_bytes())
-        witness["subjects"]["dsp"] = {"sha256": sha256(replacement).hexdigest(), "byteLength": len(replacement)}
-        short_receipt = self.root / "short-tail-report.json"
-        short_receipt.write_text(json.dumps(witness), encoding="utf-8")
-        status, result = self.replay(shortened, destination, receipt=short_receipt, check_portable_render=True)
-        self.assertEqual(status, 2)
-        self.assertEqual(result["code"], "HANDOFF_UNSUPPORTED_PREVIEW")
-        self.assertIn("finite tail cannot cover", result["cause"])
-        self.assertEqual(destination.read_bytes(), original_output)
+        for name, setting, value, code in (
+            ("short-tail", "tailFrames", 2, "HANDOFF_UNSUPPORTED_PREVIEW"),
+            ("wrong-graph-clock", "sampleRateHz", 44100, "SDK.INVALID_ARGUMENT"),
+        ):
+            with self.subTest(name=name):
+                changed_project = self.root / f"{name}.ostfp"
+                with ZipFile(project) as original, ZipFile(changed_project, "w") as changed:
+                    dsp = json.loads(original.read("dsp.json"))
+                    dsp["graphs"][0][setting] = value
+                    replacement = json.dumps(dsp).encode()
+                    manifest = json.loads(original.read("manifest.json"))
+                    for entry in manifest["documents"]:
+                        if entry["path"] == "dsp.json":
+                            entry["sha256"] = sha256(replacement).hexdigest()
+                    overrides = {"manifest.json": json.dumps(manifest).encode(), "dsp.json": replacement}
+                    for entry in original.infolist():
+                        changed.writestr(entry, overrides.get(entry.filename, original.read(entry)))
+                witness = json.loads(receipt.read_bytes())
+                witness["subjects"]["dsp"] = {"sha256": sha256(replacement).hexdigest(), "byteLength": len(replacement)}
+                changed_receipt = self.root / f"{name}-report.json"
+                changed_receipt.write_text(json.dumps(witness), encoding="utf-8")
+                status, result = self.replay(changed_project, destination, receipt=changed_receipt, check_portable_render=True)
+                self.assertEqual(status, 2)
+                self.assertEqual(result["code"], code, result)
+                if name == "wrong-graph-clock":
+                    self.assertEqual(result["pointer"], "/invocation/sampleRateHz")
+                    self.assertNotIn("portableRender", result)
+                else:
+                    self.assertIn("finite tail cannot cover", result["cause"])
+                self.assertEqual(destination.read_bytes(), original_output)
 
     def test_exports_only_the_saved_nonzero_media_window(self):
         project = self.fixtures / "portable-offset-replay.ostfp"

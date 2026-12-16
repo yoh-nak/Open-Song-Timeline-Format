@@ -1,4 +1,18 @@
 {
+  "sdkAdoptionReviewedPortablePreflight": {
+    "branch": "develop",
+    "baseCommit": "eae7cdb19851abc7234bceceba2fef980ec2dbe1",
+    "status": "reference-host-verified-on-windows",
+    "sdkVersion": "1.1.11",
+    "source": [
+      "examples/sdk/ostfp_handoff_preview.py",
+      "examples/sdk/check-ostfp-handoff.mjs",
+      "examples/sdk/test_ostfp_handoff_preview.py"
+    ],
+    "checks": "Windows x64: 29 retained preview tests, the added mismatched graph clock refusal, and four Python/JavaScript comparisons against the 1.1.11 JavaScript package. Both SDKs confirmed identical reviewed identities, invocation timing and PCM for the delay, offset, recovered preset with linear automation, and optional assets cases. The refused clock retained the existing WAV and returned /invocation/sampleRateHz.",
+    "remaining": "Run the updated distribution workflow on Linux and macOS. This evidence covers the offline preview path. Independent DAW integration and real-time execution remain separate.",
+    "next": "Extend the cross-platform adoption evidence with a rechecked offline decision after external assets are revoked. Compare Package C recognition of the OSTFP before and after the edit and keep the offline graph decision separate from real-time readiness."
+  },
   "sdkAdoptionRetainedExportFreshness": {
     "branch": "develop",
     "baseCommit": "2d5698c7ea464dbff5b22a2a09f7e990c9700f7d",
