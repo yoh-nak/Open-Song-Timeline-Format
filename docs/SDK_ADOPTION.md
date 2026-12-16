@@ -5320,6 +5320,18 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Use --assess-only --assess-native to review native plug-in state without writing it. The subsequent native-state export checks the same assessment SHA-256. The host must still load and route the native state itself.
 
+###### Commit the reviewed payload from a JavaScript host
+
+Use the Python receiver to assess and prepare a staged file. A JavaScript host can then copy those prepared bytes into its chosen destination after recomputing the same assessment independently. Keep the approved digest in trusted host state. The host captures fresh inputs and the staged bytes, checks the digest before publishing, and creates only a new destination. The destination filesystem must support hard links.
+
+```sh
+node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
+  --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+This example uses the same SDK version as the assessment. It checks file delivery. A host that imports the bytes into a project must enforce its own approval, current project revision and Undo. For native state, set --operation native-state and supply the same automation map when one was used.
+
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.
 
 ```sh

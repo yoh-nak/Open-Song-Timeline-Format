@@ -338,6 +338,106 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(delivery.read_bytes(), audio)
         self.assertEqual({path: path.read_bytes() for path in saved}, saved)
 
+    def test_javascript_host_commits_only_the_exact_python_reviewed_delivery(self):
+        receiver = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = project.with_name(f"{project.stem}-report.json")
+        preset = self.fixtures / "external-preset.bin"
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            inventory = folder / "inventory.json"
+            original_inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                             "rendererKind": "clap", "rendererIds": []}).encode()
+            inventory.write_bytes(original_inventory)
+            prepared = folder / "prepared.wav"
+            destination = folder / "adopted.wav"
+            common = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(project), str(receipt),
+                      "--receipt-sha256", sha256(receipt.read_bytes()).hexdigest(), "--inventory", str(inventory),
+                      "--external-preset", str(preset)]
+            result = subprocess.run(common + ["--assess-only"], check=True, capture_output=True)
+            reviewed = json.loads(result.stdout)["assessment"]
+            pin = ["--expected-assessment-sha256", reviewed["sha256"]]
+            subprocess.run(common + pin + ["--output", str(prepared)], check=True, capture_output=True)
+            original_audio = prepared.read_bytes()
+            saved = {path: path.read_bytes() for path in (project, receipt, preset)}
+            js = ["node", str(HERE / "commit-retained-delivery.mjs"), str(project), str(receipt),
+                  str(prepared), "--inventory", str(inventory), "--output", str(destination), *pin]
+
+            def run(*flags):
+                result = subprocess.run(js + list(flags), check=False, capture_output=True)
+                self.assertTrue(result.stdout, result.stderr)
+                return result.returncode, json.loads(result.stdout)
+
+            args = ("--external-preset", str(preset))
+            inventory.write_bytes(original_inventory + b" ")
+            self.assertEqual(run(*args)[1]["code"], "SDK.STALE_ARTIFACT")
+            inventory.write_bytes(original_inventory)
+            prepared.write_bytes(original_audio[:-1] + bytes([original_audio[-1] ^ 1]))
+            self.assertEqual(run(*args)[1]["pointer"], "/assessment/sha256")
+            prepared.write_bytes(original_audio)
+            self.assertEqual(run(*args, "--operation", "native-state")[1]["code"], "SDK.STALE_ARTIFACT")
+            self.assertEqual(run()[1]["code"], "SDK.STALE_ARTIFACT")
+            self.assertEqual(run("--external-preset", str(folder / "missing.bin"))[1]["code"], "SDK.UNRESOLVED_RESOURCE")
+            self.assertFalse(destination.exists())
+
+            relocated = folder / "relocated-preset.bin"
+            relocated.write_bytes(saved[preset])
+            code, delivered = run("--external-preset", str(relocated))
+            self.assertEqual(code, 0, delivered)
+            self.assertEqual(delivered["assessment"], reviewed)
+            self.assertFalse(delivered["cleanupPending"])
+            self.assertEqual(destination.read_bytes(), original_audio)
+            self.assertEqual(run(*args)[1]["code"], "HANDOFF_OUTPUT_EXISTS")
+            self.assertEqual(destination.read_bytes(), original_audio)
+            self.assertEqual({path: path.read_bytes() for path in saved}, saved)
+            concurrent = folder / "concurrent.wav"
+            js[js.index(str(destination))] = str(concurrent)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(lambda _: run(*args), range(2)))
+            self.assertEqual(sorted(code for code, _ in outcomes), [0, 1])
+            self.assertEqual([report["code"] for code, report in outcomes if code], ["HANDOFF_OUTPUT_EXISTS"])
+            self.assertEqual(concurrent.read_bytes(), original_audio)
+            self.assertEqual(list(folder.glob(".ostf-delivery-*")), [])
+
+    def test_javascript_host_binds_native_automation_map_bytes(self):
+        receiver = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-linear-replay.ostfp"
+        receipt = project.with_name(f"{project.stem}-report.json")
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            inventory = folder / "inventory.json"
+            inventory.write_text(json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                             "rendererKind": "clap",
+                                             "rendererIds": [receiver.REFERENCE_GAIN_MAPPING["renderer"]["id"]]}),
+                                 encoding="utf-8")
+            mapping = folder / "automation-map.json"
+            original_mapping = json.dumps({**receiver.REFERENCE_GAIN_MAPPING, "interpolation": "linear",
+                                           "delivery": "sample-hold-per-frame", "maxEvents": 30000}).encode()
+            mapping.write_bytes(original_mapping)
+            staged = folder / "staged.bin"
+            destination = folder / "adopted.bin"
+            common = [str(project), str(receipt), "--inventory", str(inventory), "--native-automation-map", str(mapping)]
+            py = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), *common,
+                  "--receipt-sha256", sha256(receipt.read_bytes()).hexdigest()]
+            result = subprocess.run(py + ["--assess-only", "--assess-native"], check=True, capture_output=True)
+            reviewed = json.loads(result.stdout)
+            self.assertEqual(reviewed["automationPlan"]["eventCount"], 30000)
+            pin = ["--expected-assessment-sha256", reviewed["assessment"]["sha256"]]
+            subprocess.run(py + pin + ["--native-state-output", str(staged)], check=True, capture_output=True)
+            js = ["node", str(HERE / "commit-retained-delivery.mjs"), *common, str(staged), *pin,
+                  "--operation", "native-state", "--output", str(destination)]
+            mapping.write_bytes(original_mapping + b"\n")
+            refused = subprocess.run(js, check=False, capture_output=True)
+            self.assertEqual(refused.returncode, 1, refused.stderr)
+            self.assertEqual(json.loads(refused.stdout)["code"], "SDK.STALE_ARTIFACT")
+            self.assertFalse(destination.exists())
+
+            mapping.write_bytes(original_mapping)
+            committed = subprocess.run(js, check=True, capture_output=True)
+            self.assertEqual(json.loads(committed.stdout)["assessment"], reviewed["assessment"])
+            self.assertEqual(destination.read_bytes(), staged.read_bytes())
+            self.assertEqual(mapping.read_bytes(), original_mapping)
+
     def test_receiver_reviews_native_state_without_writing_then_checks_the_payload(self):
         receiver = import_module("receive-retained-effect")
         project = self.fixtures / "portable-filter-delay-replay.ostfp"

@@ -5517,6 +5517,19 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 使用 --assess-only --assess-native 可以在写入前评估原生状态。随后的原生状态导出会验证同一审批哈希。原生状态的加载和路由仍由宿主负责。
 
+<a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
+###### 从 JavaScript 宿主保存已审核的输出
+
+使用 Python 接收端进行评估并准备临时文件。JavaScript 宿主可独立重算同一评估摘要，再将准备好的字节复制到选定位置。请将批准的摘要保存在可信的宿主状态中。宿主读取当前输入及临时文件，在发布前核对摘要，并且只创建新文件。目标文件系统须支持硬链接。
+
+```sh
+node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
+  --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+示例使用与评估相同的 SDK 版本，核对文件交付。将字节导入项目的宿主须管理自身的批准、项目当前修订和撤销。处理原生状态时请指定 --operation native-state，如果评估使用了自动化映射，也要提供同一映射。
+
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
 
 ```sh

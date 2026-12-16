@@ -5517,6 +5517,19 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Usa --assess-only --assess-native para revisar el estado nativo sin escribirlo. La exportación posterior comprueba el mismo SHA-256. El host sigue siendo responsable de cargar y enrutar el estado.
 
+<a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
+###### Guardar la salida revisada desde un host JavaScript
+
+Usa el receptor Python para evaluar y preparar un archivo temporal. Un host JavaScript puede copiar esos bytes a su destino tras recalcular la misma evaluación de forma independiente. Guarda el hash aprobado en el estado de confianza del host. El host lee los datos actuales y el archivo preparado, verifica el hash antes de publicar y solo crea un destino nuevo. El sistema de archivos de destino debe admitir enlaces duros.
+
+```sh
+node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
+  --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+El ejemplo usa la misma versión del SDK que la evaluación y verifica la entrega del archivo. El host que importa los bytes en un proyecto debe gestionar su propia aprobación, la revisión actual del proyecto y la operación Deshacer. Para el estado nativo, indica --operation native-state y proporciona el mismo mapa de automatización si se usó uno.
+
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
 
 ```sh

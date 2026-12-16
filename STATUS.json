@@ -1,4 +1,18 @@
 {
+  "sdkAdoptionJavaScriptReceiverDelivery": {
+    "branch": "develop",
+    "baseCommit": "b3f066fb90435a1dd9b2edb9bab1d24759c888fc",
+    "testedSdkVersion": "1.1.13",
+    "sources": [
+      "examples/sdk/commit-retained-delivery.mjs",
+      "examples/sdk/test_ostfp_handoff_preview.py"
+    ],
+    "verification": "Four focused tests with the released npm package and Python wheel on Windows. The JavaScript reference host independently reproduced the Python assessment for the required-preset fixture and committed the exact WAV on NTFS. It refused changed inventory, altered WAV, a different operation, omitted or unreadable preset, and an existing destination. Authorization of identical relocated bytes succeeded. Native state matched exactly with the 30000-event linear automation mapping; appending one newline to the mapping refused delivery. Concurrent writes resulted in one exact delivery and one HANDOFF_OUTPUT_EXISTS. The four-language check covered 740 reader pages and 103623 local links.",
+    "filesystem": "The attempt with temporary output on exFAT returned HANDOFF_OUTPUT_UNAVAILABLE. This reference uses same-volume hard links for atomic new-file delivery and requires a supporting destination.",
+    "compatibility": "Example only. No change to the SDK exports or native ABIs. Native renderer loading and live project revisions and Undo are outside this file checkpoint.",
+    "cleanup": "Test temporary directories were removed at completion. No persistent C build was written.",
+    "next": "Bind the approved handoff to a live host revision and Undo; check that a newer project state cannot adopt an older approval."
+  },
   "sdkAdoptionReviewedReceiverDelivery": {
     "branch": "develop",
     "baseCommit": "a11caa6a6916bcce5f8e2ad6e4317587399ea8ff",

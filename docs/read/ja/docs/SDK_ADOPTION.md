@@ -5517,6 +5517,19 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 ネイティブ状態を書き出さずに評価するには --assess-only --assess-native を指定します。その後のネイティブ状態の書き出しも同じ確認ハッシュを照合します。状態の読み込みとルーティングはホストが担当します。
 
+<a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
+###### JavaScriptホストで承認済みの内容を書き出す
+
+Pythonの参照レシーバーで評価し、一時出力を用意します。JavaScriptホストは同じ確認ハッシュを独立に再計算し、一時出力のバイト列を指定した出力先にコピーできます。承認済みハッシュは信頼できるホスト状態に保存します。ホストは現在の入力と一時出力を読み取り、公開前にハッシュを検証して、新規ファイルだけを作成します。出力先のファイルシステムにはハードリンクの対応が必要です。
+
+```sh
+node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
+  --inventory SCAN.json --external-preset PRESET.bin \
+  --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+この例では評価時と同じSDK版を使い、ファイルの受け渡しを確認します。プロジェクトに取り込むホストは、承認と最新リビジョンの照合およびUndoを管理します。ネイティブ状態では --operation native-state を指定し、評価で対応表を使った場合は同じものを渡します。
+
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
 
 ```sh
