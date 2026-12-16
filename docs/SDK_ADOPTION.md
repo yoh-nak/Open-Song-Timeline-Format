@@ -451,6 +451,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets 
 
 To replay missing, mismatched and verified optional presets, run the Python comparison with the installed C consumer, then pass its report to the JavaScript replay. The final comparison checks the same archive identity and diagnostic fields in all three SDKs.
 
+The native reader acceptance compares four optional-preset states on one reviewed archive. Leaving the preset out preserves the Score overview and permits edition reading. Supplying a same-size file with a different digest blocks the edition and points to the preset SHA-256. After recovery, withdrawing the preset restores the initial diagnostic and readiness.
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

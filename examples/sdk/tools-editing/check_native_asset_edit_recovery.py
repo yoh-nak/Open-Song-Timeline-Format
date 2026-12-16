@@ -714,19 +714,23 @@ def check_expression_opening(consumer, handoff, directory, limits):
     return cases
 
 
-def check_optional_opening(consumer, handoff, wrong, limits):
+def check_optional_opening(consumer, handoff, wrong, limits, reference_node):
     project = handoff / "handoff.ostfp"
     original = read_bounded(project, limits.max_archive_bytes)
     cases = {}
+    digest = sha256(original).hexdigest()
+    script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
     versions = {"package": "2.0.0", "score": "6.0.0"}
     for label, preset, code, pointer, status in (
         ("missing", None, "unresolved-external-asset", "/externalAssets/0", "ready"),
         ("mismatched", wrong, "SDK.STALE_ARTIFACT", "/externalAssets/0/sha256", "blocked"),
         ("verified", handoff / "external-preset.bin", None, None, "ready"),
+        ("withdrawn", None, "unresolved-external-asset", "/externalAssets/0", "ready"),
     ):
         files = {"optional-preset": preset} if preset is not None else {}
         supplied = {identifier: read_bounded(file, 4096) for identifier, file in files.items()}
-        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied)
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied,
+                                             expected_archive_sha256=digest, include_score_overview=True)
         expected = [(code, "optional-preset", "manifest.json", pointer)] if code else []
         findings = [(row["code"], row["targetId"], row["memberPath"], row["pointer"])
                     for row in opening["findings"]]
@@ -739,7 +743,22 @@ def check_optional_opening(consumer, handoff, wrong, limits):
             raise ValueError(f"{label}: optional asset finding changed the retained audio candidates.")
         if status == "blocked" and "retainedAudioCandidates" in native:
             raise ValueError(f"{label}: refused opening exposed retained audio candidates.")
-        cases[label] = native
+        peers = [opening]
+        if reference_node is not None:
+            args = [value for key, path in files.items() for value in ("--asset", f"{key}={path}")]
+            peer = json.loads(subprocess.check_output(
+                [reference_node, script, project, "--expected-archive-sha256", digest, "--score-overview", *args],
+                timeout=30,
+            ))
+            for field in ("originalIdentity", "declaredVersions", "operations", "retainedAudioCandidates", "findings"):
+                if peer[field] != opening[field]:
+                    raise ValueError(f"{label}: JavaScript and Python optional recovery disagree about {field}.")
+            peers.append(peer)
+        check_score_overview(project, native, peers)
+        cases[label] = {**native, "verifiedRuntimes": ["C", "Python", "JavaScript"] if reference_node is not None
+                        else ["C", "Python"]}
+    if cases["missing"] != cases["withdrawn"]:
+        raise ValueError("Withdrawing the verified optional asset did not restore the original readiness.")
     if read_bounded(project, limits.max_archive_bytes) != original:
         raise ValueError("The optional asset assessment changed the original archive.")
     return cases
@@ -894,7 +913,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
             raise ValueError("The JavaScript receiver did not reproduce the Python WAV from the original archive.")
         result["javascriptReopenedWave"] = {"byteLength": len(peer_wave), "sha256": sha256(peer_wave).hexdigest()}
     if require_opening:
-        result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits)
+        result["optionalPresetOpening"] = check_optional_opening(consumer, handoff, wrong, limits, reference_node)
         result["sourceAudioWithoutRetainedRender"] = check_source_audio_without_retained_render(
             consumer, handoff, directory, limits, reference_node,
         )

@@ -64,6 +64,31 @@ def verify_member_opening(recovery, runner):
             raise ValueError(f"{runner}: invalid operation readiness for {name}.")
 
 
+def verify_optional_preset_opening(retained, runner):
+    cases = retained.get("optionalPresetOpening") or {}
+    expectations = {
+        "missing": ("unresolved-external-asset", "/externalAssets/0", "requires-check"),
+        "mismatched": ("SDK.STALE_ARTIFACT", "/externalAssets/0/sha256", "blocked"),
+        "verified": (None, None, "requires-check"),
+        "withdrawn": ("unresolved-external-asset", "/externalAssets/0", "requires-check"),
+    }
+    if cases.keys() != expectations.keys() or cases["missing"] != cases["withdrawn"]:
+        raise ValueError(f"{runner}: optional asset withdrawal did not restore the original assessment.")
+    baseline = cases["missing"]
+    for name, (code, pointer, read) in expectations.items():
+        case = cases[name]
+        findings = case["findings"]
+        if (case.get("verifiedRuntimes") != ["C", "Python", "JavaScript"]
+                or case["originalIdentity"] != baseline["originalIdentity"] or case["scoreOverview"] != baseline["scoreOverview"]
+                or case["operations"]["read"]["status"] != read
+                or case["operations"]["preserve"] != {"status": "ready", "reason": "exact-original-bytes"}
+                or case["operations"]["readScore"] != {"status": "ready", "reason": "bounded-score-overview"}
+                or [row.get("code") for row in findings] != ([code] if code else [])
+                or (code and any(row.get("pointer") != pointer or row.get("targetId") != "optional-preset"
+                                 or row.get("memberPath") != "manifest.json" for row in findings))):
+            raise ValueError(f"{runner}: incorrect optional preset opening evidence for {name}.")
+
+
 def verify_opening_boundaries(recovery, runner, *, require_cross_language=False):
     cases = recovery["cases"]
     invalid = cases.get("invalidManifestDeclarations") or {}
@@ -123,6 +148,8 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
                 raise ValueError(f"{runner}: incorrect embedded Score header evidence for {name}.")
 
     retained = cases.get("retainedPreview") or {}
+    if require_cross_language:
+        verify_optional_preset_opening(retained, runner)
     preview_cases = retained.get("cases") or {}
     overview = preview_cases.get("verified", {}).get("scoreOverview") or {}
     score_identity = overview.get("identity") or {}

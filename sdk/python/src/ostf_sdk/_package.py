@@ -105,11 +105,11 @@ class _MemberIdentityError(SdkError):
 
 
 class _CompanionProfileError(SdkError):
-    def __init__(self, message: str, member_path: str, pointer: str, target_id: str,
+    def __init__(self, message: str, member_path: str, pointer: str, document_id: str,
                  *, code: str = "SDK.INVALID_MANIFEST") -> None:
         super().__init__(code, message, pointer=pointer)
         self.member_path = member_path
-        self.target_id = target_id
+        self.document_id = document_id
 
 
 @dataclass(frozen=True, slots=True)

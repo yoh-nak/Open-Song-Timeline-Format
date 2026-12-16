@@ -7,6 +7,10 @@
 
 
 
+公開後の配布CIで、付随文書の例外に互換性の問題が見つかった。従来の documentId を復元し、開封時検査では引き続き該当リージョンを特定する。
+
+任意の外部プリセットについて、未指定・ハッシュ不一致・復旧・撤回をC・Python・JavaScriptで照合する。Windowsでは4ケースを通過し、OSTFP原本とスコアの同一性を確認した。
+
 SDK 1.1.16の公開後、開封診断の変更で公開APIのソース参照行が移動した。全ファイルを展開した状態で索引と4言語版を再生成した。最初のUbuntuネイティブ受入は通過した。配布ジョブは古いAPIリンクで停止したため、修正コミットで再検証する。
 
 SDK 1.1.16を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公開証跡](../../../releases/receipts/SDK-1.1.16.json)

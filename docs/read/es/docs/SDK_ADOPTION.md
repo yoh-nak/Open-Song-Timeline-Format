@@ -468,6 +468,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets 
 
 Para reproducir los casos de presets opcionales ausentes, no coincidentes y verificados, ejecute la comparación de Python con el consumidor C instalado y pase su informe a la prueba de JavaScript. La comparación comprueba la misma identidad del archivo y los campos de diagnóstico en los tres SDK.
 
+La aceptación del lector nativo compara cuatro estados del preset opcional en el mismo archivo revisado. Omitirlo conserva la vista general de la partitura y permite leer la edición. Un archivo del mismo tamaño con otro hash bloquea la edición y señala el SHA-256 del preset. Tras la recuperación, retirar el preset restablece el diagnóstico y la disponibilidad iniciales.
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

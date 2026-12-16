@@ -468,6 +468,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets 
 
 要复现可选预设缺失、哈希不符及校验通过的情形，请先用已安装的 C 示例运行 Python 对比，再将报告传给 JavaScript 复现程序。最终对比会核对三个 SDK 报告的归档标识与诊断字段。
 
+原生读取器验收在同一份已核对归档上比较可选预设的四种状态。省略预设时保留乐谱概览并允许读取版本。提供大小相同但摘要不同的文件时，会阻止读取并指向预设的 SHA-256。恢复后撤回预设会还原最初的诊断和就绪状态。
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

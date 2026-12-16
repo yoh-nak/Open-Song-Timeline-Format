@@ -468,6 +468,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets 
 
 インストール済みのCサンプルを使ってPythonの照合を実行し、その報告をJavaScriptの再現コマンドに渡します。任意プリセットの欠落、不一致、照合成功について、3つのSDKで同じアーカイブの識別情報と診断項目を比較します。
 
+ネイティブリーダーの受入試験では、確認済みの同じOSTFPで任意プリセットの4状態を照合します。未指定のときはスコア概要を保持し、エディションを読み込めます。同じサイズでハッシュが異なるファイルを指定すると、プリセットのSHA-256を示して読込を拒否します。正常な素材で復旧したあとに指定を撤回すると、最初の診断と操作可否に戻ります。
+
 ```sh
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO_C_READER --require-opening --retained-handoff artifacts/handoff --handoff-report-sha256 HANDOFF_REPORT_SHA256 > opening.json
 node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --opening-report opening.json

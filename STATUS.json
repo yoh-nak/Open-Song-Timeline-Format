@@ -1,4 +1,18 @@
 {
+  "companionErrorCompatibilityAfter1116": {
+    "failedRun": "49847197663",
+    "source": "sdk/python/src/ostf_sdk/_package.py and sdk/typescript/src/package.ts",
+    "verified": "The old companion documentId/document_id values are preserved. Windows checked the prior field, four optional asset controls and 24 retained-render cases.",
+    "evidenceSha256": "808b90a4287e70b3d825fcc964a9f03bd3c185b940472b838ecb2fade9111215",
+    "next": "Verify this correction on the hosted develop distribution matrix."
+  },
+  "optionalPresetRecoveryThreeReaders": {
+    "baseCommit": "bca87aa9bf12edbbfecfdffbe629dd6872b11067",
+    "source": "examples/sdk/tools-editing/check_native_asset_edit_recovery.py",
+    "checked": "Windows Package C, Python and JavaScript agreed on all four optional preset controls and original score identity. The matrix rejects evidence missing a language.",
+    "evidenceSha256": "9ee9919bd8408c1eee39ef4bbdd9d797d1e3a90afb5b8860f05f3faf7af4ea73",
+    "next": "Integrate into develop and run the native matrix on all three platforms."
+  },
   "post1116ApiSourceLinkRefresh": {
     "baseCommit": "f2bbbbb7c1c298cd5f1223b9ac7532bcc22f922b",
     "initialCiRun": "49845552517",

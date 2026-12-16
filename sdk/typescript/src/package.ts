@@ -508,7 +508,7 @@ export class MemberIdentityError extends SdkError {
 }
 
 export class CompanionProfileError extends SdkError {
-  constructor(message: string, readonly memberPath: string, pointer: string, readonly targetId: string,
+  constructor(message: string, readonly memberPath: string, pointer: string, readonly documentId: string,
               code: DiagnosticCode = "SDK.INVALID_MANIFEST") {
     super(code, message, pointer);
   }

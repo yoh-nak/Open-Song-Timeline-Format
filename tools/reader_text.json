@@ -1,4 +1,22 @@
 {
+  "公開後の配布CIで、付随文書の例外に互換性の問題が見つかった。従来の documentId を復元し、開封時検査では引き続き該当リージョンを特定する。": {
+    "en": "The post-release distribution run found a compatibility regression in the companion error metadata. The established documentId field is restored, and preflight continues to identify the affected Region.",
+    "ja": "公開後の配布CIで、付随文書の例外に互換性の問題が見つかった。従来の documentId を復元し、開封時検査では引き続き該当リージョンを特定する。",
+    "es": "La distribución posterior a la publicación detectó una regresión en los metadatos de error del documento complementario. Se restauró el campo documentId y la comprobación de apertura sigue identificando la región afectada.",
+    "zh": "发布后的分发检查发现附属文档异常元数据存在兼容性回归。现已恢复原有的 documentId 字段，打开预检仍能定位受影响的片段。"
+  },
+  "任意の外部プリセットについて、未指定・ハッシュ不一致・復旧・撤回をC・Python・JavaScriptで照合する。Windowsでは4ケースを通過し、OSTFP原本とスコアの同一性を確認した。": {
+    "en": "The optional external preset handoff now checks absence, digest mismatch, recovery and withdrawal in C, Python and JavaScript. The four Windows controls passed with the same archive and Score identities.",
+    "ja": "任意の外部プリセットについて、未指定・ハッシュ不一致・復旧・撤回をC・Python・JavaScriptで照合する。Windowsでは4ケースを通過し、OSTFP原本とスコアの同一性を確認した。",
+    "es": "La transferencia del preset externo opcional comprueba ausencia, hash discordante, recuperación y retirada en C, Python y JavaScript. Los cuatro casos de Windows pasaron con las mismas identidades de archivo y partitura.",
+    "zh": "可选外部预设交接在 C、Python 和 JavaScript 中检查缺失、摘要不匹配、恢复和撤回。Windows 的四个用例全部通过，归档和乐谱身份保持一致。"
+  },
+  "The native reader acceptance compares four optional-preset states on one reviewed archive. Leaving the preset out preserves the Score overview and permits edition reading. Supplying a same-size file with a different digest blocks the edition and points to the preset SHA-256. After recovery, withdrawing the preset restores the initial diagnostic and readiness.": {
+    "en": "The native reader acceptance compares four optional-preset states on one reviewed archive. Leaving the preset out preserves the Score overview and permits edition reading. Supplying a same-size file with a different digest blocks the edition and points to the preset SHA-256. After recovery, withdrawing the preset restores the initial diagnostic and readiness.",
+    "ja": "ネイティブリーダーの受入試験では、確認済みの同じOSTFPで任意プリセットの4状態を照合します。未指定のときはスコア概要を保持し、エディションを読み込めます。同じサイズでハッシュが異なるファイルを指定すると、プリセットのSHA-256を示して読込を拒否します。正常な素材で復旧したあとに指定を撤回すると、最初の診断と操作可否に戻ります。",
+    "es": "La aceptación del lector nativo compara cuatro estados del preset opcional en el mismo archivo revisado. Omitirlo conserva la vista general de la partitura y permite leer la edición. Un archivo del mismo tamaño con otro hash bloquea la edición y señala el SHA-256 del preset. Tras la recuperación, retirar el preset restablece el diagnóstico y la disponibilidad iniciales.",
+    "zh": "原生读取器验收在同一份已核对归档上比较可选预设的四种状态。省略预设时保留乐谱概览并允许读取版本。提供大小相同但摘要不同的文件时，会阻止读取并指向预设的 SHA-256。恢复后撤回预设会还原最初的诊断和就绪状态。"
+  },
   "SDK 1.1.16の公開後、開封診断の変更で公開APIのソース参照行が移動した。全ファイルを展開した状態で索引と4言語版を再生成した。最初のUbuntuネイティブ受入は通過した。配布ジョブは古いAPIリンクで停止したため、修正コミットで再検証する。": {
     "en": "After SDK 1.1.16, the opening diagnostics shifted public API source links. The index and four reader editions were regenerated from the full checkout. The initial Ubuntu native acceptance passed. The distribution job stopped at stale API links and will rerun on the corrected commit.",
     "ja": "SDK 1.1.16の公開後、開封診断の変更で公開APIのソース参照行が移動した。全ファイルを展開した状態で索引と4言語版を再生成した。最初のUbuntuネイティブ受入は通過した。配布ジョブは古いAPIリンクで停止したため、修正コミットで再検証する。",
