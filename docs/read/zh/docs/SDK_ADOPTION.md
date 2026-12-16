@@ -540,6 +540,8 @@ check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expect
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
 
+遇到不受支持的包版本时，三种 SDK 均指向 manifest.json 中的 `/packageVersion`。如果包版本受支持，但声明的乐谱版本不兼容，则指向 `/score/version`。两种情况均返回 `SDK.UNSUPPORTED_FORMAT`，保留声明的版本供诊断，并允许宿主保留原始归档。
+
 此测试使用相同的 OSTFP 比较 C、Python 和 JavaScript。测试覆盖预设恢复、预设缺失、大小相同但哈希不同、归档被替换以及 ZIP 损坏，并检查原始归档标识、乐谱概览、操作状态、诊断代码、目标 ID 和位置。恢复后，Package C 要求验证附属文档，才能读取完整版本。Python 和 JavaScript 报告其支持范围内的版本已可读取。
 
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)

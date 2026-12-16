@@ -1,4 +1,10 @@
 {
+  "For an unsupported package edition, all three SDKs locate the error in manifest.json at": "遇到不受支持的包版本时，三种 SDK 均指向 manifest.json 中的",
+  ". If the package edition is recognized and its declared Score version is incompatible, they point to": "。如果包版本受支持，但声明的乐谱版本不兼容，则指向",
+  ". Both cases return": "。两种情况均返回",
+  ", keep the declared versions for diagnosis and allow the host to retain the original archive.": "，保留声明的版本供诊断，并允许宿主保留原始归档。",
+  "未対応のOSTFPパッケージ版と、パッケージに適合しないスコア版の宣言を、C・Python・JavaScriptの参照ホストで照合した。診断の位置はそれぞれ": "C、Python 和 JavaScript 参考宿主对不支持的 OSTFP 包版本和不兼容的乐谱声明给出一致的诊断。位置分别为",
+  "。どちらも保存済み原本の保全を許可し、読込と編集などの操作を止める。": "。两种情况均允许保留原始归档，同时阻止读取、编辑和其他操作。",
   "Acceptance replay": "验收测试脚本",
   "同じOSTFPをC・Python・JavaScriptで照合した。必須プリセットの欠落、同じ長さでハッシュが異なるプリセット、評価後に差し替わったZIP、壊れたZIPで診断と原本保持が一致した。復旧後、Cは付随文書の追加検証を要求し、PythonとJavaScriptは読込可能を返す。": "使用同一 OSTFP 对 C、Python 和 JavaScript 进行了比较。对于缺少必需预设、预设大小相同但哈希不同、审核后归档被替换以及 ZIP 损坏，诊断和原始字节保留的结果一致。恢复后，C 要求进一步验证附属文档，Python 和 JavaScript 则报告可读取该版本。",
   "The reviewed opening replay compares C, Python and JavaScript on the same OSTFP. It checks the original archive identity, Score overview, operation status, diagnostic code, target ID and location after preset recovery, preset omission, a same-size hash mismatch, a replaced archive and a damaged ZIP. After recovery, Package C requires companion validation for the edition read. Python and JavaScript report that the bounded edition read is ready.": "此测试使用相同的 OSTFP 比较 C、Python 和 JavaScript。测试覆盖预设恢复、预设缺失、大小相同但哈希不同、归档被替换以及 ZIP 损坏，并检查原始归档标识、乐谱概览、操作状态、诊断代码、目标 ID 和位置。恢复后，Package C 要求验证附属文档，才能读取完整版本。Python 和 JavaScript 报告其支持范围内的版本已可读取。",

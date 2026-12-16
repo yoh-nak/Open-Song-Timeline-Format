@@ -4230,7 +4230,7 @@ def _inspect_ostfp_members(
         elif manifest.get("packageVersion") == "2.0.0":
             score_version = "6.0.0"
         else:
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.", pointer="/packageVersion")
     candidate = score_version == "6.0.0"
     native = score_version != "5.4.0"
     package_version = "2.0.0" if candidate else "2.0.0-draft.1" if native else "1.4.0"

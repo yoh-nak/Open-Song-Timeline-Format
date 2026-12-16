@@ -526,6 +526,8 @@ check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expect
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
 
+For an unsupported package edition, all three SDKs locate the error in manifest.json at `/packageVersion`. If the package edition is recognized and its declared Score version is incompatible, they point to `/score/version`. Both cases return `SDK.UNSUPPORTED_FORMAT`, keep the declared versions for diagnosis and allow the host to retain the original archive.
+
 The reviewed opening replay compares C, Python and JavaScript on the same OSTFP. It checks the original archive identity, Score overview, operation status, diagnostic code, target ID and location after preset recovery, preset omission, a same-size hash mismatch, a replaced archive and a damaged ZIP. After recovery, Package C requires companion validation for the edition read. Python and JavaScript report that the bounded edition read is ready.
 
 [Acceptance replay](../../../../examples/sdk/test_package_c_reviewed_opening.py)

@@ -199,11 +199,19 @@ def check_unsupported_opening(consumer, project, directory, reference_node):
                         or any(value["status"] != "blocked" for key, value in report["operations"].items()
                                if key != "preserve")):
                     raise ValueError(f"{name}: unsupported edition did not preserve the archive and block operations.")
-            if native["findings"][0].get("pointer") != pointer:
-                raise ValueError(f"{name}: unexpected location for the unsupported version.")
-            if name == "score" and any(report["findings"] != native["findings"] for report in reports):
-                raise ValueError("The readers disagreed about the incompatible Score version.")
-            cases[name] = native
+            expected_finding = {"code": "SDK.UNSUPPORTED_FORMAT", "memberPath": "manifest.json", "pointer": pointer}
+            for report in reports:
+                finding, = report["findings"]
+                if ({key: value for key, value in finding.items() if key != "cause"} != expected_finding
+                        or not finding.get("cause")
+                        or report.get("scoreOverview") is not None
+                        or report["operations"]["preserve"] != native["operations"]["preserve"]
+                        or any(native["operations"].get(key) != value for key, value in report["operations"].items())):
+                    raise ValueError(f"{name}: opening reports disagree on the unsupported version or operation.")
+            if read_bounded(unsupported, limits.max_archive_bytes) != original:
+                raise ValueError(f"{name}: opening did not preserve the original archive.")
+            cases[name] = {**native, "verifiedRuntimes": ["C", "Python", "JavaScript"] if reference_node
+                           else ["C", "Python"]}
     return cases
 
 

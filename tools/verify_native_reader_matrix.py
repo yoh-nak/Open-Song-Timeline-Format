@@ -282,6 +282,10 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 verify_member_opening(recovery, runner)
             if require_opening_boundaries:
                 verify_opening_boundaries(recovery, runner)
+                if require_reviewed_opening:
+                    for name in ("unsupportedOpening", "incompatibleScoreOpening"):
+                        if recovery["cases"][name].get("verifiedRuntimes") != ["C", "Python", "JavaScript"]:
+                            raise ValueError(f"{runner}: missing cross-language evidence for {name}.")
             if require_portable_recovery:
                 verify_portable_preset_recovery(recovery, runner)
             comparable = {name: recovery[name] for name in ("sdkVersion", "abiVersion", "originalIdentity", "cases")}

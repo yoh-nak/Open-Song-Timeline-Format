@@ -3157,7 +3157,7 @@ export async function openProject(source: Uint8Array, limits: OstfpLimits) {
   return inspectOstfpMembers(original, await readZip(original, limits), manifest => {
     if (manifest.packageVersion === "1.4.0") return "5.4.0";
     if (manifest.packageVersion === "2.0.0") return "6.0.0";
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.", "/packageVersion");
   }, { generalEditionReader: true });
 }
 

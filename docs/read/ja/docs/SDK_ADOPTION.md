@@ -540,6 +540,8 @@ check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expect
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
 
+未対応のパッケージ版を開くと、3言語のSDKが manifest.json で指す位置は `/packageVersion`。パッケージ版が認識でき、スコアの宣言版と互換性がなければ、指す位置は `/score/version`。どちらも返すコードは `SDK.UNSUPPORTED_FORMAT`。宣言された版を診断に使え、ホストは原本を保全できます。
+
 同一のOSTFPを使ってC、Python、JavaScriptの開封照合を比較します。プリセットの復旧、欠落、同じ長さでハッシュが異なる場合、アーカイブの差し替え、壊れたZIPについて、原本の識別情報、スコア概要、操作の可否、診断コード、対象ID、位置を確認します。復旧後、Package Cはエディション読込に付随文書の追加検証を求めます。PythonとJavaScriptは対応範囲のエディションを読込可能と報告します。
 
 [受入試験のスクリプト](../../../../examples/sdk/test_package_c_reviewed_opening.py)
