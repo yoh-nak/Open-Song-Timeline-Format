@@ -6070,6 +6070,8 @@ python examples/sdk/check-sdk-adoption.py MATRIX --retained-dawproject-evidence 
 python examples/sdk/check-sdk-adoption.py MATRIX --verify
 ```
 
+照合済みOSTFPから受入証拠を再検証する場合は、事前に確認したハッシュを --expected-archive-sha256 と --receipt-sha256 の両方に指定します。検証ツールがDAWprojectを再生成し、DAWの保存素材、Undoと再読込の観測、ミックス書き出しを照合します。この経路では source-reader.json は任意です。検証結果には照合済みOSTFPと受入記録を使って再検証したことが表示されます。
+
 2つのホストを比較するには、受け取り側の記録をもう1件指定します。両方が同じOSTFP、受領記録、内蔵WAV、現行形式に揃えた配置を指している必要があります。片方が旧形式を使った場合も、結果には各ホストが実際に開いたDAWprojectのハッシュが出ます。旧配置で読み込みが拒否された記録も、成功した記録と一緒に保存します。
 
 ```sh

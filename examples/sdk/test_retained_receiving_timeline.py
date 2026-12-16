@@ -270,6 +270,35 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
             self.assertEqual((output / "retained.wav").read_bytes(), wave)
             self.assertEqual(receiver.mono_pcm16((output / "silent-extent.wav").read_bytes()), (143, bytes(286)))
 
+    def test_reviewed_export_replays_audio_without_a_native_observation(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            wave = receiver.encode_mono_pcm16(b"\x01\x00" * 3)
+            pcm = receiver.mono_pcm16(wave)[1]
+            project = root / "handoff.dawproject"
+            bundle = exporter.dawproject_payload(wave, 12, 3)
+            project.write_bytes(bundle)
+            timeline = root / "project-timeline.json"
+            timeline.write_text(json.dumps({"format": "OSTF-RetainedDawprojectReopened-1",
+                "dawprojectSha256": receiver.digest(bundle), "targetFrameRange": [12, 15],
+                "waveSha256": receiver.digest(wave)}), encoding="utf-8")
+            reviewed = {"targetFrameRange": [12, 15], "sourceTickCoverage": {"startTick": 240},
+                        "waveSha256": receiver.digest(wave), "pcmSha256": receiver.digest(pcm),
+                        "sampleRateHz": receiver.RATE, "archiveIdentity": {"sha256": "a" * 64}}
+            saved = root / "saved.project"
+            saved.write_bytes(b"authored receiving project")
+            captured = root / "reopened.wav"
+            captured.write_bytes(receiver.encode_mono_pcm16(bytes(24) + pcm + bytes(2)))
+            report = receiver.check(project, timeline, root / "absent.json", saved, captured, 0,
+                                    "Authored control", reviewed_export=reviewed)
+            self.assertTrue(report["matches"])
+            self.assertEqual(report["sourceVerification"], "reviewed-ostfp-and-receipt-replay")
+            with self.assertRaisesRegex(ValueError, "different retained audio"):
+                receiver.check(project, timeline, root / "absent.json", saved, captured, 0, "Authored control",
+                               reviewed_export={**reviewed, "targetFrameRange": [11, 14]})
+            with self.assertRaisesRegex(ValueError, "Supply both"):
+                evidence.verify(root, expected_archive_sha256=reviewed["archiveIdentity"]["sha256"])
+
     def test_prepare_cli_reports_missing_media_without_modifying_existing_output(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

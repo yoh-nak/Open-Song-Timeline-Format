@@ -139,10 +139,15 @@ def check_host_timeline(receipt, report):
             "basis": "declared-host-timeline-observations"}
 
 
-def checked_handoff(project_path, timeline_path, source_path):
+def checked_handoff(project_path, timeline_path, source_path, *, reviewed_export=None):
     project = read_bounded(project_path, 2_000_000)
     timeline = json.loads(read_bounded(timeline_path, 65536))
-    source = json.loads(read_bounded(source_path, 65536))
+    if reviewed_export is None:
+        source = json.loads(read_bounded(source_path, 65536))
+    else:
+        # The evidence caller supplies the regenerated export, after verifying both reviewed pins.
+        source = {**reviewed_export, "sourceFrameRange": reviewed_export["targetFrameRange"],
+                  "coverage": reviewed_export["sourceTickCoverage"]}
     project_digest = digest(project)
     if timeline["format"] != "OSTF-RetainedDawprojectReopened-1":
         raise ValueError("Expected a reopened DAWproject timeline report.")
@@ -150,8 +155,11 @@ def checked_handoff(project_path, timeline_path, source_path):
         raise ReceivingHandoffError("SDK.STALE_ARTIFACT",
                                     "The reopened timeline report does not identify the supplied DAWproject.",
                                     project_digest)
-    if source["format"] != "OSTF-RetainedWaveNativeReaderObservation-1" or source["sampleRateHz"] != RATE:
+    if reviewed_export is None and (
+            source["format"] != "OSTF-RetainedWaveNativeReaderObservation-1" or source["sampleRateHz"] != RATE):
         raise ValueError("Expected the mono 48 kHz native reader observation of the retained audio.")
+    if reviewed_export is not None and source["sampleRateHz"] != RATE:
+        raise ValueError("Expected a reviewed mono 48 kHz export.")
     if timeline["targetFrameRange"] != source["sourceFrameRange"] or timeline["waveSha256"] != source["waveSha256"]:
         raise ValueError("The timeline and OSTFP observations describe different retained audio.")
     first, end = timeline["targetFrameRange"]
@@ -207,8 +215,10 @@ def prepare_receiving_media(project_path, timeline_path, source_path, output):
 
 def check(project_path, timeline_path, source_path, saved_path, export_path, export_start, host_build,
           receiving_timeline_path=None, *, float_render_gain_db=None, float_render_channel=None,
-          handoff_report_path=None):
-    project, source, (first, end), reference, pcm = checked_handoff(project_path, timeline_path, source_path)
+          handoff_report_path=None, reviewed_export=None):
+    project, source, (first, end), reference, pcm = checked_handoff(
+        project_path, timeline_path, source_path, reviewed_export=reviewed_export
+    )
     handoff_identity = None
     if handoff_report_path is not None:
         handoff_bytes = read_bounded(handoff_report_path, 65536)
@@ -252,6 +262,8 @@ def check(project_path, timeline_path, source_path, saved_path, export_path, exp
         }
         if float_render_channel is not None:
             report["comparison"]["channel"] = float_render_channel
+    if reviewed_export is not None:
+        report["sourceVerification"] = "reviewed-ostfp-and-receipt-replay"
     if receiving_timeline_path is not None:
         payload = read_bounded(receiving_timeline_path, 65536)
         report["receivingTimeline"] = {

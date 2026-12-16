@@ -20,7 +20,6 @@ EVIDENCE = {
     "handoff.dawproject": LIMITS.max_archive_bytes,
     "export.json": 65536,
     "project-timeline.json": 65536,
-    "source-reader.json": 65536,
     "receiving-timeline.json": 65536,
     "saved.project": LIMITS.max_expanded_bytes,
     "saved-media.wav": LIMITS.max_expanded_bytes,
@@ -47,8 +46,13 @@ def audio_profile(raw):
                           for channel, gain in zip(channels, gains, strict=True))
 
 
-def verify(directory):
+def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=None):
+    if (expected_archive_sha256 is None) != (expected_receipt_sha256 is None):
+        raise ValueError("Supply both the reviewed archive and receipt SHA-256 values.")
+    reviewed_source = expected_archive_sha256 is not None
     files = {name: EXPORT.read_bounded(directory / name, limit) for name, limit in EVIDENCE.items()}
+    if not reviewed_source:
+        files["source-reader.json"] = EXPORT.read_bounded(directory / "source-reader.json", 65536)
     for name, limit in (("preset.bin", PRESET_LIMIT), ("audio-profile.json", 4096), ("conversion-review.json", 65536)):
         try:
             files[name] = EXPORT.read_bounded(directory / name, limit)
@@ -58,8 +62,12 @@ def verify(directory):
     has_review = "conversion-review.json" in files
     recorded_export = json.loads(files["export.json"])
     companions = recorded_export.get("reviewedRequiredCompanions")
-    pins = ({"expected_archive_sha256": recorded_export["archiveIdentity"]["sha256"],
-             "expected_receipt_sha256": recorded_export["receiptSha256"]} if companions else {})
+    pins = {}
+    if reviewed_source:
+        pins = {"expected_archive_sha256": expected_archive_sha256, "expected_receipt_sha256": expected_receipt_sha256}
+    elif companions:
+        pins = {"expected_archive_sha256": recorded_export["archiveIdentity"]["sha256"],
+                "expected_receipt_sha256": recorded_export["receiptSha256"]}
     export, bundle = EXPORT.prepare_handoff(files["source.ostfp"], files["receipt.json"], files.get("preset.bin"),
                                             review=has_review, **pins)
     if bundle is None:
@@ -83,7 +91,8 @@ def verify(directory):
     timeline = directory / "project-timeline.json"
     source = directory / "source-reader.json"
     handoff = directory / "export.json"
-    _, _, (first, end), _, pcm = CAPTURE.checked_handoff(project, timeline, source)
+    reference = {"reviewed_export": expected_export} if reviewed_source else {}
+    _, _, (first, end), _, pcm = CAPTURE.checked_handoff(project, timeline, source, **reference)
     if profile["mediaEncoding"] == "pcm16":
         frames, saved_media = mono_pcm16(files["saved-media.wav"])
         identical = saved_media == pcm
@@ -102,13 +111,15 @@ def verify(directory):
     for channel, gain, float_channel in channels:
         result = CAPTURE.check(project, timeline, source, directory / "saved.project", directory / "reopened.wav",
                                0, host["hostBuildDeclared"], receiving, float_render_gain_db=gain,
-                               float_render_channel=float_channel, handoff_report_path=handoff)
+                               float_render_channel=float_channel, handoff_report_path=handoff, **reference)
         if not result["matches"]:
             raise ValueError(f"The reopened {channel} channel differs at frame {result['firstDifferentTimelineFrame']}.")
         results[channel] = result
 
     report = {"scope": "direct-dawproject-retained-pcm-evidence-replay", "targetFrameRange": [first, end],
               "savedMediaSha256": EXPORT.digest(files["saved-media.wav"]), "channels": results}
+    if reviewed_source:
+        report["sourceVerification"] = "reviewed-ostfp-and-receipt-replay"
     if "audio-profile.json" in files:
         report["audioProfileSha256"] = EXPORT.digest(files["audio-profile.json"])
     if has_review:
@@ -118,8 +129,8 @@ def verify(directory):
     return report, files
 
 
-def verify_pair(primary, peer):
-    captures = {"primary": verify(primary), "peer": verify(peer)}
+def verify_pair(primary, peer, **source_review):
+    captures = {"primary": verify(primary, **source_review), "peer": verify(peer, **source_review)}
     hosts = {}
     identity = None
     for role, (result, files) in captures.items():
@@ -143,9 +154,15 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--peer", type=Path, help="Compare another host's verified direct import")
     parser.add_argument("--retain", type=Path)
+    parser.add_argument("--expected-archive-sha256", help="Previously reviewed source OSTFP SHA-256")
+    parser.add_argument("--receipt-sha256", help="Previously reviewed receipt SHA-256")
     args = parser.parse_args()
+    review = {}
+    if args.expected_archive_sha256 is not None or args.receipt_sha256 is not None:
+        review = {"expected_archive_sha256": args.expected_archive_sha256, "expected_receipt_sha256": args.receipt_sha256}
     try:
-        report, files = verify_pair(args.directory, args.peer) if args.peer else verify(args.directory)
+        report, files = (verify_pair(args.directory, args.peer, **review) if args.peer
+                         else verify(args.directory, **review))
         if args.retain is not None:
             args.retain.mkdir()
             for name, data in files.items():

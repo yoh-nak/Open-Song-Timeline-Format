@@ -6070,6 +6070,8 @@ python examples/sdk/check-sdk-adoption.py MATRIX --retained-dawproject-evidence 
 python examples/sdk/check-sdk-adoption.py MATRIX --verify
 ```
 
+Para verificar la evidencia de recepción desde un OSTFP revisado, especifique los valores previamente comprobados con --expected-archive-sha256 y --receipt-sha256. El verificador regenera el DAWproject desde el original y coteja el audio guardado, las observaciones de Deshacer y reapertura y la mezcla. En esta modalidad source-reader.json es opcional. El informe indica que la comprobación se basa en el OSTFP revisado y el comprobante.
+
 Para comparar dos anfitriones, proporciona una segunda captura de recepción. Ambas deben identificar el mismo OSTFP, comprobante, WAV incrustado y arreglo normalizado. El resultado conserva el hash exacto del DAWproject que abrió cada anfitrión, incluso si uno usó la referencia de pista antigua. Guarda cualquier rechazo de esa disposición junto a la captura correcta.
 
 ```sh

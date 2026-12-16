@@ -6070,6 +6070,8 @@ python examples/sdk/check-sdk-adoption.py MATRIX --retained-dawproject-evidence 
 python examples/sdk/check-sdk-adoption.py MATRIX --verify
 ```
 
+要直接从已审查的 OSTFP 复核接收证据，请通过 --expected-archive-sha256 和 --receipt-sha256 提供事先确认的摘要。验证工具会从原始文件重新生成 DAWproject，并核对宿主保存的素材、撤销和重新打开的观测以及混音导出。此模式下 source-reader.json 可省略。报告将已审查的 OSTFP 和交接凭据重放标记为验证依据。
+
 比较两个宿主时，请提供第二份接收记录。两份记录必须指向同一个 OSTFP、交接凭据、内嵌 WAV 和规范化后的编排。即使其中一个宿主使用旧轨道引用，结果仍会列出各宿主实际打开的 DAWproject 的哈希。旧布局的导入拒绝记录应与成功的记录一同保留。
 
 ```sh

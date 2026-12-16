@@ -5859,6 +5859,8 @@ python examples/sdk/check-sdk-adoption.py MATRIX --retained-dawproject-evidence 
 python examples/sdk/check-sdk-adoption.py MATRIX --verify
 ```
 
+To replay receiving evidence directly from a reviewed OSTFP, pass both --expected-archive-sha256 and --receipt-sha256 with the previously checked digests. The verifier regenerates the DAWproject from the source and compares the saved host media, Undo and reopen observations, and mixdown. In this mode source-reader.json is optional. The report identifies reviewed OSTFP and receipt replay as the verification basis.
+
 Pass a second receiving capture to compare two hosts. Both must identify the same OSTFP, receipt, embedded WAV and normalized arrangement. The result lists the exact DAWproject digest each host opened, including when one used the older track binding. Keep any import refusal from the older layout alongside the successful capture.
 
 ```sh
