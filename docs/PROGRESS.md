@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+公開済みSDK 1.1.15の配布物と現行SDKを照合し、Pythonの呼び出し形式592件と、旧版・開発版をまたぐチェックポイントの保存・復元を確認した。配布CIが検出したScore APIの翻訳不足を補い、4言語版を再生成した。
+
 3環境の受入報告に保存済みコンプの候補IDの検証を加えた。実測したWindows報告を受理し、候補やケースの欠落、リージョンIDの差し替え、重複した原本ID、復号前の試聴許可など7種類の改変を拒否した。
 
 GitHub ActionsのLinux・Windowsで、移設したPackage C SDKを使うOSTFP素材復旧試験と保存済みコンプの照合が通った。配布検証が検出したAPIリファレンスのずれを、現行のSDK宣言から再生成して修正した。macOSのネイティブ試験は実行待ち。

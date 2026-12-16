@@ -50,6 +50,7 @@
 | [replaceCoreTitle](#replacecoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
+| [stageNotationMelody](#stagenotationmelody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -162,9 +163,9 @@ CoreNotePlacement
 | `endTickExclusive: number` | — |
 | `pitch: number` | — |
 
-**この型を使う操作** [stageCoreNotePlacements](score.md#stagecorenoteplacements)
+**この型を使う操作** [stageCoreNotePlacements](score.md#stagecorenoteplacements) · [stageNotationMelody](score.md#stagenotationmelody)
 
-[宣言](../../../../../../sdk/typescript/src/note-staging.ts#L7)
+[宣言](../../../../../../sdk/typescript/src/note-staging.ts#L7) · [操作の契約](../../API_REFERENCE.md#native-melody-editing)
 
 ## CoreNotePlacementOptions
 
@@ -506,7 +507,7 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 
 **戻り値** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
+[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4368)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -528,7 +529,7 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **戻り値** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4407)
+[宣言](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4408)
 
 ## inspectCore
 
@@ -616,7 +617,7 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **戻り値** `CoreInspection<"6.0.0-draft.1">`
 
-[宣言](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4324)
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4325)
 
 ## inspectSuppliedCoreResource
 
@@ -994,6 +995,28 @@ stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[],
 
 [宣言](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [実際の呼び出し](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationMelody
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationmelody) · [ES](../../../../es/sdk/reference/typescript/score.md#stagenotationmelody) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagenotationmelody)
+
+**使う場面**　小節をまたぐ旋律を入力して演奏と楽譜を保存したい。
+
+**得られるもの**　単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+4/4の旋律を作成するか、前回出力と完全に一致するスコアで全ノートを差し替えます。PPQ 480、8分音符のグリッドです。
+
+~~~typescript
+stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array): ByteSequence
+~~~
+
+**呼び出し方** `stageNotationMelody(measureCount, notes, source)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L82) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
 ## validateCandidateCoreTakeGroups
 
 [EN](../../../../en/sdk/reference/typescript/score.md#validatecandidatecoretakegroups) · [ES](../../../../es/sdk/reference/typescript/score.md#validatecandidatecoretakegroups) · [ZH](../../../../zh/sdk/reference/typescript/score.md#validatecandidatecoretakegroups)
@@ -1102,7 +1125,7 @@ validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): R
 
 **戻り値** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[宣言](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2550)
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2551)
 
 ## validateCoreTakeGroups
 
@@ -1146,7 +1169,7 @@ validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly
 
 **戻り値** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2528)
+[宣言](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2529)
 
 ## validateNativeOstfpHistory
 
@@ -1168,4 +1191,4 @@ validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteS
 
 **戻り値** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4458)
+[宣言](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4459)

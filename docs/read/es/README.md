@@ -54,6 +54,7 @@
 - [Portable DSP para C++](sdk/portable-dsp/README.md)
 - [SDK de OSTF para Python](sdk/python/README.md)
 - [Vista previa del SDK para Rust](sdk/rust/README.md)
+- [OSTF Source Separation](sdk/source-separation/README.md)
 - [SDK de OSTF para TypeScript y JavaScript](sdk/typescript/README.md)
 
 ## API por lenguaje de programación

@@ -165,7 +165,7 @@ check_efficient_proposal_resources(source: bytes | bytearray, max_message_bytes:
 
 **Devuelve** `EfficientProposalResources`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L444)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L465)
 
 ## EfficientBlobChunk
 
@@ -777,7 +777,7 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 **Devuelve** `BoundInventoryInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4679)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4701)
 
 ## inspect_efficient_blob_chunk
 
@@ -799,7 +799,7 @@ inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, 
 
 **Devuelve** `EfficientBlobChunk`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4827)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4849)
 
 ## inspect_efficient_blob_request
 
@@ -821,7 +821,7 @@ inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int
 
 **Devuelve** `EfficientBlobRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4823)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4845)
 
 ## inspect_efficient_commit_request
 
@@ -887,7 +887,7 @@ inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes:
 
 **Devuelve** `EfficientFragmentRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4567)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4589)
 
 ## inspect_efficient_fragment_response
 
@@ -909,7 +909,7 @@ inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes
 
 **Devuelve** `EfficientFragmentResponse`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4585)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4607)
 
 ## inspect_efficient_inventory_request
 
@@ -953,7 +953,7 @@ inspect_efficient_inventory_response(source: bytes | bytearray, max_message_byte
 
 **Devuelve** `BoundInventoryInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4560)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4582)
 
 ## inspect_efficient_proposal
 
@@ -975,7 +975,7 @@ inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, ma
 
 **Devuelve** `EfficientProposalInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L439)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L460)
 
 ## inspect_efficient_proposal_status
 
@@ -1161,7 +1161,7 @@ make_efficient_proposal(base_source: bytes | bytearray, result_source: bytes | b
 
 **Devuelve** `EfficientProposalInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L431)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L452)
 
 ## make_efficient_proposal_status
 
@@ -1205,7 +1205,7 @@ make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_
 
 **Devuelve** `FullProjectInventory`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4666)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4688)
 
 ## make_musical_snapshot_inventory
 
@@ -1227,7 +1227,7 @@ make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Devuelve** `ProjectTransferInventory`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4617)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4639)
 
 ## ProjectTransferInventory
 
@@ -1296,7 +1296,7 @@ reconstruct_efficient_blob_recipe(source: bytes | bytearray, max_recipe_bytes: i
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4870)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4892)
 
 ## resolve_efficient_fragment
 
@@ -1318,7 +1318,7 @@ resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundIn
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4576)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4598)
 
 ## restore_efficient_blob_chunk
 

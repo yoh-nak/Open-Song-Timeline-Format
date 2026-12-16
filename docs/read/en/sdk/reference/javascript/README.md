@@ -59,7 +59,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 | [Check capabilities and reproducibility](evidence.md) | 21 |
 | [Read Lite and convert formats](migrate.md) | 57 |
 | [Open packages and resolve resources](archive.md) | 80 |
-| [Read scores, notes, timing and history](score.md) | 31 |
+| [Read scores, notes, timing and history](score.md) | 32 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
 
@@ -188,6 +188,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
 | [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
+| [stageNotationMelody](score.md#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Derives rests and ties from the complete monophonic note list and returns an editable standalone score candidate. |
 | [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](score.md#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validateCoreResourceStructure](score.md#validatecoreresourcestructure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -886,6 +887,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageMusicXmlInitialTempo](migrate.md#stagemusicxmlinitialtempo) | Stage a Core candidate from reviewed MusicXML with its opening tempo | Check both inputs and return a candidate and conversion report according to the omission policy. |
 | [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Apply a reviewed MusicXML repeat to OSTFP | Record SHA-256 identities for accepted inputs and the output, and return a candidate with its assets intact. |
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
+| [stageNotationMelody](score.md#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Derives rests and ties from the complete monophonic note list and returns an editable standalone score candidate. |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | Use another take or silence for one repeat of a section | Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices. |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
 | [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | Move a bound Audio Region to another position in the song | Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved. |

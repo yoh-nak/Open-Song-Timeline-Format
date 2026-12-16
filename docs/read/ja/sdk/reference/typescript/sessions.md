@@ -50,7 +50,7 @@ attachDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, snapshot: Ui
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L266) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4134)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L266) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4135)
 
 ## authorBaselinePreparedSession
 
@@ -72,7 +72,7 @@ authorBaselinePreparedSession(source: Uint8Array, limits: OstfpLimits, snapshot:
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; sourceArchiveIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L678) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4504)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L678) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4505)
 
 ## authorDraftSessionSnapshot
 
@@ -92,7 +92,7 @@ authorDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, input: Draft
 
 **戻り値** `Promise<Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; profileVersion: "0.1.0-draft.1"; recordType: "snapshot"; ... 8 more ...; stateRevision: 0; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L48) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4132)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L48) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4133)
 
 ## BaselineSessionEventEvidence
 
@@ -164,7 +164,7 @@ commitBaselineSessionStateEvent(storage: EfficientCheckpointStorage, namespace: 
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; stateRevision: number; }> | Readonly<{ ...; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2491)
+[宣言](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2492)
 
 ## DraftSessionInput
 
@@ -251,7 +251,7 @@ initializeBaselineSessionHistory(storage: EfficientCheckpointStorage, namespace:
 
 **戻り値** `Promise<EfficientCheckpointWrite>`
 
-[宣言](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2489)
+[宣言](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2490)
 
 ## inspectBaselineSessionStateEvent
 
@@ -273,7 +273,7 @@ inspectBaselineSessionStateEvent(baselineScore: Uint8Array, snapshot: Uint8Array
 
 **戻り値** `Promise<Readonly<{ acceptedOriginal?: ByteSequence; scope: "baseline-session-state-event-envelope"; original: ByteSequence; originalSnapshot: ByteSequence; ... 4 more ...; replayed: boolean; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L390) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4757)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L390) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4758)
 
 ## inspectScorePerformancePlanRoute
 
@@ -317,7 +317,7 @@ projectDraftSessionLifecycleToBaseline(source: Uint8Array, limits: OstfpLimits, 
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; events: readonly Readonly<{ original: ByteSequence; output: ByteSequence; }>[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L605) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4742)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L605) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4743)
 
 ## readBaselineSessionHistory
 
@@ -337,7 +337,7 @@ readBaselineSessionHistory(storage: EfficientCheckpointStorage, namespace: strin
 
 **戻り値** `Promise<Readonly<{ revision: string; history: Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>;...`
 
-[宣言](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2504)
+[宣言](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2505)
 
 ## verifyBaselineSessionStateHistory
 
@@ -359,7 +359,7 @@ verifyBaselineSessionStateHistory(baselineScore: Uint8Array, snapshot: Uint8Arra
 
 **戻り値** `Promise<Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L476) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4780)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L476) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4781)
 
 ## verifyDraftSessionLifecycle
 
@@ -381,7 +381,7 @@ verifyDraftSessionLifecycle(source: Uint8Array, limits: OstfpLimits, snapshot: U
 
 **戻り値** `Promise<Readonly<{ participants?: readonly BaselineSessionParticipant[]; sessionId: string; stateRevision: number; sessionStatus: "prepared" | "playing" | "stopped"; visitId: string; events: readonly ByteSequence[]; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L291) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4702)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L291) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4703)
 
 ## verifyDraftSessionSnapshot
 
@@ -401,4 +401,4 @@ verifyDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, snapshot: Ui
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; ... 10 more ...; stateRevision: 0; }>; visits: readonly Readonly<...>[]; visitSegments: readonly Readonly...`
 
-[宣言](../../../../../../sdk/typescript/src/native-session.ts#L258) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4499)
+[宣言](../../../../../../sdk/typescript/src/native-session.ts#L258) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4500)

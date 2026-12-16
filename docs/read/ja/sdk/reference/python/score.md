@@ -59,6 +59,7 @@
 | [replace_core_title](#replace_core_title) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [stage_core_note_placements](#stage_core_note_placements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
+| [stage_notation_melody](#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。 |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validate_core_interchange](#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validate_core_resource_structure](#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -230,9 +231,9 @@ CoreNotePlacement
 | `end_tick_exclusive: int` | — |
 | `pitch: int` | — |
 
-**この型を使う操作** [stage_core_note_placements](score.md#stage_core_note_placements)
+**この型を使う操作** [stage_core_note_placements](score.md#stage_core_note_placements) · [stage_notation_melody](score.md#stage_notation_melody)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L13)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L13) · [操作の契約](../../API_REFERENCE.md#native-melody-editing)
 
 ## CoreResourceStructureDiagnostic
 
@@ -782,7 +783,7 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **戻り値** `CoreMigrationSource`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L871)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L769) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L893)
 
 ## inspect_native_core_candidate
 
@@ -826,7 +827,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **戻り値** `CoreInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3664)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3686)
 
 ## inspect_supplied_core_resource
 
@@ -1256,6 +1257,28 @@ stage_core_note_placements(source: bytes | bytearray, notes: Sequence[CoreNotePl
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L22) · [実際の呼び出し](../../../../../../examples/sdk/preview-audio-note-alignment.py#L116)
 
+## stage_notation_melody
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_notation_melody) · [ES](../../../../es/sdk/reference/python/score.md#stage_notation_melody) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_notation_melody)
+
+**使う場面**　小節をまたぐ旋律を入力して演奏と楽譜を保存したい。
+
+**得られるもの**　単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+4/4の旋律を作成するか、前回出力と完全に一致するスコアで全ノートを差し替えます。PPQ 480、8分音符のグリッドです。
+
+~~~python
+stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None) -> ByteSequence
+~~~
+
+**呼び出し方** `stage_notation_melody(measure_count, notes, source)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L107) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+
 ## validate_candidate_core_take_groups
 
 [EN](../../../../en/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ES](../../../../es/sdk/reference/python/score.md#validate_candidate_core_take_groups) · [ZH](../../../../zh/sdk/reference/python/score.md#validate_candidate_core_take_groups)
@@ -1276,7 +1299,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **戻り値** `CoreTakeGroupInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L550)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L571)
 
 ## validate_core_interchange
 
@@ -1298,7 +1321,7 @@ validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **戻り値** `CoreInterchangeInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [操作の契約](../../API_REFERENCE.md#interchange元資料の参照) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L1014)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L23) · [操作の契約](../../API_REFERENCE.md#interchange元資料の参照) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L1036)
 
 ## validate_core_resource_structure
 
@@ -1320,7 +1343,7 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **戻り値** `CoreResourceStructureInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [操作の契約](../../API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L906)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L276) · [操作の契約](../../API_REFERENCE.md#core-54-資源行の構造診断) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L928)
 
 ## validate_core_song_references
 
@@ -1364,7 +1387,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **戻り値** `CoreSpecialTrackReferenceInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3422)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3444)
 
 ## validate_core_take_groups
 
@@ -1408,7 +1431,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **戻り値** `CoreVocalReferenceInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3399)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3421)
 
 ## validate_native_ostfp_history
 

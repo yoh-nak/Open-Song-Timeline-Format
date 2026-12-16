@@ -36,6 +36,7 @@
 | [replaceCoreTitle](#replacecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
+| [stageNotationMelody](#stagenotationmelody) | 输入跨小节的旋律并保存演奏与乐谱 | 根据单声部旋律的完整音符列表补充休止符和延音线，并返回可继续编辑的独立乐曲候选文件。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -83,7 +84,7 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **返回值** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4368)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -103,7 +104,7 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 **返回值** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4407)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4408)
 
 ## inspectCore
 
@@ -183,7 +184,7 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 **返回值** `CoreInspection<"6.0.0-draft.1">`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4324)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4325)
 
 ## inspectSuppliedCoreResource
 
@@ -529,6 +530,26 @@ await stageCoreNotePlacements(source, notes, options)
 
 [声明](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [调用示例](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationMelody
+
+[EN](../../../../en/sdk/reference/javascript/score.md#stagenotationmelody) · [JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationmelody) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationmelody)
+
+**使用场景**　输入跨小节的旋律并保存演奏与乐谱。
+
+**可以获得什么**　根据单声部旋律的完整音符列表补充休止符和延音线，并返回可继续编辑的独立乐曲候选文件。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+创建 4/4 拍旋律，或在与上次输出完全一致的乐曲文件中替换完整音符列表。PPQ 为 480，使用八分音符网格。
+
+~~~js
+stageNotationMelody(measureCount, notes, source)
+~~~
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L82) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
 ## validateCandidateCoreTakeGroups
 
 [EN](../../../../en/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecandidatecoretakegroups)
@@ -627,7 +648,7 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2550)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2551)
 
 ## validateCoreTakeGroups
 
@@ -667,7 +688,7 @@ validateCoreVocalReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2528)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2529)
 
 ## validateNativeOstfpHistory
 
@@ -687,4 +708,4 @@ await validateNativeOstfpHistory(manifest, members, activePaths)
 
 **返回值** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4458)
+[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4459)

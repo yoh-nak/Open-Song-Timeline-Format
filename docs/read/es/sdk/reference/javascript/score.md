@@ -36,6 +36,7 @@ Consultar partituras, notas, tiempos e historial
 | [replaceCoreTitle](#replacecoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Preparar alturas y tiempos revisados en un clip melódico vacío | Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas. |
+| [stageNotationMelody](#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Deduce los silencios y las ligaduras de prolongación a partir de la lista completa de notas monofónicas y devuelve un candidato de partitura independiente y editable. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validateCoreInterchange](#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
@@ -83,7 +84,7 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **Devuelve** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4368)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -103,7 +104,7 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 **Devuelve** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4407)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4408)
 
 ## inspectCore
 
@@ -183,7 +184,7 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 **Devuelve** `CoreInspection<"6.0.0-draft.1">`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4324)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4325)
 
 ## inspectSuppliedCoreResource
 
@@ -529,6 +530,26 @@ await stageCoreNotePlacements(source, notes, options)
 
 [Declaración](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [Ejemplo de uso](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationMelody
+
+[EN](../../../../en/sdk/reference/javascript/score.md#stagenotationmelody) · [JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationmelody) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationmelody)
+
+**Cuándo usarla**　Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación.
+
+**Qué se obtiene**　Deduce los silencios y las ligaduras de prolongación a partir de la lista completa de notas monofónicas y devuelve un candidato de partitura independiente y editable.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Crea una melodía en 4/4 o sustituye su lista completa de notas en una copia exacta del resultado anterior. PPQ 480 y cuadrícula de corcheas.
+
+~~~js
+stageNotationMelody(measureCount, notes, source)
+~~~
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L82) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
 ## validateCandidateCoreTakeGroups
 
 [EN](../../../../en/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [JA](../../../../ja/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecandidatecoretakegroups)
@@ -627,7 +648,7 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **Devuelve** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2550)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2551)
 
 ## validateCoreTakeGroups
 
@@ -667,7 +688,7 @@ validateCoreVocalReferences(source, maxByteLength)
 
 **Devuelve** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2528)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2529)
 
 ## validateNativeOstfpHistory
 
@@ -687,4 +708,4 @@ await validateNativeOstfpHistory(manifest, members, activePaths)
 
 **Devuelve** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4458)
+[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4459)

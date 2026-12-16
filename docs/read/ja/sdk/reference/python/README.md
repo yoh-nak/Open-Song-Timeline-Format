@@ -60,7 +60,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 106 |
 | [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 164 |
-| [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 54 |
+| [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 55 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 6 |
 
 
@@ -286,6 +286,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
+| [stage_notation_melody](score.md#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。 |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validate_core_interchange](score.md#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validate_core_resource_structure](score.md#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -1548,6 +1549,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 |
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
+| [stage_notation_melody](score.md#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。 |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move) | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 |

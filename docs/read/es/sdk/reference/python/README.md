@@ -61,7 +61,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
 | [Abrir proyectos y resolver recursos](archive.md) | 164 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 54 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 55 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
 
@@ -287,6 +287,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | Preparar un candidato Core con el tempo inicial del MusicXML revisado | Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión. |
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
+| [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Deduce los silencios y las ligaduras de prolongación a partir de la lista completa de notas monofónicas y devuelve un candidato de partitura independiente y editable. |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validate_core_interchange](score.md#validate_core_interchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [validate_core_resource_structure](score.md#validate_core_resource_structure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
@@ -1549,6 +1550,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_musicxml_initial_tempo](migrate.md#stage_musicxml_initial_tempo) | Preparar un candidato Core con el tempo inicial del MusicXML revisado | Comprueba las dos entradas y devuelve un candidato y un informe según la política de omisión. |
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
+| [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Deduce los silencios y las ligaduras de prolongación a partir de la lista completa de notas monofónicas y devuelve un candidato de partitura independiente y editable. |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | Usar otra toma o silencio en una repetición del tramo | Prepara un candidato que guarda el Comp de una Visit y conserva la selección predeterminada y las demás selecciones. |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move) | Mover una región de audio enlazada a otra posición de la canción | Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV. |

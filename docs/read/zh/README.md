@@ -54,6 +54,7 @@
 - [C++ Portable DSP](sdk/portable-dsp/README.md)
 - [Python 版 OSTF SDK](sdk/python/README.md)
 - [Rust SDK 预览版](sdk/rust/README.md)
+- [OSTF Source Separation](sdk/source-separation/README.md)
 - [TypeScript 和 JavaScript 版 OSTF SDK](sdk/typescript/README.md)
 
 ## 各编程语言的 API 参考

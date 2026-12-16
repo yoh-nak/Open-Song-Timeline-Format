@@ -35,6 +35,7 @@ Read scores, notes, timing and history
 | [replaceCoreTitle](#replacecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
+| [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Derives rests and ties from the complete monophonic note list and returns an editable standalone score candidate. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -82,7 +83,7 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **Returns** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
+[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4368)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -102,7 +103,7 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 **Returns** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4407)
+[Declaration](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4408)
 
 ## inspectCore
 
@@ -182,7 +183,7 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 **Returns** `CoreInspection<"6.0.0-draft.1">`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L159) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4324)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L159) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4325)
 
 ## inspectSuppliedCoreResource
 
@@ -528,6 +529,26 @@ await stageCoreNotePlacements(source, notes, options)
 
 [Declaration](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [Usage example](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationMelody
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationmelody) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationmelody) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationmelody)
+
+**When to use**　Enter a melody that crosses barlines and save both its performance and notation.
+
+**What you get**　Derives rests and ties from the complete monophonic note list and returns an editable standalone score candidate.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid.
+
+~~~js
+stageNotationMelody(measureCount, notes, source)
+~~~
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L82) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
 ## validateCandidateCoreTakeGroups
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ES](../../../../es/sdk/reference/javascript/score.md#validatecandidatecoretakegroups) · [ZH](../../../../zh/sdk/reference/javascript/score.md#validatecandidatecoretakegroups)
@@ -626,7 +647,7 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **Returns** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L69) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2550)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L69) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2551)
 
 ## validateCoreTakeGroups
 
@@ -666,7 +687,7 @@ validateCoreVocalReferences(source, maxByteLength)
 
 **Returns** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L55) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2528)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L55) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2529)
 
 ## validateNativeOstfpHistory
 
@@ -686,4 +707,4 @@ await validateNativeOstfpHistory(manifest, members, activePaths)
 
 **Returns** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4458)
+[Declaration](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4459)

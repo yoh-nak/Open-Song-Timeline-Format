@@ -1,4 +1,12 @@
 {
+  "sdk1115WorkingApiCompatibility": {
+    "sourceCommit": "a9864a72d0082cdd20ea7298aa08b3df9f9c0b6e",
+    "publicBaseline": "sdk-v1.1.15",
+    "observationSha256": "04c3172bbede33b5ab2ca43a7509623641d61d3ea453316cbb622a2e6f9b60ba",
+    "verified": "The Windows source comparison checked the published npm and wheel digests, preserved the released exports, inspected 592 Python call signatures and 276 defaults, and passed normal and interrupted checkpoint handoffs in both release/development directions. No shipped TypeScript declaration file was removed.",
+    "scope": "Development TypeScript build and Python source, before assigning a new release version. Repeat against the exact candidate distributions when qualifying the release.",
+    "readerEvidence": "Linux distribution run 49807563693 reached the localized reader check after generating candidate artifacts. The missing Score API translations were added and the four editions regenerated. The exact new commit still needs hosted distribution evidence."
+  },
   "nativeSavedCompMatrixValidation": {
     "source": "tools/verify_native_reader_matrix.py",
     "baseCommit": "bc94fd2e6a590454fd0f3d4e51a7051177b3e86f",

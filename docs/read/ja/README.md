@@ -54,6 +54,7 @@
 - [C++向けPortable DSP](sdk/portable-dsp/README.md)
 - [Python版OSTF SDK](sdk/python/README.md)
 - [Rust SDKプレビュー](sdk/rust/README.md)
+- [OSTF Source Separation](sdk/source-separation/README.md)
 - [TypeScript・JavaScript版OSTF SDK](sdk/typescript/README.md)
 
 ## プログラミング言語別API
