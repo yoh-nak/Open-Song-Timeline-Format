@@ -125,7 +125,8 @@ def compare_saved_graph(report, library):
         root = Path(temporary)
         (root / "sidechain.ostfp").write_bytes(archive)
         javascript, = graph_cases.render_javascript(
-            root, [{"path": "sidechain.ostfp", "graph": graph, "samples": samples, "options": options}])
+            root, [{"path": "sidechain.ostfp", "graph": graph, "samples": samples, "options": options}],
+            expected_sdk_version=graph_cases.SDK_VERSION)
     offline = {}
     for name, result in (("python", python), ("javascript", javascript)):
         if result["status"] != "complete":

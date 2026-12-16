@@ -1,4 +1,14 @@
 {
+  "portableDspPublishedSidechainLayoutAcceptance": {
+    "branch": "develop",
+    "baseCommit": "54561bbec7c8561cf92eee5bab6efd3b8aef6958",
+    "status": "published-sdks-and-distinct-captured-hosts-compared",
+    "cases": "Windows x64 SDK 1.1.10 wheel, npm and C ABI 1 from release CI artifact 16951128814 matched retained stereo Float32 PCM for 8191 frames at 44100 Hz (19 and 8 blocks) and 131069 frames at 48000 Hz (274 and 256 blocks). The 44100 Hz comparison includes one audio-device run and one software-output run. Archived 1.1.9 Python and npm also matched at 44100 Hz.",
+    "compatibility": "The official SDK 1.0.0 wheel and npm were downloaded from sdk-v1.0.0 and checked against docs/releases/receipts/SDK-1.0.0.json. In both languages the mono detector was refused with SDK.INVALID_ARGUMENT. The same-width stereo detector control matched SDK 1.1.10 and the reference 65528 PCM bytes. An older acceptance bundle's 1.0.0 package identity differs from the official distribution.",
+    "verification": "Mixing Python 1.1.10 with JavaScript 1.1.9 was refused. Twelve focused tests passed. Four reader editions were regenerated and checked.",
+    "evidence": "44100 Hz PCM SHA-256 c8820417458198f63eafb420a686b7614d4d492026ceb8ec75fc35ad732e25d0; 48000 Hz PCM SHA-256 b9352143fe7042930d0d9552306ca4f051a8ec76103bdec57948a3f896f73147; C ABI module SHA-256 4225eb972b9ad649628f6fb0164a9f17dd97c50e65820542aca4a5c2afb5083b.",
+    "pending": "Complete the exact develop CI and exercise layout-specific preflight on archived and current renderers before a candidate claims mono detector support. The retained captures cover Windows, and this replay makes no new device deadline observation."
+  },
   "portableDspWindowsClapDenormalEvidence": {
     "branch": "develop",
     "baseCommit": "7a66f1ce85708bfc63e815722958bbb98bb091aa",
@@ -8,7 +18,7 @@
     "callbackComparison": "MSVC 19.44 Windows x64 reference host passed five sidechain CTest cases, including a comparison using prefilled buffers. With the published SDK 1.1.10 CLAP, medians at 44.1 kHz / 64 frames were 3.5 and 3.6 us (normal) and 3.4 and 3.5 us (subnormal). At 48 kHz / 256 frames they were 14.0 and 13.9 us (normal) and 13.8 and 13.8 us (subnormal). PCM and host floating-point mode checks passed. Some blocks exceeded their audio period.",
     "callbackEvidence": "Final 44100/64 and 48000/256 callback CSV SHA-256 digests are 761a6d2165b81a6e4331aae567cbfc75386de4eb998032b7946a2fa4275daf05 and d421886071a28e280761cb8d0037499b780af3e97b2a08572007938a4e848e1a.",
     "cleanup": "Removed 2392131 bytes for a duplicate ZIP after verifying the extracted pinned CLAP headers. Retained the callback CSVs and original external validator outcomes on E.",
-    "pending": "The independent validator includes input preparation and thread handling in the timing totals. Its gate is unchanged. Confirm per-callback observations on CI and continue with independent audio-host evidence rather than inferring real-time safety from the medians."
+    "pending": "The independent validator includes input preparation and thread handling in the timing totals. Its gate is unchanged. Windows validator job 153104914174 on 54561bbec passed both the callback comparison and the independent validator. The hosted callback comparison measured normal medians of 16.3 and 16.7 us, subnormal medians of 15.8 and 15.7 us, and no over-period blocks in those four rows. Independent host replay with release packages is recorded under portableDspPublishedSidechainLayoutAcceptance."
   },
   "sdkAdoptionJavaScriptIndependentInstrumentRecall": {
     "syntheticDistributionAcceptance": "Public SDK 1.1.10 npm and wheel matched source identity, preset, saved-state and PCM observations in two synthetic captures. Six refusal controls passed. CI now retains a hashed result from the isolated package run; the new cross-platform workflow is pending.",

@@ -1626,6 +1626,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 
 The Gain CLAP example uses the same floating-point guard during gain processing. Its host test checks positive and negative subnormal input and verifies that success and error both restore the caller's floating-point flags.
 
+Use Python and JavaScript packages from the same SDK release for the saved graph replay. The JavaScript renderer reports the version loaded by the process that renders the audio, and the replay checks it against the imported Python SDK before accepting either waveform. Native playback reports the C ABI version and the library hash separately.
+
 ### Check sidechain WAV exports from another host
 
 Prepare the stereo program and mono detector WAVs from a verified native detector replay. The fixture records the archive, device state, sample rate, exact frame count and compressor settings. The Windows distribution run includes this fixture and a separate reference-host WAV.
@@ -2611,6 +2613,8 @@ Replay the processor pair with a local Portable DSP C ABI library to compare aga
 python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native ABI_LIBRARY
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
+
+The published SDK 1.0.0 requires the detector input to have the same channel count as the main input. For this stereo-main and mono-detector fixture, both published 1.0.0 SDKs return SDK.INVALID_ARGUMENT. The same-width stereo control still matches the reference Float32 PCM in both 1.0.0 and 1.1.10. Use a release with mono-detector support, such as 1.1.10, for the original saved fixture.
 
 ###### Verify two overlapping instrument voices through device playback
 

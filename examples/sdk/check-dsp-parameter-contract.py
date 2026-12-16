@@ -138,12 +138,20 @@ def render(archive, graph, samples, options):
     return {"status": result["status"], "pcm": [value for value, in struct.iter_unpack("<d", out)]}
 
 
-def render_javascript(root, commands):
+def render_javascript(root, commands, *, expected_sdk_version=None):
     plan = root / "cases.json"
     plan.write_text(json.dumps(commands), encoding="utf-8")
-    result = subprocess.run(["node", HERE / "check-dsp-parameter-contract.mjs", plan],
-                            check=True, capture_output=True, timeout=60)
-    return json.loads(result.stdout)
+    command = ["node", HERE / "check-dsp-parameter-contract.mjs", plan]
+    if expected_sdk_version is not None:
+        command.append("--with-sdk-version")
+    result = subprocess.run(command, check=True, capture_output=True, timeout=60)
+    report = json.loads(result.stdout)
+    if expected_sdk_version is None:
+        return report
+    observed = report.get("sdkVersion")
+    if observed != expected_sdk_version:
+        raise ValueError(f"JavaScript SDK version {observed!r} differs from Python SDK {expected_sdk_version!r}.")
+    return report["outcomes"]
 
 
 def check_native(library, node, samples, options, result):

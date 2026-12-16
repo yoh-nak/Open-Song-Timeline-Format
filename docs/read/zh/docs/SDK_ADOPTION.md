@@ -1692,6 +1692,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 
 Gain CLAP 示例在增益处理期间使用相同的浮点保护。宿主测试会验证正负次正规数输入，并确认处理成功与拒绝时都会恢复调用方的浮点标志。
 
+复现已保存图时请使用同一 SDK 发行版的 Python 和 JavaScript 包。渲染音频的进程报告实际加载的 JavaScript 版本，复现工具先将其与 Python 导入的 SDK 版本比对，再接受音频结果。原生回放单独报告 C ABI 版本和库的哈希。
+
 <a id="check-sidechain-wav-exports-from-another-host"></a>
 ### 检查其他宿主导出的侧链 WAV
 
@@ -2718,6 +2720,8 @@ python -B examples/sdk/check-clap-stereo-sidechain.py STEREO_FIXTURE --callback 
 python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native ABI_LIBRARY
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
+
+已发布的 SDK 1.0.0 要求检测输入与主输入的声道数相同。对于此立体声主输入和单声道检测输入素材，两个已发布的 1.0.0 SDK 都返回 SDK.INVALID_ARGUMENT。检测输入同为立体声的对照在 1.0.0 和 1.1.10 中均与 Float32 PCM 基准一致。复现原始素材时请使用支持单声道检测输入的版本，例如 1.1.10。
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>
 ###### 通过设备播放验证重叠的两个乐器声部

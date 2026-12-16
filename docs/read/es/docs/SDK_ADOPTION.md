@@ -1692,6 +1692,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 
 El ejemplo Gain CLAP utiliza la misma protección de coma flotante durante el procesamiento de ganancia. Su prueba con un host comprueba entradas subnormales positivas y negativas y verifica que la configuración de coma flotante del llamador se restaura tanto al completar el proceso como al rechazarlo.
 
+Para reproducir el grafo guardado, use paquetes Python y JavaScript de la misma versión del SDK. El proceso que renderiza el audio informa de la versión de JavaScript que cargó. La reproducción la coteja con el SDK importado por Python antes de aceptar el audio. La reproducción nativa informa por separado de la versión de la ABI C y del hash de la biblioteca.
+
 <a id="check-sidechain-wav-exports-from-another-host"></a>
 ### Comprobar exportaciones WAV de cadena lateral de otro anfitrión
 
@@ -2718,6 +2720,8 @@ Reproduzca el par de procesadores con una biblioteca C ABI local de Portable DSP
 python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native ABI_LIBRARY
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
+
+El SDK 1.0.0 publicado exige el mismo número de canales en la entrada de detección y en la principal. Ambos SDK 1.0.0 publicados devuelven SDK.INVALID_ARGUMENT con esta entrada principal estéreo y detección mono. El control con ambas entradas estéreo coincide con la referencia Float32 en 1.0.0 y 1.1.10. Use una versión con detección mono, como 1.1.10, para el material original.
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>
 ###### Verificar dos voces de instrumento solapadas durante la reproducción

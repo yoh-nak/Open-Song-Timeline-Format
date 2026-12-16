@@ -1692,6 +1692,8 @@ CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
 
 Gain CLAPの例では、ゲイン処理中に同じ浮動小数点の保護処理を使います。ホスト試験では正負のサブノーマル入力を確認し、処理が成功した場合と拒否された場合の両方で、呼び出し元の浮動小数点設定が元に戻ることを検証します。
 
+保存済みグラフの再現には、同じリリースのPythonとJavaScriptのSDKを使います。JavaScriptは音声を処理したプロセスで読み込んだ版を報告します。再現ツールは音声の一致を判定する前に、その版をPythonが読み込んだSDKの版と照合します。ネイティブ再生はC ABIの版とライブラリのハッシュを個別に報告します。
+
 <a id="check-sidechain-wav-exports-from-another-host"></a>
 ### 別のホストのサイドチェインWAVを書き出して照合する
 
@@ -2718,6 +2720,8 @@ python -B examples/sdk/check-clap-stereo-sidechain.py STEREO_FIXTURE --callback 
 python -B examples/sdk/replay-clap-stereo-host-pair.py HOST_CAPTURES --native ABI_LIBRARY
 python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_LIBRARY
 ```
+
+正式配布のSDK 1.0.0では、検出入力と主入力のチャンネル数を揃える必要があります。このステレオ主入力とモノラル検出入力の素材では、1.0.0の両SDKがSDK.INVALID_ARGUMENTを返します。検出入力もステレオにした対照は、1.0.0と1.1.10の両方で基準のFloat32 PCMと一致します。原本の素材を再現するには、1.1.10などモノラル検出入力に対応した版を使います。
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>
 ###### 重なる2声部をデバイス再生で検証する

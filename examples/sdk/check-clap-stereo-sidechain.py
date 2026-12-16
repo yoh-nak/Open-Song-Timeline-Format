@@ -84,7 +84,8 @@ def verify_saved_graph_outputs(data):
         directory = Path(temporary)
         (directory / "graph.ostfp").write_bytes(members["graph.ostfp"])
         javascript, = graphs.render_javascript(
-            directory, [{"path": "graph.ostfp", "graph": graph, "samples": program, "options": options}])
+            directory, [{"path": "graph.ostfp", "graph": graph, "samples": program, "options": options}],
+            expected_sdk_version=graphs.SDK_VERSION)
     results = {}
     for name, rendered in (("python", python), ("javascript", javascript)):
         if rendered["status"] != "complete":

@@ -5,8 +5,10 @@ from importlib import import_module
 import json
 from pathlib import Path
 from struct import iter_unpack, pack
+from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 CHECK = import_module("check-clap-sidechain-marked-wasapi")
 REPLAY = import_module("replay-clap-sidechain-marked-wasapi")
@@ -63,6 +65,26 @@ class CallbackPartitionTests(unittest.TestCase):
         for rows in ([[4, 4], [9, 7]], [[4, 4], [7, 9]], [[4, 4], [8, 6]]):
             with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "callback gap or overlap|entire stereo fixture"):
                 STEREO.callback_partition({**record, "qpc": {"windows": rows}})
+
+
+class StereoSdkVersionTests(unittest.TestCase):
+    def test_rejects_mixed_sdk_versions_even_when_pcm_matches(self):
+        graphs = import_module("check-dsp-parameter-contract")
+        waveform = {"status": "complete", "pcm": [0.0]}
+        for sdk_version in (graphs.SDK_VERSION, "0.0.0", None):
+            with self.subTest(sdk_version=sdk_version), TemporaryDirectory() as root:
+                response = {"outcomes": [waveform]}
+                if sdk_version is not None:
+                    response["sdkVersion"] = sdk_version
+                process = CompletedProcess([], 0, stdout=json.dumps(response).encode())
+                with patch.object(graphs.subprocess, "run", return_value=process) as run:
+                    if sdk_version == graphs.SDK_VERSION:
+                        self.assertEqual(graphs.render_javascript(Path(root), [], expected_sdk_version=graphs.SDK_VERSION),
+                                         [waveform])
+                    else:
+                        with self.assertRaisesRegex(ValueError, "differs from Python SDK"):
+                            graphs.render_javascript(Path(root), [], expected_sdk_version=graphs.SDK_VERSION)
+                    self.assertEqual(run.call_args.args[0][-1], "--with-sdk-version")
 
 
 class StereoFixtureTests(unittest.TestCase):

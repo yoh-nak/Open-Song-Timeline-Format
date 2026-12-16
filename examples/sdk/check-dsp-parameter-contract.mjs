@@ -31,4 +31,7 @@ for (const { path, graph, samples, options } of cases) {
     outcomes.push({ status: error.diagnostic.code, cause: error.diagnostic.message, pointer: error.pointer ?? null });
   }
 }
-console.log(JSON.stringify(outcomes));
+const report = process.argv[3] === "--with-sdk-version"
+  ? { sdkVersion: sdk.SDK_VERSION, outcomes }
+  : outcomes;
+console.log(JSON.stringify(report));
