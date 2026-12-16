@@ -2582,6 +2582,12 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
+To repeat the offline recovery on a different platform, transfer the prepared `source.ostfp`, `receipt.json`, `reference.f32le` and `authorized-preset.bin` together. Run the command below with that platform's CLAP reference host and module. It checks the missing preset, wrong preset bytes and stale archive identity before replaying with explicit local authorization. The 256- and 509-frame partitions must produce identical PCM on one host. The comparison against the reference platform allows an absolute difference of 2⁻²² and reports byte equality separately. The distribution workflow produces the source on Linux and sends the same archive bytes to Windows and macOS. This is an offline reference-host test.
+
+```sh
+python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
+```
+
 A Windows x64 host using WASAPI produced identical PCM over frames 0–47,999. The 334 overlapping callbacks used 144-frame blocks and took at most 305.1 µs each. The calibrated Debug CRT counters showed zero allocations and frees. Host-process counters recorded one write and one other I/O operation. This run measured processor output only. I/O attribution and blocking remain unverified.
 
 For the output comparison, place both clips at project frame 4,096 to leave silence before the signal and record isolated WASAPI process and endpoint loopbacks. Enable `OSTF_CLAP_CALLBACK_QPC_SPANS=1` and capture with packet-clock metadata and playback-level observations. Run the command below once for the initial playback and again after opening the saved project in a fresh host process. The process output must match the reference bytes. The endpoint comparison uses the observed device volume, and the report records QPC anchors at both ends of each capture.

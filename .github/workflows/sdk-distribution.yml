@@ -595,6 +595,31 @@ jobs:
             "$project" "$work/audition-levels"
           PYTHONPATH=sdk/python/src python -B -m ostf_sdk.validate_cli --auto "$project/filter.ostfp"
           node sdk/typescript/bin/ostf-validate.mjs --auto "$project/filter.ostfp"
+      - name: Prepare and reopen one OSTFP with a required external CLAP preset
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          work="$RUNNER_TEMP/portable-dsp-clap"
+          fixture="$work/restored-clap-sidechain"
+          host="$work/adapter/portable_dsp_clap_test"
+          module="$work/adapter/portable_dsp_sidechain_clap.clap"
+          python -B examples/sdk/tools-editing/prepare_restored_sidechain_callback.py "$host" "$module" "$fixture"
+          python -B examples/sdk/tools-editing/replay_restored_sidechain_callback.py \
+            "$host" "$module" "$fixture" "$fixture/authorized-preset.bin" > "$work/restored-clap-linux.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restored-clap-sidechain-source
+          path: |
+            ${{ runner.temp }}/portable-dsp-clap/restored-clap-sidechain/source.ostfp
+            ${{ runner.temp }}/portable-dsp-clap/restored-clap-sidechain/authorized-preset.bin
+            ${{ runner.temp }}/portable-dsp-clap/restored-clap-sidechain/reference.f32le
+            ${{ runner.temp }}/portable-dsp-clap/restored-clap-sidechain/receipt.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restored-clap-sidechain-linux
+          path: ${{ runner.temp }}/portable-dsp-clap/restored-clap-linux.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-ostfp-audition
@@ -1175,6 +1200,27 @@ jobs:
             python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py $probe $module `
               --verify-automation $automation | Tee-Object -FilePath $log -Append
           }
+      - uses: actions/download-artifact@v4
+        with:
+          name: restored-clap-sidechain-source
+          path: ${{ runner.temp }}/sidechain-foreign-replay/restored-clap-sidechain
+      - name: Reauthorize and reopen the Linux OSTFP on Windows
+        shell: pwsh
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'sidechain-foreign-replay'
+          $fixture = Join-Path $work 'restored-clap-sidechain'
+          python -B examples/sdk/tools-editing/replay_restored_sidechain_callback.py `
+            "$work/windows-host/portable_dsp_clap_test.exe" "$work/windows-host/portable_dsp_sidechain_clap.clap" `
+            $fixture "$fixture/authorized-preset.bin" > "$work/restored-clap-windows.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restored-clap-sidechain-windows
+          path: ${{ runner.temp }}/sidechain-foreign-replay/restored-clap-windows.json
+          if-no-files-found: error
       - name: Reopen the macOS combined OSTFPs and compare Windows and macOS captures
         shell: pwsh
         env:
@@ -1261,6 +1307,27 @@ jobs:
             python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py "$host" "$module" \
               --verify-automation "$work/$platform/sidechain-automation" | tee -a "$work/foreign-replay.txt"
           done
+      - uses: actions/download-artifact@v4
+        with:
+          name: restored-clap-sidechain-source
+          path: ${{ runner.temp }}/sidechain-foreign-replay/restored-clap-sidechain
+      - name: Reauthorize and reopen the Linux OSTFP on macOS
+        shell: bash
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          work="$RUNNER_TEMP/sidechain-foreign-replay"
+          fixture="$work/restored-clap-sidechain"
+          host="$work/macos-host/portable_dsp_clap_test"
+          chmod u+x "$host"
+          python -B examples/sdk/tools-editing/replay_restored_sidechain_callback.py \
+            "$host" "$work/macos-host/portable_dsp_sidechain_clap.clap" "$fixture" \
+            "$fixture/authorized-preset.bin" > "$work/restored-clap-macos.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restored-clap-sidechain-macos
+          path: ${{ runner.temp }}/sidechain-foreign-replay/restored-clap-macos.json
+          if-no-files-found: error
       - name: Run native AU and CLAP against one three-format OSTFP
         shell: bash
         env:

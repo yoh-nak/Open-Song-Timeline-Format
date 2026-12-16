@@ -2684,6 +2684,12 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
+別のOSでオフライン復旧を再現するには、生成した `source.ostfp`、`receipt.json`、`reference.f32le`、`authorized-preset.bin` をまとめて移し、そのOS向けのCLAP参照ホストとモジュールで以下を実行します。プリセット未指定、バイト列不一致、古い原本ハッシュを拒否したうえで、明示的に指定したプリセットで試聴を再実行します。同じホストでは256フレームと509フレームの分割でPCMが完全に一致する必要があります。別OSから持ち込んだ参照PCMとは絶対誤差2⁻²²以内で照合し、バイト一致の有無も記録します。配布CIはLinuxで素材を作り、同じOSTFPをWindowsとmacOSで開き直します。対象は参照ホストのオフライン処理です。
+
+```sh
+python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
+```
+
 Windows x64のWASAPIホストでは、フレーム0〜47,999のPCMが完全に一致しました。対象範囲に重なる334回の処理は144フレーム単位で、最長305.1 µsでした。校正済みのDebug CRT計測では確保と解放が0件でした。ホストプロセス全体では書き込み1件とその他のI/Oが1件記録されました。この試験で計測したのはプロセッサーの出力です。I/Oの発生元とブロッキングは未検証です。
 
 出力を照合するときは、冒頭に無音を確保するため両方のクリップをプロジェクトのフレーム4,096に置きます。`OSTF_CLAP_CALLBACK_QPC_SPANS=1` を有効にし、WASAPIで対象プロセスとデジタル出力を個別に取得します。パケットの時計情報と音量の観測値も記録します。保存前後の結果を比較できるよう、初回の再生と、保存したプロジェクトを別プロセスで開き直した後の再生で、以下をそれぞれ実行します。プロセス出力は参照PCMとバイト単位で照合します。デジタル出力は観測されたデバイス音量を反映して比較し、両端のQPC時刻を記録します。

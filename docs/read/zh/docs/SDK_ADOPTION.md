@@ -2684,6 +2684,12 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
+若要在另一平台复验离线恢复，请一并转移 `source.ostfp`、`receipt.json`、`reference.f32le` 和 `authorized-preset.bin`。使用该平台的 CLAP 参考宿主和模块执行以下命令。验证器先核对缺少预设、预设字节错误及原始文件标识过期时的拒绝结果，再用显式授权的本地预设重放。同一宿主按 256 帧和 509 帧分块时，PCM 必须逐字节一致。与其他平台提供的参考 PCM 比对时，绝对误差上限为 2⁻²²，并单独记录字节是否一致。分发工作流在 Linux 生成素材，并把相同的 OSTFP 字节交给 Windows 和 macOS 重新打开。此试验覆盖参考宿主的离线处理。
+
+```sh
+python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
+```
+
 Windows x64 的 WASAPI 宿主在第 0 至 47,999 帧输出了完全一致的 PCM。覆盖该区间的 334 次调用以 144 帧为一块，最长耗时 305.1 µs。校准后的调试 CRT 计数记录到零次内存分配和释放。宿主进程记录到一次写入和一次其他 I/O。跟踪范围是处理器输出。I/O 来源及阻塞情况仍待验证。
 
 对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。

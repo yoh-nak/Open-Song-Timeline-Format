@@ -2684,6 +2684,12 @@ python examples/sdk/tools-editing/prepare_restored_sidechain_callback.py CLAP_RE
 python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTPUT/reference.f32le --rate 48000
 ```
 
+Para repetir la recuperación sin conexión en otra plataforma, copia juntos `source.ostfp`, `receipt.json`, `reference.f32le` y `authorized-preset.bin`. Ejecuta el comando con el host de referencia CLAP y el módulo de esa plataforma. Se comprueban los rechazos por preset ausente, bytes incorrectos e identidad antigua antes de volver a reproducir con la autorización local explícita. En un mismo host, las particiones de 256 y 509 fotogramas deben dar un PCM idéntico. La comparación con el PCM de la plataforma de referencia admite una diferencia absoluta de 2⁻²² y registra por separado la igualdad de bytes. La distribución genera la fuente en Linux y transfiere los mismos bytes a Windows y macOS. La prueba abarca el host de referencia sin conexión.
+
+```sh
+python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
+```
+
 En un host Windows x64 con WASAPI, el PCM de los fotogramas 0 a 47 999 coincidió exactamente. Las 334 llamadas que abarcaron ese intervalo procesaron bloques de 144 fotogramas y duraron como máximo 305,1 µs. Los contadores calibrados del CRT de depuración registraron cero asignaciones y liberaciones. El proceso del host registró una escritura y otra operación de E/S. La traza cubre la salida del procesador. Quedan por verificar la atribución y el bloqueo de E/S.
 
 Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.
