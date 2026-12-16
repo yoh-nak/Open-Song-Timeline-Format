@@ -27,6 +27,7 @@ COVERAGE = {"sourceChannelId": "source", "startTick": 0, "durationTicks": 960}
 EXPECTED_PCM = "0483456cc860f634d341e9a1cffa99f80b1561370f5e7a09bf6bf2b24ac1e638"
 SUBJECT_NAMES = {"score", "production", "dsp", "input", "settings", "retainedWav", "externalPreset", "coverage"}
 PRESET_LIMIT = 4096
+REFERENCE_RECEIPT_FAMILY = "org.example.ostf.handoff-receipt"
 PORTABLE_REPLAY_TAIL_LIMIT = 4096
 PCM_FRAME_LIMIT = 96_000
 
@@ -375,7 +376,30 @@ def prepare_preview(project, expected, request, *, check_portable_render=False, 
     return preview, payload
 
 
-def inspect_preview(source, receipt, request, *, external_preset=None, external_assets=None, check_portable_render=False):
+def review_required_handoff_receipts(project, receipt, reviewed_bytes):
+    """Resolve only the reference host's saved-audio receipt companion."""
+    if reviewed_bytes is None:
+        return None
+    reviewed = json.loads(reviewed_bytes)
+    if not isinstance(reviewed, dict) or reviewed.get("subjects") != receipt:
+        return None
+    identity = {"sha256": digest(reviewed_bytes), "byteLength": len(reviewed_bytes)}
+    required = set(project.required_opaque_document_paths)
+    verified = []
+    for document in inspect_ostfp_host_inventory(project)["documents"]:
+        path = document["path"]
+        if path not in required:
+            continue
+        if (document["role"], document["family"], document["version"]) != (
+            "supplement", REFERENCE_RECEIPT_FAMILY, "1.0.0"
+        ) or project.read_member(path).identify().as_dict() != identity:
+            return None
+        verified.append({"id": document["id"], "memberPath": path, "identity": identity})
+    return verified
+
+
+def inspect_preview(source, receipt, request, *, external_preset=None, external_assets=None,
+                    check_portable_render=False, reviewed_receipt_bytes=None):
     """Return the checked preview, payload and opened project without writing a file."""
     from ostf_sdk.validation import preflight_edition_ostfp
 
@@ -397,12 +421,21 @@ def inspect_preview(source, receipt, request, *, external_preset=None, external_
     opening = preflight_edition_ostfp(source, LIMITS, **opening_options)
     assessment = opening["operations"]["preview"]
     result = {"archiveIdentity": opening["originalIdentity"], "previewAssessment": assessment}
-    if assessment["status"] == "blocked" or assessment["reason"] == "required-companion-semantics-required":
-        return {**result, "status": "refused", "code": "HANDOFF_PREVIEW_BLOCKED",
-                "findings": opening["findings"]}, None, None
+    refusal = {**result, "status": "refused", "code": "HANDOFF_PREVIEW_BLOCKED",
+               "findings": opening["findings"]}
+    needs_companion = assessment["reason"] == "required-companion-semantics-required"
+    if assessment["status"] == "blocked" or (needs_companion and reviewed_receipt_bytes is None):
+        return refusal, None, None
 
     try:
         project = inspect_edition_ostfp(source, LIMITS, **opening_options)
+        if needs_companion:
+            if project.original.identify().as_dict() != opening["originalIdentity"]:
+                return refusal, None, None
+            reviewed = review_required_handoff_receipts(project, receipt, reviewed_receipt_bytes)
+            if not reviewed:
+                return refusal, None, None
+            result["reviewedRequiredCompanions"] = reviewed
         measured, payload = prepare_preview(project, receipt, request, check_portable_render=check_portable_render,
                                             **opening_options)
     except SdkError as error:
@@ -453,10 +486,10 @@ def write_new_handoff_file(destination, payload):
 
 
 def export_preview(source, receipt, request, destination, *, external_preset=None, external_assets=None,
-                   check_portable_render=False):
+                   check_portable_render=False, reviewed_receipt_bytes=None):
     preview, payload, _ = inspect_preview(source, receipt, request, external_preset=external_preset,
-                                          external_assets=external_assets,
-                                          check_portable_render=check_portable_render)
+                                          external_assets=external_assets, check_portable_render=check_portable_render,
+                                          reviewed_receipt_bytes=reviewed_receipt_bytes)
     if payload is None:
         return preview
 
@@ -530,9 +563,10 @@ def preview_from_files(args, asset_paths):
     if args.external_preset is not None:
         with args.external_preset.open("rb") as stream:
             preset = stream.read(PRESET_LIMIT + 1)
+    reviewed = receipt_bytes if args.receipt_sha256 is not None and args.expected_archive_sha256 is not None else None
     result = export_preview(source, receipt["subjects"], request, args.destination, external_preset=preset,
-                            external_assets=read_external_assets(asset_paths),
-                            check_portable_render=args.check_portable_render)
+                            external_assets=read_external_assets(asset_paths), check_portable_render=args.check_portable_render,
+                            reviewed_receipt_bytes=reviewed)
     return {**result, "receiptSha256": receipt_sha256, "requestedCoverage": request}
 
 

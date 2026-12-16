@@ -4082,6 +4082,8 @@ node examples/sdk/check-midi-entry.mjs artifacts/midi-entry
 
 参考宿主在原生插件不可用时打开 OSTFP，保持不透明设置的绑定，列出尚未解析的可选外部预设，并将宿主提供的预设数据与已声明摘要对比。预设以通用外部资源声明，验证通过的数据可交付指定的使用方。
 
+参考宿主可验证试听已保存音频所需的交接凭据。需要同时指定 OSTFP 和独立复核的凭据的 SHA-256。私有附属文档 org.example.ostf.handoff-receipt 1.0.0 必须包含已复核的凭据字节。写入新的 WAV 前，宿主仍会检查已保存的数据和请求的 Tick 范围。 [参考宿主验收测试](../../../../examples/sdk/test_ostfp_handoff_preview.py)
+
 示例比较乐谱、Production、DSP 图文档、输入、设置和保留 WAV 的标识，并在解码前检查指定的来源通道和 Tick 范围。输入、图、设置或请求范围发生变化时会在解码 PCM 前拒绝。测试波形为独立创作，和原处理的关系尚未评估。
 
 Python 脚本导出通过检查的 OSTFP、三个修改版和报告。JavaScript 脚本重新打开各文件，独立检查保留资源、路由、设置、预设和已变更的依赖。示例使用固定的 5.4 测试素材和受支持的迁移步骤生成 OSTFP 2.0。 [Python 交接脚本](../../../../examples/sdk/check-ostfp-handoff.py) · [JavaScript 归档检查](../../../../examples/sdk/check-ostfp-handoff.mjs)

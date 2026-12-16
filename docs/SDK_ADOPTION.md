@@ -3923,6 +3923,8 @@ node examples/sdk/check-midi-entry.mjs artifacts/midi-entry
 
 The reference host opens the saved OSTFP with no native plug-in available. It keeps the opaque settings bound, lists the optional external preset as unresolved and checks any preset bytes supplied by the host against the declared digest. The preset declaration is a generic external asset. Its verified bytes are suitable for delivery to the intended consumer.
 
+The reference host can check a required handoff receipt for saved-audio preview. It requires the SHA-256 pins of the OSTFP and the separately reviewed receipt. The private org.example.ostf.handoff-receipt 1.0.0 supplement must contain the reviewed receipt bytes. The host still checks the saved subjects and requested Tick range before writing a new WAV. [Reference host acceptance test](../examples/sdk/test_ostfp_handoff_preview.py)
+
 The example compares the Score, Production, DSP graph document, input, settings and retained WAV identities with its expected subjects. It checks the authored source channel and Tick range before decoding the retained audio. Changes to the input, graph, settings or requested range produce a refusal before PCM decoding. The relationship remains unassessed because the fixture contains an independently authored waveform.
 
 The Python runner exports the accepted OSTFP, three changed archives and the report. The JavaScript runner reopens each archive and independently checks the retained asset, routing, settings, optional preset and dependency mismatches. The example uses the pinned 5.4 fixture and supported migrations to build an edition 2.0 OSTFP. [Python handoff runner](../examples/sdk/check-ostfp-handoff.py) · [JavaScript archive checker](../examples/sdk/check-ostfp-handoff.mjs)

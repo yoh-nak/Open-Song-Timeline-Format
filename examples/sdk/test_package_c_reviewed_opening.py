@@ -27,15 +27,16 @@ class Asset(c.Structure):
     _fields_ = [("id", c.c_char_p), ("id_size", c.c_uint64), ("bytes", c.c_void_p), ("size", c.c_uint64)]
 
 
-def with_opaque_companion(archive, role, required):
+def with_opaque_companion(archive, role, required, *, family="org.example.layout", data=None):
     output = BytesIO()
     path = "supplements/consumer-layout.json"
-    data = b'{"layout":"third-party layout information"}'
+    if data is None:
+        data = b'{"layout":"third-party layout information"}'
     with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
         manifest = json.loads(incoming.read("manifest.json"))
         pointer = f"/documents/{len(manifest['documents'])}/required"
         manifest["documents"].append({
-            "id": "test-layout", "path": path, "role": role, "family": "org.example.layout",
+            "id": "test-layout", "path": path, "role": role, "family": family,
             "version": "1.0.0", "sha256": sha256(data).hexdigest(), "required": required,
         })
         for entry in incoming.infolist():

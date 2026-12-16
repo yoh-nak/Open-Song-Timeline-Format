@@ -4,7 +4,8 @@
     "baseCommit": "83e31476880198d999c75418b9e0d8b1887f95d4",
     "scope": "Locate required opaque supplements and metadata in preflight. Preserve bounded Score inspection and the original. Hosts must establish the required semantics before editing or processing.",
     "verified": "Windows C ABI 1, Python and JavaScript matched both optional and required cases for supplement and metadata. The Python reference host refused preview and retained the original and existing output. The existing exact export still passed.",
-    "next": "Replay the same cases on Linux and macOS and verify the behavior of a host that implements the required companion semantics."
+    "supportedReferenceHost": "The Python retained-audio host interprets its example receipt supplement only on the reviewed archive, checks the embedded receipt identity, replays the existing subject and Tick checks and matches the retained WAV. Windows checks covered stale archive, changed embedded receipt, missing review and out-of-range refusal.",
+    "next": "Replay both required companion cases on Linux and macOS and extend operation-specific host acceptance separately from saved-audio audition."
   },
   "embeddedDigestDiagnostic": {
     "branch": "develop",
@@ -58,7 +59,8 @@
     "developmentEvidence": "Windows native/Tools acceptance, 1.1.14 C client replay, API inventory and four-language reader checks passed on the development baseline.",
     "candidateRevision": "Run 49764792834 failed its packaged installation-instructions checks on Windows and Ubuntu because the npm README still named 1.1.14. Both package READMEs now name 1.1.15, and the rebuilt local npm and wheel passed the same check. Four-language reader validation passed again. Qualify the corrected commit and its own source receipt.",
     "hostedWait": "Run 49766046306 completed distribution on Windows, Ubuntu and macOS. The native macOS job was cancelled before the first step, the native matrix job was skipped, and the foreign-replay job was still queued. GitHub returned 403 because the run is already active when retrying the cancelled job.",
-    "next": "After run 49766046306 is terminal, retry the cancelled macOS checks for the same 35ebe86f6736 commit. Publish only after native matrix and public asset verification."
+    "hostedRetry": "Attempt 1 was stopped with the foreign macOS replay queued and no job running. GitHub accepted a selective retry for the same 35ebe86f6736 commit. Jobs 153362499322 and 153362499917 are the macOS retries. The 24 prior successes and matching distribution assets remain available.",
+    "next": "Verify the selective retry of run 49766046306, the exact native matrix and the public asset checks before publication."
   },
   "sdkAdoptionPackageReviewedOpening": {
     "branch": "develop",

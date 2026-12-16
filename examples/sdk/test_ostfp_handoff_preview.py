@@ -60,7 +60,7 @@ class RetainedPreviewTests(unittest.TestCase):
         cls.expected = json.loads(cls.receipt.read_bytes())
 
     def replay(self, project, destination, duration=960, receipt=None, preset=None, check_portable_render=False,
-               receipt_sha256=None, start_tick=0, assets=()):
+               receipt_sha256=None, start_tick=0, assets=(), archive_sha256=None):
         result = subprocess.run([
             sys.executable, "-B", str(HERE / "ostfp_handoff_preview.py"), str(project),
             str(receipt or self.receipt), str(destination), "--channel", "source",
@@ -68,6 +68,7 @@ class RetainedPreviewTests(unittest.TestCase):
             *(("--external-preset", str(preset)) if preset is not None else ()),
             *(value for identifier, path in assets for value in ("--external-asset", identifier, str(path))),
             *(("--receipt-sha256", receipt_sha256) if receipt_sha256 is not None else ()),
+            *(("--expected-archive-sha256", archive_sha256) if archive_sha256 is not None else ()),
             *(("--check-portable-render",) if check_portable_render else ()),
         ], check=False, capture_output=True)
         self.assertIn(result.returncode, (0, 2), result.stderr)
@@ -164,6 +165,48 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(report["previewAssessment"]["reason"], "required-companion-semantics-required")
         self.assertEqual(project.read_bytes(), required)
         self.assertEqual(destination.read_bytes(), output)
+
+    def test_reviewed_receipt_companion_is_checked_for_this_preview(self):
+        from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY
+        from test_package_c_reviewed_opening import with_opaque_companion
+
+        source = (self.fixtures / "handoff.ostfp").read_bytes()
+        receipt = self.receipt.read_bytes()
+        pinned_receipt = sha256(receipt).hexdigest()
+        approved, finding = with_opaque_companion(source, "supplement", True,
+                                                  family=REFERENCE_RECEIPT_FAMILY, data=receipt)
+        project = self.root / "reviewed-companion.ostfp"
+        project.write_bytes(approved)
+        pinned_archive = sha256(approved).hexdigest()
+        output = self.root / "reviewed-companion.wav"
+        code, report = self.replay(project, output, archive_sha256=pinned_archive)
+        self.assertEqual((code, report["code"]), (2, "HANDOFF_PREVIEW_BLOCKED"))
+        self.assertFalse(output.exists())
+        code, report = self.replay(project, output, receipt_sha256=pinned_receipt, archive_sha256=pinned_archive)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["reviewedRequiredCompanions"], [{
+            "id": finding["targetId"], "memberPath": finding["memberPath"],
+            "identity": {"sha256": pinned_receipt, "byteLength": len(receipt)},
+        }])
+        self.assertEqual(sha256(output.read_bytes()).hexdigest(), self.expected["subjects"]["retainedWav"]["sha256"])
+        self.assertEqual(project.read_bytes(), approved)
+        outside = self.root / "outside-reviewed-companion.wav"
+        code, report = self.replay(project, outside, duration=961, receipt_sha256=pinned_receipt,
+                                   archive_sha256=pinned_archive)
+        self.assertEqual((code, report["code"]), (2, "HANDOFF_SUBJECT_MISMATCH"))
+        self.assertFalse(outside.exists())
+
+        changed, _ = with_opaque_companion(source, "supplement", True,
+                                           family=REFERENCE_RECEIPT_FAMILY, data=receipt + b"\n")
+        project.write_bytes(changed)
+        previous_output = output.read_bytes()
+        code, report = self.replay(project, output, receipt_sha256=pinned_receipt, archive_sha256=pinned_archive)
+        self.assertEqual((code, report["code"]), (2, "SDK.STALE_ARTIFACT"))
+        code, report = self.replay(project, output, receipt_sha256=pinned_receipt,
+                                   archive_sha256=sha256(changed).hexdigest())
+        self.assertEqual((code, report["code"]), (2, "HANDOFF_PREVIEW_BLOCKED"))
+        self.assertEqual(project.read_bytes(), changed)
+        self.assertEqual(output.read_bytes(), previous_output)
 
     def test_declines_a_changed_subject_or_range_before_creating_output(self):
         for subject in ("settings", "dsp", "input", "requestedCoverage"):
