@@ -458,3 +458,5 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 | [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — Conversiones de Interchange. |
 | [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5 Divulgado Sesión Comienza y detiene |
 | [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — El control de los números de la conversión de M3 Lite y la unificación de la salida de UTF-8 |
+
+[Ecualizador paramétrico sin conexión](../sdk/portable-dsp/README.md#parametric-eq-wav) · Se superaron tres pruebas en Windows x64. Los bloques de 37 y 512 fotogramas produjeron archivos idénticos byte a byte.

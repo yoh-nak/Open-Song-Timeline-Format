@@ -2720,3 +2720,5 @@ El checker de conformidad del proyecto ronda los ejemplos de base de 09, 10 y 12
 La inspección de Core en TypeScript y Python cubre referencias locales de letra, Voice y VocalPerformance en 5.4.0, 6.0.0-draft.1 y el candidato 6.0.0. Devuelve el original y los ID de documento y Voice en orden de declaración incluso sin Special Tracks. La conversión de letras y la síntesis vocal son operaciones distintas. [API Referencia](../sdk/API_REFERENCE.md)
 
 Las opciones de audio comp existentes para el candidato OSTFP se pueden almacenar en TypeScript y Python. Desactivar la opción, mutir la salida existente y actualizar el hash de producción se ha confirmado con SDK de fuente. La edición de los paquetes y la generación de Render con documentos acompañados no son compatibles.
+
+[Ecualizador paramétrico sin conexión](../sdk/portable-dsp/README.md#parametric-eq-wav) · PCM16 y PCM24 mono o estéreo. La entrada de 24 bits en 32 se guarda en tres bytes. Sin copia de metadatos ni automatización en tiempo real.

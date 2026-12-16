@@ -2699,3 +2699,5 @@ The draft conformance checker runs baseline examples 09, 10 and 12 through both 
 Core reference inspection in TypeScript and Python covers local lyric, Voice and VocalPerformance references in 5.4.0, 6.0.0-draft.1 and candidate 6.0.0. It returns document and Voice IDs in declaration order and the original even without Special Tracks. Lyric conversion and singing synthesis are separate operations. [The API Reference](../sdk/API_REFERENCE.md)
 
 The existing Audio Comp choices for the candidate OSTFP can be saved in TypeScript and Python. Options dismantling, existing output mute, and production hash updates have been confirmed with source SDK. Editing and rendering of packages with accompanying documents are not supported.
+
+[Offline parametric EQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · Mono or stereo PCM16 and PCM24. The 24-in-32 input becomes packed PCM24. No metadata copy or real-time automation.

@@ -458,3 +458,5 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 | [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — Conversion of Interchange. |
 | [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5 Distributed Session starts and stops |
 | [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — M3's Lite Conversion Numerical Testing and Unification of UTF-8 Output |
+
+[Offline parametric EQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · Windows x64 passed three tests. The 37- and 512-frame renders matched byte for byte.

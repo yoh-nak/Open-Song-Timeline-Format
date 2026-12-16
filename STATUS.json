@@ -1,4 +1,12 @@
 {
+  "portableDspEffectsEq": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "58b3395233731ea1ea41fe867217bc019ad0fb51",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_parametric_eq_wav.py",
+    "verified": "Windows x64, local C ABI 1 DLL, Python 3.12. Three tests passed. CLI matched demo. 20 stepped sines, 48 kHz PCM16.",
+    "pending": "Other platforms, listening review and automation unverified. No SDK API change.",
+    "next": "Set PORTABLE_DSP_EQ_LIBRARY to a fresh C ABI build and run python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_parametric_eq_wav.py"
+  },
   "requiredClapPresetForeignOfflineReplay": {
     "branch": "develop",
     "baseCommit": "0bc4cb6692eaf9bd047a42ad00647d0e75f67438",

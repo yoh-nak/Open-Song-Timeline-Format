@@ -458,3 +458,5 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 | [201–300](PROGRESS-003.md) | 2026-11-27 | 2026-11-27 — Interchangeの型付き変換先 |
 | [101–200](PROGRESS-002.md) | 2026-11-27 | 2026-11-27 — M5のDistributed Session開始・停止検証 |
 | [1–100](PROGRESS-001.md) | 2026-11-26 – 2026-11-27 | 2026-11-27 — M3のLite変換の数値検査とUTF-8出力の統一 |
+
+[オフラインのパラメトリックEQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · Windows x64で3件のテストに合格。37フレームと512フレームで分割した出力がバイト単位で一致しました。

@@ -2696,3 +2696,5 @@ OSTFP ノートの分割証明書は、Manifest 1.4.0 とCore 5.4.0 と地元の
 TypeScript・PythonのCore参照検査は5.4.0、6.0.0-draft.1、候補6.0.0のローカル歌詞・Voice・VocalPerformanceを対象にする。Special Tracksを持たない入力でも宣言順の文書・Voice IDと原本を返す。歌詞内容の変換や歌唱合成は別操作とする。 [APIリファレンス](../sdk/API_REFERENCE.md)
 
 候補OSTFPの既存Audio Comp選択はTypeScriptとPythonで保存できる。選択解除、既存出力のミュート、Productionハッシュの更新をソースSDKで確認済み。付随文書を持つパッケージの編集とRender生成は未対応。
+
+[オフラインのパラメトリックEQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · モノラルとステレオのPCM16・PCM24に対応。32ビット容器の24ビット音声は3バイト詰めで保存します。メタデータの複製とリアルタイム制御は対象外です。

@@ -4951,3 +4951,22 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_sine_voice_pool_render_planar` | 複音をチャンネル別のFloat32バッファに出力する。 |
 | `portable_dsp_c_sine_voice_pool_reset` | 確保済みのプールを再利用できるよう、動作中のボイスを初期化する。 |
 | `portable_dsp_c_sine_voice_pool_destroy` | オーディオのコールバック外でプールとメモリーを解放する。 |
+
+<a id="parametric-eq-wav"></a>
+## オフラインのパラメトリックEQ
+
+250 Hzのこもりを抑え、3 kHzの輪郭を強めます。--band に周波数（Hz）、Q、ゲイン（dB）を順に指定し、固定のベル型フィルターを1～8段使えます。保存先は新規ファイルに限り、クリッピング時は書き出しを中止します。 モノラルとステレオのPCM16・PCM24に対応。32ビット容器の24ビット音声は3バイト詰めで保存します。メタデータの複製とリアルタイム制御は対象外です。
+
+[`portable_dsp_parametric_eq_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_parametric_eq_wav.py) · [`parametric_eq_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/parametric_eq_demo.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python parametric_eq_demo.py LIBRARY eq-demo
+python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --band 250 1 -6 --band 3000 1.2 5
+```
+
+`LIBRARY` = Portable DSP C ABI 1 (.dll / .so / .dylib) · `dry.wav` → `wet.wav` · 48 kHz · 4 s
+
+![20周波数のゲイン実測値](../../../../../sdk/portable-dsp/examples/c-api/eq-response.svg)
+
+250 Hz → −5.975 dB · 3 kHz → +4.956 dB

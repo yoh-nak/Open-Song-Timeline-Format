@@ -2719,3 +2719,5 @@ OSTFP Note 分裂证据包含 Core 5.4.0 与 Manifest 1.4.0 和本地资产。�
 TypeScript 与 Python 的 Core 引用检查覆盖 5.4.0、6.0.0-draft.1 和候选 6.0.0 中的本地歌词、Voice 和 VocalPerformance。即使输入没有 Special Tracks，仍会按声明顺序返回文档与 Voice ID，并返还原件。歌词转换和歌声合成是单独的操作。 [火焰参考](../sdk/API_REFERENCE.md)
 
 候选人OSTFP的现有Audio Comp选项可用于TypeScript和Python存储。解除选项,现有输出的模块和Production黑客的更新已通过源SDK确认。包含附件的包装编辑和Render生成不符合。
+
+[离线参数均衡器](../sdk/portable-dsp/README.md#parametric-eq-wav) · 支持单声道及立体声 PCM16 和 PCM24。32 位容器内的 24 位输入按三字节保存。不复制元数据，不支持实时自动化。

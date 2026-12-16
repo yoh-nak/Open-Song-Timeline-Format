@@ -4951,3 +4951,22 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_sine_voice_pool_render_planar` | Renderizar el conjunto de voces en canales Float32 separados. |
 | `portable_dsp_c_sine_voice_pool_reset` | Borra las voces activas y conserva el grupo preparado. |
 | `portable_dsp_c_sine_voice_pool_destroy` | Libera el grupo y su memoria fuera de la devolución de llamada de audio. |
+
+<a id="parametric-eq-wav"></a>
+## Ecualizador paramétrico sin conexión
+
+Atenúa 250 Hz y realza 3 kHz. Repite --band con Hz, Q y dB para aplicar de una a ocho bandas de campana fijas. Usa un archivo nuevo. La saturación cancela la exportación. PCM16 y PCM24 mono o estéreo. La entrada de 24 bits en 32 se guarda en tres bytes. Sin copia de metadatos ni automatización en tiempo real.
+
+[`portable_dsp_parametric_eq_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_parametric_eq_wav.py) · [`parametric_eq_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/parametric_eq_demo.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python parametric_eq_demo.py LIBRARY eq-demo
+python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --band 250 1 -6 --band 3000 1.2 5
+```
+
+`LIBRARY` = Portable DSP C ABI 1 (.dll / .so / .dylib) · `dry.wav` → `wet.wav` · 48 kHz · 4 s
+
+![Ganancia medida en 20 frecuencias](../../../../../sdk/portable-dsp/examples/c-api/eq-response.svg)
+
+250 Hz → −5.975 dB · 3 kHz → +4.956 dB

@@ -4771,3 +4771,22 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 | `portable_dsp_c_sine_voice_pool_render_planar` | Render the voice pool into separate Float32 channels. |
 | `portable_dsp_c_sine_voice_pool_reset` | Clear the active voices while retaining the prepared pool. |
 | `portable_dsp_c_sine_voice_pool_destroy` | Release the pool and its storage outside the audio callback. |
+
+<a id="parametric-eq-wav"></a>
+## Offline parametric EQ
+
+Cut muddiness at 250 Hz and boost presence at 3 kHz. Repeat --band with Hz, Q and dB for one to eight fixed bells. Use a new output path. Clipping stops export. Mono or stereo PCM16 and PCM24. The 24-in-32 input becomes packed PCM24. No metadata copy or real-time automation.
+
+[`portable_dsp_parametric_eq_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_parametric_eq_wav.py) · [`parametric_eq_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/parametric_eq_demo.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python parametric_eq_demo.py LIBRARY eq-demo
+python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --band 250 1 -6 --band 3000 1.2 5
+```
+
+`LIBRARY` = Portable DSP C ABI 1 (.dll / .so / .dylib) · `dry.wav` → `wet.wav` · 48 kHz · 4 s
+
+![Measured gain at 20 frequencies](../../../../../sdk/portable-dsp/examples/c-api/eq-response.svg)
+
+250 Hz → −5.975 dB · 3 kHz → +4.956 dB
