@@ -15,6 +15,7 @@
 #include "audio_block.hpp"
 #include "compressor_curve.hpp"
 
+#include <cstddef>
 #include <limits>
 #include <memory>
 #include <new>
@@ -117,6 +118,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "compressor-sidechain-planar",
         "low-pass-retune",
         "compressor-sidechain-curve-planar",
+        "compressor-preflight",
     };
     return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
 }
@@ -457,24 +459,76 @@ void PORTABLE_DSP_C_CALL portable_dsp_c_fir_destroy(portable_dsp_c_fir* filter) 
     delete filter;
 }
 
+namespace {
+
+portable_dsp::CompressorSettings compressor_settings(const portable_dsp_c_compressor_settings& settings) noexcept {
+    return {settings.threshold_db, settings.ratio, settings.knee_db, settings.attack_frames,
+            settings.release_frames, settings.makeup_db};
+}
+
+bool valid_compressor_event_capacity(size_t max_block_frames, size_t max_events, size_t capacity) noexcept {
+    return max_events <= max_block_frames && max_events <= capacity;
+}
+
+}  // namespace
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_preflight(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, size_t detector_channels,
+    size_t max_events, size_t max_scratch_bytes, const portable_dsp_c_compressor_settings* settings,
+    portable_dsp_c_compressor_preflight_result* result) {
+    if (!result) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    const auto invalid = [&](uint32_t field) {
+        *result = {field, 0};
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    };
+    if (!settings) return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_SETTINGS);
+    using Issue = portable_dsp::detail::CompressorPreparationIssue;
+    // Limit each array to an addressable byte span without constructing an allocating debug vector.
+    constexpr auto max_array_bytes = static_cast<size_t>(std::numeric_limits<std::ptrdiff_t>::max());
+    const auto issue = portable_dsp::detail::compressor_preparation_issue(
+        {sample_rate_hz, max_block_frames, channels}, compressor_settings(*settings), max_array_bytes / sizeof(float));
+    switch (issue) {
+        case Issue::sample_rate: return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_SAMPLE_RATE);
+        case Issue::channels: return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_CHANNELS);
+        case Issue::block_frames: return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_BLOCK_FRAMES);
+        case Issue::settings: return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_SETTINGS);
+        case Issue::none: break;
+    }
+    if (detector_channels && !portable_dsp::detail::valid_detector_channels(detector_channels))
+        return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_DETECTOR_CHANNELS);
+    if ((max_events != 0 && detector_channels == 0) ||
+        !valid_compressor_event_capacity(max_block_frames, max_events,
+                                         max_array_bytes / sizeof(portable_dsp::CompressorCurveEvent)))
+        return invalid(PORTABLE_DSP_C_COMPRESSOR_FIELD_MAX_EVENTS);
+
+    const size_t output_bytes = max_block_frames * channels * sizeof(float);
+    if (max_events > (std::numeric_limits<size_t>::max() - output_bytes) / sizeof(portable_dsp::CompressorCurveEvent)) {
+        *result = {PORTABLE_DSP_C_COMPRESSOR_FIELD_SCRATCH_LIMIT, 0};
+        return PORTABLE_DSP_C_RESOURCE_LIMIT;
+    }
+    const size_t scratch = output_bytes + max_events * sizeof(portable_dsp::CompressorCurveEvent);
+    if (scratch > max_scratch_bytes) {
+        *result = {PORTABLE_DSP_C_COMPRESSOR_FIELD_SCRATCH_LIMIT, scratch};
+        return PORTABLE_DSP_C_RESOURCE_LIMIT;
+    }
+    *result = {PORTABLE_DSP_C_COMPRESSOR_FIELD_NONE, scratch};
+    return PORTABLE_DSP_C_OK;
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
     double sample_rate_hz, size_t max_block_frames, size_t channels,
     const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result) {
     if (settings == nullptr) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    const portable_dsp::CompressorSettings values{
-        settings->threshold_db, settings->ratio, settings->knee_db,
-        settings->attack_frames, settings->release_frames, settings->makeup_db,
-    };
-    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, values);
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, compressor_settings(*settings));
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create_with_curve(
     double sample_rate_hz, size_t max_block_frames, size_t channels, size_t max_events,
     const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result) {
-    if (!result || max_events > max_block_frames ||
-        max_events > std::vector<portable_dsp::CompressorCurveEvent>().max_size()) {
+    if (!result || !valid_compressor_event_capacity(max_block_frames, max_events,
+                                                     std::vector<portable_dsp::CompressorCurveEvent>().max_size())) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     portable_dsp_c_compressor* prepared = nullptr;

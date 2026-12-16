@@ -102,6 +102,14 @@
       "toolsAndPlugins": "OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "portableDspCompressorPreflight": {
+    "status": "develop-preview",
+    "abi": 1,
+    "capabilityId": "compressor-preflight",
+    "symbol": "portable_dsp_c_compressor_preflight",
+    "scope": "Check a native linked compressor's static configuration, program and detector layout, curve capacity and scratch budget without a handle or PCM.",
+    "example": "sdk/portable-dsp/examples/c-api/compressor_preflight.c"
+  },
   "portableDspSerialPreflight": {
     "status": "develop-preview",
     "group": "rendering",

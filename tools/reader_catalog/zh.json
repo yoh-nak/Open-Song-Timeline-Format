@@ -1,4 +1,7 @@
 {
+  "When the library lists compressor-preflight, a native host can check the program and detector widths, clock, block size, curve capacity and scratch budget before creating a handle. The diagnostic names the rejected field. A short budget returns the required scratch size. A valid layout can still fail at allocation or when processing supplied audio.": "当库公布 compressor-preflight 时，原生宿主可以在创建句柄前检查主输入与检测输入声道数、时钟、块长、曲线事件容量和临时空间预算。诊断指出被拒绝的字段；预算不足时会报告所需空间。即使布局有效，分配内存或处理音频时仍可能失败。",
+  "This query covers a prepared C ABI compressor. The script preflight checks the saved OSTFP graph, its bindings and the proposed offline invocation. The native query takes the processor settings selected by the host.": "该查询适用于 C ABI 压缩器。脚本预检检查 OSTFP 中保存的图、绑定和计划的离线调用。原生查询接收宿主选定的处理器设置。",
+  "Portable DSPのC ABIに、コンプレッサーの検出入力とブロック構成を事前に確認するAPIを追加した。PCMやハンドルを渡さず、設定不備の項目と必要な作業領域を調べられる。": "Portable DSP C ABI 新增压缩器检测输入和块布局的预检。调用无需传入 PCM 或句柄，即可查询被拒绝的字段及所需临时空间。",
   "保存済みのDSPグラフを音声の読み込み前に検査したい": "在加载音频之前检查已保存的 DSP 图",
   "保存済みのDSPグラフを音声の読み込み前に検査したい。": "在加载音频之前检查已保存的 DSP 图。",
   "主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。": "检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。",

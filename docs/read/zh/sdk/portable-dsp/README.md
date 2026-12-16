@@ -144,6 +144,20 @@ int main(void) {
 
 [C 头文件](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)列出了当前 ID 及相关声明。[安装库校验示例](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py)核对导出符号，并枚举这些 ID。
 
+<a id="preflight-a-native-sidechain-compressor"></a>
+
+### 预检原生侧链压缩器
+
+库公布 compressor-preflight 后，宿主可在创建句柄前核对时钟、块长、主输入和检测输入的声道数、曲线事件容量及临时空间预算。诊断会指出被拒绝的字段，预算不足时会报告所需字节数。内存是否能分配以及样本是否有效，由各自的调用确认。
+
+[C ABI 声明和诊断字段](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C99 处理示例](../../../../../sdk/portable-dsp/examples/c-api/compressor_preflight.c)
+
+安装后的示例测试立体声主输入加单声道检测，以及带曲线事件的立体声检测。它验证临时空间上限和拒绝字段，然后处理一个分平面音频块。
+
+```sh
+ctest --test-dir c-example-build -C Release -R portable_dsp_c_compressor_preflight -V
+```
+
 ### 在 C 音频块之间延续增益渐变
 
 每个音频流创建一个 `portable_dsp_c_gain_smoother`。最大块大小和事件数决定处理上限及预分配空间。`portable_dsp_c_gain_smoother_process` 将基于块内帧位置的事件应用于交错 Float32 采样。渐变在事件帧开始推进，在最后一帧达到目标值。

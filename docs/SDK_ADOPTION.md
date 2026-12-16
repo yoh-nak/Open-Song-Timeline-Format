@@ -2620,6 +2620,10 @@ Before reading PCM, call preflightPortableDspSerial or preflight_portable_dsp_se
 python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight
 ```
 
+When the library lists compressor-preflight, a native host can check the program and detector widths, clock, block size, curve capacity and scratch budget before creating a handle. The diagnostic names the rejected field. A short budget returns the required scratch size. A valid layout can still fail at allocation or when processing supplied audio.
+
+This query covers a prepared C ABI compressor. The script preflight checks the saved OSTFP graph, its bindings and the proposed offline invocation. The native query takes the processor settings selected by the host.
+
 The published SDK 1.0.0 requires the detector input to have the same channel count as the main input. For this stereo-main and mono-detector fixture, both published 1.0.0 SDKs return SDK.INVALID_ARGUMENT. The same-width stereo control still matches the reference Float32 PCM in both 1.0.0 and 1.1.10. Use a release with mono-detector support, such as 1.1.10, for the original saved fixture.
 
 ###### Verify two overlapping instrument voices through device playback

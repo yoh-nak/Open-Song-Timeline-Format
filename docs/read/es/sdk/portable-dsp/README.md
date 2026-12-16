@@ -144,6 +144,20 @@ int main(void) {
 
 La [cabecera C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) enumera los ID actuales con sus declaraciones. La [comprobación de la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py) verifica los símbolos exportados y enumera los ID.
 
+<a id="preflight-a-native-sidechain-compressor"></a>
+
+### Comprobar un compresor de cadena lateral antes de crearlo
+
+Si la biblioteca declara compressor-preflight, el host puede comprobar el reloj, el tamaño de bloque, los canales de programa y del detector, la capacidad de eventos y el espacio auxiliar antes de crear el compresor. El diagnóstico indica el campo rechazado y el espacio requerido si el presupuesto es insuficiente. La reserva de memoria y la validez de las muestras se comprueban durante sus llamadas respectivas.
+
+[Declaración de la ABI C y campos de diagnóstico](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Ejemplo de procesamiento C99](../../../../../sdk/portable-dsp/examples/c-api/compressor_preflight.c)
+
+El ejemplo instalado comprueba un programa estéreo con detección mono y una detección estéreo con eventos de curva. Comprueba el límite de memoria auxiliar y los campos rechazados y después procesa un bloque planar.
+
+```sh
+ctest --test-dir c-example-build -C Release -R portable_dsp_c_compressor_preflight -V
+```
+
 ### Mantener una rampa de ganancia entre bloques en C
 
 Cree un `portable_dsp_c_gain_smoother` por flujo. El tamaño máximo de bloque y el número de eventos determinan los límites y la memoria de trabajo. `portable_dsp_c_gain_smoother_process` aplica eventos a muestras Float32 entrelazadas. La rampa avanza en el cuadro del evento y alcanza el objetivo en el último.

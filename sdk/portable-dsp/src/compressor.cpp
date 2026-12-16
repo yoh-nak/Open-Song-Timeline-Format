@@ -11,8 +11,6 @@
 namespace portable_dsp {
 namespace {
 
-constexpr std::size_t max_smoothing_frames = 16777216;
-
 double normalized(double value) noexcept {
     return std::abs(value) < std::numeric_limits<double>::min() ? 0.0 : value;
 }
@@ -24,13 +22,8 @@ double coefficient(std::size_t frames) noexcept {
 }  // namespace
 
 bool Compressor::prepare(ProcessSpec spec, CompressorSettings settings) {
-    if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
-        spec.channels == 0 || spec.max_block_frames == 0 ||
-        spec.max_block_frames > output_.max_size() / spec.channels ||
-        !detail::valid_compressor_db(settings.threshold_db) || !detail::valid_compressor_db(settings.makeup_db) ||
-        !detail::valid_compressor_ratio(settings.ratio) ||
-        !(settings.knee_db >= 0.0 && settings.knee_db <= 48.0) ||
-        settings.attack_frames > max_smoothing_frames || settings.release_frames > max_smoothing_frames) {
+    if (detail::compressor_preparation_issue(spec, settings, output_.max_size()) !=
+        detail::CompressorPreparationIssue::none) {
         return false;
     }
     std::vector<float> output(spec.max_block_frames * spec.channels);

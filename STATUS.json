@@ -1,4 +1,14 @@
 {
+  "portableDspCompressorCPreflight": {
+    "branch": "develop",
+    "baseCommit": "91d2002d287146483c9fdb207939a168a2af669b",
+    "status": "abi-1-preview-windows-x64-verified",
+    "scope": "Discover compressor-preflight, then query portable_dsp_c_compressor_preflight without PCM or a handle. The query reports invalid rate, frames, layout, settings or event capacity and reports required sample and curve scratch on a budget refusal. The script API still validates the saved OSTFP graph independently.",
+    "verified": "Windows x64 MSVC 19.44 Release passed 16 CTests and loaded all 67 C symbols and 38 distinct capabilities. A C99 case measured 128 bytes of output scratch for 16 stereo frames and 176 bytes with two curve events, rejected bad detector widths and insufficient scratch, and processed a valid planar mono-key block. The common C ABI fixture matched the expected PCM at 44100 and 48000 Hz and left aliased input unchanged on refusal.",
+    "compatibility": "The historical C consumer was built from the publicly released SDK 1.1.10 source archive after SHA-256 verification. With no relink, it produced the same four values after a DLL substitution. Every existing export and capability was retained. The new library adds one export and one capability without changing ABI revision 1. API index verification and the four-language reader check passed.",
+    "evidence": "Local replacement DLL SHA-256 3c40dca9bbb396e2fbd5959fe80deb6731efa0391989d49dcc78548e8eb28919; retained preflight-abi-replacement.json and preflight-native-adoption.json on E.",
+    "pending": "Linux and macOS installed evidence for this revision and a DAW negotiation using the new capability are pending. The query does not observe processing latency or callback deadlines."
+  },
   "portableDspSerialPreflight": {
     "branch": "develop",
     "baseCommit": "f55fcd471508d7ee1cb8508e6753f3023b7d3e80",

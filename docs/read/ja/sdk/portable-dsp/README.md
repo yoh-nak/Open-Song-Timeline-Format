@@ -144,6 +144,20 @@ int main(void) {
 
 [Cヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)に現行のIDと対応する宣言があります。[インストール済みライブラリの確認例](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py)で、公開シンボルとIDを照合できます。
 
+<a id="preflight-a-native-sidechain-compressor"></a>
+
+### サイドチェインコンプレッサーを事前診断する
+
+ライブラリに compressor-preflight があれば、ハンドルを作成する前に主入力と検出入力のチャンネル数、クロック、ブロック長、カーブのイベント数、作業領域を確認できます。診断は問題の項目を返し、作業領域の上限を超えたときは必要なバイト数を返します。実際のメモリー確保や音声処理はそれぞれの呼び出しで確認します。
+
+[C ABIの宣言と診断項目](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C99の実行例](../../../../../sdk/portable-dsp/examples/c-api/compressor_preflight.c)
+
+インストール済みの実行例は、ステレオ主入力にモノラル検出入力を組み合わせる場合と、ステレオ検出入力にカーブイベントを渡す場合を確認します。作業領域の不足と不正な項目を確認した後、分平面の音声ブロックを処理します。
+
+```sh
+ctest --test-dir c-example-build -C Release -R portable_dsp_c_compressor_preflight -V
+```
+
 ### Cの音声ブロックをまたいでゲインを変える
 
 ストリームごとに `portable_dsp_c_gain_smoother` を作成します。最大ブロック幅とイベント数で処理範囲と作業領域を指定します。`portable_dsp_c_gain_smoother_process` は指定フレームのイベントを、チャンネルが交互に並ぶFloat32音声に適用します。指定フレームで補間が始まり、最後のフレームで目標値に達します。

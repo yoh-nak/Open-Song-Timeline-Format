@@ -1,4 +1,5 @@
 {
+  "Portable DSPのC ABIに、コンプレッサーの検出入力とブロック構成を事前に確認するAPIを追加した。PCMやハンドルを渡さず、設定不備の項目と必要な作業領域を調べられる。": "Added a Portable DSP C ABI query for compressor detector inputs and block layout. It identifies rejected settings and required scratch space without a handle or PCM.",
   "保存済みのDSPグラフを音声の読み込み前に検査したい": "Check a saved DSP graph before loading audio",
   "保存済みのDSPグラフを音声の読み込み前に検査したい。": "Check a saved DSP graph before loading audio.",
   "主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。": "Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render.",

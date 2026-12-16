@@ -141,6 +141,18 @@ int main(void) {
 
 Current IDs and the functions they describe are listed with the declarations in [the C header](include/portable_dsp/c_api.h). The [installed-library check](examples/c-api/test_portable_dsp_exports.py) verifies the exports and enumerates the IDs.
 
+### Preflight a native sidechain compressor
+
+When the library lists compressor-preflight, a native host can check the program and detector widths, clock, block size, curve capacity and scratch budget before creating a handle. The diagnostic names the rejected field. A short budget returns the required scratch size. A valid layout can still fail at allocation or when processing supplied audio.
+
+The [C ABI declaration and diagnostic fields](include/portable_dsp/c_api.h) and [C99 processor example](examples/c-api/compressor_preflight.c) show the callable contract.
+
+The installed example checks a stereo program with a mono detector and a stereo detector with curve events. It verifies the scratch limit and rejected fields, then processes a planar block.
+
+```sh
+ctest --test-dir c-example-build -C Release -R portable_dsp_c_compressor_preflight -V
+```
+
 ### Carry a gain ramp across C audio blocks
 
 Create one `portable_dsp_c_gain_smoother` per stream. The maximum block size and event count set the processing limits and scratch capacity. `portable_dsp_c_gain_smoother_process` applies block-relative events to interleaved Float32 samples. A ramp takes its first step on the event frame and reaches the target on its last frame.

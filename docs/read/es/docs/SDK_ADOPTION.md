@@ -2727,6 +2727,10 @@ Antes de leer el PCM, llame a preflightPortableDspSerial o preflight_portable_ds
 python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight
 ```
 
+Si la biblioteca declara compressor-preflight, el host nativo puede comprobar los canales de programa y del detector, el reloj, el bloque, los eventos y el presupuesto de memoria auxiliar antes de crear un identificador. El diagnóstico indica el campo rechazado y, si falta presupuesto, el espacio necesario. Una configuración válida aún puede fallar al reservar memoria o procesar audio.
+
+Esta consulta se aplica a un compresor de la ABI C. La comprobación de scripts verifica el grafo guardado en OSTFP, sus vínculos y la ejecución offline propuesta. La consulta nativa recibe los ajustes que el host eligió para el procesador.
+
 El SDK 1.0.0 publicado exige el mismo número de canales en la entrada de detección y en la principal. Ambos SDK 1.0.0 publicados devuelven SDK.INVALID_ARGUMENT con esta entrada principal estéreo y detección mono. El control con ambas entradas estéreo coincide con la referencia Float32 en 1.0.0 y 1.1.10. Use una versión con detección mono, como 1.1.10, para el material original.
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>

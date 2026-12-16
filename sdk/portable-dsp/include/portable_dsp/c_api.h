@@ -32,6 +32,7 @@ extern "C" {
 #define PORTABLE_DSP_C_OUT_OF_MEMORY INT32_C(2)
 #define PORTABLE_DSP_C_INTERNAL_ERROR INT32_C(3)
 #define PORTABLE_DSP_C_NUMERIC_ERROR INT32_C(4)
+#define PORTABLE_DSP_C_RESOURCE_LIMIT INT32_C(5)
 
 /* Each stateful handle has one caller at a time. Finish all processing before
    resetting, changing settings, or destroying that handle. Separate handles
@@ -49,6 +50,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    tanh-saturation, delay, delay-planar, low-pass, low-pass-planar, low-pass-retune, biquad,
    biquad-planar, fir, fir-planar, compressor, compressor-planar,
    compressor-sidechain, compressor-sidechain-planar, compressor-sidechain-curve-planar,
+   compressor-preflight,
    sample-peak-limiter, sample-peak-limiter-planar,
    sample-peak-limiter-lookahead (includes drain),
    sample-peak-limiter-lookahead-planar (includes planar drain),
@@ -297,6 +299,40 @@ typedef struct portable_dsp_c_compressor_curve_event {
     double threshold_db;
     double ratio;
 } portable_dsp_c_compressor_curve_event;
+
+/* Diagnostic fields reported by compressor_preflight. The report uses a
+   fixed-width integer so its representation does not depend on enum size. */
+enum portable_dsp_c_compressor_preflight_field {
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_NONE = 0,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_SAMPLE_RATE = 1,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_CHANNELS = 2,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_BLOCK_FRAMES = 3,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_SETTINGS = 4,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_DETECTOR_CHANNELS = 5,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_MAX_EVENTS = 6,
+    PORTABLE_DSP_C_COMPRESSOR_FIELD_SCRATCH_LIMIT = 7
+};
+
+typedef struct portable_dsp_c_compressor_preflight_result {
+    uint32_t field;
+    size_t required_scratch_bytes;
+} portable_dsp_c_compressor_preflight_result;
+
+/* Additive ABI 1. Check a static compressor configuration without audio or
+   a handle. A detector width of zero selects the program signal; 1 or 2
+   selects a separate input. Curve events require a separate planar input.
+
+   The scratch budget covers the output sample array and reserved curve event
+   array, apart from handle and allocator overhead. A budget failure returns
+   RESOURCE_LIMIT and reports the required bytes, or zero if the sum cannot
+   be represented in size_t. Invalid configuration returns
+   INVALID_ARGUMENT with its field and zero required bytes. A result pointer
+   is required. Success does not reserve memory or validate audio buffers,
+   event contents or callback deadlines. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_preflight(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, size_t detector_channels,
+    size_t max_events, size_t max_scratch_bytes, const portable_dsp_c_compressor_settings* settings,
+    portable_dsp_c_compressor_preflight_result* result);
 
 /* Prepare a linked compressor and copy its static settings.
    Prepare off the audio callback. On failure, leave result untouched. */

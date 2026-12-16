@@ -2727,6 +2727,10 @@ python -B examples/sdk/replay-adoption-bundle.py --stereo-sidechain-library ABI_
 python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight
 ```
 
+当库公布 compressor-preflight 时，原生宿主可以在创建句柄前检查主输入与检测输入声道数、时钟、块长、曲线事件容量和临时空间预算。诊断指出被拒绝的字段；预算不足时会报告所需空间。即使布局有效，分配内存或处理音频时仍可能失败。
+
+该查询适用于 C ABI 压缩器。脚本预检检查 OSTFP 中保存的图、绑定和计划的离线调用。原生查询接收宿主选定的处理器设置。
+
 已发布的 SDK 1.0.0 要求检测输入与主输入的声道数相同。对于此立体声主输入和单声道检测输入素材，两个已发布的 1.0.0 SDK 都返回 SDK.INVALID_ARGUMENT。检测输入同为立体声的对照在 1.0.0 和 1.1.10 中均与 Float32 PCM 基准一致。复现原始素材时请使用支持单声道检测输入的版本，例如 1.1.10。
 
 <a id="verify-two-overlapping-instrument-voices-through-device-playback"></a>
