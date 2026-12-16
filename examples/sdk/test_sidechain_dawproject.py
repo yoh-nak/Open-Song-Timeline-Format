@@ -87,6 +87,23 @@ class SidechainHandoffTest(unittest.TestCase):
         self.assertEqual(rejected.exception.diagnostic.code, "HANDOFF.GRAPH_STATE_MISMATCH")
         self.assertEqual(rejected.exception.pointer, "/graphs/0/nodes/1/ratio")
 
+    def test_recovery_replays_older_receipt_without_changing_its_provenance(self):
+        archive = with_external_preset(fixture(), STATE.data)
+        authorized = ("reviewed-preset", STATE.data)
+        receipt, inputs = prepare_host_inputs(
+            archive, "detector", PORT, 2, 48000, 4, expected_sha256=exporter.identity(archive)["sha256"],
+            external_preset=authorized,
+        )
+        original = {**receipt, "sdkVersion": "1.1.19"}
+        files = {**inputs, "source.ostfp": archive, "receipt.json": json.dumps(original).encode()}
+        self.assertEqual(native_replayer.verified_preparation(files, external_preset=authorized), original)
+        for version in ("1.999.0", "2.0.0", "invalid"):
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, "unsupported SDK version"):
+                changed = {**original, "sdkVersion": version}
+                native_replayer.verified_preparation(
+                    {**files, "receipt.json": json.dumps(changed).encode()}, external_preset=authorized,
+                )
+
     def test_vst3_replicated_detector_requires_the_actual_samples_and_accepted_callback(self):
         archive = fixture()
         receipt, _, program, detector = prepare(archive, "detector", PORT, 2, 48000, 4)

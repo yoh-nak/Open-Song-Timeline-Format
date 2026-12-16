@@ -34336,5 +34336,11 @@
     "ja": "SDK 1.1.20候補を準備した。ローカルのwheelとnpmアーカイブを隔離して読み込み、版番号を照合した。候補wheelで受信の回帰試験7件が通過。macOSのAU復旧試験も通過した。公開判定は候補コミットの3 OS配布・互換性結果を使う。",
     "es": "Se preparó SDK 1.1.20. Ambos paquetes locales indicaron la versión candidata al cargarlos en aislamiento. Siete regresiones del receptor pasaron con el wheel instalado. La recuperación nativa de AU también pasó en macOS. La publicación requiere los resultados de distribución y compatibilidad del commit candidato en los tres sistemas operativos.",
     "zh": "已准备 SDK 1.1.20。两种本地软件包在隔离环境中均报告了候选版号。安装后的 wheel 通过七项接收器回归测试。macOS 原生 AU 恢复测试也通过。发布需核对该候选提交在三个操作系统上的分发和兼容性结果。"
+  },
+  "SDK 1.1.20の最初の候補CIで、1.1.19の収録済みサイドチェイン試験を版番号の違いで拒否した。記録の版は保持し、互換範囲であれば原本、プリセット、素材、PCMを照合するよう修正した。隔離した1.1.20のwheelで公開済みのCLAPとVST3素材の再検証を通過した。": {
+    "en": "The first SDK 1.1.20 candidate run rejected the retained 1.1.19 sidechain tests because the recorder versions differed. Replay now preserves the recorded version and verifies the archive, preset, media and PCM for compatible receipts. The published CLAP and VST3 fixtures passed with an isolated 1.1.20 wheel.",
+    "ja": "SDK 1.1.20の最初の候補CIで、1.1.19の収録済みサイドチェイン試験を版番号の違いで拒否した。記録の版は保持し、互換範囲であれば原本、プリセット、素材、PCMを照合するよう修正した。隔離した1.1.20のwheelで公開済みのCLAPとVST3素材の再検証を通過した。",
+    "es": "La primera ejecución candidata de SDK 1.1.20 rechazó las capturas de sidechain de 1.1.19 por la diferencia de versión. La comprobación conserva la versión registrada y verifica archivo, preset, medios y PCM para recibos compatibles. Las pruebas publicadas de CLAP y VST3 pasaron con el wheel 1.1.20 aislado.",
+    "zh": "SDK 1.1.20 的首次候选检查因记录版本不同而拒绝了 1.1.19 的侧链录制。复验现保留原始记录版本，并对兼容记录校验归档、预设、素材及 PCM。已发布的 CLAP 和 VST3 素材在隔离安装的 1.1.20 wheel 中复验通过。"
   }
 }

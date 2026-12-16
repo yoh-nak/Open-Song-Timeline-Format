@@ -5,6 +5,8 @@
     "specificationEdition": "6.0.0",
     "scope": "Required external preset recovery, independent Windows CLAP output evidence and fixed offline parametric EQ",
     "verified": "Local 1.1.20 wheel and npm archive built and loaded in isolation. Seven Python receiver regressions passed with the installed candidate. AU offline acceptance passed on macOS in run 49932566561.",
+    "firstCandidateRun": 49935537104,
+    "corrected": "Historical 1.1.19 sidechain receipts retain their recorded version while all recovered inputs and PCM are rechecked; unsupported future versions are refused.",
     "pending": "Candidate distribution, compatibility and published asset integrity on the exact candidate revision."
   },
   "requiredAuPresetOfflineReplay": {

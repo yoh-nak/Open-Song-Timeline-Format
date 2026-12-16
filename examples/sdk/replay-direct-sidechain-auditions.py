@@ -21,7 +21,8 @@ from check_clap_sidechain_evidence import PROCESSOR, REFERENCE_PORT, reference_s
 from check_sidechain_callback_clock import bounded_file
 from receive_ostfp_sidechain import (
     AU_BLOCK, AU_MAX_STATE, AU_REFERENCE_PLUGIN, MAX_BLOCK, RATES, REFERENCE_PLUGIN, VST3_BLOCK, VST3_REFERENCE_PLUGIN,
-    identify_component, identity, prepare, read_reviewed_preset, reviewed_preset_options, vst3_route_layout,
+    identify_component, identity, prepare, read_reviewed_preset, require_compatible_receipt_version, reviewed_preset_options,
+    vst3_route_layout,
 )
 from native_plugin_state_package import LIMITS
 
@@ -119,6 +120,7 @@ def verify_au_readback(receipt, state, restored):
 
 
 def verify_case(receipt, archive, data, prior, restored=None, *, external_preset=None):
+    require_compatible_receipt_version(receipt.get("sdkVersion"))
     clock, port = receipt["clock"], receipt["port"]
     channels = receipt["program"]["channels"]
     recorded = receipt.get("verifiedPreset")
@@ -136,7 +138,7 @@ def verify_case(receipt, archive, data, prior, restored=None, *, external_preset
         raise ValueError("Expected a prepared reference or an auditioned receipt.")
     native_fields = {"environment", "live", "blockFrames", "binaries", "output"}
     expected_fields = set(prepared) | (native_fields if status == "auditioned" else set())
-    if set(receipt) != expected_fields or any(prepared[key] != receipt[key] for key in prepared if key != "status"):
+    if set(receipt) != expected_fields or any(prepared[key] != receipt[key] for key in prepared if key not in ("status", "sdkVersion")):
         raise ValueError("The receipt does not match the inputs recovered from the OSTFP.")
     if len(data) != len(program) * 4:
         raise ValueError("The retained PCM does not match the recovered frame count and width.")

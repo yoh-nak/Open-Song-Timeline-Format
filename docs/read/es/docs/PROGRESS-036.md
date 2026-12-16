@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+La primera ejecución candidata de SDK 1.1.20 rechazó las capturas de sidechain de 1.1.19 por la diferencia de versión. La comprobación conserva la versión registrada y verifica archivo, preset, medios y PCM para recibos compatibles. Las pruebas publicadas de CLAP y VST3 pasaron con el wheel 1.1.20 aislado.
+
 Se preparó SDK 1.1.20. Ambos paquetes locales indicaron la versión candidata al cargarlos en aislamiento. Siete regresiones del receptor pasaron con el wheel instalado. La recuperación nativa de AU también pasó en macOS. La publicación requiere los resultados de distribución y compatibilidad del commit candidato en los tres sistemas operativos.
 
 Se añadieron pruebas de presets AU externos obligatorios. En Windows se reconstruyeron cinco entradas de referencia a partir de una captura de macOS. Los rechazos identificaron el recurso y su ubicación en el Manifest. Con autorización, el PCM calculado coincidió a 44,1 y 48 kHz. Se rechazó la verificación sin autorización. La lectura del estado AU y el PCM nativo quedan para el CI de macOS. La recuperación CLAP y las comprobaciones de API corregidas pasaron en tres sistemas.

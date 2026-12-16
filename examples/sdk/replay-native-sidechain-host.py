@@ -17,7 +17,7 @@ packet_clock = import_module("check-wasapi-packet-clock")
 direct = import_module("replay-direct-sidechain-auditions")
 from check_sidechain_daw_wave import MAX_CAPTURE_RECEIPT_BYTES, MAX_PLAYBACK_BYTES, compare_playback, compare_samples, read_wave
 from prepare_native_sidechain_host_inputs import LIMITS, REFERENCE_VST3_PRESET, bounded_file, identity, prepare_host_inputs
-from receive_ostfp_sidechain import read_reviewed_preset
+from receive_ostfp_sidechain import read_reviewed_preset, require_compatible_receipt_version
 
 FORMAT = "OSTF-NativeSidechainHostRouting-1"
 PHASES = ("active", "detached", "undo", "reopened")
@@ -89,7 +89,9 @@ def verified_preparation(files, *, external_preset=None):
         graph_id=graph["graphId"] if graph is not None else None,
         external_preset=external_preset,
     )
-    if receipt != expected or any(files.get(name) != data for name, data in prepared.items()):
+    require_compatible_receipt_version(receipt.get("sdkVersion"))
+    if receipt != {**expected, "sdkVersion": receipt["sdkVersion"]} or any(
+            files.get(name) != data for name, data in prepared.items()):
         raise ValueError("The saved receipt or prepared input bytes differ from the source OSTFP.")
     return receipt
 

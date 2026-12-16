@@ -77,6 +77,20 @@ def read_reviewed_preset(archive, expected_sha256, selection):
         refuse("PRESET_INPUT", "Could not read the authorized preset within the size limit.", "/externalAssets")
 
 
+def require_compatible_receipt_version(version):
+    """Allow a receipt from an earlier SDK in the current major series."""
+    numeric = r"(?:0|[1-9][0-9]{0,5})"
+    pattern = rf"{numeric}\.{numeric}\.{numeric}"
+    if version == SDK_VERSION:
+        return
+    if isinstance(version, str) and re.fullmatch(pattern, version) and re.fullmatch(pattern, SDK_VERSION):
+        recorded = tuple(map(int, version.split(".")))
+        current = tuple(map(int, SDK_VERSION.split(".")))
+        if recorded[0] == current[0] and recorded <= current:
+            return
+    raise ValueError("The sidechain receipt uses an unsupported SDK version.")
+
+
 def reviewed_preset_options(preset):
     if preset is None:
         return {}
