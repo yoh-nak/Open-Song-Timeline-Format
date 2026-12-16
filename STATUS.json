@@ -1,4 +1,15 @@
 {
+  "requiredClapPresetEventAttribution": {
+    "branch": "develop",
+    "baseCommit": "412ee715fd702764d7862bfcdd5014a1b57f36f4",
+    "sources": [
+      "examples/sdk/tools-editing/check_sidechain_wait_trace.py",
+      "examples/sdk/tools-editing/test_sidechain_wait_trace.py"
+    ],
+    "verified": "Windows x64, SDK 1.1.19: 16 test cases passed. With normalized test events, the verifier distinguishes callback-thread I/O, time overlap on another thread of the same host, and a different process. A bounded process-filtered ETW pilot successfully started a private trace session, then EnableTraceEx2 for Microsoft-Windows-Kernel-File returned Windows error 5. The pilot stopped its session and removed its own 65,536-byte ETL stub on E:.",
+    "pending": "No independent kernel file-I/O or scheduler observation was captured. Host background overlap is evidence of simultaneity only.",
+    "next": "Repeat the calibrated event capture on a Windows worker with permission to enable the kernel providers. Continue using the observed WASAPI and sampled-wait evidence within their documented scope."
+  },
   "requiredClapPresetWaitObservation": {
     "branch": "develop",
     "baseCommit": "c7f1bcbfdc91d08c0ef867058a7a998d155e788b",

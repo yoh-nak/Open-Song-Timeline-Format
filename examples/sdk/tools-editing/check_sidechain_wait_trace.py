@@ -121,8 +121,10 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
         raise ValueError("The external trace does not cover the callback process and time range.")
 
     windows = defaultdict(list)
-    for frame, frames, tid, left, right in callback_windows:
-        windows[(clock["processId"], tid)].append((left, right, frame, frames))
+    for frame, _, tid, left, right in callback_windows:
+        row = (left, right, frame, tid)
+        windows[(clock["processId"], tid)].append(row)
+        windows[(clock["processId"], None)].append(row)
     ends = {key: [row[1] for row in rows] for key, rows in windows.items()}
 
     def overlaps(key, left, right):
@@ -152,6 +154,8 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
     seen_controls, seen_events = set(), set()
     hits = dict.fromkeys(KINDS, 0)
     affected = {kind: set() for kind in KINDS}
+    other_thread_hits = dict.fromkeys(KINDS, 0)
+    other_thread_frames = {kind: set() for kind in KINDS}
     for event in events:
         if not isinstance(event, dict) or event.get("kind") not in KINDS:
             raise ValueError("Unsupported normalized event kind.")
@@ -170,11 +174,19 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
             hits[kind] += 1
             affected[kind].update(row[2] for row in touched)
 
+        pid, tid = key
+        concurrent_frames = [row[2] for row in overlaps((pid, None), left, right) if row[3] != tid]
+        if concurrent_frames:
+            other_thread_hits[kind] += 1
+            other_thread_frames[kind].update(concurrent_frames)
+
     if seen_controls != set(KINDS):
         raise ValueError("The trace does not contain both marked positive controls.")
     return {
         "format": result_format, "captureId": capture_id, "callbackClock": clock,
         "matchedEvents": hits, "affectedProjectFrames": {kind: sorted(affected[kind]) for kind in KINDS},
+        "otherThreadsInHost": {"events": other_thread_hits,
+                               "concurrentProjectFrames": {kind: sorted(other_thread_frames[kind]) for kind in KINDS}},
         "scope": "normalized-windows-events-on-recorded-callback-threads",
         "realTime": "requires-check",
     }

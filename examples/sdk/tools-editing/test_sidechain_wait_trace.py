@@ -50,6 +50,22 @@ class SidechainWaitTraceTests(TestCase):
         self.assertEqual(result["matchedEvents"], {"wait": 0, "file-io": 0})
         self.assertEqual(result["realTime"], "requires-check")
 
+    def test_host_background_io_is_separate_from_file_io_on_callback_thread(self):
+        self.trace["events"].extend([
+            event("file-io", 20, 24, 23, 27),
+            event("file-io", 20, 21, 25, 45),  # callback thread for frame 0, concurrent at frame 48
+            event("file-io", 30, 24, 43, 45),  # different process even though times overlap
+            event("wait", 20, 24, 30, 39),     # no callback body active
+            event("wait", 20, 24, 23, 27),
+        ])
+        result = match(self.plugin, self.trace, self.controls)
+        self.assertEqual(result["matchedEvents"], {"wait": 0, "file-io": 1})
+        self.assertEqual(result["affectedProjectFrames"], {"wait": [], "file-io": [0]})
+        self.assertEqual(result["otherThreadsInHost"], {
+            "events": {"wait": 1, "file-io": 2},
+            "concurrentProjectFrames": {"wait": [0], "file-io": [0, 48]},
+        })
+
     def test_missing_coverage_or_controls_cannot_report_zero_events(self):
         for changes, detail in (
             ({"endQpc": 69}, "time range"),
