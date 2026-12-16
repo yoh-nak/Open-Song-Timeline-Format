@@ -1,5 +1,6 @@
 {
   "sdkAdoptionRetainedRegionDiagnostics": {
+    "nativeScoreOverview": "Preview, Package C ABI 1. Windows x64 native consumer, Python and JavaScript matched member path, version, title, PPQ and exact Score identity across required-asset recovery. Broken Score inspection omits the field. Existing native binary used the rebuilt DLL without recompilation. Hosted Linux and macOS checks for the new revision are pending.",
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-retained-region-diagnostics",
     "baseCommit": "816ff1474b80fd56fbf76b9a58a9a1422bd9eb3a",

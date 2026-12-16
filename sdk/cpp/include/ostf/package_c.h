@@ -91,7 +91,8 @@ OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_a
 
 /* Preview opening assessment with the same caller-owned output and error rules.
    Reports the declared version pair, original byte identity and separately
-   gated operations. readScore verifies the bounded native Score overview.
+   gated operations. When readScore is ready, scoreOverview contains the verified
+   memberPath, version, title, ppq and identity (byteLength and SHA-256).
    Full edition reading and later operations require their own checks. */
 OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_opening_v1(
     const uint8_t* archive, uint64_t archive_size,

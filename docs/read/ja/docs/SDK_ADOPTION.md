@@ -445,6 +445,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID L
 
 Cから宣言版と操作別の可否を調べるには、同じサンプルの開封検査を使います。必須素材を渡す前と後に実行し、アーカイブの識別情報、診断コード、対象、JSON Pointer、および次の操作の状態を比較します。 `preserve` そして、 `readScore`。エディション全体の読み取りと後続の操作には、引き続き個別の検査が必要です。既存のC素材照合コマンドも利用できます。
 
+Package CではreadScoreが利用可能なときにscoreOverviewを返します。このプレビュー項目には照合済みスコアのパス、形式の版、曲名、PPQ、バイト列の識別情報が入ります。スコアの照合に失敗した場合、この項目は含まれません。
+
 ```sh
 check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE

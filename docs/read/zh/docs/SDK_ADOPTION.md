@@ -445,6 +445,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID L
 
 要从 C 查询声明的版本及各操作的状态，请使用同一示例程序的打开检查功能。在提供必需素材前后各执行一次，比较归档标识、诊断代码、目标、JSON Pointer，以及以下操作的状态 `preserve` 和 `readScore`。完整读取该版本及后续操作仍需分别检查。原有的 C 素材校验命令仍可使用。
 
+当 readScore 就绪时，Package C 会返回 scoreOverview。这个预览字段包含已验证乐谱成员的路径、格式版本、曲名、PPQ 和字节标识。乐谱验证失败时省略该字段。
+
 ```sh
 check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE

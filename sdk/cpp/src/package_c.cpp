@@ -177,6 +177,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     const ostf::ByteSequence* scoreBytes = opening.score ? &*opening.score : nullptr;
     if (opening.memberFailure && opening.memberFailure->verifiedScore)
         scoreBytes = &*opening.memberFailure->verifiedScore;
+    Json scoreOverview;
     bool scoreReady = false;
     if (supported && scoreBytes) {
         Json finding(jsoncons::json_object_arg);
@@ -187,6 +188,17 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
                 finding["memberPath"] = "manifest.json";
                 finding["pointer"] = "/score/version";
                 finding["cause"] = "The declared Score version does not match the embedded Score.";
+            } else {
+                const auto identity = scoreBytes->identify();
+                Json overview(jsoncons::json_object_arg), scoreIdentity(jsoncons::json_object_arg);
+                scoreIdentity["byteLength"] = identity.byteLength;
+                scoreIdentity["sha256"] = identity.sha256;
+                overview["memberPath"] = opening.scorePath;
+                overview["version"] = score.version;
+                overview["title"] = score.title;
+                overview["ppq"] = score.ppq;
+                overview["identity"] = std::move(scoreIdentity);
+                scoreOverview = std::move(overview);
             }
         } catch (const ostf::ByteError& error) {
             const std::string_view code(error.code());
@@ -222,6 +234,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             findings.push_back(std::move(row));
         }
     }
+    if (scoreReady) report["scoreOverview"] = std::move(scoreOverview);
     report["operations"] = std::move(operations);
     return report;
 }

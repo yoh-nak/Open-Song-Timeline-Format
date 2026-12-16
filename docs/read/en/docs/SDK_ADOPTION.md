@@ -432,6 +432,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID L
 
 To inspect the declared versions and operation readiness from C, use the opening preview of the same consumer. Run it before and after supplying the required asset. Compare the archive identity, the diagnostic code, target and JSON Pointer, and the statuses of `preserve` and `readScore`. Full edition reading and later operations remain subject to their own checks. The existing C asset-only command remains available.
 
+Package C reports scoreOverview whenever readScore is ready. This preview field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.
+
 ```sh
 check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE

@@ -58,7 +58,10 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
         if native["operations"]["preview"] != opening["operations"]["preview"] or (
             native["operations"]["preview"]["reason"] != "no-bound-retained-audio-candidate"
         ):
-            raise ValueError("The native and edition readers disagree about the absence of retained audio.")
+            raise ValueError(
+                f"Expected no retained audio candidate: Package C {native['operations']['preview']}, "
+                f"edition reader {opening['operations']['preview']}; Package C findings {native['findings']}."
+            )
     if (native["version"] != 1 or native["packageAbiVersion"] != 1
             or native["originalIdentity"] != opening["originalIdentity"]
             or native["findings"] != opening["findings"]
@@ -78,7 +81,7 @@ def check_score_overview(project, native, reports):
                 "ppq": fields["ppq"], "identity": {"sha256": sha256(score).hexdigest(), "byteLength": len(score)}}
     if expected["identity"]["sha256"] != descriptor["sha256"] or fields["version"] != descriptor["version"]:
         raise ValueError("The fixture did not preserve its reviewed Score member.")
-    for report in reports:
+    for report in (native, *reports):
         if (report["operations"]["readScore"] != native["operations"]["readScore"]
                 or report["scoreOverview"] != expected):
             raise ValueError("The readers disagreed about the verified Score in the reviewed archive.")
@@ -246,6 +249,8 @@ def check_invalid_score_opening(consumer, project, directory, preset):
         cwd=consumer.parent, timeout=30,
     ))
     combined = [(row["code"], row["memberPath"], row.get("targetId")) for row in without_preset["findings"]]
+    if any("scoreOverview" in report for report in (native, without_preset)):
+        raise ValueError("An invalid Score was reported as a verified overview.")
     if (combined != [("SDK.UNRESOLVED_RESOURCE", "manifest.json", "required-preset"),
                      ("SDK.INVALID_STRUCTURE", renamed_score, None)]
             or without_preset["operations"]["readScore"]["status"] != "blocked"

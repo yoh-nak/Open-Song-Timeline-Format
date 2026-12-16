@@ -445,6 +445,8 @@ check_ostfp_package_c PROJECT.ostfp --check-overlap --external-assets ASSET_ID L
 
 Para consultar las versiones declaradas y el estado de cada operación desde C, use la prueba de apertura del mismo programa. Ejecútela antes y después de proporcionar el recurso obligatorio. Compare la identidad del archivo, el código de diagnóstico, el objetivo, el JSON Pointer y los estados de `preserve` y `readScore`. La lectura completa de la edición y las operaciones posteriores requieren sus propias comprobaciones. El comando C que comprueba los recursos sigue disponible.
 
+Package C devuelve scoreOverview cuando readScore está disponible. Este campo preliminar contiene la ruta del miembro verificado, la versión del formato, el título, el PPQ y la identidad de sus bytes. Si la verificación de la partitura falla, el campo se omite.
+
 ```sh
 check_ostfp_package_c PROJECT.ostfp --opening --external-assets
 check_ostfp_package_c PROJECT.ostfp --check-overlap --opening --external-assets ASSET_ID LOCAL_FILE
