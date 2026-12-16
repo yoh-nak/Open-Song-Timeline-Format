@@ -1,4 +1,16 @@
 {
+  "For ordinary Production audio regions, a retained render whose saved regions are all muted offers no preview candidate. Package C, Python and JavaScript agree on this bounded opening assessment. The original archive and Score remain available. Take Group selection needs the edition reader's additional checks.": {
+    "en": "For ordinary Production audio regions, a retained render whose saved regions are all muted offers no preview candidate. Package C, Python and JavaScript agree on this bounded opening assessment. The original archive and Score remain available. Take Group selection needs the edition reader's additional checks.",
+    "ja": "Productionの通常のオーディオリージョンを参照する保存済みレンダーでは、参照先がすべてミュートされていると試聴候補がありません。この開封時の判定はPackage C・Python・JavaScriptで一致します。原本とスコアは保持されます。テイクグループの選択にはエディション対応リーダーによる追加の確認が必要です。",
+    "es": "En las regiones de audio ordinarias de Production, un render conservado cuyas regiones guardadas estén todas silenciadas no ofrece un candidato de preescucha. Package C, Python y JavaScript coinciden en esta comprobación inicial de alcance limitado. El archivo original y la partitura siguen disponibles. La selección de grupos de tomas requiere comprobaciones adicionales del lector de la edición.",
+    "zh": "对于 Production 中的普通音频片段，如果已保存渲染引用的片段全部静音，则没有试听候选项。Package C、Python 和 JavaScript 对这一有限范围的打开检查给出相同判定。原始归档和乐谱仍可用。选段组的选择需要由版本读取器进一步检查。"
+  },
+  "保存済みレンダーがミュートされた通常リージョンだけを参照する場合に、Package C・Python・JavaScriptが同じ試聴不可の理由を返すことを確認した。Windowsの未変更1.1.15 Cクライアントから新DLLを呼び、14ケースとミュートしていない対照を照合した。": {
+    "ja": "保存済みレンダーがミュートされた通常リージョンだけを参照する場合に、Package C・Python・JavaScriptが同じ試聴不可の理由を返すことを確認した。Windowsの未変更1.1.15 Cクライアントから新DLLを呼び、14ケースとミュートしていない対照を照合した。",
+    "en": "Package C, Python and JavaScript now return the same unavailable-preview reason when a retained render refers only to muted ordinary regions. The unchanged Windows SDK 1.1.15 C client used the new DLL to check 14 cases and an unmuted control.",
+    "es": "Package C, Python y JavaScript devuelven el mismo motivo de preescucha no disponible cuando un render conservado solo referencia regiones ordinarias silenciadas. El cliente C de Windows de SDK 1.1.15 comprobó con la nueva DLL 14 casos y un control sin silenciar.",
+    "zh": "当已保存渲染仅引用静音的普通片段时，Package C、Python 和 JavaScript 现在返回相同的试听不可用原因。未修改的 Windows SDK 1.1.15 C 客户端使用新 DLL 验证了 14 个用例和一个未静音的对照。"
+  },
   "開発版JavaScript CLIは、新規出力をハードリンクで確定できない場合に、ハードリンク対応の書き込み可能な出力先を案内します。WindowsでexFATへの新規保存、入力欠落、NTFSの既存出力をそれぞれ試験し、入力の診断と上書き拒否を確認しました。": {
     "ja": "開発版JavaScript CLIは、新規出力をハードリンクで確定できない場合に、ハードリンク対応の書き込み可能な出力先を案内します。WindowsでexFATへの新規保存、入力欠落、NTFSの既存出力をそれぞれ試験し、入力の診断と上書き拒否を確認しました。",
     "en": "The development JavaScript CLI explains how to choose a writable destination with hard-link support when hard-link publication fails. Windows checks covered new output on exFAT, a missing input, and an existing NTFS output. The input diagnostic and overwrite refusal were verified.",

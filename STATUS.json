@@ -1,4 +1,10 @@
 {
+  "mutedRetainedRegionOpening": {
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "reportSha256": "1f4089dcdba2c31376ec42c7b8f415cb7ef63e0ba9e3e0cfb99b82bcf28349ae",
+    "verified": "Windows MSVC Package C ABI 1 used the unchanged 1.1.15 consumer. Fourteen retained-reference cases and a positive unmuted control were classified as expected. JavaScript and Python agreed with native refusal for the muted-region case and the original bytes were preserved.",
+    "pending": "Take Group selection still needs edition reader validation. Live preview and non-Windows builds were not tested in this milestone."
+  },
   "javascriptCliOutputLinkDiagnostic": {
     "source": "sdk/typescript/bin/ostf-convert.mjs",
     "observationSha256": "ffe17a6e1c56b35aa5c9cbad6cad9f8489d3ee6440573a04be3b28269bc117db",

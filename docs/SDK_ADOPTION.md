@@ -5804,6 +5804,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 For a required receipt companion, pass --expected-archive-sha256 and --receipt-sha256 to the native reader check. The reference host checks the companion and intended audio before passing the verified WAV to the native decoder. The reader observation records the reviewed companion identity. A receiving capture must identify the same companion in its DAWproject export report, even when the PCM matches.
 
+For ordinary Production audio regions, a retained render whose saved regions are all muted offers no preview candidate. Package C, Python and JavaScript agree on this bounded opening assessment. The original archive and Score remain available. Take Group selection needs the edition reader's additional checks.
+
 #### Hand the retained region to a DAWproject timeline
 
 A separate Windows x64 run opened this export directly in Transit 0.7.6 with null audio. The clip moved from frames [12000, 42000) to [0, 30000), Undo restored its original placement, and a fresh process reopened the saved project. At 48 kHz the saved mono media matched the reference PCM exactly. The stereo bounce differed by at most 1.12e-8 per channel after the expected -3 dB gain.

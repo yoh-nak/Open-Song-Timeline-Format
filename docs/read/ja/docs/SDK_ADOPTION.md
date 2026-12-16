@@ -6018,6 +6018,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 必須の受入記録を含むOSTFPでは、ネイティブリーダーの検証に --expected-archive-sha256 と --receipt-sha256 を指定します。参照ホストが付随文書と対象音声を照合したうえで、検証済みWAVをネイティブデコーダーに渡します。読込の観測には照合した付随文書の識別情報が残ります。PCMが一致する場合も、DAWprojectの変換レポートは同じ付随文書を示す必要があります。
 
+Productionの通常のオーディオリージョンを参照する保存済みレンダーでは、参照先がすべてミュートされていると試聴候補がありません。この開封時の判定はPackage C・Python・JavaScriptで一致します。原本とスコアは保持されます。テイクグループの選択にはエディション対応リーダーによる追加の確認が必要です。
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 代替音声をDAWprojectのタイムラインへ渡す
 

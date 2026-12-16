@@ -440,6 +440,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     std::vector<RetainedRegionReference> renderRegions;
     std::vector<RetainedRenderReference> renderReferences;
     std::unordered_map<std::string, std::string> productionRegionAssets;
+    std::unordered_set<std::string> mutedProductionRegions;
+    bool selectionUsesTakeGroups = false;
     std::unordered_map<std::string, std::string> productionAssets;
     std::optional<std::unordered_set<std::string>> productionDevices;
     std::optional<std::unordered_set<std::string>> productionChannels;
@@ -497,11 +499,12 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                         const auto graphs = declaredIds(root, "graphs");
                         for (std::size_t index = 0; index < alternatives.size(); ++index) {
                             const auto& alternative = alternatives.at(index);
-                            if (!alternative.is_object() || !alternative.contains("regionIds") ||
-                                !alternative.at("regionIds").is_array() || !alternative.at("regionIds").empty())
-                                opening.mayHaveRetainedRender = true;
+                            const auto* regions = alternative.is_object() && alternative.contains("regionIds") &&
+                                alternative.at("regionIds").is_array() ? &alternative.at("regionIds") : nullptr;
                             const auto assetId = stringField(alternative, "audioAssetId");
                             const auto id = stringField(alternative, "id");
+                            if (!regions || ((id.empty() || assetId.empty()) && !regions->empty()))
+                                opening.mayHaveRetainedRender = true;
                             if (id.empty() || assetId.empty()) continue;
                             const auto pointer = "/renderAlternatives/" + std::to_string(index);
                             const auto graph = stringField(alternative, "graphId");
@@ -513,16 +516,16 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                 coverage && hasInvalidCoverage(*coverage),
                                 stringField(alternative, "basis") == "author-declaration",
                                 stringField(alternative, "relationship") == "approximation"});
-                            if (!alternative.contains("regionIds")) continue;
-                            const auto& regions = alternative.at("regionIds");
-                            if (!regions.is_array()) continue;
+                            if (!regions) continue;
                             const auto prefix = pointer + "/regionIds/";
                             std::unordered_set<std::string> seenRegions;
-                            for (std::size_t regionIndex = 0; regionIndex < regions.size(); ++regionIndex) {
-                                const auto& region = regions.at(regionIndex);
-                                if (!region.is_string()) continue;
-                                auto regionId = region.as<std::string>();
-                                if (regionId.empty()) continue;
+                            for (std::size_t regionIndex = 0; regionIndex < regions->size(); ++regionIndex) {
+                                const auto& region = regions->at(regionIndex);
+                                auto regionId = region.is_string() ? region.as<std::string>() : std::string{};
+                                if (regionId.empty()) {
+                                    opening.mayHaveRetainedRender = true;
+                                    continue;
+                                }
                                 const bool repeated = !seenRegions.insert(regionId).second;
                                 renderRegions.push_back({document.path, prefix + std::to_string(regionIndex),
                                     id, std::move(regionId), assetId, repeated});
@@ -557,6 +560,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             }
                         }
                     }
+                    if (root.contains("audioTakeGroups")) {
+                        const auto& groups = root.at("audioTakeGroups");
+                        selectionUsesTakeGroups = selectionUsesTakeGroups || !groups.is_array() || !groups.empty();
+                    }
                     regionsKnown = !root.contains("audioRegions") || root.at("audioRegions").is_array();
                     if (regionsKnown && root.contains("audioRegions")) {
                         for (const auto& region : root.at("audioRegions").array_range()) {
@@ -566,6 +573,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                                 regionsKnown = false;
                                 break;
                             }
+                            if (region.contains("mute") && region.at("mute").is_bool() && region.at("mute").as<bool>())
+                                mutedProductionRegions.insert(id);
                         }
                     }
                 }
@@ -616,12 +625,18 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         };
         if (binding.repeated)
             return unresolved("Retained render lists the same Production audio Region more than once.");
-        if (!regionsKnown) continue;
+        if (!regionsKnown) {
+            opening.mayHaveRetainedRender = true;
+            continue;
+        }
         const auto region = productionRegionAssets.find(binding.regionId);
         if (region == productionRegionAssets.end())
             return unresolved("Retained render references a missing Production audio Region.");
         if (region->second != binding.assetId)
             return unresolved("Retained render Region refers to a different audio asset.");
+        // Take Groups need the edition reader's selection semantics.
+        if (selectionUsesTakeGroups || mutedProductionRegions.find(binding.regionId) == mutedProductionRegions.end())
+            opening.mayHaveRetainedRender = true;
     }
     for (const auto& reference : renderReferences) {
         const auto unresolved = [&](const char* field, const char* cause) {

@@ -1179,6 +1179,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("authorDeclaration", {"basis": "author-declaration"}, "/basis",
          "Retained render author declaration requires separate review."),
         ("noSavedRegion", {"regionIds": []}, None, None),
+        ("mutedSavedRegion", {}, None, None),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
@@ -1188,6 +1189,20 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             dsp = json.loads(source.read(declaration["path"]))
             alternative, = dsp["renderAlternatives"]
             replacements = {}
+            if name == "mutedSavedRegion":
+                production, = (row for row in manifest["documents"] if row["role"] == "productionSession")
+                document = json.loads(source.read(production["path"]))
+                if document.get("audioTakeGroups"):
+                    raise ValueError("The muted fixture requires an ordinary Production audio Region.")
+                muted, = (row for row in document["audioRegions"] if row["id"] in alternative["regionIds"])
+                if muted["mute"] is not False:
+                    raise ValueError("The original saved Region must start unmuted.")
+                muted["mute"] = True
+                payload = json.dumps(document).encode("utf-8")
+                replacements[production["path"]] = payload
+                production["sha256"] = dsp["productionSha256"] = sha256(payload).hexdigest()
+                if "byteLength" in production:
+                    production["byteLength"] = len(payload)
             if updates is None:
                 production, = (row["path"] for row in manifest["documents"] if row["role"] == "productionSession")
                 bindings = manifest["bindings"]
@@ -1214,7 +1229,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             native = compare_opening(consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
                                      no_preview_candidate=True)
             if opening["findings"] or opening["operations"]["read"]["status"] != "ready":
-                raise ValueError("The alternative with no saved Region must stay readable.")
+                raise ValueError("An alternative with no active saved Region must stay readable.")
             if reference_node is not None:
                 script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
                 peer = json.loads(subprocess.check_output(
@@ -1224,7 +1239,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                 if (peer["findings"] or peer["originalIdentity"] != native["originalIdentity"]
                         or peer["operations"]["read"]["status"] != "ready"
                         or peer["operations"]["preview"] != native["operations"]["preview"]):
-                    raise ValueError("JavaScript disagreed about the alternative with no saved Region.")
+                    raise ValueError("JavaScript disagreed about the alternative with no active saved Region.")
             if project.read_bytes() != original:
                 raise ValueError("Assessing placement changed the source archive.")
             results[name] = native

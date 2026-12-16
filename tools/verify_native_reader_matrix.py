@@ -150,6 +150,8 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
         ("sourceAudioWithoutRetainedRender", retained.get("sourceAudioWithoutRetainedRender")),
         ("noSavedRegion", region_cases.get("noSavedRegion")),
     )
+    if "mutedSavedRegion" in region_cases:
+        no_preview_cases += (("mutedSavedRegion", region_cases["mutedSavedRegion"]),)
     for name, case in no_preview_cases:
         if not isinstance(case, dict):
             raise ValueError(f"{runner}: missing opening report for {name}.")
