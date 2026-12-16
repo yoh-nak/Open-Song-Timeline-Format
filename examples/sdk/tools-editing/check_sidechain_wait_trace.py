@@ -80,6 +80,11 @@ def playback(trace, pcm, external, *, sampled=False):
     qpc = gain.callback_qpc_spans(trace, blocks)
     if qpc is None:
         raise ValueError("External observations require complete QPC playback windows.")
+    return match_playback_observation(qpc, blocks, external, sampled=sampled)
+
+
+def match_playback_observation(qpc, blocks, external, *, sampled=False):
+    """Attribute an observation to exactly the selected, completed callbacks."""
     bundle = {"callbackClock": qpc, "callbackWindows": [[frame, size] for frame, _, size, _, _ in blocks]}
     clock = callback_clock(bundle)
     if not sampled:

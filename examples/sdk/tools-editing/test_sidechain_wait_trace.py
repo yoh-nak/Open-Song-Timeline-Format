@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import TestCase, main
 from zipfile import ZipFile
 
-from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, playback
+from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, match_playback_observation, playback
 
 
 def event(kind, pid, tid, start, end):
@@ -129,6 +129,17 @@ class PlaybackWaitTraceTests(TestCase):
         self.samples["samples"] = [[21, 29, 31, "running"]]
         result = playback(self.raw, self.raw_pcm, self.samples, sampled=True)
         self.assertEqual(result["status"], "no-attributed-samples")
+        self.assertEqual(result["realTime"], "requires-check")
+
+    def test_selected_callbacks_exclude_an_observation_before_the_fixture(self):
+        windows = [[64, 128, 22, 40, 50]]
+        qpc = {**self.raw["callbackQpcSpans"], "windows": windows}
+        blocks = [(64, 64, 128, 100, 1)]
+        samples = {**self.samples, "samples": [[21, 22, 24, "blocked"], [22, 42, 44, "running"]]}
+        result = match_playback_observation(qpc, blocks, samples, sampled=True)
+        self.assertEqual(result["status"], "no-wait-in-sampled-windows")
+        self.assertEqual(result["totalCallbacks"], 1)
+        self.assertEqual(result["states"], {"running": 1, "blocked": 0, "unknown": 0, "unattributed": 1})
         self.assertEqual(result["realTime"], "requires-check")
 
     def test_observer_must_be_distinct_and_report_the_capture_clock(self):

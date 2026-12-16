@@ -1,4 +1,15 @@
 {
+  "requiredClapPresetWaitObservation": {
+    "branch": "develop",
+    "baseCommit": "c7f1bcbfdc91d08c0ef867058a7a998d155e788b",
+    "sources": [
+      "examples/sdk/check-restored-sidechain-callback.py",
+      "examples/sdk/tools-editing/check_sidechain_wait_trace.py"
+    ],
+    "verified": "Windows x64, SDK 1.1.19, WASAPI, initial and fresh-process reopen. Processor, process loopback and level-adjusted endpoint checks passed in both runs. An independent Windows WCT observer detected its mutex control in both runs. From 48 and 50 queries it attributed zero to the 101 selected callbacks per phase. Target-thread queries each missed the selected callback windows. Outcome: no-attributed-samples.",
+    "pending": "Callback-thread waits and file I/O are still unattributed. Wait sampling cannot establish continuous real-time safety.",
+    "next": "Capture independent scheduler and file I/O intervals spanning the selected playback and activation controls, with loss accounting and the same QPC clock. Replay with --wait-trace."
+  },
   "requiredClapPresetSecondHostWasapiEvidence": {
     "branch": "develop",
     "baseCommit": "a4b8b331fb96760c78574d3aacdee677404fca0e",

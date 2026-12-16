@@ -8,6 +8,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from struct import iter_unpack, unpack_from
+import sys
 
 CAPTURE = import_module("check-clap-sidechain-device-callback")
 
@@ -67,7 +68,19 @@ def verify_wasapi(trace, selected, reference, paths, rate, project_start):
     return results
 
 
-def verify(trace_path, reference_path, rate, start, wasapi=None):
+def verify_waits(trace, selected, path, *, sampled):
+    tools = str(Path(__file__).resolve().parent / "tools-editing")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    checker = import_module("check_sidechain_wait_trace")
+    qpc = CAPTURE.CALLBACK.callback_qpc_spans(trace, selected)
+    if qpc is None:
+        raise ValueError("Expected callback QPC spans for wait correlation.")
+    external = json.loads(checker.bounded_file(path, 4 * 1024 * 1024))
+    return checker.match_playback_observation(qpc, selected, external, sampled=sampled)
+
+
+def verify(trace_path, reference_path, rate, start, wasapi=None, wait_trace=None, wait_samples=None):
     reference = CAPTURE.PACKETS.read_bounded(reference_path, CAPTURE.MAX_CAPTURE_BYTES)
     if rate <= 0 or not reference or len(reference) % 8:
         raise ValueError("Expected a positive sample rate and complete stereo Float32 frames.")
@@ -94,6 +107,11 @@ def verify(trace_path, reference_path, rate, start, wasapi=None):
 
     if wasapi is not None:
         result["wasapi"] = verify_wasapi(trace, selected, reference, wasapi, rate, start)
+    if wait_trace is not None or wait_samples is not None:
+        result["waitObservation"] = verify_waits(
+            trace, selected, wait_trace if wait_trace is not None else wait_samples,
+            sampled=wait_samples is not None,
+        )
     return result
 
 
@@ -104,6 +122,9 @@ def main():
     parser.add_argument("--rate", type=int, required=True)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--wasapi", type=Path, nargs=3, metavar=("RECEIPT", "PROCESS_PCM", "ENDPOINT_PCM"))
+    wait = parser.add_mutually_exclusive_group()
+    wait.add_argument("--wait-trace", type=Path, help="Normalized wait and file I/O intervals with controls.")
+    wait.add_argument("--wait-samples", type=Path, help="Independent Windows wait-chain sampling receipt.")
     try:
         result = verify(**vars(parser.parse_args()))
         print(json.dumps(result, indent=2))
