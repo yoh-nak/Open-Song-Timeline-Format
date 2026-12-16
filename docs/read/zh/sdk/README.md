@@ -8,7 +8,7 @@
 
 [离线分离持续音和打击音](source-separation/README.md)
 
-已发布的 SDK 1.1.16 可从 GitHub Releases 安装。规范和 SDK 独立管理版本。本分支的支持范围也包含开发中的功能。
+可从 GitHub Releases 安装正式版 SDK 1.1.16。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。
 
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
@@ -26,7 +26,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 
 [功能 API 分组与 SDK 1.0 迁移](API_ARCHITECTURE.ja.md)
 
-[SDK 1.1.16 发行说明](../docs/releases/SDK-1.1.16.md)
+[SDK 1.1.16 发布说明](../docs/releases/SDK-1.1.16.md)
 
 <a id="目的別の図解"></a>
 ## 按任务查阅图解指南

@@ -16,6 +16,6 @@ Package C ABI 1 可在核对 OSTFP 引用后识别已保存音频候选项。当
 
 带标签的提交在 Windows、Ubuntu 和 macOS 上通过分发及原生验收。7 个公开下载文件的大小和 SHA-256 均与验证记录一致。
 
-[GitHub 正式发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [分发 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公开核对记录](../../../../releases/receipts/SDK-1.1.16.json)
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [发行 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [发布记录](../../../../releases/receipts/SDK-1.1.16.json)
 
 [采用指南](../SDK_ADOPTION.md) · [SDK 范围](../../../../../sdk/SCOPE.json) · [API 参考](../../sdk/API_REFERENCE.md) · [SDK 1.1.15 发布核对记录](../../../../releases/receipts/SDK-1.1.15.json)

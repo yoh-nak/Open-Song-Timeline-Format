@@ -16,6 +16,6 @@ WindowsのPython ConverterはexFATに新規出力を保存し、既存ファイ�
 
 タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入が通過しました。公開配布物7点のサイズとSHA-256は検証結果と一致しました。
 
-[正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公開証跡](../../../../releases/receipts/SDK-1.1.16.json)
+[GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [公開証跡](../../../../releases/receipts/SDK-1.1.16.json)
 
 [採用ガイド](../SDK_ADOPTION.md) · [SDK 範囲](../../../../../sdk/SCOPE.json) · [API 参照](../../sdk/API_REFERENCE.md) · [SDK 1.1.15公開照合記録](../../../../releases/receipts/SDK-1.1.15.json)

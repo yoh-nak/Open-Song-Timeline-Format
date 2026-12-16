@@ -1,4 +1,10 @@
 {
+  "SDK 1.1.16の公開後、開封診断の変更で公開APIのソース参照行が移動した。全ファイルを展開した状態で索引と4言語版を再生成した。最初のUbuntuネイティブ受入は通過した。配布ジョブは古いAPIリンクで停止したため、修正コミットで再検証する。": {
+    "en": "After SDK 1.1.16, the opening diagnostics shifted public API source links. The index and four reader editions were regenerated from the full checkout. The initial Ubuntu native acceptance passed. The distribution job stopped at stale API links and will rerun on the corrected commit.",
+    "ja": "SDK 1.1.16の公開後、開封診断の変更で公開APIのソース参照行が移動した。全ファイルを展開した状態で索引と4言語版を再生成した。最初のUbuntuネイティブ受入は通過した。配布ジョブは古いAPIリンクで停止したため、修正コミットで再検証する。",
+    "es": "Tras SDK 1.1.16, los diagnósticos de apertura desplazaron los enlaces al código de la API pública. Se regeneraron el índice y las cuatro ediciones de lectura desde la copia completa. La primera prueba nativa en Ubuntu pasó. La distribución se detuvo por enlaces obsoletos y volverá a ejecutarse en el commit corregido.",
+    "zh": "SDK 1.1.16 发布后的打开诊断修改移动了公开 API 的源码链接。已在完整检出中重新生成索引和四种语言的阅读版。首次 Ubuntu 原生验收通过。分发任务因旧 API 链接停止，将在修正提交上重新运行。"
+  },
   "SDK 1.1.16リリースノート": {
     "en": "SDK 1.1.16 release notes",
     "ja": "SDK 1.1.16リリースノート",

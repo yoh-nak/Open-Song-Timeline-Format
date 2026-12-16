@@ -16,6 +16,6 @@ Las funciones de vista previa incluyen partituras monofónicas independientes y 
 
 La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS para el commit etiquetado. Los siete archivos públicos coincidieron en tamaño y SHA-256 con los resultados verificados.
 
-[Publicación en GitHub](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [CI de distribución](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [Constancia de publicación](../../../../releases/receipts/SDK-1.1.16.json)
+[GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.16) · [CI de distribución](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49821492190) · [Registro de publicación](../../../../releases/receipts/SDK-1.1.16.json)
 
 [Guía de adopción](../SDK_ADOPTION.md) · [SDK alcance](../../../../../sdk/SCOPE.json) · [API de referencia](../../sdk/API_REFERENCE.md) · [Constancia de publicación de SDK 1.1.15](../../../../releases/receipts/SDK-1.1.15.json)

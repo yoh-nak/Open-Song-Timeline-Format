@@ -1,4 +1,10 @@
 {
+  "post1116ApiSourceLinkRefresh": {
+    "baseCommit": "f2bbbbb7c1c298cd5f1223b9ac7532bcc22f922b",
+    "initialCiRun": "49845552517",
+    "verified": "Ubuntu native acceptance passed on the integration commit. API index regenerated and checked with the pinned compiler. Four readers regenerated.",
+    "next": "Verify the new develop distribution run after updating the generated files."
+  },
   "sdk1116ArtifactCleanup": {
     "scope": [
       "Byte-verified duplicate Rust and Cargo extractions",

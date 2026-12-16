@@ -9,7 +9,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
-La versión publicada SDK 1.1.16 está disponible en GitHub Releases. La especificación y el SDK tienen versiones independientes. La tabla de alcance de esta rama incluye funciones en desarrollo.
+Instala la versión estable SDK 1.1.16 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.
 
 [Leer los mensajes MIDI durante una nota sostenida](../../../guides/es/score.md#midi-messages) · [Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
 
