@@ -1,4 +1,22 @@
 {
+  "If edition reading is blocked, the Python and JavaScript receiving examples leave the supplied capture and native report unopened. They return `sustainedSidechainReplay.status = not-checked` with reason `edition-unreadable`. A required replay is blocked at `/operations/read` and identifies the selected graph when one is provided. Original archive preservation and any independently verified Score overview remain available.": {
+    "en": "If edition reading is blocked, the Python and JavaScript receiving examples leave the supplied capture and native report unopened. They return `sustainedSidechainReplay.status = not-checked` with reason `edition-unreadable`. A required replay is blocked at `/operations/read` and identifies the selected graph when one is provided. Original archive preservation and any independently verified Score overview remain available.",
+    "ja": "版の読込が拒否された場合、PythonとJavaScriptの受け取り例は、指定された収録資料やネイティブ報告を開きません。`sustainedSidechainReplay.status` は `not-checked`、理由は `edition-unreadable` です。再生検証を必須にした場合は `/operations/read` で拒否し、選択されたグラフがあればそのIDを返します。原本保持と、個別に照合済みのスコア概要は引き続き利用できます。",
+    "es": "Si se bloquea la lectura de la edición, los ejemplos de recepción en Python y JavaScript dejan sin abrir la captura y el informe nativo suministrados. Devuelven `sustainedSidechainReplay.status = not-checked` con el motivo `edition-unreadable`. Si se exige revalidar la reproducción, se bloquea en `/operations/read` y se informa el identificador del grafo seleccionado cuando existe. Se conservan el archivo original y el resumen de la partitura comprobado por separado.",
+    "zh": "版本读取受阻时，Python 和 JavaScript 接收示例不会打开传入的录制资料和原生报告。它们返回 `sustainedSidechainReplay.status = not-checked`，原因为 `edition-unreadable`。若要求重放验证，会在 `/operations/read` 拒绝，并在已选择图时报告其标识。仍可保留原始归档及单独核验过的乐谱概览。"
+  },
+  "OSTFPの読込拒否時にサイドチェーン収録の検証を中止": {
+    "en": "Stop sidechain capture replay when the edition cannot open",
+    "ja": "OSTFPの読込拒否時にサイドチェーン収録の検証を中止",
+    "es": "Detener la revalidación de la captura de sidechain cuando no se puede abrir la edición",
+    "zh": "OSTFP 无法读取时停止重放侧链录制"
+  },
+  "PythonとJavaScriptの受け取り例で、版の読込が拒否されたときに試聴証跡を開く前に止めた。試聴の検証を必須にした場合は、選択されたグラフも診断で特定する。Windowsで候補のnpmをインストールし11件の試験に合格した。CLI実行では原本と個別に照合済みのスコア概要を保持した。SDK 1.1.18の公開確認までは別ブランチで管理する。": {
+    "en": "Corrected the Python and JavaScript receiving examples to stop before opening playback evidence for a blocked edition. A required replay identifies the selected graph. The focused Windows suite passed 11 tests using the installed candidate npm package. The original archive and independently checked Score remained available in a CLI run. This work is staged apart from SDK 1.1.18 until its publication verification completes.",
+    "ja": "PythonとJavaScriptの受け取り例で、版の読込が拒否されたときに試聴証跡を開く前に止めた。試聴の検証を必須にした場合は、選択されたグラフも診断で特定する。Windowsで候補のnpmをインストールし11件の試験に合格した。CLI実行では原本と個別に照合済みのスコア概要を保持した。SDK 1.1.18の公開確認までは別ブランチで管理する。",
+    "es": "Los ejemplos de recepción de Python y JavaScript se detienen antes de abrir la evidencia de reproducción de una edición bloqueada. Si se exige esta comprobación, el diagnóstico identifica el grafo seleccionado. En Windows, 11 pruebas pasaron con el paquete npm candidato instalado. Una ejecución de CLI conservó el archivo original y el resumen de la partitura verificado por separado. El cambio se mantiene aparte de SDK 1.1.18 hasta verificar la publicación.",
+    "zh": "Python 和 JavaScript 接收示例会在读取受阻时停止打开播放证据。若配置要求重放验证，诊断会报告选中的图。Windows 上使用已安装的候选 npm 包通过 11 项测试。CLI 实测保留了原始归档和单独核验的乐谱概览。SDK 1.1.18 完成发布核验前，此修改在另一分支管理。"
+  },
   "SDK 1.1.18 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
     "en": "SDK 1.1.18 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
     "ja": "SDK 1.1.18はOSTF 6.0.0に対応する公開候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を引き継ぎます。",

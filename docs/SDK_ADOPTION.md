@@ -1893,6 +1893,8 @@ python examples/sdk/read-ostfp-preflight.py SOURCE.ostfp \
   --sustained-sidechain-evidence CAPTURES NATIVE_REPORT.json --require-sustained-sidechain zero-callback-activity
 ```
 
+If edition reading is blocked, the Python and JavaScript receiving examples leave the supplied capture and native report unopened. They return `sustainedSidechainReplay.status = not-checked` with reason `edition-unreadable`. A required replay is blocked at `/operations/read` and identifies the selected graph when one is provided. Original archive preservation and any independently verified Score overview remain available.
+
 The JavaScript example reads the OSTFP and applies the receiving policy in Node.js. It calls the same local Python verifier to replay PCM, timing and resource evidence. Pass the path to a trusted Python installation with the OSTF SDK available. The strict policy uses the same command with zero-callback-activity in place of replay.
 
 ```sh

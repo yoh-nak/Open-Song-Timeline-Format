@@ -1970,6 +1970,8 @@ python examples/sdk/read-ostfp-preflight.py SOURCE.ostfp \
   --sustained-sidechain-evidence CAPTURES NATIVE_REPORT.json --require-sustained-sidechain zero-callback-activity
 ```
 
+版本读取受阻时，Python 和 JavaScript 接收示例不会打开传入的录制资料和原生报告。它们返回 `sustainedSidechainReplay.status = not-checked`，原因为 `edition-unreadable`。若要求重放验证，会在 `/operations/read` 拒绝，并在已选择图时报告其标识。仍可保留原始归档及单独核验过的乐谱概览。
+
 JavaScript 示例在 Node.js 中读取 OSTFP 并应用接收策略。它调用同一个本地 Python 验证器，重新核验 PCM、处理时序和资源活动记录。请指定已安装 OSTF SDK 的可信 Python 可执行文件路径。若要应用严格策略，请将同一命令中的 replay 替换为 zero-callback-activity。
 
 ```sh

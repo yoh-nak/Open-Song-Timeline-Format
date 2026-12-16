@@ -5,8 +5,11 @@ from copy import deepcopy
 from hashlib import sha256
 from importlib import import_module
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -159,6 +162,54 @@ class PreparedPathGraphTests(unittest.TestCase):
             self.assertEqual(refused["operations"]["offlineRender"], opening["operations"]["offlineRender"])
         missing = assess(source, opening, None, "zero-callback-activity")
         self.assertEqual(missing["operations"]["realTime"]["status"], "requires-check")
+
+    def test_unreadable_edition_does_not_replay_supplied_sidechain_evidence(self):
+        source = b"archive"
+        opening = {"operations": {"read": {"status": "blocked", "reason": "edition-unreadable"},
+                                  "preserve": {"status": "ready", "reason": "exact-original-bytes"},
+                                  "realTime": {"status": "blocked", "reason": "edition-unreadable"}}}
+        with patch.object(opening_example, "check_sustained_sidechain") as replay:
+            for requirement in (None, "replay", "zero-callback-activity"):
+                with self.subTest(requirement=requirement):
+                    result = opening_example.with_sustained_sidechain(
+                        source, opening, (Path("capture"), Path("native-report.json")), requirement,
+                        saved_graph_id="selected-compressor")
+                    self.assertEqual(result["sustainedSidechainReplay"],
+                                     {"status": "not-checked", "reason": "edition-unreadable"})
+                    self.assertEqual(result["operations"], opening["operations"])
+                    if requirement:
+                        policy = result["sustainedSidechainRequirement"]
+                        self.assertEqual(policy["status"], "blocked")
+                        self.assertEqual(policy["findings"][0]["targetId"], "selected-compressor")
+                    else:
+                        self.assertNotIn("sustainedSidechainRequirement", result)
+            replay.assert_not_called()
+
+    @unittest.skipUnless(os.environ.get("OSTF_TEST_INSTALLED_NPM"), "requires the installed Node.js SDK")
+    def test_javascript_unreadable_edition_does_not_launch_evidence_replay(self):
+        script = Path(__file__).with_name("read-ostfp-preflight.mjs")
+        with TemporaryDirectory() as root:
+            directory = Path(root)
+            project = directory / "unreadable.ostfp"
+            source = b"not a ZIP"
+            project.write_bytes(source)
+            args = ["node", str(script), str(project), "--expected-archive-sha256", sha256(source).hexdigest()]
+            original = json.loads(subprocess.check_output(args, timeout=20))
+            result = json.loads(subprocess.check_output([
+                *args, "--sustained-sidechain-capture", str(directory / "capture"),
+                "--sustained-sidechain-native-report", str(directory / "native-report.json"),
+                "--sustained-sidechain-graph", "selected-compressor",
+                "--python", str(directory / "must-not-launch"),
+                "--require-sustained-sidechain", "replay",
+            ], timeout=20))
+            self.assertEqual(result["sustainedSidechainReplay"],
+                             {"status": "not-checked", "reason": "edition-unreadable"})
+            for key in ("operations", "findings", "originalIdentity"):
+                self.assertEqual(result[key], original[key])
+            policy = result["sustainedSidechainRequirement"]
+            self.assertEqual(policy["status"], "blocked")
+            self.assertEqual(policy["findings"][0]["targetId"], "selected-compressor")
+            self.assertEqual(project.read_bytes(), source)
 
     def test_identifier_names_and_list_order_do_not_change_the_configuration(self):
         graph = reference_graph("gain-filter-delay", 44100, 2)

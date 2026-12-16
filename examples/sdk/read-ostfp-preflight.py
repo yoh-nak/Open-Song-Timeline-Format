@@ -170,18 +170,23 @@ def check_sustained_sidechain(source, directory, native_report, *, prepared_path
 
 
 def with_sustained_sidechain(source, opening, evidence_paths, requirement, *, saved_graph_id=None):
-    replay = (check_sustained_sidechain(source, *evidence_paths, prepared_path=opening.get("preparedPath"),
-                                       saved_graph_id=saved_graph_id)
-              if evidence_paths else {"status": "not-supplied"})
+    edition_blocked = opening["operations"]["read"]["status"] == "blocked"
+    if not evidence_paths:
+        replay = {"status": "not-supplied"}
+    elif edition_blocked:
+        replay = {"status": "not-checked", "reason": "edition-unreadable"}
+    else:
+        replay = check_sustained_sidechain(source, *evidence_paths, prepared_path=opening.get("preparedPath"),
+                                           saved_graph_id=saved_graph_id)
     result = {**opening, "sustainedSidechainReplay": replay}
     if not requirement:
         return result
 
     findings = []
     status = replay["status"]
-    if opening["operations"]["read"]["status"] == "blocked":
+    if edition_blocked:
         status = "blocked"
-        findings.append({"code": "edition-unreadable", "targetId": "sidechain",
+        findings.append({"code": "edition-unreadable", "targetId": saved_graph_id or "sidechain",
                          "pointer": "/operations/read", "cause": "The receiving project cannot be read."})
     elif status == "refused":
         status = "blocked"

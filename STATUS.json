@@ -1,4 +1,15 @@
 {
+  "sidechainEvidenceOpeningGuard": {
+    "branch": "codex/ostfp-sidechain-opening-guard",
+    "baseCommit": "0a1efadbe53e3f9c0764a6636d343ae191922f42",
+    "sources": [
+      "examples/sdk/read-ostfp-preflight.py",
+      "examples/sdk/read-ostfp-preflight.mjs"
+    ],
+    "verified": "Windows: 11 reference preflight tests passed with the installed candidate npm archive. After refusing an invalid external digest, both CLI readers retained the original archive and verified Score overview and skipped the supplied sidechain capture and report.",
+    "evidenceSha256": "9da2043ee8e476cf8c8e9fd2d0c700876a31d309a8fd1bedd99ed3609ac38a4f",
+    "next": "Integrate after verifying SDK 1.1.18 publication, then run the reference-host tests in sdk-distribution.yml on all target platforms."
+  },
   "sdk1118Candidate": {
     "version": "1.1.18",
     "specificationEdition": "6.0.0",

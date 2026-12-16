@@ -69,14 +69,15 @@ async function sustainedReplay(source, capture, nativeReport, python, project, g
   }
 }
 
-function withSustainedPolicy(opening, replay, policy) {
+function withSustainedPolicy(opening, replay, policy, targetId = "sidechain") {
   const result = { ...opening, sustainedSidechainReplay: replay };
   if (!policy) return result;
   let status = replay.status;
   let findings = [];
   if (opening.operations.read.status === "blocked") {
     status = "blocked";
-    findings.push(finding("edition-unreadable", "/operations/read", "The receiving project cannot be read."));
+    findings.push({ ...finding("edition-unreadable", "/operations/read", "The receiving project cannot be read."),
+                    targetId });
   } else if (status === "refused") {
     status = "blocked";
     findings = replay.findings;
@@ -174,9 +175,14 @@ if (source.length <= limits.maxArchiveBytes) {
   }
 }
 const opening = await preflightEditionOstfp(source, limits, assets, { includeScoreOverview: values["score-overview"] === true });
-const result = capture || policy
-  ? withSustainedPolicy(opening, capture
-      ? await sustainedReplay(source, capture, nativeReport, values.python, project, graphId)
-      : { status: "not-supplied" }, policy)
-  : opening;
+let result = opening;
+if (capture || policy) {
+  let replay = { status: "not-supplied" };
+  if (capture) {
+    replay = opening.operations.read.status === "blocked"
+      ? { status: "not-checked", reason: "edition-unreadable" }
+      : await sustainedReplay(source, capture, nativeReport, values.python, project, graphId);
+  }
+  result = withSustainedPolicy(opening, replay, policy, graphId);
+}
 console.log(JSON.stringify(result, null, 2));

@@ -2163,7 +2163,9 @@ jobs:
             > "$SDK_DISTRIBUTION_DIR/dsp-parameter-contract.json"
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_sdk_adoption_matrix.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p 'test_basic_graph*.py'
-          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_native_dsp_preflight.py
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \
+            OSTF_TEST_INSTALLED_NPM="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
+            python -B examples/sdk/test_native_dsp_preflight.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_retained_receiving_timeline.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_receiver_review_rechecks_the_inventory_and_required_preset_before_delivery RetainedPreviewTests.test_receiver_reviews_native_state_without_writing_then_checks_the_payload
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \

@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3401–3498
+[All entries](PROGRESS.md) · 3401–3499
+
+<a id="ostfpの読込拒否時にサイドチェーン収録の検証を中止"></a>
+## Stop sidechain capture replay when the edition cannot open
+
+Corrected the Python and JavaScript receiving examples to stop before opening playback evidence for a blocked edition. A required replay identifies the selected graph. The focused Windows suite passed 11 tests using the installed candidate npm package. The original archive and independently checked Score remained available in a CLI run. This work is staged apart from SDK 1.1.18 until its publication verification completes.
 
 <a id="sdk-1118の公開候補を準備"></a>
 ## Prepare the SDK 1.1.18 release candidate
