@@ -1715,7 +1715,7 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 预览函数 `ostf_package_preflight_opening_v1` 沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。 `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。缺少可选外部素材时，打开检查预览会报告 `unresolved-external-asset` ，并给出 Manifest 路径及 JSON Pointer。该警告仍允许读取限定范围内的乐谱概览。即使素材为可选项，提供的字节与声明的 SHA-256 不符也会阻止打开。
 
-当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。选段组选择或未知配置需要版本读取器时，该字段可能省略。是否可试听仍取决于操作状态。
+当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。当选段组的成员关系与静音标志一致时，已保存片段 ID 包含已保存的活动 Comp 的实体化输出。如果成员关系无法确认或配置未知，该字段可能省略。Comp 片段时序和 Visit 覆盖需要由对应版本的读取器检查。是否可试听仍取决于操作状态。
 
 宿主可以用 JavaScript 的 expectedArchiveSha256 或 Python 的 expected_archive_sha256 传入审核 OSTFP 时记录的 SHA-256。SDK 在解析 ZIP 或读取提供的素材之前对捕获的原始归档进行哈希校验。如果归档已变化，报告会保留观察到的归档标识，并在 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。宿主重新审核新归档前，打开操作保持阻止。
 

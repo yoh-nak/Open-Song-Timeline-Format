@@ -5806,7 +5806,7 @@ For a required receipt companion, pass --expected-archive-sha256 and --receipt-s
 
 A retained render whose saved Production audio regions are all muted offers no preview candidate, including when they belong to an inactive Comp. An unmuted active Comp can remain a candidate that needs additional checks. Package C, Python and JavaScript agree on the tested cases. Full Take Group selection still belongs to the edition reader.
 
-Package C ABI 1 can include retainedAudioCandidates in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. When Take Group selection or an unknown profile requires the edition reader, the field may be absent. The operation status continues to govern whether preview can proceed.
+Package C ABI 1 can include retainedAudioCandidates in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. Saved Region IDs include the materialized output of the saved active Comp when Take Group membership and mute flags agree. Unresolved membership or an unknown profile can leave the field absent. Comp segment timing and Visit overrides require edition-level checks. The operation status continues to govern whether preview can proceed.
 
 #### Hand the retained region to a DAWproject timeline
 

@@ -552,10 +552,6 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 }
                 if (document.role == productionProfile.role) {
                     ++productionCount;
-                    if (root.contains("audioTakeGroups")) {
-                        const auto& groups = root.at("audioTakeGroups");
-                        if (!groups.is_array() || !groups.empty()) candidateListKnown = false;
-                    }
                     for (const auto& binding : opening.productionAssetBindings) {
                         if (binding.documentPath == document.path)
                             boundProductionAssets.insert(binding.resourceId);
@@ -596,6 +592,65 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             else if (region.at("mute").as<bool>())
                                 mutedProductionRegions.insert(id);
                         }
+                    }
+                    if (candidateListKnown && regionsKnown && root.contains("audioTakeGroups")) {
+                        const auto& groups = root.at("audioTakeGroups");
+                        const auto checkSavedMembership = [&]() {
+                            if (!groups.is_array()) return false;
+                            if (groups.empty()) return true;
+                            if (!root.contains("audioRegions")) return false;
+                            std::unordered_map<std::string, std::string> regionChannels;
+                            for (const auto& region : root.at("audioRegions").array_range())
+                                regionChannels.emplace(stringField(region, "id"), stringField(region, "channelId"));
+                            std::unordered_set<std::string> trackChannels;
+                            for (const auto& channel : channels.array_range()) {
+                                const auto kind = stringField(channel, "kind");
+                                if (kind == "track" || kind == "audioTrack")
+                                    trackChannels.insert(stringField(channel, "id"));
+                            }
+                            std::unordered_set<std::string> groupIds;
+                            std::unordered_set<std::string> members;
+                            const auto checkMembers = [&](const Json& item, const char* field,
+                                                          const std::string& channel, bool muted) {
+                                if (!item.contains(field) || !item.at(field).is_array()) return false;
+                                for (const auto& itemId : item.at(field).array_range()) {
+                                    if (!itemId.is_string()) return false;
+                                    const auto id = itemId.as<std::string>();
+                                    const auto region = regionChannels.find(id);
+                                    if (region == regionChannels.end() || region->second != channel ||
+                                        !members.insert(id).second || (mutedProductionRegions.count(id) != 0) != muted)
+                                        return false;
+                                }
+                                return true;
+                            };
+                            for (const auto& group : groups.array_range()) {
+                                const auto id = stringField(group, "id");
+                                const auto channel = stringField(group, "channelId");
+                                if (id.empty() || !groupIds.insert(id).second || channel.empty() ||
+                                    !trackChannels.count(channel) || !group.contains("takes") ||
+                                    !group.at("takes").is_array() || !group.contains("comps") ||
+                                    !group.at("comps").is_array() || !group.contains("activeCompId"))
+                                    return false;
+                                if (!group.at("activeCompId").is_null() && stringField(group, "activeCompId").empty())
+                                    return false;
+                                const auto active = stringField(group, "activeCompId");
+                                const auto takeIds = declaredIds(group, "takes");
+                                const auto compIds = declaredIds(group, "comps");
+                                if (!takeIds || !compIds || (!active.empty() && !compIds->count(active)))
+                                    return false;
+                                for (const auto& take : group.at("takes").array_range()) {
+                                    if (!checkMembers(take, "audioRegionIds", channel, true)) return false;
+                                }
+                                for (const auto& comp : group.at("comps").array_range()) {
+                                    if (!checkMembers(comp, "outputAudioRegionIds", channel,
+                                                      stringField(comp, "id") != active)) return false;
+                                }
+                            }
+                            return true;
+                        };
+                        // Saved membership is enough to report identities. Timed Comp maps and
+                        // Visit overrides still require the edition reader before rendering.
+                        candidateListKnown = checkSavedMembership();
                     }
                 }
                 if (!root.contains("score") || !root.at("score").is_object())

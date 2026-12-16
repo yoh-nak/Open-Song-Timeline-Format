@@ -1202,6 +1202,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("mutedSavedRegion", {}, None, None),
         ("inactiveCompRender", {}, None, None),
         ("activeCompRender", {}, None, None),
+        ("conflictingCompMembership", {}, None, None),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
@@ -1211,7 +1212,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             dsp = json.loads(source.read(declaration["path"]))
             alternative, = dsp["renderAlternatives"]
             replacements = {}
-            if name in ("mutedSavedRegion", "inactiveCompRender", "activeCompRender"):
+            if name in ("mutedSavedRegion", "inactiveCompRender", "activeCompRender", "conflictingCompMembership"):
                 production, = (row for row in manifest["documents"] if row["role"] == "productionSession")
                 document = json.loads(source.read(production["path"]))
                 if document.get("audioTakeGroups"):
@@ -1234,6 +1235,8 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                                              "takeId": "take", "audioRegionId": take_region["id"]}],
                         }],
                     }]
+                if name == "conflictingCompMembership":
+                    document["audioTakeGroups"][0]["takes"][0]["audioRegionIds"].append(region["id"])
                 payload = json.dumps(document).encode("utf-8")
                 replacements[production["path"]] = payload
                 production["sha256"] = dsp["productionSha256"] = sha256(payload).hexdigest()
@@ -1262,17 +1265,27 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             original = read_bounded(project, limits.max_archive_bytes)
             files = {"required-preset": preset}
             opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
+            if name == "conflictingCompMembership":
+                native = json.loads(subprocess.check_output(
+                    [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
+                    cwd=consumer.parent, timeout=30,
+                ))
+                if ("retainedAudioCandidates" in native or native["operations"]["preserve"]["status"] != "ready"
+                        or read_bounded(project, limits.max_archive_bytes) != original):
+                    raise ValueError("Ambiguous Take Group membership must leave native candidate identities unresolved.")
+                results[name] = native
+                continue
             active = name == "activeCompRender"
             native = compare_opening(consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
                                      no_preview_candidate=not active)
             if (opening["findings"] or opening["operations"]["read"]["status"] != "ready"
                     or opening["operations"]["preview"] != native["operations"]["preview"]):
                 raise ValueError(f"Unexpected edition opening assessment for {name}.")
-            if name in ("noSavedRegion", "mutedSavedRegion"):
-                if native.get("retainedAudioCandidates") != opening["retainedAudioCandidates"]:
-                    raise ValueError(f"Native opening lost the candidate's bound resource identity for {name}.")
-            elif "retainedAudioCandidates" in native:
-                raise ValueError("Take Group selection requires the edition reader.")
+            expected_regions = ["retained-region"] if active else []
+            candidates = native.get("retainedAudioCandidates")
+            if (candidates != opening["retainedAudioCandidates"]
+                    or [candidate["savedRegionIds"] for candidate in candidates or []] != [expected_regions]):
+                raise ValueError(f"Native opening disagreed about saved Region identities for {name}.")
             if reference_node is not None:
                 script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
                 peer = json.loads(subprocess.check_output(

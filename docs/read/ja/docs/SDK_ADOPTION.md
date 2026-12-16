@@ -6020,7 +6020,7 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 保存済みレンダーが参照するProductionのオーディオリージョンがすべてミュートされている場合、未採用のコンプに所属していても試聴候補はありません。ミュートされていない採用コンプは、追加確認が必要な候補として残り得ます。試験したケースではPackage C・Python・JavaScriptの判定が一致しました。テイクグループの選択全体はエディション対応リーダーが検査します。
 
-Package C ABI 1の開封レポートは、検証済みのProduction SessionとPortable DSPから範囲内の保持レンダー候補をすべて特定できた場合に retainedAudioCandidates を返します。候補ID、デバイスID、グラフID、紐付けた音声素材ID、保存リージョンIDを確認できます。テイクグループの選択や未知のプロファイルの解釈にエディション対応リーダーが必要な場合、この項目は省略されることがあります。試聴の可否は操作ステータスで判断します。
+Package C ABI 1の開封レポートは、検証済みのProduction SessionとPortable DSPから範囲内の保持レンダー候補をすべて特定できた場合に retainedAudioCandidates を返します。候補ID、デバイスID、グラフID、紐付けた音声素材ID、保存リージョンIDを確認できます。テイクグループへの所属とミュートが整合する場合、保存時に採用されたコンプの実体化済み出力も保存リージョンIDに含みます。所属を確定できない場合や未知のプロファイルではこの項目が省略されることがあります。コンプ区間の時刻やVisitごとの上書きはエディション対応リーダーで確認します。試聴の可否は操作ステータスで判断します。
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 代替音声をDAWprojectのタイムラインへ渡す

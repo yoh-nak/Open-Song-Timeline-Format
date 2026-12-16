@@ -6020,7 +6020,7 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 如果保留渲染所引用的 Production 音频片段全部静音，就没有试听候选项，即使这些片段属于未选用的 Comp。未静音的已选用 Comp 仍可作为需进一步检查的候选项。Package C、Python 和 JavaScript 在已测试的用例中给出相同判定。完整的选段组选择仍由版本读取器检查。
 
-当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。选段组选择或未知配置需要版本读取器时，该字段可能省略。是否可试听仍取决于操作状态。
+当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。当选段组的成员关系与静音标志一致时，已保存片段 ID 包含已保存的活动 Comp 的实体化输出。如果成员关系无法确认或配置未知，该字段可能省略。Comp 片段时序和 Visit 覆盖需要由对应版本的读取器检查。是否可试听仍取决于操作状态。
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线

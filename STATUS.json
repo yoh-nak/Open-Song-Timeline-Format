@@ -1,4 +1,12 @@
 {
+  "nativeRetainedSavedCompMembership": {
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "baseCommit": "cc2b09f1d26fd29ffa3ffff9ce574bdd7cfeb553",
+    "verifiedRestorationReportSha256": "d7bc9def6c98867c2a4a530a091ba75e6b0ef9246a5c35096b277627d5244d83",
+    "verified": "Windows MSVC Package C ABI 1 and the unchanged SDK 1.1.15 C consumer passed the restoration suite, including 17 retained-render placement cases. Current Python and JavaScript agreed with native saved Region IDs for active and inactive Comp outputs. Duplicate membership deferred the native list and preserved the archive.",
+    "pending": "Timed Comp segments and Visit selection still require edition-level review; Windows checks cover saved identities and native opening, with Linux and macOS pending.",
+    "next": "Run the native asset edit recovery handoff on Linux and macOS with the same saved Comp fixtures and record approved ABI evidence."
+  },
   "nativeRetainedAudioCandidateIdentities": {
     "source": "sdk/cpp/src/package_c.cpp",
     "observationSha256": "9872304ff63b9958b484c2f258ee99860586cb2dcd909db6ec86f04957555a3a",
