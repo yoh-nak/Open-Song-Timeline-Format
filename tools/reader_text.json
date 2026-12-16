@@ -1,4 +1,28 @@
 {
+  "SDK 1.1.17 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
+    "en": "SDK 1.1.17 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
+    "ja": "SDK 1.1.17はOSTF 6.0.0向けの正式リリースです。SDK 1.0の安定操作9件と既存のネイティブABIの改訂番号を引き継ぎます。",
+    "es": "SDK 1.1.17 es una versión compatible para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de las ABI nativas.",
+    "zh": "SDK 1.1.17 是面向 OSTF 6.0.0 的正式版本，沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 修订版。"
+  },
+  "SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。": {
+    "en": "SDK 1.1.17 was published. The seven public downloads match the verified release candidate.",
+    "ja": "SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。",
+    "es": "Se publicó SDK 1.1.17. Los siete archivos públicos descargados coinciden con el candidato verificado.",
+    "zh": "SDK 1.1.17 已正式发布。重新下载的 7 个公开文件与已验证的候选版本一致。"
+  },
+  "SDK 1.1.17リリースノート": {
+    "en": "SDK 1.1.17 release notes",
+    "ja": "SDK 1.1.17リリースノート",
+    "es": "Notas de la versión SDK 1.1.17",
+    "zh": "SDK 1.1.17 发布说明"
+  },
+  "正式版のSDK 1.1.17はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.17 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.17はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.17 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.17。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
   "If an external ID is repeated or also belongs to an embedded asset, opening preflight reports SDK.INVALID_MANIFEST at the external declaration's id field. The cause distinguishes duplicate external IDs from collisions with embedded assets. A verified Score overview and exact archive retention remain available.": {
     "en": "If an external ID is repeated or also belongs to an embedded asset, opening preflight reports SDK.INVALID_MANIFEST at the external declaration's id field. The cause distinguishes duplicate external IDs from collisions with embedded assets. A verified Score overview and exact archive retention remain available.",
     "ja": "外部素材IDが重複するか、同梱素材にも割り当てられている場合、開封時検査は外部宣言のid項目にSDK.INVALID_MANIFESTを返します。診断の原因から、外部IDの重複と同梱素材との衝突を区別できます。検証済みスコアの概要と元のアーカイブは保持できます。",

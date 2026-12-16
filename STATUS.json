@@ -34,7 +34,18 @@
     "implementationCommit": "2304d3479b6fb2d14ccbedc3a32853b90ffc6914",
     "implementationRun": "49849778153",
     "verified": "Ubuntu and Windows native acceptance agreed on all four optional-preset states, archive and Score byte identities, and 24 saved Comp controls.",
-    "next": "Run SDK distribution, compatibility and acceptance on Windows, Ubuntu and macOS for the exact 1.1.17 candidate commit, then publish and verify the downloads."
+    "next": "Verify the external authorization, ID collision and mixed recovery diagnostics on develop.",
+    "state": "published-and-download-verified",
+    "sourceCommit": "a8bff7e827fc7c3421d78f54253082c62e607847",
+    "tag": "sdk-v1.1.17",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.17.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests.",
+    "artifactCleanup": {
+      "duplicateEditionSources": 120345443,
+      "oldRustExpansion": 540871419,
+      "retained": "Release archives, verified source receipts and original compiler and standard library installers."
+    }
   },
   "companionErrorCompatibilityAfter1116": {
     "failedRun": "49847197663",

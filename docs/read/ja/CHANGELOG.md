@@ -7,10 +7,9 @@
 
 
 
-<a id="sdk-1117-candidate"></a>
-## SDK 1.1.17候補
+## SDK 1.1.17
 
-開封プレビューでは保存済みCompの診断を改善し、C・Python・JavaScriptで任意プリセットの復旧を検証します。 [候補ノート](docs/releases/SDK-1.1.17.md)
+開封プレビューでは保存済みCompの診断を改善し、C・Python・JavaScriptで任意プリセットの復旧を検証します。 [リリースノート](docs/releases/SDK-1.1.17.md)
 
 ## SDK 1.1.16
 

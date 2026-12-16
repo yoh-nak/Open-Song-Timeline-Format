@@ -7,10 +7,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-<a id="sdk-1117-candidate"></a>
-## SDK 1.1.17 candidato
+## SDK 1.1.17
 
-La vista previa de apertura mejora los diagnósticos del Comp guardado y verifica la recuperación de preajustes opcionales en C, Python y JavaScript. [Notas de la versión candidata](docs/releases/SDK-1.1.17.md)
+La vista previa de apertura mejora los diagnósticos del Comp guardado y verifica la recuperación de preajustes opcionales en C, Python y JavaScript. [Liberación de notas](docs/releases/SDK-1.1.17.md)
 
 ## SDK 1.1.16
 

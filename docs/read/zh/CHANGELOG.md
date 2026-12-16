@@ -7,10 +7,9 @@
 
 
 
-<a id="sdk-1117-candidate"></a>
-## SDK 1.1.17 候选版
+## SDK 1.1.17
 
-打开预览改进了已保存 Comp 的诊断，并在 C、Python 和 JavaScript 中验证可选预设的恢复。 [候选版说明](docs/releases/SDK-1.1.17.md)
+打开预览改进了已保存 Comp 的诊断，并在 C、Python 和 JavaScript 中验证可选预设的恢复。 [释放笔记](docs/releases/SDK-1.1.17.md)
 
 ## SDK 1.1.16
 

@@ -7,9 +7,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## SDK 1.1.17 candidate
+## SDK 1.1.17
 
-The opening preview improves saved Comp diagnostics and verifies optional preset recovery across C, Python and JavaScript. [Candidate notes](docs/releases/SDK-1.1.17.md)
+The opening preview improves saved Comp diagnostics and verifies optional preset recovery across C, Python and JavaScript. [Release notes](docs/releases/SDK-1.1.17.md)
 
 ## SDK 1.1.16
 
