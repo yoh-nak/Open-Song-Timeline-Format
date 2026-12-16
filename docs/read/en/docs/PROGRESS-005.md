@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-Prepared the SDK 1.1.10 candidate. Windows accepted the measured report and rejected seven altered reports. Before publication, verify the candidate commit on all three platforms and confirm the CLAP performance check.
+SDK 1.1.10 was published. Distribution and native acceptance passed on Windows, macOS and Ubuntu, and the sizes and SHA-256 digests of all five GitHub downloads matched. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.10) · [Publication receipt](../../../releases/receipts/SDK-1.1.10.json) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49691627870) · [Release note](releases/SDK-1.1.10.md)
 
 The previous SDK 1.1.10 candidate build passed all 28 CI jobs, but the packaged installation examples pointed to 1.1.9. The examples were corrected and CI now checks them against the package filenames.
 

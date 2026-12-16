@@ -7,10 +7,9 @@
 
 
 
-<a id="sdk-1110-candidate"></a>
-## SDK 1.1.10 候选版
+## SDK 1.1.10
 
-在 Package C、Python 和 JavaScript 中加入已验证的乐谱概览，并提供保留渲染与乐器恢复诊断。 [候选版说明](docs/releases/SDK-1.1.10.md).
+在 Package C、Python 和 JavaScript 中加入已验证的乐谱概览，并提供保留渲染与乐器恢复诊断。 [释放笔记](docs/releases/SDK-1.1.10.md).
 
 
 ## SDK 1.1.9

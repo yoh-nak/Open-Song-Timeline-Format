@@ -6,12 +6,14 @@
 
 
 
-SDK 1.1.10はOSTF 6.0.0向けのパッチ候補です。SDK 1.0の安定版9操作とPackage C ABI 1を引き継ぎます。
+SDK 1.1.10はOSTF 6.0.0向けのパッチリリースです。SDK 1.0の安定契約9操作とPackage C ABI 1を引き継ぎます。
 
 外部素材の欠落や不一致でOSTFP全体を開けない場合でも、Package C、Python、JavaScriptから同じ照合済みスコアの概要を取得できます。
 
 保存済みレンダーの検査では、Production参照の欠落や不一致、無効な時間範囲、追加確認が必要な条件を示します。音源復元では事前に確認したOSTFPのSHA-256を指定できます。
 
-公開対象のコミットで、Windows、macOS、Ubuntuの配布検証とネイティブ受入試験を行います。
+タグを付けたコミットはWindows・macOS・Ubuntuで配布とネイティブ受入の試験を通過しました。配布物5点のサイズとSHA-256は記録と一致しました。
+
+[GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.10) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49691627870) · [公開証跡](../../../../releases/receipts/SDK-1.1.10.json)
 
 [SDK 範囲](../../../../../sdk/SCOPE.json) · [採用ガイド](../SDK_ADOPTION.md) · [API 参照](../../../../../sdk/reference/README.ja.md)

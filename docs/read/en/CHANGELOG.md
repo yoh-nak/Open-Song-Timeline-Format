@@ -7,9 +7,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-## SDK 1.1.10 candidate
+## SDK 1.1.10
 
-Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics. [Candidate notes](docs/releases/SDK-1.1.10.md).
+Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics. [Release notes](docs/releases/SDK-1.1.10.md).
 
 
 ## SDK 1.1.9

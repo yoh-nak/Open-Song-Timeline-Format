@@ -3,10 +3,18 @@
     "sdkVersion": "1.1.10",
     "specificationEdition": "6.0.0",
     "baseCommit": "4249b128118d2a953d688ee2cc00d7cf8750c4db",
-    "state": "candidate",
+    "state": "published-and-download-verified",
     "verified": "Windows x64 Package C ABI 1, Python and JavaScript agreed on Score overview during recovery. The matrix accepted the measured report and refused seven altered reports.",
     "previousCI": "49688348074 passed 28 jobs, including the Windows CLAP performance gate. The prepublication package check refused the npm tarball and wheel because the bundled install instructions named 1.1.9. Both were corrected and the CI package checker now tests the instructions.",
-    "next": "Verify the exact candidate commit on Windows, Linux and macOS, confirm the CLAP check and publish after the release gate passes."
+    "next": "Extend operation-specific recovery diagnostics and verify the next native or independent-host interoperability milestone.",
+    "sourceCommit": "5e833b76fee8a87688e31dc9bda40b4bf99b989e",
+    "releaseTag": "sdk-v1.1.10",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.10.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49691627870",
+    "verification": "The tagged commit passed distribution and native acceptance on Windows, macOS and Ubuntu. All five downloads matched their recorded sizes and SHA-256 digests.",
+    "localVerification": "Windows x64: rebuilt and installed corrected npm and wheel archives offline. Both reported blocked without the required preset, ready with the verified preset, and identical Score and original archive identities.",
+    "independentInstrumentRecall": "The candidate Python source API and installed npm SDK independently matched the original OSTFP, authorized preset, and 24000-frame archive PCM from each of two Windows DAWs. Host-to-host output differed first at frame 2400. Both refused a changed OSTFP before preset access. The original Python matrix still replays with the SDK 1.0 package.",
+    "workspaceCleanup": "Removed 35109737 bytes of generated SDK build input copies and npm cache from E after the local smoke check. Local packages, installed copies and evidence were retained."
   },
   "sdkAdoptionRetainedRegionDiagnostics": {
     "nativeScoreOverview": "Preview, Package C ABI 1. Windows x64 native consumer, Python and JavaScript matched member path, version, title, PPQ and exact Score identity across required-asset recovery. Broken Score inspection omits the field. Existing native binary used the rebuilt DLL without recompilation. Hosted Linux and macOS checks for the new revision are pending.",

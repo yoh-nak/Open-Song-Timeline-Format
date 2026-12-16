@@ -7,10 +7,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-<a id="sdk-1110-candidate"></a>
-## SDK 1.1.10 candidato
+## SDK 1.1.10
 
-Añade un resumen verificado de la partitura en Package C, Python y JavaScript, con diagnósticos de audio conservado y restauración de instrumentos. [Notas de la versión candidata](docs/releases/SDK-1.1.10.md).
+Añade un resumen verificado de la partitura en Package C, Python y JavaScript, con diagnósticos de audio conservado y restauración de instrumentos. [Liberación de notas](docs/releases/SDK-1.1.10.md).
 
 
 ## SDK 1.1.9

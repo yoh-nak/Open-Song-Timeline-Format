@@ -2,9 +2,9 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
-## SDK 1.1.10 candidate
+## SDK 1.1.10
 
-Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics. [Candidate notes](docs/releases/SDK-1.1.10.md).
+Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics. [Release notes](docs/releases/SDK-1.1.10.md).
 
 
 ## SDK 1.1.9

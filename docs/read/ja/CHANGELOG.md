@@ -7,10 +7,9 @@
 
 
 
-<a id="sdk-1110-candidate"></a>
-## SDK 1.1.10候補
+## SDK 1.1.10
 
-Package C、Python、JavaScriptで照合済みスコアの概要を取得できます。保存済みレンダーの検査と音源復元の診断も追加しました。 [候補版ノート](docs/releases/SDK-1.1.10.md).
+Package C、Python、JavaScriptで照合済みスコアの概要を取得できます。保存済みレンダーの検査と音源復元の診断も追加しました。 [リリースノート](docs/releases/SDK-1.1.10.md).
 
 
 ## SDK 1.1.9
