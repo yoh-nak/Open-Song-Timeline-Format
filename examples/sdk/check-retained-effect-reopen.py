@@ -11,6 +11,7 @@ import re
 import struct
 import wave
 
+from ostf_sdk import SDK_VERSION
 from preset_map_inputs import read_bounded
 
 receiver = import_module("receive-retained-effect")
@@ -83,11 +84,15 @@ def check_capture(files, source, receipt, pin, *, transit):
         raise ValueError("The receiving inventory and OSTFP did not reproduce the saved retained WAV.")
     selection_name = "fallback-selection.json" if transit else "missing-selection.json"
     saved = json.loads(files[selection_name])
-    # Earlier captures predate these two fields. Their values come from the
+    # Earlier captures predate these fields. Their values come from the
     # freshly checked opening and receipt, and must agree when recorded.
     for field in ("externalAssetFindings", "retainedRenderSubjects"):
         if field not in saved:
             saved[field] = report[field]
+    saved_render = saved.get("portableRender")
+    current_render = report.get("portableRender")
+    if isinstance(saved_render, dict) and isinstance(current_render, dict) and "preflight" in current_render:
+        saved_render.setdefault("preflight", current_render["preflight"])
     if report != saved:
         raise ValueError("The saved receive report differs from the replayed selection.")
     listed = files["listed-inventory.json"]
@@ -183,9 +188,53 @@ def check_required_preset_recovery(inputs, captures, reports):
         recovery.append({"hostDeclared": observed["hostDeclared"], "status": restored["status"],
                          "archiveIdentity": restored["archiveIdentity"],
                          "preset": restored["suppliedPreset"], "wavSha256": restored["wavSha256"],
+                         "wavByteLength": len(wav),
+                         "receiptSha256": receipt_pin, "portablePreflight": restored["portableRender"]["preflight"],
                          "targetFrameRange": restored["targetFrameRange"], "refusals": refusals,
                          "scope": "replay-against-recorded-host-audio"})
     return recovery
+
+
+def bind_native_recovery(path, pin, host_recovery):
+    raw = read_bounded(path, 4_000_000)
+    if digest(raw) != pin:
+        raise receiver.SdkError("SDK.STALE_ARTIFACT", "The native recovery report differs from the reviewed SHA-256.",
+                                pointer="/nativeRecoveryReport/sha256")
+    report = json.loads(raw)
+    if report["abiVersion"] != 1 or report["sdkVersion"] != SDK_VERSION:
+        raise receiver.SdkError("SDK.UNSUPPORTED_FORMAT", "The native recovery report has a different SDK or Package C ABI version.",
+                                pointer="/nativeRecoveryReport")
+    cases = report["cases"]["portablePresetRecovery"]
+    verified = cases["verified"]
+    withdrawn = cases["withdrawn"]
+    if (verified != cases["restored"] or verified["waveIdentity"] != withdrawn["waveIdentity"]
+            or verified["nativeOpening"]["operations"]["offlineRender"]["status"] != "requires-check"
+            or withdrawn["nativeOpening"]["operations"]["offlineRender"]["status"] != "blocked"
+            or withdrawn["preview"]["code"] != "HANDOFF_PREVIEW_BLOCKED"
+            or "portableRender" in withdrawn["preview"]):
+        raise receiver.SdkError("SDK.STALE_ARTIFACT", "The native report does not verify withdrawal and successful restoration.",
+                                pointer="/nativeRecoveryReport/cases/portablePresetRecovery")
+    preview = verified["preview"]
+    if preview["status"] != "retained-audio" or preview["wavSha256"] != verified["waveIdentity"]["sha256"]:
+        raise receiver.SdkError("SDK.STALE_ARTIFACT", "The native recovery report identifies a different exported WAV.",
+                                pointer="/nativeRecoveryReport/cases/portablePresetRecovery/verified/waveIdentity")
+    clock = preview["sourceClockBoundaries"]
+    target_frames = [clock[0]["sampleFrame"], clock[-1]["sampleFrame"]]
+    for host in host_recovery:
+        if (host["targetFrameRange"] != target_frames or host["archiveIdentity"] != preview["archiveIdentity"]
+                or host["archiveIdentity"] != verified["nativeOpening"]["originalIdentity"]
+                or host["archiveIdentity"] != withdrawn["nativeOpening"]["originalIdentity"]
+                or host["receiptSha256"] != preview["receiptSha256"]
+                or host["receiptSha256"] != withdrawn["preview"]["receiptSha256"]
+                or host["preset"]["identity"] != preview["suppliedPreset"]["identity"]
+                or host["portablePreflight"] != preview["portableRender"]["preflight"]
+                or verified["waveIdentity"] != {"sha256": host["wavSha256"], "byteLength": host["wavByteLength"]}):
+            raise receiver.SdkError("SDK.STALE_ARTIFACT",
+                                    "The native recovery and recorded host audio do not identify the same offline handoff.",
+                                    pointer="/nativeRecoveryReport/cases/portablePresetRecovery/verified")
+    return {"reportIdentity": {"sha256": pin, "byteLength": len(raw)},
+            "sdkVersion": report["sdkVersion"], "packageAbiVersion": report["abiVersion"],
+            "archiveIdentity": preview["archiveIdentity"], "wavIdentity": verified["waveIdentity"]}
 
 
 def main():
@@ -198,6 +247,8 @@ def main():
     parser.add_argument("--required-preset-recovery", nargs=5,
                         metavar=("ARCHIVE", "ARCHIVE_SHA256", "RECEIPT", "RECEIPT_SHA256", "PRESET"),
                         help="Replay a pinned required-preset recovery against the two saved host captures")
+    parser.add_argument("--native-recovery-report", nargs=2, metavar=("REPORT", "SHA256"),
+                        help="Bind the reviewed Package C recovery report to the recorded host audio")
     parser.add_argument("--retain", type=Path, help="New directory for the exact inputs used from both host captures")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{64}", args.receipt_sha256):
@@ -205,6 +256,9 @@ def main():
     if args.required_preset_recovery and any(not re.fullmatch(r"[0-9a-f]{64}", args.required_preset_recovery[i])
                                             for i in (1, 3)):
         parser.error("--required-preset-recovery requires lowercase archive and receipt SHA-256 digests.")
+    if args.native_recovery_report and (not args.required_preset_recovery
+                                        or not re.fullmatch(r"[a-f0-9]{64}", args.native_recovery_report[1])):
+        parser.error("--native-recovery-report requires --required-preset-recovery and a lowercase SHA-256.")
     source = read_bounded(args.archive, receiver.LIMITS.max_archive_bytes)
     receipt = read_bounded(args.receipt, 65536)
     reaper = read_capture(args.reaper_capture, transit=False)
@@ -216,9 +270,22 @@ def main():
         try:
             result["requiredPresetRecovery"] = check_required_preset_recovery(
                 args.required_preset_recovery, (reaper, transit), reports)
+            if args.native_recovery_report:
+                native_report, native_pin = args.native_recovery_report
+                try:
+                    result["nativeRecoveryEvidence"] = bind_native_recovery(
+                        Path(native_report), native_pin, result["requiredPresetRecovery"],
+                    )
+                except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as error:
+                    raise receiver.SdkError("SDK.INVALID_ARGUMENT", "Malformed Package C recovery report.",
+                                            pointer="/nativeRecoveryReport") from error
         except receiver.SdkError as error:
             target_id = {"/originalIdentity/sha256": "archive", "/receipt/sha256": "receipt"}.get(error.pointer)
-            if error.diagnostic.code != "SDK.STALE_ARTIFACT" or target_id is None:
+            if error.pointer and error.pointer.startswith("/nativeRecoveryReport"):
+                target_id = "nativeRecoveryReport"
+            if target_id is None or error.diagnostic.code not in (
+                "SDK.STALE_ARTIFACT", "SDK.UNSUPPORTED_FORMAT", "SDK.INVALID_ARGUMENT",
+            ):
                 raise
             print(json.dumps({"status": "refused", "code": error.diagnostic.code, "targetId": target_id,
                               "pointer": error.pointer, "cause": error.diagnostic.message}))

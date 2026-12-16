@@ -1,4 +1,21 @@
 {
+  "sdkAdoptionDawReopenNativeRecoveryBinding": {
+    "branch": "develop",
+    "baseCommit": "64ed87f9e25003f27f4989355ffdb59852ecd0df",
+    "status": "recorded-daw-reopen-and-native-recovery-bound-on-windows",
+    "sdkVersion": "1.1.11",
+    "source": [
+      "examples/sdk/check-retained-effect-reopen.py",
+      "examples/sdk/check-sdk-adoption.py",
+      "examples/sdk/test_sdk_adoption_matrix.py"
+    ],
+    "captureInventory": "linear-retained-effect-matrix-relocated-01",
+    "checks": "Replayed the retained capture inventory with the installed Python SDK 1.1.11. REAPER 7.86 and Transit 0.7.6 each reproduced their saved PCM after reopening. Both placements matched frames [12000, 42000) and the single recovered WAV matched their retained bytes. The native report was bound to the archive, receipt, preset, DSP preflight and WAV, with matching withdrawal and recovery decisions. All 62 adoption matrix tests passed, and stale or malformed native reports were refused.",
+    "waveSha256": "51f5b9e70e59f2c8c56a56fa8594c466d5447ac0b88312530d948fa3b16db8d8",
+    "nativeReportSha256": "74d723d94da65bd0ca1493a4d24453bf432917625ceba2e490937d07f9e8f5d6",
+    "remaining": "This replays saved native sessions and offline renders. Direct OSTFP opening and host-owned real-time switching remain unverified.",
+    "next": "Retain the pinned host and native recovery observations together in the adoption bundle, then recheck them from a relocated unpacked copy before preparing the next release."
+  },
   "sdkAdoptionNativePortablePresetRecovery": {
     "branch": "develop",
     "baseCommit": "e56179650e9a7fe3a7cf62070fa7f73d317bdd10",

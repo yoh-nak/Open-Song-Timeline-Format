@@ -5454,10 +5454,13 @@ python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json RE
 ```sh
 python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp portable-linear-replay-report.json REAPER_CAPTURE TRANSIT_CAPTURE \
   --receipt-sha256 CAPTURE_RECEIPT_SHA256 \
-  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin
+  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin \
+  --native-recovery-report PACKAGE_C_REPORT.json PACKAGE_C_REPORT_SHA256
 ```
 
 试听前会拒绝缺失或改变的预设字节。恢复后会将渲染源身份、帧范围和 WAV 字节与每个已核验的采集记录进行比对。所提供的预设仍保存在采集目录之外。报告记录与两个 DAW 的录音比对结果。
+
+提供已审核的原生恢复报告及其 SHA-256，将 Package C 的打开结果和脚本 DSP 预检与已保存的 DAW 会话关联。重放会核对同一个归档、凭据、预设、放置范围和 WAV 标识，也会核对撤回后的阻止决定以及恢复后的 WAV，然后比较已保存的工程。
 
 选择输出路径之前，可使用仅评估模式检查备用 WAV。报告会标识源归档、输入音频、DSP 图文档、已保存设置、帧范围、已核验的 WAV 哈希值和缺失的可选外部素材。如果扫描未发现该效果器，且核验凭据和 PCM 检查通过，即使缺少可选预设也可以使用备用 WAV。如果缺少必需预设，或所提供预设的哈希值不符，评估会拒绝。评估不会写入文件，已保存的工程仍可重新打开。
 

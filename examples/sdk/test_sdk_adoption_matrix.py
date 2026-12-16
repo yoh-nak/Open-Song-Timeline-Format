@@ -1292,6 +1292,28 @@ class MatrixTest(unittest.TestCase):
                 self.assertEqual(command[-4:-2], [str(output / name / "reaper"), str(output / name / "transit")])
                 self.assertEqual(command[-2:], ["--receipt-sha256", "a" * 64])
 
+    def test_legacy_effect_reopen_accepts_only_absent_preflight(self):
+        replay = SOURCE["replay_retained_effect"]
+        name = SOURCE["LINEAR_EFFECT_EVIDENCE"]
+        render = SOURCE["LINEAR_EFFECT_RENDER"]
+        with TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            (output / name).mkdir()
+            checks = {name: {"status": "pass"}, render: {"status": "pass"}}
+            (output / f"{render}-1.stdout").write_text(json.dumps({"receiptSha256": "b" * 64}), encoding="utf-8")
+            transcript = output / f"{name}-1.stdout"
+            selection = {"wavSha256": "a" * 64, "portableRender": {"matches": True}}
+            transcript.write_text(json.dumps({"receivers": [{"selection": selection}]}), encoding="utf-8")
+            current = {"receivers": [{"selection": {
+                **selection, "portableRender": {"matches": True, "preflight": {"status": "ready"}},
+            }}]}
+            with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, json.dumps(current).encode(), b"")):
+                self.assertEqual(replay(output, {"checks": checks}, None, name, render), [name])
+                selection["portableRender"]["preflight"] = {"status": "blocked"}
+                transcript.write_text(json.dumps({"receivers": [{"selection": selection}]}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "differs from replay"):
+                    replay(output, {"checks": checks}, None, name, render)
+
     def test_automated_effect_receipt_cannot_use_the_static_render(self):
         replay = SOURCE["replay_retained_effect"]
         name = SOURCE["AUTOMATED_EFFECT_EVIDENCE"]

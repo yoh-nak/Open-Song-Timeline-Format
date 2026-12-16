@@ -653,9 +653,22 @@ def replay_retained_effect(output, matrix, python_site, name=RETAINED_EFFECT_EVI
     replay = subprocess.run([sys.executable, "-B", str(HERE / RETAINED_EFFECT_CHECKER), str(archive), str(receipt),
                              str(retained / "reaper"), str(retained / "transit"), "--receipt-sha256", pin],
                             cwd=ROOT, env=env, capture_output=True, timeout=30, check=False)
-    if replay.returncode or json.loads(replay.stdout) != saved:
+    if replay.returncode:
         detail = replay.stderr.decode(errors="replace").strip()
         raise ValueError(f"The effect reopen result differs from replay of the retained inputs. {detail[-1000:]}")
+    observed = json.loads(replay.stdout)
+    for previous, current in zip(saved.get("receivers", ()), observed.get("receivers", ())):
+        saved_selection = previous["selection"]
+        current_selection = current["selection"]
+        for field in ("externalAssetFindings", "retainedRenderSubjects"):
+            if field not in saved_selection:
+                current_selection.pop(field, None)
+        saved_render = saved_selection.get("portableRender")
+        current_render = current_selection.get("portableRender")
+        if isinstance(saved_render, dict) and isinstance(current_render, dict) and "preflight" not in saved_render:
+            current_render.pop("preflight", None)
+    if observed != saved:
+        raise ValueError("The effect reopen result differs from replay of the retained inputs.")
     return [name]
 
 

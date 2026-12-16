@@ -5454,10 +5454,13 @@ Para contrastar la recuperación con evidencias de DAW guardadas, genere el par 
 ```sh
 python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp portable-linear-replay-report.json REAPER_CAPTURE TRANSIT_CAPTURE \
   --receipt-sha256 CAPTURE_RECEIPT_SHA256 \
-  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin
+  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin \
+  --native-recovery-report PACKAGE_C_REPORT.json PACKAGE_C_REPORT_SHA256
 ```
 
 La reproducción rechaza los bytes del preajuste si faltan o fueron modificados. Tras recuperar el archivo, compara las identidades de origen, el intervalo de frames y los bytes del WAV con cada captura verificada. El preajuste suministrado queda fuera del directorio de captura. El informe coteja la reproducción con grabaciones de ambos DAW.
+
+Indica el informe de recuperación nativa revisado y su SHA-256 para vincular la apertura en Package C y la comprobación DSP del script con las sesiones DAW grabadas. La reproducción comprueba el mismo archivo, recibo, preset, posición e identidad del WAV. También comprueba el rechazo tras la retirada y el WAV restaurado antes de comparar los proyectos guardados.
 
 Usa el modo de evaluación para comprobar el WAV alternativo antes de elegir un destino. El informe identifica el archivo original, el audio de entrada, el documento del grafo DSP, los ajustes guardados, el intervalo de muestras, la huella verificada del WAV y los recursos externos opcionales que faltan. Si el escaneo no encuentra el efecto y se validan el comprobante y las muestras PCM, el WAV puede usarse aunque falte un preset opcional. La evaluación se rechaza si falta un preset obligatorio o si la huella del preset suministrado es incorrecta. La evaluación no escribe archivos y permite volver a abrir el proyecto guardado.
 

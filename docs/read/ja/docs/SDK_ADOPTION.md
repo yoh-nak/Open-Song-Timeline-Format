@@ -5454,10 +5454,13 @@ python examples/sdk/check-retained-effect-reopen.py FILTER.ostfp RECEIPT.json RE
 ```sh
 python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp portable-linear-replay-report.json REAPER_CAPTURE TRANSIT_CAPTURE \
   --receipt-sha256 CAPTURE_RECEIPT_SHA256 \
-  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin
+  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin \
+  --native-recovery-report PACKAGE_C_REPORT.json PACKAGE_C_REPORT_SHA256
 ```
 
 試聴前にプリセットの欠落・内容不一致を拒否します。復旧後はレンダーの元データの識別情報、フレーム範囲、WAVのバイト列を、確認済みの各収録と比較します。指定したプリセットは収録ディレクトリーの外に保持します。結果には両DAWの保存済み収録との照合を記録します。
+
+確認済みのネイティブ復旧レポートとそのSHA-256を指定すると、Package Cの開封結果とスクリプトのDSP事前診断を、保存済みのDAWセッションと照合できます。再検証では原本、レシート、プリセット、配置範囲、WAVの識別情報が一致することを確認します。取り消し時の拒否と再指定後のWAVも照合した上で、保存済みのプロジェクトを比較します。
 
 出力先を選ぶ前に、検査専用モードで代替WAVを確認できます。レポートには元のアーカイブ、入力音声、DSPグラフ文書、保存済みの設定、対象フレーム範囲、検証済みWAVのハッシュ、未提供の任意外部素材が表示されます。スキャンでエフェクトが見つからず、照合記録とPCMの検証が通れば、任意プリセットが欠けていても代替WAVを使えます。必須プリセットが欠けているか、提示したプリセットのハッシュが異なる場合は拒否します。検査ではファイルを書き込まず、保存済みプロジェクトを再度開けます。
 

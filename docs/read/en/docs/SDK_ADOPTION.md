@@ -5263,10 +5263,13 @@ To replay recovery against saved DAW evidence, generate the linear fixture pair 
 ```sh
 python examples/sdk/check-retained-effect-reopen.py portable-linear-replay.ostfp portable-linear-replay-report.json REAPER_CAPTURE TRANSIT_CAPTURE \
   --receipt-sha256 CAPTURE_RECEIPT_SHA256 \
-  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin
+  --required-preset-recovery portable-linear-required-preset.ostfp ARCHIVE_SHA256 portable-linear-required-preset-report.json RECOVERY_RECEIPT_SHA256 external-preset.bin \
+  --native-recovery-report PACKAGE_C_REPORT.json PACKAGE_C_REPORT_SHA256
 ```
 
 The replay refuses missing and changed preset bytes before preview. After recovery it compares the render's source identities, frame range and WAV bytes with each checked capture. The supplied preset stays outside the capture directory. The report measures replay against recordings from both DAWs.
+
+Pass the reviewed native recovery report and its SHA-256 to tie Package C opening and the script DSP preflight to the recorded DAW sessions. The replay checks the same archive, receipt, preset, placement and WAV identity. It also checks the blocked decision after withdrawal and the restored WAV before comparing the saved projects.
 
 Use assessment-only mode to check a retained WAV before choosing an output path. The report identifies the original archive, source audio, DSP graph document, saved settings, frame range, verified WAV digest and any missing optional external asset. When the scan omits the effect and the receipt and PCM checks pass, a missing optional preset still allows the retained WAV. A missing required preset or a supplied preset with the wrong digest refuses the assessment. The assessment writes no files and leaves the saved project available for reopening.
 
