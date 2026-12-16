@@ -1,4 +1,46 @@
 {
+  "SDK 1.1.19 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
+    "en": "SDK 1.1.19 is a release candidate for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
+    "ja": "SDK 1.1.19はOSTF 6.0.0に対応する公開候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を引き継ぎます。",
+    "es": "SDK 1.1.19 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones ABI nativas existentes.",
+    "zh": "SDK 1.1.19 是面向 OSTF 6.0.0 的候选版本。它沿用 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "The OSTFP receiving examples check delivery of saved native state and retained audio separately. A reported state restoration failure can enable delivery of the reviewed WAV. The CLAP example checks static native gain in saved device order, matches reviewed external presets to individual devices and compares an independent host's WAV to the expected project placement.": {
+    "en": "The OSTFP receiving examples check delivery of saved native state and retained audio separately. A reported state restoration failure can enable delivery of the reviewed WAV. The CLAP example checks static native gain in saved device order, matches reviewed external presets to individual devices and compares an independent host's WAV to the expected project placement.",
+    "ja": "OSTFPの受け取り例は、ネイティブの保存状態と代替音声の受け渡し可否を個別に確認します。状態復元の失敗が報告された場合は、照合済みWAVを受け渡せます。CLAPの参照例は、保存順に静的ゲインを検証し、審査済みの外部プリセットを各デバイスの状態と照合します。独立ホストのWAVはプロジェクト上の配置を含めて確認します。",
+    "es": "Los ejemplos de recepción OSTFP comprueban por separado la entrega del estado nativo y del audio conservado. Un fallo de restauración puede habilitar la entrega de un WAV verificado. El ejemplo CLAP comprueba la ganancia estática en el orden guardado, coteja los presets externos revisados con cada dispositivo y compara el WAV de otro anfitrión con la posición esperada del proyecto.",
+    "zh": "OSTFP 接收示例分别检查原生保存状态和保留音频的交付。报告状态恢复失败后，可交付已核验的 WAV。CLAP 示例按保存的设备顺序验证静态增益，将已审查的外部预设与单个设备匹配，并根据项目预计位置核验独立宿主导出的 WAV。"
+  },
+  "The native compressor reuses its gain below the detector floor. Windows reference tests confirmed matching PCM on the common stereo fixture before and after the change, with separate callback timing measurements.": {
+    "en": "The native compressor reuses its gain below the detector floor. Windows reference tests confirmed matching PCM on the common stereo fixture before and after the change, with separate callback timing measurements.",
+    "ja": "ネイティブ圧縮器は、検出エンベロープが下限以下のときにゲインを再利用します。Windowsの参照試験で、変更前後の共通ステレオ素材のPCMが一致することを確認し、コールバック時間も別に測定しました。",
+    "es": "El compresor nativo reutiliza la ganancia por debajo del mínimo del detector. En Windows, las pruebas de referencia confirmaron que el PCM del ejemplo estéreo coincide antes y después del cambio, y midieron por separado los tiempos de callback.",
+    "zh": "原生压缩器在低于检测下限时复用增益。Windows 参考测试确认变更前后的共用立体声素材 PCM 一致，并单独测量了回调耗时。"
+  },
+  "[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [API reference](../../sdk/API_REFERENCE.md) · [SDK 1.1.18 publication receipt](receipts/SDK-1.1.18.json)": {
+    "en": "[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [API reference](../../sdk/API_REFERENCE.md) · [SDK 1.1.18 publication receipt](receipts/SDK-1.1.18.json)",
+    "ja": "[導入ガイド](../SDK_ADOPTION.md) · [SDK対応範囲](../../sdk/SCOPE.json) · [APIリファレンス](../../sdk/API_REFERENCE.md) · [SDK 1.1.18公開証跡](receipts/SDK-1.1.18.json)",
+    "es": "[Guía de adopción](../SDK_ADOPTION.md) · [Alcance del SDK](../../sdk/SCOPE.json) · [Referencia de API](../../sdk/API_REFERENCE.md) · [Registro de publicación del SDK 1.1.18](receipts/SDK-1.1.18.json)",
+    "zh": "[接入指南](../SDK_ADOPTION.md) · [SDK 支持范围](../../sdk/SCOPE.json) · [API 参考](../../sdk/API_REFERENCE.md) · [SDK 1.1.18 发布凭据](receipts/SDK-1.1.18.json)"
+  },
+  "Adds reviewed OSTFP native-state and retained audio delivery examples, ordered CLAP gain and preset checks, and a lower-cost quiet-signal path in the native compressor. [Candidate notes](docs/releases/SDK-1.1.19.md)": {
+    "en": "Adds reviewed OSTFP native-state and retained audio delivery examples, ordered CLAP gain and preset checks, and a lower-cost quiet-signal path in the native compressor. [Candidate notes](docs/releases/SDK-1.1.19.md)",
+    "ja": "OSTFPのネイティブ状態・代替音声の受け渡し例、CLAPゲインの保存順とプリセットの照合、圧縮器の極小信号域の計算削減を追加しました。 [候補版ノート](docs/releases/SDK-1.1.19.md)",
+    "es": "Añade ejemplos de entrega de estado nativo y audio conservado de OSTFP, comprobaciones de orden y presets CLAP y un procesamiento de señales muy bajas más eficiente en el compresor. [Notas de la versión candidata](docs/releases/SDK-1.1.19.md)",
+    "zh": "加入 OSTFP 原生状态与保留音频的交付示例、CLAP 增益顺序与预设核验，并降低原生压缩器处理极小信号的开销。 [候选版本说明](docs/releases/SDK-1.1.19.md)"
+  },
+  "SDK 1.1.19の公開候補を準備": {
+    "en": "Prepare the SDK 1.1.19 release candidate",
+    "ja": "SDK 1.1.19の公開候補を準備",
+    "es": "Preparar la versión candidata del SDK 1.1.19",
+    "zh": "准备 SDK 1.1.19 候选版"
+  },
+  "OSTFPの保存状態と代替音声の受け渡し、複数CLAPの保存順、外部プリセットの復旧、圧縮器の極小信号域の最適化をSDK 1.1.19の候補にまとめた。SDK 1.0.0と正式版SDK 1.1.18との互換性、および候補コミットの3環境の配布結果を確認してから公開する。": {
+    "en": "The SDK 1.1.19 candidate includes saved-state and retained-audio delivery, saved CLAP order, external preset recovery and reduced compressor work on quiet signals. Publication requires compatibility against SDK 1.0.0 and the published SDK 1.1.18, and distribution evidence from the candidate commit on all three platforms.",
+    "ja": "OSTFPの保存状態と代替音声の受け渡し、複数CLAPの保存順、外部プリセットの復旧、圧縮器の極小信号域の最適化をSDK 1.1.19の候補にまとめた。SDK 1.0.0と正式版SDK 1.1.18との互換性、および候補コミットの3環境の配布結果を確認してから公開する。",
+    "es": "El SDK 1.1.19 candidato reúne la entrega de estado y audio conservado, el orden guardado de CLAP, la recuperación de presets y la optimización del compresor con señales muy bajas. La publicación exige compatibilidad con el SDK 1.0.0 y el SDK 1.1.18 publicado, y resultados de distribución del commit candidato en las tres plataformas.",
+    "zh": "SDK 1.1.19 候选版汇总了保存状态与保留音频交付、CLAP 保存顺序、外部预设恢复及极小信号压缩优化。发布需确认与 SDK 1.0.0 和正式版 SDK 1.1.18 的兼容性，以及候选提交在三种环境的分发结果。"
+  },
   "The native compressor reuses the gain for detector envelopes at or below its existing numerical floor within a block and recalculates it after a curve change. The PCM and caller's floating-point mode remain part of the comparison. In one Windows x64 reference run, subnormal-input median time for 256 frames at 48 kHz went from 13.9 to 6.2 microseconds. The same run still recorded some blocks that exceeded the period. The independent validator remains a separate required check.": {
     "en": "The native compressor reuses the gain for detector envelopes at or below its existing numerical floor within a block and recalculates it after a curve change. The PCM and caller's floating-point mode remain part of the comparison. In one Windows x64 reference run, subnormal-input median time for 256 frames at 48 kHz went from 13.9 to 6.2 microseconds. The same run still recorded some blocks that exceeded the period. The independent validator remains a separate required check.",
     "ja": "ネイティブ圧縮器は、検出エンベロープが既存の計算下限以下の間、ブロック内で同じゲインを再利用し、曲線が変わると再計算します。PCMと呼び出し側の浮動小数点設定も照合します。Windows x64の参照試験1回では、48 kHz・256フレームの非正規化数入力の処理中央値が13.9 µsから6.2 µsになりました。同じ測定で処理期間を超えたブロックもありました。独立バリデーターは別の必須検査です。",

@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3508
+[Todos los registros](PROGRESS.md) · 3501–3509
+
+<a id="sdk-1119の公開候補を準備"></a>
+## Preparar la versión candidata del SDK 1.1.19
+
+El SDK 1.1.19 candidato reúne la entrega de estado y audio conservado, el orden guardado de CLAP, la recuperación de presets y la optimización del compresor con señales muy bajas. La publicación exige compatibilidad con el SDK 1.0.0 y el SDK 1.1.18 publicado, y resultados de distribución del commit candidato en las tres plataformas.
 
 <a id="サイドチェイン圧縮器の極小信号域の計算を削減"></a>
 ## Reducir los cálculos repetidos de ganancia con entradas auxiliares muy bajas

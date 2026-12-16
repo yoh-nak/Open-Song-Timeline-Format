@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.18",
-  "pythonPackageVersion": "1.1.18",
+  "sdkVersion": "1.1.19",
+  "pythonPackageVersion": "1.1.19",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.18.md",
+    "notes": "docs/releases/SDK-1.1.19.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "OSTFP external asset declaration diagnostics and mixed recovery across Package C ABI 1, Python and JavaScript"
+    "previewScope": "Reviewed OSTFP native-state and retained-audio delivery, static CLAP chain and preset recovery references"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

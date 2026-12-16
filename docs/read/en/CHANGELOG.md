@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.19
+
+Adds reviewed OSTFP native-state and retained audio delivery examples, ordered CLAP gain and preset checks, and a lower-cost quiet-signal path in the native compressor. [Candidate notes](docs/releases/SDK-1.1.19.md)
+
 ## SDK 1.1.18
 
 Locates invalid external authorization, ID collisions and malformed hashes during OSTFP opening and verifies mixed asset recovery. [Release notes](docs/releases/SDK-1.1.18.md)

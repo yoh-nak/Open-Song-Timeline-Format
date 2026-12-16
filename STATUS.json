@@ -1,4 +1,14 @@
 {
+  "sdk1119Release": {
+    "state": "prepared-for-exact-ci",
+    "version": "1.1.19",
+    "specificationVersion": "6.0.0",
+    "publishedComparison": "1.1.18",
+    "baseCommit": "13d4e850891ea9b434d328e9b3c440505de17051",
+    "notes": "docs/releases/SDK-1.1.19.md",
+    "scope": "Existing stable SDK 1.0 operations and native ABI revisions; reviewed native and retained handoff reference and quieter-input compressor optimization.",
+    "next": "Verify exact candidate distribution and compatibility on Windows, Ubuntu and macOS before tagging."
+  },
   "compressorDetectorFloorGain": {
     "branch": "develop",
     "baseCommit": "28056c240e50952ff2e8e8333f11bc1b0e739bd4",
