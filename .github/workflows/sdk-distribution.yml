@@ -736,6 +736,7 @@ jobs:
           path: |
             ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/independent-clap-validator/validator.json
             ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/independent-clap-validator/validator.stderr
+            ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/independent-clap-validator/rejected.json
           if-no-files-found: ignore
       - name: Check the WASAPI CLAP host without an audio device
         shell: pwsh

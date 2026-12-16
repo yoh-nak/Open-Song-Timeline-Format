@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from clap_validator_evidence import PLUGIN_ID, REQUIRED, VALIDATOR_VERSION, capture, summarize
+from clap_validator_evidence import PLUGIN_ID, REQUIRED, VALIDATOR_VERSION, capture, identity, summarize
 
 
 MODULE = "reference.clap"
@@ -71,6 +71,14 @@ class IndependentClapEvidenceTests(unittest.TestCase):
                     self.assertEqual((output / "validator.json").read_bytes(), raw)
                     self.assertEqual((output / "validator.stderr").read_bytes(), transcript)
                     self.assertFalse((output / "receipt.json").exists())
+                    rejected = json.loads((output / "rejected.json").read_bytes())
+                    self.assertEqual(rejected["exitCode"], code)
+                    self.assertEqual(rejected["stage"], "validator-exit" if code else "result-review")
+                    self.assertIn("status 1" if code else "process-audio-denormals", rejected["reason"])
+                    self.assertEqual(rejected["binaries"], {
+                        "validator": identity(b"validator"), "module": identity(b"module")})
+                    self.assertEqual(rejected["result"], identity(raw))
+                    self.assertEqual(rejected["transcript"], identity(transcript))
 
     def test_rejects_unrelated_plugin_and_duplicate_case(self):
         observation = deepcopy(self.report)

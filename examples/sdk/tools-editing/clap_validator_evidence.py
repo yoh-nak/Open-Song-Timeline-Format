@@ -72,13 +72,24 @@ def capture(validator, module, output):
     output.mkdir()
     (output / "validator.json").write_bytes(result.stdout)
     (output / "validator.stderr").write_bytes(result.stderr)
-    result.check_returncode()
-    if binaries != {"validator": identity(validator.read_bytes()), "module": identity(module.read_bytes())}:
-        raise ValueError("Validator or module changed during capture.")
-    summary = summarize(result.stdout, module.name)
-    receipt = {"version": 1, "operatingSystem": platform.platform(), "architecture": platform.machine(),
-               "validatorVersion": version, "pluginId": PLUGIN_ID, "moduleName": module.name, "binaries": binaries,
-               "result": identity(result.stdout), "transcript": identity(result.stderr), **summary}
+    capture_identity = {"version": 1, "operatingSystem": platform.platform(), "architecture": platform.machine(),
+                        "validatorVersion": version, "pluginId": PLUGIN_ID, "moduleName": module.name,
+                        "binaries": binaries, "result": identity(result.stdout), "transcript": identity(result.stderr)}
+    try:
+        failure_stage = "validator-exit"
+        result.check_returncode()
+        failure_stage = "binary-review"
+        if binaries != {"validator": identity(validator.read_bytes()), "module": identity(module.read_bytes())}:
+            raise ValueError("Validator or module changed during capture.")
+        failure_stage = "result-review"
+        summary = summarize(result.stdout, module.name)
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
+        rejection = {**capture_identity, "exitCode": result.returncode, "stage": failure_stage,
+                     "reason": (f"The validator exited with status {result.returncode}."
+                                if failure_stage == "validator-exit" else str(error))}
+        (output / "rejected.json").write_text(json.dumps(rejection, indent=2) + "\n", encoding="utf-8")
+        raise
+    receipt = {**capture_identity, **summary}
     (output / "receipt.json").write_bytes((json.dumps(receipt, indent=2) + "\n").encode("utf-8"))
     return receipt
 

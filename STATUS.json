@@ -1,4 +1,12 @@
 {
+  "portableDspWindowsClapDenormalEvidence": {
+    "branch": "develop",
+    "baseCommit": "7a66f1ce85708bfc63e815722958bbb98bb091aa",
+    "status": "intermittent-warning-reproduced",
+    "observed": "Windows x64 ran the unchanged Windows SDK 1.1.10 CI module and reference host from artifact 16951128814, and the pinned clap-validator 0.4.1. The host passed. The validator warned in 1 of 6 full runs and 2 of 6 isolated runs, and returned exit code 0 for all 12. Develop artifact 16953639488 recorded a 2.06x warning.",
+    "capture": "A rejected result retains both binary identities, both transcript identities, the process exit code, and the rejection stage and reason. The same validation rules still govern acceptance. Four focused Python tests passed. On the same released CLAP, the revised capture verified five real success receipts and one real warning rejection including all four hashes. The four-language reader check passed.",
+    "pending": "The independent validator measures input preparation and thread handling together with plugin execution. Next, extend the existing sidechain benchmark in sdk/portable-dsp/examples/clap/host_test.cpp to compare prefilled normal and subnormal blocks around the CLAP process callback only. Develop run 49700615034 passed the original Windows CLAP job. The updated CI artifact check is pending."
+  },
   "sdkAdoptionJavaScriptIndependentInstrumentRecall": {
     "syntheticDistributionAcceptance": "Public SDK 1.1.10 npm and wheel matched source identity, preset, saved-state and PCM observations in two synthetic captures. Six refusal controls passed. CI now retains a hashed result from the isolated package run; the new cross-platform workflow is pending.",
     "status": "reference-windows-x64-archived-hosts-verified",
@@ -8094,7 +8102,7 @@
     "status": "reference-host-artifact-replay-verified-independent-daw-export-pending",
     "branch": "develop",
     "baseCommit": "b65008c423d46b2b230d521696b3c0f6e7fbd3ac",
-    "verification": "Four focused Python tests passed. At 44100 and 48000 Hz the existing reference-host reports replayed, new comparison reports retained the reference project and routing record identities, and replacing the routing record caused replay to refuse. The three WAV checks at each rate covered 3000 frames. Two isolated portable REAPER 7.86 launches stopped in the VST scan before running the fixture. No independent DAW project or export was produced.",
+    "verification": "Four focused Python tests passed. On the same released CLAP, the revised capture verified five real success receipts and one real warning rejection including all four hashes. The four-language reader check passed. At 44100 and 48000 Hz the existing reference-host reports replayed, new comparison reports retained the reference project and routing record identities, and replacing the routing record caused replay to refuse. The three WAV checks at each rate covered 3000 frames. Two isolated portable REAPER 7.86 launches stopped in the VST scan before running the fixture. No independent DAW project or export was produced.",
     "evidence": [
       "artifacts/sdk-adoption-native/reaper-sidechain-clean/reference-44100.json",
       "artifacts/sdk-adoption-native/reaper-sidechain-clean/reference-48000.json",
