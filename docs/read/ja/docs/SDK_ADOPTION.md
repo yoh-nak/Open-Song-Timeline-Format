@@ -5468,6 +5468,28 @@ DAW復旧の受入ZIPには、公開Python wheel、確認済みのPackage Cレ�
 python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
 ```
 
+<a id="check-recovered-preset-playback-at-the-host-master"></a>
+###### 必須プリセット復旧後のマスター再生を照合する
+
+同じ検証済みOSTFP、受領記録、インベントリーとローカルで指定したプリセットを使います。復旧、取り消し、再オープンを個別プロセスで実行し、タイムライン位置に合わせたステレオFloat32をホストのマスターで収録します。準備完了が選択処理に届いたフレーム、選択結果、ホストが報告したサンプルレートとブロック長、途切れ、保存プロジェクトの識別情報を記録します。収録PCMとレポートのSHA-256を一緒に保持します。
+
+```text
+capture.json: format = OSTF-RetainedPresetMaster-1
+source: archive, review, preset, wave (byte length and SHA-256), targetId, range [first, end)
+host, audioBackend, sampleRateHz, channels = 2, frames
+phases.restored / withdrawn / reopened:
+  processId, readyFrame (-1 if withheld), admitted, sampleRateHz, blockFrames,
+  frames, discontinuities, project and pcm (byte length and SHA-256)
+recovered.project plus restored.f32le, withdrawn.f32le and reopened.f32le
+```
+
+```sh
+python -B examples/sdk/replay-retained-preset-live.py CAPTURES \
+  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256
+```
+
+リプレイはSDKのオフライン準備を再度行い、照合した音声が所定のフレームから再生されたことを確認します。取り消し時のマスターは無音である必要があります。単体テストでは合成した観測を使います。物理出力、コールバック内の資源使用、DAW単体でのOSTFPインポートには個別の観測が必要です。
+
 出力先を選ぶ前に、検査専用モードで代替WAVを確認できます。レポートには元のアーカイブ、入力音声、DSPグラフ文書、保存済みの設定、対象フレーム範囲、検証済みWAVのハッシュ、未提供の任意外部素材が表示されます。スキャンでエフェクトが見つからず、照合記録とPCMの検証が通れば、任意プリセットが欠けていても代替WAVを使えます。必須プリセットが欠けているか、提示したプリセットのハッシュが異なる場合は拒否します。検査ではファイルを書き込まず、保存済みプロジェクトを再度開けます。
 
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。

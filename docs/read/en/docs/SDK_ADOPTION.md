@@ -5277,6 +5277,27 @@ The DAW recovery acceptance ZIP carries the released Python wheel, the reviewed 
 python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
 ```
 
+###### Check recovered preset playback at the host master
+
+Use the same reviewed OSTFP, receipt, inventory and locally supplied preset. Capture timeline-aligned stereo Float32 from the host master for restoration, withdrawal and reopen in separate processes. Record the frame where readiness reached the selector, its decision, host-reported rate and block size, discontinuities and the saved project identity. Keep captured PCM and the report SHA-256 together.
+
+```text
+capture.json: format = OSTF-RetainedPresetMaster-1
+source: archive, review, preset, wave (byte length and SHA-256), targetId, range [first, end)
+host, audioBackend, sampleRateHz, channels = 2, frames
+phases.restored / withdrawn / reopened:
+  processId, readyFrame (-1 if withheld), admitted, sampleRateHz, blockFrames,
+  frames, discontinuities, project and pcm (byte length and SHA-256)
+recovered.project plus restored.f32le, withdrawn.f32le and reopened.f32le
+```
+
+```sh
+python -B examples/sdk/replay-retained-preset-live.py CAPTURES \
+  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256
+```
+
+The replay runs the SDK's offline preparation again and requires the approved stereo playback to start at the exact source frame. Withdrawal must leave the master silent. The included unit test observations are generated. Physical output, callback resource use and DAW-owned OSTFP import need separate observations.
+
 Use assessment-only mode to check a retained WAV before choosing an output path. The report identifies the original archive, source audio, DSP graph document, saved settings, frame range, verified WAV digest and any missing optional external asset. When the scan omits the effect and the receipt and PCM checks pass, a missing optional preset still allows the retained WAV. A missing required preset or a supplied preset with the wrong digest refuses the assessment. The assessment writes no files and leaves the saved project available for reopening.
 
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.

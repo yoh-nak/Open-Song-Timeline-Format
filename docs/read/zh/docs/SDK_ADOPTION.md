@@ -5468,6 +5468,28 @@ DAW 恢复验收 ZIP 包含公开发布的 Python wheel、已审核的 Package C
 python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
 ```
 
+<a id="check-recovered-preset-playback-at-the-host-master"></a>
+###### 检查必需预设恢复后的主输出播放
+
+使用同一份已核验的 OSTFP、接收记录、清单及本地提供的预设。分别在独立进程中捕获恢复、撤回和重新打开时主输出上与时间线对齐的立体声 Float32。记录选择器收到就绪通知的帧、选择结果、宿主报告的采样率和块大小、断点及已保存工程的标识，并同时保留所捕获的 PCM 和报告的 SHA-256。
+
+```text
+capture.json: format = OSTF-RetainedPresetMaster-1
+source: archive, review, preset, wave (byte length and SHA-256), targetId, range [first, end)
+host, audioBackend, sampleRateHz, channels = 2, frames
+phases.restored / withdrawn / reopened:
+  processId, readyFrame (-1 if withheld), admitted, sampleRateHz, blockFrames,
+  frames, discontinuities, project and pcm (byte length and SHA-256)
+recovered.project plus restored.f32le, withdrawn.f32le and reopened.f32le
+```
+
+```sh
+python -B examples/sdk/replay-retained-preset-live.py CAPTURES \
+  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256
+```
+
+重放会再次执行 SDK 的离线准备，确认获准的声音从准确的源帧开始。撤回预设时主输出必须静音。单元测试中的观测为人工生成。物理输出、回调中的资源消耗及 DAW 自行导入 OSTFP 需要独立观测。
+
 选择输出路径之前，可使用仅评估模式检查备用 WAV。报告会标识源归档、输入音频、DSP 图文档、已保存设置、帧范围、已核验的 WAV 哈希值和缺失的可选外部素材。如果扫描未发现该效果器，且核验凭据和 PCM 检查通过，即使缺少可选预设也可以使用备用 WAV。如果缺少必需预设，或所提供预设的哈希值不符，评估会拒绝。评估不会写入文件，已保存的工程仍可重新打开。
 
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。

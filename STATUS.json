@@ -1,4 +1,17 @@
 {
+  "sdkAdoptionRetainedPresetMasterReplay": {
+    "branch": "develop",
+    "baseCommit": "fefb6f03187c2d9e377b7003320189dcd13be5ff",
+    "sdkVersion": "1.1.12",
+    "source": [
+      "examples/sdk/replay-retained-preset-live.py",
+      "examples/sdk/test_retained_preset_live.py"
+    ],
+    "verification": "Installed SDK 1.1.12 reproduced the released 30,000-frame WAV exactly. The replay accepted a generated 43,000-frame control and passed seven regression tests. These observations do not measure a host audio callback.",
+    "cleanup": "Removed the disposable E-drive DAW copy (57,572,352 bytes). Kept the recovered source, launch script and generated controls.",
+    "blocker": "The isolated Windows REAPER launch did not reach the capture script. No direct OSTFP import, live PCM or independent second host evidence was produced.",
+    "next": "Start the capture script in an isolated audio host session, record actual master PCM for restoration, withdrawal and fresh reopen, and run examples/sdk/replay-retained-preset-live.py with the reviewed capture SHA-256."
+  },
   "sdkAdoptionRelease112Candidate": {
     "branch": "develop",
     "baseCommit": "2b36a53d8777f811241dd568b166e2afb09b30ff",

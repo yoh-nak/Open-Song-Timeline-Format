@@ -5468,6 +5468,28 @@ El ZIP de aceptación de recuperación incluye el wheel público de Python, el i
 python -B examples/sdk/replay-daw-recovery-acceptance.py --archive ../OSTF-DAW-Recovery-Acceptance.zip --archive-sha256 REVIEWED_SHA256
 ```
 
+<a id="check-recovered-preset-playback-at-the-host-master"></a>
+###### Comprobar la reproducción del preset recuperado en la salida maestra
+
+Usa el mismo OSTFP revisado, el comprobante, el inventario y el preset local. Captura Float32 estéreo en la salida maestra, alineado con la línea de tiempo, en procesos separados para restauración, retirada y reapertura. Registra el cuadro de preparación, la decisión, la frecuencia y el tamaño de bloque declarados por el host, las discontinuidades y la identidad del proyecto guardado. Conserva el PCM capturado y el SHA-256 del informe juntos.
+
+```text
+capture.json: format = OSTF-RetainedPresetMaster-1
+source: archive, review, preset, wave (byte length and SHA-256), targetId, range [first, end)
+host, audioBackend, sampleRateHz, channels = 2, frames
+phases.restored / withdrawn / reopened:
+  processId, readyFrame (-1 if withheld), admitted, sampleRateHz, blockFrames,
+  frames, discontinuities, project and pcm (byte length and SHA-256)
+recovered.project plus restored.f32le, withdrawn.f32le and reopened.f32le
+```
+
+```sh
+python -B examples/sdk/replay-retained-preset-live.py CAPTURES \
+  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256
+```
+
+La repetición ejecuta de nuevo la preparación sin conexión y comprueba que el audio aprobado comienza en el cuadro exacto. Al retirar el preset, la salida maestra debe quedar en silencio. Las observaciones de las pruebas unitarias son sintéticas. La salida física, el uso de recursos en el callback y la importación de OSTFP por el DAW requieren observaciones independientes.
+
 Usa el modo de evaluación para comprobar el WAV alternativo antes de elegir un destino. El informe identifica el archivo original, el audio de entrada, el documento del grafo DSP, los ajustes guardados, el intervalo de muestras, la huella verificada del WAV y los recursos externos opcionales que faltan. Si el escaneo no encuentra el efecto y se validan el comprobante y las muestras PCM, el WAV puede usarse aunque falte un preset opcional. La evaluación se rechaza si falta un preset obligatorio o si la huella del preset suministrado es incorrecta. La evaluación no escribe archivos y permite volver a abrir el proyecto guardado.
 
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
