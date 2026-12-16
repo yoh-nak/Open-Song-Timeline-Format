@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.11
+
+新增已审核的 OSTFP 归档检查、脚本 SDK 的无 PCM 离线预检，以及 Portable DSP C ABI 1 压缩器配置预检。 [释放笔记](docs/releases/SDK-1.1.11.md)
+
 ## SDK 1.1.10
 
 在 Package C、Python 和 JavaScript 中加入已验证的乐谱概览，并提供保留渲染与乐器恢复诊断。 [释放笔记](docs/releases/SDK-1.1.10.md).

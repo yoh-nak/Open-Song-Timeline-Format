@@ -192,7 +192,7 @@ SerialDspPreflight
 | `status: "ready"` | — |
 | `operation: "offline-render"` | — |
 | `graphId: string` | — |
-| `archiveIdentity: Readonly<ArtifactIdentity>` | — |
+| `archiveIdentity: Readonly<import("./index.js").ArtifactIdentity>` | — |
 | `dspPath: string` | — |
 | `dspVersion: string` | — |
 | `dspSha256: string` | — |

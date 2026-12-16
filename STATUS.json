@@ -1,4 +1,16 @@
 {
+  "sdkAdoptionRelease111Candidate": {
+    "branch": "develop",
+    "sdkVersion": "1.1.11",
+    "specificationEdition": "6.0.0",
+    "baseCommit": "632fbfc867e24e58408acc29748e283ecbd6a7f6",
+    "status": "candidate-locally-verified",
+    "priorCiRepairs": "Run 49706743340 rejected a changed rendering declaration in the stable-inventory aggregate; the final candidate emits the exact published 1.1.10 DSP rendering declaration and the existing reviewed 1.0-compatible digest. Run 49708618217 could not configure the detached C consumer because compressor_preflight.c was missing from the bundle inventory. The repaired Windows ZIP verified all 50 files and all three detached C consumer tests.",
+    "localVerification": "Windows x64 candidate npm and wheel installed offline. Verified packaged commands, notices and installed bytes. Ran 45 DSP renders and six preflight checks, six refusal controls in two synthetic instrument hosts, and the official SDK 1.0 client, declaration and checkpoint comparison.",
+    "cleanup": "Removed 4061553 bytes from the superseded local npm installation. Retained the final candidate packages, isolated installations and receipts on E.",
+    "scope": "Existing nine stable SDK 1.0 operations. Includes archive pins, instrument recall and version-checked sidechain replay, and preview graph and native compressor preflight.",
+    "next": "Run three-platform distribution and native acceptance on the candidate commit, verify staged artifact identities, then publish and download-verify the authorized release."
+  },
   "portableDspCompressorCPreflight": {
     "branch": "develop",
     "baseCommit": "91d2002d287146483c9fdb207939a168a2af669b",

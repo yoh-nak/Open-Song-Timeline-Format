@@ -16,7 +16,7 @@ from package_source import ROOT, sha, write_verified_source_zip
 STEM = "Portable-DSP-C-ABI-Acceptance"
 EXAMPLE = "sdk/portable-dsp/examples/c-api"
 CONSUMER = (
-    "CMakeLists.txt", "main.c", "prepared_chain_check.h",
+    "CMakeLists.txt", "main.c", "compressor_preflight.c", "prepared_chain_check.h",
     "runtime_inventory_control.c", "check_runtime_inventory_controls.py",
     "portable_dsp_runtime_inventory.py", "check_wasapi_observation.py", "check_adoption_native.py",
     "test_portable_dsp_exports.py", "portable_dsp_native.py", "portable_dsp_gain.py", "portable_dsp_delay.py",

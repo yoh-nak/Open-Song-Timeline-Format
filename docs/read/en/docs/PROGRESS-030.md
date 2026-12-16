@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+The SDK 1.1.11 candidate includes reviewed OSTFP archive checks and script and C ABI DSP preflight. Distribution checks run on the same candidate commit across all three operating systems.
+
 Added a Portable DSP C ABI query for compressor detector inputs and block layout. It identifies rejected settings and required scratch space without a handle or PCM.
 
 Added PCM-free preflight for serial Portable DSP offline rendering in Python and JavaScript. It shares validation with the renderer and checks the detector width, port ID and resource limits.

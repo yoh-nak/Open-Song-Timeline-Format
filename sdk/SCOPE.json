@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.10",
-  "pythonPackageVersion": "1.1.10",
+  "sdkVersion": "1.1.11",
+  "pythonPackageVersion": "1.1.11",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.10.md",
+    "notes": "docs/releases/SDK-1.1.11.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Verified Score overview in Package C and script preflight, retained render and instrument recall checks, reference-host recovery and Undo, and prepared planar Portable DSP conformance as documented"
+    "previewScope": "Reviewed OSTFP archive pins and instrument recall, PCM-free script graph preflight, and native compressor configuration and scratch preflight in the Portable DSP C ABI 1 source"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

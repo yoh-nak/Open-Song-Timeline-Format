@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.11
+
+確認済みOSTFPの原本照合、スクリプトSDKのPCMなしの事前診断、Portable DSP C ABI 1のコンプレッサー設定の事前診断を追加しました。 [リリースノート](docs/releases/SDK-1.1.11.md)
+
 ## SDK 1.1.10
 
 Package C、Python、JavaScriptで照合済みスコアの概要を取得できます。保存済みレンダーの検査と音源復元の診断も追加しました。 [リリースノート](docs/releases/SDK-1.1.10.md).

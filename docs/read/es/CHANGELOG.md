@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.11
+
+Añade la verificación del archivo OSTFP revisado, la comprobación offline sin PCM en los SDK de scripts y la comprobación del compresor en la ABI C 1 de Portable DSP. [Liberación de notas](docs/releases/SDK-1.1.11.md)
+
 ## SDK 1.1.10
 
 Añade un resumen verificado de la partitura en Package C, Python y JavaScript, con diagnósticos de audio conservado y restauración de instrumentos. [Liberación de notas](docs/releases/SDK-1.1.10.md).

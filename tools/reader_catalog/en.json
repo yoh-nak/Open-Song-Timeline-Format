@@ -1,4 +1,6 @@
 {
+  "SDK 1.1.11候補": "SDK 1.1.11 candidate",
+  "SDK 1.1.11候補にOSTFPの原本照合と、スクリプトおよびC ABIのDSP事前診断を収録した。候補コミットを固定し、3 OSの配布試験を行う。": "The SDK 1.1.11 candidate includes reviewed OSTFP archive checks and script and C ABI DSP preflight. Distribution checks run on the same candidate commit across all three operating systems.",
   "Portable DSPのC ABIに、コンプレッサーの検出入力とブロック構成を事前に確認するAPIを追加した。PCMやハンドルを渡さず、設定不備の項目と必要な作業領域を調べられる。": "Added a Portable DSP C ABI query for compressor detector inputs and block layout. It identifies rejected settings and required scratch space without a handle or PCM.",
   "保存済みのDSPグラフを音声の読み込み前に検査したい": "Check a saved DSP graph before loading audio",
   "保存済みのDSPグラフを音声の読み込み前に検査したい。": "Check a saved DSP graph before loading audio.",

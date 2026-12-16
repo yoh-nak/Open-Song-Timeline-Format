@@ -1,4 +1,4 @@
-import { ByteSequence, type ArtifactIdentity } from "./index.js";
+import { ByteSequence } from "./index.js";
 import { SdkError } from "./errors.js";
 import { inspectWaveSamples, signedWavePcmReader } from "./generation_exchange.js";
 import { parseJson } from "./json.js";
@@ -521,7 +521,7 @@ export interface SerialDspPreflight {
   readonly status: "ready";
   readonly operation: "offline-render";
   readonly graphId: string;
-  readonly archiveIdentity: Readonly<ArtifactIdentity>;
+  readonly archiveIdentity: Readonly<import("./index.js").ArtifactIdentity>;
   readonly dspPath: string;
   readonly dspVersion: string;
   readonly dspSha256: string;

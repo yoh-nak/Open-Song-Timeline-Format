@@ -7,6 +7,8 @@
 
 
 
+SDK 1.1.11 候选版加入 OSTFP 归档检查和脚本及 C ABI 的 DSP 预检。三个操作系统使用同一候选提交进行分发测试。
+
 Portable DSP C ABI 新增压缩器检测输入和块布局的预检。调用无需传入 PCM 或句柄，即可查询被拒绝的字段及所需临时空间。
 
 Python 和 JavaScript 新增串行 Portable DSP 的无 PCM 离线渲染预检。它与渲染共用校验，检查检测输入声道数、端口 ID 和资源上限。

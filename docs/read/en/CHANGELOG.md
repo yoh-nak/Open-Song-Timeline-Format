@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.11
+
+Adds a reviewed OSTFP archive check, PCM-free offline DSP preflight for the script SDKs, and compressor configuration preflight for Portable DSP C ABI 1. [Release notes](docs/releases/SDK-1.1.11.md)
+
 ## SDK 1.1.10
 
 Adds a verified Score overview across Package C, Python and JavaScript, with retained-render and instrument recall diagnostics. [Release notes](docs/releases/SDK-1.1.10.md).

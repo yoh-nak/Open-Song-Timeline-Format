@@ -24,7 +24,7 @@ To read notes in playback order, specify a fixed, finite Performance Plan and a 
 
 [Functional API groups and migration to SDK 1.0](API_ARCHITECTURE.ja.md)
 
-[SDK 1.1.10 release notes](../docs/releases/SDK-1.1.10.md)
+[SDK 1.1.10 release notes](../docs/releases/SDK-1.1.10.md) · [SDK 1.1.11 candidate](../docs/releases/SDK-1.1.11.md)
 
 <a id="目的別の図解"></a>
 ## Illustrated guides by task
