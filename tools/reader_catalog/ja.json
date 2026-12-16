@@ -1,4 +1,6 @@
 {
+  "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.": "WindowsでJavaScript CLIから新規出力するには、ハードリンクに対応したファイルシステムが必要です。1.1.15の配布物ではNTFSへの保存が成功し、exFATではリンクの作成が拒否されました。",
+  "SDK 1.1.15 is a compatible patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations, the OSTF schemas, and both native C ABI revisions.": "SDK 1.1.15はOSTF 6.0.0向けの互換パッチです。SDK 1.0で安定化した9操作、OSTFスキーマ、2つのネイティブC ABIの版を引き継ぎます。",
   "`stage_notation_melody`": "`stage_notation_melody`",
   "`stageNotationMelody`": "`stageNotationMelody`",
   "Native melody editing": "単旋律の楽譜編集",

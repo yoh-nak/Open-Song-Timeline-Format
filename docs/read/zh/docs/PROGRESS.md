@@ -47,7 +47,7 @@ C、Python 和 JavaScript 在同一个 OSTFP 上分别验证了乐曲、附属�
 
 Python 离线示例支持持续音移调。将随附 WAV 中间 300 毫秒升高 300 音分后，实测为 523.28 Hz，前后 PCM 保持不变。
 
-SDK 1.1.15 候选版汇集 OSTFP 审阅后打开功能和三种语言的诊断。验证包括与公开版 1.1.14 的隔离兼容性，以及候选提交在三个平台上的分发验证。
+SDK 1.1.15 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 7 个文件的大小和 SHA-256 均一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.15) · [发布记录](../../../releases/receipts/SDK-1.1.15.json) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49766046306)
 
 校验嵌入乐谱的哈希后，C、Python 和 JavaScript 会检查其版本和格式。版本不匹配指向乐谱内的 /version，格式不匹配指向 /format。原归档可按原字节保留。
 

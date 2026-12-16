@@ -47,7 +47,7 @@ Both SDKs saved identical bytes for a melody across two bars and verified edits 
 
 The offline Python example transposes a selected sustain. Raising the middle 300 ms of the bundled WAV by 300 cents measured 523.28 Hz with identical surrounding PCM.
 
-SDK 1.1.15 brings reviewed OSTFP opening and three-language diagnostics into one candidate. Qualification checks isolated compatibility with public SDK 1.1.14 and distribution on three platforms for the candidate commit.
+SDK 1.1.15 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and the sizes and SHA-256 digests of seven downloaded assets matched. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.15) · [Publication receipt](../../../releases/receipts/SDK-1.1.15.json) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49766046306)
 
 After verifying the embedded Score hash, C, Python and JavaScript check its version and format. A version mismatch points to /version, and a format mismatch points to /format in the Score. The original archive remains available for exact preservation.
 

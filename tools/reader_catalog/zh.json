@@ -1,4 +1,9 @@
 {
+  "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.": "在 Windows 上，JavaScript CLI 创建新输出时需要目标文件系统支持硬链接。1.1.15 分发包成功保存到 NTFS，而 exFAT 拒绝创建链接。",
+  "SDK 1.1.15リリースノート": "SDK 1.1.15 发行说明",
+  "SDK 1.1.15を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、再取得した配布物7点のサイズとSHA-256が一致した。": "SDK 1.1.15 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 7 个文件的大小和 SHA-256 均一致。",
+  "SDK 1.1.15 is a compatible patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations, the OSTF schemas, and both native C ABI revisions.": "SDK 1.1.15 是 OSTF 6.0.0 的兼容补丁版本。它保留 SDK 1.0 的九项稳定操作、OSTF 模式和两种原生 C ABI 修订版本。",
+  "正式版のSDK 1.1.15はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "已发布的 SDK 1.1.15 可从 GitHub Releases 安装。规范和 SDK 独立管理版本。本分支的支持范围也包含开发中的功能。",
   "`stage_notation_melody`": "`stage_notation_melody`",
   "`stageNotationMelody`": "`stageNotationMelody`",
   "Native melody editing": "单声部乐谱编辑",

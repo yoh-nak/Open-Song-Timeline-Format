@@ -47,7 +47,7 @@ Ambos SDK guardaron una melodía de dos compases con bytes idénticos y verifica
 
 El ejemplo de Python transpone una nota sostenida. Al subir 300 cents los 300 ms centrales del WAV incluido se midieron 523,28 Hz sin cambios en el PCM exterior.
 
-El candidato SDK 1.1.15 reúne la apertura verificada de OSTFP y los diagnósticos en tres lenguajes. Se comprueba la compatibilidad aislada con SDK 1.1.14 y la distribución del commit candidato en tres plataformas.
+Se publicó SDK 1.1.15. La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS. Los tamaños y SHA-256 de los siete archivos descargados coincidieron. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.15) · [Registro de publicación](../../../releases/receipts/SDK-1.1.15.json) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49766046306)
 
 Tras verificar el hash de la partitura integrada, C, Python y JavaScript comprueban su versión y formato. Una versión incompatible señala /version y un formato incompatible señala /format en la partitura. El archivo original se puede conservar byte a byte.
 

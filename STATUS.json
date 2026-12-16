@@ -117,7 +117,7 @@
     "command": "python -m unittest discover -s sdk/portable-dsp/examples/c-api/ -p test_portable_dsp_shift_wav.py"
   },
   "sdk1115ReleaseCandidate": {
-    "state": "local-verified-awaiting-distribution",
+    "state": "published-and-download-verified",
     "version": "1.1.15",
     "specificationVersion": "6.0.0",
     "publishedComparison": "1.1.14",
@@ -129,7 +129,13 @@
     "candidateRevision": "Run 49764792834 failed its packaged installation-instructions checks on Windows and Ubuntu because the npm README still named 1.1.14. Both package READMEs now name 1.1.15, and the rebuilt local npm and wheel passed the same check. Four-language reader validation passed again. Qualify the corrected commit and its own source receipt.",
     "hostedWait": "Run 49766046306 completed distribution on Windows, Ubuntu and macOS. The native macOS job was cancelled before the first step, the native matrix job was skipped, and the foreign-replay job was still queued. GitHub returned 403 because the run is already active when retrying the cancelled job.",
     "hostedRetry": "Attempt 1 was stopped with the foreign macOS replay queued and no job running. GitHub accepted a selective retry for the same 35ebe86f6736 commit. Jobs 153362499322 and 153362499917 are the macOS retries. The 24 prior successes and matching distribution assets remain available.",
-    "next": "Verify the selective retry of run 49766046306, the exact native matrix and the public asset checks before publication."
+    "next": "Strengthen operation-specific diagnostics and extend independent host acceptance and live resource observations.",
+    "sourceCommit": "35ebe86f67369832420f82ad9b313d834bd4814c",
+    "tag": "sdk-v1.1.15",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49766046306",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.15.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All seven public downloads matched their verified sizes and SHA-256 digests.",
+    "cleanup": "Removed 47023618 bytes of rebuildable candidate intermediates. Retained the distribution evidence."
   },
   "sdkAdoptionPackageReviewedOpening": {
     "branch": "develop",

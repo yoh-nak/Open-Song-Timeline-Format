@@ -1,4 +1,9 @@
 {
+  "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.": "En Windows, la CLI de JavaScript requiere un destino compatible con enlaces físicos para crear archivos nuevos. La versión 1.1.15 guardó en NTFS. exFAT rechazó el enlace.",
+  "SDK 1.1.15リリースノート": "Notas de la versión SDK 1.1.15",
+  "SDK 1.1.15を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、再取得した配布物7点のサイズとSHA-256が一致した。": "Se publicó SDK 1.1.15. La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS. Los tamaños y SHA-256 de los siete archivos descargados coincidieron.",
+  "SDK 1.1.15 is a compatible patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations, the OSTF schemas, and both native C ABI revisions.": "SDK 1.1.15 es un parche compatible para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0, los esquemas OSTF y las dos revisiones de ABI C nativas.",
+  "正式版のSDK 1.1.15はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "La versión publicada SDK 1.1.15 está disponible en GitHub Releases. La especificación y el SDK tienen versiones independientes. La tabla de alcance de esta rama incluye funciones en desarrollo.",
   "`stage_notation_melody`": "`stage_notation_melody`",
   "`stageNotationMelody`": "`stageNotationMelody`",
   "Native melody editing": "Edición de una melodía",
