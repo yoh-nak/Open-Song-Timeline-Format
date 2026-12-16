@@ -6,7 +6,8 @@
     "verified": "Windows C ABI 1, Python and JavaScript matched both optional and required cases for supplement and metadata. The Python reference host refused preview and retained the original and existing output. The existing exact export still passed.",
     "supportedReferenceHost": "The Python retained-audio host interprets its example receipt supplement only on the reviewed archive, checks the embedded receipt identity, replays the existing subject and Tick checks and matches the retained WAV. Windows checks covered stale archive, changed embedded receipt, missing review and out-of-range refusal.",
     "independentReferenceHost": "Windows Python and JavaScript hosts independently reopened the same approved archive and matched the retained WAV, PCM SHA-256, source frames and companion report. JavaScript rejected changed receipt bytes, stale pins, unsupported roles and an existing output. SDK distribution CI now runs this two-host case.",
-    "next": "Verify the required companion replay in packaged Linux and macOS SDKs and extend operation-specific host acceptance separately from saved-audio audition."
+    "checkpointReferenceHost": "Windows SQLite reference host reviewed, applied, reopened and undid retained audio together with the required companion review. The approved 30000 PCM frames matched after reopening. Missing or stale archive approval and a missing preset preserved the original. Native state selection still needs a native companion interpreter.",
+    "next": "Verify the packaged Linux and macOS replays and use the verified selection in an independent DAW timeline."
   },
   "embeddedDigestDiagnostic": {
     "branch": "develop",

@@ -33184,5 +33184,17 @@
     "en": "Python and JavaScript reference hosts opened the same OSTFP with a required handoff receipt and matched the saved WAV, PCM and Tick-to-frame boundaries. JavaScript also refused a stale archive pin, a different receipt, an unsupported document role and an existing output path.",
     "es": "Los anfitriones de referencia Python y JavaScript abrieron el mismo OSTFP con un comprobante obligatorio y coincidieron en WAV, PCM y los límites entre ticks y fotogramas. JavaScript también rechazó un SHA-256 antiguo del archivo, un comprobante distinto, un rol de documento incompatible y una ruta de salida existente.",
     "zh": "Python 和 JavaScript 参考宿主打开同一个带必需交接凭据的 OSTFP，得到一致的 WAV、PCM 及 Tick 到帧的边界。JavaScript 还拒绝了过期的归档哈希、不同的凭据、不支持的文档角色和已有的输出路径。"
+  },
+  "To apply reviewed retained audio to a reference project, supply the archive digest when requesting a playback approval and when applying it. The SQLite host binds the required companion review to the same revision as the audio selection. A fresh host can reopen the saved audio and review. Undo removes the selection and its review together, with the exact OSTFP still available.": {
+    "en": "To apply reviewed retained audio to a reference project, supply the archive digest when requesting a playback approval and when applying it. The SQLite host binds the required companion review to the same revision as the audio selection. A fresh host can reopen the saved audio and review. Undo removes the selection and its review together, with the exact OSTFP still available.",
+    "ja": "確認済みの保存音声を参照プロジェクトに適用するには、再生の承認を取るときと適用するときにアーカイブのSHA-256を指定します。SQLiteホストは必須付随文書の照合結果と音声の選択を同じ改訂に保存します。別のホスト接続から保存音声と照合結果を読み直せます。Undoは音声と照合結果をまとめて取り消し、OSTFPの原本を保持します。",
+    "es": "Para aplicar audio conservado y revisado a un proyecto de referencia, indica el SHA-256 del archivo al solicitar la aprobación de reproducción y al aplicarla. El anfitrión SQLite vincula la revisión del suplemento obligatorio a la misma revisión que la selección de audio. Una conexión nueva puede reabrir el audio guardado y su revisión. Deshacer elimina la selección y su revisión juntas y conserva el OSTFP exacto.",
+    "zh": "将已复核的保留音频应用到参考工程时，请在申请播放批准和应用批准时指定归档 SHA-256。SQLite 宿主将必需附属文档的复核与音频选择保存在同一修订中。新的宿主连接可以重新打开音频及其复核记录。撤消会一并移除选择与复核记录，并保留原始 OSTFP 字节。"
+  },
+  "SQLite参照ホストで必須付随文書の照合結果と復旧音声の選択を同じ改訂に保存した。別接続で30,000フレームのPCMを照合し、Undoで音声と照合結果が消えることを確認した。原本は保持し、未承認・古い承認・プリセットの欠落を拒否した。": {
+    "ja": "SQLite参照ホストで必須付随文書の照合結果と復旧音声の選択を同じ改訂に保存した。別接続で30,000フレームのPCMを照合し、Undoで音声と照合結果が消えることを確認した。原本は保持し、未承認・古い承認・プリセットの欠落を拒否した。",
+    "en": "The SQLite reference host saved the required companion review with the retained-audio selection in the same revision. A fresh connection matched 30,000 PCM frames. Undo removed the audio selection and its review and kept the original. The host refused absent or stale approval and a missing preset.",
+    "es": "El anfitrión SQLite guardó la revisión del suplemento obligatorio y la selección de audio en la misma revisión. Una conexión nueva comparó 30.000 fotogramas PCM. Deshacer eliminó la selección y su revisión y conservó el original. El anfitrión rechazó aprobaciones ausentes u obsoletas y un preset ausente.",
+    "zh": "SQLite 参考宿主在同一修订中保存了必需附属文档的复核与保留音频的选择。新连接匹配了 30,000 帧 PCM。撤消移除了音频选择及其复核记录并保留原件。宿主拒绝批准缺失、批准过期或预设缺失的请求。"
   }
 }

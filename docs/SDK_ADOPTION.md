@@ -3931,6 +3931,8 @@ Reopen the same OSTFP in the JavaScript reference host using the fixture directo
 node examples/sdk/check-ostfp-handoff.mjs FIXTURES --reviewed-companion-archive PROJECT.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --export-reviewed-companion-preview NEW.wav
 ```
 
+To apply reviewed retained audio to a reference project, supply the archive digest when requesting a playback approval and when applying it. The SQLite host binds the required companion review to the same revision as the audio selection. A fresh host can reopen the saved audio and review. Undo removes the selection and its review together, with the exact OSTFP still available.
+
 The example compares the Score, Production, DSP graph document, input, settings and retained WAV identities with its expected subjects. It checks the authored source channel and Tick range before decoding the retained audio. Changes to the input, graph, settings or requested range produce a refusal before PCM decoding. The relationship remains unassessed because the fixture contains an independently authored waveform.
 
 The Python runner exports the accepted OSTFP, three changed archives and the report. The JavaScript runner reopens each archive and independently checks the retained asset, routing, settings, optional preset and dependency mismatches. The example uses the pinned 5.4 fixture and supported migrations to build an edition 2.0 OSTFP. [Python handoff runner](../examples/sdk/check-ostfp-handoff.py) · [JavaScript archive checker](../examples/sdk/check-ostfp-handoff.mjs)

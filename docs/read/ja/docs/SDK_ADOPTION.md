@@ -4090,6 +4090,8 @@ report.jsonを含む受入素材のフォルダーを指定し、JavaScript参�
 node examples/sdk/check-ostfp-handoff.mjs FIXTURES --reviewed-companion-archive PROJECT.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --export-reviewed-companion-preview NEW.wav
 ```
 
+確認済みの保存音声を参照プロジェクトに適用するには、再生の承認を取るときと適用するときにアーカイブのSHA-256を指定します。SQLiteホストは必須付随文書の照合結果と音声の選択を同じ改訂に保存します。別のホスト接続から保存音声と照合結果を読み直せます。Undoは音声と照合結果をまとめて取り消し、OSTFPの原本を保持します。
+
 例では、スコア、Production、DSPグラフ文書、入力、設定、保存済みWAVを期待する識別情報と照合します。PCMをデコードする前に、宣言済みのソースチャンネルとTick範囲も確認します。入力、グラフ、設定、要求範囲が違うと、PCMをデコードする前に拒否します。試験素材には別途作成した波形が入っているため、元の処理との関係は未評価です。
 
 Pythonのスクリプトは受理したOSTFP、3種類の変更済みアーカイブ、報告書を書き出します。JavaScriptで各アーカイブを開き、代替素材、経路、設定、外部プリセット、依存関係の不一致を照合します。固定された5.4の試験素材を既存の移行手順でOSTFP 2.0に変換します。 [Pythonの引き継ぎ試験](../../../../examples/sdk/check-ostfp-handoff.py) · [JavaScriptのアーカイブ確認](../../../../examples/sdk/check-ostfp-handoff.mjs)

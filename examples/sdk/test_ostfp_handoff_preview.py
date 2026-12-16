@@ -648,6 +648,68 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(), archive)
             self.assertEqual(other.read()["archiveSha256"], sha256(archive).hexdigest())
 
+    def test_required_receipt_handoff_survives_checkpoint_reload_and_undo(self):
+        from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY
+        from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
+        from test_package_c_reviewed_opening import with_opaque_companion
+
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        original_archive = source.read_bytes()
+        receipt = source.with_name(f"{source.stem}-report.json").read_bytes()
+        receipt_sha = sha256(receipt).hexdigest()
+        archive, finding = with_opaque_companion(original_archive, "supplement", True,
+                                                  family=REFERENCE_RECEIPT_FAMILY, data=receipt)
+        pins = {"archive_sha256": sha256(archive).hexdigest()}
+        inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        preset = (self.fixtures / "external-preset.bin").read_bytes()
+        _, expected = receiver.prepare(original_archive, receipt, receipt_sha, inventory, external_preset=preset)
+        native, state = receiver.prepare(archive, receipt, receipt_sha, inventory, external_preset=preset,
+                                         expected_archive_sha256=pins["archive_sha256"], select_native=True)
+        self.assertEqual(native["code"], "HANDOFF_PREVIEW_BLOCKED")
+        self.assertIsNone(state)
+
+        database = self.root / "required-receipt.sqlite"
+        host = RetainedPlaybackHost(database)
+        original = host.open(archive)
+        before = host.read()
+        with self.assertRaises(PlaybackRefused) as missing_review:
+            host.review(receipt, receipt_sha, inventory, preset=preset)
+        self.assertEqual(missing_review.exception.report["code"], "HANDOFF_PREVIEW_BLOCKED")
+        with self.assertRaises(PlaybackRefused) as missing_preset:
+            host.review(receipt, receipt_sha, inventory, **pins)
+        self.assertEqual(missing_preset.exception.report["findings"][0]["code"], "SDK.UNRESOLVED_RESOURCE")
+        approval = host.review(receipt, receipt_sha, inventory, preset=preset, **pins)
+        self.assertEqual(host.read(), before)
+        self.assertIsNone(host.copy_playback(original))
+        with self.assertRaises(PlaybackRefused) as stale:
+            host.apply(approval, receipt, receipt_sha, inventory, preset=preset, archive_sha256="0" * 64)
+        self.assertEqual(stale.exception.report["pointer"], "/originalIdentity/sha256")
+        self.assertEqual(host.read(), before)
+        applied = host.apply(approval, receipt, receipt_sha, inventory, preset=preset, **pins)
+        reopened = RetainedPlaybackHost(database)
+        result = reopened.read()
+        self.assertEqual(result["revision"], applied)
+        self.assertEqual(result["archiveSha256"], pins["archive_sha256"])
+        self.assertEqual(result["playback"]["requiredCompanionReview"], {
+            "archiveSha256": pins["archive_sha256"], "receiptSha256": receipt_sha,
+            "documents": [{"id": finding["targetId"], "memberPath": finding["memberPath"],
+                           "identity": {"sha256": receipt_sha, "byteLength": len(receipt)}}],
+        })
+        self.assertEqual(reopened.copy_playback(applied), expected)
+        with wave.open(BytesIO(expected)) as wav:
+            pcm = wav.readframes(wav.getnframes())
+        self.assertEqual(reopened.prepare_timeline(applied, 48000).render_pcm16(12000, 30000), pcm)
+
+        undone = reopened.undo(applied)
+        again = RetainedPlaybackHost(database)
+        self.assertIsNone(again.copy_playback(undone))
+        self.assertEqual(again.prepare_timeline(undone, 48000).render_pcm16(12000, 10), bytes(20))
+        self.assertEqual(again.read()["archiveSha256"], pins["archive_sha256"])
+        with self.assertRaises(PlaybackRefused) as obsolete:
+            again.apply(approval, receipt, receipt_sha, inventory, preset=preset, **pins)
+        self.assertEqual(obsolete.exception.report["pointer"], "/project/revision")
+
     def test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo(self):
         from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
 

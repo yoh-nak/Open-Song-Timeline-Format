@@ -111,6 +111,10 @@ class RetainedPlaybackHost:
         if playback is None:
             return None, None
         route = playback["route"]
+        companion_review = route.get("requiredCompanionReview")
+        if companion_review is not None and companion_review["archiveSha256"] != receiver.digest(b64decode(state["archive"])):
+            refuse("SDK.STALE_ARTIFACT", route["targetId"], "/originalIdentity/sha256",
+                   "The saved companion review belongs to a different archive.")
         payload = b64decode(playback["wav"], validate=True)
         if receiver.digest(payload) != route["wavSha256"]:
             refuse("SDK.INVALID_STRUCTURE", route["targetId"], "/project/playback",
@@ -142,7 +146,7 @@ class RetainedPlaybackHost:
                    "The saved range must match the complete PCM frame count.")
         return RetainedTimeline(expected_revision, sample_rate_hz, target, first, pcm)
 
-    def _prepare(self, state, receipt, receipt_sha256, inventory, preset, assets):
+    def _prepare(self, state, receipt, receipt_sha256, inventory, preset, assets, archive_sha256):
         archive = b64decode(state["archive"], validate=True)
         assets = assets or {}
         limits = (("receipt", receipt, 65_536), ("inventory", inventory, receiver.inventory_contract.INVENTORY_LIMIT),
@@ -159,16 +163,17 @@ class RetainedPlaybackHost:
         preset = None if preset is None else bytes(preset)
         assets = {key: bytes(data) for key, data in assets.items()}
         report, payload = receiver.prepare(archive, receipt, receipt_sha256, inventory,
-                                           external_preset=preset, external_assets=assets)
+                                           external_preset=preset, external_assets=assets,
+                                           expected_archive_sha256=archive_sha256)
         if payload is None:
             raise PlaybackRefused(report)
         assessment = receiver.delivery_assessment(archive, receipt, inventory, preset, assets, None,
                                                   native=False, payload=payload)
         return report, payload, assessment["sha256"]
 
-    def review(self, receipt, receipt_sha256, inventory, *, preset=None, assets=None):
+    def review(self, receipt, receipt_sha256, inventory, *, preset=None, assets=None, archive_sha256=None):
         revision, state = self._read()
-        report, _, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets)
+        report, _, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets, archive_sha256)
         return PlaybackApproval(self._token(revision, state), assessment, report["targetId"])
 
     def _require_revision(self, requested, actual, state):
@@ -176,14 +181,20 @@ class RetainedPlaybackHost:
             refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
                    "The request belongs to a different project or an obsolete revision.")
 
-    def apply(self, approval, receipt, receipt_sha256, inventory, *, preset=None, assets=None):
+    def apply(self, approval, receipt, receipt_sha256, inventory, *, preset=None, assets=None, archive_sha256=None):
         revision, state = self._read()
         self._require_revision(approval.revision, revision, state)
-        report, payload, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets)
+        report, payload, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets, archive_sha256)
         if assessment != approval.assessment_sha256 or report["targetId"] != approval.target_id:
             refuse("SDK.STALE_ARTIFACT", approval.target_id, "/assessment/sha256",
                    "The playback inputs changed since approval.")
         route = {key: report[key] for key in ("targetId", "coverage", "targetFrameRange", "wavSha256")}
+        if "reviewedRequiredCompanions" in report:
+            route["requiredCompanionReview"] = {
+                "archiveSha256": report["archiveIdentity"]["sha256"],
+                "receiptSha256": report["receiptSha256"],
+                "documents": report["reviewedRequiredCompanions"],
+            }
         if state["playback"] and state["playback"]["route"] == route:
             refuse("SDK.INVALID_ARGUMENT", approval.target_id, "/project/playback",
                    "The approved playback is already selected.")

@@ -4090,6 +4090,8 @@ Vuelve a abrir el mismo OSTFP en el anfitrión JavaScript con el directorio de p
 node examples/sdk/check-ostfp-handoff.mjs FIXTURES --reviewed-companion-archive PROJECT.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --export-reviewed-companion-preview NEW.wav
 ```
 
+Para aplicar audio conservado y revisado a un proyecto de referencia, indica el SHA-256 del archivo al solicitar la aprobación de reproducción y al aplicarla. El anfitrión SQLite vincula la revisión del suplemento obligatorio a la misma revisión que la selección de audio. Una conexión nueva puede reabrir el audio guardado y su revisión. Deshacer elimina la selección y su revisión juntas y conserva el OSTFP exacto.
+
 El ejemplo compara las identidades de la partitura, Production, el documento del grafo DSP, la entrada, los ajustes y el WAV conservado. Comprueba el canal de origen y el intervalo en Tick antes de decodificar. Si cambia la entrada, el grafo, los ajustes o el intervalo solicitado, se rechaza antes de decodificar el PCM. La relación sigue sin evaluarse porque la forma de onda se creó por separado.
 
 El script de Python exporta el OSTFP aceptado, tres archivos modificados y el informe. El de JavaScript reabre cada archivo y verifica el recurso conservado, la ruta, los ajustes, el preset y las dependencias modificadas. El ejemplo usa el material fijo de 5.4 y las migraciones admitidas para crear un OSTFP 2.0. [Prueba de transferencia en Python](../../../../examples/sdk/check-ostfp-handoff.py) · [Comprobación de archivos en JavaScript](../../../../examples/sdk/check-ostfp-handoff.mjs)

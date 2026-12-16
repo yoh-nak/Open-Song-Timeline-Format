@@ -50,13 +50,23 @@ def native_gain_plan(renderer, target, lane, mapping, start, frame_count):
 
 
 def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, external_preset=None, external_assets=None,
-            select_native=False, automation_mapping=None):
+            select_native=False, automation_mapping=None, expected_archive_sha256=None):
+    if expected_archive_sha256 is not None:
+        if len(source) > LIMITS.max_archive_bytes or len(receipt_bytes) > 65_536:
+            raise SdkError("SDK.RESOURCE_LIMIT", "The reviewed archive or receipt exceeds the receiver's byte limit.")
+        source, receipt_bytes = bytes(source), bytes(receipt_bytes)
+        if digest(source) != expected_archive_sha256:
+            return {"status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                    "pointer": "/originalIdentity/sha256",
+                    "cause": "The archive changed since the previous assessment."}, None
     if digest(receipt_bytes) != expected_receipt_sha256:
         raise SdkError("SDK.STALE_ARTIFACT", "The handoff receipt does not match the reviewed bytes.", pointer="/receipt")
     receipt = inventory_contract.load_json(receipt_bytes)
     subjects = receipt["subjects"]
+    reviewed_receipt = receipt_bytes if expected_archive_sha256 is not None and not select_native else None
     preview, payload, project = inspect_preview(source, subjects, subjects["coverage"], check_portable_render=True,
-                                                external_preset=external_preset, external_assets=external_assets)
+                                                external_preset=external_preset, external_assets=external_assets,
+                                                reviewed_receipt_bytes=reviewed_receipt)
     if payload is None:
         return preview, None
     slot, = project.inspect_production_device_chain(subjects["coverage"]["sourceChannelId"])
@@ -188,7 +198,7 @@ def main():
         assets = read_external_assets(asset_paths)
         report, payload = prepare(source, receipt, args.receipt_sha256, inventory,
                                   external_preset=preset, external_assets=assets,
-                                  select_native=native,
+                                  select_native=native, expected_archive_sha256=args.expected_archive_sha256,
                                   automation_mapping=inventory_contract.load_json(mapping) if mapping is not None else None)
         if payload is not None and (args.assess_only or args.expected_assessment_sha256 is not None):
             assessment = delivery_assessment(source, receipt, inventory, preset, assets, mapping,

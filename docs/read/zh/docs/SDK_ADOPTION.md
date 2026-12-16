@@ -4090,6 +4090,8 @@ node examples/sdk/check-midi-entry.mjs artifacts/midi-entry
 node examples/sdk/check-ostfp-handoff.mjs FIXTURES --reviewed-companion-archive PROJECT.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 RECEIPT_SHA256 --export-reviewed-companion-preview NEW.wav
 ```
 
+将已复核的保留音频应用到参考工程时，请在申请播放批准和应用批准时指定归档 SHA-256。SQLite 宿主将必需附属文档的复核与音频选择保存在同一修订中。新的宿主连接可以重新打开音频及其复核记录。撤消会一并移除选择与复核记录，并保留原始 OSTFP 字节。
+
 示例比较乐谱、Production、DSP 图文档、输入、设置和保留 WAV 的标识，并在解码前检查指定的来源通道和 Tick 范围。输入、图、设置或请求范围发生变化时会在解码 PCM 前拒绝。测试波形为独立创作，和原处理的关系尚未评估。
 
 Python 脚本导出通过检查的 OSTFP、三个修改版和报告。JavaScript 脚本重新打开各文件，独立检查保留资源、路由、设置、预设和已变更的依赖。示例使用固定的 5.4 测试素材和受支持的迁移步骤生成 OSTFP 2.0。 [Python 交接脚本](../../../../examples/sdk/check-ostfp-handoff.py) · [JavaScript 归档检查](../../../../examples/sdk/check-ostfp-handoff.mjs)
