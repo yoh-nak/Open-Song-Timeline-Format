@@ -211,11 +211,37 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
 
 def verify_saved_comp_opening(retained, runner):
     cases = retained.get("retainedRegionOpening") or {}
+    needs_decoder = {"status": "requires-check", "reason": "retained-audio-subjects-and-decoder-required"}
+    no_bound_audio = {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}
+    group = "/audioTakeGroups/0"
+    output_region = group + "/comps/0/outputAudioRegionIds"
     expectations = {
-        "activeCompRender": (["retained-region"],
-                             {"status": "requires-check", "reason": "retained-audio-subjects-and-decoder-required"}),
-        "inactiveCompRender": ([], {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}),
-        "conflictingCompMembership": (None, {"status": "blocked", "reason": "no-bound-retained-audio-candidate"}),
+        "activeCompRender": (["retained-region"], needs_decoder, None),
+        "inactiveCompRender": ([], no_bound_audio, None),
+        "conflictingCompMembership": (
+            None, no_bound_audio, ("conflicting-region", output_region + "/0", "retained-region",
+                                  "Production audio Region belongs to more than one saved Take or Comp entry."),
+        ),
+        "compRegionWrongChannel": (
+            None, no_bound_audio, ("conflicting-region", output_region + "/0", "retained-region",
+                                  "Saved Take or Comp Region belongs to a different channel."),
+        ),
+        "compRegionWrongMute": (
+            None, needs_decoder, ("conflicting-region", "/audioRegions/1/mute", "retained-region",
+                                  "Saved Region mute flag disagrees with Take or Comp selection."),
+        ),
+        "missingCompRegion": (
+            None, no_bound_audio, ("missing-region", output_region + "/1", "missing-comp-region",
+                                  "Saved Take or Comp refers to a missing Production audio Region."),
+        ),
+        "missingActiveComp": (
+            None, no_bound_audio, ("missing-active-comp", group + "/activeCompId", "render-take-group",
+                                  "Saved active Comp is missing from the audio Take Group."),
+        ),
+        "invalidTakeGroupChannel": (
+            None, no_bound_audio, ("invalid-take-group-channel", group + "/channelId", "render-take-group",
+                                  "Saved audio Take Group requires a Track or Audio Track channel."),
+        ),
     }
     candidate = {
         "id": "retained-alternative",
@@ -227,7 +253,7 @@ def verify_saved_comp_opening(retained, runner):
         "issues": [],
     }
     identities = set()
-    for name, (saved_regions, preview) in expectations.items():
+    for name, (saved_regions, preview, finding) in expectations.items():
         case = cases.get(name) or {}
         identity = case.get("originalIdentity") or {}
         digest = identity.get("sha256")
@@ -237,6 +263,13 @@ def verify_saved_comp_opening(retained, runner):
                 or operations.get("preserve") != {"status": "ready", "reason": "exact-original-bytes"}
                 or operations.get("preview") != preview):
             raise ValueError(f"{runner}: incorrect saved Comp opening for {name}.")
+        expected_findings = []
+        if finding is not None:
+            code, pointer, target, cause = finding
+            expected_findings.append({"memberPath": "production.json", "code": code, "pointer": pointer,
+                                      "targetId": target, "cause": cause})
+        if case.get("findings") != expected_findings:
+            raise ValueError(f"{runner}: incorrect saved Comp diagnostic for {name}.")
         if saved_regions is None:
             if "retainedAudioCandidates" in case:
                 raise ValueError(f"{runner}: conflicting Comp membership must omit the candidate list.")
@@ -397,7 +430,7 @@ def main():
     parser.add_argument("--require-reviewed-opening", action="store_true",
                         help="require matching reviewed Package C opening evidence on each runner")
     parser.add_argument("--require-saved-comp-opening", action="store_true",
-                        help="verify retained candidate identities for saved, inactive and conflicting Comp membership")
+                        help="verify saved Comp candidate identities, operation readiness and diagnostic locations")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.commit):
         parser.error("commit must be a full Git object ID")

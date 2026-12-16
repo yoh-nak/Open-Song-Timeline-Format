@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
 
+La comprobación de CI del Comp guardado compara la lista de candidatos, la disponibilidad de preescucha, la conservación del original y la ubicación del diagnóstico en ocho casos. Aceptó el informe medido de Windows y rechazó 30 controles con campos de diagnóstico alterados. Los resultados de los tres sistemas se registrarán después de integrar el cambio en develop.
+
 La compilación con MSVC en Windows y el cliente C sin cambios pasaron 22 casos de renderizado conservado. Un canal incompatible señala la referencia del Comp. Un indicador de silencio incompatible con la selección guardada señala el campo de la región. Ambos diagnósticos conservan el archivo original. STATUS.json registra la evidencia y el paso de integración.
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)

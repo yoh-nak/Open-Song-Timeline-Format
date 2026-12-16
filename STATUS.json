@@ -1,4 +1,11 @@
 {
+  "nativeSavedCompMatrixDiagnostics": {
+    "baseCommit": "00289b7879add58259658c915723e0012eae619b",
+    "verifier": "tools/verify_native_reader_matrix.py --require-saved-comp-opening",
+    "verified": "Eight Windows Package C opening cases accepted; 30 independent diagnostic field alterations rejected.",
+    "evidenceSha256": "cf62308c0102a13b1709105c6f51baff0c9ca936631476266574e5c798cdd556",
+    "pending": "After develop integration, run sdk-distribution.yml and compare the three hosted platform reports."
+  },
   "nativeSavedCompChannelAndMute": {
     "baseCommit": "4908b7ed3a65ca1c1c18eafc7e51624aa2811f70",
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
