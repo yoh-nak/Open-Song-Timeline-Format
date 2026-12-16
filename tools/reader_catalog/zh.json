@@ -1,4 +1,10 @@
 {
+  "SDK 1.1.9を正式公開した。Windows・macOS・Ubuntuで配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。": "SDK 1.1.9 已正式发布。Windows、macOS 和 Ubuntu 的发行与原生验收均已通过。重新从 GitHub 下载的 5 份发行文件大小与 SHA-256 均与记录一致。",
+  "SDK 1.1.9 is a patch release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.9 是面向 OSTF 6.0.0 的补丁版本。继续支持 SDK 1.0 的 9 项稳定操作和 Package C ABI 1。",
+  "The tagged commit passed distribution and native acceptance on Windows, macOS and Ubuntu. All five downloads matched their recorded sizes and SHA-256 digests.": "带标签的提交通过了 Windows、macOS 和 Ubuntu 的发行和原生验收测试。5 份下载文件的大小及 SHA-256 均与记录一致。",
+  "Distribution CI": "发行 CI",
+  "SDK 1.1.9リリースノート": "SDK 1.1.9 发布说明",
+  "正式版のSDK 1.1.9はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "已发布的 SDK 1.1.9 可从 GitHub Releases 安装。规范和 SDK 独立管理版本。本分支的支持范围也包含开发中的功能。",
   "Assess opening and exact input retention. Opt in to a separately verified Score overview.": "检查能否打开文件和逐字节保留原始数据。可以选择获取单独验证的乐谱概览。",
   "Separately verified Score metadata, present only when explicitly requested.": "单独验证的乐谱元数据，仅在明确请求时提供。",
   "Ask for a separate Score overview with includeScoreOverview in JavaScript, include_score_overview in Python, or --score-overview in the reference host. Once the Score member passes its digest and bounded Core checks, the report returns its path, version, title, PPQ and byte identity under scoreOverview. The readScore operation can be ready while a missing asset blocks full project reading. A damaged Score yields no overview, and callers that omit the option receive the previous report shape.": "可通过 JavaScript 的 includeScoreOverview、Python 的 include_score_overview 或参考宿主的 --score-overview 单独请求乐谱概览。乐谱成员通过哈希和限定范围的 Core 检查后，scoreOverview 会包含路径、版本、曲名、PPQ 和字节标识。素材缺失阻止读取整个项目时，readScore 仍可就绪。乐谱损坏时不会提供概览，省略选项会保留原来的报告结构。",

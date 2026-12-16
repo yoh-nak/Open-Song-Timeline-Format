@@ -1,4 +1,7 @@
 {
+  "SDK 1.1.9 is a patch release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and Package C ABI 1.": "SDK 1.1.9はOSTF 6.0.0向けのパッチリリースです。SDK 1.0の安定契約9操作とPackage C ABI 1を引き継ぎます。",
+  "The tagged commit passed distribution and native acceptance on Windows, macOS and Ubuntu. All five downloads matched their recorded sizes and SHA-256 digests.": "タグを付けたコミットはWindows・macOS・Ubuntuで配布とネイティブ受入の試験を通過しました。配布物5点のサイズとSHA-256は記録と一致しました。",
+  "Distribution CI": "配布CI",
   "Assess opening and exact input retention. Opt in to a separately verified Score overview.": "開封可否と原本をバイト単位で保持できるかを確認します。オプションで照合済みスコアの概要も取得できます。",
   "Separately verified Score metadata, present only when explicitly requested.": "個別に照合したスコアの概要です。明示的に指定した場合にだけ含まれます。",
   "Ask for a separate Score overview with includeScoreOverview in JavaScript, include_score_overview in Python, or --score-overview in the reference host. Once the Score member passes its digest and bounded Core checks, the report returns its path, version, title, PPQ and byte identity under scoreOverview. The readScore operation can be ready while a missing asset blocks full project reading. A damaged Score yields no overview, and callers that omit the option receive the previous report shape.": "JavaScriptではincludeScoreOverview、Pythonではinclude_score_overview、参照ホストでは--score-overviewで、スコア概要を個別に要求できます。スコアのハッシュとCoreの対象範囲を検証すると、scoreOverviewにパス、版、曲名、PPQ、バイト列の識別情報が入ります。素材欠落でプロジェクト全体を読めなくてもreadScoreは利用可能になります。スコアが破損している場合は概要を返さず、オプションを省略した場合は従来の形式を返します。",
