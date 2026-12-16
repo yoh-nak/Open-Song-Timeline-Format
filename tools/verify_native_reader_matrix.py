@@ -107,6 +107,23 @@ def verify_opening_boundaries(recovery, runner):
             raise ValueError(f"{runner}: incorrect refusal for {name}.")
 
     retained = cases.get("retainedPreview") or {}
+    preview_cases = retained.get("cases") or {}
+    overview = preview_cases.get("verified", {}).get("scoreOverview") or {}
+    score_identity = overview.get("identity") or {}
+    if (overview.get("version") != "6.0.0" or not overview.get("memberPath")
+            or not isinstance(overview.get("title"), str) or type(overview.get("ppq")) is not int
+            or not 1 <= overview["ppq"] <= 960000 or type(score_identity.get("byteLength")) is not int
+            or score_identity["byteLength"] <= 0 or not re.fullmatch(r"[0-9a-f]{64}", score_identity.get("sha256", ""))):
+        raise ValueError(f"{runner}: missing verified Score overview.")
+    for label in ("missing", "mismatched", "verified"):
+        preview_case = preview_cases.get(label) or {}
+        operations = preview_case.get("operations") or {}
+        native = preview_case.get("nativeOpening") or {}
+        if (preview_case.get("scoreOverview") != overview
+                or operations.get("readScore") != {"status": "ready", "reason": "bounded-score-overview"}
+                or operations["readScore"] != (native.get("operations") or {}).get("readScore")
+                or operations.get("read", {}).get("status") != ("ready" if label == "verified" else "blocked")):
+            raise ValueError(f"{runner}: Score overview or edition readiness differs for {label}.")
     region_cases = retained.get("retainedRegionOpening") or {}
     no_preview_cases = (
         ("sourceAudioWithoutRetainedRender", retained.get("sourceAudioWithoutRetainedRender")),

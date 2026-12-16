@@ -285,6 +285,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--expected-archive-sha256", help="Archive SHA-256 from the earlier assessment")
+    parser.add_argument("--score-overview", action="store_true", help="Include the separately verified Score overview")
     parser.add_argument("--asset", action="append", default=[], metavar="ID=FILE",
                         help="Caller-authorized local file for a Manifest external asset ID")
     parser.add_argument("--library", type=Path, help="Trusted local Portable DSP shared library")
@@ -374,7 +375,8 @@ if __name__ == "__main__":
                              "The host-supplied files exceed the assessment limits.")
             remaining -= len(payload)
             assets[asset_id] = payload
-    opening = preflight_edition_ostfp(source, limits, external_assets=assets)
+    opening = preflight_edition_ostfp(source, limits, external_assets=assets,
+                                     include_score_overview=args.score_overview)
     if args.library is not None:
         opening = with_runtime(source, limits, opening, args, external_assets=assets)
     if args.sustained_sidechain_evidence or args.require_sustained_sidechain:

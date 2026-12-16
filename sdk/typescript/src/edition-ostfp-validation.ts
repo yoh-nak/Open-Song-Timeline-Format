@@ -1,5 +1,6 @@
 import { SdkError } from "./errors.js";
 import type { Diagnostic } from "./errors.js";
+import type { CoreInspection } from "./core.js";
 import { ByteSequence } from "./index.js";
 import type { ArtifactIdentity } from "./index.js";
 import { inspectEditionGenerationContext } from "./generation_exchange.js";
@@ -34,6 +35,7 @@ async function validateCapturedEditionOstfp(
   externalAssets?: ReadonlyMap<string, Uint8Array>,
   externalFindings?: ExternalAssetError[],
   reportVersions?: (packageVersion: string, scoreVersion: string) => void,
+  reportScore?: (path: string, score: CoreInspection<"6.0.0">, sha256: string) => void,
 ): Promise<{ report: EditionOstfpValidationReport; targetId: string | null }> {
   let project: EditionOstfpValidationReport["project"] = null;
   let memberPath: string | null = null;
@@ -57,7 +59,7 @@ async function validateCapturedEditionOstfp(
           if (!(error instanceof SdkError)) throw error;
         }
       }
-    }, externalAssets, externalFindings, reportVersions);
+    }, externalAssets, externalFindings, reportVersions, reportScore);
     memberPath = project.scorePath;
     for (const { code, pointer } of inspectCoreTakeGroups(project.score, 100000).diagnostics) {
       diagnostics.push(Object.freeze({ memberPath, pointer, keyword: code }));
@@ -108,7 +110,16 @@ export interface EditionOstfpPreflight {
     score: string;
     documents: readonly Readonly<{ path: string; family: string; version: string }>[];
   }> | null;
-  readonly operations: Readonly<Record<"read" | "preserve" | "edit" | "preview" | "offlineRender" | "realTime", Operation>>;
+  /** Separately verified Score metadata, present only when explicitly requested. */
+  readonly scoreOverview?: Readonly<{
+    memberPath: string;
+    version: "6.0.0";
+    title: string;
+    ppq: number;
+    identity: Readonly<ArtifactIdentity>;
+  }> | null;
+  readonly operations: Readonly<Record<"read" | "preserve" | "edit" | "preview" | "offlineRender" | "realTime", Operation> &
+    { readScore?: Operation }>;
   readonly retainedAudioCandidates: readonly Readonly<{
     id: string;
     deviceId: string;
@@ -122,14 +133,17 @@ export interface EditionOstfpPreflight {
   readonly findings: readonly Finding[];
 }
 
-/** Assess exact input retention and bounded OSTFP opening before host operations. */
+/** Assess opening and exact input retention. Opt in to a separately verified Score overview. */
 export async function preflightEditionOstfp(
   source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>,
+  options: Readonly<{ includeScoreOverview?: boolean }> = {},
 ): Promise<EditionOstfpPreflight> {
   const findings: Finding[] = [];
   let snapshot: ByteSequence | null = null;
   let report: EditionOstfpValidationReport | null = null;
   let declaredVersions: EditionOstfpPreflight["declaredVersions"] = null;
+  let scoreOverview: NonNullable<EditionOstfpPreflight["scoreOverview"]> | null = null;
+  const includeScoreOverview = options.includeScoreOverview === true;
   try {
     snapshot = ByteSequence.capture(source, limits.maxArchiveBytes);
   } catch (error) {
@@ -139,7 +153,11 @@ export async function preflightEditionOstfp(
   if (snapshot !== null) {
     const externalFindings: ExternalAssetError[] = [];
     const validation = await validateCapturedEditionOstfp(snapshot, limits, externalAssets, externalFindings,
-      (packageVersion, scoreVersion) => { declaredVersions = { package: packageVersion, score: scoreVersion }; });
+      (packageVersion, scoreVersion) => { declaredVersions = { package: packageVersion, score: scoreVersion }; },
+      includeScoreOverview ? (memberPath, score, sha256) => {
+        scoreOverview = { memberPath, version: score.version, title: score.title, ppq: score.ppq,
+          identity: { byteLength: score.original.byteLength, sha256 } };
+      } : undefined);
     report = validation.report;
     if (report.error !== null) {
       findings.push({
@@ -200,8 +218,11 @@ export async function preflightEditionOstfp(
     originalIdentity: snapshot === null ? null : await snapshot.identify(),
     declaredVersions,
     documentVersions,
+    ...(includeScoreOverview ? { scoreOverview } : {}),
     operations: {
       read: project === null ? operation("blocked", "edition-unreadable") : operation("ready", "bounded-edition-read"),
+      ...(includeScoreOverview ? { readScore: scoreOverview === null ? operation("blocked", "edition-unreadable")
+        : operation("ready", "bounded-score-overview") } : {}),
       preserve: snapshot === null ? operation("blocked", "input-not-captured") : operation("ready", "exact-original-bytes"),
       edit: later("edit-scope-and-dependencies-required"),
       preview: project !== null && !hasRetainedAudio ? operation("blocked", "no-bound-retained-audio-candidate")

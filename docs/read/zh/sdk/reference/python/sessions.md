@@ -91,7 +91,7 @@ author_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, ma
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3125)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3144)
 
 ## BaselinePreparedSession
 
@@ -139,7 +139,7 @@ commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits
 
 **调用方式** `commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits, max_document_bytes, authenticated_participant_id)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3007)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3026)
 
 ## DraftSessionSnapshotVerification
 
@@ -224,7 +224,7 @@ initialize_baseline_session_history(storage, namespace, max_bytes, score, snapsh
 
 **调用方式** `initialize_baseline_session_history(storage, namespace, max_bytes, score, snapshot, limits, max_document_bytes, authenticated_participant_id)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3005)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3024)
 
 ## inspect_baseline_session_state_event
 
@@ -246,7 +246,7 @@ inspect_baseline_session_state_event(baseline_score: bytes | bytearray, snapshot
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3205)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3224)
 
 ## inspect_score_performance_plan_route
 
@@ -290,7 +290,7 @@ project_draft_session_lifecycle_to_baseline(source: bytes | bytearray, limits: O
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3193)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3212)
 
 ## read_baseline_session_history
 
@@ -308,7 +308,7 @@ read_baseline_session_history(storage, namespace, max_bytes, limits, max_documen
 
 **调用方式** `read_baseline_session_history(storage, namespace, max_bytes, limits, max_document_bytes, authenticated_participant_id)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3015)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3034)
 
 ## verify_baseline_session_state_history
 
@@ -352,7 +352,7 @@ verify_draft_session_lifecycle(source: bytes | bytearray, limits: OstfpLimits, s
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L350) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3159)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L350) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3178)
 
 ## verify_draft_session_snapshot
 
@@ -372,4 +372,4 @@ verify_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **返回值** `DraftSessionSnapshotVerification`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L260) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3148)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L260) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3167)

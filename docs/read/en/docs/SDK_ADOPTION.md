@@ -305,6 +305,13 @@ Findings carry a code and cause, with a member path, JSON Pointer or affected ID
 
 For missing declared external assets, the report identifies the asset and its zero-based entry in the OSTFP Manifest. A missing required asset blocks reading but still returns the captured archive identity. The host controls access to external assets.
 
+Ask for a separate Score overview with includeScoreOverview in JavaScript, include_score_overview in Python, or --score-overview in the reference host. Once the Score member passes its digest and bounded Core checks, the report returns its path, version, title, PPQ and byte identity under scoreOverview. The readScore operation can be ready while a missing asset blocks full project reading. A damaged Score yields no overview, and callers that omit the option receive the previous report shape.
+
+```sh
+python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --score-overview
+node examples/sdk/read-ostfp-preflight.mjs PROJECT.ostfp --score-overview
+```
+
 ```json
 {
   "code": "SDK.UNRESOLVED_RESOURCE",

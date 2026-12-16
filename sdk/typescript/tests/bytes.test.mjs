@@ -360,6 +360,20 @@ test("edition preflight locates missing external assets", async () => {
     if (onMissing === "fail") {
       assert.equal(finding.code, "SDK.UNRESOLVED_RESOURCE");
       assert.equal(report.operations.read.status, "blocked");
+      assert.equal(Object.hasOwn(report, "scoreOverview"), false);
+      const partial = await sdk.preflightEditionOstfp(source, limits, undefined, { includeScoreOverview: true });
+      assert.equal(partial.operations.read.status, "blocked");
+      assert.deepEqual(partial.operations.readScore, { status: "ready", reason: "bounded-score-overview" });
+      assert.deepEqual(partial.scoreOverview, {
+        memberPath: project.scorePath, version: project.score.version, title: project.score.title,
+        ppq: project.score.ppq, identity: await project.score.original.identify(),
+      });
+      const stale = { ...manifest, score: { ...manifest.score, sha256: "0".repeat(64) } };
+      const staleBytes = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+        sdk.ByteSequence.capture(Buffer.from(JSON.stringify(stale)), limits.maxExpandedBytes), project.score.original, [], limits);
+      const invalidScore = await sdk.preflightEditionOstfp(staleBytes.copyBytes(), limits, undefined, { includeScoreOverview: true });
+      assert.equal(invalidScore.operations.readScore.status, "blocked");
+      assert.equal(invalidScore.scoreOverview, null);
       const validation = await sdk.validateEditionOstfp(source, limits);
       assert.deepEqual([validation.errorMemberPath, validation.errorPointer], ["manifest.json", "/externalAssets/1"]);
       const supplied = new Map([["required-audio", payload]]);

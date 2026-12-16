@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Callable, Mapping
 
 from . import ByteSequence, Diagnostic, SdkError
+from ._core import CoreInspection
 from ._generation_exchange import inspect_edition_generation_context
 from ._implementation_profile import validate_reproducibility_graph
 from ._json import parse_json
@@ -41,6 +42,7 @@ def _validate_edition_ostfp(
     external_assets: Mapping[str, bytes | bytearray] | None,
     *, external_findings: list[_ExternalAssetError] | None = None,
     report_versions: Callable[[str, str], None] | None = None,
+    report_score: Callable[[str, CoreInspection, str], None] | None = None,
 ) -> tuple[EditionOstfpValidationReport, str | None]:
     project = None
     member_path = None
@@ -66,7 +68,8 @@ def _validate_edition_ostfp(
     try:
         original = source if isinstance(source, ByteSequence) else ByteSequence.capture(source, limits.max_archive_bytes)
         project = _inspect_edition_ostfp_for_validation(original, limits, report_member, external_assets,
-                                                       external_findings=external_findings, report_versions=report_versions)
+                                                       external_findings=external_findings, report_versions=report_versions,
+                                                       report_score=report_score)
         member_path = project.score_path
         diagnostics.extend(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, member_path)
                            for item in _inspect_core_take_groups(project.score, 100000).diagnostics)
@@ -98,11 +101,20 @@ def _validate_edition_ostfp(
 def preflight_edition_ostfp(
     source: bytes | bytearray, limits: OstfpLimits, *,
     external_assets: Mapping[str, bytes | bytearray] | None = None,
+    include_score_overview: bool = False,
 ) -> dict[str, object]:
-    """Assess exact input retention and bounded OSTFP opening before host operations."""
+    """Assess opening and exact input retention. Opt in to a separately verified Score overview."""
     findings = []
     versions = None
     declared_versions = None
+    score_overview = None
+
+    def report_score(path: str, score: CoreInspection, sha256: str) -> None:
+        nonlocal score_overview
+        score_overview = {
+            "memberPath": path, "version": score.version, "title": score.title, "ppq": score.ppq,
+            "identity": {"byteLength": score.original.byte_length, "sha256": sha256},
+        }
 
     def report_versions(package: str, score: str) -> None:
         nonlocal declared_versions
@@ -118,7 +130,8 @@ def preflight_edition_ostfp(
     else:
         external_findings: list[_ExternalAssetError] = []
         report, target_id = _validate_edition_ostfp(snapshot, limits, external_assets,
-                                                 external_findings=external_findings, report_versions=report_versions)
+                                                 external_findings=external_findings, report_versions=report_versions,
+                                                 report_score=report_score if include_score_overview else None)
         if report.error is not None:
             finding = {"code": report.error.code, "cause": report.error.message}
             if report.error_member_path is not None:
@@ -178,8 +191,11 @@ def preflight_edition_ostfp(
         "originalIdentity": snapshot.identify().as_dict() if snapshot is not None else None,
         "declaredVersions": declared_versions,
         "documentVersions": versions,
+        **({"scoreOverview": score_overview} if include_score_overview else {}),
         "operations": {
             "read": operation("ready", "bounded-edition-read") if readable else operation("blocked", "edition-unreadable"),
+            **({"readScore": operation("ready", "bounded-score-overview") if score_overview is not None
+                else operation("blocked", "edition-unreadable")} if include_score_overview else {}),
             "preserve": operation("ready", "exact-original-bytes") if snapshot is not None
             else operation("blocked", "input-not-captured"),
             "edit": later("edit-scope-and-dependencies-required"),

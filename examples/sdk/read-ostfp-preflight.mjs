@@ -110,6 +110,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     "expected-archive-sha256": { type: "string" },
+    "score-overview": { type: "boolean" },
     asset: { type: "string", multiple: true },
     "sustained-sidechain-capture": { type: "string" },
     "sustained-sidechain-native-report": { type: "string" },
@@ -172,7 +173,7 @@ if (source.length <= limits.maxArchiveBytes) {
     assets.set(id, bytes);
   }
 }
-const opening = await preflightEditionOstfp(source, limits, assets);
+const opening = await preflightEditionOstfp(source, limits, assets, { includeScoreOverview: values["score-overview"] === true });
 const result = capture || policy
   ? withSustainedPolicy(opening, capture
       ? await sustainedReplay(source, capture, nativeReport, values.python, project, graphId)

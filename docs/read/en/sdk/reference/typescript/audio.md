@@ -61,7 +61,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 **Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/expression.ts#L177) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L441)
+[Declaration](../../../../../../sdk/typescript/src/expression.ts#L177) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L455)
 
 ## renderPortableDspSerial
 
@@ -113,7 +113,7 @@ sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: st
 
 **Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/expression.ts#L50) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L407)
+[Declaration](../../../../../../sdk/typescript/src/expression.ts#L50) · [Operation contract](../../API_REFERENCE.md#sample-an-expression-source-lane) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L421)
 
 ## SerialDspInvocation
 

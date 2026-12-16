@@ -71,7 +71,7 @@ advanceEfficientProposalStatus(previous: ReturnType<typeof inspectEfficientPropo
 
 **返回值** `ReturnType<typeof inspectEfficientProposalStatus>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1375) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6003)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1375) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6017)
 
 ## assembleEfficientBlob
 
@@ -115,7 +115,7 @@ checkEfficientProposalResources(source: Uint8Array, maxMessageBytes: number, max
 
 **返回值** `Promise<Readonly<{ proposalIdentity: Readonly<ArtifactIdentity>; state: "waiting-resources"; missingBlobs: readonly Readonly<{ sha256: string; byteLength: number; }>[]; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1240) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L623)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1240) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L637)
 
 ## EfficientCheckpointRecord
 
@@ -340,7 +340,7 @@ inspectBoundInventory(source: Uint8Array, maxRecordBytes: number, maxInventoryBy
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; projectId: string; kind: "full-project" | "musical-snapshot"; members: readonly Readonly<...>[]; availability: readonly Readonly<...>[]; bindingEvidence: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L186) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L718)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L186) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L732)
 
 ## inspectEfficientBlobChunk
 
@@ -362,7 +362,7 @@ inspectEfficientBlobChunk(source: Uint8Array, maxMessageBytes: number, request: 
 
 **返回值** `Promise<Readonly<{ chunkSha256: string; chunk: ByteSequence; blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L404) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6199)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L404) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6213)
 
 ## inspectEfficientBlobRequest
 
@@ -384,7 +384,7 @@ inspectEfficientBlobRequest(source: Uint8Array, maxMessageBytes: number, maxChun
 
 **返回值** `Readonly<{ blob: Readonly<{ sha256: string; byteLength: number; }>; offset: number; byteLength: number; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L392) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6196)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L392) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6210)
 
 ## inspectEfficientCommitRequest
 
@@ -406,7 +406,7 @@ inspectEfficientCommitRequest(source: Uint8Array, maxMessageBytes: number): Read
 
 **返回值** `Readonly<{ transactionId: string; proposalSha256: string; idempotencyKey: string; original: ByteSequence; messageId: string; inReplyTo: string | undefined; }>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1419) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6097)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1419) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6111)
 
 ## inspectEfficientCommitResult
 
@@ -428,7 +428,7 @@ inspectEfficientCommitResult(source: Uint8Array, maxMessageBytes: number, reques
 
 **返回值** `Readonly<{ resultInventorySha256?: string; outcome: "unknown" | "applied" | "not-applied"; diagnostics: readonly Readonly<{ pointer?: string; path?: string; code: string; message: string; }>[]; transactionId: string; ... 4 more ...; inReplyTo: string | undefined; }>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1427) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6104)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1427) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6118)
 
 ## inspectEfficientFragmentRequest
 
@@ -450,7 +450,7 @@ inspectEfficientFragmentRequest(source: Uint8Array, maxMessageBytes: number, max
 
 **返回值** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; inventory: Readonly<{ sha256: string; byteLength: number; }>; maxBytes: number; includeDeclaredDependencies: boolean; selectors: readonly Readonly<...>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L548) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5882)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L548) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5896)
 
 ## inspectEfficientFragmentResponse
 
@@ -472,7 +472,7 @@ inspectEfficientFragmentResponse(source: Uint8Array, maxMessageBytes: number, re
 
 **返回值** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L711) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5904)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L711) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5918)
 
 ## inspectEfficientInventoryRequest
 
@@ -516,7 +516,7 @@ inspectEfficientInventoryResponse(source: Uint8Array, maxMessageBytes: number, m
 
 **返回值** `Promise<Readonly<{ inReplyTo?: string; messageId: string; original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L196) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5875)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L196) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5889)
 
 ## inspectEfficientProposal
 
@@ -538,7 +538,7 @@ inspectEfficientProposal(source: Uint8Array, maxMessageBytes: number, maxProposa
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L944) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L616)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L944) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L630)
 
 ## inspectEfficientProposalStatus
 
@@ -560,7 +560,7 @@ inspectEfficientProposalStatus(source: Uint8Array, maxMessageBytes: number): Rea
 
 **返回值** `Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; sequence: number; state: "rejected" | "waiting-resources" | "ready" | "discarded" | "expired" | "applied"; missingBlobs: readonly Readonly<...>[]; diagnostics: readonly Readonly<...>[];...`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1355) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6000)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1355) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6014)
 
 ## inspectEfficientTransactionRequest
 
@@ -582,7 +582,7 @@ inspectEfficientTransactionRequest(source: Uint8Array, maxMessageBytes: number, 
 
 **返回值** `Readonly<{ original: ByteSequence; operation: "statusRequest" | "discard"; messageId: string; inReplyTo: string | undefined; transactionId: string; proposalSha256: string; }>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1336) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5987)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1336) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6001)
 
 ## InventoryMemberAvailability
 
@@ -644,7 +644,7 @@ makeEfficientCommitResult(request: ReturnType<typeof inspectEfficientCommitReque
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1451) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6102)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L1451) · [操作约定](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6116)
 
 ## makeEfficientProposal
 
@@ -666,7 +666,7 @@ makeEfficientProposal(baseSource: Uint8Array, resultSource: Uint8Array, intent: 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; messageId: string; inReplyTo: string | undefined; transactionId: string; idempotencyKey: string; proposalId: string; proposalBytes: ByteSequence; ... 7 more ...; resultInventory: Readonly<...> | undefined; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L900) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L608)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L900) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L622)
 
 ## makeEfficientProposalStatus
 
@@ -688,7 +688,7 @@ makeEfficientProposalStatus(snapshot: EfficientTransactionSnapshot, messageId: s
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/efficient_transactions.ts#L192) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5963)
+[声明](../../../../../../sdk/typescript/src/efficient_transactions.ts#L192) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5977)
 
 ## makeFullProjectInventory
 
@@ -710,7 +710,7 @@ makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBy
 
 **返回值** `Promise<Readonly<{ project: OpenedOstfp<"5.4.0">; inventory: Readonly<{ original: ByteSequence; inventoryBytes: ByteSequence; inventoryIdentity: Readonly<ArtifactIdentity>; ... 4 more ...; bindingEvidence: readonly Readonly<...>[]; }>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L111) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L710)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L111) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L724)
 
 ## makeMusicalSnapshotInventory
 
@@ -776,7 +776,7 @@ reconstructEfficientBlobRecipe(source: Uint8Array, maxRecipeBytes: number, maxOu
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L834) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6243)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L834) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6257)
 
 ## resolveEfficientFragment
 
@@ -798,7 +798,7 @@ resolveEfficientFragment(request: ReturnType<typeof inspectEfficientFragmentRequ
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L597) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5895)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L597) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5909)
 
 ## restoreEfficientBlobChunk
 
@@ -842,7 +842,7 @@ saveEfficientCheckpoint(storage: EfficientCheckpointStorage, namespace: string, 
 
 **返回值** `Promise<EfficientCheckpointWrite>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6264)
+[声明](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L6278)
 
 ## SqliteEfficientCheckpointStorage
 
@@ -890,4 +890,4 @@ verifyEfficientFragmentValues(source: Uint8Array, maxMessageBytes: number, reque
 
 **返回值** `Promise<Readonly<{ valueEvidence: readonly Readonly<{ selectorId: string; status: string; }>[]; original: ByteSequence; messageId: string; inReplyTo: string | undefined; entryCount: number; omissionCount: number; selectionComplete: boolean; reportedDependencyClosure: unknown; }>>`
 
-[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L785) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5908)
+[声明](../../../../../../sdk/typescript/src/efficient_exchange.ts#L785) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5922)

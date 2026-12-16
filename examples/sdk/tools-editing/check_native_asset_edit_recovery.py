@@ -69,6 +69,21 @@ def compare_opening(consumer, project, files, opening, versions, optional_ids=()
     return native
 
 
+def check_score_overview(project, native, reports):
+    with ZipFile(project) as source_zip:
+        descriptor = json.loads(source_zip.read("manifest.json"))["score"]
+        score = source_zip.read(descriptor["path"])
+    fields = json.loads(score)
+    expected = {"memberPath": descriptor["path"], "version": fields["version"], "title": fields["song"]["title"],
+                "ppq": fields["ppq"], "identity": {"sha256": sha256(score).hexdigest(), "byteLength": len(score)}}
+    if expected["identity"]["sha256"] != descriptor["sha256"] or fields["version"] != descriptor["version"]:
+        raise ValueError("The fixture did not preserve its reviewed Score member.")
+    for report in reports:
+        if (report["operations"]["readScore"] != native["operations"]["readScore"]
+                or report["scoreOverview"] != expected):
+            raise ValueError("The readers disagreed about the verified Score in the reviewed archive.")
+
+
 def check_damaged_zip(consumer, project, directory, reference_node):
     # Remove part of the end-of-central-directory record without changing the prefix.
     limits = sdk.OstfpLimits(1_000_000, 64, 1_000_000)
@@ -699,7 +714,8 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     ):
         files = {"required-preset": preset} if preset is not None else {}
         supplied = {identifier: read_bounded(file, 4096) for identifier, file in files.items()}
-        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied)
+        opening = sdk.preflight_edition_ostfp(original, limits, external_assets=supplied,
+                                              include_score_overview=require_opening)
         if opening["originalIdentity"] != identity:
             raise ValueError("Python assessment no longer identifies the reviewed archive.")
         findings = compare_native(consumer, project, files, opening)
@@ -728,9 +744,24 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
             raise ValueError(f"{label}: preservation or real-time assessment changed unexpectedly.")
         cases[label] = {"operations": operations, "findings": findings, "preview": selected}
         if require_opening:
-            cases[label]["nativeOpening"] = compare_opening(
+            native_opening = compare_opening(
                 consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
             )
+            score_reports = [opening]
+            if reference_node is not None:
+                script = example.with_name("read-ostfp-preflight.mjs")
+                asset_args = ["--asset", f"required-preset={preset}"] if preset is not None else []
+                peer = json.loads(subprocess.check_output(
+                    [reference_node, script, project, "--expected-archive-sha256", identity["sha256"],
+                     "--score-overview", *asset_args], timeout=30,
+                ))
+                if (peer["originalIdentity"] != identity or peer["findings"] != opening["findings"]
+                        or peer["operations"]["read"] != operations["read"]):
+                    raise ValueError(f"{label}: JavaScript disagreed about external asset recovery.")
+                score_reports.append(peer)
+            check_score_overview(project, native_opening, score_reports)
+            cases[label]["nativeOpening"] = native_opening
+            cases[label]["scoreOverview"] = opening["scoreOverview"]
     result = {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
               "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
     if reference_node is not None:
@@ -1036,7 +1067,8 @@ def compare_retained_render_refusal(
 ):
     original = read_bounded(project, limits.max_archive_bytes)
     identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
-    opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
+    opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()},
+                                          include_score_overview=True)
     native = json.loads(subprocess.check_output(
         [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
         cwd=consumer.parent, timeout=30,
@@ -1052,10 +1084,11 @@ def compare_retained_render_refusal(
         script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
         rejected.append(json.loads(subprocess.check_output(
             [reference_node, script, project, "--expected-archive-sha256", identity["sha256"],
-             "--asset", f"required-preset={preset}"], timeout=30,
+             "--asset", f"required-preset={preset}", "--score-overview"], timeout=30,
         )))
     if native["operations"]["readScore"]["status"] != "ready":
         raise ValueError("Package C did not preserve access to the verified Score.")
+    check_score_overview(project, native, rejected)
     for report in [*rejected, native]:
         if (report["findings"] != [expected_native]
                 or report["originalIdentity"] != identity

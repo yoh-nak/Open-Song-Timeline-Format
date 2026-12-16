@@ -316,6 +316,13 @@ python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --graph-id gain-filter
 
 当声明的外部素材缺失时，报告会标出素材 ID 和它在 OSTFP 清单中的从零开始的条目位置。必需素材缺失时阻止读取，并保留已捕获归档的标识。宿主管理对外部素材的访问。
 
+可通过 JavaScript 的 includeScoreOverview、Python 的 include_score_overview 或参考宿主的 --score-overview 单独请求乐谱概览。乐谱成员通过哈希和限定范围的 Core 检查后，scoreOverview 会包含路径、版本、曲名、PPQ 和字节标识。素材缺失阻止读取整个项目时，readScore 仍可就绪。乐谱损坏时不会提供概览，省略选项会保留原来的报告结构。
+
+```sh
+python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --score-overview
+node examples/sdk/read-ostfp-preflight.mjs PROJECT.ostfp --score-overview
+```
+
 ```json
 {
   "code": "SDK.UNRESOLVED_RESOURCE",

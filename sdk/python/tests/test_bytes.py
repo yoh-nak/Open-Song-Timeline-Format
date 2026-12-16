@@ -733,6 +733,25 @@ class ByteContractTests(unittest.TestCase):
                 if second["onMissing"] == "fail":
                     self.assertEqual(finding["code"], "SDK.UNRESOLVED_RESOURCE")
                     self.assertEqual(report["operations"]["read"]["status"], "blocked")
+                    self.assertNotIn("scoreOverview", report)
+                    partial = ostf_sdk.preflight_edition_ostfp(source, limits, include_score_overview=True)
+                    self.assertEqual(partial["operations"]["read"]["status"], "blocked")
+                    self.assertEqual(partial["operations"]["readScore"],
+                                     {"status": "ready", "reason": "bounded-score-overview"})
+                    self.assertEqual(partial["scoreOverview"], {
+                        "memberPath": project.score_path, "version": project.score.version,
+                        "title": project.score.title, "ppq": project.score.ppq, "identity": project.score.original.identify().as_dict(),
+                    })
+                    stale = {**manifest, "score": {**manifest["score"], "sha256": "0" * 64}}
+                    stale_output = BytesIO()
+                    with ZipFile(stale_output, "w", compression=ZIP_STORED) as archive:
+                        for path in project.member_paths:
+                            archive.writestr(path, json.dumps(stale).encode() if path == "manifest.json"
+                                             else project.read_member(path).copy_bytes())
+                    invalid_score = ostf_sdk.preflight_edition_ostfp(stale_output.getvalue(), limits,
+                                                                     include_score_overview=True)
+                    self.assertEqual(invalid_score["operations"]["readScore"]["status"], "blocked")
+                    self.assertIsNone(invalid_score["scoreOverview"])
                     validation = ostf_sdk.validate_edition_ostfp(source, limits)
                     self.assertEqual((validation.error_member_path, validation.error_pointer),
                                      ("manifest.json", "/externalAssets/1"))

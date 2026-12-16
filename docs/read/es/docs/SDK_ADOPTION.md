@@ -316,6 +316,13 @@ Cada hallazgo incluye un código y una causa, con la ruta, el JSON Pointer o el 
 
 Para un recurso externo declarado ausente, el informe identifica su ID y su posición de base cero en el manifiesto OSTFP. La falta de un recurso obligatorio impide la lectura y conserva la identidad del archivo capturado. El anfitrión controla el acceso a los recursos externos.
 
+Solicite un resumen independiente de la partitura con includeScoreOverview en JavaScript, include_score_overview en Python o --score-overview en el host de referencia. Tras comprobar el hash y la estructura Core en el alcance admitido, scoreOverview contiene la ruta, la versión, el título, el PPQ y la identidad de los bytes. readScore puede estar disponible aunque falte un recurso necesario para abrir el proyecto completo. Una partitura dañada no produce un resumen, y al omitir la opción se conserva el formato anterior del informe.
+
+```sh
+python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --score-overview
+node examples/sdk/read-ostfp-preflight.mjs PROJECT.ostfp --score-overview
+```
+
 ```json
 {
   "code": "SDK.UNRESOLVED_RESOURCE",

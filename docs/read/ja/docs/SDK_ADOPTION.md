@@ -316,6 +316,13 @@ python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --graph-id gain-filter
 
 宣言された外部素材が不足している場合、OSTFPのマニフェストにある素材IDと、0から始まる配列位置を返します。必須素材が不足すると読み取りは拒否されますが、取り込んだアーカイブの識別情報は返ります。外部素材へのアクセスはホストが管理します。
 
+JavaScriptではincludeScoreOverview、Pythonではinclude_score_overview、参照ホストでは--score-overviewで、スコア概要を個別に要求できます。スコアのハッシュとCoreの対象範囲を検証すると、scoreOverviewにパス、版、曲名、PPQ、バイト列の識別情報が入ります。素材欠落でプロジェクト全体を読めなくてもreadScoreは利用可能になります。スコアが破損している場合は概要を返さず、オプションを省略した場合は従来の形式を返します。
+
+```sh
+python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --score-overview
+node examples/sdk/read-ostfp-preflight.mjs PROJECT.ostfp --score-overview
+```
+
 ```json
 {
   "code": "SDK.UNRESOLVED_RESOURCE",

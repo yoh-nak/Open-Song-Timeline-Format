@@ -4129,11 +4129,13 @@ def _inspect_edition_ostfp_for_validation(original: ByteSequence, limits: OstfpL
                                          report_member: Callable[[str | None, ByteSequence | None], None] | None = None,
                                          external_assets: Mapping[str, bytes | bytearray] | None = None, *,
                                          external_findings: list[_ExternalAssetError] | None = None,
-                                         report_versions: Callable[[str, str], None] | None = None) -> OstfpInspection:
+                                         report_versions: Callable[[str, str], None] | None = None,
+                                         report_score: Callable[[str, CoreInspection, str], None] | None = None) -> OstfpInspection:
     supplied = _capture_external_ostfp_assets(external_assets, limits)
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0",
                                   general_edition_reader=True, report_member=report_member, supplied_external=supplied,
-                                  external_findings=external_findings, report_versions=report_versions)
+                                  external_findings=external_findings, report_versions=report_versions,
+                                  report_score=report_score)
 
 
 def _capture_external_ostfp_assets(external_assets: Mapping[str, bytes | bytearray] | None,
@@ -4209,6 +4211,7 @@ def _inspect_ostfp_members(
     supplied_external: Mapping[str, ByteSequence] | None = None,
     external_findings: list[_ExternalAssetError] | None = None,
     report_versions: Callable[[str, str], None] | None = None,
+    report_score: Callable[[str, CoreInspection, str], None] | None = None,
 ) -> OstfpInspection:
     if report_member is not None:
         report_member("manifest.json", None)
@@ -4276,6 +4279,8 @@ def _inspect_ostfp_members(
             _inspect_notation(score_root)
     score_document = _record(score_root.get("document", {}))
     registries = {score_path: ("coreResource", _index_resources("coreResource", score_root.get("resources")))}
+    if report_score is not None:
+        report_score(score_path, score, score_sha)
     if report_member is not None:
         report_member(None, None)
     opaque = []

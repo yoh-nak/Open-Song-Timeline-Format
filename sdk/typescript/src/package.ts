@@ -3394,12 +3394,13 @@ export async function inspectEditionOstfpForValidation(
   externalAssets?: ReadonlyMap<string, Uint8Array>,
   externalFindings?: ExternalAssetError[],
   reportVersions?: (packageVersion: string, scoreVersion: string) => void,
+  reportScore?: (path: string, score: CoreInspection<"6.0.0">, sha256: string) => void,
 ) {
   const suppliedExternal = captureExternalOstfpAssets(externalAssets, limits);
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0",
     { generalEditionReader: true, ...(reportMember === undefined ? {} : { reportMember }), suppliedExternal,
       ...(externalFindings === undefined ? {} : { externalFindings }),
-      ...(reportVersions === undefined ? {} : { reportVersions }) });
+      ...(reportVersions === undefined ? {} : { reportVersions }), ...(reportScore === undefined ? {} : { reportScore }) });
 }
 
 export function captureExternalOstfpAssets(externalAssets: ReadonlyMap<string, Uint8Array> | undefined,
@@ -3801,11 +3802,12 @@ type OstfpWithExternalAssets<Version extends CoreReadVersion> =
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
   { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false, draftTrackFreezes = false,
-    reportMember, suppliedExternal, externalFindings, reportVersions }:
+    reportMember, suppliedExternal, externalFindings, reportVersions, reportScore }:
     { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean;
       draftTrackFreezes?: boolean; reportMember?: (path: string | null, reproducibility?: ByteSequence) => void;
       suppliedExternal?: ReadonlyMap<string, ByteSequence>; externalFindings?: ExternalAssetError[];
-      reportVersions?: (packageVersion: string, scoreVersion: string) => void } = {},
+      reportVersions?: (packageVersion: string, scoreVersion: string) => void;
+      reportScore?: (path: string, score: CoreInspection<Version>, sha256: string) => void } = {},
 ): Promise<OstfpWithExternalAssets<Version>> {
   reportMember?.("manifest.json");
   const manifestBytes = members.get("manifest.json")!.copyBytes();
@@ -3869,6 +3871,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const registries = new Map<string, { kind: string; resources: Map<string, RecordValue> }>([
     [scoreMember.path, { kind: "coreResource", resources: indexResources("coreResource", scoreRoot.resources) }],
   ]);
+  reportScore?.(scoreMember.path, score, scoreMember.sha256);
   reportMember?.(null);
   const assets = new Map<string, { data: ByteSequence; descriptor: RecordValue }>();
   const opaque: string[] = [];
