@@ -22,6 +22,7 @@ const { positionals: [directory, exportedWave, portableMeasurement, suppliedRepl
     "coverage-refusal": { type: "string" }, "refused-wave": { type: "string" },
     "edited-automation": { type: "string" },
     "missing-preset-report": { type: "string" }, "wrong-preset-report": { type: "string" },
+    "withdrawn-preset-report": { type: "string" },
   },
 });
 if (!directory) throw new Error("Pass the fixture directory created by check-ostfp-handoff.py --export.");
@@ -43,6 +44,10 @@ const presetReports = [options["missing-preset-report"], options["wrong-preset-r
 if (presetReports.some(Boolean) &&
     !(presetReports.every(Boolean) && portableMeasurement && exportedWave && options["supplied-preset"])) {
   throw new Error("Pass both preset refusal reports with a measured Portable DSP export and supplied preset.");
+}
+const withdrawnPresetReport = options["withdrawn-preset-report"];
+if (withdrawnPresetReport && !(presetReports.every(Boolean) && portableMeasurement && exportedWave && options["supplied-preset"])) {
+  throw new Error("A withdrawal report needs the measured render, supplied preset and both initial refusal reports.");
 }
 if (Boolean(coverageRefusal) !== Boolean(refusedWave) || (coverageRefusal && !(portableMeasurement && exportedWave))) {
   throw new Error("Pass --coverage-refusal and --refused-wave together with a measured Portable DSP export.");
@@ -926,6 +931,28 @@ if (exportedWave) {
       assert.deepEqual(render.preflight, observed.portableRender.preflight);
     }
     assert.deepEqual(render.pcm, wav);
+    if (withdrawnPresetReport) {
+      assert.equal(observed.portableRender.preflight?.invocation.status, "ready");
+      const reassessed = await sdk.preflightEditionOstfp(replayBytes, limits);
+      const { operations } = reassessed;
+      assert.deepEqual(reassessed.originalIdentity, observed.archiveIdentity);
+      assert.equal(operations.preserve.status, "ready");
+      for (const operation of ["read", "edit", "preview", "offlineRender", "realTime"]) {
+        assert.equal(operations[operation].status, "blocked");
+      }
+      const [requiredAsset] = replayAssets.keys();
+      assert(reassessed.findings.some(finding => finding.code === "SDK.UNRESOLVED_RESOURCE" &&
+        finding.targetId === requiredAsset && finding.pointer === "/externalAssets/0"));
+      const withdrawn = JSON.parse(await readBounded(withdrawnPresetReport, 65536));
+      assert.deepEqual(withdrawn, {
+        status: "refused", code: "HANDOFF_PREVIEW_BLOCKED",
+        archiveIdentity: observed.archiveIdentity, previewAssessment: operations.preview,
+        findings: reassessed.findings, receiptSha256: observed.receiptSha256, requestedCoverage: declaration.coverage,
+      });
+      assert.deepEqual(await readBounded(replayArchive, limits.maxArchiveBytes), replayBytes);
+      assert.deepEqual(await readBounded(exportedWave, limits.maxExpandedBytes), waveExport);
+      console.log("Accepted offline invocation became blocked after the required preset was withdrawn.");
+    }
     if (options["edited-automation"]) {
       const edited = await sdk.inspectEditionOstfp(
         await readBounded(options["edited-automation"], limits.maxArchiveBytes), limits, replayAssets,

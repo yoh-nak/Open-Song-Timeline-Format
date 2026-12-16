@@ -5562,6 +5562,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff-replay artifacts/han
 
 El informe comprueba la ejecución sin conexión antes de convertir el fragmento de origen a coma flotante. Registra el SHA-256 y el tamaño del archivo revisado, los documentos Production y DSP, el WAV de origen y los recursos entregados. Python y JavaScript comparan los fotogramas, la compensación de latencia y la cola del mismo grafo. Si se prepara una copia estática para la automatización, el informe lo indica y conserva las identidades de los documentos originales.
 
+La comprobación de la distribución repite la exportación tras retirar el preset obligatorio. La nueva evaluación bloquea la ejecución offline y confirma la misma identidad del archivo. Se conserva el WAV anterior y la verificación independiente en JavaScript comprueba las decisiones y las dos identidades de bytes.
+
 Una segunda prueba añade un retardo de siete fotogramas, una compensación de tres y una cola de siete con entrada cero. Genera 48 007 fotogramas brutos y compara 48 000, desde el fotograma 3 hasta el 48 002. El resto de la cola queda fuera del intervalo de ticks guardado. Se rechaza la exportación si la cola declarada no cubre el intervalo alineado.
 
 ```sh

@@ -534,7 +534,7 @@ await inspectOstfpToolsEditScope(source, limits, options)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6234) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L526)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6234) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L556)
 
 ## inspectOstfpVelocityEditScope
 
@@ -554,7 +554,7 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6256) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L529)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6256) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L559)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -1416,7 +1416,7 @@ await validateEditionOstfp(source, limits, externalAssets)
 
 **返回值** `Promise<EditionOstfpValidationReport>`
 
-[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L434)
+[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L464)
 
 ## validateOstfp
 

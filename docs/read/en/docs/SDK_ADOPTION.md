@@ -5371,6 +5371,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff-replay artifacts/han
 
 The offline replay report records a preflight before converting the source crop to floating-point input. It identifies the reviewed archive, Production and DSP documents, source WAV and supplied assets by SHA-256 and byte length. Python and JavaScript compare the frame layout, delay compensation and tail against the same declared graph. When the receiver prepares a static copy for automation, the report marks that copy and retains the identities of the original documents.
 
+The distribution check repeats the required-preset export after withdrawing the supplied bytes. The new assessment blocks the offline invocation and confirms the same archive identity. It keeps the earlier WAV, and the independent JavaScript replay checks the blocked decisions and both byte identities.
+
 A second fixture adds a seven-frame delay, a three-frame compensation offset and a seven-frame zero-input tail. It renders 48,007 raw frames and compares exactly 48,000 from raw frame 3 through 48,002. The remaining tail falls outside the saved Tick range. The preview refuses an invocation whose declared tail is too short to cover the aligned interval.
 
 ```sh

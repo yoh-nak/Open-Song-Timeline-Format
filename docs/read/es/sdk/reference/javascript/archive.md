@@ -534,7 +534,7 @@ await inspectOstfpToolsEditScope(source, limits, options)
 
 **Devuelve** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L6234) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L526)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L6234) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L556)
 
 ## inspectOstfpVelocityEditScope
 
@@ -554,7 +554,7 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 
 **Devuelve** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L6256) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L529)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L6256) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L559)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -1416,7 +1416,7 @@ await validateEditionOstfp(source, limits, externalAssets)
 
 **Devuelve** `Promise<EditionOstfpValidationReport>`
 
-[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L434)
+[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L464)
 
 ## validateOstfp
 

@@ -38,12 +38,13 @@ RETAINED_RENDER_CASES = {
 }
 
 
-def preset_render_arguments(output, handoff, name):
+def preset_render_arguments(output, handoff, name, *, withdrawn=False):
     if name != REQUIRED_PRESET_RENDER:
         return ()
     return ("--supplied-preset", handoff / "external-preset.bin",
             "--missing-preset-report", output / f"{name}-3.stdout",
-            "--wrong-preset-report", output / f"{name}-4.stdout")
+            "--wrong-preset-report", output / f"{name}-4.stdout",
+            *(("--withdrawn-preset-report", output / f"{name}-5.stdout") if withdrawn else ()))
 
 
 def optional_audio_files(handoff):
@@ -301,7 +302,8 @@ def replay_handoff(output, matrix, npm):
                   and checks[name].get("externalAssetRefusal") is True else ())
         invocations.append((name, (output / f"{name}.wav", output / f"{name}-1.stdout", handoff / f"{fixture}.ostfp",
                                    "--coverage-refusal", output / f"{name}-2.stdout", "--refused-wave",
-                                   output / f"{name}-refused.wav", *preset_render_arguments(output, handoff, name),
+                                   output / f"{name}-refused.wav", *preset_render_arguments(
+                                       output, handoff, name, withdrawn=checks[name].get("postRecoveryRefusal") is True),
                                    *assets)))
     recorded_peer = check.get("requiredPreviewPeer")
     peer_name = "required-preset-peer.wav"
@@ -1133,6 +1135,8 @@ def compare_captures(captures, source_commit, *, require_ump_receiver=False, req
                 if matrix["checks"][name]["status"] != "pass":
                     raise ValueError(f"{name} did not pass on {operating_system}.")
                 steps = (1, 2, 3, 4) if name == REQUIRED_PRESET_RENDER else (1, 2)
+                if name == REQUIRED_PRESET_RENDER and matrix["checks"][name].get("postRecoveryRefusal") is True:
+                    steps += (5,)
                 if name == OPTIONAL_AUDIO_RENDER and matrix["checks"][name].get("externalAssetRefusal") is True:
                     steps = (1, 2, 3)
                 stable[name] = [json.loads((directory / f"{name}-{step}.stdout").read_bytes()) for step in steps]
@@ -1760,12 +1764,17 @@ def main():
             asset_verification = ()
             if name == REQUIRED_PRESET_RENDER:
                 preset_options = ("--external-preset", preset)
+                if runner.checks["retained-preview"]["status"] == "pass":
+                    arguments = (*arguments[:-1], "--expected-archive-sha256", identity(portable)["sha256"],
+                                 "--receipt-sha256", identity(receipt)["sha256"], arguments[-1])
                 preset_refusals = (
                     Step("python", HERE / "ostfp_handoff_preview.py",
                          (portable, receipt, output / f"{name}-missing-preset.wav", *arguments, "960"), expected_exit=2),
                     Step("python", HERE / "ostfp_handoff_preview.py",
                          (portable, receipt, output / f"{name}-wrong-preset.wav", *arguments, "960",
                           "--external-preset", handoff / "wrong-external-preset.bin"), expected_exit=2),
+                    Step("python", HERE / "ostfp_handoff_preview.py",
+                         (portable, receipt, exported, *arguments, "960"), expected_exit=2),
                 )
             if name == OPTIONAL_AUDIO_RENDER:
                 files = optional_audio_files(handoff)
@@ -1784,8 +1793,10 @@ def main():
                           *preset_refusals,
                           js("check-ostfp-handoff.mjs", handoff, exported, output / f"{name}-1.stdout", portable,
                              "--coverage-refusal", output / f"{name}-2.stdout", "--refused-wave", refused,
-                             *preset_render_arguments(output, handoff, name), *asset_verification)),
+                             *preset_render_arguments(output, handoff, name, withdrawn=True), *asset_verification)),
                          depends=("retained-preview",))
+            if name == REQUIRED_PRESET_RENDER and runner.checks[name]["status"] == "pass":
+                runner.checks[name]["postRecoveryRefusal"] = True
             if asset_verification and runner.checks[name]["status"] == "pass":
                 runner.checks[name]["externalAssetRefusal"] = True
     for evidence, render_name, captures in (

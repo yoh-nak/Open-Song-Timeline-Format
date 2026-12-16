@@ -1,4 +1,19 @@
 {
+  "sdkAdoptionRetainedPresetWithdrawal": {
+    "branch": "develop",
+    "baseCommit": "5ce3067973695851a306f9a42669d738e8fe3a14",
+    "status": "reference-host-verified-on-windows",
+    "sdkVersion": "1.1.11",
+    "source": [
+      "examples/sdk/check-sdk-adoption.py",
+      "examples/sdk/check-ostfp-handoff.mjs",
+      "examples/sdk/test_sdk_adoption_matrix.py"
+    ],
+    "checks": "61 adoption matrix regression tests passed. The installed Python and JavaScript 1.1.11 reference hosts verified a 30,000-frame render, then withdrew the preset and confirmed that the original archive and existing WAV were preserved. Both agreed on the refusal. The API reference index was regenerated after previous CI detected stale example line links.",
+    "baseCi": "49716457212: all three native reader jobs passed. Windows and Ubuntu distribution prechecks reported stale archive reference pages.",
+    "remaining": "Verify the updated distribution matrix on macOS and Linux. Native DAW switching and real-time processing are separate.",
+    "next": "During distribution replay compare the same verified asset selection with the native Package C opening result, then connect the result to an independent host reopen of the approved fallback audio."
+  },
   "sdkAdoptionReviewedPortablePreflight": {
     "branch": "develop",
     "baseCommit": "eae7cdb19851abc7234bceceba2fef980ec2dbe1",

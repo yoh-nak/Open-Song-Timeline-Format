@@ -1093,6 +1093,22 @@ class MatrixTest(unittest.TestCase):
                 attach(directory, 961, optional_audio, frames=30000)
             matching = compare(captures, None, require_retained_variants=True)["matchingChecks"]
             self.assertTrue(set(SOURCE["RETAINED_RENDER_CASES"]) <= set(matching))
+            def attach_withdrawal(directory, report):
+                (directory / f"{required}-5.stdout").write_text(json.dumps(report), encoding="utf-8")
+                matrix_file = directory / "matrix.json"
+                matrix = json.loads(matrix_file.read_bytes())
+                matrix["checks"][required]["postRecoveryRefusal"] = True
+                matrix["artifacts"] = SOURCE["artifacts"](directory)
+                matrix_file.write_text(json.dumps(matrix), encoding="utf-8")
+
+            refused = {"code": "HANDOFF_PREVIEW_BLOCKED"}
+            for _, directory in captures:
+                attach_withdrawal(directory, refused)
+            self.assertIn(required, compare(captures, None)["matchingChecks"])
+            attach_withdrawal(captures[1][1], {"status": "ready"})
+            with self.assertRaisesRegex(ValueError, f"{required} differs"):
+                compare(captures, None)
+            attach_withdrawal(captures[1][1], refused)
             attach(captures[1][1], 961, "retained-render-offset", frames=30001)
             with self.assertRaisesRegex(ValueError, "retained-render-offset differs"):
                 compare(captures, None, require_retained_variants=True)
@@ -1215,6 +1231,11 @@ class MatrixTest(unittest.TestCase):
                     "--supplied-preset", str(handoff / "external-preset.bin"),
                     "--missing-preset-report", str(output / f"{required}-3.stdout"),
                     "--wrong-preset-report", str(output / f"{required}-4.stdout"),
+                ])
+                matrix["checks"][required]["postRecoveryRefusal"] = True
+                self.assertIn(required, replay(output, matrix, None))
+                self.assertEqual(execute.call_args.args[0][-2:], [
+                    "--withdrawn-preset-report", str(output / f"{required}-5.stdout"),
                 ])
 
     def test_required_preview_peer_replays_without_overwriting_recorded_audio(self):
