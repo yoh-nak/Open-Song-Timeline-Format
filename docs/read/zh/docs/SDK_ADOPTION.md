@@ -5530,6 +5530,18 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
 
 示例使用与评估相同的 SDK 版本，核对文件交付。将字节导入项目的宿主须管理自身的批准、项目当前修订和撤销。处理原生状态时请指定 --operation native-state，如果评估使用了自动化映射，也要提供同一映射。
 
+<a id="apply-retained-playback-to-a-host-revision-and-undo-it"></a>
+###### 将保留音频应用到宿主修订并撤销
+
+SQLite 参考宿主在同一个检查点保存原始 OSTFP 和宿主的保留音频选择。评估产生的批准与接收项目修订、渲染目标和评估摘要绑定。应用时重新检查当前输入，然后按修订号一次保存帧范围、原样 WAV 和撤销记录。并发应用或撤销前的批准会返回 SDK.STALE_ARTIFACT。可以在另一个进程打开检查点，查看已保存的选择。
+
+使用已安装的 Python SDK 和已解包的基线运行验收测试。测试使用必需预设的样本，检查缺少素材、清单变更、两个写入方并发、重新打开和撤销。参考宿主管理一个保留音频选择，并向宿主提供相应的 WAV。播放调度和音频设备连接由使用方应用管理。
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
+```
+
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
 
 ```sh

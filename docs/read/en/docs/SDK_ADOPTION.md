@@ -5336,6 +5336,17 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
 
 This example uses the same SDK version as the assessment. It checks file delivery. A host that imports the bytes into a project must enforce its own approval, current project revision and Undo. For native state, set --operation native-state and supply the same automation map when one was used.
 
+###### Apply retained playback to a host revision and Undo it
+
+The SQLite reference host keeps the original OSTFP and its own retained playback selection in one checkpoint. Review yields an approval tied to the receiving project revision, render target, and assessment digest. Apply rechecks the current inputs, then saves the selected frame range, exact WAV, and Undo entry in one compare-and-swap. A competing apply or an earlier approval after Undo yields SDK.STALE_ARTIFACT. Open the checkpoint in a new process to inspect the saved selection.
+
+Run the acceptance test with the installed Python SDK and the bootstrapped baseline. It uses a required-preset fixture and checks missing bytes, changed inventory, two competing writers, reopening, and Undo. The reference manages one retained playback selection and exposes its WAV to the host. The consuming application owns playback scheduling and connection to the audio device.
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
+```
+
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.
 
 ```sh

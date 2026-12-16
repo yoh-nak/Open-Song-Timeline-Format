@@ -5530,6 +5530,18 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
 
 El ejemplo usa la misma versión del SDK que la evaluación y verifica la entrega del archivo. El host que importa los bytes en un proyecto debe gestionar su propia aprobación, la revisión actual del proyecto y la operación Deshacer. Para el estado nativo, indica --operation native-state y proporciona el mismo mapa de automatización si se usó uno.
 
+<a id="apply-retained-playback-to-a-host-revision-and-undo-it"></a>
+###### Aplicar el audio conservado a una revisión del host y deshacerlo
+
+El host de referencia SQLite guarda el OSTFP original y su selección de audio conservado en un solo punto de control. La revisión genera una aprobación ligada a la revisión del proyecto receptor, al objetivo del renderizado y al hash de la evaluación. La aplicación vuelve a comprobar los datos y guarda el intervalo de muestras, el WAV exacto y la entrada para Deshacer en una actualización condicional. Una operación competidora o una aprobación anterior a Deshacer devuelve SDK.STALE_ARTIFACT. Abre el punto de control en otro proceso para inspeccionar la selección guardada.
+
+Ejecuta la prueba de aceptación con el SDK Python instalado y la referencia base extraída. Con un preset obligatorio, comprueba los datos ausentes, cambios en el inventario, dos escritores simultáneos, reapertura y Deshacer. La referencia gestiona una selección de audio conservado y ofrece su WAV al host. La aplicación decide cuándo reproducirlo y cómo conectarlo al dispositivo.
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
+```
+
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
 
 ```sh

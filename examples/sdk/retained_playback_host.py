@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: MIT
+"""Reference host transaction for a reviewed, retained OSTFP playback route."""
+
+from argparse import ArgumentParser
+from base64 import b64decode, b64encode
+from contextlib import closing
+from dataclasses import dataclass
+from importlib import import_module
+import json
+from pathlib import Path
+from uuid import uuid4
+
+from ostf_sdk import ByteSequence, SqliteEfficientCheckpointStorage
+
+receiver = import_module("receive-retained-effect")
+MAX_CHECKPOINT_BYTES = 8_000_000
+
+
+class PlaybackRefused(Exception):
+    def __init__(self, report):
+        super().__init__(report.get("cause", report["code"]))
+        self.report = report
+
+
+@dataclass(frozen=True)
+class PlaybackApproval:
+    revision: str
+    assessment_sha256: str
+    target_id: str
+
+
+class RetainedPlaybackHost:
+    """Keep the original OSTFP and the host's playback selection in one checkpoint."""
+
+    def __init__(self, database):
+        self.database = Path(database).resolve()
+        self.location = receiver.digest(self.database.as_uri().encode("utf-8"))
+
+    def _token(self, revision, state):
+        return f"{self.location}:{state['projectId']}:{revision}"
+
+    def _read(self):
+        with closing(SqliteEfficientCheckpointStorage(self.database, MAX_CHECKPOINT_BYTES)) as store:
+            record = store.read("retained-playback")
+        if record is None:
+            self._refuse("SDK.INVALID_ARGUMENT", "project", "/project", "Open a project first.")
+        return record.revision, json.loads(record.bytes.copy_bytes())
+
+    @staticmethod
+    def _refuse(code, target, pointer, cause):
+        raise PlaybackRefused({"status": "refused", "code": code, "targetId": target,
+                               "pointer": pointer, "cause": cause})
+
+    def _save(self, expected, state):
+        wire = json.dumps(state, separators=(",", ":")).encode("utf-8")
+        if len(wire) > MAX_CHECKPOINT_BYTES:
+            self._refuse("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the host's byte limit.")
+        with closing(SqliteEfficientCheckpointStorage(self.database, MAX_CHECKPOINT_BYTES)) as store:
+            result = store.replace("retained-playback", expected, ByteSequence.capture(wire, MAX_CHECKPOINT_BYTES))
+        if result.state != "saved":
+            self._refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
+                         "The project changed before the transaction committed.")
+        return self._token(result.revision, state)
+
+    def open(self, archive):
+        archive = bytes(archive)
+        if len(archive) > receiver.LIMITS.max_archive_bytes:
+            self._refuse("SDK.RESOURCE_LIMIT", "archive", "/archive", "The OSTFP exceeds the reference host's byte limit.")
+        state = {"projectId": uuid4().hex, "archive": b64encode(archive).decode("ascii"),
+                 "playback": None, "undo": []}
+        return self._save(None, state)
+
+    def read(self):
+        revision, state = self._read()
+        playback = state["playback"]
+        return {"revision": self._token(revision, state), "archiveSha256": receiver.digest(b64decode(state["archive"])),
+                "playback": playback["route"] if playback else None, "undoDepth": len(state["undo"])}
+
+    def copy_playback(self, expected_revision):
+        revision, state = self._read()
+        self._require_revision(expected_revision, revision, state)
+        playback = state["playback"]
+        if playback is None:
+            return None
+        payload = b64decode(playback["wav"], validate=True)
+        if receiver.digest(payload) != playback["route"]["wavSha256"]:
+            self._refuse("SDK.INVALID_STRUCTURE", playback["route"]["targetId"], "/project/playback",
+                         "The saved playback bytes differ from the selected route.")
+        return payload
+
+    def _prepare(self, state, receipt, receipt_sha256, inventory, preset, assets):
+        archive = b64decode(state["archive"], validate=True)
+        assets = assets or {}
+        limits = (("receipt", receipt, 65_536), ("inventory", inventory, receiver.inventory_contract.INVENTORY_LIMIT),
+                  ("preset", preset, receiver.PRESET_LIMIT))
+        for field, data, limit in limits:
+            if data is not None and len(data) > limit:
+                self._refuse("SDK.RESOURCE_LIMIT", field, f"/assessment/{field}",
+                             "The supplied file exceeds the receiver's byte limit.")
+        if (len(assets) > receiver.LIMITS.max_members
+                or sum(map(len, assets.values())) > receiver.LIMITS.max_expanded_bytes):
+            self._refuse("SDK.RESOURCE_LIMIT", "externalAssets", "/assessment/externalAssets",
+                         "The supplied assets exceed the receiver's budget.")
+        receipt, inventory = bytes(receipt), bytes(inventory)
+        preset = None if preset is None else bytes(preset)
+        assets = {key: bytes(data) for key, data in assets.items()}
+        report, payload = receiver.prepare(archive, receipt, receipt_sha256, inventory,
+                                           external_preset=preset, external_assets=assets)
+        if payload is None:
+            raise PlaybackRefused(report)
+        assessment = receiver.delivery_assessment(archive, receipt, inventory, preset, assets, None,
+                                                  native=False, payload=payload)
+        return report, payload, assessment["sha256"]
+
+    def review(self, receipt, receipt_sha256, inventory, *, preset=None, assets=None):
+        revision, state = self._read()
+        report, _, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets)
+        return PlaybackApproval(self._token(revision, state), assessment, report["targetId"])
+
+    def _require_revision(self, requested, actual, state):
+        if requested != self._token(actual, state):
+            self._refuse("SDK.STALE_ARTIFACT", "project", "/project/revision",
+                         "The request belongs to a different project or an obsolete revision.")
+
+    def apply(self, approval, receipt, receipt_sha256, inventory, *, preset=None, assets=None):
+        revision, state = self._read()
+        self._require_revision(approval.revision, revision, state)
+        report, payload, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets)
+        if assessment != approval.assessment_sha256 or report["targetId"] != approval.target_id:
+            self._refuse("SDK.STALE_ARTIFACT", approval.target_id, "/assessment/sha256",
+                         "The playback inputs changed since approval.")
+        route = {key: report[key] for key in ("targetId", "coverage", "targetFrameRange", "wavSha256")}
+        if state["playback"] and state["playback"]["route"] == route:
+            self._refuse("SDK.INVALID_ARGUMENT", approval.target_id, "/project/playback",
+                         "The approved playback is already selected.")
+        state["undo"].append(state["playback"])
+        state["playback"] = {"route": route, "wav": b64encode(payload).decode("ascii")}
+        return self._save(revision, state)
+
+    def undo(self, expected_revision):
+        revision, state = self._read()
+        self._require_revision(expected_revision, revision, state)
+        if not state["undo"]:
+            self._refuse("SDK.INVALID_ARGUMENT", "project", "/project/undo", "There is no playback change to undo.")
+        state["playback"] = state["undo"].pop()
+        return self._save(revision, state)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("database", type=Path, help="Reopen and report the current host checkpoint")
+    args = parser.parse_args()
+    if not args.database.is_file():
+        parser.error("Pass an existing reference host checkpoint.")
+    try:
+        print(json.dumps(RetainedPlaybackHost(args.database).read(), indent=2))
+    except PlaybackRefused as error:
+        parser.exit(1, json.dumps(error.report) + "\n")

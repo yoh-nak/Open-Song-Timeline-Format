@@ -5530,6 +5530,18 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
 
 この例では評価時と同じSDK版を使い、ファイルの受け渡しを確認します。プロジェクトに取り込むホストは、承認と最新リビジョンの照合およびUndoを管理します。ネイティブ状態では --operation native-state を指定し、評価で対応表を使った場合は同じものを渡します。
 
+<a id="apply-retained-playback-to-a-host-revision-and-undo-it"></a>
+###### ホストの現在の改訂に復旧音声を適用し、Undoする
+
+SQLite参照ホストはOSTFP原本とホスト側の復旧音声選択を一つのチェックポイントに保持します。評価結果は受信側プロジェクトの改訂、レンダー対象、確認ハッシュに結び付きます。適用時は現在の入力を照合し、選択したフレーム範囲、WAVの原バイト、Undoの項目を、改訂が一致した場合に一度で保存します。競合した適用やUndo前の承認にはSDK.STALE_ARTIFACTを返します。別プロセスでチェックポイントを開くと保存済みの選択を確認できます。
+
+インストール済みのPython SDKと展開済みのベースラインで受入試験を実行します。必須プリセットの試験素材で、素材欠落、一覧の変更、二つの同時書き込み、再読込、Undoを確認します。参照ホストは一つの復旧音声選択を管理し、WAVをホストに渡します。再生タイミングと音声機器への接続は利用側アプリが管理します。
+
+```sh
+python -B examples/sdk/test_ostfp_handoff_preview.py \
+  RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo
+```
+
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
 
 ```sh

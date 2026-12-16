@@ -1,4 +1,18 @@
 {
+  "sdkAdoptionRetainedPlaybackRevision": {
+    "branch": "develop",
+    "baseCommit": "d6021a3220ea58ce1cf512172a6c716a1232330a",
+    "testedSdkVersion": "1.1.13",
+    "sources": [
+      "examples/sdk/retained_playback_host.py",
+      "examples/sdk/test_ostfp_handoff_preview.py"
+    ],
+    "verification": "Three focused tests with the published Python wheel on Windows. Required-preset loss and changed inventory rejected without updating the project. Two independent connections prepared the same approved playback, then one atomic save succeeded and the other refused the stale revision. A separate process reopened the authorized route at frames 12000 through 41999. Undo restored the empty playback selection without rewriting the OSTFP and did not revive the old approval. A fresh approval recovered the same exact WAV.",
+    "compatibility": "Example only; uses the existing SQLite compare-and-swap and retained receiver APIs. The host checkpoint selects one retained playback route; actual scheduling and audio I/O remain owned by the consuming host.",
+    "cleanup": "Acceptance data was generated in isolated TemporaryDirectory scopes and cleaned automatically. The final verification used temporary storage on E.",
+    "hostedObservation": "Earlier run 49741891694 rejected the independent Windows CLAP validator's process-audio-denormals warning in job 153232295031. It kept a rejected capture. The equivalent CLAP job on the next commit completed successfully (153236999914). The four-language check passed for 740 reader pages and 103623 local links.",
+    "next": "Replay the preserved denormal warning independently and verify the same bounded route-revision contract with an adapter that schedules the retained bytes on a project timeline."
+  },
   "sdkAdoptionJavaScriptReceiverDelivery": {
     "branch": "develop",
     "baseCommit": "b3f066fb90435a1dd9b2edb9bab1d24759c888fc",

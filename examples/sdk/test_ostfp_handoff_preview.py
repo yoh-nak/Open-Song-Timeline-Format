@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from threading import Barrier
 from tempfile import TemporaryDirectory
 import unittest
 import wave
@@ -437,6 +438,93 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(json.loads(committed.stdout)["assessment"], reviewed["assessment"])
             self.assertEqual(destination.read_bytes(), staged.read_bytes())
             self.assertEqual(mapping.read_bytes(), original_mapping)
+
+    def test_retained_playback_approval_is_guarded_by_host_revision_and_undo(self):
+        from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
+
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        archive = source.read_bytes()
+        receipt = source.with_name(f"{source.stem}-report.json").read_bytes()
+        pin = sha256(receipt).hexdigest()
+        inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        preset = (self.fixtures / "external-preset.bin").read_bytes()
+        _, expected_wav = receiver.prepare(archive, receipt, pin, inventory, external_preset=preset)
+
+        with TemporaryDirectory(dir=self.root) as workspace:
+            database = Path(workspace) / "host.sqlite"
+            opener = RetainedPlaybackHost(database)
+            original = opener.open(archive)
+            initial = opener.read()
+            self.assertEqual(initial["revision"], original)
+            with self.assertRaises(PlaybackRefused) as missing:
+                opener.review(receipt, pin, inventory)
+            self.assertEqual(missing.exception.report["findings"][0]["code"], "SDK.UNRESOLVED_RESOURCE")
+            approval = opener.review(receipt, pin, inventory, preset=preset)
+            self.assertEqual(opener.read(), initial)
+            self.assertIsNone(opener.copy_playback(original))
+
+            with self.assertRaises(PlaybackRefused) as changed_inventory:
+                opener.apply(approval, receipt, pin, inventory + b" ", preset=preset)
+            self.assertEqual(changed_inventory.exception.report["pointer"], "/assessment/sha256")
+            self.assertEqual(opener.read(), initial)
+
+            other = RetainedPlaybackHost(Path(workspace) / "other.sqlite")
+            other.open(archive)
+            with self.assertRaises(PlaybackRefused) as foreign:
+                other.apply(approval, receipt, pin, inventory, preset=preset)
+            self.assertEqual(foreign.exception.report["pointer"], "/project/revision")
+            self.assertEqual(other.read()["undoDepth"], 0)
+
+            commit_gate = Barrier(2, timeout=30)
+
+            class ContendingHost(RetainedPlaybackHost):
+                def _save(self, expected, state):
+                    commit_gate.wait()
+                    return super()._save(expected, state)
+
+            def apply(_):
+                try:
+                    return ContendingHost(database).apply(approval, receipt, pin, inventory, preset=preset)
+                except PlaybackRefused as error:
+                    return error.report
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(apply, range(2)))
+            refused, = (value for value in outcomes if isinstance(value, dict))
+            applied, = (value for value in outcomes if isinstance(value, str))
+            self.assertEqual((refused["code"], refused["pointer"]), ("SDK.STALE_ARTIFACT", "/project/revision"))
+
+            reopened = RetainedPlaybackHost(database)
+            current = reopened.read()
+            self.assertEqual((current["revision"], current["undoDepth"]), (applied, 1))
+            self.assertEqual(current["playback"]["targetId"], approval.target_id)
+            self.assertEqual(current["playback"]["targetFrameRange"], [12000, 42000])
+            self.assertEqual(reopened.copy_playback(applied), expected_wav)
+            reopen_command = [sys.executable, "-B", str(HERE / "retained_playback_host.py"), str(database)]
+            process = subprocess.run(reopen_command, check=True, capture_output=True)
+            self.assertEqual(json.loads(process.stdout), current)
+            self.assertEqual(current["archiveSha256"], sha256(archive).hexdigest())
+
+            undone = reopened.undo(applied)
+            self.assertNotEqual(undone, original)
+            after_undo = RetainedPlaybackHost(database)
+            self.assertEqual(after_undo.read(), {**initial, "revision": undone})
+            self.assertIsNone(after_undo.copy_playback(undone))
+            process = subprocess.run(reopen_command, check=True, capture_output=True)
+            self.assertEqual(json.loads(process.stdout), after_undo.read())
+            with self.assertRaises(PlaybackRefused) as stale_playback:
+                after_undo.copy_playback(applied)
+            self.assertEqual(stale_playback.exception.report["pointer"], "/project/revision")
+            with self.assertRaises(PlaybackRefused) as stale_after_undo:
+                after_undo.apply(approval, receipt, pin, inventory, preset=preset)
+            self.assertEqual(stale_after_undo.exception.report["pointer"], "/project/revision")
+            fresh = after_undo.review(receipt, pin, inventory, preset=preset)
+            self.assertEqual(fresh.assessment_sha256, approval.assessment_sha256)
+            reapplied = after_undo.apply(fresh, receipt, pin, inventory, preset=preset)
+            self.assertEqual(RetainedPlaybackHost(database).copy_playback(reapplied), expected_wav)
+            self.assertEqual(source.read_bytes(), archive)
+            self.assertEqual(other.read()["archiveSha256"], sha256(archive).hexdigest())
 
     def test_receiver_reviews_native_state_without_writing_then_checks_the_payload(self):
         receiver = import_module("receive-retained-effect")
