@@ -1,4 +1,10 @@
 {
+  "SDK 1.1.16候補のmacOSネイティブ試験は通過した。3環境の集約では、試験用OSTFPに追加したZIPメンバーの実行時刻と作成OSが変わり、4ケースの原本SHA-256が一致しなかった。試験素材のメタデータを固定し、候補の正確なコミットで再検証する。": {
+    "ja": "SDK 1.1.16候補のmacOSネイティブ試験は通過した。3環境の集約では、試験用OSTFPに追加したZIPメンバーの実行時刻と作成OSが変わり、4ケースの原本SHA-256が一致しなかった。試験素材のメタデータを固定し、候補の正確なコミットで再検証する。",
+    "en": "The SDK 1.1.16 candidate passed the macOS native job. The three-system aggregation found four fixture archive hashes differed because an added ZIP member inherited the host clock and creator platform. The fixture metadata is fixed for verification on the updated candidate commit.",
+    "es": "El SDK 1.1.16 candidato pasó la prueba nativa de macOS. Al reunir los tres sistemas, cuatro hashes de los archivos de prueba diferían porque un miembro ZIP añadido heredaba la hora y la plataforma de creación del equipo. Se fijaron los metadatos de la prueba para verificar el commit candidato actualizado.",
+    "zh": "SDK 1.1.16 候选版通过了 macOS 原生测试。汇总三个系统的结果时，四组测试归档的哈希不同，因为新增 ZIP 成员使用了主机的时间与创建平台。现已固定测试素材的元数据，将在更新后的候选提交上重新验证。"
+  },
   "SDK 1.1.15 publication receipt": {
     "en": "SDK 1.1.15 publication receipt",
     "ja": "SDK 1.1.15公開照合記録",
