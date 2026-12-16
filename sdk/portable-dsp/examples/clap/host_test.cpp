@@ -1340,9 +1340,10 @@ struct NativeProcessObservation;
 bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate,
                          NativeProcessObservation* observation = nullptr);
 bool observe_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, const char* module_path);
+bool benchmark_sidechain_denormals(const clap_plugin_t* plugin, double rate, uint32_t frames);
 
 bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session, double sample_rate,
-                           uint32_t benchmark_frames, bool automate, const char* observed_module) {
+                           uint32_t benchmark_frames, bool automate, const char* observed_module, bool denormal_benchmark) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -1370,7 +1371,8 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
     bool passed = false;
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {
-        passed = benchmark_frames ? benchmark_sidechain(plugin.get(), sample_rate, benchmark_frames, automate) :
+        passed = denormal_benchmark ? benchmark_sidechain_denormals(plugin.get(), sample_rate, benchmark_frames) :
+            benchmark_frames ? benchmark_sidechain(plugin.get(), sample_rate, benchmark_frames, automate) :
             parameter_session ? run_sidechain_parameter_session(plugin.get(), sample_rate) :
             check_sidechain_audio(plugin.get()) && check_dense_sidechain_automation(plugin.get()) &&
             check_sidechain_parameters(plugin.get(), notices, saved);
@@ -3818,6 +3820,61 @@ bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t fram
     return true;
 }
 
+// Prepare inputs outside the measurement and alternate the order across two passes.
+bool benchmark_sidechain_denormals(const clap_plugin_t* plugin, double rate, uint32_t frames) {
+#if defined(__x86_64__) || defined(_M_X64)
+    constexpr float normal = 8 * std::numeric_limits<float>::min();
+    constexpr float subnormal = 8 * std::numeric_limits<float>::denorm_min();
+    std::vector<float> left(frames), right(frames), detector(frames), out_left(frames), out_right(frames);
+    float* program[]{left.data(), right.data()}, *key[]{detector.data()}, *rendered[]{out_left.data(), out_right.data()};
+    clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {key, nullptr, 1, 0, 0}};
+    clap_audio_buffer_t output{rendered, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.steady_time = -1;
+    block.frames_count = frames;
+    block.audio_inputs = inputs;
+    block.audio_inputs_count = 2;
+    block.audio_outputs = &output;
+    block.audio_outputs_count = 1;
+
+    std::puts("case,median_us,p95_us,p99_us,max_us,over_period");
+    const auto period_us = frames * 1000000.0 / rate;
+    const auto run = [&](float level, float expected, const char* name) {
+        plugin->reset(plugin);
+        std::fill(left.begin(), left.end(), level);
+        std::fill(right.begin(), right.end(), -level);
+        std::fill(detector.begin(), detector.end(), level);
+        std::fill(out_left.begin(), out_left.end(), 9.0f);
+        std::fill(out_right.begin(), out_right.end(), 9.0f);
+        const auto original_mode = _mm_getcsr();
+        const auto host_mode = original_mode & ~0x8040u;
+        _mm_setcsr(host_mode);
+        BlockTiming timing{};
+        const auto processed = measure_blocks([&] { return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE; },
+                                              period_us, timing);
+        const auto restored_mode = _mm_getcsr();
+        _mm_setcsr(host_mode);
+        const auto all_equal = [](const std::vector<float>& plane, float value) {
+            return std::all_of(plane.begin(), plane.end(), [=](float sample) { return sample == value; });
+        };
+        const auto matches = all_equal(left, level) && all_equal(right, -level) && all_equal(detector, level) &&
+                             all_equal(out_left, expected) && all_equal(out_right, -expected);
+        _mm_setcsr(original_mode);
+        if (!processed || restored_mode != host_mode || !matches) return false;
+        report_block_timing(name, timing);
+        return true;
+    };
+    return run(normal, normal, "clap-normal-first") && run(subnormal, 0, "clap-subnormal-second") &&
+           run(subnormal, 0, "clap-subnormal-first") && run(normal, normal, "clap-normal-second");
+#else
+    (void)plugin;
+    (void)rate;
+    (void)frames;
+    std::fputs("This floating-point mode comparison requires an x86-64 host.\n", stderr);
+    return false;
+#endif
+}
+
 enum class SineBenchmark { active, bends, note_volume };
 
 bool benchmark_sine_pool(const clap_plugin_entry_t& entry, SineBenchmark scenario) {
@@ -3980,7 +4037,8 @@ int main(int argc, char** argv) {
     const bool sidechain_observed = argc >= 3 && std::strcmp(argv[2], "--sidechain-process-check") == 0;
     const bool sidechain_automated = sidechain_observed ||
         (argc >= 3 && std::strcmp(argv[2], "--sidechain-automation-benchmark") == 0);
-    const bool sidechain_block_test = sidechain_automated ||
+    const bool sidechain_denormals = argc >= 3 && std::strcmp(argv[2], "--sidechain-denormal-benchmark") == 0;
+    const bool sidechain_block_test = sidechain_automated || sidechain_denormals ||
         (argc >= 3 && std::strcmp(argv[2], "--sidechain-benchmark") == 0);
     uint32_t sidechain_rate = sidechain_44100 ? 44100 : 48000;
     uint32_t benchmark_frames = sidechain_block_test ? sidechain_benchmark_frames : 0;
@@ -4081,7 +4139,7 @@ int main(int argc, char** argv) {
             return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
         });
         else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_rate, benchmark_frames,
-                                                         sidechain_automated, sidechain_observed ? argv[1] : nullptr);
+                                                         sidechain_automated, sidechain_observed ? argv[1] : nullptr, sidechain_denormals);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

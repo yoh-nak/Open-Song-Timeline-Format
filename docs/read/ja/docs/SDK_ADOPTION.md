@@ -1683,6 +1683,13 @@ x86-64のサイドチェインアダプターは、DSPの処理中に非正規�
 
 独立validatorの測定区間には、音声スレッドの準備、入力バッファーの生成、処理が含まれます。タイミングの合否は引き続き必須です。警告や失敗で終了した場合、Windows CIは調査用のJSONと標準エラーを保持します。すべての必須試験に成功した場合に合格の証跡を生成します。 [validatorの計測コード](https://github.com/free-audio/clap-validator/blob/152b982/src/tests/plugin_instance/processing.rs#L157-L206)
 
+x86-64参照ホストでCLAPの処理コールバックだけを計測できます。計測前にステレオ主入力とモノラル検出入力のバッファーを用意し、1行につき2万ブロックを処理します。2巡目では正規化数と非正規化数の順序を反転します。PCMと浮動小数点設定の復元を確認し、経過時間と音声ブロックの周期を超えた回数をCSVに出力します。
+
+```sh
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
+```
+
 Gain CLAPの例では、ゲイン処理中に同じ浮動小数点の保護処理を使います。ホスト試験では正負のサブノーマル入力を確認し、処理が成功した場合と拒否された場合の両方で、呼び出し元の浮動小数点設定が元に戻ることを検証します。
 
 <a id="check-sidechain-wav-exports-from-another-host"></a>

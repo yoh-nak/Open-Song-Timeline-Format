@@ -1617,6 +1617,13 @@ On x86-64 the sidechain adapter treats subnormal operands and underflows as zero
 
 The independent validator measures a larger interval that includes audio-thread setup, generation of the input buffers and processing. Its timing status remains a required check. On a warning or failed exit, the Windows CI retains the captured JSON and stderr for diagnosis. A passing receipt requires the original checks to succeed. [Validator timing source](https://github.com/free-audio/clap-validator/blob/152b982/src/tests/plugin_instance/processing.rs#L157-L206)
 
+Use the x86-64 reference host to time only the CLAP processing callback. The host fills the stereo program and mono detector buffers before timing and runs 20,000 blocks per row, reversing the order of normal and subnormal samples in the second pass. The fixture checks PCM and restoration of the floating-point mode. The CSV reports elapsed times and counts of blocks longer than the audio period for this run.
+
+```sh
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
+```
+
 The Gain CLAP example uses the same floating-point guard during gain processing. Its host test checks positive and negative subnormal input and verifies that success and error both restore the caller's floating-point flags.
 
 ### Check sidechain WAV exports from another host

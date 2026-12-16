@@ -217,6 +217,12 @@ if(BUILD_TESTING)
     add_test(NAME portable_dsp_clap_sidechain_automation_benchmark
         COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sidechain_clap> --sidechain-automation-benchmark 44100 64)
     set_tests_properties(portable_dsp_clap_sidechain_automation_benchmark PROPERTIES TIMEOUT 30)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+        add_test(NAME portable_dsp_clap_sidechain_denormal_benchmark
+            COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sidechain_clap>
+                --sidechain-denormal-benchmark)
+        set_tests_properties(portable_dsp_clap_sidechain_denormal_benchmark PROPERTIES TIMEOUT 30)
+    endif()
     option(PORTABLE_DSP_CLAP_SIDECHAIN_PROCESS_CHECK
         "Observe CLAP sidechain processing with the shared MSVC Debug CRT" OFF)
     if(WIN32 AND MSVC AND PORTABLE_DSP_CLAP_SIDECHAIN_PROCESS_CHECK)

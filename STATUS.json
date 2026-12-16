@@ -2,10 +2,13 @@
   "portableDspWindowsClapDenormalEvidence": {
     "branch": "develop",
     "baseCommit": "7a66f1ce85708bfc63e815722958bbb98bb091aa",
-    "status": "intermittent-warning-reproduced",
+    "status": "callback-comparison-verified-windows-x64",
     "observed": "Windows x64 ran the unchanged Windows SDK 1.1.10 CI module and reference host from artifact 16951128814, and the pinned clap-validator 0.4.1. The host passed. The validator warned in 1 of 6 full runs and 2 of 6 isolated runs, and returned exit code 0 for all 12. Develop artifact 16953639488 recorded a 2.06x warning.",
     "capture": "A rejected result retains both binary identities, both transcript identities, the process exit code, and the rejection stage and reason. The same validation rules still govern acceptance. Four focused Python tests passed. On the same released CLAP, the revised capture verified five real success receipts and one real warning rejection including all four hashes. The four-language reader check passed.",
-    "pending": "The independent validator measures input preparation and thread handling together with plugin execution. Next, extend the existing sidechain benchmark in sdk/portable-dsp/examples/clap/host_test.cpp to compare prefilled normal and subnormal blocks around the CLAP process callback only. Develop run 49700615034 passed the original Windows CLAP job. The updated CI artifact check is pending."
+    "callbackComparison": "MSVC 19.44 Windows x64 reference host passed five sidechain CTest cases, including a comparison using prefilled buffers. With the published SDK 1.1.10 CLAP, medians at 44.1 kHz / 64 frames were 3.5 and 3.6 us (normal) and 3.4 and 3.5 us (subnormal). At 48 kHz / 256 frames they were 14.0 and 13.9 us (normal) and 13.8 and 13.8 us (subnormal). PCM and host floating-point mode checks passed. Some blocks exceeded their audio period.",
+    "callbackEvidence": "Final 44100/64 and 48000/256 callback CSV SHA-256 digests are 761a6d2165b81a6e4331aae567cbfc75386de4eb998032b7946a2fa4275daf05 and d421886071a28e280761cb8d0037499b780af3e97b2a08572007938a4e848e1a.",
+    "cleanup": "Removed 2392131 bytes for a duplicate ZIP after verifying the extracted pinned CLAP headers. Retained the callback CSVs and original external validator outcomes on E.",
+    "pending": "The independent validator includes input preparation and thread handling in the timing totals. Its gate is unchanged. Confirm per-callback observations on CI and continue with independent audio-host evidence rather than inferring real-time safety from the medians."
   },
   "sdkAdoptionJavaScriptIndependentInstrumentRecall": {
     "syntheticDistributionAcceptance": "Public SDK 1.1.10 npm and wheel matched source identity, preset, saved-state and PCM observations in two synthetic captures. Six refusal controls passed. CI now retains a hashed result from the isolated package run; the new cross-platform workflow is pending.",

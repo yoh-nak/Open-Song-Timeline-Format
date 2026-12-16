@@ -1683,6 +1683,13 @@ python examples/sdk/tools-editing/clap_validator_evidence.py CLAP_VALIDATOR arti
 
 独立验证器的测量区间还包括音频线程准备和输入缓冲区生成。计时结果仍是必需的检查项。出现警告或失败退出时，Windows CI 保留原始 JSON 与标准错误输出供诊断。必需检查通过后才生成通过凭据。 [验证器计时源码](https://github.com/free-audio/clap-validator/blob/152b982/src/tests/plugin_instance/processing.rs#L157-L206)
 
+使用 x86-64 参考宿主只测量 CLAP 处理回调。宿主在计时前填充立体声主输入和单声道检测输入缓冲区，每行处理 20,000 个块，并在第二轮颠倒正规数与非正规数样本的次序。测试检查 PCM 及浮点模式的恢复。CSV 记录本次运行的用时和超过音频块周期的次数。
+
+```sh
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
+```
+
 Gain CLAP 示例在增益处理期间使用相同的浮点保护。宿主测试会验证正负次正规数输入，并确认处理成功与拒绝时都会恢复调用方的浮点标志。
 
 <a id="check-sidechain-wav-exports-from-another-host"></a>

@@ -1683,6 +1683,13 @@ En x86-64, el adaptador de cadena lateral trata como cero los operandos subnorma
 
 El validador independiente mide un intervalo mayor que incluye la preparación del hilo de audio, la generación de las entradas y el procesamiento. El resultado de tiempo sigue siendo una comprobación obligatoria. Ante una advertencia o una salida con error, el CI de Windows conserva el JSON y stderr para el diagnóstico. El recibo de aprobación exige superar las comprobaciones originales. [Código de medición del validador](https://github.com/free-audio/clap-validator/blob/152b982/src/tests/plugin_instance/processing.rs#L157-L206)
 
+El host de referencia x86-64 mide solo la llamada de procesamiento CLAP. Prepara los búferes estéreo de programa y mono de detección antes de medir 20 000 bloques por fila, e invierte el orden de las muestras normales y subnormales en la segunda pasada. La prueba verifica el PCM y la restauración del modo de coma flotante. El CSV registra los tiempos y el número de bloques que superaron su período de audio.
+
+```sh
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 48000 256
+CLAP_HOST SIDECHAIN_MODULE --sidechain-denormal-benchmark 44100 64
+```
+
 El ejemplo Gain CLAP utiliza la misma protección de coma flotante durante el procesamiento de ganancia. Su prueba con un host comprueba entradas subnormales positivas y negativas y verifica que la configuración de coma flotante del llamador se restaura tanto al completar el proceso como al rechazarlo.
 
 <a id="check-sidechain-wav-exports-from-another-host"></a>
