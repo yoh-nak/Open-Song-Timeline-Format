@@ -292,8 +292,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
 
         if require_reviewed_opening:
             opening = report.get("packageCReviewedOpening")
-            if opening is None:
-                raise ValueError(f"{runner}: missing the Package C reviewed opening report.")
+            if opening is None or "crossLanguage" not in opening:
+                raise ValueError(f"{runner}: missing the cross-language Package C reviewed opening report.")
             if reviewed_opening is None:
                 reviewed_opening = opening
             elif opening != reviewed_opening:

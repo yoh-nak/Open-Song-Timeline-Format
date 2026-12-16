@@ -540,6 +540,10 @@ check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expect
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
 
+此测试使用相同的 OSTFP 比较 C、Python 和 JavaScript。测试覆盖预设恢复、预设缺失、大小相同但哈希不同、归档被替换以及 ZIP 损坏，并检查原始归档标识、乐谱概览、操作状态、诊断代码、目标 ID 和位置。恢复后，Package C 要求验证附属文档，才能读取完整版本。Python 和 JavaScript 报告其支持范围内的版本已可读取。
+
+[验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
+
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。
 
 从固定的基线示例生成必需的预设和 WAV。为 JavaScript 验收程序指定可信的 Python 可执行文件，使两个参考程序与同一份预期操作报告核对，包括项目选择过期和本地文件缺失的情况。

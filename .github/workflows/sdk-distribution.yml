@@ -3594,7 +3594,7 @@ jobs:
             Linux) package_library="$prefix/lib/libostf_package_c.so" ;;
             *) exit 1 ;;
           esac
-          python -B examples/sdk/test_package_c_reviewed_opening.py "$package_library" \
+          PYTHONPATH=sdk/python/src python -B examples/sdk/test_package_c_reviewed_opening.py "$package_library" \
             "$fixtures/portable-linear-required-preset.ostfp" "$fixtures/external-preset.bin" \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-reviewed-opening.json"
           python -B examples/sdk/replay-package-c-adoption.py "$fixtures" \

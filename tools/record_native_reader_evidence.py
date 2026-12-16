@@ -157,6 +157,29 @@ def measure(directory, paths, system, *, require_installed_consumer=False, requi
                 }
                 or opening["noWriteControls"] != ["invalid-pin", "pin-overlap"]):
             raise ValueError("Invalid Package C reviewed opening evidence.")
+        if "crossLanguage" in opening:
+            parity = opening["crossLanguage"]
+            cases = parity["cases"]
+            expected_findings = {
+                "recovered": [],
+                "missing": [{"code": "SDK.UNRESOLVED_RESOURCE", "targetId": "required-preset",
+                             "memberPath": "manifest.json", "pointer": "/externalAssets/0"}],
+                "mismatch": [{"code": "SDK.STALE_ARTIFACT", "targetId": "required-preset",
+                              "memberPath": "manifest.json", "pointer": "/externalAssets/0/sha256"}],
+                "stale": [{key: finding[key] for key in ("code", "targetId", "pointer")}],
+                "damaged": [{"code": "SDK.INVALID_PACKAGE_HEADER"}],
+            }
+            if (parity["runtimes"] != ["C", "Python", "JavaScript"]
+                    or {key: row["findings"] for key, row in cases.items()} != expected_findings
+                    or parity["recoveredScriptRead"] != {"status": "ready", "reason": "bounded-edition-read"}
+                    or cases["recovered"]["operations"]["read"] != {
+                        "status": "requires-check", "reason": "edition-companion-validation-required",
+                    }
+                    or cases["stale"]["operations"] != operations
+                    or any(row["originalIdentity"] != opening[
+                        "staleArchive" if key in {"stale", "damaged"} else "matchedArchive"
+                    ] or row["operations"]["preserve"] != operations["preserve"] for key, row in cases.items())):
+                raise ValueError("Invalid cross-language reviewed opening evidence.")
         result["packageCReviewedOpening"] = opening
     return result
 

@@ -522,6 +522,10 @@ check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expect
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
 
+The reviewed opening replay compares C, Python and JavaScript on the same OSTFP. It checks the original archive identity, Score overview, operation status, diagnostic code, target ID and location after preset recovery, preset omission, a same-size hash mismatch, a replaced archive and a damaged ZIP. After recovery, Package C requires companion validation for the edition read. Python and JavaScript report that the bounded edition read is ready.
+
+[Acceptance replay](../examples/sdk/test_package_c_reviewed_opening.py)
+
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.
 
 Generate the required preset and WAV from the pinned baseline example. Pass the trusted Python executable to the JavaScript acceptance runner to compare the two reference programs with the same expected operation reports, including stale selection and missing local file controls.

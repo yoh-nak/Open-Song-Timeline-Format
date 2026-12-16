@@ -1,4 +1,7 @@
 {
+  "Acceptance replay": "受入試験のスクリプト",
+  "同じOSTFPをC・Python・JavaScriptで照合した。必須プリセットの欠落、同じ長さでハッシュが異なるプリセット、評価後に差し替わったZIP、壊れたZIPで診断と原本保持が一致した。復旧後、Cは付随文書の追加検証を要求し、PythonとJavaScriptは読込可能を返す。": "同じOSTFPをC・Python・JavaScriptで照合した。必須プリセットの欠落、同じ長さでハッシュが異なるプリセット、評価後に差し替わったZIP、壊れたZIPで診断と原本保持が一致した。復旧後、Cは付随文書の追加検証を要求し、PythonとJavaScriptは読込可能を返す。",
+  "The reviewed opening replay compares C, Python and JavaScript on the same OSTFP. It checks the original archive identity, Score overview, operation status, diagnostic code, target ID and location after preset recovery, preset omission, a same-size hash mismatch, a replaced archive and a damaged ZIP. After recovery, Package C requires companion validation for the edition read. Python and JavaScript report that the bounded edition read is ready.": "同一のOSTFPを使ってC、Python、JavaScriptの開封照合を比較します。プリセットの復旧、欠落、同じ長さでハッシュが異なる場合、アーカイブの差し替え、壊れたZIPについて、原本の識別情報、スコア概要、操作の可否、診断コード、対象ID、位置を確認します。復旧後、Package Cはエディション読込に付随文書の追加検証を求めます。PythonとJavaScriptは対応範囲のエディションを読込可能と報告します。",
   "Acceptance example": "受入試験例",
   "Check a reviewed archive from Package C": "Package Cで評価済みのアーカイブを再確認する",
   "The native Package C host can check the reviewed SHA-256 and obtain the opening result in one call. A changed archive keeps its actual byte identity and returns a stale finding before ZIP parsing or reading the supplied asset contents.": "Package Cのホストは評価済みのSHA-256と開封結果を一度の呼び出しで確認できます。アーカイブが変わっている場合は現在のバイト識別子を保持し、ZIPの展開や供給済み素材の読み取り前に古い判定を報告します。",

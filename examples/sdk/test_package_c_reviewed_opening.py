@@ -5,7 +5,10 @@ from argparse import ArgumentParser
 import ctypes as c
 from hashlib import sha256
 import json
+import subprocess
 from pathlib import Path
+
+from ostf_sdk import OstfpLimits, preflight_edition_ostfp
 
 
 class Limits(c.Structure):
@@ -25,6 +28,7 @@ def main():
     parser.add_argument("library", type=Path)
     parser.add_argument("archive", type=Path)
     parser.add_argument("preset", type=Path)
+    parser.add_argument("--javascript-sdk", type=Path, default=Path("sdk/typescript/dist/index.js"))
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run this acceptance replay without Python optimization.")
@@ -75,6 +79,57 @@ def main():
     assert all(operation == {"status": "blocked", "reason": "archive-review-required"}
                for name, operation in stale["operations"].items() if name != "preserve")
 
+    wrong_preset = bytes([preset[0] ^ 1]) + preset[1:]
+    wrong_preset_buffer = c.create_string_buffer(wrong_preset)
+    wrong_asset = Asset(asset_id, len(asset_id), c.addressof(wrong_preset_buffer), len(wrong_preset))
+    native = {
+        "recovered": matched,
+        "missing": read(reviewed, (source, len(archive), None, 0, c.byref(limit), pin, len(pin))),
+        "mismatch": read(reviewed, (source, len(archive), c.byref(wrong_asset), 1, c.byref(limit), pin, len(pin))),
+        "stale": stale,
+        "damaged": read(unpinned, (replacement, len(replacement), None, 0, c.byref(limit))),
+    }
+    script_limits = OstfpLimits(max_archive_bytes=limit.archive, max_expanded_bytes=limit.expanded,
+                                max_members=limit.members)
+    options = {"include_score_overview": True, "expected_archive_sha256": pin.decode("ascii")}
+    python = {
+        "recovered": preflight_edition_ostfp(archive, script_limits,
+                                            external_assets={"required-preset": preset}, **options),
+        "missing": preflight_edition_ostfp(archive, script_limits, **options),
+        "mismatch": preflight_edition_ostfp(archive, script_limits,
+                                           external_assets={"required-preset": wrong_preset}, **options),
+        "stale": preflight_edition_ostfp(replacement, script_limits, external_assets={"?": preset}, **options),
+        "damaged": preflight_edition_ostfp(replacement, script_limits, include_score_overview=True),
+    }
+    javascript = json.loads(subprocess.check_output([
+        "node", str(Path(__file__).with_name("reviewed-opening-js.mjs")), str(args.javascript_sdk.resolve()),
+        str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(),
+    ]))
+
+    def shared(report):
+        return {
+            "originalIdentity": report["originalIdentity"],
+            "declaredVersions": report["declaredVersions"],
+            "scoreOverview": report.get("scoreOverview"),
+            "operations": report["operations"],
+            "findings": [{key: row[key] for key in ("code", "targetId", "memberPath", "pointer") if key in row}
+                         for row in report["findings"]],
+        }
+
+    for case, report in native.items():
+        expected = shared(report)
+        first, second = shared(python[case]), shared(javascript[case])
+        assert first == second, (case, "script reports diverged", first, second)
+        if case == "recovered":
+            # C reads the verified Score and requires a separate companion validation pass.
+            assert expected["operations"]["read"] == {
+                "status": "requires-check", "reason": "edition-companion-validation-required",
+            }
+            assert first["operations"]["read"] == {"status": "ready", "reason": "bounded-edition-read"}
+            expected["operations"] = {**expected["operations"], "read": first["operations"]["read"]}
+        assert expected == first, (case, "C and script reports diverged", expected, first)
+    assert stale["findings"] == python["stale"]["findings"] == javascript["stale"]["findings"]
+
     size = c.c_uint64(777)
     out = c.create_string_buffer(b"sentinel")
     assert reviewed(*original, b"G" * 64, 64, out, 8, c.byref(size)) == 2
@@ -90,6 +145,9 @@ def main():
         "staleArchive": stale["originalIdentity"],
         "staleFinding": stale["findings"][0],
         "staleOperations": stale["operations"],
+        "crossLanguage": {"runtimes": ["C", "Python", "JavaScript"],
+                          "cases": {case: shared(report) for case, report in native.items()},
+                          "recoveredScriptRead": python["recovered"]["operations"]["read"]},
         "noWriteControls": ["invalid-pin", "pin-overlap"],
     }))
 

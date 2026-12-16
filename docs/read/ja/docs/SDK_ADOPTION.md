@@ -540,6 +540,10 @@ check_ostfp_package_c artifacts/handoff/required-assets.ostfp --opening --expect
 python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_CONSUMER --require-opening --require-freshness --reference-node node
 ```
 
+同一のOSTFPを使ってC、Python、JavaScriptの開封照合を比較します。プリセットの復旧、欠落、同じ長さでハッシュが異なる場合、アーカイブの差し替え、壊れたZIPについて、原本の識別情報、スコア概要、操作の可否、診断コード、対象ID、位置を確認します。復旧後、Package Cはエディション読込に付随文書の追加検証を求めます。PythonとJavaScriptは対応範囲のエディションを読込可能と報告します。
+
+[受入試験のスクリプト](../../../../examples/sdk/test_package_c_reviewed_opening.py)
+
 C・Python・JavaScriptの参照ホストでは、ローカル素材ファイルを開けないときやホストの読込上限に達したとき、素材IDと0から数えた入力位置を返す。ファイルを開く前に原本の識別情報を照合し、拒否時は原本を保持して開封判定の前に戻る。
 
 固定したベースラインのサンプルから必須プリセットとWAVを生成します。JavaScriptの受入コマンドに信頼済みのPython実行ファイルを指定すると、両参照ホストを同じ期待結果と照合できます。古い原本指定とローカルファイルの欠落も確認します。
