@@ -5358,6 +5358,16 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
 ```
 
+###### Replay an independent host capture after Apply, reopening and Undo
+
+The measured Windows fixture captures 43000 stereo frames at the receiving DAW master callback at 48 kHz. The project placed the approved retained clip at frames 12000 through 41999. Apply and the separate-process reopen produced identical bytes. The DAW Undo removed the clip and the remaining signal stayed within the silence tolerance.
+
+The replay reconstructs the approved OSTFP route with the installed SDK and compares nonzero samples exactly. The tolerance of 1e-12 applies only to expected silence. This fixture covers the master callback and one channel layout. Device output and timing guarantees require separate observations.
+
+```sh
+python -B examples/sdk/replay-retained-revision-host.py
+```
+
 When continuing from an opening assessment, pass its `originalIdentity.sha256` as `--expected-archive-sha256`. The receiver checks the selected archive before opening the authorized files, the receipt or the inventory. It still checks the current dependencies and PCM for the requested render.
 
 ```sh

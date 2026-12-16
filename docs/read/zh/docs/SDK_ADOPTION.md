@@ -5554,6 +5554,17 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
 ```
 
+<a id="replay-an-independent-host-capture-after-apply-reopening-and-undo"></a>
+###### 复验独立宿主的应用、重新打开和撤销录制
+
+Windows 实测样本包含从接收 DAW 主通道回调采集的 48 kHz、43000 个立体声帧。项目将已批准的保留片段放在第 12000 至 41999 帧。应用和在另一个进程重新打开时录制的字节完全一致。DAW 撤销操作移除了片段，剩余信号在静音容差内。
+
+复验使用已安装的 SDK 重建已批准的 OSTFP 路由，并精确比较非零采样。1e-12 的容差仅用于预期静音。样本覆盖主通道回调和一种声道布局。设备输出和时间保证需要另行观测。
+
+```sh
+python -B examples/sdk/replay-retained-revision-host.py
+```
+
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
 
 ```sh

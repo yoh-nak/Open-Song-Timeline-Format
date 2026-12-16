@@ -1,4 +1,21 @@
 {
+  "sdkAdoptionRetainedRevisionDawCapture": {
+    "branch": "develop",
+    "baseCommit": "851d146d24cbcdca539664ce8f5a30cc3b239db1",
+    "testedSdkVersion": "1.1.13",
+    "sources": [
+      "examples/sdk/replay-retained-revision-host.py",
+      "examples/sdk/test_ostfp_handoff_preview.py"
+    ],
+    "fixture": {
+      "path": "examples/sdk/fixtures/retained-revision-host-pcm.zip",
+      "sha256": "37ceaf3408ddfcf6429de40b78299c4e10e55b4b452f8b90f02564aac8aabc24"
+    },
+    "verification": "Windows x64 independent DAW master callback with WASAPI at 48 kHz and 144-frame blocks. Approved clip at [12000, 42000). Each capture contained 43000 stereo frames with zero reported frame gaps. Apply and a new process reopening the saved project produced identical bytes. The DAW's native Undo removed the clip. Nonzero PCM samples matched exactly and the measured silence residual was approximately 1.5e-16. Two rehashed counterexamples injecting audio at frame 42000 after reopen and frame 24000 after Undo were refused.",
+    "scope": "The replay checks the approved archive, receipt, visible audio payload and placement, exact nonzero PCM, Undo silence and process grouping reported in the capture. The result is an independent master callback observation and does not attest to hardware loopback, callback resource limits or universal host behavior.",
+    "cleanup": "Removed 13258 bytes in two isolated E-drive DAW profiles after retaining the relevant logs, input, captures and saved projects. C had 4826255360 bytes free.",
+    "next": "Recheck the hosted distribution against the actual tested commit and scope a candidate with the suite of independent recovery and Undo witnesses. Separately extend operation-specific capability diagnostics and repeat an independent live adapter acceptance for another host."
+  },
   "sdkAdoptionRetainedTimelinePlayback": {
     "branch": "develop",
     "baseCommit": "7294a3ef58b9a96ce6a9d0854a41bdd221e6f1ba",

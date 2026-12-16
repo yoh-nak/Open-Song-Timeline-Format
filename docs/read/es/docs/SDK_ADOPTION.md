@@ -5554,6 +5554,17 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
 ```
 
+<a id="replay-an-independent-host-capture-after-apply-reopening-and-undo"></a>
+###### Reproducir una captura independiente del host tras aplicar, reabrir y deshacer
+
+La muestra medida en Windows contiene 43 000 cuadros estéreo a 48 kHz capturados en la función de audio del canal maestro del DAW receptor. El proyecto colocó el clip aprobado entre los cuadros 12 000 y 41 999. La aplicación y la reapertura en otro proceso produjeron los mismos bytes. Deshacer en el DAW retiró el clip y la señal restante se mantuvo dentro de la tolerancia de silencio.
+
+La reproducción reconstruye la ruta OSTFP aprobada con el SDK instalado y compara exactamente las muestras no nulas. La tolerancia de 1e-12 se aplica solo al silencio esperado. La muestra cubre la función de audio del maestro y una configuración de canales. La salida al dispositivo y las garantías temporales requieren otras observaciones.
+
+```sh
+python -B examples/sdk/replay-retained-revision-host.py
+```
+
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
 
 ```sh

@@ -5554,6 +5554,17 @@ python -B examples/sdk/test_ostfp_handoff_preview.py \
   RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
 ```
 
+<a id="replay-an-independent-host-capture-after-apply-reopening-and-undo"></a>
+###### 独立ホストの適用・再読込・Undoの収録を検証する
+
+Windowsの実測素材には、受信DAWのマスターコールバックで取得した48 kHz・43,000ステレオフレームが入っています。プロジェクトは承認済みの復旧クリップをフレーム12,000から41,999に配置しました。適用時と別プロセスで再読込した収録はバイト単位で一致しました。DAWのUndoでクリップが消え、出力は無音の許容差内に収まりました。
+
+再検証ではインストールしたSDKで承認済みOSTFPの経路を再現し、無音以外のサンプルを厳密に比較します。許容差1e-12は無音にだけ適用します。この素材の対象はマスターコールバックと一つのチャンネル構成です。機器への出力とタイミングの保証には別の観測が必要です。
+
+```sh
+python -B examples/sdk/replay-retained-revision-host.py
+```
+
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
 
 ```sh

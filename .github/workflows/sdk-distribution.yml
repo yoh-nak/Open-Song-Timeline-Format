@@ -2167,7 +2167,8 @@ jobs:
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_receiver_review_rechecks_the_inventory_and_required_preset_before_delivery RetainedPreviewTests.test_receiver_reviews_native_state_without_writing_then_checks_the_payload
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \
             OSTF_TEST_INSTALLED_NPM="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
-            python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_javascript_host_commits_only_the_exact_python_reviewed_delivery RetainedPreviewTests.test_javascript_host_binds_native_automation_map_bytes RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo
+            python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_javascript_host_commits_only_the_exact_python_reviewed_delivery RetainedPreviewTests.test_javascript_host_binds_native_automation_map_bytes RetainedPreviewTests.test_retained_playback_approval_is_guarded_by_host_revision_and_undo RetainedPreviewTests.test_guarded_retained_timeline_renders_absolute_pcm_and_removes_it_after_undo RetainedPreviewTests.test_measured_retained_capture_applies_silence_tolerance_only_at_zero
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/replay-retained-revision-host.py > "$SDK_DISTRIBUTION_DIR/retained-revision-host-replay.json"
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_retained_preset_live.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/tools-editing/test_sidechain_wait_trace.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p test_frozen_external_preset.py

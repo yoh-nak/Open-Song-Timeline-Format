@@ -7,6 +7,7 @@ from importlib import import_module
 from io import BytesIO
 import json
 from pathlib import Path
+from struct import pack
 import subprocess
 import sys
 from threading import Barrier
@@ -582,6 +583,17 @@ class RetainedPreviewTests(unittest.TestCase):
                     self.assertEqual(again.prepare_timeline(undone, rate).render_pcm16(origin, stop - origin),
                                      bytes(len(expected)))
                     self.assertEqual(archive_path.read_bytes(), archive)
+
+    def test_measured_retained_capture_applies_silence_tolerance_only_at_zero(self):
+        compare = import_module("replay-retained-revision-host").compare_pcm
+        expected = pack("<hh", 0, 4096)
+        samples = pack("<ffff", 1.5e-16, 0, 0.125, 0.125)
+        self.assertGreater(compare(samples, expected, "reopened"), 0)
+        for capture, index in (([1e-10, 0, 0.125, 0.125], 0),
+                               ([0, 0, 0.125001, 0.125], 1),
+                               ([0, float("nan"), 0.125, 0.125], 0)):
+            with self.subTest(capture=capture), self.assertRaisesRegex(ValueError, f"project frame {index}"):
+                compare(pack("<ffff", *capture), expected, "reopened")
 
     def test_receiver_reviews_native_state_without_writing_then_checks_the_payload(self):
         receiver = import_module("receive-retained-effect")
