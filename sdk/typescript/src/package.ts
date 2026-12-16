@@ -508,7 +508,7 @@ export class MemberIdentityError extends SdkError {
 }
 
 export class CompanionProfileError extends SdkError {
-  constructor(message: string, readonly memberPath: string, pointer: string, readonly documentId: string,
+  constructor(message: string, readonly memberPath: string, pointer: string, readonly targetId: string,
               code: DiagnosticCode = "SDK.INVALID_MANIFEST") {
     super(code, message, pointer);
   }
@@ -1252,7 +1252,10 @@ function inspectPlayback(
   for (const [index, region] of records(production.audioRegions === undefined ? [] : production.audioRegions).entries()) {
     const id = requiredString(region.id);
     if (regions.has(id)) invalid("Duplicate Production Audio Region ID.");
-    if (typeof region.mute !== "boolean") invalid("Invalid Production Audio Region mute flag.");
+    if (typeof region.mute !== "boolean") {
+      throw new CompanionProfileError("Saved audio Region requires a boolean mute flag.",
+        documentPath, "/audioRegions/" + index + "/mute", id);
+    }
     regions.set(id, region);
     regionIndices.set(id, index);
   }

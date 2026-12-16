@@ -91,7 +91,7 @@ async function validateCapturedEditionOstfp(
     return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: rejected.diagnostic,
       errorMemberPath: external || member ? "manifest.json" : companion?.memberPath ?? memberPath,
       errorPointer: rejected.pointer ?? null }),
-      targetId: external?.assetId ?? companion?.documentId ?? member?.targetId ?? identity?.targetId ?? null,
+      targetId: external?.assetId ?? companion?.targetId ?? member?.targetId ?? identity?.targetId ?? null,
       ...(identity === undefined ? {} : { manifestPointer: identity.manifestPointer }) };
   }
   return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: null,

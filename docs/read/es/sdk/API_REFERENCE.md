@@ -1723,6 +1723,8 @@ Una referencia de región duplicada, una región en otro canal o un indicador de
 
 Si el campo mute de una región vinculada a un render conservado falta o no es booleano, se devuelve SDK.INVALID_MANIFEST en ese campo de Production. El anfitrión puede conservar el archivo original. La comprobación de apertura omite la lista de candidatos y requiere verificaciones adicionales antes de la preescucha.
 
+Ante estos campos de silencio incorrectos, C, Python y JavaScript informan del mismo miembro Production, campo e ID de región. Los lectores de edición bloquean la apertura y la preescucha. El informe acotado en C solicita la comprobación de edición. Los tres conservan el archivo exacto.
+
 El host puede pasar el SHA-256 registrado al revisar el OSTFP con expectedArchiveSha256 en JavaScript o expected_archive_sha256 en Python. El SDK calcula el hash del archivo capturado antes de analizar el ZIP o consultar los recursos proporcionados. Si el archivo ha cambiado, el informe conserva su identidad observada y devuelve SDK.STALE_ARTIFACT en /originalIdentity/sha256. La apertura queda bloqueada hasta que el host revise el archivo nuevo.
 
 Package C devuelve scoreOverview cuando readScore está disponible. Este campo preliminar contiene la ruta del miembro verificado, la versión del formato, el título, el PPQ y la identidad de sus bytes. Si la verificación de la partitura falla, el campo se omite.

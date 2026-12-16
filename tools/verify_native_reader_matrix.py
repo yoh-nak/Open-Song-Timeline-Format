@@ -275,6 +275,9 @@ def verify_saved_comp_opening(retained, runner):
                                       "targetId": target, "cause": cause})
         if case.get("findings") != expected_findings:
             raise ValueError(f"{runner}: incorrect saved Comp diagnostic for {name}.")
+        if (name in ("invalidRetainedRegionMute", "missingRetainedRegionMute")
+                and case.get("verifiedRuntimes") != ["C", "Python", "JavaScript"]):
+            raise ValueError(f"{runner}: missing cross-language Region mute diagnosis for {name}.")
         if saved_regions is None:
             if "retainedAudioCandidates" in case:
                 raise ValueError(f"{runner}: conflicting Comp membership must omit the candidate list.")

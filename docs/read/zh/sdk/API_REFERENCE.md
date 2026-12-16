@@ -1723,6 +1723,8 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 如果保留渲染引用的片段缺少 mute 字段，或其值不是布尔值，则在该 Production 片段的 mute 字段处返回 SDK.INVALID_MANIFEST。宿主仍可保留原始归档。打开预检省略候选列表，试听前需要进一步检查。
 
+静音字段存在这些问题时，C、Python 和 JavaScript 会报告相同的 Production 成员、字段及片段 ID。版本读取器阻止打开和试听，C 预检要求进行版本检查。三个实现均保留原始归档。
+
 宿主可以用 JavaScript 的 expectedArchiveSha256 或 Python 的 expected_archive_sha256 传入审核 OSTFP 时记录的 SHA-256。SDK 在解析 ZIP 或读取提供的素材之前对捕获的原始归档进行哈希校验。如果归档已变化，报告会保留观察到的归档标识，并在 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。宿主重新审核新归档前，打开操作保持阻止。
 
 当 readScore 就绪时，Package C 会返回 scoreOverview。这个预览字段包含已验证乐谱成员的路径、格式版本、曲名、PPQ 和字节标识。乐谱验证失败时省略该字段。

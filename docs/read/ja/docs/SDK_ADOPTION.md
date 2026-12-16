@@ -6028,6 +6028,8 @@ Package C ABI 1の開封レポートは、検証済みのProduction SessionとPo
 
 保持レンダーが参照するリージョンの mute が欠落しているか真偽値でない場合、Production内の該当項目に SDK.INVALID_MANIFEST を返します。ホストはOSTFP原本を保持できます。開封時には保持レンダー候補を一覧化せず、試聴に進むには追加の検査が必要です。
 
+ミュート指定にこの不備がある場合、C・Python・JavaScriptは同じProductionメンバー、項目、リージョンIDを返します。PythonとJavaScriptのエディションリーダーは開封と試聴を拒否し、Cの開封時検査はエディションの検査を求めます。3言語ともOSTFP原本を保持します。
+
 WindowsのPython参照ホストは、出力と同じドライブにOSTFPを一時保存し、既存ファイルを上書きしない移動で確定します。JavaScriptの受け渡し例では、明示的に指定したPythonリーダーを使ってWAVを同じ方法で保存できます。どちらもexFATで利用できます。Pythonリーダーを指定しないJavaScript実行では、ハードリンクを使います。
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>

@@ -6028,6 +6028,8 @@ Una referencia de región duplicada, una región en otro canal o un indicador de
 
 Si el campo mute de una región vinculada a un render conservado falta o no es booleano, se devuelve SDK.INVALID_MANIFEST en ese campo de Production. El anfitrión puede conservar el archivo original. La comprobación de apertura omite la lista de candidatos y requiere verificaciones adicionales antes de la preescucha.
 
+Ante estos campos de silencio incorrectos, C, Python y JavaScript informan del mismo miembro Production, campo e ID de región. Los lectores de edición bloquean la apertura y la preescucha. El informe acotado en C solicita la comprobación de edición. Los tres conservan el archivo exacto.
+
 En Windows, el host de referencia en Python prepara el OSTFP nuevo en el volumen de destino y lo publica mediante un cambio de nombre que rechaza un archivo existente. El ejemplo JavaScript puede usar el lector Python seleccionado explícitamente para guardar un WAV del mismo modo. Ambos funcionan en exFAT. JavaScript usa un enlace duro si se ejecuta sin lector Python.
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>

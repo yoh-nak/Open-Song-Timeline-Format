@@ -105,11 +105,11 @@ class _MemberIdentityError(SdkError):
 
 
 class _CompanionProfileError(SdkError):
-    def __init__(self, message: str, member_path: str, pointer: str, document_id: str,
+    def __init__(self, message: str, member_path: str, pointer: str, target_id: str,
                  *, code: str = "SDK.INVALID_MANIFEST") -> None:
         super().__init__(code, message, pointer=pointer)
         self.member_path = member_path
-        self.document_id = document_id
+        self.target_id = target_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -1575,7 +1575,8 @@ def _inspect_playback(
         if identifier in regions:
             raise _invalid("Duplicate Production Audio Region ID.")
         if type(region.get("mute")) is not bool:
-            raise _invalid("Invalid Production Audio Region mute flag.")
+            raise _CompanionProfileError("Saved audio Region requires a boolean mute flag.",
+                                         document_path, f"/audioRegions/{index}/mute", identifier)
         regions[identifier] = region
         region_indices[identifier] = index
 

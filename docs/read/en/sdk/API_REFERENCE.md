@@ -1648,6 +1648,8 @@ A repeated Region reference, a Region on another channel, or a mute flag that co
 
 A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. The host can still preserve the source archive. Opening preflight leaves the candidate list unavailable and requires further checks before preview.
 
+For these malformed mute fields, C, Python and JavaScript report the same Production member, field and Region ID. The edition readers block opening and preview. The bounded C report calls for the edition check. All three preserve the exact archive.
+
 A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchiveSha256 in JavaScript or expected_archive_sha256 in Python. The SDK hashes its captured archive before parsing the ZIP or consulting supplied assets. If the archive differs, the report preserves the observed identity and returns SDK.STALE_ARTIFACT at /originalIdentity/sha256. Opening stays blocked until the host reviews the new archive.
 
 Package C reports scoreOverview whenever readScore is ready. This preview field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.

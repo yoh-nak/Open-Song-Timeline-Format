@@ -1,4 +1,14 @@
 {
+  "retainedRegionMuteDiagnosisParity": {
+    "baseCommit": "35988f2b979ae66829f72ad6eac3f83cf98e83bc",
+    "sources": [
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts"
+    ],
+    "verificationSha256": "54aaf66d4880a2e4f22ecd374e8591a7d74680e258dbc7ac9669a93a41b2d2a0",
+    "verified": "Windows replay passed 24 retained-render cases, including matching C, Python, and JavaScript diagnostics for invalid and absent mute fields. Non-native edition readers block opening while bounded C requires an edition check.",
+    "pending": "Integrate into develop and verify the hosted native reader matrix."
+  },
   "nativeRetainedRegionMuteShape": {
     "baseCommit": "36294dbd3f1a3af94375ba11f2d0250035556fb2",
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",

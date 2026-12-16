@@ -93,7 +93,7 @@ def _validate_edition_ostfp(
         if isinstance(error, _ExternalAssetError):
             member_path, target_id = "manifest.json", error.asset_id
         elif isinstance(error, _CompanionProfileError):
-            member_path, target_id = error.member_path, error.document_id
+            member_path, target_id = error.member_path, error.target_id
         elif isinstance(error, _MemberDeclarationError):
             member_path, target_id = "manifest.json", error.target_id
         elif isinstance(error, _MemberIdentityError):

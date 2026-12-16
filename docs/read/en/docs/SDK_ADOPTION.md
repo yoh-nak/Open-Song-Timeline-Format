@@ -5818,6 +5818,8 @@ A repeated Region reference, a Region on another channel, or a mute flag that co
 
 A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. The host can still preserve the source archive. Opening preflight leaves the candidate list unavailable and requires further checks before preview.
 
+For these malformed mute fields, C, Python and JavaScript report the same Production member, field and Region ID. The edition readers block opening and preview. The bounded C report calls for the edition check. All three preserve the exact archive.
+
 On Windows, the Python reference host stages a new OSTFP on the destination volume and publishes it with a rename that refuses an existing file. The JavaScript handoff example can use its explicitly selected Python reader to publish a WAV the same way. Both paths work on exFAT. JavaScript launched without a Python reader uses a hard link.
 
 #### Hand the retained region to a DAWproject timeline

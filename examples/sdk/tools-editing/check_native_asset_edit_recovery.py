@@ -1334,6 +1334,23 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                         or native["operations"]["preserve"]["status"] != "ready"
                         or read_bounded(project, limits.max_archive_bytes) != original):
                     raise ValueError("Ambiguous Take Group membership must leave native candidate identities unresolved.")
+                if name in ("invalidRetainedRegionMute", "missingRetainedRegionMute"):
+                    opening = sdk.preflight_edition_ostfp(
+                        original, limits, external_assets={"required-preset": preset.read_bytes()})
+                    peers = [opening]
+                    if reference_node is not None:
+                        script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
+                        peers.append(json.loads(subprocess.check_output(
+                            [reference_node, script, project, "--expected-archive-sha256", native["originalIdentity"]["sha256"],
+                             "--asset", f"required-preset={preset}"], timeout=30,
+                        )))
+                    for peer in peers:
+                        if (peer["findings"] != [expected_finding] or peer["originalIdentity"] != native["originalIdentity"]
+                                or peer["operations"]["read"]["status"] != "blocked"
+                                or peer["operations"]["preview"]["status"] != "blocked"
+                                or peer["operations"]["preserve"] != native["operations"]["preserve"]):
+                            raise ValueError(f"The edition opening disagreed about the invalid Region mute flag in {name}.")
+                    native["verifiedRuntimes"] = ["C", "Python", "JavaScript"] if reference_node is not None else ["C", "Python"]
                 results[name] = native
                 continue
             opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})

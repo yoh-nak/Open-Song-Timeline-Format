@@ -1,4 +1,16 @@
 {
+  "For these malformed mute fields, C, Python and JavaScript report the same Production member, field and Region ID. The edition readers block opening and preview. The bounded C report calls for the edition check. All three preserve the exact archive.": {
+    "en": "For these malformed mute fields, C, Python and JavaScript report the same Production member, field and Region ID. The edition readers block opening and preview. The bounded C report calls for the edition check. All three preserve the exact archive.",
+    "ja": "ミュート指定にこの不備がある場合、C・Python・JavaScriptは同じProductionメンバー、項目、リージョンIDを返します。PythonとJavaScriptのエディションリーダーは開封と試聴を拒否し、Cの開封時検査はエディションの検査を求めます。3言語ともOSTFP原本を保持します。",
+    "es": "Ante estos campos de silencio incorrectos, C, Python y JavaScript informan del mismo miembro Production, campo e ID de región. Los lectores de edición bloquean la apertura y la preescucha. El informe acotado en C solicita la comprobación de edición. Los tres conservan el archivo exacto.",
+    "zh": "静音字段存在这些问题时，C、Python 和 JavaScript 会报告相同的 Production 成员、字段及片段 ID。版本读取器阻止打开和试听，C 预检要求进行版本检查。三个实现均保留原始归档。"
+  },
+  "Windowsの引き継ぎ試験で保持レンダー24ケースを確認した。不正なミュート指定2ケースではC・Python・JavaScript間で診断の位置と原因が一致した。": {
+    "en": "Windows handoff replay passed 24 retained-render cases. C, Python and JavaScript agree on the positions and causes for the two invalid mute fields.",
+    "ja": "Windowsの引き継ぎ試験で保持レンダー24ケースを確認した。不正なミュート指定2ケースではC・Python・JavaScript間で診断の位置と原因が一致した。",
+    "es": "La prueba de transferencia en Windows pasó 24 casos de render conservado. C, Python y JavaScript coincidieron en la ubicación y la causa de los dos campos de silencio incorrectos.",
+    "zh": "Windows 交接试验通过了 24 个保留渲染用例。C、Python 和 JavaScript 对两个无效静音字段报告了相同的位置和原因。"
+  },
   "A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. The host can still preserve the source archive. Opening preflight leaves the candidate list unavailable and requires further checks before preview.": {
     "en": "A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. The host can still preserve the source archive. Opening preflight leaves the candidate list unavailable and requires further checks before preview.",
     "ja": "保持レンダーが参照するリージョンの mute が欠落しているか真偽値でない場合、Production内の該当項目に SDK.INVALID_MANIFEST を返します。ホストはOSTFP原本を保持できます。開封時には保持レンダー候補を一覧化せず、試聴に進むには追加の検査が必要です。",
