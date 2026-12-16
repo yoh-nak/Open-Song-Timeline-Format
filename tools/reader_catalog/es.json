@@ -1,4 +1,5 @@
 {
+  "正式版のSDK 1.1.13はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "La versión publicada SDK 1.1.13 está disponible en GitHub Releases. La especificación y el SDK tienen versiones independientes. La tabla de alcance de esta rama incluye funciones en desarrollo.",
   "Adds a reproducible two-host playback acceptance fixture for required OSTFP presets, a late-enable control, and scoped callback activity observations.": "Añade material reproducible de aceptación de reproducción en dos hosts para presets obligatorios de OSTFP, un control de activación tardía y observaciones acotadas de actividad del callback.",
   "SDK 1.1.13候補に、二社DAWの再生中の復旧と取り消し、遅延適用、校正付き資源カウンターの受入素材を収録した。規格はOSTF 6.0.0。配布CIとSDK 1.0からの互換性を候補コミットで確認する。": "El candidato SDK 1.1.13 incluye capturas de recuperación y retirada en vivo en dos DAW, un control de activación tardía y observaciones de recursos calibradas. El formato sigue siendo OSTF 6.0.0. Se comprobarán la distribución y la compatibilidad con SDK 1.0 en el commit candidato.",
   "SDK 1.1.13候補": "Candidato SDK 1.1.13",

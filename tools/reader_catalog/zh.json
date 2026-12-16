@@ -1,4 +1,5 @@
 {
+  "正式版のSDK 1.1.13はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "已发布的 SDK 1.1.13 可从 GitHub Releases 安装。规范和 SDK 独立管理版本。本分支的支持范围也包含开发中的功能。",
   "Adds a reproducible two-host playback acceptance fixture for required OSTFP presets, a late-enable control, and scoped callback activity observations.": "加入了两种宿主可复现的 OSTFP 必需预设播放验收素材、延迟启用对照和明确范围的回调资源观察。",
   "SDK 1.1.13候補に、二社DAWの再生中の復旧と取り消し、遅延適用、校正付き資源カウンターの受入素材を収録した。規格はOSTF 6.0.0。配布CIとSDK 1.0からの互換性を候補コミットで確認する。": "SDK 1.1.13 候选版收录两种 DAW 播放中的恢复和撤回捕获、延迟启用对照及经校准的资源观察。格式仍为 OSTF 6.0.0。将在候选提交上验证分发 CI 和 SDK 1.0 兼容性。",
   "SDK 1.1.13候補": "SDK 1.1.13 候选版",

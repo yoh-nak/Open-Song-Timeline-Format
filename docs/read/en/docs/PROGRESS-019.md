@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-The SDK 1.1.13 candidate includes two DAW live recovery and withdrawal captures, a late-enable control and calibrated resource observations. The format remains OSTF 6.0.0. Distribution CI and SDK 1.0 compatibility must be checked at the candidate commit.
+SDK 1.1.13 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and all six GitHub downloads matched the recorded sizes and SHA-256 digests. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.13) · [Publication receipt](../../../releases/receipts/SDK-1.1.13.json) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49734225156)
 
 Added calibrated resource counters for the same retained audio enabled during playback. The replay checked Transit PCM against 88 playing callbacks out of 97 recorded. During playback the Debug CRT allocation and free counters and the host-process I/O counters recorded no increases. The replay refused an uncalibrated control and detected reported activity in a positive control.
 

@@ -1,4 +1,5 @@
 {
+  "正式版のSDK 1.1.13はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "The published SDK 1.1.13 is available on GitHub Releases. Specification and SDK editions are versioned independently. The scope manifest for this branch also lists work in progress.",
   "SDK 1.1.13候補に、二社DAWの再生中の復旧と取り消し、遅延適用、校正付き資源カウンターの受入素材を収録した。規格はOSTF 6.0.0。配布CIとSDK 1.0からの互換性を候補コミットで確認する。": "The SDK 1.1.13 candidate includes two DAW live recovery and withdrawal captures, a late-enable control and calibrated resource observations. The format remains OSTF 6.0.0. Distribution CI and SDK 1.0 compatibility must be checked at the candidate commit.",
   "SDK 1.1.13候補": "SDK 1.1.13 candidate",
   "SDK 1.1.13を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、GitHubから再取得した配布物6点のサイズとSHA-256が一致した。": "SDK 1.1.13 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and all six GitHub downloads matched the recorded sizes and SHA-256 digests.",

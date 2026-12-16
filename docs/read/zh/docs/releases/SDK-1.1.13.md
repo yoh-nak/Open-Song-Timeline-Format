@@ -12,4 +12,8 @@ SDK 1.1.13 是面向 OSTF 6.0.0 的兼容补丁，延续 SDK 1.0 的九项稳定
 
 已校准的回调跟踪分别记录回调线程的 Debug CRT 分配和释放计数，以及进程级 I/O 计数。测试播放窗口内未见计数增加。物理输出和阻塞等待需要独立测量。
 
+带标签的提交在 Windows、Ubuntu 和 macOS 上通过了分发与原生验收。6 个公开下载文件的大小和 SHA-256 与已验证记录一致。
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.13) · [发行 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49734225156) · [发布记录](../../../../releases/receipts/SDK-1.1.13.json)
+
 [验收素材](../../../../../examples/sdk/fixtures/retained-preset-host-acceptance.zip) · [采用指南](../SDK_ADOPTION.md) · [SDK 范围](../../../../../sdk/SCOPE.json) · [API 参考](../../../../../sdk/reference/README.zh.md)

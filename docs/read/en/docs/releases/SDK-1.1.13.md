@@ -12,4 +12,8 @@ The supplied test fixture replays two independent Windows DAW master captures. I
 
 The calibrated callback trace separately reports Debug CRT allocation and free counters on the callback thread and process-level I/O counters. The tested playing windows had no increments. Hardware output and blocking waits require independent measurements.
 
+The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all six public downloads matched the verified artifacts.
+
+[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.13) · [Distribution CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49734225156) · [Publication receipt](../../../../releases/receipts/SDK-1.1.13.json)
+
 [Acceptance fixture](../../../../../examples/sdk/fixtures/retained-preset-host-acceptance.zip) · [Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../../../../sdk/SCOPE.json) · [API reference](../../../../../sdk/reference/README.md)

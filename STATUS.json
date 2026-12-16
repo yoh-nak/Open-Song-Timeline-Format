@@ -4,15 +4,23 @@
     "baseCommit": "2dc3aa1748a280beafe0442ec4f0ef83f8ef31f9",
     "sdkVersion": "1.1.13",
     "specificationEdition": "6.0.0",
-    "status": "candidate-locally-verified",
+    "status": "published-and-download-verified",
     "stableContract": "Existing nine SDK 1.0 operations and Package C and Portable DSP ABI 1.",
     "localVerification": "Windows isolated npm and wheel installed as 1.1.13. Passed 11 live fixture tests, 18 retained receiving timeline tests and 62 adoption matrix tests. Local wheel used setuptools 84.2.1. CI builds use pinned setuptools 77.0.3.",
     "evidence": {
       "file": "examples/sdk/fixtures/retained-preset-host-acceptance.zip",
       "sha256": "4a16c4ec6209204a32ccb5f41ed6cfa70c12cdffa88a67480458a3a746ade5b9"
     },
-    "remaining": "The exact candidate must pass isolated installation and supported-platform distribution and the public release download checks. No host-native direct OSTFP import, physical output, or blocking-wait conformance is claimed.",
-    "next": "Build and test the candidate on Windows, Ubuntu and macOS, verify the exact commit's artifacts, and attach the two-host acceptance ZIP."
+    "remaining": "Native OSTFP import, physical output, allocations outside the instrumented CRT and blocking waits remain separate verification items.",
+    "next": "Qualify blocking waits and non-CRT resource usage separately from the known master callback and switching evidence.",
+    "distributionEvidence": "Verified distribution and native acceptance on Windows, Ubuntu and macOS for the tagged commit.",
+    "releaseWorkspaceCleanup": "The source, package verification and verified host evidence remain available.",
+    "sourceCommit": "429c3eb7734918e61a82241adbe5c53b4f749497",
+    "releaseTag": "sdk-v1.1.13",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.13.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49734225156",
+    "verification": "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all six public downloads matched the verified artifacts.",
+    "independentPlaybackEvidence": "The released fixture reproduces both Windows DAW master captures, including the late enable and the separately calibrated Debug CRT and process I/O observations."
   },
   "sdkAdoptionRetainedPresetMasterReplay": {
     "branch": "develop",
@@ -36,6 +44,16 @@
     "remaining": "Native OSTFP import, physical output, allocations outside the measured CRT and blocking waits remain separate from the measured master output and resource scopes.",
     "secondHost": "Transit 0.7.6 Windows x64 preserved the empty session on refusing the exact OSTFP and imported the SDK-prepared DAWproject as one track. The 43000-frame offline export matched the original placement and the -3 dB center pan with a maximum Float32 difference of 1.0872356875912814e-08.",
     "distributionRegression": "Run 49730557093 failed on macOS and Ubuntu because their DAWproject ZIP creator OS byte differs from Windows. The regression now requires matching member names, media and XML contents, and checks the original and current exporter versions separately.",
+    "qpcFollowup": {
+      "sourceCommit": "429c3eb7734918e61a82241adbe5c53b4f749497",
+      "sdkVersion": "1.1.13",
+      "traceSha256": "2b9af5877a3d54fc97d859c33fc3c5913a548cfd8d91ce41eafff00cf4cba530",
+      "pcmSha256": "96f816aaf177fba4f1684d461e56df7a13a7e0d4b4708c01087404a21bedea4c",
+      "sampleFrames": 43000,
+      "enabledFrame": 18944,
+      "playingCallbacks": 89,
+      "verification": "The current build captured 89 playing callbacks on the same silent host device. Its QPC trace includes read and wait calibration spans and matches the 43000-frame master reference. An independent OS event trace was not acquired."
+    },
     "secondHostLive": "Transit 0.7.6 Windows x64, silent audio device at 48000 Hz, four distinct processes with 512-frame blocks. Restored and reopened gain events at frames 4096 and 6656. Late gain event at 18432 leaves a silent prefix and matches the independently saved offline master exactly afterward. No enable or audible data with the preset withdrawn. All four windows cover 43000 stereo frames, and relocated replay verifies the raw callback clock, event and PCM. Altered timing and a callback gap were refused.",
     "callbackActivity": "A separate calibrated MSVC Debug CRT capture on the second host enabled at frame 18944 and matched 43000 stereo frames. Across 88 playing callbacks out of 97 recorded, observed callback-thread CRT allocations and frees and host-process I/O increments were zero. Positive controls recorded one allocation, one free and one read. Replay rejects an uncalibrated trace and reports deliberate activity."
   },
