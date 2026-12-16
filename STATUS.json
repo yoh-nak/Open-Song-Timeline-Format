@@ -4,17 +4,24 @@
     "baseCommit": "2b36a53d8777f811241dd568b166e2afb09b30ff",
     "sdkVersion": "1.1.12",
     "specificationEdition": "6.0.0",
-    "status": "candidate-locally-verified",
+    "status": "published-and-download-verified",
     "stableContract": "The nine SDK 1.0 operations and both C ABI version numbers are carried forward.",
-    "distributionEvidence": "The candidate CI must pass SDK compatibility, isolated installation, language and native reader checks on Windows, Ubuntu and macOS.",
+    "distributionEvidence": "Verified distribution and native acceptance on Windows, Ubuntu and macOS for the tagged commit.",
     "localVerification": "Isolated TypeScript package and Python wheel installation passed. Installed adoption reports matched and 62 adoption matrix tests passed. The local wheel used setuptools 84.2.1. Official wheels use the CI-pinned setuptools 77.0.3.",
     "detachedDawEvidence": {
       "filename": "OSTF-DAW-Recovery-Acceptance.zip",
       "embeddedPublishedSdkVersion": "1.1.11",
       "sha256": "54d1ab28afc7a98eb52ccb55223a3a273e001e3dd89354418f0b84abd74b68e8"
     },
-    "remaining": "Verify the exact commit's CI and download checks before publication. The saved DAW observations cover offline reopen; direct OSTFP import and real-time switching remain separate.",
-    "next": "Download the candidate CI artifacts, verify the expected checksums and attach the independently replayed DAW acceptance ZIP with the SDK packages."
+    "remaining": "Direct OSTFP import into independent DAWs and live real-time switching have yet to be verified.",
+    "next": "Verify direct project import and live switching with independent hosts and record offline evidence separately from real-time conformance.",
+    "releaseWorkspaceCleanup": "Removed two superseded local npm smoke outputs totaling 292802 bytes from the release staging drive. The verified distribution and candidate evidence remain available.",
+    "sourceCommit": "48089b0a7aaaa54874bcbd633abe20319f8d6746",
+    "releaseTag": "sdk-v1.1.12",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.12.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49723141801",
+    "verification": "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all six public downloads matched the verified artifacts.",
+    "independentInstrumentRecall": "The detached archive replayed both saved Windows DAW observations offline with the published SDK 1.1.11 Python wheel. The CI-tested SDK 1.1.12 packages passed the shared adoption checks."
   },
   "sdkAdoptionDetachedDawRecoveryBundle": {
     "branch": "develop",

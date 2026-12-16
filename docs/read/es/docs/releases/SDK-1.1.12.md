@@ -14,4 +14,8 @@ El ejemplo de DSP offline vincula la disposición de fotogramas y las identidade
 
 El ZIP de recuperación DAW usa el wheel público de Python de SDK 1.1.11 para la comprobación sin conexión. Los controles de SDK 1.1.12 usan los paquetes candidatos nuevos.
 
+El commit etiquetado superó la distribución y la aceptación nativa en Windows, Ubuntu y macOS. Las seis descargas públicas coincidieron en tamaño y SHA-256 con los resultados verificados.
+
+[GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.12) · [CI de distribución](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49723141801) · [Registro de publicación](../../../../releases/receipts/SDK-1.1.12.json)
+
 [SDK alcance](../../../../../sdk/SCOPE.json) · [Guía de adopción](../SDK_ADOPTION.md) · [API de referencia](../../../../../sdk/reference/README.es.md)

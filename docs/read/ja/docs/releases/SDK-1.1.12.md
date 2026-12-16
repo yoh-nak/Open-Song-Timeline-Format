@@ -14,4 +14,8 @@ SDK 1.1.12はOSTF 6.0.0向けのパッチです。SDK 1.0の安定版9操作と�
 
 DAW復旧の検証ZIPは、独立したオフライン再検証に公開済みSDK 1.1.11のPython wheelを使用します。SDK 1.1.12の配布検証では新しい候補パッケージを使用します。
 
+タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入試験が通過しました。公開配布物6点のサイズとSHA-256は検証記録と一致しました。
+
+[GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.12) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49723141801) · [公開証跡](../../../../releases/receipts/SDK-1.1.12.json)
+
 [SDK 範囲](../../../../../sdk/SCOPE.json) · [採用ガイド](../SDK_ADOPTION.md) · [API 参照](../../../../../sdk/reference/README.ja.md)

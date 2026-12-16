@@ -1,4 +1,8 @@
 {
+  "SDK 1.1.12を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、GitHubから再取得した配布物6点のサイズとSHA-256が一致した。": "SDK 1.1.12 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 6 个 GitHub 文件的大小和 SHA-256 均与记录一致。",
+  "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all six public downloads matched the verified artifacts.": "带标签的提交在 Windows、Ubuntu 和 macOS 上通过了分发与原生验收。6 个公开下载文件的大小和 SHA-256 与已验证记录一致。",
+  "SDK 1.1.12リリースノート": "SDK 1.1.12 发布说明",
+  "正式版のSDK 1.1.12はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "已发布的 SDK 1.1.12 可从 GitHub Releases 安装。规范和 SDK 独立管理版本。本分支的支持范围也包含开发中的功能。",
   "Adds reference checks for OSTFP preset recovery and withdrawal, offline DSP preflight tied to reviewed media, and a detached acceptance bundle for two saved DAW sessions.": "新增 OSTFP 预设恢复与撤回的参考检查、绑定已审核素材的离线 DSP 预检，以及两个已保存 DAW 会话的独立验收包。",
   "SDK 1.1.12 is a patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and both C ABI revisions.": "SDK 1.1.12 是面向 OSTF 6.0.0 的补丁版本，沿用 SDK 1.0 的九项稳定操作和两个 C ABI 版本。",
   "The detached DAW recovery evidence ZIP uses the published SDK 1.1.11 Python wheel for independent offline replay. The SDK 1.1.12 package checks use the new candidate packages.": "独立 DAW 恢复验收 ZIP 使用已发布的 SDK 1.1.11 Python wheel 离线重放。SDK 1.1.12 的包检查使用新的候选包。",

@@ -1,4 +1,5 @@
 {
+  "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all six public downloads matched the verified artifacts.": "タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入試験が通過しました。公開配布物6点のサイズとSHA-256は検証記録と一致しました。",
   "Adds reference checks for OSTFP preset recovery and withdrawal, offline DSP preflight tied to reviewed media, and a detached acceptance bundle for two saved DAW sessions.": "OSTFPの必須プリセット復旧と取り消しの参照試験、確認済み素材と結び付けたオフラインDSP事前診断、保存済みの二社DAWセッションを再検証する受入ZIPを追加します。",
   "SDK 1.1.12 is a patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and both C ABI revisions.": "SDK 1.1.12はOSTF 6.0.0向けのパッチです。SDK 1.0の安定版9操作と二つのC ABIの版を維持します。",
   "The detached DAW recovery evidence ZIP uses the published SDK 1.1.11 Python wheel for independent offline replay. The SDK 1.1.12 package checks use the new candidate packages.": "DAW復旧の検証ZIPは、独立したオフライン再検証に公開済みSDK 1.1.11のPython wheelを使用します。SDK 1.1.12の配布検証では新しい候補パッケージを使用します。",

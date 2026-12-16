@@ -6,7 +6,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-The published SDK 1.1.11 is available on GitHub Releases. Specification and SDK editions are versioned independently. The scope manifest for this branch also lists work in progress.
+The published SDK 1.1.12 is available on GitHub Releases. Specification and SDK editions are versioned independently. The scope manifest for this branch also lists work in progress.
 
 [Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 
@@ -24,7 +24,7 @@ To read notes in playback order, specify a fixed, finite Performance Plan and a 
 
 [Functional API groups and migration to SDK 1.0](API_ARCHITECTURE.ja.md)
 
-[SDK 1.1.11 release notes](../docs/releases/SDK-1.1.11.md) · [SDK 1.1.12 candidate](../docs/releases/SDK-1.1.12.md)
+[SDK 1.1.12 release notes](../docs/releases/SDK-1.1.12.md)
 
 <a id="目的別の図解"></a>
 ## Illustrated guides by task
@@ -36,7 +36,7 @@ To read notes in playback order, specify a fixed, finite Performance Plan and a 
 <a id="利用を始める"></a>
 ## Getting started
 
-Download the npm archive or wheel from GitHub Releases for a local installation. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.11) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
+Download the npm archive or wheel from GitHub Releases for a local installation. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.12) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
 
 Both TypeScript and Python read `.ostf` and `.ostfp`, preserve original bytes, inspect asset references and support scoped editing, saving and migration. Ask `describeCapabilities` or `describe_capabilities` which operations and limits are offered. The Validator reports the scope it checked. The Converter reports what it converted and why it rejected an input. [API reference](API_REFERENCE.md) · [Developer guide](DEVELOPER_GUIDE.ja.md) · [Tested scope](../../../../sdk/SCOPE.json)
 

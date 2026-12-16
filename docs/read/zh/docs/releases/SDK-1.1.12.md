@@ -14,4 +14,8 @@ SDK 1.1.12 是面向 OSTF 6.0.0 的补丁版本，沿用 SDK 1.0 的九项稳定
 
 独立 DAW 恢复验收 ZIP 使用已发布的 SDK 1.1.11 Python wheel 离线重放。SDK 1.1.12 的包检查使用新的候选包。
 
+带标签的提交在 Windows、Ubuntu 和 macOS 上通过了分发与原生验收。6 个公开下载文件的大小和 SHA-256 与已验证记录一致。
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.12) · [发行 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49723141801) · [发布记录](../../../../releases/receipts/SDK-1.1.12.json)
+
 [SDK 范围](../../../../../sdk/SCOPE.json) · [采用指南](../SDK_ADOPTION.md) · [API 参考](../../../../../sdk/reference/README.zh.md)
