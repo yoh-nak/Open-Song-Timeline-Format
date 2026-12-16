@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+<rect width="720" height="300" fill="#102033"/>
+<g fill="#eef6ff" font-family="sans-serif" font-size="15">
+<text x="24" y="29">Portable DSP   /   Parametric EQ    ·    48 kHz PCM16</text>
+<path d="M60 234H670" stroke="#46627a"/><text x="18" y="239">-6</text>
+<path d="M60 192H670" stroke="#46627a"/><text x="18" y="197">-3</text>
+<path d="M60 150H670" stroke="#46627a"/><text x="18" y="155">0</text>
+<path d="M60 108H670" stroke="#46627a"/><text x="18" y="113">3</text>
+<path d="M60 66H670" stroke="#46627a"/><text x="18" y="71">6</text>
+<text x="15" y="54">dB</text>
+<text x="60.0" y="273" text-anchor="middle">50</text>
+<text x="130.6" y="273" text-anchor="middle">100</text>
+<text x="223.9" y="273" text-anchor="middle">250</text>
+<text x="294.4" y="273" text-anchor="middle">500</text>
+<text x="365.0" y="273" text-anchor="middle">1000</text>
+<text x="476.9" y="273" text-anchor="middle">3000</text>
+<text x="599.4" y="273" text-anchor="middle">10000</text>
+<text x="670.0" y="273" text-anchor="middle">20000</text>
+<text x="686" y="273">Hz</text>
+<polyline points="60.0,153.7 130.6,166.1 171.9,189.3 201.1,219.0 223.9,233.6 258.1,205.9 294.4,174.9 335.7,157.5 365.0,149.6 406.3,136.1 435.6,117.1 458.3,93.0 476.9,80.6 492.5,89.7 506.1,104.7 528.9,125.0 563.1,140.1 599.4,146.3 640.7,149.1 670.0,149.9" fill="none" stroke="#54dfce" stroke-width="3"/>
+<circle cx="60.0" cy="153.7" r="3" fill="#fff"/>
+<circle cx="130.6" cy="166.1" r="3" fill="#fff"/>
+<circle cx="171.9" cy="189.3" r="3" fill="#fff"/>
+<circle cx="201.1" cy="219.0" r="3" fill="#fff"/>
+<circle cx="223.9" cy="233.6" r="3" fill="#fff"/>
+<circle cx="258.1" cy="205.9" r="3" fill="#fff"/>
+<circle cx="294.4" cy="174.9" r="3" fill="#fff"/>
+<circle cx="335.7" cy="157.5" r="3" fill="#fff"/>
+<circle cx="365.0" cy="149.6" r="3" fill="#fff"/>
+<circle cx="406.3" cy="136.1" r="3" fill="#fff"/>
+<circle cx="435.6" cy="117.1" r="3" fill="#fff"/>
+<circle cx="458.3" cy="93.0" r="3" fill="#fff"/>
+<circle cx="476.9" cy="80.6" r="3" fill="#fff"/>
+<circle cx="492.5" cy="89.7" r="3" fill="#fff"/>
+<circle cx="506.1" cy="104.7" r="3" fill="#fff"/>
+<circle cx="528.9" cy="125.0" r="3" fill="#fff"/>
+<circle cx="563.1" cy="140.1" r="3" fill="#fff"/>
+<circle cx="599.4" cy="146.3" r="3" fill="#fff"/>
+<circle cx="640.7" cy="149.1" r="3" fill="#fff"/>
+<circle cx="670.0" cy="149.9" r="3" fill="#fff"/>
+</g></svg>
