@@ -27,6 +27,13 @@
       "verified": "Windows x64 adoption matrix capture and --verify succeeded for existing Transit receiving evidence with both reviewed SHA-256 values. Verified 48 evidence files and reran the receiving check. Regression controls covered pinned and historical single-host and peer replay and incomplete review refusal.",
       "pending": "A second fresh receiving capture and hosted macOS candidate validation."
     },
+    "reviewedNativeWaveReader": {
+      "source": "examples/sdk/check-retained-wav-native-reader.py",
+      "nativeObservationSha256": "6b81570294b51ab285bc98783f78e0280b2fea100f60134e12a235cc53139e79",
+      "receivingReplaySha256": "bbbab460232d93b0c02ceb69fae9a8400308aefc1b31776ea97607d0e6071c63",
+      "verified": "Windows Media Foundation decoded the verified 48 kHz WAV into 30000 exact PCM frames. The companion identity was bound to the native observation and the Transit capture's DAWproject export. Refused a changed companion and missing, incomplete or stale review. Twenty focused tests and the existing reviewed matrix replay passed.",
+      "pending": "The reference host interprets the companion before calling the native decoder. Real-time use and a fresh second receiving DAW were not verified."
+    },
     "reviewedDawprojectEvidenceReplay": {
       "source": "examples/sdk/check-retained-dawproject-evidence.py",
       "reportSha256": "df933ed872d9942f130da6479db8deac8960f6cd33062ffe0676d882c552d9e8",

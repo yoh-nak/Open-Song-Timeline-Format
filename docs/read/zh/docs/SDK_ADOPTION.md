@@ -6010,6 +6010,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /O2 examples\sdk\windows-media-foundation-wa
 python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.exe artifacts/handoff-replay/portable-tempo-replay.ostfp artifacts/handoff-replay/portable-tempo-replay-report.json artifacts/handoff-replay/tempo.wav artifacts/tempo-media-observation
 ```
 
+如果 OSTFP 包含必需的交接凭据，请在原生读取器检查中指定 --expected-archive-sha256 和 --receipt-sha256。参考宿主会先核对附属文档和目标音频，再将经过验证的 WAV 传给原生解码器。读取观测记录经审查的附属文档标识。即使 PCM 相同，接收记录的 DAWproject 导出报告也必须标识同一附属文档。
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线
 

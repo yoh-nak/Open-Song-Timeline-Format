@@ -6010,6 +6010,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /O2 examples\sdk\windows-media-foundation-wa
 python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.exe artifacts/handoff-replay/portable-tempo-replay.ostfp artifacts/handoff-replay/portable-tempo-replay-report.json artifacts/handoff-replay/tempo.wav artifacts/tempo-media-observation
 ```
 
+Para un comprobante adjunto obligatorio, indique --expected-archive-sha256 y --receipt-sha256 al verificar el lector nativo. El anfitrión de referencia comprueba el documento adjunto y el audio previsto antes de entregar el WAV verificado al decodificador nativo. La observación registra la identidad del documento revisado. El informe de exportación DAWproject debe identificar el mismo documento aunque coincida el PCM.
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject
 

@@ -94,10 +94,29 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                                ({**source, "suppliedPreset": None}, "suppliedPreset")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
                 receiver.verify_export_handoff(handoff, changed, handoff["dawprojectSha256"], route)
+        companion = {"reviewedRequiredCompanions": [{"id": "layout", "memberPath": "layout.json"}]}
+        receiver.verify_export_handoff({**handoff, **companion}, {**source, **companion},
+                                       handoff["dawprojectSha256"], route)
+        with self.assertRaisesRegex(ValueError, "reviewedRequiredCompanions"):
+            receiver.verify_export_handoff(handoff, {**source, **companion}, handoff["dawprojectSha256"], route)
         baked = {"bakedAutomationLaneIds": ["input-gain-linear"]}
         receiver.verify_export_handoff({**handoff, **baked}, {**source, **baked}, handoff["dawprojectSha256"], route)
         with self.assertRaisesRegex(ValueError, "bakedAutomationLaneIds"):
             receiver.verify_export_handoff(handoff, {**source, **baked}, handoff["dawprojectSha256"], route)
+
+    def test_native_reader_rejects_incomplete_or_stale_pins_before_decoding(self):
+        native = import_module("check-retained-wav-native-reader")
+        raw, receipt = b"unparsed OSTFP", b"unparsed receipt"
+        source_pin, receipt_pin = receiver.digest(raw), receiver.digest(receipt)
+        for archive, handoff, message in (
+            (source_pin, None, "Supply both"),
+            ("0" * 64, receipt_pin, "SDK.STALE_ARTIFACT"),
+            (source_pin, "0" * 64, "HANDOFF_RECEIPT_MISMATCH"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    native.check(Path("not-opened"), raw, receipt, b"", expected_archive_sha256=archive,
+                                 expected_receipt_sha256=handoff)
 
     def test_process_capture_uses_exact_export_identity_and_stereo_extent(self):
         with TemporaryDirectory() as directory:

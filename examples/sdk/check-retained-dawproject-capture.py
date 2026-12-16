@@ -284,7 +284,7 @@ def verify_export_handoff(handoff, source, project_digest, frame_range):
                 "waveSha256": source["waveSha256"], "pcmSha256": source["pcmSha256"],
                 "sourceTickCoverage": source["coverage"]}
     changed = [field for field, value in expected.items() if handoff.get(field) != value]
-    for field in ("suppliedPreset", "bakedAutomationLaneIds"):
+    for field in ("suppliedPreset", "bakedAutomationLaneIds", "reviewedRequiredCompanions"):
         if handoff.get(field) != source.get(field):
             changed.append(field)
     if changed:

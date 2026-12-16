@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+必須付随文書付きのOSTFPを照合し、Windows Media Foundationで48 kHzの30,000フレームを読み取った。PCMはTransitの受入証拠と一致した。付随文書の識別情報が異なる証拠と古い照合値を拒否し、既存出力を保持した。
+
 照合済みOSTFPと受入記録の2つのSHA-256を適合マトリクスに保存し、再検証時に同じ値を使うようにした。Windows x64でTransitの実収録をマトリクスに取り込み、48ファイルの照合と受入結果の再計算を確認した。
 
 Transitの実収録を、事前に確認したOSTFPと受入記録のSHA-256を指定して再検証できるようにした。保存した素材、Undoと再読込の配置、左右の書き出しを照合した。この経路の検証結果には、ネイティブリーダーの観測に代わりOSTFPと受入記録から再計算した旨を記録する。

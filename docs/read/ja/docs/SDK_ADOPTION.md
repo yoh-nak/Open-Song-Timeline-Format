@@ -6010,6 +6010,8 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /O2 examples\sdk\windows-media-foundation-wa
 python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.exe artifacts/handoff-replay/portable-tempo-replay.ostfp artifacts/handoff-replay/portable-tempo-replay-report.json artifacts/handoff-replay/tempo.wav artifacts/tempo-media-observation
 ```
 
+必須の受入記録を含むOSTFPでは、ネイティブリーダーの検証に --expected-archive-sha256 と --receipt-sha256 を指定します。参照ホストが付随文書と対象音声を照合したうえで、検証済みWAVをネイティブデコーダーに渡します。読込の観測には照合した付随文書の識別情報が残ります。PCMが一致する場合も、DAWprojectの変換レポートは同じ付随文書を示す必要があります。
+
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 代替音声をDAWprojectのタイムラインへ渡す
 

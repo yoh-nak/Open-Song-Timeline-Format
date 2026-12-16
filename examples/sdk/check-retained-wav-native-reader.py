@@ -21,10 +21,22 @@ def read_bounded(path, limit):
     return result
 
 
-def check(decoder, archive, receipt, wav, *, external_preset=None):
+def check(decoder, archive, receipt, wav, *, external_preset=None,
+          expected_archive_sha256=None, expected_receipt_sha256=None):
+    if (expected_archive_sha256 is None) != (expected_receipt_sha256 is None):
+        raise ValueError("Supply both the reviewed archive and receipt SHA-256 values.")
+    reviewed_receipt = None
+    if expected_archive_sha256 is not None:
+        if digest(archive) != expected_archive_sha256:
+            raise ValueError("SDK.STALE_ARTIFACT: The source OSTFP differs from the reviewed archive.")
+        if digest(receipt) != expected_receipt_sha256:
+            raise ValueError("HANDOFF_RECEIPT_MISMATCH: The receipt differs from the reviewed receipt.")
+        reviewed_receipt = receipt
     subjects = json.loads(receipt)["subjects"]
-    preview, expected_wave, project = inspect_preview(archive, subjects, subjects["coverage"],
-                                                     external_preset=external_preset, check_portable_render=True)
+    preview, expected_wave, project = inspect_preview(
+        archive, subjects, subjects["coverage"], external_preset=external_preset, check_portable_render=True,
+        reviewed_receipt_bytes=reviewed_receipt,
+    )
     if expected_wave is None:
         raise ValueError(json.dumps(preview))
     if wav != expected_wave:
@@ -59,6 +71,8 @@ def check(decoder, archive, receipt, wav, *, external_preset=None):
     }
     if "suppliedPreset" in preview:
         report["suppliedPreset"] = preview["suppliedPreset"]
+    if "reviewedRequiredCompanions" in preview:
+        report["reviewedRequiredCompanions"] = preview["reviewedRequiredCompanions"]
     if "automation" in comparison:
         report["bakedAutomationLaneIds"] = [comparison["automation"]["laneId"]]
     return report, capture.stdout
@@ -72,12 +86,15 @@ def main():
     parser.add_argument("wav", type=Path)
     parser.add_argument("output", type=Path, help="New directory for the verified PCM and report")
     parser.add_argument("--external-preset", type=Path, help="Host-authorized bytes for the declared preset")
+    parser.add_argument("--expected-archive-sha256", help="SHA-256 of the previously reviewed source OSTFP")
+    parser.add_argument("--receipt-sha256", help="SHA-256 of the previously reviewed handoff receipt")
     args = parser.parse_args()
     try:
         preset = read_bounded(args.external_preset, PRESET_LIMIT) if args.external_preset is not None else None
         report, pcm = check(args.decoder.resolve(strict=True), read_bounded(args.archive, LIMITS.max_archive_bytes),
                             read_bounded(args.receipt, 65536), read_bounded(args.wav, LIMITS.max_expanded_bytes),
-                            external_preset=preset)
+                            external_preset=preset, expected_archive_sha256=args.expected_archive_sha256,
+                            expected_receipt_sha256=args.receipt_sha256)
         args.output.mkdir()
         (args.output / "captured.s16le").write_bytes(pcm)
         (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
