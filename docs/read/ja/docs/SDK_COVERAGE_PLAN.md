@@ -53,6 +53,8 @@ TypeScriptとPythonの開発版に、OSTFPを開く前のバージョン1の事�
 
 両言語のエディション検査・検証・事前確認では、ホストが許可した外部素材を任意で渡せる。必須素材は宣言済みSHA-256で照合する。SDKは元のバイト列とZIP内の束縛を維持する。ホストでのアクセス、素材の使用、レンダーは個別に検証する。 [外部素材の入力](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+ホストはOSTFP確認時に記録したSHA-256を、JavaScriptではexpectedArchiveSha256、Pythonではexpected_archive_sha256で渡せます。SDKはZIPを解析したり提供素材を調べたりする前に、取り込んだ原本のハッシュを照合します。差し替えがあれば実際の原本識別情報を保持し、/originalIdentity/sha256にSDK.STALE_ARTIFACTを返します。ホストが新しい原本を確認するまで、開封は拒否されます。
+
 JavaScriptとPythonの参照ホストは、許可されたローカルファイルを受け取った後に、同じアーカイブを再判定できます。両方とも指定された原本を照合し、操作ごとの最新の判定を返します。 [素材の復旧と再判定](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
 <a id="sdk-1-0-stability-scope"></a>

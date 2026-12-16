@@ -1706,6 +1706,8 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 预览函数 `ostf_package_preflight_opening_v1` 沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。 `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。缺少可选外部素材时，打开检查预览会报告 `unresolved-external-asset` ，并给出 Manifest 路径及 JSON Pointer。该警告仍允许读取限定范围内的乐谱概览。即使素材为可选项，提供的字节与声明的 SHA-256 不符也会阻止打开。
 
+宿主可以用 JavaScript 的 expectedArchiveSha256 或 Python 的 expected_archive_sha256 传入审核 OSTFP 时记录的 SHA-256。SDK 在解析 ZIP 或读取提供的素材之前对捕获的原始归档进行哈希校验。如果归档已变化，报告会保留观察到的归档标识，并在 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。宿主重新审核新归档前，打开操作保持阻止。
+
 当 readScore 就绪时，Package C 会返回 scoreOverview。这个预览字段包含已验证乐谱成员的路径、格式版本、曲名、PPQ 和字节标识。乐谱验证失败时省略该字段。
 
 缺少外部素材或其哈希不匹配时，Package C 可以在阻止完整打开 OSTFP 的同时提供范围受限的乐曲概要。乐曲概要仍要求版本组合受支持、嵌入字节通过核验，并且乐曲检查成功。如果乐曲本身也未通过检查，报告会指出两个问题并保留原始归档。

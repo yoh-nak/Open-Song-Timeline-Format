@@ -594,6 +594,27 @@ class ByteContractTests(unittest.TestCase):
         overflow = validation.preflight_edition_ostfp(b"\x01\x02", OstfpLimits(1, 3, 65536))
         self.assertEqual(overflow["operations"]["preserve"]["status"], "blocked")
         self.assertEqual(overflow["findings"][0]["code"], "SDK.RESOURCE_LIMIT")
+        class UnreadAssets(dict):
+            def items(self):
+                raise AssertionError("Unexpected asset access")
+
+        expected = opening["originalIdentity"]["sha256"]
+        stale = validation.preflight_edition_ostfp(
+            b"\x01\x02", limits, external_assets=UnreadAssets(asset=b"test"),
+            expected_archive_sha256=expected, include_score_overview=True,
+        )
+        self.assertEqual(stale["findings"], [{"code": "SDK.STALE_ARTIFACT", "targetId": "archive", "pointer": "/originalIdentity/sha256",
+                                             "cause": "The archive changed since the previous assessment."}])
+        self.assertEqual(stale["originalIdentity"], unreadable_opening["originalIdentity"])
+        self.assertEqual(stale["operations"]["preserve"], {"status": "ready", "reason": "exact-original-bytes"})
+        for action in ("read", "readScore", "edit", "preview", "offlineRender", "realTime"):
+            self.assertEqual(stale["operations"][action], {"status": "blocked", "reason": "archive-review-required"})
+        self.assertIsNone(stale["scoreOverview"])
+        self.assertIsNone(stale["declaredVersions"])
+        self.assertEqual(validation.preflight_edition_ostfp(archive, limits, expected_archive_sha256=expected), opening)
+        with self.assertRaises(SdkError) as invalid_pin:
+            validation.preflight_edition_ostfp(archive, limits, expected_archive_sha256=expected + "\n")
+        self.assertEqual(invalid_pin.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
         limited = validation.validate_edition_ostfp(
             archive, OstfpLimits(max_archive_bytes=len(archive) - 1, max_expanded_bytes=65536, max_members=3),
         )

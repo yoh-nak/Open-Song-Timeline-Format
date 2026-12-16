@@ -136,8 +136,13 @@ export interface EditionOstfpPreflight {
 /** Assess opening and exact input retention. Opt in to a separately verified Score overview. */
 export async function preflightEditionOstfp(
   source: Uint8Array, limits: OstfpLimits, externalAssets?: ReadonlyMap<string, Uint8Array>,
-  options: Readonly<{ includeScoreOverview?: boolean }> = {},
+  options: Readonly<{ includeScoreOverview?: boolean; expectedArchiveSha256?: string }> = {},
 ): Promise<EditionOstfpPreflight> {
+  const { expectedArchiveSha256 } = options;
+  if (expectedArchiveSha256 !== undefined && (typeof expectedArchiveSha256 !== "string" ||
+      expectedArchiveSha256.length !== 64 || !/^[0-9a-f]{64}$/u.test(expectedArchiveSha256))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lowercase SHA-256 archive pin.", "/expectedArchiveSha256");
+  }
   const findings: Finding[] = [];
   let snapshot: ByteSequence | null = null;
   let report: EditionOstfpValidationReport | null = null;
@@ -150,7 +155,13 @@ export async function preflightEditionOstfp(
     if (!(error instanceof SdkError)) throw error;
     findings.push({ code: error.diagnostic.code, cause: error.diagnostic.message });
   }
-  if (snapshot !== null) {
+  const reviewedIdentity = snapshot !== null && expectedArchiveSha256 !== undefined
+    ? await snapshot.identify() : null;
+  const staleArchive = reviewedIdentity !== null && reviewedIdentity.sha256 !== expectedArchiveSha256;
+  if (staleArchive) {
+    findings.push({ code: "SDK.STALE_ARTIFACT", targetId: "archive", pointer: "/originalIdentity/sha256",
+      cause: "The archive changed since the previous assessment." });
+  } else if (snapshot !== null) {
     const externalFindings: ExternalAssetError[] = [];
     const validation = await validateCapturedEditionOstfp(snapshot, limits, externalAssets, externalFindings,
       (packageVersion, scoreVersion) => { declaredVersions = { package: packageVersion, score: scoreVersion }; },
@@ -208,20 +219,21 @@ export async function preflightEditionOstfp(
   }
 
   const operation = (status: Operation["status"], reason: string): Operation => ({ status, reason });
+  const blockedReason = staleArchive ? "archive-review-required" : "edition-unreadable";
   const later = (reason: string) => project === null
-    ? operation("blocked", "edition-unreadable") : operation("requires-check", reason);
+    ? operation("blocked", blockedReason) : operation("requires-check", reason);
   const hasRetainedAudio = retainedAudioCandidates.some(
     row => row.assetStatus === "bound" && row.savedRegionIds.length > 0 && row.issues.length === 0,
   );
   return {
     version: 1,
-    originalIdentity: snapshot === null ? null : await snapshot.identify(),
+    originalIdentity: reviewedIdentity ?? (snapshot === null ? null : await snapshot.identify()),
     declaredVersions,
     documentVersions,
     ...(includeScoreOverview ? { scoreOverview } : {}),
     operations: {
-      read: project === null ? operation("blocked", "edition-unreadable") : operation("ready", "bounded-edition-read"),
-      ...(includeScoreOverview ? { readScore: scoreOverview === null ? operation("blocked", "edition-unreadable")
+      read: project === null ? operation("blocked", blockedReason) : operation("ready", "bounded-edition-read"),
+      ...(includeScoreOverview ? { readScore: scoreOverview === null ? operation("blocked", blockedReason)
         : operation("ready", "bounded-score-overview") } : {}),
       preserve: snapshot === null ? operation("blocked", "input-not-captured") : operation("ready", "exact-original-bytes"),
       edit: later("edit-scope-and-dependencies-required"),

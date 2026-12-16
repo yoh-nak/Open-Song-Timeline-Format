@@ -1,6 +1,7 @@
 """Bounded validation of OSTFP packages with a 6.0 Core score."""
 
 from dataclasses import dataclass
+import re
 from typing import Callable, Mapping
 
 from . import ByteSequence, Diagnostic, SdkError
@@ -102,8 +103,14 @@ def preflight_edition_ostfp(
     source: bytes | bytearray, limits: OstfpLimits, *,
     external_assets: Mapping[str, bytes | bytearray] | None = None,
     include_score_overview: bool = False,
+    expected_archive_sha256: str | None = None,
 ) -> dict[str, object]:
-    """Assess opening and exact input retention. Opt in to a separately verified Score overview."""
+    """Assess opening and exact retention, optionally checking a reviewed archive pin first."""
+    if expected_archive_sha256 is not None and (
+        not isinstance(expected_archive_sha256, str) or re.fullmatch(r"[0-9a-f]{64}", expected_archive_sha256) is None
+    ):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a lowercase SHA-256 archive pin.",
+                       pointer="/expectedArchiveSha256")
     findings = []
     versions = None
     declared_versions = None
@@ -127,7 +134,12 @@ def preflight_edition_ostfp(
         snapshot = ByteSequence.capture(source, limits.max_archive_bytes)
     except SdkError as error:
         findings.append({"code": error.diagnostic.code, "cause": error.diagnostic.message})
-    else:
+    reviewed_identity = snapshot.identify() if snapshot is not None and expected_archive_sha256 is not None else None
+    stale_archive = reviewed_identity is not None and reviewed_identity.sha256 != expected_archive_sha256
+    if stale_archive:
+        findings.append({"code": "SDK.STALE_ARTIFACT", "targetId": "archive", "pointer": "/originalIdentity/sha256",
+                         "cause": "The archive changed since the previous assessment."})
+    elif snapshot is not None:
         external_findings: list[_ExternalAssetError] = []
         report, target_id = _validate_edition_ostfp(snapshot, limits, external_assets,
                                                  external_findings=external_findings, report_versions=report_versions,
@@ -179,8 +191,10 @@ def preflight_edition_ostfp(
     def operation(status, reason):
         return {"status": status, "reason": reason}
 
+    blocked_reason = "archive-review-required" if stale_archive else "edition-unreadable"
+
     def later(reason):
-        return operation("requires-check", reason) if readable else operation("blocked", "edition-unreadable")
+        return operation("requires-check", reason) if readable else operation("blocked", blocked_reason)
 
     preview = later("retained-audio-subjects-and-decoder-required")
     if readable and not any(row["assetStatus"] == "bound" and row["savedRegionIds"] and not row["issues"]
@@ -188,14 +202,14 @@ def preflight_edition_ostfp(
         preview = operation("blocked", "no-bound-retained-audio-candidate")
     return {
         "version": 1,
-        "originalIdentity": snapshot.identify().as_dict() if snapshot is not None else None,
+        "originalIdentity": (reviewed_identity or snapshot.identify()).as_dict() if snapshot is not None else None,
         "declaredVersions": declared_versions,
         "documentVersions": versions,
         **({"scoreOverview": score_overview} if include_score_overview else {}),
         "operations": {
-            "read": operation("ready", "bounded-edition-read") if readable else operation("blocked", "edition-unreadable"),
+            "read": operation("ready", "bounded-edition-read") if readable else operation("blocked", blocked_reason),
             **({"readScore": operation("ready", "bounded-score-overview") if score_overview is not None
-                else operation("blocked", "edition-unreadable")} if include_score_overview else {}),
+                else operation("blocked", blocked_reason)} if include_score_overview else {}),
             "preserve": operation("ready", "exact-original-bytes") if snapshot is not None
             else operation("blocked", "input-not-captured"),
             "edit": later("edit-scope-and-dependencies-required"),

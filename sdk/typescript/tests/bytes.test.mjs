@@ -207,6 +207,26 @@ test("candidate MIDI Take Group diagnostics preserve the Score and enforce the w
   const overflow = await validation.preflightEditionOstfp(unreadableInput, { ...limits, maxArchiveBytes: 1 });
   assert.equal(overflow.operations.preserve.status, "blocked");
   assert.equal(overflow.findings[0].code, "SDK.RESOURCE_LIMIT");
+  // A corrupt ZIP with a stale pin is refused before parsing or consuming the asset map.
+  const expectedArchiveSha256 = opening.originalIdentity.sha256;
+  const unreadAssets = new Proxy({}, { get() { throw new Error("Unexpected asset access"); } });
+  const stale = await validation.preflightEditionOstfp(Uint8Array.of(1, 2), limits, unreadAssets,
+    { expectedArchiveSha256, includeScoreOverview: true });
+  assert.deepEqual(stale.findings, [{ code: "SDK.STALE_ARTIFACT", targetId: "archive", pointer: "/originalIdentity/sha256",
+    cause: "The archive changed since the previous assessment." }]);
+  assert.deepEqual(stale.originalIdentity, unreadableOpening.originalIdentity);
+  assert.deepEqual(stale.operations.preserve, { status: "ready", reason: "exact-original-bytes" });
+  for (const action of ["read", "readScore", "edit", "preview", "offlineRender", "realTime"]) {
+    assert.deepEqual(stale.operations[action], { status: "blocked", reason: "archive-review-required" });
+  }
+  assert.equal(stale.scoreOverview, null);
+  assert.equal(stale.declaredVersions, null);
+  const mutable = Uint8Array.from(archive);
+  const reviewed = validation.preflightEditionOstfp(mutable, limits, undefined, { expectedArchiveSha256 });
+  mutable.fill(0);
+  assert.deepEqual(await reviewed, opening);
+  await assert.rejects(validation.preflightEditionOstfp(archive, limits, unreadAssets,
+    { expectedArchiveSha256: expectedArchiveSha256 + "\n" }), errorCode("SDK.INVALID_ARGUMENT"));
   const limited = await validation.validateEditionOstfp(archive, { ...limits, maxArchiveBytes: archive.length - 1 });
   assert.equal(limited.error.code, "SDK.RESOURCE_LIMIT");
   assert.equal(limited.project, null);

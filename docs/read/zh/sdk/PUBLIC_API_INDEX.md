@@ -665,7 +665,7 @@
 | `DraftTrackUnfreezeAllStaging` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L69) |
 | `DraftTrackUnfreezeStaging` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L62) |
 | `DraftVelocityChange` | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L15) |
-| `EditionOstfpValidationReport` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L21) |
+| `EditionOstfpValidationReport` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L22) |
 | `EfficientBlobChunk` | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L452) |
 | `EfficientBlobRequest` | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L442) |
 | `EfficientCheckpointRecord` | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10) |
@@ -1011,7 +1011,7 @@
 | `plan_draft_velocity_clip_edits` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) |
 | `plan_native_ostfp_migration` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) |
-| `preflight_edition_ostfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L101) |
+| `preflight_edition_ostfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L102) |
 | `preview_core_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L237) |
 | `preview_core_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L230) |
 | `preview_core_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L246) |
@@ -1122,7 +1122,7 @@
 | `validate_draft_audio_model` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3812) |
 | `validate_draft_audio_render_migrations` | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L754) |
 | `validate_draft_audio_render_score_edits` | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L762) |
-| `validate_edition_ostfp` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L31) |
+| `validate_edition_ostfp` | 打开 6.0 项目并查找选段或附属文档的问题 | 通过报告定位包内成员及 JSON Pointer。 | [_edition_ostfp_validation.py](../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) |
 | `validate_generation_candidate` | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1404) |
 | `validate_native_ostfp_history` | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) |
 | `validate_ostfp` | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3677) |

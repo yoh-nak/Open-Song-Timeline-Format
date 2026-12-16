@@ -305,6 +305,20 @@ Findings carry a code and cause, with a member path, JSON Pointer or affected ID
 
 For missing declared external assets, the report identifies the asset and its zero-based entry in the OSTFP Manifest. A missing required asset blocks reading but still returns the captured archive identity. The host controls access to external assets.
 
+A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchiveSha256 in JavaScript or expected_archive_sha256 in Python. The SDK hashes its captured archive before parsing the ZIP or consulting supplied assets. If the archive differs, the report preserves the observed identity and returns SDK.STALE_ARTIFACT at /originalIdentity/sha256. Opening stays blocked until the host reviews the new archive.
+
+```javascript
+const opening = await preflightEditionOstfp(source, limits, suppliedAssets, {
+  expectedArchiveSha256: reviewed.sha256,
+});
+```
+
+```python
+opening = preflight_edition_ostfp(
+    source, limits, external_assets=supplied_assets, expected_archive_sha256=reviewed["sha256"]
+)
+```
+
 Ask for a separate Score overview with includeScoreOverview in JavaScript, include_score_overview in Python, or --score-overview in the reference host. Once the Score member passes its digest and bounded Core checks, the report returns its path, version, title, PPQ and byte identity under scoreOverview. The readScore operation can be ready while a missing asset blocks full project reading. A damaged Score yields no overview, and callers that omit the option receive the previous report shape.
 
 ```sh

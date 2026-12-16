@@ -659,7 +659,7 @@
 | `DraftTrackUnfreezeAllStaging` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L69) |
 | `DraftTrackUnfreezeStaging` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L62) |
 | `DraftVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L15) |
-| `EditionOstfpValidationReport` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L21) |
+| `EditionOstfpValidationReport` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L22) |
 | `EfficientBlobChunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L452) |
 | `EfficientBlobRequest` | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L442) |
 | `EfficientCheckpointRecord` | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 | [_efficient_checkpoint_storage.py](python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10) |
@@ -1005,7 +1005,7 @@
 | `plan_draft_velocity_clip_edits` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L207) |
 | `plan_native_ostfp_migration` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L191) |
-| `preflight_edition_ostfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L101) |
+| `preflight_edition_ostfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L102) |
 | `preview_core_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_core.py](python/src/ostf_sdk/_core.py#L237) |
 | `preview_core_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_core.py](python/src/ostf_sdk/_core.py#L230) |
 | `preview_core_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_core.py](python/src/ostf_sdk/_core.py#L246) |
@@ -1116,7 +1116,7 @@
 | `validate_draft_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3812) |
 | `validate_draft_audio_render_migrations` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L754) |
 | `validate_draft_audio_render_score_edits` | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L762) |
-| `validate_edition_ostfp` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L31) |
+| `validate_edition_ostfp` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L32) |
 | `validate_generation_candidate` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1404) |
 | `validate_native_ostfp_history` | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 | [_native_history.py](python/src/ostf_sdk/_native_history.py#L42) |
 | `validate_ostfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3677) |

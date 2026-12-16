@@ -27,6 +27,7 @@
     "workspaceCleanup": "Removed 35109737 bytes of generated SDK build input copies and npm cache from E after the local smoke check. Local packages, installed copies and evidence were retained."
   },
   "sdkAdoptionRetainedRegionDiagnostics": {
+    "reviewedArchivePin": "Preview, Windows x64. Python and JavaScript opening APIs accept a reviewed SHA-256. Against a changed ZIP comment, Package C and both script SDKs returned the same SDK.STALE_ARTIFACT finding for archive at /originalIdentity/sha256. Both script APIs preserved originalIdentity, blocked opening before inspecting supplied assets and reopened the exact reviewed source with the verified preset. Cross-platform package CI is pending.",
     "nativeScoreOverview": "Preview, Package C ABI 1. Windows x64 native consumer, Python and JavaScript matched member path, version, title, PPQ and exact Score identity across required-asset recovery. Broken Score inspection omits the field. Existing native binary used the rebuilt DLL without recompilation. Hosted Linux and macOS checks for the new revision are pending.",
     "status": "preview-windows-x64-reference-verified",
     "branch": "codex/ostfp-retained-region-diagnostics",

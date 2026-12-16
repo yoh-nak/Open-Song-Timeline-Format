@@ -316,6 +316,20 @@ Cada hallazgo incluye un código y una causa, con la ruta, el JSON Pointer o el 
 
 Para un recurso externo declarado ausente, el informe identifica su ID y su posición de base cero en el manifiesto OSTFP. La falta de un recurso obligatorio impide la lectura y conserva la identidad del archivo capturado. El anfitrión controla el acceso a los recursos externos.
 
+El host puede pasar el SHA-256 registrado al revisar el OSTFP con expectedArchiveSha256 en JavaScript o expected_archive_sha256 en Python. El SDK calcula el hash del archivo capturado antes de analizar el ZIP o consultar los recursos proporcionados. Si el archivo ha cambiado, el informe conserva su identidad observada y devuelve SDK.STALE_ARTIFACT en /originalIdentity/sha256. La apertura queda bloqueada hasta que el host revise el archivo nuevo.
+
+```javascript
+const opening = await preflightEditionOstfp(source, limits, suppliedAssets, {
+  expectedArchiveSha256: reviewed.sha256,
+});
+```
+
+```python
+opening = preflight_edition_ostfp(
+    source, limits, external_assets=supplied_assets, expected_archive_sha256=reviewed["sha256"]
+)
+```
+
 Solicite un resumen independiente de la partitura con includeScoreOverview en JavaScript, include_score_overview en Python o --score-overview en el host de referencia. Tras comprobar el hash y la estructura Core en el alcance admitido, scoreOverview contiene la ruta, la versión, el título, el PPQ y la identidad de los bytes. readScore puede estar disponible aunque falte un recurso necesario para abrir el proyecto completo. Una partitura dañada no produce un resumen, y al omitir la opción se conserva el formato anterior del informe.
 
 ```sh

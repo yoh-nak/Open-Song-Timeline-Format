@@ -316,6 +316,20 @@ python examples/sdk/read-ostfp-preflight.py PROJECT.ostfp --graph-id gain-filter
 
 宣言された外部素材が不足している場合、OSTFPのマニフェストにある素材IDと、0から始まる配列位置を返します。必須素材が不足すると読み取りは拒否されますが、取り込んだアーカイブの識別情報は返ります。外部素材へのアクセスはホストが管理します。
 
+ホストはOSTFP確認時に記録したSHA-256を、JavaScriptではexpectedArchiveSha256、Pythonではexpected_archive_sha256で渡せます。SDKはZIPを解析したり提供素材を調べたりする前に、取り込んだ原本のハッシュを照合します。差し替えがあれば実際の原本識別情報を保持し、/originalIdentity/sha256にSDK.STALE_ARTIFACTを返します。ホストが新しい原本を確認するまで、開封は拒否されます。
+
+```javascript
+const opening = await preflightEditionOstfp(source, limits, suppliedAssets, {
+  expectedArchiveSha256: reviewed.sha256,
+});
+```
+
+```python
+opening = preflight_edition_ostfp(
+    source, limits, external_assets=supplied_assets, expected_archive_sha256=reviewed["sha256"]
+)
+```
+
 JavaScriptではincludeScoreOverview、Pythonではinclude_score_overview、参照ホストでは--score-overviewで、スコア概要を個別に要求できます。スコアのハッシュとCoreの対象範囲を検証すると、scoreOverviewにパス、版、曲名、PPQ、バイト列の識別情報が入ります。素材欠落でプロジェクト全体を読めなくてもreadScoreは利用可能になります。スコアが破損している場合は概要を返さず、オプションを省略した場合は従来の形式を返します。
 
 ```sh

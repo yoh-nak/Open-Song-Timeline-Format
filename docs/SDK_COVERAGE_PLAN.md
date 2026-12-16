@@ -48,6 +48,8 @@ Development builds expose the version 1 OSTFP opening preflight in TypeScript an
 
 Edition inspection, validation and preflight accept optional, host-authorized external bytes in both bindings. A required asset can be resolved by its declared SHA-256. The SDK keeps source bytes and ZIP bindings intact. Host access, resource use and rendering are separate integration checks. [External asset input](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchiveSha256 in JavaScript or expected_archive_sha256 in Python. The SDK hashes its captured archive before parsing the ZIP or consulting supplied assets. If the archive differs, the report preserves the observed identity and returns SDK.STALE_ARTIFACT at /originalIdentity/sha256. Opening stays blocked until the host reviews the new archive.
+
 The JavaScript and Python reference host commands can reassess the same archive after receiving authorized local files. Both verify the selected archive identity and return the current decision for each operation. [Recovery and reassessment](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
 <a id="sdk-1-0-stability-scope"></a>

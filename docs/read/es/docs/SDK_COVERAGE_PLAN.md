@@ -53,6 +53,8 @@ Las compilaciones de desarrollo exponen la versión 1 de la comprobación previa
 
 Ambas implementaciones aceptan bytes externos autorizados por el host en la inspección, validación y comprobación previa. Un recurso obligatorio se resuelve mediante su SHA-256 declarado. El SDK conserva los bytes originales y sus vínculos en el ZIP. El acceso, el uso y el renderizado se verifican por separado. [Entrada de recursos externos](SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+El host puede pasar el SHA-256 registrado al revisar el OSTFP con expectedArchiveSha256 en JavaScript o expected_archive_sha256 en Python. El SDK calcula el hash del archivo capturado antes de analizar el ZIP o consultar los recursos proporcionados. Si el archivo ha cambiado, el informe conserva su identidad observada y devuelve SDK.STALE_ARTIFACT en /originalIdentity/sha256. La apertura queda bloqueada hasta que el host revise el archivo nuevo.
+
 Los anfitriones de referencia de JavaScript y Python pueden volver a evaluar el mismo archivo cuando reciben archivos locales autorizados. Ambos verifican la identidad del archivo seleccionado y devuelven la decisión actual por operación. [Recuperación y reevaluación](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
 <a id="sdk-1-0-stability-scope"></a>
