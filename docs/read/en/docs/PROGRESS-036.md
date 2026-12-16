@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3509
+[All entries](PROGRESS.md) · 3501–3510
+
+<a id="clap参照ホストでリージョン選択の失敗位置を報告"></a>
+## CLAP reference host locates a failed region selection
+
+A region ID that does not match saved audio now identifies the Production member and the requested ID. A missing Production document points to the Manifest document list. The receiver preserves the reviewed OSTFP and stops before loading a device. Three tests with installed SDK 1.1.19 on Windows passed: the missing-region diagnostic, external preset recovery, and actual CLAP ordering and processing. A witness with a moved Production member confirmed its path. The adoption guide was updated in four languages. This change is separate from the pinned release candidate.
 
 <a id="sdk-1119の公開候補を準備"></a>
 ## Prepare the SDK 1.1.19 release candidate

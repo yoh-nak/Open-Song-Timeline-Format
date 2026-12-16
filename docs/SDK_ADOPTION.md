@@ -5368,6 +5368,8 @@ To check a different host, place the same reviewed source crop and saved native 
 
 For multiple instances of the reference CLAP gain, use `examples/sdk/assess-ostfp-clap-chain.py` with `--expected-archive-sha256`, `--region`, `--host` and `--module`. The receiver checks each active slot by device ID and state in the saved channel order. Disabled and bypassed slots are recorded without running them. A state failure identifies its slot and stops the chain. For an independent check, pass a stereo Float32 export starting at project frame zero as `--peer-wav`. This example checks up to eight slots for one unity-gain native region at 48 or 96 kHz, before the mixer. Automation, sidechains and take selection require a receiver that supports those operations.
 
+If the selected Audio Region is missing, the reference receiver reports the region ID, the Production member path and `/audioRegions`. If the project has no Production document, it reports `manifest.json` and `/documents`. The receiver retains the reviewed archive identity in both reports and stops before loading a native device.
+
 For a reviewed external CLAP preset, pass `--external-asset ASSET_ID FILE` and `--match-preset DEVICE_ID ASSET_ID`. The external declaration checks the authorized file against its SHA-256. The device check also requires the same bytes as its embedded saved state. Use `--assess-only` to check missing files, wrong hashes and wrong device assignments before starting the host. Supply the correct file and repeat against the same archive hash. The archive keeps its embedded state and external declaration.
 
 ###### Commit the reviewed payload from a JavaScript host

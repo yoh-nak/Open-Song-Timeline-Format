@@ -1,4 +1,13 @@
 {
+  "clapRegionSelectionDiagnostic": {
+    "branch": "develop",
+    "baseCommit": "d597bac6f61f1e5f25ed6a10476738db89c6b739",
+    "referenceHost": "examples/sdk/assess-ostfp-clap-chain.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "verified": "Windows x64 with installed SDK 1.1.19: three focused tests passed, including an actual CLAP gain chain, required external preset recovery, and missing region or Production. A separate witness passed with a renamed Production member. Source bytes remained identical.",
+    "ci": "The regression is selected by the Ubuntu and Windows CLAP jobs. Cross-platform CI for this development change is pending.",
+    "next": "Review the CI reports, then add an independently reproduced route with sidechain input and the same state and asset identity checks."
+  },
   "sdk1119Release": {
     "state": "prepared-for-exact-ci",
     "version": "1.1.19",

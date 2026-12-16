@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3509
+[Todos los registros](PROGRESS.md) · 3501–3510
+
+<a id="clap参照ホストでリージョン選択の失敗位置を報告"></a>
+## El host CLAP de referencia localiza una selección de región fallida
+
+Si el ID no corresponde a una región de audio guardada, el receptor identifica el miembro Production y el ID solicitado. Si falta el documento Production, señala la lista de documentos del manifiesto. Conserva el OSTFP cotejado y se detiene antes de cargar un dispositivo. SDK 1.1.19 instalado en Windows superó tres pruebas: diagnóstico de región ausente, recuperación de un preset externo y orden y procesamiento CLAP reales. Un archivo de prueba con el miembro Production trasladado confirmó su ruta. Se actualizó la guía en cuatro idiomas. El cambio se mantiene separado del candidato fijado.
 
 <a id="sdk-1119の公開候補を準備"></a>
 ## Preparar la versión candidata del SDK 1.1.19

@@ -1144,6 +1144,28 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertNotIn("outputFloat32Sha256", denied)
             self.assertEqual(target.read_bytes(), invalid)
 
+    def test_reference_clap_chain_reports_missing_regions(self):
+        production = self.fixtures / "portable-filter-delay-replay.ostfp"
+        score_only = HERE.parent / "6.0" / "a-path-into-the-chorus.ostfp"
+        view = import_module("assess-ostfp-clap-chain")
+        for archive, member, pointer in (
+            (production, "production.json", "/audioRegions"),
+            (score_only, "manifest.json", "/documents"),
+        ):
+            with self.subTest(archive=archive.name):
+                data = archive.read_bytes()
+                pin = sha256(data).hexdigest()
+                report, pcm, plan = view.prepare(data, pin, "unknown-region")
+                self.assertEqual(report["status"], "refused")
+                self.assertEqual(report["code"], "SDK.UNRESOLVED_RESOURCE")
+                self.assertEqual(report["targetId"], "unknown-region")
+                self.assertEqual(report["memberPath"], member)
+                self.assertEqual(report["pointer"], pointer)
+                self.assertEqual(report["archiveIdentity"]["sha256"], pin)
+                self.assertIsNone(pcm)
+                self.assertEqual(plan, ())
+                self.assertEqual(archive.read_bytes(), data)
+
     def test_reference_clap_chain_rechecks_external_preset_against_named_device(self):
         base = self.fixtures / "portable-filter-delay-replay.ostfp"
         good = b"PDSG\x01\x00\x00\x00" + pack("<f", 0.7)

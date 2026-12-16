@@ -43,7 +43,23 @@ def prepare(source, pin, region_id, *, external_assets=None, preset_matches=None
         path = project.required_opaque_document_paths[0]
         return {**report, **refuse("HANDOFF_CHAIN_UNSUPPORTED", "A required companion needs a separate semantic review.",
                                    **location(path, "", region_id))}, None, ()
-    placement = project.inspect_native_audio_region_placement(region_id, 4096)
+    try:
+        placement = project.inspect_native_audio_region_placement(region_id, 4096)
+    except SdkError as error:
+        manifest = probe.receiver.inventory_contract.load_json(project.read_member("manifest.json").copy_bytes())
+        documents = manifest.get("documents", [])
+        production_entry = next(((index, row) for index, row in enumerate(documents)
+                                 if row["role"] == "productionSession"), None)
+        if production_entry is None:
+            where = location("manifest.json", "/documents", region_id)
+        else:
+            index, descriptor = production_entry
+            path = descriptor["path"]
+            if path in project.opaque_document_paths:
+                where = location("manifest.json", f"/documents/{index}", region_id)
+            else:
+                where = location(path, error.pointer or "/audioRegions", region_id)
+        return {**report, **refuse(error.diagnostic.code, error.diagnostic.message, **where)}, None, ()
     path = placement.document_path
     production = probe.receiver.inventory_contract.load_json(project.read_member(path).copy_bytes())
     index, region = next((index, row) for index, row in enumerate(production["audioRegions"]) if row["id"] == region_id)

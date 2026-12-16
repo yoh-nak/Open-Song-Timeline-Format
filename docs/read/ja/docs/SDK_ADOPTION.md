@@ -5566,6 +5566,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 同じ参照CLAPゲインを複数並べる場合は、`examples/sdk/assess-ostfp-clap-chain.py` に `--expected-archive-sha256`、`--region`、`--host`、`--module` を指定します。受け取り側は保存されたチャンネル順に、デバイスIDと状態を照合して有効なスロットを処理します。無効化・バイパスされたスロットは実行を飛ばしたことを記録します。復元に失敗すると該当スロットを示して処理を停止します。別のホストと比較する場合は、プロジェクトのフレーム0からのステレオFloat32書き出しを `--peer-wav` に渡します。この例の対象は48または96 kHzのゲインが等倍のネイティブリージョン1つと、ミキサー前の最大8スロットです。オートメーション、サイドチェーン、テイク選択にはそれぞれに対応した受け取り側が必要です。
 
+指定したAudio Regionが見つからない場合、参照ホストはリージョンID、Productionメンバーのパス、`/audioRegions` を返します。Production文書がない場合は `manifest.json` の `/documents` を示します。どちらの診断にも照合済みアーカイブの識別情報を残し、ネイティブデバイスを読み込む前に停止します。
+
 審査済みの外部CLAPプリセットは `--external-asset ASSET_ID FILE` と `--match-preset DEVICE_ID ASSET_ID` で指定します。ホストが許可したファイルを宣言済みSHA-256と照合し、指定デバイスに同梱された保存状態ともバイト一致を確認します。`--assess-only` では、ファイルの欠落、ハッシュ違い、別デバイスへの割り当てをホスト起動前に検査できます。正しいファイルを指定した後は同じアーカイブのハッシュで再判定します。同梱状態と外部宣言は元のアーカイブに保持されます。
 
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
