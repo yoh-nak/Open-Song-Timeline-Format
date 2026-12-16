@@ -5564,6 +5564,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 要检查多个参考 CLAP 增益实例，请运行 `examples/sdk/assess-ostfp-clap-chain.py`，并指定 `--expected-archive-sha256`、`--region`、`--host` 与 `--module`。接收端按保存的通道顺序核对每个活动插槽的设备 ID 和状态，仅记录停用和旁通的插槽。状态恢复失败时会指出具体插槽并停止链路处理。若要与独立宿主比较，请通过 `--peer-wav` 传入从项目帧零开始的立体声 Float32 文件。示例检查 48 或 96 kHz 下一个单位增益原生区段、混音器之前最多八个插槽。自动化、侧链和选段需要接收端支持对应操作。
 
+对于已审查的外部 CLAP 预设，请使用 `--external-asset ASSET_ID FILE` 和 `--match-preset DEVICE_ID ASSET_ID`。外部声明用于按 SHA-256 核验已授权文件，同时要求字节与指定设备的内嵌保存状态一致。`--assess-only` 可在启动宿主前发现文件缺失、哈希错误或关联到错误设备。提供正确文件后，用同一个归档哈希重新检查。归档保留内嵌状态和外部声明。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 

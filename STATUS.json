@@ -1,4 +1,16 @@
 {
+  "retainedClapPresetRecovery": {
+    "branch": "develop",
+    "baseCommit": "7efc0734545869ef3571de312f3e3aa8501f946b",
+    "source": "examples/sdk/assess-ostfp-clap-chain.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "archiveSha256": "c4fc6af4ce64a917418d6a23d24872700e0ab64a7866df9013147c6700a3d1da",
+    "externalPresetSha256": "211f472ab9b01901585599bb3db4fdeacfb74f171a73d0e86c00b7a55819aa5d",
+    "verified": "Windows x64: required external preset, hash mismatch, stale archive precedence, wrong device, successful preparation and actual CLAP processing; same archive unchanged. The completed chain matched the existing independent-host capture for 30000 frames at 48 kHz.",
+    "priorCiBlocker": "Run 49902120246 Windows CLAP validator rejected a process-audio-denormals warning. The required independent validator check remains in place.",
+    "localValidator": "Windows x64: source-built sidechain CLAP, independent validator 0.4.1, 32 passed and 12 skipped, including a pass on process-audio-denormals. CI warning was not reproduced locally.",
+    "next": "Recheck the Windows independent validator and evaluate richer routing with the same asset identity checks."
+  },
   "retainedClapInstanceOrder": {
     "branch": "develop",
     "baseCommit": "6a08e7579a4a0f89a68597ccce357cc47089054b",

@@ -855,7 +855,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, externa
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L32)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L34)
 
 ## inspect_native_ostfp_candidate
 
@@ -3053,7 +3053,7 @@ preflight_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, exter
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L106) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/check-instrument-preset-transfer.py#L174)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L106) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L36)
 
 ## preview_ostfp_score_subtitle_addition
 

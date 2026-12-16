@@ -5564,6 +5564,8 @@ Para comprobar otro anfitrión, coloca el mismo recorte revisado con el estado n
 
 Para varias instancias de la ganancia CLAP de referencia, ejecuta `examples/sdk/assess-ostfp-clap-chain.py` con `--expected-archive-sha256`, `--region`, `--host` y `--module`. El receptor comprueba los slots activos por su ID de dispositivo y estado, siguiendo el orden guardado del canal. Registra los slots desactivados u omitidos sin procesarlos. Un fallo de estado identifica el slot y detiene la cadena. Para una comparación independiente, pasa una exportación estéreo Float32 desde el fotograma cero con `--peer-wav`. El ejemplo comprueba hasta ocho slots antes del mezclador, para una región nativa con ganancia unitaria a 48 o 96 kHz. La automatización, las entradas auxiliares y la selección de tomas requieren un receptor compatible.
 
+Para un preset CLAP externo revisado, usa `--external-asset ASSET_ID FILE` y `--match-preset DEVICE_ID ASSET_ID`. La declaración externa compara el archivo autorizado con su SHA-256. La comprobación del dispositivo exige además los mismos bytes del estado guardado en el paquete. Usa `--assess-only` para detectar ausencias, hashes erróneos o asignaciones a otro dispositivo antes de iniciar el anfitrión. Suministra el archivo correcto y repite con el mismo hash del archivo OSTFP. El archivo conserva el estado incorporado y la declaración externa.
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### Guardar la salida revisada desde un host JavaScript
 

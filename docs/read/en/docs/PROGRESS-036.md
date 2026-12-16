@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3506
+[All entries](PROGRESS.md) · 3501–3507
+
+<a id="外部プリセットを補って複数デバイスの処理可否を再判定"></a>
+## Recheck a multi-device chain after supplying an external preset
+
+The receiver rejected a missing required preset, a hash mismatch and a match against another instance using the same OSTFP. Providing the correct file matched the target device's saved state. The Windows x64 CLAP reference host matched 30,000 stereo frames at 48 kHz against a previous independent DAW capture in saved order. The archive added a preset declaration and the previous capture was reused.
 
 <a id="同種のclapを複数並べたときの保存順と状態を照合"></a>
 ## Check saved state and order for repeated CLAP effects

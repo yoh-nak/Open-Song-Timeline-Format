@@ -856,7 +856,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, externa
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L32)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4127) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L34)
 
 ## inspect_native_ostfp_candidate
 
@@ -3054,7 +3054,7 @@ preflight_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, exter
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L106) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-transfer.py#L174)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L106) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L36)
 
 ## preview_ostfp_score_subtitle_addition
 

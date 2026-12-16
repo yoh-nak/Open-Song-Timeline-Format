@@ -549,7 +549,7 @@ jobs:
           python -B tools/bootstrap_baseline.py
           PYTHONPATH=sdk/python/src OSTF_TEST_CLAP_RESTORE_HOST="$work/adapter/portable_dsp_clap_test" \
             OSTF_TEST_CLAP_RESTORE_MODULE="$work/adapter/portable_dsp_gain_clap.clap" \
-            python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_reference_clap_restore_chooses_retained_audio_only_on_real_refusal RetainedPreviewTests.test_reference_clap_chain_keeps_each_instance_and_refuses_broken_active_state
+            python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_reference_clap_restore_chooses_retained_audio_only_on_real_refusal RetainedPreviewTests.test_reference_clap_chain_keeps_each_instance_and_refuses_broken_active_state RetainedPreviewTests.test_reference_clap_chain_rechecks_external_preset_against_named_device
           ctest --test-dir "$work/adapter" --output-on-failure
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
             "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so"
@@ -691,7 +691,7 @@ jobs:
           $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/sdk/python/src"
           $env:OSTF_TEST_CLAP_RESTORE_HOST = "$work/adapter/Release/portable_dsp_clap_test.exe"
           $env:OSTF_TEST_CLAP_RESTORE_MODULE = "$work/adapter/Release/portable_dsp_gain_clap.clap"
-          python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_reference_clap_restore_chooses_retained_audio_only_on_real_refusal RetainedPreviewTests.test_reference_clap_chain_keeps_each_instance_and_refuses_broken_active_state
+          python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_reference_clap_restore_chooses_retained_audio_only_on_real_refusal RetainedPreviewTests.test_reference_clap_chain_keeps_each_instance_and_refuses_broken_active_state RetainedPreviewTests.test_reference_clap_chain_rechecks_external_preset_against_named_device
           ctest --test-dir "$work/adapter" -C Release --verbose -E '^portable_dsp_clap_sidechain_validator$'
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
             "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll"

@@ -420,7 +420,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3506
+[Todos los registros](PROGRESS.md) · 3501–3507
+
+<a id="外部プリセットを補って複数デバイスの処理可否を再判定"></a>
+## Reevaluar una cadena de varios dispositivos tras suministrar un preset externo
+
+Con el mismo OSTFP, el receptor rechazó un preset requerido ausente, un hash incorrecto y una asignación a otra instancia. Al suministrar el archivo correcto coincidió el estado guardado del dispositivo. El anfitrión CLAP de referencia en Windows x64 coincidió en 30.000 fotogramas estéreo a 48 kHz con una captura anterior de un DAW independiente en el orden guardado. Se añadió la declaración del preset al archivo y se reutilizó la captura anterior.
 
 <a id="同種のclapを複数並べたときの保存順と状態を照合"></a>
 ## Comprobar el estado y el orden de efectos CLAP repetidos

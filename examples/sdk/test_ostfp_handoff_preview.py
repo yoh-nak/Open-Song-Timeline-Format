@@ -46,7 +46,7 @@ def replace_reviewed_automation(project, receipt, changed, edit):
     return json.dumps(witness).encode()
 
 
-def chain_fixture(base, second, order):
+def chain_fixture(base, second, order, *, external_preset=False):
     with ZipFile(base) as source:
         manifest, production, dsp = (json.loads(source.read(path)) for path in (
             "manifest.json", "production.json", "dsp.json"))
@@ -66,6 +66,10 @@ def chain_fixture(base, second, order):
             manifest["assets"].append({**common, "id": asset_id, "path": asset_path, "sizeBytes": len(state)})
             manifest["bindings"].append({"documentPath": "production.json", "resourceKind": "productionAsset",
                                          "resourceId": asset_id, "assetId": asset_id})
+        if external_preset:
+            manifest["externalAssets"].append({"id": "gain-two-preset", "uri": "https://example.invalid/gain-two",
+                                               "purpose": "pluginPreset", "onMissing": "fail",
+                                               "authorizationRequired": True, "sha256": sha256(second).hexdigest()})
         changed["production.json"] = json.dumps(production).encode()
         dsp["productionSha256"] = sha256(changed["production.json"]).hexdigest()
         changed["dsp.json"] = json.dumps(dsp).encode()
@@ -1139,6 +1143,72 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertTrue(denied["pointer"].endswith("/stateAssetId"))
             self.assertNotIn("outputFloat32Sha256", denied)
             self.assertEqual(target.read_bytes(), invalid)
+
+    def test_reference_clap_chain_rechecks_external_preset_against_named_device(self):
+        base = self.fixtures / "portable-filter-delay-replay.ostfp"
+        good = b"PDSG\x01\x00\x00\x00" + pack("<f", 0.7)
+        original, archive = chain_fixture(base, good, ["original", "gain-bypassed", "gain-two"], external_preset=True)
+        pin = sha256(archive).hexdigest()
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            source, preset = folder / "song.ostfp", folder / "second.bin"
+            source.write_bytes(archive)
+            command = [sys.executable, "-B", str(HERE / "assess-ostfp-clap-chain.py"), str(source),
+                       "--region", "source-region"]
+            match = ["--match-preset", "gain-two", "gain-two-preset"]
+            assets = ["--external-asset", "gain-two-preset", str(preset)]
+
+            def run(*flags, expected=pin):
+                result = subprocess.run(command + ["--expected-archive-sha256", expected, *flags],
+                                        capture_output=True, timeout=40)
+                self.assertTrue(result.stdout, result.stderr)
+                return result.returncode, json.loads(result.stdout)
+
+            code, report = run("--assess-only", *match)
+            self.assertEqual(code, 1, report)
+            self.assertEqual(report["code"], "SDK.UNRESOLVED_RESOURCE")
+            self.assertEqual(report["targetId"], "gain-two-preset")
+            self.assertEqual(report["memberPath"], "manifest.json")
+            self.assertIn("/externalAssets/", report["pointer"])
+
+            code, report = run("--assess-only", *match, *assets, expected="0" * 64)
+            self.assertEqual(code, 1, report)
+            self.assertEqual(report["targetId"], "archive")
+            self.assertEqual(report["code"], "SDK.STALE_ARTIFACT")
+            self.assertFalse(preset.exists())
+
+            preset.write_bytes(good[:-1] + bytes([good[-1] ^ 1]))
+            code, report = run("--assess-only", *match, *assets)
+            self.assertEqual(code, 1, report)
+            self.assertEqual(report["targetId"], "gain-two-preset")
+            self.assertEqual(report["code"], "SDK.STALE_ARTIFACT")
+            self.assertTrue(report["pointer"].endswith("/sha256"))
+            self.assertNotIn("outputFloat32Sha256", report)
+
+            preset.write_bytes(good)
+            code, report = run("--assess-only", "--match-preset", original, "gain-two-preset", *assets)
+            self.assertEqual(code, 1, report)
+            self.assertEqual(report["code"], "HANDOFF_CHAIN_PRESET_STATE_MISMATCH")
+            self.assertEqual(report["targetId"], original)
+            self.assertEqual(report["externalAssetId"], "gain-two-preset")
+
+            code, report = run("--assess-only", *match, *assets)
+            self.assertEqual(code, 0, report)
+            self.assertEqual(report["status"], "prepared")
+            self.assertNotIn("outputFloat32Sha256", report)
+            verified = report["devices"][-1]["verifiedPreset"]
+            self.assertEqual(verified, {"assetId": "gain-two-preset", "identity": {
+                "sha256": sha256(good).hexdigest(), "byteLength": len(good)}})
+            self.assertEqual(report["devices"][-1]["status"], "state-ready")
+            host = os.environ.get("OSTF_TEST_CLAP_RESTORE_HOST")
+            module = os.environ.get("OSTF_TEST_CLAP_RESTORE_MODULE")
+            if host and module:
+                code, report = run("--host", host, "--module", module, *match, *assets)
+                self.assertEqual(code, 0, report)
+                self.assertEqual(report["status"], "verified")
+                self.assertEqual(report["devices"][-1]["verifiedPreset"], verified)
+            self.assertEqual(preset.read_bytes(), good)
+            self.assertEqual(source.read_bytes(), archive)
 
     def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
         receiver = import_module("receive-retained-effect")

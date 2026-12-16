@@ -10,7 +10,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from ostf_sdk import SDK_VERSION, SdkError, inspect_edition_ostfp
-from ostfp_handoff_preview import LIMITS, digest, mono_pcm16, pcm_window
+from ostf_sdk.validation import preflight_edition_ostfp
+from ostfp_handoff_preview import LIMITS, digest, external_asset_paths, mono_pcm16, pcm_window, read_external_assets
 from preset_map_inputs import read_bounded
 
 probe = import_module("assess-retained-clap-state")
@@ -25,11 +26,17 @@ def refuse(code, cause, **details):
     return {"status": "refused", "code": code, "cause": cause, **details}
 
 
-def prepare(source, pin, region_id):
+def prepare(source, pin, region_id, *, external_assets=None, preset_matches=None):
     if digest(source) != pin:
         return refuse("SDK.STALE_ARTIFACT", "The selected OSTFP is different from the reviewed archive.",
                       targetId="archive", pointer="/originalIdentity/sha256"), None, ()
-    project = inspect_edition_ostfp(source, LIMITS)
+    try:
+        project = inspect_edition_ostfp(source, LIMITS, external_assets=external_assets)
+    except SdkError as error:
+        opening = preflight_edition_ostfp(source, LIMITS, external_assets=external_assets)
+        findings = opening["findings"]
+        finding = findings[0] if findings else {"code": error.diagnostic.code, "cause": error.diagnostic.message}
+        return {"status": "refused", **finding, "findings": findings}, None, ()
     report = {"format": "OSTF-NativeGainChainObservation-1", "sdkVersion": SDK_VERSION,
               "archiveIdentity": project.original.identify().as_dict(), "regionId": region_id}
     if project.required_opaque_document_paths:
@@ -61,6 +68,17 @@ def prepare(source, pin, region_id):
         return {**report, **refuse("HANDOFF_CHAIN_DEVICE_LIMIT", "Use one to eight saved device slots.",
                                    **chain_location)}, None, ()
     devices = {row["id"]: (index, row) for index, row in enumerate(production["devices"])}
+    preset_matches = preset_matches or {}
+    declarations = {}
+    if preset_matches:
+        manifest = probe.receiver.inventory_contract.load_json(project.read_member("manifest.json").copy_bytes())
+        declarations = {row["id"]: (index, row) for index, row in enumerate(manifest.get("externalAssets", []))}
+        active = {slot.device_id for slot in slots if slot.enabled and not slot.bypass}
+        device_id = next((identifier for identifier in preset_matches if identifier not in active), None)
+        if device_id is not None:
+            return {**report, **refuse("HANDOFF_CHAIN_PRESET_TARGET_UNAVAILABLE",
+                                       "Choose an active device in this channel for each preset match.",
+                                       **{**chain_location, "targetId": device_id})}, None, ()
     plan = []
     for order, slot in enumerate(slots):
         device_index, device = devices[slot.device_id]
@@ -76,8 +94,26 @@ def prepare(source, pin, region_id):
         if slot.state_bytes is None or not 0 < slot.state_bytes.byte_length <= 4096:
             return {**report, **refuse("HANDOFF_CHAIN_STATE_UNAVAILABLE", "The active slot requires bounded bound state.",
                                        **{**device_location, "pointer": device_location["pointer"] + "/stateAssetId"})}, None, ()
-        plan.append(({**device_location, "order": order, "savedState": slot.state_bytes.identify().as_dict()},
-                     slot.state_bytes.copy_bytes()))
+        row = {**device_location, "order": order, "savedState": slot.state_bytes.identify().as_dict()}
+        preset_id = preset_matches.get(slot.device_id)
+        if preset_id is not None:
+            declaration_index, declaration = declarations.get(preset_id, (None, {}))
+            pointer = f"/externalAssets/{declaration_index}" if declaration_index is not None else "/externalAssets"
+            preset_location = {**location("manifest.json", pointer, preset_id), "deviceId": slot.device_id}
+            if declaration.get("purpose") != "pluginPreset":
+                return {**report, **refuse("HANDOFF_CHAIN_PRESET_UNDECLARED", "Choose a declared external plug-in preset.",
+                                           **preset_location)}, None, ()
+            try:
+                preset = project.resolve_external_asset(preset_id)
+            except SdkError as error:
+                return {**report, **refuse(error.diagnostic.code, error.diagnostic.message, **preset_location)}, None, ()
+            if preset.identify() != slot.state_bytes.identify():
+                return {**report, **refuse("HANDOFF_CHAIN_PRESET_STATE_MISMATCH",
+                                           "The verified external preset differs from this device's saved state.",
+                                           **{**device_location, "pointer": device_location["pointer"] + "/stateAssetId"},
+                                           externalAssetId=preset_id)}, None, ()
+            row["verifiedPreset"] = {"assetId": preset_id, "identity": preset.identify().as_dict()}
+        plan.append((row, slot.state_bytes.copy_bytes()))
     asset = project.resolve_resource(path, "productionAsset", placement.source_asset_id)
     _, pcm = mono_pcm16(asset.copy_bytes(), rate)
     source_range, cropped = pcm_window(pcm, placement, rate)
@@ -87,8 +123,8 @@ def prepare(source, pin, region_id):
             "inputAssetIdentity": asset.identify().as_dict(), "inputFloat32Sha256": digest(dry)}, dry, plan
 
 
-def observe(source, pin, region_id, host, module, peer=None):
-    report, dry, plan = prepare(source, pin, region_id)
+def observe(source, pin, region_id, host, module, peer=None, *, external_assets=None, preset_matches=None):
+    report, dry, plan = prepare(source, pin, region_id, external_assets=external_assets, preset_matches=preset_matches)
     if dry is None:
         return report
     rows = report["devices"] = []
@@ -135,20 +171,45 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("--expected-archive-sha256", required=True)
     parser.add_argument("--region", required=True)
-    parser.add_argument("--host", required=True, type=Path)
-    parser.add_argument("--module", required=True, type=Path)
+    parser.add_argument("--host", type=Path)
+    parser.add_argument("--module", type=Path)
     parser.add_argument("--peer-wav", type=Path)
+    parser.add_argument("--assess-only", action="store_true", help="Check input, order and saved states without running CLAP")
+    parser.add_argument("--external-asset", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
+                        help="Locally authorized bytes for a declared Manifest external asset")
+    parser.add_argument("--match-preset", nargs=2, action="append", default=[], metavar=("DEVICE_ID", "ASSET_ID"),
+                        help="Check a declared CLAP preset against a specific device's bound saved state")
     args = parser.parse_args()
+    if args.assess_only and args.peer_wav is not None:
+        parser.error("--peer-wav requires an actual native render.")
+    if not args.assess_only and (args.host is None or args.module is None):
+        parser.error("Supply --host and --module to run the reference CLAP chain.")
+    presets = dict(args.match_preset)
+    if len(presets) != len(args.match_preset) or any(not key or not value for key, value in presets.items()):
+        parser.error("Pass one nonempty external asset ID per device.")
+    paths = external_asset_paths(parser, args.external_asset)
     try:
-        report = observe(read_bounded(args.archive, LIMITS.max_archive_bytes), args.expected_archive_sha256,
-                         args.region, args.host, args.module, args.peer_wav)
+        source = read_bounded(args.archive, LIMITS.max_archive_bytes)
+        pin = args.expected_archive_sha256
+        if digest(source) != pin:
+            report, _, _ = prepare(source, pin, args.region)
+        else:
+            assets = read_external_assets(paths)
+            options = {"external_assets": assets, "preset_matches": presets}
+            if args.assess_only:
+                report, _, plan = prepare(source, pin, args.region, **options)
+                if report["status"] == "prepared":
+                    report["devices"] = [{**row, "status": row.get("status", "state-ready")} for row, _ in plan]
+            else:
+                report = observe(source, pin, args.region, args.host, args.module, args.peer_wav, **options)
     except SdkError as error:
-        report = refuse(error.diagnostic.code, error.diagnostic.message, pointer=error.pointer, targetId=args.region)
+        report = refuse(error.diagnostic.code, error.diagnostic.message, pointer=error.pointer,
+                        targetId=getattr(error, "target_id", args.region))
     except (ValueError, OSError) as error:
         report = refuse("HANDOFF_CHAIN_INPUT_UNAVAILABLE", str(error), targetId=args.region, pointer="/audioRegions")
     print(json.dumps(report, indent=2))
     peer_failed = args.peer_wav is not None and report.get("peerObservation", {}).get("status") != "verified"
-    return int(report["status"] != "verified" or peer_failed)
+    return int(report["status"] != ("prepared" if args.assess_only else "verified") or peer_failed)
 
 
 if __name__ == "__main__":
