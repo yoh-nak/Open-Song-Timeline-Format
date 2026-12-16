@@ -169,6 +169,8 @@ def main():
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument("--assess-only", action="store_true",
                              help="Check delivery eligibility and report the payload digest without writing a file")
+    destination.add_argument("--assess-routes", action="store_true",
+                             help="Check retained audio and native-state delivery independently without writing output")
     destination.add_argument("--output", type=Path, help="New retained WAV for a missing effect")
     destination.add_argument("--native-state-output", type=Path, help="New opaque state file for a listed effect")
     args = parser.parse_args()
@@ -180,8 +182,10 @@ def main():
     if args.assess_native and not args.assess_only:
         parser.error("--assess-native requires --assess-only.")
     native = args.assess_native or args.native_state_output is not None
-    if args.native_automation_map is not None and not native:
-        parser.error("--native-automation-map requires --native-state-output or --assess-native.")
+    if args.native_automation_map is not None and not (native or args.assess_routes):
+        parser.error("--native-automation-map requires --native-state-output, --assess-native or --assess-routes.")
+    if args.assess_routes and args.expected_assessment_sha256 is not None:
+        parser.error("Use --expected-assessment-sha256 when confirming a single delivery.")
     asset_paths = external_asset_paths(parser, args.external_asset)
     try:
         source = read_bounded(args.archive, LIMITS.max_archive_bytes)
@@ -193,9 +197,42 @@ def main():
             return 1
         receipt = read_bounded(args.receipt, 65536)
         inventory = read_bounded(args.inventory, inventory_contract.INVENTORY_LIMIT)
-        mapping = read_bounded(args.native_automation_map, 4096) if args.native_automation_map is not None else None
+        mapping = (read_bounded(args.native_automation_map, 4096)
+                   if args.native_automation_map is not None and not args.assess_routes else None)
         preset = read_bounded(args.external_preset, PRESET_LIMIT) if args.external_preset is not None else None
         assets = read_external_assets(asset_paths)
+        if args.assess_routes:
+            routes = {}
+            for name, select_native in (("retainedAudio", False), ("nativeState", True)):
+                mapping = None
+                try:
+                    if select_native and args.native_automation_map is not None:
+                        mapping = read_bounded(args.native_automation_map, 4096)
+                        automation = inventory_contract.load_json(mapping)
+                    else:
+                        automation = None
+                except (OSError, TypeError, ValueError) as error:
+                    if isinstance(error, SdkError):
+                        code, cause = error.diagnostic.code, error.diagnostic.message
+                    elif isinstance(error, OSError):
+                        code, cause = "SDK.UNRESOLVED_RESOURCE", "The native automation map could not be read."
+                    else:
+                        code, cause = "SDK.INVALID_DOCUMENT", "The native automation map is not valid JSON."
+                    routes[name] = {"status": "refused", "code": code, "targetId": "automationMapping",
+                                    "pointer": "/automation", "cause": cause}
+                    continue
+                route, payload = prepare(source, receipt, args.receipt_sha256, inventory, external_preset=preset,
+                                         external_assets=assets, select_native=select_native,
+                                         expected_archive_sha256=args.expected_archive_sha256, automation_mapping=automation)
+                if payload is not None:
+                    route["assessment"] = delivery_assessment(source, receipt, inventory, preset, assets, mapping,
+                                                               native=select_native, payload=payload)
+                    route["delivery"] = "assessment-only"
+                routes[name] = route
+            print(json.dumps({"format": "OSTF-RetainedEffectRoutes-1", "sdkVersion": SDK_VERSION,
+                              "status": "assessed", "archiveIdentity": {"sha256": digest(source), "byteLength": len(source)},
+                              "routes": routes}, indent=2))
+            return 0
         report, payload = prepare(source, receipt, args.receipt_sha256, inventory,
                                   external_preset=preset, external_assets=assets,
                                   select_native=native, expected_archive_sha256=args.expected_archive_sha256,

@@ -832,6 +832,73 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(sha256(destination.read_bytes()).hexdigest(),
                              approved["assessment"]["payload"]["sha256"])
 
+    def test_receiver_assesses_native_and_retained_routes_after_preset_recovery(self):
+        receiver = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = project.with_name(f"{project.stem}-report.json")
+        preset = self.fixtures / "external-preset.bin"
+        saved = {path: path.read_bytes() for path in (project, receipt, preset)}
+        pin = sha256(saved[project]).hexdigest()
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            inventory = folder / "inventory.json"
+            mapping = folder / "mapping.json"
+            mapping.write_text(json.dumps({**receiver.REFERENCE_GAIN_MAPPING, "interpolation": "linear",
+                                           "delivery": "sample-hold-per-frame", "maxEvents": 30000}), encoding="utf-8")
+
+            def set_inventory(listed):
+                inventory.write_text(json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                                 "rendererKind": "clap",
+                                                 "rendererIds": [receiver.REFERENCE_GAIN_MAPPING["renderer"]["id"]]
+                                                 if listed else []}), encoding="utf-8")
+
+            command = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(project), str(receipt),
+                       "--expected-archive-sha256", pin, "--receipt-sha256", sha256(saved[receipt]).hexdigest(),
+                       "--inventory", str(inventory), "--assess-routes"]
+            allowed = ["--external-preset", str(preset)]
+            set_inventory(False)
+            missing = json.loads(subprocess.check_output(command, timeout=30))
+            self.assertEqual(missing["format"], "OSTF-RetainedEffectRoutes-1")
+            self.assertEqual(missing["status"], "assessed")
+            self.assertEqual(missing["archiveIdentity"], {"sha256": pin, "byteLength": len(saved[project])})
+            for route in missing["routes"].values():
+                self.assertEqual(route["code"], "HANDOFF_PREVIEW_BLOCKED")
+                self.assertEqual(route["findings"][0]["code"], "SDK.UNRESOLVED_RESOURCE")
+                self.assertNotIn("assessment", route)
+
+            recovered = json.loads(subprocess.check_output(command + allowed, timeout=30))["routes"]
+            fallback = recovered["retainedAudio"]
+            self.assertEqual(fallback["status"], "retained-audio")
+            self.assertEqual(fallback["assessment"]["operation"], "retained-audio")
+            self.assertEqual(fallback["assessment"]["archive"], missing["archiveIdentity"])
+            self.assertEqual(recovered["nativeState"]["code"], "HANDOFF_NATIVE_EFFECT_NOT_LISTED")
+
+            set_inventory(True)
+            available = json.loads(subprocess.check_output(
+                command + allowed + ["--native-automation-map", str(mapping)], timeout=30))["routes"]
+            self.assertEqual(available["retainedAudio"]["code"], "HANDOFF_NATIVE_EFFECT_LISTED")
+            self.assertEqual(available["nativeState"]["status"], "native-state-ready")
+            self.assertEqual(available["nativeState"]["assessment"]["operation"], "native-state")
+            self.assertEqual(available["nativeState"]["assessment"]["archive"], missing["archiveIdentity"])
+            self.assertTrue(available["nativeState"]["requiresHostStateLoad"])
+            self.assertTrue(available["nativeState"]["requiresHostRouting"])
+
+            set_inventory(False)
+            isolated = json.loads(subprocess.check_output(
+                command + allowed + ["--native-automation-map", str(folder / "absent.json")], timeout=30))["routes"]
+            self.assertEqual(isolated["retainedAudio"], fallback)
+            self.assertEqual(isolated["nativeState"]["code"], "SDK.UNRESOLVED_RESOURCE")
+            self.assertEqual(isolated["nativeState"]["targetId"], "automationMapping")
+            self.assertEqual(isolated["nativeState"]["pointer"], "/automation")
+            self.assertEqual(set(folder.iterdir()), {inventory, mapping})
+            output = folder / "recovered.wav"
+            delivery = json.loads(subprocess.check_output(command[:-1] + allowed + [
+                "--expected-assessment-sha256", fallback["assessment"]["sha256"], "--output", str(output),
+            ], timeout=30))
+            self.assertEqual(delivery["assessment"], fallback["assessment"])
+            self.assertEqual(sha256(output.read_bytes()).hexdigest(), fallback["assessment"]["payload"]["sha256"])
+        self.assertEqual({path: path.read_bytes() for path in saved}, saved)
+
     def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
         receiver = import_module("receive-retained-effect")
         inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,

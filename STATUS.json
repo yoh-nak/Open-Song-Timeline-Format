@@ -1,4 +1,12 @@
 {
+  "retainedEffectRoutePreflight": {
+    "branch": "develop",
+    "baseCommit": "8124734a218b0d067213f8889aed3f0cc82498d2",
+    "source": "examples/sdk/receive-retained-effect.py",
+    "test": "examples/sdk/test_ostfp_handoff_preview.py",
+    "verified": "Three tests passed on Windows using the SDK 1.1.18 npm package. On one reviewed archive both routes refused a missing required preset, retained WAV became eligible after recovery, and native state was eligible with the listed renderer and supplied map. A missing native map left retained eligibility intact. Confirming the reviewed retained digest produced matching WAV bytes, preserving the source and inputs.",
+    "next": "Run the three-platform distribution replay; then qualify native state loading and offline graph readiness independently on a receiving host."
+  },
   "retainedDeliveryArchivePin": {
     "branch": "develop",
     "baseCommit": "8ce7226555e8f6759528fa96416fee3630cd97c5",

@@ -1,4 +1,34 @@
 {
+  "Assess native state and retained audio from the same reviewed project": {
+    "en": "Assess native state and retained audio from the same reviewed project",
+    "ja": "同じ審査済みプロジェクトでネイティブ状態と代替音声を判定",
+    "es": "Evaluar el estado nativo y el audio conservado del mismo proyecto revisado",
+    "zh": "在同一已审查项目中分别评估原生状态和保留音频"
+  },
+  "The development receiver offers `--assess-routes` to report `nativeState` and `retainedAudio` from the same archive, receipt, inventory and supplied assets. The command creates no output file. A missing required preset blocks both routes. After supplying the authorized bytes, an unavailable effect can use the approved retained WAV, while a listed and mapped effect can deliver its saved state. The receiving host still loads and routes that state. An unreadable native automation map produces a finding only for the native-state route.": {
+    "en": "The development receiver offers `--assess-routes` to report `nativeState` and `retainedAudio` from the same archive, receipt, inventory and supplied assets. The command creates no output file. A missing required preset blocks both routes. After supplying the authorized bytes, an unavailable effect can use the approved retained WAV, while a listed and mapped effect can deliver its saved state. The receiving host still loads and routes that state. An unreadable native automation map produces a finding only for the native-state route.",
+    "ja": "開発版の受け取り例では、`--assess-routes` で同じアーカイブ、受け渡し記録、インベントリ、指定済み素材から `nativeState` と `retainedAudio` を個別に確認できます。このコマンドは出力ファイルを作りません。必須プリセットが欠けている場合は両方を拒否します。承認済み素材を渡すと、エフェクトが見つからない環境では承認済みの代替WAVを使え、対応するエフェクトとマッピングがそろう環境では保存状態を渡せます。その状態の読込とルーティングは受け取り側ホストが行います。ネイティブ用オートメーションマップを読めない場合は、その状態の受け渡しにだけ診断が付きます。",
+    "es": "El receptor de desarrollo ofrece `--assess-routes` para informar `nativeState` y `retainedAudio` a partir del mismo archivo, registro, inventario y recursos suministrados. El comando no crea archivos de salida. Sin el preset obligatorio se bloquean ambas rutas. Al entregar los bytes autorizados, un efecto ausente puede usar el WAV conservado y aprobado, y un efecto disponible con mapeo puede entregar su estado guardado. El anfitrión receptor carga y enruta ese estado. Un mapa de automatización nativa ilegible solo produce un diagnóstico para la entrega del estado nativo.",
+    "zh": "开发版接收示例通过 `--assess-routes` 使用同一归档、收据、清单和提供的素材，分别报告 `nativeState` 和 `retainedAudio`。该命令不会创建输出文件。缺少必需的预设时两条路径都被阻止。提供已授权的字节后，找不到效果器时可以使用已审批的保留 WAV，找到效果器且映射匹配时可以交付已保存状态。接收宿主负责载入该状态与路由。无法读取原生自动化映射时，诊断只影响原生状态的交付。"
+  },
+  "Keep the ready route's `assessment.sha256` and pass it as `--expected-assessment-sha256` when confirming that specific delivery. The report's `assessed` status means both checks completed. Inspect each route for its own result.": {
+    "en": "Keep the ready route's `assessment.sha256` and pass it as `--expected-assessment-sha256` when confirming that specific delivery. The report's `assessed` status means both checks completed. Inspect each route for its own result.",
+    "ja": "利用できる経路の `assessment.sha256` を保持し、その経路の受け渡しを確定する操作で `--expected-assessment-sha256` に渡します。レポートの `assessed` は両方の検査が終わったことを表します。可否は各経路の結果を参照します。",
+    "es": "Guarda `assessment.sha256` de la ruta disponible y pásalo como `--expected-assessment-sha256` para confirmar esa entrega. El estado `assessed` indica que se completaron ambas comprobaciones. Consulta el resultado de cada ruta.",
+    "zh": "保留可用路径的 `assessment.sha256`，并在确认该项交付时作为 `--expected-assessment-sha256` 传入。`assessed` 表示两项检查均已完成。请分别查看每条路径的结果。"
+  },
+  "必須プリセット復旧後に代替音声とネイティブ状態を個別に判定": {
+    "en": "Compare retained audio and native-state delivery after recovering a required preset",
+    "ja": "必須プリセット復旧後に代替音声とネイティブ状態を個別に判定",
+    "es": "Comparar la entrega de audio y estado nativo tras recuperar un preset obligatorio",
+    "zh": "恢复必需预设后分别判断保留音频与原生状态交付"
+  },
+  "受け取り例に経路ごとの可否判定を追加した。Windowsの3試験で、必須プリセット欠落時の両経路の拒否、復旧後の代替WAV受け渡し、インベントリとマッピングが一致する場合の保存状態の受け渡し可否、ネイティブ用マップ欠落の影響範囲を確認した。代替音声の審査ハッシュを使った確定でもOSTFPと既存の入力を保持した。": {
+    "en": "Added independent route assessment to the receiving example. Three Windows tests verified refusal of both routes without the required preset, retained WAV delivery after recovery, native-state readiness with a matching inventory and mapping, and isolation of a missing native automation map. The approved fallback digest supported a subsequent delivery without changing the OSTFP or previous inputs.",
+    "ja": "受け取り例に経路ごとの可否判定を追加した。Windowsの3試験で、必須プリセット欠落時の両経路の拒否、復旧後の代替WAV受け渡し、インベントリとマッピングが一致する場合の保存状態の受け渡し可否、ネイティブ用マップ欠落の影響範囲を確認した。代替音声の審査ハッシュを使った確定でもOSTFPと既存の入力を保持した。",
+    "es": "Se añadió al ejemplo receptor la evaluación de cada ruta. Tres pruebas en Windows comprobaron el rechazo de ambas sin el preset requerido, la entrega del WAV tras recuperar el preset, la preparación del estado nativo con un inventario y mapeo compatibles, y el efecto aislado de un mapa de automatización no disponible. El hash aprobado permitió confirmar la entrega sin modificar el OSTFP ni las entradas anteriores.",
+    "zh": "接收示例增加了逐路径判断。Windows 的三项测试确认了缺少所需预设时两路均被拒绝、恢复后可交付替代 WAV、清单和映射匹配时可交付原生状态，以及原生自动化映射缺失仅影响该路径。使用替代音频的审批摘要确认交付时，OSTFP 和已有输入保持不变。"
+  },
   "Pass the reviewed archive SHA-256 as `--expected-archive-sha256` in the JavaScript host. If the OSTFP changed, the host returns `SDK.STALE_ARTIFACT` for `archive` at `/originalIdentity/sha256` before reading the staged payload or other delivery inputs. For an unchanged archive, the assessment digest still binds the authorized assets and prepared payload. The same archive diagnostic is available in the Python receiver.": {
     "en": "Pass the reviewed archive SHA-256 as `--expected-archive-sha256` in the JavaScript host. If the OSTFP changed, the host returns `SDK.STALE_ARTIFACT` for `archive` at `/originalIdentity/sha256` before reading the staged payload or other delivery inputs. For an unchanged archive, the assessment digest still binds the authorized assets and prepared payload. The same archive diagnostic is available in the Python receiver.",
     "ja": "JavaScriptホストでは、審査済みOSTFPのSHA-256を `--expected-archive-sha256` で指定します。OSTFPが変わっていれば、準備済みファイルや他の受け渡し用入力を読む前に、対象 `archive`、位置 `/originalIdentity/sha256` の `SDK.STALE_ARTIFACT` を返します。OSTFPが同じ場合も、審査結果のハッシュで承認済み素材と準備済みファイルを照合します。Pythonの受け取り例も同じアーカイブ診断を返します。",

@@ -5541,6 +5541,19 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 使用 --assess-only --assess-native 可以在写入前评估原生状态。随后的原生状态导出会验证同一审批哈希。原生状态的加载和路由仍由宿主负责。
 
+<a id="assess-native-state-and-retained-audio-from-the-same-reviewed-project"></a>
+###### 在同一已审查项目中分别评估原生状态和保留音频
+
+开发版接收示例通过 `--assess-routes` 使用同一归档、收据、清单和提供的素材，分别报告 `nativeState` 和 `retainedAudio`。该命令不会创建输出文件。缺少必需的预设时两条路径都被阻止。提供已授权的字节后，找不到效果器时可以使用已审批的保留 WAV，找到效果器且映射匹配时可以交付已保存状态。接收宿主负责载入该状态与路由。无法读取原生自动化映射时，诊断只影响原生状态的交付。
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \
+  --inventory SCAN.json --external-preset PRESET.bin --assess-routes
+```
+
+保留可用路径的 `assessment.sha256`，并在确认该项交付时作为 `--expected-assessment-sha256` 传入。`assessed` 表示两项检查均已完成。请分别查看每条路径的结果。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### 从 JavaScript 宿主保存已审核的输出
 

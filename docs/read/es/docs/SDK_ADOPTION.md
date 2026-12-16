@@ -5541,6 +5541,19 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Usa --assess-only --assess-native para revisar el estado nativo sin escribirlo. La exportación posterior comprueba el mismo SHA-256. El host sigue siendo responsable de cargar y enrutar el estado.
 
+<a id="assess-native-state-and-retained-audio-from-the-same-reviewed-project"></a>
+###### Evaluar el estado nativo y el audio conservado del mismo proyecto revisado
+
+El receptor de desarrollo ofrece `--assess-routes` para informar `nativeState` y `retainedAudio` a partir del mismo archivo, registro, inventario y recursos suministrados. El comando no crea archivos de salida. Sin el preset obligatorio se bloquean ambas rutas. Al entregar los bytes autorizados, un efecto ausente puede usar el WAV conservado y aprobado, y un efecto disponible con mapeo puede entregar su estado guardado. El anfitrión receptor carga y enruta ese estado. Un mapa de automatización nativa ilegible solo produce un diagnóstico para la entrega del estado nativo.
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \
+  --inventory SCAN.json --external-preset PRESET.bin --assess-routes
+```
+
+Guarda `assessment.sha256` de la ruta disponible y pásalo como `--expected-assessment-sha256` para confirmar esa entrega. El estado `assessed` indica que se completaron ambas comprobaciones. Consulta el resultado de cada ruta.
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### Guardar la salida revisada desde un host JavaScript
 

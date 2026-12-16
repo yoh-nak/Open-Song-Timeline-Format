@@ -5344,6 +5344,18 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 Use --assess-only --assess-native to review native plug-in state without writing it. The subsequent native-state export checks the same assessment SHA-256. The host must still load and route the native state itself.
 
+###### Assess native state and retained audio from the same reviewed project
+
+The development receiver offers `--assess-routes` to report `nativeState` and `retainedAudio` from the same archive, receipt, inventory and supplied assets. The command creates no output file. A missing required preset blocks both routes. After supplying the authorized bytes, an unavailable effect can use the approved retained WAV, while a listed and mapped effect can deliver its saved state. The receiving host still loads and routes that state. An unreadable native automation map produces a finding only for the native-state route.
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \
+  --inventory SCAN.json --external-preset PRESET.bin --assess-routes
+```
+
+Keep the ready route's `assessment.sha256` and pass it as `--expected-assessment-sha256` when confirming that specific delivery. The report's `assessed` status means both checks completed. Inspect each route for its own result.
+
 ###### Commit the reviewed payload from a JavaScript host
 
 Use the Python receiver to assess and prepare a staged file. A JavaScript host can then copy those prepared bytes into its chosen destination after recomputing the same assessment independently. Keep the approved digest in trusted host state. The host captures fresh inputs and the staged bytes, checks the digest before publishing, and creates only a new destination. The destination filesystem must support hard links.

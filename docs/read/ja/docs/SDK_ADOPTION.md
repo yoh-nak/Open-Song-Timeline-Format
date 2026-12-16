@@ -5541,6 +5541,19 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 ネイティブ状態を書き出さずに評価するには --assess-only --assess-native を指定します。その後のネイティブ状態の書き出しも同じ確認ハッシュを照合します。状態の読み込みとルーティングはホストが担当します。
 
+<a id="assess-native-state-and-retained-audio-from-the-same-reviewed-project"></a>
+###### 同じ審査済みプロジェクトでネイティブ状態と代替音声を判定
+
+開発版の受け取り例では、`--assess-routes` で同じアーカイブ、受け渡し記録、インベントリ、指定済み素材から `nativeState` と `retainedAudio` を個別に確認できます。このコマンドは出力ファイルを作りません。必須プリセットが欠けている場合は両方を拒否します。承認済み素材を渡すと、エフェクトが見つからない環境では承認済みの代替WAVを使え、対応するエフェクトとマッピングがそろう環境では保存状態を渡せます。その状態の読込とルーティングは受け取り側ホストが行います。ネイティブ用オートメーションマップを読めない場合は、その状態の受け渡しにだけ診断が付きます。
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \
+  --inventory SCAN.json --external-preset PRESET.bin --assess-routes
+```
+
+利用できる経路の `assessment.sha256` を保持し、その経路の受け渡しを確定する操作で `--expected-assessment-sha256` に渡します。レポートの `assessed` は両方の検査が終わったことを表します。可否は各経路の結果を参照します。
+
 <a id="commit-the-reviewed-payload-from-a-javascript-host"></a>
 ###### JavaScriptホストで承認済みの内容を書き出す
 
