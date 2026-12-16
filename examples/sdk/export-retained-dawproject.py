@@ -19,6 +19,7 @@ OMISSIONS = {
     "muted-source-route": ("production.json", "/channels", "The muted source route stays in the OSTFP."),
     "native-devices-and-presets": ("production.json", "/devices", "Native devices and preset references stay in the OSTFP."),
     "score-and-tempo-map": (None, "", "The Score stays in the OSTFP. The retained clip uses absolute time."),
+    "required-companion-documents": ("manifest.json", "/documents", "Reviewed companion documents stay in the OSTFP."),
     "editable-source-automation": ("production.json", "/automation", "The verified gain is baked into the retained WAV."),
 }
 
@@ -94,10 +95,22 @@ def dawproject_payload(wav, first_frame, frames):
     )
 
 
-def prepare_handoff(source, receipt, preset=None, *, review=False):
+def prepare_handoff(source, receipt, preset=None, *, review=False,
+                    expected_archive_sha256=None, expected_receipt_sha256=None):
+    if len(source) > LIMITS.max_archive_bytes or len(receipt) > 65_536:
+        return {"status": "refused", "code": "SDK.RESOURCE_LIMIT", "cause": "Handoff input exceeds the byte limit."}, None
+    source, receipt = bytes(source), bytes(receipt)
+    if expected_archive_sha256 is not None and digest(source) != expected_archive_sha256:
+        return {"status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                "pointer": "/originalIdentity/sha256",
+                "cause": "The archive changed since the previous assessment."}, None
+    if expected_receipt_sha256 is not None and digest(receipt) != expected_receipt_sha256:
+        return {"status": "refused", "code": "HANDOFF_RECEIPT_MISMATCH", "targetId": "receipt",
+                "pointer": "/receipt", "cause": "The receipt changed since the previous assessment."}, None
+    reviewed_receipt = receipt if expected_archive_sha256 is not None and expected_receipt_sha256 is not None else None
     subjects = json.loads(receipt)["subjects"]
     preview, wav, project = inspect_preview(source, subjects, subjects["coverage"], external_preset=preset,
-                                           check_portable_render=True)
+                                           check_portable_render=True, reviewed_receipt_bytes=reviewed_receipt)
     if wav is None:
         return preview, None
     if preview.get("sampleRateHz", RATE) != RATE:
@@ -120,6 +133,9 @@ def prepare_handoff(source, receipt, preset=None, *, review=False):
     }
     if "suppliedPreset" in preview:
         report["suppliedPreset"] = preview["suppliedPreset"]
+    if "reviewedRequiredCompanions" in preview:
+        report["reviewedRequiredCompanions"] = preview["reviewedRequiredCompanions"]
+        report["omitted"].append("required-companion-documents")
     if baked_lanes:
         report["bakedAutomationLaneIds"] = baked_lanes
         report["omitted"].append("editable-source-automation")
@@ -132,6 +148,8 @@ def review_handoff(report, score_path):
         member, pointer, cause = OMISSIONS[code]
         loss = {"code": code, "memberPath": member if member is not None else score_path,
                 "pointer": pointer, "cause": cause, "retainedInSource": True}
+        if code == "required-companion-documents":
+            loss["targetIds"] = [row["id"] for row in report["reviewedRequiredCompanions"]]
         if code == "editable-source-automation":
             loss["renderedIn"] = report["wavePath"]
             loss["targetIds"] = report["bakedAutomationLaneIds"]
@@ -150,10 +168,12 @@ def main():
     parser.add_argument("--review-sha256", help="Require the SHA-256 reported by a reviewed preview")
     parser.add_argument("--external-preset", type=Path, help="Host-authorized bytes for the declared preset")
     parser.add_argument("--receipt-sha256", help="Expected SHA-256 of the original handoff report")
+    parser.add_argument("--expected-archive-sha256", help="Expected SHA-256 of the reviewed source OSTFP")
     args = parser.parse_args()
     if args.preview == (args.destination is not None) or (args.preview and args.review_sha256 is not None):
         parser.error("Use --preview alone or provide a destination with an optional --review-sha256.")
-    for flag, value in (("--receipt-sha256", args.receipt_sha256), ("--review-sha256", args.review_sha256)):
+    for flag, value in (("--receipt-sha256", args.receipt_sha256), ("--review-sha256", args.review_sha256),
+                        ("--expected-archive-sha256", args.expected_archive_sha256)):
         if value is not None and re.fullmatch(r"[0-9a-f]{64}", value) is None:
             parser.error(f"{flag} must be 64 lowercase hexadecimal characters")
     try:
@@ -163,7 +183,9 @@ def main():
         source = read_bounded(args.archive, LIMITS.max_archive_bytes)
         preset = read_bounded(args.external_preset, PRESET_LIMIT) if args.external_preset is not None else None
         reviewed = args.preview or args.review_sha256 is not None
-        report, bundle = prepare_handoff(source, receipt, preset, review=reviewed)
+        report, bundle = prepare_handoff(source, receipt, preset, review=reviewed,
+                                         expected_archive_sha256=args.expected_archive_sha256,
+                                         expected_receipt_sha256=args.receipt_sha256)
         if bundle is None:
             parser.exit(1, json.dumps(report) + "\n")
         if args.preview:

@@ -1489,6 +1489,54 @@ class RetainedPreviewTests(unittest.TestCase):
                 self.assertEqual(damaged.read_bytes(), damaged_bytes)
                 self.assertEqual(source.read_bytes(), original)
 
+    def test_dawproject_reports_the_reviewed_companion_as_retained_in_source(self):
+        from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY
+        from test_package_c_reviewed_opening import with_opaque_companion
+
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = self.fixtures / "portable-linear-required-preset-report.json"
+        preset = self.fixtures / "external-preset.bin"
+        raw_receipt = receipt.read_bytes()
+        archive, finding = with_opaque_companion(source.read_bytes(), "supplement", True,
+                                                  family=REFERENCE_RECEIPT_FAMILY, data=raw_receipt)
+        project = self.root / "reviewed-dawproject.ostfp"
+        project.write_bytes(archive)
+        output = self.root / "from-reviewed-companion.dawproject"
+        command = [sys.executable, "-B", str(HERE / "export-retained-dawproject.py"), str(project), str(receipt),
+                   "--external-preset", str(preset), "--receipt-sha256", sha256(raw_receipt).hexdigest()]
+        missing = subprocess.run([*command, "--preview"], capture_output=True)
+        self.assertEqual((missing.returncode, json.loads(missing.stderr)["code"]), (1, "HANDOFF_PREVIEW_BLOCKED"))
+        pins = ["--expected-archive-sha256", sha256(archive).hexdigest()]
+        review = json.loads(subprocess.run([*command, *pins, "--preview"], capture_output=True, check=True).stdout)
+        self.assertFalse(output.exists())
+        omitted = next(loss for loss in review["losses"] if loss["code"] == "required-companion-documents")
+        self.assertEqual((omitted["memberPath"], omitted["pointer"], omitted["targetIds"], omitted["retainedInSource"]),
+                         ("manifest.json", "/documents", [finding["targetId"]], True))
+        self.assertEqual(review["export"]["reviewedRequiredCompanions"][0]["memberPath"], finding["memberPath"])
+        accepted = subprocess.run([*command, *pins, str(output), "--review-sha256", review["reviewSha256"]],
+                                  capture_output=True, check=True)
+        self.assertEqual(json.loads(accepted.stdout), review["export"])
+        with ZipFile(output) as exported:
+            self.assertEqual(set(exported.namelist()), {"project.xml", "metadata.xml", "audio/retained.wav"})
+            self.assertEqual(sha256(exported.read("audio/retained.wav")).hexdigest(), review["export"]["waveSha256"])
+            clip = ElementTree.fromstring(exported.read("project.xml")).find(".//Clip")
+            self.assertEqual((clip.get("time"), clip.get("duration")), ("0.25", "0.625"))
+        saved = output.read_bytes()
+        _, prior_bundle = import_module("export-retained-dawproject").prepare_handoff(
+            source.read_bytes(), raw_receipt, preset.read_bytes())
+        self.assertEqual(saved, prior_bundle)
+        self.assertEqual(project.read_bytes(), archive)
+        changed, _ = with_opaque_companion(source.read_bytes(), "supplement", True,
+                                           family=REFERENCE_RECEIPT_FAMILY, data=raw_receipt + b" ")
+        project.write_bytes(changed)
+        stale = subprocess.run([*command, *pins, str(output)], capture_output=True)
+        self.assertEqual((stale.returncode, json.loads(stale.stderr)["pointer"]), (1, "/originalIdentity/sha256"))
+        refused = subprocess.run([*command, "--expected-archive-sha256", sha256(changed).hexdigest(), str(output)],
+                                 capture_output=True)
+        self.assertEqual((refused.returncode, json.loads(refused.stderr)["code"]), (1, "HANDOFF_PREVIEW_BLOCKED"))
+        self.assertEqual(output.read_bytes(), saved)
+        self.assertEqual(project.read_bytes(), changed)
+
     def test_dawproject_bakes_checked_linear_automation_and_refuses_a_stale_render(self):
         source = self.fixtures / "portable-linear-required-preset.ostfp"
         receipt = self.fixtures / "portable-linear-required-preset-report.json"

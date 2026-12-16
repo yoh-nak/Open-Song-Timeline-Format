@@ -6013,6 +6013,8 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject
 
+Para un OSTFP con comprobante de referencia obligatorio, pasa --expected-archive-sha256 y --receipt-sha256 a la vista previa y la exportación DAWproject. La revisión identifica el documento conservado en el OSTFP de origen. El DAWproject conserva el mismo audio e intervalo absoluto de fotogramas.
+
 El ejemplo escribe un único clip de audio conservado y verificado en un ZIP DAWproject. Sitúa el clip en segundos, en la trama exacta derivada de Source Tick, e incorpora el WAV PCM16 verificado. El OSTFP original se conserva por separado. El informe enumera la ruta de origen silenciada, los dispositivos y preajustes nativos, y la partitura y el mapa de tempo omitidos. El clip conserva su posición de audio absoluta durante el cambio de tempo.
 
 ```sh

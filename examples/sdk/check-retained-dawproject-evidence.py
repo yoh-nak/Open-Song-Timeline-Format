@@ -56,8 +56,12 @@ def verify(directory):
             pass
     profile, channels = audio_profile(files.get("audio-profile.json", DEFAULT_AUDIO_PROFILE))
     has_review = "conversion-review.json" in files
+    recorded_export = json.loads(files["export.json"])
+    companions = recorded_export.get("reviewedRequiredCompanions")
+    pins = ({"expected_archive_sha256": recorded_export["archiveIdentity"]["sha256"],
+             "expected_receipt_sha256": recorded_export["receiptSha256"]} if companions else {})
     export, bundle = EXPORT.prepare_handoff(files["source.ostfp"], files["receipt.json"], files.get("preset.bin"),
-                                            review=has_review)
+                                            review=has_review, **pins)
     if bundle is None:
         raise ValueError(f"The original OSTFP cannot reproduce the handoff: {export['code']}.")
     if has_review:
@@ -72,7 +76,7 @@ def verify(directory):
         if upgraded != bundle:
             raise ValueError("The captured DAWproject differs from the regenerated handoff after track binding normalization.")
     expected_export = {**export, "dawprojectSha256": EXPORT.digest(original)}
-    if expected_export != json.loads(files["export.json"]):
+    if expected_export != recorded_export:
         raise ValueError("The reported DAWproject differs from the regenerated handoff.")
 
     project = directory / "handoff.dawproject"

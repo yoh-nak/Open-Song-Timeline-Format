@@ -33196,5 +33196,17 @@
     "en": "The SQLite reference host saved the required companion review with the retained-audio selection in the same revision. A fresh connection matched 30,000 PCM frames. Undo removed the audio selection and its review and kept the original. The host refused absent or stale approval and a missing preset.",
     "es": "El anfitrión SQLite guardó la revisión del suplemento obligatorio y la selección de audio en la misma revisión. Una conexión nueva comparó 30.000 fotogramas PCM. Deshacer eliminó la selección y su revisión y conservó el original. El anfitrión rechazó aprobaciones ausentes u obsoletas y un preset ausente.",
     "zh": "SQLite 参考宿主在同一修订中保存了必需附属文档的复核与保留音频的选择。新连接匹配了 30,000 帧 PCM。撤消移除了音频选择及其复核记录并保留原件。宿主拒绝批准缺失、批准过期或预设缺失的请求。"
+  },
+  "For an OSTFP with the required reference receipt companion, pass both --expected-archive-sha256 and --receipt-sha256 to the DAWproject preview and export. The review locates the companion and records that its document remains in the source OSTFP. The checked DAWproject carries the same audio member and absolute frame range.": {
+    "en": "For an OSTFP with the required reference receipt companion, pass both --expected-archive-sha256 and --receipt-sha256 to the DAWproject preview and export. The review locates the companion and records that its document remains in the source OSTFP. The checked DAWproject carries the same audio member and absolute frame range.",
+    "ja": "参照用の受入記録が必須のOSTFPでは、DAWprojectのプレビューと書き出しの両方に --expected-archive-sha256 と --receipt-sha256 を指定します。レビューは文書を特定し、元のOSTFPに残ることを記録します。検証済みのDAWprojectは同じ音声と絶対フレーム範囲を保持します。",
+    "es": "Para un OSTFP con comprobante de referencia obligatorio, pasa --expected-archive-sha256 y --receipt-sha256 a la vista previa y la exportación DAWproject. La revisión identifica el documento conservado en el OSTFP de origen. El DAWproject conserva el mismo audio e intervalo absoluto de fotogramas.",
+    "zh": "如果 OSTFP 包含必需的参考交接凭据，请在 DAWproject 预览与导出时都指定 --expected-archive-sha256 和 --receipt-sha256。审查记录指出保留在原 OSTFP 中的文档。经检查的 DAWproject 保持相同音频和绝对帧范围。"
+  },
+  "DAWproject変換で必須の受入記録を照合し、変換レビューにその文書が原本に残ることを記録した。同じ音声を使う従来のDAWprojectとZIP全体がバイト一致し、48 kHzの12,000〜42,000フレームの配置を確認した。": {
+    "ja": "DAWproject変換で必須の受入記録を照合し、変換レビューにその文書が原本に残ることを記録した。同じ音声を使う従来のDAWprojectとZIP全体がバイト一致し、48 kHzの12,000〜42,000フレームの配置を確認した。",
+    "en": "The DAWproject conversion checks the required handoff receipt and records that the companion remains in the source. Its complete ZIP matched the prior conversion byte for byte, with audio at frames 12000 through 42000 at 48 kHz.",
+    "es": "La conversión DAWproject verifica el comprobante obligatorio y registra que el documento permanece en el origen. Su ZIP coincide byte a byte con la salida anterior y conserva la colocación entre los fotogramas 12000 y 42000 a 48 kHz.",
+    "zh": "DAWproject 转换验证必需的交接凭据，并记录该文档留在源文件中。整个 ZIP 与先前输出逐字节一致，音频范围为 48 kHz 下第 12000 至 42000 帧。"
   }
 }
