@@ -3,7 +3,7 @@
     "source": "sdk/python/src/ostf_sdk/convert_cli.py",
     "scope": "Publish staged Python converter files on Windows using same-volume rename with destination-exists refusal.",
     "observationSha256": "ce0021601d61d9e7e7397725a501625f0abcd9447b12edd9f52159fc47402d42",
-    "verified": "Windows exFAT accepted the new CLI output and rejected the SDK 1.1.15 hard-link control with CLI.IO. It left the source and existing output bytes intact; only one concurrent process published and no staging folder remained. The concurrent writer, MIDI Comp, and OSTFP extraction tests passed on exFAT and NTFS. The wider baseline replay requires materializing the pinned 5.4 reference.",
+    "verified": "Windows exFAT accepted the new CLI output and rejected the SDK 1.1.15 hard-link control with CLI.IO. It left the source and existing output bytes intact; only one concurrent process published and no staging folder remained. The concurrent writer, MIDI Comp, and OSTFP extraction tests passed on exFAT and NTFS. The shared 5.4 migration, baseline projection and render adoption regression also passed from the digest-pinned baseline expanded on exFAT.",
     "pending": "The frozen SDK 1.1.15 candidate excludes this change. JavaScript CLI exFAT output and power-loss behavior were not verified."
   },
   "sdk115DetachedWindowsClapAutomationReplay": {
