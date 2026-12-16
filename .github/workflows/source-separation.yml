@@ -1,0 +1,49 @@
+name: Standalone source separation
+
+on:
+  push:
+    branches: [develop, 'codex/**']
+    paths:
+      - 'sdk/source-separation/**'
+      - '.github/workflows/source-separation.yml'
+  pull_request:
+    paths:
+      - 'sdk/source-separation/**'
+      - '.github/workflows/source-separation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  installed-c-consumer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        shared: ['ON', 'OFF']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: sdk/source-separation
+      - name: Check independent C project against a relocated installation
+        shell: bash
+        env:
+          BUILD_SHARED_LIBS: ${{ matrix.shared }}
+        run: |
+          set -euo pipefail
+          build_root="$RUNNER_TEMP/ostf-separation"
+          cmake -S sdk/source-separation -B "$build_root/library" \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS="$BUILD_SHARED_LIBS"
+          cmake --build "$build_root/library" --parallel 2
+          ctest --test-dir "$build_root/library" --output-on-failure
+          cmake --install "$build_root/library" --prefix "$build_root/prefix"
+
+          mv "$build_root/prefix" "$build_root/relocated"
+          cp -R sdk/source-separation/examples/installed-c "$build_root/consumer"
+          cmake -S "$build_root/consumer" -B "$build_root/client" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$build_root/relocated"
+          cmake --build "$build_root/client" --parallel 2
+          ctest --test-dir "$build_root/client" --output-on-failure
