@@ -137,6 +137,40 @@ class MatrixTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid or duplicate"):
                 inspect(root)
 
+    def test_retained_dawproject_replay_keeps_source_review_and_accepts_old_reports(self):
+        name = SOURCE["RETAINED_DAWPROJECT_EVIDENCE"]
+        checker = SOURCE["RETAINED_DAWPROJECT_CHECKER"]
+        replay = SOURCE["replay_dawproject_reopen"]
+        matrix = {"checks": {name: {"status": "pass"}}}
+        review = {"archiveSha256": "a" * 64, "receiptSha256": "b" * 64}
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            retained = root / name
+            retained.mkdir()
+            report = root / f"{name}-1.stdout"
+            for pair in (False, True):
+                for pins in (None, review):
+                    saved = {"scope": ("same-retained-dawproject-arrangement-two-hosts" if pair
+                                       else "direct-dawproject-retained-pcm-evidence-replay")}
+                    if pins is not None:
+                        saved["reviewedSource"] = pins
+                    report.write_text(json.dumps(saved), encoding="utf-8")
+                    expected = [str(retained / "primary"), "--peer", str(retained / "peer")] if pair else [str(retained)]
+                    if pins is not None:
+                        expected += ["--expected-archive-sha256", pins["archiveSha256"],
+                                     "--receipt-sha256", pins["receiptSha256"]]
+                    with self.subTest(pair=pair, reviewed=pins is not None):
+                        with patch("subprocess.run", return_value=subprocess.CompletedProcess(
+                                [], 0, stdout=report.read_bytes(), stderr=b"")) as run:
+                            self.assertEqual(replay(root, matrix, None, name, checker), [name])
+                        self.assertEqual(run.call_args.args[0][3:], expected)
+
+            report.write_text(json.dumps({"reviewedSource": {"archiveSha256": "a" * 64}}), encoding="utf-8")
+            with patch("subprocess.run") as run:
+                with self.assertRaisesRegex(ValueError, "both reviewed"):
+                    replay(root, matrix, None, name, checker)
+                run.assert_not_called()
+
     def test_two_region_matrix_replays_optional_gain_peer(self):
         with TemporaryDirectory() as folder:
             capture = Path(folder)

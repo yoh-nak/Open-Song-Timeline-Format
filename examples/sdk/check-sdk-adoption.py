@@ -579,6 +579,16 @@ def replay_notation_repeat(output, matrix, python_site):
     return [NOTATION_REPEAT_EVIDENCE]
 
 
+def retained_dawproject_review_args(review):
+    if review is None:
+        return ()
+    if (not isinstance(review, dict) or set(review) != {"archiveSha256", "receiptSha256"}
+            or any(not isinstance(pin, str) or re.fullmatch(r"[0-9a-f]{64}", pin) is None
+                   for pin in review.values())):
+        raise ValueError("Expected both reviewed DAWproject source SHA-256 values.")
+    return ("--expected-archive-sha256", review["archiveSha256"], "--receipt-sha256", review["receiptSha256"])
+
+
 def replay_dawproject_reopen(output, matrix, python_site, name=DAWPROJECT_REOPEN_EVIDENCE,
                              checker=DAWPROJECT_REOPEN_CHECKER):
     retained = output / name
@@ -592,8 +602,10 @@ def replay_dawproject_reopen(output, matrix, python_site, name=DAWPROJECT_REOPEN
     if python_site is not None:
         env["PYTHONPATH"] = str(python_site.resolve(strict=True))
     inputs = [str(retained)]
-    if name == RETAINED_DAWPROJECT_EVIDENCE and saved.get("scope") == "same-retained-dawproject-arrangement-two-hosts":
-        inputs = [str(retained / "primary"), "--peer", str(retained / "peer")]
+    if name == RETAINED_DAWPROJECT_EVIDENCE:
+        if saved.get("scope") == "same-retained-dawproject-arrangement-two-hosts":
+            inputs = [str(retained / "primary"), "--peer", str(retained / "peer")]
+        inputs.extend(retained_dawproject_review_args(saved.get("reviewedSource")))
     replay = subprocess.run([sys.executable, "-B", str(HERE / checker), *inputs],
                             cwd=ROOT, env=env, capture_output=True, timeout=30, check=False)
     if replay.returncode:
@@ -1379,6 +1391,8 @@ def main():
                         help="Retain verified two-region native saves and renders from two hosts")
     parser.add_argument("--retained-dawproject-peer", type=Path,
                         help="Compare a second verified import of the same retained arrangement")
+    parser.add_argument("--retained-dawproject-review", nargs=2, metavar=("ARCHIVE_SHA256", "RECEIPT_SHA256"),
+                        help="Replay against the previously reviewed OSTFP and receipt instead of a native reader observation")
     parser.add_argument("--frozen-track-receive-evidence", nargs=2, metavar=("DIRECTORY", "REVIEW_SHA256"),
                         help="Replay and retain the mixed native and retained-audio receiver fixture")
     parser.add_argument("--frozen-restore-routes-evidence", nargs=2, metavar=("DIRECTORY", "SUITE_SHA256"),
@@ -1495,6 +1509,17 @@ def main():
         parser.error("--frozen-restore-routes-evidence requires the reviewed suite SHA-256.")
     if args.retained_dawproject_peer and not args.retained_dawproject_evidence:
         parser.error("--retained-dawproject-peer requires --retained-dawproject-evidence.")
+    retained_review = ()
+    if args.retained_dawproject_review:
+        if not args.retained_dawproject_evidence:
+            parser.error("--retained-dawproject-review requires --retained-dawproject-evidence.")
+        archive_digest, receipt_digest = args.retained_dawproject_review
+        try:
+            retained_review = retained_dawproject_review_args(
+                {"archiveSha256": archive_digest, "receiptSha256": receipt_digest}
+            )
+        except ValueError as error:
+            parser.error(str(error))
     if args.tools_embedded_history_peer and not args.tools_embedded_history_evidence:
         parser.error("--tools-embedded-history-peer requires --tools-embedded-history-evidence.")
     if args.tools_guarded_archive_apply_evidence and not re.fullmatch(
@@ -2135,7 +2160,7 @@ def main():
     retained_peer = ("--peer", args.retained_dawproject_peer.resolve()) if args.retained_dawproject_peer else ()
     runner.check(RETAINED_DAWPROJECT_EVIDENCE, "Direct DAWproject import, Undo, native media and reopened PCM",
                  (py(RETAINED_DAWPROJECT_CHECKER, retained_dawproject.resolve(), *retained_peer,
-                     "--retain", output / RETAINED_DAWPROJECT_EVIDENCE),) if retained_dawproject else (),
+                     *retained_review, "--retain", output / RETAINED_DAWPROJECT_EVIDENCE),) if retained_dawproject else (),
                  unavailable=None if retained_dawproject else "No retained-audio DAWproject capture supplied.")
     for name, evidence in ((NATIVE_SAVE_EVIDENCE, args.tools_native_save_evidence),
                            (NATIVE_SAVE_PEER, args.tools_native_save_peer_evidence)):

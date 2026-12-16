@@ -120,6 +120,7 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
               "savedMediaSha256": EXPORT.digest(files["saved-media.wav"]), "channels": results}
     if reviewed_source:
         report["sourceVerification"] = "reviewed-ostfp-and-receipt-replay"
+        report["reviewedSource"] = {"archiveSha256": expected_archive_sha256, "receiptSha256": expected_receipt_sha256}
     if "audio-profile.json" in files:
         report["audioProfileSha256"] = EXPORT.digest(files["audio-profile.json"])
     if has_review:
@@ -145,8 +146,11 @@ def verify_pair(primary, peer, **source_review):
             raise ValueError("The receiving hosts did not use the same source, rendered audio and normalized arrangement.")
         identity = common
         hosts[host] = {"role": role, "openedDawprojectSha256": project_digest, **result}
-    return ({"scope": "same-retained-dawproject-arrangement-two-hosts", "handoff": identity, "hosts": hosts},
-            {f"{role}/{name}": data for role, (_, files) in captures.items() for name, data in files.items()})
+    report = {"scope": "same-retained-dawproject-arrangement-two-hosts", "handoff": identity, "hosts": hosts}
+    reviewed = captures["primary"][0].get("reviewedSource")
+    if reviewed is not None:
+        report["reviewedSource"] = reviewed
+    return report, {f"{role}/{name}": data for role, (_, files) in captures.items() for name, data in files.items()}
 
 
 def main():
