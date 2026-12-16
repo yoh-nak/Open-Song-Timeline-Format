@@ -9,10 +9,12 @@ from struct import pack
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from xml.etree.ElementTree import fromstring, tostring
 from zipfile import ZipFile
 import wave
 
 live = import_module("replay-retained-preset-live")
+callback = import_module("retained_preset_callback_replay")
 
 
 class PresetLiveReplayTest(unittest.TestCase):
@@ -126,7 +128,7 @@ class RecordedPresetLiveTest(unittest.TestCase):
     def test_pinned_independent_master_capture(self):
         fixture = Path(__file__).resolve().parent / "fixtures" / "retained-preset-host-acceptance.zip"
         self.assertEqual(live.identity(fixture.read_bytes())["sha256"],
-                         "242dbb2c16fd90086df110158227628aab7b77ad31bc5d796f280ef8d1fd8516")
+                         "27a1076fe15c935d26d2c68a7d7df9b910c20ce9d985642413b20390af1a3d3c")
         with TemporaryDirectory() as folder, ZipFile(fixture) as capture:
             capture.extractall(folder)
             evidence = live.replay(
@@ -136,12 +138,39 @@ class RecordedPresetLiveTest(unittest.TestCase):
                 "3d210e3483bf4334f039ad52f9b59b06282bb5da9f953360587d8e2164fe9a43",
             )
             self.check_offline_import(Path(folder), evidence["source"])
+            replay = callback.replay(Path(folder), evidence,
+                                     "9b169ba2c1f839c27398d98a354f0e6f8c7d31f1ccd256de07152dfa05e46a01")
+            self.assertEqual({name: row["enabledFrame"] for name, row in replay["phases"].items()},
+                             {"restored": 4096, "withdrawn": None, "reopened": 6656, "late": 18432})
+            for phase in replay["phases"].values():
+                self.assertEqual(phase["comparedStereoFrames"], 43000)
+            self.check_false_callback_observations(Path(folder), evidence)
         self.assertEqual(evidence["source"]["range"], [12000, 42000])
         self.assertEqual(evidence["sampleRateHz"], 48000)
         for phase, admitted in (("restored", True), ("withdrawn", False), ("reopened", True)):
             self.assertEqual(evidence["phases"][phase]["matchedStereoFrames"], 43000)
             self.assertIs(evidence["phases"][phase]["admitted"], admitted)
 
+
+    def check_false_callback_observations(self, folder, evidence):
+        root = folder / "callback"
+        contract_file = root / "observation.json"
+        trace_file, original = callback.trace.playing_trace(root / "late", "mix")
+        for scenario in ("wrong event", "callback gap"):
+            with self.subTest(scenario=scenario):
+                observation = json.loads(contract_file.read_bytes())
+                edited = json.loads(json.dumps(original))
+                if scenario == "wrong event":
+                    edited["events"][0]["transportSecondsQ31"] += 89478
+                else:
+                    edited["playingTimeline"]["blocks"][1][1] += 89478
+                raw = json.dumps(edited).encode()
+                trace_file.write_bytes(raw)
+                observation["phases"]["late"]["trace"] = live.identity(raw)
+                observation_raw = json.dumps(observation).encode()
+                contract_file.write_bytes(observation_raw)
+                with self.assertRaisesRegex(ValueError, "master PCM differs|incomplete or altered"):
+                    callback.replay(folder, evidence, live.identity(observation_raw)["sha256"])
 
     def check_offline_import(self, folder, source):
         files = folder / "offline"
@@ -164,8 +193,20 @@ class RecordedPresetLiveTest(unittest.TestCase):
         self.assertEqual(live.identity(wav), source["wave"])
         start, end = source["range"]
         exporter = import_module("export-retained-dawproject")
-        self.assertEqual((files / "prepared.dawproject").read_bytes(),
-                         exporter.dawproject_payload(wav, start, end - start))
+        regenerated = exporter.dawproject_payload(wav, start, end - start)
+        with ZipFile(files / "prepared.dawproject") as recorded, ZipFile(BytesIO(regenerated)) as rebuilt:
+            self.assertEqual(recorded.namelist(), rebuilt.namelist())
+            for name in recorded.namelist():
+                if name == "project.xml":
+                    captured_project = fromstring(recorded.read(name))
+                    rebuilt_project = fromstring(rebuilt.read(name))
+                    self.assertEqual(captured_project.find("Application").attrib["version"], report["sdkVersion"])
+                    application = rebuilt_project.find("Application")
+                    self.assertEqual(application.attrib["version"], live.SDK_VERSION)
+                    application.set("version", report["sdkVersion"])
+                    self.assertEqual(tostring(captured_project), tostring(rebuilt_project))
+                else:
+                    self.assertEqual(recorded.read(name), rebuilt.read(name))
         capture = import_module("check-retained-dawproject-capture")
         frames, observed = capture.float32_wave((files / "restored.wav").read_bytes(), 2)
         self.assertEqual(frames, report["restoredFrames"])

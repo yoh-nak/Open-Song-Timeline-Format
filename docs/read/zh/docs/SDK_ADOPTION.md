@@ -5485,14 +5485,17 @@ recovered.project plus restored.f32le, withdrawn.f32le and reopened.f32le
 
 ```sh
 python -B examples/sdk/replay-retained-preset-live.py CAPTURES \
-  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256
+  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256 \
+  --callback-sha256 CALLBACK_SHA256
 ```
 
 重放会重新执行 SDK 准备，并要求同一工程帧上的每个非零 Float32 样本完全一致。预期静音位置的绝对振幅上限为 1e-15。报告记录实测静音峰值。
 
-Windows x64 参考测试在 REAPER 7.86 上使用了 48 kHz WASAPI，报告块长度为 144 帧。恢复、撤回和重新打开分别在独立进程中捕获了 43,000 个立体声主输出帧。恢复及重新打开时在 30,000 帧区间内复现了所选 WAV，静音峰值约为 1.5e-16。撤回期间始终低于同一峰值。宿主适配器把 SDK 准备结果传递给播放选择器。第二款 DAW 的实时切换、宿主自主导入 OSTFP、物理输出及回调资源消耗需要独立验证。
+Windows x64 参考测试在 REAPER 7.86 上使用了 48 kHz WASAPI，报告块长度为 144 帧。恢复、撤回和重新打开分别在独立进程中捕获了 43,000 个立体声主输出帧。恢复及重新打开时在 30,000 帧区间内复现了所选 WAV，静音峰值约为 1.5e-16。撤回期间始终低于同一峰值。宿主适配器把 SDK 准备结果传递给播放选择器。宿主自主导入 OSTFP、物理输出及回调资源消耗需要独立验证。
 
-Windows x64 上的 Transit 0.7.6 拒绝直接打开同一 OSTFP，并保留了当前会话。它接受 SDK 准备的 DAWproject 并导出 43,000 个立体声帧。恢复的音频从同一工程位置开始，应用宿主实测的 -3 dB 中置声像后，Float32 最大误差约为 1.09e-8。本次为离线导出。 [主输出实测录音](../../../../examples/sdk/fixtures/retained-preset-host-acceptance.zip) · [录音回归测试](../../../../examples/sdk/test_retained_preset_live.py)
+Windows x64 上的 Transit 0.7.6 拒绝直接打开同一 OSTFP，并保留了当前会话。它接受 SDK 准备的 DAWproject 并导出 43,000 个立体声帧。恢复的音频从同一工程位置开始，应用宿主实测的 -3 dB 中置声像后，Float32 最大误差约为 1.09e-8。本次为离线导出。
+
+同一 Transit 工程随后通过 48 kHz 静音设备播放。恢复、撤回、重新打开及故意延迟启用分别在独立进程中捕获。恢复与重新打开的增益启用事件分别位于工程帧 4,096 和 6,656。延迟对照在第 18,431 帧之前保持静音，从第 18,432 帧起与独立离线主输出一致。撤回时没有启用事件且保持静音。重放验证回调时钟连续及四段各 43,000 个立体声帧均符合预期。 [主输出实测录音](../../../../examples/sdk/fixtures/retained-preset-host-acceptance.zip) · [录音回归测试](../../../../examples/sdk/test_retained_preset_live.py)
 
 选择输出路径之前，可使用仅评估模式检查备用 WAV。报告会标识源归档、输入音频、DSP 图文档、已保存设置、帧范围、已核验的 WAV 哈希值和缺失的可选外部素材。如果扫描未发现该效果器，且核验凭据和 PCM 检查通过，即使缺少可选预设也可以使用备用 WAV。如果缺少必需预设，或所提供预设的哈希值不符，评估会拒绝。评估不会写入文件，已保存的工程仍可重新打开。
 

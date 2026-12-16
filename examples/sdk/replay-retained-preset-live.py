@@ -115,9 +115,13 @@ def main():
     parser.add_argument("--archive-sha256", required=True)
     parser.add_argument("--receipt-sha256", required=True)
     parser.add_argument("--capture-sha256", required=True)
+    parser.add_argument("--callback-sha256", help="Also replay the second host callback evidence")
     args = parser.parse_args()
-    print(json.dumps(replay(args.directory, args.archive_sha256, args.receipt_sha256, args.capture_sha256),
-                     indent=2))
+    result = replay(args.directory, args.archive_sha256, args.receipt_sha256, args.capture_sha256)
+    if args.callback_sha256 is not None:
+        callback = import_module("retained_preset_callback_replay")
+        result["callback"] = callback.replay(args.directory, result, args.callback_sha256)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

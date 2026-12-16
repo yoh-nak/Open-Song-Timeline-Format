@@ -5293,14 +5293,17 @@ recovered.project plus restored.f32le, withdrawn.f32le and reopened.f32le
 
 ```sh
 python -B examples/sdk/replay-retained-preset-live.py CAPTURES \
-  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256
+  --archive-sha256 OSTFP_SHA256 --receipt-sha256 REVIEW_SHA256 --capture-sha256 CAPTURE_SHA256 \
+  --callback-sha256 CALLBACK_SHA256
 ```
 
 The replay reruns SDK preparation and requires exact agreement at every nonzero Float32 sample on the same project frame. Where silence is expected, the absolute amplitude limit is 1e-15. The report includes the observed silence peak.
 
-A Windows x64 reference run used REAPER 7.86 with WASAPI at 48 kHz and reported 144-frame blocks. Restoration, withdrawal and reopen each contributed a 43,000-frame stereo master capture from a separate process. Restoration and reopen reproduced the selected WAV within the 30,000-frame interval, with a silence peak of about 1.5e-16. Withdrawal stayed below that same peak throughout. The host adapter forwarded the SDK's preparation result to its playback selector. Live switching on a second DAW, host-owned OSTFP import, physical output and callback resource use require separate verification.
+A Windows x64 reference run used REAPER 7.86 with WASAPI at 48 kHz and reported 144-frame blocks. Restoration, withdrawal and reopen each contributed a 43,000-frame stereo master capture from a separate process. Restoration and reopen reproduced the selected WAV within the 30,000-frame interval, with a silence peak of about 1.5e-16. Withdrawal stayed below that same peak throughout. The host adapter forwarded the SDK's preparation result to its playback selector. Host-owned OSTFP import, physical output and callback resource use require separate verification.
 
-Transit 0.7.6 on Windows x64 rejected direct loading of the same OSTFP and preserved the open session. It accepted the SDK-prepared DAWproject and exported 43,000 stereo frames. The recovered waveform begins at the same project position, with a maximum Float32 error of about 1.09e-8 after applying the host's measured -3 dB center pan. This was an offline export. [Recorded master capture](../../../../examples/sdk/fixtures/retained-preset-host-acceptance.zip) · [Capture regression](../../../../examples/sdk/test_retained_preset_live.py)
+Transit 0.7.6 on Windows x64 rejected direct loading of the same OSTFP and preserved the open session. It accepted the SDK-prepared DAWproject and exported 43,000 stereo frames. The recovered waveform begins at the same project position, with a maximum Float32 error of about 1.09e-8 after applying the host's measured -3 dB center pan. This was an offline export.
+
+The same Transit project was then played on its silent audio device at 48 kHz. Four independent processes captured restoration, withdrawal, reopen and a deliberately late enable. The trace located gain-enable events at project frames 4,096 and 6,656 for restoration and reopen. The late run remained silent through frame 18,431 and matched the independent offline master from frame 18,432. The withdrawn run recorded no enable event and remained silent. The replay checks that the host callback clock is continuous and that all four 43,000-frame stereo windows match the corresponding reference. [Recorded master capture](../../../../examples/sdk/fixtures/retained-preset-host-acceptance.zip) · [Capture regression](../../../../examples/sdk/test_retained_preset_live.py)
 
 Use assessment-only mode to check a retained WAV before choosing an output path. The report identifies the original archive, source audio, DSP graph document, saved settings, frame range, verified WAV digest and any missing optional external asset. When the scan omits the effect and the receipt and PCM checks pass, a missing optional preset still allows the retained WAV. A missing required preset or a supplied preset with the wrong digest refuses the assessment. The assessment writes no files and leaves the saved project available for reopening.
 
