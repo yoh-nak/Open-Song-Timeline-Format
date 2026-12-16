@@ -2166,6 +2166,8 @@ python examples/sdk/tools-editing/receive_ostfp_sidechain.py PROJECT.ostfp ROUTE
 
 Este ejemplo prepara hasta un segundo de regiones nativas PCM16 a 44,1 o 48 kHz desde production.json. La escucha corresponde al dispositivo seleccionado. Hay adaptadores para el compresor CLAP de referencia, el efecto VST3 de referencia en Windows y el efecto AU de referencia en macOS. Una ruta desactivada aporta silencio aunque falte su fuente. Una vinculación ausente en una ruta activa, un puerto incorrecto y una región ajustada producen diagnósticos distintos antes de escuchar. El archivo original conserva sus bytes.
 
+Para audicionar un OSTFP con un preset externo cotejado, agrega `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE` al comando. El receptor comprueba el OSTFP antes de leer el archivo local. Valida el hash declarado del preset y compara sus bytes con el estado vinculado del dispositivo seleccionado antes de cargarlo. El informe conserva la identidad del OSTFP y registra el preset, el dispositivo, la ubicación y el hash. Si falta el preset o difiere del estado, se detiene la audición.
+
 El adaptador VST3 negocia los buses principal y auxiliar antes de procesar, lee de nuevo el estado guardado y procesa hasta 8.192 fotogramas en bloques de 127. El ejemplo de aceptación comprueba mono a 48 kHz y estéreo a 44,1 kHz con detector mono. Genera los OSTFP original y con la ganancia del detector editada, la salida Float32 intercalada y un registro para cada ejecución.
 
 ```sh

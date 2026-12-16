@@ -420,7 +420,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3510
+[All entries](PROGRESS.md) · 3501–3511
+
+<a id="外部プリセットを照合して保存済みサイドチェーンを試聴"></a>
+## Audition a saved sidechain after checking an external preset
+
+The reference host checks the OSTFP identity first and compares the selected local preset with the bound device state. Seven regression tests passed on Windows. The actual CLAP host refused an audition with the preset missing. After recovery, the state and four frames of stereo PCM matched at block sizes 1 and 3. A stale archive pin stopped before the preset was read, and both files kept their original bytes. The adoption guide was updated in four languages.
 
 <a id="clap参照ホストでリージョン選択の失敗位置を報告"></a>
 ## CLAP reference host locates a failed region selection

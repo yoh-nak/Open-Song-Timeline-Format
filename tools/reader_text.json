@@ -1,4 +1,22 @@
 {
+  "For an OSTFP with a reviewed external plug-in preset, add `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE` to the audition command. The receiver checks the archive before reading the local file. It checks the declared preset hash and compares the verified bytes with the selected device's bound state before loading the device. The report retains the archive identity and records the preset asset, device, location and digest. A missing or differing preset prevents the audition.": {
+    "en": "For an OSTFP with a reviewed external plug-in preset, add `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE` to the audition command. The receiver checks the archive before reading the local file. It checks the declared preset hash and compares the verified bytes with the selected device's bound state before loading the device. The report retains the archive identity and records the preset asset, device, location and digest. A missing or differing preset prevents the audition.",
+    "ja": "外部プラグインプリセットを照合して試聴する場合は、コマンドに `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE` を追加します。参照ホストはローカルファイルを読む前にOSTFPを照合します。プリセットの宣言ハッシュと対象デバイスの保存状態を確認してからデバイスを読み込みます。報告にはOSTFPの識別情報、プリセットとデバイスのID、位置、ハッシュを記録します。プリセットが欠落するか保存状態と異なる場合は試聴を停止します。",
+    "es": "Para audicionar un OSTFP con un preset externo cotejado, agrega `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE` al comando. El receptor comprueba el OSTFP antes de leer el archivo local. Valida el hash declarado del preset y compara sus bytes con el estado vinculado del dispositivo seleccionado antes de cargarlo. El informe conserva la identidad del OSTFP y registra el preset, el dispositivo, la ubicación y el hash. Si falta el preset o difiere del estado, se detiene la audición.",
+    "zh": "试听带有已核对外部插件预设的 OSTFP 时，在命令中加入 `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE`。接收端先核对 OSTFP，再读取本地文件。它验证预设的声明哈希，并在加载设备前将字节与所选设备的绑定状态比较。报告保留 OSTFP 标识，并记录预设、设备、位置和哈希。预设缺失或与保存状态不同会阻止试听。"
+  },
+  "外部プリセットを照合して保存済みサイドチェーンを試聴": {
+    "ja": "外部プリセットを照合して保存済みサイドチェーンを試聴",
+    "en": "Audition a saved sidechain after checking an external preset",
+    "es": "Audicionar una ruta de sidechain después de comprobar un preset externo",
+    "zh": "核对外部预设后试听已保存的侧链"
+  },
+  "参照ホストがOSTFPの識別情報を先に確認し、指定されたローカルプリセットを対象デバイスの保存状態と照合する。Windowsの回帰7件が通過した。実CLAPではプリセットの欠落で試聴を拒否し、復旧後の保存状態と4フレームのステレオPCMがブロック長1と3の両方で基準に一致した。古いアーカイブ指定ではプリセットを読む前に停止し、原本とプリセットのバイト列を保持した。4言語の採用ガイドを更新した。": {
+    "ja": "参照ホストがOSTFPの識別情報を先に確認し、指定されたローカルプリセットを対象デバイスの保存状態と照合する。Windowsの回帰7件が通過した。実CLAPではプリセットの欠落で試聴を拒否し、復旧後の保存状態と4フレームのステレオPCMがブロック長1と3の両方で基準に一致した。古いアーカイブ指定ではプリセットを読む前に停止し、原本とプリセットのバイト列を保持した。4言語の採用ガイドを更新した。",
+    "en": "The reference host checks the OSTFP identity first and compares the selected local preset with the bound device state. Seven regression tests passed on Windows. The actual CLAP host refused an audition with the preset missing. After recovery, the state and four frames of stereo PCM matched at block sizes 1 and 3. A stale archive pin stopped before the preset was read, and both files kept their original bytes. The adoption guide was updated in four languages.",
+    "es": "El host de referencia comprueba primero la identidad del OSTFP y compara el preset local con el estado vinculado del dispositivo. Siete pruebas de regresión pasaron en Windows. El host CLAP real rechazó la audición sin preset. Tras restaurarlo, el estado y cuatro fotogramas de PCM estéreo coincidieron con bloques de 1 y 3. Una identificación obsoleta detuvo la lectura antes de abrir el preset, y ambos archivos conservaron sus bytes. Se actualizó la guía en cuatro idiomas.",
+    "zh": "参考宿主先核对 OSTFP 标识，再将指定的本地预设与设备绑定状态比较。Windows 通过七项回归测试。实际 CLAP 宿主在预设缺失时拒绝试听。恢复后，块长为 1 和 3 时，保存状态与四帧立体声 PCM 均与参考一致。过期的归档标识会在读取预设前停止，两个文件的字节均保持原样。采用指南已更新四种语言。"
+  },
   "CLAP参照ホストでリージョン選択の失敗位置を報告": {
     "ja": "CLAP参照ホストでリージョン選択の失敗位置を報告",
     "en": "CLAP reference host locates a failed region selection",

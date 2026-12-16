@@ -2166,6 +2166,8 @@ python examples/sdk/tools-editing/receive_ostfp_sidechain.py PROJECT.ostfp ROUTE
 
 示例从 production.json 准备最长一秒的 44.1 或 48 kHz PCM16 原生音频片段，用于试听选定设备。示例提供 CLAP 参考压缩器、Windows VST3 参考效果器和 macOS AU 参考效果器的适配器。已禁用路由即使缺少源也使用静音。启用的路由缺少绑定、检测端口不匹配、使用适配时长的片段，都会在试听前分别报出诊断。原归档逐字节保留。
 
+试听带有已核对外部插件预设的 OSTFP 时，在命令中加入 `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE`。接收端先核对 OSTFP，再读取本地文件。它验证预设的声明哈希，并在加载设备前将字节与所选设备的绑定状态比较。报告保留 OSTFP 标识，并记录预设、设备、位置和哈希。预设缺失或与保存状态不同会阻止试听。
+
 VST3 适配器在处理前协商主总线和辅助总线，回读保存状态，并以 127 帧的分块渲染最多 8,192 帧。验收示例检查 48 kHz 单声道和 44.1 kHz 立体声，两种情况均使用单声道检测输入。每次运行都会生成原始 OSTFP、修改检测增益后的 OSTFP、交错 Float32 输出和核验记录。
 
 ```sh

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+from io import BytesIO
 import json
 from pathlib import Path
 import plistlib
@@ -7,6 +8,7 @@ import struct
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import MagicMock, patch
+from zipfile import ZipFile
 
 from native_plugin_state_package import DeviceBinding, NativeState, build_package
 from ostf_sdk import OstfpNativeSidechainPort, SdkError
@@ -31,6 +33,21 @@ def fixture(*, enabled=True, bound=True, mode="native", port=PORT, state=STATE):
                          program_region={**region, "channelId": "program"})
 
 
+def with_external_preset(archive, data, *, purpose="pluginPreset"):
+    buffer = BytesIO()
+    with ZipFile(BytesIO(archive)) as original, ZipFile(buffer, "w") as updated:
+        manifest = json.loads(original.read("manifest.json"))
+        manifest["externalAssets"] = [{
+            "id": "reviewed-preset", "purpose": purpose,
+            "uri": "https://example.invalid/reviewed-preset", "onMissing": "fail",
+            "authorizationRequired": True, "sha256": identity(data)["sha256"],
+        }]
+        for member in original.infolist():
+            raw = json.dumps(manifest).encode() if member.filename == "manifest.json" else original.read(member)
+            updated.writestr(member, raw)
+    return buffer.getvalue()
+
+
 class ReceiverTest(unittest.TestCase):
     def test_inputs_come_from_the_archive(self):
         archive = fixture()
@@ -42,6 +59,42 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(detector, (0.25, -0.5, 0.0, 0.5))
         self.assertEqual(report["detector"]["crops"][0]["timelineStartFrame"], 0)
         json.dumps(report, allow_nan=False)
+
+    def test_required_external_sidechain_preset_matches_the_selected_state(self):
+        original = fixture()
+        archive = with_external_preset(original, STATE.data)
+        _, baseline_state, baseline_program, baseline_detector = prepare(original, "detector", PORT, 2, 48000, 4)
+        options = {"expected_sha256": identity(archive)["sha256"], "preset_asset_id": "reviewed-preset"}
+
+        with self.assertRaises(SdkError) as missing:
+            prepare(archive, "detector", PORT, 2, 48000, 4, **options)
+        self.assertEqual(missing.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+
+        with self.assertRaises(SdkError) as wrong_bytes:
+            prepare(archive, "detector", PORT, 2, 48000, 4, **options,
+                    external_assets={"reviewed-preset": b"unverified"})
+        self.assertEqual(wrong_bytes.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
+        report, state, program, detector = prepare(
+            archive, "detector", PORT, 2, 48000, 4, **options, external_assets={"reviewed-preset": STATE.data},
+        )
+        self.assertEqual((state, program, detector), (baseline_state, baseline_program, baseline_detector))
+        self.assertEqual(report["verifiedPreset"], {
+            "assetId": "reviewed-preset", "deviceId": PORT.device_id, "memberPath": "manifest.json",
+            "pointer": "/externalAssets/0", "identity": identity(STATE.data),
+        })
+        self.assertEqual(report["archive"], identity(archive))
+
+        alternate = b"verified but different"
+        different_archive = with_external_preset(original, alternate)
+        for data, expected, code in (
+            (different_archive, identity(different_archive)["sha256"], "RECEIVER.PRESET_STATE_MISMATCH"),
+            (different_archive, options["expected_sha256"], "RECEIVER.STALE_ARCHIVE"),
+        ):
+            with self.subTest(code=code), self.assertRaises(SdkError) as rejected:
+                prepare(data, "detector", PORT, 2, 48000, 4, expected_sha256=expected,
+                        preset_asset_id="reviewed-preset", external_assets={"reviewed-preset": alternate})
+            self.assertEqual(rejected.exception.diagnostic.code, code)
 
     def test_missing_asset_is_only_silent_when_the_route_is_disabled(self):
         report, _, _, detector = prepare(fixture(enabled=False, bound=False), "detector", PORT, 2, 48000, 4)

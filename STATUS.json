@@ -1,4 +1,13 @@
 {
+  "sidechainExternalPresetAudition": {
+    "branch": "develop",
+    "baseCommit": "7870206ea11c23a609e1c7088d169ba774aa38cc",
+    "source": "examples/sdk/tools-editing/receive_ostfp_sidechain.py",
+    "test": "examples/sdk/tools-editing/test_receive_ostfp_sidechain.py",
+    "verified": "Windows x64 with installed SDK 1.1.19: seven reference tests passed. Actual CLAP saved state and four stereo PCM frames matched for blocks 1 and 3, missing preset and stale archive were refused, and the archive and preset files remained byte-identical.",
+    "pending": "Validate an equivalent authorized preset audition in another independent host. Existing VST3 and AU controls used prepared or mocked state; actual recovery under these adapters was not verified.",
+    "next": "Carry verified preset identity through the external-host preparation and replay receipt before comparing independent render results."
+  },
   "clapRegionSelectionDiagnostic": {
     "branch": "develop",
     "baseCommit": "d597bac6f61f1e5f25ed6a10476738db89c6b739",

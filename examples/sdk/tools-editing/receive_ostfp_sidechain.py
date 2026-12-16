@@ -59,14 +59,41 @@ def pcm_on_score_clock(package, production, channel_id, width, rate, frames):
     return tuple(sample / 32768 for sample in samples), crops
 
 
-def prepare(archive, route_id, port, program_channels, rate, frames, *, expected_sha256=None):
+def check_archive_pin(archive, expected_sha256):
+    if len(archive) > LIMITS.max_archive_bytes:
+        refuse("ARCHIVE_LIMIT", "The selected OSTFP exceeds the archive limit.", "/archive")
+    if expected_sha256 is not None and identity(archive)["sha256"] != expected_sha256:
+        refuse("STALE_ARCHIVE", "The selected OSTFP differs from the expected identity.", "/archive")
+
+
+def verify_external_preset(package, asset_id, slot):
+    manifest = json.loads(package.read_member("manifest.json").copy_bytes())
+    for index, declaration in enumerate(manifest.get("externalAssets", [])):
+        if declaration["id"] != asset_id:
+            continue
+        pointer = f"/externalAssets/{index}"
+        if declaration["purpose"] != "pluginPreset":
+            refuse("PRESET_PURPOSE", "The selected asset must be declared as a plug-in preset.", f"{pointer}/purpose")
+        try:
+            preset = package.resolve_external_asset(asset_id)
+        except SdkError as error:
+            raise SdkError(error.diagnostic.code, error.diagnostic.message, pointer=pointer) from error
+        if preset.identify() != slot.state_bytes.identify():
+            refuse("PRESET_STATE_MISMATCH", "The verified preset differs from the selected device's saved state.",
+                   pointer)
+        return {"assetId": asset_id, "deviceId": slot.device_id, "memberPath": "manifest.json",
+                "pointer": pointer, "identity": preset.identify().as_dict()}
+    refuse("PRESET_UNDECLARED", "Choose a declared external plug-in preset.", "/externalAssets")
+
+
+def prepare(archive, route_id, port, program_channels, rate, frames, *, expected_sha256=None,
+            external_assets=None, preset_asset_id=None):
     if rate not in RATES or not 1 <= frames <= rate or program_channels not in (1, 2):
         refuse("UNSUPPORTED_LAYOUT", "Choose 44100 or 48000 Hz, one or two program channels and up to one second.",
                "/playback")
-    package = inspect_edition_ostfp(archive, LIMITS)
+    check_archive_pin(archive, expected_sha256)
+    package = inspect_edition_ostfp(archive, LIMITS, external_assets=external_assets)
     archive_id = package.original.identify().as_dict()
-    if expected_sha256 is not None and archive_id["sha256"] != expected_sha256:
-        refuse("STALE_ARCHIVE", "The selected OSTFP differs from the expected identity.", "/archive")
     route = package.inspect_production_sidechain(route_id)
     if route.target_device_id != port.device_id:
         refuse("DEVICE_MISMATCH", "The saved route names a different device.", "/sidechainConnections")
@@ -82,6 +109,7 @@ def prepare(archive, route_id, port, program_channels, rate, frames, *, expected
     slot = slots[index]
     if not slot.enabled or slot.bypass or slot.state_bytes is None:
         refuse("UNAVAILABLE_DEVICE", "The selected device must be active and have bound state.", "/channels")
+    verified_preset = None if preset_asset_id is None else verify_external_preset(package, preset_asset_id, slot)
     detector_silent = not route.enabled or (route.follow_mute and route.source_muted)
     source_slots = () if detector_silent else package.inspect_production_device_chain(route.source_channel_id)
     preceding = chain(slots[:index], source_slots)
@@ -114,6 +142,8 @@ def prepare(archive, route_id, port, program_channels, rate, frames, *, expected
                           "float32le": identity(struct.pack(f"<{len(program)}f", *program))},
               "detector": {"channels": 1, "crops": detector_crops, "mode": detector_mode,
                            "float32le": identity(struct.pack(f"<{frames}f", *detector))}}
+    if verified_preset is not None:
+        report["verifiedPreset"] = verified_preset
     return report, state, program, detector
 
 
@@ -304,6 +334,8 @@ def main():
     parser.add_argument("--program-channels", type=int, default=2)
     parser.add_argument("--detector-channels", type=int, default=1)
     parser.add_argument("--expected-sha256")
+    parser.add_argument("--external-preset", nargs=2, metavar=("ASSET_ID", "FILE"),
+                        help="Authorize a local preset file and compare it with the selected device's saved state")
     adapters = parser.add_mutually_exclusive_group()
     adapters.add_argument("--clap", nargs=2, type=Path, metavar=("HOST", "MODULE"))
     adapters.add_argument("--vst3", nargs=2, type=Path, metavar=("HOST", "MODULE"))
@@ -314,6 +346,8 @@ def main():
     parser.add_argument("--require-vst3-route-readback", action="store_true",
                         help="Require active VST3 bus observation and post-render state readback.")
     args = parser.parse_args()
+    if args.external_preset and not args.expected_sha256:
+        parser.error("--external-preset requires --expected-sha256.")
     binaries = args.clap or args.vst3 or args.au
     if args.output_pcm is not None and not binaries:
         parser.error("--output-pcm requires --clap, --vst3 or --au.")
@@ -333,8 +367,18 @@ def main():
             refuse("INPUT_IO", str(error), "/archive")
         except ValueError as error:
             refuse("ARCHIVE_LIMIT", str(error), "/archive")
-        report, state, program, detector = prepare(archive, args.route, port, args.program_channels, args.rate,
-                                                   args.frames, expected_sha256=args.expected_sha256)
+        asset_id, external_assets = None, None
+        if args.external_preset:
+            check_archive_pin(archive, args.expected_sha256)
+            asset_id, filename = args.external_preset
+            try:
+                external_assets = {asset_id: bounded_file(Path(filename), LIMITS.max_expanded_bytes)}
+            except (OSError, ValueError):
+                refuse("PRESET_INPUT", "Could not read the authorized preset within the size limit.", "/externalAssets")
+        report, state, program, detector = prepare(
+            archive, args.route, port, args.program_channels, args.rate, args.frames,
+            expected_sha256=args.expected_sha256, external_assets=external_assets, preset_asset_id=asset_id,
+        )
         if binaries:
             if args.clap:
                 block_frames = 128 if args.block_frames is None else args.block_frames

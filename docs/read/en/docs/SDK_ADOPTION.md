@@ -2081,6 +2081,8 @@ python examples/sdk/tools-editing/receive_ostfp_sidechain.py PROJECT.ostfp ROUTE
 
 This example prepares up to one second of PCM16 native regions at 44.1 or 48 kHz from production.json. It represents a selected-device audition. It has adapters for the CLAP reference compressor, the Windows VST3 reference effect and the macOS AU reference effect. A disabled route contributes silence even if its source is absent. An active route with a missing binding, a mismatched detector port, and a fitted region produce separate diagnostics before audition. The original archive stays byte-identical.
 
+For an OSTFP with a reviewed external plug-in preset, add `--expected-sha256 ARCHIVE_SHA256 --external-preset ASSET_ID LOCAL_FILE` to the audition command. The receiver checks the archive before reading the local file. It checks the declared preset hash and compares the verified bytes with the selected device's bound state before loading the device. The report retains the archive identity and records the preset asset, device, location and digest. A missing or differing preset prevents the audition.
+
 The VST3 adapter negotiates the main and auxiliary buses before processing, checks the saved state by reading it back, and renders up to 8,192 frames through 127-frame blocks. The acceptance example checks 48 kHz mono and 44.1 kHz stereo with a mono detector. It produces the original and detector-gain-edited OSTFPs, the interleaved Float32 output, and a receipt for each run.
 
 ```sh
