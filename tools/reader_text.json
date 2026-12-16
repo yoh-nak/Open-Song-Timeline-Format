@@ -1,4 +1,16 @@
 {
+  "A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. C, Python and JavaScript report the same member, field and Region ID. Edition reading, editing, preview and rendering are blocked. The verified Score overview and exact archive remain available.": {
+    "en": "A retained-render Region with a missing or non-boolean mute flag yields SDK.INVALID_MANIFEST at that Production Region's mute field. C, Python and JavaScript report the same member, field and Region ID. Edition reading, editing, preview and rendering are blocked. The verified Score overview and exact archive remain available.",
+    "ja": "保持レンダーが参照するリージョンの mute が欠落しているか真偽値でない場合、C・Python・JavaScriptは同じProductionメンバー、項目、リージョンIDで SDK.INVALID_MANIFEST を返します。エディション読込、編集、試聴、レンダーはブロックされます。検証済みのスコア概要とOSTFP原本は利用できます。",
+    "es": "Si el campo mute de una región de un render conservado falta o no es booleano, C, Python y JavaScript devuelven SDK.INVALID_MANIFEST para el mismo miembro Production, campo e ID de región. La lectura de la edición, la edición, la preescucha y el renderizado se bloquean. La vista general de la partitura verificada y el archivo original siguen disponibles.",
+    "zh": "保留渲染引用的片段缺少 mute 字段或其值不是布尔值时，C、Python 和 JavaScript 会在相同的 Production 成员和字段处返回 SDK.INVALID_MANIFEST，并报告相同的片段 ID。版本读取、编辑、试听和渲染会被阻止。经过校验的乐谱概览和原始归档仍可使用。"
+  },
+  "Windowsの再現試験で、ミュート指定の不備2ケースについて3言語で編集とレンダーを拒否した。Cクライアントは検証済みのスコア概要とOSTFP原本を保持した。": {
+    "en": "In the Windows replay, all three bindings blocked editing and rendering for the two malformed mute cases. The C client retained the verified Score overview and the exact OSTFP archive.",
+    "ja": "Windowsの再現試験で、ミュート指定の不備2ケースについて3言語で編集とレンダーを拒否した。Cクライアントは検証済みのスコア概要とOSTFP原本を保持した。",
+    "es": "En la repetición en Windows, las tres interfaces bloquearon la edición y el renderizado en los dos casos de silencio incorrecto. El cliente C conservó la vista general de la partitura verificada y el archivo OSTFP original.",
+    "zh": "Windows 回放中，三种接口均阻止了两个静音字段错误用例的编辑和渲染。C 客户端保留了经过校验的乐谱概览和原始 OSTFP 归档。"
+  },
   "For these malformed mute fields, C, Python and JavaScript report the same Production member, field and Region ID. The edition readers block opening and preview. The bounded C report calls for the edition check. All three preserve the exact archive.": {
     "en": "For these malformed mute fields, C, Python and JavaScript report the same Production member, field and Region ID. The edition readers block opening and preview. The bounded C report calls for the edition check. All three preserve the exact archive.",
     "ja": "ミュート指定にこの不備がある場合、C・Python・JavaScriptは同じProductionメンバー、項目、リージョンIDを返します。PythonとJavaScriptのエディションリーダーは開封と試聴を拒否し、Cの開封時検査はエディションの検査を求めます。3言語ともOSTFP原本を保持します。",

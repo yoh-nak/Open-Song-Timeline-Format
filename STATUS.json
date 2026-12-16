@@ -1,4 +1,11 @@
 {
+  "invalidRetainedRegionMuteOperationParity": {
+    "baseCommit": "b09c777d797f160938c71921c63a0296a54e0b80",
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "verificationSha256": "fe6120154ac08d55d0c37d19b10e3d4063e68847e63daceada862c1ff00e9497",
+    "verified": "24 Windows retained-render cases passed. Bounded C aligns with both edition readers on the five operation refusals in both mute-shape controls. The C Score overview and archive preservation remain available.",
+    "pending": "Integrate into develop, then verify the hosted native reader matrix."
+  },
   "retainedRegionMuteDiagnosisParity": {
     "baseCommit": "35988f2b979ae66829f72ad6eac3f83cf98e83bc",
     "sources": [

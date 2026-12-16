@@ -1710,9 +1710,7 @@ Package C ABI 1の開封レポートは、検証済みのProduction SessionとPo
 
 リージョンの重複参照、所属チャンネルの不一致、保存済み選択とミュート設定の矛盾には conflicting-region を返します。診断の位置は、該当する参照またはリージョンの mute フィールドです。
 
-保持レンダーが参照するリージョンの mute が欠落しているか真偽値でない場合、Production内の該当項目に SDK.INVALID_MANIFEST を返します。ホストはOSTFP原本を保持できます。開封時には保持レンダー候補を一覧化せず、試聴に進むには追加の検査が必要です。
-
-ミュート指定にこの不備がある場合、C・Python・JavaScriptは同じProductionメンバー、項目、リージョンIDを返します。PythonとJavaScriptのエディションリーダーは開封と試聴を拒否し、Cの開封時検査はエディションの検査を求めます。3言語ともOSTFP原本を保持します。
+保持レンダーが参照するリージョンの mute が欠落しているか真偽値でない場合、C・Python・JavaScriptは同じProductionメンバー、項目、リージョンIDで SDK.INVALID_MANIFEST を返します。エディション読込、編集、試聴、レンダーはブロックされます。検証済みのスコア概要とOSTFP原本は利用できます。
 
 ホストはOSTFP確認時に記録したSHA-256を、JavaScriptではexpectedArchiveSha256、Pythonではexpected_archive_sha256で渡せます。SDKはZIPを解析したり提供素材を調べたりする前に、取り込んだ原本のハッシュを照合します。差し替えがあれば実際の原本識別情報を保持し、/originalIdentity/sha256にSDK.STALE_ARTIFACTを返します。ホストが新しい原本を確認するまで、開封は拒否されます。
 

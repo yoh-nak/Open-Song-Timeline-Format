@@ -6026,9 +6026,7 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 片段重复引用、片段所属通道不一致，或静音标志与已保存的选择冲突时，报告 conflicting-region。诊断指向相应引用或片段的 mute 字段。
 
-如果保留渲染引用的片段缺少 mute 字段，或其值不是布尔值，则在该 Production 片段的 mute 字段处返回 SDK.INVALID_MANIFEST。宿主仍可保留原始归档。打开预检省略候选列表，试听前需要进一步检查。
-
-静音字段存在这些问题时，C、Python 和 JavaScript 会报告相同的 Production 成员、字段及片段 ID。版本读取器阻止打开和试听，C 预检要求进行版本检查。三个实现均保留原始归档。
+保留渲染引用的片段缺少 mute 字段或其值不是布尔值时，C、Python 和 JavaScript 会在相同的 Production 成员和字段处返回 SDK.INVALID_MANIFEST，并报告相同的片段 ID。版本读取、编辑、试听和渲染会被阻止。经过校验的乐谱概览和原始归档仍可使用。
 
 在 Windows 上，Python 参考宿主在目标卷暂存新 OSTFP，然后通过拒绝覆盖已有文件的重命名完成保存。JavaScript 交接示例可使用显式选定的 Python 读取器以同样方式保存 WAV。两条路径均可在 exFAT 上运行。未指定 Python 读取器时，JavaScript 使用硬链接。
 

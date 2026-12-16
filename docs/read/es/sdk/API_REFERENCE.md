@@ -1721,9 +1721,7 @@ La comprobación de apertura puede explicar por qué la pertenencia guardada al 
 
 Una referencia de región duplicada, una región en otro canal o un indicador de silencio incompatible con la selección guardada devuelve conflicting-region. El diagnóstico señala la referencia o el indicador de silencio de la región.
 
-Si el campo mute de una región vinculada a un render conservado falta o no es booleano, se devuelve SDK.INVALID_MANIFEST en ese campo de Production. El anfitrión puede conservar el archivo original. La comprobación de apertura omite la lista de candidatos y requiere verificaciones adicionales antes de la preescucha.
-
-Ante estos campos de silencio incorrectos, C, Python y JavaScript informan del mismo miembro Production, campo e ID de región. Los lectores de edición bloquean la apertura y la preescucha. El informe acotado en C solicita la comprobación de edición. Los tres conservan el archivo exacto.
+Si el campo mute de una región de un render conservado falta o no es booleano, C, Python y JavaScript devuelven SDK.INVALID_MANIFEST para el mismo miembro Production, campo e ID de región. La lectura de la edición, la edición, la preescucha y el renderizado se bloquean. La vista general de la partitura verificada y el archivo original siguen disponibles.
 
 El host puede pasar el SHA-256 registrado al revisar el OSTFP con expectedArchiveSha256 en JavaScript o expected_archive_sha256 en Python. El SDK calcula el hash del archivo capturado antes de analizar el ZIP o consultar los recursos proporcionados. Si el archivo ha cambiado, el informe conserva su identidad observada y devuelve SDK.STALE_ARTIFACT en /originalIdentity/sha256. La apertura queda bloqueada hasta que el host revise el archivo nuevo.
 

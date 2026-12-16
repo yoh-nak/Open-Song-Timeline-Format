@@ -748,9 +748,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return unresolved("Retained render references a missing Production audio Region.");
         if (region->second != binding.assetId)
             return unresolved("Retained render Region refers to a different audio asset.");
-        if (const auto mute = invalidRegionMutes.find(binding.regionId);
-            mute != invalidRegionMutes.end() && !opening.retainedMembershipFinding)
-            opening.retainedMembershipFinding = mute->second;
+        if (const auto mute = invalidRegionMutes.find(binding.regionId); mute != invalidRegionMutes.end())
+            return mute->second;
         // A muted Region cannot be an active Comp output. Unmuted Regions
         // can still require the edition reader's Take Group selection checks.
         if (mutedProductionRegions.find(binding.regionId) == mutedProductionRegions.end())

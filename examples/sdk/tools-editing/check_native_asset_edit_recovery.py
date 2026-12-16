@@ -1344,10 +1344,11 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                             [reference_node, script, project, "--expected-archive-sha256", native["originalIdentity"]["sha256"],
                              "--asset", f"required-preset={preset}"], timeout=30,
                         )))
-                    for peer in peers:
+                    blocked = {"status": "blocked", "reason": "edition-unreadable"}
+                    for peer in (native, *peers):
                         if (peer["findings"] != [expected_finding] or peer["originalIdentity"] != native["originalIdentity"]
-                                or peer["operations"]["read"]["status"] != "blocked"
-                                or peer["operations"]["preview"]["status"] != "blocked"
+                                or any(peer["operations"][op] != blocked
+                                       for op in ("read", "edit", "preview", "offlineRender", "realTime"))
                                 or peer["operations"]["preserve"] != native["operations"]["preserve"]):
                             raise ValueError(f"The edition opening disagreed about the invalid Region mute flag in {name}.")
                     native["verifiedRuntimes"] = ["C", "Python", "JavaScript"] if reference_node is not None else ["C", "Python"]

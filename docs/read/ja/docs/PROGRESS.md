@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS.md) [![日本語](../../../images/nav/lang-ja.svg)](PROGRESS.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS.md)
 
+Windowsの再現試験で、ミュート指定の不備2ケースについて3言語で編集とレンダーを拒否した。Cクライアントは検証済みのスコア概要とOSTFP原本を保持した。
+
 Windowsの引き継ぎ試験で保持レンダー24ケースを確認した。不正なミュート指定2ケースではC・Python・JavaScript間で診断の位置と原因が一致した。
 
 WindowsのPackage C引き継ぎ試験で保持レンダー24ケースを通過した。ミュート指定の欠落と文字列の誤指定は、どちらもProduction内の項目を特定し、OSTFP原本を保持した。3環境の統合検証は次回のdevelop統合後に行う。
