@@ -328,6 +328,10 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 48 kHzで同じ再生のVST3出力とWASAPIプロセスループバックを照合した。Transitでは32,765フレームの左右のサンプル値が一致し、右のバイト差はゼロの符号だけだった。REAPERではマスター出力の左右のサンプル値がVST3出力に一致したが、ループバックは先行の測定で信号範囲が928フレーム短く、マスターも収録した再測定では先頭512フレームの線形ゲインに一致した。どちらも照合区間にパケット異常フラグはなかった。45ファイルのZIPを別の場所へ展開して照合結果を再現し、厳格な照合ではREAPERを不合格とした。プロセスIDと収録準備時刻の改変も拒否した。
 
+## OSTF Source Separation
+
+Offline HPSS preview on codex/stem-hpss from 35ebe86f6. Clang 23.1.6 Release CTest and Python WAV round trip passed on Windows x64. Run ctest --test-dir build -V in sdk/source-separation after building. Next measure leakage on independent musical stems.
+
 ## インストラメントの実機再生とPressure未伝達の対照を保存
 
 PythonとJavaScriptのProject Sync参照例で、同じ改訂で編集権限を読み取り専用に切り替えた。旧購読の提案と新しい購読からの編集を拒否し、元のファイル、通知状態、Redoが保たれることを照合した。

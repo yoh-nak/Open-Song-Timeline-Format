@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(OSTFSeparation LANGUAGES CXX)
+add_library(ostf_separation src/hpss.cpp)
+target_include_directories(ostf_separation PUBLIC include)
+target_compile_features(ostf_separation PRIVATE cxx_std_17)
+set_target_properties(ostf_separation PROPERTIES POSITION_INDEPENDENT_CODE ON
+    WINDOWS_EXPORT_ALL_SYMBOLS ON)
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    enable_language(C)
+    enable_testing()
+    add_executable(hpss_test tests/hpss.c)
+    target_link_libraries(hpss_test PRIVATE ostf_separation)
+    if(UNIX)
+        target_link_libraries(hpss_test PRIVATE m)
+    endif()
+    add_test(NAME hpss COMMAND hpss_test)
+endif()

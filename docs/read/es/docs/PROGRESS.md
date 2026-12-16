@@ -335,7 +335,7 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [3401–3495](PROGRESS-035.md) | — | Conservar la reproducción y el control de presión no entregada |
+| [3401–3496](PROGRESS-035.md) | — | OSTF Source Separation |
 | [3301–3400](PROGRESS-034.md) | — | Reverificar el mismo Tuning derivado de OSTF en dos DAW |
 | [3201–3300](PROGRESS-033.md) | — | Verificar los cambios de ganancia y el orden del filtro y el retardo |
 | [3101–3200](PROGRESS-032.md) | — | Distinguir tramos no observados y diferencias PCM con las marcas de tiempo |

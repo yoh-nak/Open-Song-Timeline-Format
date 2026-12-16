@@ -333,7 +333,11 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3401–3495
+[All entries](PROGRESS.md) · 3401–3496
+
+## OSTF Source Separation
+
+Offline HPSS preview on codex/stem-hpss from 35ebe86f6. Clang 23.1.6 Release CTest and Python WAV round trip passed on Windows x64. Run ctest --test-dir build -V in sdk/source-separation after building. Next measure leakage on independent musical stems.
 
 <a id="インストラメントの実機再生とpressure未伝達の対照を保存"></a>
 ## Retaining device playback and the missing-pressure control

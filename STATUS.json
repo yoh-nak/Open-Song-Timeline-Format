@@ -1,5 +1,6 @@
 {
   "notationMelody": {
+    "verifiedCommit": "f473f55f8",
     "branch": "develop",
     "base": "edaa7bb3612f84d0005774b13769a5d6c64418b4",
     "scope": "Development only, outside SDK 1.1.15 candidate. OSTF 6.0.0 standalone Core + Notation 1.0.0. Replace complete monophonic melody on exact prior outputs. No format migration.",
@@ -10,6 +11,15 @@
     "verified": "TypeScript compile and Python/Node cross-read of identical saved bytes, tied onset, rest coverage, move, delete, refusal. Node SDK candidate inspection on 64 bars with 0, 1 and 512 notes. Fresh OSTFP round-trip via packageScore/package_score passed both targeted SDK tests. API index regenerated and checked, four reader editions checked with no missing translations.",
     "notRun": "Full suite, external DAW playback and engraving. No OSTFP writer or general score editing in this milestone.",
     "next": "python examples/sdk/notation-melody/edit.py after compiling sdk/typescript. Add independently editable written spelling."
+  },
+  "sourceSeparationPreview": {
+    "state": "offline-hpss-preview",
+    "path": "sdk/source-separation",
+    "abi": "ostf_hpss_v1",
+    "base": "35ebe86f67369832420f82ad9b313d834bd4814c",
+    "checks": "Windows x64 Clang 23.1.6 Release CTest passed, peak error 2.98023224e-8. Python PCM16 demo and WAV input passed.",
+    "limits": "No voice isolation, real-time processing or real music quality claim.",
+    "next": "Measure leakage against independently recorded sources."
   },
   "offlineSustainShift": {
     "branch": "develop",
