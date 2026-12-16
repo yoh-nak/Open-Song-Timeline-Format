@@ -1,4 +1,12 @@
 {
+  "nativeSavedCompHostedVerification": {
+    "testedCommit": "972814f25a20570800dcf8858ccdabea79101398",
+    "workflowRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49806179786",
+    "linuxJob": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49806179786/job/153450785870",
+    "windowsJob": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49806179786/job/153450785848",
+    "verified": "Both native jobs passed the relocated Package C SDK handoff and evidence checks. The parallel Linux distribution job identified 10 stale generated reference pages.",
+    "pending": "The macOS native job was queued. Confirm matrix results and rerun distribution checks with the regenerated references before choosing the next formal release."
+  },
   "nativeRetainedSavedCompMembership": {
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
     "baseCommit": "cc2b09f1d26fd29ffa3ffff9ce574bdd7cfeb553",

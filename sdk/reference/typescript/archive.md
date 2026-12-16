@@ -967,7 +967,7 @@ inspectOstfpToolsEditScope(source: Uint8Array, limits: OstfpLimits, options: { r
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L556)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L632)
 
 ## inspectOstfpVelocityEditScope
 
@@ -987,7 +987,7 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6267) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L559)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6267) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L635)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -3105,7 +3105,7 @@ validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: R
 
 **戻り値 / Returns** `Promise<EditionOstfpValidationReport>`
 
-[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L464)
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L540)
 
 ## validateOstfp
 

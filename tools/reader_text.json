@@ -1,4 +1,10 @@
 {
+  "GitHub ActionsのLinux・Windowsで、移設したPackage C SDKを使うOSTFP素材復旧試験と保存済みコンプの照合が通った。配布検証が検出したAPIリファレンスのずれを、現行のSDK宣言から再生成して修正した。macOSのネイティブ試験は実行待ち。": {
+    "ja": "GitHub ActionsのLinux・Windowsで、移設したPackage C SDKを使うOSTFP素材復旧試験と保存済みコンプの照合が通った。配布検証が検出したAPIリファレンスのずれを、現行のSDK宣言から再生成して修正した。macOSのネイティブ試験は実行待ち。",
+    "en": "GitHub Actions passed OSTFP asset recovery and saved Comp checks using the relocated Package C SDK on Linux and Windows. The API reference was regenerated from current SDK declarations to address the stale references found by distribution checks. The macOS native job was queued.",
+    "es": "GitHub Actions superó en Linux y Windows las pruebas de recuperación de recursos OSTFP y de Comp guardados con una instalación reubicada de Package C SDK. La referencia de API se regeneró a partir de las declaraciones actuales para corregir las referencias desactualizadas detectadas en la distribución. La prueba nativa de macOS estaba en cola.",
+    "zh": "GitHub Actions 在 Linux 和 Windows 上使用迁移位置后的 Package C SDK，通过了 OSTFP 素材恢复和已保存 Comp 检查。根据当前 SDK 声明重新生成了 API 参考，修复分发检查发现的过期条目。macOS 原生任务仍在排队。"
+  },
   "Package C ABIが、所属とミュートが整合する保存済みテイクグループについて、採用コンプの出力を保持レンダー候補の保存リージョンIDに含めるようになった。Windowsでは未変更のSDK 1.1.15 Cクライアントで採用・未採用をPythonとJavaScriptに照合し、重複所属のある入力では一覧を保留した。コンプ区間とVisitの評価はエディション対応リーダーで行う。": {
     "ja": "Package C ABIが、所属とミュートが整合する保存済みテイクグループについて、採用コンプの出力を保持レンダー候補の保存リージョンIDに含めるようになった。Windowsでは未変更のSDK 1.1.15 Cクライアントで採用・未採用をPythonとJavaScriptに照合し、重複所属のある入力では一覧を保留した。コンプ区間とVisitの評価はエディション対応リーダーで行う。",
     "en": "Package C ABI now includes the saved active Comp output among retained-render Region IDs when saved Take Group membership and mute flags agree. The unchanged SDK 1.1.15 C client on Windows matched Python and JavaScript for active and inactive Comps and withheld the list for duplicate membership. Comp segment and Visit evaluation stays with the edition reader.",
