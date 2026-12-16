@@ -9,6 +9,7 @@
     "scope": "Compatible SDK patch carrying optional Package C ABI 1 reviewed opening and cross-language OSTFP diagnostics.",
     "localCandidateEvidence": "Windows isolated npm and wheel installs matched their local archives. The published SDK 1.1.14 archives matched the public receipt. Compatibility retained 10 npm entry points, 335 JavaScript root names, 523 TypeScript root declarations and 610 Python root names. Six cross-version checkpoint handoffs and four interrupted handoff checks passed. The local wheel used the installed packaging backend. Production distribution uses the workflow pinned backend. The reader audit covered 748 pages and 103907 links.",
     "developmentEvidence": "Windows native/Tools acceptance, 1.1.14 C client replay, API inventory and four-language reader checks passed on the development baseline.",
+    "candidateRevision": "Run 49764792834 failed its packaged installation-instructions checks on Windows and Ubuntu because the npm README still named 1.1.14. Both package READMEs now name 1.1.15, and the rebuilt local npm and wheel passed the same check. Four-language reader validation passed again. Qualify the corrected commit and its own source receipt.",
     "next": "Verify the exact candidate commit and distribution artifacts on Windows, Ubuntu and macOS before publication."
   },
   "sdkAdoptionPackageReviewedOpening": {
