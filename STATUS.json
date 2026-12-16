@@ -2130,6 +2130,7 @@
     "next": "Verify that independently implemented native mutation guards also bind the project instance in the commit operation, including another platform."
   },
   "sdkAdoptionProjectBoundSqliteTools": {
+    "windowsPostDiagnosticsRegression": "On 4943cb4dcb271cc83ae7671f22b5c6eb3f364f33 the Windows reference hosts passed 13 project preflight, 16 framed stdio and 6 guarded SQLite tests. The suite exercises required-asset recovery, preview, commit, reopen, Undo and protection against concurrent or stale writes. These results are for the follow-up development branch.",
     "status": "sqlite-tool-reference-project-and-revision-binding-verified",
     "branch": "develop",
     "baseCommit": "b65008c423d46b2b230d521696b3c0f6e7fbd3ac",
