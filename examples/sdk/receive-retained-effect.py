@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import wave
 
-from ostf_sdk import SdkError
+from ostf_sdk import SDK_VERSION, SdkError
 from ostfp_handoff_preview import (
     LIMITS, PCM_FRAME_LIMIT, PRESET_LIMIT, ExternalAssetInputError, digest, external_asset_paths,
     inspect_preview, read_external_assets, write_new_handoff_file,
@@ -119,6 +119,28 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
                                        "cause": "The receiving scan does not list the saved native effect."}}, payload
 
 
+def delivery_assessment(source, receipt, inventory, preset, assets, mapping, *, native, payload):
+    """Identify the exact reviewed delivery, without recording host-local paths."""
+
+    def identify(data):
+        return {"sha256": digest(data), "byteLength": len(data)}
+
+    record = {
+        "format": "OSTF-RetainedEffectDelivery-1",
+        "sdkVersion": SDK_VERSION,
+        "operation": "native-state" if native else "retained-audio",
+        "archive": identify(source),
+        "receipt": identify(receipt),
+        "inventory": identify(inventory),
+        "preset": identify(preset) if preset is not None else None,
+        "externalAssets": {key: identify(data) for key, data in sorted(assets.items())},
+        "automationMapping": identify(mapping) if mapping is not None else None,
+        "payload": identify(payload),
+    }
+    data = json.dumps(record, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    return {**record, "sha256": digest(data)}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -127,22 +149,29 @@ def main():
     parser.add_argument("--expected-archive-sha256",
                         help="Archive SHA-256 from the receiving host's opening assessment")
     parser.add_argument("--inventory", required=True, type=Path)
+    parser.add_argument("--expected-assessment-sha256",
+                        help="Reuse a delivery assessment only if every checked input and the payload still match")
     parser.add_argument("--external-preset", type=Path, help="Locally authorized bytes for the declared preset")
     parser.add_argument("--external-asset", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
                         help="Locally authorized bytes for a manifest asset ID. Repeat for each supplied asset.")
     parser.add_argument("--native-automation-map", type=Path, help="Verified native mapping for one gain lane")
+    parser.add_argument("--assess-native", action="store_true", help="Use the native-state route during assessment")
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument("--assess-only", action="store_true",
-                             help="Check retained WAV eligibility and report its digest without writing a file")
+                             help="Check delivery eligibility and report the payload digest without writing a file")
     destination.add_argument("--output", type=Path, help="New retained WAV for a missing effect")
     destination.add_argument("--native-state-output", type=Path, help="New opaque state file for a listed effect")
     args = parser.parse_args()
-    if not re.fullmatch(r"[0-9a-f]{64}", args.receipt_sha256):
-        parser.error("--receipt-sha256 requires a lowercase SHA-256 digest.")
-    if args.expected_archive_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.expected_archive_sha256):
-        parser.error("--expected-archive-sha256 requires a lowercase SHA-256 digest.")
-    if args.native_automation_map is not None and args.native_state_output is None:
-        parser.error("--native-automation-map requires --native-state-output.")
+    for flag, pin in (("--receipt-sha256", args.receipt_sha256),
+                      ("--expected-archive-sha256", args.expected_archive_sha256),
+                      ("--expected-assessment-sha256", args.expected_assessment_sha256)):
+        if pin is not None and not re.fullmatch(r"[0-9a-f]{64}", pin):
+            parser.error(f"{flag} requires a lowercase SHA-256 digest.")
+    if args.assess_native and not args.assess_only:
+        parser.error("--assess-native requires --assess-only.")
+    native = args.assess_native or args.native_state_output is not None
+    if args.native_automation_map is not None and not native:
+        parser.error("--native-automation-map requires --native-state-output or --assess-native.")
     asset_paths = external_asset_paths(parser, args.external_asset)
     try:
         source = read_bounded(args.archive, LIMITS.max_archive_bytes)
@@ -152,15 +181,24 @@ def main():
                       "cause": "The archive changed since the previous assessment."}
             print(json.dumps(report, indent=2))
             return 1
-        mapping = (inventory_contract.load_json(read_bounded(args.native_automation_map, 4096))
-                   if args.native_automation_map is not None else None)
+        receipt = read_bounded(args.receipt, 65536)
+        inventory = read_bounded(args.inventory, inventory_contract.INVENTORY_LIMIT)
+        mapping = read_bounded(args.native_automation_map, 4096) if args.native_automation_map is not None else None
+        preset = read_bounded(args.external_preset, PRESET_LIMIT) if args.external_preset is not None else None
         assets = read_external_assets(asset_paths)
-        report, payload = prepare(source, read_bounded(args.receipt, 65536),
-                                  args.receipt_sha256, read_bounded(args.inventory, inventory_contract.INVENTORY_LIMIT),
-                                  external_preset=read_bounded(args.external_preset, PRESET_LIMIT)
-                                  if args.external_preset is not None else None,
-                                  external_assets=assets,
-                                  select_native=args.native_state_output is not None, automation_mapping=mapping)
+        report, payload = prepare(source, receipt, args.receipt_sha256, inventory,
+                                  external_preset=preset, external_assets=assets,
+                                  select_native=native,
+                                  automation_mapping=inventory_contract.load_json(mapping) if mapping is not None else None)
+        if payload is not None and (args.assess_only or args.expected_assessment_sha256 is not None):
+            assessment = delivery_assessment(source, receipt, inventory, preset, assets, mapping,
+                                             native=native, payload=payload)
+            if args.expected_assessment_sha256 is not None and assessment["sha256"] != args.expected_assessment_sha256:
+                print(json.dumps({"status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": report["targetId"],
+                                  "pointer": "/assessment/sha256",
+                                  "cause": "The checked delivery changed since the previous assessment."}, indent=2))
+                return 1
+            report["assessment"] = assessment
         if payload is not None and args.assess_only:
             report["delivery"] = "assessment-only"
         elif payload is not None:

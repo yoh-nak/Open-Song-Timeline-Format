@@ -1,4 +1,20 @@
 {
+  "sdkAdoptionReviewedReceiverDelivery": {
+    "branch": "develop",
+    "baseCommit": "a11caa6a6916bcce5f8e2ad6e4317587399ea8ff",
+    "testedSdkVersion": "1.1.13",
+    "sources": [
+      "examples/sdk/receive-retained-effect.py",
+      "examples/sdk/test_ostfp_handoff_preview.py"
+    ],
+    "verification": "The released required-preset fixture reproduced stale acceptance with only the archive and receipt pinned: adding an unrelated renderer still wrote the WAV. The reference receiver now binds delivery input identities and the prepared payload. Installed SDK 1.1.13 passed all 31 handoff preview tests, covering changed inventory, missing preset diagnostics, relocation of identical bytes, preserved existing output and native state assessment and delivery.",
+    "publishedFixtureCheck": "With installed SDK 1.1.13, changed inventory returned SDK.STALE_ARTIFACT at /assessment/sha256 and produced no file. The matching assessment wrote WAV SHA-256 51f5b9e70e59f2c8c56a56fa8594c466d5447ac0b88312530d948fa3b16db8d8.",
+    "readerCheck": "740 reader pages, 6468 localized API entries, 103623 local links and 195 translated API and guide illustrations checked.",
+    "cleanup": "Removed 120088 bytes in two regenerable duplicate WAV outputs on E after hash verification. C had 4875948032 bytes free during verification.",
+    "compatibility": "The existing SDK APIs and both C ABIs are unchanged. The optional reference CLI pin applies to a reviewed delivery; each reassessment captures fresh file bytes.",
+    "remaining": "A DAW integration should bind and enforce its own approval and project revision when committing the prepared result. Independent kernel wait events still require a suitable Windows environment.",
+    "next": "Compare the same bounded input identities independently in a JavaScript host and verify that a stale approval cannot reach its commit path."
+  },
   "sdkAdoptionIndependentWaitSampling": {
     "branch": "develop",
     "baseCommit": "fc8ea0511e8fe3fbdcddfb8516dfa6473c409016",

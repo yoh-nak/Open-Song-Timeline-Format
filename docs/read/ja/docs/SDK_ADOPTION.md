@@ -5501,6 +5501,22 @@ Windows x64版のTransit 0.7.6は同じOSTFPの直接読み込みを拒否し、
 
 出力先を選ぶ前に、検査専用モードで代替WAVを確認できます。レポートには元のアーカイブ、入力音声、DSPグラフ文書、保存済みの設定、対象フレーム範囲、検証済みWAVのハッシュ、未提供の任意外部素材が表示されます。スキャンでエフェクトが見つからず、照合記録とPCMの検証が通れば、任意プリセットが欠けていても代替WAVを使えます。必須プリセットが欠けているか、提示したプリセットのハッシュが異なる場合は拒否します。検査ではファイルを書き込まず、保存済みプロジェクトを再度開けます。
 
+<a id="bind-the-reviewed-delivery-to-its-current-inputs"></a>
+###### 受け渡しの評価を現在の入力と結び付ける
+
+評価専用モードでは、検証後に受け渡しの確認ハッシュを返します。書き出す際に --expected-assessment-sha256 で指定します。参照レシーバーはOSTFP、受領記録、受信側一覧、指定されたプリセットと素材のバイト列、任意のネイティブオートメーション対応表、操作、SDK版、出力内容を照合します。同一バイト列のファイルを別パスに移しても評価は有効です。必須素材の欠落は専用の診断を返します。書き出し可能な内容が変わった場合は、出力先を作る前にSDK.STALE_ARTIFACTを返します。
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --receipt-sha256 REVIEW_SHA256 --inventory SCAN.json \
+  --external-preset PRESET.bin --assess-only
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --receipt-sha256 REVIEW_SHA256 --inventory SCAN.json \
+  --external-preset PRESET.bin --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+ネイティブ状態を書き出さずに評価するには --assess-only --assess-native を指定します。その後のネイティブ状態の書き出しも同じ確認ハッシュを照合します。状態の読み込みとルーティングはホストが担当します。
+
 読み込み時の判定を引き継ぐには、その `originalIdentity.sha256` の値は `--expected-archive-sha256`。受け取り側は、許可されたファイル、レシート、インベントリーを開く前に、対象のアーカイブを照合します。選んだレンダーに対する現在の依存関係とPCMも確認します。
 
 ```sh

@@ -5501,6 +5501,22 @@ La captura opcional de actividad usa un binario de ganancia instrumentado en la 
 
 Usa el modo de evaluación para comprobar el WAV alternativo antes de elegir un destino. El informe identifica el archivo original, el audio de entrada, el documento del grafo DSP, los ajustes guardados, el intervalo de muestras, la huella verificada del WAV y los recursos externos opcionales que faltan. Si el escaneo no encuentra el efecto y se validan el comprobante y las muestras PCM, el WAV puede usarse aunque falte un preset opcional. La evaluación se rechaza si falta un preset obligatorio o si la huella del preset suministrado es incorrecta. La evaluación no escribe archivos y permite volver a abrir el proyecto guardado.
 
+<a id="bind-the-reviewed-delivery-to-its-current-inputs"></a>
+###### Vincular la entrega revisada a sus entradas actuales
+
+El modo de solo evaluación devuelve el SHA-256 de la entrega tras validarla. Pásalo con --expected-assessment-sha256 al exportar. El receptor vincula el OSTFP, el comprobante, el inventario receptor, los bytes del preset y de los recursos, el mapa nativo opcional, la operación, la versión del SDK y la carga útil. Mover un archivo verificado a otra ruta conserva la evaluación. Si falta un recurso obligatorio, devuelve su propio rechazo. Una entrega válida que ha cambiado devuelve SDK.STALE_ARTIFACT antes de crear el destino.
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --receipt-sha256 REVIEW_SHA256 --inventory SCAN.json \
+  --external-preset PRESET.bin --assess-only
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --receipt-sha256 REVIEW_SHA256 --inventory SCAN.json \
+  --external-preset PRESET.bin --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+Usa --assess-only --assess-native para revisar el estado nativo sin escribirlo. La exportación posterior comprueba el mismo SHA-256. El host sigue siendo responsable de cargar y enrutar el estado.
+
 Para continuar desde una evaluación de apertura, pase su `originalIdentity.sha256` como `--expected-archive-sha256`. El receptor comprueba el archivo seleccionado antes de abrir los archivos autorizados, el registro o el inventario. También verifica las dependencias actuales y el PCM del render solicitado.
 
 ```sh

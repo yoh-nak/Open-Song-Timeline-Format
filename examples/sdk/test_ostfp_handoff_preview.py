@@ -284,6 +284,88 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(set(self.root.rglob("*")), paths_before)
         self.assertEqual({path: path.read_bytes() for path in before}, before)
 
+    def test_receiver_review_rechecks_the_inventory_and_required_preset_before_delivery(self):
+        receiver = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = project.with_name(f"{project.stem}-report.json")
+        preset = self.fixtures / "external-preset.bin"
+        saved = {path: path.read_bytes() for path in (project, receipt, preset)}
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            inventory = folder / "inventory.json"
+            inventory_data = {"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                              "rendererKind": "clap", "rendererIds": []}
+            inventory.write_text(json.dumps(inventory_data), encoding="utf-8")
+            renamed_preset = folder / "same-preset.bin"
+            renamed_preset.write_bytes(saved[preset])
+            delivery = folder / "delivery.wav"
+            common = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(project), str(receipt),
+                      "--receipt-sha256", sha256(saved[receipt]).hexdigest(),
+                      "--expected-archive-sha256", sha256(saved[project]).hexdigest(), "--inventory", str(inventory)]
+
+            def run(*arguments):
+                result = subprocess.run(common + list(arguments), check=False, capture_output=True)
+                return result.returncode, json.loads(result.stdout)
+
+            code, reviewed = run("--assess-only", "--external-preset", str(preset))
+            self.assertEqual(code, 0, reviewed)
+            self.assertFalse(delivery.exists())
+            assessment = reviewed["assessment"]
+            self.assertEqual(assessment["operation"], "retained-audio")
+            self.assertEqual(assessment["payload"]["sha256"], reviewed["wavSha256"])
+            approved = ["--expected-assessment-sha256", assessment["sha256"], "--output", str(delivery)]
+            original_inventory = inventory.read_bytes()
+            inventory.write_text(json.dumps({**inventory_data, "rendererIds": ["org.example.unrelated-effect"]}),
+                                 encoding="utf-8")
+            code, refused = run(*approved, "--external-preset", str(preset))
+            self.assertEqual(code, 1, refused)
+            self.assertEqual(refused["code"], "SDK.STALE_ARTIFACT")
+            self.assertEqual(refused["pointer"], "/assessment/sha256")
+            self.assertFalse(delivery.exists())
+            inventory.write_bytes(original_inventory)
+            code, withdrawn = run(*approved)
+            self.assertEqual(code, 1, withdrawn)
+            self.assertEqual(withdrawn["code"], "HANDOFF_PREVIEW_BLOCKED")
+            self.assertEqual(withdrawn["findings"][0]["code"], "SDK.UNRESOLVED_RESOURCE")
+            self.assertFalse(delivery.exists())
+
+            code, exported = run(*approved, "--external-preset", str(renamed_preset))
+            self.assertEqual(code, 0, exported)
+            audio = delivery.read_bytes()
+            self.assertEqual(sha256(audio).hexdigest(), assessment["payload"]["sha256"])
+            code, duplicate = run(*approved, "--external-preset", str(preset))
+            self.assertEqual((code, duplicate["code"]), (1, "HANDOFF_OUTPUT_EXISTS"))
+            self.assertEqual(delivery.read_bytes(), audio)
+        self.assertEqual({path: path.read_bytes() for path in saved}, saved)
+
+    def test_receiver_reviews_native_state_without_writing_then_checks_the_payload(self):
+        receiver = import_module("receive-retained-effect")
+        project = self.fixtures / "portable-filter-delay-replay.ostfp"
+        receipt = project.with_name(f"{project.stem}-report.json")
+        with ZipFile(project) as source:
+            production = json.loads(source.read("production.json"))
+        device, = production["devices"]
+        with TemporaryDirectory(dir=self.root) as workspace:
+            folder = Path(workspace)
+            inventory = folder / "inventory.json"
+            inventory.write_text(json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                             "rendererKind": device["plugin"]["format"],
+                                             "rendererIds": [device["plugin"]["pluginId"]]}), encoding="utf-8")
+            destination = folder / "native-state.bin"
+            command = [sys.executable, "-B", str(HERE / "receive-retained-effect.py"), str(project), str(receipt),
+                       "--receipt-sha256", sha256(receipt.read_bytes()).hexdigest(), "--inventory", str(inventory)]
+            review = subprocess.run(command + ["--assess-only", "--assess-native"], check=False, capture_output=True)
+            approved = json.loads(review.stdout)
+            self.assertEqual(review.returncode, 0, approved)
+            self.assertFalse(destination.exists())
+            self.assertEqual(approved["assessment"]["operation"], "native-state")
+            args = ["--expected-assessment-sha256", approved["assessment"]["sha256"],
+                    "--native-state-output", str(destination)]
+            exported = subprocess.run(command + args, check=False, capture_output=True)
+            self.assertEqual(exported.returncode, 0, exported.stdout)
+            self.assertEqual(sha256(destination.read_bytes()).hexdigest(),
+                             approved["assessment"]["payload"]["sha256"])
+
     def test_retained_effect_reports_unrelated_missing_audio_and_honors_required_audio_policy(self):
         receiver = import_module("receive-retained-effect")
         inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,

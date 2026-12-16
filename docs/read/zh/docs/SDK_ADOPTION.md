@@ -5501,6 +5501,22 @@ Windows x64 上的 Transit 0.7.6 拒绝直接打开同一 OSTFP，并保留了�
 
 选择输出路径之前，可使用仅评估模式检查备用 WAV。报告会标识源归档、输入音频、DSP 图文档、已保存设置、帧范围、已核验的 WAV 哈希值和缺失的可选外部素材。如果扫描未发现该效果器，且核验凭据和 PCM 检查通过，即使缺少可选预设也可以使用备用 WAV。如果缺少必需预设，或所提供预设的哈希值不符，评估会拒绝。评估不会写入文件，已保存的工程仍可重新打开。
 
+<a id="bind-the-reviewed-delivery-to-its-current-inputs"></a>
+###### 将已核验的交付绑定到当前输入
+
+仅评估模式在验证后返回交付审批的 SHA-256。导出时用 --expected-assessment-sha256 提供它。参考接收端绑定 OSTFP、收据、接收方清单、所提供的预设和素材字节、可选原生自动化映射、操作、SDK 版本和交付内容。相同字节的文件移到另一路径后评估仍有效。缺失必需素材有独立诊断。可交付内容有变化时会在创建目标前返回 SDK.STALE_ARTIFACT。
+
+```sh
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --receipt-sha256 REVIEW_SHA256 --inventory SCAN.json \
+  --external-preset PRESET.bin --assess-only
+python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
+  --receipt-sha256 REVIEW_SHA256 --inventory SCAN.json \
+  --external-preset PRESET.bin --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
+```
+
+使用 --assess-only --assess-native 可以在写入前评估原生状态。随后的原生状态导出会验证同一审批哈希。原生状态的加载和路由仍由宿主负责。
+
 从打开时的评估继续时，请传入其 `originalIdentity.sha256` 为 `--expected-archive-sha256`。接收方会在打开已授权文件、记录和清单之前核对所选归档，并继续检查所请求渲染的当前依赖项和 PCM。
 
 ```sh
