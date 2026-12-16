@@ -1,4 +1,18 @@
 {
+  "sdkAdoptionRetainedExportFreshness": {
+    "branch": "develop",
+    "baseCommit": "2d5698c7ea464dbff5b22a2a09f7e990c9700f7d",
+    "status": "reference-host-verified-on-windows",
+    "sdkVersion": "1.1.11",
+    "source": [
+      "examples/sdk/ostfp_handoff_preview.py",
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py"
+    ],
+    "checks": "All 29 retained-preview regression tests passed. Windows x64 ran the installed Package C consumer and the Python and installed JavaScript reference readers against the same required preset fixture. Recovery selected identical WAV bytes in Python and JavaScript. Withdrawing the required preset or changing the ZIP comment preserved the archive and existing WAV. The stale archive check ran before any host asset read.",
+    "archiveSha256": "386abb5858a02d088ac214bd25706a3809bde796fa699738b5415a1a6035eb95",
+    "remaining": "Run the updated native reader job on macOS and Linux. DAW-native fallback selection remains unverified.",
+    "next": "Bind the same archive and companion hashes to the offline DSP invocation preflight in examples/sdk/ostfp_handoff_preview.py and examples/sdk/check-ostfp-handoff.mjs, then verify the selected frame layout before processing."
+  },
   "sdkAdoptionRelease111Candidate": {
     "branch": "develop",
     "sdkVersion": "1.1.11",

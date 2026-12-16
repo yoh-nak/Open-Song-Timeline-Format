@@ -5763,6 +5763,12 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
 ```
 
+恢复后导出时，请提供上次评估得到的原始 OSTFP 的 SHA-256。接收端在打开宿主提供的任何素材前先核对该值。ZIP 已变更或必需的预设已撤回时，接收端会拒绝导出并保留已有 WAV。
+
+```sh
+python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
+```
+
 对于经过审核的直接音符力度编辑，请预览确切的 Core 输出，并保留该输出与原始归档的标识。宿主批准范围和预览后，将授权的外部字节和已审核 Score 的标识传给对应版本的写入接口。
 
 ```ts

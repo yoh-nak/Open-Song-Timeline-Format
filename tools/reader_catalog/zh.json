@@ -1,4 +1,6 @@
 {
+  "Windows x64のC ABI・Python・JavaScriptの参照ホストでOSTFPの必須プリセットを復旧し、代替WAVを照合した。指定を取り消した場合は再書き出しを拒否し、ZIPコメントだけが変わった場合は外部素材を開く前に拒否した。原本と保存済みWAVを保持した。": "Windows x64 上的 C ABI、Python 和 JavaScript 参考宿主恢复了 OSTFP 必需的预设并核对了替代 WAV。撤回预设或更改 ZIP 注释后会拒绝导出。归档发生变化时，接收端会在打开外部素材之前拒绝操作。原文件和已保存的 WAV 均保持原样。",
+  "To export after recovery, pass the exact archive SHA-256 from the previous assessment as the expected archive digest. The receiver checks it before opening any host-supplied asset. A changed ZIP or a withdrawn required preset blocks export and preserves the previous WAV.": "恢复后导出时，请提供上次评估得到的原始 OSTFP 的 SHA-256。接收端在打开宿主提供的任何素材前先核对该值。ZIP 已变更或必需的预设已撤回时，接收端会拒绝导出并保留已有 WAV。",
   "SDK 1.1.11を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、GitHubから再取得した配布物5点のサイズとSHA-256が一致した。": "SDK 1.1.11 已正式发布。Windows、Ubuntu 和 macOS 通过分发及原生验收，重新下载的 5 个 GitHub 文件的大小和 SHA-256 均与记录一致。",
   "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all five public downloads matched the verified artifacts.": "带标签的提交在 Windows、Ubuntu 和 macOS 上通过了分发与原生验收。5 个公开下载文件的大小和 SHA-256 与已验证记录一致。",
   "SDK 1.1.11リリースノート": "SDK 1.1.11 发布说明",

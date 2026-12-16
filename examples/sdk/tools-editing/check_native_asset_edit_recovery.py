@@ -699,14 +699,14 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
     wrong.write_bytes(b"wrong preset")
     destination = directory / "retained.wav"
     example = Path(__file__).resolve().parents[1] / "ostfp_handoff_preview.py"
-    command = [sys.executable, "-B", example, project, receipt, destination,
-               "--channel", coverage["sourceChannelId"], "--start-tick", str(coverage["startTick"]),
-               "--duration-ticks", str(coverage["durationTicks"])]
+    arguments = [receipt, destination, "--channel", coverage["sourceChannelId"],
+                 "--start-tick", str(coverage["startTick"]), "--duration-ticks", str(coverage["durationTicks"]),
+                 "--expected-archive-sha256", identity["sha256"]]
     environment = dict(os.environ, PYTHONPATH=str(Path(sdk.__file__).resolve().parents[1]))
 
-    def preview(digest, preset):
+    def preview(digest, preset, archive=project):
         preset_args = ["--external-preset", preset] if preset is not None else []
-        result = subprocess.run([*command, "--receipt-sha256", digest, *preset_args],
+        result = subprocess.run([sys.executable, "-B", example, archive, *arguments, "--receipt-sha256", digest, *preset_args],
                                 env=environment, capture_output=True, text=True, timeout=30)
         return result.returncode, json.loads(result.stdout)
 
@@ -761,7 +761,7 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
                      "--score-overview", *asset_args], timeout=30,
                 ))
                 if (peer["originalIdentity"] != identity or peer["findings"] != opening["findings"]
-                        or peer["operations"]["read"] != operations["read"]):
+                        or peer["operations"] != operations):
                     raise ValueError(f"{label}: JavaScript disagreed about external asset recovery.")
                 score_reports.append(peer)
                 cases[label]["javascriptScoreOverview"] = peer.get("scoreOverview")
@@ -770,6 +770,31 @@ def check_retained_preview(consumer, handoff, expected_report_sha256, directory,
             cases[label]["scoreOverview"] = opening["scoreOverview"]
     result = {"handoffReportSha256": expected_report_sha256, "originalIdentity": identity,
               "receiptSha256": receipt_sha256, "cases": cases, "staleReceiptRefusal": stale_receipt}
+    # Reassess after authorization is withdrawn, leaving the previously exported WAV intact.
+    revoked_opening = sdk.preflight_edition_ostfp(original, limits)
+    compare_native(consumer, project, {}, revoked_opening)
+    revoked_exit, revoked = preview(receipt_sha256, None)
+    if (revoked_exit != 2 or revoked["code"] != "HANDOFF_PREVIEW_BLOCKED"
+            or revoked["findings"] != revoked_opening["findings"] or revoked["archiveIdentity"] != identity
+            or revoked_opening["operations"]["preview"]["status"] != "blocked"):
+        raise ValueError("Removing the previously authorized preset did not block preview.")
+    # Change only the ZIP container. All retained subject bytes still match the receipt.
+    changed = directory / "preview-changed-container.ostfp"
+    changed.write_bytes(original)
+    with ZipFile(changed, "a") as archive:
+        archive.comment = b"Changed after the host reviewed the archive."
+    changed_bytes = read_bounded(changed, limits.max_archive_bytes)
+    stale_exit, stale_archive = preview(receipt_sha256, directory / "never-read.bin", changed)
+    if (stale_exit != 2 or stale_archive.get("code") != "SDK.STALE_ARTIFACT"
+            or stale_archive.get("targetId") != "archive" or stale_archive.get("pointer") != "/originalIdentity/sha256"
+            or stale_archive.get("archiveIdentity") != {"sha256": sha256(changed_bytes).hexdigest(),
+                                                       "byteLength": len(changed_bytes)}):
+        raise ValueError("A changed archive was not refused before reading the external preset.")
+    if (read_bounded(destination, limits.max_expanded_bytes) != wave
+            or read_bounded(project, limits.max_archive_bytes) != original
+            or read_bounded(changed, limits.max_archive_bytes) != changed_bytes):
+        raise ValueError("A refused preview changed the original archive or existing WAV.")
+    result["postRecoveryRefusals"] = {"presetWithdrawn": revoked, "archiveChanged": stale_archive}
     if reference_node is not None:
         peer_output = directory / "retained-javascript.wav"
         script = example.with_name("check-ostfp-handoff.mjs")

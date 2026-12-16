@@ -5560,6 +5560,12 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
 ```
 
+To export after recovery, pass the exact archive SHA-256 from the previous assessment as the expected archive digest. The receiver checks it before opening any host-supplied asset. A changed ZIP or a withdrawn required preset blocks export and preserves the previous WAV.
+
+```sh
+python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
+```
+
 For a reviewed direct Note velocity edit, preview the exact Core output and retain its identity along with the original archive identity. After the host approves the scope and the preview, pass the authorized external bytes and the reviewed Score identity to the edition writer.
 
 ```ts

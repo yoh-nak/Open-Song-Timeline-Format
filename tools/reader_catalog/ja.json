@@ -1,4 +1,5 @@
 {
+  "To export after recovery, pass the exact archive SHA-256 from the previous assessment as the expected archive digest. The receiver checks it before opening any host-supplied asset. A changed ZIP or a withdrawn required preset blocks export and preserves the previous WAV.": "復旧後の書き出しでは、前回の確認で得たOSTFP原本のSHA-256を指定します。受信側はホストが指定した素材を開く前に照合します。ZIPが変わった場合や必須プリセットの指定が取り消された場合は、書き出しを拒否して既存のWAVを保持します。",
   "The tagged commit passed distribution and native acceptance on Windows, Ubuntu and macOS. The sizes and SHA-256 digests of all five public downloads matched the verified artifacts.": "タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入試験が通過しました。公開配布物5点のサイズとSHA-256は検証記録と一致しました。",
   "Adds a reviewed OSTFP archive check, PCM-free offline DSP preflight for the script SDKs, and compressor configuration preflight for Portable DSP C ABI 1.": "確認済みOSTFPの原本照合、スクリプトSDKのPCMなしの事前診断、Portable DSP C ABI 1のコンプレッサー設定の事前診断を追加しました。",
   "SDK 1.1.11 is a patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and both C ABI revisions.": "SDK 1.1.11はOSTF 6.0.0向けのパッチです。SDK 1.0の安定9操作と両方のC ABI版を引き継ぎます。",

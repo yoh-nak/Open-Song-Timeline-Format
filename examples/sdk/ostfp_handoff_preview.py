@@ -492,6 +492,15 @@ def preview_from_files(args, asset_paths):
         raise ValueError("A handoff report with expected subjects is required.")
     with args.project.open("rb") as stream:
         source = stream.read(LIMITS.max_archive_bytes + 1)
+    if len(source) > LIMITS.max_archive_bytes:
+        raise SdkError("SDK.RESOURCE_LIMIT", "The archive exceeds the handoff byte limit.",
+                       pointer="/originalIdentity")
+    if args.expected_archive_sha256 is not None:
+        identity = {"sha256": digest(source), "byteLength": len(source)}
+        if identity["sha256"] != args.expected_archive_sha256:
+            return {"status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                    "pointer": "/originalIdentity/sha256", "archiveIdentity": identity,
+                    "cause": "The archive changed since the previous assessment."}
     request = {"sourceChannelId": args.channel, "startTick": args.start_tick, "durationTicks": args.duration_ticks}
     preset = None
     if args.external_preset is not None:
@@ -515,10 +524,13 @@ def main():
     parser.add_argument("--external-asset", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
                         help="Locally authorized bytes for a Manifest asset ID. Repeat for each supplied asset.")
     parser.add_argument("--receipt-sha256", help="Expected lowercase SHA-256 of the exact handoff report bytes")
+    parser.add_argument("--expected-archive-sha256", help="Expected lowercase SHA-256 from the previous OSTFP assessment")
     parser.add_argument("--check-portable-render", action="store_true", help="Require an exact PCM16 Portable DSP replay")
     args = parser.parse_args()
     if args.receipt_sha256 is not None and re.fullmatch(r"[a-f0-9]{64}", args.receipt_sha256) is None:
         parser.error("--receipt-sha256 must be 64 lowercase hexadecimal characters")
+    if args.expected_archive_sha256 is not None and re.fullmatch(r"[a-f0-9]{64}", args.expected_archive_sha256) is None:
+        parser.error("--expected-archive-sha256 must be 64 lowercase hexadecimal characters")
     paths = external_asset_paths(parser, args.external_asset)
     try:
         result = preview_from_files(args, paths)

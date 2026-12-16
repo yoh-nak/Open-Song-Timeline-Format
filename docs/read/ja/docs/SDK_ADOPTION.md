@@ -5763,6 +5763,12 @@ python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py PATH_TO
 node examples/sdk/check-ostfp-handoff.mjs HANDOFF_DIR
 ```
 
+復旧後の書き出しでは、前回の確認で得たOSTFP原本のSHA-256を指定します。受信側はホストが指定した素材を開く前に照合します。ZIPが変わった場合や必須プリセットの指定が取り消された場合は、書き出しを拒否して既存のWAVを保持します。
+
+```sh
+python -B examples/sdk/ostfp_handoff_preview.py SONG.ostfp RECEIPT.json NEW.wav --channel source --start-tick 0 --duration-ticks 960 --receipt-sha256 RECEIPT_SHA256 --expected-archive-sha256 ARCHIVE_SHA256 --external-preset PRESET.bin
+```
+
 ノートのベロシティを編集するときは、正確なCore出力をプレビューし、その識別情報と元のアーカイブの識別情報を記録します。ホストが編集範囲とプレビューを承認した後、利用を許可された外部素材のバイト列とレビュー済みスコアの識別情報を、対象版の書き込みAPIへ渡します。
 
 ```ts
