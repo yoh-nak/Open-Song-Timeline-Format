@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+保存済みレンダーが未採用のミュートされたコンプだけを参照する場合は試聴候補なしと判定する。採用済みのコンプは追加確認が必要な候補に残る。Windowsで未変更のSDK 1.1.15 Cクライアントを使い、採用・未採用を含む16ケースをPython・JavaScriptと照合した。
+
 保存済みレンダーがミュートされた通常リージョンだけを参照する場合に、Package C・Python・JavaScriptが同じ試聴不可の理由を返すことを確認した。Windowsの未変更1.1.15 Cクライアントから新DLLを呼び、14ケースとミュートしていない対照を照合した。
 
 開発版JavaScript CLIは、新規出力をハードリンクで確定できない場合に、ハードリンク対応の書き込み可能な出力先を案内します。WindowsでexFATへの新規保存、入力欠落、NTFSの既存出力をそれぞれ試験し、入力の診断と上書き拒否を確認しました。

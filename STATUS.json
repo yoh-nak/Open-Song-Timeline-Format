@@ -1,4 +1,10 @@
 {
+  "mutedRetainedCompOpening": {
+    "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
+    "reportSha256": "f34be3159838e27950bc6df256a76ecf3800b9ba8901d051976071e9524a057c",
+    "verified": "Windows MSVC Package C ABI 1 used the unchanged 1.1.15 C client for sixteen retained-render cases and an unmuted ordinary control. C, Python and JavaScript refused preview for a muted inactive Comp and kept an unmuted active Comp gated on decoder and subject checks. The prior native DLL reproduced the incorrect possible preview on the same inactive Comp fixture.",
+    "pending": "Edition readers still validate complete Take Group membership and selection semantics. This work verifies opening assessments, not real-time playback."
+  },
   "mutedRetainedRegionOpening": {
     "source": "sdk/cpp/src/ostfp_manifest_json.cpp",
     "reportSha256": "1f4089dcdba2c31376ec42c7b8f415cb7ef63e0ba9e3e0cfb99b82bcf28349ae",

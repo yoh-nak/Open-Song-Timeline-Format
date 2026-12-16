@@ -1180,6 +1180,8 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
          "Retained render author declaration requires separate review."),
         ("noSavedRegion", {"regionIds": []}, None, None),
         ("mutedSavedRegion", {}, None, None),
+        ("inactiveCompRender", {}, None, None),
+        ("activeCompRender", {}, None, None),
     )
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
@@ -1189,15 +1191,29 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             dsp = json.loads(source.read(declaration["path"]))
             alternative, = dsp["renderAlternatives"]
             replacements = {}
-            if name == "mutedSavedRegion":
+            if name in ("mutedSavedRegion", "inactiveCompRender", "activeCompRender"):
                 production, = (row for row in manifest["documents"] if row["role"] == "productionSession")
                 document = json.loads(source.read(production["path"]))
                 if document.get("audioTakeGroups"):
                     raise ValueError("The muted fixture requires an ordinary Production audio Region.")
-                muted, = (row for row in document["audioRegions"] if row["id"] in alternative["regionIds"])
-                if muted["mute"] is not False:
+                region, = (row for row in document["audioRegions"] if row["id"] in alternative["regionIds"])
+                if region["mute"] is not False:
                     raise ValueError("The original saved Region must start unmuted.")
-                muted["mute"] = True
+                region["mute"] = name != "activeCompRender"
+                if name != "mutedSavedRegion":
+                    take_region = {**region, "id": "retained-take-region", "mute": True}
+                    document["audioRegions"].append(take_region)
+                    clock = {key: region[key] for key in ("startTick", "durationTicks")}
+                    document["audioTakeGroups"] = [{
+                        "id": "render-take-group", "channelId": region["channelId"], **clock,
+                        "takes": [{"id": "take", "kind": "take", "audioRegionIds": [take_region["id"]]}],
+                        "activeCompId": "comp" if name == "activeCompRender" else None,
+                        "comps": [{
+                            "id": "comp", "outputMode": "regions", "outputAudioRegionIds": [region["id"]],
+                            "compRegions": [{"id": "comp-segment", "kind": "source", **clock,
+                                             "takeId": "take", "audioRegionId": take_region["id"]}],
+                        }],
+                    }]
                 payload = json.dumps(document).encode("utf-8")
                 replacements[production["path"]] = payload
                 production["sha256"] = dsp["productionSha256"] = sha256(payload).hexdigest()
@@ -1226,10 +1242,12 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             original = read_bounded(project, limits.max_archive_bytes)
             files = {"required-preset": preset}
             opening = sdk.preflight_edition_ostfp(original, limits, external_assets={"required-preset": preset.read_bytes()})
+            active = name == "activeCompRender"
             native = compare_opening(consumer, project, files, opening, {"package": "2.0.0", "score": "6.0.0"},
-                                     no_preview_candidate=True)
-            if opening["findings"] or opening["operations"]["read"]["status"] != "ready":
-                raise ValueError("An alternative with no active saved Region must stay readable.")
+                                     no_preview_candidate=not active)
+            if (opening["findings"] or opening["operations"]["read"]["status"] != "ready"
+                    or opening["operations"]["preview"] != native["operations"]["preview"]):
+                raise ValueError(f"Unexpected edition opening assessment for {name}.")
             if reference_node is not None:
                 script = Path(__file__).resolve().parents[1] / "read-ostfp-preflight.mjs"
                 peer = json.loads(subprocess.check_output(
@@ -1239,7 +1257,7 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                 if (peer["findings"] or peer["originalIdentity"] != native["originalIdentity"]
                         or peer["operations"]["read"]["status"] != "ready"
                         or peer["operations"]["preview"] != native["operations"]["preview"]):
-                    raise ValueError("JavaScript disagreed about the alternative with no active saved Region.")
+                    raise ValueError(f"JavaScript disagreed about the preview candidate for {name}.")
             if project.read_bytes() != original:
                 raise ValueError("Assessing placement changed the source archive.")
             results[name] = native

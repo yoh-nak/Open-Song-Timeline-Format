@@ -150,8 +150,8 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
         ("sourceAudioWithoutRetainedRender", retained.get("sourceAudioWithoutRetainedRender")),
         ("noSavedRegion", region_cases.get("noSavedRegion")),
     )
-    if "mutedSavedRegion" in region_cases:
-        no_preview_cases += (("mutedSavedRegion", region_cases["mutedSavedRegion"]),)
+    no_preview_cases += tuple((name, region_cases[name]) for name in ("mutedSavedRegion", "inactiveCompRender")
+                              if name in region_cases)
     for name, case in no_preview_cases:
         if not isinstance(case, dict):
             raise ValueError(f"{runner}: missing opening report for {name}.")
@@ -164,6 +164,13 @@ def verify_opening_boundaries(recovery, runner, *, require_cross_language=False)
                 or any(ops.get(operation, {}).get("status") != "requires-check"
                        for operation in ("read", "edit", "offlineRender", "realTime"))):
             raise ValueError(f"{runner}: incorrect preview readiness for {name}.")
+    if "activeCompRender" in region_cases:
+        active = region_cases["activeCompRender"]
+        check_identity(active, "activeCompRender")
+        expected = {"status": "requires-check", "reason": "retained-audio-subjects-and-decoder-required"}
+        if (active.get("findings") != [] or active.get("operations", {}).get("preserve") != preserve
+                or active.get("operations", {}).get("preview") != expected):
+            raise ValueError(f"{runner}: incorrect preview readiness for activeCompRender.")
     case = retained.get("unpinnedRetainedRender")
     if not isinstance(case, dict):
         raise ValueError(f"{runner}: missing the unpinned retained-render opening report.")

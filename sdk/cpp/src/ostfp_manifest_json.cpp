@@ -441,7 +441,6 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     std::vector<RetainedRenderReference> renderReferences;
     std::unordered_map<std::string, std::string> productionRegionAssets;
     std::unordered_set<std::string> mutedProductionRegions;
-    bool selectionUsesTakeGroups = false;
     std::unordered_map<std::string, std::string> productionAssets;
     std::optional<std::unordered_set<std::string>> productionDevices;
     std::optional<std::unordered_set<std::string>> productionChannels;
@@ -560,10 +559,6 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             }
                         }
                     }
-                    if (root.contains("audioTakeGroups")) {
-                        const auto& groups = root.at("audioTakeGroups");
-                        selectionUsesTakeGroups = selectionUsesTakeGroups || !groups.is_array() || !groups.empty();
-                    }
                     regionsKnown = !root.contains("audioRegions") || root.at("audioRegions").is_array();
                     if (regionsKnown && root.contains("audioRegions")) {
                         for (const auto& region : root.at("audioRegions").array_range()) {
@@ -634,8 +629,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return unresolved("Retained render references a missing Production audio Region.");
         if (region->second != binding.assetId)
             return unresolved("Retained render Region refers to a different audio asset.");
-        // Take Groups need the edition reader's selection semantics.
-        if (selectionUsesTakeGroups || mutedProductionRegions.find(binding.regionId) == mutedProductionRegions.end())
+        // A muted Region cannot be an active Comp output. Unmuted Regions
+        // can still require the edition reader's Take Group selection checks.
+        if (mutedProductionRegions.find(binding.regionId) == mutedProductionRegions.end())
             opening.mayHaveRetainedRender = true;
     }
     for (const auto& reference : renderReferences) {

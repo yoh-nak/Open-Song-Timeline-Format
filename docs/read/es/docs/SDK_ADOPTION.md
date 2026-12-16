@@ -6018,7 +6018,7 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 Para un comprobante adjunto obligatorio, indique --expected-archive-sha256 y --receipt-sha256 al verificar el lector nativo. El anfitrión de referencia comprueba el documento adjunto y el audio previsto antes de entregar el WAV verificado al decodificador nativo. La observación registra la identidad del documento revisado. El informe de exportación DAWproject debe identificar el mismo documento aunque coincida el PCM.
 
-En las regiones de audio ordinarias de Production, un render conservado cuyas regiones guardadas estén todas silenciadas no ofrece un candidato de preescucha. Package C, Python y JavaScript coinciden en esta comprobación inicial de alcance limitado. El archivo original y la partitura siguen disponibles. La selección de grupos de tomas requiere comprobaciones adicionales del lector de la edición.
+Si todas las regiones de audio guardadas de Production de un render conservado están silenciadas, no hay candidato de preescucha, incluso si pertenecen a un Comp inactivo. Un Comp activo sin silencio puede seguir siendo candidato y requerir verificaciones adicionales. Package C, Python y JavaScript coincidieron en los casos probados. El lector de la edición sigue comprobando la selección completa del grupo de tomas.
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### Transferir la región conservada a una línea de tiempo DAWproject

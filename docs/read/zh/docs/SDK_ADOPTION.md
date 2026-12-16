@@ -6018,7 +6018,7 @@ python examples/sdk/check-retained-wav-native-reader.py artifacts/media-reader.e
 
 如果 OSTFP 包含必需的交接凭据，请在原生读取器检查中指定 --expected-archive-sha256 和 --receipt-sha256。参考宿主会先核对附属文档和目标音频，再将经过验证的 WAV 传给原生解码器。读取观测记录经审查的附属文档标识。即使 PCM 相同，接收记录的 DAWproject 导出报告也必须标识同一附属文档。
 
-对于 Production 中的普通音频片段，如果已保存渲染引用的片段全部静音，则没有试听候选项。Package C、Python 和 JavaScript 对这一有限范围的打开检查给出相同判定。原始归档和乐谱仍可用。选段组的选择需要由版本读取器进一步检查。
+如果保留渲染所引用的 Production 音频片段全部静音，就没有试听候选项，即使这些片段属于未选用的 Comp。未静音的已选用 Comp 仍可作为需进一步检查的候选项。Package C、Python 和 JavaScript 在已测试的用例中给出相同判定。完整的选段组选择仍由版本读取器检查。
 
 <a id="hand-the-retained-region-to-a-dawproject-timeline"></a>
 #### 将保留区域交给 DAWproject 时间线
