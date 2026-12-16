@@ -2,11 +2,15 @@
 """Exercise the reviewed opening ABI with the existing OSTFP recovery fixture."""
 
 from argparse import ArgumentParser
+from base64 import b64encode
+from copy import copy
 import ctypes as c
 from hashlib import sha256
+from io import BytesIO
 import json
 import subprocess
 from pathlib import Path
+from zipfile import ZipFile
 
 from ostf_sdk import OstfpLimits, preflight_edition_ostfp
 
@@ -101,10 +105,41 @@ def main():
         "stale": preflight_edition_ostfp(replacement, script_limits, external_assets={"?": preset}, **options),
         "damaged": preflight_edition_ostfp(replacement, script_limits, include_score_overview=True),
     }
+    embedded = {}
+    for kind in ("score", "documents", "assets"):
+        output = BytesIO()
+        with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
+            manifest = json.loads(incoming.read("manifest.json"))
+            descriptor = manifest[kind] if kind == "score" else manifest[kind][0]
+            descriptor["sha256"] = "0" * 64
+            for entry in incoming.infolist():
+                payload = json.dumps(manifest).encode() if entry.filename == "manifest.json" else incoming.read(entry)
+                outgoing.writestr(copy(entry), payload)
+        changed = output.getvalue()
+        changed_pin = sha256(changed).hexdigest()
+        native_report = read(reviewed, (changed, len(changed), c.byref(verified), 1, c.byref(limit),
+                                        changed_pin.encode("ascii"), 64))
+        script_report = preflight_edition_ostfp(changed, script_limits, external_assets={"required-preset": preset},
+                                                include_score_overview=True, expected_archive_sha256=changed_pin)
+        pointer = "/score/sha256" if kind == "score" else f"/{kind}/0/sha256"
+        expected_finding = {"code": "SDK.INVALID_MANIFEST", "cause": "Member SHA-256 mismatch.",
+                            "memberPath": descriptor["path"], "manifestPointer": pointer}
+        if kind != "score":
+            expected_finding["targetId"] = descriptor["id"]
+        for report in (native_report, script_report):
+            assert report["findings"] == [expected_finding], (kind, report["findings"])
+            assert report["originalIdentity"] == {"sha256": changed_pin, "byteLength": len(changed)}
+            assert report["operations"]["preserve"]["status"] == "ready"
+            assert report["operations"]["read"]["status"] == "blocked"
+            assert (report["operations"]["readScore"]["status"] == "ready") == (kind != "score")
+        embedded[kind] = (changed, changed_pin, native_report, script_report)
+
+    encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]
+                        for kind, (blob, pin, _, _) in embedded.items()}
     javascript = json.loads(subprocess.check_output([
         "node", str(Path(__file__).with_name("reviewed-opening-js.mjs")), str(args.javascript_sdk.resolve()),
         str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(),
-    ]))
+    ], input=json.dumps(encoded_archives).encode("utf-8")))
 
     def shared(report):
         return {
@@ -112,7 +147,7 @@ def main():
             "declaredVersions": report["declaredVersions"],
             "scoreOverview": report.get("scoreOverview"),
             "operations": report["operations"],
-            "findings": [{key: row[key] for key in ("code", "targetId", "memberPath", "pointer") if key in row}
+            "findings": [{key: row[key] for key in ("code", "targetId", "memberPath", "pointer", "manifestPointer") if key in row}
                          for row in report["findings"]],
         }
 
@@ -129,6 +164,10 @@ def main():
             expected["operations"] = {**expected["operations"], "read": first["operations"]["read"]}
         assert expected == first, (case, "C and script reports diverged", expected, first)
     assert stale["findings"] == python["stale"]["findings"] == javascript["stale"]["findings"]
+    for kind, (_, _, native_report, script_report) in embedded.items():
+        javascript_report = javascript["embedded"][kind]
+        assert javascript_report["findings"] == script_report["findings"]
+        assert shared(native_report) == shared(script_report) == shared(javascript_report), kind
 
     size = c.c_uint64(777)
     out = c.create_string_buffer(b"sentinel")
@@ -148,6 +187,7 @@ def main():
         "crossLanguage": {"runtimes": ["C", "Python", "JavaScript"],
                           "cases": {case: shared(report) for case, report in native.items()},
                           "recoveredScriptRead": python["recovered"]["operations"]["read"]},
+        "embeddedDigestFailures": {kind: shared(report) for kind, (_, _, report, _) in embedded.items()},
         "noWriteControls": ["invalid-pin", "pin-overlap"],
     }))
 

@@ -171,10 +171,11 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         } else {
             finding["memberPath"] = "manifest.json";
             finding["pointer"] = failure.declarationPointer;
-            if (!failure.targetId.empty()) finding["targetId"] = failure.targetId;
             const auto reason = failure.duplicateDeclaration ? " is declared more than once." : " is absent from the ZIP.";
             finding["cause"] = "Declared member " + Json(failure.memberPath).to_string() + reason;
         }
+        if (!failure.targetId.empty()) finding["targetId"] = failure.targetId;
+        if (!failure.manifestPointer.empty()) finding["manifestPointer"] = failure.manifestPointer;
         findings.push_back(std::move(finding));
     } else if (!supported) {
         Json finding(jsoncons::json_object_arg);

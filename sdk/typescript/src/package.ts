@@ -501,6 +501,12 @@ export class MemberDeclarationError extends SdkError {
   }
 }
 
+export class MemberDigestError extends SdkError {
+  constructor(readonly manifestPointer: string, readonly targetId: string | undefined) {
+    super("SDK.INVALID_MANIFEST", "Member SHA-256 mismatch.");
+  }
+}
+
 export class CompanionProfileError extends SdkError {
   constructor(message: string, readonly memberPath: string, pointer: string, readonly documentId: string,
               code: DiagnosticCode = "SDK.INVALID_MANIFEST") {
@@ -3853,7 +3859,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     declared.add(path);
     if ((await data.identify()).sha256 !== sha256) {
       reportMember?.(path);
-      invalid("Member SHA-256 mismatch.");
+      throw new MemberDigestError(pointer + "/sha256", targetId);
     }
     return { path, data, sha256 };
   }

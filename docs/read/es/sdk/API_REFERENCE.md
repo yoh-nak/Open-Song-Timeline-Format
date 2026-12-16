@@ -1725,6 +1725,8 @@ La vista previa de C permite consultar el resumen de la partitura si falla otro 
 
 Tras verificar el archivo y los hashes de sus miembros, si el lector acotado rechaza la partitura, el informe contiene un diagnóstico bloqueante con la ruta declarada del miembro. El informe conserva la identidad del archivo original para que el llamador pueda conservar la entrada exacta y reintentar tras repararla. Si un miembro declarado no supera la comprobación SHA-256, el informe de apertura indica la ruta del miembro ZIP, el diagnóstico y la identidad del archivo original. La lectura y la ejecución quedan bloqueadas hasta que el anfitrión abra un archivo corregido.
 
+Si el ZIP supera la comprobación estructural pero un miembro no coincide con el SHA-256 declarado, manifestPointer señala el campo del hash en manifest.json y memberPath identifica el miembro del ZIP. Si el documento o recurso declara un ID, targetId lo devuelve.
+
 La vista previa nativa también comprueba el perfil Production Session 0.8.0 y que la lista de canales sea un arreglo no vacío. Un fallo bloquea las operaciones de la edición y permite consultar la vista general de la partitura que se verificó por separado. El lector de la edición realiza la validación completa de los documentos adjuntos.
 
 Si Production Session 0.8.0 apunta a una versión o un hash obsoleto de la partitura, la vista previa identifica el documento de producción y el campo exacto de referencia. Conserva los bytes originales y permite consultar la vista general de la partitura por separado.

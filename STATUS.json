@@ -1,4 +1,11 @@
 {
+  "embeddedDigestDiagnostic": {
+    "branch": "develop",
+    "baseCommit": "4107fde544c22422482ff8a22b108244a903d328",
+    "scope": "OSTFP preflight. Add manifestPointer and the declared document or asset ID to embedded member SHA-256 mismatch reports. Preserve the existing error code, ZIP member path and original archive.",
+    "verified": "Windows MSVC Package C ABI 1, Python and JavaScript reports matched for Score, companion and asset digest mismatches, plus the five existing reviewed-opening cases. Focused Python and JavaScript validation regressions passed.",
+    "next": "Verify hosted Linux and macOS replays, then inspect embedded member length and indispensable companion diagnostics."
+  },
   "notationMelody": {
     "verifiedCommit": "f473f55f8",
     "branch": "develop",

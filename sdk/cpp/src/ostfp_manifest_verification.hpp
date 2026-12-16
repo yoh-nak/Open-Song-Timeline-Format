@@ -21,6 +21,7 @@ struct MemberVerificationFailure {
     std::string declarationPointer{};
     std::string targetId{};
     bool duplicateDeclaration = false;
+    std::string manifestPointer{};
 };
 
 ByteSequence verifyManifestMembers(const OstfpStoredZipInspection& archive,

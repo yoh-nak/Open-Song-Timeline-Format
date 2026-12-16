@@ -848,6 +848,7 @@ class ByteContractTests(unittest.TestCase):
         preflight = ostf_sdk.preflight_edition_ostfp(stale_archive, limits)
         self.assertEqual(preflight["findings"], [{
             "code": "SDK.INVALID_MANIFEST", "cause": "Member SHA-256 mismatch.", "memberPath": path,
+            "manifestPointer": "/documents/0/sha256", "targetId": "report",
         }])
         self.assertEqual(preflight["operations"]["read"]["status"], "blocked")
         self.assertEqual(preflight["operations"]["preserve"]["status"], "ready")

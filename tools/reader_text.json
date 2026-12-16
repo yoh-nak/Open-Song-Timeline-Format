@@ -33124,5 +33124,17 @@
     "en": "HPSS shared and static libraries can now be installed with CMake. On Windows x64 with MSVC Release, a separate C project located the relocated installation and reconstructed PCM in both builds. Installation checks on Linux and macOS remain pending.",
     "es": "CMake ya permite instalar las bibliotecas compartida y estática de HPSS. En Windows x64 con MSVC Release, un proyecto independiente en C localizó la instalación trasladada y reconstruyó PCM con ambas bibliotecas. Quedan por comprobar las instalaciones en Linux y macOS.",
     "zh": "现可通过 CMake 安装 HPSS 共享库和静态库。在 Windows x64 的 MSVC Release 构建中，独立 C 项目从移动后的安装位置找到两种库，并验证了 PCM 重建。Linux 和 macOS 的安装验证尚未完成。"
+  },
+  "For a verified ZIP whose payload fails its declared SHA-256, manifestPointer identifies the digest field in manifest.json while memberPath continues to identify the ZIP payload. A declared document or asset ID is returned as targetId.": {
+    "en": "For a verified ZIP whose payload fails its declared SHA-256, manifestPointer identifies the digest field in manifest.json while memberPath continues to identify the ZIP payload. A declared document or asset ID is returned as targetId.",
+    "ja": "ZIPの構造が正常でも、メンバーのSHA-256が宣言と一致しない場合、manifestPointerがmanifest.json内のハッシュ欄を示します。memberPathはZIP内のメンバーを示し、文書や素材にIDがあればtargetIdで返します。",
+    "es": "Si el ZIP supera la comprobación estructural pero un miembro no coincide con el SHA-256 declarado, manifestPointer señala el campo del hash en manifest.json y memberPath identifica el miembro del ZIP. Si el documento o recurso declara un ID, targetId lo devuelve.",
+    "zh": "ZIP 结构通过验证后，若成员内容与声明的 SHA-256 不一致，manifestPointer 指向 manifest.json 中的哈希字段，memberPath 指向 ZIP 内的成员。文档或素材声明了 ID 时，targetId 返回该 ID。"
+  },
+  "同じOSTFPのスコア・付随文書・素材でSHA-256不一致を個別に作り、C・Python・JavaScriptで照合した。既存のZIPメンバーパスに加え、manifestPointerでManifestの宣言位置を返す。3言語で原本保持と読込拒否が一致し、スコアが正常なケースではスコア概要も照合した。": {
+    "ja": "同じOSTFPのスコア・付随文書・素材でSHA-256不一致を個別に作り、C・Python・JavaScriptで照合した。既存のZIPメンバーパスに加え、manifestPointerでManifestの宣言位置を返す。3言語で原本保持と読込拒否が一致し、スコアが正常なケースではスコア概要も照合した。",
+    "en": "C, Python and JavaScript replayed separate SHA-256 mismatches for the score, a companion and an asset in the same OSTFP. The diagnostic retains the ZIP member path and adds manifestPointer for the Manifest declaration. All three preserved the original and refused edition reading. They also matched the score overview when its bytes passed verification.",
+    "es": "C, Python y JavaScript comprobaron por separado discrepancias SHA-256 en el score, un documento adjunto y un recurso del mismo OSTFP. El diagnóstico conserva la ruta ZIP y añade manifestPointer para la declaración en el manifiesto. Los tres conservaron el original y rechazaron la lectura de la edición. La vista del score coincidió cuando sus bytes eran válidos.",
+    "zh": "C、Python 和 JavaScript 在同一个 OSTFP 上分别验证了乐曲、附属文档和素材的 SHA-256 不匹配。诊断保留 ZIP 成员路径，并通过 manifestPointer 指出清单的声明位置。三者均保留原始文件并拒绝读取整个项目。乐曲字节通过验证时，三者的乐曲概览一致。"
   }
 }

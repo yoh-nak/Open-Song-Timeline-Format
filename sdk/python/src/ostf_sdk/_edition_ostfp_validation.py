@@ -11,7 +11,7 @@ from ._implementation_profile import validate_reproducibility_graph
 from ._json import parse_json
 from ._package import (
     OstfpCoreResourceStructureDiagnostic, OstfpInspection, _CompanionProfileError, _ExternalAssetError,
-    _MemberDeclarationError, _inspect_edition_ostfp_for_validation,
+    _MemberDeclarationError, _MemberDigestError, _inspect_edition_ostfp_for_validation,
 )
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 from ._validation import _inspect_core_take_groups
@@ -34,7 +34,7 @@ def validate_edition_ostfp(
     external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> EditionOstfpValidationReport:
     """Check bound members, Take Groups, Generation Context and the Reproducibility graph."""
-    report, _ = _validate_edition_ostfp(source, limits, external_assets)
+    report, _, _ = _validate_edition_ostfp(source, limits, external_assets)
     return report
 
 
@@ -44,7 +44,7 @@ def _validate_edition_ostfp(
     *, external_findings: list[_ExternalAssetError] | None = None,
     report_versions: Callable[[str, str], None] | None = None,
     report_score: Callable[[str, CoreInspection, str], None] | None = None,
-) -> tuple[EditionOstfpValidationReport, str | None]:
+) -> tuple[EditionOstfpValidationReport, str | None, str | None]:
     project = None
     member_path = None
     diagnostics = []
@@ -89,14 +89,18 @@ def _validate_edition_ostfp(
         if external_findings:
             error = external_findings[0]
         target_id = None
+        manifest_pointer = None
         if isinstance(error, _ExternalAssetError):
             member_path, target_id = "manifest.json", error.asset_id
         elif isinstance(error, _CompanionProfileError):
             member_path, target_id = error.member_path, error.document_id
         elif isinstance(error, _MemberDeclarationError):
             member_path, target_id = "manifest.json", error.target_id
-        return EditionOstfpValidationReport(project, tuple(diagnostics), error.diagnostic, member_path, error.pointer), target_id
-    return EditionOstfpValidationReport(project, tuple(diagnostics)), None
+        elif isinstance(error, _MemberDigestError):
+            target_id, manifest_pointer = error.target_id, error.manifest_pointer
+        report = EditionOstfpValidationReport(project, tuple(diagnostics), error.diagnostic, member_path, error.pointer)
+        return report, target_id, manifest_pointer
+    return EditionOstfpValidationReport(project, tuple(diagnostics)), None, None
 
 
 def preflight_edition_ostfp(
@@ -141,7 +145,7 @@ def preflight_edition_ostfp(
                          "cause": "The archive changed since the previous assessment."})
     elif snapshot is not None:
         external_findings: list[_ExternalAssetError] = []
-        report, target_id = _validate_edition_ostfp(snapshot, limits, external_assets,
+        report, target_id, manifest_pointer = _validate_edition_ostfp(snapshot, limits, external_assets,
                                                  external_findings=external_findings, report_versions=report_versions,
                                                  report_score=report_score if include_score_overview else None)
         if report.error is not None:
@@ -152,6 +156,8 @@ def preflight_edition_ostfp(
                 finding["pointer"] = report.error_pointer
             if target_id is not None:
                 finding["targetId"] = target_id
+            if manifest_pointer is not None:
+                finding["manifestPointer"] = manifest_pointer
             findings.append(finding)
         findings.extend({"code": error.diagnostic.code, "cause": error.diagnostic.message,
                          "memberPath": "manifest.json", "pointer": error.pointer, "targetId": error.asset_id}

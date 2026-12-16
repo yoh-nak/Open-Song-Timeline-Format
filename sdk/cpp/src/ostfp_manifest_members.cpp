@@ -71,7 +71,15 @@ ByteSequence detail::verifyManifestMembers(const OstfpStoredZipInspection& archi
         auto bytes = member.inflated
             ? member.inflated->snapshotRange(0, member.byteLength, maxMemberBytes)
             : archive.original.snapshotRange(member.dataOffset, member.byteLength, maxMemberBytes);
-        if (bytes.identify().sha256 != declaration.sha256) reject(member.path, "Member SHA-256 mismatch.");
+        if (bytes.identify().sha256 != declaration.sha256) {
+            if (failure) {
+                auto& detail = failure->emplace(MemberVerificationFailure{
+                    member.path, "Member SHA-256 mismatch.", std::nullopt});
+                detail.manifestPointer = pointer + "/sha256";
+                detail.targetId = targetId;
+            }
+            throw ByteError("SDK.INVALID_MANIFEST");
+        }
         remaining.erase(entry);
         return bytes;
     };

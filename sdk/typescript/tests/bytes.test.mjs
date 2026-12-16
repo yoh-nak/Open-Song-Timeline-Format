@@ -1692,6 +1692,7 @@ test("6.0 OSTFP validation locates Reproducibility cycles and caps the findings"
   const preflight = await sdk.preflightEditionOstfp(staleArchive, limits);
   assert.deepEqual(preflight.findings, [{
     code: "SDK.INVALID_MANIFEST", cause: "Member SHA-256 mismatch.", memberPath: path,
+    manifestPointer: "/documents/0/sha256", targetId: "report",
   }]);
   assert.equal(preflight.operations.read.status, "blocked");
   assert.equal(preflight.operations.preserve.status, "ready");

@@ -97,6 +97,13 @@ class _MemberDeclarationError(SdkError):
         self.target_id = target_id
 
 
+class _MemberDigestError(SdkError):
+    def __init__(self, manifest_pointer: str, target_id: str | None) -> None:
+        super().__init__("SDK.INVALID_MANIFEST", "Member SHA-256 mismatch.")
+        self.manifest_pointer = manifest_pointer
+        self.target_id = target_id
+
+
 class _CompanionProfileError(SdkError):
     def __init__(self, message: str, member_path: str, pointer: str, document_id: str,
                  *, code: str = "SDK.INVALID_MANIFEST") -> None:
@@ -4262,7 +4269,7 @@ def _inspect_ostfp_members(
         if data.identify().sha256 != sha256:
             if report_member is not None:
                 report_member(path, None)
-            raise _invalid("Member SHA-256 mismatch.")
+            raise _MemberDigestError(pointer + "/sha256", target_id)
         return path, data, sha256
 
     score_path, score_data, score_sha = add_member(score_descriptor, "/score")

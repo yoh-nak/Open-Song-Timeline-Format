@@ -14,7 +14,17 @@ wrongPreset[0] ^= 1;
 const obsoleteAssets = new Map([["?", preset]]);
 const options = { includeScoreOverview: true, expectedArchiveSha256: pin };
 
+const stdin = [];
+for await (const chunk of process.stdin) stdin.push(chunk);
+const embeddedInputs = JSON.parse(Buffer.concat(stdin).toString("utf8"));
+const embedded = {};
+for (const [kind, [encoded, expectedArchiveSha256]] of Object.entries(embeddedInputs)) {
+  embedded[kind] = await preflightEditionOstfp(Buffer.from(encoded, "base64"), limits, assets,
+    { includeScoreOverview: true, expectedArchiveSha256 });
+}
+
 console.log(JSON.stringify({
+  embedded,
   recovered: await preflightEditionOstfp(archive, limits, assets, options),
   missing: await preflightEditionOstfp(archive, limits, undefined, options),
   mismatch: await preflightEditionOstfp(archive, limits,

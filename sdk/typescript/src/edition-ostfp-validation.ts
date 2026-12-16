@@ -7,7 +7,7 @@ import { inspectEditionGenerationContext } from "./generation_exchange.js";
 import { validateReproducibilityGraph } from "./implementation-profile.js";
 import { parseJson } from "./json.js";
 import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
-import { inspectEditionOstfpForValidation, CompanionProfileError, ExternalAssetError, MemberDeclarationError } from "./package.js";
+import { inspectEditionOstfpForValidation, CompanionProfileError, ExternalAssetError, MemberDeclarationError, MemberDigestError } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { inspectCoreTakeGroups } from "./validation.js";
 import type { OstfpLimits } from "./zip.js";
@@ -36,7 +36,7 @@ async function validateCapturedEditionOstfp(
   externalFindings?: ExternalAssetError[],
   reportVersions?: (packageVersion: string, scoreVersion: string) => void,
   reportScore?: (path: string, score: CoreInspection<"6.0.0">, sha256: string) => void,
-): Promise<{ report: EditionOstfpValidationReport; targetId: string | null }> {
+): Promise<{ report: EditionOstfpValidationReport; targetId: string | null; manifestPointer?: string }> {
   let project: EditionOstfpValidationReport["project"] = null;
   let memberPath: string | null = null;
   const diagnostics: Array<EditionOstfpValidationReport["diagnostics"][number]> = [];
@@ -87,17 +87,20 @@ async function validateCapturedEditionOstfp(
     const external = rejected instanceof ExternalAssetError ? rejected : undefined;
     const companion = rejected instanceof CompanionProfileError ? rejected : undefined;
     const member = rejected instanceof MemberDeclarationError ? rejected : undefined;
+    const digest = rejected instanceof MemberDigestError ? rejected : undefined;
     return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: rejected.diagnostic,
       errorMemberPath: external || member ? "manifest.json" : companion?.memberPath ?? memberPath,
       errorPointer: rejected.pointer ?? null }),
-      targetId: external?.assetId ?? companion?.documentId ?? member?.targetId ?? null };
+      targetId: external?.assetId ?? companion?.documentId ?? member?.targetId ?? digest?.targetId ?? null,
+      ...(digest === undefined ? {} : { manifestPointer: digest.manifestPointer }) };
   }
   return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: null,
     errorMemberPath: null, errorPointer: null }), targetId: null };
 }
 
 type Operation = Readonly<{ status: "ready" | "blocked" | "requires-check"; reason: string }>;
-type Finding = Readonly<{ code: string; cause: string; memberPath?: string; pointer?: string; targetId?: string }>;
+type Finding = Readonly<{ code: string; cause: string; memberPath?: string; pointer?: string; targetId?: string;
+  manifestPointer?: string }>;
 
 /** Portable opening assessment. Preview concerns saved retained audio only. */
 export interface EditionOstfpPreflight {
@@ -176,6 +179,7 @@ export async function preflightEditionOstfp(
         ...(report.errorMemberPath === null ? {} : { memberPath: report.errorMemberPath }),
         ...(report.errorPointer === null ? {} : { pointer: report.errorPointer }),
         ...(validation.targetId === null ? {} : { targetId: validation.targetId }),
+        ...(validation.manifestPointer === undefined ? {} : { manifestPointer: validation.manifestPointer }),
       });
     }
     for (const error of externalFindings.slice(1)) {
