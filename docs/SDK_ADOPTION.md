@@ -5353,6 +5353,14 @@ Start the Windows kernel recording before activating the gain plug-in. The activ
 wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
 ```
 
+To launch the host inside the recording, use the recorder with an existing scratch directory and the arguments that make the host play the prepared project and exit. Pass the actual playback executable. The output includes the capture ID, PID, executable SHA-256 and QPC bounds. The comparison rejects a mismatched launch or interval. The recorder requires Windows kernel recording permission.
+
+```cmd
+python examples/sdk/tools-editing/record_windows_kernel_playback.py --scratch SCRATCH windows-kernel-etl.exe HOST.exe HOST_ARGUMENTS > RAW_KERNEL.json
+```
+
+The named recorder uses the same capture path for the controlled Windows test and a foreground host. When the host times out or fails, the recorder cancels its own session. External capture and continuous real-time qualification remain separate checks.
+
 The command without raw kernel facts reports the required threads and QPC intervals for the two controls and the playing callbacks. With raw facts, select a bounded interval containing those controls and all playback windows, with room for complete overlapping waits or reads. Use the capture ID from the recording. An optional thread ID adds a known background thread from the same host process. Select saved or reopened for the independent host, or 256 or 1024 for the reference playback block size.
 
 ```cmd

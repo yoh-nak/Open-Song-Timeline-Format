@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El control de Windows y los hosts externos comparten el procedimiento de grabación del núcleo. La comparación comprueba el ID de captura, el PID, el hash del ejecutable y los límites QPC. El DAW local reprodujo a 48 kHz en bloques de 256 tramas. Los eventos del núcleo de esa ejecución siguen sin estar disponibles.
+
 Se vinculó la atribución del núcleo de Windows al informe de reproducción de ganancia y al OSTFP original mediante hashes. Cuatro capturas conservadas a 48 kHz de dos DAW compartieron el mismo PCM de inserción. Con eventos construidos se distinguieron esperas y lecturas de fondo y se rechazaron informes antiguos, cobertura incompleta e hilos ajenos.
 
 La prueba controlada de Windows pasó con 5.913 hechos nativos del núcleo y sin pérdidas registradas. Distinguió las esperas y lecturas del callback y de otro hilo. El JSON conservado se puede reproducir con el verificador común. Falta probar la atribución en un DAW real.

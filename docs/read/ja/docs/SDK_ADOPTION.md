@@ -5551,6 +5551,14 @@ Windows x64の別のDAWでも、同じCLAPパラメーターに1フレームず�
 wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
 ```
 
+ホストを記録内で起動するには、既存の一時作業先と、準備済みプロジェクトを再生して終了する起動引数を記録スクリプトに渡します。実際に再生する実行ファイルを指定します。出力には採取ID、プロセスID、実行ファイルのSHA-256、QPC区間が含まれます。照合時には異なる起動情報や範囲外の区間を拒否します。Windowsカーネル記録の権限が必要です。
+
+```cmd
+python examples/sdk/tools-editing/record_windows_kernel_playback.py --scratch SCRATCH windows-kernel-etl.exe HOST.exe HOST_ARGUMENTS > RAW_KERNEL.json
+```
+
+名前付き記録セッションを使い、Windowsの対照試験とフォアグラウンドのホストを同じ手順で採取します。ホストが失敗したり時間切れになったりした場合は、自分の記録セッションを取り消します。外部での記録と連続リアルタイムの適合性は別途検証します。
+
 生のカーネルイベントを省略したコマンドは、対照と再生コールバックに必要なスレッドとQPC区間を表示します。イベントを渡す場合は、両方の対照と全再生ウィンドウを含み、重なる待機や読み込みを最後まで収められる区間を指定します。採取時のIDを使用し、同じホストプロセスのバックグラウンドスレッドを追加で指定できます。独立ホストは saved または reopened、参照再生のブロック長は 256 または 1024 を指定します。
 
 ```cmd

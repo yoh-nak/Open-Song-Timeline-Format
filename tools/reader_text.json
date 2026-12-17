@@ -1,4 +1,22 @@
 {
+  "To launch the host inside the recording, use the recorder with an existing scratch directory and the arguments that make the host play the prepared project and exit. Pass the actual playback executable. The output includes the capture ID, PID, executable SHA-256 and QPC bounds. The comparison rejects a mismatched launch or interval. The recorder requires Windows kernel recording permission.": {
+    "en": "To launch the host inside the recording, use the recorder with an existing scratch directory and the arguments that make the host play the prepared project and exit. Pass the actual playback executable. The output includes the capture ID, PID, executable SHA-256 and QPC bounds. The comparison rejects a mismatched launch or interval. The recorder requires Windows kernel recording permission.",
+    "ja": "ホストを記録内で起動するには、既存の一時作業先と、準備済みプロジェクトを再生して終了する起動引数を記録スクリプトに渡します。実際に再生する実行ファイルを指定します。出力には採取ID、プロセスID、実行ファイルのSHA-256、QPC区間が含まれます。照合時には異なる起動情報や範囲外の区間を拒否します。Windowsカーネル記録の権限が必要です。",
+    "es": "Para iniciar el host dentro de la grabación, indica un directorio temporal existente y los argumentos que reproducen el proyecto preparado y cierran el host. Indica el ejecutable que realiza la reproducción. La salida incluye el ID de captura, el PID, el SHA-256 del ejecutable y los límites QPC. La comparación rechaza un inicio distinto o un intervalo fuera de rango. Se requieren permisos de grabación del núcleo de Windows.",
+    "zh": "若要在录制期间启动宿主，请传入现有的临时目录，以及让宿主播放已准备项目后退出的参数。请指定实际执行播放的程序。输出包含采集 ID、进程 ID、可执行文件的 SHA-256 和 QPC 边界。比对会拒绝不匹配的启动记录或超出范围的区间。需要 Windows 内核录制权限。"
+  },
+  "The named recorder uses the same capture path for the controlled Windows test and a foreground host. When the host times out or fails, the recorder cancels its own session. External capture and continuous real-time qualification remain separate checks.": {
+    "en": "The named recorder uses the same capture path for the controlled Windows test and a foreground host. When the host times out or fails, the recorder cancels its own session. External capture and continuous real-time qualification remain separate checks.",
+    "ja": "名前付き記録セッションを使い、Windowsの対照試験とフォアグラウンドのホストを同じ手順で採取します。ホストが失敗したり時間切れになったりした場合は、自分の記録セッションを取り消します。外部での記録と連続リアルタイムの適合性は別途検証します。",
+    "es": "La grabación con nombre usa el mismo recorrido para la prueba de control de Windows y un host en primer plano. Si el host falla o agota el tiempo, se cancela la sesión propia. La captura externa y la conformidad en tiempo real continua se verifican por separado.",
+    "zh": "Windows 对照测试和前台宿主共用同一套命名采集流程。宿主失败或超时时会取消本次记录。外部采集与连续实时符合性分别验证。"
+  },
+  "Windowsの対照試験と任意の実ホストで同じカーネル記録手順を使えるようにした。採取ID、プロセスID、実行ファイルのハッシュとQPC区間を照合する。ローカルの実DAWは48 kHz・256フレームで再生したが、同じ実行回のカーネル記録は未取得。": {
+    "en": "The Windows control and external hosts now share the kernel recording procedure. The comparison checks capture ID, process ID, executable hash and QPC bounds. The local DAW played at 48 kHz and 256 frames. Kernel events from that run remain unavailable.",
+    "ja": "Windowsの対照試験と任意の実ホストで同じカーネル記録手順を使えるようにした。採取ID、プロセスID、実行ファイルのハッシュとQPC区間を照合する。ローカルの実DAWは48 kHz・256フレームで再生したが、同じ実行回のカーネル記録は未取得。",
+    "es": "El control de Windows y los hosts externos comparten el procedimiento de grabación del núcleo. La comparación comprueba el ID de captura, el PID, el hash del ejecutable y los límites QPC. El DAW local reprodujo a 48 kHz en bloques de 256 tramas. Los eventos del núcleo de esa ejecución siguen sin estar disponibles.",
+    "zh": "Windows 对照测试和外部宿主现共用内核录制流程。比对检查采集 ID、进程 ID、可执行文件散列和 QPC 边界。本地 DAW 以 48 kHz、256 帧播放。同一次运行的内核事件仍未取得。"
+  },
   "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。": {
     "en": "Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.",
     "ja": "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。",
