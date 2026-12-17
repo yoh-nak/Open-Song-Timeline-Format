@@ -39,22 +39,23 @@ def read_live_seek(path, rate):
     if any(len(pair) != 2 for pair in pairs):
         raise ValueError("Expected key=value entries in the host transport log.")
     fields = dict(pairs)
-    required = {"host", "backend", "deviceClock", "seekBefore", "seekAfter",
+    required = {"host", "backend", "deviceClock", "seekBefore",
                 "stateBefore", "stateAfter", "endPosition"}
-    if (len(fields) != len(pairs) or fields.keys() != required or not fields["host"] or not fields["backend"]
+    if (len(fields) != len(pairs) or fields.keys() - {"seekTarget", "seekAfter"} != required or not fields["host"] or not fields["backend"]
             or float(fields["deviceClock"]) != rate
             or fields["stateBefore"] != "1" or fields["stateAfter"] != "1"
-            or float(fields["seekAfter"]) != 0):
+            or float(fields.get("seekTarget", fields.get("seekAfter", "nan"))) != 0):
         raise ValueError("Expected a host seek to frame zero while playback remained active.")
     before, end = float(fields["seekBefore"]), float(fields["endPosition"])
-    if not (isfinite(before) and isfinite(end) and 0 < before < end):
+    observed = float(fields["seekAfter"]) if "seekAfter" in fields else None
+    if not (isfinite(end) and 0 < before < end and (observed is None or 0 <= observed < before)):
         raise ValueError("Invalid host transport positions.")
     return {"host": fields["host"], "backend": fields["backend"],
-            "fromSeconds": before, "toSeconds": 0, "endSeconds": end,
+            "fromSeconds": before, "toSeconds": 0, "observedSecondsAfter": observed, "endSeconds": end,
             "logSha256": sha256(data).hexdigest()}
 
 
-def verify(trace_path, reference_path, rate, start, live_seek_log=None):
+def verify(trace_path, reference_path, rate, start, live_seek_log=None, *, require_activity=False):
     packet_io = CAPTURE.PACKETS
     trace = json.loads(packet_io.read_bounded(trace_path, 2_000_000))
     name = trace["callbackPcm"]["file"]
@@ -81,6 +82,8 @@ def verify(trace_path, reference_path, rate, start, live_seek_log=None):
                 or transport["endSeconds"] * rate < end):
             raise ValueError("The host seek log does not describe the contiguous playback capture.")
         transport["captureFrame"] = restart[0][1]
+    if require_activity and "callbackResourceActivity" not in trace:
+        raise ValueError("The trace lacks calibrated callback memory and I/O observations.")
     reset = trace["resetTrace"]
     reset_frames = reset["frames"]
     if reset["omitted"] or any(type(frame) is not int or not 0 <= frame <= len(pcm) // 8 for frame in reset_frames):
@@ -108,6 +111,23 @@ def verify(trace_path, reference_path, rate, start, live_seek_log=None):
     report = {"scope": scope, "sampleRateHz": rate, "processorResetFrames": reset_frames, "phases": result}
     if transport is not None:
         report["liveSeek"] = transport
+        boundary = [first[-1], restart[0]]
+        report["seekBoundary"] = {
+            "callbacks": [
+                {"projectFrame": frame, "captureFrame": offset,
+                 "frames": size, "processorNs": duration}
+                for frame, offset, size, duration, _ in boundary
+            ],
+            "resources": CAPTURE.CALLBACK.callback_resources(trace, boundary),
+        }
+        qpc = CAPTURE.CALLBACK.callback_qpc_spans(trace, boundary)
+        if qpc is not None:
+            (_, _, first_thread, _, first_end_qpc), (_, _, second_thread, second_start_qpc, _) = qpc["windows"]
+            report["seekBoundary"]["clock"] = {
+                "clock": qpc["clock"], "frequencyHz": qpc["frequencyHz"],
+                "processId": qpc["processId"], "threadIds": [first_thread, second_thread],
+                "betweenCallbacksQpcTicks": second_start_qpc - first_end_qpc,
+            }
     return report
 
 
@@ -118,9 +138,12 @@ def main():
     parser.add_argument("--rate", type=int, required=True)
     parser.add_argument("--start", type=int, required=True, help="Project frame of the reference audio")
     parser.add_argument("--live-seek-log", type=Path, help="Host transport log for a live seek")
+    parser.add_argument("--require-activity", action="store_true", help="Require calibrated memory and I/O observations")
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.trace, args.reference, args.rate, args.start, args.live_seek_log), indent=2, allow_nan=False))
+        result = verify(args.trace, args.reference, args.rate, args.start, args.live_seek_log,
+                        require_activity=args.require_activity)
+        print(json.dumps(result, indent=2, allow_nan=False))
     except (KeyError, OSError, TypeError, ValueError) as error:
         parser.exit(1, f"Could not verify sidechain transport: {error}\n")
 
