@@ -6509,6 +6509,12 @@ python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected
 
 Añade --native-reader PACKAGE_C_CONSUMER para verificar los mismos bytes guardados y los archivos autorizados con el consumidor de referencia de Package C. El informe muestra la decisión nativa y la de la edición. Si el consumidor nativo exige verificar documentos complementarios, el guardado requiere que el lector de scripts complete la verificación acotada de la misma edición y los mismos recursos. La preescucha, la renderización y el tiempo real tienen comprobaciones propias.
 
+Usa --dawproject para exportar la región de audio externo verificada a un proyecto receptor nuevo. El archivo contiene el recorte autorizado en la posición guardada. El informe incluye los SHA-256 del DAWproject y del WAV recortado. Vuelve a abrir la sesión guardada en otro proceso y usa --render con cada WAV exportado para verificar la posición y el silencio. Conserva el OSTFP original para las demás pistas, dispositivos y ajustes.
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 

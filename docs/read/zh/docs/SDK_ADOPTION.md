@@ -6509,6 +6509,12 @@ python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected
 
 添加 --native-reader PACKAGE_C_CONSUMER 可通过 Package C 参考程序核验相同的保存字节和已授权文件。报告同时保留原生检查与完整版本检查的结果。如果原生检查要求验证附属文档，保存前必须由脚本读取器对同一个归档和素材完成限定范围的版本检查。预听、渲染和实时执行各有独立检查。
 
+使用 --dawproject 将已核验的外部音频片段导出到新的接收工程。工程包含经授权的裁剪音频及其保存的时间线位置。报告记录新 DAWproject 和裁剪后 WAV 的 SHA-256。请在新进程中打开已保存的会话，并对每个导出的 WAV 使用 --render 检查位置和静音。其余轨道、设备及设置由原始 OSTFP 保留。
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 比较接收 DAW 导出的 WAV
 

@@ -449,6 +449,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+External audio from the rebuilt OSTFP was exported as DAWproject, saved in REAPER 7.86 and reopened in a fresh process. Both exports matched all 36,000 mono PCM16 frames at 48 kHz, including the audio from frame 12,000 to 24,000 and silence on either side. All 31 reference tests passed.
+
 The reference saver now combines Package C with scripting validation. For an OSTFP requiring external audio and a preset, Python and Package C agreed on the new ZIP hash and both assets. Retrying without audio kept the previous save intact. Six old Rust libraries were copied and hash-verified on E, increasing free space on C by 49,319,936 bytes.
 
 The new reference saver verifies an external preset and rebuilds the OSTFP. Using SDK 1.1.23, Python saved ten members matching the original bytes and JavaScript returned the same opening assessment with the new hash. The checks refused the old hash, missing or wrong assets and an occupied destination. Removing four obsolete Rust intermediates totaling 69,233,450 bytes increased free space on C by 51,748,864 bytes.

@@ -436,6 +436,30 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                     web_audio.check(Path("browser"), project, observation, 44100)
                 capture.assert_not_called()
 
+    def test_external_placement_exports_only_the_authorized_crop(self):
+        placement = import_module("place-external-ostfp-audio")
+        pcm = struct.pack("<6h", 0, 100, 200, 300, 400, 0)
+        wave = receiver.encode_mono_pcm16(pcm)
+        report = {"waveSha256": receiver.digest(wave), "targetFrameRange": [2, 5],
+                  "sourceFrameRange": [1, 4]}
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "saved.dawproject"
+            result = placement.export_dawproject(report, wave, output)
+            saved = output.read_bytes()
+            self.assertEqual(result["sha256"], receiver.digest(saved))
+            with ZipFile(output) as bundle:
+                self.assertEqual(set(bundle.namelist()), {"project.xml", "metadata.xml", "audio/external.wav"})
+                crop = bundle.read("audio/external.wav")
+                self.assertEqual(crop, receiver.encode_mono_pcm16(pcm[2:8]))
+                self.assertEqual(result["croppedWaveSha256"], receiver.digest(crop))
+                clip = ElementTree.fromstring(bundle.read("project.xml")).find(".//Clip")
+                self.assertEqual(round(float(clip.attrib["time"]) * 48000), 2)
+            with self.assertRaises(placement.SdkError):
+                placement.export_dawproject({**report, "waveSha256": "0" * 64}, wave, output)
+            with self.assertRaises(FileExistsError):
+                placement.export_dawproject(report, wave, output)
+            self.assertEqual(output.read_bytes(), saved)
+
     def test_export_scopes_the_audio_to_a_parent_track_lane(self):
         wave = receiver.encode_mono_pcm16(struct.pack("<hhh", 8192, -4096, 0))
         package = exporter.dawproject_payload(wave, 12000, 3)

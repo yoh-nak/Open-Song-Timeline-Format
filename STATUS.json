@@ -1,4 +1,15 @@
 {
+  "sdkExternalAudioDawprojectReopen": {
+    "baseCommit": "7f76690f8bf20a2de59d8175ae0b3bdc1d7c3656",
+    "status": "verified-reference-real-daw-offline",
+    "source": "examples/sdk/place-external-ostfp-audio.py",
+    "verification": "External audio from the rebuilt OSTFP was exported as DAWproject, saved in REAPER 7.86 and reopened in a fresh process. Both exports matched all 36,000 mono PCM16 frames at 48 kHz, including the audio from frame 12,000 to 24,000 and silence on either side. All 31 reference tests passed.",
+    "archiveSha256": "e0d864636e5c63d1abe20e9bd30198dd000971752414b3472df2ae700e9eeede",
+    "dawprojectSha256": "1918e007e243d7166f76f3bd09f400772ccb6dc9a586189adb756fab058f2ab1",
+    "pcmSha256": "878ab518e472921bec8868a15535c406898a007be2501f616010ceab8276a9e3",
+    "scope": "One 48 kHz mono unity route. The placement adapter reads DAWproject and supplies audio to REAPER. It does not establish native OSTFP or DAWproject import, plug-in recall, or real-time playback.",
+    "next": "Open the same DAWproject directly in an independent second host and compare the reopened session after relocating its media."
+  },
   "sdkRepackNativeCompanionCheck": {
     "baseCommit": "7067239c214e353b5dc94699dbe2430a3d162bda",
     "status": "verified-reference-saver-native-check",

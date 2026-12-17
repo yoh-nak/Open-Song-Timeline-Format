@@ -6293,6 +6293,12 @@ python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected
 
 Add --native-reader PACKAGE_C_CONSUMER to check the same saved bytes and authorized files with the native Package C reference consumer. The report keeps the native and full edition decisions visible. The saver accepts the native requirement for companion validation only after the scripting reader has completed the bounded edition check for the same archive and assets. Preview, render and real-time readiness require their own checks.
 
+Use --dawproject to export the checked external audio region as a new receiving project. The archive includes only the authorized crop at its saved timeline position. The report includes the new DAWproject SHA-256 and cropped WAV SHA-256. Reopen the saved session in a fresh host process and use --render on each WAV export to check the placement and silence. Keep the source OSTFP for the remaining tracks, devices and settings.
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
+```
+
 #### Compare a WAV export from a receiving DAW
 
 Save and reopen the receiving DAW project, then export the timeline as mono PCM16 at 48 kHz, with silence on both sides of the clip. Provide the absolute frame at which the export starts. The checker binds the DAWproject archive to the reopened timeline report and the original OSTFP observation, then reports the first differing absolute frame. It records the saved project hash and the operator's host declaration.
