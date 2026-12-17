@@ -1,4 +1,28 @@
 {
+  "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.": {
+    "en": "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.",
+    "ja": "4/4拍子のメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符単位。和音と、同じ五線の独立した下声を指定できる。",
+    "es": "Crea una melodía en 4/4 o sustituye toda la lista de notas en una salida anterior idéntica. PPQ 480, cuadrícula de corcheas. Admite acordes y una voz inferior independiente en el mismo pentagrama.",
+    "zh": "创建 4/4 拍旋律，或在与此前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，按八分音符划分网格。可选用和弦，并在同一谱表上设置独立的下声部。"
+  },
+  "声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音を指定できる。": {
+    "ja": "声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音を指定できる。",
+    "en": "Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes.",
+    "es": "Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas.",
+    "zh": "按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部最多可指定八音和弦。"
+  },
+  "The detached C ABI acceptance bundle also includes the compressor timing test. With its installed shared library, the test checks stereo output at 44.1, 48 and 96 kHz. The host converts the 10 ms attack and 20 ms release to integer frames at each rate and sends the curve change at 20 ms. One block and uneven blocks must produce identical Float32 bytes at each rate. An analytic envelope checks every frame. This is a prepared offline C ABI test.": {
+    "en": "The detached C ABI acceptance bundle also includes the compressor timing test. With its installed shared library, the test checks stereo output at 44.1, 48 and 96 kHz. The host converts the 10 ms attack and 20 ms release to integer frames at each rate and sends the curve change at 20 ms. One block and uneven blocks must produce identical Float32 bytes at each rate. An analytic envelope checks every frame. This is a prepared offline C ABI test.",
+    "ja": "独立したC ABI適合試験パッケージには、コンプレッサーの時間検証も同梱します。同梱の共有ライブラリを指定し、44.1、48、96 kHzのステレオ出力を検証できます。ホストはアタック10 msとリリース20 msを各レートの整数フレーム数に換算し、20 msでカーブを変更します。各レートで一括処理と不均等な分割処理のFloat32バイトが一致し、全フレームがエンベロープの解析解と合うことを確認します。事前準備済みC ABIのオフライン試験です。",
+    "es": "El paquete de conformidad independiente de la ABI de C incluye la prueba temporal del compresor. Con la biblioteca compartida instalada, verifica la salida estéreo a 44,1, 48 y 96 kHz. El anfitrión convierte el ataque de 10 ms y la liberación de 20 ms en fotogramas enteros para cada frecuencia y cambia la curva a los 20 ms. En cada frecuencia, un bloque y los bloques desiguales deben producir los mismos bytes Float32. Una envolvente analítica comprueba cada fotograma. Es una prueba sin conexión de la ABI de C preparada.",
+    "zh": "独立的 C ABI 验收包也包含压缩器时序测试。它使用包中安装的共享库，验证 44.1、48 和 96 kHz 的立体声输出。宿主将 10 ms 的起音和 20 ms 的释放换算为各采样率的整数帧，并在 20 ms 时切换压缩曲线。每种采样率下，单块与不等长分块必须生成完全相同的 Float32 字节。测试使用包络解析解逐帧校验。这是预先准备过的 C ABI 离线测试。"
+  },
+  "公開済みSDK 1.1.22のWindows x64 C ABIで、44.1、48、96 kHzのサイドチェーン圧縮を検証した。アタック10 ms、リリース20 msの時間定数を各レートのフレーム数に換算し、20 msの設定変更を分割処理ではブロック先頭に置いた。各レートで分割前後のPCMバイトが一致し、全フレームが解析解と許容差内で一致した。": {
+    "ja": "公開済みSDK 1.1.22のWindows x64 C ABIで、44.1、48、96 kHzのサイドチェーン圧縮を検証した。アタック10 ms、リリース20 msの時間定数を各レートのフレーム数に換算し、20 msの設定変更を分割処理ではブロック先頭に置いた。各レートで分割前後のPCMバイトが一致し、全フレームが解析解と許容差内で一致した。",
+    "en": "The published SDK 1.1.22 Windows x64 C ABI verified sidechain compression at 44.1, 48 and 96 kHz. The 10 ms attack and 20 ms release were expressed in frames for each rate. In the split run the curve change at 20 ms was at block offset zero. At each rate PCM matched byte for byte across partitions and all frames met the analytic envelope tolerance.",
+    "es": "La ABI de C del SDK 1.1.22 publicado para Windows x64 verificó la compresión con cadena lateral a 44,1, 48 y 96 kHz. El ataque de 10 ms y la liberación de 20 ms se expresaron en fotogramas a cada frecuencia. En bloques divididos, el cambio de curva a los 20 ms quedó al comienzo de un bloque. El PCM coincidió byte a byte entre particiones y todos los fotogramas cumplieron la tolerancia de la envolvente analítica.",
+    "zh": "已发布的 SDK 1.1.22 Windows x64 C ABI 验证了 44.1、48 和 96 kHz 的侧链压缩。10 ms 起音和 20 ms 释放按各采样率换算为帧。分块时，20 ms 的曲线切换恰在块起点。每种采样率下不同分块的 PCM 字节完全一致，且全部帧都符合包络解析解的容差。"
+  },
   "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Opt in to 2–8 simultaneous pitches of equal duration.": {
     "en": "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Opt in to 2–8 simultaneous pitches of equal duration.",
     "ja": "4/4拍子のメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符単位。明示的に有効にすると、同じ長さの2〜8音を同時に指定できる。",

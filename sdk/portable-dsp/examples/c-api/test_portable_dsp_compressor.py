@@ -2,7 +2,7 @@
 import argparse
 from array import array
 from copy import copy
-from itertools import repeat
+from itertools import pairwise, repeat
 import math
 import sys
 import unittest
@@ -162,6 +162,51 @@ class CompressorTests(unittest.TestCase):
             self.assertEqual(tuple(plane.tobytes() for plane in outputs), before)
             compressor.process_sidechain_planar(inputs, detector, outputs)
             self.assertEqual(tuple(map(list, outputs)), ([0.0625, 0.0625], [-0.03125, -0.03125]))
+
+    def test_equal_elapsed_sidechain_times_across_rates_and_partitions(self):
+        settings = (44100, 48000, 96000)
+        for rate in settings:
+            with self.subTest(sample_rate_hz=rate):
+                ten_ms = rate // 100
+                edit_frame, release_frame, frames = 2 * ten_ms, 3 * ten_ms, 6 * ten_ms
+                # Place the edit both within a block and at offset zero in the split run.
+                boundaries = (0, 137, edit_frame - 1, edit_frame, edit_frame + 1,
+                              release_frame + 37, frames)
+                key = array("f", [4]) * release_frame + array("f", [0]) * (frames - release_frame)
+                program = (array("f", [0.5]) * frames, array("f", [-0.25]) * frames)
+                detector = memoryview(key)
+                sources = tuple(map(memoryview, program))
+
+                def render(edges):
+                    output = tuple(array("f", [0]) * frames for _ in sources)
+                    targets = tuple(map(memoryview, output))
+                    capacity = max(end - start for start, end in pairwise(edges))
+                    with Compressor(library_path, sample_rate_hz=rate, max_block_frames=capacity,
+                                    channels=2, ratio=2, attack_frames=ten_ms,
+                                    release_frames=2 * ten_ms, max_events=1) as compressor:
+                        for start, end in pairwise(edges):
+                            events = ()
+                            if start <= edit_frame < end:
+                                events = (CompressorCurveEvent(edit_frame - start, 20 * math.log10(0.25), 2),)
+                            compressor.process_sidechain_planar(
+                                tuple(source[start:end] for source in sources), (detector[start:end],),
+                                tuple(target[start:end] for target in targets), events=events)
+                    return output
+
+                whole = render((0, frames))
+                split = render(boundaries)
+                self.assertEqual(tuple(plane.tobytes() for plane in split),
+                                 tuple(plane.tobytes() for plane in whole))
+                attack_end = -4 * math.expm1(-3)
+                for frame, (left, right) in enumerate(zip(*split, strict=True)):
+                    if frame < release_frame:
+                        envelope = -4 * math.expm1(-(frame + 1) / ten_ms)
+                    else:
+                        envelope = attack_end * math.exp(-(frame + 1 - release_frame) / (2 * ten_ms))
+                    threshold = 1 if frame < edit_frame else 0.25
+                    gain = min(1, math.sqrt(threshold / envelope))
+                    self.assertAlmostEqual(left, 0.5 * gain, delta=5e-8, msg=f"Left frame {frame}")
+                    self.assertEqual(right, -0.5 * left, f"Linked stereo frame {frame}")
 
     def test_sidechain_curve_rejects_invalid_events_before_writing(self):
         settings = dict(sample_rate_hz=48000, max_block_frames=2, channels=1, max_events=2)

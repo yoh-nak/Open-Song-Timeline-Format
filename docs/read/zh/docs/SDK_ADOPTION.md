@@ -6224,6 +6224,12 @@ python -B tools/package_portable_dsp_acceptance.py INSTALL_PREFIX INSTALLED_LIBR
 python -B tools/verify_portable_dsp_acceptance.py Portable-DSP-C-ABI-Acceptance.zip
 ```
 
+独立的 C ABI 验收包也包含压缩器时序测试。它使用包中安装的共享库，验证 44.1、48 和 96 kHz 的立体声输出。宿主将 10 ms 的起音和 20 ms 的释放换算为各采样率的整数帧，并在 20 ms 时切换压缩曲线。每种采样率下，单块与不等长分块必须生成完全相同的 Float32 字节。测试使用包络解析解逐帧校验。这是预先准备过的 C ABI 离线测试。
+
+```sh
+python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
+```
+
 SDK 分发工作流在 Linux、macOS 和 Windows 上分别构建并验证此 ZIP。每项成功的作业上传 ZIP，并记录其 SHA-256、已检查的运行时功能清单和 CTest 结果。记录涵盖迁移后的 C ABI 安装、离线 PCM 和拒绝用例。实时宿主的验证结果单独记录。
 
 比较任务要求三个操作系统使用同一源码提交。任务核对各归档与重放记录，并检查测试素材哈希、公共 C 符号名、能力 ID、ABI 修订版、离线 PCM 和拒绝结果是否一致。各平台分别保留其架构和库哈希。

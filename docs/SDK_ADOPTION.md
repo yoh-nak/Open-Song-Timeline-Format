@@ -6008,6 +6008,12 @@ python -B tools/package_portable_dsp_acceptance.py INSTALL_PREFIX INSTALLED_LIBR
 python -B tools/verify_portable_dsp_acceptance.py Portable-DSP-C-ABI-Acceptance.zip
 ```
 
+The detached C ABI acceptance bundle also includes the compressor timing test. With its installed shared library, the test checks stereo output at 44.1, 48 and 96 kHz. The host converts the 10 ms attack and 20 ms release to integer frames at each rate and sends the curve change at 20 ms. One block and uneven blocks must produce identical Float32 bytes at each rate. An analytic envelope checks every frame. This is a prepared offline C ABI test.
+
+```sh
+python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
+```
+
 The SDK distribution workflow builds and checks this ZIP independently on Linux, macOS and Windows. Each successful job uploads the ZIP and reports its SHA-256, selected runtime inventory and CTest results. The receipt covers the relocated C ABI installation, offline PCM and refusal controls. Real-time host evidence is recorded separately.
 
 The comparison job requires receipts from all three operating systems for the same checkout. It checks that their archives match the replay receipts and that the fixture hash, public C symbol names, capability IDs, ABI revision, offline PCM and refusal results agree. Each platform retains its own architecture and library hash.

@@ -6224,6 +6224,12 @@ python -B tools/package_portable_dsp_acceptance.py INSTALL_PREFIX INSTALLED_LIBR
 python -B tools/verify_portable_dsp_acceptance.py Portable-DSP-C-ABI-Acceptance.zip
 ```
 
+El paquete de conformidad independiente de la ABI de C incluye la prueba temporal del compresor. Con la biblioteca compartida instalada, verifica la salida estéreo a 44,1, 48 y 96 kHz. El anfitrión convierte el ataque de 10 ms y la liberación de 20 ms en fotogramas enteros para cada frecuencia y cambia la curva a los 20 ms. En cada frecuencia, un bloque y los bloques desiguales deben producir los mismos bytes Float32. Una envolvente analítica comprueba cada fotograma. Es una prueba sin conexión de la ABI de C preparada.
+
+```sh
+python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
+```
+
 El flujo de distribución del SDK genera y comprueba este ZIP por separado en Linux, macOS y Windows. Cada tarea que termina correctamente sube el ZIP y registra su SHA-256, el inventario verificado del entorno de ejecución y los resultados de CTest. El registro abarca la instalación reubicada de la ABI de C, el PCM sin conexión y los casos de rechazo. Las pruebas en hosts de tiempo real se registran por separado.
 
 La comparación requiere recibos de los tres sistemas operativos para la misma revisión. Verifica que los archivos coincidan con los recibos de reproducción y que concuerden el hash de los datos de prueba, los símbolos C públicos, los identificadores de capacidad, la revisión ABI, el PCM sin conexión y los rechazos. Cada plataforma conserva la arquitectura y el hash de su biblioteca.

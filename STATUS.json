@@ -1,4 +1,28 @@
 {
+  "sdkPreparedSidechainEnvelopeRates": {
+    "status": "verified-reference-preview",
+    "baseCommit": "ee1399d4fe293017184da59435b479df6d40365f",
+    "next": "Compare the physical-time sidechain fixture through an independent plugin host callback and capture runtime observations separately.",
+    "verification": [
+      "SDK 1.1.22 ABI 1 Windows x64 published compiler output. The new timing test and 10 existing compressor tests passed. Four optional older-library tests skipped.",
+      "Within each tested rate, stereo Float32 PCM matched byte for byte between one and uneven blocks. All samples matched the analytic reference within 5e-8 on the left and linked gain on the right."
+    ],
+    "measurement": {
+      "sampleRatesHz": [
+        44100,
+        48000,
+        96000
+      ],
+      "attackMs": 10,
+      "releaseMs": 20,
+      "curveChangeMs": 20,
+      "detectorReleaseStartMs": 30,
+      "durationMs": 60,
+      "librarySha256": "996161d03469b75d7ea0cb4a96221b61830135e53eac9536e758c7ede0c8a96c"
+    },
+    "detachedAcceptance": "Fresh local package on Windows x64. Repackaged 57 members and replayed 11 compressor tests from the extracted files. Four older-library controls skipped.",
+    "pending": "Linux and macOS timing checks, and real-time host callback timing and allocations for this fixture."
+  },
   "notationTwoVoices": {
     "verifiedCommit": "181f9f69ce83c24e27f7dafdcab651e7f2b6d97a",
     "branch": "develop",

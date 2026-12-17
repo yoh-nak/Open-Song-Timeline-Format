@@ -50,7 +50,7 @@ Consultar partituras, notas, tiempos e historial
 | [replaceCoreTitle](#replacecoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Preparar alturas y tiempos revisados en un clip melódico vacío | Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas. |
-| [stageNotationMelody](#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por nota a partir de la lista completa y devuelve una partitura independiente candidata. Al habilitar acordes, permite agrupar hasta ocho notas de la misma duración. |
+| [stageNotationMelody](#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validateCoreInterchange](#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
@@ -1001,21 +1001,21 @@ stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[],
 
 **Cuándo usarla**　Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación.
 
-**Qué se obtiene**　Añade silencios y ligaduras por nota a partir de la lista completa y devuelve una partitura independiente candidata. Al habilitar acordes, permite agrupar hasta ocho notas de la misma duración.
+**Qué se obtiene**　Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas.
 
 **Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
 
-Crea una melodía en 4/4 o sustituye toda la lista de notas en una salida anterior idéntica. PPQ 480, cuadrícula de corcheas. Permite habilitar entre 2 y 8 alturas simultáneas de igual duración.
+Crea una melodía en 4/4 o sustituye toda la lista de notas en una salida anterior idéntica. PPQ 480, cuadrícula de corcheas. Admite acordes y una voz inferior independiente en el mismo pentagrama.
 
 ~~~typescript
-stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array, allowChords = false): ByteSequence
+stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[]): ByteSequence
 ~~~
 
-**Llamada** `stageNotationMelody(measureCount, notes, source, allowChords)`
+**Llamada** `stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice)`
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L91) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L113) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
 
 ## validateCandidateCoreTakeGroups
 

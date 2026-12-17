@@ -49,7 +49,7 @@ Read scores, notes, timing and history
 | [replaceCoreTitle](#replacecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
-| [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and per-note ties from the full note list and returns a standalone score candidate. Enabling chords lets you group up to eight notes of the same duration. |
+| [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -1000,21 +1000,21 @@ stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[],
 
 **When to use**　Enter a melody that crosses barlines and save both its performance and notation.
 
-**What you get**　Adds rests and per-note ties from the full note list and returns a standalone score candidate. Enabling chords lets you group up to eight notes of the same duration.
+**What you get**　Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Opt in to 2–8 simultaneous pitches of equal duration.
+Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.
 
 ~~~typescript
-stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array, allowChords = false): ByteSequence
+stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[]): ByteSequence
 ~~~
 
-**Call** `stageNotationMelody(measureCount, notes, source, allowChords)`
+**Call** `stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice)`
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L91) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L113) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
 
 ## validateCandidateCoreTakeGroups
 
