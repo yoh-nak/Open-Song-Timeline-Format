@@ -4760,6 +4760,37 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+<a id="check-stereo-cancellation-in-mono"></a>
+## Check stereo cancellation in mono
+
+Check a stereo bus after widening. Construct one C++17 analyzer per pair before playback. Supply synchronized left and right samples across block boundaries. Reset at a seek. Every 256 samples after the first 1024, inspect the updated frame. A positive overall correlation can hide cancellation at individual frequencies.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/stereo_meter.cpp -o stereo_meter
+./stereo_meter
+```
+
+```text
+#include <portable_dsp/stereo_analyzer.hpp>
+portable_dsp::StereoAnalyzer
+  bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+    false: zero rate or first_frame > UINT64_MAX - 1024, state unchanged
+  Status push(float left, float right, Frame& output)
+    invalid: no reset, nonfinite sample or clock overflow, neither input consumed
+    collecting: output unchanged
+    ready: [start_frame, end_frame_exclusive), bin_hz, left_rms, right_rms,
+           mid_rms, side_rms, optional<double> correlation
+           spectrum[0..512]: mid_power, side_power, optional<double> phase_rad
+
+48 kHz       L         R       |phase|     Mid=(L+R)/2    Side=(L-R)/2
+ 750 Hz    +0.50     +0.50        0°         +0.50             0
+3000 Hz    +0.25     -0.25      180°           0              +0.25
+correlation +0.600000                RMS    0.353553         0.176777
+```
+
+The meter includes DC in the unwindowed RMS and normalized zero-lag correlation. Correlation is absent when either channel is silent. Phase is right minus left in radians, absent when either corrected bin amplitude is below 0.000001. Sum the one-sided Hann powers for a band. In this example the 3000 Hz tone disappears in the mono average. Phase at one frequency cannot establish a unique time delay.
+
 <a id="monitor-a-continuous-audio-spectrum"></a>
 ## Monitor a continuous audio spectrum
 

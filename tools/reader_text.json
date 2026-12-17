@@ -1,4 +1,22 @@
 {
+  "WindowsでC++試験3件を通過した。ステレオ解析例の相関は0.60で、左右の平均では750 Hzが残り、3000 Hzが打ち消された。": {
+    "en": "Three Windows C++ tests passed. The stereo example measured correlation 0.60. Averaging the channels retained 750 Hz and cancelled 3000 Hz.",
+    "ja": "WindowsでC++試験3件を通過した。ステレオ解析例の相関は0.60で、左右の平均では750 Hzが残り、3000 Hzが打ち消された。",
+    "es": "Pasaron tres pruebas C++ en Windows. El ejemplo midió una correlación de 0.60. El promedio conservó 750 Hz y canceló 3000 Hz.",
+    "zh": "Windows 上三项 C++ 测试通过。立体声示例的相关性为 0.60，左右声道平均后保留了 750 Hz，抵消了 3000 Hz。"
+  },
+  "The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correlation, Mid and Side RMS, bin powers and phase differences. Host deadlines and synchronization of independent devices remain untested.": {
+    "en": "The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correlation, Mid and Side RMS, bin powers and phase differences. Host deadlines and synchronization of independent devices remain untested.",
+    "ja": "C++17のステレオ解析器は同期した左右の入力から時間差ゼロの相関、MidとSideの実効値、周波数別パワーと位相差を返す。ホストの処理期限と独立した機器間の同期は未検証。",
+    "es": "El analizador estéreo C++17 recibe pares sincronizados y mide correlación sin retardo, valor eficaz Mid y Side, potencia y fase por frecuencia. Quedan por verificar los plazos del host y la sincronización entre dispositivos.",
+    "zh": "C++17 立体声分析器接收同步样本对，返回零延迟相关性、中侧均方根、各频点功率和相位差。尚未验证宿主处理时限及独立设备间同步。"
+  },
+  "ステレオバスでは全体の相関と周波数別のモノ再生時の打ち消しを併せて調べる。次は複数の窓にわたる帯域レベルとピーク保持を評価する。": {
+    "en": "For stereo buses, check mono cancellation by frequency alongside overall correlation. Next evaluate band levels and peak hold across successive windows.",
+    "ja": "ステレオバスでは全体の相関と周波数別のモノ再生時の打ち消しを併せて調べる。次は複数の窓にわたる帯域レベルとピーク保持を評価する。",
+    "es": "En buses estéreo, comprobar la cancelación mono por frecuencia junto con la correlación global. Evaluar después los niveles por banda y la retención de picos entre ventanas.",
+    "zh": "对立体声总线同时检查整体相关性及各频率的单声道抵消。下一步评估跨窗口频带电平与峰值保持。"
+  },
   "The export report records the SHA-256 and byte length of the score, production document, DSP graph, original input, effect settings and retained WAV. The receiving evidence checker reconstructs those identities from the original OSTFP and receipt and checks the saved project and captured PCM. A native reader report alone leaves the render subjects awaiting source review. Replay uses the exporter version recorded in the archived DAWproject.": {
     "en": "The export report records the SHA-256 and byte length of the score, production document, DSP graph, original input, effect settings and retained WAV. The receiving evidence checker reconstructs those identities from the original OSTFP and receipt and checks the saved project and captured PCM. A native reader report alone leaves the render subjects awaiting source review. Replay uses the exporter version recorded in the archived DAWproject.",
     "ja": "書き出し記録には、スコア、制作文書、DSPグラフ、元の入力、エフェクト設定、保存済みWAVのSHA-256とバイト数が入ります。受信記録の検査では、元のOSTFPと照合記録からこれらの識別情報を再計算し、保存済みプロジェクトと録音PCMも照合します。ネイティブの読み取り報告だけで検査した場合、レンダー元の照合は保留になります。再検証時には、保存済みDAWprojectに記録された書き出し側の版を使います。",

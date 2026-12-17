@@ -17,6 +17,8 @@ La vista de letras WAV acepta estimaciones de habla o líneas asignadas a region
 
 El ejemplo Python PCM16 mide regiones y subidas rápidas por separado. Las letras suministradas comparten umbral de salida y duración activa mínima. No clasifica ni repara sonidos.
 
+El analizador estéreo C++17 recibe pares sincronizados y mide correlación sin retardo, valor eficaz Mid y Side, potencia y fase por frecuencia. Quedan por verificar los plazos del host y la sincronización entre dispositivos.
+
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 
 El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.

@@ -1,4 +1,13 @@
 {
+  "portableDspStereoAnalysis": {
+    "branch": "develop",
+    "verifiedCommit": "bb683129c744b67c4f42cc531cf9d2a16fdf86e6",
+    "source": "sdk/portable-dsp/include/portable_dsp/stereo_analyzer.hpp",
+    "scope": "The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correlation, Mid and Side RMS, bin powers and phase differences. Host deadlines and synchronization of independent devices remain untested.",
+    "verified": "Three Windows C++ tests passed. The stereo example measured correlation 0.60. Averaging the channels retained 750 Hz and cancelled 3000 Hz. Clang 23.1.6 Release, installed stereo_meter.cpp, six channel pairs, nine overlapping windows.",
+    "notRun": "Real host deadlines, other platforms or full suite.",
+    "next": "Evaluate stereo band energy over multiple windows. Run ctest --test-dir build -R portable_dsp_stereo -V after building."
+  },
   "sdkRetainedDawprojectRenderSubjects": {
     "baseCommit": "ba60bfdbcc1261902bb6397de5c0314c2b8399ba",
     "status": "verified-reference-preview",

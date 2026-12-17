@@ -4935,6 +4935,37 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="check-stereo-cancellation-in-mono"></a>
+## モノ再生で消える成分を調べる
+
+ステレオ幅を広げた後にバスの音を確認します。再生前に左右の組ごとにC++17解析器を用意し、ブロックをまたいで左右同時刻の値を渡します。シーク時はリセットします。最初の1024サンプルがそろうと、以後256サンプルごとに結果が更新されます。全体の相関が正でも特定の周波数で音が打ち消される場合があります。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/stereo_meter.cpp -o stereo_meter
+./stereo_meter
+```
+
+```text
+#include <portable_dsp/stereo_analyzer.hpp>
+portable_dsp::StereoAnalyzer
+  bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+    false: zero rate or first_frame > UINT64_MAX - 1024, state unchanged
+  Status push(float left, float right, Frame& output)
+    invalid: no reset, nonfinite sample or clock overflow, neither input consumed
+    collecting: output unchanged
+    ready: [start_frame, end_frame_exclusive), bin_hz, left_rms, right_rms,
+           mid_rms, side_rms, optional<double> correlation
+           spectrum[0..512]: mid_power, side_power, optional<double> phase_rad
+
+48 kHz       L         R       |phase|     Mid=(L+R)/2    Side=(L-R)/2
+ 750 Hz    +0.50     +0.50        0°         +0.50             0
+3000 Hz    +0.25     -0.25      180°           0              +0.25
+correlation +0.600000                RMS    0.353553         0.176777
+```
+
+実効値と時間差ゼロの正規化相関は窓関数を掛けず、直流成分も含めます。片側が無音なら相関は未定義です。位相差は右から左の位相を引いたラジアン値で、どちらかの補正済みビン振幅が0.000001未満なら未定義です。帯域ではHann窓の片側パワーを合算します。この例では左右の平均を取ると3000 Hzの音が消えます。単一周波数の位相差だけでは遅延時間を一意に決められません。
+
 <a id="monitor-a-continuous-audio-spectrum"></a>
 ## 連続する音声のスペクトルを測る
 

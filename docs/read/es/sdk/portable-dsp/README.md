@@ -4935,6 +4935,37 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="check-stereo-cancellation-in-mono"></a>
+## Comprobar cancelaciones al pasar a mono
+
+Comprueba un bus después de ampliar la imagen estéreo. Prepara un analizador C++17 por par y entrega muestras sincronizadas entre bloques. Reinicia al saltar. Tras las primeras 1024 muestras se actualiza cada 256. Una correlación global positiva puede ocultar cancelaciones en ciertas frecuencias.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/stereo_meter.cpp -o stereo_meter
+./stereo_meter
+```
+
+```text
+#include <portable_dsp/stereo_analyzer.hpp>
+portable_dsp::StereoAnalyzer
+  bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+    false: zero rate or first_frame > UINT64_MAX - 1024, state unchanged
+  Status push(float left, float right, Frame& output)
+    invalid: no reset, nonfinite sample or clock overflow, neither input consumed
+    collecting: output unchanged
+    ready: [start_frame, end_frame_exclusive), bin_hz, left_rms, right_rms,
+           mid_rms, side_rms, optional<double> correlation
+           spectrum[0..512]: mid_power, side_power, optional<double> phase_rad
+
+48 kHz       L         R       |phase|     Mid=(L+R)/2    Side=(L-R)/2
+ 750 Hz    +0.50     +0.50        0°         +0.50             0
+3000 Hz    +0.25     -0.25      180°           0              +0.25
+correlation +0.600000                RMS    0.353553         0.176777
+```
+
+El valor eficaz y la correlación normalizada sin retardo incluyen la componente continua y no usan ventana. Si un canal está en silencio, la correlación queda indefinida. La fase en radianes es derecha menos izquierda y se omite si alguna amplitud corregida es inferior a 0.000001. Suma las potencias unilaterales de Hann por banda. El tono de 3000 Hz desaparece al promediar los canales. Una sola frecuencia no determina el retardo.
+
 <a id="monitor-a-continuous-audio-spectrum"></a>
 ## Medir el espectro de audio continuo
 

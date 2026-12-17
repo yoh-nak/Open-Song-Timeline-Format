@@ -1191,3 +1191,5 @@ Shimmer Reverb passed 99 related Windows tests. A 400 Hz input produced a domina
 Reverse Reverb passed 104 related Windows tests. The impulse response ended 1200 frames before the dry hit at 48 kHz.
 
 All eight synthetic drum hits matched the 5 ms attack grid. A brief click remained an attack while the lyric gate excluded it. All 23 targeted Python tests passed across two runs on Windows.
+
+Three Windows C++ tests passed. The stereo example measured correlation 0.60. Averaging the channels retained 750 Hz and cancelled 3000 Hz.

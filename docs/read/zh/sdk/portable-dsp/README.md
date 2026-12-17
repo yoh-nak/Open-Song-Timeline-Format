@@ -4935,6 +4935,37 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="check-stereo-cancellation-in-mono"></a>
+## 检查单声道混合时的抵消
+
+拓宽立体声后检查总线。播放前为每对声道创建一个 C++17 分析器，跨块传入同步的左右样本。跳转后重置。收满 1024 个样本后每 256 个样本更新一次。整体相关性为正时，个别频率仍可能抵消。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/stereo_meter.cpp -o stereo_meter
+./stereo_meter
+```
+
+```text
+#include <portable_dsp/stereo_analyzer.hpp>
+portable_dsp::StereoAnalyzer
+  bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+    false: zero rate or first_frame > UINT64_MAX - 1024, state unchanged
+  Status push(float left, float right, Frame& output)
+    invalid: no reset, nonfinite sample or clock overflow, neither input consumed
+    collecting: output unchanged
+    ready: [start_frame, end_frame_exclusive), bin_hz, left_rms, right_rms,
+           mid_rms, side_rms, optional<double> correlation
+           spectrum[0..512]: mid_power, side_power, optional<double> phase_rad
+
+48 kHz       L         R       |phase|     Mid=(L+R)/2    Side=(L-R)/2
+ 750 Hz    +0.50     +0.50        0°         +0.50             0
+3000 Hz    +0.25     -0.25      180°           0              +0.25
+correlation +0.600000                RMS    0.353553         0.176777
+```
+
+未加窗的均方根和归一化零延迟相关性包含直流分量。任一声道静音时相关性未定义。相位差为右减左，以弧度表示。任一声道校正后的频点振幅低于 0.000001 时不返回相位差。按频带累加 Hann 窗单边功率。此例中左右取平均后 3000 Hz 音消失。单个频率的相位差无法唯一确定延迟。
+
 <a id="monitor-a-continuous-audio-spectrum"></a>
 ## 测量连续音频的频谱
 
