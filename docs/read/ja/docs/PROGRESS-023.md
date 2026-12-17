@@ -7,6 +7,8 @@
 
 
 
+同じ五線の2声を別トラックに保存し、OSTFPを両SDKで再読込した。下声の持続音を変更しても上声の7音は変わらなかった。
+
 両SDKで小節線をまたぐ三和音を同じバイト列で保存し、各音のタイ、第三音の変更、新規OSTFPの再読込を確認した。既定では従来どおり重なる音を拒否する。
 
 SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [公開証跡](../../../releases/receipts/SDK-1.1.17.json)

@@ -2100,7 +2100,7 @@ At the emptied tick, playback holds the previous point until the next one. If th
 
 Create a standalone OSTF 6.0.0 score or replace the complete melody in an exact previous output. Omitted notes are deleted. Keep the original bytes for Undo and check freshness before saving. Other scores, reformatted JSON and manual changes are rejected.
 
-One treble staff, 1–64 bars of 4/4, 120 BPM, 480 PPQ. Enter up to 512 notes on a 240-tick grid with MIDI pitches 0–127. The default is monophonic. Enable chords for both creation and reopening to group 2–8 distinct pitches with identical start and end times. Each pitch ties independently across barlines. Other overlaps, independent voices and in-place OSTFP edits are unsupported.
+One treble staff, 1–64 bars of 4/4, 120 BPM, 480 PPQ. Each voice accepts up to 512 MIDI notes (0–127) on a 240-tick grid. Enable chords on creation and reopening for 2–8 distinct pitches with identical endpoints within a voice. Supply a lower voice to overlap independent rhythms on two tracks. Submit both complete lists on every edit. Omitting an existing lower voice is rejected. An empty lower list writes rests. In-place OSTFP editing is unsupported.
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
@@ -2121,7 +2121,32 @@ notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
 minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
 ~~~
 
+~~~javascript
+const upper = [{ id: "lead", startTick: 1440, endTickExclusive: 1920, pitch: 77 }];
+const lower = [{ id: "pedal", startTick: 960, endTickExclusive: 2880, pitch: 55 }];
+const duet = stageNotationMelody(2, upper, undefined, false, lower).copyBytes();
+const rests = stageNotationMelody(2, upper, duet, false, []).copyBytes();
+~~~
+
+~~~python
+upper = [CoreNotePlacement("lead", 1440, 1920, 77)]
+lower = [CoreNotePlacement("pedal", 960, 2880, 55)]
+duet = stage_notation_melody(2, upper, lower_voice=lower).copy_bytes()
+rests = stage_notation_melody(2, upper, duet, lower_voice=[]).copy_bytes()
+~~~
+
 ~~~text
+voices.ostf   0               1920            3840
+voice         | C5  D5  E5  F5 | E5  D5  C5------ |
+lower-voice   | rest--- G3---- ⌒ G3---- C4------ |
+voice       → melody / clip
+lower-voice → lower / lower-clip
+lowerVoice? / lower_voice = CoreNotePlacement[]
+IDs: unique across both voices. Reserved in two-voice mode: lower, lower-clip.
+
+node examples/sdk/notation-melody/voices.mjs
+python examples/sdk/notation-melody/voices.py
+
 triad.ostf     1440       1920       2400
 Notation         [ G4   ] ⌒ [ G4   ]
                  [ E4   ] ⌒ [ E4   ]

@@ -2201,7 +2201,7 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 
 新建 OSTF 6.0.0 单文件工程，或替换与上次输出逐字节一致的完整旋律。未列出的音符将被删除。请保留原始字节以便撤销，并在保存前检查冲突。不接受其他工程、重新排版的 JSON 或手工修改。
 
-单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。按 240 tick 网格最多输入 512 个音符，MIDI 音高为 0 至 127。默认为单旋律。创建和重新打开时均需启用和弦，才能将起止时间完全相同的 2 至 8 个不同音高组成和弦。跨小节时分别连接各音的延音线。不支持其他重叠、独立声部或直接编辑现有 OSTFP。
+单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。每个声部按 240 tick 网格最多输入 512 个 MIDI 音符（0 至 127）。创建和重新打开时启用和弦，可将同一声部中起止时间相同的 2 至 8 个不同音高组成和弦。指定下声部后，两条音轨可以使用独立的节奏。每次编辑都需提交两个声部的完整音符列表。省略已有的下声部会报错，传入空列表则将下声部改为休止符。不支持直接编辑现有 OSTFP。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
@@ -2222,7 +2222,32 @@ notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
 minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
 ~~~
 
+~~~javascript
+const upper = [{ id: "lead", startTick: 1440, endTickExclusive: 1920, pitch: 77 }];
+const lower = [{ id: "pedal", startTick: 960, endTickExclusive: 2880, pitch: 55 }];
+const duet = stageNotationMelody(2, upper, undefined, false, lower).copyBytes();
+const rests = stageNotationMelody(2, upper, duet, false, []).copyBytes();
+~~~
+
+~~~python
+upper = [CoreNotePlacement("lead", 1440, 1920, 77)]
+lower = [CoreNotePlacement("pedal", 960, 2880, 55)]
+duet = stage_notation_melody(2, upper, lower_voice=lower).copy_bytes()
+rests = stage_notation_melody(2, upper, duet, lower_voice=[]).copy_bytes()
+~~~
+
 ~~~text
+voices.ostf   0               1920            3840
+voice         | C5  D5  E5  F5 | E5  D5  C5------ |
+lower-voice   | rest--- G3---- ⌒ G3---- C4------ |
+voice       → melody / clip
+lower-voice → lower / lower-clip
+lowerVoice? / lower_voice = CoreNotePlacement[]
+IDs: unique across both voices. Reserved in two-voice mode: lower, lower-clip.
+
+node examples/sdk/notation-melody/voices.mjs
+python examples/sdk/notation-melody/voices.py
+
 triad.ostf     1440       1920       2400
 Notation         [ G4   ] ⌒ [ G4   ]
                  [ E4   ] ⌒ [ E4   ]

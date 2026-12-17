@@ -2189,7 +2189,7 @@ TypeScriptではpreviewDraftGlobalMixBatch、Pythonではpreview_draft_global_mi
 
 OSTF 6.0.0の単体スコアを作成するか、前回の出力とバイト単位で一致するスコアの旋律全体を置き換えます。省いた音は削除されます。Undo用に原本を保持し、保存前に競合を確認してください。他のスコア、JSONの整形、手動変更は受け付けません。
 
-ト音記号の五線1段、4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。MIDI音高0〜127の音を240 tick刻みで最大512音入力できます。既定は単旋律です。作成時と再読込時の両方で和音を有効にすると、開始と終了が一致する異なる高さの2〜8音をまとめます。小節線をまたぐ音は音ごとにタイで結びます。それ以外の重なり、独立した声部、既存OSTFPの直接編集は対象外です。
+ト音記号の五線1段、4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。各声部にMIDI音高0〜127の音を240 tick刻みで最大512音入力できます。作成時と再読込時に和音を有効にすると、同じ声部で開始と終了が一致する異なる高さの2〜8音をまとめます。下声を指定すると独立したリズムを2トラックで重ねられます。毎回、両声部の全音を渡してください。既存の下声を省略するとエラーになり、空の配列を渡すと下声を休符に置き換えます。既存OSTFPの直接編集は対象外です。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
@@ -2210,7 +2210,32 @@ notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
 minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
 ~~~
 
+~~~javascript
+const upper = [{ id: "lead", startTick: 1440, endTickExclusive: 1920, pitch: 77 }];
+const lower = [{ id: "pedal", startTick: 960, endTickExclusive: 2880, pitch: 55 }];
+const duet = stageNotationMelody(2, upper, undefined, false, lower).copyBytes();
+const rests = stageNotationMelody(2, upper, duet, false, []).copyBytes();
+~~~
+
+~~~python
+upper = [CoreNotePlacement("lead", 1440, 1920, 77)]
+lower = [CoreNotePlacement("pedal", 960, 2880, 55)]
+duet = stage_notation_melody(2, upper, lower_voice=lower).copy_bytes()
+rests = stage_notation_melody(2, upper, duet, lower_voice=[]).copy_bytes()
+~~~
+
 ~~~text
+voices.ostf   0               1920            3840
+voice         | C5  D5  E5  F5 | E5  D5  C5------ |
+lower-voice   | rest--- G3---- ⌒ G3---- C4------ |
+voice       → melody / clip
+lower-voice → lower / lower-clip
+lowerVoice? / lower_voice = CoreNotePlacement[]
+IDs: unique across both voices. Reserved in two-voice mode: lower, lower-clip.
+
+node examples/sdk/notation-melody/voices.mjs
+python examples/sdk/notation-melody/voices.py
+
 triad.ostf     1440       1920       2400
 Notation         [ G4   ] ⌒ [ G4   ]
                  [ E4   ] ⌒ [ E4   ]

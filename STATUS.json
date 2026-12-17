@@ -1,4 +1,19 @@
 {
+  "notationTwoVoices": {
+    "branch": "develop",
+    "base": "9168530eb34de3102374c99001e3c906b6c5f644",
+    "scope": "Development only. OSTF 6.0.0 and Notation 1.0.0. Optional lower voice on one staff with separate Core track, rests, ties, chord groups and stem directions. Supply both complete voice lists when replacing a duet.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/voices.ostf",
+      "examples/sdk/notation-melody/voices.mjs",
+      "examples/sdk/notation-melody/voices.py"
+    ],
+    "verified": "TypeScript build, 3 focused SDK tests per language, previous samples, two-voice OSTFP cross-read and exact regeneration, 64 bars with 512 notes per voice reopened in each SDK. Public API index and four reader editions checked.",
+    "limits": "Exact prior outputs only. Full suite, real DAW audio and engraving not tested. No grand staff or existing OSTFP mutation.",
+    "next": "node examples/sdk/notation-melody/voices.mjs after compiling sdk/typescript. Extend the example to a piano grand staff with explicit staff assignments."
+  },
   "notationChords": {
     "verifiedCommit": "e9cffd04611273126fceafddb67105fdb6fd822f",
     "branch": "develop",

@@ -7074,3 +7074,35 @@ test("notation melody chords tie each pitch and preserve the default rejection o
     assert.throws(() => stage(bad, bytes), errorCode("SDK.INVALID_ARGUMENT"));
   }
 });
+
+test("notation melody keeps the lower voice independent on one staff", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/voices.ostf", import.meta.url));
+  const score = JSON.parse(file);
+  const { events, spans, voices } = score.notation;
+  assert.deepEqual(voices.map(v => v.defaultStaffId), ["staff", "staff"]);
+  assert.deepEqual(spans.map(s => [s.start.eventId, s.end.eventId]), [["event:pedal:0", "event:pedal:1"]]);
+  const written = id => events.filter(e => e.voiceId === id && e.kind === "note");
+  assert.deepEqual(written("voice").map(e => e.stem), Array(7).fill("up"));
+  assert.deepEqual(written("lower-voice").map(e => e.stem), Array(3).fill("down"));
+  const placements = score.tracks.map(t => t.clips[0].notes.map(n => ({
+    id: n.id, pitch: n.pitch, startTick: n.start, endTickExclusive: n.start + n.duration
+  })));
+  const [upper, lower] = placements;
+  const stage = (bass, source = file) => sdk.stageNotationMelody(2, upper, source, false, bass).copyBytes();
+  assert.deepEqual(Buffer.from(stage(lower)), file);
+  assert.throws(() => stage(undefined), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  assert.throws(() => stage([upper[0]]), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => stage([...lower, { ...upper[3], id: "clash" }]), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => stage(lower, Buffer.from(file.toString().replace('"stem":"down"', '"stem":"up"'))),
+    errorCode("SDK.UNSUPPORTED_FORMAT"));
+  const cleared = JSON.parse(new TextDecoder().decode(stage([])));
+  assert.deepEqual(cleared.tracks[0], score.tracks[0]);
+  assert.deepEqual(cleared.notation.spans, []);
+  assert.deepEqual(cleared.notation.events.filter(e => e.voiceId === "lower-voice").map(e => e.fullMeasureRest),
+    [true, true]);
+  const chord = (id, pitch) => [0, 4].map(i => ({ id: id + i, pitch: pitch + i, startTick: 1440, endTickExclusive: 2400 }));
+  const both = sdk.stageNotationMelody(2, chord("top", 72), undefined, true, chord("base", 48)).copyBytes();
+  const notation = JSON.parse(new TextDecoder().decode(both)).notation;
+  assert.equal(new Set(notation.events.map(e => e.chordGroup).filter(Boolean)).size, 4);
+  assert.equal(notation.spans.length, 4);
+});

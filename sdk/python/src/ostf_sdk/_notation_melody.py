@@ -29,12 +29,12 @@ def _spelling(pitch):
     return {"step": step, "alter": _rational(int(sharp)), "octave": pitch // 12 - 1}
 
 
-def _build(count, notes, allow_chords):
+def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None):
     if (type(count) is not int or not 1 <= count <= 64 or not isinstance(notes, Sequence)
             or isinstance(notes, (str, bytes, bytearray)) or len(notes) > 512):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.")
     duration = count * _BAR
-    ids = {"melody", "clip"}
+    prefix = "" if voice_id == "voice" else voice_id + ":"
     playback = []
     for n in notes:
         if (not isinstance(n, CoreNotePlacement) or not isinstance(n.id, str)
@@ -56,12 +56,14 @@ def _build(count, notes, allow_chords):
         while cursor < end:
             length, value = next((size, name) for size, name in _VALUES if cursor % size == 0 and cursor + size <= end)
             for note in group or (None,):
-                identity = f"event:{note['id']}:{segment}" if note else f"rest:{cursor}"
+                identity = f"event:{note['id']}:{segment}" if note else f"{prefix}rest:{cursor}"
                 event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": "staff",
-                         "voiceId": "voice", "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
+                         "voiceId": voice_id, "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
                          "durationQuarter": _quarters(length), "value": {"type": value, "dots": 0}}
                 if len(group) > 1:
-                    event["chordGroup"] = f"chord:{cursor}"
+                    event["chordGroup"] = f"{prefix}chord:{cursor}"
+                if note and stem and length < _BAR:
+                    event["stem"] = stem
                 if note:
                     event["writtenPitch"] = _spelling(note["pitch"])
                 elif length == _BAR:
@@ -85,13 +87,31 @@ def _build(count, notes, allow_chords):
         fill(start)
         fill(start + length, group)
     fill(duration)
+    return playback, events, spans
+
+
+def _build(count, notes, allow_chords, lower_voice=None):
+    dual = lower_voice is not None
+    ids = {"melody", "clip", "lower", "lower-clip"} if dual else {"melody", "clip"}
+    playback, events, spans = _write_voice(count, notes, allow_chords, ids, "voice", "up" if dual else None)
+    duration = count * _BAR
+    voices = [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}]
+    tracks = [{"id": "melody", "name": "Melody", "trackType": "melodic",
+               "clips": [{"id": "clip", "start": 0, "duration": duration, "notes": playback}]}]
+    if dual:
+        lower, written, ties = _write_voice(count, lower_voice, allow_chords, ids, "lower-voice", "down")
+        voices.append({"id": "lower-voice", "partId": "part", "defaultStaffId": "staff"})
+        tracks.append({"id": "lower", "name": "Lower", "trackType": "melodic",
+                       "clips": [{"id": "lower-clip", "start": 0, "duration": duration, "notes": lower}]})
+        events.extend(written)
+        spans.extend(ties)
     notation = {
         "profileVersion": "1.0.0", "id": "notation",
         "parts": [{"id": "part", "name": "Melody", "order": 0}],
         "staves": [{"id": "staff", "partId": "part", "number": 1, "kind": "standard",
                     "initialAttributes": {"clef": {"sign": "G", "line": 2},
                                           "meter": {"kind": "measured", "groups": [{"beats": [4], "beatType": 4}]}}}],
-        "voices": [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}],
+        "voices": voices,
         "measures": [{"id": f"bar:{i}", "partId": "part", "order": i, "label": str(i + 1),
                       "durationQuarter": _rational(4)} for i in range(count)],
         "events": events, "spans": spans,
@@ -101,8 +121,7 @@ def _build(count, notes, allow_chords):
         "timeline": {"sections": [], "tempoChanges": [{"at": 0, "bpm": 120}],
                      "meterChanges": [{"at": 0, "numerator": 4, "denominator": 4}], "duration": duration, "barOrigin": 0},
         "harmony": {"chords": [], "scales": []},
-        "tracks": [{"id": "melody", "name": "Melody", "trackType": "melodic",
-                    "clips": [{"id": "clip", "start": 0, "duration": duration, "notes": playback}]}],
+        "tracks": tracks,
         "soundSlots": [], "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
         "resources": [], "notation": notation,
     }
@@ -112,20 +131,28 @@ def _build(count, notes, allow_chords):
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
-                          source: bytes | bytearray | None = None, *, allow_chords: bool = False) -> ByteSequence:
-    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Opt in to 2–8 simultaneous pitches of equal duration."""
+                          source: bytes | bytearray | None = None, *, allow_chords: bool = False,
+                          lower_voice: Sequence[CoreNotePlacement] | None = None) -> ByteSequence:
+    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff."""
     if type(allow_chords) is not bool:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.")
     if source is not None:
         data = ByteSequence.capture(source, _LIMIT).copy_bytes()
         score = parse_json(data)
         try:
-            old = score["tracks"][0]["clips"][0]["notes"]
-            if not isinstance(old, list) or len(old) > 512:
+            tracks = score["tracks"]
+            if not isinstance(tracks, list) or not 1 <= len(tracks) <= (1 if lower_voice is None else 2):
                 raise ValueError
-            prior = [CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]), int(n["pitch"])) for n in old]
-            if _build(len(score["notation"]["measures"]), prior, allow_chords) != data:
+            prior = []
+            for track in tracks:
+                old = track["clips"][0]["notes"]
+                if not isinstance(old, list) or len(old) > 512:
+                    raise ValueError
+                prior.append([CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]),
+                                                int(n["pitch"])) for n in old])
+            if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
+                      prior[1] if len(prior) == 2 else None) != data:
                 raise ValueError
         except (KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice), _LIMIT)

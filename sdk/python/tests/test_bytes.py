@@ -5039,6 +5039,39 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_two_voices(self):
+        place = ostf_sdk.CoreNotePlacement
+        upper = [place(chr(97 + i), i * 480, (i + 1) * 480 if i < 6 else 3840, pitch)
+                 for i, pitch in enumerate([72, 74, 76, 77, 76, 74, 72])]
+        lower = [place("pedal", 960, 2880, 55), place("close", 2880, 3840, 60)]
+        data = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/voices.ostf").read_bytes()
+        stage = ostf_sdk.stage_notation_melody
+        self.assertEqual(stage(2, upper, lower_voice=lower).copy_bytes(), data)
+        self.assertEqual(stage(2, upper, data, lower_voice=lower).copy_bytes(), data)
+        original = json.loads(data)
+        muted = json.loads(stage(2, upper, data, lower_voice=[]).copy_bytes())
+        self.assertEqual(muted["tracks"][0], original["tracks"][0])
+        self.assertEqual(muted["notation"]["spans"], [])
+        for score in [original, muted]:
+            for voice in ["voice", "lower-voice"]:
+                for measure in ["bar:0", "bar:1"]:
+                    cursor = 0
+                    for event in score["notation"]["events"]:
+                        if event["voiceId"] == voice and event["measureId"] == measure:
+                            offset = event["offsetQuarter"]
+                            self.assertEqual(offset["numerator"], cursor * offset["denominator"])
+                            duration = event["durationQuarter"]
+                            cursor += duration["numerator"] / duration["denominator"]
+                    self.assertEqual(cursor, 4)
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            stage(2, upper, data)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        for bad in [[upper[0]], lower + [place("clash", 1440, 1920, 65)], [place("lower", 0, 240, 50)]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                stage(2, upper, data, lower_voice=bad)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
+
     def test_notation_melody_chords(self):
         place = ostf_sdk.CoreNotePlacement
         triad = [place(name, 1440, 2400, pitch) for name, pitch in
