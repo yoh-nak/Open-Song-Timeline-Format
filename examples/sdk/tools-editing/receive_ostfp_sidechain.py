@@ -179,7 +179,33 @@ def prepare(archive, route_id, port, program_channels, rate, frames, *, expected
     return report, state, program, detector
 
 
-def audition_clap(report, state, program, detector, port, binaries, block_frames):
+def observe_clap_reset(host, state, blocks, detector, pcm):
+    """Check that reset clears live processing history and preserves the restored preset."""
+    strongest_frame = max(range(len(detector)), key=lambda frame: abs(detector[frame]))
+    warm_frames = strongest_frame + 1
+    block_size = len(blocks[0])
+    whole, partial = divmod(warm_frames, block_size)
+    warm_blocks = blocks[:whole]
+    if partial:
+        warm_blocks.append(blocks[whole][:partial])
+    host.render_blocks(warm_blocks)
+    carried = pack_stereo(host.render_blocks(blocks[:1], reset=False))
+    expected = pcm[:len(carried)]
+    carry_error = max(
+        abs(actual - clean) for (actual,), (clean,) in
+        zip(struct.iter_unpack("<f", carried), struct.iter_unpack("<f", expected), strict=True)
+    )
+    if not isfinite(carry_error) or carry_error <= 2 ** -22:
+        refuse("RESET_CONTROL_NOT_OBSERVED", "The unreset processor showed no measurable carry-over.", "/playback")
+    reset_pcm = pack_stereo(host.render_blocks(blocks))
+    if reset_pcm != pcm or host.capture_state() != state:
+        refuse("RESET_OUTPUT_MISMATCH", "Reset changed the clean-start PCM or the restored preset.", "/playback")
+    return {"warmedFrames": warm_frames, "comparedUnresetFrames": block_size,
+            "unresetMaxAbsoluteError": carry_error, "resetPcm": identity(reset_pcm),
+            "preservedState": identity(state.data)}
+
+
+def audition_clap(report, state, program, detector, port, binaries, block_frames, *, verify_reset=False):
     if port.format != "clap" or port.plugin_id != REFERENCE_PLUGIN or report["program"]["channels"] != 2:
         refuse("UNSUPPORTED_ADAPTER", "The audition requires the stereo CLAP reference compressor.", "/port")
     if not 1 <= block_frames <= MAX_BLOCK:
@@ -200,6 +226,7 @@ def audition_clap(report, state, program, detector, port, binaries, block_frames
                 refuse("STATE_MISMATCH", "State bytes changed when the module restored them.", "/channels")
             actual = host.snapshot()["parameters"]
             pcm = pack_stereo(host.render_blocks(blocks))
+            reset = observe_clap_reset(host, state, blocks, detector, pcm) if verify_reset else None
     except (AssertionError, OSError, RuntimeError) as error:
         refuse("ADAPTER_FAILED", str(error) or "The CLAP reference adapter did not complete the audition.", "/port")
     processor = {**PROCESSOR, "thresholdDbFs": actual[0]["value"], "ratio": actual[1]["value"],
@@ -208,7 +235,10 @@ def audition_clap(report, state, program, detector, port, binaries, block_frames
         _check_stereo_output(pcm, stereo, detector, processor)
     except AssertionError:
         refuse("OUTPUT_MISMATCH", "The CLAP output differs from the sample reference.", "/playback")
-    return pcm, [len(block) for block in blocks], {"stateRestoredExactly": True, "detectorPort": asdict(port)}
+    restoration = {"stateRestoredExactly": True, "detectorPort": asdict(port)}
+    if reset is not None:
+        restoration["explicitReset"] = reset
+    return pcm, [len(block) for block in blocks], restoration
 
 
 def vst3_route_layout(program_channels, detector_port):

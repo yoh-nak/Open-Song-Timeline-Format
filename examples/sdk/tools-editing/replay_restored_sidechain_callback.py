@@ -54,7 +54,8 @@ def verify_saved_members(reviewed_source, saved, preset):
         raise ValueError("The saved OSTFP changed members from the reviewed source.")
 
 
-def replay(host, module, directory, authorized_preset, saved_archive=None, expected_saved_sha256=None):
+def replay(host, module, directory, authorized_preset, saved_archive=None, expected_saved_sha256=None,
+           *, verify_reset=False):
     if (saved_archive is None) != (expected_saved_sha256 is None):
         raise ValueError("A saved OSTFP and its reviewed SHA-256 must be supplied together.")
     archive_path = directory / "source.ostfp"
@@ -94,7 +95,8 @@ def replay(host, module, directory, authorized_preset, saved_archive=None, expec
             expected_field = archive_id if field == "archive" else receipt[field]
             if json.dumps(report[field], sort_keys=True) != json.dumps(expected_field, sort_keys=True):
                 raise ValueError(f"Reopened source disagrees with the preparation receipt at {field}.")
-        pcm, _, restoration = audition_clap(report, state, program, detector, PORT, (host, module), block_frames)
+        pcm, _, restoration = audition_clap(report, state, program, detector, PORT, (host, module), block_frames,
+                                           verify_reset=verify_reset)
         if first is not None and first != pcm:
             raise ValueError("Changing block partition changed the reopened PCM.")
         replays[str(block_frames)] = {**compare_reference(pcm, expected), "pcm": identity(pcm), "state": restoration}
@@ -115,6 +117,8 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument("--saved-archive", type=Path)
     parser.add_argument("--expected-saved-sha256")
+    parser.add_argument("--verify-reset", action="store_true",
+                        help="Compare warmed output with and without an explicit processor reset.")
     try:
         print(json.dumps(replay(**vars(parser.parse_args())), indent=2, allow_nan=False))
     except SdkError as error:

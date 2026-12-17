@@ -87,8 +87,9 @@ class SidechainBackend:
         assert status == "pcm" and isclose(float(left), 0.5 * gain, rel_tol=1e-7)
         assert isclose(float(right), -0.25 * gain, rel_tol=1e-7)
 
-    def render_blocks(self, blocks, *, curves=None):
-        assert self._send("reset") == ["reset"]
+    def render_blocks(self, blocks, *, curves=None, reset=True):
+        if reset and self._send("reset") != ["reset"]:
+            raise RuntimeError("The CLAP reference host did not acknowledge the processor reset.")
         pcm = []
         sequence = ((block, None) for block in blocks) if curves is None else zip(blocks, curves, strict=True)
         for frames, curve in sequence:
@@ -110,8 +111,10 @@ class SidechainBackend:
         return NativeState(self.format, self.plugin_id, bytes.fromhex(data))
 
     def restore_state(self, state):
-        assert (state.format, state.plugin_id) == (self.format, self.plugin_id)
-        assert self._send(f"restore {state.data.hex()}") == ["restored"]
+        if (state.format, state.plugin_id) != (self.format, self.plugin_id):
+            raise RuntimeError("The supplied state targets a different CLAP plug-in.")
+        if self._send(f"restore {state.data.hex()}") != ["restored"]:
+            raise RuntimeError("The CLAP reference host refused the supplied state.")
 
 
 @contextmanager

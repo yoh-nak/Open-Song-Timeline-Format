@@ -1,4 +1,13 @@
 {
+  "sdkRestoredSidechainExplicitReset": {
+    "baseCommit": "51f10828238e14350c02815dd6b30de4cf71282a",
+    "status": "verified-offline-windows-x64",
+    "source": "examples/sdk/tools-editing/replay_restored_sidechain_callback.py",
+    "verification": "Windows x64 native CLAP module via the reference host under Python -O. The no-reset control differed by 0.20349781215190887; explicit reset reproduced 48000 stereo 48 kHz Float32 frames and preserved preset bytes, with 256- and 509-frame blocks. Default replay and eight targeted Python tests also passed.",
+    "pcmSha256": "1a2007475a56e69f0669281c97fb25a0e1039e9b1c84ae2bf811a7e86a767a2c",
+    "scope": "Offline reference host. Explicit reset on Linux and macOS and live DAW seeking remain unverified.",
+    "next": "Run replay_restored_sidechain_callback.py --verify-reset in the distribution workflow, then capture a backward seek during live playback separately."
+  },
   "sdkRestoredSidechainWasapiRestart": {
     "baseCommit": "70b7b0a429414f4faf8f8301140f852bf307e95d",
     "status": "verified-two-independent-hosts",
