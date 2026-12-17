@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Otro DAW independiente guardó y reabrió el mismo OSTFP editado con su preset obligatorio restaurado a 48 kHz. Coincidieron los 30.000 valores de ganancia y el estado posterior a la automatización. Cada host produjo el mismo PCM antes y después de reabrir. Las salidas PCM24 y Float32 difirieron como máximo en un código PCM24 en los 42.128 fotogramas. La verificación rechazó reutilizar el mismo host y alterar el preset, la ganancia o la forma de onda.
+
 Un DAW independiente renderizó a 48 kHz la ruta nativa recuperada del OSTFP editado. Su estado inicial coincidió con los bytes aprobados. Los 30.000 valores de ganancia, el estado posterior y el PCM24 estéreo coincidieron al reabrir en otro proceso. Los dos renders quedaron a una unidad PCM24 de la referencia. Se rechazaron el WAV obsoleto, un preset erróneo y las alteraciones de estado y PCM. También pasó la reproducción de la evidencia anterior.
 
 El ejemplo de recepción OSTFP separa la preparación del estado nativo de la comparación del WAV de sustitución. Tras recuperar el preset obligatorio, prepara el estado con el plan de ganancia actualizado y rechaza el WAV obsoleto. Pasaron las 47 pruebas de regresión, con la publicación JavaScript en NTFS y la restauración nativa en un host CLAP recompilado. Falta verificar la carga del estado y la reproducción en un DAW independiente.

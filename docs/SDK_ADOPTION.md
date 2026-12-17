@@ -5531,6 +5531,12 @@ For linear gain across a tempo change, declare linear interpolation with sample-
 
 For a recall capture with a required external preset, include the authorized bytes as `preset.bin`. Export the initial saved project as `restored.project` and the native state it contains as `restored-state.bin`. Record their SHA-256 digests in `restored-observation.json` under `projectSha256` and `stateSha256`. For the other two phases, export `before-state.bin` and `after-state.bin` and include `stateSha256` in their observations. The initial state must match the approved input. Automation may update the plug-in's saved state. The two post-automation states must match each other, and the saved gain points and decoded PCM are still checked.
 
+Use `--peer` to compare a separately reopened Float32 capture with the PCM24 capture for the same OSTFP, receipt, required preset and automation plan. Each directory provides `host.json` with its host `name` and `binarySha256`. For a host that saves Float32 gain values, use `audio-profile.json` with `mixdownEncoding` and `automationValueEncoding` both set to `float32`. Replay checks each host's saved state, gain points and PCM first. The host renders may differ by at most one PCM24 code after quantizing the Float32 output. Each host's own before and after render bytes must match.
+
+```sh
+python examples/sdk/check-retained-native-automation-recall.py PCM24_EVIDENCE --peer FLOAT32_EVIDENCE
+```
+
 Include two offline block captures to check that the linear automation survives a different callback partition. In each capture, retain the playing callback trace, interleaved Float32 output and PCM24 render. The verifier checks the observed project clock and callback sizes, exact equality between the two renders, and the reference gain. The reference capture observed 256- and 480-frame callbacks. Real-time safety has its own acceptance tests.
 
 ```text

@@ -5734,6 +5734,12 @@ python examples/sdk/check-retained-native-automation-recall.py EVIDENCE
 
 必須の外部プリセットを含む再読込記録では、許可したバイト列を `preset.bin` として添えます。最初に保存したプロジェクトを `restored.project`、そこから取り出したネイティブ状態を `restored-state.bin` として出力し、両方のSHA-256を `restored-observation.json` の `projectSha256` と `stateSha256` に記録します。ゲイン適用後と再読込後は `before-state.bin`、`after-state.bin` を出力し、それぞれの観測記録に `stateSha256` を入れます。初回の状態は承認済み入力と一致する必要があります。オートメーションを適用すると、プラグインの保存状態が変わる場合があります。適用後の2つの状態を照合し、保存したゲイン値とPCMも検証します。
 
+同じOSTFP、受入レシート、必須プリセット、ゲイン計画について、別ホストのFloat32再読込記録をPCM24の記録と照合するには `--peer` を使います。各記録ディレクトリに、ホストの `name` と `binarySha256` を含む `host.json` を用意します。ゲイン値もFloat32で保持するホストでは、`audio-profile.json` の `mixdownEncoding` と `automationValueEncoding` を両方 `float32` にします。先に各ホストの状態、ゲイン値、PCMを検証し、Float32出力をPCM24に丸めてホスト間の差が最大1コードであることを確認します。同じホスト内の再読込前後はバイト一致が必要です。
+
+```sh
+python examples/sdk/check-retained-native-automation-recall.py PCM24_EVIDENCE --peer FLOAT32_EVIDENCE
+```
+
 コールバックの分割が変わっても直線ゲインを再現できることを確認するには、2種類のオフライン処理の記録を添えます。それぞれで再生時のコールバック記録、インターリーブされたFloat32出力、PCM24の書き出しを保存します。検証では、観測されたプロジェクトのクロックとブロック長、両方の書き出しの完全一致、参照ゲインとの一致を確認します。参照試験で観測したブロック長は256フレームと480フレームです。リアルタイム安全性は別の受入試験で扱います。
 
 ```text

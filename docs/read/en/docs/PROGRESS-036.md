@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+A second independent DAW saved and reopened the same edited OSTFP with its required preset restored at 48 kHz. All 30,000 gain values and the post-automation state matched. Each host produced byte-identical PCM before and after reopening. The PCM24 and Float32 outputs differed by at most one PCM24 code across all 42,128 frames. The checker refused the same host reused as its peer and changes to the preset, gain or waveform.
+
 An independent DAW rendered the edited OSTFP's recovered native route at 48 kHz offline. Its initial state matched the approved bytes. The 30,000 gain values, post-automation state and stereo PCM24 matched after reopening in a fresh process. Both renders were within one PCM24 code of the reference. Replay refused the old retained WAV, wrong preset, altered states and altered PCM. The older evidence replay also passed.
 
 The OSTFP receiving example now assesses native-state preparation and retained WAV comparison independently. After required preset recovery, it prepares native state with the updated gain plan and refuses the old retained WAV. All 47 regression cases passed across runs, with JavaScript publishing on NTFS and native restoration using a rebuilt CLAP reference host. State loading and playback in an independent DAW remain to be checked.

@@ -5734,6 +5734,12 @@ Para una ganancia lineal que atraviesa un cambio de tempo, declara interpolació
 
 En una captura con un preset externo obligatorio, incluye los bytes autorizados en `preset.bin`. Exporta el proyecto guardado inicial como `restored.project` y el estado nativo extraído como `restored-state.bin`. Registra sus SHA-256 en `restored-observation.json` bajo `projectSha256` y `stateSha256`. En las otras dos fases, exporta `before-state.bin` y `after-state.bin` e incluye `stateSha256` en sus observaciones. El estado inicial debe coincidir con la entrada aprobada. La automatización puede actualizar el estado guardado del efecto. Los dos estados posteriores deben coincidir, y se verifican también los puntos de ganancia y el PCM.
 
+Usa `--peer` para comparar una captura Float32 reabierta en otro host con la captura PCM24 del mismo OSTFP, recibo, preset obligatorio y plan de automatización. Cada directorio incluye `host.json` con el `name` y el `binarySha256` del host. Si el host guarda los valores de ganancia en Float32, configura `mixdownEncoding` y `automationValueEncoding` como `float32` en `audio-profile.json`. La reproducción verifica primero el estado, los puntos de ganancia y el PCM de cada host. Tras cuantizar el render Float32, se admite como máximo un código PCM24 de diferencia entre hosts. Los renders antes y después deben ser idénticos para cada host.
+
+```sh
+python examples/sdk/check-retained-native-automation-recall.py PCM24_EVIDENCE --peer FLOAT32_EVIDENCE
+```
+
 Incluye dos capturas sin conexión para comprobar que la automatización lineal se conserva con otra partición de callbacks. Para cada captura, guarda la traza de reproducción, la salida Float32 entrelazada y el render PCM24. El verificador comprueba el reloj del proyecto y los tamaños de bloque observados, la igualdad exacta de los renders y la ganancia de referencia. Se observaron callbacks de 256 y 480 fotogramas. La seguridad en tiempo real tiene pruebas de aceptación propias.
 
 ```text

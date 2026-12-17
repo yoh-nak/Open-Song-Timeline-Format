@@ -1,4 +1,69 @@
 {
+  "crossHostRequiredPresetNativeRecall": {
+    "branch": "develop",
+    "baseCommit": "61d0d5dae4f0cb8e26793b72328941fffd0cd670",
+    "source": "examples/sdk/check-retained-native-automation-recall.py",
+    "verified": "Windows x64 48 kHz offline at REAPER 7.86 and Transit 0.7.6. Same reviewed OSTFP, receipt, external preset, initial state and 30000-point linear gain plan. Both hosts saved and reopened in fresh processes. In each host the decoded PCM was byte-identical before and after. The 42128 stereo frames differ by at most one PCM24 code after Float32 quantization. Legacy two-partition evidence replays. Refused same host and altered preset, gain and PCM.",
+    "capture": {
+      "scope": "offline-cross-host-native-gain-recall",
+      "archiveIdentity": {
+        "sha256": "e3a3b4c61267ff81418fae03e11f47fd6e18914a0635a5ee2c5ede4f73307cae",
+        "byteLength": 141929
+      },
+      "receiptSha256": "0df562b022ff7855d1d833f642d8048d5d631fa59e40dc71deb1b08fa64132fd",
+      "verifiedPreset": {
+        "id": "required-preset",
+        "status": "verified-host-bytes",
+        "identity": {
+          "sha256": "036b95e191e18995f34329b3e0eb5be50809731b245be2f74825c7aba3c343c9",
+          "byteLength": 39
+        }
+      },
+      "hosts": [
+        {
+          "binarySha256": "1d3befc95395b722d16647dc92b9fc6ba35b8f67037227fe1f6dbb12e35a7c1d",
+          "name": "REAPER 7.86 Windows x64"
+        },
+        {
+          "binarySha256": "5c5ef774bb759d7184a4ec29b06e80f137ece55dc7285eb35fc2b5b15c9bce48",
+          "name": "Transit 0.7.6 Windows x64"
+        }
+      ],
+      "decodedFrames": 42128,
+      "maximumPcm24Error": 1,
+      "primary": {
+        "before": {
+          "nativeProjectSha256": "8c95e55c4ff5f860c06352624656be7bc2964be8ffb6c99b4d45c0cad5f946ec",
+          "pcmSha256": "843592526aec877aebc7f6aec54538d74edc533a0db49b31ab3ebd4d7006aafa",
+          "stateSha256": "d6adb00ceb3a70397af14fbef632ce000cb8f288f5bc03858439f3534caa45ff",
+          "maximumPcm24Error": 1
+        },
+        "after": {
+          "nativeProjectSha256": "da41636b1b6968ccb8df4282e397b582821804cde9f8cd6d9280f5eff7b6e24f",
+          "pcmSha256": "843592526aec877aebc7f6aec54538d74edc533a0db49b31ab3ebd4d7006aafa",
+          "stateSha256": "d6adb00ceb3a70397af14fbef632ce000cb8f288f5bc03858439f3534caa45ff",
+          "maximumPcm24Error": 1
+        }
+      },
+      "peer": {
+        "before": {
+          "nativeProjectSha256": "cac35d7326e146211c720ac852e051ae8ce11e152c677f3c26ccee010159e506",
+          "pcmSha256": "394aec29ba8df0209837c61a581d7e67d2138b7a4ac6f1e28c3e980d73474174",
+          "stateSha256": "d6adb00ceb3a70397af14fbef632ce000cb8f288f5bc03858439f3534caa45ff",
+          "maximumAbsoluteError": 1.4901161193847656e-08
+        },
+        "after": {
+          "nativeProjectSha256": "cf4c9d055784f596c995f2fcf2a70efd54029c120fa61a26d35aab538ccab667",
+          "pcmSha256": "394aec29ba8df0209837c61a581d7e67d2138b7a4ac6f1e28c3e980d73474174",
+          "stateSha256": "d6adb00ceb3a70397af14fbef632ce000cb8f288f5bc03858439f3534caa45ff",
+          "maximumAbsoluteError": 1.4901161193847656e-08
+        }
+      }
+    },
+    "pending": "The reviewed offline CLAP path is verified. Continuous device callback safety and kernel wait and I/O collection remain unverified.",
+    "next": "Retain the two-host acceptance summary for the next authorized SDK candidate and exercise equivalent required-preset recovery on another native adapter.",
+    "artifactCleanup": "Removed 646748 bytes of hash-identical input copies from two superseded test runs on E:. Kept the verified capture and failed-run logs. Removed 70094379 bytes of regenerable MSVC incremental-link caches on C: across 12 older SDK builds."
+  },
   "portableDspStereoFlanger": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "716546d65a0ff706212f606ef4b61d1fc72ff02d",
