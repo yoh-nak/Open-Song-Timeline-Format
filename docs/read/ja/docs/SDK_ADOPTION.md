@@ -1924,6 +1924,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 照合結果には、同じスレッドのコールバックと重なるイベントの件数と、該当するプロジェクトフレームを出力します。同梱の試験素材は、実測したコールバック区間と合成した外部イベントを使います。件数がゼロの場合も、結果の範囲は入力したトレースとその観測範囲に限られます。実ホストの判断には外部トレースを取得します。
 
+WindowsのETW試験例をビルドして実行し、収集から照合までを確認できます。専用の試験アプリは実際の待機とファイル読込の前後にイベントを記録します。ETWの生のQPC時刻を使い、アプリが別に計測した対照区間と照合します。期待結果はコールバックスレッド上の待機1件と読込1件、および別スレッドで同時に起きた読込1件です。検証範囲は計測を組み込んだ試験例です。実DAWの検証には独立したシステムトレースが必要です。
+
+```sh
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
+```
+
 <a id="run-the-sidechain-fixture-continuously"></a>
 ##### サイドチェイン素材を連続処理する
 

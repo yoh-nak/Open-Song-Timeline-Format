@@ -1849,6 +1849,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 The result counts events that overlap a callback on its recorded thread and lists the affected project frames. The accompanying test fixtures use real callback windows with synthetic external events. A zero count describes the supplied trace and its declared coverage. An external capture is still needed to assess the live path.
 
+Build and run the controlled Windows ETW example to check the recording and replay path. The dedicated fixture emits application markers around actual wait and file-read operations. The ETW consumer uses raw QPC timestamps, and replay checks the controls against QPC bounds captured separately by the application. Expect one wait and one read on the callback thread, plus one concurrent read on another thread. The result covers the instrumented fixture. Live DAW qualification requires an independent system trace.
+
+```sh
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
+```
+
 ##### Run the sidechain fixture continuously
 
 Prepare consecutive copies of the verified stereo program and mono detector. The adapter allows up to 32 copies at 48 kHz. Set the same count in `OSTF_SIDECHAIN_REPEAT_COUNT`, place both WAVs at project frame 4,096 and route the detector to the sidechain input. The compressor keeps its state across copies. Replay rebuilds the repeated input and checks continuity across the full capture.

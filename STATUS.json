@@ -1,4 +1,14 @@
 {
+  "controlledWindowsEtwReplay": {
+    "branch": "develop",
+    "baseCommit": "cb80c446c446a3fe578afded030a730d67ddc351",
+    "source": "examples/sdk/tools-editing/windows_wait_etw_control.cpp",
+    "example": "examples/sdk/tools-editing/check_windows_wait_etw_control.py",
+    "verified": "Windows x64 MSVC /W4 /WX. ETW returned all 12 application markers at 10 MHz raw QPC, with zero event and buffer loss. Independent QPC control bounds matched. Replay identified one callback wait, one callback file read, and one concurrent worker read. 32 Python trace regressions passed.",
+    "pending": "No kernel provider coverage, uninstrumented live audio host or continuous real-time qualification.",
+    "next": "Capture real scheduler wait and file I/O intervals for the retained OSTFP route with an authorized system recorder, and feed the bounded events to check_sidechain_wait_trace.py.",
+    "artifactCleanup": "The native acceptance deletes its temporary ETL and input. Removed the 36,364-byte MSVC object and 262,145 bytes of superseded prototype output on E:. Retained the current acceptance report."
+  },
   "portableDspStereoEcho": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "3840fbc06912d363fd2b65b492491cf68336753c",

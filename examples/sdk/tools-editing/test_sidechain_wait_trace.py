@@ -9,10 +9,43 @@ from unittest import TestCase, main
 from zipfile import ZipFile
 
 from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, match_playback_observation, playback
+from check_windows_wait_etw_control import verify as verify_etw_control
 
 
 def event(kind, pid, tid, start, end):
     return {"kind": kind, "processId": pid, "threadId": tid, "startQpc": start, "endQpc": end}
+
+
+class ControlledEtwObservationTests(TestCase):
+    def setUp(self):
+        self.capture = {
+            "clock": "windows-qpc", "frequencyHz": 10_000_000, "processId": 20,
+            "startQpc": 100, "endQpc": 180, "lostEvents": 0, "lostBuffers": 0,
+            "controls": {"threadId": 21, "wait": [101, 110], "file-io": [111, 120]},
+            "markers": [
+                [1, 21, 102], [2, 21, 109], [3, 21, 112], [4, 21, 119],
+                [5, 21, 130], [7, 21, 131], [8, 21, 140], [9, 21, 141],
+                [10, 21, 149], [11, 22, 151], [12, 22, 159], [6, 21, 170],
+            ],
+        }
+
+    def test_controlled_etw_keeps_observer_and_callback_scope_distinct(self):
+        result = verify_etw_control(self.capture, "test-etw-control")
+        self.assertEqual(result["providerScope"], "controlled-application-markers")
+        self.assertEqual(result["observation"]["matchedEvents"], {"wait": 1, "file-io": 1})
+        self.assertEqual(result["observation"]["realTime"], "requires-check")
+
+    def test_controlled_etw_refuses_lost_or_misattributed_evidence(self):
+        worker = deepcopy(self.capture["markers"])
+        worker[9][1] = worker[10][1] = 21
+        for changes, message in (
+            ({"lostBuffers": 1}, "zero lost"),
+            ({"markers": self.capture["markers"][:-1]}, "complete ordered"),
+            ({"markers": worker}, "separate thread"),
+            ({"controls": self.capture["controls"] | {"wait": [103, 110]}}, "do not enclose"),
+        ):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                verify_etw_control(self.capture | changes, "test-etw-control")
 
 
 class SidechainWaitTraceTests(TestCase):

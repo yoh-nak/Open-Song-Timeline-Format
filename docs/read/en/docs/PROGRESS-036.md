@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The Windows control process recorded wait and file-read ETW events and correlated raw QPC timestamps. Replay matched one wait and one read in the callback plus one concurrent read on another thread. No events or buffers were lost. The warning-as-error MSVC build and all 32 regression tests passed. Kernel-event verification in a live DAW remains open.
+
 The independent Windows observer can now target a single thread. The warning-clean MSVC build detected a controlled wait, preserved process-wide sampling and refused foreign or exited threads. All 30 regression tests passed. In the retained live-host captures, queries on the callback thread took 41.2 ms on initial playback and 38.4 ms on reopen. The longest callbacks were 133.1 µs and 155.2 µs, respectively. The next check will evaluate event-based measurements for short callbacks.
 
 The independent Windows wait report now explains why a query could not be associated with a callback. Of 44 queries for 89 callbacks in the retained fixture, 43 targeted other threads and one fell outside playback. All 29 clock and wait-observation regression tests passed. The next live run will focus the independent sampler on the thread handling the host callbacks.

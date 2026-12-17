@@ -1924,6 +1924,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 El resultado contabiliza los eventos que coinciden con una llamada en su hilo y enumera los fotogramas afectados. Las muestras usan ventanas reales de las llamadas junto con eventos externos sintéticos. Un conteo cero describe la traza suministrada y su cobertura declarada. Para evaluar el host en directo hace falta una captura externa.
 
+Compila y ejecuta el ejemplo controlado de ETW en Windows para probar la captura y la reproducción. El ejemplo emite marcadores de aplicación alrededor de esperas y lecturas reales. El consumidor ETW utiliza marcas QPC sin convertir, y la reproducción comprueba los controles con límites QPC medidos por separado. Se espera una espera y una lectura en el hilo de callback y una lectura simultánea en otro hilo. El resultado abarca el ejemplo instrumentado. La certificación en un DAW requiere un registro de sistema independiente.
+
+```sh
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
+```
+
 <a id="run-the-sidechain-fixture-continuously"></a>
 ##### Ejecutar de forma continua la muestra de cadena lateral
 
