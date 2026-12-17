@@ -4810,6 +4810,40 @@ El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="locate-spoken-words-in-a-wav"></a>
+## Localizar palabras habladas en un WAV
+
+Busca palabras en una pista de narración. Compila el proveedor local con Windows PowerShell y .NET Framework y ejecuta Python 3.11 o posterior. Se requiere el idioma de dictado instalado. Selecciona un canal de un WAV PCM16 mono o estéreo, de 8 a 48 kHz, hasta 60 segundos. Identifica la capa de cada toma. El ejemplo no usa micrófono ni servicio en red.
+
+```powershell
+cd sdk/portable-dsp/examples/c-api
+Add-Type -AssemblyName System.Speech
+$speech = [System.Speech.Recognition.SpeechRecognitionEngine].Assembly.Location
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/reference:$speech" /reference:System.Web.Extensions.dll SpeechProvider.cs
+$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice.SelectVoice("Microsoft Haruka Desktop")
+$env:OSTF_SPEECH_TEST_WAV = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + ".wav")
+$voice.SetOutputToWaveFile($env:OSTF_SPEECH_TEST_WAV)
+$voice.Speak("今日はいい天気です。明日は音楽を聞きます。")
+$voice.Dispose()
+python portable_dsp_transcribe.py $env:OSTF_SPEECH_TEST_WAV --language ja-JP --layer-id narration
+python -m unittest test_portable_dsp_transcribe
+```
+
+```text
+transcribe_wav(source, *, layer_id, language, provider, channel=0,
+               start_frame=0, frame_count=None) -> dict
+provider(pcm16le_bytes, sample_rate_hz, language) -> {engine, language, phrases}
+phrase: text, pcm (base64 of exact mono samples), words
+word: text, confidence [0,1], startTicks, durationTicks (100 ns from phrase start)
+
+22,050 Hz | [0, 30800)             [49280, 89980)
+          | 今日はいい天気です        明日は音楽を聴きます
+          |                              音楽 [61380, 70620)
+```
+
+Busca la palabra en words del JSON. Los intervalos usan fotogramas del original desde cero y excluyen el final. El usuario identifica la capa. Los límites y la confianza son estimaciones. Se incluye el hash del PCM seleccionado. Una coincidencia ausente o ambigua o un tiempo inválido genera ValueError. Sin reconocimiento se devuelve no-recognition. Si falta el proveedor o el idioma, la operación falla. Revisa los candidatos antes de editar. El audio y la partitura se conservan.
+
 <a id="compare-a-take-with-background-noise"></a>
 ## Comparar una toma con el ruido de fondo
 

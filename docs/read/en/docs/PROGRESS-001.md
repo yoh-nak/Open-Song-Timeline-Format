@@ -1179,3 +1179,5 @@ Granular Delay passed 85 related Windows tests. The fixed delay preserved every 
 Both Windows spectrum tests passed. Adding a 750 Hz tone to synthetic noise raised its three-bin band by 46.6515 dB. The 3000 Hz band remained unchanged to four decimal places.
 
 Spectral Freeze passed 89 related Windows tests. The 440 and 1230 Hz amplitudes changed by less than 0.00003 at two seconds in the two-tone probe.
+
+Six tests passed for the WAV speech example on Windows. The local Japanese recognizer located two synthetic phrases and returned no recognition for silence.

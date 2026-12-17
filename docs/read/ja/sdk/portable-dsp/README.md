@@ -4810,6 +4810,40 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="locate-spoken-words-in-a-wav"></a>
+## 録音中の発話と単語の位置を調べる
+
+ナレーションの録音で話し始めや特定の単語を探します。対象言語の音声認識が使えるWindowsで、Windows PowerShellと.NET Frameworkを使ってローカル認識の実行例をビルドし、Python 3.11以降で実行します。8〜48 kHzのモノまたはステレオPCM16 WAVから1チャンネル、最長60秒を選び、テイクごとにレイヤー名を指定します。マイクや外部サービスは使いません。
+
+```powershell
+cd sdk/portable-dsp/examples/c-api
+Add-Type -AssemblyName System.Speech
+$speech = [System.Speech.Recognition.SpeechRecognitionEngine].Assembly.Location
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/reference:$speech" /reference:System.Web.Extensions.dll SpeechProvider.cs
+$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice.SelectVoice("Microsoft Haruka Desktop")
+$env:OSTF_SPEECH_TEST_WAV = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + ".wav")
+$voice.SetOutputToWaveFile($env:OSTF_SPEECH_TEST_WAV)
+$voice.Speak("今日はいい天気です。明日は音楽を聞きます。")
+$voice.Dispose()
+python portable_dsp_transcribe.py $env:OSTF_SPEECH_TEST_WAV --language ja-JP --layer-id narration
+python -m unittest test_portable_dsp_transcribe
+```
+
+```text
+transcribe_wav(source, *, layer_id, language, provider, channel=0,
+               start_frame=0, frame_count=None) -> dict
+provider(pcm16le_bytes, sample_rate_hz, language) -> {engine, language, phrases}
+phrase: text, pcm (base64 of exact mono samples), words
+word: text, confidence [0,1], startTicks, durationTicks (100 ns from phrase start)
+
+22,050 Hz | [0, 30800)             [49280, 89980)
+          | 今日はいい天気です        明日は音楽を聴きます
+          |                              音楽 [61380, 70620)
+```
+
+JSONのwordsから目的の単語を探します。時刻は元音声の0始まりのフレームで、終端は含みません。レイヤー名は呼び出し側が指定します。単語境界と信頼度は推定値です。選択したPCMのハッシュも返します。発話の位置が一意に決まらない場合や時刻が不正な場合はValueError、認識結果が空ならno-recognitionを返します。認識器がない場合や言語が未対応の場合は失敗します。音声とスコアは変更せず、編集前に候補を確認できます。
+
 <a id="compare-a-take-with-background-noise"></a>
 ## 録音と背景ノイズの帯域差を測る
 

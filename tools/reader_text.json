@@ -1,4 +1,22 @@
 {
+  "WindowsでWAV文字起こしの試験6件を通過した。ローカルの日本語音声認識で合成音声の2発話を元の位置に対応付け、無音では認識結果が空になることを確認した。": {
+    "en": "Six tests passed for the WAV speech example on Windows. The local Japanese recognizer located two synthetic phrases and returned no recognition for silence.",
+    "ja": "WindowsでWAV文字起こしの試験6件を通過した。ローカルの日本語音声認識で合成音声の2発話を元の位置に対応付け、無音では認識結果が空になることを確認した。",
+    "es": "Seis pruebas de transcripción WAV pasaron en Windows. El reconocedor japonés local ubicó dos frases sintéticas y no detectó texto en el silencio.",
+    "zh": "Windows 上的 WAV 转写通过六项测试。本地日语识别器定位了两段合成语音，静音时无识别结果。"
+  },
+  "The Python WAV example maps speech candidates to source frames using an optional local Windows provider. Speaker separation, singing transcription and score adoption are outside this preview.": {
+    "en": "The Python WAV example maps speech candidates to source frames using an optional local Windows provider. Speaker separation, singing transcription and score adoption are outside this preview.",
+    "ja": "PythonのWAV実行例ではWindowsのローカル認識器を使い、発話と単語の候補を元音声のフレームに対応付ける。話者分離、歌詞の自動抽出、スコアへの採用は対象外。",
+    "es": "El ejemplo WAV de Python sitúa candidatos de voz en fotogramas originales con un proveedor local de Windows. Quedan fuera la separación de hablantes, las letras cantadas y la incorporación a la partitura.",
+    "zh": "Python WAV 示例通过 Windows 本地识别器将转写候选映射到源音频帧。暂不支持说话人分离、歌词提取或写入乐曲文件。"
+  },
+  "発話の候補を元のチャンネルとレイヤーに結び付ける。話者の識別、歌詞の位置合わせ、検索可能な区間、確認済み字幕の書き出しを個別に評価する。": {
+    "en": "Keep spoken cues tied to their source channel and layer. Evaluate speaker attribution, lyric alignment, searchable regions and reviewed subtitle export independently.",
+    "ja": "発話の候補を元のチャンネルとレイヤーに結び付ける。話者の識別、歌詞の位置合わせ、検索可能な区間、確認済み字幕の書き出しを個別に評価する。",
+    "es": "Conservar el canal y la capa originales de cada frase. Evaluar por separado la identificación de hablantes, la alineación de letras, la búsqueda de regiones y la exportación de subtítulos revisados.",
+    "zh": "将语句候选关联到原声道和图层。分别评估说话人识别、歌词对齐、片段搜索和审核后的字幕导出。"
+  },
   "Spectral Freeze を追加し、Windows で関連テスト89件に合格した。2音テストでは2秒時点の440 Hzと1230 Hzの振幅変化はいずれも0.00003未満だった。": {
     "en": "Spectral Freeze passed 89 related Windows tests. The 440 and 1230 Hz amplitudes changed by less than 0.00003 at two seconds in the two-tone probe.",
     "ja": "Spectral Freeze を追加し、Windows で関連テスト89件に合格した。2音テストでは2秒時点の440 Hzと1230 Hzの振幅変化はいずれも0.00003未満だった。",

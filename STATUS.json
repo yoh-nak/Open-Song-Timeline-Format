@@ -1,4 +1,13 @@
 {
+  "audioSpeechCandidates": {
+    "branch": "develop",
+    "verifiedCommit": "c65f1a3f0368660446f81fc6dcd9621daeea6f6e",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_transcribe.py",
+    "scope": "The Python WAV example maps speech candidates to source frames using an optional local Windows provider. Speaker separation, singing transcription and score adoption are outside this preview.",
+    "verified": "Six tests passed for the WAV speech example on Windows. The local Japanese recognizer located two synthetic phrases and returned no recognition for silence. Python 3.12.14 and System.Speech, ja-JP, 22050 Hz.",
+    "notRun": "Real-world recordings, other languages, singing, other platforms or full suite.",
+    "next": "Add word search with source freshness checks. Run python -m unittest test_portable_dsp_transcribe in sdk/portable-dsp/examples/c-api."
+  },
   "portableDspSpectralFreeze": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "9733c41046139de72fad32ad8a055e38b427d034",

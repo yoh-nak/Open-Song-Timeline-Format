@@ -4635,6 +4635,40 @@ The preview writes the archived source to `source.wav`. The bars in `levels.svg`
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="locate-spoken-words-in-a-wav"></a>
+## Locate spoken words in a WAV
+
+Find a spoken cue on a narration track. Build this optional local provider with Windows PowerShell and .NET Framework, then run Python 3.11 or later. Install the matching dictation language beforehand. Select one channel of mono or stereo PCM16 WAV, 8–48 kHz, up to 60 seconds. Supply a layer label for each take. The example reads the file without a microphone or network service.
+
+```powershell
+cd sdk/portable-dsp/examples/c-api
+Add-Type -AssemblyName System.Speech
+$speech = [System.Speech.Recognition.SpeechRecognitionEngine].Assembly.Location
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/reference:$speech" /reference:System.Web.Extensions.dll SpeechProvider.cs
+$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice.SelectVoice("Microsoft Haruka Desktop")
+$env:OSTF_SPEECH_TEST_WAV = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + ".wav")
+$voice.SetOutputToWaveFile($env:OSTF_SPEECH_TEST_WAV)
+$voice.Speak("今日はいい天気です。明日は音楽を聞きます。")
+$voice.Dispose()
+python portable_dsp_transcribe.py $env:OSTF_SPEECH_TEST_WAV --language ja-JP --layer-id narration
+python -m unittest test_portable_dsp_transcribe
+```
+
+```text
+transcribe_wav(source, *, layer_id, language, provider, channel=0,
+               start_frame=0, frame_count=None) -> dict
+provider(pcm16le_bytes, sample_rate_hz, language) -> {engine, language, phrases}
+phrase: text, pcm (base64 of exact mono samples), words
+word: text, confidence [0,1], startTicks, durationTicks (100 ns from phrase start)
+
+22,050 Hz | [0, 30800)             [49280, 89980)
+          | 今日はいい天気です        明日は音楽を聴きます
+          |                              音楽 [61380, 70620)
+```
+
+Search the JSON words for a cue. Times are zero-based source frames with exclusive ends. The layer label is supplied by the caller. Word boundaries and confidence are estimates. The selected PCM hash identifies the analyzed samples. A missing or ambiguous phrase match or invalid timing raises ValueError. Empty recognition returns no-recognition. A missing provider or unsupported language fails. Review candidates before editing. No audio or score is changed.
+
 <a id="compare-a-take-with-background-noise"></a>
 ## Compare a take with background noise
 

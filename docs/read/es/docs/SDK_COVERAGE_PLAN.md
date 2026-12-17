@@ -11,6 +11,8 @@ El analizador C++17 de Portable DSP procesa un canal en ventanas de 1024 muestra
 
 El perfil espectral C++17 mide potencia media y máxima por celda y compara bandas entre pasajes. No clasifica ni elimina ruido.
 
+El ejemplo WAV de Python sitúa candidatos de voz en fotogramas originales con un proveedor local de Windows. Quedan fuera la separación de hablantes, las letras cantadas y la incorporación a la partitura.
+
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 
 El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.
