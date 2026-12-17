@@ -1,4 +1,15 @@
 {
+  "sdk1124Candidate": {
+    "status": "prepared-for-distribution-verification",
+    "sdkVersion": "1.1.24",
+    "storage": "Removed two ignored SHA-256-identical staging duplicates (88242697 bytes) and retained both publication copies. C free space rose from 11661312 to 99909632 bytes during cleanup.",
+    "specificationEdition": "6.0.0",
+    "baseCommit": "7b352e39534c4a392a246d61da76c6f5d1e4b410",
+    "notes": "docs/releases/SDK-1.1.24.md",
+    "previousReleaseReceipt": "docs/releases/receipts/SDK-1.1.23.json",
+    "localBaselineVerification": "TypeScript build passed and 26 targeted Notation tests passed in each SDK. Two independent Windows x64 host callback comparisons and six CLI checks passed.",
+    "pending": "Build and verify the committed distribution candidate on Windows, macOS and Linux. Publish and verify the artifacts only after the candidate matrix passes."
+  },
   "sdkRepackedCallbackComparison": {
     "baseCommit": "dd7509ef115a69aec414839c1de4e4b815481a24",
     "storage": "Archived four ignored Rust standard-library files (23481390 bytes) to E after SHA-256 verification. C free space rose from zero to 4063232 bytes during the operation.",

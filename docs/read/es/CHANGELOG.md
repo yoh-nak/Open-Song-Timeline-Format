@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.24
+
+Añade la reconstrucción verificada de OSTFP, la comprobación de audio trasladado, la comparación de callbacks CLAP en dos hosts y nuevas funciones de Notation en vista previa. [Liberación de notas](docs/releases/SDK-1.1.24.md)
+
 ## SDK 1.1.23
 
 Añade diagnósticos y pruebas de recuperación de OSTFP, edición preliminar de Notation y evidencias de reproducción de cadena lateral CLAP. [Liberación de notas](docs/releases/SDK-1.1.23.md)

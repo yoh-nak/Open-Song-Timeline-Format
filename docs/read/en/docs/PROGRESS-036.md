@@ -457,6 +457,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 On Windows x64, REAPER 7.86 with WASAPI and Transit 0.7.6 with Null Audio used the same repacked OSTFP and verified CLAP preset. All 48000 stereo Float32 frames at 48 kHz matched the reference bytes on initial playback and after reopening in a new process. Each REAPER run covered 334 callbacks of 144 frames. Each Transit run covered 94 callbacks of 512 frames. No callback exceeded its block duration. Transit host-process counters recorded one other I/O event initially and twelve after reopening. Blocking and Transit's physical output were outside the measurement.
 
+Prepared the SDK 1.1.24 distribution candidate. The baseline commit passed a local TypeScript build and 26 Notation tests per SDK. Three-platform distribution verification and publication for the candidate commit are pending.
+
 The repacked OSTFP passed a fresh SHA-256 check and the required CLAP preset was restored. The offline 256- and 509-frame runs matched 48000 reference PCM frames at 48 kHz. REAPER 7.86 matched those frames in 334 callbacks in each of the initial and fresh-process reopen runs. The host used 144-frame callbacks, with no deadline overruns. Host I/O was observed during the initial run. Blocking was outside the measurement.
 
 The saved Transit session and its media were relocated and reopened with the original WAV temporarily withheld. All 36000 Float32 frames at 48 kHz matched the earlier output. The reference rejects a missing saved WAV or a changed sample. All 32 regression tests passed. Five old verification or Rust files were copied to E and hash-verified, increasing free space on C by 89,710,592 bytes.

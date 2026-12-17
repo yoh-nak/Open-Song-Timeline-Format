@@ -1,4 +1,46 @@
 {
+  "SDK 1.1.23 publication receipt": {
+    "en": "SDK 1.1.23 publication receipt",
+    "ja": "SDK 1.1.23の公開照合記録",
+    "es": "Acta de publicación del SDK 1.1.23",
+    "zh": "SDK 1.1.23 发布核验记录"
+  },
+  "SDK 1.1.24 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.24 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.24はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",
+    "es": "SDK 1.1.24 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones vigentes de la ABI nativa.",
+    "zh": "SDK 1.1.24 是面向 OSTF 6.0.0 的发布候选版本，保留 SDK 1.0 的九项稳定操作及现有的原生 ABI 版本。"
+  },
+  "The OSTFP preview verifies required assets before repacking and checks the new archive identity before native playback. Reference examples also verify relocated audio against the authorized crop and compare two independent host callback traces with one reference PCM.": {
+    "en": "The OSTFP preview verifies required assets before repacking and checks the new archive identity before native playback. Reference examples also verify relocated audio against the authorized crop and compare two independent host callback traces with one reference PCM.",
+    "ja": "OSTFPのプレビューでは、必須素材を照合してから再梱包し、新しいアーカイブの識別情報を確認してからネイティブ再生します。参照例では、移動後の音声を承認済みの切り出し区間と照合し、独立した2ホストのコールバックを同じ参照PCMと比較できます。",
+    "es": "La vista previa de OSTFP verifica los recursos obligatorios antes de volver a empaquetar y comprueba la identidad del nuevo archivo antes de la reproducción nativa. Los ejemplos verifican el audio trasladado frente al recorte autorizado y comparan las trazas de dos hosts independientes con el mismo PCM de referencia.",
+    "zh": "OSTFP 预览在重新打包前校验必需素材，并在原生回放前核对新归档的标识。参考示例还将迁移后的音频与已授权的裁剪区间核对，并使用同一参考 PCM 比较两个独立宿主的回调跟踪。"
+  },
+  "The Python and TypeScript Notation previews cover closing measures and barlines, written repeats and alternate endings, D.C. and D.S. jumps with Fine and Coda, and note-level dynamics, articulations, hairpins, slurs, ornaments and pauses.": {
+    "en": "The Python and TypeScript Notation previews cover closing measures and barlines, written repeats and alternate endings, D.C. and D.S. jumps with Fine and Coda, and note-level dynamics, articulations, hairpins, slurs, ornaments and pauses.",
+    "ja": "PythonとTypeScriptの記譜プレビューでは、終止小節と小節線、反復と括弧、Fine・Codaを伴うD.C.・D.S.の跳躍、音符単位の強弱・アーティキュレーション・ヘアピン・スラー・装飾音・休止を扱います。",
+    "es": "Las funciones de Notation en vista previa para Python y TypeScript abarcan el compás final y sus barras, las repeticiones y casillas, los saltos D.C. y D.S. con Fine y Coda, y dinámicas, articulaciones, reguladores, ligaduras, adornos y pausas asociados a notas.",
+    "zh": "Python 和 TypeScript 的记谱预览涵盖终止小节和小节线、书面反复与反复房子、带 Fine 和 Coda 的 D.C. 和 D.S. 跳转，以及音符级力度、奏法、力度变化记号、连奏线、装饰音和停顿。"
+  },
+  "Windows x64 callback captures from two independent hosts matched all 48000 stereo Float32 frames before and after reopening. The captures establish sample equality for the tested device and route. Blocking and physical output on the second host remain unverified.": {
+    "en": "Windows x64 callback captures from two independent hosts matched all 48000 stereo Float32 frames before and after reopening. The captures establish sample equality for the tested device and route. Blocking and physical output on the second host remain unverified.",
+    "ja": "Windows x64の2つの独立ホストで、初回と再読込後のステレオFloat32全48,000フレームが一致しました。照合対象は試験した機器と経路です。ブロッキングの有無と2台目のホストからの物理出力は未検証です。",
+    "es": "Las capturas de dos hosts independientes en Windows x64 coincidieron en los 48 000 cuadros estéreo Float32 antes y después de reabrir. La igualdad de muestras corresponde al dispositivo y a la ruta ensayados. Siguen pendientes la comprobación de bloqueos y de la salida física del segundo host.",
+    "zh": "Windows x64 上两个独立宿主在首次回放和重新打开后，48,000 个立体声 Float32 帧全部匹配。样本一致性适用于实测设备与路由。第二个宿主的阻塞及物理输出仍待验证。"
+  },
+  "Adds reviewed OSTFP repacking and relocated-audio checks, two-host CLAP callback verification, and expanded Notation editing previews.": {
+    "en": "Adds reviewed OSTFP repacking and relocated-audio checks, two-host CLAP callback verification, and expanded Notation editing previews.",
+    "ja": "照合済みのOSTFP再梱包と移動後の音声検査、2ホストのCLAPコールバック照合、記譜編集プレビューを追加します。",
+    "es": "Añade la reconstrucción verificada de OSTFP, la comprobación de audio trasladado, la comparación de callbacks CLAP en dos hosts y nuevas funciones de Notation en vista previa.",
+    "zh": "新增经校验的 OSTFP 重新打包、迁移音频核验、双宿主 CLAP 回调核验及记谱编辑预览。"
+  },
+  "SDK 1.1.24の配布候補を準備した。基準コミットのローカル検証では、TypeScriptビルドと両SDKの記譜試験各26件が通過した。候補コミットの3環境の配布検証と公開は未実施。": {
+    "ja": "SDK 1.1.24の配布候補を準備した。基準コミットのローカル検証では、TypeScriptビルドと両SDKの記譜試験各26件が通過した。候補コミットの3環境の配布検証と公開は未実施。",
+    "en": "Prepared the SDK 1.1.24 distribution candidate. The baseline commit passed a local TypeScript build and 26 Notation tests per SDK. Three-platform distribution verification and publication for the candidate commit are pending.",
+    "es": "Se preparó la versión candidata del SDK 1.1.24. En el commit de base pasaron la compilación local de TypeScript y 26 pruebas de Notation por SDK. Quedan pendientes la verificación de distribución en tres plataformas y la publicación del commit candidato.",
+    "zh": "已准备 SDK 1.1.24 发布候选版本。基准提交通过本地 TypeScript 构建及各 SDK 的 26 项记谱测试。候选提交仍待三平台分发验证及正式发布。"
+  },
   "Use --peer-trace to check two host traces against one reference PCM. Set --peer-start when the second host places its clips at a different project frame. Each trace must cover the whole comparison window, and a callback over its block duration in either trace fails the command. The pair report contains separate timing and resource measurements. Keep the host build, native project and module identities with each trace.": {
     "en": "Use --peer-trace to check two host traces against one reference PCM. Set --peer-start when the second host places its clips at a different project frame. Each trace must cover the whole comparison window, and a callback over its block duration in either trace fails the command. The pair report contains separate timing and resource measurements. Keep the host build, native project and module identities with each trace.",
     "ja": "2つのホストのトレースを1つの参照PCMと照合するには --peer-trace を指定します。2台目のホストでクリップの開始位置が異なる場合は --peer-start で指定します。両方のトレースに比較区間全体が必要です。一方でもコールバックがブロック時間を超えるとコマンドは失敗します。レポートにはホストごとの処理時間と資源の実測値を記録します。各トレースと一緒にホストのビルド、ネイティブプロジェクト、モジュールの識別情報を保管してください。",

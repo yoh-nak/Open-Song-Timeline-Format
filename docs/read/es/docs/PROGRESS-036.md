@@ -457,6 +457,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 En Windows x64, REAPER 7.86 con WASAPI y Transit 0.7.6 con Null Audio usaron el mismo OSTFP reconstruido y el mismo preset CLAP verificado. Los 48 000 cuadros estéreo Float32 a 48 kHz coincidieron byte por byte en la primera reproducción y al reabrir en un proceso nuevo. Cada prueba de REAPER abarcó 334 callbacks de 144 cuadros. Cada prueba de Transit abarcó 94 de 512 cuadros. Ningún callback excedió su plazo. En el proceso de Transit se observó un evento de otra E/S al inicio y doce al reabrir. Quedaron fuera de la medición el bloqueo y la salida física de Transit.
 
+Se preparó la versión candidata del SDK 1.1.24. En el commit de base pasaron la compilación local de TypeScript y 26 pruebas de Notation por SDK. Quedan pendientes la verificación de distribución en tres plataformas y la publicación del commit candidato.
+
 El OSTFP reconstruido pasó una nueva verificación SHA-256 y se restauró el preset CLAP requerido. Las ejecuciones sin conexión con bloques de 256 y 509 cuadros coincidieron con los 48 000 cuadros de referencia a 48 kHz. REAPER 7.86 coincidió en 334 callbacks al abrir por primera vez y al reabrir en un proceso nuevo. Los callbacks usaron 144 cuadros sin exceder el plazo. Hubo E/S del host en la primera ejecución. No se midió el bloqueo.
 
 La sesión guardada de Transit y su audio se trasladaron y reabrieron con el WAV original apartado temporalmente. Los 36 000 cuadros Float32 a 48 kHz coincidieron con la salida anterior. El ejemplo rechaza un WAV ausente o una muestra alterada. Pasaron 32 pruebas de regresión. Se trasladaron cinco archivos antiguos de verificación o de Rust a E con revisión de hashes. El espacio libre en C aumentó 89 710 592 bytes.
