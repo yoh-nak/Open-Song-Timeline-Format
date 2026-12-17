@@ -39,8 +39,8 @@ def verify(trace_path, reference_path, rate, start):
         raise ValueError("Expected a sibling Float32 callback recording.")
     pcm = packet_io.read_bounded(trace_path.with_name(name), CAPTURE.MAX_CAPTURE_BYTES)
     reference = packet_io.read_bounded(reference_path, CAPTURE.MAX_CAPTURE_BYTES)
-    if rate <= 0 or start <= 0 or not reference or len(reference) % 8:
-        raise ValueError("Expected a complete stereo Float32 reference with a silent preroll.")
+    if rate <= 0 or start < 0 or not reference or len(reference) % 8:
+        raise ValueError("Expected a complete stereo Float32 reference and a nonnegative start frame.")
     end = start + len(reference) // 8
     first, restart = phases(trace, pcm, rate)
     first_end = first[-1][0] + first[-1][2]
