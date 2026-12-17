@@ -5542,6 +5542,26 @@ python examples/sdk/check-native-linear-gain-playback.py OFFLINE_REPORT.json TRA
 
 另一款在 Windows x64 上运行的独立 DAW 为同一 CLAP 参数保存了全部 30,000 个逐帧值。新进程重新打开项目后，两次导出的 42,128 帧 Float32 音频完全一致。实时回放中，63 次 480 帧回调与目标区间重叠，数字 PCM 完全匹配，且区间内的包时钟没有缺口。对照项目仅保存并恢复了四个边界点，与已验证参考的最大绝对差为 0.007804，因此验证工具拒绝了重新打开后的导出。
 
+<a id="match-kernel-events-to-reviewed-native-gain-playback"></a>
+###### 将内核事件与已验证的原生增益回放对照
+
+在激活增益插件前开始 Windows 内核采集。激活过程提供等待与读取的正向对照。在同一录制中，于宿主重新打开并播放准备好的 OSTFP 项目。验证保留的回调 PCM，并保存双区段原生校验器的报告。保留原始 OSTFP 和已批准的报告 SHA-256。
+
+```cmd
+wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
+```
+
+不提供原始内核事件时，命令输出两个对照和回放回调所需的线程与 QPC 时间窗。提供事件时，选择包含两个对照和全部回放时间窗的有界区间，并保留重叠等待或读取的完整范围。使用采集 ID。可追加同一宿主进程的已知后台线程。独立宿主选择 saved 或 reopened，参考回放块大小选择 256 或 1024。
+
+```cmd
+wpr -stop CAPTURE.etl "OSTF gain playback" -skipPdbGen -instancename OSTFLive
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json --report-sha256 APPROVED_SHA256 --run reopened
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
+```
+
+比较会将已验证的报告与原始归档绑定，并区分回调线程与同一进程所选后台线程的活动。两个独立 DAW 的既有录制验证了区间选择及 PCM 一致性。内核归属检查使用与这些录制匹配的人工对照。同一次真实 DAW 运行中的系统事件和连续实时安全性仍待验证。
+
 在 96 kHz 下，测试用例生成器会写出事先计算的立体声 Float32 增益参考。使用该参考比对 DAW 回调和重新打开项目之前与之后的导出。该参考覆盖原生增益，增益、滤波及延迟图则由保留的 PCM16 测试用例单独覆盖。
 
 ```sh

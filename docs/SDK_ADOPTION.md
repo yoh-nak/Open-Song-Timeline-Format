@@ -5345,6 +5345,25 @@ python examples/sdk/check-native-linear-gain-playback.py OFFLINE_REPORT.json TRA
 
 A second independent Windows x64 DAW saved all 30,000 frame-held values for the same CLAP parameter. Both 42,128-frame Float32 exports matched after a fresh-process reopen. Its live playback delivered 63 callbacks of 480 frames overlapping the reviewed span, with exact digital PCM and no packet-clock gaps in the span. A control project saved and restored only four boundary points. Its maximum absolute difference from the verified reference was 0.007804, and the verifier refused the reopened sparse export.
 
+###### Match kernel events to reviewed native gain playback
+
+Start the Windows kernel recording before activating the gain plug-in. The activation supplies the positive wait and read controls. In the same recording, reopen and play the prepared OSTFP project in the host. Review the preserved callback PCM and save the report from the two-region native verifier. Keep the original OSTFP and an approved SHA-256 of that report.
+
+```cmd
+wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
+```
+
+The command without raw kernel facts reports the required threads and QPC intervals for the two controls and the playing callbacks. With raw facts, select a bounded interval containing those controls and all playback windows, with room for complete overlapping waits or reads. Use the capture ID from the recording. An optional thread ID adds a known background thread from the same host process. Select saved or reopened for the independent host, or 256 or 1024 for the reference playback block size.
+
+```cmd
+wpr -stop CAPTURE.etl "OSTF gain playback" -skipPdbGen -instancename OSTFLive
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json --report-sha256 APPROVED_SHA256 --run reopened
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
+```
+
+The comparison binds the reviewed report to the original archive and keeps callback-thread activity separate from selected same-process background activity. Existing recordings from two independent DAWs verified selection and PCM identity. The kernel attribution checks used authored controls on those recordings. Same-run system events from a live DAW and continuous real-time safety still need verification.
+
 At 96 kHz the fixture generator writes an authored stereo Float32 gain reference. Use that reference to compare the DAW callback and the before-and-after exports. The authored reference covers the native gain alone. The retained PCM16 fixture separately covers the gain, filter and delay graph.
 
 ```sh

@@ -1,4 +1,43 @@
 {
+  "reviewedGainKernelPlayback": {
+    "branch": "develop",
+    "baseCommit": "2c62aff17a4f99e5cd9c4da2467e34b03a55bfe1",
+    "source": "examples/sdk/tools-editing/check_restored_gain_kernel_playback.py",
+    "archiveSha256": "51121708200ea7939d862c5e8f37db4773d338975abf3a2072b662385d8b2c03",
+    "verifiedPlaybackWindows": [
+      {
+        "run": "256",
+        "callbacks": 211,
+        "frames": 54016,
+        "verifiedPcm": "259f927b2a5f9fab1febb9b6c379582bcd7561e8eec06af59b08dc88814f7616",
+        "report": "08ff27983562ec0a4ae92cc948db75fcd8213210c1af664e195c87a910f65892"
+      },
+      {
+        "run": "1024",
+        "callbacks": 53,
+        "frames": 54272,
+        "verifiedPcm": "259f927b2a5f9fab1febb9b6c379582bcd7561e8eec06af59b08dc88814f7616",
+        "report": "08ff27983562ec0a4ae92cc948db75fcd8213210c1af664e195c87a910f65892"
+      },
+      {
+        "run": "saved",
+        "callbacks": 137,
+        "frames": 65760,
+        "verifiedPcm": "259f927b2a5f9fab1febb9b6c379582bcd7561e8eec06af59b08dc88814f7616",
+        "report": "fb65bc087ccff4e8dcdc8ef8667e32629495d65c684b27d48625028f224ae3b9"
+      },
+      {
+        "run": "reopened",
+        "callbacks": 124,
+        "frames": 59520,
+        "verifiedPcm": "259f927b2a5f9fab1febb9b6c379582bcd7561e8eec06af59b08dc88814f7616",
+        "report": "fb65bc087ccff4e8dcdc8ef8667e32629495d65c684b27d48625028f224ae3b9"
+      }
+    ],
+    "verified": "Four retained Windows 48 kHz runs from REAPER 7.86 and Transit 0.7.6 identify the same verified insertion PCM. Authored raw events aligned to the actual QPC traces distinguished one callback wait and one background read. Refused wrong report digest, foreign ownership and one tick of insufficient callback coverage for each of four runs.",
+    "pending": "Actual kernel events from those DAW runs were not recorded. The local capture account lacks Windows system profiling permission. The latest controlled evidence is run 49966961983.",
+    "next": "Start the verified WPR profile on an authorized Windows DAW host, capture during the existing reviewed two-region playback, and run the documented check with that exact native report, ETL and capture interval."
+  },
   "portableDspAutoWah": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "0732697c84c899cdfa934150ae14c1e8709f0b19",
