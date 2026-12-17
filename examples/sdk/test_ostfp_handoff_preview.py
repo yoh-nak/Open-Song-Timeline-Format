@@ -1689,6 +1689,50 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(rejected["code"], "HANDOFF_PORTABLE_RENDER_MISMATCH")
         self.assertEqual(rejected["portableRender"]["firstDifferentFrame"], 18010)
 
+    def test_required_preset_recovery_rechecks_native_state_and_retained_render_separately(self):
+        receiver = import_module("receive-retained-effect")
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        receipt = source.with_name(f"{source.stem}-report.json")
+        changed = self.root / "native-gain-with-stale-retained-render.ostfp"
+
+        def edit_gain(production):
+            production["automation"][0]["points"][-1]["value"] = 0.5
+
+        reviewed = replace_reviewed_automation(source, receipt, changed, edit_gain)
+        archive = changed.read_bytes()
+        preset = self.fixtures / "external-preset.bin"
+        allowed = preset.read_bytes()
+        pin = sha256(reviewed).hexdigest()
+        archive_pin = sha256(archive).hexdigest()
+        mapping = {**receiver.REFERENCE_GAIN_MAPPING, "interpolation": "linear",
+                   "delivery": "sample-hold-per-frame", "maxEvents": 30000}
+        inventory = {"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                     "rendererKind": "clap", "rendererIds": [mapping["renderer"]["id"]]}
+        listed = json.dumps(inventory).encode()
+
+        missing, payload = receiver.prepare(archive, reviewed, pin, listed, select_native=True,
+                                            automation_mapping=mapping, expected_archive_sha256=archive_pin)
+        self.assertIsNone(payload)
+        self.assertEqual(missing["findings"][0]["code"], "SDK.UNRESOLVED_RESOURCE")
+
+        native, state = receiver.prepare(archive, reviewed, pin, listed, external_preset=allowed,
+                                         select_native=True, automation_mapping=mapping,
+                                         expected_archive_sha256=archive_pin)
+        self.assertEqual(native["status"], "native-state-ready", native)
+        self.assertEqual(native["targetFrameRange"], [12000, 42000])
+        self.assertEqual(native["automationPlan"]["segments"][-1]["endGain"], 0.5)
+        self.assertEqual(sha256(state).hexdigest(), native["savedState"]["sha256"])
+        self.assertTrue(native["requiresHostStateLoad"])
+
+        unlisted = json.dumps({**inventory, "rendererIds": []}).encode()
+        retained, payload = receiver.prepare(archive, reviewed, pin, unlisted, external_preset=allowed,
+                                             expected_archive_sha256=archive_pin)
+        self.assertIsNone(payload)
+        self.assertEqual(retained["code"], "HANDOFF_PORTABLE_RENDER_MISMATCH")
+        self.assertEqual(retained["portableRender"]["firstDifferentFrame"], 18010)
+        self.assertEqual(changed.read_bytes(), archive)
+        self.assertEqual(preset.read_bytes(), allowed)
+
     def test_linear_gain_uses_media_rate_and_refuses_fractional_coverage(self):
         sample = import_module("receive-retained-effect")
         mapping = {**sample.REFERENCE_GAIN_MAPPING, "interpolation": "linear",

@@ -5603,6 +5603,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 开发版接收示例通过 `--assess-routes` 使用同一归档、收据、清单和提供的素材，分别报告 `nativeState` 和 `retainedAudio`。该命令不会创建输出文件。缺少必需的预设时两条路径都被阻止。提供已授权的字节后，找不到效果器时可以使用已审批的保留 WAV，找到效果器且映射匹配时可以交付已保存状态。接收宿主负责载入该状态与路由。无法读取原生自动化映射时，诊断只影响原生状态的交付。
 
+原生状态路径独立检查已审核的输入音频、保存状态和宿主自动化映射。若已审核的自动化编辑导致旧的保留 WAV 与 Portable DSP 新渲染不一致，`retainedAudio` 会返回 `HANDOFF_PORTABLE_RENDER_MISMATCH`。恢复必需预设后，宿主已发现的原生效果器仍可返回 `native-state-ready`，并附上已核对的输入区间和更新后的增益计划。宿主仍需加载状态、应用计划并验证播放。
+
 ```sh
 python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
   --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \

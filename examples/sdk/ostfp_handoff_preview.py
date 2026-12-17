@@ -135,13 +135,12 @@ def retained_gain_positions(project, lane, ticks, origin, sample_rate_hz):
     return [position.sample_frame - origin for position in positions]
 
 
-def apply_retained_linear_gain(project, lane, gain, clock, samples, sample_rate_hz):
+def retained_linear_gain_plan(project, lane, gain, clock, sample_rate_hz):
     ticks = sorted({row["tick"] for row in clock} |
                    {point["atTick"] for point in lane["points"] if clock[0]["tick"] < point["atTick"] < clock[-1]["tick"]})
     positions = retained_gain_positions(project, lane, ticks, clock[0]["sampleFrame"], sample_rate_hz)
     point_ticks = [point["atTick"] for point in lane["points"]]
     segments = []
-    rendered = []
     for left, right, start, end in zip(ticks[:-1], ticks[1:], positions[:-1], positions[1:], strict=True):
         prior = bisect_right(point_ticks, left) - 1
         if prior < 0:
@@ -155,14 +154,11 @@ def apply_retained_linear_gain(project, lane, gain, clock, samples, sample_rate_
             first_gain = gain(first["value"] + delta * ((left - first["atTick"]) / span))
             end_gain = gain(first["value"] + delta * ((right - first["atTick"]) / span))
         segments.append({"startFrame": start, "endFrame": end, "startGain": first_gain, "endGain": end_gain})
-        slope = (end_gain - first_gain) / (end - start)
-        rendered.extend(samples[frame] * (first_gain + (frame - start) * slope)
-                        for frame in range(start, end))
-    return rendered, {"laneId": lane["id"], "segments": segments}
+    return {"laneId": lane["id"], "segments": segments}
 
 
-def apply_retained_input_gain(project, automation, declaration, graph, clock, samples, sample_rate_hz):
-    """Apply a saved lane to the explicit unity gain at the graph input."""
+def retained_input_gain_plan(project, automation, declaration, graph, clock, sample_rate_hz):
+    """Check the shared gain mapping and express the saved lane on the sample clock."""
     lane = automation[0]
     target = lane["target"]
     if (len(automation) != 1 or lane["interpolation"] not in ("step", "linear") or lane["valueType"] != "number"
@@ -188,7 +184,7 @@ def apply_retained_input_gain(project, automation, declaration, graph, clock, sa
 
     saved, = project.inspect_production_automation(clock[0]["tick"])
     if lane["interpolation"] == "linear":
-        return apply_retained_linear_gain(project, lane, gain, clock, samples, sample_rate_hz)
+        return retained_linear_gain_plan(project, lane, gain, clock, sample_rate_hz)
     start_tick, end_tick = clock[0]["tick"], clock[-1]["tick"]
     points = [point for point in lane["points"] if start_tick < point["atTick"] < end_tick]
     initial = gain(saved.value) if saved.value is not None else node["gain"]
@@ -196,11 +192,23 @@ def apply_retained_input_gain(project, automation, declaration, graph, clock, sa
                                         clock[0]["sampleFrame"], sample_rate_hz)
     steps = [{"frame": position, "linearGain": gain(point["value"])}
              for position, point in zip(positions, points, strict=True)]
-    boundaries = [0, *(step["frame"] for step in steps), len(samples)]
-    levels = [initial, *(step["linearGain"] for step in steps)]
-    rendered = [sample * level for start, end, level in zip(boundaries[:-1], boundaries[1:], levels, strict=True)
-                for sample in samples[start:end]]
-    return rendered, {"laneId": lane["id"], "initialGain": initial, "steps": steps}
+    return {"laneId": lane["id"], "initialGain": initial, "steps": steps}
+
+
+def apply_retained_gain_plan(plan, samples):
+    if "segments" in plan:
+        rendered = []
+        for segment in plan["segments"]:
+            start, end = segment["startFrame"], segment["endFrame"]
+            first_gain = segment["startGain"]
+            slope = (segment["endGain"] - first_gain) / (end - start)
+            rendered.extend(samples[frame] * (first_gain + (frame - start) * slope)
+                            for frame in range(start, end))
+        return rendered
+    boundaries = [0, *(step["frame"] for step in plan["steps"]), len(samples)]
+    levels = [plan["initialGain"], *(step["linearGain"] for step in plan["steps"])]
+    return [sample * level for start, end, level in zip(boundaries[:-1], boundaries[1:], levels, strict=True)
+            for sample in samples[start:end]]
 
 
 def open_static_replay(project, dsp, graph, external_assets):
@@ -218,16 +226,20 @@ def open_static_replay(project, dsp, graph, external_assets):
     return inspect_edition_ostfp(output.getvalue(), LIMITS, external_assets=external_assets)
 
 
-def compare_portable_render(project, subjects, coverage, retained_pcm, placements, clock, external_assets=None):
-    production = json.loads(project.read_member("production.json").copy_bytes())
-    dsp = json.loads(project.read_member("dsp.json").copy_bytes())
-    declaration, = dsp["renderAlternatives"]
+def handoff_source(project, production, coverage):
     source, = (row for row in production["audioRegions"] if row["channelId"] == coverage["sourceChannelId"])
     if (source["id"] != "source-region" or source["playbackMode"] != "native"
             or source["gainDb"] != 0 or source["mute"] is not False
             or source["fadeInTicks"] != 0 or source["fadeOutTicks"] != 0):
         raise ValueError("Expected a dry native handoff source without gain or fades.")
-    dry = project.resolve_resource("production.json", "productionAsset", source["sourceAssetId"])
+    return project.resolve_resource("production.json", "productionAsset", source["sourceAssetId"])
+
+
+def compare_portable_render(project, subjects, coverage, retained_pcm, placements, clock, external_assets=None):
+    production = json.loads(project.read_member("production.json").copy_bytes())
+    dsp = json.loads(project.read_member("dsp.json").copy_bytes())
+    declaration, = dsp["renderAlternatives"]
+    dry = handoff_source(project, production, coverage)
     dry_placement = placements[0]
     sample_rate_hz = dry_placement.sample_rate_hz
     frames = dry_placement.source_frame_count
@@ -270,8 +282,8 @@ def compare_portable_render(project, subjects, coverage, retained_pcm, placement
     input_range, dry_pcm = pcm_window(full_dry_pcm, dry_placement, sample_rate_hz)
     samples = [sample / 32768 for sample, in struct.iter_unpack("<h", dry_pcm)]
     if automation:
-        samples, lane_measurement = apply_retained_input_gain(project, automation, declaration, graph, clock, samples,
-                                                             sample_rate_hz)
+        lane_measurement = retained_input_gain_plan(project, automation, declaration, graph, clock, sample_rate_hz)
+        samples = apply_retained_gain_plan(lane_measurement, samples)
     input_f64le = struct.pack(f"<{frames}d", *samples)
     result = render_portable_dsp_serial(prepared, graph_id, input_f64le, options)
     if (result["status"] != "complete" or result["completedFrames"] != raw_frames
@@ -302,7 +314,29 @@ def compare_portable_render(project, subjects, coverage, retained_pcm, placement
             **({"automation": lane_measurement} if automation else {})}
 
 
-def prepare_preview(project, expected, request, *, check_portable_render=False, external_assets=None):
+def prepare_native_preview(project, slot, production, request):
+    dry = handoff_source(project, production, request)
+    placement, = project.inspect_native_audio_region_placements(["source-region"], 4096)
+    sample_rate_hz = placement.sample_rate_hz
+    _, pcm = mono_pcm16(dry.copy_bytes(), sample_rate_hz)
+    input_range, _ = pcm_window(pcm, placement, sample_rate_hz)
+    clock = retained_source_clock(project, request, sample_rate_hz)
+    first, last = clock[0], clock[-1]
+    if (first["denominator"] != "1" or last["denominator"] != "1"
+            or last["sampleFrame"] - first["sampleFrame"] != placement.source_frame_count):
+        raise ValueError("Native input requires matching whole-frame source and project intervals.")
+    report = {"status": "native-input-ready", "inputAssetFrameRange": input_range,
+              "coverage": request, "sourceClockBoundaries": clock, "sampleRateHz": sample_rate_hz}
+    if production.get("automation"):
+        dsp = json.loads(project.read_member("dsp.json").copy_bytes())
+        declaration, = dsp["renderAlternatives"]
+        graph, = (item for item in dsp["graphs"] if item["id"] == declaration["graphId"])
+        report["inputGainPlan"] = retained_input_gain_plan(project, production["automation"], declaration,
+                                                          graph, clock, sample_rate_hz)
+    return report, slot.state_bytes.copy_bytes()
+
+
+def prepare_preview(project, expected, request, *, check_portable_render=False, external_assets=None, native_input=False):
     """Check the trusted subjects and return the saved region as WAV on success."""
     if not isinstance(expected, dict) or expected.keys() != SUBJECT_NAMES:
         raise ValueError("The handoff report must identify all expected subjects.")
@@ -314,6 +348,11 @@ def prepare_preview(project, expected, request, *, check_portable_render=False, 
         return {"status": "refused", "code": "HANDOFF_SUBJECT_MISMATCH",
                 "targetId": alternative.id, "changedSubjects": changed}, None
     production = json.loads(project.read_member("production.json").copy_bytes())
+    if native_input:
+        try:
+            return prepare_native_preview(project, slot, production, request)
+        except UnsupportedHandoffAutomation as error:
+            return error.report(), None
     if production.get("automation") and not check_portable_render:
         return UnsupportedHandoffAutomation(production["automation"][0],
                                             "Saved automation requires portable render comparison.").report(), None
@@ -399,7 +438,7 @@ def review_required_handoff_receipts(project, receipt, reviewed_bytes):
 
 
 def inspect_preview(source, receipt, request, *, external_preset=None, external_assets=None,
-                    check_portable_render=False, reviewed_receipt_bytes=None):
+                    check_portable_render=False, reviewed_receipt_bytes=None, native_input=False):
     """Return the checked preview, payload and opened project without writing a file."""
     from ostf_sdk.validation import preflight_edition_ostfp
 
@@ -429,15 +468,16 @@ def inspect_preview(source, receipt, request, *, external_preset=None, external_
 
     try:
         project = inspect_edition_ostfp(source, LIMITS, **opening_options)
+        if project.original.identify().as_dict() != opening["originalIdentity"]:
+            return {**result, "status": "refused", "code": "SDK.STALE_ARTIFACT", "targetId": "archive",
+                    "pointer": "/originalIdentity/sha256", "cause": "The archive changed after preflight."}, None, None
         if needs_companion:
-            if project.original.identify().as_dict() != opening["originalIdentity"]:
-                return refusal, None, None
             reviewed = review_required_handoff_receipts(project, receipt, reviewed_receipt_bytes)
             if not reviewed:
                 return refusal, None, None
             result["reviewedRequiredCompanions"] = reviewed
         measured, payload = prepare_preview(project, receipt, request, check_portable_render=check_portable_render,
-                                            **opening_options)
+                                            native_input=native_input, **opening_options)
     except SdkError as error:
         location = {"pointer": error.pointer} if error.pointer else {}
         return {**result, "status": "refused", "code": error.diagnostic.code, "cause": error.diagnostic.message,

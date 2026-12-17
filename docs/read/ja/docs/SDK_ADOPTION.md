@@ -5603,6 +5603,8 @@ python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
 
 開発版の受け取り例では、`--assess-routes` で同じアーカイブ、受け渡し記録、インベントリ、指定済み素材から `nativeState` と `retainedAudio` を個別に確認できます。このコマンドは出力ファイルを作りません。必須プリセットが欠けている場合は両方を拒否します。承認済み素材を渡すと、エフェクトが見つからない環境では承認済みの代替WAVを使え、対応するエフェクトとマッピングがそろう環境では保存状態を渡せます。その状態の読込とルーティングは受け取り側ホストが行います。ネイティブ用オートメーションマップを読めない場合は、その状態の受け渡しにだけ診断が付きます。
 
+ネイティブ状態の経路では、照合済みの入力音声、保存状態、ホスト側のオートメーション対応を、代替レンダーの波形照合と別に確認します。承認済みのオートメーション編集で古い代替WAVがPortable DSPの再レンダーと一致しなくなった場合、`retainedAudio` は `HANDOFF_PORTABLE_RENDER_MISMATCH` を返します。必須プリセットを復旧し、対象エフェクトをホストが検出していれば、ネイティブ側は照合済みの入力区間と更新後のゲイン計画を伴う `native-state-ready` を返せます。ホストによる状態の読込、計画の適用、再生の検証が必要です。
+
 ```sh
 python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
   --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \

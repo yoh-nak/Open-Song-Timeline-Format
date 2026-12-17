@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El ejemplo de recepción OSTFP separa la preparación del estado nativo de la comparación del WAV de sustitución. Tras recuperar el preset obligatorio, prepara el estado con el plan de ganancia actualizado y rechaza el WAV obsoleto. Pasaron las 47 pruebas de regresión, con la publicación JavaScript en NTFS y la restauración nativa en un host CLAP recompilado. Falta verificar la carga del estado y la reproducción en un DAW independiente.
+
 Se añadió un conversor de eventos decodificados del kernel de Windows a intervalos de callback. Las lecturas pertenecen al hilo iniciador y las esperas terminan cuando el hilo queda listo. La comprobación rechaza pérdidas, eventos sin pareja, IDs reutilizados y cobertura incompleta. Pasaron las 35 pruebas de regresión. La captura y decodificación de ETL del kernel en un DAW real siguen sin verificar.
 
 El proceso de prueba de Windows registró eventos ETW de espera y lectura y los cotejó mediante marcas QPC sin convertir. La reproducción encontró una espera y una lectura en la callback, más una lectura simultánea en otro hilo. No se perdieron eventos ni búferes. Pasaron la compilación de MSVC con advertencias como errores y las 32 pruebas de regresión. Sigue pendiente comprobar eventos de kernel en un DAW en funcionamiento.
