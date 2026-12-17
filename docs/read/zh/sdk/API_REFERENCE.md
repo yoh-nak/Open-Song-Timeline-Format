@@ -2201,14 +2201,37 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 
 新建 OSTF 6.0.0 单文件工程，或替换与上次输出逐字节一致的完整旋律。未列出的音符将被删除。请保留原始字节以便撤销，并在保存前检查冲突。不接受其他工程、重新排版的 JSON 或手工修改。
 
-单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。音高限 MIDI 0 至 127，按 240 tick 网格输入，音符不能重叠。空白处自动补休止符，跨小节的音符用延音线连接，只发音一次。暂不支持排版、多声部或 OSTFP 编辑。
+单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。按 240 tick 网格最多输入 512 个音符，MIDI 音高为 0 至 127。默认为单旋律。创建和重新打开时均需启用和弦，才能将起止时间完全相同的 2 至 8 个不同音高组成和弦。跨小节时分别连接各音的延音线。不支持其他重叠、独立声部或直接编辑现有 OSTFP。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
+~~~javascript
+const notes = [60, 64, 67].map((pitch, i) => ({
+  id: ["root", "third", "fifth"][i], pitch, startTick: 1440, endTickExclusive: 2400
+}));
+const major = stageNotationMelody(2, notes, undefined, true).copyBytes();
+notes[1].pitch = 63;
+const minor = stageNotationMelody(2, notes, major, true).copyBytes();
+~~~
+
+~~~python
+notes = [CoreNotePlacement(name, 1440, 2400, pitch)
+         for name, pitch in [("root", 60), ("third", 64), ("fifth", 67)]]
+major = stage_notation_melody(2, notes, allow_chords=True).copy_bytes()
+notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
+minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
+~~~
+
 ~~~text
-Source Tick    1440       1920       2400
-Notation         [ C♯4  ] ⌒ [ C♯4  ]
-Core             [====== C♯4 ======)
+triad.ostf     1440       1920       2400
+Notation         [ G4   ] ⌒ [ G4   ]
+                 [ E4   ] ⌒ [ E4   ]
+                 [ C4   ] ⌒ [ C4   ]
+Core             [======= 67 =======)
+                 [======= 64 =======)
+                 [======= 60 =======)
+
+allowChords / allow_chords = false → true
 
 measureCount / measure_count = 1..64
 notes = CoreNotePlacement[]   [startTick, endTickExclusive)

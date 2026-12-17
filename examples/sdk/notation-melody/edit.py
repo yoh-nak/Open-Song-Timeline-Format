@@ -20,7 +20,15 @@ def check():
     data = stage_notation_melody(2, [held], first).copy_bytes()
     with TemporaryDirectory() as folder:
         path = Path(folder) / "melody.ostf"
-        subprocess.run(["node", str(HERE / "edit.mjs"), str(path)], check=True)
+        chord_path = Path(folder) / "triad.ostf"
+        subprocess.run(["node", str(HERE / "edit.mjs"), str(path), str(chord_path)], check=True)
+        triad = [replace(held, id=name, pitch=pitch) for name, pitch in
+                 [("fifth", 67), ("third", 64), ("root", 60)]]
+        major = stage_notation_melody(2, triad, data, allow_chords=True).copy_bytes()
+        assert chord_path.read_bytes() == major
+        minor = [replace(n, pitch=63) if n.id == "third" else n for n in triad]
+        changed = stage_notation_melody(2, minor, major, allow_chords=True).copy_bytes()
+        assert [n.pitch for n in read_core_note_window(changed, 0, 3840, 1048576, 100000)] == [60, 63, 67]
         saved = path.read_bytes()
         assert saved == data
         assert stage_notation_melody(2, [held], saved).copy_bytes() == saved

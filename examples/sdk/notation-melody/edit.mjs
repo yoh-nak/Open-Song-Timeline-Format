@@ -30,3 +30,12 @@ if (process.argv[2]) {
   assert.deepEqual(stageNotationMelody(2, [held], readFileSync(process.argv[2])).copyBytes(), bytes);
 }
 console.log("OK: two quarters, one tie, one playback note");
+
+// Replace the held note with a C major triad, then lower its third.
+const triad = [60, 64, 67].map((pitch, i) => ({ ...held, id: ["root", "third", "fifth"][i], pitch }));
+const major = stageNotationMelody(2, triad, bytes, true).copyBytes();
+const minor = triad.map(n => n.id === "third" ? { ...n, pitch: 63 } : n);
+const changed = stageNotationMelody(2, minor, major, true).copyBytes();
+assert.deepEqual(readCoreNoteWindow(changed, 0, 3840, 1048576, 100000).map(n => n.pitch), [60, 63, 67]);
+if (process.argv[3]) writeFileSync(process.argv[3], major, { flag: "wx" });
+console.log("OK: C major to C minor, three sustained pitches");

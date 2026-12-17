@@ -29,7 +29,7 @@ The offline Python examples optionally reuse pitch windows by decoded PCM digest
 
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.
 
-Single treble staff, 1–64 bars of 4/4 at 120 BPM and 480 PPQ. Supply nonoverlapping MIDI pitches 0–127 on a 240-tick grid. Gaps become rests. A held note across a barline produces tied notes and one playback onset. No engraving, polyphony or OSTFP editing.
+One treble staff, 1–64 bars of 4/4, 120 BPM, 480 PPQ. Enter up to 512 notes on a 240-tick grid with MIDI pitches 0–127. The default is monophonic. Enable chords for both creation and reopening to group 2–8 distinct pitches with identical start and end times. Each pitch ties independently across barlines. Other overlaps, independent voices and in-place OSTFP edits are unsupported.
 
 The standalone C ABI preview ostf_hpss_v1 splits offline mono or stereo PCM into two estimates. A Windows x64 C test measured peak reconstruction error 2.98e-8 for a 440 Hz tone with eight impulses. Music quality, streaming and other platforms remain unverified.
 

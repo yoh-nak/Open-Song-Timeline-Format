@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+両SDKで小節線をまたぐ三和音を同じバイト列で保存し、各音のタイ、第三音の変更、新規OSTFPの再読込を確認した。既定では従来どおり重なる音を拒否する。
+
 SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [公開証跡](releases/receipts/SDK-1.1.17.json)
 
 外部素材IDが重複する場合と同梱素材IDに衝突する場合を開封診断で区別した。WindowsのC・Python・JavaScriptで原因・対象ID・位置を照合し、元のOSTFPと検証済みスコアの保持を確認した。

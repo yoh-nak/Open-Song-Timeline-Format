@@ -5039,6 +5039,37 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_chords(self):
+        place = ostf_sdk.CoreNotePlacement
+        triad = [place(name, 1440, 2400, pitch) for name, pitch in
+                 [("root", 60), ("third", 64), ("fifth", 67)]]
+        expected = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/triad.ostf").read_bytes()
+
+        def stage(notes, source=None):
+            return ostf_sdk.stage_notation_melody(2, notes, source, allow_chords=True).copy_bytes()
+
+        self.assertEqual(stage(triad[::-1]), expected)
+        limits = ostf_sdk.OstfpLimits(max_archive_bytes=200000, max_expanded_bytes=200000, max_members=3)
+        project = ostf_sdk.package_score(expected, limits, "study", "Triad")
+        saved = ostf_sdk.open_project(project.original.copy_bytes(), limits).score.original.copy_bytes()
+        self.assertEqual(stage(triad, saved), expected)
+        self.assertEqual(stage(triad[:1], saved), ostf_sdk.stage_notation_melody(2, triad[:1]).copy_bytes())
+        self.assertEqual([(n.pitch, n.start_tick, n.end_tick)
+                          for n in ostf_sdk.read_core_note_window(saved, 0, 3840, 200000, 100000)],
+                         [(60, 1440, 2400), (64, 1440, 2400), (67, 1440, 2400)])
+        eight = [place(f"n{i}", 0, 1920, 60 + i) for i in range(8)]
+        self.assertEqual(len(json.loads(stage(eight))["notation"]["events"]), 9)
+        for bad in [eight + [place("n8", 0, 1920, 68)], [triad[0], place("dup", 1440, 2400, 60)],
+                    [triad[0], place("partial", 1680, 2400, 62)], [triad[0], place("short", 1440, 2160, 62)]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                stage(bad, saved)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError):
+            ostf_sdk.stage_notation_melody(2, triad)
+        with self.assertRaises(ostf_sdk.SdkError):
+            ostf_sdk.stage_notation_melody(2, [], saved)
+
+
     def test_notation_melody_package(self):
         expected = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/tied.ostf").read_bytes()
         note = ostf_sdk.CoreNotePlacement("held", 1440, 2400, 61)

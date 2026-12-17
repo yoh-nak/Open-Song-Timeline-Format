@@ -2189,14 +2189,37 @@ TypeScriptではpreviewDraftGlobalMixBatch、Pythonではpreview_draft_global_mi
 
 OSTF 6.0.0の単体スコアを作成するか、前回の出力とバイト単位で一致するスコアの旋律全体を置き換えます。省いた音は削除されます。Undo用に原本を保持し、保存前に競合を確認してください。他のスコア、JSONの整形、手動変更は受け付けません。
 
-ト音記号の五線1段、4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。MIDI音高0〜127の音を240 tick刻みで重ならないよう指定します。空白を休符で埋め、小節線をまたぐ音はタイで結び、発音は1回に保ちます。浄書、複声部、OSTFP編集は対象外です。
+ト音記号の五線1段、4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。MIDI音高0〜127の音を240 tick刻みで最大512音入力できます。既定は単旋律です。作成時と再読込時の両方で和音を有効にすると、開始と終了が一致する異なる高さの2〜8音をまとめます。小節線をまたぐ音は音ごとにタイで結びます。それ以外の重なり、独立した声部、既存OSTFPの直接編集は対象外です。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
+~~~javascript
+const notes = [60, 64, 67].map((pitch, i) => ({
+  id: ["root", "third", "fifth"][i], pitch, startTick: 1440, endTickExclusive: 2400
+}));
+const major = stageNotationMelody(2, notes, undefined, true).copyBytes();
+notes[1].pitch = 63;
+const minor = stageNotationMelody(2, notes, major, true).copyBytes();
+~~~
+
+~~~python
+notes = [CoreNotePlacement(name, 1440, 2400, pitch)
+         for name, pitch in [("root", 60), ("third", 64), ("fifth", 67)]]
+major = stage_notation_melody(2, notes, allow_chords=True).copy_bytes()
+notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
+minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
+~~~
+
 ~~~text
-Source Tick    1440       1920       2400
-Notation         [ C♯4  ] ⌒ [ C♯4  ]
-Core             [====== C♯4 ======)
+triad.ostf     1440       1920       2400
+Notation         [ G4   ] ⌒ [ G4   ]
+                 [ E4   ] ⌒ [ E4   ]
+                 [ C4   ] ⌒ [ C4   ]
+Core             [======= 67 =======)
+                 [======= 64 =======)
+                 [======= 60 =======)
+
+allowChords / allow_chords = false → true
 
 measureCount / measure_count = 1..64
 notes = CoreNotePlacement[]   [startTick, endTickExclusive)

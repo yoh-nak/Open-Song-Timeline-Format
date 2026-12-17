@@ -1,4 +1,5 @@
 {
+  "両SDKで小節線をまたぐ三和音を同じバイト列で保存し、各音のタイ、第三音の変更、新規OSTFPの再読込を確認した。既定では従来どおり重なる音を拒否する。": "Both SDKs saved the same triad across a barline, tied each pitch, changed the third and reopened a fresh OSTFP. The default still rejects overlaps.",
   "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.": "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.",
   "SDK 1.1.15リリースノート": "SDK 1.1.15 release notes",
   "SDK 1.1.15を正式公開した。Windows・Ubuntu・macOSで配布とネイティブ受入を検証し、再取得した配布物7点のサイズとSHA-256が一致した。": "SDK 1.1.15 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and the sizes and SHA-256 digests of seven downloaded assets matched.",

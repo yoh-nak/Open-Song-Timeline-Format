@@ -2100,14 +2100,37 @@ At the emptied tick, playback holds the previous point until the next one. If th
 
 Create a standalone OSTF 6.0.0 score or replace the complete melody in an exact previous output. Omitted notes are deleted. Keep the original bytes for Undo and check freshness before saving. Other scores, reformatted JSON and manual changes are rejected.
 
-Single treble staff, 1–64 bars of 4/4 at 120 BPM and 480 PPQ. Supply nonoverlapping MIDI pitches 0–127 on a 240-tick grid. Gaps become rests. A held note across a barline produces tied notes and one playback onset. No engraving, polyphony or OSTFP editing.
+One treble staff, 1–64 bars of 4/4, 120 BPM, 480 PPQ. Enter up to 512 notes on a 240-tick grid with MIDI pitches 0–127. The default is monophonic. Enable chords for both creation and reopening to group 2–8 distinct pitches with identical start and end times. Each pitch ties independently across barlines. Other overlaps, independent voices and in-place OSTFP edits are unsupported.
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
+~~~javascript
+const notes = [60, 64, 67].map((pitch, i) => ({
+  id: ["root", "third", "fifth"][i], pitch, startTick: 1440, endTickExclusive: 2400
+}));
+const major = stageNotationMelody(2, notes, undefined, true).copyBytes();
+notes[1].pitch = 63;
+const minor = stageNotationMelody(2, notes, major, true).copyBytes();
+~~~
+
+~~~python
+notes = [CoreNotePlacement(name, 1440, 2400, pitch)
+         for name, pitch in [("root", 60), ("third", 64), ("fifth", 67)]]
+major = stage_notation_melody(2, notes, allow_chords=True).copy_bytes()
+notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
+minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
+~~~
+
 ~~~text
-Source Tick    1440       1920       2400
-Notation         [ C♯4  ] ⌒ [ C♯4  ]
-Core             [====== C♯4 ======)
+triad.ostf     1440       1920       2400
+Notation         [ G4   ] ⌒ [ G4   ]
+                 [ E4   ] ⌒ [ E4   ]
+                 [ C4   ] ⌒ [ C4   ]
+Core             [======= 67 =======)
+                 [======= 64 =======)
+                 [======= 60 =======)
+
+allowChords / allow_chords = false → true
 
 measureCount / measure_count = 1..64
 notes = CoreNotePlacement[]   [startTick, endTickExclusive)

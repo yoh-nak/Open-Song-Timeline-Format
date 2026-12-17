@@ -7045,3 +7045,32 @@ test("notation melody survives a fresh OSTFP with one attack and no ties on rest
   assert.equal(sdk.readCoreNoteWindow(saved, 0, 3840, 200000, 100000).length, 1);
   assert.throws(() => sdk.stageNotationMelody(2, [note, note], saved), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody chords tie each pitch and preserve the default rejection of overlaps", async () => {
+  const place = (pitch, i) => ({ id: ["root", "third", "fifth"][i] ?? "n" + i,
+    pitch, startTick: 1440, endTickExclusive: 2400 });
+  const triad = [60, 64, 67].map(place);
+  const expected = await readFile(new URL("../../../examples/sdk/notation-melody/triad.ostf", import.meta.url));
+  const stage = (notes, source) => sdk.stageNotationMelody(2, notes, source, true).copyBytes();
+  const bytes = stage([...triad].reverse());
+  assert.deepEqual(Buffer.from(bytes), expected);
+  const { events, spans } = JSON.parse(expected).notation;
+  assert.deepEqual(events.filter(e => e.kind === "note").map(e => e.chordGroup),
+    ["chord:1440", "chord:1440", "chord:1440", "chord:1920", "chord:1920", "chord:1920"]);
+  assert.ok(events.filter(e => e.kind === "rest").every(e => !("chordGroup" in e)));
+  assert.deepEqual(spans.map(s => [s.start.eventId, s.end.eventId]),
+    triad.map(n => ["event:" + n.id + ":0", "event:" + n.id + ":1"]));
+  const limits = { maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 3 };
+  const project = await sdk.packageScore(bytes, limits, "study", "Triad");
+  const saved = (await sdk.openProject(project.original.copyBytes(), limits)).score.original.copyBytes();
+  assert.deepEqual(stage(triad, saved), bytes);
+  assert.deepEqual(stage([triad[0]], saved), sdk.stageNotationMelody(2, [triad[0]]).copyBytes());
+  assert.throws(() => sdk.stageNotationMelody(2, triad), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => sdk.stageNotationMelody(2, [], bytes), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  const eight = Array.from({ length: 8 }, (_, i) => place(60 + i, i));
+  assert.equal(sdk.readCoreNoteWindow(stage(eight), 0, 3840, 200000, 100000).length, 8);
+  for (const bad of [[...eight, place(68, 8)], [triad[0], place(60, 1)],
+    [triad[0], { ...triad[1], startTick: 1680 }], [triad[0], { ...triad[1], endTickExclusive: 2160 }]]) {
+    assert.throws(() => stage(bad, bytes), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});

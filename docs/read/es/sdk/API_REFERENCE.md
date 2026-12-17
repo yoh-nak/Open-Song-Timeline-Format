@@ -2201,14 +2201,37 @@ En el tick liberado se mantiene el valor anterior hasta el siguiente punto. Si s
 
 Crea un archivo OSTF 6.0.0 o sustituye la melodía completa de un resultado anterior idéntico byte a byte. Se eliminan las notas omitidas. Conserva el original para deshacer y comprueba los conflictos antes de guardar. Se rechazan otros archivos, JSON reformateado y cambios manuales.
 
-Un pentagrama en clave de sol, de 1 a 64 compases de 4/4 a 120 BPM y 480 PPQ. Usa alturas MIDI de 0 a 127 sin solaparlas en una rejilla de 240 ticks. Los huecos se rellenan con silencios. Una nota que cruza la barra se liga y suena una sola vez. No incluye maquetación, polifonía ni edición de OSTFP.
+Un pentagrama en clave de sol, de 1 a 64 compases de 4/4, 120 BPM y 480 PPQ. Introduce hasta 512 notas MIDI de 0 a 127 en una rejilla de 240 ticks. Por defecto se admite una melodía monofónica. Activa los acordes al crear y volver a abrir para agrupar de 2 a 8 alturas distintas con inicio y fin idénticos. Cada altura se liga por separado al cruzar la barra. No se admiten otros solapamientos, voces independientes ni edición directa de OSTFP.
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
+~~~javascript
+const notes = [60, 64, 67].map((pitch, i) => ({
+  id: ["root", "third", "fifth"][i], pitch, startTick: 1440, endTickExclusive: 2400
+}));
+const major = stageNotationMelody(2, notes, undefined, true).copyBytes();
+notes[1].pitch = 63;
+const minor = stageNotationMelody(2, notes, major, true).copyBytes();
+~~~
+
+~~~python
+notes = [CoreNotePlacement(name, 1440, 2400, pitch)
+         for name, pitch in [("root", 60), ("third", 64), ("fifth", 67)]]
+major = stage_notation_melody(2, notes, allow_chords=True).copy_bytes()
+notes[1] = CoreNotePlacement("third", 1440, 2400, 63)
+minor = stage_notation_melody(2, notes, major, allow_chords=True).copy_bytes()
+~~~
+
 ~~~text
-Source Tick    1440       1920       2400
-Notation         [ C♯4  ] ⌒ [ C♯4  ]
-Core             [====== C♯4 ======)
+triad.ostf     1440       1920       2400
+Notation         [ G4   ] ⌒ [ G4   ]
+                 [ E4   ] ⌒ [ E4   ]
+                 [ C4   ] ⌒ [ C4   ]
+Core             [======= 67 =======)
+                 [======= 64 =======)
+                 [======= 60 =======)
+
+allowChords / allow_chords = false → true
 
 measureCount / measure_count = 1..64
 notes = CoreNotePlacement[]   [startTick, endTickExclusive)

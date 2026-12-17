@@ -1,6 +1,7 @@
 """Bounded single-voice score authoring with exact re-entry."""
 
 from collections.abc import Sequence
+from itertools import groupby
 import json
 import re
 
@@ -28,10 +29,10 @@ def _spelling(pitch):
     return {"step": step, "alter": _rational(int(sharp)), "octave": pitch // 12 - 1}
 
 
-def _build(count, notes):
+def _build(count, notes, allow_chords):
     if (type(count) is not int or not 1 <= count <= 64 or not isinstance(notes, Sequence)
-            or isinstance(notes, (str, bytes, bytearray)) or len(notes) > count * 8):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most eight notes per bar.")
+            or isinstance(notes, (str, bytes, bytearray)) or len(notes) > 512):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.")
     duration = count * _BAR
     ids = {"melody", "clip"}
     playback = []
@@ -45,38 +46,44 @@ def _build(count, notes):
         ids.add(n.id)
         playback.append({"id": n.id, "start": n.start_tick,
                          "duration": n.end_tick_exclusive - n.start_tick, "pitch": n.pitch})
-    playback.sort(key=lambda note: note["start"])
+    playback.sort(key=lambda note: (note["start"], note["pitch"]))
     events, spans = [], []
     cursor = 0
 
-    def fill(end, note=None):
+    def fill(end, group=()):
         nonlocal cursor
-        previous = None
         segment = 0
         while cursor < end:
             length, value = next((size, name) for size, name in _VALUES if cursor % size == 0 and cursor + size <= end)
-            identity = f"event:{note['id']}:{segment}" if note else f"rest:{cursor}"
-            event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": "staff",
-                     "voiceId": "voice", "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
-                     "durationQuarter": _quarters(length), "value": {"type": value, "dots": 0}}
-            if note:
-                event["writtenPitch"] = _spelling(note["pitch"])
-            elif length == _BAR:
-                event["fullMeasureRest"] = True
-            events.append(event)
-            if note and previous:
-                spans.append({"id": "tie:" + identity, "kind": "tie", "tieRole": "both",
-                              "start": {"eventId": previous, "edge": "end"},
-                              "end": {"eventId": identity, "edge": "start"}})
-            previous = identity
+            for note in group or (None,):
+                identity = f"event:{note['id']}:{segment}" if note else f"rest:{cursor}"
+                event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": "staff",
+                         "voiceId": "voice", "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
+                         "durationQuarter": _quarters(length), "value": {"type": value, "dots": 0}}
+                if len(group) > 1:
+                    event["chordGroup"] = f"chord:{cursor}"
+                if note:
+                    event["writtenPitch"] = _spelling(note["pitch"])
+                elif length == _BAR:
+                    event["fullMeasureRest"] = True
+                events.append(event)
+                if note and segment:
+                    previous = f"event:{note['id']}:{segment - 1}"
+                    spans.append({"id": "tie:" + identity, "kind": "tie", "tieRole": "both",
+                                  "start": {"eventId": previous, "edge": "end"},
+                                  "end": {"eventId": identity, "edge": "start"}})
             segment += 1
             cursor += length
 
-    for note in playback:
-        if note["start"] < cursor:
-            raise SdkError("SDK.INVALID_ARGUMENT", "Melody notes overlap.")
-        fill(note["start"])
-        fill(note["start"] + note["duration"], note)
+    for start, members in groupby(playback, key=lambda n: n["start"]):
+        group = list(members)
+        length = group[0]["duration"]
+        if (start < cursor or len(group) > (8 if allow_chords else 1)
+                or any(n["duration"] != length for n in group)
+                or len({n["pitch"] for n in group}) != len(group)):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonoverlapping groups of distinct pitches with equal releases.")
+        fill(start)
+        fill(start + length, group)
     fill(duration)
     notation = {
         "profileVersion": "1.0.0", "id": "notation",
@@ -105,8 +112,10 @@ def _build(count, notes):
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
-                          source: bytes | bytearray | None = None) -> ByteSequence:
-    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid."""
+                          source: bytes | bytearray | None = None, *, allow_chords: bool = False) -> ByteSequence:
+    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Opt in to 2–8 simultaneous pitches of equal duration."""
+    if type(allow_chords) is not bool:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.")
     if source is not None:
         data = ByteSequence.capture(source, _LIMIT).copy_bytes()
         score = parse_json(data)
@@ -115,8 +124,8 @@ def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement]
             if not isinstance(old, list) or len(old) > 512:
                 raise ValueError
             prior = [CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]), int(n["pitch"])) for n in old]
-            if _build(len(score["notation"]["measures"]), prior) != data:
+            if _build(len(score["notation"]["measures"]), prior, allow_chords) != data:
                 raise ValueError
         except (KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
-    return ByteSequence.capture(_build(measure_count, notes), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords), _LIMIT)

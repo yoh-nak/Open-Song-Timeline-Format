@@ -79,4 +79,4 @@ CoreSourceTickPosition | core | 音声イベントがスコアのどのTickの�
 stageCoreNotePlacements | core | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。
 CoreNotePlacement | core | 音高と曲全体での開始・終了位置を指定したい | MIDI音高と整数Source Tickの範囲とノートIDを指定する。
 CoreNotePlacementOptions | core | 保存するクリップと確認済みの原本を指定したい | 対象IDと原本のSHA-256と処理上限を指定する。
-stageNotationMelody | core | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。
+stageNotationMelody | core | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 全ノートから休符と音ごとのタイを補い、単体スコア候補を返す。和音を有効にすると同じ長さの最大8音をまとめられる。

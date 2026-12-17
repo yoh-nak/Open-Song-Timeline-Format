@@ -1,4 +1,18 @@
 {
+  "notationChords": {
+    "branch": "develop",
+    "base": "a4a376a5775f297afebf82608d565e2214d085f1",
+    "status": "Development only. Additive opt-in for synchronized chords on OSTF 6.0.0 Notation 1.0.0. Default rejection of overlaps and previous single-note bytes retained.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/triad.ostf",
+      "examples/sdk/notation-melody/study.mjs"
+    ],
+    "verification": "TypeScript build, two focused tests in each SDK, edit.py cross-language sample and 4-language reader check. Node created an eight-bar OSTFP with 35 playback notes and six cross-bar ties. Python reopened it and reproduced all 23766 score bytes. Node candidate inspection at 512 notes.",
+    "limits": "No independent voices, partial overlap, in-place OSTFP editing, engraving or DAW audio test. Full suite not run.",
+    "next": "node examples/sdk/notation-melody/study.mjs after compiling sdk/typescript. Add explicit independent voice assignment and per-voice rests."
+  },
   "sdkRetainedHostPcmWindowComparison": {
     "status": "verified-reference-preview",
     "baseCommit": "741d4cc885c1a206b12419ce35f321d65cf3fa2d",
