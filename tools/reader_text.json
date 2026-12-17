@@ -11,6 +11,18 @@
     "es": "Spectral Freeze combina SpectrumAnalyzer en C++17 con el procesamiento WAV en Python para sostener el sonido hasta 30 segundos sin conexión. Sin cambios en la ABI.",
     "zh": "离线 Spectral Freeze 结合 C++17 的 SpectrumAnalyzer 与 Python WAV 处理，最多可保持 30 秒。ABI 未更改。"
   },
+  "If a device cannot supply a byte snapshot, Apply, Undo and checkpoint reload return device-state-unavailable before writing. Undo checks the restored state bytes of every participating device before publishing a new revision. On failure, the host checks all captured device states again after rollback. If any still differ, it reports rollback-incomplete and closes the active editing session.": {
+    "en": "If a device cannot supply a byte snapshot, Apply, Undo and checkpoint reload return device-state-unavailable before writing. Undo checks the restored state bytes of every participating device before publishing a new revision. On failure, the host checks all captured device states again after rollback. If any still differ, it reports rollback-incomplete and closes the active editing session.",
+    "ja": "デバイスの状態バイトを取得できない場合、Apply・Undo・チェックポイントの再読込は書き込み前に device-state-unavailable を返します。Undoは新しい改訂を通知する前に、対象デバイスすべての復元後の状態バイトを照合します。失敗時はロールバック後に取得済みの全デバイス状態を再検査し、不一致が残れば rollback-incomplete を返して編集セッションを閉じます。",
+    "es": "Si un dispositivo no puede entregar una instantánea de bytes, Apply, Undo y la recarga del punto de restauración devuelven device-state-unavailable antes de escribir. Undo comprueba los bytes restaurados de todos los dispositivos participantes antes de publicar una revisión. Tras un fallo, el host vuelve a comprobar todos los estados capturados. Si persisten diferencias tras revertir, devuelve rollback-incomplete y cierra la sesión de edición.",
+    "zh": "如果设备无法提供字节快照，Apply、Undo 和重新加载检查点会在写入前返回 device-state-unavailable。Undo 发布新修订前会核对所有涉及设备的恢复状态字节。失败后，宿主在回滚完成时重新核对所有已采集的设备状态；如果仍有差异，则返回 rollback-incomplete 并关闭当前编辑会话。"
+  },
+  "OSTF Toolsの一括編集で状態バイトを取得できない場合に、Apply・Undo・再読込を変更前に拒否するようにした。Undoとロールバックの最後に全対象の状態を再照合し、不完全な復元を検出する。": {
+    "en": "The OSTF Tools reference batch host refuses Apply, Undo and reload before writing if device state bytes are unavailable. It checks every captured device again after Undo or rollback to detect incomplete restoration.",
+    "ja": "OSTF Toolsの一括編集で状態バイトを取得できない場合に、Apply・Undo・再読込を変更前に拒否するようにした。Undoとロールバックの最後に全対象の状態を再照合し、不完全な復元を検出する。",
+    "es": "El host de referencia de OSTF Tools rechaza Apply, Undo y la recarga antes de escribir si no puede obtener los bytes de estado. Comprueba todos los dispositivos capturados al terminar Undo o la reversión para detectar una restauración incompleta.",
+    "zh": "如果缺少设备状态字节，OSTF Tools 参考宿主会在写入前拒绝 Apply、Undo 和重新加载。Undo 或回滚完成后会复查所有已采集的设备，识别不完整的恢复。"
+  },
   "Windowsでスペクトル関連の2試験を通過した。合成ノイズに750 Hzの音を加えると周辺3ビンの合計パワーは46.6515 dB上昇し、3000 Hz付近の変化は小数第4位まで0 dBだった。": {
     "en": "Both Windows spectrum tests passed. Adding a 750 Hz tone to synthetic noise raised its three-bin band by 46.6515 dB. The 3000 Hz band remained unchanged to four decimal places.",
     "ja": "Windowsでスペクトル関連の2試験を通過した。合成ノイズに750 Hzの音を加えると周辺3ビンの合計パワーは46.6515 dB上昇し、3000 Hz付近の変化は小数第4位まで0 dBだった。",

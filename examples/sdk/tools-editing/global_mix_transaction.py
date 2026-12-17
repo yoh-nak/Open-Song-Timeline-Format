@@ -43,6 +43,18 @@ def _rollback(backends, original, attempted):
             restored = False
         if not restored:
             failed.append(instance_id)
+    # A later restore may invalidate a device that already passed its immediate check.
+    # Check the entire captured set without overwriting unattempted devices.
+    for instance_id, expected in original.items():
+        if instance_id in failed:
+            continue
+        try:
+            state = backends[instance_id].capture_state()
+            matches = isinstance(state, bytes) and state == expected
+        except (OSError, RuntimeError, ValueError):
+            matches = False
+        if not matches:
+            failed.append(instance_id)
     return failed
 
 
@@ -64,7 +76,7 @@ def _transact(backends, original, steps, guard, verify, commit):
             commit(result, guard)
         return result
     except BaseException as error:
-        unrecovered = _rollback(backends, original, attempted)
+        unrecovered = _rollback(backends, original, attempted) if attempted else []
         if unrecovered:
             return {"status": "rollback-incomplete", "unrestoredInstances": unrecovered}
         if isinstance(error, _BatchFailure):
@@ -101,7 +113,7 @@ def apply_mix_batch(backends, changes, guard, *, expected_changes, commit=None):
     instances = dict.fromkeys(change["instanceId"] for change in changes)
     try:
         before = _capture(backends, instances)
-    except (OSError, RuntimeError, ValueError):
+    except (_BatchFailure, OSError, RuntimeError, ValueError):
         return {"status": "device-state-unavailable"}
     steps = [(change["instanceId"], lambda change=change: _write(backends[change["instanceId"]], change))
              for change in changes]
@@ -116,7 +128,7 @@ def apply_mix_batch(backends, changes, guard, *, expected_changes, commit=None):
 def undo_mix_batch(backends, state, inverse_changes, guard, *, commit=None):
     try:
         current = _capture(backends, state.after)
-    except (OSError, RuntimeError, ValueError):
+    except (_BatchFailure, OSError, RuntimeError, ValueError):
         return {"status": "device-state-unavailable"}
     if current != state.after:
         return {"status": "stale"}
@@ -124,6 +136,8 @@ def undo_mix_batch(backends, state, inverse_changes, guard, *, commit=None):
 
     def verify():
         _verify_values(backends, inverse_changes)
+        if _capture(backends, state.before) != state.before:
+            raise _BatchFailure("readback-mismatch")
         return MixBatchState(before=current, after=state.before)
 
     return _transact(backends, current, steps, guard, verify, commit)
@@ -133,7 +147,7 @@ def restore_mix_checkpoint(backends, target, is_current):
     """Restore and verify the device set before accepting a saved checkpoint."""
     try:
         original = _capture(backends, target)
-    except (OSError, RuntimeError, ValueError):
+    except (_BatchFailure, OSError, RuntimeError, ValueError):
         return {"status": "device-state-unavailable"}
     steps = [(key, lambda key=key: _restore(backends[key], target[key]))
              for key in target if original[key] != target[key]]

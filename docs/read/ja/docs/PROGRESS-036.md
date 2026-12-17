@@ -424,6 +424,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+OSTF Toolsの一括編集で状態バイトを取得できない場合に、Apply・Undo・再読込を変更前に拒否するようにした。Undoとロールバックの最後に全対象の状態を再照合し、不完全な復元を検出する。
+
 実DAWのコールバックJSONとPCMを検証済みOSTFPへ直接照合できるようにした。2ホストの48 kHz再生3件で挿入PCMが一致し、変更したPCMと別の再生回の記録を拒否した。自動QPC区間は試験用イベントで確認した。
 
 Windowsの共通記録手順がGitHub Actionsの対照試験を通過した。実DAWでは48 kHz・256フレームで211回のコールバックと両方のQPC対照を収録し、挿入PCMが以前の検証結果と一致した。同じ実行回のカーネル記録は引き続き未取得。 [Windowsカーネルのコールバック検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49971580154)
