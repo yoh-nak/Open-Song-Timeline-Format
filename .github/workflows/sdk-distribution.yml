@@ -605,7 +605,7 @@ jobs:
           module="$work/adapter/portable_dsp_sidechain_clap.clap"
           python -B examples/sdk/tools-editing/prepare_restored_sidechain_callback.py "$host" "$module" "$fixture"
           python -B examples/sdk/tools-editing/replay_restored_sidechain_callback.py \
-            "$host" "$module" "$fixture" "$fixture/authorized-preset.bin" > "$work/restored-clap-linux.json"
+            "$host" "$module" "$fixture" "$fixture/authorized-preset.bin" --verify-reset > "$work/restored-clap-linux.json"
       - uses: actions/upload-artifact@v4
         with:
           name: restored-clap-sidechain-source
@@ -1217,7 +1217,7 @@ jobs:
           $fixture = Join-Path $work 'restored-clap-sidechain'
           python -B examples/sdk/tools-editing/replay_restored_sidechain_callback.py `
             "$work/windows-host/portable_dsp_clap_test.exe" "$work/windows-host/portable_dsp_sidechain_clap.clap" `
-            $fixture "$fixture/authorized-preset.bin" > "$work/restored-clap-windows.json"
+            $fixture "$fixture/authorized-preset.bin" --verify-reset > "$work/restored-clap-windows.json"
       - uses: actions/upload-artifact@v4
         with:
           name: restored-clap-sidechain-windows
@@ -1325,7 +1325,7 @@ jobs:
           chmod u+x "$host"
           python -B examples/sdk/tools-editing/replay_restored_sidechain_callback.py \
             "$host" "$work/macos-host/portable_dsp_sidechain_clap.clap" "$fixture" \
-            "$fixture/authorized-preset.bin" > "$work/restored-clap-macos.json"
+            "$fixture/authorized-preset.bin" --verify-reset > "$work/restored-clap-macos.json"
       - uses: actions/upload-artifact@v4
         with:
           name: restored-clap-sidechain-macos

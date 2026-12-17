@@ -467,6 +467,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+El host de referencia CLAP de Windows x64 verificó un reinicio explícito tras cargar el preset recuperado. Sin reinicio, el historial del detector cambió el primer bloque. Tras reiniciar, los 48 000 fotogramas PCM y el preset guardado coincidieron byte por byte con bloques de 256 y 509 fotogramas. Queda por verificar el salto durante la reproducción en un DAW y esta prueba en Linux y macOS.
+
 Se publicó SDK 1.1.24. Las verificaciones de distribución pasaron en Windows, Ubuntu y macOS. Las seis descargas de GitHub Releases coincidieron con sus huellas y tamaños verificados.
 
 Un segundo host con WASAPI coincidió con los 48 000 cuadros de referencia al reiniciar. El verificador admite material situado en el cuadro cero del proyecto.

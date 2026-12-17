@@ -2768,6 +2768,8 @@ python examples/sdk/check-restored-sidechain-callback.py TRACE_JSON FIXTURE_OUTP
 python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
 ```
 
+添加 `--verify-reset` 可验证显式的 CLAP 重置。参考宿主先处理到旁链输入幅度最大的帧，再在不重置的情况下重放第一个块，以确认检测器的历史状态会影响输出。随后执行重置，并按两种块大小重新处理完整区间。PCM 和已保存预设的字节必须与检查前一致。此离线检查针对处理器的重置行为。实际 DAW 的走带和回调安全性分别测试。
+
 Windows x64 的 WASAPI 宿主在第 0 至 47,999 帧输出了完全一致的 PCM。覆盖该区间的 334 次调用以 144 帧为一块，最长耗时 305.1 µs。校准后的调试 CRT 计数记录到零次内存分配和释放。宿主进程记录到一次写入和一次其他 I/O。跟踪范围是处理器输出。I/O 来源及阻塞情况仍待验证。
 
 使用 --peer-trace 将两个宿主的回调跟踪与同一参考 PCM 比较。若第二个宿主的剪辑起始帧不同，请指定 --peer-start。两份跟踪均须覆盖整个比较区间，任一回调超出其块时限即判定失败。报告分别记录时长和资源测量。请随跟踪保留宿主构建、原生工程和模块的标识。

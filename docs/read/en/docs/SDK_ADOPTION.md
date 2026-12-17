@@ -2664,6 +2664,8 @@ To repeat the offline recovery on a different platform, transfer the prepared `s
 python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
 ```
 
+Append `--verify-reset` to exercise an explicit CLAP reset. The reference host first processes through the strongest sidechain sample and replays the first block without resetting to confirm that detector history affects the output. It then resets and repeats the full capture at both block sizes. The PCM and saved preset bytes must match their pre-check values. This offline check measures processor reset behavior. Live DAW transport and callback safety have separate tests.
+
 A Windows x64 host using WASAPI produced identical PCM over frames 0–47,999. The 334 overlapping callbacks used 144-frame blocks and took at most 305.1 µs each. The calibrated Debug CRT counters showed zero allocations and frees. Host-process counters recorded one write and one other I/O operation. This run measured processor output only. I/O attribution and blocking remain unverified.
 
 Use --peer-trace to check two host traces against one reference PCM. Set --peer-start when the second host places its clips at a different project frame. Each trace must cover the whole comparison window, and a callback over its block duration in either trace fails the command. The pair report contains separate timing and resource measurements. Keep the host build, native project and module identities with each trace.

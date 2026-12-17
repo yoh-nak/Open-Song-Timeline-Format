@@ -2768,6 +2768,8 @@ Para repetir la recuperación sin conexión en otra plataforma, copia juntos `so
 python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REFERENCE_HOST CLAP_MODULE FIXTURE_OUTPUT FIXTURE_OUTPUT/authorized-preset.bin
 ```
 
+Añade `--verify-reset` para comprobar un reinicio explícito de CLAP. El host de referencia procesa hasta la muestra más intensa de la entrada lateral y repite el primer bloque sin reiniciar para comprobar la influencia del historial del detector. Después reinicia y repite toda la captura con ambos tamaños de bloque. El PCM y los bytes del preset guardado deben coincidir con sus valores anteriores a la comprobación. Esta prueba sin conexión mide el reinicio del procesador. El transporte del DAW y la seguridad del callback se prueban por separado.
+
 En un host Windows x64 con WASAPI, el PCM de los fotogramas 0 a 47 999 coincidió exactamente. Las 334 llamadas que abarcaron ese intervalo procesaron bloques de 144 fotogramas y duraron como máximo 305,1 µs. Los contadores calibrados del CRT de depuración registraron cero asignaciones y liberaciones. El proceso del host registró una escritura y otra operación de E/S. La traza cubre la salida del procesador. Quedan por verificar la atribución y el bloqueo de E/S.
 
 Usa --peer-trace para comprobar dos trazas de host frente a un PCM de referencia. Indica --peer-start si el segundo host coloca los clips en otro cuadro del proyecto. Cada traza debe cubrir todo el intervalo. La orden falla si algún callback supera la duración de su bloque. El informe mide los tiempos y recursos por separado. Guarda la identidad de la compilación del host, el proyecto nativo y el módulo junto a cada traza.

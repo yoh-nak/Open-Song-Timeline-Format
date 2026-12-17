@@ -467,6 +467,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+The Windows x64 CLAP reference host verified an explicit reset after loading the recovered preset. Without a reset, detector history changed the first block. After resetting, all 48,000 PCM frames and the saved preset matched byte for byte with 256- and 509-frame blocks. Live seeking in a DAW and this test on Linux and macOS remain unverified.
+
 Published SDK 1.1.24. Distribution checks passed on Windows, Ubuntu and macOS. All six GitHub Releases downloads matched the verified digests and byte lengths.
 
 A second host using WASAPI matched all 48000 reference frames after restarting. The verifier also accepts a fixture placed at project frame zero.
