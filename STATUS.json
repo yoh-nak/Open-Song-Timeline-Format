@@ -1,4 +1,14 @@
 {
+  "sdkRestoredSidechainSeekWaitSamples": {
+    "baseCommit": "0f008b532c0ff38efbe373bb024edee92b631e01",
+    "status": "verified-attribution-no-in-window-samples",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "callbackTraceSha256": "5e4a7048706bdec3186e3d2a6893923012652e2dab75641a1176c239e1fe4269",
+    "waitReceiptSha256": "a585bfc2217cd8344b90d16b697263ed4dde3dc8bee4b5a2bea0759cb3e42e0d",
+    "verification": "Transit 0.7.6 Windows x64 Null Audio reproduced the full 48000-frame post-seek PCM. Independent WCT calibrated and returned 35 samples, with zero attributed to the 57 pre-seek or 168 post-seek callbacks and zero at the boundary. The before and boundary comparisons found 34 samples on other threads and one outside their time ranges; the after comparison found the same other-thread samples and one crossing a callback boundary. A synthetic blocked sample exercised the boundary result; four wrong-identity/scope controls and 26 tests passed.",
+    "scope": "Sampled waits report where the observation landed. This run does not qualify scheduler wait safety or endpoint output.",
+    "next": "Use higher-coverage targeted sampling or a scheduler event capture to measure the actual callback thread. Review distribution CI run 50182281884."
+  },
   "sdkRestoredSidechainSeekActivity": {
     "baseCommit": "fa8675bade8b6360f5fe20cd0698609a0869c40f",
     "status": "verified-two-live-hosts-with-calibrated-counters",

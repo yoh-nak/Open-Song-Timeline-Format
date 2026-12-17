@@ -467,6 +467,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+The live-seek verifier accepts an independent Windows wait observation. Post-seek PCM matched the reference in the Null Audio run. None of the 35 samples fit inside a selected callback on its thread. The report exposes coverage and reasons for unassigned samples; scheduler waits remain unverified.
+
 Calibrated counters measured a second live seek in both hosts. Neither boundary callback recorded tracked allocations, frees or I/O counter increments. Transit recorded one host-process other-I/O increment in a later callback. Both processors matched the reference, and QPC measured time between the calls. Wait causes and device output remain unverified.
 
 A second Windows x64 host sought to zero during playback and reproduced all 48,000 frames byte for byte with the same recovered preset. The Null Audio session placed the media at frame 4096. Host status and the plug-in project clock were recorded separately. No explicit reset was observed.

@@ -8,6 +8,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from struct import iter_unpack
+import sys
 
 
 CAPTURE = import_module("check-clap-sidechain-device-callback")
@@ -55,7 +56,25 @@ def read_live_seek(path, rate):
             "logSha256": sha256(data).hexdigest()}
 
 
-def verify(trace_path, reference_path, rate, start, live_seek_log=None, *, require_activity=False):
+def sampled_waits(trace, groups, observation_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "tools-editing"))
+    match_waits = import_module("check_sidechain_wait_trace").match_playback_observation
+    observation = json.loads(CAPTURE.PACKETS.read_bounded(observation_path, 2_000_000))
+    if not isinstance(observation, dict) or "targetThreadId" in observation:
+        raise ValueError("Live seek wait evidence requires an independent process-wide observation.")
+    attributed = {}
+    for label, blocks in groups.items():
+        qpc = CAPTURE.CALLBACK.callback_qpc_spans(trace, blocks)
+        if qpc is None:
+            raise ValueError("Live seek wait evidence requires a complete callback QPC trace.")
+        attributed[label] = match_waits(qpc, blocks, observation, sampled=True)
+    return attributed
+
+
+def verify(trace_path, reference_path, rate, start, live_seek_log=None, *,
+           require_activity=False, wait_observation=None):
+    if wait_observation is not None and live_seek_log is None:
+        raise ValueError("Live seek wait evidence requires a live-seek host log.")
     packet_io = CAPTURE.PACKETS
     trace = json.loads(packet_io.read_bounded(trace_path, 2_000_000))
     name = trace["callbackPcm"]["file"]
@@ -128,6 +147,10 @@ def verify(trace_path, reference_path, rate, start, live_seek_log=None, *, requi
                 "processId": qpc["processId"], "threadIds": [first_thread, second_thread],
                 "betweenCallbacksQpcTicks": second_start_qpc - first_end_qpc,
             }
+        if wait_observation is not None:
+            report["waitSamples"] = sampled_waits(
+                trace, {"beforeSeek": first, "seekBoundary": boundary, "afterSeek": restart}, wait_observation
+            )
     return report
 
 
@@ -139,10 +162,11 @@ def main():
     parser.add_argument("--start", type=int, required=True, help="Project frame of the reference audio")
     parser.add_argument("--live-seek-log", type=Path, help="Host transport log for a live seek")
     parser.add_argument("--require-activity", action="store_true", help="Require calibrated memory and I/O observations")
+    parser.add_argument("--wait-samples", type=Path, help="Independent process-wide Windows wait-chain samples")
     args = parser.parse_args()
     try:
         result = verify(args.trace, args.reference, args.rate, args.start, args.live_seek_log,
-                        require_activity=args.require_activity)
+                        require_activity=args.require_activity, wait_observation=args.wait_samples)
         print(json.dumps(result, indent=2, allow_nan=False))
     except (KeyError, OSError, TypeError, ValueError) as error:
         parser.exit(1, f"Could not verify sidechain transport: {error}\n")

@@ -2802,6 +2802,8 @@ python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM
 
 测量资源时，将 `OSTF_CLAP_CALLBACK_ACTIVITY_MODULE` 设为带测量功能的 CLAP 模块路径，并设置 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`。添加 `--require-activity` 可拒绝缺少已校准计数器的跟踪。报告分别统计跳转前最后一次回调、跳转后第一次回调所在的边界，以及跳转前后的完整播放区间。宿主日志可以分别记录请求目标 `seekTarget` 和可选的宿主显示位置 `seekAfter`。实际跳转位置由 CLAP 时间线确认。QPC 差值表示两次回调之间经过的时间。I/O 计数覆盖整个宿主进程，调度等待和设备输出需要单独采集。
 
+若要关联独立的 Windows 等待链样本，请在跳转期间运行 `callback-wct HOST_PID DURATION_MS` 并保存 JSON 输出。将该文件作为 `--wait-samples WCT_JSON` 与宿主跳转日志和回调 QPC 跟踪一起传入验证器。报告只统计同一线程中完全落在回调内的样本，并分别记录跳转前后各阶段及边界两次回调的覆盖情况。在 Null Audio 的跳转测试中，校准后的观察器采集了 35 个样本。没有样本完全落在选定的回调内，因此调度等待仍未验证。
+
 另一个独立的 Windows x64 宿主使用 WASAPI，将素材放在工程第零帧。重启后 48,000 帧参考音频全部匹配。停止前记录了 164 次回调，重启后记录了 374 次。未记录 CLAP 重置调用，实测回放期间分配和 I/O 计数均无增加。阻塞和物理输出不在采集范围内。
 
 对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。
