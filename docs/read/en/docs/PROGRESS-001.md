@@ -1169,3 +1169,5 @@ On Windows, 12 Python tests passed for PCM analysis, WAV pitch and transposition
 Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.
 
 All 16 Python tests passed on Windows. After silencing the middle of three WAV windows, the cache reused both neighbors and recomputed the middle. Results matched uncached analysis.
+
+The 18-band Vocoder passed 79 related Windows tests. Switching the modulator from 500 to 2000 Hz reversed the dominant carrier tone.

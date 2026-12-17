@@ -2748,3 +2748,5 @@ Python のオフライン Auto Wah は左右共通の音量検出でバンドパ
 Python のオフライン Ring Modulator は正弦波または同期したWAVで変調し、原音と混ぜられる。オーバーサンプリングは未対応で、C ABI の変更はない。
 
 Python のオフライン Frequency Shifter は C ABI 1 の FIR とディレイを使い、モノラルまたはステレオのWAVの各成分を一定のHz数だけ移動する。
+
+Python のオフライン Vocoder は C ABI 1 のバイクアッドで、同期したWAV間で18帯域の音量変化を左右連動で移す。

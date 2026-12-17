@@ -5551,3 +5551,25 @@ Hz           800        1200        1400        1800
 −200        0.200     <0.000001    0.200     <0.000001
 +200      <0.000001    0.200     <0.000001    0.200
 ```
+
+## Vocoder
+
+先听 chord.wav（载波和弦）和 vowels.wav（合成元音调制信号），再比较 vocoder.wav 和 blend.wav（混入 25% 原和弦）。在 18 个频段中分别取调制信号左右声道的较强值，控制和弦对应频段的音量。输出保留载波声道数。两个 WAV 的采样率和帧数必须相同。请使用 Portable DSP C ABI 1 库和新输出路径。若发生削波，请降低湿声增益。
+
+[vocoder_demo.py](../../../../../sdk/portable-dsp/examples/c-api/vocoder_demo.py) · [portable_dsp_vocoder_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_vocoder_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python vocoder_demo.py LIBRARY vocoder
+python portable_dsp_vocoder_wav.py LIBRARY vocoder/chord.wav vocoder/vowels.wav check.wav
+```
+
+在 48 kHz 下同时输入两个振幅均为 0.16 的载波音，在 0.5 秒切换控制音，测量输出峰值振幅。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   18 × 1/3 octave   125–6350 Hz
+--attack-ms 0.1…500    --release-ms 0.1…2000    --gain-db −36…36    --mix 0…1
+                         500 Hz     2000 Hz
+0.30–0.40 s   500 Hz →   0.1676     0.0323
+0.80–0.90 s  2000 Hz →   0.0319     0.1661
+```

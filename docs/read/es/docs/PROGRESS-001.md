@@ -1169,3 +1169,5 @@ En Windows pasaron 12 pruebas de Python de análisis PCM, tono WAV y transposici
 Frequency Shifter superó 74 pruebas relacionadas en Windows. El desplazamiento de ±200 Hz conservó la separación de 600 Hz entre dos tonos.
 
 Las 16 pruebas de Python pasaron en Windows. Al silenciar la ventana central del WAV se reutilizaron las dos vecinas y solo se recalculó la central. El resultado coincidió con el análisis sin caché.
+
+Vocoder de 18 bandas superó 79 pruebas relacionadas en Windows. Al cambiar el control de 500 a 2000 Hz se invirtió el tono dominante de salida.

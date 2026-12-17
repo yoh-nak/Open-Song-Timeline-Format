@@ -5355,3 +5355,25 @@ Hz           800        1200        1400        1800
 −200        0.200     <0.000001    0.200     <0.000001
 +200      <0.000001    0.200     <0.000001    0.200
 ```
+
+## Vocoder
+
+Listen to chord.wav (carrier) and vowels.wav (synthetic modulator), then vocoder.wav and blend.wav (25% original chord). The louder modulator channel in each of 18 bands controls the corresponding chord band. The output keeps the carrier channels. Match sample rates and frame counts. Use a Portable DSP C ABI 1 library and new paths. Lower the wet gain if clipping stops export.
+
+[vocoder_demo.py](../../../../../sdk/portable-dsp/examples/c-api/vocoder_demo.py) · [portable_dsp_vocoder_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_vocoder_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python vocoder_demo.py LIBRARY vocoder
+python portable_dsp_vocoder_wav.py LIBRARY vocoder/chord.wav vocoder/vowels.wav check.wav
+```
+
+Measured output peak amplitudes at 48 kHz with two simultaneous carrier tones of amplitude 0.16. The control tone switches at 0.5 s.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   18 × 1/3 octave   125–6350 Hz
+--attack-ms 0.1…500    --release-ms 0.1…2000    --gain-db −36…36    --mix 0…1
+                         500 Hz     2000 Hz
+0.30–0.40 s   500 Hz →   0.1676     0.0323
+0.80–0.90 s  2000 Hz →   0.0319     0.1661
+```

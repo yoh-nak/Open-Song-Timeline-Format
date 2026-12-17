@@ -1,4 +1,12 @@
 {
+  "portableDspVocoder": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "60b2c8a46bef57c931220570a9ab095fdc49dc7c",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_vocoder_wav.py",
+    "verified": "Windows x64, 79 related tests, synthetic vowels, two-tone measurements and byte-identical CLI output.",
+    "pending": "Offline Python with C ABI 1. Recorded speech intelligibility, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_vocoder_wav.py with PORTABLE_DSP_EQ_LIBRARY set to the C ABI 1 library"
+  },
   "audioAnalysisWindowCache": {
     "branch": "develop",
     "verifiedCommit": "6ff277d82a2132ffe1aed24515fc5a9c6329ee4b",

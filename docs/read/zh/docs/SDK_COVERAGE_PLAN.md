@@ -2771,3 +2771,5 @@ Python 离线 Auto Wah 使用联动包络检测来控制带通滤波器双向扫
 Python 离线 Ring Modulator 支持正弦波或同步 WAV 载波及干湿混合。未使用过采样，C ABI 未更改。
 
 Python 离线 Frequency Shifter 使用 C ABI 1 的 FIR 和延迟，将单声道或立体声 WAV 的各分量平移固定的赫兹数。
+
+Python 离线 Vocoder 通过 C ABI 1 双二阶滤波器在同步 WAV 之间传递 18 个频段的联动包络。

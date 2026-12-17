@@ -2723,3 +2723,5 @@ The offline Python Auto Wah uses linked envelope detection to sweep a band-pass 
 Offline Python Ring Modulator supports a sine or synchronized WAV carrier with dry/wet mixing. No oversampling or C ABI change.
 
 The offline Python Frequency Shifter uses C ABI 1 FIR and delay to translate mono or stereo WAV components by a fixed Hz offset.
+
+Offline Python Vocoder transfers 18 linked band envelopes between synchronized WAVs using C ABI 1 biquads.

@@ -5551,3 +5551,25 @@ Hz           800        1200        1400        1800
 −200        0.200     <0.000001    0.200     <0.000001
 +200      <0.000001    0.200     <0.000001    0.200
 ```
+
+## Vocoder
+
+Escuche chord.wav (portadora) y vowels.wav (vocales sintéticas de control), luego vocoder.wav y blend.wav (25 % del acorde original). En cada una de las 18 bandas, el canal de control más fuerte regula la banda correspondiente del acorde. Se conservan los canales de la portadora. Iguale la frecuencia de muestreo y el número de tramas. Use una biblioteca Portable DSP C ABI 1 y rutas nuevas. Si hay saturación, reduzca la ganancia de la señal procesada.
+
+[vocoder_demo.py](../../../../../sdk/portable-dsp/examples/c-api/vocoder_demo.py) · [portable_dsp_vocoder_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_vocoder_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python vocoder_demo.py LIBRARY vocoder
+python portable_dsp_vocoder_wav.py LIBRARY vocoder/chord.wav vocoder/vowels.wav check.wav
+```
+
+Amplitudes de pico medidas a 48 kHz con dos tonos simultáneos de amplitud 0,16 en la portadora. El tono de control cambia a los 0,5 s.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   18 × 1/3 octave   125–6350 Hz
+--attack-ms 0.1…500    --release-ms 0.1…2000    --gain-db −36…36    --mix 0…1
+                         500 Hz     2000 Hz
+0.30–0.40 s   500 Hz →   0.1676     0.0323
+0.80–0.90 s  2000 Hz →   0.0319     0.1661
+```

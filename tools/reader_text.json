@@ -1,4 +1,16 @@
 {
+  "18帯域の Vocoder を追加し、Windows で関連テスト79件に合格した。制御音を500 Hzから2000 Hzへ切り替えると、出力で優勢な成分も入れ替わった。": {
+    "en": "The 18-band Vocoder passed 79 related Windows tests. Switching the modulator from 500 to 2000 Hz reversed the dominant carrier tone.",
+    "ja": "18帯域の Vocoder を追加し、Windows で関連テスト79件に合格した。制御音を500 Hzから2000 Hzへ切り替えると、出力で優勢な成分も入れ替わった。",
+    "es": "Vocoder de 18 bandas superó 79 pruebas relacionadas en Windows. Al cambiar el control de 500 a 2000 Hz se invirtió el tono dominante de salida.",
+    "zh": "18 频段 Vocoder 通过了 Windows 上的 79 项相关测试。控制音从 500 Hz 切换到 2000 Hz 后，输出中的主导频率也随之改变。"
+  },
+  "Offline Python Vocoder transfers 18 linked band envelopes between synchronized WAVs using C ABI 1 biquads.": {
+    "en": "Offline Python Vocoder transfers 18 linked band envelopes between synchronized WAVs using C ABI 1 biquads.",
+    "ja": "Python のオフライン Vocoder は C ABI 1 のバイクアッドで、同期したWAV間で18帯域の音量変化を左右連動で移す。",
+    "es": "Vocoder en Python transfiere las envolventes enlazadas de 18 bandas entre WAV sincronizados con filtros bicuadráticos de C ABI 1.",
+    "zh": "Python 离线 Vocoder 通过 C ABI 1 双二阶滤波器在同步 WAV 之间传递 18 个频段的联动包络。"
+  },
   "WindowsでPython試験16件を通過した。WAVの3区間の中央だけを無音にすると、前後を再利用して中央だけを再計算し、キャッシュなしの解析結果と一致した。": {
     "en": "All 16 Python tests passed on Windows. After silencing the middle of three WAV windows, the cache reused both neighbors and recomputed the middle. Results matched uncached analysis.",
     "ja": "WindowsでPython試験16件を通過した。WAVの3区間の中央だけを無音にすると、前後を再利用して中央だけを再計算し、キャッシュなしの解析結果と一致した。",
