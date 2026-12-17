@@ -5562,3 +5562,27 @@ ms               200 Hz       1200 Hz       4800 Hz
 175–275         <0.000001     0.150        <0.000001
 325–425         <0.000001    <0.000001      0.150
 ```
+
+## Shimmer Reverb
+
+Compare dry.wav, hall.wav, shimmer.wav and octave.wav. The hall receives 0%, 65% or 100% octave-up sound while the dry notes keep their pitch. Mix sets the amount of reverb in the output, 45% in all three demos. The pitch shift uses overlapping 100 ms slices and can color attacks. Use new paths and lower trim if clipping stops export. For Windows replace LIBRARY with the path to the Portable DSP static library built with the same toolchain.
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [shimmer_demo.py](../../../../../sdk/portable-dsp/examples/c-api/shimmer_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include shimmer.cpp LIBRARY -o shimmer.exe
+python shimmer_demo.py shimmer.exe shimmer
+python portable_dsp_shimmer_wav.py shimmer.exe shimmer/dry.wav check.wav --shimmer 65
+```
+
+Measured left-channel peak amplitudes from 100 to 200 ms after a one-second 400 Hz tone stopped. The test uses wet output only and a one-second nominal decay.
+
+```text
+PCM16/24   48 kHz   1–2 ch → 2 ch
+--shimmer 0…100 %   --decay-cs 20…600 (0.2–6 s)   --pre-ms 0…200
+--mix 0…1   --trim-db −36…0
+                400 Hz       800 Hz
+  0 %          0.033261     0.000027
+100 %          0.000064     0.040530
+```

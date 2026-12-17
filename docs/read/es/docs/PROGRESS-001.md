@@ -1183,3 +1183,5 @@ Spectral Freeze superó 89 pruebas relacionadas en Windows. A los dos segundos, 
 Seis pruebas de transcripción WAV pasaron en Windows. El reconocedor japonés local ubicó dos frases sintéticas y no detectó texto en el silencio.
 
 Spectral Delay superó 94 pruebas relacionadas en Windows, incluidas las de Spectral Freeze. Tres tonos simultáneos se separaron 150 ms.
+
+Shimmer Reverb superó 99 pruebas relacionadas en Windows. Con una entrada de 400 Hz y envío de octava al 100 %, predominó la cola de 800 Hz.

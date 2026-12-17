@@ -2765,3 +2765,5 @@ Offline Python Granular Delay overlaps forward or reversed grains with stereo-li
 Offline Spectral Freeze combines a C++17 SpectrumAnalyzer helper and Python WAV handling for a hold of up to 30 seconds. No ABI change.
 
 Offline Spectral Delay uses a C++17 helper and Python WAV handling for three independently delayed FFT bands. No ABI change.
+
+Offline Shimmer Reverb uses the existing 48 kHz stereo hall with a single octave-up send, C++17 and Python WAV handling. No ABI change.

@@ -2762,3 +2762,5 @@ Python のオフライン Granular Delay は順方向または逆方向の粒を
 オフラインの Spectral Freeze は C++17 の SpectrumAnalyzer と Python のWAV処理を組み合わせ、最大30秒間響きを持続させる。ABI の変更はない。
 
 オフラインの Spectral Delay は C++17 と Python のWAV処理を組み合わせ、FFTで分けた3帯域に独立した遅延を設定する。ABI の変更はない。
+
+オフラインの Shimmer Reverb は既存の48 kHzステレオホールに1オクターブ上げた音を送り、C++17 と Python でWAVを処理する。ABI の変更はない。

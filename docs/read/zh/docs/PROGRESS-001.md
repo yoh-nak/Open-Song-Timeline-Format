@@ -1183,3 +1183,5 @@ Spectral Freeze 通过了 Windows 上的 89 项相关测试。双音测试在两
 Windows 上的 WAV 转写通过六项测试。本地日语识别器定位了两段合成语音，静音时无识别结果。
 
 Spectral Delay 通过了含 Spectral Freeze 在内的 94 项 Windows 相关测试。三个同时发声的音被依次错开 150 ms。
+
+Shimmer Reverb 通过了 Windows 上的 99 项相关测试。输入 400 Hz 且升八度比例为 100% 时，尾音以 800 Hz 为主。

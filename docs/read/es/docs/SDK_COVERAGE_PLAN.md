@@ -2786,3 +2786,5 @@ Granular Delay en Python solapa granos hacia delante o atrás con retardos aleat
 Spectral Freeze combina SpectrumAnalyzer en C++17 con el procesamiento WAV en Python para sostener el sonido hasta 30 segundos sin conexión. Sin cambios en la ABI.
 
 Spectral Delay combina C++17 y WAV en Python para aplicar retardos independientes a tres bandas de la FFT sin conexión. Sin cambios en la ABI.
+
+Shimmer Reverb usa la sala estéreo existente a 48 kHz con envío una octava arriba, C++17 y WAV en Python. Sin cambios en la ABI.

@@ -2785,3 +2785,5 @@ Python 离线 Granular Delay 叠加正向或反向颗粒，双声道共享随机
 离线 Spectral Freeze 结合 C++17 的 SpectrumAnalyzer 与 Python WAV 处理，最多可保持 30 秒。ABI 未更改。
 
 离线 Spectral Delay 结合 C++17 和 Python WAV 处理，对三个 FFT 频段独立设置延迟。ABI 未更改。
+
+离线 Shimmer Reverb 通过 C++17 和 Python 处理 WAV，将升高一个八度的信号送入现有的 48 kHz 立体声大厅混响。ABI 未更改。

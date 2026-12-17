@@ -5758,3 +5758,27 @@ ms               200 Hz       1200 Hz       4800 Hz
 175–275         <0.000001     0.150        <0.000001
 325–425         <0.000001    <0.000001      0.150
 ```
+
+## Shimmer Reverb
+
+Compare dry.wav, hall.wav, shimmer.wav y octave.wav. El envío a la sala contiene un 0 %, 65 % o 100 % de sonido una octava más alto. Las notas originales conservan su altura. Las tres mezclas llevan un 45 % de reverberación. La superposición de fragmentos de 100 ms puede colorear los ataques. Use rutas nuevas y reduzca trim si hay saturación. En Windows sustituya LIBRARY por la ruta de la biblioteca estática Portable DSP compilada con las mismas herramientas.
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [shimmer_demo.py](../../../../../sdk/portable-dsp/examples/c-api/shimmer_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include shimmer.cpp LIBRARY -o shimmer.exe
+python shimmer_demo.py shimmer.exe shimmer
+python portable_dsp_shimmer_wav.py shimmer.exe shimmer/dry.wav check.wav --shimmer 65
+```
+
+Amplitudes de pico del canal izquierdo entre 100 y 200 ms después de un tono de 400 Hz de un segundo. Se midió solo la reverberación con un decaimiento nominal de un segundo.
+
+```text
+PCM16/24   48 kHz   1–2 ch → 2 ch
+--shimmer 0…100 %   --decay-cs 20…600 (0.2–6 s)   --pre-ms 0…200
+--mix 0…1   --trim-db −36…0
+                400 Hz       800 Hz
+  0 %          0.033261     0.000027
+100 %          0.000064     0.040530
+```

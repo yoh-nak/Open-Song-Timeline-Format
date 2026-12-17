@@ -1183,3 +1183,5 @@ Spectral Freeze passed 89 related Windows tests. The 440 and 1230 Hz amplitudes 
 Six tests passed for the WAV speech example on Windows. The local Japanese recognizer located two synthetic phrases and returned no recognition for silence.
 
 Spectral Delay passed 94 related Windows tests including Spectral Freeze. Three concurrent tones were separated by 150 ms.
+
+Shimmer Reverb passed 99 related Windows tests. A 400 Hz input produced a dominant 800 Hz tail with the octave send at 100%.

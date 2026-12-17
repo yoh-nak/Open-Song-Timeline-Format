@@ -5758,3 +5758,27 @@ ms               200 Hz       1200 Hz       4800 Hz
 175–275         <0.000001     0.150        <0.000001
 325–425         <0.000001    <0.000001      0.150
 ```
+
+## Shimmer Reverb
+
+比较 dry.wav、hall.wav、shimmer.wav 和 octave.wav。原声音高不变，送入大厅混响的信号中升高一个八度的比例分别为 0%、65% 和 100%。三种输出的混响比例均为 45%。移调时叠加 100 ms 的片段，可能改变起音音色。请使用新路径，若发生削波则调低 trim。以下 Windows 命令中的 LIBRARY 需替换为使用相同工具链构建的 Portable DSP 静态库路径。
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [shimmer_demo.py](../../../../../sdk/portable-dsp/examples/c-api/shimmer_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include shimmer.cpp LIBRARY -o shimmer.exe
+python shimmer_demo.py shimmer.exe shimmer
+python portable_dsp_shimmer_wav.py shimmer.exe shimmer/dry.wav check.wav --shimmer 65
+```
+
+播放一秒 400 Hz 测试音，在停止后 100 至 200 ms 测量左声道峰值振幅。测试仅输出混响，标称衰减时间为一秒。
+
+```text
+PCM16/24   48 kHz   1–2 ch → 2 ch
+--shimmer 0…100 %   --decay-cs 20…600 (0.2–6 s)   --pre-ms 0…200
+--mix 0…1   --trim-db −36…0
+                400 Hz       800 Hz
+  0 %          0.033261     0.000027
+100 %          0.000064     0.040530
+```
