@@ -60,7 +60,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 106 |
 | [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 164 |
-| [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 65 |
+| [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 67 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 6 |
 
 
@@ -287,6 +287,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
 | [stage_notation_beams](score.md#stage_notation_beams) | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 |
+| [stage_notation_courtesy_accidentals](score.md#stage_notation_courtesy_accidentals) | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 |
 | [stage_notation_ending](score.md#stage_notation_ending) | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 |
 | [stage_notation_grace_notes](score.md#stage_notation_grace_notes) | 主音の前後に装飾音を並べ、斜線と表示音価を指定したい | 主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。 |
 | [stage_notation_jump](score.md#stage_notation_jump) | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 |
@@ -295,6 +296,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 |
+| [stage_notation_splits](score.md#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
 | [stage_piano_score](score.md#stage_piano_score) | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
@@ -1560,6 +1562,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 |
 | [stage_notation_beams](score.md#stage_notation_beams) | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 |
+| [stage_notation_courtesy_accidentals](score.md#stage_notation_courtesy_accidentals) | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 |
 | [stage_notation_ending](score.md#stage_notation_ending) | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 |
 | [stage_notation_grace_notes](score.md#stage_notation_grace_notes) | 主音の前後に装飾音を並べ、斜線と表示音価を指定したい | 主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。 |
 | [stage_notation_jump](score.md#stage_notation_jump) | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 |
@@ -1568,6 +1571,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 |
+| [stage_notation_splits](score.md#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |

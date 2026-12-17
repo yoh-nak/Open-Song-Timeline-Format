@@ -2443,12 +2443,93 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="split-a-written-note-without-another-attack"></a>
+## 再発音せずに楽譜上の音符を分割する
+
+Coreの音符IDと音符の開始からのティック数を指定します。四分音符を480ティックとし、音符の内側にある十六分音符の刻みか、既存の連符の区切りを選びます。同じ声部の和音は一緒に分割します。拍子に合わせて追加のタイが付くことがあります。
+
+手動の分割位置は一括で置き換えます。空のリストで自動分割に戻ります。継続音の位置をなくす前に、その位置の注意喚起の臨時記号を外してください。既存スコアの変換は不要です。旧版のSDKでは手動分割を含むスコアを編集できない場合があります。
+
+[`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
+
+~~~javascript
+const part = stageNotationSplits(source, [["held:0", 480], ["held:0", 1440]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_splits(source, [("held:0", 480), ("held:0", 1440)]).copy_bytes()
+~~~
+
+~~~text
+splits.ostf       0      480      960     1440     1920
+Core              F♯4 ──────────────────────────────┤
+Notation          ♩ ───── ♩ ────── ♩ ────── ♩
+source = exact SDK notation melody or piano score bytes
+splits = [(noteId, offsetTicks), ...]  0..1024
+0 < offsetTicks < durationTicks    integer, 480 PPQ
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing note, duplicate split, invalid grid, range, row or dependent target
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/splits.mjs
+python examples/sdk/notation-melody/splits.py
+~~~
+
+<a id="courtesy-accidentals"></a>
+## 注意喚起の臨時記号
+
+Coreの音符IDでタイの先頭、装飾音IDで個々の装飾音を指定します。臨時記号は括弧なし、丸括弧、角括弧から選べます。異名同音の書き換えや移調に合わせて記号が変わり、再生音は変わりません。
+
+小節線をまたぐタイには、Coreの音符IDと継続先の小節番号を指定します。先頭の小節を0とし、弱起があれば弱起を0と数えます。手前の音符の分割が変わっても指定した小節の先頭に記号が残ります。継続音がなくなる編集の前には指定を外してください。従来の3項目の指定も使えます。
+
+小節内でタイの継続音を指定するときは、小節先頭からのティック数を末尾に加えます。四分音符は480ティックです。省略すると小節先頭を指定します。その位置に指定した音符の継続音が必要です。音符の分割を変えて継続音がなくなる場合は、先に記号の指定を外してください。
+
+注意喚起の指定は一括で置き換えます。空のリストで自動表示に戻ります。対象音を削除する前にその指定を外してください。既存のスコアは変換不要です。
+
+[`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
+
+~~~javascript
+const courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]];
+const part = stageNotationCourtesyAccidentals(source, courtesy).copyBytes();
+~~~
+
+~~~python
+courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]]
+part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
+~~~
+
+~~~text
+courtesy.ostf    n0        run2 → n3    | n4
+                 ♮C4       (♯)F4 → G4   | [♮]F4
+source = exact SDK notation melody or piano score bytes
+tied-courtesy.ostf    F♯4 ── | (♯)F4 ──── | [♯]F4
+measure                0     | 1          | 2
+courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
+node examples/sdk/notation-melody/tied-courtesy.mjs
+python examples/sdk/notation-melody/tied-courtesy.py
+within-bar-courtesy.ostf   F♯4 ─── (♯)F4 ─── [♯]F4
+offsetQuarter              0/1      1/3       2/3
+offsetTicks                0        160       320
+courtesy = [["tie","held:0","parentheses",0,160], ["tie","held:0","bracket",0,320]]
+node examples/sdk/notation-melody/within-bar-courtesy.mjs
+python examples/sdk/notation-melody/within-bar-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure[, offsetTicks]), ...]  0..1536
+measure = 0..63, offsetTicks = nonnegative integer (default 0), existing tied continuation only
+target = note | grace     enclosure = plain | parentheses | bracket
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/courtesy.mjs
+python examples/sdk/notation-melody/courtesy.py
+~~~
+
 <a id="grace-notes-before-and-after-a-note"></a>
 ## 前打音と後打音
 
 Coreの音符IDを指定すると、タイでつないだ最初の音符の前、または最後の音符の後に装飾音を置けます。主音の前後それぞれで入力順に並び、基準の音符と同じ譜表、声部、小節内位置を使います。
 
 装飾音を一括で置き換え、空のリストですべて外せます。表示音価や斜線にかかわらず拍を消費せず、Coreの再生音符も変わりません。演奏時の時間配分はホストが決めます。
+
+装飾音を含む楽譜では、小節ごとに調号を基準として、譜表とオクターブごとに記譜音の臨時記号を判定します。同じ時刻では、直前の音の後打音、次の音の前打音、次の主音の順に読みます。タイの継続音では臨時記号を付け直しません。旧版の装飾音付きスコアも読み込め、次の編集で新しい表示になります。
 
 [`stageNotationGraceNotes`](../../../../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../../../../examples/sdk/notation-melody/grace.py)
 
@@ -2465,7 +2546,8 @@ part = stage_notation_grace_notes(source, graces).copy_bytes()
 ~~~
 
 ~~~text
-grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+grace-accidentals.ostf
+              D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
 order         0              0  1                        0
 source = exact SDK notation melody or piano score bytes
 graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512

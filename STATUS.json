@@ -19,6 +19,81 @@
     "storage": "Archived 11 older debug-symbol files (65449984 bytes) by SHA-256 verification before removing the C copies.",
     "next": "Use the verified bundle with separately collected kernel wait evidence before claiming callback blocking safety. SDK 1.1.24 remains on the separate release branch pending its macOS distribution run."
   },
+  "notationSplits": {
+    "branch": "develop",
+    "base": "49410c6de591db9aee35ecdd80e970c7f6ec3dfb",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. stageNotationSplits and stage_notation_splits replace manual splits by Core ID and note-relative ticks, preserving playback. Ordinary written events and tie spans. SDK tie IDs split:<offset>:<event> and splitd:<offset>:<event> retain explicit boundaries and dotted mode. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/splits.mjs",
+      "examples/sdk/notation-melody/splits.py",
+      "examples/sdk/notation-melody/splits.ostf"
+    ],
+    "verification": "TypeScript compiled. 34 Node and 34 Python notation tests passed. Both examples reproduced four tied quarters with one attack, restored original bytes and opened the same OSTFP. Additional 15 cross-staff piano cases matched byte for byte. Public API and four-language guide checks passed (180 pages, 195 figures).",
+    "limits": "Exact SDK melody and piano scores. Sixteenth or existing tuplet grid. Older SDK editors may reject manual splits. No DAW rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/splits.mjs after compiling sdk/typescript. Consider selected rest grouping."
+  },
+  "notationWithinBarCourtesy": {
+    "branch": "develop",
+    "base": "6783f331057075afea3d51a041193d8b066d5311",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Optional measure-relative offsetTicks at 480 PPQ in tie rows of stageNotationCourtesyAccidentals and stage_notation_courtesy_accidentals. Exact rational positions in the score. Four-field rows retain barline behavior.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/within-bar-courtesy.mjs",
+      "examples/sdk/notation-melody/within-bar-courtesy.py",
+      "examples/sdk/notation-melody/within-bar-courtesy.ostf"
+    ],
+    "verification": "TypeScript compiled. 32 Node and 32 Python notation tests passed. Both SDK examples reproduced the same triplet score with one playback note and opened the same OSTFP. Additional Node check for quintuplets in bar two passed. Public API and four-language guide checks passed (180 pages, 195 figures).",
+    "limits": "Only existing tied continuations. Clear the assignment before removing the targeted split. No host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/within-bar-courtesy.mjs after compiling sdk/typescript. Consider explicit rhythmic splitting without reattacks."
+  },
+  "notationTiedCourtesy": {
+    "branch": "develop",
+    "base": "678333c20dea144a0ef165fc23c8b08f8d37db7b",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Extend stageNotationCourtesyAccidentals and stage_notation_courtesy_accidentals with a tie target keyed by Core note ID and zero-based receiving measure. Existing note and grace rows unchanged. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/tied-courtesy.mjs",
+      "examples/sdk/notation-melody/tied-courtesy.py",
+      "examples/sdk/notation-melody/tied-courtesy.ostf"
+    ],
+    "verification": "TypeScript rebuilt after NTFS compression of ignored build artifacts freed space. 31 Node and 31 Python notation tests passed. Both examples reproduced identical bytes for three bars with one playback attack and opened the same OSTFP. Extra Node pickup test passed. Public API index and four-language guides verified (180 pages, 195 figures).",
+    "limits": "Only continuations at bar starts. Clear assignments before removing a continuation. No host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/tied-courtesy.mjs after compiling sdk/typescript. Consider explicit placement on within-bar tied events."
+  },
+  "notationCourtesyAccidentals": {
+    "branch": "develop",
+    "base": "6b2fff82c2ed9caba72c827ce1d8d25258fa4eb8",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Replace courtesy signs on first principal segments and individual grace IDs in SDK melody and piano scores. Plain, parentheses or square brackets. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/courtesy.mjs",
+      "examples/sdk/notation-melody/courtesy.py",
+      "examples/sdk/notation-melody/courtesy.ostf"
+    ],
+    "verification": "TypeScript compiled. 30 Node and 30 Python notation tests passed. Both examples reproduced identical score bytes and opened the same OSTFP. Additional Node check for matching principal and grace IDs on a tied note passed. Public API generation and check passed. Reader check passed for 180 pages and 195 figures.",
+    "limits": "Clear courtesy assignments before deleting their targets. No host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/courtesy.mjs after compiling sdk/typescript. Extend courtesy placement to tied continuations."
+  },
+  "notationGraceAccidentals": {
+    "branch": "develop",
+    "base": "a72df5c236b8aa6184c2b484767d0a52e5674863",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. On edit, calculate displayed accidentals in release-grace, onset-grace and attack order per measure, staff, written step and octave. Exact prior SDK encodings are accepted. No schema or public signature change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/grace.mjs",
+      "examples/sdk/notation-melody/grace.py",
+      "examples/sdk/notation-melody/grace-accidentals.ostf"
+    ],
+    "verification": "TypeScript compiled. 29 Node and 29 Python notation tests passed. Both SDKs reproduced the same new score and opened its OSTFP. Four-language reader check passed for 156 pages and 195 figures.",
+    "limits": "No host rendering, playback scheduling or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/grace.mjs after compiling sdk/typescript. Add editorial courtesy accidentals."
+  },
   "notationGrace": {
     "verifiedCommit": "2bf46ec4840a676030ab519a198fbc7e7a0ea9ac",
     "branch": "develop",

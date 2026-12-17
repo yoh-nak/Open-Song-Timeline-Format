@@ -2348,11 +2348,90 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Split a written note without another attack
+
+Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.
+
+Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.
+
+[`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
+
+~~~javascript
+const part = stageNotationSplits(source, [["held:0", 480], ["held:0", 1440]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_splits(source, [("held:0", 480), ("held:0", 1440)]).copy_bytes()
+~~~
+
+~~~text
+splits.ostf       0      480      960     1440     1920
+Core              F♯4 ──────────────────────────────┤
+Notation          ♩ ───── ♩ ────── ♩ ────── ♩
+source = exact SDK notation melody or piano score bytes
+splits = [(noteId, offsetTicks), ...]  0..1024
+0 < offsetTicks < durationTicks    integer, 480 PPQ
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing note, duplicate split, invalid grid, range, row or dependent target
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/splits.mjs
+python examples/sdk/notation-melody/splits.py
+~~~
+
+## Courtesy accidentals
+
+Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.
+
+For a tie crossing a barline, specify the Core note ID and the zero-based index of the receiving measure. The pickup counts as measure zero. The sign stays at the start of that measure even if earlier segments change. Clear the sign before an edit that removes the continuation. The original three-field rows still work.
+
+To mark a tied continuation inside a measure, add its offset in ticks from the measure start. A quarter note is 480 ticks. Omitting the offset selects the barline. The position must already be a tied continuation of that note. If regrouping removes the position, clear its sign first.
+
+Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
+
+[`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
+
+~~~javascript
+const courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]];
+const part = stageNotationCourtesyAccidentals(source, courtesy).copyBytes();
+~~~
+
+~~~python
+courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]]
+part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
+~~~
+
+~~~text
+courtesy.ostf    n0        run2 → n3    | n4
+                 ♮C4       (♯)F4 → G4   | [♮]F4
+source = exact SDK notation melody or piano score bytes
+tied-courtesy.ostf    F♯4 ── | (♯)F4 ──── | [♯]F4
+measure                0     | 1          | 2
+courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
+node examples/sdk/notation-melody/tied-courtesy.mjs
+python examples/sdk/notation-melody/tied-courtesy.py
+within-bar-courtesy.ostf   F♯4 ─── (♯)F4 ─── [♯]F4
+offsetQuarter              0/1      1/3       2/3
+offsetTicks                0        160       320
+courtesy = [["tie","held:0","parentheses",0,160], ["tie","held:0","bracket",0,320]]
+node examples/sdk/notation-melody/within-bar-courtesy.mjs
+python examples/sdk/notation-melody/within-bar-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure[, offsetTicks]), ...]  0..1536
+measure = 0..63, offsetTicks = nonnegative integer (default 0), existing tied continuation only
+target = note | grace     enclosure = plain | parentheses | bracket
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/courtesy.mjs
+python examples/sdk/notation-melody/courtesy.py
+~~~
+
 ## Grace notes before and after a note
 
 Use Core note IDs to place grace notes before the first or after the last tied segment. Input order sets the order on each side of each note. Each grace note inherits the staff, voice and offset of its anchor.
 
 Replace the entire grace list or clear it with an empty list. The displayed value and slash do not consume beats. Core playback notes remain unchanged. The host decides how to time grace notes.
+
+In scores with grace notes, accidentals follow written pitch on each staff and octave, starting from the key at each barline. At a shared tick, read after-graces of the departing note, then before-graces of the next note, then its attack. Tied continuations do not restart the accidental. Earlier SDK grace scores remain readable and gain the new display on the next edit.
 
 [`stageNotationGraceNotes`](../../../../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../../../../examples/sdk/notation-melody/grace.py)
 
@@ -2369,7 +2448,8 @@ part = stage_notation_grace_notes(source, graces).copy_bytes()
 ~~~
 
 ~~~text
-grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+grace-accidentals.ostf
+              D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
 order         0              0  1                        0
 source = exact SDK notation melody or piano score bytes
 graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512

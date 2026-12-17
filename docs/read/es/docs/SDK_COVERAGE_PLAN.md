@@ -45,9 +45,23 @@ Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera 
 
 Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. No se admiten repeticiones anidadas.
 
+Indique el ID de nota de Core y la distancia desde su inicio a 480 ticks por negra. Elija una posición interior en la rejilla de semicorcheas o una división de un grupo irregular existente. Se divide todo el acorde de esa voz. El SDK puede añadir ligaduras según el compás.
+
+Sustituya todas las divisiones manuales a la vez. Una lista vacía restaura la agrupación automática. Quite las alteraciones de cortesía antes de eliminar sus posiciones. Las partituras existentes no requieren conversión. Los editores anteriores pueden rechazar las divisiones manuales.
+
+Seleccione el ID de nota de Core para el primer segmento ligado o el ID de un adorno individual. Muestre la alteración sola, entre paréntesis o entre corchetes. El signo sigue la escritura y la transposición sin cambiar la reproducción.
+
+Para una ligadura de prolongación entre compases, indique el ID de nota de Core y el índice del compás de llegada desde cero. La anacrusa cuenta como cero. El signo permanece al inicio de ese compás aunque cambien las divisiones anteriores. Quite el signo antes de eliminar la continuación. Las filas de tres campos siguen siendo válidas.
+
+Para marcar una continuación ligada dentro del compás, añada su posición en ticks desde el inicio del compás. Una negra equivale a 480 ticks. Si omite la posición, se usa el inicio del compás. Debe existir una continuación de esa nota en dicha posición. Quite el signo antes de reagrupar si la continuación va a desaparecer.
+
+Sustituya todos los signos de cortesía a la vez. Una lista vacía restaura la visualización automática. Quite el signo antes de eliminar su nota. No hace falta convertir las partituras existentes.
+
 Use los ID de nota de Core para colocar adornos antes del primer segmento ligado o después del último. Se respeta el orden de entrada a cada lado de cada nota. Cada adorno hereda el pentagrama, la voz y la posición de su ancla.
 
 Sustituya todos los adornos o elimínelos con una lista vacía. La figura y la barra no consumen tiempo. Las notas de reproducción de Core se conservan. El anfitrión decide cuándo tocar los adornos.
+
+En partituras con adornos, las alteraciones siguen la altura escrita por pentagrama y octava, partiendo de la armadura en cada compás. En un mismo instante se leen los adornos posteriores de la nota anterior, los anteriores de la siguiente y luego su ataque. Las prolongaciones ligadas no reinician la alteración. Las partituras anteriores se actualizan al editarlas.
 
 Usa los ID de notas de Core en una melodía o partitura de piano del SDK. Cada ligadura de expresión con ID va desde el primer ataque hasta el final de una nota posterior de la misma voz. Puede anidarse o cruzar pentagramas. Las ligaduras de prolongación se conservan por separado. Elige la posición automática, superior o inferior.
 

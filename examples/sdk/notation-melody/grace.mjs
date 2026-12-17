@@ -8,6 +8,9 @@ const base = readFileSync(new URL("./phrasing.ostf", import.meta.url));
 const graces = [["lead","n0","before",62,"eighth",false], ["run1","n3","before",64,"16th",true],
   ["run2","n3","before",66,"16th",true], ["tail","n6","after",59,"32nd",false]];
 const part = stageNotationGraceNotes(base, graces).copyBytes();
+const legacy = readFileSync(new URL("./grace.ostf", import.meta.url));
+assert.deepEqual(stageNotationGraceNotes(legacy, graces).copyBytes(), part);
+assert.equal(JSON.parse(Buffer.from(part)).notation.events.at(-2).accidental.code, "sharp");
 const play = b => readCoreNoteWindow(b, 0, 3840, 200000, 10000);
 assert.deepEqual(play(part), play(base));
 assert.deepEqual(Buffer.from(stageNotationGraceNotes(part, []).copyBytes()), base);

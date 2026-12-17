@@ -7,6 +7,16 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Ambos SDK dividieron una redonda en cuatro negras ligadas con un solo ataque y recuperaron los bytes originales al quitar las divisiones.
+
+Ambos SDK marcaron la segunda y la tercera nota ligadas de un tresillo a un tercio y dos tercios de negra, con un solo ataque en la reproducción.
+
+Ambos SDK mantuvieron un solo fa sostenido durante tres compases y añadieron signos de cortesía entre paréntesis y corchetes al inicio de los dos últimos.
+
+Ambos SDK añadieron tres alteraciones de cortesía y recuperaron los bytes originales al quitarlas.
+
+Ambos SDK añadieron un sostenido al segundo adorno antes de Sol4 y conservaron las siete notas de reproducción.
+
 Ambos SDK reprodujeron los mismos bytes con cuatro adornos y siete notas de reproducción intactas.
 
 Ambos SDK añadieron dos ligaduras de expresión y cuatro símbolos al estudio de siete notas. Al quitarlos se recuperaron los bytes originales con los reguladores.

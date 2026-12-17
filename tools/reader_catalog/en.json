@@ -1,4 +1,13 @@
 {
+  "両SDKで全音符をタイでつないだ四分音符4つに分割しました。発音は1回のままで、分割を解除すると元のスコアとバイト単位で一致しました。": "Both SDKs split a whole note into four tied quarters, kept one playback attack and restored the original bytes on clearing the splits.",
+  "`stageNotationSplits`": "`stageNotationSplits`",
+  "`stage_notation_splits`": "`stage_notation_splits`",
+  "両SDKでタイでつないだ3連符の2音目と3音目に臨時記号を付け、四分音符の3分の1と3分の2の位置を保ち、再生時の発音は1回のままでした。": "Both SDKs marked the second and third tied notes of a triplet at one third and two thirds of a quarter note while preserving a single playback attack.",
+  "両SDKで3小節にまたがるファ♯を再生上の1音に保ち、2か所の小節線の直後に丸括弧と角括弧の臨時記号を付けました。": "Both SDKs kept one F sharp sounding across three bars and added courtesy signs in parentheses and square brackets at the two barlines.",
+  "両SDKで注意喚起の臨時記号を3つ付け、解除すると元のスコアとバイト単位で一致しました。": "Both SDKs added three courtesy accidentals and restored the original score bytes on clearing them.",
+  "`stageNotationCourtesyAccidentals`": "`stageNotationCourtesyAccidentals`",
+  "`stage_notation_courtesy_accidentals`": "`stage_notation_courtesy_accidentals`",
+  "両SDKでソの直前にある2つ目の前打音にシャープを付け、7音の再生データを維持しました。": "Both SDKs added a sharp to the second grace note before G4 while preserving the seven playback notes.",
   "両SDKで7音の再生音符を保ったまま装飾音を4つ加え、同じスコアのバイト列を再現しました。": "Both SDKs reproduced the same score bytes with four grace notes and seven unchanged playback notes.",
   "`stageNotationGraceNotes`": "`stageNotationGraceNotes`",
   "`stage_notation_grace_notes`": "`stage_notation_grace_notes`",

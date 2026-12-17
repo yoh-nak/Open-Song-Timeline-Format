@@ -2455,12 +2455,93 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="split-a-written-note-without-another-attack"></a>
+## Dividir una nota escrita sin repetir el ataque
+
+Indique el ID de nota de Core y la distancia desde su inicio a 480 ticks por negra. Elija una posición interior en la rejilla de semicorcheas o una división de un grupo irregular existente. Se divide todo el acorde de esa voz. El SDK puede añadir ligaduras según el compás.
+
+Sustituya todas las divisiones manuales a la vez. Una lista vacía restaura la agrupación automática. Quite las alteraciones de cortesía antes de eliminar sus posiciones. Las partituras existentes no requieren conversión. Los editores anteriores pueden rechazar las divisiones manuales.
+
+[`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
+
+~~~javascript
+const part = stageNotationSplits(source, [["held:0", 480], ["held:0", 1440]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_splits(source, [("held:0", 480), ("held:0", 1440)]).copy_bytes()
+~~~
+
+~~~text
+splits.ostf       0      480      960     1440     1920
+Core              F♯4 ──────────────────────────────┤
+Notation          ♩ ───── ♩ ────── ♩ ────── ♩
+source = exact SDK notation melody or piano score bytes
+splits = [(noteId, offsetTicks), ...]  0..1024
+0 < offsetTicks < durationTicks    integer, 480 PPQ
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing note, duplicate split, invalid grid, range, row or dependent target
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/splits.mjs
+python examples/sdk/notation-melody/splits.py
+~~~
+
+<a id="courtesy-accidentals"></a>
+## Alteraciones de cortesía
+
+Seleccione el ID de nota de Core para el primer segmento ligado o el ID de un adorno individual. Muestre la alteración sola, entre paréntesis o entre corchetes. El signo sigue la escritura y la transposición sin cambiar la reproducción.
+
+Para una ligadura de prolongación entre compases, indique el ID de nota de Core y el índice del compás de llegada desde cero. La anacrusa cuenta como cero. El signo permanece al inicio de ese compás aunque cambien las divisiones anteriores. Quite el signo antes de eliminar la continuación. Las filas de tres campos siguen siendo válidas.
+
+Para marcar una continuación ligada dentro del compás, añada su posición en ticks desde el inicio del compás. Una negra equivale a 480 ticks. Si omite la posición, se usa el inicio del compás. Debe existir una continuación de esa nota en dicha posición. Quite el signo antes de reagrupar si la continuación va a desaparecer.
+
+Sustituya todos los signos de cortesía a la vez. Una lista vacía restaura la visualización automática. Quite el signo antes de eliminar su nota. No hace falta convertir las partituras existentes.
+
+[`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
+
+~~~javascript
+const courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]];
+const part = stageNotationCourtesyAccidentals(source, courtesy).copyBytes();
+~~~
+
+~~~python
+courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]]
+part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
+~~~
+
+~~~text
+courtesy.ostf    n0        run2 → n3    | n4
+                 ♮C4       (♯)F4 → G4   | [♮]F4
+source = exact SDK notation melody or piano score bytes
+tied-courtesy.ostf    F♯4 ── | (♯)F4 ──── | [♯]F4
+measure                0     | 1          | 2
+courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
+node examples/sdk/notation-melody/tied-courtesy.mjs
+python examples/sdk/notation-melody/tied-courtesy.py
+within-bar-courtesy.ostf   F♯4 ─── (♯)F4 ─── [♯]F4
+offsetQuarter              0/1      1/3       2/3
+offsetTicks                0        160       320
+courtesy = [["tie","held:0","parentheses",0,160], ["tie","held:0","bracket",0,320]]
+node examples/sdk/notation-melody/within-bar-courtesy.mjs
+python examples/sdk/notation-melody/within-bar-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure[, offsetTicks]), ...]  0..1536
+measure = 0..63, offsetTicks = nonnegative integer (default 0), existing tied continuation only
+target = note | grace     enclosure = plain | parentheses | bracket
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/courtesy.mjs
+python examples/sdk/notation-melody/courtesy.py
+~~~
+
 <a id="grace-notes-before-and-after-a-note"></a>
 ## Notas de adorno anteriores y posteriores
 
 Use los ID de nota de Core para colocar adornos antes del primer segmento ligado o después del último. Se respeta el orden de entrada a cada lado de cada nota. Cada adorno hereda el pentagrama, la voz y la posición de su ancla.
 
 Sustituya todos los adornos o elimínelos con una lista vacía. La figura y la barra no consumen tiempo. Las notas de reproducción de Core se conservan. El anfitrión decide cuándo tocar los adornos.
+
+En partituras con adornos, las alteraciones siguen la altura escrita por pentagrama y octava, partiendo de la armadura en cada compás. En un mismo instante se leen los adornos posteriores de la nota anterior, los anteriores de la siguiente y luego su ataque. Las prolongaciones ligadas no reinician la alteración. Las partituras anteriores se actualizan al editarlas.
 
 [`stageNotationGraceNotes`](../../../../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../../../../examples/sdk/notation-melody/grace.py)
 
@@ -2477,7 +2558,8 @@ part = stage_notation_grace_notes(source, graces).copy_bytes()
 ~~~
 
 ~~~text
-grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+grace-accidentals.ostf
+              D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
 order         0              0  1                        0
 source = exact SDK notation melody or piano score bytes
 graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512

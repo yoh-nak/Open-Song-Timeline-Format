@@ -23,6 +23,54 @@
     "es": "La verificación del ZIP de callbacks compara los dos hosts, antes y después de reabrir, con el mismo audio de referencia estéreo Float32. Comprueba las identidades de los WAV, el reloj de muestras y la vinculación del preset obligatorio. El informe muestra por host el intervalo de callbacks y las observaciones de recursos.",
     "zh": "回调 ZIP 的离线核验使用同一段立体声 Float32 参考音频，对比两个宿主首次回放和重新打开后的结果。它会核对归档内 WAV 的标识、采样时钟及必需预设的绑定，并分别报告各宿主的回调区间和资源观测结果。"
   },
+  "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい": {
+    "ja": "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい",
+    "en": "Split and tie written notes while preserving playback",
+    "es": "Dividir y ligar notas escritas sin cambiar la reproducción",
+    "zh": "保持播放不变，将记谱音符拆分并用延音线连接"
+  },
+  "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい。": {
+    "ja": "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい。",
+    "en": "Split and tie written notes while preserving playback.",
+    "es": "Dividir y ligar notas escritas sin cambiar la reproducción.",
+    "zh": "保持播放不变，将记谱音符拆分并用延音线连接。"
+  },
+  "指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。": {
+    "ja": "指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。",
+    "en": "Return a candidate score with notes or chords split and tied at the selected positions.",
+    "es": "Devuelve una partitura candidata con notas o acordes divididos y ligados en las posiciones elegidas.",
+    "zh": "返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。"
+  },
+  "Replace manual notation splits while keeping each playback note intact.": {
+    "en": "Replace manual notation splits while keeping each playback note intact.",
+    "ja": "再生音符を保ったまま、楽譜上の手動分割を置き換えます。",
+    "es": "Sustituye las divisiones manuales sin modificar las notas de reproducción.",
+    "zh": "替换手动拆分位置，保持播放音符不变。"
+  },
+  "主音や装飾音に注意喚起の臨時記号を付けたい": {
+    "ja": "主音や装飾音に注意喚起の臨時記号を付けたい",
+    "en": "Add courtesy accidentals to principal or grace notes",
+    "es": "Añadir alteraciones de cortesía a notas principales o de adorno",
+    "zh": "为主音或倚音添加提示性临时记号"
+  },
+  "主音や装飾音に注意喚起の臨時記号を付けたい。": {
+    "ja": "主音や装飾音に注意喚起の臨時記号を付けたい。",
+    "en": "Add courtesy accidentals to principal or grace notes.",
+    "es": "Añadir alteraciones de cortesía a notas principales o de adorno.",
+    "zh": "为主音或倚音添加提示性临时记号。"
+  },
+  "音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。": {
+    "ja": "音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。",
+    "en": "Return a candidate score with courtesy signs in the selected enclosures while preserving pitch.",
+    "es": "Devuelve una partitura candidata con signos de cortesía en el formato elegido y conserva la altura.",
+    "zh": "返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。"
+  },
+  "Replace courtesy accidentals on principal and grace notes without changing pitch.": {
+    "en": "Replace courtesy accidentals on principal and grace notes without changing pitch.",
+    "ja": "主音と装飾音の音高を変えずに注意喚起の臨時記号を置き換えます。",
+    "es": "Sustituye las alteraciones de cortesía de notas principales y de adorno sin modificar su altura.",
+    "zh": "替换主音和倚音的提示性临时记号，音高保持不变。"
+  },
   "The previews also retain ordered grace notes at their anchors.": {
     "en": "The previews also retain ordered grace notes at their anchors.",
     "ja": "装飾音とは別に、前打音の並びを基準音に結び付けて保持できます。",

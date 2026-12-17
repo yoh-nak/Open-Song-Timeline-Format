@@ -7612,3 +7612,136 @@ test("notation melody grace follows a cross-staff release", () => {
   assert.equal(last(shorter).grace.anchorEventId, "event:held:x:0");
   assert.deepEqual(piano(2400,shorter),part);
 });
+
+test("notation melody grace accidentals use release order, key and octave", () => {
+  const note = (id, startTick) => ({id, startTick, endTickExclusive:startTick+480, pitch:65});
+  const base = sdk.stageNotationMelody(2, [note("a",0),note("b",480),note("c",1920)]).copyBytes();
+  const rows = [["first","b","before",66,"16th",true], ["tail","a","after",66,"16th",false],
+    ["high","b","before",78,"16th",true], ["again","c","before",66,"eighth",false]];
+  const file = sdk.stageNotationGraceNotes(base,rows).copyBytes();
+  const signs = bytes => Object.fromEntries(JSON.parse(Buffer.from(bytes)).notation.events
+    .filter(e => e.writtenPitch).map(e => [e.id,e.accidental?.code ?? "-"]));
+  assert.deepEqual(signs(file), {
+    "event:a:0":"-", "event:b:0":"natural", "event:c:0":"natural",
+    "grace:first":"-", "grace:tail":"sharp", "grace:high":"sharp", "grace:again":"sharp"
+  });
+  const keyed = sdk.stageNotationSpelling(file, [[0,1]], []).copyBytes();
+  assert.deepEqual(signs(keyed), {...signs(file), "event:a:0":"natural", "grace:high":"-", "grace:again":"-"});
+  assert.deepEqual(sdk.stageNotationGraceNotes(file,[]).copyBytes(),base);
+  const bad = JSON.parse(Buffer.from(file));
+  bad.notation.events.at(-1).accidental.code = "flat";
+  assert.throws(() => sdk.stageNotationGraceNotes(Buffer.from(JSON.stringify(bad)),[]), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
+test("notation melody courtesy signs survive respelling and reject stale targets", async () => {
+  const load = name => readFile(new URL("../../../examples/sdk/notation-melody/" + name + ".ostf", import.meta.url));
+  const file = await load("courtesy"), base = await load("grace-accidentals");
+  const set = sdk.stageNotationCourtesyAccidentals;
+  const sign = (bytes,id) => JSON.parse(Buffer.from(bytes)).notation.events.find(e => e.id === id).accidental;
+  assert.deepEqual(Buffer.from(set(file, []).copyBytes()), base);
+  assert.deepEqual(sign(file,"grace:run2"), {code:"sharp",cautionary:true,parentheses:true});
+  const respelled = sdk.stageNotationSpelling(file, [[0,0]], [["n0","B"]]).copyBytes();
+  assert.deepEqual(sign(respelled,"event:n0:0"), {code:"sharp",cautionary:true});
+  const phrase = sdk.stageNotationPhrasing(file, [], []).copyBytes();
+  assert.deepEqual(sign(phrase,"event:n4:0"), {code:"natural",cautionary:true,bracket:true});
+  const row = ["note","n2","parentheses"];
+  const single = set(file,[row]).copyBytes();
+  assert.deepEqual(sign(single,"grace:run2"), {code:"sharp"});
+  const shifted = sdk.stageNotationTransposition(single,-1,-2).copyBytes();
+  assert.deepEqual(sign(shifted,"event:n2:0"), {code:"sharp",cautionary:true,parentheses:true});
+  assert.deepEqual(sdk.stageNotationTransposition(shifted,0,0).copyBytes(),single);
+  for (const rows of [[row,row],[["grace","n2","plain"]],[["note","n0","bad"]],[["rest","n0","plain"]],[[]]]) {
+    assert.throws(() => set(base,rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => sdk.stageNotationGraceNotes(file,[]), errorCode("SDK.INVALID_ARGUMENT"));
+  const bad = JSON.parse(file);
+  bad.notation.events.at(-2).accidental.code = "natural";
+  assert.throws(() => set(Buffer.from(JSON.stringify(bad)),[]), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
+test("notation melody barline courtesy stays on its measure across tie regrouping", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/tied-courtesy.ostf", import.meta.url));
+  const note = (startTick, endTickExclusive = 4320) => ({id:"held:0", startTick, endTickExclusive, pitch:66});
+  const set = sdk.stageNotationCourtesyAccidentals;
+  const base = sdk.stageNotationMelody(3,[note(1680)]).copyBytes();
+  assert.deepEqual(set(file,[]).copyBytes(),base);
+  const changed = sdk.stageNotationMelody(3,[note(240)],file).copyBytes();
+  const signs = b => JSON.parse(Buffer.from(b)).notation.events.filter(e => e.accidental?.cautionary);
+  assert.notEqual(signs(changed)[0].id,signs(file)[0].id);
+  assert.deepEqual(signs(changed).map(e => [e.measureId,e.offsetQuarter.numerator,e.accidental]), [
+    ["bar:1",0,{code:"sharp",cautionary:true,parentheses:true}],
+    ["bar:2",0,{code:"sharp",cautionary:true,bracket:true}]
+  ]);
+  assert.deepEqual(Buffer.from(sdk.stageNotationMelody(3,[note(1680)],changed).copyBytes()),file);
+  const flat = sdk.stageNotationSpelling(file,[[0,-1]],[["held:0","G"]]).copyBytes();
+  assert.deepEqual(signs(flat).map(e => e.accidental.code),["flat","flat"]);
+  const row = ["tie","held:0","plain",1];
+  for (const rows of [[row,row],[row.slice(0,3)],[["note","held:0","plain",1]],
+    ...[0,3,true,1.5,"1"].map(m => [["tie","held:0","plain",m]])]) {
+    assert.throws(() => set(base,rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => sdk.stageNotationMelody(3,[note(1680,3840)],file), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => sdk.stageNotationMelody(3,[note(1680)],file,false,undefined,undefined,undefined,[[0,3,4]]),
+    errorCode("SDK.INVALID_ARGUMENT"));
+});
+
+test("notation melody within-bar courtesy uses exact local ticks across regrouping", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/within-bar-courtesy.ostf", import.meta.url));
+  const set = sdk.stageNotationCourtesyAccidentals;
+  const signs = b => JSON.parse(Buffer.from(b)).notation.events.filter(e => e.accidental?.cautionary);
+  assert.deepEqual(signs(file).map(e => [e.offsetQuarter,e.accidental]), [
+    [{numerator:1,denominator:3},{code:"sharp",cautionary:true,parentheses:true}],
+    [{numerator:2,denominator:3},{code:"sharp",cautionary:true,bracket:true}]
+  ]);
+  const flat = sdk.stageNotationSpelling(file,[[0,-1]],[["held:0","G"]]).copyBytes();
+  assert.deepEqual(signs(flat).map(e => e.accidental.code),["flat","flat"]);
+  const melody = (startTick,source,dotted=false) => sdk.stageNotationMelody(2,
+    [{id:"a:0",startTick,endTickExclusive:2640,pitch:62}],source,false,undefined,dotted).copyBytes();
+  const base = melody(240), bar = ["tie","a:0","plain",1], inside = [...bar,480];
+  const part = set(base,[bar,inside]).copyBytes();
+  const changed = melody(1680,part);
+  assert.notEqual(signs(part)[1].id,signs(changed)[1].id);
+  assert.deepEqual(signs(changed).map(e => [e.measureId,e.offsetQuarter.numerator]), [["bar:1",0],["bar:1",1]]);
+  assert.deepEqual(melody(240,changed),part);
+  assert.deepEqual(set(base,[[...bar,0],inside]).copyBytes(),part);
+  assert.throws(() => melody(240,part,true), errorCode("SDK.INVALID_ARGUMENT"));
+  for (const rows of [[bar,[...bar,0]],[inside,inside], ...[-1,0.5,1,481,true,"480",null].map(x => [[...bar,x]])]) {
+    assert.throws(() => set(base,rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody splits preserve playback, chord rhythm and relative offsets", () => {
+  const chord = (start,source) => sdk.stageNotationMelody(2, [60,64].map(pitch =>
+    ({id:"n:"+pitch,startTick:start,endTickExclusive:start+960,pitch})),source,true).copyBytes();
+  const base = chord(0), split = sdk.stageNotationSplits;
+  const part = split(base,[["n:60",120],["n:64",480]]).copyBytes();
+  const score = b => JSON.parse(Buffer.from(b));
+  assert.deepEqual(score(part).tracks,score(base).tracks);
+  const notes = b => score(b).notation.events.filter(e => e.kind === "note");
+  assert.deepEqual(notes(part).map(e => e.writtenPitch.step),["C","E","C","E","C","E","C","E"]);
+  assert.equal(score(part).notation.spans.filter(s => s.kind === "tie").length,6);
+  const moved = chord(1920,part);
+  assert.equal(notes(moved)[2].measureId,"bar:1");
+  assert.deepEqual(notes(moved)[2].offsetQuarter,{numerator:1,denominator:4});
+  assert.deepEqual(chord(0,moved),part);
+  assert.deepEqual(split(part,[]).copyBytes(),base);
+  for (const rows of [[["n:60",120],["n:60",120]],[["x",480]], ...[0,-1,119,120.5,960,true].map(x=>[["n:60",x]])]) {
+    assert.throws(() => split(base,rows),errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody splits retain dotted grouping, tuplets and dependent signs", () => {
+  const split = sdk.stageNotationSplits, sign = sdk.stageNotationCourtesyAccidentals;
+  const note = {id:"a",startTick:0,endTickExclusive:720,pitch:61};
+  const base = sdk.stageNotationMelody(1,[note],undefined,false,undefined,true).copyBytes();
+  const part = split(base,[["a",480]]).copyBytes();
+  const marked = sign(part,[["tie","a","parentheses",0,480]]).copyBytes();
+  assert.throws(() => split(marked,[]),errorCode("SDK.INVALID_ARGUMENT"));
+  assert.deepEqual(split(sign(marked,[]).copyBytes(),[]).copyBytes(),base);
+  assert.throws(() => sdk.stageNotationMelody(1,[{...note,endTickExclusive:480}],part),errorCode("SDK.INVALID_ARGUMENT"));
+  const triplet = sdk.stageNotationMelody(1,[note],undefined,false,undefined,true,[["melody",0,3]]).copyBytes();
+  assert.throws(() => split(triplet,[["a",120]]),errorCode("SDK.INVALID_ARGUMENT"));
+  assert.deepEqual(split(split(triplet,[["a",160]]).copyBytes(),[]).copyBytes(),triplet);
+  const stale = Buffer.from(Buffer.from(part).toString().replace("splitd:480:","splitd:240:"));
+  assert.throws(() => split(stale,[]),errorCode("SDK.UNSUPPORTED_FORMAT"));
+});

@@ -7,6 +7,16 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs split a whole note into four tied quarters, kept one playback attack and restored the original bytes on clearing the splits.
+
+Both SDKs marked the second and third tied notes of a triplet at one third and two thirds of a quarter note while preserving a single playback attack.
+
+Both SDKs kept one F sharp sounding across three bars and added courtesy signs in parentheses and square brackets at the two barlines.
+
+Both SDKs added three courtesy accidentals and restored the original score bytes on clearing them.
+
+Both SDKs added a sharp to the second grace note before G4 while preserving the seven playback notes.
+
 Both SDKs reproduced the same score bytes with four grace notes and seven unchanged playback notes.
 
 Both SDKs added two slurs and four symbols to the seven-note dynamics study. Removing them restored the original bytes, including hairpins.
