@@ -47,6 +47,11 @@ int from_pipe(const char* channels, const char* frames, bool trace) {
               << ",\"frames\":" << r->frames << ",\"loudnessEndFrame\":" << r->loudness_end_frame
               << ",\"blocks\":" << r->blocks << ",\"gatedBlocks\":" << r->gated_blocks
               << ",\"samplePeak\":" << r->sample_peak << ",\"truePeak\":" << r->true_peak;
+    const auto range = meter.read_range();
+    std::cout << R"(,"lraWindows":)" << range.windows << R"(,"lraGatedWindows":)" << range.gated_windows;
+    field("lraLowLufs", range.low_lufs);
+    field("lraHighLufs", range.high_lufs);
+    field("loudnessRangeLu", range.range_lu);
     field("momentaryLufs", r->momentary_lufs);
     field("shortTermLufs", r->short_term_lufs);
     field("integratedLufs", r->integrated_lufs);

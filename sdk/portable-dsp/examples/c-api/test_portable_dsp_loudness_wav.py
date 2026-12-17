@@ -33,6 +33,11 @@ class LoudnessWavTest(unittest.TestCase):
         self.assertEqual(report["maxMomentaryStartFrame"] % 480, 0)
         self.assertAlmostEqual(report["maxShortTermLufs"], -23, delta=0.02)
         self.assertEqual(report["maxShortTermStartFrame"], 0)
+        self.assertEqual(report["lraWindows"], 1)
+        self.assertEqual(report["lraGatedWindows"], 1)
+        self.assertEqual(report["loudnessRangeLu"], 0)
+        self.assertEqual(report["lraHighLufs"], report["shortTermLufs"])
+        self.assertEqual(report["lraLowLufs"], report["shortTermLufs"])
         self.assertEqual(original, self.path.read_bytes())
 
     def test_pcm16_silence(self):
@@ -41,6 +46,8 @@ class LoudnessWavTest(unittest.TestCase):
         self.assertEqual(result["blocks"], 1)
         self.assertIsNone(result["integratedLufs"])
         self.assertIsNone(result["truePeakDbtp"])
+        self.assertIsNone(result["loudnessRangeLu"])
+        self.assertEqual(result["lraWindows"], 0)
         self.assertIsNone(result["maxMomentaryStartFrame"])
         self.assertIsNone(result["maxShortTermLufs"])
 

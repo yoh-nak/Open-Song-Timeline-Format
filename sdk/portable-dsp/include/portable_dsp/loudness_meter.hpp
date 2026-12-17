@@ -24,6 +24,43 @@ public:
         std::optional<std::uint32_t> max_momentary_start_frame, max_short_term_start_frame;
     };
 
+    struct Range {
+        std::uint32_t windows{}, gated_windows{};
+        std::optional<double> low_lufs, high_lufs, range_lu;
+    };
+
+    // EBU Tech 3342 (2023), sections 3 and 5. Offline only: allocates and sorts a
+    // snapshot. Never modify history or use the integrated loudness gate.
+    [[nodiscard]] Range read_range() const {
+        Range result{};
+        const auto count = frames_ / step;
+        if (count < 30 || powers_.size() != limit_ / step) return result;
+        result.windows = count - 29;
+        std::vector<double> levels;
+        levels.reserve(result.windows);
+        const double absolute = std::pow(10.0, (-70.0 + 0.691) / 10);
+        double sum = 0;
+        for (std::uint32_t i = 0; i < result.windows; ++i) {
+            const double power = mean(i, 30);
+            if (power >= absolute) {
+                levels.push_back(power);
+                sum += power;
+            }
+        }
+        if (levels.empty()) return result;
+        const double relative = sum / levels.size() / 100; // -20 LU in power
+        std::sort(levels.begin(), levels.end());
+        const auto first = std::lower_bound(levels.begin(), levels.end(), relative);
+        result.gated_windows = static_cast<std::uint32_t>(levels.end() - first);
+        if (!result.gated_windows) return result;
+        // Round the zero-based percentile index to nearest, ties upwards.
+        const auto last = result.gated_windows - 1;
+        result.low_lufs = loudness(first[(last * 10 + 50) / 100]);
+        result.high_lufs = loudness(first[(last * 95 + 50) / 100]);
+        result.range_lu = *result.high_lufs - *result.low_lufs;
+        return result;
+    }
+
     // Preallocate one power value per 100 ms. Allocation failure propagates.
     [[nodiscard]] bool reset(std::uint32_t rate_hz, unsigned channels, std::uint32_t max_frames) {
         if (rate_hz != 48000 || (channels != 1 && channels != 2) || !max_frames) return false;

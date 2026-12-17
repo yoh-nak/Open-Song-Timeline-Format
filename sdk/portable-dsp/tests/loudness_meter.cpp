@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/loudness_meter.hpp>
 #include <cstdio>
+#include <initializer_list>
 
 using Meter = portable_dsp::LoudnessMeter;
 constexpr double tau = 6.2831853071795864769;
@@ -62,6 +63,8 @@ int main() {
     std::fill(mono.begin(), mono.end(), 0);
     CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
     auto zero = *meter.read();
+    const auto empty = meter.read_range();
+    CHECK(empty.windows == 1 && !empty.gated_windows && !empty.range_lu && !empty.low_lufs && !empty.high_lufs);
     CHECK(!zero.integrated_lufs && !zero.short_term_lufs && !zero.momentary_lufs);
     CHECK(!zero.max_momentary_lufs && !zero.max_short_term_lufs);
     CHECK(!zero.max_momentary_start_frame && !zero.max_short_term_start_frame);
@@ -87,6 +90,49 @@ int main() {
             CHECK((length == 19200 ? r.max_momentary_start_frame : r.max_short_term_start_frame) == offset);
         }
     }
+
+    // Independent stereo signals from EBU Tech 3342 Table 1, cases 1-4.
+    // Periodic 1 kHz, 20 s per segment, with no phase discontinuity.
+    auto check_range = [&](std::initializer_list<int> gains, double expected) {
+        const auto total = static_cast<unsigned>(gains.size()) * 20 * 48000;
+        if (!meter.reset(48000, 2, total) || meter.read_range().range_lu) return false;
+        std::array<float, 2 * 4800> block{};
+        for (int db : gains) {
+            const double gain = std::pow(10.0, db / 20.0);
+            for (unsigned i = 0; i < 4800; ++i)
+                block[2*i] = block[2*i+1] = static_cast<float>(gain * std::sin(tau*(i%48)/48));
+            for (unsigned i = 0; i < 200; ++i)
+                if (!meter.push(block.data(), 4800)) return false;
+            if (!meter.read_range().range_lu) return false;
+        }
+        const auto r = meter.read_range();
+        if (!r.range_lu || !r.low_lufs || !r.high_lufs || r.windows != total/4800-29) return false;
+        std::printf("LRA %.5f LU [%.5f, %.5f] LUFS %u/%u windows\n",
+                    *r.range_lu, *r.low_lufs, *r.high_lufs, r.gated_windows, r.windows);
+        return std::abs(*r.range_lu - expected) < 0.01 &&
+               (gains.size() == 5 ? r.gated_windows < r.windows : r.gated_windows == r.windows);
+    };
+    CHECK(check_range({-20, -30}, 10));
+    CHECK(check_range({-20, -15}, 5));
+    CHECK(check_range({-40, -20}, 20));
+    CHECK(check_range({-50, -35, -20, -35, -50}, 15));
+
+    // Compare percentile rounding against separately sampled short-term readings.
+    CHECK(meter.reset(48000, 1, 40*4800));
+    std::array<float, 4800> ramp{};
+    std::vector<double> windows;
+    for (unsigned j = 0; j < 40; ++j) {
+        for (unsigned i = 0; i < ramp.size(); ++i)
+            ramp[i] = static_cast<float>((j+1)*0.01 * std::sin(tau*(i%48)/48));
+        CHECK(meter.push(ramp.data(), ramp.size()));
+        const auto current = meter.read()->short_term_lufs;
+        if (current) windows.push_back(*current);
+        if (j == 34) CHECK(meter.read_range().low_lufs == windows[1]); // 0.5 rounds up
+    }
+    const auto spread = meter.read_range();
+    CHECK(spread.windows == 11 && spread.gated_windows == 11);
+    CHECK(spread.low_lufs == windows[1] && spread.high_lufs == windows[10]);
+    CHECK(meter.read_range().range_lu == spread.range_lu);
 
     // Last-frame impulse exercises the FIR tail without inventing a loudness block.
     float impulse[] = {0, -1.25f};

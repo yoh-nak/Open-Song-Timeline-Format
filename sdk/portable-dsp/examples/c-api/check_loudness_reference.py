@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Offline EBU Tech 3341 Table 1 checks. Supply your own licensed v05 ZIP.
+"""Offline EBU Tech 3341 and 3342 Table 1 checks. Supply your own licensed v05 ZIP.
 No playback, network access, extraction or redistribution of reference audio.
 """
 import argparse
@@ -59,13 +59,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("worker", type=Path)
+    parser.add_argument("--range-only", action="store_true", help="Check just the six Tech 3342 signals")
     args = parser.parse_args()
     with args.archive.open("rb") as src:
         if hashlib.file_digest(src, "sha256").hexdigest() != SHA256:
             parser.error("Expected the measured EBU Loudness test set v05 ZIP")
         with zipfile.ZipFile(src) as z:
             failures = files = 0
-            for case in range(1, 24):
+            ranges = {}
+            for case in (() if args.range_only else range(1, 24)):
                 if case == 6:  # Multichannel layouts outside this meter's scope.
                     continue
                 prefix = {7: "7_", 8: "2011-8_"}.get(case, f"{case}-")
@@ -75,6 +77,8 @@ def main():
                 errors = []
                 for name in names:
                     result = measure(z, name, args.worker.resolve(strict=True), case in (9, 11, 12, 14))
+                    if case in (7, 8):
+                        ranges[case-2] = result["loudnessRangeLu"]
                     files += 1
                     for actual, target in checks(case, result):
                         delta = actual - target
@@ -83,6 +87,19 @@ def main():
                             failures += 1
                             print(name, actual, target)
                 print(f"#{case} n={len(errors)} error [{min(errors):+.5f}, {max(errors):+.5f}]", flush=True)
+            # The two programmes are shared with Tech 3341 cases 7 and 8.
+            for case, target in enumerate((10, 5, 20, 15, 5, 15), 1):
+                if case not in ranges:
+                    names = [n for n in z.namelist() if f"seq-3342-{case}-" in n]
+                    if len(names) != 1:
+                        raise ValueError(names)
+                    result = measure(z, names[0], args.worker.resolve(strict=True), False)
+                    ranges[case] = result["loudnessRangeLu"]
+                    files += 1
+                actual = ranges[case]
+                if not abs(actual - target) <= 1:
+                    failures += 1
+                print(f"3342 #{case} LRA {actual:.5f} LU, target {target} ±1 LU", flush=True)
             print(f"{files} files, {failures} failed readings")
             return int(bool(failures))
 
