@@ -5126,3 +5126,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
 ./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
 ```
+
+<a id="tremolo-and-auto-pan"></a>
+## トレモロとオートパン
+
+同じ6秒の和音で聴き比べます。トレモロは左右の音量を同時に変えます。オートパンは中央から右へ動き始めます。左右に同じ音が入るときは、片側のゲインを最大で√2倍にして左右の信号の二乗和を保ちます。左右の信号は混ぜません。
+
+```text
+120 BPM · 1/4 · 100%
+ms              0       125       250       375       500
+Tremolo L+R     1       0.5       0         0.5       1
+Auto Pan L      1       0         1         √2        1
+Auto Pan R      1       √2        1         0         1
+```
+
+新しい保存先に続けて波形（sineは正弦波、triangleは三角波）、深さ（0～100%）、速さ（0.01 Hz単位で1～999）を指定します。速さの代わりに固定BPMと音符を指定すると、音符1つが1周期になり、フレーム未満の端数も保持します。標準は正弦波で、トレモロが75%・4 Hz、オートパンが100%・0.5 Hzです。
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo tremolo chords.wav sine 0 400
+./example-build/portable_dsp_stereo_echo tremolo tremolo.wav
+./example-build/portable_dsp_stereo_echo auto-pan auto-pan.wav
+./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
+./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
+```

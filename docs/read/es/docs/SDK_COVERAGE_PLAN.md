@@ -2736,3 +2736,5 @@ El coro estéreo independiente procesa acordes generados a 48 kHz con velocidad,
 El flanger de C++ aplica realimentación positiva o negativa y un retardo modulado de 2,5 ms a acordes generados. Sin entrada WAV externa ni automatización del anfitrión.
 
 El phaser de C++ procesa acordes generados con dos, cuatro, seis u ocho etapas pasa todo y realimentación positiva o negativa. Sin entrada WAV externa ni automatización del anfitrión.
+
+El trémolo y la panoramización modulan acordes generados con ondas sinusoidales o triangulares a frecuencia o tempo fijos. Sin reloj externo ni entrada WAV.

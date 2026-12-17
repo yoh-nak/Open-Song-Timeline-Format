@@ -1,4 +1,12 @@
 {
+  "portableDspLevelModulation": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "666916b71463cb391f3a8e370676ccb0d92beb42",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 48 kHz CTest 3/3. 37/512-frame blocks matched. test_stereo_echo.py maximum PCM16 differences below 1.00 for tremolo and 1.20 for auto-pan. Zero depth matched dry samples.",
+    "pending": "Generated chords only. Host sync, external input and hardware playback unverified. No public ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "sdk1121Candidate": {
     "branch": "develop",
     "baseCommit": "5baae50a9f3bc440a1f923fcda6b2b358827394f",

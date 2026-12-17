@@ -5126,3 +5126,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
 ./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
 ```
+
+<a id="tremolo-and-auto-pan"></a>
+## 震音与自动声像
+
+对比相同的六秒和弦。震音同步改变左右音量。自动声像从中央向右移动。左右输入相同时，单侧增益最高为 √2 倍以保持总功率。声道之间不混音。
+
+```text
+120 BPM · 1/4 · 100%
+ms              0       125       250       375       500
+Tremolo L+R     1       0.5       0         0.5       1
+Auto Pan L      1       0         1         √2        1
+Auto Pan R      1       √2        1         0         1
+```
+
+在新文件名后指定波形（sine 正弦波或 triangle 三角波）、深度（0–100%）和速度（1–999，单位为 0.01 Hz），也可用固定 BPM 和音符代替速度。一个音符对应一个完整周期，保留不足一帧的小数部分。默认使用正弦波，震音为 75% 和 4 Hz，自动声像为 100% 和 0.5 Hz。
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo tremolo chords.wav sine 0 400
+./example-build/portable_dsp_stereo_echo tremolo tremolo.wav
+./example-build/portable_dsp_stereo_echo auto-pan auto-pan.wav
+./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
+./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
+```

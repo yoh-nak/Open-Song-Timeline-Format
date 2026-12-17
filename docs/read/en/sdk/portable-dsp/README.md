@@ -4938,3 +4938,26 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
 ./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
 ```
+
+## Tremolo and auto-pan
+
+Compare the same six-second chords. Tremolo changes both gains together. Auto-pan moves the centered sound to the right first. It preserves total power for identical channels by allowing a gain of up to √2 on one side. It does not move audio between channels.
+
+```text
+120 BPM · 1/4 · 100%
+ms              0       125       250       375       500
+Tremolo L+R     1       0.5       0         0.5       1
+Auto Pan L      1       0         1         √2        1
+Auto Pan R      1       √2        1         0         1
+```
+
+Use a new filename. Choose sine or triangle, depth (0–100%), then speed in hundredths of a hertz (1–999) or fixed BPM and a note. One note is one full cycle. Periods retain fractional frames. Defaults are sine at 75% and 4 Hz for tremolo, 100% and 0.5 Hz for auto-pan.
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo tremolo chords.wav sine 0 400
+./example-build/portable_dsp_stereo_echo tremolo tremolo.wav
+./example-build/portable_dsp_stereo_echo auto-pan auto-pan.wav
+./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
+./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
+```

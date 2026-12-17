@@ -1133,3 +1133,5 @@ Three stereo chorus renders on Windows x64 matched independent interpolation wit
 The Windows x64 flanger check measured a 200 Hz null and unity peak at 400 Hz with modulation and feedback off. Both feedback signs matched independent PCM calculations within one code.
 
 Windows x64 phaser tests checked the static 1 kHz response and four modulated renders. The RMS error against an independent calculation was below 0.37 PCM16 units.
+
+Windows x64 tremolo and auto-pan passed default and dotted-eighth checks at 123.456 BPM. Zero depth preserved dry PCM.

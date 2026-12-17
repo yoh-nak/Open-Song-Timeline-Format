@@ -1,4 +1,16 @@
 {
+  "Windows x64でトレモロとオートパンの標準設定と123.456 BPMの付点8分音符同期を検証しました。深さ0%で原音のPCMが一致しました。": {
+    "en": "Windows x64 tremolo and auto-pan passed default and dotted-eighth checks at 123.456 BPM. Zero depth preserved dry PCM.",
+    "ja": "Windows x64でトレモロとオートパンの標準設定と123.456 BPMの付点8分音符同期を検証しました。深さ0%で原音のPCMが一致しました。",
+    "es": "En Windows x64 se verificaron el trémolo y la panoramización predeterminados y con corchea con puntillo a 123,456 BPM. La profundidad cero conservó el PCM original.",
+    "zh": "在 Windows x64 上验证了震音和自动声像的默认设置及 123.456 BPM 附点八分音符同步。深度为零时保留原始 PCM。"
+  },
+  "Tremolo and auto-pan render generated chords with sine or triangle modulation at a fixed rate or tempo. No host clock or external WAV input.": {
+    "en": "Tremolo and auto-pan render generated chords with sine or triangle modulation at a fixed rate or tempo. No host clock or external WAV input.",
+    "ja": "トレモロとオートパンは生成した和音を正弦波または三角波で変調します。固定周波数と固定テンポに対応し、ホスト同期と外部WAV入力は未対応です。",
+    "es": "El trémolo y la panoramización modulan acordes generados con ondas sinusoidales o triangulares a frecuencia o tempo fijos. Sin reloj externo ni entrada WAV.",
+    "zh": "震音和自动声像使用固定频率或固定速度的正弦波或三角波调制生成的和弦。不支持宿主时钟或外部 WAV 输入。"
+  },
   "SDK 1.1.20 publication receipt": {
     "en": "SDK 1.1.20 publication receipt",
     "ja": "SDK 1.1.20の公開証跡",
