@@ -1179,3 +1179,5 @@ Granular Delay superó 85 pruebas relacionadas en Windows. El retardo fijo conse
 Pasaron las dos pruebas de espectro en Windows. Añadir 750 Hz al ruido sintético elevó su banda de tres celdas en 46.6515 dB. A 3000 Hz el cambio fue cero con cuatro decimales.
 
 Spectral Freeze superó 89 pruebas relacionadas en Windows. A los dos segundos, las amplitudes de 440 y 1230 Hz variaron menos de 0,00003 en la prueba de dos tonos.
+
+Seis pruebas de transcripción WAV pasaron en Windows. El reconocedor japonés local ubicó dos frases sintéticas y no detectó texto en el silencio.

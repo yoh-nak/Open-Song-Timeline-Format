@@ -4810,6 +4810,40 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="locate-spoken-words-in-a-wav"></a>
+## 定位 WAV 中的语句和词语
+
+在旁白录音中定位语句和词语。预先安装相应的听写语言，用 Windows PowerShell 和 .NET Framework 编译本地识别示例，再用 Python 3.11 或更高版本运行。选择单声道或立体声 PCM16 WAV 的一个声道，采样率 8–48 kHz，最长 60 秒。为每个录音片段指定图层名称。无需麦克风或网络服务。
+
+```powershell
+cd sdk/portable-dsp/examples/c-api
+Add-Type -AssemblyName System.Speech
+$speech = [System.Speech.Recognition.SpeechRecognitionEngine].Assembly.Location
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/reference:$speech" /reference:System.Web.Extensions.dll SpeechProvider.cs
+$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice.SelectVoice("Microsoft Haruka Desktop")
+$env:OSTF_SPEECH_TEST_WAV = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + ".wav")
+$voice.SetOutputToWaveFile($env:OSTF_SPEECH_TEST_WAV)
+$voice.Speak("今日はいい天気です。明日は音楽を聞きます。")
+$voice.Dispose()
+python portable_dsp_transcribe.py $env:OSTF_SPEECH_TEST_WAV --language ja-JP --layer-id narration
+python -m unittest test_portable_dsp_transcribe
+```
+
+```text
+transcribe_wav(source, *, layer_id, language, provider, channel=0,
+               start_frame=0, frame_count=None) -> dict
+provider(pcm16le_bytes, sample_rate_hz, language) -> {engine, language, phrases}
+phrase: text, pcm (base64 of exact mono samples), words
+word: text, confidence [0,1], startTicks, durationTicks (100 ns from phrase start)
+
+22,050 Hz | [0, 30800)             [49280, 89980)
+          | 今日はいい天気です        明日は音楽を聴きます
+          |                              音楽 [61380, 70620)
+```
+
+在 JSON 的 words 中查找目标词。位置采用源音频从零开始的帧号，不含结束帧。图层名由调用方指定。词边界和置信度为估计值。结果包含所选 PCM 的哈希。无法唯一匹配语句或时间无效时引发 ValueError。没有识别结果时返回 no-recognition。缺少识别器或不支持该语言时操作失败。请在编辑前复核候选结果。音频和乐曲文件保持不变。
+
 <a id="compare-a-take-with-background-noise"></a>
 ## 比较录音与背景噪声
 

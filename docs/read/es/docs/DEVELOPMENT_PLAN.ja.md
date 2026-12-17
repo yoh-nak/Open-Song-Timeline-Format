@@ -29,6 +29,8 @@ Ofrecer medidas independientes de nivel y espectro para efectos, complementos de
 
 Compartir mediciones de referencia para restauración, diagnóstico y comparación de efectos. Evaluar por separado zumbidos, clics, recortes, sibilancia, compatibilidad mono y enmascaramiento antes de corregirlos.
 
+Conservar el canal y la capa originales de cada frase. Evaluar por separado la identificación de hablantes, la alineación de letras, la búsqueda de regiones y la exportación de subtítulos revisados.
+
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
 <a id="portable-dspを独立して開発配布する"></a>

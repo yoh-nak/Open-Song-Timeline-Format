@@ -28,6 +28,8 @@ Support effects, analysis plug-ins, tracks, mixers and instruments with independ
 
 Use reference measurements for restoration, recording diagnostics and effect comparisons. Evaluate hum, clicks, clipping, sibilance, stereo compatibility and masking separately from corrective processing.
 
+Keep spoken cues tied to their source channel and layer. Evaluate speaker attribution, lyric alignment, searchable regions and reviewed subtitle export independently.
+
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
 <a id="portable-dspを独立して開発配布する"></a>
