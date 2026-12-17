@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The Windows and Linux distribution jobs found a stale declaration line in the TypeScript public API index. Regenerated the index and updated the declaration link in all four languages.
+
 Compared C ABI 1 opening diagnostics with the reopened Python playback checkpoint before and after Undo using the same OSTFP and preset. Required-asset failures and the preview decision after recovery agreed. The saved WAV was preserved.
 
 Rechecked a Python playback checkpoint in JavaScript over read-only SQLite. Compared the correct, missing and mismatched preset, stale revision, and reopening after Undo. Verification preserved the SQLite and saved WAV bytes.

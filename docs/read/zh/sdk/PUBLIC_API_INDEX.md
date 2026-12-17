@@ -393,7 +393,7 @@
 | `planDraftVelocityClipEdits` | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L209) |
 | `planNativeOstfpMigration` | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L28) |
 | `planOstfpGenerationReissue` | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L86) |
-| `preflightEditionOstfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L140) |
+| `preflightEditionOstfp` | 打开 OSTFP 前查看可用操作和额外检查 | 可分别检查原始数据保留、读取、试听、编辑、渲染和实时执行。 | [edition-ostfp-validation.ts](../../../../sdk/typescript/src/edition-ostfp-validation.ts#L144) |
 | `preflightPortableDspSerial` | 在加载音频之前检查已保存的 DSP 图 | 检查主输入、检测输入、帧数和资源上限，并确定离线渲染使用的原始归档和 DSP 文档。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L646) |
 | `previewCoreSubtitleAddition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [core.ts](../../../../sdk/typescript/src/core.ts#L229) |
 | `previewCoreSubtitleEdit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [core.ts](../../../../sdk/typescript/src/core.ts#L222) |

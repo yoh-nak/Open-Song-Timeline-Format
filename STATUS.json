@@ -1,4 +1,13 @@
 {
+  "sdkPublicApiIndexDistributionRepair": {
+    "failedRun": 49994677194,
+    "failedPlatforms": [
+      "windows-2022",
+      "ubuntu-24.04"
+    ],
+    "cause": "The generated public API index linked preflightEditionOstfp to line 140 instead of its declaration on line 144.",
+    "next": "Verify distribution jobs against the corrected commit before staging a formal release."
+  },
   "sdkNativeSavedPlaybackProof": {
     "baseCommit": "324b0c25ab03653a4c41c57a7fd6555794aac531",
     "status": "verified-reference-preview",
