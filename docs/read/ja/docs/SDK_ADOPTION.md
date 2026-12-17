@@ -6264,6 +6264,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare SUST
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json --rate 48000 --cycles 8
 ```
 
+同じ再生を独立して収録したWindowsの待ち観測JSONを --wait-samples に渡します。検証器はPCM照合で選んだコールバックと同じ区間を使い、プロセスとQPCの周波数を照合します。記録されたスレッドで、観測の全区間がコールバック内に収まる場合だけ帰属させます。再生の停止後にPCM収録が上限に達しても、再生区間が完全なら照合できます。再生中の欠落や一部しか残っていないコールバックは拒否されます。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --wait-samples WINDOWS_WAIT_SAMPLES.json
+```
+
 Windows x64の無音デバイスで2回測定しました。各回750コールバックはブロック周期内で、再読込前後でステレオ384,000フレームすべてのPCMが一致しました。コールバックスレッドのDebug CRTで観測した確保・解放は0件でした。計測区間中、ホストプロセス全体ではその他のI/Oを19件と45件観測しました。どのスレッドで生じたか、処理を待たせたかは別途測定が必要です。
 
 96 kHzの実測結果はコールバック収録ZIPから再検証できます。コールバック収録5件とFloat32書き出し4件を収めています。コマンドは別途取得したZIPのSHA-256、イベント位置、比較区間のPCMを照合します。記録には元のホストビルド、プラグイン、プロジェクトの識別情報が入っています。ZIPの収録データだけで再検証できます。

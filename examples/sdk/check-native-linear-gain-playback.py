@@ -35,7 +35,7 @@ def linear_reference(offline):
     return start, end, expected.pop(), rate
 
 
-def playing_callbacks(trace, callback_pcm, rate):
+def playing_callbacks(trace, callback_pcm, rate, *, allow_pcm_prefix=False):
     """Map contiguous playing callbacks to their project frame and capture offsets."""
     pcm = trace["callbackPcm"]
     playing = trace["playingTimeline"]
@@ -54,7 +54,8 @@ def playing_callbacks(trace, callback_pcm, rate):
             raise ValueError("Invalid callback size or duration.")
         blocks[cursor] = (size, nanoseconds, status)
         cursor += size
-    if cursor != pcm["frames"] or cursor != pcm["activationFrames"]:
+    if (cursor != pcm["activationFrames"] or pcm["frames"] > cursor
+            or (not allow_pcm_prefix and cursor != pcm["frames"])):
         raise ValueError("Callback frame totals differ from the retained PCM.")
     first = playing["blocks"][0][0]
     frame = 0
@@ -64,6 +65,8 @@ def playing_callbacks(trace, callback_pcm, rate):
                 or abs(seconds * rate - frame * (1 << 31)) > rate):
             raise ValueError("Playback callback positions are not contiguous from project frame zero.")
         size, nanoseconds, status = blocks[observed]
+        if observed + size > pcm["frames"]:
+            raise ValueError("The retained PCM ends inside the playing callback timeline.")
         result.append((frame, observed, size, nanoseconds, status))
         frame += size
     return result

@@ -13,7 +13,7 @@ PACKETS = import_module("check-wasapi-packet-clock")
 MAX_CAPTURE_BYTES = 8 * 1024 * 1024
 
 
-def read_playback_window(trace_path, rate, start, frames):
+def read_playback_window(trace_path, rate, start, frames, *, allow_pcm_prefix=False):
     if type(start) is not int or start < 0:
         raise ValueError("Expected a nonnegative fixture start frame.")
     end = start + frames
@@ -26,7 +26,7 @@ def read_playback_window(trace_path, rate, start, frames):
     if Path(pcm_name).name != pcm_name or not pcm_name.endswith(".f32"):
         raise ValueError("Expected a sibling Float32 callback recording.")
     pcm = PACKETS.read_bounded(trace_path.with_name(pcm_name), MAX_CAPTURE_BYTES)
-    playing = CALLBACK.playing_callbacks(trace, pcm, rate)
+    playing = CALLBACK.playing_callbacks(trace, pcm, rate, allow_pcm_prefix=allow_pcm_prefix)
     selected = [row for row in playing if row[0] + row[2] > start and row[0] < end]
     if (not selected or selected[-1][0] + selected[-1][2] < end
             or any(status != 1 for _, _, _, _, status in selected)):

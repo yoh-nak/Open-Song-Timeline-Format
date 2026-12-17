@@ -1,4 +1,42 @@
 {
+  "sdkClapSustainedWaitSampling": {
+    "status": "verified-replay-wait-coverage-inconclusive",
+    "baseCommit": "795364c80476dcc48a10150a3a1ee9e860fb93e4",
+    "measurement": {
+      "platform": "Windows x64",
+      "sampleRateHz": 48000,
+      "activeCallbacks": 750,
+      "samples": 185,
+      "callbacksSampled": 0,
+      "otherThread": 180,
+      "outsidePlayback": 1,
+      "crossesCallbackBoundary": 4,
+      "referenceMutexDetected": true,
+      "processOtherIoOperations": 34
+    },
+    "verification": [
+      "The original 384000-frame PCM identity matched. Complete playing callbacks were preserved although trailing inactive PCM hit the recorder cap.",
+      "A partial playing callback and samples naming a different process were refused. The five historical 96 kHz captures still replayed unchanged."
+    ],
+    "diskCleanup": {
+      "kind": "hash-verified debug symbol offload",
+      "files": [
+        {
+          "path": "artifacts/cpp-source-clock-msvc/selection_frames.pdb",
+          "sha256": "1d3ac9475fdb1dfbe6011d7ffc3fde77374f560d793b806b8e59b68a4e0d40ec",
+          "bytes": 16330752
+        },
+        {
+          "path": "artifacts/sdk-native-detached-api-surface/rust-target/debug/deps/functional_groups-f52dbe0514df3d44.pdb",
+          "sha256": "43a87bee0a204f18d80143ecdda651bac6d7fdd7dab4511390fa01c18c452a3b",
+          "bytes": 8663040
+        }
+      ],
+      "bytes": 24993792.0
+    },
+    "pending": "Process-wide WCT had no fully overlapping same-thread samples. A targeted follow-up lost its host control connection and did not produce usable playback samples. Blocking I/O and hardware audio remain unqualified.",
+    "next": "Use a targeted or event-based observer with demonstrably complete thread coverage, or proceed with independent capability and recovery acceptance."
+  },
   "notationPickup": {
     "branch": "develop",
     "base": "9258539cc53566c8d57bd08a60e27175d5660a39",

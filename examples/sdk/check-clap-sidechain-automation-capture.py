@@ -7,6 +7,7 @@ from importlib import import_module
 import json
 from math import exp, isfinite
 from pathlib import Path
+import sys
 from struct import iter_unpack, pack
 import wave
 
@@ -45,10 +46,11 @@ def prepare(output, rate=48000, cycles=1):
             stream.writeframes(samples)
 
 
-def verify_trace(trace_path, rate=48000, cycles=1):
+def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None):
     start, end = capture_range(rate, cycles)
     _, change, release, _ = fixture_frames(rate)
-    trace, _, blocks, pcm = DEVICE.read_playback_window(trace_path, rate, start, end - start)
+    trace, _, blocks, pcm = DEVICE.read_playback_window(
+        trace_path, rate, start, end - start, allow_pcm_prefix=True)
     events = trace.get("events")
     if trace.get("omitted") != 0 or not isinstance(events, list):
         raise ValueError("A complete event trace is required.")
@@ -113,6 +115,14 @@ def verify_trace(trace_path, rate=48000, cycles=1):
             "exceedingPeriod": sum(duration * rate > frames * 1_000_000_000
                                    for _, _, frames, duration, _ in blocks),
         }
+    if wait_samples is not None:
+        qpc = DEVICE.CALLBACK.callback_qpc_spans(trace, blocks)
+        if qpc is None:
+            raise ValueError("Wait samples require complete callback QPC windows.")
+        sys.path.insert(0, str(Path(__file__).resolve().with_name("tools-editing")))
+        match = import_module("check_sidechain_wait_trace").match_playback_observation
+        external = json.loads(DEVICE.PACKETS.read_bounded(wait_samples, 2 * 1024 * 1024))
+        report["callbackWaits"] = match(qpc, blocks, external, sampled=True)
     return report, pcm
 
 
@@ -143,14 +153,15 @@ def main():
     parser.add_argument("--rate", type=int, choices=RATES, default=48000, help="Project and callback sample rate")
     parser.add_argument("--rendered-wav", type=Path, help="Optional frame-zero stereo Float32 mixdown")
     parser.add_argument("--cycles", type=int, default=1, help="Number of one-second detector cycles")
+    parser.add_argument("--wait-samples", type=Path, help="Independent Windows WCT observations of the first trace")
     args = parser.parse_args()
-    if args.trace is None and any((args.reopened, args.peer_trace, args.rendered_wav)):
-        parser.error("--reopened, --peer-trace and --rendered-wav require --trace")
+    if args.trace is None and any((args.reopened, args.peer_trace, args.rendered_wav, args.wait_samples)):
+        parser.error("--reopened, --peer-trace, --rendered-wav and --wait-samples require --trace")
     try:
         if args.prepare is not None:
             prepare(args.prepare, args.rate, args.cycles)
             return
-        original, pcm = verify_trace(args.trace, args.rate, args.cycles)
+        original, pcm = verify_trace(args.trace, args.rate, args.cycles, wait_samples=args.wait_samples)
         result = {"scope": "native-host-sidechain-automation-callback-pcm", "original": original}
         if args.reopened is not None:
             if args.trace.samefile(args.reopened):

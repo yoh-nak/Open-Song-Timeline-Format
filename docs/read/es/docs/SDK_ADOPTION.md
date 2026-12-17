@@ -6264,6 +6264,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare SUST
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json --rate 48000 --cycles 8
 ```
 
+Proporciona con --wait-samples el JSON de cadenas de espera de Windows, capturado de forma independiente en la misma ejecución. El verificador usa las mismas llamadas seleccionadas para el PCM, contrasta el proceso y la frecuencia QPC y atribuye solo las muestras totalmente comprendidas en una llamada del hilo registrado. Si el PCM alcanza el límite de captura después de detener la reproducción, aún se puede comprobar el intervalo completo de reproducción. Un hueco o una llamada de reproducción incompleta provoca el rechazo.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --wait-samples WINDOWS_WAIT_SAMPLES.json
+```
+
 En dos ejecuciones con dispositivo silencioso en Windows x64, las 750 llamadas de cada ejecución duraron menos que sus períodos de bloque y los 384 000 fotogramas PCM estéreo coincidieron después de reabrir. La CRT de depuración observó cero asignaciones y liberaciones en el hilo de la llamada. El proceso anfitrión registró 19 y 45 operaciones de E/S de otro tipo durante los intervalos medidos. Estos contadores abarcan todo el proceso. La atribución a un hilo y el bloqueo requieren mediciones separadas.
 
 Repite las mediciones de 96 kHz desde el ZIP de capturas. Contiene cinco registros de las llamadas de audio y cuatro mezclas Float32. El comando comprueba el resumen del archivo obtenido por separado, las posiciones de los eventos y las ventanas PCM exactas. El registro identifica las compilaciones originales de los anfitriones, el complemento y los proyectos. La repetición usa las observaciones incluidas en el ZIP.
