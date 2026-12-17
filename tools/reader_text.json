@@ -1,4 +1,28 @@
 {
+  "主音の前後に装飾音を並べ、斜線と表示音価を指定したい": {
+    "ja": "主音の前後に装飾音を並べ、斜線と表示音価を指定したい",
+    "en": "Place grace notes before or after a note and choose their slash and displayed value",
+    "es": "Colocar adornos antes o después de una nota y elegir su barra y figura",
+    "zh": "在主音前后排列倚音并指定斜线和显示时值"
+  },
+  "主音の前後に装飾音を並べ、斜線と表示音価を指定したい。": {
+    "ja": "主音の前後に装飾音を並べ、斜線と表示音価を指定したい。",
+    "en": "Place grace notes before or after a note and choose their slash and displayed value.",
+    "es": "Colocar adornos antes o después de una nota y elegir su barra y figura.",
+    "zh": "在主音前后排列倚音并指定斜线和显示时值。"
+  },
+  "主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。": {
+    "ja": "主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。",
+    "en": "Return a candidate score with ordered grace notes, preserving principal note timing and duration.",
+    "es": "Devuelve una partitura candidata con adornos ordenados y conserva el inicio y la duración de la nota principal.",
+    "zh": "返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。"
+  },
+  "Replace ordered grace notes without moving or shortening the principal notes.": {
+    "en": "Replace ordered grace notes without moving or shortening the principal notes.",
+    "ja": "主音を移動したり短くしたりせず、装飾音を指定順に置き換えます。",
+    "es": "Sustituye los adornos en orden sin mover ni acortar las notas principales.",
+    "zh": "按顺序替换倚音，不移动或缩短主音。"
+  },
   "Use --peer-trace to check two host traces against one reference PCM. Set --peer-start when the second host places its clips at a different project frame. Each trace must cover the whole comparison window, and a callback over its block duration in either trace fails the command. The pair report contains separate timing and resource measurements. Keep the host build, native project and module identities with each trace.": {
     "en": "Use --peer-trace to check two host traces against one reference PCM. Set --peer-start when the second host places its clips at a different project frame. Each trace must cover the whole comparison window, and a callback over its block duration in either trace fails the command. The pair report contains separate timing and resource measurements. Keep the host build, native project and module identities with each trace.",
     "ja": "2つのホストのトレースを1つの参照PCMと照合するには --peer-trace を指定します。2台目のホストでクリップの開始位置が異なる場合は --peer-start で指定します。両方のトレースに比較区間全体が必要です。一方でもコールバックがブロック時間を超えるとコマンドは失敗します。レポートにはホストごとの処理時間と資源の実測値を記録します。各トレースと一緒にホストのビルド、ネイティブプロジェクト、モジュールの識別情報を保管してください。",

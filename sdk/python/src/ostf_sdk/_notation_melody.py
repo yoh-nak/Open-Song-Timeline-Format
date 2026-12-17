@@ -424,7 +424,53 @@ _ORNAMENTS = {"trill", "turn", "inverted-turn", "mordent", "inverted-mordent", "
 _ARTICULATIONS = {"staccato", "staccatissimo", "tenuto", "accent", "strong-accent", "detached-legato"}
 
 
-def _read_directions(notation):
+def _read_graces(events):
+    rows = []
+    for event in events:
+        if "grace" not in event:
+            continue
+        g = event["grace"]
+        p = event.get("soundingPitch", event["writtenPitch"])
+        midi = (int(p["octave"]) + 1) * 12 + _NATURAL[_LETTERS.index(p["step"])] + int(p["alter"]["numerator"])
+        rows.append((event["id"][6:], g["anchorEventId"][6:].rsplit(":", 1)[0], g["placement"],
+                     midi, event["value"]["type"], g["slash"]))
+    return rows
+
+
+def _invalid_grace():
+    raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique grace IDs, existing principal notes, placement, MIDI pitch, value and slash.")
+
+
+def _append_graces(events, rows, attacks, releases, plan):
+    ids, orders = set(), {}
+    keys, _, interval = plan or ([], [], None)
+    displacement = interval[1] + 12 * interval[2] if interval else 0
+    for row in rows:
+        if not isinstance(row, (tuple, list)) or len(row) != 6:
+            _invalid_grace()
+        identity, principal, placement, midi, value, slash = row
+        if (not isinstance(identity, str) or not re.fullmatch("[A-Za-z0-9][A-Za-z0-9._:-]{0,95}", identity)
+                or identity in ids or not isinstance(principal, str) or principal not in attacks
+                or placement not in ("before", "after") or type(midi) is not int or not 0 <= midi <= 127
+                or value not in ("quarter", "eighth", "16th", "32nd") or type(slash) is not bool):
+            _invalid_grace()
+        ids.add(identity)
+        anchor = (attacks if placement == "before" else releases)[principal]
+        key = anchor["id"], placement
+        order = orders.get(key, 0)
+        orders[key] = order + 1
+        measure = int(anchor["measureId"][4:])
+        fifths = next((f for m, f in reversed(keys) if m <= measure), 0)
+        written = _choose_pitch(midi - displacement, fifths)
+        events.append({"id": "grace:" + identity, "kind": "note", "partId": "part",
+                       "staffId": anchor["staffId"], "voiceId": anchor["voiceId"], "measureId": anchor["measureId"],
+                       "offsetQuarter": anchor["offsetQuarter"], "durationQuarter": _rational(0),
+                       "value": {"type": value, "dots": 0}, "writtenPitch": written,
+                       **({"soundingPitch": _sounding(written, midi, interval)} if interval else {}),
+                       "grace": {"anchorEventId": anchor["id"], "placement": placement, "order": order, "slash": slash}})
+
+
+def _read_directions(notation, graces):
     def note_id(anchor):
         return anchor["eventId"][6:].rsplit(":", 1)[0]
 
@@ -436,24 +482,26 @@ def _read_directions(notation):
              for s in notation["spans"] if s["kind"] == "slur"]
     hairpins = [(note_id(s["start"]), note_id(s["end"]), s["hairpinType"])
                 for s in notation["spans"] if s["kind"] == "hairpin"]
-    return marks, hairpins, symbols, slurs
+    return marks, hairpins, symbols, slurs, graces
 
 
-def _apply_directions(notation, notes, directions):
+def _apply_directions(notation, notes, directions, plan):
     def invalid():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct marks and nonoverlapping hairpins on existing notes in one voice per span.")
 
     def invalid_phrase():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.")
 
-    marks, hairpins, symbols, slurs = directions
+    marks, hairpins, symbols, slurs, graces = directions
+    if not isinstance(graces, (tuple, list)) or len(graces) > 512:
+        _invalid_grace()
     if (not isinstance(symbols, (tuple, list)) or len(symbols) > 2048
             or not isinstance(slurs, (tuple, list)) or len(slurs) > 1024):
         invalid_phrase()
     if (not isinstance(marks, (list, tuple)) or len(marks) > 2048
             or not isinstance(hairpins, (list, tuple)) or len(hairpins) > 1024):
         invalid()
-    if not marks and not hairpins and not symbols and not slurs:
+    if not marks and not hairpins and not symbols and not slurs and not graces:
         return
     by_note = {note.id: note for note in notes}
     attacks, releases = {}, {}
@@ -463,6 +511,7 @@ def _apply_directions(notation, notes, directions):
             if segment == "0":
                 attacks[identity] = event
             releases[identity] = event
+    _append_graces(notation["events"], graces, attacks, releases, plan)
     used = set()
     for row in marks:
         if not isinstance(row, (list, tuple)) or len(row) != 2 or not all(isinstance(x, str) for x in row):
@@ -592,7 +641,7 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         _add_beams(events, spans, beams, bars)
     _apply_repeats(score, bars, repeats, jump)
     if directions is not None:
-        _apply_directions(notation, [*notes, *(lower_voice or ())], directions)
+        _apply_directions(notation, [*notes, *(lower_voice or ())], directions, plan)
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -642,6 +691,27 @@ def _read_spelling(notation):
 def _key_alter(step, fifths):
     order = "BEADGCF" if fifths < 0 else "FCGDAEB"
     return (-1 if fifths < 0 else 1) if step in order[:abs(fifths)] else 0
+
+
+def _choose_pitch(midi, f, wanted=None):
+    result = None
+    best = 4
+    for step, semitone in zip(_LETTERS, _NATURAL):
+        if wanted and step != wanted:
+            continue
+        distance = midi - semitone
+        alter = (distance + 2) % 12 - 2
+        if abs(alter) > (2 if wanted else 1):
+            continue
+        rank = (0 if alter == _key_alter(step, f) else 1 if alter == 0
+                else 2 if (alter < 0) == (f < 0) else 3)
+        if rank < best:
+            best = rank
+            result = {"step": step, "alter": _rational(alter),
+                                     "octave": (distance - alter) // 12 - 1}
+    if result is None:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a playable note spelling.")
+    return result
 
 
 def _apply_spelling(notation, count, notes, plan):
@@ -704,23 +774,7 @@ def _apply_spelling(notation, count, notes, plan):
         note = by_id[identity]
         f = fifths[int(event["measureId"][4:])]
         wanted = selected.pop(identity, None)
-        best = 4
-        for step, semitone in zip(_LETTERS, _NATURAL):
-            if wanted and step != wanted:
-                continue
-            distance = note.pitch - displacement - semitone
-            alter = (distance + 2) % 12 - 2
-            if abs(alter) > (2 if wanted else 1):
-                continue
-            rank = (0 if alter == _key_alter(step, f) else 1 if alter == 0
-                    else 2 if (alter < 0) == (f < 0) else 3)
-            if rank < best:
-                best = rank
-                event["writtenPitch"] = {"step": step, "alter": _rational(alter),
-                                         "octave": (distance - alter) // 12 - 1}
-        if best == 4:
-            invalid()
-        pitch = written[identity] = event["writtenPitch"]
+        pitch = written[identity] = event["writtenPitch"] = _choose_pitch(note.pitch - displacement, f, wanted)
         if interval:
             event["soundingPitch"] = _sounding(pitch, note.pitch, interval)
         position = event["measureId"], event["staffId"], pitch["step"], pitch["octave"]
@@ -752,6 +806,8 @@ def _review(source, dual, piano, allow_chords):
                 raise ValueError
             prior.append([CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]),
                                             int(n["pitch"])) for n in old])
+        graces = _read_graces(score["notation"]["events"])
+        score["notation"]["events"] = [e for e in score["notation"]["events"] if "grace" not in e]
         previous_cross = None
         if piano and len(score["notation"]["staves"]) == 2:
             if len(prior) != 2:
@@ -797,7 +853,7 @@ def _review(source, dual, piano, allow_chords):
             raise ValueError
         jump = _read_jump(marks)
         repeats = _read_repeats([m for m in marks if m["kind"] in ("repeat-start", "repeat-end", "ending")])
-        directions = _read_directions(score["notation"])
+        directions = _read_directions(score["notation"], graces)
         if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
                   prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions) != data:
             raise ValueError
@@ -944,4 +1000,13 @@ def stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[s
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:2], symbols, slurs)), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:2], symbols, slurs, directions[4])), _LIMIT)
+
+
+def stage_notation_grace_notes(source: bytes | bytearray,
+                               graces: Sequence[tuple[str, str, str, int, str, bool]]) -> ByteSequence:
+    """Replace ordered grace notes without moving or shortening the principal notes."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (*directions[:4], graces)), _LIMIT)

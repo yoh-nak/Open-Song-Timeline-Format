@@ -45,6 +45,10 @@ Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera 
 
 Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. No se admiten repeticiones anidadas.
 
+Use los ID de nota de Core para colocar adornos antes del primer segmento ligado o después del último. Se respeta el orden de entrada a cada lado de cada nota. Cada adorno hereda el pentagrama, la voz y la posición de su ancla.
+
+Sustituya todos los adornos o elimínelos con una lista vacía. La figura y la barra no consumen tiempo. Las notas de reproducción de Core se conservan. El anfitrión decide cuándo tocar los adornos.
+
 Usa los ID de notas de Core en una melodía o partitura de piano del SDK. Cada ligadura de expresión con ID va desde el primer ataque hasta el final de una nota posterior de la misma voz. Puede anidarse o cruzar pentagramas. Las ligaduras de prolongación se conservan por separado. Elige la posición automática, superior o inferior.
 
 Los adornos se anclan al ataque. Los calderones, las respiraciones y las cesuras se sitúan al final del último segmento ligado. Sustituye ambas listas juntas. Dos listas vacías eliminan solo el fraseo. Se conservan las dinámicas, los reguladores y las notas de reproducción. La aplicación decide cómo tocar los adornos y cuánto duran las pausas.

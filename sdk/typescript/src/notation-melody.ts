@@ -353,7 +353,51 @@ function applyRepeats(score: { notation: object }, bars: Measure[], repeats: Rep
   Object.assign(score, { performancePlans: [{ id: "notation-repeat", mode: "orderedFinite", defaultRealization: "fixed", visits }] });
 }
 
+type GraceRows = readonly (readonly [string, string, string, number, string, boolean])[];
+
+function readGraceNotes(events: WrittenEvent[]): GraceRows {
+  return events.filter(e => e.grace).map(e => {
+    const g = e.grace!;
+    const p = (e.soundingPitch ?? e.writtenPitch)!;
+    const midi = (p.octave + 1) * 12 + natural[letters.indexOf(p.step)]! + p.alter.numerator;
+    return [e.id.slice(6), g.anchorEventId.slice(6, g.anchorEventId.lastIndexOf(":")), g.placement,
+      midi, e.value.type, g.slash] as const;
+  });
+}
+
+function appendGraceNotes(events: object[], rows: GraceRows, attacks: Map<string, WrittenEvent>,
+  releases: Map<string, WrittenEvent>, plan?: SpellingPlan) {
+  const ids = new Set<string>(), orders = new Map<string, number>();
+  const interval = plan?.interval;
+  const displacement = interval ? interval.chromatic.numerator + 12 * interval.octaveChange : 0;
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 6) invalidGrace();
+    const [id, principal, placement, midi, type, slash] = row;
+    const anchor = (placement === "before" ? attacks : releases).get(principal);
+    if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$(?![\s\S])/u.test(id) || ids.has(id) ||
+        !anchor || !["before", "after"].includes(placement) || !Number.isInteger(midi) || midi < 0 || midi > 127 ||
+        !["quarter", "eighth", "16th", "32nd"].includes(type) || typeof slash !== "boolean") invalidGrace();
+    ids.add(id);
+    const key = anchor.id + "/" + placement;
+    const order = orders.get(key) ?? 0;
+    orders.set(key, order + 1);
+    const measure = Number(anchor.measureId.slice(4));
+    let fifths = 0;
+    for (const [m, f] of plan?.keys ?? []) if (m <= measure) fifths = f;
+    const writtenPitch = choosePitch(midi - displacement, fifths);
+    events.push({ id: "grace:" + id, kind: "note", partId: "part", staffId: anchor.staffId, voiceId: anchor.voiceId,
+      measureId: anchor.measureId, offsetQuarter: anchor.offsetQuarter, durationQuarter: rational(0), value: { type, dots: 0 },
+      writtenPitch, ...(interval ? { soundingPitch: sounding(writtenPitch, midi, interval) } : {}),
+      grace: { anchorEventId: anchor.id, placement, order, slash } });
+  }
+}
+
+function invalidGrace(): never {
+  throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique grace IDs, existing principal notes, placement, MIDI pitch, value and slash.");
+}
+
 type Directions = {
+  graces: GraceRows;
   symbols: readonly (readonly [string, string])[];
   slurs: readonly (readonly [string, string, string, string])[];
   marks: readonly (readonly [string, string])[];
@@ -362,9 +406,10 @@ type Directions = {
 type MarkSource = { marks?: { kind: string; anchor: { eventId: string }; code: string }[];
   spans: { id: string; placement: string; kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
 
-function readDirections(n: MarkSource): Directions {
+function readDirections(n: MarkSource, graces: GraceRows): Directions {
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
+    graces,
     marks: (n.marks ?? []).filter(m => ["dynamic", "articulation"].includes(m.kind))
       .map(m => [noteId(m.anchor.eventId), m.code.slice(5)]),
     symbols: (n.marks ?? []).filter(m => ["ornament", "fermata", "breath", "caesura"].includes(m.kind))
@@ -380,7 +425,7 @@ const dynamics = new Set(["pppp", "ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"
 const ornaments = new Set(["trill", "turn", "inverted-turn", "mordent", "inverted-mordent", "shake"]);
 const articulations = new Set(["staccato", "staccatissimo", "tenuto", "accent", "strong-accent", "detached-legato"]);
 
-function applyDirections(n: { events: object[]; spans: object[] }, notes: readonly CoreNotePlacement[], directions: Directions) {
+function applyDirections(n: { events: object[]; spans: object[] }, notes: readonly CoreNotePlacement[], directions: Directions, plan?: SpellingPlan) {
   function invalid(): never {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected distinct marks and nonoverlapping hairpins on existing notes in one voice per span.");
   }
@@ -390,7 +435,8 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
   }
   if (!Array.isArray(symbols) || symbols.length > 2048 || !Array.isArray(slurs) || slurs.length > 1024) invalidPhrase();
   if (!Array.isArray(marks) || marks.length > 2048 || !Array.isArray(hairpins) || hairpins.length > 1024) invalid();
-  if (!marks.length && !hairpins.length && !symbols.length && !slurs.length) return;
+  if (!Array.isArray(directions.graces) || directions.graces.length > 512) invalidGrace();
+  if (!marks.length && !hairpins.length && !symbols.length && !slurs.length && !directions.graces.length) return;
   const byNote = new Map(notes.map(note => [note.id, note]));
   const attacks = new Map<string, WrittenEvent>(), releases = new Map<string, WrittenEvent>();
   for (const event of n.events as WrittenEvent[]) {
@@ -399,6 +445,7 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
     if (event.id.endsWith(":0")) attacks.set(id, event);
     releases.set(id, event);
   }
+  appendGraceNotes(n.events, directions.graces, attacks, releases, plan);
   const used = new Set<string>();
   const points = [];
   for (const row of marks) {
@@ -507,7 +554,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
   }
   if (beams) addBeams(events as BeamEvent[], spans, beams, bars);
   applyRepeats(score, bars, repeats, jump);
-  if (directions) applyDirections(notation, [...notes, ...(lowerVoice ?? [])], directions);
+  if (directions) applyDirections(notation, [...notes, ...(lowerVoice ?? [])], directions, plan);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -539,7 +586,8 @@ function sounding(w: ReturnType<typeof spelling>, midi: number, interval: Interv
   if (Math.abs(alter) > 2) invalidSpelling();
   return { step: letters[step]!, alter: rational(alter), octave };
 }
-type WrittenEvent = { id: string; kind: string; staffId: string; measureId: string;
+type WrittenEvent = { offsetQuarter: ReturnType<typeof rational>;
+  grace?: { anchorEventId: string; placement: string; slash: boolean }; id: string; kind: string; staffId: string; measureId: string;
   voiceId: string; value: { dots: number; type: string; timeModification?: unknown };
   writtenPitch?: ReturnType<typeof spelling>; soundingPitch?: ReturnType<typeof spelling>; accidental?: { code: string } };
 type WrittenScore = { staves: { initialAttributes: { meter: ReturnType<typeof printedMeter>; key?: { fifths: number }; transpose?: Interval } }[];
@@ -562,6 +610,27 @@ function readSpelling(n: WrittenScore): SpellingPlan | undefined {
     names: n.events.filter(e => e.kind === "note" && e.id.endsWith(":0"))
       .map(e => [e.id.slice(6, -2), e.writtenPitch!.step] as const)
   };
+}
+
+const keyAlter = (step: string, f: number) =>
+    (f < 0 ? "BEADGCF" : "FCGDAEB").slice(0, Math.abs(f)).includes(step) ? Math.sign(f) : 0;
+
+function choosePitch(midi: number, f: number, wanted?: string): ReturnType<typeof spelling> {
+  let result: ReturnType<typeof spelling> | undefined;
+  let best = Infinity;
+  for (const [i, step] of [..."CDEFGAB"].entries()) {
+    if (wanted && step !== wanted) continue;
+    const distance = midi - natural[i]!;
+    const alter = ((distance + 2) % 12 + 12) % 12 - 2;
+    if (Math.abs(alter) > (wanted ? 2 : 1)) continue;
+    const rank = alter === keyAlter(step, f) ? 0 : alter === 0 ? 1 : (alter < 0) === (f < 0) ? 2 : 3;
+    if (rank < best) {
+      best = rank;
+      result = { step, alter: rational(alter), octave: (distance - alter) / 12 - 1 };
+    }
+  }
+  if (!result) invalidSpelling();
+  return result;
 }
 
 function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNotePlacement[], plan: SpellingPlan) {
@@ -594,8 +663,6 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
         !/^[A-G]$/.test(row[1]) || selected.has(row[0])) invalidSpelling();
     selected.set(row[0], row[1]);
   }
-  const keyAlter = (step: string, f: number) =>
-    (f < 0 ? "BEADGCF" : "FCGDAEB").slice(0, Math.abs(f)).includes(step) ? Math.sign(f) : 0;
   const byId = new Map(notes.map(note => [note.id, note]));
   const written = new Map<string, ReturnType<typeof spelling>>();
   const attacks = new Map<string, Map<number, WrittenEvent[]>>();
@@ -611,20 +678,8 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
     const f = fifths[Number(event.measureId.slice(4))]!;
     const wanted = selected.get(id);
     selected.delete(id);
-    let best = Infinity;
-    for (const [i, step] of [..."CDEFGAB"].entries()) {
-      if (wanted && step !== wanted) continue;
-      const distance = note.pitch - displacement - natural[i]!;
-      const alter = ((distance + 2) % 12 + 12) % 12 - 2;
-      if (Math.abs(alter) > (wanted ? 2 : 1)) continue;
-      const rank = alter === keyAlter(step, f) ? 0 : alter === 0 ? 1 : (alter < 0) === (f < 0) ? 2 : 3;
-      if (rank < best) {
-        best = rank;
-        event.writtenPitch = { step, alter: rational(alter), octave: (distance - alter) / 12 - 1 };
-      }
-    }
-    if (best === Infinity) invalidSpelling();
-    const pitch = event.writtenPitch!;
+    const pitch = choosePitch(note.pitch - displacement, f, wanted);
+    event.writtenPitch = pitch;
     written.set(id, pitch);
     if (interval) event.soundingPitch = sounding(pitch, note.pitch, interval);
     const key = [event.measureId, event.staffId, pitch.step, pitch.octave].join("/");
@@ -658,6 +713,8 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
       if (!Array.isArray(old) || old.length > 512) throw new Error();
       return old.map(n => ({ id: n.id, startTick: n.start, endTickExclusive: n.start + n.duration, pitch: n.pitch }));
     });
+    const graces = readGraceNotes(score.notation.events);
+    score.notation.events = score.notation.events.filter(e => !e.grace);
     let previousCross: Set<string> | undefined;
     if (piano && score.notation.staves.length === 2) {
       if (prior.length !== 2) throw new Error();
@@ -699,7 +756,7 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     if (!Array.isArray(marks) || marks.length > 260) throw new Error();
     const jump = readJump(marks);
     const repeats = readRepeats(marks.filter(m => ["repeat-start", "repeat-end", "ending"].includes(m.kind)));
-    const directions = readDirections(score.notation as unknown as MarkSource);
+    const directions = readDirections(score.notation as unknown as MarkSource, graces);
     const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions);
     if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
     return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions };
@@ -842,4 +899,13 @@ export function stageNotationPhrasing(source: Uint8Array, symbols: readonly (rea
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
     { ...old.directions, symbols, slurs }), limit);
+}
+
+/** Replace ordered grace notes without moving or shortening the principal notes. */
+export function stageNotationGraceNotes(source: Uint8Array, graces: readonly (readonly [id: string, principal: string,
+  placement: "before" | "after", pitch: number, value: "quarter" | "eighth" | "16th" | "32nd", slash: boolean])[]): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    { ...old.directions, graces }), limit);
 }
