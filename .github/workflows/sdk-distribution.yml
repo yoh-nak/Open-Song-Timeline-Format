@@ -3702,7 +3702,7 @@ jobs:
             --required-assets-project "$fixtures/required-assets.ostfp" --required-audio "$fixtures/external-audio.wav" \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-reviewed-opening.json"
           python -B examples/sdk/replay-package-c-adoption.py "$fixtures" \
-            --consumer "$binaries/check_ostfp_package_c$suffix" --require-overlap-controls \
+            --consumer "$binaries/check_ostfp_package_c$suffix" --require-overlap-controls --require-local-recovery \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-replay.json"
           handoff_sha256="$(python -c 'from hashlib import sha256; from pathlib import Path; import sys; print(sha256(Path(sys.argv[1]).read_bytes()).hexdigest())' "$fixtures/report.json")"
           PYTHONPATH=sdk/python/src python -B examples/sdk/tools-editing/check_native_asset_edit_recovery.py \

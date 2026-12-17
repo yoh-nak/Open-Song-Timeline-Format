@@ -1,4 +1,16 @@
 {
+  "With a current Windows x64 Package C consumer in the adoption bundle, the following command replays missing local audio, rejection of an outdated archive hash, and successful verification of both required assets from a separate folder. It compares the original package and Score identities and reports which operations still need their own checks.": {
+    "en": "With a current Windows x64 Package C consumer in the adoption bundle, the following command replays missing local audio, rejection of an outdated archive hash, and successful verification of both required assets from a separate folder. It compares the original package and Score identities and reports which operations still need their own checks.",
+    "ja": "新しいWindows x64向けPackage C参照ホストを含む受入試験パッケージでは、次のコマンドで、ローカル音声が見つからない場合、原本ハッシュが古い場合の拒否、必須素材2点を別フォルダで照合する手順を再現できます。原本とスコアの識別情報を照合し、操作ごとに追加検査が必要かを示します。",
+    "es": "Con un consumidor actualizado de Package C para Windows x64 incluido en el paquete, el siguiente comando reproduce un audio local ausente, el rechazo de un hash desactualizado y la verificación de ambos recursos obligatorios desde otra carpeta. Compara las identidades del archivo original y de la partitura e indica qué operaciones requieren comprobaciones adicionales.",
+    "zh": "如果验收包包含新版 Windows x64 Package C 参考宿主，以下命令可重放本地音频缺失、拒绝过期归档哈希以及从其他目录核验两项必需素材的过程。它会核对原始归档和乐谱的标识，并报告哪些操作仍需单独检查。"
+  },
+  "配布用のPackage C受入試験に、必須の音声とプリセットを別フォルダで指定し直して復旧する手順を追加した。Windowsでソースツリーから切り離して再現し、原本とスコアの識別情報を保持したまま、素材依存の操作が拒否から個別検査待ちに進むことを確認した。配布CIにも同じ試験を追加した。": {
+    "ja": "配布用のPackage C受入試験に、必須の音声とプリセットを別フォルダで指定し直して復旧する手順を追加した。Windowsでソースツリーから切り離して再現し、原本とスコアの識別情報を保持したまま、素材依存の操作が拒否から個別検査待ちに進むことを確認した。配布CIにも同じ試験を追加した。",
+    "en": "The packaged Package C acceptance can now verify a required audio file and preset after relocating them. It was replayed on Windows outside the source tree. Archive and Score identities stayed the same and operations that depend on the assets moved from blocked to requiring their own checks. Distribution CI now includes the same replay.",
+    "es": "La prueba de aceptación distribuible de Package C verifica un archivo de audio y un preset obligatorios después de moverlos. Se reprodujo en Windows fuera del árbol de código. Se conservaron las identidades del archivo y la partitura, y las operaciones dependientes pasaron de bloqueadas a pendientes de comprobaciones propias. La CI de distribución incorpora la misma prueba.",
+    "zh": "可分发的 Package C 验收测试现在支持核验迁移到其他目录的必需音频文件和预设。在 Windows 上从源码树外重放后，归档和乐谱标识保持不变，依赖素材的操作从被阻止转为需要单独检查。分发 CI 已加入同一项测试。"
+  },
   "The Package C reference command returns the same host-input refusal and a baseline opening assessment when used with --opening. If the archive hash changed, it refuses before opening the supplied files. The archive must be reviewed again before attempting recovery.": {
     "en": "The Package C reference command returns the same host-input refusal and a baseline opening assessment when used with --opening. If the archive hash changed, it refuses before opening the supplied files. The archive must be reviewed again before attempting recovery.",
     "ja": "Package Cの参照コマンドも --opening を指定すると、同じ入力エラーと、素材を指定しない状態での開封診断を返します。原本のハッシュが変わっている場合は、指定された素材を開く前に拒否します。復旧を試す前に、その原本を改めて確認します。",

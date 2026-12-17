@@ -72,8 +72,8 @@ def distribution_binding(root, archive, distribution, names, wheel, npm_archive)
             "candidateSourceCommit": started["commit"], "replayPlatform": platform.system()}
 
 
-def replay(root, live_tools=False, *, archive=None, distribution=None, clap_sidechain=None, live_package_c=False,
-           stereo_sidechain_library=None):
+def replay(root, live_tools=False, *, archive=None, distribution=None, clap_sidechain=None,
+           live_package_c=False, require_package_c_local_recovery=False, stereo_sidechain_library=None):
     names = check_inventory(root)
     if clap_sidechain and "examples/sdk/tools-editing/clap_sidechain_reference_host.py" not in names:
         raise ValueError("This acceptance bundle predates the CLAP sidechain waveform comparison.")
@@ -215,6 +215,8 @@ def replay(root, live_tools=False, *, archive=None, distribution=None, clap_side
             command = [sys.executable, "-B", checker, package_c]
             if live_package_c:
                 command.append("--execute")
+            if require_package_c_local_recovery:
+                command.append("--require-local-recovery")
             result["packageCReplay"] = json.loads(run(*command))
         native_launch = "evidence/native-launch/"
         if any(name.startswith(native_launch) for name in names):
@@ -247,12 +249,17 @@ def main():
                         help="Compare the retained stereo CLAP callbacks with a local Portable DSP shared library.")
     parser.add_argument("--bind-distribution", nargs=2, type=Path, metavar=("ACCEPTANCE_ZIP", "VERIFICATION_JSON"),
                         help="Bind extracted files and replay to the exact ZIP and verified candidate package bytes.")
+    parser.add_argument("--require-package-c-local-recovery", action="store_true",
+                        help="With --live-package-c, verify local asset relocation and recovery.")
     args = parser.parse_args()
+    if args.require_package_c_local_recovery and not args.live_package_c:
+        parser.error("--require-package-c-local-recovery requires --live-package-c")
     try:
         archive, distribution = args.bind_distribution or (None, None)
         print(json.dumps(replay(ROOT, args.live_tools, archive=archive, distribution=distribution,
                                 clap_sidechain=args.clap_sidechain, live_package_c=args.live_package_c,
-                                stereo_sidechain_library=args.stereo_sidechain_library), indent=2))
+                                stereo_sidechain_library=args.stereo_sidechain_library,
+                                require_package_c_local_recovery=args.require_package_c_local_recovery), indent=2))
     except (BadZipFile, KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Bundle replay failed: {error}\n")
 

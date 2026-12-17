@@ -504,6 +504,12 @@ Si no se puede leer un archivo local o supera el límite del host, ambos comando
 
 El comando de referencia de Package C con --opening devuelve el mismo rechazo de la entrada y la evaluación inicial de apertura. Si cambió el hash del archivo, lo rechaza antes de abrir los recursos proporcionados. Es necesario volver a revisar el archivo antes de intentar recuperarlo.
 
+Con un consumidor actualizado de Package C para Windows x64 incluido en el paquete, el siguiente comando reproduce un audio local ausente, el rechazo de un hash desactualizado y la verificación de ambos recursos obligatorios desde otra carpeta. Compara las identidades del archivo original y de la partitura e indica qué operaciones requieren comprobaciones adicionales.
+
+```sh
+python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
+```
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

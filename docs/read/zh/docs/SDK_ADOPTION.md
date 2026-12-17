@@ -504,6 +504,12 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 为 Package C 参考命令指定 --opening 后，它也会返回相同的输入拒绝诊断和基线打开评估。如果归档哈希已更改，它会在打开提供的素材文件之前拒绝。尝试恢复前必须重新核验归档。
 
+如果验收包包含新版 Windows x64 Package C 参考宿主，以下命令可重放本地音频缺失、拒绝过期归档哈希以及从其他目录核验两项必需素材的过程。它会核对原始归档和乐谱的标识，并报告哪些操作仍需单独检查。
+
+```sh
+python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
+```
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

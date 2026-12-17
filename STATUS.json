@@ -1,4 +1,16 @@
 {
+  "sdkDetachedLocalAssetRecovery": {
+    "status": "verified-detached-windows-replay",
+    "baseCommit": "2b4808ade1c36c0c390fc7215d5bd14ca0d49312",
+    "source": [
+      "examples/sdk/replay-package-c-adoption.py",
+      "examples/sdk/replay-adoption-bundle.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows detached checkout-free replay with a current Package C ABI 1 consumer: five shared cases, two input controls and two overlap controls passed. Both relocated required assets verified after the guarded local refusal; original OSTFP SHA-256 4bdf8af3d1eb858bee6b1448162279b3e4709da15260e0a637bda6b502727f87 and Score overview remained equal. Legacy consumer default replay also passed.",
+    "pending": "The new distribution CI condition has not yet run. A native production DAW adopting or rendering the recovered project is outside this test.",
+    "next": "Inspect the Windows, Linux and macOS distribution replay receipts for localRecovery and verify a saved fallback path independently of the Package C opening result."
+  },
   "sdkNativeHostInputAssessment": {
     "status": "verified-c-abi-reference-host-recovery",
     "baseCommit": "99e59360450f5ec88908134dc4777b9b8a0aae25",

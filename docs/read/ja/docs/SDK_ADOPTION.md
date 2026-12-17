@@ -504,6 +504,12 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 Package Cの参照コマンドも --opening を指定すると、同じ入力エラーと、素材を指定しない状態での開封診断を返します。原本のハッシュが変わっている場合は、指定された素材を開く前に拒否します。復旧を試す前に、その原本を改めて確認します。
 
+新しいWindows x64向けPackage C参照ホストを含む受入試験パッケージでは、次のコマンドで、ローカル音声が見つからない場合、原本ハッシュが古い場合の拒否、必須素材2点を別フォルダで照合する手順を再現できます。原本とスコアの識別情報を照合し、操作ごとに追加検査が必要かを示します。
+
+```sh
+python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
+```
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

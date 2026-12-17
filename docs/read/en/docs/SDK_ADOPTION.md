@@ -490,6 +490,12 @@ When a supplied local file is unreadable or exceeds the host limit, both referen
 
 The Package C reference command returns the same host-input refusal and a baseline opening assessment when used with --opening. If the archive hash changed, it refuses before opening the supplied files. The archive must be reviewed again before attempting recovery.
 
+With a current Windows x64 Package C consumer in the adoption bundle, the following command replays missing local audio, rejection of an outdated archive hash, and successful verification of both required assets from a separate folder. It compares the original package and Score identities and reports which operations still need their own checks.
+
+```sh
+python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
+```
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav
