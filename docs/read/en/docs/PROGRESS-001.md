@@ -1201,3 +1201,5 @@ Five C++ tests and four WAV tests passed on Windows. A 997 Hz full-scale mono to
 Windows passed five C++ and four WAV tests. All 312 absolute readings across 60 stereo files from EBU Loudness test set v05 © EBU met the selected Tech 3341 limits. Maximum absolute errors were 0.04645 LU and 0.29540 dB.
 
 All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±1 LU. The two programmes measured 4.97822 and 15.01113 LU. Windows passed five C++ and four WAV tests.
+
+At 44.1 and 48 kHz, short-term loudness differed by less than 0.004 LU across four tones. The 44.1 kHz peak probe measured +0.0453 dBTP for a 0 dBTP sine. Windows passed five C++ and six WAV tests. All 40 comparisons with the previous 48 kHz worker returned byte-identical JSON.

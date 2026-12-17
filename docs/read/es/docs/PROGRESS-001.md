@@ -1201,3 +1201,5 @@ En Windows pasaron cinco pruebas C++ y cuatro de WAV. Un tono mono de 997 Hz a p
 En Windows pasaron cinco pruebas C++ y cuatro WAV. Las 312 lecturas absolutas de 60 archivos estéreo de EBU Loudness test set v05 © EBU cumplieron los límites evaluados de Tech 3341. Los errores absolutos máximos fueron 0,04645 LU y 0,29540 dB.
 
 Las seis pruebas de Tech 3342 con EBU Loudness test set v05 © EBU cumplieron la tolerancia de ±1 LU. Los dos programas midieron 4,97822 y 15,01113 LU. En Windows pasaron cinco pruebas C++ y cuatro WAV.
+
+La diferencia de sonoridad a corto plazo entre 44,1 y 48 kHz fue inferior a 0,004 LU en cuatro tonos. A 44,1 kHz el seno de 0 dBTP dio +0,0453 dBTP. En Windows pasaron cinco pruebas C++ y seis WAV. Las 40 comparaciones con el programa anterior a 48 kHz dieron JSON idéntico byte a byte.

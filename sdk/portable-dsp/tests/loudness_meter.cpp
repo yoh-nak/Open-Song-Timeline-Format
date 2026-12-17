@@ -173,6 +173,22 @@ int main() {
         CHECK(meter.push(burst.data()+i, std::min(317u, rate-i)));
     CHECK(meter.read()->true_peak == tp.true_peak && meter.read()->integrated_lufs == tp.integrated_lufs);
 
+    // Additional analytic probes (Tech 3341 Table 1 frequency/phase pairs).
+    // At 44.1 kHz Fs/6 is 7350 Hz and Fs/8 is 5512.5 Hz.
+    struct Probe { unsigned period; double degrees; };
+    for (const auto probe : {Probe{4, 0}, Probe{6, 60}, Probe{8, 67.5}}) {
+        for (unsigned i = 0; i < rate; ++i) {
+            const double fade = std::min({1.0, i/441.0, (rate-1-i)/441.0});
+            burst[i] = static_cast<float>(fade * std::sin(tau * (
+                static_cast<double>(i % probe.period) / probe.period + probe.degrees / 360)));
+        }
+        CHECK(meter.reset(rate, 1, rate) && meter.push(burst.data(), rate));
+        const auto peak_db = meter.read()->true_peak_dbtp;
+        CHECK(peak_db);
+        std::printf("Fs/%u, %.1f degrees: %.6f dBTP\n", probe.period, probe.degrees, *peak_db);
+        CHECK(*peak_db >= -0.4 && *peak_db <= 0.2);
+    }
+
     // At 44.1 kHz, two ten-second stereo plateaus 10 LU apart.
     // Check the 400 ms boundary, both gates and the percentile span.
     std::array<float, 8820> stereo_tick{};

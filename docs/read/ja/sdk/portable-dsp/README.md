@@ -4935,6 +4935,28 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="measure-at-the-source-sample-rate"></a>
+## 音源のサンプルレートで測る
+
+44.1 kHzのミックスは、ワーカーを再ビルドして元のモノまたはステレオWAVを渡します。WAVのヘッダーからサンプルレートを読み取り、変換せずに測定します。最大音量区間の開始フレームをsampleRateHzで割ると秒数になります。従来の48 kHzの例も使えます。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix44100.wav ./loudness_meter
+```
+
+```text
+LoudnessMeter::reset(rate_hz, channels, max_frames) -> bool
+rate_hz       10 ms      100 ms     400 ms      3 s      997 Hz S (mono, -20 dBFS)
+44100           441        4410      17640   132300      -23.007524 LUFS
+48000           480        4800      19200   144000      -23.010286 LUFS
+44100 Hz   |-- 1323 frames --|------- 132300 frames -------|
+           0               0.03 s                        3.03 s
+```
+
+44100または48000 Hz、1または2チャンネル、正のフレーム上限を指定します。ほかのレートではresetは状態を保ってfalseを返し、WAV読み込みはValueErrorになります。--native-floatと--traceの末尾でレートを省略すると48000です。44.1 kHzでは4相補間で176.4 kHz相当のピークを推定します。振幅1、11025 Hz、位相45度の正弦波では+0.0453 dBTPでした。周波数と位相を変えた合成信号4組では、推定値は−0.2924～+0.0453 dBTPでした。
+
 <a id="compare-loudness-range-across-mixes"></a>
 ## ミックスの音量の変化幅を比べる
 
@@ -4973,7 +4995,7 @@ python examples/c-api/check_loudness_reference.py --range-only /path/to/ebu-loud
 <a id="locate-the-loudest-windows"></a>
 ## 最も音量の大きい区間を探す
 
-ドラムの一打や音の大きいフレーズを確認するときは、開始フレームを48000で割った秒数に移動します。下の例を再ビルドすると、Readingの新しい4項目を取得できます。リセットから10ミリ秒刻みで完全な窓を比較し、同値なら最初の区間を残します。無音や長さ不足では値を返しません。直近値とゲートの更新は従来どおり100ミリ秒刻みです。
+ドラムの一打や音の大きいフレーズを確認するときは、開始フレームをsampleRateHzで割った秒数に移動します。下の例を再ビルドすると、Readingの新しい4項目を取得できます。リセットから10ミリ秒刻みで完全な窓を比較し、同値なら最初の区間を残します。無音や長さ不足では値を返しません。直近値とゲートの更新は従来どおり100ミリ秒刻みです。
 
 ```text
 LoudnessMeter::Reading

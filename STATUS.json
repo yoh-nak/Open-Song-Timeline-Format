@@ -1,4 +1,14 @@
 {
+  "portableDspLoudnessRates": {
+    "branch": "develop",
+    "verifiedCommit": "978f9a9224239a77157579dfedf4feeeb70b5cfb",
+    "checker": "sdk/portable-dsp/tests/loudness_meter.cpp",
+    "source": "sdk/portable-dsp/include/portable_dsp/loudness_meter.hpp",
+    "scope": "The C++17 meter and PCM16/24 WAV reader measure mono and stereo loudness, maxima, range and estimated true peak at 44.1 and 48 kHz. Official stereo reference checks cover 48 kHz. The 44.1 kHz checks use synthetic signals.",
+    "verified": "At 44.1 and 48 kHz, short-term loudness differed by less than 0.004 LU across four tones. The 44.1 kHz peak probe measured +0.0453 dBTP for a 0 dBTP sine. Windows passed five C++ and six WAV tests. All 40 comparisons with the previous 48 kHz worker returned byte-identical JSON. Four 44.1 kHz unit sines measured -0.292433 to +0.045288 dBTP. Clang 23.1.6 Release, installed loudness_meter.cpp and local WAV reader.",
+    "notRun": "Official reference rerun, multichannel, relative display, real host deadlines, other platforms or full suite.",
+    "next": "Check 44.1 kHz transient peaks independently. Run ctest --test-dir build -R portable_dsp_loudness -V after building."
+  },
   "sdkPublicApiIndexDistributionRepair": {
     "failedRun": 49994677194,
     "failedPlatforms": [

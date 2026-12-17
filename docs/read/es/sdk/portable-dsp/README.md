@@ -4935,6 +4935,28 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="measure-at-the-source-sample-rate"></a>
+## Medir a la frecuencia de muestreo original
+
+Para una mezcla a 44,1 kHz, recompila el programa y pasa el WAV mono o estéreo original. Se usa la frecuencia de la cabecera sin remuestrear. Divide el inicio en fotogramas entre sampleRateHz para obtener segundos. El ejemplo a 48 kHz sigue funcionando.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix44100.wav ./loudness_meter
+```
+
+```text
+LoudnessMeter::reset(rate_hz, channels, max_frames) -> bool
+rate_hz       10 ms      100 ms     400 ms      3 s      997 Hz S (mono, -20 dBFS)
+44100           441        4410      17640   132300      -23.007524 LUFS
+48000           480        4800      19200   144000      -23.010286 LUFS
+44100 Hz   |-- 1323 frames --|------- 132300 frames -------|
+           0               0.03 s                        3.03 s
+```
+
+Usa 44100 o 48000 Hz, uno o dos canales y un límite positivo de fotogramas. Para otras frecuencias reset devuelve false sin cambiar el estado y el lector genera ValueError. El argumento final opcional de --native-float y --trace vale 48000 por defecto. A 44,1 kHz la interpolación de cuatro fases estima picos a 176,4 kHz. El seno de amplitud uno a 11025 Hz y 45° dio +0,0453 dBTP. Con cuatro pares de frecuencia y fase, las estimaciones fueron de −0,2924 a +0,0453 dBTP.
+
 <a id="compare-loudness-range-across-mixes"></a>
 ## Comparar el rango de sonoridad entre mezclas
 
@@ -4973,7 +4995,7 @@ Vuelve a compilar el programa. El cálculo fuera de línea reserva memoria y ord
 <a id="locate-the-loudest-windows"></a>
 ## Localizar los intervalos de mayor sonoridad
 
-Para revisar un golpe de batería o un pasaje sostenido, divide el fotograma inicial entre 48000 para obtener segundos. Vuelve a compilar el ejemplo de abajo. Los cuatro campos nuevos de Reading quedan vacíos si solo hay silencio o falta audio. Se comparan ventanas completas cada 10 ms desde el reinicio. En caso de empate se conserva la primera. Las lecturas actuales y los umbrales mantienen el paso de 100 ms.
+Para revisar un golpe de batería o un pasaje sostenido, divide el fotograma inicial entre sampleRateHz para obtener segundos. Vuelve a compilar el ejemplo de abajo. Los cuatro campos nuevos de Reading quedan vacíos si solo hay silencio o falta audio. Se comparan ventanas completas cada 10 ms desde el reinicio. En caso de empate se conserva la primera. Las lecturas actuales y los umbrales mantienen el paso de 100 ms.
 
 ```text
 LoudnessMeter::Reading

@@ -4935,6 +4935,28 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="measure-at-the-source-sample-rate"></a>
+## 按原始采样率测量
+
+分析 44.1 kHz 混音时，请重新编译程序并传入单声道或立体声 WAV 原件。读取文件头中的采样率，无需重采样。用最高响度区间的起始帧除以 sampleRateHz 即可得到秒数。原有的 48 kHz 示例仍可使用。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix44100.wav ./loudness_meter
+```
+
+```text
+LoudnessMeter::reset(rate_hz, channels, max_frames) -> bool
+rate_hz       10 ms      100 ms     400 ms      3 s      997 Hz S (mono, -20 dBFS)
+44100           441        4410      17640   132300      -23.007524 LUFS
+48000           480        4800      19200   144000      -23.010286 LUFS
+44100 Hz   |-- 1323 frames --|------- 132300 frames -------|
+           0               0.03 s                        3.03 s
+```
+
+指定 44100 或 48000 Hz、一个或两个声道及正数帧上限。其他采样率会使 reset 返回 false 并保留原状态，WAV 读取器抛出 ValueError。--native-float 和 --trace 的末尾采样率参数默认为 48000。44.1 kHz 下四相插值以 176.4 kHz 估算峰值。单位振幅、11025 Hz、45° 的正弦波测得 +0.0453 dBTP。四组不同频率和相位的合成信号估算值介于 −0.2924 和 +0.0453 dBTP 之间。
+
 <a id="compare-loudness-range-across-mixes"></a>
 ## 比较混音的响度范围
 
@@ -4973,7 +4995,7 @@ python examples/c-api/check_loudness_reference.py --range-only /path/to/ebu-loud
 <a id="locate-the-loudest-windows"></a>
 ## 定位响度最高的区间
 
-要复查鼓点或持续乐句，请将起始帧除以 48000 得到秒数。重新编译下方示例即可读取 Reading 的四个新字段。自重置起，每 10 毫秒比较完整窗口，相同最大值取最早位置。静音或时长不足时无值。当前读数和门限仍按 100 毫秒更新。
+要复查鼓点或持续乐句，请将起始帧除以 sampleRateHz 得到秒数。重新编译下方示例即可读取 Reading 的四个新字段。自重置起，每 10 毫秒比较完整窗口，相同最大值取最早位置。静音或时长不足时无值。当前读数和门限仍按 100 毫秒更新。
 
 ```text
 LoudnessMeter::Reading

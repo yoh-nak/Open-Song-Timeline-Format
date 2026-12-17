@@ -4760,6 +4760,28 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+<a id="measure-at-the-source-sample-rate"></a>
+## Measure at the source sample rate
+
+For a 44.1 kHz mix, rebuild the worker and pass the original mono or stereo WAV. The reader uses the header rate without resampling. Divide frame offsets by sampleRateHz to locate the loudest passage. The 48 kHz example below still works.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix44100.wav ./loudness_meter
+```
+
+```text
+LoudnessMeter::reset(rate_hz, channels, max_frames) -> bool
+rate_hz       10 ms      100 ms     400 ms      3 s      997 Hz S (mono, -20 dBFS)
+44100           441        4410      17640   132300      -23.007524 LUFS
+48000           480        4800      19200   144000      -23.010286 LUFS
+44100 Hz   |-- 1323 frames --|------- 132300 frames -------|
+           0               0.03 s                        3.03 s
+```
+
+Use 44100 or 48000 Hz, one or two channels and a positive frame limit. Other rates return false without resetting the meter and the WAV reader raises ValueError. The optional final rate argument of --native-float and --trace defaults to 48000. At 44.1 kHz the four-phase estimator runs at 176.4 kHz. A unit sine at 11025 Hz and 45° measured +0.0453 dBTP. Across four synthetic frequency and phase pairs, estimates ranged from −0.2924 to +0.0453 dBTP.
+
 <a id="compare-loudness-range-across-mixes"></a>
 ## Compare loudness range across mixes
 
@@ -4798,7 +4820,7 @@ Rebuild the worker. The offline call allocates and sorts complete 3 s windows ev
 <a id="locate-the-loudest-windows"></a>
 ## Locate the loudest windows
 
-To review a drum hit or a sustained passage, seek to the start frame divided by 48000. Rebuild the example below. The four new Reading fields are optional. A silent or incomplete window has no result. Complete windows advance every 10 ms from reset, with the earliest exact tie retained. Current readings and gates keep their 100 ms grid.
+To review a drum hit or a sustained passage, seek to the start frame divided by sampleRateHz. Rebuild the example below. The four new Reading fields are optional. A silent or incomplete window has no result. Complete windows advance every 10 ms from reset, with the earliest exact tie retained. Current readings and gates keep their 100 ms grid.
 
 ```text
 LoudnessMeter::Reading

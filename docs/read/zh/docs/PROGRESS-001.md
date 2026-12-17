@@ -1201,3 +1201,5 @@ Windows 上通过五项 C++ 测试和四项 WAV 测试。满幅 997 Hz 单声道
 Windows 上通过了 5 项 C++ 和 4 项 WAV 测试。EBU Loudness test set v05 © EBU 中 60 个立体声文件的 312 个绝对读数均在 Tech 3341 的相应容差内。最大绝对误差为 0.04645 LU 和 0.29540 dB。
 
 使用 EBU Loudness test set v05 © EBU 的全部 6 项 Tech 3342 测试均在 ±1 LU 容差内。两段节目实测 4.97822 和 15.01113 LU。Windows 上通过了 5 项 C++ 和 4 项 WAV 测试。
+
+在 44.1 和 48 kHz 下比较四种正弦波，短时响度差均小于 0.004 LU。44.1 kHz 下理论值为 0 dBTP 的正弦波测得 +0.0453 dBTP。Windows 上通过了 5 项 C++ 和 6 项 WAV 测试，与旧版 48 kHz 程序的 40 次比较中 JSON 逐字节一致。
