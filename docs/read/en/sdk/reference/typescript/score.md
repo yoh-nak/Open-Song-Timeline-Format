@@ -54,6 +54,7 @@ Read scores, notes, timing and history
 | [stageNotationJump](#stagenotationjump) | Return to the beginning or Segno, then stop at Fine or continue to the Coda | Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats. |
 | [stageNotationMarks](#stagenotationmarks) | Attach dynamics and articulations to notes and show changes in intensity | Return a candidate with updated note markings and hairpins while preserving playback notes. |
 | [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stageNotationPhrasing](#stagenotationphrasing) | Shape phrases with slurs and add trills or fermatas | Return a candidate with updated slurs, ornaments and pauses while preserving dynamics and playback notes. |
 | [stageNotationRepeats](#stagenotationrepeats) | Write repeats and first and second endings and play them in order | Return a score candidate with updated repeats and finite playback order without duplicating the source notes. |
 | [stageNotationSpelling](#stagenotationspelling) | Edit the key signature and note spelling in each measure while preserving playback | Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate. |
 | [stageNotationTransposition](#stagenotationtransposition) | Create a part for a transposing instrument while preserving the sounding pitches in playback | Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes. |
@@ -1022,7 +1023,7 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L752) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L791) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationEnding
 
@@ -1044,7 +1045,7 @@ stageNotationEnding(source: Uint8Array, finalBarTicks: number, rightBarline: "re
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L762) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L801) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationJump
 
@@ -1066,7 +1067,7 @@ stageNotationJump(source: Uint8Array, jumpAfter: number, returnStop = 0, segno: 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L781) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L820) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -1088,7 +1089,7 @@ stageNotationMarks(source: Uint8Array, marks: readonly (readonly [noteId: string
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L791) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L830) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
 
 ## stageNotationMelody
 
@@ -1110,7 +1111,29 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L705) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L744) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+
+## stageNotationPhrasing
+
+[JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationphrasing) · [ES](../../../../es/sdk/reference/typescript/score.md#stagenotationphrasing) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagenotationphrasing)
+
+**When to use**　Shape phrases with slurs and add trills or fermatas.
+
+**What you get**　Return a candidate with updated slurs, ornaments and pauses while preserving dynamics and playback notes.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Replace slurs, ornaments, fermatas, breaths and caesuras while retaining dynamics and playback notes.
+
+~~~typescript
+stageNotationPhrasing(source: Uint8Array, symbols: readonly (readonly [noteId: string, code: string])[], slurs: readonly (readonly [id: string, from: string, to: string, placement: "auto" | "above" | "below"])[]): ByteSequence
+~~~
+
+**Call** `stageNotationPhrasing(source, symbols, slurs)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L839) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -1132,7 +1155,7 @@ stageNotationRepeats(source: Uint8Array, repeats: readonly (readonly [start: num
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L771) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L810) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
 
 ## stageNotationSpelling
 
@@ -1154,7 +1177,7 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L727) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L766) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -1176,7 +1199,7 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L736) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L775) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1198,7 +1221,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L714) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L753) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

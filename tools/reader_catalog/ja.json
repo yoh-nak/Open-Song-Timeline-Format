@@ -1,7 +1,12 @@
 {
+  "Slurs, ornaments and pauses": "スラー、装飾記号と休止記号",
+  "Use Core note IDs in an exact SDK melody or piano score. Each named slur runs from the first attack to the release of a later note in the same voice. Slurs may be nested or cross staves. Ties remain separate. Choose automatic placement or place each slur above or below.": "SDKで作成した旋律やピアノのスコアでCoreの音符IDを使います。各スラーにIDを付け、最初の音の開始位置から同じ声部の後の音の終了位置までを結びます。スラーは入れ子にしたり、五線をまたいだりできます。タイは別に保持します。スラーごとに自動配置、上側、下側を選べます。",
+  "Ornaments attach to the attack. Fermatas, breaths and caesuras follow the last tied segment. Replace both lists together. Two empty lists clear only phrasing. Dynamics, hairpins and playback notes remain intact. The host determines ornament playback and pause length.": "装飾記号は音の開始位置に、フェルマータ、ブレス、カエスーラはタイでつないだ最後の音符の終了位置に付きます。記号とスラーの一覧を一緒に置き換えます。空の一覧を2つ渡すと、この操作で付けた記号とスラーだけを解除できます。強弱記号、ヘアピン、演奏ノートは維持されます。装飾音の鳴らし方や休止の長さはホストが決めます。",
+  "`stageNotationPhrasing`": "`stageNotationPhrasing`",
+  "`stage_notation_phrasing`": "`stage_notation_phrasing`",
   "Dynamics, articulations and hairpins": "強弱記号、アーティキュレーションとヘアピン",
   "Replace both lists in an exact SDK melody or piano score using Core note IDs. Dynamics and articulations attach to the first written attack. A hairpin runs to the next specified attack in the same voice. Repeat the same ID to reach the release of a single note, including all tied segments.": "SDKで作成した旋律やピアノのスコアで、Coreの音符IDを使って記号とヘアピンの一覧を置き換えます。強弱記号とアーティキュレーションは音符の最初の発音位置に付きます。ヘアピンは同じ声部で指定した後の音符の開始位置まで伸びます。両端に同じIDを指定すると、タイの継続音を含む1音の終わりまで伸びます。",
-  "Use one dynamic per voice at each onset. Hairpins in the same voice may meet but cannot overlap. Remove affected marks before deleting their notes. Two empty lists clear all marks and hairpins. The SDK preserves playback velocity and timing. The host chooses how to interpret the notation.": "同じ声部の同時刻には強弱記号を1つ指定できます。ヘアピンは端点を共有できますが、同じ声部では重ねられません。音符を削除する前に、その音符に付けた記号を外します。空のリストを2つ渡すと記号とヘアピンをすべて解除できます。ベロシティと発音時間は変わりません。演奏への反映方法はホストが選びます。",
+  "Use one dynamic per voice at each onset. Hairpins in the same voice may meet but cannot overlap. Remove affected marks before deleting their notes. Two empty lists clear only dynamics, articulations and hairpins. The SDK preserves playback velocity and timing. The host chooses how to interpret the notation.": "同じ声部の同時刻には強弱記号を1つ指定できます。ヘアピンは端点を共有できますが、同じ声部では重ねられません。音符を削除する前に、その音符に付けた記号を外します。空のリストを2つ渡すと強弱記号、アーティキュレーション、ヘアピンだけを解除できます。ベロシティと発音時間は変わりません。演奏への反映方法はホストが選びます。",
   "`stageNotationMarks`": "`stageNotationMarks`",
   "`stage_notation_marks`": "`stage_notation_marks`",
   "D.C., D.S., Fine and Coda": "ダ・カーポ、ダル・セーニョ、フィーネとコーダ",

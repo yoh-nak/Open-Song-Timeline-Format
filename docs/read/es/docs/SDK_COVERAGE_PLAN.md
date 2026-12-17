@@ -45,9 +45,13 @@ Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera 
 
 Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. No se admiten repeticiones anidadas.
 
+Usa los ID de notas de Core en una melodía o partitura de piano del SDK. Cada ligadura de expresión con ID va desde el primer ataque hasta el final de una nota posterior de la misma voz. Puede anidarse o cruzar pentagramas. Las ligaduras de prolongación se conservan por separado. Elige la posición automática, superior o inferior.
+
+Los adornos se anclan al ataque. Los calderones, las respiraciones y las cesuras se sitúan al final del último segmento ligado. Sustituye ambas listas juntas. Dos listas vacías eliminan solo el fraseo. Se conservan las dinámicas, los reguladores y las notas de reproducción. La aplicación decide cómo tocar los adornos y cuánto duran las pausas.
+
 Sustituye ambas listas en una melodía o partitura de piano del SDK mediante los ID de notas de Core. Las dinámicas y articulaciones se anclan al primer ataque escrito. El regulador llega hasta el ataque posterior indicado en la misma voz. Repite el mismo ID para llegar al final de una nota con todas sus ligaduras de prolongación.
 
-Usa una dinámica por voz en cada inicio. Los reguladores de una voz pueden compartir extremos sin solaparse. Quita las marcas antes de eliminar sus notas. Dos listas vacías eliminan todas las marcas y reguladores. El SDK conserva la velocidad y los tiempos de las notas. La aplicación decide cómo interpretar la notación.
+Usa una dinámica por voz en cada inicio. Los reguladores de una voz pueden compartir extremos sin solaparse. Quita las marcas antes de eliminar sus notas. Dos listas vacías eliminan solo las dinámicas, articulaciones y reguladores. El SDK conserva la velocidad y los tiempos de las notas. La aplicación decide cómo interpretar la notación.
 
 Indica un retorno en una barra de compás de una melodía o partitura de piano del SDK. Cuenta desde cero, incluida la anacrusa. El salto y la parada indican límites exclusivos. Segno y Coda indican compases de destino. Sin Segno se vuelve al inicio. Sin parada se continúa hasta el final. Una parada sola indica Fine y con Coda indica To Coda.
 

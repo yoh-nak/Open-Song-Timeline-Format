@@ -5054,6 +5054,54 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
         self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
 
+    def test_notation_melody_phrasing(self):
+        root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
+        file = (root / "phrasing.ostf").read_bytes()
+        base = (root / "marks.ostf").read_bytes()
+        phrase = ostf_sdk.stage_notation_phrasing
+        self.assertEqual(phrase(file, [], []).copy_bytes(), base)
+        score = json.loads(ostf_sdk.stage_notation_marks(file, [], []).copy_bytes())
+        self.assertEqual([m["kind"] for m in score["notation"]["marks"]], ["ornament", "breath", "ornament", "fermata"])
+        self.assertEqual([s["id"] for s in score["notation"]["spans"]], ["slur:rise", "slur:fall"])
+        self.assertEqual(score["tracks"], json.loads(base)["tracks"])
+        jump = ostf_sdk.stage_notation_jump
+        self.assertEqual(jump(jump(file, 2, 1).copy_bytes(), 0).copy_bytes(), file)
+        score["notation"]["spans"][0]["end"]["edge"] = "start"
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            phrase(json.dumps(score, separators=(",", ":")).encode(), [], [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+    def test_notation_melody_slurs(self):
+        note = ostf_sdk.CoreNotePlacement
+        upper = [note("a", 0, 480, 60), note("b", 480, 960, 60), note("held:x", 1680, 2400, 60)]
+        lower = [note("low", 480, 960, 60)]
+
+        def piano(notes, source=None):
+            return ostf_sdk.stage_piano_score(2, notes, lower, ["held:x"], source).copy_bytes()
+
+        base, phrase = piano(upper), ostf_sdk.stage_notation_phrasing
+        slur = ("outer", "a", "held:x", "above")
+        part = phrase(base, [("held:x", "fermata"), ("held:x", "trill")],
+                      [slur, ("inner", "b", "held:x", "below")]).copy_bytes()
+        n = json.loads(part)["notation"]
+        self.assertEqual([s["kind"] for s in n["spans"]], ["tie", "slur", "slur"])
+        self.assertEqual(n["spans"][1]["end"], {"eventId": "event:held:x:1", "edge": "end"})
+        self.assertEqual(n["marks"][0]["anchor"], n["spans"][1]["end"])
+        self.assertEqual(n["marks"][0]["staffId"], "bass")
+        self.assertEqual(n["marks"][1]["anchor"]["eventId"], "event:held:x:0")
+        shorter = piano([*upper[:2], note("held:x", 1680, 1920, 60)], part)
+        self.assertEqual(json.loads(shorter)["notation"]["spans"][0]["end"]["eventId"], "event:held:x:0")
+        self.assertEqual(piano(upper, shorter), part)
+        for rows in [[("x", "a", "low", "auto")], [("x", "b", "a", "auto")], [("x", "a", "b", "bad")],
+                     [slur, ("outer", "b", "held:x", "auto")], [slur, ("other", "a", "held:x", "below")]]:
+            with self.assertRaises(ostf_sdk.SdkError):
+                phrase(base, [], rows)
+        for rows in [[("a", "trill")] * 2, [("missing", "turn")], [("a", "f")]]:
+            with self.assertRaises(ostf_sdk.SdkError):
+                phrase(base, rows, [])
+        with self.assertRaises(ostf_sdk.SdkError):
+            piano(upper[1:], part)
+
     def test_notation_melody_marks(self):
         mark = ostf_sdk.stage_notation_marks
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/marks.ostf").read_bytes()

@@ -10,6 +10,21 @@
     "scope": "The same instrumented Windows x64 CLAP build and staged WAVs were used in both hosts. Zero callback-thread Debug CRT allocations and frees were observed. I/O counters are host-process scoped. Transit used null audio. The verifier compares captured PCM and timings, while host identity is recorded independently.",
     "next": "Run tools/check_sidechain_wait_trace.py against a normalized lossless QPC capture with matched controls when the Windows file provider is available. Attribute waits and file I/O before making a broader realtime-safety claim."
   },
+  "notationPhrasing": {
+    "branch": "develop",
+    "base": "dd7509ef115a69aec414839c1de4e4b815481a24",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Stage named slurs, six ornaments, fermatas, breaths and caesuras. Track tied releases and staff changes independently of dynamics, articulation, hairpins and playback notes.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/phrasing.ostf",
+      "examples/sdk/notation-melody/phrasing.mjs",
+      "examples/sdk/notation-melody/phrasing.py"
+    ],
+    "verification": "TypeScript build and 26 focused tests per SDK. JS archive opened and recreated in Python. Nine symbols x three placements matched across SDKs, including nested slurs and byte-exact removal. API index and four reader editions checked.",
+    "limits": "Exact SDK melody and piano scores. Forward same-voice slurs, no duplicate endpoint pairs or dangling anchors. No automatic ornament playback, pause length, DAW host rendering or full suite.",
+    "next": "node examples/sdk/notation-melody/phrasing.mjs after compiling sdk/typescript. Consider grace note editing."
+  },
   "sdkRepackedRestoredCallback": {
     "baseCommit": "ca97e7660fa235c1b6400c82725bf2de14070474",
     "status": "verified-offline-and-reaper-callback-reopen",

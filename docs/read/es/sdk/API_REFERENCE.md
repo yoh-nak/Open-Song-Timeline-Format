@@ -2455,12 +2455,50 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="slurs-ornaments-and-pauses"></a>
+## Ligaduras de expresión, adornos y pausas
+
+Usa los ID de notas de Core en una melodía o partitura de piano del SDK. Cada ligadura de expresión con ID va desde el primer ataque hasta el final de una nota posterior de la misma voz. Puede anidarse o cruzar pentagramas. Las ligaduras de prolongación se conservan por separado. Elige la posición automática, superior o inferior.
+
+Los adornos se anclan al ataque. Los calderones, las respiraciones y las cesuras se sitúan al final del último segmento ligado. Sustituye ambas listas juntas. Dos listas vacías eliminan solo el fraseo. Se conservan las dinámicas, los reguladores y las notas de reproducción. La aplicación decide cómo tocar los adornos y cuánto duran las pausas.
+
+[`stageNotationPhrasing`](../../../../examples/sdk/notation-melody/phrasing.mjs) · [`stage_notation_phrasing`](../../../../examples/sdk/notation-melody/phrasing.py)
+
+~~~javascript
+const part = stageNotationPhrasing(source, [["n2", "trill"], ["n6", "fermata"]],
+  [["rise", "n0", "n3", "above"], ["fall", "n4", "n6", "auto"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_phrasing(source, [("n2", "trill"), ("n6", "fermata")],
+    [("rise", "n0", "n3", "above"), ("fall", "n4", "n6", "auto")]).copy_bytes()
+~~~
+
+~~~text
+phrasing.ostf   n0    n1    n2    n3  | n4    n5    n6
+                ╭──────────────────╮  | ╭────────────╮
+                            tr      , |       ∽     𝄐
+                C4    D4    E4    G4  | F4    E4    C4
+                p     <────────── f   ──────>       mp
+
+source = exact SDK notation bytes
+symbols = [(noteId, code), ...]  0..2048
+code = trill | turn | inverted-turn | mordent | inverted-mordent | shake | fermata | breath | caesura
+slurs = [(id, from, to, placement), ...]  0..1024
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   placement = auto | above | below
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing notes, duplicate symbols, IDs or endpoint pairs, invalid code, placement or range
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/phrasing.mjs
+python examples/sdk/notation-melody/phrasing.py
+~~~
+
 <a id="dynamics-articulations-and-hairpins"></a>
 ## Dinámicas, articulaciones y reguladores
 
 Sustituye ambas listas en una melodía o partitura de piano del SDK mediante los ID de notas de Core. Las dinámicas y articulaciones se anclan al primer ataque escrito. El regulador llega hasta el ataque posterior indicado en la misma voz. Repite el mismo ID para llegar al final de una nota con todas sus ligaduras de prolongación.
 
-Usa una dinámica por voz en cada inicio. Los reguladores de una voz pueden compartir extremos sin solaparse. Quita las marcas antes de eliminar sus notas. Dos listas vacías eliminan todas las marcas y reguladores. El SDK conserva la velocidad y los tiempos de las notas. La aplicación decide cómo interpretar la notación.
+Usa una dinámica por voz en cada inicio. Los reguladores de una voz pueden compartir extremos sin solaparse. Quita las marcas antes de eliminar sus notas. Dos listas vacías eliminan solo las dinámicas, articulaciones y reguladores. El SDK conserva la velocidad y los tiempos de las notas. La aplicación decide cómo interpretar la notación.
 
 [`stageNotationMarks`](../../../../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../../../../examples/sdk/notation-melody/marks.py)
 

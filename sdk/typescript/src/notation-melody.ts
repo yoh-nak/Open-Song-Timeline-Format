@@ -354,31 +354,43 @@ function applyRepeats(score: { notation: object }, bars: Measure[], repeats: Rep
 }
 
 type Directions = {
+  symbols: readonly (readonly [string, string])[];
+  slurs: readonly (readonly [string, string, string, string])[];
   marks: readonly (readonly [string, string])[];
   hairpins: readonly (readonly [string, string, string])[];
 };
-type MarkSource = { marks?: { anchor: { eventId: string }; code: string }[];
-  spans: { kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
+type MarkSource = { marks?: { kind: string; anchor: { eventId: string }; code: string }[];
+  spans: { id: string; placement: string; kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
 
 function readDirections(n: MarkSource): Directions {
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
-    marks: (n.marks ?? []).map(m => [noteId(m.anchor.eventId), m.code.slice(5)]),
+    marks: (n.marks ?? []).filter(m => ["dynamic", "articulation"].includes(m.kind))
+      .map(m => [noteId(m.anchor.eventId), m.code.slice(5)]),
+    symbols: (n.marks ?? []).filter(m => ["ornament", "fermata", "breath", "caesura"].includes(m.kind))
+      .map(m => [noteId(m.anchor.eventId), m.code.slice(5)]),
+    slurs: n.spans.filter(s => s.kind === "slur").map(s =>
+      [s.id.slice(5), noteId(s.start.eventId), noteId(s.end.eventId), s.placement]),
     hairpins: n.spans.filter(s => s.kind === "hairpin").map(s =>
       [noteId(s.start.eventId), noteId(s.end.eventId), s.hairpinType])
   };
 }
 
 const dynamics = new Set(["pppp", "ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "ffff", "sfz", "fp"]);
+const ornaments = new Set(["trill", "turn", "inverted-turn", "mordent", "inverted-mordent", "shake"]);
 const articulations = new Set(["staccato", "staccatissimo", "tenuto", "accent", "strong-accent", "detached-legato"]);
 
 function applyDirections(n: { events: object[]; spans: object[] }, notes: readonly CoreNotePlacement[], directions: Directions) {
   function invalid(): never {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected distinct marks and nonoverlapping hairpins on existing notes in one voice per span.");
   }
-  const { marks, hairpins } = directions;
+  const { marks, hairpins, symbols, slurs } = directions;
+  function invalidPhrase(): never {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.");
+  }
+  if (!Array.isArray(symbols) || symbols.length > 2048 || !Array.isArray(slurs) || slurs.length > 1024) invalidPhrase();
   if (!Array.isArray(marks) || marks.length > 2048 || !Array.isArray(hairpins) || hairpins.length > 1024) invalid();
-  if (!marks.length && !hairpins.length) return;
+  if (!marks.length && !hairpins.length && !symbols.length && !slurs.length) return;
   const byNote = new Map(notes.map(note => [note.id, note]));
   const attacks = new Map<string, WrittenEvent>(), releases = new Map<string, WrittenEvent>();
   for (const event of n.events as WrittenEvent[]) {
@@ -402,6 +414,19 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
       anchor: { eventId: e.id, edge: "start" }, partId: "part", staffId: e.staffId, voiceId: e.voiceId,
       code: "ostf:" + token, ...(dynamic ? { text: token } : {}) });
   }
+  for (const row of symbols) {
+    if (!Array.isArray(row) || row.length !== 2) invalidPhrase();
+    const [id, token] = row;
+    if (typeof id !== "string" || typeof token !== "string") invalidPhrase();
+    const ornament = ornaments.has(token);
+    const e = (ornament ? attacks : releases).get(id);
+    const key = token + "/" + id;
+    if (!e || (!ornament && !["fermata", "breath", "caesura"].includes(token)) || used.has(key)) invalidPhrase();
+    used.add(key);
+    points.push({ id: "mark:" + token + ":" + id, kind: ornament ? "ornament" : token,
+      anchor: { eventId: e.id, edge: ornament ? "start" : "end" }, partId: "part", staffId: e.staffId,
+      voiceId: e.voiceId, code: "ostf:" + token });
+  }
   if (points.length) Object.assign(n, { marks: points });
   const ranges: { voice: string; start: number; end: number }[] = [];
   for (const row of hairpins) {
@@ -415,6 +440,20 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
     ranges.push({ voice: a.voiceId, start, end });
     n.spans.push({ id: "hairpin:" + from, kind: "hairpin", start: { eventId: a.id, edge: "start" },
       end: { eventId: b.id, edge: from === to ? "end" : "start" }, hairpinType: direction });
+  }
+  const slurIds = new Set<string>(), pairs = new Set<string>();
+  for (const row of slurs) {
+    if (!Array.isArray(row) || row.length !== 4 || !Array.from(row).every(v => typeof v === "string")) invalidPhrase();
+    const [id, from, to, placement] = row;
+    const a = attacks.get(from), b = releases.get(to);
+    const pair = from + "/" + to;
+    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$(?![\s\S])/u.test(id) || slurIds.has(id) || pairs.has(pair) ||
+        !["auto", "above", "below"].includes(placement) || !a || !b || a.voiceId !== b.voiceId ||
+        byNote.get(from)!.startTick >= byNote.get(to)!.startTick) invalidPhrase();
+    slurIds.add(id);
+    pairs.add(pair);
+    n.spans.push({ id: "slur:" + id, kind: "slur", start: { eventId: a.id, edge: "start" },
+      end: { eventId: b.id, edge: "end" }, placement });
   }
 }
 
@@ -793,5 +832,14 @@ export function stageNotationMarks(source: Uint8Array, marks: readonly (readonly
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
-    { marks, hairpins }), limit);
+    { ...old.directions, marks, hairpins }), limit);
+}
+
+/** Replace slurs, ornaments, fermatas, breaths and caesuras while retaining dynamics and playback notes. */
+export function stageNotationPhrasing(source: Uint8Array, symbols: readonly (readonly [noteId: string, code: string])[],
+  slurs: readonly (readonly [id: string, from: string, to: string, placement: "auto" | "above" | "below"])[]): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    { ...old.directions, symbols, slurs }), limit);
 }

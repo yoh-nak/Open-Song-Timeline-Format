@@ -2455,12 +2455,50 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="slurs-ornaments-and-pauses"></a>
+## 连奏线、装饰音与停顿记号
+
+在 SDK 创建的旋律或钢琴谱中使用 Core 音符 ID。每条连奏线具有独立 ID，从首音起点延伸至同一声部后一个音符的终点。可嵌套或跨谱表，延音线单独保留。位置可选自动、上方或下方。
+
+装饰记号附着于起音处。延长记号、换气和休止记号附着于延音线连接的最后一段末尾。同时替换两份列表，传入两个空列表仅清除本操作的记号和连奏线。保留力度记号、渐强渐弱线及演奏音符。装饰音的演奏方式和停顿时长由宿主决定。
+
+[`stageNotationPhrasing`](../../../../examples/sdk/notation-melody/phrasing.mjs) · [`stage_notation_phrasing`](../../../../examples/sdk/notation-melody/phrasing.py)
+
+~~~javascript
+const part = stageNotationPhrasing(source, [["n2", "trill"], ["n6", "fermata"]],
+  [["rise", "n0", "n3", "above"], ["fall", "n4", "n6", "auto"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_phrasing(source, [("n2", "trill"), ("n6", "fermata")],
+    [("rise", "n0", "n3", "above"), ("fall", "n4", "n6", "auto")]).copy_bytes()
+~~~
+
+~~~text
+phrasing.ostf   n0    n1    n2    n3  | n4    n5    n6
+                ╭──────────────────╮  | ╭────────────╮
+                            tr      , |       ∽     𝄐
+                C4    D4    E4    G4  | F4    E4    C4
+                p     <────────── f   ──────>       mp
+
+source = exact SDK notation bytes
+symbols = [(noteId, code), ...]  0..2048
+code = trill | turn | inverted-turn | mordent | inverted-mordent | shake | fermata | breath | caesura
+slurs = [(id, from, to, placement), ...]  0..1024
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   placement = auto | above | below
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing notes, duplicate symbols, IDs or endpoint pairs, invalid code, placement or range
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/phrasing.mjs
+python examples/sdk/notation-melody/phrasing.py
+~~~
+
 <a id="dynamics-articulations-and-hairpins"></a>
 ## 力度记号、演奏法与渐强渐弱线
 
 在 SDK 创建的旋律或钢琴谱中，用 Core 音符 ID 替换两份列表。力度记号和演奏法附着于首次起音。渐强渐弱线延伸至同一声部中指定的后一个音符的起点。两端使用相同 ID 时，延伸至该音符的末尾，包括所有延音线连接的部分。
 
-每个声部在同一起音位置只能有一个力度记号。同一声部的渐强渐弱线可共用端点，但不能重叠。删除音符前先清除相关记号。传入两个空列表可清除所有记号和渐强渐弱线。SDK 保留演奏力度与时间，由宿主决定如何解释记谱。
+每个声部在同一起音位置只能有一个力度记号。同一声部的渐强渐弱线可共用端点，但不能重叠。删除音符前先清除相关记号。传入两个空列表仅清除力度记号、演奏法和渐强渐弱线。SDK 保留演奏力度与时间，由宿主决定如何解释记谱。
 
 [`stageNotationMarks`](../../../../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../../../../examples/sdk/notation-melody/marks.py)
 
