@@ -5245,3 +5245,27 @@ python bitcrusher_demo.py crusher
 python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
 python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
 ```
+
+<a id="dynamic-eq-for-one-band"></a>
+## 单频段动态均衡
+
+对比原声、固定衰减 9 dB 和动态衰减，中心频率为 2 kHz，Q 为 5。取左右声道最近 10 毫秒内较大的频段均方根值控制两侧。超出阈值的部分按比例衰减，受最大衰减量限制。起音与释放时间平滑分贝控制值。从原声中减去部分滤波信号。最大衰减读数为控制值。
+
+[`dynamic_eq_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/dynamic_eq_demo.py) · [`portable_dsp_dynamic_eq_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_dynamic_eq_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python dynamic_eq_demo.py LIBRARY dynamic-eq
+python portable_dsp_dynamic_eq_wav.py LIBRARY dynamic-eq/dry.wav result.wav --center-hz 2000 --q 5 --threshold-dbfs -24 --ratio 4 --max-cut-db 9 --attack-ms 10 --release-ms 100
+```
+
+请使用新目录或文件名。LIBRARY 为 Portable DSP C ABI 1 库。支持 16 至 96 kHz 单声道或立体声 PCM16 和 PCM24，中心频率须低于奈奎斯特频率。保留帧数，32 位容器中的 24 位音频按三字节保存。不复制元数据，拒绝削波和覆盖已有文件。下表使用单独的 48 kHz 测试音源，中心频率为 1 kHz，Q 为 4，叠加恒定的 250 Hz 音，每次测量 100 毫秒。
+
+```text
+Q 0.1–100    threshold −120…0 dBFS    ratio 1–100    max cut 0–48 dB
+attack / release 0.1–5000 ms          block 1–65536 frames
+
+               0.3–0.4 s       1.2–1.3 s       2.3–2.4 s
+ 250 Hz          0.00 dB        −0.02 dB         0.00 dB
+1000 Hz          0.00 dB        −8.33 dB         0.00 dB
+```

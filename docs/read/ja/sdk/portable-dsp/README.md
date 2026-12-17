@@ -5245,3 +5245,27 @@ python bitcrusher_demo.py crusher
 python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
 python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
 ```
+
+<a id="dynamic-eq-for-one-band"></a>
+## 1バンドのダイナミックEQ
+
+原音、2 kHzを常に9 dB下げる固定EQ、同じ帯域を必要なときに抑えるダイナミックEQを聴き比べます。どちらもQは5です。対象帯域の直近10ミリ秒の実効値が大きい側で左右を連動させます。しきい値を超えた分を比率に応じて上限まで抑え、アタックとリリースで抑制量の変化を滑らかにします。原音から抽出帯域の一部を差し引く方式です。最大抑制量の表示は制御値です。
+
+[`dynamic_eq_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/dynamic_eq_demo.py) · [`portable_dsp_dynamic_eq_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_dynamic_eq_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python dynamic_eq_demo.py LIBRARY dynamic-eq
+python portable_dsp_dynamic_eq_wav.py LIBRARY dynamic-eq/dry.wav result.wav --center-hz 2000 --q 5 --threshold-dbfs -24 --ratio 4 --max-cut-db 9 --attack-ms 10 --release-ms 100
+```
+
+出力先には新しいフォルダーかファイル名を指定します。LIBRARYはPortable DSP C ABI 1のライブラリです。16～96 kHzのモノラルまたはステレオPCM16・PCM24に対応し、中心周波数はナイキスト周波数未満にします。フレーム数を保ち、32ビット容器の24ビット音声は3バイト詰めで保存します。メタデータは複製しません。クリッピングや上書きは拒否します。下表は別の48 kHz測定音源で、1 kHz、Q 4に設定し、一定の250 Hzを重ねて100ミリ秒ずつ測った結果です。
+
+```text
+Q 0.1–100    threshold −120…0 dBFS    ratio 1–100    max cut 0–48 dB
+attack / release 0.1–5000 ms          block 1–65536 frames
+
+               0.3–0.4 s       1.2–1.3 s       2.3–2.4 s
+ 250 Hz          0.00 dB        −0.02 dB         0.00 dB
+1000 Hz          0.00 dB        −8.33 dB         0.00 dB
+```

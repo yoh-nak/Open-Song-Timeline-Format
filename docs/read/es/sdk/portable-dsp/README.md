@@ -5245,3 +5245,27 @@ python bitcrusher_demo.py crusher
 python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
 python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
 ```
+
+<a id="dynamic-eq-for-one-band"></a>
+## Ecualización dinámica de una banda
+
+Compara la frase original con un corte fijo de 9 dB y otro dinámico a 2 kHz, Q 5. El mayor nivel RMS de banda de los dos canales durante 10 ms controla ambos lados. La relación determina la reducción sobre el umbral hasta el límite. El ataque y la liberación suavizan el control en dB. Se resta parte de la banda filtrada. La reducción máxima indicada es el valor de control.
+
+[`dynamic_eq_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/dynamic_eq_demo.py) · [`portable_dsp_dynamic_eq_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_dynamic_eq_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python dynamic_eq_demo.py LIBRARY dynamic-eq
+python portable_dsp_dynamic_eq_wav.py LIBRARY dynamic-eq/dry.wav result.wav --center-hz 2000 --q 5 --threshold-dbfs -24 --ratio 4 --max-cut-db 9 --attack-ms 10 --release-ms 100
+```
+
+Usa una carpeta o archivo nuevo. LIBRARY es la biblioteca Portable DSP C ABI 1. Admite PCM16 y PCM24 mono o estéreo a 16–96 kHz con centro inferior a Nyquist. Conserva las tramas y guarda 24 bits en 32 en tres bytes. No copia metadatos ni permite recorte o sobrescritura. La prueba independiente a 48 kHz mide ventanas de 100 ms con centro de 1 kHz, Q 4 y un tono constante de 250 Hz.
+
+```text
+Q 0.1–100    threshold −120…0 dBFS    ratio 1–100    max cut 0–48 dB
+attack / release 0.1–5000 ms          block 1–65536 frames
+
+               0.3–0.4 s       1.2–1.3 s       2.3–2.4 s
+ 250 Hz          0.00 dB        −0.02 dB         0.00 dB
+1000 Hz          0.00 dB        −8.33 dB         0.00 dB
+```

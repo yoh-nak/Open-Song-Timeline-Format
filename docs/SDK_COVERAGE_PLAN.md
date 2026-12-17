@@ -2697,3 +2697,5 @@ The 48 kHz C++ plate example uses stereo all-pass diffusion on a generated phras
 The offline Python drive example uses C ABI 1 for soft, hard and asymmetric clipping on PCM WAV files. No real-time host integration.
 
 The offline Python bit crusher combines signed quantization and sample holding without changing WAV timing. No native ABI or real-time host integration.
+
+The Python dynamic EQ example provides one downward band with linked stereo RMS detection using C ABI 1. No host automation or lookahead.

@@ -1,4 +1,12 @@
 {
+  "portableDspDynamicEq": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "0d67e18d7b2770437c3a1ddd470f426ef8e72c7e",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_dynamic_eq_wav.py",
+    "verified": "Windows x64 C ABI 1. Six dynamic EQ and thirteen regression tests passed. dynamic_eq_demo.py measured -8.3292 dB at 1 kHz and -0.0163 dB at 250 Hz. CLI matched demo bytes.",
+    "pending": "Offline single-band cuts only. No host automation or lookahead. Other platforms unverified. No ABI change.",
+    "next": "Set PORTABLE_DSP_EQ_LIBRARY and run python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_dynamic_eq_wav.py"
+  },
   "portableDspBitCrusher": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "184a18238ea2247fee998b1bef0d372f81860c89",
