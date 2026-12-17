@@ -1,4 +1,18 @@
 {
+  "sdkGlobalMixBatchStateReadback": {
+    "status": "atomic-batch-and-undo-state-readback-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "597ca34b9b050459a9f86bc184fc1cfb2a08107a",
+    "source": [
+      "examples/sdk/tools-editing/global_mix_transaction.py",
+      "examples/sdk/tools-editing/test_global_mix_transaction.py",
+      "examples/sdk/tools-editing/README.md"
+    ],
+    "verification": "42 Windows regression tests passed, including invalid device snapshots before Apply, Undo and reload, opaque-state drift after Undo and incomplete rollback after a later device restore changes an earlier one. Native VST3 and CLAP retried Apply and Undo without duplicate writes. SQLite DELETE and WAL each reopened both native states from a single saved OSTFP, restored the exact original ZIP on Undo, handled failed saves and reconciled lost replies. Reopen rejected stale views when a newer save won. Four reader editions and 105391 local links passed.",
+    "pending": "Independent production DAW transaction evidence and cross-platform adapter results. Reference host change only; no SDK API, ABI or file format revision.",
+    "next": "Exercise the same saved transaction and rejection sequence with an independently implemented DAW adapter; then check application-specific failure results against the existing OSTF Tools draft.",
+    "cleanup": "Deleted 1710 files (92546693 bytes) from an obsolete C-drive qualification docs extraction only after matching each SHA-256 to its preserved head.zip. Left 33 unmatched files and intact archive."
+  },
   "portableDspSpectralProfile": {
     "branch": "develop",
     "verifiedCommit": "f74e641316f8b8c1f5f1ef515508c1f9e5d16431",

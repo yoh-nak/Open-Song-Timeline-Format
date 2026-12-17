@@ -5,6 +5,7 @@ import sys
 import unittest
 
 from check_native_parameter import open_native
+from global_mix_transaction import restore_mix_checkpoint
 from ostf_sdk import ByteSequence
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from test_plugin_parameter import SimulatedReverb
@@ -201,6 +202,79 @@ class GlobalMixTransactionTests(unittest.TestCase):
         result = self.client.apply_global_mix_batch(proposal(self.client))
         self.assertEqual(result, {"status": "rollback-incomplete", "unrestoredInstances": ["first"]})
         self.assertEqual(self.backends["second"].capture_state(), b"35")
+        self.assertEqual(self.client.read_global_inventory(), {"status": "denied"})
+
+    def test_missing_state_snapshot_refuses_apply_undo_and_reload(self):
+        device = self.backends["second"]
+        capture = device.capture_state
+        original = states(self.backends)
+        request = proposal(self.client)
+        device.capture_state = lambda: None
+        self.assertEqual(self.client.apply_global_mix_batch(request, request_id="batch"),
+                         {"status": "device-state-unavailable"})
+        self.assertEqual(self.client.read_global_mix_batch_receipt("batch"), {"status": "not-found"})
+        self.assertEqual(self.client.read_catalog("first")["projectRevision"], 1)
+        self.assertEqual(restore_mix_checkpoint(self.backends, original, lambda: True),
+                         {"status": "device-state-unavailable"})
+        device.capture_state = capture
+        self.assertEqual(states(self.backends), original)
+        self.assertEqual(self.client.apply_global_mix_batch(request, request_id="batch")["revision"], 2)
+        edited = states(self.backends)
+        device.capture_state = lambda: None
+        self.assertEqual(self.client.undo_global_mix_batch(2), {"status": "device-state-unavailable"})
+        self.assertEqual(self.client.read_catalog("first")["projectRevision"], 2)
+        device.capture_state = capture
+        self.assertEqual(states(self.backends), edited)
+        self.assertEqual(self.client.undo_global_mix_batch(2)["revision"], 3)
+        self.assertEqual(states(self.backends), original)
+
+    def test_undo_checks_opaque_state_after_all_devices_restore(self):
+        first, second = self.backends.values()
+        capture, restore_second = second.capture_state, second.restore_state
+        restore_first = first.restore_state
+        opaque = b"|original"
+
+        def restore_with_opaque(source):
+            nonlocal opaque
+            value, suffix = source.split(b"|")
+            opaque = b"|" + suffix
+            return restore_second(value)
+
+        def modifies_second_state_on_undo(source):
+            nonlocal opaque
+            result = restore_first(source)
+            if source == b"35":
+                opaque = b"|changed"
+            return result
+
+        second.capture_state = lambda: capture() + opaque
+        second.restore_state = restore_with_opaque
+        first.restore_state = modifies_second_state_on_undo
+        self.assertEqual(self.client.apply_global_mix_batch(proposal(self.client))["revision"], 2)
+        edited = states(self.backends)
+        self.assertEqual(self.client.undo_global_mix_batch(2),
+                         {"status": "rolled-back", "cause": "readback-mismatch"})
+        self.assertEqual(states(self.backends), edited)
+        self.assertEqual(self.client.read_catalog("second")["projectRevision"], 2)
+        first.restore_state = restore_first
+        self.assertEqual(self.client.undo_global_mix_batch(2)["revision"], 3)
+        self.assertEqual(second.capture_state(), b"35|original")
+
+    def test_later_restore_invalidates_previously_restored_device(self):
+        first, second = self.backends.values()
+        restore = first.restore_state
+
+        def changes_second_device(state):
+            result = restore(state)
+            second.value = 60
+            return result
+
+        first.restore_state = changes_second_device
+        second.fail_write = True
+        self.assertEqual(self.client.apply_global_mix_batch(proposal(self.client)),
+                         {"status": "rollback-incomplete", "unrestoredInstances": ["second"]})
+        self.assertEqual(first.capture_state(), b"35")
+        self.assertEqual(second.capture_state(), b"60")
         self.assertEqual(self.client.read_global_inventory(), {"status": "denied"})
 
     def test_failed_undo_restores_committed_values_and_can_retry(self):
