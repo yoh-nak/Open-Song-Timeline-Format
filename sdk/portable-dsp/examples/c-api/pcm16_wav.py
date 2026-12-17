@@ -163,6 +163,25 @@ def inspect_pcm16_or_pcm24_wav(source):
             "sampleBits": min(width, 3) * 8, "sourceContainerBits": width * 8}
 
 
+def _read_selection(source, channel, start_frame, frame_count):
+    with _open_pcm_wav(source, (2,)) as (wav, _, channels, rate):
+        start, count = resolve_pcm_frame_range(wav.getnframes(), start_frame, frame_count)
+        if type(channel) is not int or not 0 <= channel < channels:
+            raise ValueError("Select an existing zero-based channel.")
+        if not 8000 <= rate <= 48000 or not 0 < count <= 60 * rate:
+            raise ValueError("Select up to 60 seconds of 8–48 kHz PCM16.")
+        wav.setpos(start)
+        raw = wav.readframes(count)
+        if len(raw) != count * channels * 2:
+            raise ValueError("Truncated WAV selection.")
+        if channels == 2:
+            mono = bytearray(count * 2)
+            mono[::2], mono[1::2] = raw[2 * channel::4], raw[2 * channel + 1::4]
+            raw = bytes(mono)
+
+    return raw, rate, start, count
+
+
 def resolve_pcm_frame_range(source_frames, start_frame, frame_count):
     if type(start_frame) not in (int, type(None)) or type(frame_count) not in (int, type(None)):
         raise ValueError("Frame range positions and counts must be integers.")

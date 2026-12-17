@@ -5,41 +5,24 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import struct
 import subprocess
 import wave
 
-from portable_dsp_transcribe import _label, _read_selection, transcribe_wav, windows_provider
-
-
-def _regions(raw, rate, threshold, gap_ms):
-    """10 ms RMS gates on integer source boundaries. Bridge only short internal gaps."""
-    total = len(raw) // 2
-    first = last = None
-    for i in range((total * 100 + rate - 1) // rate):
-        a, b = i * rate // 100, min(total, (i + 1) * rate // 100)
-        energy = sum(x * x for (x,) in struct.iter_unpack("<h", raw[2*a:2*b]))
-        if not energy or energy < (threshold * 32768) ** 2 * (b - a):
-            continue
-        if first is not None and (a - last) * 1000 >= gap_ms * rate:
-            yield first, last
-            first = None
-        if first is None:
-            first = a
-        last = b
-    if first is not None:
-        yield first, last
+from pcm16_wav import _read_selection
+from portable_dsp_activity import _gate_settings, _regions
+from portable_dsp_transcribe import _label, transcribe_wav, windows_provider
 
 
 def lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
-                         channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300):
+                         channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300,
+                         release=None, min_active_ms=0):
     """Use exactly one text source. Never infer phonemes or adopt score alignments."""
     if (provider is None) == (lines is None):
         raise ValueError("Choose either a recognition provider or supplied lines.")
     _label(layer_id)
     _label(language)
     if provider is not None:
-        if threshold != 0.01 or gap_ms != 300:
+        if threshold != 0.01 or gap_ms != 300 or release is not None or min_active_ms != 0:
             raise ValueError("RMS gate settings apply only to supplied lines.")
         report = transcribe_wav(source, layer_id=layer_id, language=language, provider=provider,
                                 channel=channel, start_frame=start_frame, frame_count=frame_count)
@@ -48,11 +31,9 @@ def lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=Non
     else:
         if not isinstance(lines, (list, tuple)) or not lines:
             raise ValueError("Supply one nonempty line per audible region.")
-        if (type(threshold) not in (float, int) or not 0 < threshold <= 1 or
-                type(gap_ms) is not int or not 10 <= gap_ms <= 60000):
-            raise ValueError("Expected linear RMS in (0,1] and a 10–60000 ms integer gap.")
+        close = _gate_settings(threshold, release, gap_ms, min_active_ms)
         raw, rate, start, count = _read_selection(source, channel, start_frame, frame_count)
-        regions = list(_regions(raw, rate, threshold, gap_ms))
+        regions = list(_regions(raw, rate, threshold, gap_ms, close, min_active_ms))
         if len(regions) != len(lines):
             raise ValueError(f"Found {len(regions)} active regions for {len(lines)} lines. Review the selection.")
         events = [dict(text=_label(text), startFrame=start+a, endFrameExclusive=start+b, words=[])
@@ -62,6 +43,8 @@ def lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=Non
                       layerId=layer_id, language=language, sampleRateHz=rate, channel=channel,
                       startFrame=start, endFrameExclusive=start+count,
                       pcmSha256=hashlib.sha256(raw).hexdigest())
+        if release is not None or min_active_ms:
+            report.update(engine="rms-regions-v2", release=close, minActiveMs=min_active_ms)
     for index, event in enumerate(events, 1):
         if event["text"].splitlines() != [event["text"]]:
             raise ValueError("Each candidate must contain one lyric line.")
@@ -98,6 +81,8 @@ if __name__ == "__main__":
     parser.add_argument("--frame-count", type=int)
     parser.add_argument("--lines", type=Path, help="UTF-8 lyrics, one line per separated region")
     parser.add_argument("--threshold", type=float, default=0.01)
+    parser.add_argument("--release", type=float)
+    parser.add_argument("--min-active-ms", type=int, default=0)
     parser.add_argument("--gap-ms", type=int, default=300)
     parser.add_argument("--lrc", type=Path, help="Also create a new UTF-8 line-start preview")
     args = vars(parser.parse_args())
