@@ -242,6 +242,19 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
 type Repeats = readonly (readonly [number, number, number] | readonly [number, number, 2, number, number])[];
 type NavigationMark = { kind: string; anchor: { measureId: string }; repeatCount: number; end: { measureId: string } };
 
+type Jump = { after: number; stop: number; segno: number | null; coda: number | null };
+
+function readJump(marks: NavigationMark[]): Jump | undefined {
+  const mark = marks.find(m => m.kind === "da-capo" || m.kind === "dal-segno");
+  if (!mark) return undefined;
+  const position = (m: NavigationMark) => Number(m.anchor.measureId.slice(4));
+  const segno = marks.find(m => m.kind === "segno");
+  const coda = marks.find(m => m.kind === "coda");
+  const stop = marks.find(m => m.kind === "fine" || m.kind === "to-coda");
+  return { after: position(mark) + 1, stop: stop ? position(stop) + 1 : 0,
+    segno: segno ? position(segno) : null, coda: coda ? position(coda) : null };
+}
+
 // Reconstruct only the inputs. Exact re-encoding also checks targets, pass selectors and the entire plan.
 function readRepeats(marks: NavigationMark[] = []): Repeats {
   if (!Array.isArray(marks) || marks.length > 256) throw new Error();
@@ -259,12 +272,12 @@ function readRepeats(marks: NavigationMark[] = []): Repeats {
   return rows;
 }
 
-function applyRepeats(score: { notation: object }, bars: Measure[], repeats: Repeats) {
+function applyRepeats(score: { notation: object }, bars: Measure[], repeats: Repeats, jump?: Jump) {
   function invalid(): never {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint repeat ranges, 2–8 passes and optional paired endings.");
   }
   if (!Array.isArray(repeats) || repeats.length > bars.length) invalid();
-  if (!repeats.length) return;
+  if (!repeats.length && !jump) return;
   const navigation: object[] = [], visits: object[] = [];
   const anchor = (m: number, end = false) => ({ measureId: "bar:" + m,
     offsetQuarter: quarters(end ? bars[m]!.end - bars[m]!.start : 0) });
@@ -299,13 +312,49 @@ function applyRepeats(score: { notation: object }, bars: Measure[], repeats: Rep
       occupied = after;
     }
   }
-  visit(cursor, bars.length);
+  if (!jump) visit(cursor, bars.length);
+  else {
+    const { after, stop, segno, coda } = jump;
+    const from = segno ?? 0;
+    const until = stop || bars.length;
+    if (![after, stop, from].every(Number.isSafeInteger) || after < 1 || after > bars.length ||
+        occupied > after || from < 0 || from >= after || from >= until ||
+        (stop !== 0 && stop >= after) || (coda !== null &&
+        (!Number.isSafeInteger(coda) || !stop || coda < after || coda >= bars.length))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid jump, Segno, Fine or Coda position.");
+    }
+    if (segno !== null) navigation.push({ id: "jump:segno", kind: "segno", anchor: anchor(segno), status: "resolved" });
+    navigation.push({ id: "jump:back", kind: segno === null ? "da-capo" : "dal-segno",
+      anchor: anchor(after - 1, true), ...(segno === null ? {} : { targetId: "jump:segno" }),
+      text: (segno === null ? "D.C." : "D.S.") + (coda !== null ? " al Coda" : stop ? " al Fine" : ""), status: "resolved" });
+    if (coda !== null) {
+      navigation.push({ id: "jump:to", kind: "to-coda", anchor: anchor(stop - 1, true),
+        targetId: "jump:coda", text: "To Coda", status: "resolved" },
+      { id: "jump:coda", kind: "coda", anchor: anchor(coda), status: "resolved" });
+    } else if (stop) navigation.push({ id: "jump:fine", kind: "fine", anchor: anchor(stop - 1, true),
+      text: "Fine", status: "resolved" });
+    visit(cursor, after);
+    // The return takes the second ending without repeating any section again.
+    let resume = from;
+    for (const row of repeats) {
+      if (row.length !== 5) continue;
+      const [, second, , first] = row;
+      if (second <= from || first >= until) continue;
+      if (from >= first || until <= second) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "The return cannot start or stop inside a skipped first ending.");
+      }
+      visit(resume, first);
+      resume = second;
+    }
+    visit(resume, until);
+    if (coda !== null) visit(coda, bars.length);
+  }
   Object.assign(score.notation, { navigation, performancePlanRefs: [{ domain: "core", type: "performancePlan", id: "notation-repeat" }] });
   Object.assign(score, { performancePlans: [{ id: "notation-repeat", mode: "orderedFinite", defaultRealization: "fixed", visits }] });
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = []) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const { bars, timeline } = meterMap(count, meters, pickupTicks, ending);
@@ -353,7 +402,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
       partId: "part", measureId: "bar:" + m, offsetQuarter: rational(0), attributes: { meter: printedMeter(n, d, groups) } });
   }
   if (beams) addBeams(events as BeamEvent[], spans, beams, bars);
-  applyRepeats(score, bars, repeats);
+  applyRepeats(score, bars, repeats, jump);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -541,10 +590,13 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     const [, n, d] = meters.at(-1)!;
     const ending = { ticks: ticks === n * 1920 / d || (pickupTicks && score.notation.measures.length === 1) ? 0 : ticks,
       barline: last.rightBarline ?? "regular" };
-    const repeats = readRepeats(score.notation.navigation);
-    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats);
+    const marks = score.notation.navigation ?? [];
+    if (!Array.isArray(marks) || marks.length > 260) throw new Error();
+    const jump = readJump(marks);
+    const repeats = readRepeats(marks.filter(m => ["repeat-start", "repeat-end", "ending"].includes(m.kind)));
+    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump);
     if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
-    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats };
+    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
   }
@@ -559,11 +611,13 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
   let beams: BeamPlan | undefined;
   let ending: Ending | undefined;
   let repeats: Repeats | undefined;
+  let jump: Jump | undefined;
   if (source !== undefined) {
     const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords);
     beams = old.beams;
     ending = old.ending;
     repeats = old.repeats;
+    jump = old.jump;
     tuplets ??= old.previous;
     if (pickupTicks === undefined) pickupTicks = old.pickupTicks;
     if (meters === undefined) meters = old.meters.filter(([m]) => m < measureCount);
@@ -575,7 +629,7 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
       plan = { interval: old.plan.interval, keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams, meters, pickupTicks, ending, repeats), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams, meters, pickupTicks, ending, repeats, jump), limit);
 }
 
 /** Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets. */
@@ -606,7 +660,7 @@ export function stageNotationSpelling(source: Uint8Array,
   names: readonly (readonly [noteId: string, step: string])[]): ByteSequence {
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats), limit);
+    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump), limit);
 }
 
 /** Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged. */
@@ -622,7 +676,7 @@ export function stageNotationTransposition(source: Uint8Array, diatonic: number,
   const transposed = diatonic !== 0 || chromatic !== 0 || octaveChange !== 0;
   const plan = transposed ? { keys, names, interval } : keys.length ? { keys, names } : undefined;
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats), limit);
+    old.priorDots, old.previous, plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump), limit);
 }
 
 /** Regroup by quarter or dotted-quarter beat, optionally breaking before the specified notation events. */
@@ -632,7 +686,7 @@ export function stageNotationBeams(source: Uint8Array, breakBefore: readonly str
   }
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, old.plan, { breaks: breakBefore }, old.meters, old.pickupTicks, old.ending, old.repeats), limit);
+    old.priorDots, old.previous, old.plan, { breaks: breakBefore }, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump), limit);
 }
 
 /** Set the final measure length and right barline. Zero restores the active meter length. */
@@ -641,15 +695,25 @@ export function stageNotationEnding(source: Uint8Array, finalBarTicks: number,
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks,
-    { ticks: finalBarTicks, barline: rightBarline }, old.repeats), limit);
+    { ticks: finalBarTicks, barline: rightBarline }, old.repeats, old.jump), limit);
 }
 
-/** Replace written repeats and their finite playback plan. An empty list restores linear playback. */
+/** Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump. */
 export function stageNotationRepeats(source: Uint8Array,
   repeats: readonly (readonly [start: number, stop: number, passes: number] |
     readonly [start: number, stop: number, passes: 2, first: number, after: number])[]): ByteSequence {
   if (!Array.isArray(repeats)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a repeat list.");
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, repeats), limit);
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, repeats, old.jump), limit);
+}
+
+/** Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump. */
+export function stageNotationJump(source: Uint8Array, jumpAfter: number, returnStop = 0,
+  segno: number | null = null, coda: number | null = null): ByteSequence {
+  const old = review(source, true, true, true);
+  const jump = jumpAfter === 0 && returnStop === 0 && segno === null && coda === null
+    ? undefined : { after: jumpAfter, stop: returnStop, segno, coda };
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, jump), limit);
 }

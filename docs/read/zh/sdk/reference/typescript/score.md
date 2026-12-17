@@ -52,6 +52,7 @@
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
 | [stageNotationBeams](#stagenotationbeams) | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 |
 | [stageNotationEnding](#stagenotationending) | 缩短末小节以补足弱起，并添加终止线 | 更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。 |
+| [stageNotationJump](#stagenotationjump) | 返回曲首或 Segno，再于 Fine 结束或跳至 Coda | 返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。 |
 | [stageNotationMelody](#stagenotationmelody) | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 |
 | [stageNotationRepeats](#stagenotationrepeats) | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 |
 | [stageNotationSpelling](#stagenotationspelling) | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 |
@@ -1021,7 +1022,7 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L629) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L683) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationEnding
 
@@ -1043,7 +1044,29 @@ stageNotationEnding(source: Uint8Array, finalBarTicks: number, rightBarline: "re
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L639) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L693) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+
+## stageNotationJump
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationjump) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationjump) · [ES](../../../../es/sdk/reference/typescript/score.md#stagenotationjump)
+
+**使用场景**　返回曲首或 Segno，再于 Fine 结束或跳至 Coda。
+
+**可以获得什么**　返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+设置一次 D.C. 或 D.S. 返回，可选 Fine 或 Coda。零清除跳转。
+
+~~~typescript
+stageNotationJump(source: Uint8Array, jumpAfter: number, returnStop = 0, segno: number | null = null, coda: number | null = null): ByteSequence
+~~~
+
+**调用方式** `stageNotationJump(source, jumpAfter, returnStop, segno, coda)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L712) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMelody
 
@@ -1065,7 +1088,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L582) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L636) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -1077,7 +1100,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
 
-替换反复记号和有限演奏计划。空列表恢复线性播放。
+替换反复记号及有限演奏计划。空列表清除反复并保留跳转。
 
 ~~~typescript
 stageNotationRepeats(source: Uint8Array, repeats: readonly (readonly [start: number, stop: number, passes: number] | readonly [start: number, stop: number, passes: 2, first: number, after: number])[]): ByteSequence
@@ -1087,7 +1110,7 @@ stageNotationRepeats(source: Uint8Array, repeats: readonly (readonly [start: num
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L648) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L702) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
 
 ## stageNotationSpelling
 
@@ -1109,7 +1132,7 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L604) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L658) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -1131,7 +1154,7 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L613) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L667) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1153,7 +1176,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L591) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L645) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

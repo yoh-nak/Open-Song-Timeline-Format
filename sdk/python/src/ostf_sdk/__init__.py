@@ -508,5 +508,5 @@ __all__ += ["EditionOstfpValidationReport", "preflight_edition_ostfp", "validate
 from ._note_staging import CoreNotePlacement, stage_core_note_placements
 __all__ += ["CoreNotePlacement", "stage_core_note_placements"]
 
-from ._notation_melody import stage_notation_melody, stage_piano_score, stage_notation_spelling, stage_notation_beams, stage_notation_ending, stage_notation_repeats, stage_notation_transposition
-__all__ += ["stage_notation_melody", "stage_piano_score", "stage_notation_spelling", "stage_notation_beams", "stage_notation_ending", "stage_notation_repeats", "stage_notation_transposition"]
+from ._notation_melody import stage_notation_melody, stage_piano_score, stage_notation_spelling, stage_notation_beams, stage_notation_ending, stage_notation_repeats, stage_notation_jump, stage_notation_transposition
+__all__ += ["stage_notation_melody", "stage_piano_score", "stage_notation_spelling", "stage_notation_beams", "stage_notation_ending", "stage_notation_repeats", "stage_notation_jump", "stage_notation_transposition"]

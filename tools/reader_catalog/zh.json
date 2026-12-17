@@ -1,4 +1,11 @@
 {
+  "D.C., D.S., Fine and Coda": "D.C.、D.S.、Fine 与 Coda",
+  "Set one return at a barline in an exact SDK melody or piano score. Count measures from zero, including a pickup. The jump and return stop are exclusive boundaries. Segno and Coda are destination indices. Without a Segno, return to the beginning. Without a stop, continue to the end. A stop alone means Fine. With a Coda it means To Coda.": "在 SDK 创建的旋律或钢琴谱中设置一次小节线处的跳转。小节从零开始编号，包含弱起。跳转与返回后的停止位置使用不含终点的边界，Segno 和 Coda 使用目标小节索引。省略 Segno 则回到曲首，省略停止位置则奏到结尾。仅指定停止位置表示 Fine，同时指定 Coda 表示 To Coda。",
+  "Finish all repeats before the jump. On return, skip first endings and do not repeat again. Fine and To Coda apply only on return. Clearing a jump keeps the repeats. Clearing repeats keeps the jump.": "跳转前须结束所有反复。返回后跳过第一结尾，不再反复。Fine 和 To Coda 仅在返回后生效。清除跳转会保留反复，清除反复也会保留跳转。",
+  "両SDKで6小節のD.S. al Codaのスコアから1、2、3、4、5、2、3、6の順に発音を取得した。跳躍を解除すると元のバイト列に戻った。": "两个 SDK 从六小节的 D.S. al Coda 乐谱中按 1、2、3、4、5、2、3、6 的顺序读取音符。移除跳转后恢复了原始字节。",
+  "`stageNotationJump`": "`stageNotationJump`",
+  "`stage_notation_jump`": "`stage_notation_jump`",
+  "Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. Nested repeats are unsupported.": "使用有限演奏计划播放反复段。源音符按谱面顺序保留。连续小节共用一次 Visit。跳转会截断延音，不会重新触发跳转目标之前的起音。不支持嵌套反复。",
   "Repeats and alternate endings": "反复记号与第一、第二结尾",
   "Replace all repeats in an exact SDK melody or piano score. Use zero-based measure indices and exclusive stops. List disjoint ranges in order, with two to eight total passes. For two endings, pass one plays through the first ending. Pass two skips from the common section to the second ending.": "替换 SDK 旋律或钢琴谱中的全部反复段。小节从零编号，不包含结束索引对应的小节。按顺序指定互不重叠的区间，共演奏两至八遍。使用两个结尾时，第一遍演奏至第一结尾，第二遍从共同部分跳到第二结尾。",
   "Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. An empty list removes the markers and plan. Nested repeats and other jumps are unsupported.": "使用有限演奏计划播放反复段。源音符按谱面顺序保留。连续小节共用一次 Visit。跳转会截断延音，不会重新触发跳转目标之前的起音。空列表移除反复记号和计划。不支持嵌套反复和其他跳转。",

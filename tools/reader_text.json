@@ -1,4 +1,34 @@
 {
+  "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい": {
+    "ja": "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい",
+    "en": "Return to the beginning or Segno, then stop at Fine or continue to the Coda",
+    "es": "Volver al inicio o al Segno y terminar en Fine o continuar en la Coda",
+    "zh": "返回曲首或 Segno，再于 Fine 结束或跳至 Coda"
+  },
+  "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい。": {
+    "ja": "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい。",
+    "en": "Return to the beginning or Segno, then stop at Fine or continue to the Coda.",
+    "es": "Volver al inicio o al Segno y terminar en Fine o continuar en la Coda.",
+    "zh": "返回曲首或 Segno，再于 Fine 结束或跳至 Coda。"
+  },
+  "D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。": {
+    "ja": "D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。",
+    "en": "Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats.",
+    "es": "Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones.",
+    "zh": "返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。"
+  },
+  "Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump.": {
+    "en": "Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump.",
+    "ja": "D.C.またはD.S.を1か所に設定し、フィーネやコーダを指定できます。0で解除します。",
+    "es": "Indica un retorno D.C. o D.S. con Fine o Coda opcional. Cero elimina el salto.",
+    "zh": "设置一次 D.C. 或 D.S. 返回，可选 Fine 或 Coda。零清除跳转。"
+  },
+  "Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump.": {
+    "en": "Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump.",
+    "ja": "反復記号と演奏プランを置き換えます。空のリストは跳躍を残し、反復だけを解除します。",
+    "es": "Sustituye las repeticiones y el plan finito. Una lista vacía elimina las repeticiones y conserva el salto.",
+    "zh": "替换反复记号及有限演奏计划。空列表清除反复并保留跳转。"
+  },
   "Add --native-reader PACKAGE_C_CONSUMER to check the same saved bytes and authorized files with the native Package C reference consumer. The report keeps the native and full edition decisions visible. The saver accepts the native requirement for companion validation only after the scripting reader has completed the bounded edition check for the same archive and assets. Preview, render and real-time readiness require their own checks.": {
     "en": "Add --native-reader PACKAGE_C_CONSUMER to check the same saved bytes and authorized files with the native Package C reference consumer. The report keeps the native and full edition decisions visible. The saver accepts the native requirement for companion validation only after the scripting reader has completed the bounded edition check for the same archive and assets. Preview, render and real-time readiness require their own checks.",
     "ja": "--native-reader PACKAGE_C_CONSUMER を追加すると、同じ保存バイト列と承認済み素材をPackage Cの参照コンシューマーでも照合できます。レポートにはネイティブ側とEdition検証の判定を記録します。Package Cが付随文書の検証を求めた場合は、スクリプト側が同じアーカイブと素材の範囲限定Edition検証を完了したときに保存します。試聴、レンダー、リアルタイム実行には個別の検査が必要です。",

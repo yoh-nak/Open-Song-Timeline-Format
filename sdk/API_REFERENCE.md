@@ -2331,11 +2331,48 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## D.C., D.S., Fine and Coda
+
+Set one return at a barline in an exact SDK melody or piano score. Count measures from zero, including a pickup. The jump and return stop are exclusive boundaries. Segno and Coda are destination indices. Without a Segno, return to the beginning. Without a stop, continue to the end. A stop alone means Fine. With a Coda it means To Coda.
+
+Finish all repeats before the jump. On return, skip first endings and do not repeat again. Fine and To Coda apply only on return. Clearing a jump keeps the repeats. Clearing repeats keeps the jump.
+
+[`stageNotationJump`](../examples/sdk/notation-melody/jump.mjs) · [`stage_notation_jump`](../examples/sdk/notation-melody/jump.py)
+
+~~~javascript
+const part = stageNotationJump(source, 5, 3, 1, 5).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 15360, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_jump(source, 5, 3, 1, 5).copy_bytes()
+fine = stage_notation_jump(part, 6, 2).copy_bytes()
+original = stage_notation_jump(part, 0).copy_bytes()
+~~~
+
+~~~text
+jump.ostf       1    2       3        4    5             6
+index           0    1       2        3    4             5
+                     Segno   To Coda       D.S. al Coda  Coda
+notation-repeat 1 → 2 → 3 → 4 → 5 → 2 → 3 → 6
+
+source = exact SDK notation bytes
+jumpAfter / jump_after = 1..measureCount   (0 alone clears)
+returnStop / return_stop = 0 | segno < stop < jumpAfter
+segno = null / None (D.C.) | 0..jumpAfter-1 (D.S.)
+coda = null / None | jumpAfter..measureCount-1 (requires stop)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid bounds, repeat after jump or return point in skipped ending
+SDK.UNSUPPORTED_FORMAT = noncanonical navigation or playback plan
+node examples/sdk/notation-melody/jump.mjs
+python examples/sdk/notation-melody/jump.py
+~~~
+
 ## Repeats and alternate endings
 
 Replace all repeats in an exact SDK melody or piano score. Use zero-based measure indices and exclusive stops. List disjoint ranges in order, with two to eight total passes. For two endings, pass one plays through the first ending. Pass two skips from the common section to the second ending.
 
-Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. An empty list removes the markers and plan. Nested repeats and other jumps are unsupported.
+Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. Nested repeats are unsupported.
 
 [`stageNotationRepeats`](../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../examples/sdk/notation-melody/repeats.py)
 
