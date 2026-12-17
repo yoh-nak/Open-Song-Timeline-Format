@@ -1,4 +1,16 @@
 {
+  "WindowsでPython試験16件を通過した。WAVの3区間の中央だけを無音にすると、前後を再利用して中央だけを再計算し、キャッシュなしの解析結果と一致した。": {
+    "en": "All 16 Python tests passed on Windows. After silencing the middle of three WAV windows, the cache reused both neighbors and recomputed the middle. Results matched uncached analysis.",
+    "ja": "WindowsでPython試験16件を通過した。WAVの3区間の中央だけを無音にすると、前後を再利用して中央だけを再計算し、キャッシュなしの解析結果と一致した。",
+    "es": "Las 16 pruebas de Python pasaron en Windows. Al silenciar la ventana central del WAV se reutilizaron las dos vecinas y solo se recalculó la central. El resultado coincidió con el análisis sin caché.",
+    "zh": "Windows 上 16 项 Python 测试通过。将 WAV 三个窗口中的中间窗口静音后，缓存复用两侧窗口，只重新计算中间窗口。结果与无缓存分析一致。"
+  },
+  "The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.": {
+    "en": "The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.",
+    "ja": "Pythonのオフライン例では、復号したPCMのハッシュと解析条件を照合して音程の解析窓を再利用できる。キャッシュは容量を制限したメモリ内に保持する。ファイル全体の同一性は判定しない。",
+    "es": "Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.",
+    "zh": "Python 离线示例可按解码后 PCM 的摘要和分析设置复用音高窗口。缓存容量有限，仅驻留内存，不验证整个文件的身份。"
+  },
   "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。": {
     "en": "Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.",
     "ja": "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。",

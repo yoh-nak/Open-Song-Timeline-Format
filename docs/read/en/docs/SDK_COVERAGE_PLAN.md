@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
+
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.
 
 Single treble staff, 1–64 bars of 4/4 at 120 BPM and 480 PPQ. Supply nonoverlapping MIDI pitches 0–127 on a 240-tick grid. Gaps become rests. A held note across a barline produces tied notes and one playback onset. No engraving, polyphony or OSTFP editing.

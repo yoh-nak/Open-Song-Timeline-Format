@@ -4826,7 +4826,7 @@ print(result["pitchHz"], result["peak"], result["rms"])
 
 ```text
 analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
-                   min_hz=80.0, max_hz=1000.0) -> dict
+                   min_hz=80.0, max_hz=1000.0, cache=None) -> dict
 ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
             L = ceil(sample_rate_hz / min_hz) <= 1024
             3L + 1 <= len(samples) <= 4096
@@ -4835,6 +4835,33 @@ PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
 ```
 
 サンプルは−1から1の有限値、位置は0始まりの整数です。ピークと実効値には直流成分を含め、音程の推定時には取り除きます。推定できない場合は音程をnullとし、理由を返します。周期性から音源の分離状態は判断できません。
+
+<a id="reuse-unchanged-pcm-windows"></a>
+## 変更のないPCM区間を再利用する
+
+PCM解析、WAVの音程推定、ピッチカーブ、ノート候補の実行例で、オフライン処理のワーカーごとにメモリ内のキャッシュを共有できます。毎回入力を検査し、選択チャンネルのサンプルをリトルエンディアンの倍精度浮動小数点数にしてSHA-256を計算します。ハッシュ、フレーム範囲、チャンネル、サンプルレート、音程の探索範囲、エンジンが一致したときに再利用します。WAVは毎回読み込みます。キャッシュを破棄すると記録も消えます。
+
+```python
+from portable_dsp_analysis import PcmWindowCache, analyze_pcm_window
+
+cache = PcmWindowCache(capacity=64)
+pcm = [0.0] * 1024
+options = dict(sample_rate_hz=16000, start_frame=0, cache=cache)
+first = analyze_pcm_window(pcm, **options)
+assert analyze_pcm_window(pcm.copy(), **options) == first
+pcm[0] = 0.25
+assert analyze_pcm_window(pcm, **options)["peak"] == 0.25
+assert (cache.hits, cache.misses) == (1, 2)
+```
+
+```text
+WAV     [440 Hz] [440 Hz] [440 Hz]
+           |        |        |
+edit    [440 Hz] [silence] [440 Hz]
+         reuse    compute   reuse
+```
+
+容量は解析窓の数で指定します。1〜4096の整数以外はValueErrorです。最後に使ってから最も時間が経った窓から外します。cacheを省略すると従来どおり毎回解析します。戻り値は毎回独立した辞書です。
 
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## 単音WAVのピッチ推移とノート候補を確認する

@@ -1167,3 +1167,5 @@ Ring Modulator 通过了 Windows 上的 69 项相关测试。1000 Hz 与 250 Hz 
 Windows 上的 PCM 分析、WAV 音高估计和移调共 12 项 Python 测试通过。440 Hz 合成音的估计值为 440.108 Hz。下一步是将结果绑定到源音频以供复用。
 
 Frequency Shifter 通过了 Windows 上的 74 项相关测试。平移 ±200 Hz 后两个音的频率差仍为 600 Hz。
+
+Windows 上 16 项 Python 测试通过。将 WAV 三个窗口中的中间窗口静音后，缓存复用两侧窗口，只重新计算中间窗口。结果与无缓存分析一致。

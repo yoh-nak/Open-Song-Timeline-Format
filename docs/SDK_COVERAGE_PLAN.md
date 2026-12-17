@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 
+The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
+
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.
 
 Single treble staff, 1–64 bars of 4/4 at 120 BPM and 480 PPQ. Supply nonoverlapping MIDI pitches 0–127 on a 240-tick grid. Gaps become rests. A held note across a barline produces tied notes and one playback onset. No engraving, polyphony or OSTFP editing.

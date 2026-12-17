@@ -1167,3 +1167,5 @@ Ring Modulator superó 69 pruebas relacionadas en Windows. La prueba de 1000 Hz 
 En Windows pasaron 12 pruebas de Python de análisis PCM, tono WAV y transposición. Se estimaron 440.108 Hz para un tono de 440 Hz. El siguiente paso es vincular los resultados al audio original antes de reutilizarlos.
 
 Frequency Shifter superó 74 pruebas relacionadas en Windows. El desplazamiento de ±200 Hz conservó la separación de 600 Hz entre dos tonos.
+
+Las 16 pruebas de Python pasaron en Windows. Al silenciar la ventana central del WAV se reutilizaron las dos vecinas y solo se recalculó la central. El resultado coincidió con el análisis sin caché.

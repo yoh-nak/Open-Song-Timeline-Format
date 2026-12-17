@@ -4826,7 +4826,7 @@ print(result["pitchHz"], result["peak"], result["rms"])
 
 ```text
 analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
-                   min_hz=80.0, max_hz=1000.0) -> dict
+                   min_hz=80.0, max_hz=1000.0, cache=None) -> dict
 ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
             L = ceil(sample_rate_hz / min_hz) <= 1024
             3L + 1 <= len(samples) <= 4096
@@ -4835,6 +4835,33 @@ PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
 ```
 
 样本须为 −1 到 1 的有限值，位置为从零开始的整数。峰值和均方根包含直流分量，音高估计会去除该分量。无法估计音高时返回 null 和原因。周期性不能证明音源已分离。
+
+<a id="reuse-unchanged-pcm-windows"></a>
+## 复用未变化的 PCM 窗口
+
+每个离线工作线程可在 PCM、WAV 音高、音高曲线和候选音符示例之间共享一个内存缓存。每次调用都验证输入，并对所选声道的小端双精度浮点样本计算 SHA-256。仅在摘要、帧范围、声道、采样率、音高范围和引擎均相同时复用。每次仍会读取 WAV。丢弃缓存即释放记录。
+
+```python
+from portable_dsp_analysis import PcmWindowCache, analyze_pcm_window
+
+cache = PcmWindowCache(capacity=64)
+pcm = [0.0] * 1024
+options = dict(sample_rate_hz=16000, start_frame=0, cache=cache)
+first = analyze_pcm_window(pcm, **options)
+assert analyze_pcm_window(pcm.copy(), **options) == first
+pcm[0] = 0.25
+assert analyze_pcm_window(pcm, **options)["peak"] == 0.25
+assert (cache.hits, cache.misses) == (1, 2)
+```
+
+```text
+WAV     [440 Hz] [440 Hz] [440 Hz]
+           |        |        |
+edit    [440 Hz] [silence] [440 Hz]
+         reuse    compute   reuse
+```
+
+容量以窗口数计，必须是 1 到 4096 的整数，否则引发 ValueError。优先淘汰最久未使用的窗口。省略 cache 时保持原有行为。每次返回独立字典。
 
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## 估算单音 WAV 音高轨迹和音符候选

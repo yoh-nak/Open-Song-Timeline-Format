@@ -4826,7 +4826,7 @@ print(result["pitchHz"], result["peak"], result["rms"])
 
 ```text
 analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
-                   min_hz=80.0, max_hz=1000.0) -> dict
+                   min_hz=80.0, max_hz=1000.0, cache=None) -> dict
 ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
             L = ceil(sample_rate_hz / min_hz) <= 1024
             3L + 1 <= len(samples) <= 4096
@@ -4835,6 +4835,33 @@ PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
 ```
 
 Usa muestras finitas de −1 a 1 y posiciones enteras desde cero. El pico y el valor eficaz incluyen la componente continua. El análisis de tono la elimina. Un tono nulo indica el motivo. La periodicidad no demuestra el aislamiento de una fuente.
+
+<a id="reuse-unchanged-pcm-windows"></a>
+## Reutilizar ventanas PCM sin cambios
+
+Comparte una caché en memoria por trabajador sin conexión entre los ejemplos de PCM, tono WAV, contorno y notas candidatas. Cada llamada valida la entrada y calcula SHA-256 sobre las muestras del canal en formato binary64 little-endian. Deben coincidir el resumen, el intervalo, el canal, la frecuencia de muestreo, los límites de tono y el motor. El WAV se vuelve a leer. Al descartar la caché se liberan las entradas.
+
+```python
+from portable_dsp_analysis import PcmWindowCache, analyze_pcm_window
+
+cache = PcmWindowCache(capacity=64)
+pcm = [0.0] * 1024
+options = dict(sample_rate_hz=16000, start_frame=0, cache=cache)
+first = analyze_pcm_window(pcm, **options)
+assert analyze_pcm_window(pcm.copy(), **options) == first
+pcm[0] = 0.25
+assert analyze_pcm_window(pcm, **options)["peak"] == 0.25
+assert (cache.hits, cache.misses) == (1, 2)
+```
+
+```text
+WAV     [440 Hz] [440 Hz] [440 Hz]
+           |        |        |
+edit    [440 Hz] [silence] [440 Hz]
+         reuse    compute   reuse
+```
+
+La capacidad se mide en ventanas. Se exige un entero de 1 a 4096 o se genera ValueError. Se descarta primero la ventana que lleva más tiempo sin usarse. Omite cache para conservar el comportamiento original. Cada resultado es un diccionario independiente.
 
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## Estimar el contorno de altura y previsualizar notas candidatas

@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
+
 El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.
 
 Un pentagrama en clave de sol, de 1 a 64 compases de 4/4 a 120 BPM y 480 PPQ. Usa alturas MIDI de 0 a 127 sin solaparlas en una rejilla de 240 ticks. Los huecos se rellenan con silencios. Una nota que cruza la barra se liga y suena una sola vez. No incluye maquetación, polifonía ni edición de OSTFP.

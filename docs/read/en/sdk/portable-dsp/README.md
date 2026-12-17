@@ -4651,7 +4651,7 @@ print(result["pitchHz"], result["peak"], result["rms"])
 
 ```text
 analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
-                   min_hz=80.0, max_hz=1000.0) -> dict
+                   min_hz=80.0, max_hz=1000.0, cache=None) -> dict
 ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
             L = ceil(sample_rate_hz / min_hz) <= 1024
             3L + 1 <= len(samples) <= 4096
@@ -4660,6 +4660,33 @@ PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
 ```
 
 Use finite samples from −1 to 1 and zero-based integer positions. Peak and RMS include DC. Pitch estimation removes DC. A null pitch carries a reason. Periodicity measures repetition and cannot establish isolation.
+
+<a id="reuse-unchanged-pcm-windows"></a>
+## Reuse unchanged PCM windows
+
+Share one in-memory cache per offline worker across the PCM, WAV pitch, contour and note candidate examples. Each call validates the input and hashes the selected channel as little-endian binary64 samples with SHA-256. Reuse requires the same digest, frame range, channel, rate, pitch limits and engine. WAV files are still read. Dropping the cache releases the entries.
+
+```python
+from portable_dsp_analysis import PcmWindowCache, analyze_pcm_window
+
+cache = PcmWindowCache(capacity=64)
+pcm = [0.0] * 1024
+options = dict(sample_rate_hz=16000, start_frame=0, cache=cache)
+first = analyze_pcm_window(pcm, **options)
+assert analyze_pcm_window(pcm.copy(), **options) == first
+pcm[0] = 0.25
+assert analyze_pcm_window(pcm, **options)["peak"] == 0.25
+assert (cache.hits, cache.misses) == (1, 2)
+```
+
+```text
+WAV     [440 Hz] [440 Hz] [440 Hz]
+           |        |        |
+edit    [440 Hz] [silence] [440 Hz]
+         reuse    compute   reuse
+```
+
+Capacity counts windows. Values outside 1–4096 and non-integers raise ValueError. The least recently used window is evicted first. Omit cache to keep the original behavior. Results remain independent dictionaries.
 
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## Estimate a pitch contour and preview note candidates

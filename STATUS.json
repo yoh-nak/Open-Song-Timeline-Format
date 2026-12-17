@@ -1,4 +1,13 @@
 {
+  "audioAnalysisWindowCache": {
+    "branch": "develop",
+    "verifiedCommit": "6ff277d82a2132ffe1aed24515fc5a9c6329ee4b",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_analysis.py",
+    "scope": "Optional in-memory PCM window cache for Python examples. No installed SDK or format change.",
+    "verified": "All 16 Python tests passed on Windows. After silencing the middle of three WAV windows, the cache reused both neighbors and recomputed the middle. Results matched uncached analysis.",
+    "notRun": "Full suite, other platforms, performance and persistent storage.",
+    "next": "Add spectral measurements on the same PCM frame grid. From sdk/portable-dsp/examples/c-api run python -m unittest test_portable_dsp_pitch_wav test_portable_dsp_shift_wav"
+  },
   "portableDspFrequencyShifter": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "e7b0d1268d87cfaa4b3dc877cfc094acf792398a",

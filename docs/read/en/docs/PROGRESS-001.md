@@ -1167,3 +1167,5 @@ Ring Modulator passed 69 related Windows tests. The 1000 Hz × 250 Hz probe prod
 On Windows, 12 Python tests passed for PCM analysis, WAV pitch and transposition. A 440 Hz tone measured 440.108 Hz. Next, bind results to source audio before reuse.
 
 Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.
+
+All 16 Python tests passed on Windows. After silencing the middle of three WAV windows, the cache reused both neighbors and recomputed the middle. Results matched uncached analysis.
