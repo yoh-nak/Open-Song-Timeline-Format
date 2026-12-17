@@ -457,6 +457,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+An independent host using the recovered preset stopped during playback and restarted from frame zero. All 48000 stereo frames matched the reference after restart. The trace recorded no CLAP reset call. The checker rejected an incorrect start, a missing restart, changed PCM and a missed deadline.
+
 The reference command verifies the capture archive using its independently reviewed digest. All four initial and reopened captures matched the reference. It rejected a changed WAV, a duplicate member, an incorrect start frame and a preset missing from the OSTFP declaration.
 
 On Windows x64, REAPER 7.86 with WASAPI and Transit 0.7.6 with Null Audio used the same repacked OSTFP and verified CLAP preset. All 48000 stereo Float32 frames at 48 kHz matched the reference bytes on initial playback and after reopening in a new process. Each REAPER run covered 334 callbacks of 144 frames. Each Transit run covered 94 callbacks of 512 frames. No callback exceeded its block duration. Transit host-process counters recorded one other I/O event initially and twelve after reopening. Blocking and Transit's physical output were outside the measurement.

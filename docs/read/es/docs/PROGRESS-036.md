@@ -457,6 +457,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+Un host independiente utilizó el preset recuperado, detuvo la reproducción y reinició desde el cuadro cero. Los 48 000 cuadros estéreo coincidieron con la referencia tras reiniciar. La traza no registró una llamada de reinicio de CLAP. Se rechazaron un inicio incorrecto, la falta de reinicio, el PCM alterado y un plazo incumplido.
+
 El comando de referencia verifica el archivo mediante su huella revisada de forma independiente. Las cuatro capturas coincidieron con la referencia. Rechazó un WAV modificado, un miembro duplicado, un cuadro inicial incorrecto y un preset ausente de la declaración OSTFP.
 
 En Windows x64, REAPER 7.86 con WASAPI y Transit 0.7.6 con Null Audio usaron el mismo OSTFP reconstruido y el mismo preset CLAP verificado. Los 48 000 cuadros estéreo Float32 a 48 kHz coincidieron byte por byte en la primera reproducción y al reabrir en un proceso nuevo. Cada prueba de REAPER abarcó 334 callbacks de 144 cuadros. Cada prueba de Transit abarcó 94 de 512 cuadros. Ningún callback excedió su plazo. En el proceso de Transit se observó un evento de otra E/S al inicio y doce al reabrir. Quedaron fuera de la medición el bloqueo y la salida física de Transit.

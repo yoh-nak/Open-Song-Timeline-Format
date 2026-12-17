@@ -2782,6 +2782,12 @@ La verificación del ZIP de callbacks compara los dos hosts, antes y después de
 python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
 ```
 
+La comprobación de reinicio de cadena lateral restaurada separa dos fases de reproducción que comienzan en el cuadro cero del proyecto. Exige una parada dentro del material, silencio previo en ambas fases, coincidencia completa con la referencia tras reiniciar y que se cumpla el plazo de cada bloque. En Windows x64 con Null Audio se detuvo tras 48 callbacks y se reinició durante 112 callbacks. Coincidieron los 48 000 cuadros de referencia. La traza no registró una llamada de reinicio de CLAP. No se midieron los bloqueos de E/S ni la salida del dispositivo.
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
+```
+
 Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.
 
 ```sh

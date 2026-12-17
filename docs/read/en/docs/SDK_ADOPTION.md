@@ -2678,6 +2678,12 @@ The detached callback bundle replay checks both hosts before and after reopening
 python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
 ```
 
+The restored-sidechain restart check splits a trace into two playback phases at project frame zero. It requires a stop inside the fixture, silent preroll in each phase, a full reference match after restart, and completion within each block duration. The Windows x64 Null Audio run stopped after 48 callbacks and restarted for 112 callbacks. All 48000 reference frames matched after restart. The trace reported no CLAP reset call. Blocking I/O and device output were outside this observation.
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
+```
+
 For the output comparison, place both clips at project frame 4,096 to leave silence before the signal and record isolated WASAPI process and endpoint loopbacks. Enable `OSTF_CLAP_CALLBACK_QPC_SPANS=1` and capture with packet-clock metadata and playback-level observations. Run the command below once for the initial playback and again after opening the saved project in a fresh host process. The process output must match the reference bytes. The endpoint comparison uses the observed device volume, and the report records QPC anchors at both ends of each capture.
 
 ```sh

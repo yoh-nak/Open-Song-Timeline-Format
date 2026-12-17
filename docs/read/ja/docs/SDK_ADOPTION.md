@@ -2782,6 +2782,12 @@ python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE
 python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
 ```
 
+復旧済みサイドチェーンの再開検査では、先頭フレームから始まる2回の再生を分けて照合します。素材途中での停止、各回の先行無音、再開後の参照音声との完全一致、コールバックの期限内完了を確認します。Windows x64のNull Audioでは48回のコールバック後に停止し、再開後の112回で参照音声の全48,000フレームが一致しました。CLAPのリセット呼び出しは記録されていません。ブロッキングI/Oとデバイス出力は未計測です。
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
+```
+
 出力を照合するときは、冒頭に無音を確保するため両方のクリップをプロジェクトのフレーム4,096に置きます。`OSTF_CLAP_CALLBACK_QPC_SPANS=1` を有効にし、WASAPIで対象プロセスとデジタル出力を個別に取得します。パケットの時計情報と音量の観測値も記録します。保存前後の結果を比較できるよう、初回の再生と、保存したプロジェクトを別プロセスで開き直した後の再生で、以下をそれぞれ実行します。プロセス出力は参照PCMとバイト単位で照合します。デジタル出力は観測されたデバイス音量を反映して比較し、両端のQPC時刻を記録します。
 
 ```sh

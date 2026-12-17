@@ -1,4 +1,14 @@
 {
+  "sdkRestoredSidechainTransportRestart": {
+    "baseCommit": "e95a8109d9af5b35cc53a5f7fbc98484ecfb1ae5",
+    "status": "verified-transport-restart-in-independent-host",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "archiveSha256": "568b05fcfb226b2cb0e2086203dc6bb745748aee8dc87178d43589a2fda98897",
+    "pcmSha256": "1a2007475a56e69f0669281c97fb25a0e1039e9b1c84ae2bf811a7e86a767a2c",
+    "verification": "Transit 0.7.6 on Windows x64 with Null Audio stopped during the active fixture after 48 callbacks. Playback from zero covered the full 48000-frame reference in 112 callbacks with zero deadline overruns and exact PCM. Four negative controls passed.",
+    "scope": "Processor callback and calibrated counters. No CLAP reset was reported. Host process recorded four other I/O operations after restart. Blocking and device output were outside the measurement.",
+    "next": "Repeat the stop and restart transport control with a second independent host and an explicitly delivered processor reset."
+  },
   "sdkDetachedRepackedSidechainReplay": {
     "baseCommit": "1a42cd05968f872d777ee0f3041ba2e7432f299f",
     "status": "locally-verified-detached-replay",

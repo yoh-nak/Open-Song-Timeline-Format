@@ -2782,6 +2782,12 @@ python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE
 python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
 ```
 
+恢复后的侧链重启核验将跟踪分为两个均从工程第零帧开始的回放阶段。它要求在测试素材范围内停止、每个阶段保留静音预卷、重启后完整匹配参考音频，并在每个块的时限内完成。Windows x64 的 Null Audio 实测在 48 次回调后停止，重启后记录了 112 次回调，参考音频的 48,000 帧全部匹配。跟踪中没有 CLAP 重置调用记录。阻塞 I/O 和设备输出未测量。
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
+```
+
 对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。
 
 ```sh
