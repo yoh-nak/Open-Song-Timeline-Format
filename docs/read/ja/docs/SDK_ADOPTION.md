@@ -5784,6 +5784,8 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 
 後で同じ保存を照合するには、成功結果の checkpointIdentity.sha256 を記録し、--expected-checkpoint-sha256 に渡します。保存時に得た checkpointRevision を --expected-checkpoint-revision に指定すると、その後の保存やUndoを検出できます。SHA-256はプロジェクトID、OSTFP原本、選択したWAVを含むチェックポイントの正確なバイト列を識別します。照合は外部素材を開く前に行います。再梱包したOSTFPを個別に確認すると、同じ素材とPCMを使う場合でも別のSHA-256になります。
 
+両方のチェックポイントリーダーは、モノラルPCM16のサンプルレート、フレーム数、PCMバイト列のSHA-256を playbackAudio で返します。ルートのハッシュが一致していても、保存した配置範囲の長さとWAVのフレーム数が異なれば拒否します。参照ホストでクリップをタイムラインに配置する際も、同じ検査を使います。
+
 ネイティブPackage Cの受入試験でも、同じ試聴確認結果を使えます。開封を再検査するテストコマンドに --playback-receipt と確認結果のJSONを渡します。再読込とUndo後に、C ABIの診断と操作判定をPythonの保存済み試聴設定で得た結果と比較し、両時点で保存済みWAVのバイトを照合します。
 
 必須プリセットと必須WAVを含むOSTFPを試すには、同じ受入試験に --required-assets-project と --required-audio を追加します。両方が欠落、片方ずつ供給、WAV不一致、両方復旧の5ケースを確認します。一部だけ復旧したときは原本を保持し、試聴とオフラインレンダーを止めます。両方が一致した後も、試聴では保存済み音声の検査が、オフラインレンダーでは実行条件と資源の検査が必要です。Cの開封検査でパッケージ全体を読み取るには、付随文書の検証も必要です。

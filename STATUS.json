@@ -1,4 +1,23 @@
 {
+  "sdkRetainedPlaybackFrameConsistency": {
+    "status": "verified-reference-preview",
+    "baseCommit": "d24293ab7377d1c9a41cfecb4d50a812e7844ddb",
+    "verification": [
+      "Windows: four reference host and compatibility tests passed with the verified 1.1.22 npm and wheel. Both readers report the same PCM16 sample rate, frame count and payload SHA-256, and reject a contradictory range after recomputing the route digest. SQLite and WAV bytes were preserved."
+    ],
+    "next": "Compare playback clock and output frame windows in an independent consumer using the rechecked PCM identity."
+  },
+  "sdk1122PublicationReview": {
+    "candidateCommit": "d24293ab7377d1c9a41cfecb4d50a812e7844ddb",
+    "ciRun": 50003029927,
+    "status": "verified-candidate-publication-review-rejected",
+    "verifiedFiles": 10,
+    "pending": "Automated review denied the formal GitHub publication action. The existing main and tags were preserved. The independently developed playback improvement is after the frozen release candidate.",
+    "cleanup": {
+      "regenerableFiles": 4,
+      "bytesReclaimed": 28467200
+    }
+  },
   "sdk1122CandidateReaderIndexCorrection": {
     "baseCommit": "d935ce958155eca9d29932874122849dfe410686",
     "failedCiRun": 49999622059,

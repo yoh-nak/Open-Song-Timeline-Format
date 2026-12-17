@@ -4,7 +4,9 @@ import { TextDecoder, parseArgs, isDeepStrictEqual } from "node:util";
 import { asciiJson, captureAssets, diagnostic, digest, identity } from "./retained-delivery-wire.mjs";
 import { sdkModule } from "./tools-editing/reference-sdk.mjs";
 
-const { preflightEditionOstfp } = await import(sdkModule("validation-entry.js"));
+const { ByteSequence, preflightEditionOstfp } = await import(sdkModule("index.js"));
+const { inspectPcmWave } = await import(sdkModule("generation_exchange.js"));
+const maxPcmFrames = 96_000;
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 32 };
 const proofPointer = "/project/playback/verifiedOpeningAssets";
 
@@ -15,7 +17,7 @@ function readCheckpoint(path) {
       + "CASE WHEN length(data) <= ? THEN data END AS data FROM ostf_checkpoints WHERE namespace = ?")
       .get(8_000_000, "retained-playback");
     if (row === undefined) {
-      throw diagnostic("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The trial playback checkpoint is absent.");
+      throw diagnostic("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The retained playback checkpoint is absent.");
     }
     if (row.data === null) {
       throw diagnostic("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the reader's byte limit.");
@@ -59,7 +61,22 @@ function checkPlayback(playback, archiveIdentity) {
     throw diagnostic("HANDOFF_SOURCE_REVIEW_REQUIRED", targetId, proofPointer,
       "Review the playback route with verified external assets first.");
   }
-  return route;
+  const wave = inspectPcmWave(ByteSequence.capture(wav, limits.maxArchiveBytes));
+  if (wave?.bits !== 16 || wave.channels !== 1 || wave.sampleRate > 384_000 ||
+      wave.frameCount < 1 || wave.frameCount > maxPcmFrames) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", targetId, "/project/playback/wav",
+      "The saved audio is not complete mono PCM16.");
+  }
+  const range = route.targetFrameRange;
+  if (!Array.isArray(range) || range.length !== 2 ||
+      !range.every(frame => Number.isSafeInteger(frame) && frame >= 0) ||
+      range[1] - range[0] !== wave.frameCount) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", targetId, "/project/playback/targetFrameRange",
+      "The saved range must match the complete PCM frame count.");
+  }
+  const pcm = wav.subarray(wave.dataOffset, wave.dataOffset + wave.frameCount * wave.alignment);
+  return { route, playbackAudio: { sampleRateHz: wave.sampleRate, frameCount: wave.frameCount,
+    pcmIdentity: identity(pcm) } };
 }
 
 async function main() {
@@ -91,7 +108,7 @@ async function main() {
   const state = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   const source = snapshot(state.archive, "/project/archive");
   const archiveIdentity = identity(source);
-  const route = checkPlayback(state.playback, archiveIdentity);
+  const { route, playbackAudio } = checkPlayback(state.playback, archiveIdentity);
   const supplied = await captureAssets(values["external-asset"] ?? []);
   const opening = await preflightEditionOstfp(source, limits, supplied, {
     expectedArchiveSha256: archiveIdentity.sha256,
@@ -121,7 +138,7 @@ async function main() {
       "The saved asset proof omits a reviewed external input.");
   }
   return { checkpointRevision, checkpointIdentity, archiveIdentity, targetId: route.targetId, wavSha256: route.wavSha256,
-    targetFrameRange: route.targetFrameRange, previewAssessment: opening.operations.preview,
+    targetFrameRange: route.targetFrameRange, playbackAudio, previewAssessment: opening.operations.preview,
     verifiedExternalAssets: opening.verifiedExternalAssets };
 }
 

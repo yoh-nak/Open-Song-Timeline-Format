@@ -888,7 +888,7 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(), archive)
 
     def test_javascript_rechecks_python_playback_checkpoint(self):
-        from retained_playback_host import RetainedPlaybackHost, receiver
+        from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver, route_digest
 
         source = self.fixtures / "portable-linear-required-preset.ostfp"
         archive = source.read_bytes()
@@ -922,7 +922,7 @@ class RetainedPreviewTests(unittest.TestCase):
         def check(revision):
             code, report = js("--expected-checkpoint-revision", revision.rsplit(":", 1)[1], *correct)
             self.assertEqual(code, 0, report)
-            for key in ("archiveIdentity", "targetId", "previewAssessment", "verifiedExternalAssets"):
+            for key in ("archiveIdentity", "targetId", "previewAssessment", "verifiedExternalAssets", "playbackAudio"):
                 self.assertEqual(report[key], expected[key])
             self.assertEqual(report["targetFrameRange"], host.read()["playback"]["targetFrameRange"])
             self.assertEqual(report["wavSha256"], sha256(wav).hexdigest())
@@ -976,6 +976,31 @@ class RetainedPreviewTests(unittest.TestCase):
         check(undone)
         self.assertEqual(database.read_bytes(), after_undo)
         self.assertEqual(host.copy_playback(undone), wav)
+        with wave.open(BytesIO(wav)) as audio:
+            frames = audio.getnframes()
+            pcm = audio.readframes(frames)
+            self.assertEqual(expected["playbackAudio"], {
+                "sampleRateHz": audio.getframerate(), "frameCount": frames,
+                "pcmIdentity": {"byteLength": len(pcm), "sha256": sha256(pcm).hexdigest()},
+            })
+
+        revision, state = host._read()
+        route = state["playback"]["route"]
+        route["targetFrameRange"][1] += 1
+        state["playback"]["routeSha256"] = route_digest(route)
+        malformed = host._save(revision, state)
+        snapshot = database.read_bytes()
+        for check in (lambda: host.recheck_external_assets(malformed, assets),
+                      lambda: host.prepare_timeline(malformed, 48000)):
+            with self.assertRaises(PlaybackRefused) as refused:
+                check()
+            self.assertEqual((refused.exception.report["code"], refused.exception.report["pointer"]),
+                             ("SDK.INVALID_STRUCTURE", "/project/playback/targetFrameRange"))
+        code, refused = js(*unread_asset)
+        self.assertEqual((code, refused["code"], refused["pointer"]),
+                         (1, "SDK.INVALID_STRUCTURE", "/project/playback/targetFrameRange"))
+        self.assertEqual(database.read_bytes(), snapshot)
+        self.assertEqual(host.copy_playback(malformed), wav)
         self.assertEqual(source.read_bytes(), archive)
 
     def test_required_receipt_handoff_survives_checkpoint_reload_and_undo(self):

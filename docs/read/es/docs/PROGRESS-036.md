@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Python y JavaScript coincidieron en la frecuencia de muestreo, los fotogramas y el SHA-256 del PCM16 guardado. Ambos rechazaron un intervalo alargado un fotograma con el hash de ruta recalculado y conservaron SQLite y WAV.
+
 Se preparó la versión candidata SDK 1.1.22 con OSTF 6.0.0. Se verificarán los artefactos después de las comprobaciones del commit candidato en las tres plataformas.
 
 El lector de JavaScript detectó mediante el SHA-256 del punto de control original un OSTFP reempaquetado con la misma revisión, recursos y WAV. Rechazó el cambio antes de abrir recursos externos y conservó ambos guardados y el WAV.

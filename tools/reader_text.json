@@ -1,4 +1,16 @@
 {
+  "Both checkpoint readers report playbackAudio with the sample rate, frame count and SHA-256 of the mono PCM16 bytes. The readers reject a saved frame range whose length differs from the verified WAV, even when the saved route digest matches. The reference host uses the same check when preparing that clip on a timeline.": {
+    "en": "Both checkpoint readers report playbackAudio with the sample rate, frame count and SHA-256 of the mono PCM16 bytes. The readers reject a saved frame range whose length differs from the verified WAV, even when the saved route digest matches. The reference host uses the same check when preparing that clip on a timeline.",
+    "ja": "両方のチェックポイントリーダーは、モノラルPCM16のサンプルレート、フレーム数、PCMバイト列のSHA-256を playbackAudio で返します。ルートのハッシュが一致していても、保存した配置範囲の長さとWAVのフレーム数が異なれば拒否します。参照ホストでクリップをタイムラインに配置する際も、同じ検査を使います。",
+    "es": "Ambos lectores devuelven en playbackAudio la frecuencia de muestreo, el número de fotogramas y el SHA-256 de los bytes PCM16 mono. Rechazan un intervalo guardado cuya longitud difiera de los fotogramas del WAV verificado, aunque coincida el hash de la ruta. El host de referencia usa la misma comprobación al preparar el clip en la línea de tiempo.",
+    "zh": "两个检查点读取器都会通过 playbackAudio 返回单声道 PCM16 的采样率、帧数和 PCM 字节的 SHA-256。即使保存的路径哈希匹配，帧范围长度与已核验 WAV 的帧数不一致也会被拒绝。参考宿主在时间线上准备片段时复用同一检查。"
+  },
+  "保存済み試聴設定の再検査で、PythonとJavaScriptがPCM16のサンプルレート、フレーム数、SHA-256を照合した。配置範囲だけを1フレーム伸ばし、ルートのSHA-256を作り直した保存を両ホストが拒否し、SQLiteとWAVを保持した。": {
+    "en": "Python and JavaScript matched the sample rate, frame count and SHA-256 of the saved PCM16. Both rejected a frame range made one frame longer with a recomputed route digest, preserving SQLite and WAV bytes.",
+    "ja": "保存済み試聴設定の再検査で、PythonとJavaScriptがPCM16のサンプルレート、フレーム数、SHA-256を照合した。配置範囲だけを1フレーム伸ばし、ルートのSHA-256を作り直した保存を両ホストが拒否し、SQLiteとWAVを保持した。",
+    "es": "Python y JavaScript coincidieron en la frecuencia de muestreo, los fotogramas y el SHA-256 del PCM16 guardado. Ambos rechazaron un intervalo alargado un fotograma con el hash de ruta recalculado y conservaron SQLite y WAV.",
+    "zh": "Python 与 JavaScript 的已保存 PCM16 采样率、帧数及 SHA-256 一致。将帧范围延长一帧后重新计算路径哈希，两者仍拒绝该配置，并保留 SQLite 和 WAV 字节。"
+  },
   "SDK 1.1.21 publication receipt": {
     "en": "SDK 1.1.21 publication receipt",
     "ja": "SDK 1.1.21の公開照合記録",

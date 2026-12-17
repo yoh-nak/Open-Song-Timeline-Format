@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Python and JavaScript matched the sample rate, frame count and SHA-256 of the saved PCM16. Both rejected a frame range made one frame longer with a recomputed route digest, preserving SQLite and WAV bytes.
+
 Prepared the SDK 1.1.22 distribution candidate with OSTF 6.0.0. Distribution artifacts will be verified after the candidate commit passes checks on all three platforms.
 
 Verified that the JavaScript reference reader identifies a repacked OSTFP with the same checkpoint revision, assets and WAV by checking the original checkpoint SHA-256. Refusal occurred before opening external files, and both saved checkpoints and the WAV were preserved.

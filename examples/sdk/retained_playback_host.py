@@ -78,6 +78,26 @@ def route_digest(route):
     return receiver.digest(wire)
 
 
+def inspect_saved_audio(route, payload):
+    target = route["targetId"]
+    try:
+        with wave.open(BytesIO(payload)) as audio:
+            media_rate = audio.getframerate()
+        if not 1 <= media_rate <= 384_000:
+            raise ValueError("Unsupported playback sample rate.")
+        frames, pcm = mono_pcm16(payload, media_rate)
+    except (EOFError, ValueError, wave.Error):
+        refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/wav",
+               "The saved audio is not complete mono PCM16.")
+    frame_range = route.get("targetFrameRange")
+    if (not isinstance(frame_range, list) or len(frame_range) != 2
+            or any(type(frame) is not int or not 0 <= frame < 2**53 for frame in frame_range)
+            or frame_range[1] - frame_range[0] != frames):
+        refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/targetFrameRange",
+               "The saved range must match the complete PCM frame count.")
+    return media_rate, frames, pcm
+
+
 @dataclass(frozen=True)
 class RetainedTimeline:
     """A prepared, same-rate PCM16 view of a single project revision for offline use."""
@@ -204,10 +224,11 @@ class RetainedPlaybackHost:
         self._require_revision(expected_revision, revision, state)
         archive = b64decode(state["archive"], validate=True)
         archive_identity = byte_identity(archive)
-        route, _ = self._validated_playback(state["playback"], archive_identity)
+        route, payload = self._validated_playback(state["playback"], archive_identity)
         if route is None or "verifiedOpeningAssets" not in route:
             refuse("HANDOFF_SOURCE_REVIEW_REQUIRED", "project", "/project/playback/verifiedOpeningAssets",
                    "Review the playback route with verified external assets first.")
+        rate, frames, pcm = inspect_saved_audio(route, payload)
         opening = preflight_edition_ostfp(archive, receiver.LIMITS, external_assets=assets,
                                          expected_archive_sha256=archive_identity["sha256"])
         if opening["operations"]["preview"]["status"] == "blocked":
@@ -218,7 +239,8 @@ class RetainedPlaybackHost:
                    "The supplied asset identities differ from the saved playback review.")
         return {"revision": expected_revision, "archiveIdentity": archive_identity,
                 "targetId": route["targetId"], "previewAssessment": opening["operations"]["preview"],
-                "verifiedExternalAssets": opening["verifiedExternalAssets"]}
+                "verifiedExternalAssets": opening["verifiedExternalAssets"],
+                "playbackAudio": {"sampleRateHz": rate, "frameCount": frames, "pcmIdentity": byte_identity(pcm)}}
 
     def prepare_timeline(self, expected_revision, sample_rate_hz):
         if type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 384_000:
@@ -227,20 +249,11 @@ class RetainedPlaybackHost:
         if payload is None:
             return RetainedTimeline(expected_revision, sample_rate_hz)
         target = route["targetId"]
-        try:
-            with wave.open(BytesIO(payload)) as audio:
-                media_rate = audio.getframerate()
-            frames, pcm = mono_pcm16(payload, media_rate)
-        except (EOFError, ValueError, wave.Error):
-            refuse("SDK.INVALID_STRUCTURE", target, "/project/playback", "The saved audio is not complete mono PCM16.")
+        media_rate, _, pcm = inspect_saved_audio(route, payload)
         if media_rate != sample_rate_hz:
             refuse("HANDOFF_PLAYBACK_RATE_MISMATCH", target, "/timeline/sampleRateHz",
                    f"The saved route uses {media_rate} Hz. Prepare it at that rate.")
-        first, end = route["targetFrameRange"]
-        if type(first) is not int or type(end) is not int or first < 0 or end - first != frames:
-            refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/targetFrameRange",
-                   "The saved range must match the complete PCM frame count.")
-        return RetainedTimeline(expected_revision, sample_rate_hz, target, first, pcm)
+        return RetainedTimeline(expected_revision, sample_rate_hz, target, route["targetFrameRange"][0], pcm)
 
     def _prepare(self, state, receipt, receipt_sha256, inventory, preset, assets, archive_sha256):
         archive = b64decode(state["archive"], validate=True)
