@@ -1,4 +1,14 @@
 {
+  "portableDspLoudnessMaxima": {
+    "branch": "develop",
+    "verifiedCommit": "76dfe0f443863ae1c2fd2bd24fb2ba9242438c4f",
+    "checker": "sdk/portable-dsp/examples/c-api/check_loudness_reference.py",
+    "source": "sdk/portable-dsp/include/portable_dsp/loudness_meter.hpp",
+    "scope": "At 48 kHz the C++17 meter locates the loudest 400 ms and 3 s windows every 10 ms. The WAV example reports their start frames. Stereo reference checks exclude multichannel layouts, relative scales and loudness range.",
+    "verified": "Windows passed five C++ and four WAV tests. All 312 absolute readings across 60 stereo files from EBU Loudness test set v05 © EBU met the selected Tech 3341 limits. Maximum absolute errors were 0.04645 LU and 0.29540 dB. Clang 23.1.6 Release, installed loudness_meter.cpp and local WAV reader.",
+    "notRun": "Multichannel case 6, relative display, LRA, real host deadlines, other platforms or full suite.",
+    "next": "Implement and check Tech 3342 loudness range. Run ctest --test-dir build -R portable_dsp_loudness -V after building."
+  },
   "sdkDeliveryRechecksVerifiedExternalAssets": {
     "baseCommit": "5f58c52c7a87aa040574887bdaed127cd7f5724d",
     "status": "verified-reference-preview",

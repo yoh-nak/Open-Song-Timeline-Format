@@ -32,7 +32,7 @@ Keep spoken cues tied to their source channel and layer. Evaluate speaker attrib
 
 Test attacks on sustained backgrounds separately from silence boundaries. Compare the detected windows with reviewed drum, breath and consonant markers before using them as edit points.
 
-Compare mono cancellation and smoothed levels by band. Check the 48 kHz loudness and true peak preview against official reference files before expanding rate support.
+Compare mono cancellation and smoothed levels by band. After stereo loudness and true peak checks at 48 kHz, verify loudness range independently.
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 

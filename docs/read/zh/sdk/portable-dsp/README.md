@@ -4935,6 +4935,30 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="locate-the-loudest-windows"></a>
+## 定位响度最高的区间
+
+要复查鼓点或持续乐句，请将起始帧除以 48000 得到秒数。重新编译下方示例即可读取 Reading 的四个新字段。自重置起，每 10 毫秒比较完整窗口，相同最大值取最早位置。静音或时长不足时无值。当前读数和门限仍按 100 毫秒更新。
+
+```text
+LoudnessMeter::Reading
+  std::optional<double>        max_momentary_lufs, max_short_term_lufs
+  std::optional<std::uint32_t> max_momentary_start_frame, max_short_term_start_frame
+WAV JSON
+  maxMomentaryLufs, maxMomentaryStartFrame, maxShortTermLufs, maxShortTermStartFrame
+drums.wav (48 kHz)
+  M          [1.10 ---- 1.50) s    -26.3174 LUFS
+  S   [0.70 ----------------------------- 3.70) s    -27.8772 LUFS
+```
+
+[EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set) · [EBU Tech 3341 (2023), Table 1](https://tech.ebu.ch/docs/tech/tech3341.pdf#page=8)
+
+```sh
+python examples/c-api/check_loudness_reference.py /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+仅供内部非商业研究。请使用 Python 3.11 或更高版本以及另行获得许可的 ZIP。程序核对 SHA-256 后读取数据，不播放音频。60 个立体声文件通过了第 1–5、7–23 项的绝对值检查。未检查多声道第 6 项、相对显示及响度范围。
+
 <a id="measure-loudness-and-true-peak-at-48-khz"></a>
 ## 测量 48 kHz 音频的响度和真峰值
 

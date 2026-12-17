@@ -4783,6 +4783,29 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+## Locate the loudest windows
+
+To review a drum hit or a sustained passage, seek to the start frame divided by 48000. Rebuild the example below. The four new Reading fields are optional. A silent or incomplete window has no result. Complete windows advance every 10 ms from reset, with the earliest exact tie retained. Current readings and gates keep their 100 ms grid.
+
+```text
+LoudnessMeter::Reading
+  std::optional<double>        max_momentary_lufs, max_short_term_lufs
+  std::optional<std::uint32_t> max_momentary_start_frame, max_short_term_start_frame
+WAV JSON
+  maxMomentaryLufs, maxMomentaryStartFrame, maxShortTermLufs, maxShortTermStartFrame
+drums.wav (48 kHz)
+  M          [1.10 ---- 1.50) s    -26.3174 LUFS
+  S   [0.70 ----------------------------- 3.70) s    -27.8772 LUFS
+```
+
+[EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set) · [EBU Tech 3341 (2023), Table 1](https://tech.ebu.ch/docs/tech/tech3341.pdf#page=8)
+
+```sh
+python examples/c-api/check_loudness_reference.py /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+Optional internal non-commercial research only. Use Python 3.11+ and a separately licensed ZIP. The checker verifies SHA-256 and reads in memory without playback. Cases 1–5 and 7–23 passed the selected absolute readings on 60 stereo files. Multichannel case 6, relative displays and loudness range are outside this check.
+
 ## Measure loudness and true peak at 48 kHz
 
 Check a mono or stereo mix before export. Run the C++17 example for two synthetic signals. For your own 48 kHz PCM16 or PCM24 WAV, give the Python reader the path to your compiled example. On Windows include the .exe extension. The file is read in blocks without changing its samples or rate.

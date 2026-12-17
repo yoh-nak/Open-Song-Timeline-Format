@@ -4935,6 +4935,30 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="locate-the-loudest-windows"></a>
+## Localizar los intervalos de mayor sonoridad
+
+Para revisar un golpe de batería o un pasaje sostenido, divide el fotograma inicial entre 48000 para obtener segundos. Vuelve a compilar el ejemplo de abajo. Los cuatro campos nuevos de Reading quedan vacíos si solo hay silencio o falta audio. Se comparan ventanas completas cada 10 ms desde el reinicio. En caso de empate se conserva la primera. Las lecturas actuales y los umbrales mantienen el paso de 100 ms.
+
+```text
+LoudnessMeter::Reading
+  std::optional<double>        max_momentary_lufs, max_short_term_lufs
+  std::optional<std::uint32_t> max_momentary_start_frame, max_short_term_start_frame
+WAV JSON
+  maxMomentaryLufs, maxMomentaryStartFrame, maxShortTermLufs, maxShortTermStartFrame
+drums.wav (48 kHz)
+  M          [1.10 ---- 1.50) s    -26.3174 LUFS
+  S   [0.70 ----------------------------- 3.70) s    -27.8772 LUFS
+```
+
+[EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set) · [EBU Tech 3341 (2023), Table 1](https://tech.ebu.ch/docs/tech/tech3341.pdf#page=8)
+
+```sh
+python examples/c-api/check_loudness_reference.py /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+Solo para investigación interna no comercial. Usa Python 3.11 o posterior y el ZIP con licencia aparte. El programa comprueba SHA-256 y lee sin reproducir. Las lecturas absolutas de las pruebas 1–5 y 7–23 pasaron en 60 archivos estéreo. Quedan fuera la prueba multicanal 6, la escala relativa y el rango de sonoridad.
+
 <a id="measure-loudness-and-true-peak-at-48-khz"></a>
 ## Medir sonoridad y pico verdadero a 48 kHz
 

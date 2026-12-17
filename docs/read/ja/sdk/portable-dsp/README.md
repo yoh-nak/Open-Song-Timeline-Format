@@ -4935,6 +4935,30 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="locate-the-loudest-windows"></a>
+## 最も音量の大きい区間を探す
+
+ドラムの一打や音の大きいフレーズを確認するときは、開始フレームを48000で割った秒数に移動します。下の例を再ビルドすると、Readingの新しい4項目を取得できます。リセットから10ミリ秒刻みで完全な窓を比較し、同値なら最初の区間を残します。無音や長さ不足では値を返しません。直近値とゲートの更新は従来どおり100ミリ秒刻みです。
+
+```text
+LoudnessMeter::Reading
+  std::optional<double>        max_momentary_lufs, max_short_term_lufs
+  std::optional<std::uint32_t> max_momentary_start_frame, max_short_term_start_frame
+WAV JSON
+  maxMomentaryLufs, maxMomentaryStartFrame, maxShortTermLufs, maxShortTermStartFrame
+drums.wav (48 kHz)
+  M          [1.10 ---- 1.50) s    -26.3174 LUFS
+  S   [0.70 ----------------------------- 3.70) s    -27.8772 LUFS
+```
+
+[EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set) · [EBU Tech 3341 (2023), Table 1](https://tech.ebu.ch/docs/tech/tech3341.pdf#page=8)
+
+```sh
+python examples/c-api/check_loudness_reference.py /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+検証例は非商用の内部研究用です。Python 3.11以降と、利用条件に同意して別途取得したZIPを使います。SHA-256を確認し、再生せずに読み込みます。ステレオ60ファイルで試験1～5、7～23の絶対値を照合しました。多チャンネルの試験6、相対表示、ラウドネスレンジは対象外です。
+
 <a id="measure-loudness-and-true-peak-at-48-khz"></a>
 ## 48 kHzのラウドネスとTrue Peakを測る
 

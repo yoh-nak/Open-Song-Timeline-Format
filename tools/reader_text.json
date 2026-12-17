@@ -1,4 +1,22 @@
 {
+  "WindowsでC++試験5件とWAV試験4件を通過した。EBU Loudness test set v05 © EBUのステレオ60ファイルで絶対値312件がすべてTech 3341の許容範囲に収まった。最大絶対誤差は0.04645 LUと0.29540 dBだった。": {
+    "en": "Windows passed five C++ and four WAV tests. All 312 absolute readings across 60 stereo files from EBU Loudness test set v05 © EBU met the selected Tech 3341 limits. Maximum absolute errors were 0.04645 LU and 0.29540 dB.",
+    "ja": "WindowsでC++試験5件とWAV試験4件を通過した。EBU Loudness test set v05 © EBUのステレオ60ファイルで絶対値312件がすべてTech 3341の許容範囲に収まった。最大絶対誤差は0.04645 LUと0.29540 dBだった。",
+    "es": "En Windows pasaron cinco pruebas C++ y cuatro WAV. Las 312 lecturas absolutas de 60 archivos estéreo de EBU Loudness test set v05 © EBU cumplieron los límites evaluados de Tech 3341. Los errores absolutos máximos fueron 0,04645 LU y 0,29540 dB.",
+    "zh": "Windows 上通过了 5 项 C++ 和 4 项 WAV 测试。EBU Loudness test set v05 © EBU 中 60 个立体声文件的 312 个绝对读数均在 Tech 3341 的相应容差内。最大绝对误差为 0.04645 LU 和 0.29540 dB。"
+  },
+  "At 48 kHz the C++17 meter locates the loudest 400 ms and 3 s windows every 10 ms. The WAV example reports their start frames. Stereo reference checks exclude multichannel layouts, relative scales and loudness range.": {
+    "en": "At 48 kHz the C++17 meter locates the loudest 400 ms and 3 s windows every 10 ms. The WAV example reports their start frames. Stereo reference checks exclude multichannel layouts, relative scales and loudness range.",
+    "ja": "48 kHzのC++17メーターは400ミリ秒と3秒の最大ラウドネスを10ミリ秒刻みで探し、WAV例で開始フレームを返す。ステレオの照合では多チャンネル、相対表示、ラウドネスレンジを除外した。",
+    "es": "El medidor C++17 a 48 kHz localiza las ventanas de 400 ms y 3 s de mayor sonoridad cada 10 ms. El ejemplo WAV indica el inicio en fotogramas. Las pruebas estéreo excluyen audio multicanal, escalas relativas y rango de sonoridad.",
+    "zh": "48 kHz C++17 响度表每 10 毫秒查找响度最高的 400 毫秒和 3 秒窗口。WAV 示例返回起始帧。立体声验证未覆盖多声道、相对刻度和响度范围。"
+  },
+  "モノ再生での打ち消しと平滑値を帯域別に調べる。48 kHzステレオのラウドネスとTrue Peakの照合に続き、ラウドネスレンジを独立して検証する。": {
+    "en": "Compare mono cancellation and smoothed levels by band. After stereo loudness and true peak checks at 48 kHz, verify loudness range independently.",
+    "ja": "モノ再生での打ち消しと平滑値を帯域別に調べる。48 kHzステレオのラウドネスとTrue Peakの照合に続き、ラウドネスレンジを独立して検証する。",
+    "es": "Comparar cancelación mono y niveles suavizados por banda. Tras comprobar sonoridad y pico verdadero estéreo a 48 kHz, verificar el rango de sonoridad por separado.",
+    "zh": "分频带比较单声道抵消与平滑电平。完成 48 kHz 立体声响度与真峰值核对后，单独验证响度范围。"
+  },
   "Before publishing the approved payload, the JavaScript receiver checks the captured OSTFP and supplied assets again with the opening API. A missing or mismatched preset returns the Manifest diagnostic before the receiver writes a file. When the SDK exposes verifiedExternalAssets, the delivery result reports the checked asset identities alongside the unchanged delivery assessment. The host still uses the previously reviewed render or native-state payload.": {
     "en": "Before publishing the approved payload, the JavaScript receiver checks the captured OSTFP and supplied assets again with the opening API. A missing or mismatched preset returns the Manifest diagnostic before the receiver writes a file. When the SDK exposes verifiedExternalAssets, the delivery result reports the checked asset identities alongside the unchanged delivery assessment. The host still uses the previously reviewed render or native-state payload.",
     "ja": "JavaScriptの受信側は、承認済みのデータを保存する直前に、読み込んだOSTFPと外部素材を開封APIで再照合します。プリセットの欠落や不一致がある場合は、書き込み前にManifestの該当箇所を示す診断を返します。SDKが verifiedExternalAssets を返す場合、保存結果には照合済みの素材の識別情報が従来の受け渡し確認結果とともに入ります。ホストは事前に確認したレンダーまたはネイティブ状態を使います。",
