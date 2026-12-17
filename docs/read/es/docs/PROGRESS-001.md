@@ -1135,3 +1135,5 @@ En Windows x64, sin modulación ni realimentación, el flanger anuló 200 Hz y m
 En Windows x64 se comprobó la respuesta fija a 1 kHz y cuatro versiones moduladas. El error RMS frente al cálculo independiente fue inferior a 0,37 unidades PCM16.
 
 En Windows x64 se verificaron el trémolo y la panoramización predeterminados y con corchea con puntillo a 123,456 BPM. La profundidad cero conservó el PCM original.
+
+En Windows x64 se estimaron caídas de 60 dB en 0,58 s y 1,75 s. Se verificaron retardo inicial, amortiguación, anchura y señal original.

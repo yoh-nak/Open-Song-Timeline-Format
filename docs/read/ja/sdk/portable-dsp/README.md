@@ -5150,3 +5150,31 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
 ./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
 ```
+
+<a id="room-and-hall-reverb"></a>
+## ルームとホールの残響
+
+同じ6秒のフレーズを小部屋とホールで聴き比べます。プリディレイの後に最初の反射音が届き、続く初期反射に8本の遅延線で作る残響が重なります。新規ファイル名を使い、5つの整数をまとめて指定するか、すべて省略します。減衰時間は低域の設計値を0.01秒単位で指定します。カットオフは反響が戻るたびに適用され、幅を0にすると残響だけが中央に集まります。
+
+```text
+        pre (ms)   decay (0.01 s)   cutoff (kHz)   width (%)   wet (%)
+        0–200      20–600           1–20           0–100       0–100
+room    8          90               9              100         40
+hall    35         300              6              100         40
+
+−60 dB    0         0.5        1.0        1.5        2.0 s
+room      ├────────────┤ 0.58
+hall      ├─────────────────────────────────────┤ 1.75
+```
+
+インパルスモードは左に振幅0.5の信号を1フレーム入れ、標準では残響だけを書き出します。48 kHzのステレオPCM16のエネルギーを末尾から積算し、−5 dBから−25 dBまでの時間を3倍した60 dB減衰時間の推定値は、ルームが0.58秒、ホールが1.75秒でした。原音の後に設定した減衰時間と0.5秒を加えて保存します。
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo room room.wav
+./example-build/portable_dsp_stereo_echo hall hall.wav
+./example-build/portable_dsp_stereo_echo room-ir room-ir.wav
+./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
+./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
+```

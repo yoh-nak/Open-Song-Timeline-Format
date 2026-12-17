@@ -4999,3 +4999,30 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
 ./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
 ```
+
+## Room and hall reverb
+
+Compare the same six-second phrase in a small room and a hall. The first wet tap follows the pre-delay. Later reflections feed a diffuse tail with eight delay lines. Use new filenames. Supply all five integers or omit them. Decay sets the nominal low-frequency loop time in hundredths of a second. The cutoff filters each return. Width zero centers only the wet sound.
+
+```text
+        pre (ms)   decay (0.01 s)   cutoff (kHz)   width (%)   wet (%)
+        0–200      20–600           1–20           0–100       0–100
+room    8          90               9              100         40
+hall    35         300              6              100         40
+
+−60 dB    0         0.5        1.0        1.5        2.0 s
+room      ├────────────┤ 0.58
+hall      ├─────────────────────────────────────┤ 1.75
+```
+
+The impulse modes send a 0.5 pulse on the left, defaulting to 100% wet. Reverse integration of stereo PCM16 energy at 48 kHz gave estimated 60 dB decay times of 0.58 s and 1.75 s by tripling the interval from −5 to −25 dB. Exports reserve the nominal decay plus 0.5 s after the source.
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo room room.wav
+./example-build/portable_dsp_stereo_echo hall hall.wav
+./example-build/portable_dsp_stereo_echo room-ir room-ir.wav
+./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
+./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
+```

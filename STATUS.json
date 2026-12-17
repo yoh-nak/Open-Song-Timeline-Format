@@ -1,4 +1,12 @@
 {
+  "portableDspReverb": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "77959f8e97eafadf3a397431c876da2d630e1340",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_reverb.hpp",
+    "verified": "Windows x64 48 kHz CTest 3/3. 37/512-frame blocks matched. test_stereo_echo.py estimated room/hall decay 0.581625/1.749125 s from PCM16 impulses. Damping, width, bypass and early taps passed.",
+    "pending": "Generated phrase and impulse only. No plate, external input or hardware timing verification. No ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "portableDspLevelModulation": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "666916b71463cb391f3a8e370676ccb0d92beb42",

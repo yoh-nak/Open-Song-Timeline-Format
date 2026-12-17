@@ -5150,3 +5150,31 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
 ./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
 ```
+
+<a id="room-and-hall-reverb"></a>
+## Reverberación de sala y auditorio
+
+Compara la misma frase de seis segundos en una sala pequeña y un auditorio. Tras el retardo inicial llegan las primeras reflexiones y una cola generada por ocho líneas de retardo. Usa archivos nuevos e indica los cinco enteros u omítelos todos. El tiempo nominal de caída en graves se expresa en centésimas de segundo. El filtro actúa en cada retorno. La anchura cero centra solo el efecto.
+
+```text
+        pre (ms)   decay (0.01 s)   cutoff (kHz)   width (%)   wet (%)
+        0–200      20–600           1–20           0–100       0–100
+room    8          90               9              100         40
+hall    35         300              6              100         40
+
+−60 dB    0         0.5        1.0        1.5        2.0 s
+room      ├────────────┤ 0.58
+hall      ├─────────────────────────────────────┤ 1.75
+```
+
+Los modos de impulso envían un pulso de 0,5 por la izquierda y por defecto solo exportan el efecto. Al integrar hacia atrás la energía estéreo PCM16 a 48 kHz y triplicar el intervalo entre −5 y −25 dB se estimaron 0,58 s y 1,75 s para una caída de 60 dB. Se añade a la fuente el tiempo nominal más 0,5 s.
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo room room.wav
+./example-build/portable_dsp_stereo_echo hall hall.wav
+./example-build/portable_dsp_stereo_echo room-ir room-ir.wav
+./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
+./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
+```

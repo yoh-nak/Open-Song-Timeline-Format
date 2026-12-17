@@ -1135,3 +1135,5 @@ The Windows x64 flanger check measured a 200 Hz null and unity peak at 400 Hz wi
 Windows x64 phaser tests checked the static 1 kHz response and four modulated renders. The RMS error against an independent calculation was below 0.37 PCM16 units.
 
 Windows x64 tremolo and auto-pan passed default and dotted-eighth checks at 123.456 BPM. Zero depth preserved dry PCM.
+
+Windows x64 impulse checks estimated 60 dB decay at 0.58 s for room and 1.75 s for hall. Pre-delay, damping, width and bypass passed.

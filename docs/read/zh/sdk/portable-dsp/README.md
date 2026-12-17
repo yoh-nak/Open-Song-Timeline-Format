@@ -5150,3 +5150,31 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo tremolo tremolo-sync.wav triangle 85 123.456 1/8.
 ./example-build/portable_dsp_stereo_echo auto-pan auto-pan-sync.wav triangle 85 123.456 1/8.
 ```
+
+<a id="room-and-hall-reverb"></a>
+## 房间与大厅混响
+
+对比同一段六秒乐句在小房间和大厅中的效果。预延迟后出现早期反射，八条延迟线产生后续混响。请使用新文件名，五个整数参数须全部指定或全部省略。低频标称衰减时间以 0.01 秒为单位。每次反馈均进行低通滤波。宽度为零时仅将湿声居中。
+
+```text
+        pre (ms)   decay (0.01 s)   cutoff (kHz)   width (%)   wet (%)
+        0–200      20–600           1–20           0–100       0–100
+room    8          90               9              100         40
+hall    35         300              6              100         40
+
+−60 dB    0         0.5        1.0        1.5        2.0 s
+room      ├────────────┤ 0.58
+hall      ├─────────────────────────────────────┤ 1.75
+```
+
+脉冲模式在左声道输入一帧振幅为 0.5 的信号，默认只输出湿声。对 48 kHz 立体声 PCM16 能量反向积分，将 −5 至 −25 dB 的时长乘以三，估算的 60 dB 衰减时间分别为 0.58 秒和 1.75 秒。原声后另保留标称衰减时间加 0.5 秒。
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo room room.wav
+./example-build/portable_dsp_stereo_echo hall hall.wav
+./example-build/portable_dsp_stereo_echo room-ir room-ir.wav
+./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
+./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
+```

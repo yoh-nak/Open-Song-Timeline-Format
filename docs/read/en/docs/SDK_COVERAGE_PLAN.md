@@ -2717,3 +2717,5 @@ The C++ flanger example renders generated chords with signed feedback and a modu
 The standalone C++ phaser processes generated chords through two, four, six or eight all-pass stages with signed feedback. External WAV input and host automation are unavailable.
 
 Tremolo and auto-pan render generated chords with sine or triangle modulation at a fixed rate or tempo. No host clock or external WAV input.
+
+The 48 kHz C++ room and hall examples render a generated phrase or impulse with adjustable early timing and feedback decay. No external WAV input or host integration.

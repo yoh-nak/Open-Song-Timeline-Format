@@ -1,4 +1,16 @@
 {
+  "Windows x64でインパルス応答から推定した60 dB減衰時間はルーム0.58秒、ホール1.75秒でした。プリディレイ、高域減衰、幅、原音の保持を検証しました。": {
+    "en": "Windows x64 impulse checks estimated 60 dB decay at 0.58 s for room and 1.75 s for hall. Pre-delay, damping, width and bypass passed.",
+    "ja": "Windows x64でインパルス応答から推定した60 dB減衰時間はルーム0.58秒、ホール1.75秒でした。プリディレイ、高域減衰、幅、原音の保持を検証しました。",
+    "es": "En Windows x64 se estimaron caídas de 60 dB en 0,58 s y 1,75 s. Se verificaron retardo inicial, amortiguación, anchura y señal original.",
+    "zh": "Windows x64 脉冲测试估计房间和大厅衰减 60 dB 分别需要 0.58 秒和 1.75 秒。已验证预延迟、高频衰减、宽度和原声保留。"
+  },
+  "The 48 kHz C++ room and hall examples render a generated phrase or impulse with adjustable early timing and feedback decay. No external WAV input or host integration.": {
+    "en": "The 48 kHz C++ room and hall examples render a generated phrase or impulse with adjustable early timing and feedback decay. No external WAV input or host integration.",
+    "ja": "48 kHzのC++例はルームとホールの初期反射の時刻と残響の減衰を調節し、生成したフレーズやインパルスを処理します。外部WAV入力とホスト連携は未対応です。",
+    "es": "Los ejemplos de sala y auditorio en C++ a 48 kHz procesan una frase o un impulso con retardo inicial y caída ajustables. Sin entrada WAV externa ni integración con un anfitrión.",
+    "zh": "48 kHz C++ 房间和大厅示例处理生成的乐句或脉冲，可调节初始反射时间和反馈衰减。不支持外部 WAV 输入或宿主集成。"
+  },
   "Windows x64でトレモロとオートパンの標準設定と123.456 BPMの付点8分音符同期を検証しました。深さ0%で原音のPCMが一致しました。": {
     "en": "Windows x64 tremolo and auto-pan passed default and dotted-eighth checks at 123.456 BPM. Zero depth preserved dry PCM.",
     "ja": "Windows x64でトレモロとオートパンの標準設定と123.456 BPMの付点8分音符同期を検証しました。深さ0%で原音のPCMが一致しました。",

@@ -2738,3 +2738,5 @@ El flanger de C++ aplica realimentación positiva o negativa y un retardo modula
 El phaser de C++ procesa acordes generados con dos, cuatro, seis u ocho etapas pasa todo y realimentación positiva o negativa. Sin entrada WAV externa ni automatización del anfitrión.
 
 El trémolo y la panoramización modulan acordes generados con ondas sinusoidales o triangulares a frecuencia o tempo fijos. Sin reloj externo ni entrada WAV.
+
+Los ejemplos de sala y auditorio en C++ a 48 kHz procesan una frase o un impulso con retardo inicial y caída ajustables. Sin entrada WAV externa ni integración con un anfitrión.
