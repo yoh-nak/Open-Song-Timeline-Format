@@ -3,6 +3,7 @@
 #include <portable_dsp/one_pole_low_pass.hpp>
 #include <portable_dsp/tanh_saturator.hpp>
 #include "wave_output.hpp"
+#include "stereo_reverb.hpp"
 
 #include <algorithm>
 #include <array>
@@ -72,6 +73,8 @@ int usage() {
                "       portable_dsp_stereo_echo tremolo|auto-pan NEW.wav [sine|triangle DEPTH_PERCENT RATE_CENTIHZ]\n"
                "       portable_dsp_stereo_echo tremolo|auto-pan NEW.wav sine|triangle DEPTH_PERCENT BPM NOTE\n"
                "Depth 0..100, rate 1..999. Defaults: sine 75 400 (tremolo), sine 100 50 (auto-pan).\n"
+               "       portable_dsp_stereo_echo room|hall|room-ir|hall-ir NEW.wav [PRE_MS DECAY_CS CUTOFF_KHZ WIDTH WET]\n"
+               "Reverb: 0..200, 20..600, 1..20, 0..100, 0..100. IR uses a left impulse, default 100% wet.\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
     return 2;
@@ -373,6 +376,22 @@ bool run(Processor& echo, Audio& audio, std::size_t block) {
     return true;
 }
 
+bool check_reverb() {
+    for (bool hall : {false, true}) {
+        reverb_example::Reverb fx;
+        Audio a(rate * 2);
+        a[0][0] = 1;
+        Audio b = a;
+        if (!fx.prepare(hall, 10, 150, 6, 100, 100) || !run(fx, a, 37) ||
+            !fx.prepare(hall, 10, 150, 6, 100, 100) || !run(fx, b, 512) || a != b) return false;
+        for (std::size_t i = 0; i < 480; ++i)
+            if (a[i] != Frame{}) return false;
+        if (a[480] != Frame{0.32f, 0} || a[480 + 2 * (hall ? 197 : 73)][1] != 0.21f)
+            return false;
+    }
+    return true;
+}
+
 bool check_modulation() {
     LevelModulation fx;
     for (bool pan : {false, true}) {
@@ -583,9 +602,26 @@ int save(const char* path, const Audio& audio) {
 int main(int argc, char** argv) {
     if (argc == 1)
         return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() &&
-               check_chorus() && check_flanger() && check_phaser() && check_modulation() ? 0 : 1;
+               check_chorus() && check_flanger() && check_phaser() && check_modulation() && check_reverb() ? 0 : 1;
     if (argc < 3) return usage();
     const std::string_view name(argv[1]);
+    if (name == "room" || name == "hall" || name == "room-ir" || name == "hall-ir") {
+        if (argc != 3 && argc != 8) return usage();
+        const bool hall = name == "hall" || name == "hall-ir";
+        const bool impulse = name == "room-ir" || name == "hall-ir";
+        reverb_example::Reverb fx;
+        const int decay = argc == 8 ? unsigned_setting(argv[4]) : (hall ? 300 : 90);
+        const bool ok = argc == 3
+            ? fx.prepare(hall, hall ? 35 : 8, decay, hall ? 6 : 9, 100, impulse ? 100 : 40)
+            : fx.prepare(hall, unsigned_setting(argv[3]), decay, unsigned_setting(argv[5]),
+                         unsigned_setting(argv[6]), unsigned_setting(argv[7]));
+        if (!ok) return usage();
+        Audio audio = impulse ? Audio(1, Frame{0.5f, 0}) : phrase();
+        // Keep the full source, then allow one nominal decay plus pre-delay margin.
+        audio.resize((impulse ? 0 : 6 * rate) + decay * 480 + rate / 2);
+        if (!run(fx, audio, 256)) return 1;
+        return save(argv[2], audio);
+    }
     if (name == "tremolo" || name == "auto-pan") {
         if (argc != 3 && argc != 6 && argc != 7) return usage();
         const bool pan = name == "auto-pan";

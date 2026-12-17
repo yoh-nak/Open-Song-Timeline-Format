@@ -68,6 +68,7 @@ def check(executable, directory):
     check_flanger(executable, directory)
     check_phaser(executable, directory)
     check_modulation(executable, directory)
+    check_reverb(executable, directory)
 
     invalid = [("stereo", bpm, "1/8") for bpm in
                ("", "19.999", "400.001", "120.", "120.0001", "NaN", "1e2", "-120", "9" * 30)]
@@ -89,6 +90,9 @@ def check(executable, directory):
     invalid += [(mode, *args.split()) for mode in ("tremolo", "auto-pan") for args in (
         "square 50 100", "sine 101 100", "sine 50 0", "sine 50 -1", "sine 50",
         "triangle 40 120 1/0", "sine 50 400.001 1/8", "sine 50 1000")]
+    invalid += [("room", *args.split()) for args in (
+        "201 90 9 100 40", "8 19 9 100 40", "8 601 9 100 40", "8 90 0 100 40",
+        "8 90 21 100 40", "8 90 9 101 40", "8 90 9 100 101", "8 90 9 100")]
     path = directory / "invalid.wav"
     for mode, *args in invalid:
         result = subprocess.run([executable, mode, path, *args], capture_output=True)
@@ -288,6 +292,65 @@ def check_modulation(executable, directory):
             # Input rounding can be amplified by sqrt(2) at a hard pan.
             if worst > (1.22 if pan else 1.01):
                 raise ValueError((mode, suffix, worst))
+
+
+def check_reverb(executable, directory):
+    def render(name, mode, frames, *settings):
+        path = directory / (name + ".wav")
+        subprocess.run([executable, mode, path, *map(str, settings)], check=True)
+        with wave.open(str(path), "rb") as stream:
+            if stream.getparams()[:4] != (2, 2, 48000, frames):
+                raise ValueError(stream.getparams())
+            pcm = array("h", stream.readframes(frames))
+            if sys.byteorder != "little":
+                pcm.byteswap()
+            if len(pcm) != 2 * frames or max(map(abs, pcm)) >= 32767:
+                raise ValueError("Clipped or incomplete reverb")
+            return pcm
+
+    def decay(pcm):
+        # Reverse-integrate stereo energy. Extrapolate a 60 dB decay from
+        # the -5 and -25 dB crossings, without claiming a room measurement.
+        energy = [l*l + r*r for l, r in zip(pcm[::2], pcm[1::2])]
+        total = 0
+        for i in reversed(range(len(energy))):
+            total += energy[i]
+            energy[i] = total
+        def crossing(db):
+            threshold = total * 10 ** (db / 10)
+            return next(i for i, e in enumerate(energy) if e <= threshold)
+        return 3 * (crossing(-25) - crossing(-5)) / 48000
+
+    estimates = []
+    for mode, pre, spacing, tail in (("room", 384, 73, 67200), ("hall", 1680, 197, 168000)):
+        ir = render(mode + "-ir", mode + "-ir", tail)
+        if any(ir[:2*pre]) or ir[2*pre] != 5243 or ir[2*(pre+2*spacing)+1] != 3441:
+            raise ValueError("Wrong pre-delay or early reflection")
+        estimate = decay(ir)
+        estimates.append(estimate)
+        phrase = render(mode, mode, 288000 + tail)
+        if not any(phrase[2*192000:2*201600]):
+            raise ValueError("Missing reverberation after the last note")
+        print(mode, "first return", pre, "frames, estimated decay", estimate, "s")
+    if not 0 < estimates[0] < estimates[1]:
+        raise ValueError(estimates)
+    dark = render("dark-ir", "room-ir", 67200, 8, 90, 1, 100, 100)
+    bright = render("bright-ir", "room-ir", 67200, 8, 90, 20, 100, 100)
+    longer = render("long-ir", "room-ir", 120000, 8, 200, 9, 100, 100)
+
+    def brightness(pcm):
+        # First-difference energy relative to signal energy, after early taps.
+        x = pcm[2*4800::2]
+        return sum((a-b)**2 for a, b in zip(x, x[1:])) / sum(a*a for a in x)
+
+    if not brightness(dark) < brightness(bright) or decay(longer) <= estimates[0]:
+        raise ValueError("Damping or decay control did not change the tail as expected")
+    mono = render("mono-ir", "room-ir", 67200, 0, 90, 9, 0, 100)
+    if mono[::2] != mono[1::2] or not mono[0]:
+        raise ValueError("Zero width must center the wet return")
+    bypass = render("room-bypass", "room", 355200, 8, 90, 9, 100, 0)
+    if bypass[:576000] != read(directory / "dry.wav") or any(bypass[576000:]):
+        raise ValueError("Zero wet changed source or introduced a tail")
 
 
 if __name__ == "__main__":
