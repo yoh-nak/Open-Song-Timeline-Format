@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.23
+
+OSTFPの復旧診断と受入試験、Notation編集のプレビュー、CLAPサイドチェインの再生検証を追加した。 [リリースノート](docs/releases/SDK-1.1.23.md)
+
 ## SDK 1.1.22
 
 OSTFPの外部素材照合、保存済み試聴の再検査例、独立したPortable DSPのエフェクトと解析プレビューを追加します。 [リリースノート](docs/releases/SDK-1.1.22.md)

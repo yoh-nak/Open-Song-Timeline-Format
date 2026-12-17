@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.22",
-  "pythonPackageVersion": "1.1.22",
+  "sdkVersion": "1.1.23",
+  "pythonPackageVersion": "1.1.23",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.22.md",
+    "notes": "docs/releases/SDK-1.1.23.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "OSTFP external asset identities and cross-runtime recovery, reviewed playback and source handoff, and offline Portable DSP effects and analysis previews"
+    "previewScope": "Reviewed OSTFP recovery across reference hosts, Notation editing, and CLAP sidechain playback and callback evidence previews"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

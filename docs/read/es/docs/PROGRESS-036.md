@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El candidato SDK 1.1.23 incluye recuperación de recursos externos, edición de notación y verificación de cadena lateral CLAP. La especificación sigue en 6.0.0. Las pruebas de compatibilidad abarcan las nueve operaciones estables del SDK 1.0 y la ABI existente.
+
 Tras detectar enlaces anticuados en la CI de distribución, se regeneraron las referencias de la API de archivos de JavaScript y TypeScript. Se actualizaron en los cuatro idiomas los enlaces a líneas del ejemplo de entrega de OSTFP. Se copiaron nueve archivos de símbolos de depuración generados a la unidad E y se verificaron sus SHA-256 antes de eliminar los duplicados de C, liberando 76.001.280 bytes.
 
 La prueba de recuperación local de dos recursos pasó en la CI de Ubuntu. La prueba posterior de entrega de preescucha esperaba el diagnóstico anterior, por lo que se actualizó para cotejar el nuevo campo con la evaluación inicial sin archivos locales. La verificación de distribución ahora exige que los tres entornos coincidan en las identidades y en las decisiones por operación.

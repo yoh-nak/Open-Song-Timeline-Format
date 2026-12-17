@@ -8,7 +8,7 @@
 
 [Illustrated language reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/typescript/README.md)
 
-The Node.js SDK **1.1.22** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+The Node.js SDK **1.1.23** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 To display repeated bars in performance order, call `readCoreVisitNoteWindow`. Each result keeps its source note and the gate heard on that pass. [Worked example](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11/examples/sdk/visit-note-window) A track can now explicitly rest on just one pass. [Per-track example](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
@@ -17,7 +17,7 @@ To display repeated bars in performance order, call `readCoreVisitNoteWindow`. E
 From your application directory, install the downloaded archive. npm fetches the MusicXML parser dependencies if they are absent from the local cache.
 
 ```sh
-npm install ./ostf-sdk-development-1.1.22.tgz
+npm install ./ostf-sdk-development-1.1.23.tgz
 ```
 
 To test a package built from develop, use its actual filename in the installation command. Read the installed SDK version and offers with the example below. The download link above opens the published release.

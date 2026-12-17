@@ -137,6 +137,7 @@
 - [OSTF SDK 1.1.20](docs/releases/SDK-1.1.20.md)
 - [OSTF SDK 1.1.21](docs/releases/SDK-1.1.21.md)
 - [OSTF SDK 1.1.22](docs/releases/SDK-1.1.22.md)
+- [OSTF SDK 1.1.23](docs/releases/SDK-1.1.23.md)
 - [OSTF SDK 1.1.3](docs/releases/SDK-1.1.3.md)
 - [OSTF SDK 1.1.4](docs/releases/SDK-1.1.4.md)
 - [OSTF SDK 1.1.5](docs/releases/SDK-1.1.5.md)

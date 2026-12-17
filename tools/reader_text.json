@@ -1,4 +1,52 @@
 {
+  "SDK 1.1.22 publication receipt": {
+    "en": "SDK 1.1.22 publication receipt",
+    "ja": "SDK 1.1.22の公開照合記録",
+    "es": "Registro de publicación del SDK 1.1.22",
+    "zh": "SDK 1.1.22 发布核验记录"
+  },
+  "SDK 1.1.23 is a distribution candidate for OSTF 6.0.0. The scope retains the nine stable SDK 1.0 operations and existing native ABI revisions.": {
+    "en": "SDK 1.1.23 is a distribution candidate for OSTF 6.0.0. The scope retains the nine stable SDK 1.0 operations and existing native ABI revisions.",
+    "ja": "SDK 1.1.23はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定9操作と既存のネイティブABI版を引き継ぎます。",
+    "es": "SDK 1.1.23 es un candidato de distribución para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.23 是面向 OSTF 6.0.0 的分发候选版，保留 SDK 1.0 的九项稳定操作以及现有原生 ABI 版本。"
+  },
+  "The OSTFP reference hosts preserve the initial archive assessment when a recovery file cannot be read. The Package C acceptance replay checks relocation of two required assets, refusal of an obsolete archive hash, and operation decisions before and after verification.": {
+    "en": "The OSTFP reference hosts preserve the initial archive assessment when a recovery file cannot be read. The Package C acceptance replay checks relocation of two required assets, refusal of an obsolete archive hash, and operation decisions before and after verification.",
+    "ja": "OSTFPの参照ホストは復旧用ファイルを読めない場合も初回の原本診断を返します。Package Cの受入試験では必須素材2点の再配置、古い原本ハッシュの拒否、照合前後の操作別の可否を確認します。",
+    "es": "Los hosts de referencia de OSTFP conservan la evaluación inicial del archivo si no se puede leer un recurso de recuperación. La prueba de Package C comprueba la reubicación de dos recursos obligatorios, el rechazo de un hash obsoleto y las decisiones por operación antes y después de verificar los recursos.",
+    "zh": "OSTFP 参考宿主在无法读取恢复文件时保留初始归档评估。Package C 验收测试检查两项必需素材的重新定位、拒绝过期归档哈希以及核验前后的操作判定。"
+  },
+  "The Notation previews in Python and TypeScript include simultaneous notes and per-pitch ties, independent voices, dotted values and tuplets, transposing parts and enharmonic spelling, beam edits, additive eighth-note meters and pickups.": {
+    "en": "The Notation previews in Python and TypeScript include simultaneous notes and per-pitch ties, independent voices, dotted values and tuplets, transposing parts and enharmonic spelling, beam edits, additive eighth-note meters and pickups.",
+    "ja": "PythonとTypeScriptのNotationプレビューは、和音と音ごとのタイ、独立した声部、付点と連符、移調パートと異名同音、連桁の編集、加算拍子と弱起に対応します。",
+    "es": "Las funciones preliminares de Notation en Python y TypeScript incluyen notas simultáneas y ligaduras por altura, voces independientes, puntillos y grupos irregulares, partes transpositoras y grafías enarmónicas, edición de barras, compases aditivos de corchea y anacrusas.",
+    "zh": "Python 和 TypeScript 的 Notation 预览支持同时发音与按音高延音线、独立声部、附点和连音、移调声部与等音拼写、符杠编辑、八分音符加法拍号及弱起。"
+  },
+  "The CLAP sidechain examples compare offline renders with repeated automation observed in independent hosts. Windows tools can match retained playback to independently captured wait and file-read evidence. General real-time safety remains unverified.": {
+    "en": "The CLAP sidechain examples compare offline renders with repeated automation observed in independent hosts. Windows tools can match retained playback to independently captured wait and file-read evidence. General real-time safety remains unverified.",
+    "ja": "CLAPサイドチェインの例では、独立ホストで繰り返したオートメーション再生をオフラインレンダーと照合します。Windowsの検証ツールは再生区間を独立収録した待ち・ファイル読み取りイベントと照合できます。一般的なリアルタイム実行の安全性は未確認です。",
+    "es": "Los ejemplos de cadena lateral CLAP comparan renderizados sin conexión con automatización repetida observada en hosts independientes. Las herramientas de Windows pueden cotejar la reproducción con capturas independientes de esperas y lecturas. La seguridad general en tiempo real sigue sin verificarse.",
+    "zh": "CLAP 侧链示例将离线渲染与独立宿主中观测到的重复自动化进行比较。Windows 工具可以将保留的播放记录与独立采集的等待和文件读取事件匹配。通用实时安全性仍待验证。"
+  },
+  "Final platform verification and artifact hashes will be recorded against the release commit.": {
+    "en": "Final platform verification and artifact hashes will be recorded against the release commit.",
+    "ja": "対象コミットの環境別の最終検証と配布物のハッシュは、検証後に記録します。",
+    "es": "La verificación final por plataforma y los hashes de los archivos se registrarán para el commit de publicación.",
+    "zh": "最终平台验证结果和产物哈希将在发布提交得到核验后记录。"
+  },
+  "Adds OSTFP recovery diagnostics and acceptance replay, Notation editing previews, and CLAP sidechain playback evidence.": {
+    "en": "Adds OSTFP recovery diagnostics and acceptance replay, Notation editing previews, and CLAP sidechain playback evidence.",
+    "ja": "OSTFPの復旧診断と受入試験、Notation編集のプレビュー、CLAPサイドチェインの再生検証を追加した。",
+    "es": "Añade diagnósticos y pruebas de recuperación de OSTFP, edición preliminar de Notation y evidencias de reproducción de cadena lateral CLAP.",
+    "zh": "新增 OSTFP 恢复诊断与验收重放、Notation 编辑预览和 CLAP 侧链播放证据。"
+  },
+  "SDK 1.1.23の配布候補に外部素材の復旧、譜面編集、CLAPサイドチェイン再生の検証を収録する。規格は6.0.0のまま、SDK 1.0の安定9操作と既存ABIを互換性の検査対象にする。": {
+    "en": "SDK 1.1.23の配布候補に外部素材の復旧、譜面編集、CLAPサイドチェイン再生の検証を収録する。規格は6.0.0のまま、SDK 1.0の安定9操作と既存ABIを互換性の検査対象にする。",
+    "ja": "SDK 1.1.23の配布候補に外部素材の復旧、譜面編集、CLAPサイドチェイン再生の検証を収録する。規格は6.0.0のまま、SDK 1.0の安定9操作と既存ABIを互換性の検査対象にする。",
+    "es": "El candidato SDK 1.1.23 incluye recuperación de recursos externos, edición de notación y verificación de cadena lateral CLAP. La especificación sigue en 6.0.0. Las pruebas de compatibilidad abarcan las nueve operaciones estables del SDK 1.0 y la ABI existente.",
+    "zh": "SDK 1.1.23 候选版包含外部素材恢复、乐谱编辑和 CLAP 侧链播放验证。规范保持 6.0.0，兼容性检查覆盖 SDK 1.0 的九项稳定操作和现有 ABI。"
+  },
   "配布CIでずれが見つかったJavaScriptとTypeScriptのアーカイブAPIリファレンスを再生成した。OSTFP引き継ぎ例の行が変わった箇所を修正し、4言語の参照リンクも更新した。過去のビルドのデバッグシンボル9件をEドライブへ退避し、コピーのSHA-256を照合してからCドライブ側の重複を削除した。76,001,280バイトを確保した。": {
     "ja": "配布CIでずれが見つかったJavaScriptとTypeScriptのアーカイブAPIリファレンスを再生成した。OSTFP引き継ぎ例の行が変わった箇所を修正し、4言語の参照リンクも更新した。過去のビルドのデバッグシンボル9件をEドライブへ退避し、コピーのSHA-256を照合してからCドライブ側の重複を削除した。76,001,280バイトを確保した。",
     "en": "Regenerated the JavaScript and TypeScript archive API references after distribution CI caught outdated links. The OSTFP handoff sample line links were corrected in all four languages. Nine generated debug symbol files were copied to drive E and their SHA-256 digests verified before the redundant copies were removed from C, freeing 76,001,280 bytes.",

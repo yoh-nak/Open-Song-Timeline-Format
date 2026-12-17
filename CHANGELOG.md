@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.23
+
+Adds OSTFP recovery diagnostics and acceptance replay, Notation editing previews, and CLAP sidechain playback evidence. [Release notes](docs/releases/SDK-1.1.23.md)
+
 ## SDK 1.1.22
 
 Adds OSTFP external asset verification and saved playback review examples, plus standalone Portable DSP effects and analysis previews. [Release notes](docs/releases/SDK-1.1.22.md)

@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.23
+
+Añade diagnósticos y pruebas de recuperación de OSTFP, edición preliminar de Notation y evidencias de reproducción de cadena lateral CLAP. [Liberación de notas](docs/releases/SDK-1.1.23.md)
+
 ## SDK 1.1.22
 
 Añade verificación de recursos externos OSTFP, ejemplos de revisión de preescucha guardada y vistas previas independientes de efectos y análisis con Portable DSP. [Liberación de notas](docs/releases/SDK-1.1.22.md)

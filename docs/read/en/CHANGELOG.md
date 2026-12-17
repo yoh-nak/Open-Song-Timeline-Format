@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.23
+
+Adds OSTFP recovery diagnostics and acceptance replay, Notation editing previews, and CLAP sidechain playback evidence. [Release notes](docs/releases/SDK-1.1.23.md)
+
 ## SDK 1.1.22
 
 Adds OSTFP external asset verification and saved playback review examples, plus standalone Portable DSP effects and analysis previews. [Release notes](docs/releases/SDK-1.1.22.md)

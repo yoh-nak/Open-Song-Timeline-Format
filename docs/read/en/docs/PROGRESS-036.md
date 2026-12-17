@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+SDK 1.1.23の配布候補に外部素材の復旧、譜面編集、CLAPサイドチェイン再生の検証を収録する。規格は6.0.0のまま、SDK 1.0の安定9操作と既存ABIを互換性の検査対象にする。
+
 Regenerated the JavaScript and TypeScript archive API references after distribution CI caught outdated links. The OSTFP handoff sample line links were corrected in all four languages. Nine generated debug symbol files were copied to drive E and their SHA-256 digests verified before the redundant copies were removed from C, freeing 76,001,280 bytes.
 
 The Ubuntu distribution job passed the two-asset local recovery replay. The subsequent preview handoff test expected the older diagnostic shape, so it was updated to compare the new field with the initial assessment without local inputs. Distribution verification now requires all three runners to agree on archive and asset identities and on operation decisions.

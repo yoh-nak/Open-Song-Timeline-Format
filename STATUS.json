@@ -1,4 +1,25 @@
 {
+  "sdk1123DistributionCandidate": {
+    "status": "built-and-installed-locally-hosted-verification-pending",
+    "baseCommit": "247bedabe586202fcafb6667c4c404302eadc491",
+    "previousRelease": "docs/releases/receipts/SDK-1.1.22.json",
+    "sdkVersion": "1.1.23",
+    "specificationVersion": "6.0.0",
+    "scope": "External asset recovery and receipts, Notation editing previews, and independent CLAP sidechain playback evidence. General real-time conformance remains unverified.",
+    "next": "Verify the candidate itself in the SDK distribution and native reader matrices on three platforms, and compare artifact bytes before tagging or publishing.",
+    "localArtifacts": {
+      "ostf_sdk_development-1.1.23-py3-none-any.whl": {
+        "byteLength": 441224,
+        "sha256": "198f2f7f8cd9a0e8df4f1f635500fe21ead69e5dddabb5261efaf715e048cb4a"
+      },
+      "ostf-sdk-development-1.1.23.tgz": {
+        "byteLength": 711969,
+        "sha256": "99b1e68d43aa56106a3b09a38edcb210b3136aa0c7fdabf713a3c0f52163ba50"
+      }
+    },
+    "localVerification": "Windows local builds and isolated npm and wheel installs reported SDK 1.1.23. Local artifact hashes are development observations. The focused native DSP and host recovery suite passed twelve tests against those installed packages.",
+    "previousRun": "Ubuntu and Windows native candidates passed at 247bedabe. The Ubuntu distribution candidate evidence was uploaded, but its final reader edition check required a full regeneration; macOS was still queued at the last observation."
+  },
   "sdkArchiveReferenceLinkRepair": {
     "status": "generated-reference-repair-hosted-rerun-pending",
     "baseCommit": "1df3abbb23e9abc06c21b78b285aec0764bd00cc",

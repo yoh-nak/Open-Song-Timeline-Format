@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.23
+
+新增 OSTFP 恢复诊断与验收重放、Notation 编辑预览和 CLAP 侧链播放证据。 [释放笔记](docs/releases/SDK-1.1.23.md)
+
 ## SDK 1.1.22
 
 增加 OSTFP 外部素材核验、已保存试听的复核示例，以及独立的 Portable DSP 效果和分析预览。 [释放笔记](docs/releases/SDK-1.1.22.md)
