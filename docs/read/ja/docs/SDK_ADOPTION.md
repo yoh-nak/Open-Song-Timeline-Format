@@ -6306,6 +6306,12 @@ python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-arc
 python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --reopen-binding BINDING.json
 ```
 
+DAWの保存ファイルを差し替えるときは、新しい検証記録に加えて、以前の検証ディレクトリと照合記録を指定します。受信側は前後の保存ファイルと以前の照合記録を確認します。原本、レンダー元の識別情報、サンプルレート、クリップのフレーム範囲は一致が必要です。ミックスダウンはそれぞれの音声プロファイルに従って検査するため、DAWの保存ファイルやミックスダウンのバイト列は異なる場合があります。
+
+```sh
+python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding NEW-BINDING.json --previous-save PRIMARY BINDING.json
+```
+
 書き出しでは、トラック参照をアレンジメントのLanesに置き、その下にクリップ一覧を保存します。スキーマ検証とブラウザー検証は、トラック参照がClipsにある以前のファイルも読み込めます。どちらの構造でも、内蔵WAVとクリップの絶対位置・長さは同じです。
 
 以前の単一リージョンの例で受信側がクリップを省略する場合、変換例はトラック参照をClipsから親のLanesへ移します。保存したタイムラインとOSTFP音声の観測記録を照合してから、新しいアーカイブを書き出します。内蔵WAV、メタデータ、クリップの配置は保持されます。既に現行の配置なら、アーカイブをバイト単位でそのままコピーします。Windowsの受信DAWでは、変換済みの配置を開き、Undoで位置を復元し、ネイティブ保存と再読込後も照合済み波形を再現しました。直接読み込みは、それまでのセッションが44.1 kHzでも48 kHzで開きます。

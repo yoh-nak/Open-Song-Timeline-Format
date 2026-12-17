@@ -1,4 +1,26 @@
 {
+  "sdkRetainedDawprojectBindingReplacement": {
+    "baseCommit": "ee6bec88907e8f97597f74c5bf5724fd98672260",
+    "status": "verified-reference-preview",
+    "sdkBaseline": "1.1.21",
+    "verification": [
+      "Windows: 23 receiving timeline tests.",
+      "Separate CLI processes replayed two archived native DAW saves and emitted and reread a replacement binding. Previous binding bytes retained. Wrong previous save and different source refused before creating output.",
+      "Changed ranges, output rates and render-subject identity refused in focused acceptance tests."
+    ],
+    "pending": "The two captures were independent imports and do not measure edits or serial saves in a third-party DAW. No SDK API, ABI or format version change.",
+    "next": "Capture a real edit outside the retained region and a subsequent reopen in an independent host, then verify it through the same replacement preflight.",
+    "cleanup": {
+      "removed": [
+        "artifacts/rust-check/ostf-rust-tests.exe",
+        "artifacts/rust-check/ostf-rust-tests.pdb",
+        "artifacts/sdk-release-0.13.0-cfd47da9faf841c79bfd90bbca07ca91/npm-cache/_cacache"
+      ],
+      "removedFileBytes": 6315751,
+      "observedDriveFreeBytesAfter": 230871040,
+      "note": "Regenerable Rust test outputs and local npm cache only. Reused the E drive stage for tests and docs."
+    }
+  },
   "sdkRetainedDawprojectSavedBinding": {
     "baseCommit": "cbb16d571420d3cb56c5069e2b2ae0c5e1eb8308",
     "status": "verified-reference-preview",

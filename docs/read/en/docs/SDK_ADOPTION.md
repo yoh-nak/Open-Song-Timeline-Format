@@ -6091,6 +6091,12 @@ python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-arc
 python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --reopen-binding BINDING.json
 ```
 
+When replacing a native save, supply the previous capture directory and binding with the new capture. The receiver checks both saved projects and the previous binding. The source, retained render subjects, sample rate and clip frame range must agree. Each saved mixdown is checked against its own declared audio profile, so native file and mixdown bytes may differ.
+
+```sh
+python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding NEW-BINDING.json --previous-save PRIMARY BINDING.json
+```
+
 The exporter puts the retained track reference on its arrangement Lanes node and nests the clip list inside it. The schema and browser checks also read earlier archives with the reference on Clips. The embedded WAV and absolute clip range are identical across the two layouts.
 
 If a receiver omits a clip from an earlier single-region handoff, the upgrade example moves the track reference from Clips to a containing Lanes element. It verifies the input against the saved timeline and OSTFP audio observation first, then writes a new archive. The embedded WAV, metadata and clip placement are preserved. The already-current layout passes through byte for byte. The Windows receiving DAW opened the upgraded layout, restored the clip position after Undo, and reproduced the checked waveform after native save and reopen. Its direct importer chooses 48 kHz even when the previous session ran at 44.1 kHz.

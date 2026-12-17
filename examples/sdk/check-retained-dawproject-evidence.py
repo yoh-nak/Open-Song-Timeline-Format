@@ -193,6 +193,31 @@ def check_saved_binding(record, expected):
             )
 
 
+def verify_replacement(directory, binding_path, current, **source_review):
+    """Recheck the previous native save and compare the retained clip contract."""
+    previous_bytes = EXPORT.read_bounded(binding_path, 65536)
+    previous_record = json.loads(previous_bytes)
+    if isinstance(previous_record, dict) and "source" in previous_record and previous_record["source"] != current["source"]:
+        raise CAPTURE.ReceivingHandoffError(
+            "SDK.STALE_ARTIFACT", "The previous binding identifies a different OSTFP or receipt.",
+            current["dawprojectSha256"], target_id="saved-project", pointer="/source",
+        )
+    previous_report, previous_files = verify(directory, **source_review)
+    previous = saved_binding(previous_report, previous_files)
+    check_saved_binding(previous_record, previous)
+
+    # Each capture has already checked rendered audio against the source clip.
+    # Native project, stored media and mixdown encodings may differ across hosts.
+    for field in ("retainedRenderSubjects", "sampleRateHz", "targetFrameRange"):
+        if previous[field] != current[field]:
+            raise CAPTURE.ReceivingHandoffError(
+                "SDK.STALE_ARTIFACT", "The replacement does not preserve the reviewed retained render.",
+                current["dawprojectSha256"], target_id="saved-project", pointer=f"/{field}",
+            )
+    return {"status": "verified", "previousBindingSha256": EXPORT.digest(previous_bytes),
+            "previousSavedProject": previous["savedProject"]}
+
+
 def verify_pair(primary, peer, **source_review):
     captures = {"primary": verify(primary, **source_review), "peer": verify(peer, **source_review)}
     hosts = {}
@@ -233,7 +258,11 @@ def main():
     binding.add_argument("--retain", type=Path)
     binding.add_argument("--save-binding", type=Path, help="Save a new binding for the verified native project")
     binding.add_argument("--reopen-binding", type=Path, help="Verify a saved binding against the replayed evidence")
+    parser.add_argument("--previous-save", nargs=2, type=Path, metavar=("EVIDENCE", "BINDING"),
+                        help="Replay and compare the previous native save and its binding")
     args = parser.parse_args()
+    if args.previous_save and args.save_binding is None:
+        parser.error("--previous-save requires --save-binding.")
     if (args.save_binding is not None or args.reopen_binding is not None) and args.peer is not None:
         parser.error("A saved binding applies to a single receiving project.")
     review = {}
@@ -245,6 +274,8 @@ def main():
         if args.save_binding is not None or args.reopen_binding is not None:
             record = saved_binding(report, files)
             if args.save_binding is not None:
+                if args.previous_save:
+                    report["replacementReview"] = verify_replacement(*args.previous_save, record, **review)
                 try:
                     write_new_handoff_file(args.save_binding, (json.dumps(record, indent=2) + "\n").encode("utf-8"))
                 except FileExistsError as error:

@@ -6306,6 +6306,12 @@ python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-arc
 python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --reopen-binding BINDING.json
 ```
 
+Al sustituir un guardado nativo, indica el directorio de captura y el vínculo anteriores junto con la nueva captura. El receptor comprueba ambos proyectos guardados y el vínculo anterior. Deben coincidir el origen, los elementos del renderizado conservado, la frecuencia de muestreo y el intervalo de fotogramas del clip. Cada mezcla guardada se comprueba según su propio perfil de audio, por lo que los bytes del archivo nativo y los de la mezcla pueden diferir.
+
+```sh
+python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding NEW-BINDING.json --previous-save PRIMARY BINDING.json
+```
+
 El exportador coloca la referencia a la pista retenida en el nodo Lanes del arreglo y anida dentro la lista de clips. Las comprobaciones de esquema y navegador también leen archivos anteriores con la referencia en Clips. El WAV integrado y el intervalo absoluto del clip son iguales en las dos estructuras.
 
 Si un receptor omite un clip de un intercambio anterior con una sola región, el ejemplo mueve la referencia de pista de Clips a su elemento contenedor Lanes. Primero coteja la entrada con la línea de tiempo guardada y la observación del audio OSTFP. Después escribe un archivo aparte. Conserva el WAV incrustado, los metadatos y la posición del clip. Si el diseño ya es el actual, copia el archivo byte a byte. El DAW receptor de Windows abrió el diseño actualizado, restauró la posición con Deshacer y reprodujo la forma de onda verificada tras guardar y reabrir. Su importador directo eligió 48 kHz aun cuando la sesión anterior usaba 44,1 kHz.

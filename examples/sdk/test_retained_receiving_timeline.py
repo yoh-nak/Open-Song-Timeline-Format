@@ -84,6 +84,25 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 evidence.check_saved_binding({**record, field: replacement}, record)
             self.assertEqual(stale.exception.report["findings"][0]["pointer"], f"/{field}")
 
+    def test_replacement_compares_reviewed_clip_after_checking_previous_native_save(self):
+        previous = {"format": "binding", "dawprojectSha256": "a" * 64, "savedProject": {"sha256": "b" * 64},
+                    "source": {"archiveSha256": "c" * 64}, "retainedRenderSubjects": {"input": "d" * 64},
+                    "sampleRateHz": 48000, "targetFrameRange": [12000, 42000], "reopenedWaveSha256": "e" * 64}
+        current = {**previous, "savedProject": {"sha256": "f" * 64}, "reopenedWaveSha256": "1" * 64}
+        with patch.object(evidence, "verify", return_value=({}, {})), patch.object(evidence, "saved_binding", return_value=previous):
+            with patch.object(evidence.EXPORT, "read_bounded", return_value=json.dumps(previous).encode()):
+                verified = evidence.verify_replacement(Path("old"), Path("old.json"), current)
+                self.assertEqual(verified["previousSavedProject"], previous["savedProject"])
+                for field, value in (("targetFrameRange", [12001, 42001]), ("sampleRateHz", 44100),
+                                     ("retainedRenderSubjects", {"input": "2" * 64})):
+                    with self.subTest(field=field), self.assertRaises(receiver.ReceivingHandoffError) as stale:
+                        evidence.verify_replacement(Path("old"), Path("old.json"), {**current, field: value})
+                    self.assertEqual(stale.exception.report["findings"][0]["pointer"], f"/{field}")
+            with patch.object(evidence.EXPORT, "read_bounded", return_value=json.dumps(current).encode()):
+                with self.assertRaises(receiver.ReceivingHandoffError) as stale:
+                    evidence.verify_replacement(Path("old"), Path("old.json"), current)
+                self.assertEqual(stale.exception.report["findings"][0]["pointer"], "/savedProject")
+
     def test_evidence_reuses_only_the_saved_exporter_version(self):
         payload = exporter.dawproject_payload(b"fixture", 12000, 30000, application_version="1.0.0")
         self.assertEqual(evidence.replay_application_version(payload), "1.0.0")

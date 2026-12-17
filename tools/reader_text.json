@@ -1,4 +1,16 @@
 {
+  "When replacing a native save, supply the previous capture directory and binding with the new capture. The receiver checks both saved projects and the previous binding. The source, retained render subjects, sample rate and clip frame range must agree. Each saved mixdown is checked against its own declared audio profile, so native file and mixdown bytes may differ.": {
+    "en": "When replacing a native save, supply the previous capture directory and binding with the new capture. The receiver checks both saved projects and the previous binding. The source, retained render subjects, sample rate and clip frame range must agree. Each saved mixdown is checked against its own declared audio profile, so native file and mixdown bytes may differ.",
+    "ja": "DAWの保存ファイルを差し替えるときは、新しい検証記録に加えて、以前の検証ディレクトリと照合記録を指定します。受信側は前後の保存ファイルと以前の照合記録を確認します。原本、レンダー元の識別情報、サンプルレート、クリップのフレーム範囲は一致が必要です。ミックスダウンはそれぞれの音声プロファイルに従って検査するため、DAWの保存ファイルやミックスダウンのバイト列は異なる場合があります。",
+    "es": "Al sustituir un guardado nativo, indica el directorio de captura y el vínculo anteriores junto con la nueva captura. El receptor comprueba ambos proyectos guardados y el vínculo anterior. Deben coincidir el origen, los elementos del renderizado conservado, la frecuencia de muestreo y el intervalo de fotogramas del clip. Cada mezcla guardada se comprueba según su propio perfil de audio, por lo que los bytes del archivo nativo y los de la mezcla pueden diferir.",
+    "zh": "替换原生工程存档时，请在提供新捕获记录的同时指定先前的捕获目录和关联文件。接收端核对前后两份工程和先前的关联记录。原始来源、保留渲染的输入标识、采样率和片段帧范围必须一致。每份混音按各自声明的音频配置核验，因此原生工程和混音文件的字节可以不同。"
+  },
+  "別のDAW保存へ照合を引き継ぐとき、前後の保存と旧記録を再検証してから新しい記録を書き出すようにした。実DAWの保存記録2件で引き継ぎを確認し、別の保存に対応する旧記録や原本が異なる場合は拒否した。": {
+    "en": "The receiver writes a replacement binding only after rechecking both native saves and the previous binding. Verified the transfer using two archived DAW captures and refused a binding from another save or a different source archive.",
+    "ja": "別のDAW保存へ照合を引き継ぐとき、前後の保存と旧記録を再検証してから新しい記録を書き出すようにした。実DAWの保存記録2件で引き継ぎを確認し、別の保存に対応する旧記録や原本が異なる場合は拒否した。",
+    "es": "El receptor escribe el vínculo de sustitución tras comprobar ambos guardados nativos y el vínculo anterior. Se verificó la transferencia con dos capturas de DAW archivadas y se rechazaron vínculos de otro guardado o de un archivo de origen distinto.",
+    "zh": "接收端重新核验前后两份原生工程和先前的关联记录，再写入替换后的关联。已用两份真实 DAW 的归档记录验证交接，并拒绝来自其他存档的关联记录及原始归档不同的情况。"
+  },
   "Use the saved binding to reopen the receiving project evidence in a new process. Supply the archive and receipt SHA-256 values you reviewed separately. The binding identifies the exact native save, retained media, mixdown, and source. Keep it alongside the project. A different native save requires its own review.": {
     "en": "Use the saved binding to reopen the receiving project evidence in a new process. Supply the archive and receipt SHA-256 values you reviewed separately. The binding identifies the exact native save, retained media, mixdown, and source. Keep it alongside the project. A different native save requires its own review.",
     "ja": "保存した照合記録を使うと、別のプロセスで受信側プロジェクトの検証をやり直せます。別途確認した元のOSTFPと照合記録のSHA-256を指定します。保存した照合記録は、DAWの保存ファイル、保存済み音声、ミックスダウン、原本を特定します。プロジェクトに添えて保管し、別の保存ファイルを使う場合は改めて検証します。",
