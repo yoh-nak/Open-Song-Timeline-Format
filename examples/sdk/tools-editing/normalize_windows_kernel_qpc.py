@@ -165,8 +165,8 @@ def select_raw_kernel(raw, selection):
         else:
             begin_row = pending.pop(marker, None)
             if begin_row is None:
-                if kind == "thread-ready" and start <= tick < end:
-                    raise ValueError("A selected scheduler transition has no waiting event.")
+                # A new or already runnable thread can emit ReadyThread without a wait.
+                # Only a recorded switch to Waiting starts a measured blocking interval.
                 continue
             if begin_row["qpc"] < end and start < tick:
                 if not start <= begin_row["qpc"] < tick < end:

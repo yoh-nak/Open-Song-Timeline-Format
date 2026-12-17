@@ -116,6 +116,13 @@ class SidechainWaitTraceTests(TestCase):
         self.assertEqual(match(self.plugin, converted, self.controls)["affectedProjectFrames"],
                          {"wait": [0], "file-io": [48]})
 
+    def test_raw_ready_without_wait_does_not_add_a_blocking_interval(self):
+        raw, scope = self.raw_kernel_capture()
+        expected = normalize(select_raw_kernel(raw, scope))
+        raw["events"].append({"kind": "thread-ready", "threadId": 22, "qpc": 37})
+        raw["events"].sort(key=lambda row: row["qpc"])
+        self.assertEqual(normalize(select_raw_kernel(raw, scope)), expected)
+
     def test_native_raw_selection_refuses_incomplete_and_misattributed_input(self):
         raw, scope = self.raw_kernel_capture()
         for changes, detail in (
