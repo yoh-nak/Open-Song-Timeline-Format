@@ -1,4 +1,19 @@
 {
+  "sdkRetainedPlaybackProvenance": {
+    "status": "retained-route-provenance-verified-on-reference-reopen",
+    "branch": "develop",
+    "baseCommit": "a32a3c84b096553b4f1a4da1fb6141fcf3a3bf6e",
+    "source": [
+      "examples/sdk/retained_playback_host.py",
+      "examples/sdk/replay-retained-revision-host.py",
+      "examples/sdk/test_ostfp_handoff_preview.py",
+      "docs/SDK_ADOPTION.md"
+    ],
+    "verification": "Four focused Windows tests checked same-PCM archive replacement refusal, saved input and render identities, malformed Undo provenance refusal, legacy checkpoint playback and concurrent save. The 48 kHz archived native master capture replayed 43000 stereo frames using SDK 1.1.21. Apply and separate reopen retained the same observed PCM with maximum absolute error 1.5e-16 in expected silence; Undo removed the insertion. The reopened reference host matched the delivery digest approved in the current SDK. The original capture uses a different SDK version and its historical approval digest was not compared. The 48-case regression matrix completed with 42 passes and 2 evidence-dependent skips on E. Four JavaScript output cases could not hard-link on exFAT and all passed on NTFS using the verified npm and wheel from SDK 1.1.21.",
+    "pending": "The new selection record was exercised in the reference host against existing DAW evidence. Independent product-host persistence of that record and same-run real-time ETL remain unverified.",
+    "next": "Validate a recovered playback selection received from an independent native host with archive, delivery and retained-render identities all preserved through save, reload and Undo.",
+    "cleanup": "Removed 1172 old extracted documentation files (37764476 bytes) from sdk-one-detached-edition after SHA-256 comparison with a docs ZIP regenerated on E from f309415ac48ba5849af26e66ffe6aac473d2ec05. Kept 565 unmatched files and the regenerated ZIP."
+  },
   "portableDspSpectralDelay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "27b6d036c334aa5766b97dc8d1e9515ece8f74d3",

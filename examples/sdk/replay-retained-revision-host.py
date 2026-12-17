@@ -70,7 +70,8 @@ def replay(capture, inputs):
         raise ValueError("The capture identifies a different OSTFP or receipt.")
 
     with TemporaryDirectory(prefix="ostf-revision-playback-") as tmp:
-        host = RetainedPlaybackHost(Path(tmp) / "host.sqlite")
+        database = Path(tmp) / "host.sqlite"
+        host = RetainedPlaybackHost(database)
         host.open(source)
         current = host.review(receipt, digest(receipt), inventory, preset=preset)
         historical_approval = observation["approvalSha256"]
@@ -78,10 +79,16 @@ def replay(capture, inputs):
         if same_sdk and current.assessment_sha256 != historical_approval:
             raise ValueError("The historical approval differs from the replay.")
         revision = host.apply(current, receipt, digest(receipt), inventory, preset=preset)
-        route = host.read()["playback"]
+        reopened = RetainedPlaybackHost(database)
+        route = reopened.read()["playback"]
+        binding = route["reviewedDelivery"]
         if (route["wavSha256"], route["targetFrameRange"]) != (observation["waveSha256"], observation["frameRange"]):
             raise ValueError("The approved WAV or its project placement changed.")
-        reapplied = host.prepare_timeline(revision, RATE).render_pcm16(0, FRAMES)
+        if (binding["archive"]["sha256"] != observation["archiveSha256"]
+                or binding["receipt"]["sha256"] != observation["receiptSha256"]
+                or binding["sha256"] != current.assessment_sha256):
+            raise ValueError("The reopened route differs from the approved delivery.")
+        reapplied = reopened.prepare_timeline(revision, RATE).render_pcm16(0, FRAMES)
         undone = host.undo(revision)
         removed = host.prepare_timeline(undone, RATE).render_pcm16(0, FRAMES)
 
