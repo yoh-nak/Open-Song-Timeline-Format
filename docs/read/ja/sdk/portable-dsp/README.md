@@ -5385,3 +5385,24 @@ PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
 ms      100–200   400–600   760–790   1400–1450   1700–1900
 dB         0.00    −12.00    −12.00       −8.24        0.00
 ```
+
+## Stereo Imager
+
+ヘッドホンで dry.wav と wide.wav、narrow.wav を聴き比べ、mono.wav で中央に残る音を確認します。各帯域の左右の差分を0で抑え、1で維持し、2で倍にします。初期設定では200 Hz付近で両帯域が重なります。書き出し時にFIRの遅延10 msを補正し、クリッピングがあれば出力を中止します。Portable DSP C ABI 1 ライブラリと新しい出力先を指定してください。
+
+[imager_demo.py](../../../../../sdk/portable-dsp/examples/c-api/imager_demo.py) · [portable_dsp_imager_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_imager_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python imager_demo.py LIBRARY imager
+python portable_dsp_imager_wav.py LIBRARY imager/dry.wav check.wav --low-width 0 --high-width 1.5
+```
+
+中央に440 Hz、左右の差分に2つの周波数を含む48 kHzのPCM24信号で測定しました。左右の平均値の変化は最大でPCM24の最小刻みの半分でした。
+
+```text
+Stereo PCM16/24    16–96 kHz    100 Hz ≤ --crossover-hz ≤ Nyquist − 200 Hz
+--low-width / --high-width    0…2
+Side = (L − R) / 2       60 Hz       2000 Hz
+wide (0 / 1.5)        −46.15 dB     +3.52 dB
+```

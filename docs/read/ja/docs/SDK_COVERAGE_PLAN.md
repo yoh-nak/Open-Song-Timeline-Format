@@ -2734,3 +2734,5 @@ Python のオフライン De-esser は C ABI 1 の FIR とディレイを使い�
 Python のオフライン Transient Shaper は左右連動で立ち上がりと余韻を調整し、クリッピング時は書き出しを中止する。C ABI の変更はない。
 
 Python のオフライン Ducker は同期したサイドチェインWAVの入力処理を再利用し、一定量の減衰と再検出による保持時間の延長に対応した。C ABI の変更はない。
+
+Python のオフライン Stereo Imager は C ABI 1 の FIR とディレイで遅延を補正し、2帯域のステレオ幅を調整する。

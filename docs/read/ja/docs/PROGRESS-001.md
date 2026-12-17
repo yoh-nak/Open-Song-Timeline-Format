@@ -1051,3 +1051,5 @@ Portable DSP に De-esser を追加し、Windows で関連テスト36件に合�
 Portable DSP の Transient Shaper を追加し、Windows で関連テスト41件に合格した。合成ドラムで個別に調整したところ、立ち上がりのRMSは4.69 dB上がり、余韻のRMSは6.47 dB下がった。
 
 Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰を保ち、フレーズ後に元の音量に戻った。Windows で関連テスト46件に合格した。
+
+Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に合格した。左右の差分の変化は60 Hzで −46.15 dB、2 kHzで +3.52 dBだった。

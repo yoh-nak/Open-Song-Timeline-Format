@@ -2758,3 +2758,5 @@ De-esser en Python usa FIR y retardo de C ABI 1 para reducir una banda en estér
 Transient Shaper en Python ajusta el ataque y la caída sin conexión con ganancia estéreo enlazada y rechaza la saturación. No cambia la ABI de C.
 
 Ducker en Python reutiliza la entrada WAV sincronizada de cadena lateral para atenuar una cantidad fija y reiniciar la espera. Sin cambios en la ABI de C.
+
+Stereo Imager en Python usa FIR y retardo de C ABI 1 para ajustar la amplitud estéreo en dos bandas con compensación de latencia.

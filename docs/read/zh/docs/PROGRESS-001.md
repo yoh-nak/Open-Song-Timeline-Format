@@ -1155,3 +1155,5 @@ Portable DSP 的 De-esser 通过了 Windows 上的 36 项相关测试。双音�
 Portable DSP 的 Transient Shaper 通过了 Windows 上的 41 项相关测试。分别处理合成鼓声后，起音 RMS 提高 4.69 dB，余音 RMS 降低 6.47 dB。
 
 Portable DSP 的 Ducker 在音符间隙保持 12 dB 衰减，乐句后恢复原音量。Windows 上的 46 项相关测试通过。
+
+Portable DSP 的 Stereo Imager 通过了 Windows 上的 52 项相关测试。差分增益在 60 Hz 为 −46.15 dB，在 2 kHz 为 +3.52 dB。

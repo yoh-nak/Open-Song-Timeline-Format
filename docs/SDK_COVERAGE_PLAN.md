@@ -2709,3 +2709,5 @@ The offline Python De-esser uses C ABI 1 FIR and delay for stereo-linked band re
 The offline Python Transient Shaper adjusts attack and decay with linked stereo gain and rejects clipping. No C ABI change.
 
 The offline Python Ducker reuses synchronized sidechain WAV input for fixed-depth attenuation with retriggerable hold. No C ABI change.
+
+The offline Python Stereo Imager uses C ABI 1 FIR and delay for two-band width control with latency compensation.

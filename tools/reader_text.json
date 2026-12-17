@@ -1,4 +1,16 @@
 {
+  "Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に合格した。左右の差分の変化は60 Hzで −46.15 dB、2 kHzで +3.52 dBだった。": {
+    "en": "Portable DSP Stereo Imager passed 52 related Windows tests. Side gain measured −46.15 dB at 60 Hz and +3.52 dB at 2 kHz.",
+    "ja": "Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に合格した。左右の差分の変化は60 Hzで −46.15 dB、2 kHzで +3.52 dBだった。",
+    "es": "Stereo Imager de Portable DSP superó 52 pruebas relacionadas en Windows. La ganancia lateral fue de −46,15 dB a 60 Hz y +3,52 dB a 2 kHz.",
+    "zh": "Portable DSP 的 Stereo Imager 通过了 Windows 上的 52 项相关测试。差分增益在 60 Hz 为 −46.15 dB，在 2 kHz 为 +3.52 dB。"
+  },
+  "The offline Python Stereo Imager uses C ABI 1 FIR and delay for two-band width control with latency compensation.": {
+    "en": "The offline Python Stereo Imager uses C ABI 1 FIR and delay for two-band width control with latency compensation.",
+    "ja": "Python のオフライン Stereo Imager は C ABI 1 の FIR とディレイで遅延を補正し、2帯域のステレオ幅を調整する。",
+    "es": "Stereo Imager en Python usa FIR y retardo de C ABI 1 para ajustar la amplitud estéreo en dos bandas con compensación de latencia.",
+    "zh": "Python 离线 Stereo Imager 使用 C ABI 1 的 FIR 和延迟实现延迟补偿与双频段立体声宽度调节。"
+  },
   "Read an existing Windows ETL on its original QPC clock": {
     "en": "Read an existing Windows ETL on its original QPC clock",
     "ja": "既存のWindows ETLを元のQPCクロックで読む",

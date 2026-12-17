@@ -2757,3 +2757,5 @@ Python 离线 De-esser 使用 C ABI 1 的 FIR 和延迟进行立体声联动频�
 Python 离线 Transient Shaper 以立体声联动增益调整起音与余音，发生削波时拒绝导出。C ABI 未更改。
 
 Python 离线 Ducker 复用同步侧链 WAV 输入，支持固定衰减量和重新触发保持时间。C ABI 未更改。
+
+Python 离线 Stereo Imager 使用 C ABI 1 的 FIR 和延迟实现延迟补偿与双频段立体声宽度调节。

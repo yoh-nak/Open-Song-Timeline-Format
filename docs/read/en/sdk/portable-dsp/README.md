@@ -5189,3 +5189,24 @@ PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
 ms      100–200   400–600   760–790   1400–1450   1700–1900
 dB         0.00    −12.00    −12.00       −8.24        0.00
 ```
+
+## Stereo Imager
+
+Compare dry.wav with wide.wav and narrow.wav on headphones, then check the center in mono.wav. Width scales the left/right difference in each band. Zero suppresses it, one preserves it and two doubles it. Bands overlap around 200 Hz by default. Export compensates the 10 ms FIR delay and rejects clipping. Use a Portable DSP C ABI 1 library and new paths.
+
+[imager_demo.py](../../../../../sdk/portable-dsp/examples/c-api/imager_demo.py) · [portable_dsp_imager_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_imager_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python imager_demo.py LIBRARY imager
+python portable_dsp_imager_wav.py LIBRARY imager/dry.wav check.wav --low-width 0 --high-width 1.5
+```
+
+Measured on a 48 kHz PCM24 probe with a 440 Hz center tone and two side tones. Maximum change in the mono average was half a PCM24 step.
+
+```text
+Stereo PCM16/24    16–96 kHz    100 Hz ≤ --crossover-hz ≤ Nyquist − 200 Hz
+--low-width / --high-width    0…2
+Side = (L − R) / 2       60 Hz       2000 Hz
+wide (0 / 1.5)        −46.15 dB     +3.52 dB
+```

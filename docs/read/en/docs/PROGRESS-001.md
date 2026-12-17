@@ -1155,3 +1155,5 @@ Portable DSP De-esser passed 36 related Windows tests. The two-tone probe measur
 Portable DSP Transient Shaper passed 41 related Windows tests. Separate drum renders changed onset RMS by +4.69 dB and decay RMS by −6.47 dB.
 
 The Portable DSP Ducker held a 12 dB cut between notes and recovered to unity. All 46 related Windows tests passed.
+
+Portable DSP Stereo Imager passed 52 related Windows tests. Side gain measured −46.15 dB at 60 Hz and +3.52 dB at 2 kHz.

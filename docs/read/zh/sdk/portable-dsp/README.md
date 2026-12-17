@@ -5385,3 +5385,24 @@ PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
 ms      100–200   400–600   760–790   1400–1450   1700–1900
 dB         0.00    −12.00    −12.00       −8.24        0.00
 ```
+
+## Stereo Imager
+
+用耳机比较 dry.wav、wide.wav 和 narrow.wav，再用 mono.wav 检查中间声像。各频段宽度为 0 时抑制左右差分，1 保持原样，2 加倍。默认在 200 Hz 附近交叠。导出时补偿 10 ms FIR 延迟，若发生削波则停止输出。请使用 Portable DSP C ABI 1 库和新输出路径。
+
+[imager_demo.py](../../../../../sdk/portable-dsp/examples/c-api/imager_demo.py) · [portable_dsp_imager_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_imager_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python imager_demo.py LIBRARY imager
+python portable_dsp_imager_wav.py LIBRARY imager/dry.wav check.wav --low-width 0 --high-width 1.5
+```
+
+使用 48 kHz PCM24 测试信号，中间分量为 440 Hz，差分包含两个频率。左右平均值的最大变化为 PCM24 最小步长的一半。
+
+```text
+Stereo PCM16/24    16–96 kHz    100 Hz ≤ --crossover-hz ≤ Nyquist − 200 Hz
+--low-width / --high-width    0…2
+Side = (L − R) / 2       60 Hz       2000 Hz
+wide (0 / 1.5)        −46.15 dB     +3.52 dB
+```

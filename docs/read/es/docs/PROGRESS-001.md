@@ -1155,3 +1155,5 @@ De-esser de Portable DSP superó 36 pruebas relacionadas en Windows. La prueba d
 Transient Shaper de Portable DSP superó 41 pruebas relacionadas en Windows. En dos versiones de batería, el RMS del ataque subió 4,69 dB y el de la cola bajó 6,47 dB respectivamente.
 
 Ducker de Portable DSP mantuvo una reducción de 12 dB entre notas y recuperó la ganancia unitaria. Pasaron 46 pruebas relacionadas en Windows.
+
+Stereo Imager de Portable DSP superó 52 pruebas relacionadas en Windows. La ganancia lateral fue de −46,15 dB a 60 Hz y +3,52 dB a 2 kHz.
