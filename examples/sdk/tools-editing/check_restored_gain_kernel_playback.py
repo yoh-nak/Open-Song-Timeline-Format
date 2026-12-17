@@ -57,6 +57,13 @@ def verify(report, pick, archive, kernel, capture_id, first, last, background_th
     qpc = run["qpc"]
     if kernel.get("frequencyHz") != clock["frequencyHz"]:
         raise ValueError("The raw kernel recording and the playback use different QPC frequencies.")
+    recording = kernel.get("recording")
+    if recording is not None and (
+        recording["captureId"] != capture_id or recording["processId"] != clock["processId"]
+        or recording["hostBinarySha256"] != host["hostBinarySha256"]
+        or not recording["fromQpc"] <= first < last <= recording["toQpc"]
+    ):
+        raise ValueError("The recorder identity must match the reviewed host process and cover the selected interval.")
     owner_ids.update(background_threads)
     selection = {"format": "OSTF-Windows-Kernel-Selection-1", "captureId": capture_id,
                  "startQpc": first, "endQpc": last,

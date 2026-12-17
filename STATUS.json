@@ -8,6 +8,21 @@
     "notRun": "Full suite, other platforms, performance and persistent storage.",
     "next": "Add spectral measurements on the same PCM frame grid. From sdk/portable-dsp/examples/c-api run python -m unittest test_portable_dsp_pitch_wav test_portable_dsp_shift_wav"
   },
+  "sdkWindowsSameProcessKernelRecorder": {
+    "status": "same-process-windows-kernel-recorder-implemented",
+    "branch": "develop",
+    "baseCommit": "b7339e031",
+    "source": [
+      "examples/sdk/tools-editing/record_windows_kernel_playback.py",
+      "examples/sdk/tools-editing/check_windows_kernel_callback.py",
+      "examples/sdk/tools-editing/check_restored_gain_kernel_playback.py",
+      "docs/SDK_ADOPTION.md"
+    ],
+    "verification": "Windows passed 40 existing callback-clock and wait tests. Four reviewed 48 kHz runs accepted authored recording identities and each rejected five changed fields. A fresh real DAW run reached 48 kHz and 256 frames with verified saved CLAP state. Four reader editions and 105391 local links passed.",
+    "pending": "Same-run live DAW kernel facts and callback PCM for the fresh run remain unavailable. The existing local Windows account returned access denied on kernel capture. A hosted controlled recording using the shared recorder is pending.",
+    "next": "Check the hosted controlled capture, then run the generic recorder on a Windows DAW host with authorized WPR permissions and compare its same-run PCM and kernel events.",
+    "cleanup": "Eight obsolete compiler object files removed from the C drive, totaling 50550979 bytes. Sources, linked binaries and evidence retained."
+  },
   "portableDspFrequencyShifter": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "e7b0d1268d87cfaa4b3dc877cfc094acf792398a",

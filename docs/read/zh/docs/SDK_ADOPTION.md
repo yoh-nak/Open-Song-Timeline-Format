@@ -5551,6 +5551,14 @@ python examples/sdk/check-native-linear-gain-playback.py OFFLINE_REPORT.json TRA
 wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
 ```
 
+若要在录制期间启动宿主，请传入现有的临时目录，以及让宿主播放已准备项目后退出的参数。请指定实际执行播放的程序。输出包含采集 ID、进程 ID、可执行文件的 SHA-256 和 QPC 边界。比对会拒绝不匹配的启动记录或超出范围的区间。需要 Windows 内核录制权限。
+
+```cmd
+python examples/sdk/tools-editing/record_windows_kernel_playback.py --scratch SCRATCH windows-kernel-etl.exe HOST.exe HOST_ARGUMENTS > RAW_KERNEL.json
+```
+
+Windows 对照测试和前台宿主共用同一套命名采集流程。宿主失败或超时时会取消本次记录。外部采集与连续实时符合性分别验证。
+
 不提供原始内核事件时，命令输出两个对照和回放回调所需的线程与 QPC 时间窗。提供事件时，选择包含两个对照和全部回放时间窗的有界区间，并保留重叠等待或读取的完整范围。使用采集 ID。可追加同一宿主进程的已知后台线程。独立宿主选择 saved 或 reopened，参考回放块大小选择 256 或 1024。
 
 ```cmd

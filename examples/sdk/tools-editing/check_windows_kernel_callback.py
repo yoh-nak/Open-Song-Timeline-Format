@@ -7,45 +7,28 @@ import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-from uuid import uuid4
 
 from check_sidechain_wait_trace import match_windows
 from check_windows_wait_etw_control import verify
 from normalize_windows_kernel_qpc import normalize, select_raw_kernel
-
-
-def run(command, timeout=30):
-    result = subprocess.run(command, capture_output=True, encoding="utf-8", errors="replace",
-                            timeout=timeout, creationflags=subprocess.CREATE_NO_WINDOW)
-    if result.returncode:
-        raise ValueError(f"{Path(command[0]).name} failed ({result.returncode}): "
-                         f"{(result.stderr or result.stdout).strip()[-1500:]}")
-    return result.stdout
+from record_windows_kernel_playback import record
 
 
 def capture(observer, decoder, directory):
-    session = "OSTFCallback-" + uuid4().hex[:12]
-    profile = Path(__file__).with_name("windows_callback_kernel.wprp").resolve()
-    wpr = Path(os.environ["SystemRoot"]) / "System32" / "wpr.exe"
-    instance = ["-instancename", session]
-    kernels = directory / "kernel.etl"
     source = directory / "input.bin"
     source.write_bytes(bytes(range(256)) * 16)
-    run([wpr, "-start", f"{profile}!OSTFKernel", "-recordtempto", directory, *instance])
-    try:
-        markers = json.loads(run([observer, directory / "markers.etl", source], timeout=20))
-        run([wpr, "-stop", kernels, "OSTF controlled callback", "-skipPdbGen", *instance], timeout=60)
-    except BaseException:
-        subprocess.run([wpr, "-cancel", *instance], capture_output=True,
-                       timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
-        raise
-    return markers, json.loads(run([decoder, kernels]))
+    output, native = record(observer, [directory / "markers.etl", source], decoder, directory, timeout=20)
+    return json.loads(output), native
 
 
 def check(markers, native, capture_id):
     # The marker evaluation establishes independent expected timing and thread IDs.
     control = verify(markers, capture_id)
     expected = control["observation"]
+    recording = native["recording"]
+    if (recording["processId"] != markers["processId"]
+            or not recording["fromQpc"] <= markers["startQpc"] < markers["endQpc"] <= recording["toQpc"]):
+        raise ValueError("The observer and kernel facts must come from the same process and recording.")
     windows = control["callbackWindows"]
     tids = sorted({row[1] for row in markers["markers"]})
     scope = {"format": "OSTF-Windows-Kernel-Selection-1", "captureId": capture_id,
@@ -74,7 +57,7 @@ def main():
     try:
         with TemporaryDirectory(prefix="ostf-kernel-control-", dir=args.scratch) as temp:
             inputs = capture(args.observer.resolve(strict=True), args.decoder.resolve(strict=True), Path(temp))
-            report = check(*inputs, f"ostf-kernel-control-{uuid4()}")
+            report = check(*inputs, inputs[1]["recording"]["captureId"])
         print(json.dumps(report, indent=2))
     except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Could not verify the Windows kernel callback: {error}\n")

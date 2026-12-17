@@ -5551,6 +5551,14 @@ Inicia la grabación del núcleo de Windows antes de activar el complemento de g
 wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
 ```
 
+Para iniciar el host dentro de la grabación, indica un directorio temporal existente y los argumentos que reproducen el proyecto preparado y cierran el host. Indica el ejecutable que realiza la reproducción. La salida incluye el ID de captura, el PID, el SHA-256 del ejecutable y los límites QPC. La comparación rechaza un inicio distinto o un intervalo fuera de rango. Se requieren permisos de grabación del núcleo de Windows.
+
+```cmd
+python examples/sdk/tools-editing/record_windows_kernel_playback.py --scratch SCRATCH windows-kernel-etl.exe HOST.exe HOST_ARGUMENTS > RAW_KERNEL.json
+```
+
+La grabación con nombre usa el mismo recorrido para la prueba de control de Windows y un host en primer plano. Si el host falla o agota el tiempo, se cancela la sesión propia. La captura externa y la conformidad en tiempo real continua se verifican por separado.
+
 Sin los eventos crudos del núcleo, el comando indica los hilos y los intervalos QPC de los controles y callbacks. Con los eventos, elige un intervalo acotado que incluya ambos controles, todas las ventanas de reproducción y las esperas o lecturas completas que se solapen. Usa el ID de la captura. Puedes incluir un hilo de fondo conocido del mismo proceso. Selecciona saved o reopened para el host independiente, o 256 o 1024 para el bloque de referencia.
 
 ```cmd

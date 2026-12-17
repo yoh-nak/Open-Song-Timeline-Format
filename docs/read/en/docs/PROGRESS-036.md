@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The Windows control and external hosts now share the kernel recording procedure. The comparison checks capture ID, process ID, executable hash and QPC bounds. The local DAW played at 48 kHz and 256 frames. Kernel events from that run remain unavailable.
+
 Bound Windows kernel attribution to the pinned native gain playback report and original OSTFP. Four retained 48 kHz playback captures from two independent DAWs shared the same verified insertion PCM. Authored event trials distinguished callback waits from background reads and rejected stale reports, incomplete coverage and foreign thread ownership.
 
 The hosted Windows control passed with 5,913 native kernel facts and zero recorded loss. The callback and another thread reported separate waits and reads. The retained JSON replays against the shared verifier. Real DAW callback attribution remains to be tested.
