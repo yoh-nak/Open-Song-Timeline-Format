@@ -4810,6 +4810,32 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="measure-pitch-and-level-in-a-pcm-window"></a>
+## PCMの一区間で音程と音量を調べる
+
+c-api の実行例ディレクトリで試せるPythonの試作です。正規化した1チャンネル分のサンプルを渡します。チャンネル番号と先頭フレームは元の録音上の位置を示します。
+
+```python
+from portable_dsp_analysis import analyze_pcm_window
+import math
+
+pcm = [0.5 * math.sin(math.tau * 440 * i / 16000) for i in range(1600)]
+result = analyze_pcm_window(pcm, sample_rate_hz=16000, start_frame=3200)
+print(result["pitchHz"], result["peak"], result["rms"])
+```
+
+```text
+analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
+                   min_hz=80.0, max_hz=1000.0) -> dict
+ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
+            L = ceil(sample_rate_hz / min_hz) <= 1024
+            3L + 1 <= len(samples) <= 4096
+PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
+                  +-> pitchHz 440.108   peak 0.5   rms 0.353553
+```
+
+サンプルは−1から1の有限値、位置は0始まりの整数です。ピークと実効値には直流成分を含め、音程の推定時には取り除きます。推定できない場合は音程をnullとし、理由を返します。周期性から音源の分離状態は判断できません。
+
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## 単音WAVのピッチ推移とノート候補を確認する
 

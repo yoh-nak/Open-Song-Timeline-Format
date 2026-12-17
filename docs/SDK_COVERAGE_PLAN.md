@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 
+The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.
+
 Single treble staff, 1–64 bars of 4/4 at 120 BPM and 480 PPQ. Supply nonoverlapping MIDI pitches 0–127 on a 240-tick grid. Gaps become rests. A held note across a barline produces tied notes and one playback onset. No engraving, polyphony or OSTFP editing.
 
 The standalone C ABI preview ostf_hpss_v1 splits offline mono or stereo PCM into two estimates. A Windows x64 C test measured peak reconstruction error 2.98e-8 for a 440 Hz tone with eight impulses. Music quality, streaming and other platforms remain unverified.

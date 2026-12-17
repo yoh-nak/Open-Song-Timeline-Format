@@ -4810,6 +4810,32 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="measure-pitch-and-level-in-a-pcm-window"></a>
+## 测量 PCM 窗口的音高和电平
+
+在 c-api 示例目录中运行此 Python 原型。传入单声道归一化样本。声道号和起始帧标明所选片段在原录音中的位置。
+
+```python
+from portable_dsp_analysis import analyze_pcm_window
+import math
+
+pcm = [0.5 * math.sin(math.tau * 440 * i / 16000) for i in range(1600)]
+result = analyze_pcm_window(pcm, sample_rate_hz=16000, start_frame=3200)
+print(result["pitchHz"], result["peak"], result["rms"])
+```
+
+```text
+analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
+                   min_hz=80.0, max_hz=1000.0) -> dict
+ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
+            L = ceil(sample_rate_hz / min_hz) <= 1024
+            3L + 1 <= len(samples) <= 4096
+PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
+                  +-> pitchHz 440.108   peak 0.5   rms 0.353553
+```
+
+样本须为 −1 到 1 的有限值，位置为从零开始的整数。峰值和均方根包含直流分量，音高估计会去除该分量。无法估计音高时返回 null 和原因。周期性不能证明音源已分离。
+
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## 估算单音 WAV 音高轨迹和音符候选
 

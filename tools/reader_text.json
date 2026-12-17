@@ -1,4 +1,22 @@
 {
+  "Audio AnalysisをSDKの共通機能として開発する。まずPCMの解析範囲、時間軸、推定不能の扱いを定める。ピッチ編集と音源分離は、それぞれに必要な解析と並行して開発する。解析結果の再利用時には元音声の同一性を確認する。": {
+    "en": "Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.",
+    "ja": "Audio AnalysisをSDKの共通機能として開発する。まずPCMの解析範囲、時間軸、推定不能の扱いを定める。ピッチ編集と音源分離は、それぞれに必要な解析と並行して開発する。解析結果の再利用時には元音声の同一性を確認する。",
+    "es": "Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.",
+    "zh": "将 Audio Analysis 开发为 SDK 的共用组件。先定义 PCM 窗口、时间基准和缺失估计的处理方式。音高编辑和音源分离分别与所需的专用分析同步开发。复用结果前核对源音频的身份。"
+  },
+  "The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.": {
+    "en": "The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.",
+    "ja": "PythonのAudio Analysis試作はPCMの一区間でピーク、実効値、主要な音程を測る。WAVの音程解析とオフライン移調は推定処理を共有する。インストール版SDKのAPIとファイル形式に変更はない。",
+    "es": "El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.",
+    "zh": "Python 版 Audio Analysis 原型测量一个 PCM 窗口的峰值、均方根和主音高。WAV 音高分析与离线移调共用估计器。已安装 SDK 的 API 和文件格式保持不变。"
+  },
+  "WindowsでPCM解析、WAVの音程推定と移調のPython試験12件を通過した。440 Hzの合成音を440.108 Hzと推定した。次は再利用のために解析結果と元音声を結び付ける。": {
+    "en": "On Windows, 12 Python tests passed for PCM analysis, WAV pitch and transposition. A 440 Hz tone measured 440.108 Hz. Next, bind results to source audio before reuse.",
+    "ja": "WindowsでPCM解析、WAVの音程推定と移調のPython試験12件を通過した。440 Hzの合成音を440.108 Hzと推定した。次は再利用のために解析結果と元音声を結び付ける。",
+    "es": "En Windows pasaron 12 pruebas de Python de análisis PCM, tono WAV y transposición. Se estimaron 440.108 Hz para un tono de 440 Hz. El siguiente paso es vincular los resultados al audio original antes de reutilizarlos.",
+    "zh": "Windows 上的 PCM 分析、WAV 音高估计和移调共 12 项 Python 测试通过。440 Hz 合成音的估计值为 440.108 Hz。下一步是将结果绑定到源音频以供复用。"
+  },
   "Ring Modulator を追加し、Windows で関連テスト69件に合格した。1000 Hzと250 Hzの変調で750 Hzと1250 Hzの側波帯のピーク振幅はそれぞれ0.25だった。": {
     "en": "Ring Modulator passed 69 related Windows tests. The 1000 Hz × 250 Hz probe produced 750 and 1250 Hz sidebands at 0.25 peak each.",
     "ja": "Ring Modulator を追加し、Windows で関連テスト69件に合格した。1000 Hzと250 Hzの変調で750 Hzと1250 Hzの側波帯のピーク振幅はそれぞれ0.25だった。",

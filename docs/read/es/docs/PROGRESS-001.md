@@ -1163,3 +1163,5 @@ Auto Pan para WAV superó 58 pruebas relacionadas en Windows. La salida a 120 BP
 Auto Wah superó 63 pruebas relacionadas en Windows. Invertir el barrido intercambió las respuestas a 400 y 2400 Hz en la prueba de dos tonos.
 
 Ring Modulator superó 69 pruebas relacionadas en Windows. La prueba de 1000 Hz × 250 Hz produjo bandas laterales de 750 y 1250 Hz con amplitud de pico de 0,25 cada una.
+
+En Windows pasaron 12 pruebas de Python de análisis PCM, tono WAV y transposición. Se estimaron 440.108 Hz para un tono de 440 Hz. El siguiente paso es vincular los resultados al audio original antes de reutilizarlos.

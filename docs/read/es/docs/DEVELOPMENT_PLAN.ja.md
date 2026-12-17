@@ -22,6 +22,11 @@ La prueba de referencia de WAL en Windows cubrió la reapertura tras guardar la 
 
 Queda una prueba de interoperabilidad de sincronización en una DAW de terceros. El verificador compara las notificaciones y lecturas de dos suscripciones reales con el OSTFP guardado y reabierto. El entorno actual carece de un adaptador compatible y la ejecución requiere una integración en la DAW. Si la prueba detecta un defecto, vuelve a ejecutar las comprobaciones pertinentes tras corregirlo. [Verificar la sincronización en una DAW externa](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+<a id="audio-analysis"></a>
+## Análisis de audio
+
+Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
+
 <a id="portable-dspを独立して開発配布する"></a>
 ## Desarrollo y distribución independientes de Portable DSP
 

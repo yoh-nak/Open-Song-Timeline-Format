@@ -1,4 +1,13 @@
 {
+  "audioAnalysisWindow": {
+    "branch": "develop",
+    "verifiedCommit": "4dcfe65ca8218e507decd890d8d231d72f7af857",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_analysis.py",
+    "scope": "Offline Audio Analysis Python preview v1. Single selected PCM channel. No installed SDK or format change.",
+    "verified": "Windows Python 3.12.14, 12 tests passed. 440 Hz sine measured 440.108 Hz, peak 0.5, RMS 0.353553.",
+    "notRun": "Full suite, other platforms, separation quality and real-time processing.",
+    "next": "Bind window results to source identity and reject stale reuse. From sdk/portable-dsp/examples/c-api run python -m unittest test_portable_dsp_pitch_wav test_portable_dsp_shift_wav"
+  },
   "portableDspRingModulator": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "56940da2e73a9df333396a37a8796b9dbc53026f",
