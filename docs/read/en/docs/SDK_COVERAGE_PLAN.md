@@ -2723,3 +2723,5 @@ The 48 kHz C++ room and hall examples render a generated phrase or impulse with 
 The 48 kHz C++ plate example uses stereo all-pass diffusion on a generated phrase or impulse. External input and physical plate matching are outside this example.
 
 The offline Python drive example uses C ABI 1 for soft, hard and asymmetric clipping on PCM WAV files. No real-time host integration.
+
+The offline Python bit crusher combines signed quantization and sample holding without changing WAV timing. No native ABI or real-time host integration.

@@ -1141,3 +1141,5 @@ En Windows x64 se estimaron caídas de 60 dB en 0,58 s y 1,75 s. Se verificaron 
 En Windows x64 la placa alcanzó −60 dBFS en las 50 ventanas iniciales. Los WAV de sala y auditorio conservaron todos sus bytes.
 
 Se superaron siete pruebas de distorsión y EQ en Windows x64. Las muestras de distorsión coincidieron con el RMS original dentro de 0,001 dB.
+
+En Windows x64 todas las tramas PCM24 estéreo a 44,1 kHz con actualización a 8 kHz coincidieron con el cálculo. Los bloques de 37 y 512 produjeron archivos idénticos.

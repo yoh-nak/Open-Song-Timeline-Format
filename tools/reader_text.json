@@ -1,4 +1,16 @@
 {
+  "Windows x64で44.1 kHzのステレオPCM24を8 kHzで更新し、全フレームが計算値と一致しました。37フレームと512フレームで分割した出力もバイト単位で一致しました。": {
+    "en": "Windows x64 bit crusher tests matched all stereo PCM24 frames at 44.1 kHz with 8 kHz updates. The 37- and 512-frame exports matched byte for byte.",
+    "ja": "Windows x64で44.1 kHzのステレオPCM24を8 kHzで更新し、全フレームが計算値と一致しました。37フレームと512フレームで分割した出力もバイト単位で一致しました。",
+    "es": "En Windows x64 todas las tramas PCM24 estéreo a 44,1 kHz con actualización a 8 kHz coincidieron con el cálculo. Los bloques de 37 y 512 produjeron archivos idénticos.",
+    "zh": "Windows x64 上以 8 kHz 更新 44.1 kHz 立体声 PCM24，所有帧均与计算结果一致。37 帧和 512 帧分块的输出逐字节相同。"
+  },
+  "The offline Python bit crusher combines signed quantization and sample holding without changing WAV timing. No native ABI or real-time host integration.": {
+    "en": "The offline Python bit crusher combines signed quantization and sample holding without changing WAV timing. No native ABI or real-time host integration.",
+    "ja": "Pythonのオフライン例で符号付き量子化とサンプル保持を組み合わせ、WAVの時間軸を保ちます。ネイティブABIとリアルタイムのホスト連携は対象外です。",
+    "es": "El ejemplo de Python combina cuantización con signo y retención sin cambiar los tiempos del WAV. Sin ABI nativa ni integración en tiempo real.",
+    "zh": "Python 离线示例组合有符号量化与采样保持，保留 WAV 时间轴。未提供原生 ABI 或实时宿主集成。"
+  },
   "Windows x64で歪み処理とEQの7件のテストが通りました。歪み3種類の試聴用音源は原音との実効値の差が0.001 dB未満でした。": {
     "en": "Seven Windows x64 drive and EQ tests passed. The drive demos matched dry RMS within 0.001 dB.",
     "ja": "Windows x64で歪み処理とEQの7件のテストが通りました。歪み3種類の試聴用音源は原音との実効値の差が0.001 dB未満でした。",

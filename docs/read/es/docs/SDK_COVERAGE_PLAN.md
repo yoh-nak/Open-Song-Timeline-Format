@@ -2744,3 +2744,5 @@ Los ejemplos de sala y auditorio en C++ a 48 kHz procesan una frase o un impulso
 El ejemplo de placa en C++ a 48 kHz difunde una frase o un impulso con filtros pasa todo estéreo. No incluye entrada externa ni reproducción de una placa física.
 
 El ejemplo de Python sin conexión usa C ABI 1 para recorte suave, duro y asimétrico en WAV PCM. Sin integración en tiempo real.
+
+El ejemplo de Python combina cuantización con signo y retención sin cambiar los tiempos del WAV. Sin ABI nativa ni integración en tiempo real.

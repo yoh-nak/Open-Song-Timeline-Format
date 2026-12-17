@@ -5068,3 +5068,25 @@ fuzz            24               −9.78         ██████████�
 
 tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
 ```
+
+## Bit crusher
+
+Compare six-bit quantization, holding each captured frame for 12 frames, and both together on a 48 kHz riff. A full-range ramp uses all 64 signed levels. This quieter riff uses 17. Holding intentionally introduces aliasing. The WAV sample rate and frame count stay unchanged.
+
+```text
+48 kHz → 4,000 Hz × 12
+frame      0   1   …  11  12  13  …  23  24
+dry        A   B   …   L   M   N  …   X   Y
+hold       A   A   …   A   M   M  …   M   Y
+```
+
+Use a new directory or output file. Set bits (2–24), timing or both. Choose a positive integer hold length or an integer update rate from 1 Hz through the source rate. Capture starts at frame zero, with a shared clock and separate channel values. Midpoints round away from zero. Mix ranges from 0 (dry) to 1 (wet, default). Mono and stereo PCM16 and PCM24 are supported. Padded 24-bit input becomes packed PCM24. Metadata is not copied. Python needs no native library here.
+
+[`bitcrusher_demo.py`](examples/c-api/bitcrusher_demo.py) · [`portable_dsp_bitcrusher_wav.py`](examples/c-api/portable_dsp_bitcrusher_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python bitcrusher_demo.py crusher
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
+```

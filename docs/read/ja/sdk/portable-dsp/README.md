@@ -5222,3 +5222,26 @@ fuzz            24               −9.78         ██████████�
 
 tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
 ```
+
+<a id="bit-crusher"></a>
+## ビットクラッシャー
+
+48 kHzのリフで、6ビット化、12フレームずつのサンプル保持、両方を組み合わせた音を聴き比べます。6ビットで表現できる64段階のうち、このリフが使ったのは17段階です。サンプル保持による折り返し音も効果に含めています。出力WAVのサンプルレートとフレーム数は変わりません。
+
+```text
+48 kHz → 4,000 Hz × 12
+frame      0   1   …  11  12  13  …  23  24
+dry        A   B   …   L   M   N  …   X   Y
+hold       A   A   …   A   M   M  …   M   Y
+```
+
+新しいフォルダーか出力ファイル名を指定します。ビット深度（2～24）と保持時間は片方だけでも指定できます。保持時間は正の整数フレーム数か、1 Hzから元のサンプルレートまでの整数の更新周波数で指定します。先頭フレームから左右同時に各チャンネルの値を取り込みます。量子化の中間値はゼロから遠い側に丸めます。mixは0が原音、1が加工音のみ（標準）です。モノラルとステレオのPCM16・PCM24に対応し、32ビット容器の24ビット音声は3バイト詰めで保存します。メタデータは複製しません。Pythonから実行でき、ネイティブライブラリは不要です。
+
+[`bitcrusher_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/bitcrusher_demo.py) · [`portable_dsp_bitcrusher_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_bitcrusher_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python bitcrusher_demo.py crusher
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
+```

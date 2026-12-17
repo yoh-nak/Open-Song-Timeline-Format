@@ -5222,3 +5222,26 @@ fuzz            24               −9.78         ██████████�
 
 tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
 ```
+
+<a id="bit-crusher"></a>
+## 比特破碎效果
+
+用 48 kHz 乐句对比六位量化、每次保持 12 帧以及两者组合的效果。六位可表示 64 个电平，本段乐句实际使用 17 个。采样保持有意引入混叠。输出 WAV 采样率与帧数保持不变。
+
+```text
+48 kHz → 4,000 Hz × 12
+frame      0   1   …  11  12  13  …  23  24
+dry        A   B   …   L   M   N  …   X   Y
+hold       A   A   …   A   M   M  …   M   Y
+```
+
+请使用新目录或新文件名。可单独或同时指定位深（2 至 24 位）和保持时间。保持时间可选正整数帧数，或 1 Hz 至源采样率的整数更新频率。从第零帧开始两声道同步采集，各自保持独立的值。中点向远离零的方向舍入。mix 从 0（原声）到 1（全湿，默认）。支持单声道或立体声 PCM16、PCM24。32 位容器中的 24 位音频按三字节保存。不复制元数据。Python 无需原生库。
+
+[`bitcrusher_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/bitcrusher_demo.py) · [`portable_dsp_bitcrusher_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_bitcrusher_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python bitcrusher_demo.py crusher
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
+```

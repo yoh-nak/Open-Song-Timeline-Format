@@ -1,4 +1,12 @@
 {
+  "portableDspBitCrusher": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "184a18238ea2247fee998b1bef0d372f81860c89",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_bitcrusher_wav.py",
+    "verified": "Windows x64 Python 3.12. Six crusher tests and seven drive/EQ regressions passed. Full PCM16 ramp used 64 six-bit codes. 44.1 kHz stereo PCM24 at 8000 updates/s matched the integer reference and 37/512 blocks.",
+    "pending": "Offline Python example only. Other platforms unverified. No native ABI change.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_bitcrusher_wav.py"
+  },
   "portableDspDriveWav": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "16ebbfe0e2747ed4004e92ebe6da35ada967f096",

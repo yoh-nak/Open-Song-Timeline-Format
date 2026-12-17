@@ -5222,3 +5222,26 @@ fuzz            24               −9.78         ██████████�
 
 tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
 ```
+
+<a id="bit-crusher"></a>
+## Reducción de bits
+
+Compara la cuantización a seis bits, la retención durante 12 tramas y ambas juntas en un riff de 48 kHz. De los 64 niveles disponibles, el riff usa 17. La retención introduce aliasing de forma intencionada. Se conservan la frecuencia de muestreo y el número de tramas.
+
+```text
+48 kHz → 4,000 Hz × 12
+frame      0   1   …  11  12  13  …  23  24
+dry        A   B   …   L   M   N  …   X   Y
+hold       A   A   …   A   M   M  …   M   Y
+```
+
+Usa una carpeta o archivo nuevo. Indica bits (2–24), intervalo o ambos. Elige un número entero positivo de tramas o una frecuencia entera desde 1 Hz hasta la frecuencia de origen. Desde la trama cero se capturan ambos canales a la vez con valores independientes. Los empates se redondean alejándose de cero. Mix va de 0 (original) a 1 (efecto, predeterminado). Se admiten WAV PCM16 y PCM24 mono y estéreo. Los datos de 24 bits en 32 se guardan en tres bytes. No se copian metadatos. Python no requiere biblioteca nativa.
+
+[`bitcrusher_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/bitcrusher_demo.py) · [`portable_dsp_bitcrusher_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_bitcrusher_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python bitcrusher_demo.py crusher
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav result.wav --bits 6 --hold-frames 12
+python portable_dsp_bitcrusher_wav.py crusher/dry.wav blend.wav --update-hz 4000 --mix 0.5
+```

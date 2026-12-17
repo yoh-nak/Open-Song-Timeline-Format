@@ -1141,3 +1141,5 @@ Windows x64 impulse checks estimated 60 dB decay at 0.58 s for room and 1.75 s f
 Plate reverb reached −60 dBFS in all 50 early windows on Windows x64. The room and hall WAV exports remained byte-identical.
 
 Seven Windows x64 drive and EQ tests passed. The drive demos matched dry RMS within 0.001 dB.
+
+Windows x64 bit crusher tests matched all stereo PCM24 frames at 44.1 kHz with 8 kHz updates. The 37- and 512-frame exports matched byte for byte.
