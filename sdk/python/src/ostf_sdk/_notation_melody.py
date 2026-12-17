@@ -581,7 +581,7 @@ def _apply_directions(notation, notes, directions, plan):
                                   "end": {"eventId": b["id"], "edge": "end"}, "placement": placement})
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False):
     piano = cross is not None
     dual = lower_voice is not None
     if meters is None:
@@ -631,8 +631,8 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         "soundSlots": [], "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
         "resources": [], "notation": notation,
     }
-    if plan is not None:
-        _apply_spelling(notation, count, [*notes, *(lower_voice or ())], plan)
+    all_notes = [*notes, *(lower_voice or ())]
+    fifths = _apply_spelling(notation, count, all_notes, plan) if plan is not None else None
     for m, *signature in meters[1:]:
         notation.setdefault("attributeChanges", []).append({
             "id": f"meter:{m}", "partId": "part", "measureId": f"bar:{m}",
@@ -641,7 +641,9 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         _add_beams(events, spans, beams, bars)
     _apply_repeats(score, bars, repeats, jump)
     if directions is not None:
-        _apply_directions(notation, [*notes, *(lower_voice or ())], directions, plan)
+        _apply_directions(notation, all_notes, directions, plan)
+    if fifths or (not legacy and directions and directions[4]):
+        _apply_accidentals(events, all_notes, fifths or [0] * count, legacy)
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -761,7 +763,7 @@ def _apply_spelling(notation, count, notes, plan):
             invalid()
         selected[row[0]] = row[1]
     by_id = {n.id: n for n in notes}
-    written, attacks = {}, {}
+    written = {}
     for event in notation["events"]:
         if event["kind"] != "note":
             continue
@@ -777,10 +779,27 @@ def _apply_spelling(notation, count, notes, plan):
         pitch = written[identity] = event["writtenPitch"] = _choose_pitch(note.pitch - displacement, f, wanted)
         if interval:
             event["soundingPitch"] = _sounding(pitch, note.pitch, interval)
-        position = event["measureId"], event["staffId"], pitch["step"], pitch["octave"]
-        attacks.setdefault(position, {}).setdefault(note.start_tick, []).append(event)
     if selected:
         invalid()
+    return fifths
+
+
+def _apply_accidentals(events, notes, fifths, legacy):
+    by_id = {note.id: note for note in notes}
+    attacks = {}
+    for event in events:
+        grace = event.get("grace")
+        if event["kind"] != "note" or (legacy if grace else not event["id"].endswith(":0")):
+            continue
+        anchor = grace["anchorEventId"] if grace else event["id"]
+        note = by_id[anchor[6:].rsplit(":", 1)[0]]
+        # Shared tick: departing after-graces, arriving before-graces, then the attack.
+        phase = 2 if not grace else 0 if grace["placement"] == "after" else 1
+        tick = note.end_tick_exclusive if phase == 0 else note.start_tick
+        slot = tick, phase, grace["order"] if grace else 0
+        pitch = event["writtenPitch"]
+        position = event["measureId"], event["staffId"], pitch["step"], pitch["octave"]
+        attacks.setdefault(position, {}).setdefault(slot, []).append(event)
     for (measure, _, step, _octave), times in attacks.items():
         active = _key_alter(step, fifths[int(measure[4:])])
         for _, group in sorted(times.items()):
@@ -854,8 +873,10 @@ def _review(source, dual, piano, allow_chords):
         jump = _read_jump(marks)
         repeats = _read_repeats([m for m in marks if m["kind"] in ("repeat-start", "repeat-end", "ending")])
         directions = _read_directions(score["notation"], graces)
-        if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions) != data:
+        args = (len(score["notation"]["measures"]), prior[0], allow_chords,
+                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions)
+        # Only accept earlier grace scores if their original encoding matches exactly.
+        if _build(*args) != data and not (graces and _build(*args, legacy=True) == data):
             raise ValueError
         return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, ZeroDivisionError, SdkError):

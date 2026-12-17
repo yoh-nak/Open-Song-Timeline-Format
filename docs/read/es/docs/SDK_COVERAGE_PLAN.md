@@ -49,6 +49,8 @@ Use los ID de nota de Core para colocar adornos antes del primer segmento ligado
 
 Sustituya todos los adornos o elimínelos con una lista vacía. La figura y la barra no consumen tiempo. Las notas de reproducción de Core se conservan. El anfitrión decide cuándo tocar los adornos.
 
+En partituras con adornos, las alteraciones siguen la altura escrita por pentagrama y octava, partiendo de la armadura en cada compás. En un mismo instante se leen los adornos posteriores de la nota anterior, los anteriores de la siguiente y luego su ataque. Las prolongaciones ligadas no reinician la alteración. Las partituras anteriores se actualizan al editarlas.
+
 Usa los ID de notas de Core en una melodía o partitura de piano del SDK. Cada ligadura de expresión con ID va desde el primer ataque hasta el final de una nota posterior de la misma voz. Puede anidarse o cruzar pentagramas. Las ligaduras de prolongación se conservan por separado. Elige la posición automática, superior o inferior.
 
 Los adornos se anclan al ataque. Los calderones, las respiraciones y las cesuras se sitúan al final del último segmento ligado. Sustituye ambas listas juntas. Dos listas vacías eliminan solo el fraseo. Se conservan las dinámicas, los reguladores y las notas de reproducción. La aplicación decide cómo tocar los adornos y cuánto duran las pausas.

@@ -1,4 +1,5 @@
 {
+  "In scores with grace notes, accidentals follow written pitch on each staff and octave, starting from the key at each barline. At a shared tick, read after-graces of the departing note, then before-graces of the next note, then its attack. Tied continuations do not restart the accidental. Earlier SDK grace scores remain readable and gain the new display on the next edit.": "装飾音を含む楽譜では、小節ごとに調号を基準として、譜表とオクターブごとに記譜音の臨時記号を判定します。同じ時刻では、直前の音の後打音、次の音の前打音、次の主音の順に読みます。タイの継続音では臨時記号を付け直しません。旧版の装飾音付きスコアも読み込め、次の編集で新しい表示になります。",
   "Grace notes before and after a note": "前打音と後打音",
   "Use Core note IDs to place grace notes before the first or after the last tied segment. Input order sets the order on each side of each note. Each grace note inherits the staff, voice and offset of its anchor.": "Coreの音符IDを指定すると、タイでつないだ最初の音符の前、または最後の音符の後に装飾音を置けます。主音の前後それぞれで入力順に並び、基準の音符と同じ譜表、声部、小節内位置を使います。",
   "Replace the entire grace list or clear it with an empty list. The displayed value and slash do not consume beats. Core playback notes remain unchanged. The host decides how to time grace notes.": "装飾音を一括で置き換え、空のリストですべて外せます。表示音価や斜線にかかわらず拍を消費せず、Coreの再生音符も変わりません。演奏時の時間配分はホストが決めます。",

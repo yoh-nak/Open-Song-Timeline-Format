@@ -5054,6 +5054,31 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
         self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
 
+    def test_notation_melody_grace_accidentals(self):
+        def note(identity, start):
+            return ostf_sdk.CoreNotePlacement(identity, start, start + 480, 65)
+
+        def signs(data):
+            return {e["id"]: e.get("accidental", {}).get("code", "-")
+                    for e in json.loads(data)["notation"]["events"] if "writtenPitch" in e}
+
+        base = ostf_sdk.stage_notation_melody(2, [note("a", 0), note("b", 480), note("c", 1920)]).copy_bytes()
+        rows = [("first", "b", "before", 66, "16th", True), ("tail", "a", "after", 66, "16th", False),
+                ("high", "b", "before", 78, "16th", True), ("again", "c", "before", 66, "eighth", False)]
+        grace = ostf_sdk.stage_notation_grace_notes
+        file = grace(base, rows).copy_bytes()
+        self.assertEqual(signs(file), {
+            "event:a:0": "-", "event:b:0": "natural", "event:c:0": "natural",
+            "grace:first": "-", "grace:tail": "sharp", "grace:high": "sharp", "grace:again": "sharp"})
+        keyed = ostf_sdk.stage_notation_spelling(file, [(0, 1)], []).copy_bytes()
+        self.assertEqual(signs(keyed), {**signs(file), "event:a:0": "natural", "grace:high": "-", "grace:again": "-"})
+        self.assertEqual(grace(file, []).copy_bytes(), base)
+        bad = json.loads(file)
+        bad["notation"]["events"][-1]["accidental"]["code"] = "flat"
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            grace(json.dumps(bad, separators=(",", ":")).encode(), [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_notation_melody_grace(self):
         root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
         file = (root / "grace.ostf").read_bytes()

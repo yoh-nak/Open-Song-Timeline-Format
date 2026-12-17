@@ -2462,6 +2462,8 @@ python examples/sdk/notation-melody/pickup.py
 
 整体替换倚音列表，或用空列表清除。显示时值和斜线不占用节拍。Core 播放音符保持不变，倚音的演奏时间由宿主决定。
 
+含倚音的乐谱在每小节开始时以调号为准，按谱表和八度判断记谱音的临时记号。同一时刻先处理上一音的后倚音，再处理下一音的前倚音和主音。延音线的延续音不重新标记。旧版乐谱仍可读取，下次编辑时采用新显示。
+
 [`stageNotationGraceNotes`](../../../../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../../../../examples/sdk/notation-melody/grace.py)
 
 ~~~javascript
@@ -2477,7 +2479,8 @@ part = stage_notation_grace_notes(source, graces).copy_bytes()
 ~~~
 
 ~~~text
-grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+grace-accidentals.ostf
+              D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
 order         0              0  1                        0
 source = exact SDK notation melody or piano score bytes
 graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512

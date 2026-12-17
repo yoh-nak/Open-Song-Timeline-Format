@@ -1,4 +1,5 @@
 {
+  "両SDKでソの直前にある2つ目の前打音にシャープを付け、7音の再生データを維持しました。": "Both SDKs added a sharp to the second grace note before G4 while preserving the seven playback notes.",
   "両SDKで7音の再生音符を保ったまま装飾音を4つ加え、同じスコアのバイト列を再現しました。": "Both SDKs reproduced the same score bytes with four grace notes and seven unchanged playback notes.",
   "`stageNotationGraceNotes`": "`stageNotationGraceNotes`",
   "`stage_notation_grace_notes`": "`stage_notation_grace_notes`",

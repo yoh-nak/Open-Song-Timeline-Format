@@ -2337,6 +2337,8 @@ Use Core note IDs to place grace notes before the first or after the last tied s
 
 Replace the entire grace list or clear it with an empty list. The displayed value and slash do not consume beats. Core playback notes remain unchanged. The host decides how to time grace notes.
 
+In scores with grace notes, accidentals follow written pitch on each staff and octave, starting from the key at each barline. At a shared tick, read after-graces of the departing note, then before-graces of the next note, then its attack. Tied continuations do not restart the accidental. Earlier SDK grace scores remain readable and gain the new display on the next edit.
+
 [`stageNotationGraceNotes`](../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../examples/sdk/notation-melody/grace.py)
 
 ~~~javascript
@@ -2352,7 +2354,8 @@ part = stage_notation_grace_notes(source, graces).copy_bytes()
 ~~~
 
 ~~~text
-grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+grace-accidentals.ostf
+              D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
 order         0              0  1                        0
 source = exact SDK notation melody or piano score bytes
 graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512

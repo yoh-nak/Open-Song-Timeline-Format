@@ -505,7 +505,7 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump, directions?: Directions) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump, directions?: Directions, legacy = false) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const { bars, timeline } = meterMap(count, meters, pickupTicks, ending);
@@ -545,7 +545,8 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
     harmony: { chords: [], scales: [] },
     tracks,
     soundSlots: [], lyrics: { documents: [], phrases: [], units: [], alignments: [] }, resources: [], notation };
-  if (plan) applySpelling(notation as unknown as WrittenScore, count, [...notes, ...(lowerVoice ?? [])], plan);
+  const allNotes = [...notes, ...(lowerVoice ?? [])];
+  const fifths = plan && applySpelling(notation as unknown as WrittenScore, count, allNotes, plan);
   if (meters.length > 1) {
     const target = notation as typeof notation & { attributeChanges?: object[] };
     target.attributeChanges ??= [];
@@ -554,7 +555,10 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
   }
   if (beams) addBeams(events as BeamEvent[], spans, beams, bars);
   applyRepeats(score, bars, repeats, jump);
-  if (directions) applyDirections(notation, [...notes, ...(lowerVoice ?? [])], directions, plan);
+  if (directions) applyDirections(notation, allNotes, directions, plan);
+  if (fifths || (!legacy && directions?.graces.length)) {
+    applyAccidentals(events as WrittenEvent[], allNotes, fifths ?? Array<number>(count).fill(0), legacy);
+  }
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -587,7 +591,7 @@ function sounding(w: ReturnType<typeof spelling>, midi: number, interval: Interv
   return { step: letters[step]!, alter: rational(alter), octave };
 }
 type WrittenEvent = { offsetQuarter: ReturnType<typeof rational>;
-  grace?: { anchorEventId: string; placement: string; slash: boolean }; id: string; kind: string; staffId: string; measureId: string;
+  grace?: { order: number; anchorEventId: string; placement: string; slash: boolean }; id: string; kind: string; staffId: string; measureId: string;
   voiceId: string; value: { dots: number; type: string; timeModification?: unknown };
   writtenPitch?: ReturnType<typeof spelling>; soundingPitch?: ReturnType<typeof spelling>; accidental?: { code: string } };
 type WrittenScore = { staves: { initialAttributes: { meter: ReturnType<typeof printedMeter>; key?: { fifths: number }; transpose?: Interval } }[];
@@ -665,7 +669,6 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
   }
   const byId = new Map(notes.map(note => [note.id, note]));
   const written = new Map<string, ReturnType<typeof spelling>>();
-  const attacks = new Map<string, Map<number, WrittenEvent[]>>();
   for (const event of n.events) {
     if (event.kind !== "note") continue;
     const id = event.id.slice(6, event.id.lastIndexOf(":"));
@@ -682,15 +685,37 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
     event.writtenPitch = pitch;
     written.set(id, pitch);
     if (interval) event.soundingPitch = sounding(pitch, note.pitch, interval);
-    const key = [event.measureId, event.staffId, pitch.step, pitch.octave].join("/");
-    const times = attacks.get(key) ?? new Map<number, WrittenEvent[]>();
-    times.set(note.startTick, [...(times.get(note.startTick) ?? []), event]);
-    attacks.set(key, times);
   }
   if (selected.size) invalidSpelling();
-  for (const times of attacks.values()) {
+  return fifths;
+}
+
+// At a shared tick, a departing note's after-graces precede the next before-graces and attack.
+function applyAccidentals(events: WrittenEvent[], notes: readonly CoreNotePlacement[], fifths: number[], legacy: boolean) {
+  const byId = new Map(notes.map(note => [note.id, note]));
+  type Group = { tick: number; phase: number; order: number; events: WrittenEvent[] };
+  const positions = new Map<string, Map<string, Group>>();
+  for (const event of events) {
+    const g = event.grace;
+    if (event.kind !== "note" || (g ? legacy : !event.id.endsWith(":0"))) continue;
+    const anchor = g?.anchorEventId ?? event.id;
+    const note = byId.get(anchor.slice(6, anchor.lastIndexOf(":")))!;
+    const phase = !g ? 2 : g.placement === "after" ? 0 : 1;
+    const tick = phase === 0 ? note.endTickExclusive : note.startTick;
+    const order = g?.order ?? 0;
+    const pitch = event.writtenPitch!;
+    const key = [event.measureId, event.staffId, pitch.step, pitch.octave].join("/");
+    const times = positions.get(key) ?? new Map<string, Group>();
+    const slot = [tick, phase, order].join("/");
+    const group = times.get(slot) ?? { tick, phase, order, events: [] };
+    group.events.push(event);
+    times.set(slot, group);
+    positions.set(key, times);
+  }
+  for (const times of positions.values()) {
     let active: number | undefined;
-    for (const [, group] of [...times].sort(([a], [b]) => a - b)) {
+    const ordered = [...times.values()].sort((a, b) => a.tick - b.tick || a.phase - b.phase || a.order - b.order);
+    for (const { events: group } of ordered) {
       const pitch = group[0]!.writtenPitch!;
       active ??= keyAlter(pitch.step, fifths[Number(group[0]!.measureId.slice(4))]!);
       const conflict = group.some(e => e.writtenPitch!.alter.numerator !== pitch.alter.numerator);
@@ -757,8 +782,12 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     const jump = readJump(marks);
     const repeats = readRepeats(marks.filter(m => ["repeat-start", "repeat-end", "ending"].includes(m.kind)));
     const directions = readDirections(score.notation as unknown as MarkSource, graces);
-    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions);
-    if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
+    const matches = (legacy: boolean) => {
+      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy);
+      return expected.length === bytes.length && expected.every((b, i) => b === bytes[i]);
+    };
+    // Earlier grace scores omitted grace accidentals. Accept only an exact reconstruction.
+    if (!matches(false) && !(graces.length && matches(true))) throw new Error();
     return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");

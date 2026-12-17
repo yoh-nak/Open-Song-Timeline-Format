@@ -7612,3 +7612,23 @@ test("notation melody grace follows a cross-staff release", () => {
   assert.equal(last(shorter).grace.anchorEventId, "event:held:x:0");
   assert.deepEqual(piano(2400,shorter),part);
 });
+
+test("notation melody grace accidentals use release order, key and octave", () => {
+  const note = (id, startTick) => ({id, startTick, endTickExclusive:startTick+480, pitch:65});
+  const base = sdk.stageNotationMelody(2, [note("a",0),note("b",480),note("c",1920)]).copyBytes();
+  const rows = [["first","b","before",66,"16th",true], ["tail","a","after",66,"16th",false],
+    ["high","b","before",78,"16th",true], ["again","c","before",66,"eighth",false]];
+  const file = sdk.stageNotationGraceNotes(base,rows).copyBytes();
+  const signs = bytes => Object.fromEntries(JSON.parse(Buffer.from(bytes)).notation.events
+    .filter(e => e.writtenPitch).map(e => [e.id,e.accidental?.code ?? "-"]));
+  assert.deepEqual(signs(file), {
+    "event:a:0":"-", "event:b:0":"natural", "event:c:0":"natural",
+    "grace:first":"-", "grace:tail":"sharp", "grace:high":"sharp", "grace:again":"sharp"
+  });
+  const keyed = sdk.stageNotationSpelling(file, [[0,1]], []).copyBytes();
+  assert.deepEqual(signs(keyed), {...signs(file), "event:a:0":"natural", "grace:high":"-", "grace:again":"-"});
+  assert.deepEqual(sdk.stageNotationGraceNotes(file,[]).copyBytes(),base);
+  const bad = JSON.parse(Buffer.from(file));
+  bad.notation.events.at(-1).accidental.code = "flat";
+  assert.throws(() => sdk.stageNotationGraceNotes(Buffer.from(JSON.stringify(bad)),[]), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});

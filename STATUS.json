@@ -1,4 +1,19 @@
 {
+  "notationGraceAccidentals": {
+    "branch": "develop",
+    "base": "a72df5c236b8aa6184c2b484767d0a52e5674863",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. On edit, calculate displayed accidentals in release-grace, onset-grace and attack order per measure, staff, written step and octave. Exact prior SDK encodings are accepted. No schema or public signature change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/grace.mjs",
+      "examples/sdk/notation-melody/grace.py",
+      "examples/sdk/notation-melody/grace-accidentals.ostf"
+    ],
+    "verification": "TypeScript compiled. 29 Node and 29 Python notation tests passed. Both SDKs reproduced the same new score and opened its OSTFP. Four-language reader check passed for 156 pages and 195 figures.",
+    "limits": "No host rendering, playback scheduling or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/grace.mjs after compiling sdk/typescript. Add editorial courtesy accidentals."
+  },
   "notationGrace": {
     "verifiedCommit": "2bf46ec4840a676030ab519a198fbc7e7a0ea9ac",
     "branch": "develop",
