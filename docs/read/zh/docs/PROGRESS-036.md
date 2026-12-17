@@ -425,6 +425,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+新增 Windows 原始 ETL 解码和限定线程选择，再进行回调归属分析。MSVC 从公开 QPC ETL 解码了 1,342 条线程生命周期记录，拒绝了不完整的跟踪，37 项 Python 检查通过。Windows 拒绝此账户进行实时系统采集。
+
 SDK 1.1.21 已正式发布。重新下载的 10 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107) · [发布记录](../../../releases/receipts/SDK-1.1.21.json) · [外部素材验收证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-external-asset-acceptance.json) · [离线预设恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-offline-preset-acceptance.zip) · [跨宿主原生状态恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-cross-host-native-recall.zip)
 
 SDK 1.1.21 候选版本包含两个独立宿主的重新打开与离线 PCM 对比、Windows 等待诊断和独立 Portable DSP 效果。发行 CI 将在三个平台对确切提交验证与 SDK 1.1.20 的兼容性。

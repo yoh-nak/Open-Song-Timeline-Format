@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se añadió un decodificador ETL nativo y una selección acotada de hilos antes de atribuir callbacks. MSVC decodificó 1.342 eventos del ciclo de vida de hilos en un ETL QPC público, la traza parcial se rechazó y pasaron 37 pruebas Python. Windows denegó la captura en vivo del sistema en esta cuenta.
+
 Se publicó SDK 1.1.21. Los diez archivos públicos descargados coinciden con el candidato verificado. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107) · [Registro de publicación](../../../releases/receipts/SDK-1.1.21.json) · [Evidencia de aceptación de recursos externos](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-external-asset-acceptance.json) · [Material de recuperación de presets sin conexión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-offline-preset-acceptance.zip) · [Material de restauración nativa entre hosts](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-cross-host-native-recall.zip)
 
 Se preparó SDK 1.1.21 con reapertura y comparación PCM sin conexión en dos hosts, diagnóstico de esperas en Windows y efectos Portable DSP independientes. La CI comprueba el candidato exacto en tres plataformas frente a SDK 1.1.20.

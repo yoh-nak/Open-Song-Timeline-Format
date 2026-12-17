@@ -1856,6 +1856,34 @@ python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
 ```
 
+###### Read an existing Windows ETL on its original QPC clock
+
+The Windows reference decoder reads an existing ETL with the native raw timestamp option. It exports thread ownership, scheduler waiting and ready transitions, and file read request and completion facts. The exported request IDs are local ordinals. Source paths and kernel pointer values are excluded.
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py RAW_KERNEL.json --selection SELECTION.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
+```json
+{
+  "format": "OSTF-Windows-Kernel-Selection-1",
+  "captureId": "capture-example",
+  "startQpc": 1000000,
+  "endQpc": 1800000,
+  "threads": [
+    {"processId": 1200, "threadId": 3400},
+    {"processId": 1200, "threadId": 3500}
+  ]
+}
+```
+
+Use the capture ID from the positive controls. Replace the example QPC ticks and process and thread IDs with the measured selection, including the callback threads and the control threads. The adapter checks thread ownership and refuses unfinished intervals, incomplete stream coverage and recorded loss. The existing checker still requires both positive controls and complete coverage of each callback.
+
+A public ETL sample verified raw timestamps and thread ownership decoding on Windows. It lacked the required scheduler and read events and was refused by the selection step. An authored test covers the entire pairing and callback matching path. A live DAW system capture still needs verification.
+
 Build and run the controlled Windows ETW example to check the recording and replay path. The dedicated fixture emits application markers around actual wait and file-read operations. The ETW consumer uses raw QPC timestamps, and replay checks the controls against QPC bounds captured separately by the application. Expect one wait and one read on the callback thread, plus one concurrent read on another thread. The result covers the instrumented fixture. Live DAW qualification requires an independent system trace.
 
 ```sh

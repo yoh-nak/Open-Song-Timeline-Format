@@ -1931,6 +1931,35 @@ python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
 ```
 
+<a id="read-an-existing-windows-etl-on-its-original-qpc-clock"></a>
+###### Leer un ETL de Windows con su reloj QPC original
+
+El decodificador de referencia de Windows lee un ETL existente con marcas de tiempo nativas sin convertir. Exporta la pertenencia de los hilos, las transiciones de espera y disponibilidad, y las solicitudes y finalizaciones de lectura. Los ID de solicitud son ordinales locales. Se excluyen las rutas de origen y los punteros del núcleo.
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py RAW_KERNEL.json --selection SELECTION.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
+```json
+{
+  "format": "OSTF-Windows-Kernel-Selection-1",
+  "captureId": "capture-example",
+  "startQpc": 1000000,
+  "endQpc": 1800000,
+  "threads": [
+    {"processId": 1200, "threadId": 3400},
+    {"processId": 1200, "threadId": 3500}
+  ]
+}
+```
+
+Usa el ID de captura de los controles positivos. Sustituye los ticks QPC y los ID de procesos e hilos del ejemplo por los valores medidos, incluidos los hilos de callback y de control. El adaptador comprueba la pertenencia de los hilos y rechaza intervalos incompletos, flujos sin cobertura y pérdidas registradas. La verificación sigue requiriendo ambos controles positivos y la cobertura completa de cada callback.
+
+Una traza ETL pública permitió comprobar las marcas crudas y la pertenencia de hilos en Windows. Carecía de los eventos de planificación y lectura requeridos, por lo que la selección la rechazó. Una prueba construida cubre el emparejamiento y la atribución a callbacks. Sigue pendiente verificar una captura del sistema con un DAW en ejecución.
+
 Compila y ejecuta el ejemplo controlado de ETW en Windows para probar la captura y la reproducción. El ejemplo emite marcadores de aplicación alrededor de esperas y lecturas reales. El consumidor ETW utiliza marcas QPC sin convertir, y la reproducción comprueba los controles con límites QPC medidos por separado. Se espera una espera y una lectura en el hilo de callback y una lectura simultánea en otro hilo. El resultado abarca el ejemplo instrumentado. La certificación en un DAW requiere un registro de sistema independiente.
 
 ```sh
