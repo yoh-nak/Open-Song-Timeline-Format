@@ -2331,11 +2331,48 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Slurs, ornaments and pauses
+
+Use Core note IDs in an exact SDK melody or piano score. Each named slur runs from the first attack to the release of a later note in the same voice. Slurs may be nested or cross staves. Ties remain separate. Choose automatic placement or place each slur above or below.
+
+Ornaments attach to the attack. Fermatas, breaths and caesuras follow the last tied segment. Replace both lists together. Two empty lists clear only phrasing. Dynamics, hairpins and playback notes remain intact. The host determines ornament playback and pause length.
+
+[`stageNotationPhrasing`](../examples/sdk/notation-melody/phrasing.mjs) · [`stage_notation_phrasing`](../examples/sdk/notation-melody/phrasing.py)
+
+~~~javascript
+const part = stageNotationPhrasing(source, [["n2", "trill"], ["n6", "fermata"]],
+  [["rise", "n0", "n3", "above"], ["fall", "n4", "n6", "auto"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_phrasing(source, [("n2", "trill"), ("n6", "fermata")],
+    [("rise", "n0", "n3", "above"), ("fall", "n4", "n6", "auto")]).copy_bytes()
+~~~
+
+~~~text
+phrasing.ostf   n0    n1    n2    n3  | n4    n5    n6
+                ╭──────────────────╮  | ╭────────────╮
+                            tr      , |       ∽     𝄐
+                C4    D4    E4    G4  | F4    E4    C4
+                p     <────────── f   ──────>       mp
+
+source = exact SDK notation bytes
+symbols = [(noteId, code), ...]  0..2048
+code = trill | turn | inverted-turn | mordent | inverted-mordent | shake | fermata | breath | caesura
+slurs = [(id, from, to, placement), ...]  0..1024
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   placement = auto | above | below
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing notes, duplicate symbols, IDs or endpoint pairs, invalid code, placement or range
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/phrasing.mjs
+python examples/sdk/notation-melody/phrasing.py
+~~~
+
 ## Dynamics, articulations and hairpins
 
 Replace both lists in an exact SDK melody or piano score using Core note IDs. Dynamics and articulations attach to the first written attack. A hairpin runs to the next specified attack in the same voice. Repeat the same ID to reach the release of a single note, including all tied segments.
 
-Use one dynamic per voice at each onset. Hairpins in the same voice may meet but cannot overlap. Remove affected marks before deleting their notes. Two empty lists clear all marks and hairpins. The SDK preserves playback velocity and timing. The host chooses how to interpret the notation.
+Use one dynamic per voice at each onset. Hairpins in the same voice may meet but cannot overlap. Remove affected marks before deleting their notes. Two empty lists clear only dynamics, articulations and hairpins. The SDK preserves playback velocity and timing. The host chooses how to interpret the notation.
 
 [`stageNotationMarks`](../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../examples/sdk/notation-melody/marks.py)
 

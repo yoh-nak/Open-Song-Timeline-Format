@@ -2443,12 +2443,50 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="slurs-ornaments-and-pauses"></a>
+## スラー、装飾記号と休止記号
+
+SDKで作成した旋律やピアノのスコアでCoreの音符IDを使います。各スラーにIDを付け、最初の音の開始位置から同じ声部の後の音の終了位置までを結びます。スラーは入れ子にしたり、五線をまたいだりできます。タイは別に保持します。スラーごとに自動配置、上側、下側を選べます。
+
+装飾記号は音の開始位置に、フェルマータ、ブレス、カエスーラはタイでつないだ最後の音符の終了位置に付きます。記号とスラーの一覧を一緒に置き換えます。空の一覧を2つ渡すと、この操作で付けた記号とスラーだけを解除できます。強弱記号、ヘアピン、演奏ノートは維持されます。装飾音の鳴らし方や休止の長さはホストが決めます。
+
+[`stageNotationPhrasing`](../../../../examples/sdk/notation-melody/phrasing.mjs) · [`stage_notation_phrasing`](../../../../examples/sdk/notation-melody/phrasing.py)
+
+~~~javascript
+const part = stageNotationPhrasing(source, [["n2", "trill"], ["n6", "fermata"]],
+  [["rise", "n0", "n3", "above"], ["fall", "n4", "n6", "auto"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_phrasing(source, [("n2", "trill"), ("n6", "fermata")],
+    [("rise", "n0", "n3", "above"), ("fall", "n4", "n6", "auto")]).copy_bytes()
+~~~
+
+~~~text
+phrasing.ostf   n0    n1    n2    n3  | n4    n5    n6
+                ╭──────────────────╮  | ╭────────────╮
+                            tr      , |       ∽     𝄐
+                C4    D4    E4    G4  | F4    E4    C4
+                p     <────────── f   ──────>       mp
+
+source = exact SDK notation bytes
+symbols = [(noteId, code), ...]  0..2048
+code = trill | turn | inverted-turn | mordent | inverted-mordent | shake | fermata | breath | caesura
+slurs = [(id, from, to, placement), ...]  0..1024
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   placement = auto | above | below
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing notes, duplicate symbols, IDs or endpoint pairs, invalid code, placement or range
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/phrasing.mjs
+python examples/sdk/notation-melody/phrasing.py
+~~~
+
 <a id="dynamics-articulations-and-hairpins"></a>
 ## 強弱記号、アーティキュレーションとヘアピン
 
 SDKで作成した旋律やピアノのスコアで、Coreの音符IDを使って記号とヘアピンの一覧を置き換えます。強弱記号とアーティキュレーションは音符の最初の発音位置に付きます。ヘアピンは同じ声部で指定した後の音符の開始位置まで伸びます。両端に同じIDを指定すると、タイの継続音を含む1音の終わりまで伸びます。
 
-同じ声部の同時刻には強弱記号を1つ指定できます。ヘアピンは端点を共有できますが、同じ声部では重ねられません。音符を削除する前に、その音符に付けた記号を外します。空のリストを2つ渡すと記号とヘアピンをすべて解除できます。ベロシティと発音時間は変わりません。演奏への反映方法はホストが選びます。
+同じ声部の同時刻には強弱記号を1つ指定できます。ヘアピンは端点を共有できますが、同じ声部では重ねられません。音符を削除する前に、その音符に付けた記号を外します。空のリストを2つ渡すと強弱記号、アーティキュレーション、ヘアピンだけを解除できます。ベロシティと発音時間は変わりません。演奏への反映方法はホストが選びます。
 
 [`stageNotationMarks`](../../../../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../../../../examples/sdk/notation-melody/marks.py)
 

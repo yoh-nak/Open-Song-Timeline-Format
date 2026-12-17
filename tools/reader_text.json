@@ -1,4 +1,28 @@
 {
+  "スラーでフレーズを示し、トリルやフェルマータを付けたい": {
+    "ja": "スラーでフレーズを示し、トリルやフェルマータを付けたい",
+    "en": "Shape phrases with slurs and add trills or fermatas",
+    "es": "Marcar el fraseo con ligaduras y añadir trinos o calderones",
+    "zh": "用连奏线标示乐句，并添加颤音或延长记号"
+  },
+  "スラーでフレーズを示し、トリルやフェルマータを付けたい。": {
+    "ja": "スラーでフレーズを示し、トリルやフェルマータを付けたい。",
+    "en": "Shape phrases with slurs and add trills or fermatas.",
+    "es": "Marcar el fraseo con ligaduras y añadir trinos o calderones.",
+    "zh": "用连奏线标示乐句，并添加颤音或延长记号。"
+  },
+  "音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。": {
+    "ja": "音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。",
+    "en": "Return a candidate with updated slurs, ornaments and pauses while preserving dynamics and playback notes.",
+    "es": "Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción.",
+    "zh": "更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。"
+  },
+  "Replace slurs, ornaments, fermatas, breaths and caesuras while retaining dynamics and playback notes.": {
+    "en": "Replace slurs, ornaments, fermatas, breaths and caesuras while retaining dynamics and playback notes.",
+    "ja": "スラー、装飾記号、フェルマータ、ブレス、カエスーラを置き換え、強弱記号と演奏ノートを維持します。",
+    "es": "Sustituye las ligaduras de expresión, los adornos, calderones, respiraciones y cesuras conservando dinámicas y notas de reproducción.",
+    "zh": "替换连奏线、装饰音、延长记号、换气与休止记号，保留力度记号及演奏音符。"
+  },
   "To replay a re-saved OSTFP, add --saved-archive and --expected-saved-sha256. The reference verifies the new archive identity and every member against the reviewed source before starting the native host. The preset must still be supplied locally and must match the saved state. The offline replay checks PCM at 256 and 509 frames per block. Measure live callbacks separately with a real host.": {
     "en": "To replay a re-saved OSTFP, add --saved-archive and --expected-saved-sha256. The reference verifies the new archive identity and every member against the reviewed source before starting the native host. The preset must still be supplied locally and must match the saved state. The offline replay checks PCM at 256 and 509 frames per block. Measure live callbacks separately with a real host.",
     "ja": "再保存したOSTFPを再現するには --saved-archive と --expected-saved-sha256 を指定します。参照実装はネイティブホストの起動前に、新しいアーカイブの識別情報と各メンバーを確認済みの原本と照合します。プリセットはローカルから指定し、保存状態との一致も確認します。オフライン再現では256・509フレームのブロックでPCMを照合します。リアルタイムのコールバックは実ホストで個別に計測します。",

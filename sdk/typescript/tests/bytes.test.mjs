@@ -7535,3 +7535,46 @@ test("notation melody marks follow ties and cross-staff edits without losing anc
   assert.throws(() => mark(base, [], [["a:x","l","crescendo"]]), errorCode("SDK.INVALID_ARGUMENT"));
   assert.throws(() => sdk.stagePianoScore(2, [b], lower, [], part), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody phrasing and dynamics edit independently and retain playback", async () => {
+  const load = name => readFile(new URL("../../../examples/sdk/notation-melody/" + name + ".ostf", import.meta.url));
+  const file = await load("phrasing"), base = await load("marks");
+  const phrase = sdk.stageNotationPhrasing;
+  assert.deepEqual(Buffer.from(phrase(file, [], []).copyBytes()), base);
+  const bare = sdk.stageNotationMarks(file, [], []).copyBytes();
+  const score = JSON.parse(Buffer.from(bare));
+  assert.deepEqual(score.notation.marks.map(m => m.kind), ["ornament","breath","ornament","fermata"]);
+  assert.deepEqual(score.notation.spans.map(s => s.id), ["slur:rise","slur:fall"]);
+  assert.deepEqual(score.tracks, JSON.parse(base).tracks);
+  const jump = sdk.stageNotationJump(file, 2, 1).copyBytes();
+  assert.deepEqual(Buffer.from(sdk.stageNotationJump(jump, 0).copyBytes()), file);
+  score.notation.spans[0].end.edge = "start";
+  assert.throws(() => phrase(Buffer.from(JSON.stringify(score)), [], []), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
+test("notation melody slurs follow tied releases across staves and reject stale or conflicting anchors", () => {
+  const note = (id,startTick,endTickExclusive) => ({id,startTick,endTickExclusive,pitch:60});
+  const upper = [note("a",0,480),note("b",480,960),note("held:x",1680,2400)];
+  const lower = [note("low",480,960)];
+  const piano = (notes, source) => sdk.stagePianoScore(2, notes, lower, ["held:x"], source).copyBytes();
+  const base = piano(upper), phrase = sdk.stageNotationPhrasing;
+  const slur = ["outer","a","held:x","above"];
+  const part = phrase(base, [["held:x","fermata"],["held:x","trill"]], [slur,["inner","b","held:x","below"]]).copyBytes();
+  const n = JSON.parse(Buffer.from(part)).notation;
+  assert.deepEqual(n.spans.map(s => s.kind), ["tie","slur","slur"]);
+  assert.deepEqual(n.spans[1].end, {eventId:"event:held:x:1",edge:"end"});
+  assert.deepEqual(n.marks[0].anchor, n.spans[1].end);
+  assert.equal(n.marks[0].staffId, "bass");
+  assert.equal(n.marks[1].anchor.eventId, "event:held:x:0");
+  const shorter = piano([...upper.slice(0,2),note("held:x",1680,1920)],part);
+  assert.equal(JSON.parse(Buffer.from(shorter)).notation.spans[0].end.eventId, "event:held:x:0");
+  assert.deepEqual(piano(upper,shorter),part);
+  for (const rows of [[["x","a","low","auto"]],[["x","b","a","auto"]],[["x","a","b","bad"]],
+    [slur,["outer","b","held:x","auto"]],[slur,["other","a","held:x","below"]]]) {
+    assert.throws(() => phrase(base, [], rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  for (const rows of [[["a","trill"],["a","trill"]],[["missing","turn"]],[["a","f"]]]) {
+    assert.throws(() => phrase(base, rows, []), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => piano(upper.slice(1),part), errorCode("SDK.INVALID_ARGUMENT"));
+});

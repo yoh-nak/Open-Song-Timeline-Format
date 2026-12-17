@@ -420,6 +420,7 @@ def _apply_repeats(score, bars, repeats, jump):
 
 
 _DYNAMICS = {"pppp", "ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "ffff", "sfz", "fp"}
+_ORNAMENTS = {"trill", "turn", "inverted-turn", "mordent", "inverted-mordent", "shake"}
 _ARTICULATIONS = {"staccato", "staccatissimo", "tenuto", "accent", "strong-accent", "detached-legato"}
 
 
@@ -427,21 +428,32 @@ def _read_directions(notation):
     def note_id(anchor):
         return anchor["eventId"][6:].rsplit(":", 1)[0]
 
-    marks = [(note_id(m["anchor"]), m["code"][5:]) for m in notation.get("marks", [])]
+    marks = [(note_id(m["anchor"]), m["code"][5:]) for m in notation.get("marks", [])
+             if m["kind"] in ("dynamic", "articulation")]
+    symbols = [(note_id(m["anchor"]), m["code"][5:]) for m in notation.get("marks", [])
+               if m["kind"] in ("ornament", "fermata", "breath", "caesura")]
+    slurs = [(s["id"][5:], note_id(s["start"]), note_id(s["end"]), s["placement"])
+             for s in notation["spans"] if s["kind"] == "slur"]
     hairpins = [(note_id(s["start"]), note_id(s["end"]), s["hairpinType"])
                 for s in notation["spans"] if s["kind"] == "hairpin"]
-    return marks, hairpins
+    return marks, hairpins, symbols, slurs
 
 
 def _apply_directions(notation, notes, directions):
     def invalid():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct marks and nonoverlapping hairpins on existing notes in one voice per span.")
 
-    marks, hairpins = directions
+    def invalid_phrase():
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.")
+
+    marks, hairpins, symbols, slurs = directions
+    if (not isinstance(symbols, (tuple, list)) or len(symbols) > 2048
+            or not isinstance(slurs, (tuple, list)) or len(slurs) > 1024):
+        invalid_phrase()
     if (not isinstance(marks, (list, tuple)) or len(marks) > 2048
             or not isinstance(hairpins, (list, tuple)) or len(hairpins) > 1024):
         invalid()
-    if not marks and not hairpins:
+    if not marks and not hairpins and not symbols and not slurs:
         return
     by_note = {note.id: note for note in notes}
     attacks, releases = {}, {}
@@ -470,6 +482,20 @@ def _apply_directions(notation, notes, directions):
         if dynamic:
             mark["text"] = token
         notation.setdefault("marks", []).append(mark)
+    for row in symbols:
+        if not isinstance(row, (tuple, list)) or len(row) != 2 or not all(isinstance(x, str) for x in row):
+            invalid_phrase()
+        identity, token = row
+        ornament = token in _ORNAMENTS
+        event = (attacks if ornament else releases).get(identity)
+        key = token, identity
+        if not event or not (ornament or token in ("fermata", "breath", "caesura")) or key in used:
+            invalid_phrase()
+        used.add(key)
+        notation.setdefault("marks", []).append({
+            "id": f"mark:{token}:{identity}", "kind": "ornament" if ornament else token,
+            "anchor": {"eventId": event["id"], "edge": "start" if ornament else "end"}, "partId": "part",
+            "staffId": event["staffId"], "voiceId": event["voiceId"], "code": "ostf:" + token})
     ranges = []
     for row in hairpins:
         if not isinstance(row, (list, tuple)) or len(row) != 3 or not all(isinstance(x, str) for x in row):
@@ -488,6 +514,22 @@ def _apply_directions(notation, notes, directions):
                                   "start": {"eventId": a["id"], "edge": "start"},
                                   "end": {"eventId": b["id"], "edge": "end" if first == last else "start"},
                                   "hairpinType": direction})
+    slur_ids, pairs = set(), set()
+    for row in slurs:
+        if not isinstance(row, (tuple, list)) or len(row) != 4 or not all(isinstance(x, str) for x in row):
+            invalid_phrase()
+        identity, first, last, placement = row
+        a, b = attacks.get(first), releases.get(last)
+        if (not re.fullmatch("[A-Za-z0-9][A-Za-z0-9._:-]{0,95}", identity)
+                or identity in slur_ids or (first, last) in pairs or placement not in ("auto", "above", "below")
+                or not a or not b or a["voiceId"] != b["voiceId"]
+                or by_note[first].start_tick >= by_note[last].start_tick):
+            invalid_phrase()
+        slur_ids.add(identity)
+        pairs.add((first, last))
+        notation["spans"].append({"id": "slur:" + identity, "kind": "slur",
+                                  "start": {"eventId": a["id"], "edge": "start"},
+                                  "end": {"eventId": b["id"], "edge": "end"}, "placement": placement})
 
 
 def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None):
@@ -890,7 +932,16 @@ def stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop:
 def stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]],
                          hairpins: Sequence[tuple[str, str, str]]) -> ByteSequence:
     """Replace dynamics, articulations and hairpins by note ID without changing playback notes."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, _ = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (marks, hairpins)), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (marks, hairpins, *directions[2:])), _LIMIT)
+
+
+def stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, str]],
+                            slurs: Sequence[tuple[str, str, str, str]]) -> ByteSequence:
+    """Replace slurs, ornaments, fermatas, breaths and caesuras while retaining dynamics and playback notes."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (*directions[:2], symbols, slurs)), _LIMIT)

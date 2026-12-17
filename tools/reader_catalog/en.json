@@ -1,4 +1,7 @@
 {
+  "両SDKで強弱記号付きの7音の旋律にスラー2本と記号4個を付けた。解除するとヘアピンを含む元のスコアとバイト単位で一致した。": "Both SDKs added two slurs and four symbols to the seven-note dynamics study. Removing them restored the original bytes, including hairpins.",
+  "`stageNotationPhrasing`": "`stageNotationPhrasing`",
+  "`stage_notation_phrasing`": "`stage_notation_phrasing`",
   "両SDKで7音の旋律に記号6個とヘアピン2本を付けた。すべて解除すると元のスコアとバイト単位で一致した。": "Both SDKs reproduced six marks and two hairpins on seven notes. Removing the marks and hairpins restored the original score bytes.",
   "`stageNotationMarks`": "`stageNotationMarks`",
   "`stage_notation_marks`": "`stage_notation_marks`",
