@@ -5722,6 +5722,8 @@ JavaScript CLI 通过暂存文件的硬链接来创建新输出，以避免覆�
 
 开发版 SDK 的 Python ostf-convert CLI 也可以在 Windows 的 exFAT 上创建新输出。它在目标目录暂存完整文件，并使用 Windows 的重命名操作；若目标已存在，该操作会拒绝覆盖。Windows 测试验证了 OSTF 乐谱的保存和重开、现有文件的逐字节保留，以及两个进程同时写入同一路径时只有一个成功。JavaScript CLI 仍要求输出位置支持硬链接。
 
+JavaScript 接收端在发布已批准的数据前，会使用打开 API 重新核验已读取的 OSTFP 和外部素材。若预设缺失或不匹配，会在写文件前返回 Manifest 诊断。如果 SDK 提供 verifiedExternalAssets，交付结果会同时给出已核验素材的标识和原有的交付评估。宿主仍使用此前审核的渲染或原生状态数据。
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

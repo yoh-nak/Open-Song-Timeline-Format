@@ -5722,6 +5722,8 @@ La CLI de JavaScript en desarrollo indica cómo elegir un destino escribible com
 
 En el SDK de desarrollo, la CLI ostf-convert de Python también puede crear archivos nuevos en exFAT en Windows. Prepara el archivo completo en el directorio de destino y usa el renombrado de Windows, que rechaza un destino existente. La prueba guardó y volvió a abrir una partitura OSTF, conservó un archivo existente byte por byte y permitió guardar en la misma ruta a solo uno de dos procesos. El requisito de enlaces físicos sigue vigente para la CLI de JavaScript.
 
+Antes de publicar la carga aprobada, el receptor de JavaScript vuelve a comprobar el OSTFP capturado y los recursos suministrados con la API de apertura. Si falta un preajuste o no coincide, devuelve el diagnóstico del Manifest antes de escribir. Cuando el SDK expone verifiedExternalAssets, el resultado incluye las identidades comprobadas junto a la misma evaluación de entrega. El host conserva el render o el estado nativo revisado previamente.
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

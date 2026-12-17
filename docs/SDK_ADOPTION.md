@@ -5520,6 +5520,8 @@ The development JavaScript CLI explains how to choose a writable destination wit
 
 In the development SDK, the Python ostf-convert CLI can also create new output on exFAT on Windows. It stages the complete file in the destination directory and uses Windows rename, which refuses an existing destination. The Windows test saved and reopened an OSTF score, preserved an existing file byte for byte and allowed only one of two processes to save to the same path. The JavaScript CLI filesystem requirement still applies.
 
+Before publishing the approved payload, the JavaScript receiver checks the captured OSTFP and supplied assets again with the opening API. A missing or mismatched preset returns the Manifest diagnostic before the receiver writes a file. When the SDK exposes verifiedExternalAssets, the delivery result reports the checked asset identities alongside the unchanged delivery assessment. The host still uses the previously reviewed render or native-state payload.
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \

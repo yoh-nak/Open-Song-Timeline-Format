@@ -1,4 +1,16 @@
 {
+  "sdkDeliveryRechecksVerifiedExternalAssets": {
+    "baseCommit": "5f58c52c7a87aa040574887bdaed127cd7f5724d",
+    "status": "verified-reference-preview",
+    "verification": [
+      "Windows: three focused source SDK delivery tests and one published SDK 1.1.21 compatibility test passed. The changed blocked-operation selection also passed the focused JavaScript delivery test.",
+      "Missing or mismatched preset refused before writing even when a local assessment digest matched the supplied inputs. Existing concurrent and occupied-output checks passed.",
+      "Separate exFAT run returned the same required preset identity as Python and saved the exact approved WAV via the existing Python publisher."
+    ],
+    "compatibility": "The version 1 assessment fields and their hash are preserved. New SDKs include verified asset identities in the delivery response. No additional file or ABI format.",
+    "pending": "Hosted distribution CI for the earlier common opening field was queued during local validation. This source milestone has not been formally released.",
+    "next": "Apply the shared opening proof at the playback checkpoint and verify rewrites and Undo independently of DAW UI."
+  },
   "sdkOpeningVerifiedExternalAssets": {
     "baseCommit": "8c7734d0d13de3528a9a0875b7b4e0d1b4e02d51",
     "status": "verified-development-preview",

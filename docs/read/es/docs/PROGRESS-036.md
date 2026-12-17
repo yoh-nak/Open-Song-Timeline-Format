@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+JavaScript comprueba nuevamente el OSTFP capturado y los recursos en el SDK antes de escribir audio conservado o estado nativo revisado en Python. Un preajuste obligatorio ausente o incorrecto se señala en el Manifest. La evaluación aprobada y los bytes del WAV guardado se conservaron íntegros.
+
 C, Python y JavaScript informan ahora del ID, la ubicación en el Manifest, el resumen y el tamaño en bytes de los recursos verificados. En Windows se cotejaron con el mismo OSTFP el preajuste ausente, incorrecto y recuperado, el origen obsoleto y los daños. Tras recuperar los recursos siguen aplicándose las comprobaciones por operación.
 
 Se añadió a la CI de distribución una prueba de aceptación independiente del DAW. Distingue un preajuste obligatorio ausente de uno incorrecto, comprueba la recuperación con los bytes correctos, rechaza un clip desplazado y verifica el vínculo nuevo y el PCM tras Deshacer.

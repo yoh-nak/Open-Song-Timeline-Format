@@ -488,22 +488,26 @@ def inspect_preview(source, receipt, request, *, external_preset=None, external_
     if payload is None:
         return {**result, **measured}, None, None
 
+    opening_assets = {row["id"]: row["identity"] for row in opening.get("verifiedExternalAssets", ())}
     if external_preset is not None:
         if preset_id is None or "sha256" not in declaration:
             return {**result, "status": "refused", "code": "HANDOFF_PRESET_DIGEST_MISSING",
                     "targetId": preset_id}, None, None
-        try:
-            supplied = inspect_supplied_ostfp_external_asset(project, preset_id, external_preset, PRESET_LIMIT)
-        except SdkError as error:
-            location = {"memberPath": "manifest.json", "pointer": error.pointer} if error.pointer else {}
-            return {**result, "status": "refused", "code": error.diagnostic.code, "targetId": preset_id,
-                    "cause": error.diagnostic.message, **location}, None, None
-        measured["suppliedPreset"] = {"id": preset_id, "status": "verified-host-bytes",
-                                      "identity": supplied["identity"]}
+        identity = opening_assets.get(preset_id)
+        if identity is None:
+            # Optional presets passed separately still use the existing bound-asset check.
+            try:
+                supplied = inspect_supplied_ostfp_external_asset(project, preset_id, external_preset, PRESET_LIMIT)
+            except SdkError as error:
+                location = {"memberPath": "manifest.json", "pointer": error.pointer} if error.pointer else {}
+                return {**result, "status": "refused", "code": error.diagnostic.code, "targetId": preset_id,
+                        "cause": error.diagnostic.message, **location}, None, None
+            identity = supplied["identity"]
+        measured["suppliedPreset"] = {"id": preset_id, "status": "verified-host-bytes", "identity": identity}
     if external_assets:
-        # The edition reader has checked the bytes against every declared digest.
+        # Older SDKs still perform preflight but do not expose its verified identities.
         verified = [{"id": identifier, "status": "verified-host-bytes",
-                     "identity": {"sha256": digest(data), "byteLength": len(data)}}
+                     "identity": opening_assets.get(identifier) or {"sha256": digest(data), "byteLength": len(data)}}
                     for identifier, data in sorted(external_assets.items())]
         measured["verifiedExternalAssets"] = verified
         measured["resourceBindingFindings"] = [finding for finding in opening["findings"]

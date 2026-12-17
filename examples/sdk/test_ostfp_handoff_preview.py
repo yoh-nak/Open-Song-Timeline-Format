@@ -584,6 +584,32 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(run("--external-preset", str(folder / "missing.bin"))[1]["code"], "SDK.UNRESOLVED_RESOURCE")
             self.assertFalse(destination.exists())
 
+            # Even if an assessment's digest matches these bytes, the SDK must still verify the asset.
+            def assessed_failure(preset_path):
+                changed = {**reviewed}
+                changed.pop("sha256")
+                changed["preset"] = None
+                flags = []
+                if preset_path is not None:
+                    data = preset_path.read_bytes()
+                    changed["preset"] = {"sha256": sha256(data).hexdigest(), "byteLength": len(data)}
+                    flags = ["--external-preset", str(preset_path)]
+                derived = sha256(json.dumps(changed, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
+                result = subprocess.run([derived if value == reviewed["sha256"] else value for value in js] + flags,
+                                        capture_output=True, check=False, timeout=30)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertFalse(destination.exists())
+                return json.loads(result.stdout)
+
+            missing = assessed_failure(None)
+            self.assertEqual((missing["code"], missing["targetId"], missing["pointer"]),
+                             ("SDK.UNRESOLVED_RESOURCE", "required-preset", "/externalAssets/0"))
+            incorrect = folder / "incorrect.bin"
+            incorrect.write_bytes(b"wrong preset")
+            changed = assessed_failure(incorrect)
+            self.assertEqual((changed["code"], changed["targetId"], changed["pointer"]),
+                             ("SDK.STALE_ARTIFACT", "required-preset", "/externalAssets/0/sha256"))
+
             relocated = folder / "relocated-preset.bin"
             relocated.write_bytes(saved[preset])
             unavailable = folder / "missing-output-directory" / "adopted.wav"
