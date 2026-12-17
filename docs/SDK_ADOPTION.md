@@ -6273,6 +6273,12 @@ python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE P
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
 ```
 
+To verify a saved DAWproject on another machine, pass the trusted SHA-256 digests of the project, the PCM window report and the checkpoint. The receiver checks the project before opening it and compares the offline PCM against the reviewed window from the same OSTFP archive. The report records the result in reviewedWindow.
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
+```
+
 #### Compare a WAV export from a receiving DAW
 
 Save and reopen the receiving DAW project, then export the timeline as mono PCM16 at 48 kHz, with silence on both sides of the clip. Provide the absolute frame at which the export starts. The checker binds the DAWproject archive to the reopened timeline report and the original OSTFP observation, then reports the first differing absolute frame. It records the saved project hash and the operator's host declaration.

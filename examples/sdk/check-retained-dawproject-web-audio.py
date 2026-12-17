@@ -5,12 +5,15 @@ import argparse
 from base64 import b64decode, b64encode
 from hashlib import file_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib import import_module
 from io import BytesIO
 import json
 from math import isfinite
 from pathlib import Path
 from queue import Empty, Queue
+import re
 from secrets import token_urlsafe
+from shutil import copyfile
 import struct
 import subprocess
 import wave as wave_file
@@ -19,6 +22,7 @@ from threading import Thread
 from zipfile import BadZipFile, ZipFile
 
 from ostfp_handoff_preview import digest, mono_pcm16
+from retained_playback_host import PlaybackRefused, refuse
 
 
 def read_entry(archive, name, limit):
@@ -107,11 +111,16 @@ def target_frame_range(first, end, source_rate, output_rate):
     return start_frame, end_frame
 
 
-def check(browser, dawproject, expected, output_rate=48000, *, full_window=False):
+def check(browser, dawproject, expected, output_rate=48000, *, full_window=False,
+          expected_project_sha256=None):
     with dawproject.open("rb") as stream:
         package = stream.read(2_000_001)
     if len(package) > 2_000_000:
         raise ValueError("The DAWproject bundle exceeds the acceptance limit.")
+    project_digest = digest(package)
+    if expected_project_sha256 is not None and expected_project_sha256 != project_digest:
+        refuse("SDK.STALE_ARTIFACT", "dawproject", "/dawprojectSha256",
+               "The saved DAWproject changed since review.")
     with ZipFile(BytesIO(package)) as archive:
         if sorted(archive.namelist()) != ["audio/retained.wav", "metadata.xml", "project.xml"]:
             raise ValueError("Expected the single-region retained DAWproject bundle.")
@@ -157,7 +166,7 @@ def check(browser, dawproject, expected, output_rate=48000, *, full_window=False
         browser_sha256 = file_digest(stream, "sha256").hexdigest()
     report = {
         "format": "OSTF-RetainedDawprojectWebAudioObservation-1",
-        "dawprojectSha256": digest(package), "browserSha256": browser_sha256, "browser": capture["browser"],
+        "dawprojectSha256": project_digest, "browserSha256": browser_sha256, "browser": capture["browser"],
         "archiveIdentity": expected["archiveIdentity"], "waveSha256": digest(wave),
         "pcmSha256": digest(pcm), "capturedFloat32Sha256": digest(actual),
         "sourceFrameRange": [source_first, source_end], "sourceSampleRateHz": source_rate,
@@ -180,6 +189,18 @@ def write_pcm16_outputs(output, report, samples):
             audio.writeframes(data)
 
 
+def verify_reviewed_window(directory, report, window_path, checkpoint_sha256, window_sha256):
+    comparison = import_module("check-retained-host-pcm-window").compare_window
+    conversion = None
+    if report["sampleRateHz"] != report["sourceSampleRateHz"]:
+        clip = directory / "clip.wav"
+        with clip.open("rb") as stream:
+            clip_digest = file_digest(stream, "sha256").hexdigest()
+        conversion = (clip, clip_digest, "down", 0)
+    return comparison(window_path, directory / "mixdown.wav", checkpoint_sha256,
+                      convert=conversion, report_sha256=window_sha256, archive_identity=report["archiveIdentity"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", type=Path, help="Trusted local Chromium executable")
@@ -189,19 +210,41 @@ def main():
     parser.add_argument("--output-rate", type=int, choices=(44100, 48000), default=48000)
     parser.add_argument("--pcm16-window", action="store_true",
                         help="Also write a two-second PCM16 mixdown and its clip")
+    parser.add_argument("--expected-project-sha256", help="Require these exact saved DAWproject bytes")
+    parser.add_argument("--reviewed-window", type=Path, help="Compare the reopened render with this reviewed PCM window")
+    parser.add_argument("--expected-window-report-sha256")
+    parser.add_argument("--expected-checkpoint-sha256")
     args = parser.parse_args()
+    pins = (args.expected_project_sha256, args.expected_window_report_sha256, args.expected_checkpoint_sha256)
+    if any(pin is not None and re.fullmatch(r"[a-f0-9]{64}", pin) is None for pin in pins):
+        parser.error("Expected lowercase SHA-256 digests.")
+    if args.reviewed_window is not None and (not args.pcm16_window or not all(pins)):
+        parser.error("A reviewed window requires --pcm16-window and the saved project, window and checkpoint hashes.")
+    if args.reviewed_window is None and any(pins[1:]):
+        parser.error("Window and checkpoint hashes require --reviewed-window.")
     try:
         with args.observation.open("rb") as stream:
             observation = stream.read(65537)
         if len(observation) > 65536:
             raise ValueError("The OSTFP observation exceeds the acceptance limit.")
         report, pcm = check(args.browser.resolve(strict=True), args.dawproject, json.loads(observation),
-                            args.output_rate, full_window=args.pcm16_window)
-        args.output.mkdir()
-        (args.output / "capture.f32le").write_bytes(pcm)
-        if args.pcm16_window:
-            write_pcm16_outputs(args.output, report, pcm)
-        (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+                            args.output_rate, full_window=args.pcm16_window,
+                            expected_project_sha256=args.expected_project_sha256)
+        with TemporaryDirectory(prefix="ostf-web-pcm-", dir=args.output.parent) as folder:
+            staged = Path(folder)
+            if args.pcm16_window:
+                write_pcm16_outputs(staged, report, pcm)
+            if args.reviewed_window is not None:
+                report["reviewedWindow"] = verify_reviewed_window(
+                    staged, report, args.reviewed_window, args.expected_checkpoint_sha256,
+                    args.expected_window_report_sha256)
+            args.output.mkdir()
+            for suffix in ("mixdown.wav", "clip.wav") if args.pcm16_window else ():
+                copyfile(staged / suffix, args.output / suffix)
+            (args.output / "capture.f32le").write_bytes(pcm)
+            (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    except PlaybackRefused as error:
+        parser.exit(1, json.dumps(error.report) + "\n")
     except (OSError, ValueError, KeyError, BadZipFile, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")
 

@@ -14,7 +14,7 @@ from ostfp_handoff_preview import PCM_FRAME_LIMIT
 from retained_playback_host import PlaybackRefused, byte_identity, refuse
 
 
-def read_window(path, checkpoint_sha256, report_sha256):
+def read_window(path, checkpoint_sha256, report_sha256, archive_identity=None):
     if re.fullmatch(r"[a-f0-9]{64}", checkpoint_sha256) is None:
         refuse("SDK.INVALID_ARGUMENT", "project", "/checkpointIdentity/sha256", "Expected an exact SHA-256 digest.")
     if report_sha256 is not None and re.fullmatch(r"[a-f0-9]{64}", report_sha256) is None:
@@ -46,11 +46,15 @@ def read_window(path, checkpoint_sha256, report_sha256):
                 or len(expected) != (end - first) * 2 or byte_identity(expected) != window["pcmIdentity"]):
             raise ValueError("Inconsistent PCM window.")
         saved_sha256 = checkpoint["sha256"]
+        saved_archive = report.get("archiveIdentity")
     except (KeyError, TypeError, ValueError, RecursionError):
         refuse("SDK.INVALID_STRUCTURE", "project", "/pcmWindow", "Expected a reviewed mono PCM16 window.")
     if saved_sha256 != checkpoint_sha256:
         refuse("SDK.STALE_ARTIFACT", "project", "/checkpointIdentity/sha256",
                "The PCM window belongs to a different checkpoint.")
+    if archive_identity is not None and saved_archive != archive_identity:
+        refuse("SDK.STALE_ARTIFACT", "window-report", "/archiveIdentity",
+               "The PCM window and the receiving project refer to different OSTFP archives.")
     return (first, end, clip_start, clip_end, rate, expected), report_identity
 
 
@@ -104,8 +108,9 @@ def converted_window(source, path, digest, rounding, tail_frames):
     return comparison, conversion
 
 
-def compare_window(report_path, wave_path, checkpoint_sha256, *, convert=None, report_sha256=None):
-    window, report_identity = read_window(report_path, checkpoint_sha256, report_sha256)
+def compare_window(report_path, wave_path, checkpoint_sha256, *, convert=None, report_sha256=None,
+                   archive_identity=None):
+    window, report_identity = read_window(report_path, checkpoint_sha256, report_sha256, archive_identity)
     conversion = None
     if convert is not None:
         window, conversion = converted_window(window, *convert)

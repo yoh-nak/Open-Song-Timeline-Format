@@ -1,4 +1,11 @@
 {
+  "sdkReviewedDawprojectReopen": {
+    "status": "verified-reference-web-reopen-post-1123-candidate",
+    "baseCommit": "791175cf998cd31309f756683dfcb305e594f554",
+    "verification": "Separate Edge processes reopened the saved DAWproject from two paths and produced byte-identical WAV files. All 88,200 mono PCM16 frames matched the reviewed window at 44.1 kHz. All 29 reference tests passed.",
+    "pending": "The candidate is unchanged. Real-time execution and other browser engines remain unverified.",
+    "next": "Verify the queued SDK 1.1.23 macOS jobs, then publish and re-download the fixed candidate assets."
+  },
   "sdkRetainedWindowReportIdentity": {
     "status": "verified-reference-cli-post-1123-candidate",
     "baseCommit": "d464e46041a2a788f324fa5e4cbdc0c1e96b989a",

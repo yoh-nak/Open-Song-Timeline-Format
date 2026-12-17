@@ -1,4 +1,16 @@
 {
+  "To verify a saved DAWproject on another machine, pass the trusted SHA-256 digests of the project, the PCM window report and the checkpoint. The receiver checks the project before opening it and compares the offline PCM against the reviewed window from the same OSTFP archive. The report records the result in reviewedWindow.": {
+    "en": "To verify a saved DAWproject on another machine, pass the trusted SHA-256 digests of the project, the PCM window report and the checkpoint. The receiver checks the project before opening it and compares the offline PCM against the reviewed window from the same OSTFP archive. The report records the result in reviewedWindow.",
+    "es": "Para verificar un DAWproject guardado en otro equipo, proporciona los SHA-256 de confianza del proyecto, el informe PCM y el punto de control. El receptor verifica el proyecto antes de abrirlo y compara el PCM sin conexión con la ventana revisada del mismo OSTFP. El resultado se registra en reviewedWindow.",
+    "ja": "別のPCで保存済みDAWprojectを検証するには、プロジェクト、PCM報告書、チェックポイントの信頼できるSHA-256を指定します。受け取り側はプロジェクトを開く前に照合し、オフライン出力を同じOSTFPの確認済みPCMウィンドウと比較します。結果は reviewedWindow に記録されます。",
+    "zh": "要在另一台计算机上验证已保存的 DAWproject，请提供项目、PCM 窗口报告及检查点的可信 SHA-256。接收方先验证项目，再将离线 PCM 与同一 OSTFP 中已审核的窗口进行比较。结果记录在 reviewedWindow 中。"
+  },
+  "保存したDAWprojectを別々の場所からEdgeの個別プロセスで再読込し、WAVのバイト一致を確認した。44.1 kHzのモノラルPCM16は全88,200フレームが確認済みウィンドウと一致した。参照試験29件が通過した。": {
+    "en": "Separate Edge processes reopened the saved DAWproject from two paths and produced byte-identical WAV files. All 88,200 mono PCM16 frames matched the reviewed window at 44.1 kHz. All 29 reference tests passed.",
+    "es": "Dos procesos de Edge reabrieron el DAWproject guardado desde rutas distintas y produjeron WAV idénticos. Las 88 200 muestras mono PCM16 coincidieron con la ventana revisada a 44,1 kHz. Pasaron las 29 pruebas de referencia.",
+    "ja": "保存したDAWprojectを別々の場所からEdgeの個別プロセスで再読込し、WAVのバイト一致を確認した。44.1 kHzのモノラルPCM16は全88,200フレームが確認済みウィンドウと一致した。参照試験29件が通過した。",
+    "zh": "两个 Edge 进程分别从不同路径重新打开已保存的 DAWproject，生成的 WAV 字节完全一致。44.1 kHz 的 88,200 帧单声道 PCM16 全部匹配已审核窗口。29 项参考测试全部通过。"
+  },
   "When sending the window report to another host, record its file SHA-256 at approval time and supply it with --expected-window-report-sha256. The comparator checks the report before reading the mixdown or the converted media and returns windowReportIdentity when the comparison succeeds. This binds the exact report bytes as well as the reviewed checkpoint.": {
     "en": "When sending the window report to another host, record its file SHA-256 at approval time and supply it with --expected-window-report-sha256. The comparator checks the report before reading the mixdown or the converted media and returns windowReportIdentity when the comparison succeeds. This binds the exact report bytes as well as the reviewed checkpoint.",
     "ja": "ウィンドウ報告書を別のホストに渡す場合は、承認時にファイルのSHA-256を記録し、--expected-window-report-sha256 に指定します。比較器はミックスダウンや変換済み素材を読む前に報告書を照合し、比較が成功すると windowReportIdentity を返します。確認済みチェックポイントと報告書の正確なバイト列の両方を固定できます。",

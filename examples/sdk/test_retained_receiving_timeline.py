@@ -319,8 +319,10 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
 
     def test_window_report_pin_refuses_changed_pcm_before_reading_media(self):
         checkpoint = "c" * 64
+        archive = {"sha256": "a" * 64, "byteLength": 100}
         source = struct.pack("<4h", 0, 10, 20, 0)
         report = {
+            "archiveIdentity": archive,
             "checkpointIdentity": {"sha256": checkpoint},
             "targetFrameRange": [1, 3],
             "playbackAudio": {"sampleRateHz": 48000, "frameCount": 2},
@@ -336,11 +338,18 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
             report_path.write_bytes(encoded)
             mix = receiver.encode_mono_pcm16(source, 48000)
             mixdown.write_bytes(mix)
-            verified = pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256=pin)
+            verified = pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256=pin,
+                                                 archive_identity=archive)
             self.assertEqual(verified["windowReportIdentity"], pcm_window.byte_identity(encoded))
             with self.assertRaises(pcm_window.PlaybackRefused) as invalid:
                 pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256="invalid")
             self.assertEqual(invalid.exception.report["code"], "SDK.INVALID_ARGUMENT")
+
+            with patch.object(pcm_window.wave, "open", side_effect=AssertionError("opened the mixdown")):
+                with self.assertRaises(pcm_window.PlaybackRefused) as foreign:
+                    pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256=pin,
+                                              archive_identity={**archive, "sha256": "b" * 64})
+            self.assertEqual(foreign.exception.report["pointer"], "/archiveIdentity")
 
             altered = struct.pack("<4h", 0, 100, 200, 0)
             report["pcmWindow"]["pcm16leBase64"] = b64encode(altered).decode("ascii")
@@ -359,6 +368,17 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
         self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 44100), (11025, 38587))
         with self.assertRaisesRegex(ValueError, "start must map to a whole output frame"):
             web_audio.target_frame_range(12001, 42001, 48000, 44100)
+
+    def test_web_audio_refuses_changed_project_before_parsing_or_launch(self):
+        with TemporaryDirectory() as directory:
+            project = Path(directory) / "retained.dawproject"
+            project.write_bytes(b"Not a zip")
+            with patch.object(web_audio, "browser_capture") as capture:
+                with self.assertRaises(web_audio.PlaybackRefused) as stale:
+                    web_audio.check(Path("browser"), project, {}, expected_project_sha256="0" * 64)
+                capture.assert_not_called()
+            self.assertEqual((stale.exception.report["code"], stale.exception.report["pointer"]),
+                             ("SDK.STALE_ARTIFACT", "/dawprojectSha256"))
 
     def test_web_audio_refuses_stale_media_before_launching_receiver(self):
         source_pcm = struct.pack("<h", 42) * 320

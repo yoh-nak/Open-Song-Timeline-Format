@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Separate Edge processes reopened the saved DAWproject from two paths and produced byte-identical WAV files. All 88,200 mono PCM16 frames matched the reviewed window at 44.1 kHz. All 29 reference tests passed.
+
 The receiving-host PCM comparator accepts the window report SHA-256. It refuses a replaced report before opening audio even when both the embedded PCM and its digest are replaced. The same report matched the retained 48 kHz independent DAW render and 44.1 kHz web receiver output.
 
 SDK 1.1.23の配布候補に外部素材の復旧、譜面編集、CLAPサイドチェイン再生の検証を収録する。規格は6.0.0のまま、SDK 1.0の安定9操作と既存ABIを互換性の検査対象にする。

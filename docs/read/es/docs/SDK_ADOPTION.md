@@ -6493,6 +6493,12 @@ python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE P
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
 ```
 
+Para verificar un DAWproject guardado en otro equipo, proporciona los SHA-256 de confianza del proyecto, el informe PCM y el punto de control. El receptor verifica el proyecto antes de abrirlo y compara el PCM sin conexión con la ventana revisada del mismo OSTFP. El resultado se registra en reviewedWindow.
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 

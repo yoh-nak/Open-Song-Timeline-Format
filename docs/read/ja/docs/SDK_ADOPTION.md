@@ -6493,6 +6493,12 @@ python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE P
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
 ```
 
+別のPCで保存済みDAWprojectを検証するには、プロジェクト、PCM報告書、チェックポイントの信頼できるSHA-256を指定します。受け取り側はプロジェクトを開く前に照合し、オフライン出力を同じOSTFPの確認済みPCMウィンドウと比較します。結果は reviewedWindow に記録されます。
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 受け側DAWで書き出したWAVを照合
 
