@@ -1,4 +1,64 @@
 {
+  "Regroup by quarter beat, optionally breaking before the specified notation events.": {
+    "en": "Regroup by quarter beat, optionally breaking before the specified notation events.",
+    "ja": "四分音符の拍単位で連桁をまとめ直し、必要に応じて指定した記譜イベントの直前で分ける。",
+    "es": "Reagrupa por pulso de negra y permite separar antes de los eventos de notación indicados.",
+    "zh": "按四分音符拍重新组合符杠，并可在指定记谱事件前断开。"
+  },
+  "Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged.": {
+    "en": "Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged.",
+    "ja": "記譜音から実音への絶対的な音程を設定する。Coreの音高とノート位置は維持する。",
+    "es": "Fija el intervalo absoluto de la nota escrita a la nota real. Conserva las alturas y la posición temporal de las notas de Core.",
+    "zh": "设置记谱音到实际发声音的绝对音程。保留 Core 的音高和音符时间。"
+  },
+  "声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。": {
+    "ja": "声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。",
+    "en": "Records beams and partial beams per voice and returns a score candidate with playback preserved.",
+    "es": "Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción.",
+    "zh": "逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。"
+  },
+  "記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。": {
+    "ja": "記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。",
+    "en": "Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes.",
+    "es": "Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas.",
+    "zh": "设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。"
+  },
+  "実音の演奏を維持して移調楽器用のパートを作りたい": {
+    "ja": "実音の演奏を維持して移調楽器用のパートを作りたい",
+    "en": "Create a part for a transposing instrument while preserving the sounding pitches in playback",
+    "es": "Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción",
+    "zh": "在保持实际发声音高的情况下制作移调乐器声部"
+  },
+  "実音の演奏を維持して移調楽器用のパートを作りたい。": {
+    "ja": "実音の演奏を維持して移調楽器用のパートを作りたい。",
+    "en": "Create a part for a transposing instrument while preserving the sounding pitches in playback.",
+    "es": "Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción.",
+    "zh": "在保持实际发声音高的情况下制作移调乐器声部。"
+  },
+  "拍に合わせて連桁をまとめ、指定した音符の前で分けたい": {
+    "ja": "拍に合わせて連桁をまとめ、指定した音符の前で分けたい",
+    "en": "Group beams by beat and split them before selected notes",
+    "es": "Agrupar las barras por pulso y separarlas antes de las notas seleccionadas",
+    "zh": "按拍组合符杠，并在指定音符前断开"
+  },
+  "拍に合わせて連桁をまとめ、指定した音符の前で分けたい。": {
+    "ja": "拍に合わせて連桁をまとめ、指定した音符の前で分けたい。",
+    "en": "Group beams by beat and split them before selected notes.",
+    "es": "Agrupar las barras por pulso y separarlas antes de las notas seleccionadas.",
+    "zh": "按拍组合符杠，并在指定音符前断开。"
+  },
+  "Use --peer-trace to compare a second receiver at the same observed rate. The threshold values delivered to CLAP must be in dBFS. For a host that uses normalized controls, check the mapped value at the plug-in. At 96 kHz the two measured offline hosts used blocks of 144 and 1024 frames and delivered the step at project frame 21120. The 14,400-frame stereo windows matched byte for byte. A separate silent-device playback in the second host used 512-frame blocks and matched the same PCM.": {
+    "en": "Use --peer-trace to compare a second receiver at the same observed rate. The threshold values delivered to CLAP must be in dBFS. For a host that uses normalized controls, check the mapped value at the plug-in. At 96 kHz the two measured offline hosts used blocks of 144 and 1024 frames and delivered the step at project frame 21120. The 14,400-frame stereo windows matched byte for byte. A separate silent-device playback in the second host used 512-frame blocks and matched the same PCM.",
+    "ja": "同じ実測レートの第2の受信ホストを比較するには --peer-trace を指定します。CLAPに渡すしきい値の単位はdBFSです。正規化した操作値を使うホストでは、プラグインに届いた値を照合してください。96 kHzで実測した2ホストのオフライン書き出しは144フレームと1024フレームのブロックを使い、いずれもプロジェクトのフレーム21120で変更を伝えました。比較区間のステレオ14,400フレームはバイト単位で一致しました。第2のホストで無音デバイスを使用した別の再生では512フレーム単位で同じPCMが得られました。",
+    "es": "Usa --peer-trace para comparar otro receptor a la misma frecuencia observada. Los valores de umbral entregados a CLAP deben expresarse en dBFS. Si el anfitrión usa controles normalizados, verifica el valor convertido que recibe el complemento. A 96 kHz, los renderizados sin conexión de los dos anfitriones usaron bloques de 144 y 1024 fotogramas y entregaron el escalón en el fotograma 21120. Los intervalos estéreo de 14 400 fotogramas coincidieron byte a byte. Una reproducción separada con dispositivo silencioso en el segundo anfitrión usó bloques de 512 fotogramas y produjo el mismo PCM.",
+    "zh": "使用 --peer-trace 比较另一个实测采样率相同的接收宿主。送达 CLAP 的阈值必须以 dBFS 表示。如果宿主使用归一化控件，请核验插件实际收到的映射值。在 96 kHz 下，两种宿主分别以 144 帧和 1024 帧的块离线导出，均在工程第 21120 帧送达阶跃。比较区间的 14,400 帧立体声 PCM 逐字节一致。第二个宿主用静音设备另行播放时，以 512 帧为块得到了相同的 PCM。"
+  },
+  "第2のDAWに96 kHzの試験素材とdBFSのしきい値を渡し、保存と別プロセスでの再読込を確認した。オフラインの1024フレームと144フレームのコールバックは、どちらもフレーム21120で変更し、比較区間の14,400フレームが一致した。第2のDAWで無音デバイスを使った実時間再生も、512フレーム単位で同じPCMを再現した。": {
+    "ja": "第2のDAWに96 kHzの試験素材とdBFSのしきい値を渡し、保存と別プロセスでの再読込を確認した。オフラインの1024フレームと144フレームのコールバックは、どちらもフレーム21120で変更し、比較区間の14,400フレームが一致した。第2のDAWで無音デバイスを使った実時間再生も、512フレーム単位で同じPCMを再現した。",
+    "en": "A second DAW accepted the 96 kHz fixture and dBFS threshold values and preserved both when the saved session was reopened in another process. Its 1024-frame offline callbacks and the other host's 144-frame callbacks delivered the change at frame 21120 and matched all 14,400 frames in the compared window. Silent-device realtime playback in the second DAW reproduced the same PCM in 512-frame callbacks.",
+    "es": "Un segundo DAW recibió el material de 96 kHz y el umbral en dBFS, y los conservó al reabrir la sesión guardada en otro proceso. Sus llamadas sin conexión de 1024 fotogramas y las de 144 fotogramas del primer anfitrión entregaron el cambio en el fotograma 21120 y coincidieron en los 14 400 fotogramas comparados. La reproducción en tiempo real con dispositivo silencioso del segundo DAW reprodujo el mismo PCM en llamadas de 512 fotogramas.",
+    "zh": "第二个 DAW 接收了 96 kHz 素材和 dBFS 阈值，保存后在另一进程重新打开时仍能保留。它的 1024 帧离线回调与第一个宿主的 144 帧回调均在第 21120 帧送达变化，比较的 14,400 帧全部一致。第二个 DAW 在静音设备上以 512 帧回调实时播放，也复现了相同的 PCM。"
+  },
   "Replace printed key signatures and pitch spellings without changing any playback note.": {
     "en": "Replace printed key signatures and pitch spellings without changing any playback note.",
     "ja": "再生されるノートを保ったまま、譜面に表示する調号と音名表記を置き換える。",

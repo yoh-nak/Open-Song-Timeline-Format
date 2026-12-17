@@ -50,8 +50,10 @@
 | [replaceCoreTitle](#replacecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
+| [stageNotationBeams](#stagenotationbeams) | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 |
 | [stageNotationMelody](#stagenotationmelody) | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 |
 | [stageNotationSpelling](#stagenotationspelling) | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 |
+| [stageNotationTransposition](#stagenotationtransposition) | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 |
 | [stagePianoScore](#stagepianoscore) | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
@@ -997,6 +999,28 @@ stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[],
 
 [声明](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [调用示例](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationBeams
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationbeams) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationbeams) · [ES](../../../../es/sdk/reference/typescript/score.md#stagenotationbeams)
+
+**使用场景**　按拍组合符杠，并在指定音符前断开。
+
+**可以获得什么**　逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+按四分音符拍重新组合符杠，并可在指定记谱事件前断开。
+
+~~~typescript
+stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): ByteSequence
+~~~
+
+**调用方式** `stageNotationBeams(source, breakBefore)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L467) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+
 ## stageNotationMelody
 
 [EN](../../../../en/sdk/reference/typescript/score.md#stagenotationmelody) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationmelody) · [ES](../../../../es/sdk/reference/typescript/score.md#stagenotationmelody)
@@ -1017,7 +1041,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L336) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L424) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -1039,7 +1063,29 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L354) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L442) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+
+## stageNotationTransposition
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationtransposition) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationtransposition) · [ES](../../../../es/sdk/reference/typescript/score.md#stagenotationtransposition)
+
+**使用场景**　在保持实际发声音高的情况下制作移调乐器声部。
+
+**可以获得什么**　设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+设置记谱音到实际发声音的绝对音程。保留 Core 的音高和音符时间。
+
+~~~typescript
+stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: number, octaveChange = 0): ByteSequence
+~~~
+
+**调用方式** `stageNotationTransposition(source, diatonic, chromatic, octaveChange)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L451) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1061,7 +1107,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L343) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L431) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

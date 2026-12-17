@@ -6251,6 +6251,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXT
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 --trace RENDER_TRACE.json --reopened REOPENED_RENDER_TRACE.json --rendered-wav RENDER.wav
 ```
 
+Usa --peer-trace para comparar otro receptor a la misma frecuencia observada. Los valores de umbral entregados a CLAP deben expresarse en dBFS. Si el anfitrión usa controles normalizados, verifica el valor convertido que recibe el complemento. A 96 kHz, los renderizados sin conexión de los dos anfitriones usaron bloques de 144 y 1024 fotogramas y entregaron el escalón en el fotograma 21120. Los intervalos estéreo de 14 400 fotogramas coincidieron byte a byte. Una reproducción separada con dispositivo silencioso en el segundo anfitrión usó bloques de 512 fotogramas y produjo el mismo PCM.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
+```
+
 El anfitrión independiente de Windows entregó el escalón en el desplazamiento 48 de un bloque de 144 fotogramas, antes y después de reabrir la sesión. Los 7200 fotogramas estéreo comparados coincidieron byte a byte. Tras reabrir, no se observaron asignaciones ni liberaciones de la CRT de depuración en el hilo de audio, ni operaciones de E/S del proceso en los intervalos DSP medidos. La adquisición de trazas, las esperas del núcleo y las reproducciones más largas requieren pruebas adicionales.
 
 El flujo de distribución del SDK genera y comprueba este ZIP por separado en Linux, macOS y Windows. Cada tarea que termina correctamente sube el ZIP y registra su SHA-256, el inventario verificado del entorno de ejecución y los resultados de CTest. El registro abarca la instalación reubicada de la ABI de C, el PCM sin conexión y los casos de rechazo. Las pruebas en hosts de tiempo real se registran por separado.

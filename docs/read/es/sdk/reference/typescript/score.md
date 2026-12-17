@@ -50,8 +50,10 @@ Consultar partituras, notas, tiempos e historial
 | [replaceCoreTitle](#replacecoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Preparar alturas y tiempos revisados en un clip melódico vacío | Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas. |
+| [stageNotationBeams](#stagenotationbeams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
 | [stageNotationMelody](#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stageNotationSpelling](#stagenotationspelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
+| [stageNotationTransposition](#stagenotationtransposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |
 | [stagePianoScore](#stagepianoscore) | Escribir ambas manos del piano en un sistema de dos pentagramas y mover notas al otro pentagrama conservando la mano que las toca | Reúne los pentagramas en clave de sol y de fa en una parte y devuelve una partitura candidata que cambia únicamente el pentagrama de las notas seleccionadas. Cada mano puede usar puntillos simples o dobles y distintos grupos irregulares. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validateCoreInterchange](#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
@@ -997,6 +999,28 @@ stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[],
 
 [Declaración](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [Ejemplo de uso](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationBeams
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationbeams) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationbeams) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagenotationbeams)
+
+**Cuándo usarla**　Agrupar las barras por pulso y separarlas antes de las notas seleccionadas.
+
+**Qué se obtiene**　Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Reagrupa por pulso de negra y permite separar antes de los eventos de notación indicados.
+
+~~~typescript
+stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): ByteSequence
+~~~
+
+**Llamada** `stageNotationBeams(source, breakBefore)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L467) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+
 ## stageNotationMelody
 
 [EN](../../../../en/sdk/reference/typescript/score.md#stagenotationmelody) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationmelody) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagenotationmelody)
@@ -1017,7 +1041,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L336) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L424) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -1039,7 +1063,29 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L354) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L442) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+
+## stageNotationTransposition
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationtransposition) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationtransposition) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagenotationtransposition)
+
+**Cuándo usarla**　Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción.
+
+**Qué se obtiene**　Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Fija el intervalo absoluto de la nota escrita a la nota real. Conserva las alturas y la posición temporal de las notas de Core.
+
+~~~typescript
+stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: number, octaveChange = 0): ByteSequence
+~~~
+
+**Llamada** `stageNotationTransposition(source, diatonic, chromatic, octaveChange)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L451) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1061,7 +1107,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L343) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L431) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

@@ -1,4 +1,34 @@
 {
+  "sdkIndependentClapSidechainPeer": {
+    "status": "verified-two-offline-hosts-and-one-silent-device-playback",
+    "baseCommit": "97aebbf8ce736eaeab11fdb108a4c466642ad434",
+    "measurement": {
+      "hosts": [
+        "Transit 0.7.6 Windows x64",
+        "REAPER 7.86 Windows x64"
+      ],
+      "sampleRateHz": 96000,
+      "frameRange": [
+        14400,
+        28800
+      ],
+      "curveChangeFrame": 21120,
+      "detectorReleaseFrame": 22080,
+      "offlineBlockFrames": [
+        1024,
+        144
+      ],
+      "silentDeviceBlockFrames": 512,
+      "pcmSha256": "aceb5e89f36e88d053d4cad2466cca6fa3c9942dd492847db1bfbb457d8aeb1f"
+    },
+    "verification": [
+      "The portable second host executable matched the previously pinned SHA-256 5c5ef774bb759d7184a4ec29b06e80f137ece55dc7285eb35fc2b5b15c9bce48. Saved and separately reopened native automation had identical dBFS points.",
+      "Compared independent offline callbacks and a separately reopened silent-device capture. Both offline captures matched their rendered Float32 WAV windows. Rejected host delivery of normalized values instead of dBFS and reuse of the same trace as a peer."
+    ],
+    "diskCleanup": {"kind":"hash-verified duplicate debug symbols offloaded to the local evidence disk","files":[{"path":"artifacts/native-media-check/target/debug/deps/ostf_sdk_development-e69412f2c838e4ca.pdb","sha256":"7d44ac3f978cc7d1e267b0c1dff4e7390bcdf5cb91d26ec07b12264c0d132824","bytes":13012992},{"path":"artifacts/native-media-check/target/debug/examples/selection_time.pdb","sha256":"99c230fc6b3be5096f4a72a49436916fce5103041533b204cd0d5359b3a19f79","bytes":7999488},{"path":"artifacts/native-media-check/target/debug/examples/song_summary.pdb","sha256":"bd739964ff90d55ddc617e08b688f8875a3595e0ade24a035282852c493bdbfe","bytes":7663616}],"bytes":28676096.0},
+    "pending": "This run did not measure the real device path, long-duration performance or callback allocations at 96 kHz in the second host.",
+    "next": "Retain the peer evidence for relocatable replay and extend the independent runtime check beyond this short automation fixture."
+  },
   "notationBeams": {
     "branch": "develop",
     "base": "62760db4a207aadfe45ad35b89a154e6adc4b122",

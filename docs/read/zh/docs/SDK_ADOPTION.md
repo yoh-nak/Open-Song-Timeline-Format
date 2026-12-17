@@ -6251,6 +6251,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXT
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 --trace RENDER_TRACE.json --reopened REOPENED_RENDER_TRACE.json --rendered-wav RENDER.wav
 ```
 
+使用 --peer-trace 比较另一个实测采样率相同的接收宿主。送达 CLAP 的阈值必须以 dBFS 表示。如果宿主使用归一化控件，请核验插件实际收到的映射值。在 96 kHz 下，两种宿主分别以 144 帧和 1024 帧的块离线导出，均在工程第 21120 帧送达阶跃。比较区间的 14,400 帧立体声 PCM 逐字节一致。第二个宿主用静音设备另行播放时，以 512 帧为块得到了相同的 PCM。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
+```
+
 独立 Windows 宿主在重新打开会话前后，均在 144 帧回调块的偏移 48 处送达阈值阶跃。所比较的 7200 帧立体声 PCM 逐字节一致。重新打开后，在实测 DSP 时段内，回调线程的 Debug CRT 分配与释放以及进程的 I/O 操作均为零。跟踪采集开销、内核等待和更长时间的播放需要另行测试。
 
 SDK 分发工作流在 Linux、macOS 和 Windows 上分别构建并验证此 ZIP。每项成功的作业上传 ZIP，并记录其 SHA-256、已检查的运行时功能清单和 CTest 结果。记录涵盖迁移后的 C ABI 安装、离线 PCM 和拒绝用例。实时宿主的验证结果单独记录。

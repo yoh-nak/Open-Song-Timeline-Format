@@ -6035,6 +6035,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXT
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 --trace RENDER_TRACE.json --reopened REOPENED_RENDER_TRACE.json --rendered-wav RENDER.wav
 ```
 
+Use --peer-trace to compare a second receiver at the same observed rate. The threshold values delivered to CLAP must be in dBFS. For a host that uses normalized controls, check the mapped value at the plug-in. At 96 kHz the two measured offline hosts used blocks of 144 and 1024 frames and delivered the step at project frame 21120. The 14,400-frame stereo windows matched byte for byte. A separate silent-device playback in the second host used 512-frame blocks and matched the same PCM.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
+```
+
 The independent Windows host delivered the step at callback offset 48 of a 144-frame block before and after reopening. The compared 7200 stereo frames matched byte for byte. The reopened capture observed zero Debug CRT allocations or frees on the callback thread and zero process I/O operations during the measured DSP spans. Trace collection, kernel waits and longer playback runs require separate observations.
 
 The SDK distribution workflow builds and checks this ZIP independently on Linux, macOS and Windows. Each successful job uploads the ZIP and reports its SHA-256, selected runtime inventory and CTest results. The receipt covers the relocated C ABI installation, offline PCM and refusal controls. Real-time host evidence is recorded separately.

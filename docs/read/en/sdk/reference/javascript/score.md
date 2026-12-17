@@ -35,8 +35,10 @@ Read scores, notes, timing and history
 | [replaceCoreTitle](#replacecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
+| [stageNotationBeams](#stagenotationbeams) | Group beams by beat and split them before selected notes | Records beams and partial beams per voice and returns a score candidate with playback preserved. |
 | [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
 | [stageNotationSpelling](#stagenotationspelling) | Edit the key signature and note spelling in each measure while preserving playback | Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate. |
+| [stageNotationTransposition](#stagenotationtransposition) | Create a part for a transposing instrument while preserving the sounding pitches in playback | Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes. |
 | [stagePianoScore](#stagepianoscore) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
@@ -531,6 +533,26 @@ await stageCoreNotePlacements(source, notes, options)
 
 [Declaration](../../../../../../sdk/typescript/src/note-staging.ts#L32) · [Usage example](../../../../../../examples/sdk/preview-audio-note-alignment.mjs#L134)
 
+## stageNotationBeams
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationbeams) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationbeams) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationbeams)
+
+**When to use**　Group beams by beat and split them before selected notes.
+
+**What you get**　Records beams and partial beams per voice and returns a score candidate with playback preserved.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Regroup by quarter beat, optionally breaking before the specified notation events.
+
+~~~js
+stageNotationBeams(source, breakBefore)
+~~~
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L467) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+
 ## stageNotationMelody
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationmelody) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationmelody) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationmelody)
@@ -549,7 +571,7 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L336) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L424) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -569,7 +591,27 @@ stageNotationSpelling(source, keys, names)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L354) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L442) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+
+## stageNotationTransposition
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationtransposition) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationtransposition) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationtransposition)
+
+**When to use**　Create a part for a transposing instrument while preserving the sounding pitches in playback.
+
+**What you get**　Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged.
+
+~~~js
+stageNotationTransposition(source, diatonic, chromatic, octaveChange)
+~~~
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L451) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -589,7 +631,7 @@ stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tu
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L343) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L431) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

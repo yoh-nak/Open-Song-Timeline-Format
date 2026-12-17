@@ -107,11 +107,12 @@ def main():
     mode.add_argument("--prepare", type=Path, help="Create WAV inputs in a new directory")
     mode.add_argument("--trace", type=Path, help="First host playback trace")
     parser.add_argument("--reopened", type=Path, help="Second playback trace after reopening the saved session")
+    parser.add_argument("--peer-trace", type=Path, help="Playback trace from a second host at the same rate")
     parser.add_argument("--rate", type=int, choices=RATES, default=48000, help="Project and callback sample rate")
     parser.add_argument("--rendered-wav", type=Path, help="Optional frame-zero stereo Float32 mixdown")
     args = parser.parse_args()
-    if (args.reopened is not None or args.rendered_wav is not None) and args.trace is None:
-        parser.error("--reopened and --rendered-wav require --trace")
+    if args.trace is None and any((args.reopened, args.peer_trace, args.rendered_wav)):
+        parser.error("--reopened, --peer-trace and --rendered-wav require --trace")
     try:
         if args.prepare is not None:
             prepare(args.prepare, args.rate)
@@ -125,6 +126,13 @@ def main():
             if pcm != reopened_pcm:
                 raise ValueError("Reopened session PCM differs from the first playback capture.")
             result["reopened"] = reopened
+        if args.peer_trace is not None:
+            if args.trace.samefile(args.peer_trace) or (args.reopened and args.reopened.samefile(args.peer_trace)):
+                raise ValueError("Supply a separate playback capture for the second host.")
+            peer, peer_pcm = verify_trace(args.peer_trace, args.rate)
+            if pcm != peer_pcm:
+                raise ValueError("Peer host callback PCM differs from the first capture.")
+            result["peer"] = peer
         if args.rendered_wav is not None:
             result["renderedWav"] = verify_mixdown(args.rendered_wav, args.rate, pcm)
         print(json.dumps(result, indent=2, allow_nan=False))
