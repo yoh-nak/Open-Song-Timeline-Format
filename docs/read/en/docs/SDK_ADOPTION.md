@@ -6103,6 +6103,13 @@ If a native resave moves the retained clip, HANDOFF_CLIP_RANGE_CHANGED identifie
 
 For a DAW that receives the extracted WAV, set inputMode to audio-media and record the SHA-256 of the WAV actually imported in inputWaveSha256. Record import, place, undo, redo and reopen in that order. The verifier checks the imported WAV against the exact DAWproject member before checking placement and mixdown. Use the verified initial binding for subsequent native edits and resaves.
 
+Run the acceptance test with an installed Python SDK and the repository baseline. The test creates the receiving project controls in a temporary directory. It checks missing and incorrect required presets, recovery, a moved clip, Undo, and reopening a new binding using the original OSTFP and PCM. The receiving project controls are authored fixtures. The SDK preflight, DSP replay and comparisons are executed.
+
+```sh
+python tools/bootstrap_baseline.py
+python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_retained_binding_replay_recovers_required_preset_and_undo
+```
+
 The exporter puts the retained track reference on its arrangement Lanes node and nests the clip list inside it. The schema and browser checks also read earlier archives with the reference on Clips. The embedded WAV and absolute clip range are identical across the two layouts.
 
 If a receiver omits a clip from an earlier single-region handoff, the upgrade example moves the track reference from Clips to a containing Lanes element. It verifies the input against the saved timeline and OSTFP audio observation first, then writes a new archive. The embedded WAV, metadata and clip placement are preserved. The already-current layout passes through byte for byte. The Windows receiving DAW opened the upgraded layout, restored the clip position after Undo, and reproduced the checked waveform after native save and reopen. Its direct importer chooses 48 kHz even when the previous session ran at 44.1 kHz.

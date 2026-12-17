@@ -1997,6 +1997,111 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(sha256(destination.read_bytes()).hexdigest(), self.expected["subjects"]["retainedWav"]["sha256"])
         self.assertEqual(list(self.root.glob(".ostf-preview-*")), [])
 
+    def test_retained_binding_replay_recovers_required_preset_and_undo(self):
+        # Authored receiver state and timeline; the OSTFP preflight, DSP replay and WAV comparison are live.
+        evidence = import_module("check-retained-dawproject-evidence")
+        source = (self.fixtures / "portable-offset-required-preset.ostfp").read_bytes()
+        receipt = (self.fixtures / "portable-offset-required-preset-report.json").read_bytes()
+        preset = (self.fixtures / "external-preset.bin").read_bytes()
+        pins = {"expected_archive_sha256": evidence.EXPORT.digest(source),
+                "expected_receipt_sha256": evidence.EXPORT.digest(receipt)}
+        handoff, bundle = evidence.EXPORT.prepare_handoff(source, receipt, preset, **pins)
+        self.assertIsNotNone(bundle, handoff)
+        with ZipFile(BytesIO(bundle)) as archive:
+            wave = archive.read(handoff["wavePath"])
+        duration, pcm = evidence.mono_pcm16(wave)
+        first, end = handoff["targetFrameRange"]
+        self.assertEqual((first, end, duration), (12000, 42000, 30000))
+        source_range = [first, end]
+        moved_range = [first * 2, end + first]
+        project_digest = handoff["dawprojectSha256"]
+        profile = {"mediaEncoding": "pcm16", "mixdownEncoding": "pcm16", "gainsDb": []}
+        extent = moved_range[-1] + 128
+
+        def write_json(path, document):
+            path.write_text(json.dumps(document) + "\n", encoding="utf-8")
+
+        def receive(name, stages, active, *, previous=None):
+            folder = self.root / name
+            folder.mkdir()
+            saved = json.dumps({"kind": "authored-receiver-project", "clipRange": active,
+                                "emptyTrack": previous is not None}).encode()
+            capture = evidence.CAPTURE.encode_mono_pcm16(bytes(active[0] * 2) + pcm + bytes((extent - active[1]) * 2))
+            for file, value in {
+                "source.ostfp": source, "receipt.json": receipt, "handoff.dawproject": bundle,
+                "saved.project": saved, "saved-media.wav": wave, "reopened.wav": capture,
+            }.items():
+                (folder / file).write_bytes(value)
+            timeline = {"format": evidence.CAPTURE.HOST_TIMELINE_FORMAT, "hostBuildDeclared": "Authored acceptance host",
+                        "dawprojectSha256": project_digest, "sampleRateHz": 48000, "exportFrameRange": [0, extent],
+                        "savedHostProjectSha256": evidence.EXPORT.digest(saved),
+                        "exportWaveSha256": evidence.EXPORT.digest(capture),
+                        "stages": [{"stage": stage, "clipFrameRange": frames} for stage, frames in stages]}
+            if previous is None:
+                timeline.update(inputMode="audio-media", inputWaveSha256=handoff["waveSha256"])
+            else:
+                timeline.update(inputMode="native-resave", previousSavedHostProjectSha256=previous)
+                (folder / "preset.bin").write_bytes(preset)
+            write_json(folder / "export.json", handoff)
+            write_json(folder / "audio-profile.json", profile)
+            write_json(folder / "project-timeline.json", {
+                "format": "OSTF-RetainedDawprojectReopened-1", "dawprojectSha256": project_digest,
+                "waveSha256": handoff["waveSha256"], "targetFrameRange": source_range,
+            })
+            write_json(folder / "receiving-timeline.json", timeline)
+            return folder, timeline["savedHostProjectSha256"]
+
+        previous, parent = receive("binding-initial", [
+            ("import", [0, duration]), ("place", source_range), ("undo", [0, duration]),
+            ("redo", source_range), ("reopen", source_range),
+        ], source_range)
+        moved, _ = receive("binding-moved", [
+            ("open", source_range), ("edit", moved_range), ("reopen", moved_range),
+        ], moved_range, previous=parent)
+        recovered, _ = receive("binding-recovered", [
+            ("open", source_range), ("edit", source_range), ("reopen", source_range),
+        ], source_range, previous=parent)
+        args = ["--expected-archive-sha256", pins["expected_archive_sha256"],
+                "--receipt-sha256", pins["expected_receipt_sha256"]]
+
+        def replay(folder, *flags):
+            command = [sys.executable, "-B", evidence.__file__, str(folder), *args, *map(str, flags)]
+            process = subprocess.run(command, capture_output=True, check=False, timeout=30)
+            output = process.stderr if process.returncode else process.stdout
+            try:
+                return process.returncode, json.loads(output)
+            except ValueError as error:
+                raise AssertionError(output.decode("utf-8", errors="replace")) from error
+
+        old_binding = self.root / "initial-binding.json"
+        replacement = self.root / "recovered-binding.json"
+        code, blocked = replay(previous, "--save-binding", old_binding)
+        self.assertEqual((code, blocked["findings"][0]["code"], blocked["findings"][0]["targetId"]),
+                         (1, "SDK.UNRESOLVED_RESOURCE", "required-preset"))
+        self.assertFalse(old_binding.exists())
+        provided = previous / "preset.bin"
+        provided.write_bytes(b"wrong preset")
+        code, corrupt = replay(previous, "--save-binding", old_binding)
+        self.assertEqual((code, corrupt["findings"][0]["targetId"]), (1, "required-preset"))
+        self.assertNotEqual(corrupt["findings"][0]["code"], blocked["findings"][0]["code"])
+        self.assertFalse(old_binding.exists())
+        provided.write_bytes(preset)
+        code, initial = replay(previous, "--save-binding", old_binding)
+        self.assertEqual((code, initial["savedBinding"]["status"]), (0, "saved"))
+        saved_binding = old_binding.read_bytes()
+        code, stale = replay(moved, "--save-binding", replacement, "--previous-save", previous, old_binding)
+        self.assertEqual((code, stale["findings"][0]["code"], stale["findings"][0]["pointer"]),
+                         (1, "HANDOFF_CLIP_RANGE_CHANGED", "/stages/1/clipFrameRange"))
+        self.assertFalse(replacement.exists())
+        code, approved = replay(recovered, "--save-binding", replacement, "--previous-save", previous, old_binding)
+        self.assertEqual((code, approved["replacementReview"]["status"]), (0, "verified"))
+        code, reopened = replay(recovered, "--reopen-binding", replacement)
+        self.assertEqual((code, reopened["savedBinding"]["status"]), (0, "verified"))
+        self.assertEqual(reopened["channels"]["mono"]["exportPcmSha256"],
+                         initial["channels"]["mono"]["exportPcmSha256"])
+        self.assertEqual(old_binding.read_bytes(), saved_binding)
+        self.assertEqual((previous / "source.ostfp").read_bytes(), source)
+
     def test_dawproject_requires_matching_preset_and_preserves_the_offset_wav(self):
         source = self.fixtures / "portable-offset-required-preset.ostfp"
         receipt = self.fixtures / "portable-offset-required-preset-report.json"

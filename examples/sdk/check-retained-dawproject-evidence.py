@@ -104,7 +104,13 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
         application_version=replay_application_version(original), **pins,
     )
     if bundle is None:
-        raise ValueError(f"The original OSTFP cannot reproduce the handoff: {export['code']}.")
+        failure = CAPTURE.ReceivingHandoffError(
+            export["code"], export.get("cause", "The original OSTFP cannot reproduce the handoff."),
+            EXPORT.digest(original), member_path=export.get("memberPath"),
+            target_id=export.get("targetId"), pointer=export.get("pointer"),
+        )
+        failure.report.update(export)
+        raise failure
     if has_review:
         if export != json.loads(files["conversion-review.json"]):
             raise ValueError("The saved conversion review differs from the regenerated preview.")

@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se añadió a la CI de distribución una prueba de aceptación independiente del DAW. Distingue un preajuste obligatorio ausente de uno incorrecto, comprueba la recuperación con los bytes correctos, rechaza un clip desplazado y verifica el vínculo nuevo y el PCM tras Deshacer.
+
 Se importó en REAPER 7.86 el mismo WAV extraído de DAWproject. Los estados tras el desplazamiento y tras Deshacer se guardaron y reabrieron en procesos separados. Se rechazó el guardado desplazado. Tras Deshacer coincidieron con la exportación inicial los 96 000 fotogramas PCM mono a 48 kHz. El receptor también coteja el SHA-256 del WAV importado.
 
 El receptor rechazó un guardado de Transit tras mover el clip del fotograma 12 000 al 24 000. Cambiar solo la posición declarada tampoco pasó la comprobación de la mezcla en el fotograma 12 005. Tras Deshacer y volver a guardar, coincidieron los 96 000 fotogramas estéreo a 48 kHz y el vínculo se verificó en otro proceso.

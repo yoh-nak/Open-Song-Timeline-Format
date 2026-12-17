@@ -1,4 +1,16 @@
 {
+  "Run the acceptance test with an installed Python SDK and the repository baseline. The test creates the receiving project controls in a temporary directory. It checks missing and incorrect required presets, recovery, a moved clip, Undo, and reopening a new binding using the original OSTFP and PCM. The receiving project controls are authored fixtures. The SDK preflight, DSP replay and comparisons are executed.": {
+    "en": "Run the acceptance test with an installed Python SDK and the repository baseline. The test creates the receiving project controls in a temporary directory. It checks missing and incorrect required presets, recovery, a moved clip, Undo, and reopening a new binding using the original OSTFP and PCM. The receiving project controls are authored fixtures. The SDK preflight, DSP replay and comparisons are executed.",
+    "ja": "Python SDKをインストールし、リポジトリの基準ファイルを展開して受入試験を実行します。試験は作業用ディレクトリに受信プロジェクトの試験データを作成します。必須プリセットの欠落と不一致、復旧、クリップ移動、Undo、新しい照合記録の再読込を、元のOSTFPとPCMを使って確認します。受信プロジェクトには試験用に作成したデータを使います。SDKの事前検査、DSPの再実行、照合は実際に行います。",
+    "es": "Ejecuta la prueba de aceptación con el SDK de Python instalado y la versión base del repositorio preparada. La prueba crea los datos del proyecto receptor en un directorio temporal. Usa el OSTFP y el PCM originales para comprobar un preajuste obligatorio ausente o incorrecto, la recuperación, el desplazamiento del clip, Deshacer y la reapertura de un vínculo nuevo. Los datos del receptor son ejemplos preparados para la prueba. La validación previa del SDK, el DSP y las comparaciones se ejecutan de verdad.",
+    "zh": "安装 Python SDK 并准备仓库的基准文件后即可运行验收测试。测试会在临时目录中生成接收工程的测试数据，使用原始 OSTFP 和 PCM 检查必需预设缺失或不匹配、恢复、移动片段、撤销及重新打开新的关联记录。接收工程使用专门制作的测试数据。SDK 预检、DSP 重放和比对均实际执行。"
+  },
+  "DAWなしで再現できる受入試験を配布CIに追加した。必須プリセットの欠落と不一致を区別し、正しい素材による復旧、クリップ移動後の拒否、Undo後に保存した記録とPCMの再照合を確認した。": {
+    "en": "Added a DAW-independent acceptance test to distribution CI. It distinguishes missing and incorrect required presets, checks recovery with correct bytes, refuses a moved clip, and verifies the new binding and PCM after Undo.",
+    "ja": "DAWなしで再現できる受入試験を配布CIに追加した。必須プリセットの欠落と不一致を区別し、正しい素材による復旧、クリップ移動後の拒否、Undo後に保存した記録とPCMの再照合を確認した。",
+    "es": "Se añadió a la CI de distribución una prueba de aceptación independiente del DAW. Distingue un preajuste obligatorio ausente de uno incorrecto, comprueba la recuperación con los bytes correctos, rechaza un clip desplazado y verifica el vínculo nuevo y el PCM tras Deshacer.",
+    "zh": "已将不依赖 DAW 的验收测试加入分发 CI。测试区分必需预设缺失和不匹配，检查提供正确字节后的恢复，拒绝移动后的片段，并核对撤销后保存的新关联记录与 PCM。"
+  },
   "WindowsでC++試験4件を通過した。3000 HzのSide成分が止まった後の最初の無音窓で、実効値は0、平滑値は0.148304、保持値は0.176777だった。": {
     "en": "Four Windows C++ tests passed. When the 3000 Hz Side tone stopped, the first silent window measured zero, with smoothed RMS 0.148304 and held RMS 0.176777.",
     "ja": "WindowsでC++試験4件を通過した。3000 HzのSide成分が止まった後の最初の無音窓で、実効値は0、平滑値は0.148304、保持値は0.176777だった。",

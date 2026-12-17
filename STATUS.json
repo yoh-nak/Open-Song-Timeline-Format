@@ -1,4 +1,16 @@
 {
+  "sdkRetainedBindingDistributionAcceptance": {
+    "baseCommit": "d7f5379512c72514708d666405bbe9a244aa6e3b",
+    "status": "verified-reference-acceptance",
+    "sdkBaseline": "1.1.21",
+    "verification": [
+      "Windows: three focused tests passed against the installed Python SDK, including authored receiver acceptance and two previous DAWproject export cases.",
+      "Verified exact source preservation and distinct missing/wrong required-preset diagnostics, followed by recovery, moved-clip refusal, Undo and byte-identical reopened PCM.",
+      "Added the acceptance test to the SDK distribution workflow. Hosted CI for this specific change has not been observed."
+    ],
+    "pending": "The no-DAW fixture asserts SDK behavior with authored receiving states. Prior Transit and REAPER evidence remains the basis for real DAW claims.",
+    "next": "Expose the reused preview refusal and retained-audio recheck through the shared SDK operation decision boundary, with a common contract for native and scripting callers."
+  },
   "portableDspBandMeter": {
     "branch": "develop",
     "verifiedCommit": "6c01fd63bb71e68a4df44ccb9c032752506816bb",

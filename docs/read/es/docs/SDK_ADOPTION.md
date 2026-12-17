@@ -6318,6 +6318,13 @@ Si un nuevo guardado nativo desplaza el clip conservado, HANDOFF_CLIP_RANGE_CHAN
 
 Si el DAW recibe el WAV extraído, indica audio-media en inputMode y anota en inputWaveSha256 el SHA-256 del WAV importado. Registra las etapas import, place, undo, redo y reopen en ese orden. La verificación coteja el WAV importado con el miembro exacto de DAWproject antes de comprobar la posición y la mezcla. Usa el vínculo inicial verificado para ediciones y futuros guardados nativos.
 
+Ejecuta la prueba de aceptación con el SDK de Python instalado y la versión base del repositorio preparada. La prueba crea los datos del proyecto receptor en un directorio temporal. Usa el OSTFP y el PCM originales para comprobar un preajuste obligatorio ausente o incorrecto, la recuperación, el desplazamiento del clip, Deshacer y la reapertura de un vínculo nuevo. Los datos del receptor son ejemplos preparados para la prueba. La validación previa del SDK, el DSP y las comparaciones se ejecutan de verdad.
+
+```sh
+python tools/bootstrap_baseline.py
+python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_retained_binding_replay_recovers_required_preset_and_undo
+```
+
 El exportador coloca la referencia a la pista retenida en el nodo Lanes del arreglo y anida dentro la lista de clips. Las comprobaciones de esquema y navegador también leen archivos anteriores con la referencia en Clips. El WAV integrado y el intervalo absoluto del clip son iguales en las dos estructuras.
 
 Si un receptor omite un clip de un intercambio anterior con una sola región, el ejemplo mueve la referencia de pista de Clips a su elemento contenedor Lanes. Primero coteja la entrada con la línea de tiempo guardada y la observación del audio OSTFP. Después escribe un archivo aparte. Conserva el WAV incrustado, los metadatos y la posición del clip. Si el diseño ya es el actual, copia el archivo byte a byte. El DAW receptor de Windows abrió el diseño actualizado, restauró la posición con Deshacer y reprodujo la forma de onda verificada tras guardar y reabrir. Su importador directo eligió 48 kHz aun cuando la sesión anterior usaba 44,1 kHz.

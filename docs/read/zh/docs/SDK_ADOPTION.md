@@ -6318,6 +6318,13 @@ python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive
 
 如果 DAW 接收的是提取出的 WAV，请将 inputMode 设为 audio-media，并在 inputWaveSha256 中记录实际导入 WAV 的 SHA-256。依次记录 import、place、undo、redo 和 reopen。核验程序先将导入的 WAV 与 DAWproject 内的文件精确比对，再检查片段位置和混音。后续原生工程编辑与重新保存使用已核验的初始关联记录。
 
+安装 Python SDK 并准备仓库的基准文件后即可运行验收测试。测试会在临时目录中生成接收工程的测试数据，使用原始 OSTFP 和 PCM 检查必需预设缺失或不匹配、恢复、移动片段、撤销及重新打开新的关联记录。接收工程使用专门制作的测试数据。SDK 预检、DSP 重放和比对均实际执行。
+
+```sh
+python tools/bootstrap_baseline.py
+python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_retained_binding_replay_recovers_required_preset_and_undo
+```
+
 导出时在编排的 Lanes 节点上设置保留音轨的引用，并在其下保存片段列表。架构和浏览器检查也可读取在 Clips 上设置引用的旧文件。两种布局的内嵌 WAV 和片段的绝对范围完全一致。
 
 如果接收端遗漏早期单区段交接文件中的片段，此示例会将轨道引用从 Clips 移到外层 Lanes。先将输入与保存的时间线和 OSTFP 音频观测记录核对，再写入新档案。保留内嵌 WAV、元数据和片段位置。已采用当前结构的档案按原字节复制。Windows 接收 DAW 能打开转换后的结构、通过撤销恢复片段位置，并在原生保存和重开后重现所核验的波形。即便上一会话运行在 44.1 kHz，直接导入也会使用 48 kHz。

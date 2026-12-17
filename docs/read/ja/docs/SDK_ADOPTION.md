@@ -6318,6 +6318,13 @@ DAWで対象クリップを移動して再保存すると、HANDOFF_CLIP_RANGE_C
 
 DAWに取り出したWAVを渡す場合は、inputMode を audio-media にし、実際に取り込んだWAVのSHA-256を inputWaveSha256 に記録します。import、place、undo、redo、reopen の順に記録します。検証では、取り込んだWAVをDAWproject内のWAVと照合してから、配置とミックスダウンを確認します。以後のDAW内での編集と再保存には、最初に検証した照合記録を使います。
 
+Python SDKをインストールし、リポジトリの基準ファイルを展開して受入試験を実行します。試験は作業用ディレクトリに受信プロジェクトの試験データを作成します。必須プリセットの欠落と不一致、復旧、クリップ移動、Undo、新しい照合記録の再読込を、元のOSTFPとPCMを使って確認します。受信プロジェクトには試験用に作成したデータを使います。SDKの事前検査、DSPの再実行、照合は実際に行います。
+
+```sh
+python tools/bootstrap_baseline.py
+python -B examples/sdk/test_ostfp_handoff_preview.py RetainedPreviewTests.test_retained_binding_replay_recovers_required_preset_and_undo
+```
+
 書き出しでは、トラック参照をアレンジメントのLanesに置き、その下にクリップ一覧を保存します。スキーマ検証とブラウザー検証は、トラック参照がClipsにある以前のファイルも読み込めます。どちらの構造でも、内蔵WAVとクリップの絶対位置・長さは同じです。
 
 以前の単一リージョンの例で受信側がクリップを省略する場合、変換例はトラック参照をClipsから親のLanesへ移します。保存したタイムラインとOSTFP音声の観測記録を照合してから、新しいアーカイブを書き出します。内蔵WAV、メタデータ、クリップの配置は保持されます。既に現行の配置なら、アーカイブをバイト単位でそのままコピーします。Windowsの受信DAWでは、変換済みの配置を開き、Undoで位置を復元し、ネイティブ保存と再読込後も照合済み波形を再現しました。直接読み込みは、それまでのセッションが44.1 kHzでも48 kHzで開きます。
