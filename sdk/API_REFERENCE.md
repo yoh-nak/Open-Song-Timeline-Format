@@ -2331,6 +2331,42 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Dynamics, articulations and hairpins
+
+Replace both lists in an exact SDK melody or piano score using Core note IDs. Dynamics and articulations attach to the first written attack. A hairpin runs to the next specified attack in the same voice. Repeat the same ID to reach the release of a single note, including all tied segments.
+
+Use one dynamic per voice at each onset. Hairpins in the same voice may meet but cannot overlap. Remove affected marks before deleting their notes. Two empty lists clear all marks and hairpins. The SDK preserves playback velocity and timing. The host chooses how to interpret the notation.
+
+[`stageNotationMarks`](../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../examples/sdk/notation-melody/marks.py)
+
+~~~javascript
+const part = stageNotationMarks(source, [["n0", "p"], ["n3", "f"], ["n3", "accent"]],
+  [["n0", "n3", "crescendo"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_marks(source, [("n0", "p"), ("n3", "f"), ("n3", "accent")],
+                            [("n0", "n3", "crescendo")]).copy_bytes()
+~~~
+
+~~~text
+marks.ostf     n0    n1    n2    n3  | n4    n5    n6
+                      ·           >  |              —
+               C4    D4    E4    G4  | F4    E4    C4
+               p     <────────── f   ──────>       mp
+tick           0     480   960   1440  1920  2400  2880
+source = exact SDK notation bytes
+marks = [(noteId, code), ...]   0..2048
+dynamic = pppp ppp pp p mp mf f ff fff ffff sfz fp
+articulation = staccato staccatissimo tenuto accent strong-accent detached-legato
+hairpins = [(from, to, crescendo | diminuendo), ...]   0..1024
+result = ByteSequence
+SDK.INVALID_ARGUMENT = unknown note or code, duplicate, reversed, cross-voice or overlapping span
+SDK.UNSUPPORTED_FORMAT = noncanonical source
+node examples/sdk/notation-melody/marks.mjs
+python examples/sdk/notation-melody/marks.py
+~~~
+
 ## D.C., D.S., Fine and Coda
 
 Set one return at a barline in an exact SDK melody or piano score. Count measures from zero, including a pickup. The jump and return stop are exclusive boundaries. Segno and Coda are destination indices. Without a Segno, return to the beginning. Without a stop, continue to the end. A stop alone means Fine. With a Coda it means To Coda.

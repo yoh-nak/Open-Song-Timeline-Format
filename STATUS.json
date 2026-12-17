@@ -1,4 +1,19 @@
 {
+  "notationMarks": {
+    "branch": "develop",
+    "base": "ca97e7660fa235c1b6400c82725bf2de14070474",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Edit 12 dynamic codes, six articulations and crescendo or diminuendo spans by Core note ID. Follow tied releases and cross-staff placement. Preserve Core notes and existing finite plans.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/marks.ostf",
+      "examples/sdk/notation-melody/marks.mjs",
+      "examples/sdk/notation-melody/marks.py"
+    ],
+    "verification": "TypeScript build and 24 focused tests per SDK. JavaScript archive opened and reproduced in Python. 144 combinations on the D.S. al Coda score matched across SDKs and returned to the original bytes after clearing. API index and four reader editions checked.",
+    "limits": "Exact SDK melody and piano scores. Marks at attacks only. No overlapping or cross-voice hairpins. Remove affected directions before deleting note anchors. No playback mapping, host audio, engraving or full suite.",
+    "next": "node examples/sdk/notation-melody/marks.mjs after compiling sdk/typescript. Consider slur and phrase editing."
+  },
   "sdkExternalAudioRelocatedNativeMedia": {
     "baseCommit": "4465af770ca7fcb60bafbede83eeea5e976519a6",
     "status": "verified-offline-native-relocation",

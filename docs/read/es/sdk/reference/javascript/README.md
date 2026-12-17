@@ -60,7 +60,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 21 |
 | [Leer Lite y convertir formatos](migrate.md) | 57 |
 | [Abrir proyectos y resolver recursos](archive.md) | 80 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 39 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 40 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 4 |
 
 
@@ -193,6 +193,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageNotationBeams](score.md#stagenotationbeams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
 | [stageNotationEnding](score.md#stagenotationending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stageNotationJump](score.md#stagenotationjump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
+| [stageNotationMarks](score.md#stagenotationmarks) | Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad | Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción. |
 | [stageNotationMelody](score.md#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stageNotationSpelling](score.md#stagenotationspelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
@@ -906,6 +907,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageNotationBeams](score.md#stagenotationbeams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
 | [stageNotationEnding](score.md#stagenotationending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stageNotationJump](score.md#stagenotationjump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
+| [stageNotationMarks](score.md#stagenotationmarks) | Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad | Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción. |
 | [stageNotationMelody](score.md#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stageNotationSpelling](score.md#stagenotationspelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |

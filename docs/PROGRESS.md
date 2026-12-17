@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+両SDKで7音の旋律に記号6個とヘアピン2本を付けた。すべて解除すると元のスコアとバイト単位で一致した。
+
 両SDKで6小節のD.S. al Codaのスコアから1、2、3、4、5、2、3、6の順に発音を取得した。跳躍を解除すると元のバイト列に戻った。
 
 両SDKで1番・2番括弧を含む5音のスコアから1、2、3、2、4、5の順に6回の発音を取得した。反復を解除すると元のバイト列に戻った。

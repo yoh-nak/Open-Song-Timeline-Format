@@ -1,4 +1,28 @@
 {
+  "強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい": {
+    "ja": "強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい",
+    "en": "Attach dynamics and articulations to notes and show changes in intensity",
+    "es": "Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad",
+    "zh": "为音符添加力度记号和演奏法，并标示力度变化"
+  },
+  "強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい。": {
+    "ja": "強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい。",
+    "en": "Attach dynamics and articulations to notes and show changes in intensity.",
+    "es": "Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad.",
+    "zh": "为音符添加力度记号和演奏法，并标示力度变化。"
+  },
+  "演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。": {
+    "ja": "演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。",
+    "en": "Return a candidate with updated note markings and hairpins while preserving playback notes.",
+    "es": "Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción.",
+    "zh": "更新音符记号和渐强渐弱线，返回保留演奏音符的候选乐谱。"
+  },
+  "Replace dynamics, articulations and hairpins by note ID without changing playback notes.": {
+    "en": "Replace dynamics, articulations and hairpins by note ID without changing playback notes.",
+    "ja": "音符IDで強弱記号、アーティキュレーション、ヘアピンを置き換えます。演奏ノートは変えません。",
+    "es": "Sustituye dinámicas, articulaciones y reguladores por ID de nota sin cambiar la reproducción de las notas.",
+    "zh": "按音符 ID 替换力度记号、演奏法和渐强渐弱线，保持演奏音符不变。"
+  },
   "Before reopening a relocated session, pass its saved pre-mix WAV with --native-media. The reference compares its 48 kHz mono PCM16 or Float32 samples with the exact crop of the authorized OSTFP audio. A missing file, changed sample or changed frame count returns a diagnostic before any new DAWproject is written.": {
     "en": "Before reopening a relocated session, pass its saved pre-mix WAV with --native-media. The reference compares its 48 kHz mono PCM16 or Float32 samples with the exact crop of the authorized OSTFP audio. A missing file, changed sample or changed frame count returns a diagnostic before any new DAWproject is written.",
     "ja": "移動したセッションを開く前に、ミックス前の保存用WAVを --native-media で指定します。参照ツールは48 kHzモノラルのPCM16またはFloat32サンプルを、承認済みOSTFP音声の切り出し範囲と厳密に照合します。ファイルの欠落、サンプルの変更、フレーム数の違いを検出した場合は、新しいDAWprojectを書き出す前に診断を返します。",

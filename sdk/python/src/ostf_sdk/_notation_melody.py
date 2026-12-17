@@ -419,7 +419,78 @@ def _apply_repeats(score, bars, repeats, jump):
                                   "defaultRealization": "fixed", "visits": visits}]
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None):
+_DYNAMICS = {"pppp", "ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "ffff", "sfz", "fp"}
+_ARTICULATIONS = {"staccato", "staccatissimo", "tenuto", "accent", "strong-accent", "detached-legato"}
+
+
+def _read_directions(notation):
+    def note_id(anchor):
+        return anchor["eventId"][6:].rsplit(":", 1)[0]
+
+    marks = [(note_id(m["anchor"]), m["code"][5:]) for m in notation.get("marks", [])]
+    hairpins = [(note_id(s["start"]), note_id(s["end"]), s["hairpinType"])
+                for s in notation["spans"] if s["kind"] == "hairpin"]
+    return marks, hairpins
+
+
+def _apply_directions(notation, notes, directions):
+    def invalid():
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct marks and nonoverlapping hairpins on existing notes in one voice per span.")
+
+    marks, hairpins = directions
+    if (not isinstance(marks, (list, tuple)) or len(marks) > 2048
+            or not isinstance(hairpins, (list, tuple)) or len(hairpins) > 1024):
+        invalid()
+    if not marks and not hairpins:
+        return
+    by_note = {note.id: note for note in notes}
+    attacks, releases = {}, {}
+    for event in notation["events"]:
+        if event["kind"] == "note":
+            identity, segment = event["id"][6:].rsplit(":", 1)
+            if segment == "0":
+                attacks[identity] = event
+            releases[identity] = event
+    used = set()
+    for row in marks:
+        if not isinstance(row, (list, tuple)) or len(row) != 2 or not all(isinstance(x, str) for x in row):
+            invalid()
+        identity, token = row
+        event = attacks.get(identity)
+        dynamic = token in _DYNAMICS
+        if not event or not (dynamic or token in _ARTICULATIONS):
+            invalid()
+        key = (event["voiceId"], by_note[identity].start_tick) if dynamic else (token, identity)
+        if key in used:
+            invalid()
+        used.add(key)
+        mark = {"id": f"mark:{token}:{identity}", "kind": "dynamic" if dynamic else "articulation",
+                "anchor": {"eventId": event["id"], "edge": "start"}, "partId": "part",
+                "staffId": event["staffId"], "voiceId": event["voiceId"], "code": "ostf:" + token}
+        if dynamic:
+            mark["text"] = token
+        notation.setdefault("marks", []).append(mark)
+    ranges = []
+    for row in hairpins:
+        if not isinstance(row, (list, tuple)) or len(row) != 3 or not all(isinstance(x, str) for x in row):
+            invalid()
+        first, last, direction = row
+        a = attacks.get(first)
+        b = (releases if first == last else attacks).get(last)
+        if not a or not b or a["voiceId"] != b["voiceId"] or direction not in ("crescendo", "diminuendo"):
+            invalid()
+        start = by_note[first].start_tick
+        end = by_note[last].end_tick_exclusive if first == last else by_note[last].start_tick
+        if start >= end or any(v == a["voiceId"] and start < stop and begin < end for v, begin, stop in ranges):
+            invalid()
+        ranges.append((a["voiceId"], start, end))
+        notation["spans"].append({"id": "hairpin:" + first, "kind": "hairpin",
+                                  "start": {"eventId": a["id"], "edge": "start"},
+                                  "end": {"eventId": b["id"], "edge": "end" if first == last else "start"},
+                                  "hairpinType": direction})
+
+
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None):
     piano = cross is not None
     dual = lower_voice is not None
     if meters is None:
@@ -478,6 +549,8 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
     if beams is not None:
         _add_beams(events, spans, beams, bars)
     _apply_repeats(score, bars, repeats, jump)
+    if directions is not None:
+        _apply_directions(notation, [*notes, *(lower_voice or ())], directions)
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -682,10 +755,11 @@ def _review(source, dual, piano, allow_chords):
             raise ValueError
         jump = _read_jump(marks)
         repeats = _read_repeats([m for m in marks if m["kind"] in ("repeat-start", "repeat-end", "ending")])
+        directions = _read_directions(score["notation"])
         if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump) != data:
+                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions) != data:
             raise ValueError
-        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump
+        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, ZeroDivisionError, SdkError):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
 
@@ -700,8 +774,9 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
     ending = (0, "regular")
     repeats = ()
     jump = None
+    directions = None
     if source is not None:
-        _, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        _, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump, directions = _review(source, lower_voice is not None, cross is not None, allow_chords)
         if pickup_ticks is None:
             pickup_ticks = old_pickup
         if meters is None and type(measure_count) is int:
@@ -719,7 +794,7 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
             plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep], interval
     if pickup_ticks is None:
         pickup_ticks = 0
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams, meters, pickup_ticks, ending, repeats, jump), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
@@ -750,15 +825,15 @@ def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], le
 def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
                             names: Sequence[tuple[str, str]]) -> ByteSequence:
     """Replace printed key signatures and pitch spellings without changing any playback note."""
-    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters, pickup_ticks, ending, repeats, jump), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters, pickup_ticks, ending, repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic: int,
                                  octave_change: int = 0) -> ByteSequence:
     """Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged."""
-    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump, directions = _review(source, True, True, True)
     interval = diatonic, chromatic, octave_change
     previous = saved[2] if saved else None
     shift = _fifth_shift(previous) - _fifth_shift(interval)
@@ -768,7 +843,7 @@ def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chrom
     names = [(i, _LETTERS[(_LETTERS.index(step) + delta) % 7]) for i, step in prior_names]
     plan = (keys, names, interval) if any(interval) else (keys, names, None) if keys else None
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams, meters, pickup_ticks, ending, repeats, jump), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] = ()) -> ByteSequence:
@@ -777,36 +852,45 @@ def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] 
             or len(break_before) > 4096 or any(not isinstance(i, str) for i in break_before)
             or len(set(break_before)) != len(break_before)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique notation event IDs.")
-    count, prior, cross, dotted, groups, plan, _, meters, pickup_ticks, ending, repeats, jump = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, _, meters, pickup_ticks, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before), meters, pickup_ticks, ending, repeats, jump), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before), meters, pickup_ticks, ending, repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int,
                           right_barline: str = "light-heavy") -> ByteSequence:
     """Set the final measure length and right barline. Zero restores the active meter length."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, _, repeats, jump = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, _, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, (final_bar_ticks, right_barline), repeats, jump), _LIMIT)
+                                       meters, pickup, (final_bar_ticks, right_barline), repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_repeats(source: bytes | bytearray,
                            repeats: Sequence[tuple[int, int, int] | tuple[int, int, int, int, int]]) -> ByteSequence:
     """Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, _, jump = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, _, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int = 0,
                         segno: int | None = None, coda: int | None = None) -> ByteSequence:
     """Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, _ = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, _, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     jump = (jump_after, return_stop, segno, coda)
     if type(jump_after) is int and type(return_stop) is int and jump == (0, 0, None, None):
         jump = None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, directions), _LIMIT)
+
+
+def stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]],
+                         hairpins: Sequence[tuple[str, str, str]]) -> ByteSequence:
+    """Replace dynamics, articulations and hairpins by note ID without changing playback notes."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, _ = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (marks, hairpins)), _LIMIT)

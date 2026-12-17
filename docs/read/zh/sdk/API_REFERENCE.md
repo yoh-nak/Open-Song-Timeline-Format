@@ -2455,6 +2455,43 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="dynamics-articulations-and-hairpins"></a>
+## 力度记号、演奏法与渐强渐弱线
+
+在 SDK 创建的旋律或钢琴谱中，用 Core 音符 ID 替换两份列表。力度记号和演奏法附着于首次起音。渐强渐弱线延伸至同一声部中指定的后一个音符的起点。两端使用相同 ID 时，延伸至该音符的末尾，包括所有延音线连接的部分。
+
+每个声部在同一起音位置只能有一个力度记号。同一声部的渐强渐弱线可共用端点，但不能重叠。删除音符前先清除相关记号。传入两个空列表可清除所有记号和渐强渐弱线。SDK 保留演奏力度与时间，由宿主决定如何解释记谱。
+
+[`stageNotationMarks`](../../../../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../../../../examples/sdk/notation-melody/marks.py)
+
+~~~javascript
+const part = stageNotationMarks(source, [["n0", "p"], ["n3", "f"], ["n3", "accent"]],
+  [["n0", "n3", "crescendo"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_marks(source, [("n0", "p"), ("n3", "f"), ("n3", "accent")],
+                            [("n0", "n3", "crescendo")]).copy_bytes()
+~~~
+
+~~~text
+marks.ostf     n0    n1    n2    n3  | n4    n5    n6
+                      ·           >  |              —
+               C4    D4    E4    G4  | F4    E4    C4
+               p     <────────── f   ──────>       mp
+tick           0     480   960   1440  1920  2400  2880
+source = exact SDK notation bytes
+marks = [(noteId, code), ...]   0..2048
+dynamic = pppp ppp pp p mp mf f ff fff ffff sfz fp
+articulation = staccato staccatissimo tenuto accent strong-accent detached-legato
+hairpins = [(from, to, crescendo | diminuendo), ...]   0..1024
+result = ByteSequence
+SDK.INVALID_ARGUMENT = unknown note or code, duplicate, reversed, cross-voice or overlapping span
+SDK.UNSUPPORTED_FORMAT = noncanonical source
+node examples/sdk/notation-melody/marks.mjs
+python examples/sdk/notation-melody/marks.py
+~~~
+
 <a id="dc-ds-fine-and-coda"></a>
 ## D.C.、D.S.、Fine 与 Coda
 
