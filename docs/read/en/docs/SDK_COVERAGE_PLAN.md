@@ -45,6 +45,10 @@ Replace all repeats in an exact SDK melody or piano score. Use zero-based measur
 
 Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. Nested repeats are unsupported.
 
+Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.
+
+Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
+
 Use Core note IDs to place grace notes before the first or after the last tied segment. Input order sets the order on each side of each note. Each grace note inherits the staff, voice and offset of its anchor.
 
 Replace the entire grace list or clear it with an empty list. The displayed value and slash do not consume beats. Core playback notes remain unchanged. The host decides how to time grace notes.

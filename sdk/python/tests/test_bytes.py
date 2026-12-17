@@ -5079,6 +5079,41 @@ class NotationMelodyTests(unittest.TestCase):
             grace(json.dumps(bad, separators=(",", ":")).encode(), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_courtesy(self):
+        root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
+        file = (root / "courtesy.ostf").read_bytes()
+        base = (root / "grace-accidentals.ostf").read_bytes()
+        apply = ostf_sdk.stage_notation_courtesy_accidentals
+
+        def sign(data, identity):
+            return next(e["accidental"] for e in json.loads(data)["notation"]["events"] if e["id"] == identity)
+
+        self.assertEqual(apply(file, []).copy_bytes(), base)
+        self.assertEqual(sign(file, "grace:run2"), dict(code="sharp", cautionary=True, parentheses=True))
+        respelled = ostf_sdk.stage_notation_spelling(file, [(0, 0)], [("n0", "B")]).copy_bytes()
+        self.assertEqual(sign(respelled, "event:n0:0"), dict(code="sharp", cautionary=True))
+        phrase = ostf_sdk.stage_notation_phrasing(file, [], []).copy_bytes()
+        self.assertEqual(sign(phrase, "event:n4:0"), dict(code="natural", cautionary=True, bracket=True))
+        row = ("note", "n2", "parentheses")
+        single = apply(file, [row]).copy_bytes()
+        self.assertEqual(sign(single, "grace:run2"), {"code": "sharp"})
+        transpose = ostf_sdk.stage_notation_transposition
+        shifted = transpose(single, -1, -2).copy_bytes()
+        self.assertEqual(sign(shifted, "event:n2:0"), dict(code="sharp", cautionary=True, parentheses=True))
+        self.assertEqual(transpose(shifted, 0, 0).copy_bytes(), single)
+        for rows in [[row, row], [("grace", "n2", "plain")], [("note", "n0", "bad")], [("rest", "n0", "plain")], [()]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                apply(base, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            ostf_sdk.stage_notation_grace_notes(file, [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        bad = json.loads(file)
+        bad["notation"]["events"][-2]["accidental"]["code"] = "natural"
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            apply(json.dumps(bad, separators=(",", ":")).encode(), [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_notation_melody_grace(self):
         root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
         file = (root / "grace.ostf").read_bytes()

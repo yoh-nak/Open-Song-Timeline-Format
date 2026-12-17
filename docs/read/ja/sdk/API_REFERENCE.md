@@ -2443,6 +2443,38 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="courtesy-accidentals"></a>
+## 注意喚起の臨時記号
+
+Coreの音符IDでタイの先頭、装飾音IDで個々の装飾音を指定します。臨時記号は括弧なし、丸括弧、角括弧から選べます。異名同音の書き換えや移調に合わせて記号が変わり、再生音は変わりません。
+
+注意喚起の指定は一括で置き換えます。空のリストで自動表示に戻ります。対象音を削除する前にその指定を外してください。既存のスコアは変換不要です。
+
+[`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
+
+~~~javascript
+const courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]];
+const part = stageNotationCourtesyAccidentals(source, courtesy).copyBytes();
+~~~
+
+~~~python
+courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]]
+part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
+~~~
+
+~~~text
+courtesy.ostf    n0        run2 → n3    | n4
+                 ♮C4       (♯)F4 → G4   | [♮]F4
+source = exact SDK notation melody or piano score bytes
+courtesy = [(target, id, enclosure), ...]  0..1536
+target = note | grace     enclosure = plain | parentheses | bracket
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/courtesy.mjs
+python examples/sdk/notation-melody/courtesy.py
+~~~
+
 <a id="grace-notes-before-and-after-a-note"></a>
 ## 前打音と後打音
 

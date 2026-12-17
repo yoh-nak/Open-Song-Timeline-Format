@@ -1,4 +1,28 @@
 {
+  "主音や装飾音に注意喚起の臨時記号を付けたい": {
+    "ja": "主音や装飾音に注意喚起の臨時記号を付けたい",
+    "en": "Add courtesy accidentals to principal or grace notes",
+    "es": "Añadir alteraciones de cortesía a notas principales o de adorno",
+    "zh": "为主音或倚音添加提示性临时记号"
+  },
+  "主音や装飾音に注意喚起の臨時記号を付けたい。": {
+    "ja": "主音や装飾音に注意喚起の臨時記号を付けたい。",
+    "en": "Add courtesy accidentals to principal or grace notes.",
+    "es": "Añadir alteraciones de cortesía a notas principales o de adorno.",
+    "zh": "为主音或倚音添加提示性临时记号。"
+  },
+  "音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。": {
+    "ja": "音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。",
+    "en": "Return a candidate score with courtesy signs in the selected enclosures while preserving pitch.",
+    "es": "Devuelve una partitura candidata con signos de cortesía en el formato elegido y conserva la altura.",
+    "zh": "返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。"
+  },
+  "Replace courtesy accidentals on principal and grace notes without changing pitch.": {
+    "en": "Replace courtesy accidentals on principal and grace notes without changing pitch.",
+    "ja": "主音と装飾音の音高を変えずに注意喚起の臨時記号を置き換えます。",
+    "es": "Sustituye las alteraciones de cortesía de notas principales y de adorno sin modificar su altura.",
+    "zh": "替换主音和倚音的提示性临时记号，音高保持不变。"
+  },
   "The previews also retain ordered grace notes at their anchors.": {
     "en": "The previews also retain ordered grace notes at their anchors.",
     "ja": "装飾音とは別に、前打音の並びを基準音に結び付けて保持できます。",

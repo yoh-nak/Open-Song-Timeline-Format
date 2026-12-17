@@ -2455,6 +2455,38 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="courtesy-accidentals"></a>
+## Alteraciones de cortesía
+
+Seleccione el ID de nota de Core para el primer segmento ligado o el ID de un adorno individual. Muestre la alteración sola, entre paréntesis o entre corchetes. El signo sigue la escritura y la transposición sin cambiar la reproducción.
+
+Sustituya todos los signos de cortesía a la vez. Una lista vacía restaura la visualización automática. Quite el signo antes de eliminar su nota. No hace falta convertir las partituras existentes.
+
+[`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
+
+~~~javascript
+const courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]];
+const part = stageNotationCourtesyAccidentals(source, courtesy).copyBytes();
+~~~
+
+~~~python
+courtesy = [["note","n0","plain"], ["grace","run2","parentheses"], ["note","n4","bracket"]]
+part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
+~~~
+
+~~~text
+courtesy.ostf    n0        run2 → n3    | n4
+                 ♮C4       (♯)F4 → G4   | [♮]F4
+source = exact SDK notation melody or piano score bytes
+courtesy = [(target, id, enclosure), ...]  0..1536
+target = note | grace     enclosure = plain | parentheses | bracket
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/courtesy.mjs
+python examples/sdk/notation-melody/courtesy.py
+~~~
+
 <a id="grace-notes-before-and-after-a-note"></a>
 ## Notas de adorno anteriores y posteriores
 

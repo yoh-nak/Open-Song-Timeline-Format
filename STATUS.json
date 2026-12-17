@@ -1,4 +1,19 @@
 {
+  "notationCourtesyAccidentals": {
+    "branch": "develop",
+    "base": "6b2fff82c2ed9caba72c827ce1d8d25258fa4eb8",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Replace courtesy signs on first principal segments and individual grace IDs in SDK melody and piano scores. Plain, parentheses or square brackets. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/courtesy.mjs",
+      "examples/sdk/notation-melody/courtesy.py",
+      "examples/sdk/notation-melody/courtesy.ostf"
+    ],
+    "verification": "TypeScript compiled. 30 Node and 30 Python notation tests passed. Both examples reproduced identical score bytes and opened the same OSTFP. Additional Node check for matching principal and grace IDs on a tied note passed. Public API generation and check passed. Reader check passed for 180 pages and 195 figures.",
+    "limits": "Clear courtesy assignments before deleting their targets. No host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/courtesy.mjs after compiling sdk/typescript. Extend courtesy placement to tied continuations."
+  },
   "notationGraceAccidentals": {
     "branch": "develop",
     "base": "a72df5c236b8aa6184c2b484767d0a52e5674863",

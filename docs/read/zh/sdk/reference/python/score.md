@@ -60,6 +60,7 @@
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [stage_core_note_placements](#stage_core_note_placements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
 | [stage_notation_beams](#stage_notation_beams) | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 |
+| [stage_notation_courtesy_accidentals](#stage_notation_courtesy_accidentals) | 为主音或倚音添加提示性临时记号 | 返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。 |
 | [stage_notation_ending](#stage_notation_ending) | 缩短末小节以补足弱起，并添加终止线 | 更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。 |
 | [stage_notation_grace_notes](#stage_notation_grace_notes) | 在主音前后排列倚音并指定斜线和显示时值 | 返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。 |
 | [stage_notation_jump](#stage_notation_jump) | 返回曲首或 Segno，再于 Fine 结束或跳至 Coda | 返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。 |
@@ -1287,7 +1288,29 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L947) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1010) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.py#L14)
+
+## stage_notation_courtesy_accidentals
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_notation_courtesy_accidentals) · [JA](../../../../ja/sdk/reference/python/score.md#stage_notation_courtesy_accidentals) · [ES](../../../../es/sdk/reference/python/score.md#stage_notation_courtesy_accidentals)
+
+**使用场景**　为主音或倚音添加提示性临时记号。
+
+**可以获得什么**　返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+替换主音和倚音的提示性临时记号，音高保持不变。
+
+~~~python
+stage_notation_courtesy_accidentals(source: bytes | bytearray, courtesy: Sequence[tuple[str, str, str]]) -> ByteSequence
+~~~
+
+**调用方式** `stage_notation_courtesy_accidentals(source, courtesy)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1078) · [操作约定](../../API_REFERENCE.md#courtesy-accidentals) · [调用示例](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
 
 ## stage_notation_ending
 
@@ -1309,7 +1332,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L958) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.py#L18)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1021) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.py#L18)
 
 ## stage_notation_grace_notes
 
@@ -1331,7 +1354,7 @@ stage_notation_grace_notes(source: bytes | bytearray, graces: Sequence[tuple[str
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1006) · [操作约定](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [调用示例](../../../../../../examples/sdk/notation-melody/grace.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1069) · [操作约定](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [调用示例](../../../../../../examples/sdk/notation-melody/grace.py#L18)
 
 ## stage_notation_jump
 
@@ -1353,7 +1376,7 @@ stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L976) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1039) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.py#L17)
 
 ## stage_notation_marks
 
@@ -1375,7 +1398,7 @@ stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]]
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L988) · [操作约定](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [调用示例](../../../../../../examples/sdk/notation-melody/marks.py#L19)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1051) · [操作约定](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [调用示例](../../../../../../examples/sdk/notation-melody/marks.py#L19)
 
 ## stage_notation_melody
 
@@ -1397,7 +1420,7 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L898) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L961) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_phrasing
 
@@ -1419,7 +1442,7 @@ stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L997) · [操作约定](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [调用示例](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1060) · [操作约定](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [调用示例](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
 
 ## stage_notation_repeats
 
@@ -1441,7 +1464,7 @@ stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, i
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L967) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1030) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_spelling
 
@@ -1463,7 +1486,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L923) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L986) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
 
 ## stage_notation_transposition
 
@@ -1485,7 +1508,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L931) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L994) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
 
 ## stage_piano_score
 
@@ -1507,7 +1530,7 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L908) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.py#L22)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L971) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.py#L22)
 
 ## validate_candidate_core_take_groups
 

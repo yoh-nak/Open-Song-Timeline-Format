@@ -396,7 +396,39 @@ function invalidGrace(): never {
   throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique grace IDs, existing principal notes, placement, MIDI pitch, value and slash.");
 }
 
+type CourtesyRows = readonly (readonly [target: "note" | "grace", id: string, enclosure: "plain" | "parentheses" | "bracket"])[];
+const accidentalCodes = ["flat-flat", "flat", "natural", "sharp", "double-sharp"];
+
+function readCourtesy(events: WrittenEvent[]): CourtesyRows {
+  return events.filter(e => e.accidental?.cautionary).map(e => [
+    e.grace ? "grace" : "note", e.grace ? e.id.slice(6) : e.id.slice(6, -2),
+    e.accidental!.parentheses ? "parentheses" : e.accidental!.bracket ? "bracket" : "plain"
+  ] as const);
+}
+
+function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
+  function invalid(): never {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing principal or grace notes and valid courtesy enclosures.");
+  }
+  if (!Array.isArray(rows) || rows.length > 1536) invalid();
+  if (!rows.length) return;
+  const targets = new Map(events.filter(e => e.kind === "note" && (e.grace || e.id.endsWith(":0"))).map(e => [e.id, e]));
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 3) invalid();
+    const [kind, id, enclosure] = row;
+    if ((kind !== "note" && kind !== "grace") || typeof id !== "string" ||
+        !["plain", "parentheses", "bracket"].includes(enclosure)) invalid();
+    const key = kind === "note" ? "event:" + id + ":0" : "grace:" + id;
+    const event = targets.get(key);
+    if (!event) invalid();
+    targets.delete(key);
+    const code = accidentalCodes[event.writtenPitch!.alter.numerator + 2]!;
+    event.accidental = { code, cautionary: true, ...(enclosure === "plain" ? {} : { [enclosure]: true }) };
+  }
+}
+
 type Directions = {
+  courtesy: CourtesyRows;
   graces: GraceRows;
   symbols: readonly (readonly [string, string])[];
   slurs: readonly (readonly [string, string, string, string])[];
@@ -406,10 +438,10 @@ type Directions = {
 type MarkSource = { marks?: { kind: string; anchor: { eventId: string }; code: string }[];
   spans: { id: string; placement: string; kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
 
-function readDirections(n: MarkSource, graces: GraceRows): Directions {
+function readDirections(n: MarkSource, graces: GraceRows, courtesy: CourtesyRows): Directions {
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
-    graces,
+    graces, courtesy,
     marks: (n.marks ?? []).filter(m => ["dynamic", "articulation"].includes(m.kind))
       .map(m => [noteId(m.anchor.eventId), m.code.slice(5)]),
     symbols: (n.marks ?? []).filter(m => ["ornament", "fermata", "breath", "caesura"].includes(m.kind))
@@ -559,6 +591,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
   if (fifths || (!legacy && directions?.graces.length)) {
     applyAccidentals(events as WrittenEvent[], allNotes, fifths ?? Array<number>(count).fill(0), legacy);
   }
+  if (directions) applyCourtesy(events as WrittenEvent[], directions.courtesy);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -593,7 +626,7 @@ function sounding(w: ReturnType<typeof spelling>, midi: number, interval: Interv
 type WrittenEvent = { offsetQuarter: ReturnType<typeof rational>;
   grace?: { order: number; anchorEventId: string; placement: string; slash: boolean }; id: string; kind: string; staffId: string; measureId: string;
   voiceId: string; value: { dots: number; type: string; timeModification?: unknown };
-  writtenPitch?: ReturnType<typeof spelling>; soundingPitch?: ReturnType<typeof spelling>; accidental?: { code: string } };
+  writtenPitch?: ReturnType<typeof spelling>; soundingPitch?: ReturnType<typeof spelling>; accidental?: { code: string; cautionary?: boolean; parentheses?: boolean; bracket?: boolean } };
 type WrittenScore = { staves: { initialAttributes: { meter: ReturnType<typeof printedMeter>; key?: { fifths: number }; transpose?: Interval } }[];
   attributeChanges?: { measureId: string; attributes: { key: { fifths: number }; meter?: ReturnType<typeof printedMeter> } }[];
   events: WrittenEvent[] };
@@ -721,7 +754,7 @@ function applyAccidentals(events: WrittenEvent[], notes: readonly CoreNotePlacem
       const conflict = group.some(e => e.writtenPitch!.alter.numerator !== pitch.alter.numerator);
       for (const event of group) {
         const alter = event.writtenPitch!.alter.numerator;
-        if (conflict || active !== alter) event.accidental = { code: ["flat-flat", "flat", "natural", "sharp", "double-sharp"][alter + 2]! };
+        if (conflict || active !== alter) event.accidental = { code: accidentalCodes[alter + 2]! };
       }
       active = conflict ? NaN : pitch.alter.numerator;
     }
@@ -738,6 +771,7 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
       if (!Array.isArray(old) || old.length > 512) throw new Error();
       return old.map(n => ({ id: n.id, startTick: n.start, endTickExclusive: n.start + n.duration, pitch: n.pitch }));
     });
+    const courtesy = readCourtesy(score.notation.events);
     const graces = readGraceNotes(score.notation.events);
     score.notation.events = score.notation.events.filter(e => !e.grace);
     let previousCross: Set<string> | undefined;
@@ -781,13 +815,13 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     if (!Array.isArray(marks) || marks.length > 260) throw new Error();
     const jump = readJump(marks);
     const repeats = readRepeats(marks.filter(m => ["repeat-start", "repeat-end", "ending"].includes(m.kind)));
-    const directions = readDirections(score.notation as unknown as MarkSource, graces);
+    const directions = readDirections(score.notation as unknown as MarkSource, graces, courtesy);
     const matches = (legacy: boolean) => {
       const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy);
       return expected.length === bytes.length && expected.every((b, i) => b === bytes[i]);
     };
     // Earlier grace scores omitted grace accidentals. Accept only an exact reconstruction.
-    if (!matches(false) && !(graces.length && matches(true))) throw new Error();
+    if (!matches(false) && !(graces.length && !courtesy.length && matches(true))) throw new Error();
     return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
@@ -937,4 +971,12 @@ export function stageNotationGraceNotes(source: Uint8Array, graces: readonly (re
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
     { ...old.directions, graces }), limit);
+}
+
+/** Replace courtesy accidentals on principal and grace notes without changing pitch. */
+export function stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: readonly (readonly [target: "note" | "grace", id: string, enclosure: "plain" | "parentheses" | "bracket"])[]): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    { ...old.directions, courtesy }), limit);
 }

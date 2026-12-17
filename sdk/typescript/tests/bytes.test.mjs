@@ -7632,3 +7632,29 @@ test("notation melody grace accidentals use release order, key and octave", () =
   bad.notation.events.at(-1).accidental.code = "flat";
   assert.throws(() => sdk.stageNotationGraceNotes(Buffer.from(JSON.stringify(bad)),[]), errorCode("SDK.UNSUPPORTED_FORMAT"));
 });
+
+test("notation melody courtesy signs survive respelling and reject stale targets", async () => {
+  const load = name => readFile(new URL("../../../examples/sdk/notation-melody/" + name + ".ostf", import.meta.url));
+  const file = await load("courtesy"), base = await load("grace-accidentals");
+  const set = sdk.stageNotationCourtesyAccidentals;
+  const sign = (bytes,id) => JSON.parse(Buffer.from(bytes)).notation.events.find(e => e.id === id).accidental;
+  assert.deepEqual(Buffer.from(set(file, []).copyBytes()), base);
+  assert.deepEqual(sign(file,"grace:run2"), {code:"sharp",cautionary:true,parentheses:true});
+  const respelled = sdk.stageNotationSpelling(file, [[0,0]], [["n0","B"]]).copyBytes();
+  assert.deepEqual(sign(respelled,"event:n0:0"), {code:"sharp",cautionary:true});
+  const phrase = sdk.stageNotationPhrasing(file, [], []).copyBytes();
+  assert.deepEqual(sign(phrase,"event:n4:0"), {code:"natural",cautionary:true,bracket:true});
+  const row = ["note","n2","parentheses"];
+  const single = set(file,[row]).copyBytes();
+  assert.deepEqual(sign(single,"grace:run2"), {code:"sharp"});
+  const shifted = sdk.stageNotationTransposition(single,-1,-2).copyBytes();
+  assert.deepEqual(sign(shifted,"event:n2:0"), {code:"sharp",cautionary:true,parentheses:true});
+  assert.deepEqual(sdk.stageNotationTransposition(shifted,0,0).copyBytes(),single);
+  for (const rows of [[row,row],[["grace","n2","plain"]],[["note","n0","bad"]],[["rest","n0","plain"]],[[]]]) {
+    assert.throws(() => set(base,rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => sdk.stageNotationGraceNotes(file,[]), errorCode("SDK.INVALID_ARGUMENT"));
+  const bad = JSON.parse(file);
+  bad.notation.events.at(-2).accidental.code = "natural";
+  assert.throws(() => set(Buffer.from(JSON.stringify(bad)),[]), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});

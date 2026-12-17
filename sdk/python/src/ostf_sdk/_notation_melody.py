@@ -470,7 +470,46 @@ def _append_graces(events, rows, attacks, releases, plan):
                        "grace": {"anchorEventId": anchor["id"], "placement": placement, "order": order, "slash": slash}})
 
 
-def _read_directions(notation, graces):
+_ACCIDENTAL_CODES = ("flat-flat", "flat", "natural", "sharp", "double-sharp")
+
+
+def _read_courtesy(events):
+    rows = []
+    for event in events:
+        sign = event.get("accidental", {})
+        if sign.get("cautionary"):
+            target = ("grace", event["id"][6:]) if "grace" in event else ("note", event["id"][6:-2])
+            rows.append((*target, "parentheses" if sign.get("parentheses") else "bracket" if sign.get("bracket") else "plain"))
+    return rows
+
+
+def _apply_courtesy(events, rows):
+    def invalid():
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing principal or grace notes and valid courtesy enclosures.")
+
+    if not isinstance(rows, (list, tuple)) or len(rows) > 1536:
+        invalid()
+    if not rows:
+        return
+    targets = {e["id"]: e for e in events if e["kind"] == "note" and ("grace" in e or e["id"].endswith(":0"))}
+    for row in rows:
+        if not isinstance(row, (list, tuple)) or len(row) != 3:
+            invalid()
+        kind, identity, enclosure = row
+        if (kind not in ("note", "grace") or not isinstance(identity, str)
+                or enclosure not in ("plain", "parentheses", "bracket")):
+            invalid()
+        key = f"event:{identity}:0" if kind == "note" else f"grace:{identity}"
+        event = targets.pop(key, None)
+        if event is None:
+            invalid()
+        code = _ACCIDENTAL_CODES[event["writtenPitch"]["alter"]["numerator"] + 2]
+        event["accidental"] = {"code": code, "cautionary": True}
+        if enclosure != "plain":
+            event["accidental"][enclosure] = True
+
+
+def _read_directions(notation, graces, courtesy):
     def note_id(anchor):
         return anchor["eventId"][6:].rsplit(":", 1)[0]
 
@@ -482,7 +521,7 @@ def _read_directions(notation, graces):
              for s in notation["spans"] if s["kind"] == "slur"]
     hairpins = [(note_id(s["start"]), note_id(s["end"]), s["hairpinType"])
                 for s in notation["spans"] if s["kind"] == "hairpin"]
-    return marks, hairpins, symbols, slurs, graces
+    return marks, hairpins, symbols, slurs, graces, courtesy
 
 
 def _apply_directions(notation, notes, directions, plan):
@@ -492,7 +531,7 @@ def _apply_directions(notation, notes, directions, plan):
     def invalid_phrase():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.")
 
-    marks, hairpins, symbols, slurs, graces = directions
+    marks, hairpins, symbols, slurs, graces, _ = directions
     if not isinstance(graces, (tuple, list)) or len(graces) > 512:
         _invalid_grace()
     if (not isinstance(symbols, (tuple, list)) or len(symbols) > 2048
@@ -644,6 +683,8 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         _apply_directions(notation, all_notes, directions, plan)
     if fifths or (not legacy and directions and directions[4]):
         _apply_accidentals(events, all_notes, fifths or [0] * count, legacy)
+    if directions is not None:
+        _apply_courtesy(events, directions[5])
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -807,7 +848,7 @@ def _apply_accidentals(events, notes, fifths, legacy):
             for event in group:
                 alter = event["writtenPitch"]["alter"]["numerator"]
                 if len(alterations) > 1 or active != alter:
-                    event["accidental"] = {"code": ("flat-flat", "flat", "natural", "sharp", "double-sharp")[alter + 2]}
+                    event["accidental"] = {"code": _ACCIDENTAL_CODES[alter + 2]}
             active = next(iter(alterations)) if len(alterations) == 1 else None
 
 
@@ -825,6 +866,7 @@ def _review(source, dual, piano, allow_chords):
                 raise ValueError
             prior.append([CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]),
                                             int(n["pitch"])) for n in old])
+        courtesy = _read_courtesy(score["notation"]["events"])
         graces = _read_graces(score["notation"]["events"])
         score["notation"]["events"] = [e for e in score["notation"]["events"] if "grace" not in e]
         previous_cross = None
@@ -872,11 +914,11 @@ def _review(source, dual, piano, allow_chords):
             raise ValueError
         jump = _read_jump(marks)
         repeats = _read_repeats([m for m in marks if m["kind"] in ("repeat-start", "repeat-end", "ending")])
-        directions = _read_directions(score["notation"], graces)
+        directions = _read_directions(score["notation"], graces, courtesy)
         args = (len(score["notation"]["measures"]), prior[0], allow_chords,
                   prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions)
         # Only accept earlier grace scores if their original encoding matches exactly.
-        if _build(*args) != data and not (graces and _build(*args, legacy=True) == data):
+        if _build(*args) != data and not (graces and not courtesy and _build(*args, legacy=True) == data):
             raise ValueError
         return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, ZeroDivisionError, SdkError):
@@ -1021,7 +1063,7 @@ def stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[s
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:2], symbols, slurs, directions[4])), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:2], symbols, slurs, *directions[4:])), _LIMIT)
 
 
 def stage_notation_grace_notes(source: bytes | bytearray,
@@ -1030,4 +1072,13 @@ def stage_notation_grace_notes(source: bytes | bytearray,
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:4], graces)), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:4], graces, directions[5])), _LIMIT)
+
+
+def stage_notation_courtesy_accidentals(source: bytes | bytearray,
+                                        courtesy: Sequence[tuple[str, str, str]]) -> ByteSequence:
+    """Replace courtesy accidentals on principal and grace notes without changing pitch."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (*directions[:5], courtesy)), _LIMIT)

@@ -60,7 +60,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 83 |
 | [Abrir proyectos y resolver recursos](archive.md) | 146 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 56 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 57 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
 
@@ -282,6 +282,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [stageNotationBeams](score.md#stagenotationbeams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
+| [stageNotationCourtesyAccidentals](score.md#stagenotationcourtesyaccidentals) | Añadir alteraciones de cortesía a notas principales o de adorno | Devuelve una partitura candidata con signos de cortesía en el formato elegido y conserva la altura. |
 | [stageNotationEnding](score.md#stagenotationending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stageNotationGraceNotes](score.md#stagenotationgracenotes) | Colocar adornos antes o después de una nota y elegir su barra y figura | Devuelve una partitura candidata con adornos ordenados y conserva el inicio y la duración de la nota principal. |
 | [stageNotationJump](score.md#stagenotationjump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
@@ -1359,6 +1360,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageMusicXmlOstfpRepeat](migrate.md#stagemusicxmlostfprepeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [stageNotationBeams](score.md#stagenotationbeams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
+| [stageNotationCourtesyAccidentals](score.md#stagenotationcourtesyaccidentals) | Añadir alteraciones de cortesía a notas principales o de adorno | Devuelve una partitura candidata con signos de cortesía en el formato elegido y conserva la altura. |
 | [stageNotationEnding](score.md#stagenotationending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stageNotationGraceNotes](score.md#stagenotationgracenotes) | Colocar adornos antes o después de una nota y elegir su barra y figura | Devuelve una partitura candidata con adornos ordenados y conserva el inicio y la duración de la nota principal. |
 | [stageNotationJump](score.md#stagenotationjump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |

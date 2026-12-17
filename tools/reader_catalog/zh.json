@@ -1,4 +1,10 @@
 {
+  "Courtesy accidentals": "提示性临时记号",
+  "Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.": "使用 Core 音符 ID 指定延音线的首音，或使用倚音 ID 指定单个倚音。临时记号可不带括号、带圆括号或带方括号。记号随音名拼写和移调更新，播放音高不变。",
+  "Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.": "整体替换提示性记号，空列表恢复自动显示。删除音符前请先取消其指定。已有乐谱无需转换。",
+  "両SDKで注意喚起の臨時記号を3つ付け、解除すると元のスコアとバイト単位で一致しました。": "两个 SDK 均添加了三个提示性临时记号，清除后恢复了原始乐谱字节。",
+  "`stageNotationCourtesyAccidentals`": "`stageNotationCourtesyAccidentals`",
+  "`stage_notation_courtesy_accidentals`": "`stage_notation_courtesy_accidentals`",
   "In scores with grace notes, accidentals follow written pitch on each staff and octave, starting from the key at each barline. At a shared tick, read after-graces of the departing note, then before-graces of the next note, then its attack. Tied continuations do not restart the accidental. Earlier SDK grace scores remain readable and gain the new display on the next edit.": "含倚音的乐谱在每小节开始时以调号为准，按谱表和八度判断记谱音的临时记号。同一时刻先处理上一音的后倚音，再处理下一音的前倚音和主音。延音线的延续音不重新标记。旧版乐谱仍可读取，下次编辑时采用新显示。",
   "両SDKでソの直前にある2つ目の前打音にシャープを付け、7音の再生データを維持しました。": "两个 SDK 均为 G4 前的第二个倚音添加了升号，并保留七个播放音符。",
   "Grace notes before and after a note": "前倚音与后倚音",

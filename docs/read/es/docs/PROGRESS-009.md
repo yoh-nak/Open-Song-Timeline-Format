@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Ambos SDK añadieron tres alteraciones de cortesía y recuperaron los bytes originales al quitarlas.
+
 Ambos SDK añadieron un sostenido al segundo adorno antes de Sol4 y conservaron las siete notas de reproducción.
 
 Ambos SDK reprodujeron los mismos bytes con cuatro adornos y siete notas de reproducción intactas.
