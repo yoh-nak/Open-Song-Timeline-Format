@@ -488,6 +488,8 @@ Run either reference host without asset arguments to get the initial operation r
 
 When a supplied local file is unreadable or exceeds the host limit, both reference commands return host-input-refused and identify the supplied file by asset ID and input position. The assessmentWithoutSuppliedAssets field contains the independent archive assessment with no locally supplied files, including original identity, operation decisions and the Score overview when requested. Fix the local file and retry with the original archive hash.
 
+The Package C reference command returns the same host-input refusal and a baseline opening assessment when used with --opening. If the archive hash changed, it refuses before opening the supplied files. The archive must be reviewed again before attempting recovery.
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

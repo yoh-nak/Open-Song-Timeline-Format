@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El host de referencia de Package C devuelve la identidad del archivo, el resumen de la partitura y las decisiones por operación cuando no se puede leer un recurso local. C, Python y JavaScript en Windows coincidieron si faltaba el primer o el segundo archivo, o si un archivo excedía el límite. Si el hash del archivo cambió, se rechazó la recuperación antes de abrir los recursos.
+
 Cuando faltaba un archivo proporcionado o superaba el límite, los hosts de referencia de Python y JavaScript devolvían el ID y la posición de entrada del recurso junto a la identidad del archivo y las decisiones por operación. Con el SDK 1.1.22 publicado, conservaron el resumen de la partitura y pudieron volver a leer el mismo OSTFP tras recibir el archivo correcto.
 
 El verificador de cadena lateral acepta eventos brutos del núcleo de Windows de la misma grabación. Comprueba el proceso, la frecuencia QPC y el intervalo registrado y selecciona automáticamente los hilos de las llamadas y de los controles positivos. WPR rechazó el inicio de la captura por falta de acceso (0x80070005). Se comprobó la conversión con datos de prueba. Queda por verificar la captura nativa durante la reproducción sostenida en el host independiente.

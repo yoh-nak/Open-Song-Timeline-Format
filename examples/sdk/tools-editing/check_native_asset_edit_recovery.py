@@ -1153,18 +1153,36 @@ def compare_host_input_refusal(consumer, project, identity, files, finding, refe
     examples = Path(__file__).resolve().parents[1]
     commands = [
         [consumer, project, "--opening", *args, "--external-assets", *native_assets],
-        [sys.executable, "-B", examples / "read-ostfp-preflight.py", project, *args, *script_assets],
+        [sys.executable, "-B", examples / "read-ostfp-preflight.py", project, "--score-overview", *args, *script_assets],
     ]
     if reference_node is not None:
-        commands.append([reference_node, examples / "read-ostfp-preflight.mjs", project, *args, *script_assets])
+        commands.append([reference_node, examples / "read-ostfp-preflight.mjs", project, "--score-overview", *args, *script_assets])
+    score_overview = None
     for command in commands:
         # The relocated native program loads its adjacent DLL. Scripts inherit
         # the caller directory so relative Python or SDK roots keep their meaning.
         cwd = consumer.parent if command[0] == consumer else None
         result = subprocess.run(command, cwd=cwd, capture_output=True, timeout=30, check=False)
-        if result.returncode != 1 or result.stderr or json.loads(result.stdout) != expected:
+        refusal = json.loads(result.stdout)
+        baseline = refusal.pop("assessmentWithoutSuppliedAssets", None)
+        if result.returncode != 1 or result.stderr or refusal != expected:
             raise ValueError(f"Unexpected host refusal from {Path(command[0]).name}: "
                              f"{result.stdout[:500]!r} {result.stderr[:500]!r}")
+        if finding["targetId"] == "archive":
+            if baseline is not None:
+                raise ValueError("The stale archive must not receive a recovery assessment.")
+        else:
+            asset_arguments = native_assets if command[0] == consumer else script_assets
+            without_assets = command[:-len(asset_arguments)]
+            initial = json.loads(subprocess.check_output(without_assets, cwd=cwd, timeout=30))
+            if (baseline != initial or initial["operations"]["preserve"]["status"] != "ready"
+                    or initial["originalIdentity"]["sha256"] != identity
+                    or initial["operations"]["readScore"]["status"] != "ready"):
+                raise ValueError(f"{Path(command[0]).name}: local refusal lost the initial archive assessment.")
+            if score_overview is None:
+                score_overview = initial["scoreOverview"]
+            elif initial["scoreOverview"] != score_overview:
+                raise ValueError(f"{Path(command[0]).name}: local refusal changed the verified Score overview.")
     return expected
 
 

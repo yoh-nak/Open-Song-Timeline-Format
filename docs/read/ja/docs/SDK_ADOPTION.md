@@ -502,6 +502,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 指定したファイルを読めない場合やホストの容量上限を超える場合、両方の参照コマンドは host-input-refused を返し、素材IDと入力位置を示します。assessmentWithoutSuppliedAssets には、ローカル素材を指定しない状態での原本の識別情報と操作別の判定が入ります。スコア概要を要求した場合は概要も入ります。ファイルを指定し直し、同じ原本のハッシュで再検査できます。
 
+Package Cの参照コマンドも --opening を指定すると、同じ入力エラーと、素材を指定しない状態での開封診断を返します。原本のハッシュが変わっている場合は、指定された素材を開く前に拒否します。復旧を試す前に、その原本を改めて確認します。
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

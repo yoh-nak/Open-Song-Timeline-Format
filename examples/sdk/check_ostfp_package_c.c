@@ -40,13 +40,19 @@ static int valid_asset_id(const char* id) {
     return count > 0 && count <= 128 && strchr(alnum, id[0]) != NULL && strspn(id, allowed) == count;
 }
 
-static void refuse_asset(int32_t status, const char* id, size_t index) {
+static void refuse_asset(int32_t status, const char* id, size_t index,
+    const uint8_t* assessment, uint64_t assessment_size) {
     const char* cause = status == OSTF_PACKAGE_C_RESOURCE_LIMIT
         ? "The host-supplied files exceed the assessment limits."
         : "The host-supplied file could not be read.";
     printf("{\"status\":\"host-input-refused\",\"findings\":[{\"code\":\"%s\",\"targetId\":\"%s\","
-           "\"pointer\":\"/suppliedAssets/%zu\",\"cause\":\"%s\"}]}\n",
+           "\"pointer\":\"/suppliedAssets/%zu\",\"cause\":\"%s\"}]",
            ostf_package_status_code_v1(status), id, index, cause);
+    if (assessment != NULL) {
+        fputs(",\"assessmentWithoutSuppliedAssets\":", stdout);
+        fwrite(assessment, 1, (size_t)assessment_size, stdout);
+    }
+    puts("}");
 }
 
 typedef int32_t (OSTF_PACKAGE_C_CALL *preflight_fn)(const uint8_t*, uint64_t,
@@ -105,6 +111,9 @@ int main(int argc, char** argv) {
     const ostf_package_limits_v1 limits = {64 * mib, 128 * mib, 1024, mib, 64 * mib, 64 * mib, 128};
     ostf_package_external_asset_v1 assets[128] = {0};
     size_t asset_count = 0;
+    size_t failed_asset = 0;
+    int32_t failed_status = OSTF_PACKAGE_C_OK;
+    int assessment_ready = 0;
     uint64_t archive_size = 0, report_size = 0;
     uint8_t* report = NULL;
     int result = 1;
@@ -170,12 +179,18 @@ int main(int argc, char** argv) {
         int32_t read_status;
         asset->bytes = read_bytes(argv[path_index], remaining, &asset->size, &read_status);
         if (asset->bytes == NULL) {
-            refuse_asset(read_status, asset->id, index);
-            goto done;
+            failed_asset = index;
+            failed_status = read_status;
+            if (!opening) goto done;
+            break;
         }
         remaining -= asset->size;
     }
-    if (check_boundaries && (!archive_size || !check_overlap(preflight, archive, archive_size, assets, asset_count, &limits))) {
+    const int refused = failed_status != OSTF_PACKAGE_C_OK;
+    const size_t supplied_count = refused ? 0 : asset_count;
+    const ostf_package_external_asset_v1* supplied = refused ? NULL : assets;
+    if (!refused && check_boundaries &&
+        (!archive_size || !check_overlap(preflight, archive, archive_size, supplied, supplied_count, &limits))) {
         fprintf(stderr, "Output overlap was not refused with the original bytes intact.\n");
         goto done;
     }
@@ -183,7 +198,7 @@ int main(int argc, char** argv) {
     const char* opening_pin = opening ? archive_sha256 : NULL;
     uint8_t canary = 0xa5;
     int32_t status = run_preflight(preflight, opening_pin, archive, archive_size,
-        assets, asset_count, &limits, &canary, 1, &report_size);
+        supplied, supplied_count, &limits, &canary, 1, &report_size);
     if (status != OSTF_PACKAGE_C_BUFFER_TOO_SMALL) {
         fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));
         goto done;
@@ -192,9 +207,13 @@ int main(int argc, char** argv) {
     report = malloc((size_t)report_size);
     if (report == NULL) goto input_error;
     status = run_preflight(preflight, opening_pin, archive, archive_size,
-        assets, asset_count, &limits, report, report_size, &report_size);
+        supplied, supplied_count, &limits, report, report_size, &report_size);
     if (status != OSTF_PACKAGE_C_OK) {
         fprintf(stderr, "%s\n", ostf_package_status_code_v1(status));
+        goto done;
+    }
+    if (refused) {
+        assessment_ready = 1;
         goto done;
     }
     if (fwrite(report, 1, (size_t)report_size, stdout) == report_size && fputc('\n', stdout) != EOF) {
@@ -205,6 +224,10 @@ int main(int argc, char** argv) {
 input_error:
     fprintf(stderr, "Could not read the selected files or allocate the requested report.\n");
 done:
+    if (failed_status != OSTF_PACKAGE_C_OK) {
+        refuse_asset(failed_status, assets[failed_asset].id, failed_asset,
+            assessment_ready ? report : NULL, report_size);
+    }
     for (size_t i = 0; i < asset_count; ++i) free((void*)assets[i].bytes);
     free(archive);
     free(report);

@@ -502,6 +502,8 @@ Ejecute cualquiera de los anfitriones de referencia sin argumentos de recursos p
 
 Si no se puede leer un archivo local o supera el límite del host, ambos comandos de referencia devuelven host-input-refused e identifican el recurso mediante su ID y su posición de entrada. assessmentWithoutSuppliedAssets contiene la evaluación independiente del archivo sin recursos locales, incluida la identidad del original, las decisiones por operación y el resumen de la partitura si se solicitó. Corrige el archivo local y repite el intento con el hash original.
 
+El comando de referencia de Package C con --opening devuelve el mismo rechazo de la entrada y la evaluación inicial de apertura. Si cambió el hash del archivo, lo rechaza antes de abrir los recursos proporcionados. Es necesario volver a revisar el archivo antes de intentar recuperarlo.
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

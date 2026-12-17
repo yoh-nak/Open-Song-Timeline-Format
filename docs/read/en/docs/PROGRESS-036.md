@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The Package C reference host now returns the archive identity, Score overview and operation decisions when a local recovery file cannot be read. Windows C, Python and JavaScript agreed for a missing first or second file and an oversized file. A changed archive hash refused recovery before opening any supplied inputs.
+
 When a supplied file was missing or over the limit, the Python and JavaScript reference hosts returned the asset ID and input position alongside the archive identity and operation decisions. With published SDK 1.1.22, they preserved the Score overview and resumed reading the same OSTFP after receiving the correct file.
 
 The sidechain verifier now accepts raw Windows kernel events from the same recording. It checks the process, QPC frequency and recording interval, then selects callback and positive-control threads automatically. Local WPR refused to start collection with access denied (0x80070005). Test data exercised raw conversion. Native collection from sustained playback in the independent host remains unverified.

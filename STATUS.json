@@ -1,4 +1,15 @@
 {
+  "sdkNativeHostInputAssessment": {
+    "status": "verified-c-abi-reference-host-recovery",
+    "baseCommit": "99e59360450f5ec88908134dc4777b9b8a0aae25",
+    "source": [
+      "examples/sdk/check_ostfp_package_c.c",
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py"
+    ],
+    "verification": "Windows MSVC /W4 /WX reference consumer with Package C ABI 1 DLL SHA-256 92de458a674c1dde14c74e11f33045c7f61b514fc07982f2a6a01833f08da330. Eleven acceptance groups passed with Python and npm 1.1.22. The focused freshness replay compares Score overview and archive digest for each local refusal, and checks that the previous successful guarded opening bytes still match.",
+    "pending": "Other platforms and production DAW consumers were not exercised in this change.",
+    "next": "Run equivalent recovery against a saved package in an independent consumer and compare which playback and edit actions become available."
+  },
   "sdkExternalAssetHostInputAssessment": {
     "status": "verified-reference-host-recovery",
     "baseCommit": "2808a0f9b973c8503d60c528d33c6da1b3092b02",
