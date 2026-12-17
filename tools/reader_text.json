@@ -23,11 +23,17 @@
     "es": "La grabación con nombre usa el mismo recorrido para la prueba de control de Windows y un host en primer plano. Si el host falla o agota el tiempo, se cancela la sesión propia. La captura externa y la conformidad en tiempo real continua se verifican por separado.",
     "zh": "Windows 对照测试和前台宿主共用同一套命名采集流程。宿主失败或超时时会取消本次记录。外部采集与连续实时符合性分别验证。"
   },
-  "Windowsの対照試験と任意の実ホストで同じカーネル記録手順を使えるようにした。採取ID、プロセスID、実行ファイルのハッシュとQPC区間を照合する。ローカルの実DAWは48 kHz・256フレームで再生したが、同じ実行回のカーネル記録は未取得。": {
-    "en": "The Windows control and external hosts now share the kernel recording procedure. The comparison checks capture ID, process ID, executable hash and QPC bounds. The local DAW played at 48 kHz and 256 frames. Kernel events from that run remain unavailable.",
-    "ja": "Windowsの対照試験と任意の実ホストで同じカーネル記録手順を使えるようにした。採取ID、プロセスID、実行ファイルのハッシュとQPC区間を照合する。ローカルの実DAWは48 kHz・256フレームで再生したが、同じ実行回のカーネル記録は未取得。",
-    "es": "El control de Windows y los hosts externos comparten el procedimiento de grabación del núcleo. La comparación comprueba el ID de captura, el PID, el hash del ejecutable y los límites QPC. El DAW local reprodujo a 48 kHz en bloques de 256 tramas. Los eventos del núcleo de esa ejecución siguen sin estar disponibles.",
-    "zh": "Windows 对照测试和外部宿主现共用内核录制流程。比对检查采集 ID、进程 ID、可执行文件散列和 QPC 边界。本地 DAW 以 48 kHz、256 帧播放。同一次运行的内核事件仍未取得。"
+  "Windows kernel callback evidence": {
+    "en": "Windows kernel callback evidence",
+    "ja": "Windowsカーネルのコールバック検証",
+    "es": "Evidencia de callbacks del núcleo de Windows",
+    "zh": "Windows 内核回调证据"
+  },
+  "Windowsの共通記録手順がGitHub Actionsの対照試験を通過した。実DAWでは48 kHz・256フレームで211回のコールバックと両方のQPC対照を収録し、挿入PCMが以前の検証結果と一致した。同じ実行回のカーネル記録は引き続き未取得。": {
+    "en": "The shared recorder passed the Windows control on GitHub Actions. A live DAW capture recorded 211 callbacks and both QPC controls at 48 kHz and 256 frames. The insertion PCM matched the previous verification. Kernel events from that DAW run remain unavailable.",
+    "ja": "Windowsの共通記録手順がGitHub Actionsの対照試験を通過した。実DAWでは48 kHz・256フレームで211回のコールバックと両方のQPC対照を収録し、挿入PCMが以前の検証結果と一致した。同じ実行回のカーネル記録は引き続き未取得。",
+    "es": "El grabador compartido superó el control de Windows en GitHub Actions. En un DAW real se capturaron 211 callbacks y ambos controles QPC a 48 kHz y 256 tramas. El PCM de inserción coincidió con la verificación anterior. Los eventos del núcleo de esa ejecución siguen sin estar disponibles.",
+    "zh": "共用录制流程通过了 GitHub Actions 上的 Windows 对照测试。真实 DAW 在 48 kHz、256 帧下记录了 211 次回调及两项 QPC 对照。插入 PCM 与以前的验证结果一致。仍未获得该次 DAW 运行的内核事件。"
   },
   "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。": {
     "en": "Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.",

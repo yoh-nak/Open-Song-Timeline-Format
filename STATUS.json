@@ -9,7 +9,7 @@
     "next": "Add spectral measurements on the same PCM frame grid. From sdk/portable-dsp/examples/c-api run python -m unittest test_portable_dsp_pitch_wav test_portable_dsp_shift_wav"
   },
   "sdkWindowsSameProcessKernelRecorder": {
-    "status": "same-process-windows-kernel-recorder-implemented",
+    "status": "windows-controlled-recording-and-live-daw-pcm-verified",
     "branch": "develop",
     "baseCommit": "b7339e031",
     "source": [
@@ -18,10 +18,14 @@
       "examples/sdk/tools-editing/check_restored_gain_kernel_playback.py",
       "docs/SDK_ADOPTION.md"
     ],
-    "verification": "Windows passed 40 existing callback-clock and wait tests. Four reviewed 48 kHz runs accepted authored recording identities and each rejected five changed fields. A fresh real DAW run reached 48 kHz and 256 frames with verified saved CLAP state. Four reader editions and 105391 local links passed.",
-    "pending": "Same-run live DAW kernel facts and callback PCM for the fresh run remain unavailable. The existing local Windows account returned access denied on kernel capture. A hosted controlled recording using the shared recorder is pending.",
-    "next": "Check the hosted controlled capture, then run the generic recorder on a Windows DAW host with authorized WPR permissions and compare its same-run PCM and kernel events.",
-    "cleanup": "Eight obsolete compiler object files removed from the C drive, totaling 50550979 bytes. Sources, linked binaries and evidence retained."
+    "verification": "Windows passed 40 existing callback-clock and wait tests. Four reviewed 48 kHz runs accepted authored recording identities and each rejected five changed fields. A fresh real DAW run reached 48 kHz and 256 frames with verified saved CLAP state. Four reader editions and 105391 local links passed. The shared recorder passed hosted Windows WPR with calibrated wait and read controls. The local DAW matched the prior insertion PCM and dry media SHA-256, covered frames 0 through 54015 across 211 callbacks, and recorded both QPC controls. The verified playback report has SHA-256 8746f9afee5fa3e9387a113e1957ac96ff194b669035c2c62369f9725cd04286.",
+    "pending": "Same-run kernel facts in a live DAW remain unavailable because the local Windows account returned access denied on kernel capture. Release distribution has not been re-run as a formal release.",
+    "next": "Run record_windows_kernel_playback.py under authorized Windows WPR on the prepared foreground host, then submit that run’s verified PCM and QPC report to check_restored_gain_kernel_playback.py.",
+    "cleanup": "Eight obsolete compiler object files removed from the C drive, totaling 50550979 bytes. Sources, linked binaries and evidence retained.",
+    "verifiedCommit": "5c7d2410e9ac9d851974a5f12612b8448b8d00e7",
+    "ciRun": 49971580154,
+    "ciArtifact": 17077124847,
+    "ciArtifactSha256": "243314fc6fad4919eee4a2982345aafb29084b6594fb5a1b6e1f79ed3092d4c1"
   },
   "portableDspFrequencyShifter": {
     "branch": "codex/portable-dsp-effects",
