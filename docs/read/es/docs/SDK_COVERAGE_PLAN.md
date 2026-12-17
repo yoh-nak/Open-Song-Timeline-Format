@@ -23,7 +23,7 @@ El analizador estéreo C++17 recibe pares sincronizados y mide correlación sin 
 
 El medidor C++17 suma potencias de celdas contiguas en mono, Mid, Side o estéreo. Ajusta ataque, caída y retención del máximo eficaz cada 256 muestras.
 
-El medidor C++17 a 48 kHz localiza las ventanas de 400 ms y 3 s de mayor sonoridad cada 10 ms. El ejemplo WAV indica el inicio en fotogramas. Las pruebas estéreo excluyen audio multicanal, escalas relativas y rango de sonoridad.
+El medidor C++17 mono y estéreo a 48 kHz localiza máximos de 400 ms y 3 s cada 10 ms. El análisis fuera de línea y el ejemplo WAV devuelven P10, P95, LRA y recuentos. Quedan pendientes los formatos multicanal y la escala relativa.
 
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 

@@ -1,4 +1,22 @@
 {
+  "EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 LUに収まった。実番組の2音源は4.97822 LUと15.01113 LUだった。WindowsでC++試験5件とWAV試験4件を通過した。": {
+    "en": "All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±1 LU. The two programmes measured 4.97822 and 15.01113 LU. Windows passed five C++ and four WAV tests.",
+    "ja": "EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 LUに収まった。実番組の2音源は4.97822 LUと15.01113 LUだった。WindowsでC++試験5件とWAV試験4件を通過した。",
+    "es": "Las seis pruebas de Tech 3342 con EBU Loudness test set v05 © EBU cumplieron la tolerancia de ±1 LU. Los dos programas midieron 4,97822 y 15,01113 LU. En Windows pasaron cinco pruebas C++ y cuatro WAV.",
+    "zh": "使用 EBU Loudness test set v05 © EBU 的全部 6 项 Tech 3342 测试均在 ±1 LU 容差内。两段节目实测 4.97822 和 15.01113 LU。Windows 上通过了 5 项 C++ 和 4 项 WAV 测试。"
+  },
+  "The 48 kHz mono/stereo C++17 meter locates 400 ms and 3 s maxima every 10 ms. Its offline range query and WAV example report P10, P95, LRA and window counts. Multichannel and relative displays remain unverified.": {
+    "en": "The 48 kHz mono/stereo C++17 meter locates 400 ms and 3 s maxima every 10 ms. Its offline range query and WAV example report P10, P95, LRA and window counts. Multichannel and relative displays remain unverified.",
+    "ja": "48 kHzモノ・ステレオのC++17メーターは400ミリ秒と3秒の最大値を10ミリ秒刻みで探す。オフライン集計とWAV例はP10、P95、LRAと窓数を返す。多チャンネルと相対表示は未検証。",
+    "es": "El medidor C++17 mono y estéreo a 48 kHz localiza máximos de 400 ms y 3 s cada 10 ms. El análisis fuera de línea y el ejemplo WAV devuelven P10, P95, LRA y recuentos. Quedan pendientes los formatos multicanal y la escala relativa.",
+    "zh": "48 kHz 单声道和立体声 C++17 响度表每 10 毫秒查找 400 毫秒和 3 秒最大值。离线计算与 WAV 示例返回 P10、P95、LRA 和窗口数。多声道与相对显示尚未验证。"
+  },
+  "モノ再生での打ち消しと平滑値を帯域別に調べる。48 kHzのラウドネスレンジ検証に続き、44.1 kHzのK特性補正とTrue Peakを個別に検証する。": {
+    "en": "Compare mono cancellation and smoothed levels by band. After 48 kHz loudness range checks, verify 44.1 kHz weighting and true peak separately.",
+    "ja": "モノ再生での打ち消しと平滑値を帯域別に調べる。48 kHzのラウドネスレンジ検証に続き、44.1 kHzのK特性補正とTrue Peakを個別に検証する。",
+    "es": "Comparar cancelación mono y niveles suavizados por banda. Tras verificar el rango a 48 kHz, comprobar por separado la ponderación K y el pico verdadero a 44,1 kHz.",
+    "zh": "分频带比较单声道抵消与平滑电平。完成 48 kHz 响度范围验证后，分别验证 44.1 kHz 的 K 加权与真峰值。"
+  },
   "The checkpoint also preserves the opening API identities of checked external assets. To recheck the source after reopening or Undo, supply the authorized local assets under their Manifest IDs. This read-only check compares the latest opening result with the saved review. A missing or changed asset leaves the saved selection, PCM and revision intact. A checkpoint without the saved asset identities needs a new review for source rechecks.": {
     "en": "The checkpoint also preserves the opening API identities of checked external assets. To recheck the source after reopening or Undo, supply the authorized local assets under their Manifest IDs. This read-only check compares the latest opening result with the saved review. A missing or changed asset leaves the saved selection, PCM and revision intact. A checkpoint without the saved asset identities needs a new review for source rechecks.",
     "ja": "チェックポイントには、開封時にSDKが照合した外部素材の識別情報も保存します。再読込やUndoの後に原本を再確認するには、利用を許可した手元の素材をManifestのIDで指定します。再照合は読み取り専用で、最新の開封結果を保存済みの確認結果と突き合わせます。素材が欠けている場合や内容が変わった場合も、試聴の選択、PCM、改訂番号は保持されます。素材の識別情報を保存する前のチェックポイントで再照合するには、試聴設定の再確認が必要です。",

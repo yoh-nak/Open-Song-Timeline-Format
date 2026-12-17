@@ -4935,6 +4935,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="compare-loudness-range-across-mixes"></a>
+## Comparar el rango de sonoridad entre mezclas
+
+Compara el mismo fragmento antes y después de aplicar compresión. Un LRA menor indica menos variación entre pasajes suaves y fuertes. Comprueba el número de ventanas aceptadas. Una sola ventana da 0 LU y aporta poca información sobre la mezcla.
+
+```cpp
+// After reset() and push(), outside the audio callback
+const auto range = meter.read_range();
+if (range.range_lu) std::printf("%.2f LU", *range.range_lu);
+```
+
+```text
+LoudnessMeter::Range read_range() const
+  std::uint32_t windows, gated_windows
+  std::optional<double> low_lufs, high_lufs, range_lu
+WAV JSON
+  lraWindows, lraGatedWindows, lraLowLufs, lraHighLufs, loudnessRangeLu
+
+1 kHz stereo, 20 s x 5             627 / 971
+-20 LUFS                 +-----+              P95  -19.99330 LUFS
+-35 LUFS          +------+     +------+       P10  -34.99330 LUFS
+-50 LUFS   -------+                   +------ LRA   15.00000 LU
+```
+
+[EBU Tech 3342 (2023), §§3–5](https://tech.ebu.ch/docs/tech/tech3342.pdf) · [EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set)
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix.wav ./loudness_meter
+python examples/c-api/check_loudness_reference.py --range-only /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+Vuelve a compilar el programa. El cálculo fuera de línea reserva memoria y ordena ventanas completas de 3 s cada 100 ms. Se calcula la potencia media a partir de −70 LUFS y se descartan las ventanas más de 20 LU por debajo de esa media. LRA es P95 menos P10, con índices redondeados al más próximo y empates hacia arriba. Sin ventanas válidas no hay niveles ni rango. El último comando requiere Python 3.11 o posterior y un ZIP con licencia para investigación interna no comercial.
+
 <a id="locate-the-loudest-windows"></a>
 ## Localizar los intervalos de mayor sonoridad
 

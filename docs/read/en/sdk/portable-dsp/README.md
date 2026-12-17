@@ -4760,6 +4760,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+<a id="compare-loudness-range-across-mixes"></a>
+## Compare loudness range across mixes
+
+Compare the same song before and after compression. A smaller LRA means less variation between quieter and louder passages. Use the same selection and check the number of retained windows. One retained window yields 0 LU and tells little about a whole mix.
+
+```cpp
+// After reset() and push(), outside the audio callback
+const auto range = meter.read_range();
+if (range.range_lu) std::printf("%.2f LU", *range.range_lu);
+```
+
+```text
+LoudnessMeter::Range read_range() const
+  std::uint32_t windows, gated_windows
+  std::optional<double> low_lufs, high_lufs, range_lu
+WAV JSON
+  lraWindows, lraGatedWindows, lraLowLufs, lraHighLufs, loudnessRangeLu
+
+1 kHz stereo, 20 s x 5             627 / 971
+-20 LUFS                 +-----+              P95  -19.99330 LUFS
+-35 LUFS          +------+     +------+       P10  -34.99330 LUFS
+-50 LUFS   -------+                   +------ LRA   15.00000 LU
+```
+
+[EBU Tech 3342 (2023), §§3–5](https://tech.ebu.ch/docs/tech/tech3342.pdf) · [EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set)
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix.wav ./loudness_meter
+python examples/c-api/check_loudness_reference.py --range-only /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+Rebuild the worker. The offline call allocates and sorts complete 3 s windows every 100 ms. It retains levels at or above −70 LUFS and within 20 LU below the power average of those windows or higher. LRA is P95 minus P10, using nearest indices with half steps rounded up. No usable windows means absent levels and range. The last command requires Python 3.11+ and a separately licensed ZIP for internal non-commercial research.
+
 <a id="locate-the-loudest-windows"></a>
 ## Locate the loudest windows
 

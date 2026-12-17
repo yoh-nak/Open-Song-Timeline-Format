@@ -1199,3 +1199,5 @@ Pasaron cuatro pruebas C++ en Windows. Al cesar el tono Side de 3000 Hz, la prim
 En Windows pasaron cinco pruebas C++ y cuatro de WAV. Un tono mono de 997 Hz a plena escala dio −3.01026 LUFS. Un seno de 12 kHz a 45 grados dio −3.0103 dBFS de pico de muestra y +0.0447 dBTP tras interpolar.
 
 En Windows pasaron cinco pruebas C++ y cuatro WAV. Las 312 lecturas absolutas de 60 archivos estéreo de EBU Loudness test set v05 © EBU cumplieron los límites evaluados de Tech 3341. Los errores absolutos máximos fueron 0,04645 LU y 0,29540 dB.
+
+Las seis pruebas de Tech 3342 con EBU Loudness test set v05 © EBU cumplieron la tolerancia de ±1 LU. Los dos programas midieron 4,97822 y 15,01113 LU. En Windows pasaron cinco pruebas C++ y cuatro WAV.

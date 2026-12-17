@@ -1199,3 +1199,5 @@ Four Windows C++ tests passed. When the 3000 Hz Side tone stopped, the first sil
 Five C++ tests and four WAV tests passed on Windows. A 997 Hz full-scale mono tone measured −3.01026 LUFS. A 12 kHz sine at 45 degrees measured −3.0103 dBFS sample peak and +0.0447 dBTP after interpolation.
 
 Windows passed five C++ and four WAV tests. All 312 absolute readings across 60 stereo files from EBU Loudness test set v05 © EBU met the selected Tech 3341 limits. Maximum absolute errors were 0.04645 LU and 0.29540 dB.
+
+All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±1 LU. The two programmes measured 4.97822 and 15.01113 LU. Windows passed five C++ and four WAV tests.

@@ -4935,6 +4935,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="compare-loudness-range-across-mixes"></a>
+## ミックスの音量の変化幅を比べる
+
+同じ曲の同じ範囲で、コンプレッサーをかける前後の音量の変化幅を比べます。LRAが小さいほど、静かな部分と大きな部分の差が小さくなります。集計に残った窓が1つだけの場合も0 LUになるので、窓の数も確認してください。
+
+```cpp
+// After reset() and push(), outside the audio callback
+const auto range = meter.read_range();
+if (range.range_lu) std::printf("%.2f LU", *range.range_lu);
+```
+
+```text
+LoudnessMeter::Range read_range() const
+  std::uint32_t windows, gated_windows
+  std::optional<double> low_lufs, high_lufs, range_lu
+WAV JSON
+  lraWindows, lraGatedWindows, lraLowLufs, lraHighLufs, loudnessRangeLu
+
+1 kHz stereo, 20 s x 5             627 / 971
+-20 LUFS                 +-----+              P95  -19.99330 LUFS
+-35 LUFS          +------+     +------+       P10  -34.99330 LUFS
+-50 LUFS   -------+                   +------ LRA   15.00000 LU
+```
+
+[EBU Tech 3342 (2023), §§3–5](https://tech.ebu.ch/docs/tech/tech3342.pdf) · [EBU Loudness test set v05 © EBU](https://tech.ebu.ch/publications/ebu_loudness_test_set)
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix.wav ./loudness_meter
+python examples/c-api/check_loudness_reference.py --range-only /path/to/ebu-loudness-test-setv05.zip ./loudness_meter
+```
+
+ワーカーを再ビルドしてください。オフライン集計では、100ミリ秒刻みで3秒間そろった窓を取り出し、作業メモリを確保して並べ替えます。−70 LUFS以上の窓で平均パワーを求め、そこから20 LU下までを集計に残します。順位の端数を四捨五入し、95パーセンタイルから10パーセンタイルを引きます。対象がなければ上下の値とLRAは空です。最後のコマンドは非商用の内部研究用で、Python 3.11以降と利用許諾を得たZIPが必要です。
+
 <a id="locate-the-loudest-windows"></a>
 ## 最も音量の大きい区間を探す
 

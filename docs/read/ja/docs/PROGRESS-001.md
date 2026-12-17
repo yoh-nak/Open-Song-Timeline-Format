@@ -1095,3 +1095,5 @@ WindowsでC++試験4件を通過した。3000 HzのSide成分が止まった後�
 WindowsでC++試験5件とWAV試験4件を通過した。フルスケールの997 Hzモノ信号は−3.01026 LUFS、位相45度の12 kHz正弦波はサンプルピーク−3.0103 dBFS、補間後+0.0447 dBTPだった。
 
 WindowsでC++試験5件とWAV試験4件を通過した。EBU Loudness test set v05 © EBUのステレオ60ファイルで絶対値312件がすべてTech 3341の許容範囲に収まった。最大絶対誤差は0.04645 LUと0.29540 dBだった。
+
+EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 LUに収まった。実番組の2音源は4.97822 LUと15.01113 LUだった。WindowsでC++試験5件とWAV試験4件を通過した。

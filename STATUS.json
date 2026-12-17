@@ -1,4 +1,14 @@
 {
+  "portableDspLoudnessRange": {
+    "branch": "develop",
+    "verifiedCommit": "a84f014e446c0b4ab505dd010f49cbd2d7564a12",
+    "checker": "sdk/portable-dsp/examples/c-api/check_loudness_reference.py",
+    "source": "sdk/portable-dsp/include/portable_dsp/loudness_meter.hpp",
+    "scope": "The 48 kHz mono/stereo C++17 meter locates 400 ms and 3 s maxima every 10 ms. Its offline range query and WAV example report P10, P95, LRA and window counts. Multichannel and relative displays remain unverified.",
+    "verified": "All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±1 LU. The two programmes measured 4.97822 and 15.01113 LU. Windows passed five C++ and four WAV tests. Combined Tech 3341/3342 run: 64 files, 318 readings, no failures. Clang 23.1.6 Release, installed loudness_meter.cpp and local WAV reader.",
+    "notRun": "Multichannel case 6, relative display, 44.1 kHz, real host deadlines, other platforms or full suite.",
+    "next": "Validate 44.1 kHz weighting and true peak. Run ctest --test-dir build -R portable_dsp_loudness -V after building."
+  },
   "sdkSavedPlaybackExternalAssetProof": {
     "baseCommit": "bc5520554502840981a32b599263b0633d2e682c",
     "status": "verified-reference-preview",

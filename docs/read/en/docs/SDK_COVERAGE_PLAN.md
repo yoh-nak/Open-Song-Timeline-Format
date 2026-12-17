@@ -23,7 +23,7 @@ The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correla
 
 The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.
 
-At 48 kHz the C++17 meter locates the loudest 400 ms and 3 s windows every 10 ms. The WAV example reports their start frames. Stereo reference checks exclude multichannel layouts, relative scales and loudness range.
+The 48 kHz mono/stereo C++17 meter locates 400 ms and 3 s maxima every 10 ms. Its offline range query and WAV example report P10, P95, LRA and window counts. Multichannel and relative displays remain unverified.
 
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 
