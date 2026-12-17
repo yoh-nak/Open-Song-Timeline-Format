@@ -5542,6 +5542,26 @@ python examples/sdk/check-native-linear-gain-playback.py OFFLINE_REPORT.json TRA
 
 Un segundo DAW independiente en Windows x64 guardó los 30 000 valores mantenidos por fotograma para el mismo parámetro CLAP. Las dos exportaciones Float32 de 42 128 fotogramas coincidieron tras reabrir el proyecto en un proceso nuevo. En la reproducción en tiempo real, 63 llamadas de 480 fotogramas solaparon el tramo examinado, con PCM digital exacto y sin huecos en el reloj de paquetes en el tramo. Un proyecto de control guardó y restauró solo cuatro puntos de frontera. Su diferencia absoluta máxima respecto a la referencia verificada fue de 0,007804 y el verificador rechazó esa exportación al reabrir.
 
+<a id="match-kernel-events-to-reviewed-native-gain-playback"></a>
+###### Correlacionar eventos del núcleo con una reproducción nativa de ganancia verificada
+
+Inicia la grabación del núcleo de Windows antes de activar el complemento de ganancia. La activación aporta los controles positivos de espera y lectura. En la misma grabación, vuelve a abrir y reproduce en el host el proyecto OSTFP preparado. Verifica el PCM conservado del callback y guarda el informe del verificador nativo de dos regiones. Conserva el OSTFP original y un SHA-256 aprobado de ese informe.
+
+```cmd
+wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
+```
+
+Sin los eventos crudos del núcleo, el comando indica los hilos y los intervalos QPC de los controles y callbacks. Con los eventos, elige un intervalo acotado que incluya ambos controles, todas las ventanas de reproducción y las esperas o lecturas completas que se solapen. Usa el ID de la captura. Puedes incluir un hilo de fondo conocido del mismo proceso. Selecciona saved o reopened para el host independiente, o 256 o 1024 para el bloque de referencia.
+
+```cmd
+wpr -stop CAPTURE.etl "OSTF gain playback" -skipPdbGen -instancename OSTFLive
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json --report-sha256 APPROVED_SHA256 --run reopened
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
+```
+
+La comparación vincula el informe verificado con el archivo original y distingue la actividad del hilo de callback de la de los hilos de fondo seleccionados en el mismo proceso. Las grabaciones existentes de dos DAW independientes confirmaron la selección y la identidad del PCM. La atribución del núcleo se probó con controles construidos sobre esas grabaciones. Queda por verificar la captura del sistema en la misma sesión del DAW y la seguridad en tiempo real continuo.
+
 A 96 kHz, el generador del caso de prueba escribe una referencia estéreo de ganancia en Float32. Úsela para comparar los callbacks del DAW y las exportaciones antes y después de reabrir. La referencia representa únicamente la ganancia nativa. El caso de PCM16 retenido cubre por separado el grafo de ganancia, filtro y retardo.
 
 ```sh

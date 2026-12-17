@@ -5542,6 +5542,26 @@ python examples/sdk/check-native-linear-gain-playback.py OFFLINE_REPORT.json TRA
 
 Windows x64の別のDAWでも、同じCLAPパラメーターに1フレームずつ割り当てた30,000件の値を保存できました。別プロセスで再読込した後も、Float32の書き出しは42,128フレームで一致しました。連続再生では480フレームのコールバック63回が対象区間に重なり、デジタルPCMは参照と一致し、区間内のパケット時刻に欠落はありませんでした。境界の4点のみを保存・復元した対照では、検証済みの参照との差が最大0.007804となり、検証ツールは再読込後の書き出しを拒否しました。
 
+<a id="match-kernel-events-to-reviewed-native-gain-playback"></a>
+###### カーネルイベントを検証済みのネイティブゲイン再生と照合する
+
+ゲインプラグインの有効化より前にWindowsカーネル記録を始めます。有効化では待機と読み込みの正の対照が記録されます。同じ記録中に、準備したOSTFPプロジェクトをホストで開き直して再生します。保存したコールバックPCMを検証し、2リージョンのネイティブ検証器のレポートを保存します。元のOSTFPと承認済みレポートのSHA-256を保持します。
+
+```cmd
+wpr -start examples/sdk/tools-editing/windows_callback_kernel.wprp!OSTFKernel -instancename OSTFLive
+```
+
+生のカーネルイベントを省略したコマンドは、対照と再生コールバックに必要なスレッドとQPC区間を表示します。イベントを渡す場合は、両方の対照と全再生ウィンドウを含み、重なる待機や読み込みを最後まで収められる区間を指定します。採取時のIDを使用し、同じホストプロセスのバックグラウンドスレッドを追加で指定できます。独立ホストは saved または reopened、参照再生のブロック長は 256 または 1024 を指定します。
+
+```cmd
+wpr -stop CAPTURE.etl "OSTF gain playback" -skipPdbGen -instancename OSTFLive
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json --report-sha256 APPROVED_SHA256 --run reopened
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
+```
+
+比較では検証済みレポートと元のアーカイブを照合し、コールバックスレッドと同じプロセスの指定済みバックグラウンドスレッドの活動を区別します。独立した2つのDAWの既存記録で、区間選択とPCMの同一性を確認しました。カーネルイベントの帰属試験は、その記録に合わせた試験用イベントで実施しました。実DAWを動かした同じセッションのシステムイベントと、連続リアルタイムの安全性は引き続き検証が必要です。
+
 96 kHzでは、試験素材の生成時にゲインの期待波形をステレオFloat32で用意します。この参照を使って、DAWのコールバックと再読込前後の書き出しを照合します。期待波形の対象はネイティブゲイン単体です。代替PCM16の試験素材ではゲイン・フィルター・ディレイを含むグラフを別に検証します。
 
 ```sh

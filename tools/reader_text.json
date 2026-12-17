@@ -1,4 +1,34 @@
 {
+  "Match kernel events to reviewed native gain playback": {
+    "en": "Match kernel events to reviewed native gain playback",
+    "ja": "カーネルイベントを検証済みのネイティブゲイン再生と照合する",
+    "es": "Correlacionar eventos del núcleo con una reproducción nativa de ganancia verificada",
+    "zh": "将内核事件与已验证的原生增益回放对照"
+  },
+  "Start the Windows kernel recording before activating the gain plug-in. The activation supplies the positive wait and read controls. In the same recording, reopen and play the prepared OSTFP project in the host. Review the preserved callback PCM and save the report from the two-region native verifier. Keep the original OSTFP and an approved SHA-256 of that report.": {
+    "en": "Start the Windows kernel recording before activating the gain plug-in. The activation supplies the positive wait and read controls. In the same recording, reopen and play the prepared OSTFP project in the host. Review the preserved callback PCM and save the report from the two-region native verifier. Keep the original OSTFP and an approved SHA-256 of that report.",
+    "ja": "ゲインプラグインの有効化より前にWindowsカーネル記録を始めます。有効化では待機と読み込みの正の対照が記録されます。同じ記録中に、準備したOSTFPプロジェクトをホストで開き直して再生します。保存したコールバックPCMを検証し、2リージョンのネイティブ検証器のレポートを保存します。元のOSTFPと承認済みレポートのSHA-256を保持します。",
+    "es": "Inicia la grabación del núcleo de Windows antes de activar el complemento de ganancia. La activación aporta los controles positivos de espera y lectura. En la misma grabación, vuelve a abrir y reproduce en el host el proyecto OSTFP preparado. Verifica el PCM conservado del callback y guarda el informe del verificador nativo de dos regiones. Conserva el OSTFP original y un SHA-256 aprobado de ese informe.",
+    "zh": "在激活增益插件前开始 Windows 内核采集。激活过程提供等待与读取的正向对照。在同一录制中，于宿主重新打开并播放准备好的 OSTFP 项目。验证保留的回调 PCM，并保存双区段原生校验器的报告。保留原始 OSTFP 和已批准的报告 SHA-256。"
+  },
+  "The command without raw kernel facts reports the required threads and QPC intervals for the two controls and the playing callbacks. With raw facts, select a bounded interval containing those controls and all playback windows, with room for complete overlapping waits or reads. Use the capture ID from the recording. An optional thread ID adds a known background thread from the same host process. Select saved or reopened for the independent host, or 256 or 1024 for the reference playback block size.": {
+    "en": "The command without raw kernel facts reports the required threads and QPC intervals for the two controls and the playing callbacks. With raw facts, select a bounded interval containing those controls and all playback windows, with room for complete overlapping waits or reads. Use the capture ID from the recording. An optional thread ID adds a known background thread from the same host process. Select saved or reopened for the independent host, or 256 or 1024 for the reference playback block size.",
+    "ja": "生のカーネルイベントを省略したコマンドは、対照と再生コールバックに必要なスレッドとQPC区間を表示します。イベントを渡す場合は、両方の対照と全再生ウィンドウを含み、重なる待機や読み込みを最後まで収められる区間を指定します。採取時のIDを使用し、同じホストプロセスのバックグラウンドスレッドを追加で指定できます。独立ホストは saved または reopened、参照再生のブロック長は 256 または 1024 を指定します。",
+    "es": "Sin los eventos crudos del núcleo, el comando indica los hilos y los intervalos QPC de los controles y callbacks. Con los eventos, elige un intervalo acotado que incluya ambos controles, todas las ventanas de reproducción y las esperas o lecturas completas que se solapen. Usa el ID de la captura. Puedes incluir un hilo de fondo conocido del mismo proceso. Selecciona saved o reopened para el host independiente, o 256 o 1024 para el bloque de referencia.",
+    "zh": "不提供原始内核事件时，命令输出两个对照和回放回调所需的线程与 QPC 时间窗。提供事件时，选择包含两个对照和全部回放时间窗的有界区间，并保留重叠等待或读取的完整范围。使用采集 ID。可追加同一宿主进程的已知后台线程。独立宿主选择 saved 或 reopened，参考回放块大小选择 256 或 1024。"
+  },
+  "The comparison binds the reviewed report to the original archive and keeps callback-thread activity separate from selected same-process background activity. Existing recordings from two independent DAWs verified selection and PCM identity. The kernel attribution checks used authored controls on those recordings. Same-run system events from a live DAW and continuous real-time safety still need verification.": {
+    "en": "The comparison binds the reviewed report to the original archive and keeps callback-thread activity separate from selected same-process background activity. Existing recordings from two independent DAWs verified selection and PCM identity. The kernel attribution checks used authored controls on those recordings. Same-run system events from a live DAW and continuous real-time safety still need verification.",
+    "ja": "比較では検証済みレポートと元のアーカイブを照合し、コールバックスレッドと同じプロセスの指定済みバックグラウンドスレッドの活動を区別します。独立した2つのDAWの既存記録で、区間選択とPCMの同一性を確認しました。カーネルイベントの帰属試験は、その記録に合わせた試験用イベントで実施しました。実DAWを動かした同じセッションのシステムイベントと、連続リアルタイムの安全性は引き続き検証が必要です。",
+    "es": "La comparación vincula el informe verificado con el archivo original y distingue la actividad del hilo de callback de la de los hilos de fondo seleccionados en el mismo proceso. Las grabaciones existentes de dos DAW independientes confirmaron la selección y la identidad del PCM. La atribución del núcleo se probó con controles construidos sobre esas grabaciones. Queda por verificar la captura del sistema en la misma sesión del DAW y la seguridad en tiempo real continuo.",
+    "zh": "比较会将已验证的报告与原始归档绑定，并区分回调线程与同一进程所选后台线程的活动。两个独立 DAW 的既有录制验证了区间选择及 PCM 一致性。内核归属检查使用与这些录制匹配的人工对照。同一次真实 DAW 运行中的系统事件和连续实时安全性仍待验证。"
+  },
+  "Windowsカーネルの帰属を、ハッシュを固定したネイティブゲイン再生レポートと元のOSTFPに結び付けた。独立した2つのDAWで保存した48 kHzの再生4件は同じ検証済み挿入PCMに一致した。試験用イベントで待機とバックグラウンド読み込みを区別し、古いレポート、記録不足、別プロセスのスレッドを拒否した。": {
+    "en": "Bound Windows kernel attribution to the pinned native gain playback report and original OSTFP. Four retained 48 kHz playback captures from two independent DAWs shared the same verified insertion PCM. Authored event trials distinguished callback waits from background reads and rejected stale reports, incomplete coverage and foreign thread ownership.",
+    "ja": "Windowsカーネルの帰属を、ハッシュを固定したネイティブゲイン再生レポートと元のOSTFPに結び付けた。独立した2つのDAWで保存した48 kHzの再生4件は同じ検証済み挿入PCMに一致した。試験用イベントで待機とバックグラウンド読み込みを区別し、古いレポート、記録不足、別プロセスのスレッドを拒否した。",
+    "es": "Se vinculó la atribución del núcleo de Windows al informe de reproducción de ganancia y al OSTFP original mediante hashes. Cuatro capturas conservadas a 48 kHz de dos DAW compartieron el mismo PCM de inserción. Con eventos construidos se distinguieron esperas y lecturas de fondo y se rechazaron informes antiguos, cobertura incompleta e hilos ajenos.",
+    "zh": "将 Windows 内核归属绑定到已固定散列的原生增益回放报告及原始 OSTFP。两个独立 DAW 保留的四次 48 kHz 回放具有相同的已验证插入 PCM。人工事件测试区分回调等待和后台读取，并拒绝过期报告、覆盖不全和外部进程线程。"
+  },
   "Auto Wah を追加し、Windows で関連テスト63件に合格した。2音テストで動作方向を反転すると400 Hzと2400 Hzの通過特性が入れ替わった。": {
     "en": "Auto Wah passed 63 related Windows tests. Reversing the sweep swapped the 400 and 2400 Hz responses in the two-tone probe.",
     "ja": "Auto Wah を追加し、Windows で関連テスト63件に合格した。2音テストで動作方向を反転すると400 Hzと2400 Hzの通過特性が入れ替わった。",
