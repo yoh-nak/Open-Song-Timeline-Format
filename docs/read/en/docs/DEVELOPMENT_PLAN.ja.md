@@ -32,6 +32,21 @@ Keep spoken cues tied to their source channel and layer. Evaluate speaker attrib
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+<a id="オーディオ解析の分類と開発順の根拠"></a>
+### Audio Analysis delivery order and evidence
+
+Source and timing. Reuse PCM validation, channel selection, exact frame ranges and hashes across all analyses. A cache hit requires matching samples and settings. Keep the original recording independent of its analysis.
+
+Measurements. Peak, RMS and the complex spectrum serve instruments, effects and meters. Build stereo correlation, loudness and transient detection on synchronized windows. Check level and phase against independent signals before using them for automatic edits.
+
+Regions and repair. Reuse activity boundaries and reference spectra for lyric cues, clip navigation and noise inspection. A band difference cannot identify hum or clicks. Test false detections on breaths, drums and quiet consonants before suppression.
+
+Musical analysis and language can proceed independently. Extend dominant pitch and note candidates to vibrato, beat and chord analysis. In parallel, use isolated vocals for timed lyric candidates. Test a singing recognizer against reviewed lyrics using character errors, missed lines and boundary errors. A speech test cannot establish singing accuracy.
+
+Separation is needed only for workflows that require isolated sources. HPSS separates harmonic and percussive estimates. Compare a clean vocal with the same performance in a mix and after separation to measure leakage and recognition loss separately. Continuous accompaniment can hide every lyric gap.
+
+Review and score alignment. Retain exact source frames and repeated lines. The Core lyric example maps one syllable to two notes. Require an explicit frame-to-score map and reviewed syllable groups before proposing alignments. Test repeats, tempo changes and multiple notes per syllable before saving.
+
 <a id="portable-dspを独立して開発配布する"></a>
 ## Develop and distribute Portable DSP independently
 

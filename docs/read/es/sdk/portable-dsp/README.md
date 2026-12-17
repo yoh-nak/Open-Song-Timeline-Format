@@ -4810,6 +4810,31 @@ El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="preview-a-timed-lyric-track-from-a-wav"></a>
+## Previsualizar una pista de letra desde un WAV
+
+Elige un canal vocal y una fuente de texto. Sin archivo se usa el reconocedor de Windows de la sección siguiente para proponer frases y palabras. Falta validar el canto. Con un archivo UTF-8, escribe una línea por pasaje separado. Sin reconocedor, se asignan las líneas en orden mediante ventanas de valor eficaz de 10 ms. No se verifica el texto. El acompañamiento continuo puede ocultar pausas.
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lines lyrics.txt --lrc guide.lrc
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lrc recognized.lrc
+python -m unittest test_portable_dsp_lyrics
+```
+
+```text
+lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+lyric_lrc(track) -> str
+
+16 kHz     [2400,9600)      [14400,21600)
+              220+330 Hz        220+330 Hz
+lyrics.txt    空                空
+LRC           [00:00.15]空      [00:00.90]空
+```
+
+Usa PCM16 mono o estéreo de 8 a 48 kHz durante 60 segundos como máximo. Elige provider o lines. El umbral RMS está en (0,1] y gap_ms es un entero de 10 a 60000. Un recuento distinto genera ValueError. Revisa los límites aunque coincidan. Conserva el JSON con fotogramas, finales, repeticiones, confianza y hash PCM. LRC solo conserva texto e inicios en centésimas. Se rechazan tiempos duplicados, corchetes e inicios desde 100 minutos. No se sobrescriben archivos ni se modifica la partitura.
+
 <a id="locate-spoken-words-in-a-wav"></a>
 ## Localizar palabras habladas en un WAV
 

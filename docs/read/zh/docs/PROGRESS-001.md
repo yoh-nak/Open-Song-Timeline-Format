@@ -1184,4 +1184,6 @@ Windows 上的 WAV 转写通过六项测试。本地日语识别器定位了两�
 
 Spectral Delay 通过了含 Spectral Freeze 在内的 94 项 Windows 相关测试。三个同时发声的音被依次错开 150 ms。
 
+Windows 上通过 28 项 Python 测试和两项频谱测试。重复行分别始于 0.15 秒和 0.90 秒，持续伴奏声道拒绝分配两行。
+
 Shimmer Reverb 通过了 Windows 上的 99 项相关测试。输入 400 Hz 且升八度比例为 100% 时，尾音以 800 Hz 为主。

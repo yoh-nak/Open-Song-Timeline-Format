@@ -4810,6 +4810,31 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="preview-a-timed-lyric-track-from-a-wav"></a>
+## 从 WAV 预览带时间的歌词轨道
+
+选择人声声道和一种文本来源。不提供文本时用下一节的 Windows 语音识别器生成语句和词语候选。演唱识别精度尚未验证。已有歌词时用 UTF-8 文件，每个由停顿分开的片段一行。该模式无需识别器，按 10 毫秒均方根窗口检测区间并依次分配歌词，不核对词义。持续伴奏可能掩盖停顿。
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lines lyrics.txt --lrc guide.lrc
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lrc recognized.lrc
+python -m unittest test_portable_dsp_lyrics
+```
+
+```text
+lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+lyric_lrc(track) -> str
+
+16 kHz     [2400,9600)      [14400,21600)
+              220+330 Hz        220+330 Hz
+lyrics.txt    空                空
+LRC           [00:00.15]空      [00:00.90]空
+```
+
+支持 8–48 kHz、最长 60 秒的单声道或立体声 PCM16。provider 和 lines 二选一。均方根阈值范围为 (0,1]，gap_ms 为 10 到 60000 的整数。区间数与行数不同会引发 ValueError。即使一致也需审核边界。候选 JSON 保存源帧、结束位置、重复行、词置信度和 PCM 哈希。LRC 只保留文本及四舍五入到百分之一秒的开始时间。拒绝重复时间、方括号和从第 100 分钟开始的行。不覆盖已有文件或修改乐曲。
+
 <a id="locate-spoken-words-in-a-wav"></a>
 ## 定位 WAV 中的语句和词语
 

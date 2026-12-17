@@ -1184,4 +1184,6 @@ Six tests passed for the WAV speech example on Windows. The local Japanese recog
 
 Spectral Delay passed 94 related Windows tests including Spectral Freeze. Three concurrent tones were separated by 150 ms.
 
+Windows passed 28 Python tests and two spectrum tests. Repeated phrases retained distinct starts at 0.15 and 0.90 seconds. Continuous accompaniment failed the two-line check.
+
 Shimmer Reverb passed 99 related Windows tests. A 400 Hz input produced a dominant 800 Hz tail with the octave send at 100%.
