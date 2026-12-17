@@ -56,10 +56,7 @@ def _words(items, rate, start, end):
     return words
 
 
-def transcribe_wav(source, *, layer_id, language, provider, channel=0, start_frame=0, frame_count=None):
-    """Return unadopted speech candidates. The provider receives mono PCM16 LE, Hz and language."""
-    _label(layer_id)
-    _label(language)
+def _read_selection(source, channel, start_frame, frame_count):
     with _open_pcm_wav(source, (2,)) as (wav, _, channels, rate):
         start, count = resolve_pcm_frame_range(wav.getnframes(), start_frame, frame_count)
         if type(channel) is not int or not 0 <= channel < channels:
@@ -75,6 +72,14 @@ def transcribe_wav(source, *, layer_id, language, provider, channel=0, start_fra
             mono[::2], mono[1::2] = raw[2 * channel::4], raw[2 * channel + 1::4]
             raw = bytes(mono)
 
+    return raw, rate, start, count
+
+
+def transcribe_wav(source, *, layer_id, language, provider, channel=0, start_frame=0, frame_count=None):
+    """Return unadopted speech candidates. The provider receives mono PCM16 LE, Hz and language."""
+    _label(layer_id)
+    _label(language)
+    raw, rate, start, count = _read_selection(source, channel, start_frame, frame_count)
     report = provider(raw, rate, language)
     if report["language"].casefold() != language.casefold():
         raise ValueError("Recognition language mismatch.")
