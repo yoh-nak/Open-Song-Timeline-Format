@@ -1,4 +1,16 @@
 {
+  "Portable DSP のオフライン Gate と Expander を追加し、Windows で関連テスト31件に合格した。gate_demo.py の休止区間で RMS がそれぞれ44.24 dB、6.27 dB低下した。": {
+    "en": "Portable DSP offline gate and expander passed 31 related Windows tests. Gap RMS fell by 44.24 and 6.27 dB respectively in gate_demo.py.",
+    "ja": "Portable DSP のオフライン Gate と Expander を追加し、Windows で関連テスト31件に合格した。gate_demo.py の休止区間で RMS がそれぞれ44.24 dB、6.27 dB低下した。",
+    "es": "La puerta y el expansor sin conexión de Portable DSP superaron 31 pruebas relacionadas en Windows. En gate_demo.py el RMS de las pausas bajó 44,24 y 6,27 dB respectivamente.",
+    "zh": "Portable DSP 离线噪声门和扩展器通过了 Windows 上的 31 项相关测试。gate_demo.py 中停顿区间的 RMS 分别下降了 44.24 和 6.27 dB。"
+  },
+  "The offline Python PCM16/24 WAV example supports a linked noise gate and downward expander. No C ABI change or host automation.": {
+    "en": "The offline Python PCM16/24 WAV example supports a linked noise gate and downward expander. No C ABI change or host automation.",
+    "ja": "Python のオフライン PCM16/24 WAV 例で左右連動の Noise Gate と下方 Expander に対応した。C ABI の変更はなく、ホストのオートメーションは対象外。",
+    "es": "El ejemplo WAV PCM16/24 en Python sin conexión incluye una puerta y un expansor descendente con canales enlazados. Sin cambios en la ABI de C ni automatización del anfitrión.",
+    "zh": "Python 离线 PCM16/24 WAV 示例支持声道联动的噪声门和向下扩展器。C ABI 未更改，不含宿主自动化。"
+  },
   "Windows x64で3バンド圧縮の原音復元、遅延補正、左右連動を確認しました。WAV関連の25件のテストが通りました。": {
     "en": "Windows x64 three-band compression passed unity reconstruction, latency and stereo checks. All 25 focused WAV tests passed.",
     "ja": "Windows x64で3バンド圧縮の原音復元、遅延補正、左右連動を確認しました。WAV関連の25件のテストが通りました。",

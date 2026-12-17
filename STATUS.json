@@ -1,4 +1,12 @@
 {
+  "portableDspGateExpander": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "5e68007f7e197f9cc46df0ab071f9cde2e8ea4d4",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_gate_wav.py",
+    "verified": "Windows x64, 31 related tests and gate_demo.py at 48 kHz PCM24.",
+    "pending": "Offline Python only. Other platforms and host automation unverified. No ABI change.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_gate_wav.py"
+  },
   "portableDspMultiband": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "157ec78c9c56abbe6ab3be5486463a9988e7f460",

@@ -5294,3 +5294,26 @@ low         −8.36 dB       0.00 dB       0.00 dB
 mid         +0.01 dB      −8.32 dB       0.00 dB
 high         0.00 dB       0.00 dB      −8.40 dB
 ```
+
+<a id="noise-gate-and-expander"></a>
+## Noise Gate と Expander
+
+音の合間を静かにするには Gate、弱音を緩やかに抑えるには Expander を使います。直近5 msの全チャンネルのピークを共有します。Gate は閉じた状態から −32 dBFS で開き、−37 dBFS を下回っても40 msは開いたままです。Expander は −32 dBFS を1 dB下回るごとに1 dB減衰させます。両方とも減衰量の上限は48 dBで、開くときは2 ms、閉じるときは80 msの時定数で減衰量をdB単位で滑らかに変えます。出力先には新しいパスを指定してください。
+
+[gate_demo.py](../../../../../sdk/portable-dsp/examples/c-api/gate_demo.py) · [portable_dsp_gate_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gate_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python gate_demo.py gate
+python portable_dsp_gate_wav.py gate/dry.wav tight.wav --mode gate --hold-ms 15
+python portable_dsp_gate_wav.py gate/dry.wav soft.wav --mode expander --ratio 1.5
+```
+
+48 kHz、PCM24の試聴例で、各音の開始から同じ区間を8音分まとめて測ったRMSです。
+
+```text
+RMS dBFS     50–150 ms   520–620 ms   850–950 ms
+dry             -17.36       -41.34       -43.19
+gate            -17.36       -41.34       -87.43
+expander        -17.36       -42.30       -49.46
+```

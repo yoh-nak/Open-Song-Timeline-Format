@@ -5294,3 +5294,26 @@ low         −8.36 dB       0.00 dB       0.00 dB
 mid         +0.01 dB      −8.32 dB       0.00 dB
 high         0.00 dB       0.00 dB      −8.40 dB
 ```
+
+<a id="noise-gate-and-expander"></a>
+## Puerta de ruido y expansor
+
+Use la puerta para silenciar las pausas o el expansor para atenuar con más suavidad. Comparten el pico de todos los canales en 5 ms. La puerta empieza cerrada, abre a −32 dBFS y espera 40 ms por debajo de −37 dBFS. El expansor atenúa 1 dB por cada dB por debajo de −32 dBFS. Ambos limitan la reducción a 48 dB y la suavizan en dB con constantes de apertura y cierre de 2 y 80 ms. Use rutas de salida nuevas.
+
+[gate_demo.py](../../../../../sdk/portable-dsp/examples/c-api/gate_demo.py) · [portable_dsp_gate_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gate_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python gate_demo.py gate
+python portable_dsp_gate_wav.py gate/dry.wav tight.wav --mode gate --hold-ms 15
+python portable_dsp_gate_wav.py gate/dry.wav soft.wav --mode expander --ratio 1.5
+```
+
+RMS medido en los mismos intervalos de las ocho notas del ejemplo PCM24 a 48 kHz.
+
+```text
+RMS dBFS     50–150 ms   520–620 ms   850–950 ms
+dry             -17.36       -41.34       -43.19
+gate            -17.36       -41.34       -87.43
+expander        -17.36       -42.30       -49.46
+```

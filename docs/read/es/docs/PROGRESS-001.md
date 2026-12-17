@@ -1147,3 +1147,5 @@ En Windows x64 todas las tramas PCM24 estéreo a 44,1 kHz con actualización a 8
 En Windows x64 el ecualizador dinámico redujo 8,33 dB el tono fuerte de 1 kHz y 0,02 dB el de 250 Hz. Pasaron las 19 pruebas WAV.
 
 En Windows x64 se verificaron la reconstrucción sin compresión, la latencia y el enlace estéreo de tres bandas. Pasaron las 25 pruebas WAV.
+
+La puerta y el expansor sin conexión de Portable DSP superaron 31 pruebas relacionadas en Windows. En gate_demo.py el RMS de las pausas bajó 44,24 y 6,27 dB respectivamente.

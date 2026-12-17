@@ -2701,3 +2701,5 @@ The offline Python bit crusher combines signed quantization and sample holding w
 The Python dynamic EQ example provides one downward band with linked stereo RMS detection using C ABI 1. No host automation or lookahead.
 
 The Python WAV example uses C ABI 1 for three independent linked peak compressors and latency-compensated FIR crossovers. No host automation.
+
+The offline Python PCM16/24 WAV example supports a linked noise gate and downward expander. No C ABI change or host automation.

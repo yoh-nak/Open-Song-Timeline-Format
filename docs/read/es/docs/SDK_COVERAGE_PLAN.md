@@ -2750,3 +2750,5 @@ El ejemplo de Python combina cuantización con signo y retención sin cambiar lo
 El ejemplo de EQ dinámica en Python atenúa una banda con detección RMS estéreo enlazada mediante C ABI 1. Sin automatización ni anticipación.
 
 El ejemplo WAV de Python usa C ABI 1 para tres compresores de pico enlazados independientes con compensación del retardo FIR. Sin automatización del anfitrión.
+
+El ejemplo WAV PCM16/24 en Python sin conexión incluye una puerta y un expansor descendente con canales enlazados. Sin cambios en la ABI de C ni automatización del anfitrión.

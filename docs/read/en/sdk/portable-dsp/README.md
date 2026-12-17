@@ -5099,3 +5099,25 @@ low         −8.36 dB       0.00 dB       0.00 dB
 mid         +0.01 dB      −8.32 dB       0.00 dB
 high         0.00 dB       0.00 dB      −8.40 dB
 ```
+
+## Noise gate and expander
+
+Use the gate to quiet gaps or the expander for gentler attenuation. Both share a 5 ms peak across channels. The gate starts closed, opens at −32 dBFS and holds for 40 ms below −37 dBFS. The expander adds 1 dB of attenuation per dB below −32 dBFS. Both limit reduction to 48 dB and smooth it in dB with 2 ms opening and 80 ms closing time constants. Use new output paths.
+
+[gate_demo.py](../../../../../sdk/portable-dsp/examples/c-api/gate_demo.py) · [portable_dsp_gate_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gate_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python gate_demo.py gate
+python portable_dsp_gate_wav.py gate/dry.wav tight.wav --mode gate --hold-ms 15
+python portable_dsp_gate_wav.py gate/dry.wav soft.wav --mode expander --ratio 1.5
+```
+
+Measured RMS in each second of the 48 kHz PCM24 demo, pooled across eight notes.
+
+```text
+RMS dBFS     50–150 ms   520–620 ms   850–950 ms
+dry             -17.36       -41.34       -43.19
+gate            -17.36       -41.34       -87.43
+expander        -17.36       -42.30       -49.46
+```

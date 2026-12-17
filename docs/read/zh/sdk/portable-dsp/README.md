@@ -5294,3 +5294,26 @@ low         −8.36 dB       0.00 dB       0.00 dB
 mid         +0.01 dB      −8.32 dB       0.00 dB
 high         0.00 dB       0.00 dB      −8.40 dB
 ```
+
+<a id="noise-gate-and-expander"></a>
+## 噪声门与扩展器
+
+用噪声门降低停顿时的噪声，或用扩展器更轻柔地衰减弱音。所有声道共享最近 5 ms 的峰值。噪声门初始关闭，在 −32 dBFS 时打开，低于 −37 dBFS 后保持 40 ms。扩展器在低于 −32 dBFS 后每下降 1 dB 就额外衰减 1 dB。两者最大衰减均为 48 dB，在分贝域平滑处理，开启和关闭时间常数分别为 2 和 80 ms。请使用新的输出路径。
+
+[gate_demo.py](../../../../../sdk/portable-dsp/examples/c-api/gate_demo.py) · [portable_dsp_gate_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gate_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python gate_demo.py gate
+python portable_dsp_gate_wav.py gate/dry.wav tight.wav --mode gate --hold-ms 15
+python portable_dsp_gate_wav.py gate/dry.wav soft.wav --mode expander --ratio 1.5
+```
+
+在 48 kHz PCM24 示例中，合并八个音符相对起点的相同时间段测得 RMS。
+
+```text
+RMS dBFS     50–150 ms   520–620 ms   850–950 ms
+dry             -17.36       -41.34       -43.19
+gate            -17.36       -41.34       -87.43
+expander        -17.36       -42.30       -49.46
+```

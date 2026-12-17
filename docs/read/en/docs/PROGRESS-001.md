@@ -1147,3 +1147,5 @@ Windows x64 bit crusher tests matched all stereo PCM24 frames at 44.1 kHz with 8
 Windows x64 dynamic EQ reduced a loud 1 kHz probe by 8.33 dB while the 250 Hz tone fell by 0.02 dB. All 19 focused WAV tests passed.
 
 Windows x64 three-band compression passed unity reconstruction, latency and stereo checks. All 25 focused WAV tests passed.
+
+Portable DSP offline gate and expander passed 31 related Windows tests. Gap RMS fell by 44.24 and 6.27 dB respectively in gate_demo.py.
