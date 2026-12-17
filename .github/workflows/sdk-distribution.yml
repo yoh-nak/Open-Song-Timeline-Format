@@ -3694,6 +3694,7 @@ jobs:
           esac
           PYTHONPATH=sdk/python/src python -B examples/sdk/test_package_c_reviewed_opening.py "$package_library" \
             "$fixtures/portable-linear-required-preset.ostfp" "$fixtures/external-preset.bin" \
+            --playback-receipt "$fixtures/portable-linear-required-preset-report.json" \
             | tee "$RUNNER_TEMP/native-reader-evidence/package-c-reviewed-opening.json"
           python -B examples/sdk/replay-package-c-adoption.py "$fixtures" \
             --consumer "$binaries/check_ostfp_package_c$suffix" --require-overlap-controls \

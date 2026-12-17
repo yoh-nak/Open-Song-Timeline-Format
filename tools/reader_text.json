@@ -1,4 +1,16 @@
 {
+  "The native Package C acceptance replay can use the same retained playback receipt. Add --playback-receipt with the receipt JSON to the reviewed-opening test command. It compares the C ABI findings and operation decisions with the Python checkpoint after reopening and after Undo. It checks the saved WAV bytes at both stages.": {
+    "en": "The native Package C acceptance replay can use the same retained playback receipt. Add --playback-receipt with the receipt JSON to the reviewed-opening test command. It compares the C ABI findings and operation decisions with the Python checkpoint after reopening and after Undo. It checks the saved WAV bytes at both stages.",
+    "ja": "ネイティブPackage Cの受入試験でも、同じ試聴確認結果を使えます。開封を再検査するテストコマンドに --playback-receipt と確認結果のJSONを渡します。再読込とUndo後に、C ABIの診断と操作判定をPythonの保存済み試聴設定で得た結果と比較し、両時点で保存済みWAVのバイトを照合します。",
+    "es": "La prueba de aceptación nativa de Package C puede usar el mismo comprobante de reproducción conservada. Añade --playback-receipt con el JSON del comprobante al comando de reapertura verificada. La prueba compara los diagnósticos y las decisiones de operación de la ABI de C con el punto de control de Python tras la reapertura y después de deshacer. Verifica los bytes del WAV guardado en ambas etapas.",
+    "zh": "原生 Package C 验收测试可使用同一份保留试听凭证。运行开封复核测试时，通过 --playback-receipt 传入凭证 JSON。测试在重新打开和撤销后，将 C ABI 的诊断及操作判定与 Python 检查点的结果比对，并在两个阶段核验已保存 WAV 的字节。"
+  },
+  "同じOSTFPとプリセットで、C ABI 1の開封診断をPythonの試聴設定の再読込とUndo後に照合した。必須素材の欠落・不一致の診断と復旧後の試聴判定が一致し、保存済みWAVを保持した。": {
+    "en": "Compared C ABI 1 opening diagnostics with the reopened Python playback checkpoint before and after Undo using the same OSTFP and preset. Required-asset failures and the preview decision after recovery agreed. The saved WAV was preserved.",
+    "ja": "同じOSTFPとプリセットで、C ABI 1の開封診断をPythonの試聴設定の再読込とUndo後に照合した。必須素材の欠落・不一致の診断と復旧後の試聴判定が一致し、保存済みWAVを保持した。",
+    "es": "Se compararon los diagnósticos de apertura de la ABI de C 1 con el punto de control de reproducción de Python reabierto antes y después de deshacer, usando el mismo OSTFP y preset. Coincidieron los fallos de recursos obligatorios y la decisión de preescucha tras la recuperación. Se conservó el WAV.",
+    "zh": "使用同一 OSTFP 和预设，在撤销前后重新打开 Python 试听检查点，与 C ABI 1 的开封诊断进行比对。必需素材缺失、不匹配以及恢复后的试听判定一致，已保存的 WAV 得以保留。"
+  },
   "The JavaScript reference reader rechecks a Python playback checkpoint through a read-only SQLite connection. It verifies the saved archive and WAV, reports the clip range, and compares the newly verified external asset identities with the saved review. Pass --expected-checkpoint-revision with the previously read revision to reject a later save or Undo.": {
     "en": "The JavaScript reference reader rechecks a Python playback checkpoint through a read-only SQLite connection. It verifies the saved archive and WAV, reports the clip range, and compares the newly verified external asset identities with the saved review. Pass --expected-checkpoint-revision with the previously read revision to reject a later save or Undo.",
     "ja": "JavaScriptの参照リーダーは、Pythonで保存した試聴設定をSQLiteの読み取り専用接続で再検査します。保存済みアーカイブとWAVを照合し、クリップ範囲を返し、今回照合した外部素材の識別情報を保存済みの確認結果と比較します。以前に読み取った改訂番号を --expected-checkpoint-revision に渡すと、その後の保存やUndoによる変更を検出できます。",

@@ -5782,6 +5782,8 @@ JavaScriptの参照リーダーは、Pythonで保存した試聴設定をSQLite�
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
 ```
 
+ネイティブPackage Cの受入試験でも、同じ試聴確認結果を使えます。開封を再検査するテストコマンドに --playback-receipt と確認結果のJSONを渡します。再読込とUndo後に、C ABIの診断と操作判定をPythonの保存済み試聴設定で得た結果と比較し、両時点で保存済みWAVのバイトを照合します。
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

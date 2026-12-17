@@ -5581,6 +5581,8 @@ The JavaScript reference reader rechecks a Python playback checkpoint through a 
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
 ```
 
+The native Package C acceptance replay can use the same retained playback receipt. Add --playback-receipt with the receipt JSON to the reviewed-opening test command. It compares the C ABI findings and operation decisions with the Python checkpoint after reopening and after Undo. It checks the saved WAV bytes at both stages.
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

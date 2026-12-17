@@ -5782,6 +5782,8 @@ JavaScript 参考读取器通过只读 SQLite 连接重新检查 Python 保存�
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
 ```
 
+原生 Package C 验收测试可使用同一份保留试听凭证。运行开封复核测试时，通过 --playback-receipt 传入凭证 JSON。测试在重新打开和撤销后，将 C ABI 的诊断及操作判定与 Python 检查点的结果比对，并在两个阶段核验已保存 WAV 的字节。
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

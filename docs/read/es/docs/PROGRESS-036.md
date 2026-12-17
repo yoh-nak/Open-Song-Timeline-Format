@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se compararon los diagnósticos de apertura de la ABI de C 1 con el punto de control de reproducción de Python reabierto antes y después de deshacer, usando el mismo OSTFP y preset. Coincidieron los fallos de recursos obligatorios y la decisión de preescucha tras la recuperación. Se conservó el WAV.
+
 Se verificó en JavaScript un punto de control de reproducción de Python mediante SQLite en modo de solo lectura. Se compararon el preset correcto, el ausente y el discrepante, la revisión obsoleta y la reapertura tras deshacer. Se conservaron los bytes de SQLite y del WAV guardado.
 
 Se eliminaron cuatro archivos regenerables de símbolos de depuración de pruebas CLAP y se recuperaron 36 986 880 bytes en la unidad C. Las pruebas se ejecutaron en la unidad E.

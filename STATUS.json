@@ -1,4 +1,13 @@
 {
+  "sdkNativeSavedPlaybackProof": {
+    "baseCommit": "324b0c25ab03653a4c41c57a7fd6555794aac531",
+    "status": "verified-reference-preview",
+    "verification": [
+      "Windows: ran examples/sdk/test_package_c_reviewed_opening.py with the existing native Package C ABI 1 DLL and retained playback receipt. Matched required preset missing, mismatch and recovery outcomes after reopening and after Undo. Both checks left the checkpoint and WAV byte-identical."
+    ],
+    "pending": "Distribution CI covers other target OSes. Native C preflight was compared with the Python-owned checkpoint; native DAW and native checkpoint storage were outside this test.",
+    "next": "Exercise recovery of multiple required assets and distinguish the allowed playback route from offline rendering when an additional asset is still missing."
+  },
   "sdkCrossLanguageSavedPlaybackProof": {
     "baseCommit": "0467974b4239d9a2d8e9dc027066f640481c7259",
     "status": "verified-reference-preview",

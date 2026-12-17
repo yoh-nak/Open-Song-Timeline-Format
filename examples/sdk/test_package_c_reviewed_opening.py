@@ -10,6 +10,7 @@ from io import BytesIO
 import json
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
 from ostf_sdk import OstfpLimits, preflight_edition_ostfp
@@ -53,12 +54,63 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
     }
 
 
+
+def check_playback_recovery(archive, receipt, preset, wrong_preset, native):
+    from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
+
+    assets = {"required-preset": preset}
+    pin = sha256(receipt).hexdigest()
+    inventory = {"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                 "rendererKind": "clap", "rendererIds": []}
+    with TemporaryDirectory() as scratch:
+        database = Path(scratch) / "playback.sqlite"
+        host = RetainedPlaybackHost(database)
+        host.open(archive)
+
+        def apply(indent=None):
+            scan = json.dumps(inventory, indent=indent).encode()
+            approval = host.review(receipt, pin, scan, assets=assets)
+            return host.apply(approval, receipt, pin, scan, assets=assets)
+
+        apply()
+        applied = apply(indent=2)
+        wav = host.copy_playback(applied)
+
+        def compare(revision):
+            reopened = RetainedPlaybackHost(database)
+            checkpoint = database.read_bytes()
+            for case, supplied in (("missing", {}), ("mismatch", {"required-preset": wrong_preset})):
+                try:
+                    reopened.recheck_external_assets(revision, supplied)
+                except PlaybackRefused as exc:
+                    report = exc.report
+                else:
+                    raise AssertionError(f"The checkpoint accepted a {case} preset.")
+                assert report["code"] == "HANDOFF_PREVIEW_BLOCKED", report
+                assert report["previewAssessment"] == native[case]["operations"]["preview"], report
+                for key in ("code", "targetId", "manifestPointer", "memberPath", "pointer"):
+                    assert [row.get(key) for row in report["findings"]] == [
+                        row.get(key) for row in native[case]["findings"]
+                    ], (case, key, report)
+            recovered = reopened.recheck_external_assets(revision, assets)
+            assert recovered["archiveIdentity"] == native["recovered"]["originalIdentity"]
+            assert recovered["previewAssessment"] == native["recovered"]["operations"]["preview"]
+            assert recovered["verifiedExternalAssets"] == native["recovered"]["verifiedExternalAssets"]
+            assert reopened.copy_playback(revision) == wav
+            assert database.read_bytes() == checkpoint
+
+        compare(applied)
+        compare(host.undo(applied))
+        return {"stages": ["reopen", "reopen-after-undo"], "wavSha256": sha256(wav).hexdigest()}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
     parser.add_argument("archive", type=Path)
     parser.add_argument("preset", type=Path)
     parser.add_argument("--javascript-sdk", type=Path, default=Path("sdk/typescript/dist/index.js"))
+    parser.add_argument("--playback-receipt", type=Path, help="Also replay a saved retained playback review.")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run this acceptance replay without Python optimization.")
@@ -245,6 +297,12 @@ def main():
         projected["operations"] = {**projected["operations"], "read": script_report["operations"]["read"]}
         assert projected == shared(script_report) == shared(javascript_report), case
 
+    playback_evidence = {}
+    if args.playback_receipt is not None:
+        playback_evidence["checkpointRecovery"] = check_playback_recovery(
+            archive, args.playback_receipt.read_bytes(), preset, wrong_preset, native,
+        )
+
     size = c.c_uint64(777)
     out = c.create_string_buffer(b"sentinel")
     assert reviewed(*original, b"G" * 64, 64, out, 8, c.byref(size)) == 2
@@ -266,6 +324,7 @@ def main():
         "embeddedDigestFailures": {kind: shared(embedded[kind][2]) for kind in ("score", "documents", "assets")},
         "opaqueCompanions": {case: shared(report) for case, (_, _, report, _) in opaque.items()},
         "embeddedSizeFailures": {case: shared(embedded[case][2]) for case in ("asset-size", "asset-size-and-digest")},
+        **playback_evidence,
         "noWriteControls": ["invalid-pin", "pin-overlap"],
     }))
 

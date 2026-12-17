@@ -5782,6 +5782,8 @@ El lector de referencia JavaScript vuelve a comprobar el punto de control de rep
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
 ```
 
+La prueba de aceptación nativa de Package C puede usar el mismo comprobante de reproducción conservada. Añade --playback-receipt con el JSON del comprobante al comando de reapertura verificada. La prueba compara los diagnósticos y las decisiones de operación de la ABI de C con el punto de control de Python tras la reapertura y después de deshacer. Verifica los bytes del WAV guardado en ambas etapas.
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```
