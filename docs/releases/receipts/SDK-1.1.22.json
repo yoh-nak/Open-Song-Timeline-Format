@@ -1,0 +1,61 @@
+{
+  "sdkVersion": "1.1.22",
+  "specificationVersion": "6.0.0",
+  "tag": "sdk-v1.1.22",
+  "sourceCommit": "d24293ab7377d1c9a41cfecb4d50a812e7844ddb",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22",
+  "publishedAt": "2026-12-17T08:15:55Z",
+  "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927",
+  "assets": {
+    "OSTFP-cross-host-native-recall.zip": {
+      "byteLength": 81103,
+      "sha256": "69e1d87bfd2088fccafc49da1a9c3453208380bfb5e4047332cb9ba73e9d3174",
+      "assetId": 894760825
+    },
+    "OSTFP-external-asset-acceptance.json": {
+      "byteLength": 142887,
+      "sha256": "90fb241c9b2697013dfb362bd590e97cd12495017cff2230b9dfce5649b91990",
+      "assetId": 894760679
+    },
+    "OSTFP-offline-preset-acceptance.zip": {
+      "byteLength": 64820,
+      "sha256": "4c44bc8f3ff928b2ac0586fb13333ba65c86110f6f69be54d6c503cf9b699852",
+      "assetId": 894760764
+    },
+    "Open-Song-Timeline-Format-6.0.0-source-d24293ab7377.zip": {
+      "byteLength": 48479789,
+      "sha256": "ff1c2b3000feac5c5dd974eaa49dfad5fdaf2e4f0b22733eb0ec5764abbda240",
+      "assetId": 894760177
+    },
+    "SDK-1.1.22-verification.json": {
+      "byteLength": 17834,
+      "sha256": "df0145139ef356b36f0024074659fc94c31e0e1f6f0d5eb18717f9c5b97a2157",
+      "assetId": 894760477
+    },
+    "SHA256SUMS.txt": {
+      "byteLength": 931,
+      "sha256": "32ec04c1c49ddb16f2db5b2b7343f797b8b00516bdf9064109f480a17fed46a6",
+      "assetId": 894760867
+    },
+    "ostf-sdk-development-1.1.22.tgz": {
+      "byteLength": 698676,
+      "sha256": "23ee6ee211b37776b58658f87da5ba945c988c9701802a07acef06075793d145",
+      "assetId": 894760084
+    },
+    "ostf_sdk_development-1.1.22-py3-none-any.whl": {
+      "byteLength": 434527,
+      "sha256": "19d08ef9f07d51eac3ede09e79b9990ac8f8f4c307845b4f4081f715f208449c",
+      "assetId": 894760142
+    },
+    "retained-preset-host-acceptance.zip": {
+      "byteLength": 870628,
+      "sha256": "4a16c4ec6209204a32ccb5f41ed6cfa70c12cdffa88a67480458a3a746ade5b9",
+      "assetId": 894760533
+    },
+    "retained-revision-host-pcm.zip": {
+      "byteLength": 147944,
+      "sha256": "37ceaf3408ddfcf6429de40b78299c4e10e55b4b452f8b90f02564aac8aabc24",
+      "assetId": 894760620
+    }
+  }
+}

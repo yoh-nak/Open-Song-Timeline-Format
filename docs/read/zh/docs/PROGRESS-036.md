@@ -425,6 +425,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+SDK 1.1.22 已正式发布。重新下载的 10 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927) · [发布记录](../../../releases/receipts/SDK-1.1.22.json) · [外部素材验收证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-external-asset-acceptance.json) · [离线预设恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-offline-preset-acceptance.zip) · [跨宿主原生状态恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-cross-host-native-recall.zip)
+
 Python 与 JavaScript 的已保存 PCM16 采样率、帧数及 SHA-256 一致。将帧范围延长一帧后重新计算路径哈希，两者仍拒绝该配置，并保留 SQLite 和 WAV 字节。
 
 已准备 SDK 1.1.22 分发候选版本，保留 OSTF 6.0.0。候选提交通过三平台检查后将核验分发文件。

@@ -424,6 +424,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+SDK 1.1.22を正式公開した。公開した配布物10点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927) · [公開証跡](../../../releases/receipts/SDK-1.1.22.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-external-asset-acceptance.json) · [オフラインのプリセット復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-offline-preset-acceptance.zip) · [独立ホスト間のネイティブ復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-cross-host-native-recall.zip)
+
 保存済み試聴設定の再検査で、PythonとJavaScriptがPCM16のサンプルレート、フレーム数、SHA-256を照合した。配置範囲だけを1フレーム伸ばし、ルートのSHA-256を作り直した保存を両ホストが拒否し、SQLiteとWAVを保持した。
 
 SDK 1.1.22の配布候補を準備した。OSTF規格は6.0.0を維持する。候補のコミットに対する3環境の検証後に配布物を照合する。

@@ -1,4 +1,28 @@
 {
+  "SDK 1.1.22 is a compatible SDK release for OSTF 6.0.0. The candidate keeps the nine stable SDK 1.0 operations and existing native ABI revisions.": {
+    "en": "SDK 1.1.22 is a compatible SDK release for OSTF 6.0.0. The candidate keeps the nine stable SDK 1.0 operations and existing native ABI revisions.",
+    "ja": "SDK 1.1.22はOSTF 6.0.0向けの正式リリースです。SDK 1.0で安定化した9操作と既存のネイティブABIの版を維持します。",
+    "es": "SDK 1.1.22 es una versión compatible para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.22 是面向 OSTF 6.0.0 的正式版本，保留 SDK 1.0 的九项稳定操作和现有原生 ABI 版本。"
+  },
+  "SDK 1.1.22を正式公開した。公開した配布物10点を再取得し、公開候補の検証結果と一致することを確認した。": {
+    "en": "SDK 1.1.22 was published. The ten public downloads match the verified release candidate.",
+    "ja": "SDK 1.1.22を正式公開した。公開した配布物10点を再取得し、公開候補の検証結果と一致することを確認した。",
+    "es": "Se publicó SDK 1.1.22. Los diez archivos públicos descargados coinciden con el candidato verificado.",
+    "zh": "SDK 1.1.22 已正式发布。重新下载的 10 个公开文件与已验证的候选版本一致。"
+  },
+  "SDK 1.1.22リリースノート": {
+    "en": "SDK 1.1.22 release notes",
+    "ja": "SDK 1.1.22リリースノート",
+    "es": "Notas de la versión SDK 1.1.22",
+    "zh": "SDK 1.1.22 发布说明"
+  },
+  "正式版のSDK 1.1.22はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.22 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.22はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.22 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.22。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
   "Both checkpoint readers report playbackAudio with the sample rate, frame count and SHA-256 of the mono PCM16 bytes. The readers reject a saved frame range whose length differs from the verified WAV, even when the saved route digest matches. The reference host uses the same check when preparing that clip on a timeline.": {
     "en": "Both checkpoint readers report playbackAudio with the sample rate, frame count and SHA-256 of the mono PCM16 bytes. The readers reject a saved frame range whose length differs from the verified WAV, even when the saved route digest matches. The reference host uses the same check when preparing that clip on a timeline.",
     "ja": "両方のチェックポイントリーダーは、モノラルPCM16のサンプルレート、フレーム数、PCMバイト列のSHA-256を playbackAudio で返します。ルートのハッシュが一致していても、保存した配置範囲の長さとWAVのフレーム数が異なれば拒否します。参照ホストでクリップをタイムラインに配置する際も、同じ検査を使います。",

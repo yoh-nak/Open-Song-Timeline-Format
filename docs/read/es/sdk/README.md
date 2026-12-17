@@ -9,7 +9,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
-Instala la versión estable SDK 1.1.21 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.
+Instala la versión estable SDK 1.1.22 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.
 
 [Leer los mensajes MIDI durante una nota sostenida](../../../guides/es/score.md#midi-messages) · [Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
 
@@ -27,7 +27,7 @@ Para leer las notas en orden de reproducción, indica un Performance Plan fijo y
 
 [Grupos funcionales de API y migración al SDK 1.0](API_ARCHITECTURE.ja.md)
 
-[Notas de la versión SDK 1.1.21](../docs/releases/SDK-1.1.21.md)
+[Notas de la versión SDK 1.1.22](../docs/releases/SDK-1.1.22.md)
 
 <a id="目的別の図解"></a>
 ## Guías ilustradas por tarea
@@ -39,7 +39,7 @@ Para leer las notas en orden de reproducción, indica un Performance Plan fijo y
 <a id="利用を始める"></a>
 ## Primeros pasos
 
-Descargue el archivo npm o el wheel de GitHub Releases para instalarlo localmente. [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
+Descargue el archivo npm o el wheel de GitHub Releases para instalarlo localmente. [GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
 
 Tanto TypeScript como Python permiten leer `.ostf` y `.ostfp`, conservar los bytes originales, comprobar referencias a recursos y editar, guardar o migrar dentro de los límites admitidos. Consulta `describeCapabilities` o `describe_capabilities` para saber qué operaciones y límites ofrece cada implementación. El validador indica qué comprobó, y el conversor qué convirtió o por qué rechazó la entrada. [Referencia de las API](API_REFERENCE.md) · [Guía de desarrollo](DEVELOPER_GUIDE.ja.md) · [Cobertura probada](../../../../sdk/SCOPE.json)
 

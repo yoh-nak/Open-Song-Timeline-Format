@@ -10,13 +10,15 @@
   "sdk1122PublicationReview": {
     "candidateCommit": "d24293ab7377d1c9a41cfecb4d50a812e7844ddb",
     "ciRun": 50003029927,
-    "status": "verified-candidate-publication-review-rejected",
+    "status": "published-and-download-verified",
     "verifiedFiles": 10,
-    "pending": "Automated review denied the formal GitHub publication action. The existing main and tags were preserved. The independently developed playback improvement is after the frozen release candidate.",
     "cleanup": {
       "regenerableFiles": 4,
       "bytesReclaimed": 28467200
-    }
+    },
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22",
+    "tag": "sdk-v1.1.22",
+    "resolution": "The user confirmed releases again after the automated rejection. The authorized publication completed and all ten public downloads matched."
   },
   "sdk1122CandidateReaderIndexCorrection": {
     "baseCommit": "d935ce958155eca9d29932874122849dfe410686",
@@ -43,13 +45,20 @@
     "next": "Verify the corrected candidate commit in distribution CI before publication."
   },
   "sdk1122DistributionCandidate": {
-    "status": "candidate-preparation",
+    "status": "published-and-download-verified",
     "baseCommit": "1534f3ef8e4b3db1674265e9c07423b0c48339af",
     "sdkVersion": "1.1.22",
     "specificationVersion": "6.0.0",
     "previousReceipt": "docs/releases/receipts/SDK-1.1.21.json",
-    "verification": "Focused Windows OSTFP recovery and checkpoint tests passed before packaging. The candidate's own distribution builds, native matrix, package identity and publication verification are pending.",
-    "next": "Check the final 1.1.22 commit on Windows, Ubuntu and macOS, verify the staged artifacts from that commit and publish with a receipt."
+    "next": "Continue independent host verification of asset recovery and real-time DSP contracts.",
+    "followUpVerification": "The cross-runtime reference fixtures checked both required external assets, checkpoint recovery after Undo and preserved playback.",
+    "version": "1.1.22",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22",
+    "sourceCommit": "d24293ab7377d1c9a41cfecb4d50a812e7844ddb",
+    "tag": "sdk-v1.1.22",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.22.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All ten public downloads matched their verified sizes and SHA-256 digests."
   },
   "sdkRetainedCheckpointByteIdentity": {
     "baseCommit": "a7b9062eb75e66a13f050c2cea4dfcadbf6578a8",
