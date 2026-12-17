@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [检查能力与可复现性](evidence.md) | 28 |
 | [读取 Lite 并转换格式](migrate.md) | 83 |
 | [打开工程并解析资源](archive.md) | 146 |
-| [读取乐谱、音符、时间与编辑历史](score.md) | 57 |
+| [读取乐谱、音符、时间与编辑历史](score.md) | 58 |
 | [保留原始字节并查看诊断](bytes.md) | 7 |
 
 
@@ -290,6 +290,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [stageNotationPhrasing](score.md#stagenotationphrasing) | 用连奏线标示乐句，并添加颤音或延长记号 | 更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。 |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 |
 | [stageNotationSpelling](score.md#stagenotationspelling) | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 |
+| [stageNotationSplits](score.md#stagenotationsplits) | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 |
 | [stageNotationTransposition](score.md#stagenotationtransposition) | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 |
 | [stagePianoScore](score.md#stagepianoscore) | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 |
 | [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
@@ -1368,6 +1369,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [stageNotationPhrasing](score.md#stagenotationphrasing) | 用连奏线标示乐句，并添加颤音或延长记号 | 更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。 |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 |
 | [stageNotationSpelling](score.md#stagenotationspelling) | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 |
+| [stageNotationSplits](score.md#stagenotationsplits) | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 |
 | [stageNotationTransposition](score.md#stagenotationtransposition) | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 |
 | [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |

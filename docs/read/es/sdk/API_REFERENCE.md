@@ -2455,6 +2455,37 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="split-a-written-note-without-another-attack"></a>
+## Dividir una nota escrita sin repetir el ataque
+
+Indique el ID de nota de Core y la distancia desde su inicio a 480 ticks por negra. Elija una posición interior en la rejilla de semicorcheas o una división de un grupo irregular existente. Se divide todo el acorde de esa voz. El SDK puede añadir ligaduras según el compás.
+
+Sustituya todas las divisiones manuales a la vez. Una lista vacía restaura la agrupación automática. Quite las alteraciones de cortesía antes de eliminar sus posiciones. Las partituras existentes no requieren conversión. Los editores anteriores pueden rechazar las divisiones manuales.
+
+[`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
+
+~~~javascript
+const part = stageNotationSplits(source, [["held:0", 480], ["held:0", 1440]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_splits(source, [("held:0", 480), ("held:0", 1440)]).copy_bytes()
+~~~
+
+~~~text
+splits.ostf       0      480      960     1440     1920
+Core              F♯4 ──────────────────────────────┤
+Notation          ♩ ───── ♩ ────── ♩ ────── ♩
+source = exact SDK notation melody or piano score bytes
+splits = [(noteId, offsetTicks), ...]  0..1024
+0 < offsetTicks < durationTicks    integer, 480 PPQ
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing note, duplicate split, invalid grid, range, row or dependent target
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/splits.mjs
+python examples/sdk/notation-melody/splits.py
+~~~
+
 <a id="courtesy-accidentals"></a>
 ## Alteraciones de cortesía
 

@@ -1,4 +1,28 @@
 {
+  "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい": {
+    "ja": "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい",
+    "en": "Split and tie written notes while preserving playback",
+    "es": "Dividir y ligar notas escritas sin cambiar la reproducción",
+    "zh": "保持播放不变，将记谱音符拆分并用延音线连接"
+  },
+  "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい。": {
+    "ja": "再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい。",
+    "en": "Split and tie written notes while preserving playback.",
+    "es": "Dividir y ligar notas escritas sin cambiar la reproducción.",
+    "zh": "保持播放不变，将记谱音符拆分并用延音线连接。"
+  },
+  "指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。": {
+    "ja": "指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。",
+    "en": "Return a candidate score with notes or chords split and tied at the selected positions.",
+    "es": "Devuelve una partitura candidata con notas o acordes divididos y ligados en las posiciones elegidas.",
+    "zh": "返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。"
+  },
+  "Replace manual notation splits while keeping each playback note intact.": {
+    "en": "Replace manual notation splits while keeping each playback note intact.",
+    "ja": "再生音符を保ったまま、楽譜上の手動分割を置き換えます。",
+    "es": "Sustituye las divisiones manuales sin modificar las notas de reproducción.",
+    "zh": "替换手动拆分位置，保持播放音符不变。"
+  },
   "主音や装飾音に注意喚起の臨時記号を付けたい": {
     "ja": "主音や装飾音に注意喚起の臨時記号を付けたい",
     "en": "Add courtesy accidentals to principal or grace notes",

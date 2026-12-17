@@ -61,7 +61,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
 | [Abrir proyectos y resolver recursos](archive.md) | 164 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 66 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 67 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
 
@@ -297,6 +297,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | Marcar el fraseo con ligaduras y añadir trinos o calderones | Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción. |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
+| [stage_notation_splits](score.md#stage_notation_splits) | Dividir y ligar notas escritas sin cambiar la reproducción | Devuelve una partitura candidata con notas o acordes divididos y ligados en las posiciones elegidas. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |
 | [stage_piano_score](score.md#stage_piano_score) | Escribir ambas manos del piano en un sistema de dos pentagramas y mover notas al otro pentagrama conservando la mano que las toca | Reúne los pentagramas en clave de sol y de fa en una parte y devuelve una partitura candidata que cambia únicamente el pentagrama de las notas seleccionadas. Cada mano puede usar puntillos simples o dobles y distintos grupos irregulares. |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
@@ -1571,6 +1572,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | Marcar el fraseo con ligaduras y añadir trinos o calderones | Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción. |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
+| [stage_notation_splits](score.md#stage_notation_splits) | Dividir y ligar notas escritas sin cambiar la reproducción | Devuelve una partitura candidata con notas o acordes divididos y ligados en las posiciones elegidas. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | Usar otra toma o silencio en una repetición del tramo | Prepara un candidato que guarda el Comp de una Visit y conserva la selección predeterminada y las demás selecciones. |
 | [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |

@@ -1,4 +1,10 @@
 {
+  "Split a written note without another attack": "拆分记谱音符而不再次起音",
+  "Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.": "指定 Core 音符 ID 和从起音算起的 tick 数，每四分音符 480 tick。在音符内部选择十六分音符网格点或现有连音组的分界点。同一声部的整个和弦一起拆分。SDK 可按拍号补充延音线。",
+  "Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.": "整体替换手动拆分位置。空列表恢复自动分组。移除延续音位置之前请先取消对应的提示性临时记号。已有乐谱无需转换。旧版 SDK 编辑器可能拒绝含手动拆分的乐谱。",
+  "両SDKで全音符をタイでつないだ四分音符4つに分割しました。発音は1回のままで、分割を解除すると元のスコアとバイト単位で一致しました。": "两个 SDK 均将一个全音符拆为四个用延音线连接的四分音符，只起音一次，取消拆分后恢复原始字节。",
+  "`stageNotationSplits`": "`stageNotationSplits`",
+  "`stage_notation_splits`": "`stage_notation_splits`",
   "To mark a tied continuation inside a measure, add its offset in ticks from the measure start. A quarter note is 480 ticks. Omitting the offset selects the barline. The position must already be a tied continuation of that note. If regrouping removes the position, clear its sign first.": "要标记小节内的延续音，请在末尾添加从小节起点算起的 tick 数。四分音符为 480 tick，省略时指定小节起点。该位置必须已有指定音符的延续音。若重新分组会移除该延续音，请先取消记号。",
   "両SDKでタイでつないだ3連符の2音目と3音目に臨時記号を付け、四分音符の3分の1と3分の2の位置を保ち、再生時の発音は1回のままでした。": "两个 SDK 均在四分音符的三分之一和三分之二处为连结的三连音第二、第三音添加了临时记号，播放仍只起音一次。",
   "For a tie crossing a barline, specify the Core note ID and the zero-based index of the receiving measure. The pickup counts as measure zero. The sign stays at the start of that measure even if earlier segments change. Clear the sign before an edit that removes the continuation. The original three-field rows still work.": "跨小节延音线使用 Core 音符 ID 和延续音所在小节的索引，从零开始计数，弱起小节也计为零。即使前面的音符重新拆分，记号仍保留在指定小节开头。删除延续音前请先取消指定。原有的三字段写法仍然有效。",

@@ -2348,6 +2348,36 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Split a written note without another attack
+
+Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.
+
+Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.
+
+[`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
+
+~~~javascript
+const part = stageNotationSplits(source, [["held:0", 480], ["held:0", 1440]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_splits(source, [("held:0", 480), ("held:0", 1440)]).copy_bytes()
+~~~
+
+~~~text
+splits.ostf       0      480      960     1440     1920
+Core              F♯4 ──────────────────────────────┤
+Notation          ♩ ───── ♩ ────── ♩ ────── ♩
+source = exact SDK notation melody or piano score bytes
+splits = [(noteId, offsetTicks), ...]  0..1024
+0 < offsetTicks < durationTicks    integer, 480 PPQ
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing note, duplicate split, invalid grid, range, row or dependent target
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/splits.mjs
+python examples/sdk/notation-melody/splits.py
+~~~
+
 ## Courtesy accidentals
 
 Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.

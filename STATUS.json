@@ -1,4 +1,19 @@
 {
+  "notationSplits": {
+    "branch": "develop",
+    "base": "49410c6de591db9aee35ecdd80e970c7f6ec3dfb",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. stageNotationSplits and stage_notation_splits replace manual splits by Core ID and note-relative ticks, preserving playback. Ordinary written events and tie spans. SDK tie IDs split:<offset>:<event> and splitd:<offset>:<event> retain explicit boundaries and dotted mode. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/splits.mjs",
+      "examples/sdk/notation-melody/splits.py",
+      "examples/sdk/notation-melody/splits.ostf"
+    ],
+    "verification": "TypeScript compiled. 34 Node and 34 Python notation tests passed. Both examples reproduced four tied quarters with one attack, restored original bytes and opened the same OSTFP. Additional 15 cross-staff piano cases matched byte for byte. Public API and four-language guide checks passed (180 pages, 195 figures).",
+    "limits": "Exact SDK melody and piano scores. Sixteenth or existing tuplet grid. Older SDK editors may reject manual splits. No DAW rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/splits.mjs after compiling sdk/typescript. Consider selected rest grouping."
+  },
   "notationWithinBarCourtesy": {
     "branch": "develop",
     "base": "6783f331057075afea3d51a041193d8b066d5311",

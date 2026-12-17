@@ -119,7 +119,26 @@ def _spelling(pitch):
     return {"step": step, "alter": _rational(int(sharp)), "octave": pitch // 12 - 1}
 
 
-def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, stem=None, cross=None):
+def _invalid_split():
+    raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct grid positions inside existing notes.")
+
+
+def _split_map(rows):
+    if not isinstance(rows, (list, tuple)) or len(rows) > 1024:
+        _invalid_split()
+    result = {}
+    for row in rows:
+        if (not isinstance(row, (list, tuple)) or len(row) != 2 or not isinstance(row[0], str)
+                or type(row[1]) is not int or row[1] <= 0):
+            _invalid_split()
+        offsets = result.setdefault(row[0], set())
+        if row[1] in offsets:
+            _invalid_split()
+        offsets.add(row[1])
+    return result
+
+
+def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits, stem=None, cross=None):
     if (not isinstance(notes, Sequence)
             or isinstance(notes, (str, bytes, bytearray)) or len(notes) > 512):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.")
@@ -129,12 +148,12 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, stem=N
     index = 0
     member_ids = []
 
-    def aligned(tick):
+    def aligned(tick, step=grid):
         if tick == duration:
             return True
         offset = tick - next(b.start for b in bars if tick < b.end)
         actual = beats.get(tick - offset % 480)
-        return offset % (480 // actual if actual else grid) == 0
+        return offset % (480 // actual if actual else step) == 0
 
     bass = cross is not None and voice_id == "lower-voice"
     prefix = "" if voice_id == "voice" else voice_id + ":"
@@ -155,14 +174,25 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, stem=N
 
     def fill(end, group=()):
         nonlocal cursor, index, member_ids
+        # A chord shares a rhythm. Retain which member requested each boundary.
+        cuts = {}
+        for note in group:
+            for offset in splits.pop(note["id"], ()):
+                tick = note["start"] + offset
+                if tick >= end or not aligned(tick, 120):
+                    _invalid_split()
+                cuts.setdefault(tick, set()).add(note["id"])
+        pending = sorted(cuts, reverse=True)
         segment = 0
         while cursor < end:
+            if pending and pending[-1] == cursor:
+                pending.pop()
             measure = next(b for b in bars if cursor < b.end)
             offset = cursor - measure.start
             beat = cursor - offset % 480
             actual = beats.get(beat)
             boundary = starts[index] if index < len(starts) else duration
-            remaining = min(end - cursor, measure.end - cursor, boundary - cursor)
+            remaining = min((pending[-1] if pending else end) - cursor, measure.end - cursor, boundary - cursor)
             pos = next(i for i, stop in enumerate(measure.ends) if offset < stop)
             local = offset if measure.simple or pos == 0 else offset - measure.ends[pos - 1]
             available = remaining if measure.simple else min(remaining, measure.ends[pos] - offset)
@@ -198,7 +228,10 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, stem=N
                 events.append(event)
                 if note and segment:
                     previous = f"event:{note['id']}:{segment - 1}"
-                    spans.append({"id": "tie:" + identity, "kind": "tie", "tieRole": "both",
+                    tie = "tie:"
+                    if note["id"] in cuts.get(cursor, ()):
+                        tie = ("splitd:" if dotted else "split:") + str(cursor - note["start"]) + ":"
+                    spans.append({"id": tie + identity, "kind": "tie", "tieRole": "both",
                                   "start": {"eventId": previous, "edge": "end"},
                                   "end": {"eventId": identity, "edge": "start"}})
             segment += 1
@@ -548,7 +581,9 @@ def _read_directions(notation, graces, courtesy):
              for s in notation["spans"] if s["kind"] == "slur"]
     hairpins = [(note_id(s["start"]), note_id(s["end"]), s["hairpinType"])
                 for s in notation["spans"] if s["kind"] == "hairpin"]
-    return marks, hairpins, symbols, slurs, graces, courtesy
+    splits = [(s["end"]["eventId"][6:].rsplit(":", 1)[0], int(s["id"].split(":")[1]))
+              for s in notation["spans"] if s["kind"] == "tie" and s["id"].startswith(("split:", "splitd:"))]
+    return marks, hairpins, symbols, slurs, graces, courtesy, splits
 
 
 def _apply_directions(notation, notes, directions, plan):
@@ -558,7 +593,7 @@ def _apply_directions(notation, notes, directions, plan):
     def invalid_phrase():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.")
 
-    marks, hairpins, symbols, slurs, graces, _ = directions
+    marks, hairpins, symbols, slurs, graces, _, _ = directions
     if not isinstance(graces, (tuple, list)) or len(graces) > 512:
         _invalid_grace()
     if (not isinstance(symbols, (tuple, list)) or len(symbols) > 2048
@@ -655,18 +690,21 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
     bars, timeline = _meter_map(count, meters, pickup_ticks, ending)
     grids = _tuplet_grid(bars, dual, tuplets)
     ids = {"melody", "clip", "lower", "lower-clip"} if dual else {"melody", "clip"}
-    playback, events, spans = _write_voice(bars, notes, allow_chords, ids, "voice", dotted, grids["melody"], "up" if dual and not piano else None, cross)
+    splits = _split_map(directions[6] if directions is not None else ())
+    playback, events, spans = _write_voice(bars, notes, allow_chords, ids, "voice", dotted, grids["melody"], splits, "up" if dual and not piano else None, cross)
     duration = bars[-1].end
     voices = [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}]
     tracks = [{"id": "melody", "name": "Melody", "trackType": "melodic",
                "clips": [{"id": "clip", "start": 0, "duration": duration, "notes": playback}]}]
     if dual:
-        lower, written, ties = _write_voice(bars, lower_voice, allow_chords, ids, "lower-voice", dotted, grids["lower"], None if piano else "down", cross)
+        lower, written, ties = _write_voice(bars, lower_voice, allow_chords, ids, "lower-voice", dotted, grids["lower"], splits, None if piano else "down", cross)
         voices.append({"id": "lower-voice", "partId": "part", "defaultStaffId": "bass" if piano else "staff"})
         tracks.append({"id": "lower", "name": "Lower", "trackType": "melodic",
                        "clips": [{"id": "lower-clip", "start": 0, "duration": duration, "notes": lower}]})
         events.extend(written)
         spans.extend(ties)
+    if splits:
+        _invalid_split()
     if cross and not cross.issubset({n.id for n in (*notes, *lower_voice)}):
         raise SdkError("SDK.INVALID_ARGUMENT", "Unknown cross-staff note ID.")
     notation = {
@@ -906,7 +944,9 @@ def _review(source, dual, piano, allow_chords):
                 if (event["kind"] == "note" and isinstance(event["id"], str)
                         and event["id"].endswith(":0") and event["staffId"] != default):
                     previous_cross.add(event["id"][len("event:"):-2])
-        prior_dots = any(e["value"]["dots"] > 0 or (e["value"]["type"] == "16th" and "timeModification" not in e["value"])
+        manual = next((s for s in score["notation"]["spans"]
+                       if s["kind"] == "tie" and s["id"].startswith(("split:", "splitd:"))), None)
+        prior_dots = manual["id"].startswith("splitd:") if manual else any(e["value"]["dots"] > 0 or (e["value"]["type"] == "16th" and "timeModification" not in e["value"])
                          for e in score["notation"]["events"])
         previous = []
         for span in score["notation"]["spans"]:
@@ -1099,7 +1139,7 @@ def stage_notation_grace_notes(source: bytes | bytearray,
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:4], graces, directions[5])), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:4], graces, *directions[5:])), _LIMIT)
 
 
 def stage_notation_courtesy_accidentals(source: bytes | bytearray,
@@ -1109,4 +1149,12 @@ def stage_notation_courtesy_accidentals(source: bytes | bytearray,
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:5], courtesy)), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:5], courtesy, directions[6])), _LIMIT)
+
+
+def stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int]]) -> ByteSequence:
+    """Replace manual notation splits while keeping each playback note intact."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (*directions[:6], splits)), _LIMIT)

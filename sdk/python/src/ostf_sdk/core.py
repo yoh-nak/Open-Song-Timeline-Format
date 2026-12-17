@@ -31,7 +31,7 @@ from . import (
     stage_notation_melody,
     stage_piano_score,
     stage_notation_spelling,
-    stage_notation_beams, stage_notation_ending, stage_notation_repeats, stage_notation_jump, stage_notation_marks, stage_notation_phrasing, stage_notation_grace_notes, stage_notation_courtesy_accidentals, stage_notation_transposition,
+    stage_notation_beams, stage_notation_ending, stage_notation_repeats, stage_notation_jump, stage_notation_marks, stage_notation_phrasing, stage_notation_grace_notes, stage_notation_courtesy_accidentals, stage_notation_splits, stage_notation_transposition,
 )
 
 __all__ = [
@@ -65,5 +65,5 @@ __all__ = [
     "stage_notation_melody",
     "stage_piano_score",
     "stage_notation_spelling",
-    "stage_notation_beams", "stage_notation_ending", "stage_notation_repeats", "stage_notation_jump", "stage_notation_marks", "stage_notation_phrasing", "stage_notation_grace_notes", "stage_notation_courtesy_accidentals", "stage_notation_transposition",
+    "stage_notation_beams", "stage_notation_ending", "stage_notation_repeats", "stage_notation_jump", "stage_notation_marks", "stage_notation_phrasing", "stage_notation_grace_notes", "stage_notation_courtesy_accidentals", "stage_notation_splits", "stage_notation_transposition",
 ]

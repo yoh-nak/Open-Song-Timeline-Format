@@ -30,5 +30,5 @@ export {
   stageNotationMelody,
   stagePianoScore,
   stageNotationSpelling,
-  stageNotationBeams, stageNotationEnding, stageNotationRepeats, stageNotationJump, stageNotationMarks, stageNotationPhrasing, stageNotationGraceNotes, stageNotationCourtesyAccidentals, stageNotationTransposition,
+  stageNotationBeams, stageNotationEnding, stageNotationRepeats, stageNotationJump, stageNotationMarks, stageNotationPhrasing, stageNotationGraceNotes, stageNotationCourtesyAccidentals, stageNotationSplits, stageNotationTransposition,
 } from "./index.js";
