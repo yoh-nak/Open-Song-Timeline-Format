@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.24
+
+新增经校验的 OSTFP 重新打包、迁移音频核验、双宿主 CLAP 回调核验及记谱编辑预览。 [释放笔记](docs/releases/SDK-1.1.24.md)
+
 ## SDK 1.1.23
 
 新增 OSTFP 恢复诊断与验收重放、Notation 编辑预览和 CLAP 侧链播放证据。 [释放笔记](docs/releases/SDK-1.1.23.md)

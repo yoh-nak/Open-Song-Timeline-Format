@@ -1,0 +1,15 @@
+# OSTF SDK 1.1.24
+
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-1.1.24.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-1.1.24.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-1.1.24.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-1.1.24.md)
+
+SDK 1.1.24 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.
+
+The OSTFP preview verifies required assets before repacking and checks the new archive identity before native playback. Reference examples also verify relocated audio against the authorized crop and compare two independent host callback traces with one reference PCM.
+
+The Python and TypeScript Notation previews cover closing measures and barlines, written repeats and alternate endings, D.C. and D.S. jumps with Fine and Coda, and note-level dynamics, articulations, hairpins, slurs, ornaments and pauses.
+
+Windows x64 callback captures from two independent hosts matched all 48000 stereo Float32 frames before and after reopening. The captures establish sample equality for the tested device and route. Blocking and physical output on the second host remain unverified.
+
+Final platform verification and artifact hashes will be recorded against the release commit.
+
+[Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../sdk/SCOPE.json) · [SDK 1.1.23 publication receipt](receipts/SDK-1.1.23.json)
