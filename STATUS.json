@@ -1,4 +1,12 @@
 {
+  "decodedWindowsKernelReplay": {
+    "branch": "develop",
+    "baseCommit": "56a06ba1e5d2105e9123cd8d713aaefe991b842b",
+    "source": "examples/sdk/tools-editing/normalize_windows_kernel_qpc.py",
+    "verified": "Windows x64 Python: 35 clock and wait replay tests passed. Synthetic decoded events prove scheduler-ready pairing, initiator-based read attribution, bounded thread ownership, complete callback coverage, and refusal of missing or ambiguous events.",
+    "pending": "Live DAW kernel ETL acquisition and decoding are unverified. No live callback wait-free or kernel write observation is claimed. The current non-elevated account could run the user-provider ETW fixture and previously received access denied for the kernel file provider.",
+    "next": "Wire a supported ETL decoder to the bounded event export in an environment authorized to record system providers. Separately continue unblocked OSTFP interoperability milestones."
+  },
   "controlledWindowsEtwReplay": {
     "branch": "develop",
     "baseCommit": "cb80c446c446a3fe578afded030a730d67ddc351",

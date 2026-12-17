@@ -1924,6 +1924,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 El resultado contabiliza los eventos que coinciden con una llamada en su hilo y enumera los fotogramas afectados. Las muestras usan ventanas reales de las llamadas junto con eventos externos sintéticos. Un conteo cero describe la traza suministrada y su cobertura declarada. Para evaluar el host en directo hace falta una captura externa.
 
+Para una exportación decodificada del kernel de Windows, convierte las esperas y lecturas a intervalos antes de verificar las callbacks. `OSTF-Windows-Kernel-QPC-Events-1` incluye la frecuencia QPC sin convertir, los límites de captura, cero pérdidas registradas y vidas de hilo únicas en `threads`. Ordena `events` por `qpc`. Los eventos `thread-waiting` y `thread-ready` llevan `threadId`, y `read-start` y `read-complete` llevan `requestId`. El inicio de lectura también lleva el `threadId` iniciador. La espera termina al pasar a estado ejecutable. La lectura corresponde al hilo iniciador aunque se complete en otro. Proporciona ambos controles positivos y la vida del hilo que cubre cada callback. La entrada es JSON decodificado. La captura y decodificación de ETL son pasos separados.
+
+```sh
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
 Compila y ejecuta el ejemplo controlado de ETW en Windows para probar la captura y la reproducción. El ejemplo emite marcadores de aplicación alrededor de esperas y lecturas reales. El consumidor ETW utiliza marcas QPC sin convertir, y la reproducción comprueba los controles con límites QPC medidos por separado. Se espera una espera y una lectura en el hilo de callback y una lectura simultánea en otro hilo. El resultado abarca el ejemplo instrumentado. La certificación en un DAW requiere un registro de sistema independiente.
 
 ```sh

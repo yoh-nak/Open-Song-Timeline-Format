@@ -1924,6 +1924,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 照合結果には、同じスレッドのコールバックと重なるイベントの件数と、該当するプロジェクトフレームを出力します。同梱の試験素材は、実測したコールバック区間と合成した外部イベントを使います。件数がゼロの場合も、結果の範囲は入力したトレースとその観測範囲に限られます。実ホストの判断には外部トレースを取得します。
 
+デコード済みのWindowsカーネルイベントは、待機とファイル読込を区間に変換してから既存のコールバック検証に渡します。`OSTF-Windows-Kernel-QPC-Events-1` には、生のQPCの周波数、収集区間、欠落ゼロの記録、`threads` に重複しないスレッドの生存区間を入れます。`events` は `qpc` 順に並べ、`thread-waiting` と `thread-ready` に `threadId`、`read-start` と `read-complete` に `requestId` を指定します。読込開始には開始側の `threadId` も必要です。待機区間の終点は実行可能になった時刻です。読込は完了処理のスレッドにかかわらず、開始側に関連付けます。待機と読込の対照操作、および各コールバックを覆うスレッドの生存区間を用意します。入力はデコード済みJSONです。ETLの取得とデコードは別工程です。
+
+```sh
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
 WindowsのETW試験例をビルドして実行し、収集から照合までを確認できます。専用の試験アプリは実際の待機とファイル読込の前後にイベントを記録します。ETWの生のQPC時刻を使い、アプリが別に計測した対照区間と照合します。期待結果はコールバックスレッド上の待機1件と読込1件、および別スレッドで同時に起きた読込1件です。検証範囲は計測を組み込んだ試験例です。実DAWの検証には独立したシステムトレースが必要です。
 
 ```sh

@@ -1924,6 +1924,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 结果统计记录线程上与回调重叠的事件，并列出受影响的项目帧。附带的测试样本使用实际回调窗口及合成外部事件。零计数仅描述所提供的跟踪及其声明的范围。评估实时宿主仍需实际外部采集。
 
+对于已解码的 Windows 内核导出，先将调度等待和文件读取转换为区间，再运行现有回调检查器。`OSTF-Windows-Kernel-QPC-Events-1` 包含原始 QPC 频率、采集区间、零丢失记录，以及 `threads` 中唯一的线程存活区间。`events` 按 `qpc` 排序。`thread-waiting` 和 `thread-ready` 使用 `threadId`，`read-start` 和 `read-complete` 使用 `requestId`。读取开始还需要发起线程的 `threadId`。调度等待结束于线程变为可运行的时刻。即使读取在其他线程完成，也归属发起线程。请提供两种阳性对照和覆盖每个回调的线程存活区间。输入为已解码的 JSON，ETL 的采集与解码是独立步骤。
+
+```sh
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
 编译并运行 Windows 的受控 ETW 示例，验证从采集到重放的流程。测试程序在实际等待和文件读取前后发出应用标记。ETW 消费者使用原始 QPC 时间戳，重放时与应用单独测得的对照区间核对。预期结果是回调线程上的一次等待和一次读取，以及另一线程上的一次并发读取。结果覆盖加入观测代码的测试程序，实际 DAW 验证需要独立的系统跟踪。
 
 ```sh

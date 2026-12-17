@@ -1849,6 +1849,13 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 The result counts events that overlap a callback on its recorded thread and lists the affected project frames. The accompanying test fixtures use real callback windows with synthetic external events. A zero count describes the supplied trace and its declared coverage. An external capture is still needed to assess the live path.
 
+For a decoded Windows kernel export, normalize scheduler waits and file reads before running the existing callback checker. Use `OSTF-Windows-Kernel-QPC-Events-1` with the raw QPC frequency, capture bounds, zero recorded losses, and unique thread lifetimes under `threads`. Supply ordered `events` with `qpc`; use `thread-waiting` and `thread-ready` with `threadId`, and `read-start` and `read-complete` with `requestId`. The read start also needs its initiating `threadId`. The end of a scheduler wait is the ready transition. The initiating thread owns the read even when completion executes elsewhere. Provide both positive controls and a complete lifetime for every selected callback. The input is decoded JSON. ETL collection and decoding are separate steps.
+
+```sh
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
 Build and run the controlled Windows ETW example to check the recording and replay path. The dedicated fixture emits application markers around actual wait and file-read operations. The ETW consumer uses raw QPC timestamps, and replay checks the controls against QPC bounds captured separately by the application. Expect one wait and one read on the callback thread, plus one concurrent read on another thread. The result covers the instrumented fixture. Live DAW qualification requires an independent system trace.
 
 ```sh

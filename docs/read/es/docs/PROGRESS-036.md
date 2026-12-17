@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se añadió un conversor de eventos decodificados del kernel de Windows a intervalos de callback. Las lecturas pertenecen al hilo iniciador y las esperas terminan cuando el hilo queda listo. La comprobación rechaza pérdidas, eventos sin pareja, IDs reutilizados y cobertura incompleta. Pasaron las 35 pruebas de regresión. La captura y decodificación de ETL del kernel en un DAW real siguen sin verificar.
+
 El proceso de prueba de Windows registró eventos ETW de espera y lectura y los cotejó mediante marcas QPC sin convertir. La reproducción encontró una espera y una lectura en la callback, más una lectura simultánea en otro hilo. No se perdieron eventos ni búferes. Pasaron la compilación de MSVC con advertencias como errores y las 32 pruebas de regresión. Sigue pendiente comprobar eventos de kernel en un DAW en funcionamiento.
 
 El observador independiente de Windows ya permite seleccionar un hilo. La compilación con MSVC sin advertencias detectó una espera controlada, conservó el muestreo del proceso y rechazó hilos ajenos o terminados. Pasaron las 30 pruebas de regresión. En las capturas del host, las consultas al hilo de callback tardaron 41,2 ms en la primera reproducción y 38,4 ms al reabrir. Las callbacks más largas duraron 133,1 µs y 155,2 µs. La próxima prueba evaluará la medición por eventos para callbacks cortas.

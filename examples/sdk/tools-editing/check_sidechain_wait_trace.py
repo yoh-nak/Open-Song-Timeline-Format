@@ -120,8 +120,29 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
     if clock["processId"] not in collected or not start <= first < last <= end:
         raise ValueError("The external trace does not cover the callback process and time range.")
 
+    event_scope = trace.get("eventScope")
+    coverage = {}
+    if "eventScope" in trace or "threadCoverage" in trace:
+        coverage_rows = trace.get("threadCoverage")
+        if (event_scope != "kernel-scheduler-wait-and-file-read" or not isinstance(coverage_rows, list)
+                or not 0 < len(coverage_rows) <= 1024):
+            raise ValueError("Expected kernel event scope and covered thread lifetimes.")
+        for row in coverage_rows:
+            if not isinstance(row, dict):
+                raise ValueError("Invalid kernel thread coverage.")
+            key = thread_key(row)
+            left, right = bounds(row)
+            if key in coverage or key[0] not in collected or not start <= left < right <= end:
+                raise ValueError("Kernel thread coverage is duplicated or outside the capture.")
+            coverage[key] = left, right
+
+    def require_coverage(key, left, right):
+        if coverage and (key not in coverage or not coverage[key][0] <= left < right <= coverage[key][1]):
+            raise ValueError("Kernel events do not cover the complete callback, control or event thread interval.")
+
     windows = defaultdict(list)
     for frame, _, tid, left, right in callback_windows:
+        require_coverage((clock["processId"], tid), left, right)
         row = (left, right, frame, tid)
         windows[(clock["processId"], tid)].append(row)
         windows[(clock["processId"], None)].append(row)
@@ -146,6 +167,7 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
         left, right = bounds(marker)
         if key[0] not in collected or not start <= left < right <= end or any(overlaps(key, left, right)):
             raise ValueError("Positive controls must be covered and must stay outside the measured callbacks.")
+        require_coverage(key, left, right)
         control_windows[kind] = key, left, right
 
     events = trace.get("events")
@@ -165,6 +187,7 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
         event_key = kind, key, left, right
         if key[0] not in collected or not start <= left < right <= end or event_key in seen_events:
             raise ValueError("An event is duplicated or lies outside the declared capture.")
+        require_coverage(key, left, right)
         seen_events.add(event_key)
         control_key, control_start, control_end = control_windows[kind]
         if key == control_key and max(left, control_start) < min(right, control_end):
@@ -188,6 +211,7 @@ def match_windows(clock, callback_windows, trace, controls, result_format):
         "otherThreadsInHost": {"events": other_thread_hits,
                                "concurrentProjectFrames": {kind: sorted(other_thread_frames[kind]) for kind in KINDS}},
         "scope": "normalized-windows-events-on-recorded-callback-threads",
+        **({"eventScope": event_scope} if coverage else {}),
         "realTime": "requires-check",
     }
 

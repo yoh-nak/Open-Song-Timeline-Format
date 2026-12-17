@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, match_playback_observation, playback
 from check_windows_wait_etw_control import verify as verify_etw_control
+from normalize_windows_kernel_qpc import KERNEL_FORMAT, normalize
 
 
 def event(kind, pid, tid, start, end):
@@ -64,6 +65,62 @@ class SidechainWaitTraceTests(TestCase):
         self.trace = {**common, "format": TRACE_FORMAT, "lostEvents": 0, "collectedProcesses": [20, 30],
                       "collectedKinds": ["wait", "file-io"], "startQpc": 0, "endQpc": 80,
                       "events": [event("wait", 30, 31, 4, 6), event("file-io", 30, 31, 9, 10)]}
+
+    def kernel_capture(self):
+        common = {key: self.trace[key] for key in ("clock", "frequencyHz", "captureId", "startQpc", "endQpc")}
+        return {
+            **common, "format": KERNEL_FORMAT, "lostEvents": 0, "lostBuffers": 0,
+            "streams": ["scheduler", "file-read"],
+            "threads": [
+                event("lifetime", 30, 31, 1, 15),
+                event("lifetime", 20, 21, 19, 71),
+                event("lifetime", 20, 22, 35, 55),
+                event("lifetime", 20, 24, 19, 75),
+            ],
+            "events": [
+                {"kind": "thread-waiting", "qpc": 4, "threadId": 31},
+                {"kind": "thread-ready", "qpc": 6, "threadId": 31},
+                {"kind": "read-start", "qpc": 9, "threadId": 31, "requestId": 8},
+                {"kind": "read-complete", "qpc": 10, "threadId": 99, "requestId": 8},
+                {"kind": "read-start", "qpc": 21, "threadId": 24, "requestId": 9},
+                {"kind": "read-complete", "qpc": 24, "requestId": 9},
+                {"kind": "thread-waiting", "qpc": 25, "threadId": 21},
+                {"kind": "thread-ready", "qpc": 29, "threadId": 21},
+                {"kind": "read-start", "qpc": 41, "threadId": 22, "requestId": 8},
+                {"kind": "read-complete", "qpc": 46, "threadId": 24, "requestId": 8},
+            ],
+        }
+
+    def test_decoded_kernel_events_use_initiator_identity_and_ready_time(self):
+        trace = normalize(self.kernel_capture())
+        result = match(self.plugin, trace, self.controls)
+        self.assertIn(event("file-io", 20, 22, 41, 46), trace["events"])
+        self.assertIn(event("wait", 20, 21, 25, 29), trace["events"])
+        self.assertEqual(result["affectedProjectFrames"], {"wait": [0], "file-io": [48]})
+        self.assertEqual(result["otherThreadsInHost"]["events"], {"wait": 0, "file-io": 1})
+        self.assertEqual(result["eventScope"], "kernel-scheduler-wait-and-file-read")
+        self.assertEqual(result["realTime"], "requires-check")
+
+    def test_kernel_pairing_refuses_ambiguous_or_incomplete_evidence(self):
+        capture = self.kernel_capture()
+        captures = (
+            (capture | {"lostBuffers": 1}, "zero recorded loss"),
+            (capture | {"events": capture["events"][:-1]}, "unfinished"),
+            (capture | {"events": capture["events"][1:]}, "Unpaired wait"),
+            (capture | {"threads": capture["threads"] + [capture["threads"][0]]}, "thread ID is reused"),
+            (capture | {"events": capture["events"][:9] + [
+                {"kind": "read-start", "qpc": 42, "threadId": 22, "requestId": 8}
+            ] + capture["events"][9:]}, "duplicated"),
+        )
+        for document, reason in captures:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                normalize(document)
+
+    def test_kernel_trace_requires_thread_coverage_for_entire_playback_window(self):
+        capture = self.kernel_capture()
+        capture["threads"][2]["endQpc"] = 49  # contains the read but not the complete callback
+        with self.assertRaisesRegex(ValueError, "complete callback"):
+            match(self.plugin, normalize(capture), self.controls)
 
     def test_event_can_cross_multiple_windows_but_is_counted_once(self):
         self.trace["events"].extend([
