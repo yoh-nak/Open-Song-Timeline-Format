@@ -4972,6 +4972,7 @@ python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --ba
 
 250 Hz → −5.975 dB · 3 kHz → +4.956 dB
 
+<a id="crossfade-two-eq-settings"></a>
 ## 在两组均衡设置之间交叉淡化
 
 使用新 WAV 路径运行链接已安装库的 C++ 示例。两组八段均衡器持续处理每一帧立体声。音色在 500 毫秒内从暗变亮，在约 2.25 秒处两次改变方向，每次从当前混合比例继续。只改变混合比例，不涉及单段参数编辑或宿主集成。

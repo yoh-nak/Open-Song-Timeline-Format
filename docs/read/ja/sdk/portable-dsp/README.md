@@ -4972,6 +4972,7 @@ python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --ba
 
 250 Hz → −5.975 dB · 3 kHz → +4.956 dB
 
+<a id="crossfade-two-eq-settings"></a>
 ## 2つのEQ設定を滑らかに切り替える
 
 インストール済みのライブラリを使うC++例に新しいWAVの保存先を渡します。2組の8バンドEQでステレオの全フレームを処理し、500ミリ秒かけて暗い音から明るい音に移ります。2.25秒付近で方向を2回変え、そのつど現在の混合比から切り替えを続けます。操作対象は混合比のみで、個々のバンドの変更やホストとの連携は含みません。

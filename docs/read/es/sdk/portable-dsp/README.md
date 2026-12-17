@@ -4972,6 +4972,7 @@ python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --ba
 
 250 Hz → −5.975 dB · 3 kHz → +4.956 dB
 
+<a id="crossfade-two-eq-settings"></a>
 ## Fundido entre dos ajustes de EQ
 
 Ejecuta el ejemplo de C++ con una ruta WAV nueva. Dos bancos de ocho bandas procesan cada trama estéreo. La mezcla pasa de oscura a brillante en 500 ms y cambia de dirección dos veces cerca de 2,25 s. Cada transición parte de la mezcla actual. Solo cambia la mezcla, sin edición por banda ni integración con un host.
