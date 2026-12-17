@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.22
+
+增加 OSTFP 外部素材核验、已保存试听的复核示例，以及独立的 Portable DSP 效果和分析预览。 [释放笔记](docs/releases/SDK-1.1.22.md)
+
 ## SDK 1.1.21
 
 新增独立宿主之间的 OSTFP 预设恢复验证、Windows 等待诊断和独立 Portable DSP 效果预览。 [发布说明](docs/releases/SDK-1.1.21.md)

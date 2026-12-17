@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.21",
-  "pythonPackageVersion": "1.1.21",
+  "sdkVersion": "1.1.22",
+  "pythonPackageVersion": "1.1.22",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.21.md",
+    "notes": "docs/releases/SDK-1.1.22.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Independent Windows OSTFP required-preset recall and PCM comparison, Windows wait diagnostics, and standalone Portable DSP EQ, echo and modulation examples"
+    "previewScope": "OSTFP external asset identities and cross-runtime recovery, reviewed playback and source handoff, and offline Portable DSP effects and analysis previews"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

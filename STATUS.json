@@ -1,4 +1,13 @@
 {
+  "sdk1122DistributionCandidate": {
+    "status": "candidate-preparation",
+    "baseCommit": "1534f3ef8e4b3db1674265e9c07423b0c48339af",
+    "sdkVersion": "1.1.22",
+    "specificationVersion": "6.0.0",
+    "previousReceipt": "docs/releases/receipts/SDK-1.1.21.json",
+    "verification": "Focused Windows OSTFP recovery and checkpoint tests passed before packaging. The candidate's own distribution builds, native matrix, package identity and publication verification are pending.",
+    "next": "Check the final 1.1.22 commit on Windows, Ubuntu and macOS, verify the staged artifacts from that commit and publish with a receipt."
+  },
   "sdkRetainedCheckpointByteIdentity": {
     "baseCommit": "a7b9062eb75e66a13f050c2cea4dfcadbf6578a8",
     "status": "verified-reference-preview",

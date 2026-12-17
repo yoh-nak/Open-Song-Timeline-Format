@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.22
+
+OSTFPの外部素材照合、保存済み試聴の再検査例、独立したPortable DSPのエフェクトと解析プレビューを追加します。 [リリースノート](docs/releases/SDK-1.1.22.md)
+
 ## SDK 1.1.21
 
 OSTFPプリセット復旧の独立ホスト間試験、Windowsの待機診断、単体のPortable DSPエフェクトのプレビューを追加します。 [リリースノート](docs/releases/SDK-1.1.21.md)

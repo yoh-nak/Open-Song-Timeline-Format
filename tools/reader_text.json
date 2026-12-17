@@ -1,4 +1,46 @@
 {
+  "SDK 1.1.21 publication receipt": {
+    "en": "SDK 1.1.21 publication receipt",
+    "ja": "SDK 1.1.21の公開照合記録",
+    "es": "Comprobante de publicación del SDK 1.1.21",
+    "zh": "SDK 1.1.21 发布核验记录"
+  },
+  "SDK 1.1.22 is a release candidate for OSTF 6.0.0. The candidate keeps the nine stable SDK 1.0 operations and existing native ABI revisions.": {
+    "en": "SDK 1.1.22 is a release candidate for OSTF 6.0.0. The candidate keeps the nine stable SDK 1.0 operations and existing native ABI revisions.",
+    "ja": "SDK 1.1.22はOSTF 6.0.0向けの公開候補です。SDK 1.0で安定化した9操作と既存のネイティブABIの版を維持します。",
+    "es": "SDK 1.1.22 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.22 是面向 OSTF 6.0.0 的发布候选版本，保留 SDK 1.0 的九项稳定操作和现有原生 ABI 版本。"
+  },
+  "OSTFP opening reports identify externally supplied assets that matched the Manifest. Common C, Python and JavaScript fixtures cover missing, incorrect and recovered presets and audio. The reviewed playback examples bind rechecks to a saved checkpoint and verify reopen and Undo.": {
+    "en": "OSTFP opening reports identify externally supplied assets that matched the Manifest. Common C, Python and JavaScript fixtures cover missing, incorrect and recovered presets and audio. The reviewed playback examples bind rechecks to a saved checkpoint and verify reopen and Undo.",
+    "ja": "OSTFPの開封報告では、Manifestと一致した外部素材を識別できます。C・Python・JavaScriptの共通素材で、プリセットと音声の欠落・不一致・復旧を確認します。試聴の参照例は、再検査を保存済みチェックポイントに結び付け、再読込とUndoを検証します。",
+    "es": "Los informes de apertura de OSTFP identifican los recursos externos que coincidieron con el manifiesto. Las pruebas compartidas de C, Python y JavaScript cubren preajustes y audio ausentes, incorrectos y recuperados. Los ejemplos de preescucha vinculan la revisión a un punto de control guardado y comprueban reapertura y deshacer.",
+    "zh": "OSTFP 开封报告标识与清单匹配的外部素材。C、Python 和 JavaScript 共用的测试素材覆盖预设及音频的缺失、不匹配和恢复。试听示例将复核绑定到已保存的检查点，并检验重新打开与撤销。"
+  },
+  "Portable DSP previews include standalone offline effects and analysis, including loudness, true peak, frequency bands and stereo measures. The applicable reference outcomes and limits are recorded with the examples.": {
+    "en": "Portable DSP previews include standalone offline effects and analysis, including loudness, true peak, frequency bands and stereo measures. The applicable reference outcomes and limits are recorded with the examples.",
+    "ja": "Portable DSPのプレビューには、独立したオフラインエフェクトと、ラウドネス、トゥルーピーク、周波数帯域、ステレオ特性などの解析を含みます。測定結果と適用範囲は各参照例に記録しています。",
+    "es": "Las vistas previas de Portable DSP incluyen efectos independientes y análisis sin conexión de sonoridad, pico verdadero, bandas de frecuencia y medidas estéreo. Los ejemplos documentan los resultados y límites aplicables.",
+    "zh": "Portable DSP 预览包含独立的离线效果和分析，包括响度、真峰值、频段和立体声度量。各示例记录对应的参考结果及适用范围。"
+  },
+  "Formal publication requires the candidate's own Windows, Ubuntu and macOS distribution results and a matching artifact receipt.": {
+    "en": "Formal publication requires the candidate's own Windows, Ubuntu and macOS distribution results and a matching artifact receipt.",
+    "ja": "正式公開には、この候補のWindows・Ubuntu・macOSの配布検証結果と、配布物が一致することを示す照合記録が必要です。",
+    "es": "La publicación formal requiere los resultados de distribución de esta versión candidata en Windows, Ubuntu y macOS, y un comprobante que coincida con los artefactos.",
+    "zh": "正式发布需要该候选版本在 Windows、Ubuntu 和 macOS 上的分发验证结果，以及与分发文件匹配的核验记录。"
+  },
+  "Adds OSTFP external asset verification and saved playback review examples, plus standalone Portable DSP effects and analysis previews.": {
+    "en": "Adds OSTFP external asset verification and saved playback review examples, plus standalone Portable DSP effects and analysis previews.",
+    "ja": "OSTFPの外部素材照合、保存済み試聴の再検査例、独立したPortable DSPのエフェクトと解析プレビューを追加します。",
+    "es": "Añade verificación de recursos externos OSTFP, ejemplos de revisión de preescucha guardada y vistas previas independientes de efectos y análisis con Portable DSP.",
+    "zh": "增加 OSTFP 外部素材核验、已保存试听的复核示例，以及独立的 Portable DSP 效果和分析预览。"
+  },
+  "SDK 1.1.22の配布候補を準備した。OSTF規格は6.0.0を維持する。候補のコミットに対する3環境の検証後に配布物を照合する。": {
+    "ja": "SDK 1.1.22の配布候補を準備した。OSTF規格は6.0.0を維持する。候補のコミットに対する3環境の検証後に配布物を照合する。",
+    "en": "Prepared the SDK 1.1.22 distribution candidate with OSTF 6.0.0. Distribution artifacts will be verified after the candidate commit passes checks on all three platforms.",
+    "es": "Se preparó la versión candidata SDK 1.1.22 con OSTF 6.0.0. Se verificarán los artefactos después de las comprobaciones del commit candidato en las tres plataformas.",
+    "zh": "已准备 SDK 1.1.22 分发候选版本，保留 OSTF 6.0.0。候选提交通过三平台检查后将核验分发文件。"
+  },
   "For a later handoff check, persist checkpointIdentity.sha256 from the successful read and pass it as --expected-checkpoint-sha256. Pass the saved checkpointRevision as --expected-checkpoint-revision to identify a later save or Undo. The digest binds the exact checkpoint payload, including its project ID, source archive and selected WAV. The reader checks it before reading the external asset files. A separately reviewed, repacked OSTFP can use the same assets and PCM while having a different checkpoint identity.": {
     "en": "For a later handoff check, persist checkpointIdentity.sha256 from the successful read and pass it as --expected-checkpoint-sha256. Pass the saved checkpointRevision as --expected-checkpoint-revision to identify a later save or Undo. The digest binds the exact checkpoint payload, including its project ID, source archive and selected WAV. The reader checks it before reading the external asset files. A separately reviewed, repacked OSTFP can use the same assets and PCM while having a different checkpoint identity.",
     "ja": "後で同じ保存を照合するには、成功結果の checkpointIdentity.sha256 を記録し、--expected-checkpoint-sha256 に渡します。保存時に得た checkpointRevision を --expected-checkpoint-revision に指定すると、その後の保存やUndoを検出できます。SHA-256はプロジェクトID、OSTFP原本、選択したWAVを含むチェックポイントの正確なバイト列を識別します。照合は外部素材を開く前に行います。再梱包したOSTFPを個別に確認すると、同じ素材とPCMを使う場合でも別のSHA-256になります。",

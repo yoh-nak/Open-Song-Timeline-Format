@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se preparó la versión candidata SDK 1.1.22 con OSTF 6.0.0. Se verificarán los artefactos después de las comprobaciones del commit candidato en las tres plataformas.
+
 El lector de JavaScript detectó mediante el SHA-256 del punto de control original un OSTFP reempaquetado con la misma revisión, recursos y WAV. Rechazó el cambio antes de abrir recursos externos y conservó ambos guardados y el WAV.
 
 Se compararon cinco casos de recuperación de dos recursos OSTFP en la ABI de C, Python y JavaScript. La recuperación parcial preservó los bytes originales y mantuvo bloqueadas la preescucha y la renderización sin conexión. Tras la recuperación completa, ambas operaciones quedaron pendientes de sus propias verificaciones.
