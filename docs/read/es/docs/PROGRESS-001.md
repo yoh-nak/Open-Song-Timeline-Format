@@ -1145,3 +1145,5 @@ Se superaron siete pruebas de distorsión y EQ en Windows x64. Las muestras de d
 En Windows x64 todas las tramas PCM24 estéreo a 44,1 kHz con actualización a 8 kHz coincidieron con el cálculo. Los bloques de 37 y 512 produjeron archivos idénticos.
 
 En Windows x64 el ecualizador dinámico redujo 8,33 dB el tono fuerte de 1 kHz y 0,02 dB el de 250 Hz. Pasaron las 19 pruebas WAV.
+
+En Windows x64 se verificaron la reconstrucción sin compresión, la latencia y el enlace estéreo de tres bandas. Pasaron las 25 pruebas WAV.

@@ -5269,3 +5269,28 @@ attack / release 0.1–5000 ms          block 1–65536 frames
  250 Hz          0.00 dB        −0.02 dB         0.00 dB
 1000 Hz          0.00 dB        −8.33 dB         0.00 dB
 ```
+
+<a id="three-band-compressor"></a>
+## 3バンドコンプレッサー
+
+同じループで低域・中域・高域を1つずつ圧縮した音と、全帯域を圧縮した音を比べます。帯域ごとに左右のピークを連動して検出します。しきい値（dBFS）、圧縮比、アタック（ミリ秒）、リリース（ミリ秒）の順に指定し、圧縮比を1にするとその帯域は変わりません。2つの直線位相FIRフィルターで帯域を分け、約6ミリ秒の遅延を書き出し時に補正してフレーム数を保ちます。
+
+[`multiband_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/multiband_demo.py) · [`portable_dsp_multiband_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_multiband_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python multiband_demo.py LIBRARY multiband
+python portable_dsp_multiband_wav.py LIBRARY multiband/dry.wav result.wav --crossovers 300 3000 --low -24 4 5 80 --mid -24 4 5 80 --high -24 4 5 80
+```
+
+新しい出力先とPortable DSP C ABI 1のライブラリを使います。16～96 kHzのモノラル・ステレオPCM16とPCM24に対応します。2つの分割周波数は互いに200 Hz以上離し、0 Hzとナイキスト周波数からも200 Hz以上離します。境界付近では隣接帯域が重なります。表は48 kHzの音源で3音を同時に鳴らし、1帯域ずつ圧縮した結果です。上書きとクリッピングは拒否します。付加チャンクは複製せず、32ビット容器の24ビット音声は3バイト詰めで保存します。
+
+```text
+threshold −96…0 dBFS    ratio 1–20    attack / release 0–5000 ms
+low ─── 300 Hz ─── mid ─── 3000 Hz ─── high
+
+             100 Hz       1000 Hz       6000 Hz
+low         −8.36 dB       0.00 dB       0.00 dB
+mid         +0.01 dB      −8.32 dB       0.00 dB
+high         0.00 dB       0.00 dB      −8.40 dB
+```

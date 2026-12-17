@@ -2727,3 +2727,5 @@ The offline Python drive example uses C ABI 1 for soft, hard and asymmetric clip
 The offline Python bit crusher combines signed quantization and sample holding without changing WAV timing. No native ABI or real-time host integration.
 
 The Python dynamic EQ example provides one downward band with linked stereo RMS detection using C ABI 1. No host automation or lookahead.
+
+The Python WAV example uses C ABI 1 for three independent linked peak compressors and latency-compensated FIR crossovers. No host automation.

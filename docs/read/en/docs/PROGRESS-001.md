@@ -1145,3 +1145,5 @@ Seven Windows x64 drive and EQ tests passed. The drive demos matched dry RMS wit
 Windows x64 bit crusher tests matched all stereo PCM24 frames at 44.1 kHz with 8 kHz updates. The 37- and 512-frame exports matched byte for byte.
 
 Windows x64 dynamic EQ reduced a loud 1 kHz probe by 8.33 dB while the 250 Hz tone fell by 0.02 dB. All 19 focused WAV tests passed.
+
+Windows x64 three-band compression passed unity reconstruction, latency and stereo checks. All 25 focused WAV tests passed.

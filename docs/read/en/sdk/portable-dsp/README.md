@@ -5075,3 +5075,27 @@ attack / release 0.1–5000 ms          block 1–65536 frames
  250 Hz          0.00 dB        −0.02 dB         0.00 dB
 1000 Hz          0.00 dB        −8.33 dB         0.00 dB
 ```
+
+## Three-band compressor
+
+Compare the dry loop with compression on bass, keys or percussion, then all three bands. Each band has its own linked stereo peak detector. Set threshold in dBFS, ratio, attack and release in milliseconds, in that order. A ratio of 1 leaves that band unchanged. Two linear-phase FIR filters split the signal. Export compensates their roughly 6 ms delay and keeps the frame count.
+
+[`multiband_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/multiband_demo.py) · [`portable_dsp_multiband_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_multiband_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python multiband_demo.py LIBRARY multiband
+python portable_dsp_multiband_wav.py LIBRARY multiband/dry.wav result.wav --crossovers 300 3000 --low -24 4 5 80 --mid -24 4 5 80 --high -24 4 5 80
+```
+
+Use a new folder or file and a Portable DSP C ABI 1 library. Mono and stereo PCM16 and PCM24 at 16–96 kHz are supported. Keep at least 200 Hz between the crossovers and from DC and Nyquist. Filters overlap near each crossover. The table uses three simultaneous tones at 48 kHz with one band active at a time. Overwrites and clipping are refused. Ancillary chunks are omitted and 24-in-32 becomes packed PCM24.
+
+```text
+threshold −96…0 dBFS    ratio 1–20    attack / release 0–5000 ms
+low ─── 300 Hz ─── mid ─── 3000 Hz ─── high
+
+             100 Hz       1000 Hz       6000 Hz
+low         −8.36 dB       0.00 dB       0.00 dB
+mid         +0.01 dB      −8.32 dB       0.00 dB
+high         0.00 dB       0.00 dB      −8.40 dB
+```

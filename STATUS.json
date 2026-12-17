@@ -1,4 +1,12 @@
 {
+  "portableDspMultiband": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "157ec78c9c56abbe6ab3be5486463a9988e7f460",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_multiband_wav.py",
+    "verified": "Windows x64 C ABI 1. Six multiband and nineteen regression tests passed. multiband_demo.py measured -8.36, -8.32 and -8.40 dB at 100, 1000 and 6000 Hz respectively. Unity PCM fixtures at 16, 44.1, 48 and 96 kHz matched byte for byte.",
+    "pending": "Offline processing only. Other platforms and host automation unverified. No ABI change.",
+    "next": "Set PORTABLE_DSP_EQ_LIBRARY and run python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_multiband_wav.py"
+  },
   "portableDspDynamicEq": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "0d67e18d7b2770437c3a1ddd470f426ef8e72c7e",

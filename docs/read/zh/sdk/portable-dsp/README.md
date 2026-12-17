@@ -5269,3 +5269,28 @@ attack / release 0.1–5000 ms          block 1–65536 frames
  250 Hz          0.00 dB        −0.02 dB         0.00 dB
 1000 Hz          0.00 dB        −8.33 dB         0.00 dB
 ```
+
+<a id="three-band-compressor"></a>
+## 三频段压缩器
+
+对比原始循环、分别压缩低中高频的版本以及同时压缩三段的版本。每个频段独立进行立体声联动峰值检测。依次指定阈值（dBFS）、压缩比、起音和释放时间（毫秒）。压缩比为 1 时该频段保持不变。两个线性相位 FIR 滤波器负责分频，导出时补偿约 6 毫秒延迟并保留帧数。
+
+[`multiband_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/multiband_demo.py) · [`portable_dsp_multiband_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_multiband_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python multiband_demo.py LIBRARY multiband
+python portable_dsp_multiband_wav.py LIBRARY multiband/dry.wav result.wav --crossovers 300 3000 --low -24 4 5 80 --mid -24 4 5 80 --high -24 4 5 80
+```
+
+使用新输出路径和 Portable DSP C ABI 1 库。支持 16 至 96 kHz 单声道和立体声 PCM16、PCM24。两个分频点之间以及与零频和奈奎斯特频率之间至少相隔 200 Hz。分频点附近相邻频段会重叠。下表为 48 kHz 下同时播放三个测试音、每次仅压缩一个频段的结果。拒绝覆盖和削波。省略附加数据块，32 位容器中的 24 位音频按三字节保存。
+
+```text
+threshold −96…0 dBFS    ratio 1–20    attack / release 0–5000 ms
+low ─── 300 Hz ─── mid ─── 3000 Hz ─── high
+
+             100 Hz       1000 Hz       6000 Hz
+low         −8.36 dB       0.00 dB       0.00 dB
+mid         +0.01 dB      −8.32 dB       0.00 dB
+high         0.00 dB       0.00 dB      −8.40 dB
+```

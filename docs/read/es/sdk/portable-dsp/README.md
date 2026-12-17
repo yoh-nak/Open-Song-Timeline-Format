@@ -5269,3 +5269,28 @@ attack / release 0.1–5000 ms          block 1–65536 frames
  250 Hz          0.00 dB        −0.02 dB         0.00 dB
 1000 Hz          0.00 dB        −8.33 dB         0.00 dB
 ```
+
+<a id="three-band-compressor"></a>
+## Compresor de tres bandas
+
+Compara el bucle original con la compresión de graves, medios o agudos y luego de las tres bandas. Cada banda tiene un detector de picos estéreo enlazado. Indica umbral en dBFS, relación, ataque y liberación en milisegundos. Una relación de 1 conserva esa banda. Dos filtros FIR de fase lineal separan las bandas. Al exportar se compensan unos 6 ms de retardo y se conserva el número de tramas.
+
+[`multiband_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/multiband_demo.py) · [`portable_dsp_multiband_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_multiband_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python multiband_demo.py LIBRARY multiband
+python portable_dsp_multiband_wav.py LIBRARY multiband/dry.wav result.wav --crossovers 300 3000 --low -24 4 5 80 --mid -24 4 5 80 --high -24 4 5 80
+```
+
+Usa una ruta nueva y la biblioteca Portable DSP C ABI 1. Se admite PCM16 y PCM24 mono y estéreo a 16–96 kHz. Deja al menos 200 Hz entre los cortes y respecto a 0 Hz y Nyquist. Las bandas se solapan cerca de los cortes. La tabla mide tres tonos simultáneos a 48 kHz con una banda activa por vez. Se rechazan sobrescrituras y recortes. Se omiten datos auxiliares y se guardan los 24 bits en tres bytes.
+
+```text
+threshold −96…0 dBFS    ratio 1–20    attack / release 0–5000 ms
+low ─── 300 Hz ─── mid ─── 3000 Hz ─── high
+
+             100 Hz       1000 Hz       6000 Hz
+low         −8.36 dB       0.00 dB       0.00 dB
+mid         +0.01 dB      −8.32 dB       0.00 dB
+high         0.00 dB       0.00 dB      −8.40 dB
+```
