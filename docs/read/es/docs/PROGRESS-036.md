@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+La prueba controlada de Windows pasó con 5.913 hechos nativos del núcleo y sin pérdidas registradas. Distinguió las esperas y lecturas del callback y de otro hilo. El JSON conservado se puede reproducir con el verificador común. Falta probar la atribución en un DAW real.
+
 Se añadió una prueba de aceptación en Windows para comparar las esperas y lecturas capturadas por el núcleo con sus controles y la ventana del callback. La verificación está pendiente.
 
 Se añadió un decodificador ETL nativo y una selección acotada de hilos antes de atribuir callbacks. MSVC decodificó 1.342 eventos del ciclo de vida de hilos en un ETL QPC público, la traza parcial se rechazó y pasaron 37 pruebas Python. Windows denegó la captura en vivo del sistema en esta cuenta.

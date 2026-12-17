@@ -15,9 +15,15 @@
       "examples/sdk/tools-editing/windows_callback_kernel.wprp"
     ],
     "workflow": ".github/workflows/windows-kernel-callback.yml",
-    "verified": "Local WPR accepted the profile and listed ProcessThread, CSwitch, ReadyThread, FileIO and FileIOInit.",
-    "pending": "Privileged system capture and host evidence are not verified. Only controlled acceptance is requested in this job.",
-    "next": "Check the Windows kernel callback evidence workflow for the exact commit and inspect the event attribution or failure."
+    "verified": "Windows Server 2022 hosted WPR capture. 5913 decoded facts at 10 MHz QPC with no lost events or buffers. Both positive controls matched. During the controlled callback, two waits and one read were on the callback thread. A separate thread had one concurrent wait and one concurrent read. Local Python focused tests passed.",
+    "pending": "Actual DAW callback attribution, independently calibrated continuous real-time safety, and other operating systems remain unverified. The local non-elevated Windows account refused kernel recording (0x80070005).",
+    "next": "Use the WPR profile and this verified selection path around the same reviewed OSTFP in an independent real host. Capture both independent controls, then use the adoption guide to compare callback coverage, thread ownership and events.",
+    "verifiedCommit": "dc36d643497106d93e429a891298e22cbae57bf6",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49966961983",
+    "fixture": "examples/sdk/fixtures/windows-kernel-callback-control.json",
+    "fixtureSha256": "eb076ee6b48915621129e9e1317eb35e06d2fb7629a0333703773620782d8038",
+    "artifactId": 17076947588,
+    "artifactSha256": "3c8d0126f0646c2522c2c901231843501ed1308640621395a562eb861f46d48e"
   },
   "portableDspStereoImager": {
     "branch": "codex/portable-dsp-effects",
