@@ -5102,3 +5102,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo flanger flanger.wav
 ./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
 ```
+
+<a id="stereo-phaser"></a>
+## Phaser estéreo
+
+Mezcla los acordes originales con una cadena de filtros pasa todo. Cada etapa barre alrededor de 1 kHz. La profundidad predeterminada de 24 semitonos abarca de 250 Hz a 4 kHz. El oscilador derecho se adelanta 90 grados. Usa archivos nuevos e indica los seis enteros u omítelos todos.
+
+```text
+          stages    rate (0.01 Hz)   depth (semitones)   phase (°)   feedback (%)   wet (%)
+          2/4/6/8   1–500            0–36                0–180       −90…90         0–100
+default   4         30               24                  90          25             50
+
+250 Hz ←──── 1 kHz ────→ 4 kHz
+         −24       +24
+```
+
+Para comparar etapas, cambia solo el primer número. Con profundidad y realimentación a cero y mezcla al 50 %, el tono de 1 kHz se anula con dos o seis etapas y pasa con cuatro u ocho.
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo phaser dry-phaser.wav 4 30 24 90 25 0
+./example-build/portable_dsp_stereo_echo phaser four.wav
+./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
+./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
+```

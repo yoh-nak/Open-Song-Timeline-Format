@@ -1131,3 +1131,5 @@ En Windows x64, dos versiones con eco de cinta difirieron del cálculo independi
 Tres versiones del coro estéreo en Windows x64 coincidieron con una interpolación independiente con un error inferior a una unidad PCM16. En mono los acordes predeterminados bajaron 0,71 dB respecto al RMS estéreo.
 
 En Windows x64, sin modulación ni realimentación, el flanger anuló 200 Hz y mantuvo la amplitud a 400 Hz. Con ambos signos de realimentación el error fue inferior a una unidad PCM16.
+
+En Windows x64 se comprobó la respuesta fija a 1 kHz y cuatro versiones moduladas. El error RMS frente al cálculo independiente fue inferior a 0,37 unidades PCM16.

@@ -2713,3 +2713,5 @@ The standalone tape delay combines shared wow and flutter, saturation, low-pass 
 The standalone stereo chorus renders generated chords at 48 kHz with adjustable modulation speed, depth, channel phase offset and wet mix. It has no external audio input or host automation.
 
 The C++ flanger example renders generated chords with signed feedback and a modulated 2.5 ms delay. No external WAV input or host automation.
+
+The standalone C++ phaser processes generated chords through two, four, six or eight all-pass stages with signed feedback. External WAV input and host automation are unavailable.

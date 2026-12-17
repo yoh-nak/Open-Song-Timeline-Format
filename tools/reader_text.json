@@ -1,4 +1,16 @@
 {
+  "Windows x64でフェイザーの固定時の1 kHz応答と変調時の4設定を検証しました。独立計算との差の実効値はPCM16の最小単位の0.37倍未満でした。": {
+    "en": "Windows x64 phaser tests checked the static 1 kHz response and four modulated renders. The RMS error against an independent calculation was below 0.37 PCM16 units.",
+    "ja": "Windows x64でフェイザーの固定時の1 kHz応答と変調時の4設定を検証しました。独立計算との差の実効値はPCM16の最小単位の0.37倍未満でした。",
+    "es": "En Windows x64 se comprobó la respuesta fija a 1 kHz y cuatro versiones moduladas. El error RMS frente al cálculo independiente fue inferior a 0,37 unidades PCM16.",
+    "zh": "在 Windows x64 上验证了移相器的静态 1 kHz 响应和四组调制输出。与独立计算相比，均方根误差小于 0.37 个 PCM16 单位。"
+  },
+  "The standalone C++ phaser processes generated chords through two, four, six or eight all-pass stages with signed feedback. External WAV input and host automation are unavailable.": {
+    "en": "The standalone C++ phaser processes generated chords through two, four, six or eight all-pass stages with signed feedback. External WAV input and host automation are unavailable.",
+    "ja": "単体C++のフェイザー例は生成した和音を2・4・6・8段のオールパスフィルターで処理し、正負のフィードバックを指定できます。外部WAV入力とホストの自動制御は未対応です。",
+    "es": "El phaser de C++ procesa acordes generados con dos, cuatro, seis u ocho etapas pasa todo y realimentación positiva o negativa. Sin entrada WAV externa ni automatización del anfitrión.",
+    "zh": "独立 C++ 移相器示例使用两级、四级、六级或八级全通滤波器和正负反馈处理生成的和弦。尚不支持外部 WAV 输入和宿主自动化。"
+  },
   "Use `--peer` to compare a separately reopened Float32 capture with the PCM24 capture for the same OSTFP, receipt, required preset and automation plan. Each directory provides `host.json` with its host `name` and `binarySha256`. For a host that saves Float32 gain values, use `audio-profile.json` with `mixdownEncoding` and `automationValueEncoding` both set to `float32`. Replay checks each host's saved state, gain points and PCM first. The host renders may differ by at most one PCM24 code after quantizing the Float32 output. Each host's own before and after render bytes must match.": {
     "en": "Use `--peer` to compare a separately reopened Float32 capture with the PCM24 capture for the same OSTFP, receipt, required preset and automation plan. Each directory provides `host.json` with its host `name` and `binarySha256`. For a host that saves Float32 gain values, use `audio-profile.json` with `mixdownEncoding` and `automationValueEncoding` both set to `float32`. Replay checks each host's saved state, gain points and PCM first. The host renders may differ by at most one PCM24 code after quantizing the Float32 output. Each host's own before and after render bytes must match.",
     "ja": "同じOSTFP、受入レシート、必須プリセット、ゲイン計画について、別ホストのFloat32再読込記録をPCM24の記録と照合するには `--peer` を使います。各記録ディレクトリに、ホストの `name` と `binarySha256` を含む `host.json` を用意します。ゲイン値もFloat32で保持するホストでは、`audio-profile.json` の `mixdownEncoding` と `automationValueEncoding` を両方 `float32` にします。先に各ホストの状態、ゲイン値、PCMを検証し、Float32出力をPCM24に丸めてホスト間の差が最大1コードであることを確認します。同じホスト内の再読込前後はバイト一致が必要です。",

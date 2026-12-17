@@ -4953,3 +4953,26 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo flanger flanger.wav
 ./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
 ```
+
+## Stereo phaser
+
+Mix the original chords with a cascade of all-pass filters. Each stage sweeps around 1 kHz. At the default depth of 24 semitones the sweep covers 250 Hz to 4 kHz. The right oscillator leads by 90 degrees. Use new files and supply all six integers or omit them together.
+
+```text
+          stages    rate (0.01 Hz)   depth (semitones)   phase (°)   feedback (%)   wet (%)
+          2/4/6/8   1–500            0–36                0–180       −90…90         0–100
+default   4         30               24                  90          25             50
+
+250 Hz ←──── 1 kHz ────→ 4 kHz
+         −24       +24
+```
+
+To isolate the stage count, change only the first number. For a static test with depth and feedback at zero and wet at 50%, the 1 kHz tone cancels with two or six stages and passes with four or eight.
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo phaser dry-phaser.wav 4 30 24 90 25 0
+./example-build/portable_dsp_stereo_echo phaser four.wav
+./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
+./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
+```

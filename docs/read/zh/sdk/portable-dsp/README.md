@@ -5102,3 +5102,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo flanger flanger.wav
 ./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
 ```
+
+<a id="stereo-phaser"></a>
+## 立体声移相器
+
+将原始和弦与经过串联全通滤波器的声音混合。各级频率围绕 1 kHz 扫动，默认深度为上下 24 个半音，范围为 250 Hz 至 4 kHz。右侧振荡器超前 90 度。请使用新文件名，六个整数参数须全部指定或全部省略。
+
+```text
+          stages    rate (0.01 Hz)   depth (semitones)   phase (°)   feedback (%)   wet (%)
+          2/4/6/8   1–500            0–36                0–180       −90…90         0–100
+default   4         30               24                  90          25             50
+
+250 Hz ←──── 1 kHz ────→ 4 kHz
+         −24       +24
+```
+
+只改变第一个数值即可比较级数。深度和反馈均为零、湿声为 50% 时，1 kHz 信号在两级和六级时抵消，在四级和八级时保持原振幅。
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo phaser dry-phaser.wav 4 30 24 90 25 0
+./example-build/portable_dsp_stereo_echo phaser four.wav
+./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
+./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
+```

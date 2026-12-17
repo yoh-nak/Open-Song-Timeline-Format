@@ -1,4 +1,12 @@
 {
+  "portableDspStereoPhaser": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "34f92a886b5a061317cbc7a060c34f1ccc1ec3bf",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 48 kHz CTest 3/3. Static 1 kHz cancellation at 2/6 stages and unity at 4/8. Impulse energy and 37/512-frame checks passed. test_stereo_echo.py measured RMS residuals below 0.37 PCM16 codes in four settings.",
+    "pending": "Generated chords only. External WAV input, host control and hardware playback not tested. No ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "crossHostRequiredPresetNativeRecall": {
     "branch": "develop",
     "baseCommit": "61d0d5dae4f0cb8e26793b72328941fffd0cd670",

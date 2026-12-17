@@ -2734,3 +2734,5 @@ El retardo de cinta combina fluctuaciones compartidas, saturación, filtro de pa
 El coro estéreo independiente procesa acordes generados a 48 kHz con velocidad, profundidad, desfase y mezcla ajustables. No admite entrada externa ni automatización del anfitrión.
 
 El flanger de C++ aplica realimentación positiva o negativa y un retardo modulado de 2,5 ms a acordes generados. Sin entrada WAV externa ni automatización del anfitrión.
+
+El phaser de C++ procesa acordes generados con dos, cuatro, seis u ocho etapas pasa todo y realimentación positiva o negativa. Sin entrada WAV externa ni automatización del anfitrión.

@@ -5102,3 +5102,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo flanger flanger.wav
 ./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
 ```
+
+<a id="stereo-phaser"></a>
+## ステレオフェイザー
+
+原音の和音に、オールパスフィルターを直列に通した音を混ぜます。各段の周波数は1 kHzを中心に動き、標準の深さ（上下24半音）では250 Hzから4 kHzまで変化します。右の揺れが左より90度先行します。保存先は新規ファイルにし、6つの整数はまとめて指定するか、すべて省略します。
+
+```text
+          stages    rate (0.01 Hz)   depth (semitones)   phase (°)   feedback (%)   wet (%)
+          2/4/6/8   1–500            0–36                0–180       −90…90         0–100
+default   4         30               24                  90          25             50
+
+250 Hz ←──── 1 kHz ────→ 4 kHz
+         −24       +24
+```
+
+段数の違いを聴くには最初の数値だけを変えます。深さとフィードバックを0、混合比を50%に固定すると、1 kHzの音は2段と6段で打ち消され、4段と8段では元の振幅で残ります。
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo phaser dry-phaser.wav 4 30 24 90 25 0
+./example-build/portable_dsp_stereo_echo phaser four.wav
+./example-build/portable_dsp_stereo_echo phaser eight.wav 8 30 24 90 25 50
+./example-build/portable_dsp_stereo_echo phaser negative-six.wav 6 30 24 90 -35 50
+```
