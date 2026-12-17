@@ -65,6 +65,7 @@ def check(executable, directory):
         raise ValueError("Zero wet mix changed the dry phrase")
 
     check_chorus(executable, directory)
+    check_flanger(executable, directory)
 
     invalid = [("stereo", bpm, "1/8") for bpm in
                ("", "19.999", "400.001", "120.", "120.0001", "NaN", "1e2", "-120", "9" * 30)]
@@ -76,6 +77,9 @@ def check(executable, directory):
     invalid += [("chorus", *args.split()) for args in (
         "0 3 90 40", "501 3 90 40", "40 11 90 40", "40 3 181 40",
         "40 3 90 101", "40 3 90", "-1 0 0 0", "0.4 3 90 40")]
+    invalid += [("flanger", *args.split()) for args in (
+        "25 25 90 55 50", "25 20 90 -96 50", "25 20 90 96 50", "25 20 90 --1 50",
+        "25 20 90 - 50", "25 20 90 55", "25 20 90 55 101", "25 20 90 x 50")]
     path = directory / "invalid.wav"
     for mode, *args in invalid:
         result = subprocess.run([executable, mode, path, *args], capture_output=True)
@@ -174,6 +178,35 @@ def check_chorus(executable, directory):
             raise ValueError((name, worst, mid, side))
         print(name, "max PCM16 residual", worst, "side/mid RMS", math.sqrt(side / mid),
               "mono dB vs stereo RMS", 10 * math.log10(mid / (mid + side)))
+
+
+def check_flanger(executable, directory):
+    # Use the centered chord export as the input to an independent, full-history model.
+    dry = read(directory / "chords.wav")
+    for name, gain in (("flanger", 55), ("negative", -55)):
+        path = directory / (name + ".wav")
+        settings = [] if gain == 55 else ["25", "20", "90", str(gain), "50"]
+        subprocess.run([executable, "flanger", path, *settings], check=True)
+        pcm = read(path)
+        history = [0.0] * len(dry)
+        feedback = gain / 100
+        worst = 0
+        for i in range(0, len(dry), 2):
+            angle = math.tau * 0.25 * (i // 2) / 48000
+            for ch, lfo in enumerate((math.sin(angle), math.cos(angle))):
+                position = i // 2 - 120 - 96 * lfo
+                start = math.floor(position)
+                blend = position - start
+                j = 2 * start + ch
+                a = history[j] if j >= 0 else 0
+                b = history[j + 2] if j >= -2 else 0
+                voice = a + blend * (b - a)
+                history[i+ch] = (1 - abs(feedback)) * dry[i+ch] + feedback * voice
+                worst = max(worst, abs(pcm[i+ch] - (dry[i+ch] + voice) / 2))
+        print(name, "maximum PCM16 residual", worst)
+        # Normalized feedback bounds propagated input quantization by half a code.
+        if worst > 1.02 or pcm[::2] == pcm[1::2]:
+            raise ValueError((name, worst))
 
 
 if __name__ == "__main__":

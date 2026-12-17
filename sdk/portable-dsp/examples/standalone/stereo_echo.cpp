@@ -56,6 +56,8 @@ int usage() {
                "Feedback 0..95, wet 0..100 (integer percentages, default 50 each).\n"
                "       portable_dsp_stereo_echo chorus NEW.wav [RATE_CENTIHZ DEPTH_MS PHASE_DEG WET_PERCENT]\n"
                "Chorus: 1..500, 0..10, 0..180, 0..100 (integers; defaults 40 3 90 40).\n"
+               "       portable_dsp_stereo_echo flanger NEW.wav [RATE_CENTIHZ DEPTH_TENTH_MS PHASE_DEG FEEDBACK_PERCENT WET_PERCENT]\n"
+               "Flanger: 1..500, 0..24, 0..180, -95..95, 0..100 (integers; defaults 25 20 90 55 50).\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
     return 2;
@@ -123,7 +125,15 @@ int unsigned_setting(std::string_view text) {
     return value;
 }
 
-// Both processors reserve at least one frame beyond the longest tap.
+int feedback_setting(std::string_view text) {
+    const bool negative = !text.empty() && text.front() == '-';
+    if (negative) text.remove_prefix(1);
+    const int value = unsigned_setting(text);
+    if (value < 0) return 101; // Invalid input must not become a valid negative gain.
+    return negative ? -value : value;
+}
+
+// All processors reserve at least one frame beyond the longest tap.
 float tap(const Audio& history, std::size_t cursor, std::size_t ch, double delay) noexcept {
     const auto whole = static_cast<std::size_t>(delay);
     const double fraction = delay - whole;
@@ -132,39 +142,55 @@ float tap(const Audio& history, std::size_t cursor, std::size_t ch, double delay
     return static_cast<float>((1 - fraction) * history[newer][ch] + fraction * history[older][ch]);
 }
 
-struct Chorus {
+struct ModulatedDelay {
     Audio history;
     std::size_t cursor = 0, phase = 0, speed = 0;
-    double depth = 0, offset = 0;
+    double center = 0, depth = 0, offset = 0;
+    float feedback = 0;
     float wet = 0;
 
     bool prepare(int centihz, int depth_ms, int degrees, int mix) {
-        if (centihz < 1 || centihz > 500 || depth_ms < 0 || depth_ms > 10 ||
+        if (depth_ms < 0 || depth_ms > 10) return false;
+        return configure(centihz, 15.0, depth_ms, degrees, 0, mix);
+    }
+
+    bool prepare_flanger(int centihz, int tenths, int degrees, int gain, int mix) {
+        if (tenths < 0 || tenths > 24 || gain < -95 || gain > 95) return false;
+        return configure(centihz, 2.5, tenths / 10.0, degrees, gain, mix);
+    }
+
+private:
+    bool configure(int centihz, double center_ms, double depth_ms, int degrees, int gain, int mix) {
+        if (centihz < 1 || centihz > 500 ||
             degrees < 0 || degrees > 180 || mix < 0 || mix > 100) return false;
         history.assign(25 * rate / 1000 + 2, Frame{});
         cursor = phase = 0;
         speed = static_cast<std::size_t>(centihz);
+        center = center_ms * rate / 1000.0;
         depth = depth_ms * rate / 1000.0;
+        feedback = gain / 100.0f;
         offset = degrees * 3.141592653589793 / 180;
         wet = mix / 100.0f;
         return true;
     }
 
+public:
     bool process(Frame* audio, std::size_t frames) noexcept {
         if (history.empty() || frames > capacity || (!audio && frames)) return false;
         for (std::size_t i = 0; i < frames; ++i)
             for (float x : audio[i])
                 if (!(std::abs(x) <= 1)) return false;
 
-        // Integer phase units avoid drift. Only the dry input enters the delay.
+        // Integer phase units avoid drift. Normalize the send to bound the loop for either sign.
         constexpr std::size_t cycle = 100 * rate;
         for (std::size_t i = 0; i < frames; ++i) {
             const double angle = 6.283185307179586 * phase / cycle;
-            history[cursor] = audio[i];
             for (std::size_t ch = 0; ch < 2; ++ch) {
-                const double delay = 0.015 * rate + depth * std::sin(angle + ch * offset);
+                const double delay = center + depth * std::sin(angle + ch * offset);
                 const float voice = tap(history, cursor, ch, delay);
-                audio[i][ch] = (1 - wet) * audio[i][ch] + wet * voice;
+                const float dry = audio[i][ch];
+                history[cursor][ch] = (1 - std::abs(feedback)) * dry + feedback * voice;
+                audio[i][ch] = (1 - wet) * dry + wet * voice;
             }
             if (++cursor == history.size()) cursor = 0;
             phase = (phase + speed) % cycle;
@@ -227,11 +253,38 @@ bool run(Processor& echo, Audio& audio, std::size_t block) {
     return true;
 }
 
+bool check_flanger() {
+    ModulatedDelay fx;
+    for (int gain : {-95, 95}) {
+        Audio a(rate * 2);
+        for (std::size_t i = 0; i < a.size(); i += 79) a[i][0] = 1;
+        Audio b = a;
+        if (!fx.prepare_flanger(500, 24, 180, gain, 100) || !run(fx, a, 37) ||
+            !fx.prepare_flanger(500, 24, 180, gain, 100) || !run(fx, b, 512) || a != b) return false;
+        for (const auto& frame : a)
+            if (frame[1] != 0 || !(std::abs(frame[0]) <= 1)) return false;
+    }
+    // At 120 frames the first 50/50 comb null is 200 Hz, the next peak is 400 Hz.
+    Audio tones(rate);
+    for (std::size_t i = 0; i < tones.size(); ++i) {
+        const double angle = 6.283185307179586 * 200 * i / rate;
+        tones[i] = {static_cast<float>(std::sin(angle)), static_cast<float>(std::sin(2 * angle))};
+    }
+    if (!fx.prepare_flanger(25, 0, 0, 0, 50) || !run(fx, tones, 256)) return false;
+    double null_peak = 0, pass_peak = 0;
+    for (std::size_t i = 120; i < tones.size(); ++i) {
+        null_peak = std::max(null_peak, std::abs(double(tones[i][0])));
+        pass_peak = std::max(pass_peak, std::abs(double(tones[i][1])));
+    }
+    std::printf("Static flanger peak: 200 Hz %.9g, 400 Hz %.9g\n", null_peak, pass_peak);
+    return null_peak < 1e-6 && pass_peak > 0.999;
+}
+
 bool check_chorus() {
     Audio source(rate * 3);
     for (std::size_t i = 0; i < source.size(); i += 173) source[i][0] = 0.75f;
     Audio a = source, b = source;
-    Chorus chorus;
+    ModulatedDelay chorus;
     if (!chorus.prepare(500, 10, 180, 100) || !run(chorus, a, 37) ||
         !chorus.prepare(500, 10, 180, 100) || !run(chorus, b, 512) || a != b) return false;
     bool audible = false;
@@ -359,17 +412,25 @@ int save(const char* path, const Audio& audio) {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() && check_chorus() ? 0 : 1;
+    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() && check_chorus() && check_flanger() ? 0 : 1;
     if (argc < 3) return usage();
     const std::string_view name(argv[1]);
-    if (name == "chorus") {
-        if (argc != 3 && argc != 7) return usage();
-        Chorus chorus;
-        if (!(argc == 3 ? chorus.prepare(40, 3, 90, 40)
-                        : chorus.prepare(unsigned_setting(argv[3]), unsigned_setting(argv[4]),
+    if (name == "chorus" || name == "flanger") {
+        ModulatedDelay fx;
+        if (name == "flanger") {
+            if (argc != 3 && argc != 8) return usage();
+            if (!(argc == 3 ? fx.prepare_flanger(25, 20, 90, 55, 50)
+                            : fx.prepare_flanger(unsigned_setting(argv[3]), unsigned_setting(argv[4]),
+                                                 unsigned_setting(argv[5]), feedback_setting(argv[6]),
+                                                 unsigned_setting(argv[7])))) return usage();
+        } else {
+            if (argc != 3 && argc != 7) return usage();
+            if (!(argc == 3 ? fx.prepare(40, 3, 90, 40)
+                            : fx.prepare(unsigned_setting(argv[3]), unsigned_setting(argv[4]),
                                          unsigned_setting(argv[5]), unsigned_setting(argv[6])))) return usage();
+        }
         Audio audio = chords();
-        if (!run(chorus, audio, 256)) return 1;
+        if (!run(fx, audio, 256)) return 1;
         return save(argv[2], audio);
     }
     const bool tape_mode = name == "tape";
