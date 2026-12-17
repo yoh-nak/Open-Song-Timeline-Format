@@ -1189,3 +1189,5 @@ En Windows pasaron 28 pruebas de Python y dos de espectro. Las repeticiones empe
 Shimmer Reverb superó 99 pruebas relacionadas en Windows. Con una entrada de 400 Hz y envío de octava al 100 %, predominó la cola de 800 Hz.
 
 Reverse Reverb superó 104 pruebas relacionadas en Windows. La respuesta al impulso terminó 1200 tramas antes del golpe original a 48 kHz.
+
+Los ocho golpes sintéticos coincidieron con la cuadrícula de 5 ms. Un clic breve se mantuvo como ataque y se excluyó de la letra. Pasaron 23 pruebas de Python en dos ejecuciones en Windows.

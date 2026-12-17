@@ -30,6 +30,8 @@ Use reference measurements for restoration, recording diagnostics and effect com
 
 Keep spoken cues tied to their source channel and layer. Evaluate speaker attribution, lyric alignment, searchable regions and reviewed subtitle export independently.
 
+Test attacks on sustained backgrounds separately from silence boundaries. Compare the detected windows with reviewed drum, breath and consonant markers before using them as edit points.
+
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>

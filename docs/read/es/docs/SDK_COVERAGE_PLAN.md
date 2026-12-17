@@ -15,6 +15,8 @@ El ejemplo WAV de Python sitúa candidatos de voz en fotogramas originales con u
 
 La vista de letras WAV acepta estimaciones de habla o líneas asignadas a regiones separadas. JSON conserva posiciones. LRC omite finales y palabras temporizadas. Falta validar canto y adopción en Core.
 
+El ejemplo Python PCM16 mide regiones y subidas rápidas por separado. Las letras suministradas comparten umbral de salida y duración activa mínima. No clasifica ni repara sonidos.
+
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 
 El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.

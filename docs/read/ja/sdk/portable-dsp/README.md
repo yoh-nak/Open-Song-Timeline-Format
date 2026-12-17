@@ -4810,6 +4810,35 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="find-active-regions-and-attacks"></a>
+## 音のある区間と立ち上がりを探す
+
+8〜48 kHzのモノまたはステレオPCM16 WAVから1チャンネル、最長60秒を調べます。区間は10ミリ秒ごとの実効値で判定します。releaseを下げると弱い語尾が残ります。gap_ms未満の休止はつなぎますが、min_active_msに休止時間は含めません。既知の歌詞を割り当てる場合にも同じ設定が使えます。既定値では従来の歌詞境界を保ちます。
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python -c "from pathlib import Path; from itertools import chain, repeat; from transient_demo import drums, write; write(Path('eight-hits.wav'), chain(repeat(0, 4800), drums()))"
+python portable_dsp_activity.py eight-hits.wav --gap-ms 100
+python -m unittest test_portable_dsp_activity
+```
+
+```text
+analyze_activity_wav(source, *, channel=0, start_frame=0, frame_count=None,
+    threshold=0.01, release=None, gap_ms=300, min_active_ms=0,
+    rise_db=9.0, spacing_ms=30) -> dict
+lyric_candidates_wav(..., lines=lines, release=None, min_active_ms=0) -> dict
+ValueError outside: 0 < release <= threshold <= 1 (linear RMS, None = threshold)
+                    0 < rise_db <= 120
+                    gap_ms 10..60000, min_active_ms 0..60000, spacing_ms 5..60000
+regions / attacks: [startFrame, endFrameExclusive) on the source clock
+attacks: peakFrame, peak, rms, referenceRms, riseDb (null after silence)
+48 kHz    0.10  0.60  1.10  1.60  2.10  2.60  3.10  3.60 s
+           |     |     |     |     |     |     |     |
+frames   4800 28800 52800 76800 100800 124800 148800 172800
+```
+
+立ち上がりは5ミリ秒ごとの実効値と直前20ミリ秒を比較し、最初の20ミリ秒は判定しません。thresholdとrise_dbを両方満たす最初の窓を採用し、spacing_msの間は次の候補を抑えます。直前が無音なら上昇量は未定義です。末尾は短い窓も含めます。peakFrameは窓内のピーク位置です。クリック、打音、子音の区別には別の判定が必要です。
+
 <a id="preview-a-timed-lyric-track-from-a-wav"></a>
 ## WAVから時間付きの歌詞トラック候補を作る
 
@@ -4824,7 +4853,8 @@ python -m unittest test_portable_dsp_lyrics
 
 ```text
 lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
-    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300,
+    release=None, min_active_ms=0) -> dict
 lyric_lrc(track) -> str
 
 16 kHz     [2400,9600)      [14400,21600)

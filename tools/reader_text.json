@@ -1,4 +1,22 @@
 {
+  "合成ドラム8打の立ち上がり候補が5ミリ秒刻みで全打点と一致した。短いクリックを歌詞区間から除外し、立ち上がり候補には残せた。Windowsで2回の実行を合わせて対象のPython試験23件を通過した。": {
+    "en": "All eight synthetic drum hits matched the 5 ms attack grid. A brief click remained an attack while the lyric gate excluded it. All 23 targeted Python tests passed across two runs on Windows.",
+    "ja": "合成ドラム8打の立ち上がり候補が5ミリ秒刻みで全打点と一致した。短いクリックを歌詞区間から除外し、立ち上がり候補には残せた。Windowsで2回の実行を合わせて対象のPython試験23件を通過した。",
+    "es": "Los ocho golpes sintéticos coincidieron con la cuadrícula de 5 ms. Un clic breve se mantuvo como ataque y se excluyó de la letra. Pasaron 23 pruebas de Python en dos ejecuciones en Windows.",
+    "zh": "八次合成鼓击均与 5 毫秒起音网格吻合。短促爆点从歌词区间排除，但保留为起音候选。Windows 两次运行共通过 23 项不同的 Python 测试。"
+  },
+  "The offline Python PCM16 activity example measures regions and rapid level rises independently. Supplied lyric lines can share the release threshold and minimum active duration. Classification and repair are outside scope.": {
+    "en": "The offline Python PCM16 activity example measures regions and rapid level rises independently. Supplied lyric lines can share the release threshold and minimum active duration. Classification and repair are outside scope.",
+    "ja": "PythonのPCM16実行例で音のある区間と急な音量上昇を別々に検出する。既知の歌詞の割り当てと終了しきい値、最小発音時間を共有できる。音の分類と修復は対象外。",
+    "es": "El ejemplo Python PCM16 mide regiones y subidas rápidas por separado. Las letras suministradas comparten umbral de salida y duración activa mínima. No clasifica ni repara sonidos.",
+    "zh": "Python PCM16 示例独立检测有声区间和电平突升。已有歌词对齐可共用结束阈值和最短活动时长。暂不分类或修复。"
+  },
+  "持続音の中の立ち上がりと無音区間の境界を別々に検証する。編集位置に使う前に、打音、息継ぎ、子音の確認済みマーカーと検出窓を照合する。": {
+    "en": "Test attacks on sustained backgrounds separately from silence boundaries. Compare the detected windows with reviewed drum, breath and consonant markers before using them as edit points.",
+    "ja": "持続音の中の立ち上がりと無音区間の境界を別々に検証する。編集位置に使う前に、打音、息継ぎ、子音の確認済みマーカーと検出窓を照合する。",
+    "es": "Evaluar los ataques sobre fondos sostenidos aparte de los silencios. Comparar con marcas revisadas de percusión, respiración y consonantes antes de editar.",
+    "zh": "将持续背景中的起音和静音边界分开验证。用作编辑点前，与已审核的打击声、呼吸及辅音标记核对。"
+  },
   "Reverse Reverb を追加し、Windows で関連テスト104件に合格した。48 kHzのインパルス試験で残響は原音の1200フレーム前に終了した。": {
     "en": "Reverse Reverb passed 104 related Windows tests. The impulse response ended 1200 frames before the dry hit at 48 kHz.",
     "ja": "Reverse Reverb を追加し、Windows で関連テスト104件に合格した。48 kHzのインパルス試験で残響は原音の1200フレーム前に終了した。",

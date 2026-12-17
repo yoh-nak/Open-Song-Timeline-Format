@@ -4810,6 +4810,35 @@ El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="find-active-regions-and-attacks"></a>
+## Localizar regiones activas y ataques
+
+Analiza un canal WAV PCM16 mono o estéreo de 8 a 48 kHz durante un máximo de 60 segundos. Las regiones usan ventanas RMS de 10 ms. Baja release para conservar finales suaves. Las pausas menores que gap_ms se unen pero no cuentan para min_active_ms. Las letras suministradas admiten los mismos ajustes y conservan los límites anteriores por defecto.
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python -c "from pathlib import Path; from itertools import chain, repeat; from transient_demo import drums, write; write(Path('eight-hits.wav'), chain(repeat(0, 4800), drums()))"
+python portable_dsp_activity.py eight-hits.wav --gap-ms 100
+python -m unittest test_portable_dsp_activity
+```
+
+```text
+analyze_activity_wav(source, *, channel=0, start_frame=0, frame_count=None,
+    threshold=0.01, release=None, gap_ms=300, min_active_ms=0,
+    rise_db=9.0, spacing_ms=30) -> dict
+lyric_candidates_wav(..., lines=lines, release=None, min_active_ms=0) -> dict
+ValueError outside: 0 < release <= threshold <= 1 (linear RMS, None = threshold)
+                    0 < rise_db <= 120
+                    gap_ms 10..60000, min_active_ms 0..60000, spacing_ms 5..60000
+regions / attacks: [startFrame, endFrameExclusive) on the source clock
+attacks: peakFrame, peak, rms, referenceRms, riseDb (null after silence)
+48 kHz    0.10  0.60  1.10  1.60  2.10  2.60  3.10  3.60 s
+           |     |     |     |     |     |     |     |
+frames   4800 28800 52800 76800 100800 124800 148800 172800
+```
+
+Los ataques comparan ventanas RMS de 5 ms con los 20 ms anteriores. No se marcan los primeros 20 ms. Se exigen threshold y rise_db. Con silencio previo la relación en dB queda indefinida. Se conserva la primera ventana válida de cada intervalo mínimo. La última puede ser parcial. El pico localiza una muestra dentro de la ventana. Las marcas no distinguen clics, percusión y consonantes.
+
 <a id="preview-a-timed-lyric-track-from-a-wav"></a>
 ## Previsualizar una pista de letra desde un WAV
 
@@ -4824,7 +4853,8 @@ python -m unittest test_portable_dsp_lyrics
 
 ```text
 lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
-    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300,
+    release=None, min_active_ms=0) -> dict
 lyric_lrc(track) -> str
 
 16 kHz     [2400,9600)      [14400,21600)

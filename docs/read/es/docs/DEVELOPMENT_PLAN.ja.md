@@ -31,6 +31,8 @@ Compartir mediciones de referencia para restauración, diagnóstico y comparaci�
 
 Conservar el canal y la capa originales de cada frase. Evaluar por separado la identificación de hablantes, la alineación de letras, la búsqueda de regiones y la exportación de subtítulos revisados.
 
+Evaluar los ataques sobre fondos sostenidos aparte de los silencios. Comparar con marcas revisadas de percusión, respiración y consonantes antes de editar.
+
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>

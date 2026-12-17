@@ -4635,6 +4635,35 @@ The preview writes the archived source to `source.wav`. The bars in `levels.svg`
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="find-active-regions-and-attacks"></a>
+## Find active regions and attacks
+
+Inspect one mono or stereo PCM16 WAV channel at 8–48 kHz for up to 60 seconds. Regions use 10 ms RMS windows. Lower release to keep quieter tails. Gaps shorter than gap_ms are bridged but do not count toward min_active_ms. The supplied lyric mode accepts the same controls. Defaults preserve the previous lyric boundaries.
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python -c "from pathlib import Path; from itertools import chain, repeat; from transient_demo import drums, write; write(Path('eight-hits.wav'), chain(repeat(0, 4800), drums()))"
+python portable_dsp_activity.py eight-hits.wav --gap-ms 100
+python -m unittest test_portable_dsp_activity
+```
+
+```text
+analyze_activity_wav(source, *, channel=0, start_frame=0, frame_count=None,
+    threshold=0.01, release=None, gap_ms=300, min_active_ms=0,
+    rise_db=9.0, spacing_ms=30) -> dict
+lyric_candidates_wav(..., lines=lines, release=None, min_active_ms=0) -> dict
+ValueError outside: 0 < release <= threshold <= 1 (linear RMS, None = threshold)
+                    0 < rise_db <= 120
+                    gap_ms 10..60000, min_active_ms 0..60000, spacing_ms 5..60000
+regions / attacks: [startFrame, endFrameExclusive) on the source clock
+attacks: peakFrame, peak, rms, referenceRms, riseDb (null after silence)
+48 kHz    0.10  0.60  1.10  1.60  2.10  2.60  3.10  3.60 s
+           |     |     |     |     |     |     |     |
+frames   4800 28800 52800 76800 100800 124800 148800 172800
+```
+
+Attacks use an independent 5 ms RMS comparison against the preceding 20 ms. No attacks are reported during that warm-up. A rise must reach both threshold and rise_db. Silence makes the dB ratio undefined. Keep the first qualifying window per spacing interval. The last window can be partial. The peak locates a sample inside the window. These markers cannot distinguish a click from a drum or consonant.
+
 <a id="preview-a-timed-lyric-track-from-a-wav"></a>
 ## Preview a timed lyric track from a WAV
 
@@ -4649,7 +4678,8 @@ python -m unittest test_portable_dsp_lyrics
 
 ```text
 lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
-    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300,
+    release=None, min_active_ms=0) -> dict
 lyric_lrc(track) -> str
 
 16 kHz     [2400,9600)      [14400,21600)

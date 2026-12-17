@@ -1,4 +1,13 @@
 {
+  "audioActivityAttacks": {
+    "branch": "develop",
+    "verifiedCommit": "37a7a7f3c440a053c6f29b64847b81a6188f1b5c",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_activity.py",
+    "scope": "The offline Python PCM16 activity example measures regions and rapid level rises independently. Supplied lyric lines can share the release threshold and minimum active duration. Classification and repair are outside scope.",
+    "verified": "All eight synthetic drum hits matched the 5 ms attack grid. A brief click remained an attack while the lyric gate excluded it. All 23 targeted Python tests passed across two runs on Windows. Python 3.12.14 and System.Speech, ja-JP, 22050 Hz.",
+    "notRun": "Real-world recordings, other languages, singing, other platforms or full suite.",
+    "next": "Evaluate attack timing on reviewed recordings. Run python -m unittest test_portable_dsp_activity in sdk/portable-dsp/examples/c-api."
+  },
   "portableDspReverseReverb": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5a347d15986f53d961faa4681ac8b938bf247bf7",
