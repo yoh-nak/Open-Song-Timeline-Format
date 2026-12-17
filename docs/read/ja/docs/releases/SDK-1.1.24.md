@@ -6,7 +6,7 @@
 
 
 
-SDK 1.1.24はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。
+SDK 1.1.24はOSTF 6.0.0に対応する正式版です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。
 
 OSTFPのプレビューでは、必須素材を照合してから再梱包し、新しいアーカイブの識別情報を確認してからネイティブ再生します。参照例では、移動後の音声を承認済みの切り出し区間と照合し、独立した2ホストのコールバックを同じ参照PCMと比較できます。
 
@@ -16,6 +16,8 @@ PythonとTypeScriptの記譜プレビューでは、終止小節と小節線、�
 
 Windows x64の2つの独立ホストで、初回と再読込後のステレオFloat32全48,000フレームが一致しました。照合対象は試験した機器と経路です。ブロッキングの有無と2台目のホストからの物理出力は未検証です。
 
-対象コミットの環境別の最終検証と配布物のハッシュは、検証後に記録します。
+タグの対象コミットでWindows・Ubuntu・macOSの配布試験とネイティブ受入試験が通過しました。公開した6点を再取得し、バイト長とSHA-256の一致を確認しました。
+
+[GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.24) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50171695083) · [公開証跡](../../../../releases/receipts/SDK-1.1.24.json)
 
 [採用ガイド](../SDK_ADOPTION.md) · [SDK 範囲](../../../../../sdk/SCOPE.json) · [SDK 1.1.23の公開照合記録](../../../../releases/receipts/SDK-1.1.23.json)

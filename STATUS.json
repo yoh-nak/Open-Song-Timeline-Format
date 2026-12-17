@@ -1,4 +1,12 @@
 {
+  "sdkRestoredSidechainWasapiRestart": {
+    "baseCommit": "70b7b0a429414f4faf8f8301140f852bf307e95d",
+    "status": "verified-two-independent-hosts",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "verification": "A second independent Windows x64 host using WASAPI also matched the entire 48000-frame reference after restarting from zero, with the fixture placed at project frame zero. The trace recorded 164 callbacks before stopping and 374 after restarting. It recorded no CLAP reset call and no measured allocation or I/O counter increments during playback. Blocking and physical output were outside the capture.",
+    "scope": "Windows x64 CLAP processor callback. The second host required forced shutdown only after trace emission. No deadline overruns.",
+    "next": "Exercise an explicitly delivered reset or a seek during playback, and record state changes separately from stop and restart."
+  },
   "sdkRestoredSidechainTransportRestart": {
     "baseCommit": "e95a8109d9af5b35cc53a5f7fbc98484ecfb1ae5",
     "status": "verified-transport-restart-in-independent-host",
@@ -111,7 +119,7 @@
     "next": "node examples/sdk/notation-melody/grace.mjs after compiling sdk/typescript. Extend explicit accidental display for grace groups."
   },
   "sdk1124Candidate": {
-    "status": "prepared-for-distribution-verification",
+    "status": "published-and-download-verified",
     "sdkVersion": "1.1.24",
     "storage": "Removed two ignored SHA-256-identical staging duplicates (88242697 bytes) and retained both publication copies. C free space rose from 11661312 to 99909632 bytes during cleanup.",
     "specificationEdition": "6.0.0",
@@ -141,7 +149,12 @@
       "sha256": "65c4830d3c981a91996f28d9a23be4cce55e4bb6efa9b168defc5082ce9111c4",
       "verification": "Retained captures from two independent Windows hosts matched the same 48000 frames before and after reopening. Detached replay passed for both pairs."
     },
-    "pending": "Build and verify the committed distribution candidate on Windows, macOS and Linux. Publish and verify the artifacts only after the candidate matrix passes."
+    "tag": "sdk-v1.1.24",
+    "sourceCommit": "1a42cd05968f872d777ee0f3041ba2e7432f299f",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.24",
+    "publicationReceipt": "docs/releases/receipts/SDK-1.1.24.json",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50171695083",
+    "verifiedPublicDownloads": 6
   },
   "sdkRepackedCallbackComparison": {
     "baseCommit": "dd7509ef115a69aec414839c1de4e4b815481a24",

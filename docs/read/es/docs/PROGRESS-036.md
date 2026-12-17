@@ -467,6 +467,10 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+Se publicó SDK 1.1.24. Las verificaciones de distribución pasaron en Windows, Ubuntu y macOS. Las seis descargas de GitHub Releases coincidieron con sus huellas y tamaños verificados.
+
+Un segundo host con WASAPI coincidió con los 48 000 cuadros de referencia al reiniciar. El verificador admite material situado en el cuadro cero del proyecto.
+
 Un host independiente utilizó el preset recuperado, detuvo la reproducción y reinició desde el cuadro cero. Los 48 000 cuadros estéreo coincidieron con la referencia tras reiniciar. La traza no registró una llamada de reinicio de CLAP. Se rechazaron un inicio incorrecto, la falta de reinicio, el PCM alterado y un plazo incumplido.
 
 El comando de referencia verifica el archivo mediante su huella revisada de forma independiente. Las cuatro capturas coincidieron con la referencia. Rechazó un WAV modificado, un miembro duplicado, un cuadro inicial incorrecto y un preset ausente de la declaración OSTFP.

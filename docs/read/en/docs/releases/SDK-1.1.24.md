@@ -6,7 +6,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-SDK 1.1.24 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.
+SDK 1.1.24 is a compatible SDK release for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.
 
 The OSTFP preview verifies required assets before repacking and checks the new archive identity before native playback. Reference examples also verify relocated audio against the authorized crop and compare two independent host callback traces with one reference PCM.
 
@@ -16,6 +16,8 @@ The previews also retain ordered grace notes at their anchors.
 
 Windows x64 callback captures from two independent hosts matched all 48000 stereo Float32 frames before and after reopening. The captures establish sample equality for the tested device and route. Blocking and physical output on the second host remain unverified.
 
-Final platform verification and artifact hashes will be recorded against the release commit.
+Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All six public downloads matched their verified byte lengths and SHA-256 digests.
+
+[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.24) · [Distribution CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50171695083) · [Publication receipt](../../../../releases/receipts/SDK-1.1.24.json)
 
 [Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../../../../sdk/SCOPE.json) · [SDK 1.1.23 publication receipt](../../../../releases/receipts/SDK-1.1.23.json)

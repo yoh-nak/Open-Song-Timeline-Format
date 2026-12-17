@@ -467,6 +467,10 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+Published SDK 1.1.24. Distribution checks passed on Windows, Ubuntu and macOS. All six GitHub Releases downloads matched the verified digests and byte lengths.
+
+A second host using WASAPI matched all 48000 reference frames after restarting. The verifier also accepts a fixture placed at project frame zero.
+
 An independent host using the recovered preset stopped during playback and restarted from frame zero. All 48000 stereo frames matched the reference after restart. The trace recorded no CLAP reset call. The checker rejected an incorrect start, a missing restart, changed PCM and a missed deadline.
 
 The reference command verifies the capture archive using its independently reviewed digest. All four initial and reopened captures matched the reference. It rejected a changed WAV, a duplicate member, an incorrect start frame and a preset missing from the OSTFP declaration.
