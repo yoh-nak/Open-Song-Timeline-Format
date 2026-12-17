@@ -2752,3 +2752,5 @@ El ejemplo de EQ dinámica en Python atenúa una banda con detección RMS estér
 El ejemplo WAV de Python usa C ABI 1 para tres compresores de pico enlazados independientes con compensación del retardo FIR. Sin automatización del anfitrión.
 
 El ejemplo WAV PCM16/24 en Python sin conexión incluye una puerta y un expansor descendente con canales enlazados. Sin cambios en la ABI de C ni automatización del anfitrión.
+
+De-esser en Python usa FIR y retardo de C ABI 1 para reducir una banda en estéreo enlazado y escuchar la señal eliminada sin conexión.

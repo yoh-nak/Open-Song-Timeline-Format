@@ -1,4 +1,12 @@
 {
+  "portableDspDeEsser": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "c6e692ea67be6f6852b8a5e1af7d2e2b7238ed76",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_deesser_wav.py",
+    "verified": "Windows x64, 36 related tests, synthetic demo, two-tone probe and identical CLI listen output.",
+    "pending": "Offline Python with C ABI 1. Recorded vocals, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_deesser_wav.py with PORTABLE_DSP_EQ_LIBRARY set to the C ABI 1 library"
+  },
   "portableDspGateExpander": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5e68007f7e197f9cc46df0ab071f9cde2e8ea4d4",

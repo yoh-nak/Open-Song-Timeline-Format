@@ -1045,3 +1045,5 @@ Windows x64のダイナミックEQ測定で、強い1 kHzは8.33 dB、同時に�
 Windows x64で3バンド圧縮の原音復元、遅延補正、左右連動を確認しました。WAV関連の25件のテストが通りました。
 
 Portable DSP のオフライン Gate と Expander を追加し、Windows で関連テスト31件に合格した。gate_demo.py の休止区間で RMS がそれぞれ44.24 dB、6.27 dB低下した。
+
+Portable DSP に De-esser を追加し、Windows で関連テスト36件に合格した。2音テストで6500 Hzを7.07 dB抑えた区間でも250 Hzの変化は0.01 dB未満だった。

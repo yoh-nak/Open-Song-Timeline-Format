@@ -5317,3 +5317,26 @@ dry             -17.36       -41.34       -43.19
 gate            -17.36       -41.34       -87.43
 expander        -17.36       -42.30       -49.46
 ```
+
+## De-esser
+
+dry.wav と wet.wav を比べ、removed.wav で声の成分まで削っていないかを確認します。試聴例は倍音とノイズを合成したものです。同じチャンネルで4.5～9.5 kHzのレベルが −32 dBFS を超え、全帯域との差が12 dB未満になると、左右共通で最大8 dB抑えます。新しい出力先と Portable DSP C ABI 1 ライブラリを指定してください。
+
+[deesser_demo.py](../../../../../sdk/portable-dsp/examples/c-api/deesser_demo.py) · [portable_dsp_deesser_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_deesser_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python deesser_demo.py LIBRARY deesser
+python portable_dsp_deesser_wav.py LIBRARY deesser/dry.wav check.wav --listen
+```
+
+48 kHzの2音テストで、6500 Hzの振幅を0.08に保ち、250 Hzの振幅を0.42から0.08に下げたときの各成分の音量変化です。
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    FIR 2 ms
+1000 Hz ≤ --low-hz ≤ --high-hz − 500 Hz    --high-hz ≤ Nyquist − 500 Hz
+--threshold-dbfs −120…0    --relative-db −60…0    --max-cut-db 0…24
+                150–250 ms    450–550 ms
+ 250 Hz            0.00 dB       0.00 dB
+6500 Hz            0.00 dB      −7.07 dB
+```

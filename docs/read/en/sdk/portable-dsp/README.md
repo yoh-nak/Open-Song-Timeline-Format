@@ -5121,3 +5121,26 @@ dry             -17.36       -41.34       -43.19
 gate            -17.36       -41.34       -87.43
 expander        -17.36       -42.30       -49.46
 ```
+
+## De-esser
+
+Compare dry.wav and wet.wav, then check removed.wav for unwanted loss of voice. This synthetic example combines harmonics and hiss. The 4.5–9.5 kHz band must exceed −32 dBFS and be within 12 dB of the full signal on the same channel. Both channels share up to 8 dB of reduction. Use new paths and a Portable DSP C ABI 1 library.
+
+[deesser_demo.py](../../../../../sdk/portable-dsp/examples/c-api/deesser_demo.py) · [portable_dsp_deesser_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_deesser_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python deesser_demo.py LIBRARY deesser
+python portable_dsp_deesser_wav.py LIBRARY deesser/dry.wav check.wav --listen
+```
+
+Two-tone test at 48 kHz. The 6500 Hz amplitude stays at 0.08 while the 250 Hz amplitude falls from 0.42 to 0.08. The table shows output gain.
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    FIR 2 ms
+1000 Hz ≤ --low-hz ≤ --high-hz − 500 Hz    --high-hz ≤ Nyquist − 500 Hz
+--threshold-dbfs −120…0    --relative-db −60…0    --max-cut-db 0…24
+                150–250 ms    450–550 ms
+ 250 Hz            0.00 dB       0.00 dB
+6500 Hz            0.00 dB      −7.07 dB
+```

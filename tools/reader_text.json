@@ -1,4 +1,16 @@
 {
+  "Portable DSP に De-esser を追加し、Windows で関連テスト36件に合格した。2音テストで6500 Hzを7.07 dB抑えた区間でも250 Hzの変化は0.01 dB未満だった。": {
+    "en": "Portable DSP De-esser passed 36 related Windows tests. The two-tone probe measured −7.07 dB at 6500 Hz with less than 0.01 dB change at 250 Hz.",
+    "ja": "Portable DSP に De-esser を追加し、Windows で関連テスト36件に合格した。2音テストで6500 Hzを7.07 dB抑えた区間でも250 Hzの変化は0.01 dB未満だった。",
+    "es": "De-esser de Portable DSP superó 36 pruebas relacionadas en Windows. La prueba de dos tonos midió −7,07 dB a 6500 Hz y menos de 0,01 dB de cambio a 250 Hz.",
+    "zh": "Portable DSP 的 De-esser 通过了 Windows 上的 36 项相关测试。双音测试中 6500 Hz 衰减了 7.07 dB，250 Hz 变化小于 0.01 dB。"
+  },
+  "The offline Python De-esser uses C ABI 1 FIR and delay for stereo-linked band reduction and isolated monitoring of the removed signal.": {
+    "en": "The offline Python De-esser uses C ABI 1 FIR and delay for stereo-linked band reduction and isolated monitoring of the removed signal.",
+    "ja": "Python のオフライン De-esser は C ABI 1 の FIR とディレイを使い、左右連動で帯域を抑え、取り除いた音だけを書き出せる。",
+    "es": "De-esser en Python usa FIR y retardo de C ABI 1 para reducir una banda en estéreo enlazado y escuchar la señal eliminada sin conexión.",
+    "zh": "Python 离线 De-esser 使用 C ABI 1 的 FIR 和延迟进行立体声联动频段衰减，可单独导出被移除的信号。"
+  },
   "Portable DSP のオフライン Gate と Expander を追加し、Windows で関連テスト31件に合格した。gate_demo.py の休止区間で RMS がそれぞれ44.24 dB、6.27 dB低下した。": {
     "en": "Portable DSP offline gate and expander passed 31 related Windows tests. Gap RMS fell by 44.24 and 6.27 dB respectively in gate_demo.py.",
     "ja": "Portable DSP のオフライン Gate と Expander を追加し、Windows で関連テスト31件に合格した。gate_demo.py の休止区間で RMS がそれぞれ44.24 dB、6.27 dB低下した。",

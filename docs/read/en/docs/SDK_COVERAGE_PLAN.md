@@ -2731,3 +2731,5 @@ The Python dynamic EQ example provides one downward band with linked stereo RMS 
 The Python WAV example uses C ABI 1 for three independent linked peak compressors and latency-compensated FIR crossovers. No host automation.
 
 The offline Python PCM16/24 WAV example supports a linked noise gate and downward expander. No C ABI change or host automation.
+
+The offline Python De-esser uses C ABI 1 FIR and delay for stereo-linked band reduction and isolated monitoring of the removed signal.

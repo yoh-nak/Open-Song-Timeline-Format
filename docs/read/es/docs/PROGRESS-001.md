@@ -1149,3 +1149,5 @@ En Windows x64 el ecualizador dinámico redujo 8,33 dB el tono fuerte de 1 kHz y
 En Windows x64 se verificaron la reconstrucción sin compresión, la latencia y el enlace estéreo de tres bandas. Pasaron las 25 pruebas WAV.
 
 La puerta y el expansor sin conexión de Portable DSP superaron 31 pruebas relacionadas en Windows. En gate_demo.py el RMS de las pausas bajó 44,24 y 6,27 dB respectivamente.
+
+De-esser de Portable DSP superó 36 pruebas relacionadas en Windows. La prueba de dos tonos midió −7,07 dB a 6500 Hz y menos de 0,01 dB de cambio a 250 Hz.

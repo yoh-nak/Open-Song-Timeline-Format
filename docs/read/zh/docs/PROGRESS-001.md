@@ -1149,3 +1149,5 @@ Windows x64 上以 8 kHz 更新 44.1 kHz 立体声 PCM24，所有帧均与计算
 Windows x64 上验证了三频段压缩的原声重建、延迟补偿和立体声联动。25 项 WAV 测试通过。
 
 Portable DSP 离线噪声门和扩展器通过了 Windows 上的 31 项相关测试。gate_demo.py 中停顿区间的 RMS 分别下降了 44.24 和 6.27 dB。
+
+Portable DSP 的 De-esser 通过了 Windows 上的 36 项相关测试。双音测试中 6500 Hz 衰减了 7.07 dB，250 Hz 变化小于 0.01 dB。

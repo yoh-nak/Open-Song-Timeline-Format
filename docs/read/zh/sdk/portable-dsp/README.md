@@ -5317,3 +5317,26 @@ dry             -17.36       -41.34       -43.19
 gate            -17.36       -41.34       -87.43
 expander        -17.36       -42.30       -49.46
 ```
+
+## De-esser
+
+比较 dry.wav 和 wet.wav，再听 removed.wav，检查是否削弱了人声。示例使用合成谐波和噪声。当同一声道的 4.5–9.5 kHz 频段超过 −32 dBFS 且与全频电平相差不到 12 dB 时，两声道联动衰减，最多 8 dB。请使用新路径和 Portable DSP C ABI 1 库。
+
+[deesser_demo.py](../../../../../sdk/portable-dsp/examples/c-api/deesser_demo.py) · [portable_dsp_deesser_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_deesser_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python deesser_demo.py LIBRARY deesser
+python portable_dsp_deesser_wav.py LIBRARY deesser/dry.wav check.wav --listen
+```
+
+48 kHz 双音测试的实测增益。6500 Hz 振幅保持 0.08，250 Hz 振幅从 0.42 降至 0.08。
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    FIR 2 ms
+1000 Hz ≤ --low-hz ≤ --high-hz − 500 Hz    --high-hz ≤ Nyquist − 500 Hz
+--threshold-dbfs −120…0    --relative-db −60…0    --max-cut-db 0…24
+                150–250 ms    450–550 ms
+ 250 Hz            0.00 dB       0.00 dB
+6500 Hz            0.00 dB      −7.07 dB
+```
