@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+En Transit 0.7.6 se agregó una pista MIDI vacía, se guardó como otro proyecto y se reabrió en un proceso independiente. Se conservó la pista nueva y coincidieron los 96 000 fotogramas PCM estéreo a 48 kHz y la posición del clip. El vínculo nuevo requirió el guardado anterior y su vínculo. Se rechazó un guardado previo que no coincidía.
+
 El receptor escribe el vínculo de sustitución tras comprobar ambos guardados nativos y el vínculo anterior. Se verificó la transferencia con dos capturas de DAW archivadas y se rechazaron vínculos de otro guardado o de un archivo de origen distinto.
 
 El receptor de DAWproject guarda en un archivo separado el vínculo entre el OSTFP original y el proyecto nativo para verificarlo en otro proceso. Se rechazó guardar sin revisar el origen, reemplazar un registro existente y reutilizarlo con otro guardado de DAW.

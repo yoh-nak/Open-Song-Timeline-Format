@@ -62,6 +62,12 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "distinct receiving host"):
                     evidence.verify_pair(Path("primary"), Path("peer"))
 
+    def test_native_resave_is_not_a_direct_import_for_peer_comparison(self):
+        first = ({}, {"receiving-timeline.json": b'{"inputMode":"native-resave"}'})
+        with patch.object(evidence, "verify", side_effect=[first, first]):
+            with self.assertRaisesRegex(ValueError, "second direct import"):
+                evidence.verify_pair(Path("primary"), Path("peer"))
+
     def test_saved_binding_requires_review_and_matches_exact_project_and_frame_types(self):
         files = {"saved.project": b"native save"}
         capture = {"dawprojectSha256": "a" * 64, "receivingTimeline": {"receiptSha256": "b" * 64},
@@ -93,7 +99,8 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
             with patch.object(evidence.EXPORT, "read_bounded", return_value=json.dumps(previous).encode()):
                 verified = evidence.verify_replacement(Path("old"), Path("old.json"), current)
                 self.assertEqual(verified["previousSavedProject"], previous["savedProject"])
-                for field, value in (("targetFrameRange", [12001, 42001]), ("sampleRateHz", 44100),
+                for field, value in (("previousSavedHostProjectSha256", "0" * 64),
+                                     ("targetFrameRange", [12001, 42001]), ("sampleRateHz", 44100),
                                      ("retainedRenderSubjects", {"input": "2" * 64})):
                     with self.subTest(field=field), self.assertRaises(receiver.ReceivingHandoffError) as stale:
                         evidence.verify_replacement(Path("old"), Path("old.json"), {**current, field: value})
@@ -102,6 +109,23 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 with self.assertRaises(receiver.ReceivingHandoffError) as stale:
                     evidence.verify_replacement(Path("old"), Path("old.json"), current)
                 self.assertEqual(stale.exception.report["findings"][0]["pointer"], "/savedProject")
+
+    def test_native_resave_preserves_range_and_identifies_previous_project(self):
+        first, end = REPORT["targetFrameRange"]
+        parent = "f" * 64
+        stages = [{"stage": stage, "clipFrameRange": [first, end]} for stage in ("open", "edit", "reopen")]
+        receipt = {**RECEIPT, "inputMode": "native-resave", "stages": stages,
+                   "previousSavedHostProjectSha256": parent}
+        result = receiver.check_host_timeline(receipt, REPORT)
+        self.assertEqual(result["previousSavedHostProjectSha256"], parent)
+        self.assertEqual(result["stages"], ["open", "edit", "reopen"])
+        for invalid in (None, REPORT["savedHostProjectSha256"], "not-a-digest"):
+            with self.subTest(invalid=invalid), self.assertRaises(receiver.ReceivingHandoffError) as error:
+                receiver.check_host_timeline({**receipt, "previousSavedHostProjectSha256": invalid}, REPORT)
+            self.assertEqual(error.exception.report["findings"][0]["pointer"], "/previousSavedHostProjectSha256")
+        bad_stages = [stages[0], {**stages[1], "clipFrameRange": [first + 1, end + 1]}, stages[-1]]
+        with self.assertRaisesRegex(ValueError, "edit stage has a different clip range"):
+            receiver.check_host_timeline({**receipt, "stages": bad_stages}, REPORT)
 
     def test_evidence_reuses_only_the_saved_exporter_version(self):
         payload = exporter.dawproject_payload(b"fixture", 12000, 30000, application_version="1.0.0")

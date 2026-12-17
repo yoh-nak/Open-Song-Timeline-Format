@@ -1,4 +1,32 @@
 {
+  "sdkRetainedDawprojectNativeResave": {
+    "baseCommit": "abf0cc99d3492c491edda88b0f8703e35aec8044",
+    "status": "verified-reference-preview",
+    "sdkBaseline": "1.1.21",
+    "verification": [
+      "Windows: 25 receiving timeline tests.",
+      "Opened an actual native save of the DAWproject handoff, added an empty MIDI track, saved a new native file and confirmed the new track in a separate process. Retained clip [12000,42000) and all 96000 Float32 stereo frames at 48000 Hz matched.",
+      "CLI created and reopened a successor binding after replaying both saves. Missing prior evidence and wrong parent SHA-256 were refused before writing."
+    ],
+    "measurement": {
+      "binarySha256": "5c5ef774bb759d7184a4ec29b06e80f137ece55dc7285eb35fc2b5b15c9bce48",
+      "version": "Transit 0.7.6, Windows x64, null audio",
+      "oldSave": "ea7095eab58d58d0d5ed5b5adae3e0a5014cdc0932643f69ecf461413d0a071d",
+      "newSave": "deeccdc0b80da8787da01c796697954f8ea0ea0636349a0f858f966b64b5d546",
+      "oldPcm": "be5d4d50c7e43a9607dd9755620efbd9324e95983ca6183e5fcecdbd1321271d",
+      "newPcm": "be5d4d50c7e43a9607dd9755620efbd9324e95983ca6183e5fcecdbd1321271d",
+      "newTrack": "OSTF resave witness",
+      "clipRange": [
+        12000,
+        42000
+      ],
+      "exportFrames": 96000,
+      "archiveSha256": "79350347851cd9189c35024a9ffc23e1fd0c2cecd0c0a8a539e0d02f03aea4ff",
+      "receiptSha256": "ffd2591bcbb645bac792d443ca3bbdce42a081dbd50db49d9beb3c4574d26b97"
+    },
+    "pending": "One live host was tested for this native resave. Edits that modify the retained clip or its rendered placement need a new review. No SDK API, ABI or format version change.",
+    "next": "Run a second independent host edit and resave, or add a neutral acceptance fixture that proves source and clip placement are stable after unrelated edits."
+  },
   "sdkRetainedDawprojectBindingReplacement": {
     "baseCommit": "ee6bec88907e8f97597f74c5bf5724fd98672260",
     "status": "verified-reference-preview",

@@ -6312,6 +6312,8 @@ python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-arc
 python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding NEW-BINDING.json --previous-save PRIMARY BINDING.json
 ```
 
+在 DAW 内编辑并重新保存时，请分别记录打开旧工程、编辑后和重新打开新工程时保留片段的位置。将接收时间线的 inputMode 设为 native-resave，并在 previousSavedHostProjectSha256 中填写旧原生工程的哈希。依次记录 open、edit 和 reopen 阶段。使用同一个替换命令提供之前的证据和关联记录。接收端在写入新记录前会核验旧工程。
+
 导出时在编排的 Lanes 节点上设置保留音轨的引用，并在其下保存片段列表。架构和浏览器检查也可读取在 Clips 上设置引用的旧文件。两种布局的内嵌 WAV 和片段的绝对范围完全一致。
 
 如果接收端遗漏早期单区段交接文件中的片段，此示例会将轨道引用从 Clips 移到外层 Lanes。先将输入与保存的时间线和 OSTFP 音频观测记录核对，再写入新档案。保留内嵌 WAV、元数据和片段位置。已采用当前结构的档案按原字节复制。Windows 接收 DAW 能打开转换后的结构、通过撤销恢复片段位置，并在原生保存和重开后重现所核验的波形。即便上一会话运行在 44.1 kHz，直接导入也会使用 48 kHz。

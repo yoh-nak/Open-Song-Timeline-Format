@@ -121,14 +121,25 @@ def check_host_timeline(receipt, report):
     old = [0, end - first]
     placed = [first, end]
     input_mode = receipt.get("inputMode", "audio-media")
+    transition = {}
     if input_mode == "audio-media":
         expected_stages = (
             ("import", old), ("place", placed), ("undo", old), ("redo", placed), ("reopen", placed),
         )
     elif input_mode == "dawproject":
         expected_stages = (("import", placed), ("move", old), ("undo", placed), ("reopen", placed))
+    elif input_mode == "native-resave":
+        parent = receipt.get("previousSavedHostProjectSha256")
+        if (not isinstance(parent, str) or not re.fullmatch("[0-9a-f]{64}", parent)
+                or parent == report["savedHostProjectSha256"]):
+            raise ReceivingHandoffError(
+                "SDK.INVALID_STRUCTURE", "A native resave must identify a distinct previous native save.",
+                report["dawprojectSha256"], target_id="saved-project", pointer="/previousSavedHostProjectSha256",
+            )
+        transition["previousSavedHostProjectSha256"] = parent
+        expected_stages = (("open", placed), ("edit", placed), ("reopen", placed))
     else:
-        raise ValueError("The receiving timeline inputMode must be audio-media or dawproject.")
+        raise ValueError("The receiving timeline inputMode must be audio-media, dawproject or native-resave.")
     stages = receipt.get("stages")
     if not isinstance(stages, list) or len(stages) != len(expected_stages):
         names = ", ".join(stage for stage, _ in expected_stages)
@@ -141,7 +152,7 @@ def check_host_timeline(receipt, report):
                 or actual != expected):
             raise ValueError(f"The receiving host's {stage} stage has a different clip range.")
     return {"format": HOST_TIMELINE_FORMAT, "inputMode": input_mode, "stages": [row["stage"] for row in stages],
-            "basis": "declared-host-timeline-observations"}
+            "basis": "declared-host-timeline-observations", **transition}
 
 
 def checked_handoff(project_path, timeline_path, source_path, *, reviewed_export=None):

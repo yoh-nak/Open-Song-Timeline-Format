@@ -6093,6 +6093,8 @@ When replacing a native save, supply the previous capture directory and binding 
 python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding NEW-BINDING.json --previous-save PRIMARY BINDING.json
 ```
 
+For a native edit and resave, capture the retained clip when opening the previous project, after the edit, and after reopening the new save. Set the receiving timeline inputMode to native-resave and include previousSavedHostProjectSha256 with the previous native save digest. Record the open, edit and reopen stages in that order. Supply the previous evidence and binding with the same replacement command. The receiver checks the previous save before writing a new binding.
+
 The exporter puts the retained track reference on its arrangement Lanes node and nests the clip list inside it. The schema and browser checks also read earlier archives with the reference on Clips. The embedded WAV and absolute clip range are identical across the two layouts.
 
 If a receiver omits a clip from an earlier single-region handoff, the upgrade example moves the track reference from Clips to a containing Lanes element. It verifies the input against the saved timeline and OSTFP audio observation first, then writes a new archive. The embedded WAV, metadata and clip placement are preserved. The already-current layout passes through byte for byte. The Windows receiving DAW opened the upgraded layout, restored the clip position after Undo, and reproduced the checked waveform after native save and reopen. Its direct importer chooses 48 kHz even when the previous session ran at 44.1 kHz.

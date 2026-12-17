@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Added an empty MIDI track in Transit 0.7.6, saved as a new project, and reopened it in a separate process. The new track persisted, and all 96,000 stereo PCM frames at 48 kHz and the clip placement matched. A new binding required the previous save and its binding. A mismatched parent was refused.
+
 The receiver writes a replacement binding only after rechecking both native saves and the previous binding. Verified the transfer using two archived DAW captures and refused a binding from another save or a different source archive.
 
 The DAWproject receiver saves the link between the original OSTFP and the native project in a separate file for verification in a new process. Saving without reviewed source, replacing an existing record, and reusing it with a different DAW save were refused.

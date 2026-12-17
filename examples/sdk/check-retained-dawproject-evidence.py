@@ -126,8 +126,9 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
     receiving = files["receiving-timeline.json"]
     host = json.loads(receiving)
     extent = host.get("exportFrameRange")
-    if host.get("inputMode") != "dawproject" or not isinstance(extent, list) or len(extent) != 2 or extent[0] != 0:
-        raise ValueError("Expected a direct DAWproject import and a mixdown starting at frame zero.")
+    if (host.get("inputMode") not in ("dawproject", "native-resave") or not isinstance(extent, list)
+            or len(extent) != 2 or extent[0] != 0):
+        raise ValueError("Expected a DAWproject import or native resave with a mixdown starting at frame zero.")
     results = {}
     for channel, gain, float_channel in channels:
         result = CAPTURE.check_saved_capture(
@@ -164,10 +165,14 @@ def saved_binding(report, files):
             "HANDOFF_SOURCE_REVIEW_REQUIRED", "Supply the reviewed OSTFP, receipt and render subject identities.",
             capture["dawprojectSha256"], target_id="saved-project", pointer="/retainedRenderSubjects",
         )
+    timeline = capture["receivingTimeline"]
+    parent = timeline.get("previousSavedHostProjectSha256")
+    transition = {"previousSavedHostProjectSha256": parent} if parent is not None else {}
     return {
         "format": "OSTF-RetainedDawprojectSavedBinding-1",
         "savedProject": {"sha256": project_sha, "byteLength": len(files["saved.project"])},
-        "receivingTimelineSha256": capture["receivingTimeline"]["receiptSha256"],
+        "receivingTimelineSha256": timeline["receiptSha256"],
+        **transition,
         "dawprojectSha256": capture["dawprojectSha256"],
         "source": report["reviewedSource"],
         "sampleRateHz": capture["sampleRateHz"],
@@ -205,6 +210,12 @@ def verify_replacement(directory, binding_path, current, **source_review):
     previous_report, previous_files = verify(directory, **source_review)
     previous = saved_binding(previous_report, previous_files)
     check_saved_binding(previous_record, previous)
+    parent = current.get("previousSavedHostProjectSha256")
+    if parent is not None and parent != previous["savedProject"]["sha256"]:
+        raise CAPTURE.ReceivingHandoffError(
+            "SDK.STALE_ARTIFACT", "The edit and resave report refers to a different previous native save.",
+            current["dawprojectSha256"], target_id="saved-project", pointer="/previousSavedHostProjectSha256",
+        )
 
     # Each capture has already checked rendered audio against the source clip.
     # Native project, stored media and mixdown encodings may differ across hosts.
@@ -224,7 +235,10 @@ def verify_pair(primary, peer, **source_review):
     identity = None
     subjects = {}
     for role, (result, files) in captures.items():
-        host = json.loads(files["receiving-timeline.json"])["hostBuildDeclared"]
+        timeline = json.loads(files["receiving-timeline.json"])
+        if timeline.get("inputMode") == "native-resave":
+            raise ValueError("Compare a native resave with its previous binding, not as a second direct import.")
+        host = timeline["hostBuildDeclared"]
         if not isinstance(host, str) or not host.strip() or host in hosts:
             raise ValueError("Supply two distinct receiving host identities.")
         export = json.loads(files["export.json"])
@@ -274,6 +288,11 @@ def main():
         if args.save_binding is not None or args.reopen_binding is not None:
             record = saved_binding(report, files)
             if args.save_binding is not None:
+                if "previousSavedHostProjectSha256" in record and not args.previous_save:
+                    raise CAPTURE.ReceivingHandoffError(
+                        "HANDOFF_PREVIOUS_SAVE_REQUIRED", "Supply the verified previous save and binding.",
+                        record["dawprojectSha256"], target_id="saved-project", pointer="/previousSavedHostProjectSha256",
+                    )
                 if args.previous_save:
                     report["replacementReview"] = verify_replacement(*args.previous_save, record, **review)
                 try:
