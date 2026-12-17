@@ -437,6 +437,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+An independent DAW at 48 kHz delivered the threshold step at frame 10560, offset 48 inside a 144-frame callback. Reopening the saved project in another process reproduced the event position and all 7200 PCM frames. The detector fell silent at frame 11040 and the maximum error against the analytic envelope was about 1.49e-8. The checker refused a one-frame event delay and altered PCM separately.
+
 The Windows x64 CLAP reference host verified the threshold change at 20 ms and detector release at 30 ms at 44.1, 48 and 96 kHz. One callback and uneven callbacks matched byte for byte at each rate, with a maximum error of about 1.42e-8 against the analytic envelope. A separate Debug run detected its positive controls and observed no CRT allocations, frees or synchronous I/O in 512 callbacks per rate.
 
 The published SDK 1.1.22 Windows x64 C ABI verified sidechain compression at 44.1, 48 and 96 kHz. The 10 ms attack and 20 ms release were expressed in frames for each rate. In the split run the curve change at 20 ms was at block offset zero. At each rate PCM matched byte for byte across partitions and all frames met the analytic envelope tolerance.

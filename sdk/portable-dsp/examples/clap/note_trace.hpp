@@ -184,10 +184,14 @@ public:
         pcm_frames_ += count;
     }
 
-    void observe_stereo_block(const clap_process_t& block) noexcept {
+    void observe_stereo_block(const clap_process_t& block, bool capture_parameters = false) noexcept {
         if (directory_.empty()) return;
-        observe_block_transport(block);
-        frame_ += block.frames_count;
+        if (capture_parameters && parameters_enabled_) {
+            observe(block, true);
+        } else {
+            observe_block_transport(block);
+            frame_ += block.frames_count;
+        }
         observe_stereo_output(block.audio_outputs[0], block.frames_count);
     }
 

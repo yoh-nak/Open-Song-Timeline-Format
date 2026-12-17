@@ -35,8 +35,8 @@ Read scores, notes, timing and history
 | [replaceCoreTitle](#replacecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
-| [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes. |
-| [stagePianoScore](#stagepianoscore) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. |
+| [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stagePianoScore](#stagepianoscore) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -536,19 +536,19 @@ await stageCoreNotePlacements(source, notes, options)
 
 **When to use**　Enter a melody that crosses barlines and save both its performance and notation.
 
-**What you get**　Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes.
+**What you get**　Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.
+Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.
 
 ~~~js
-stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice)
+stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets)
 ~~~
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L156) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L216) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
 
 ## stagePianoScore
 
@@ -556,19 +556,19 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice)
 
 **When to use**　Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand.
 
-**What you get**　Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes.
+**What you get**　Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Write one piano part with treble and bass staves. Crossed note IDs change display staff only.
+Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets.
 
 ~~~js
-stagePianoScore(measureCount, right, left, crossStaffNoteIds, source)
+stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets)
 ~~~
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L162) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L223) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

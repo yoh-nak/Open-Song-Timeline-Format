@@ -6237,6 +6237,15 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SI
 CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
 ```
 
+独立ホスト試験を再現するには、生成したステレオの主入力WAVとモノの検出入力WAVを48 kHzでプロジェクトのフレーム0に配置します。検出入力はサイドチェーンにだけ送ります。比率を3:1に設定し、しきい値をフレーム10560で -12 から -24 dBFS に段階的に切り替えます。OSTF_CLAP_NOTE_TRACE_DIR を指定し、OSTF_CLAP_CALLBACK_TIMING、OSTF_CLAP_CALLBACK_PCM、OSTF_CLAP_PARAMETER_TRACE を有効にします。フレーム14400まで再生し、保存したセッションを別プロセスで開き直して再収録します。検証器はホストの再生位置とパラメーターイベントを読み、フレーム11040で検出入力が無音になった後も含めて、Float32 PCMとリリースの解析解を照合します。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXTURE_DIRECTORY
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json
+```
+
+独立したWindowsホストでは、初回再生と再読込後の両方で、144フレームのコールバック内のオフセット48に段差が届きました。比較したステレオ7,200フレームはバイト単位で一致しました。再読込後に測定したDSP区間では、コールバックスレッドのDebug CRTの確保・解放とプロセスのI/O操作は0件でした。トレース収集処理、カーネル待機、より長時間の再生は別途測定が必要です。
+
 SDKの配布ワークフローはLinux、macOS、WindowsでこのZIPを個別に作成・検証します。成功したジョブはZIPを保存し、SHA-256、確認したランタイムの機能一覧、CTestの結果を記録します。対象は展開先のC ABI、オフラインPCM、非互換入力の拒否です。リアルタイムホストの検証結果は別途記録します。
 
 比較ジョブは同じソースを使った3つのOSの検証記録を必要とします。各ZIPと再実行記録の対応を確認し、試験素材のハッシュ、公開Cシンボル名、能力ID、ABI版、オフラインPCM、拒否結果を照合します。アーキテクチャとライブラリのハッシュはOSごとに記録します。
