@@ -5784,6 +5784,8 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 
 La prueba de aceptación nativa de Package C puede usar el mismo comprobante de reproducción conservada. Añade --playback-receipt con el JSON del comprobante al comando de reapertura verificada. La prueba compara los diagnósticos y las decisiones de operación de la ABI de C con el punto de control de Python tras la reapertura y después de deshacer. Verifica los bytes del WAV guardado en ambas etapas.
 
+Para probar un OSTFP con un preajuste y un audio obligatorios, añade --required-assets-project y --required-audio al mismo comando de aceptación. Se comprueban cinco casos: faltan ambos, se entrega solo uno de los dos, el audio no coincide y se recuperan ambos. Una recuperación parcial conserva el original y mantiene bloqueadas la preescucha y la renderización sin conexión. Con ambos recursos verificados, la preescucha aún requiere verificar el audio conservado y la renderización necesita comprobar la invocación y los recursos. La lectura completa en C requiere validar los documentos complementarios.
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

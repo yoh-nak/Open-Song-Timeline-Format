@@ -111,7 +111,11 @@ def main():
     parser.add_argument("preset", type=Path)
     parser.add_argument("--javascript-sdk", type=Path, default=Path("sdk/typescript/dist/index.js"))
     parser.add_argument("--playback-receipt", type=Path, help="Also replay a saved retained playback review.")
+    parser.add_argument("--required-assets-project", type=Path)
+    parser.add_argument("--required-audio", type=Path)
     args = parser.parse_args()
+    if (args.required_assets_project is None) != (args.required_audio is None):
+        parser.error("Pass --required-assets-project and --required-audio together.")
     if not __debug__:
         parser.error("Run this acceptance replay without Python optimization.")
     lib = c.CDLL(str(args.library.resolve()))
@@ -254,11 +258,39 @@ def main():
             assert script_report["operations"]["read"] == python["recovered"]["operations"]["read"]
             opaque[case] = (changed, changed_pin, native_report, script_report)
 
+    multi = {}
+    extra_inputs = []
+    if args.required_assets_project is not None:
+        multi_archive = args.required_assets_project.read_bytes()
+        audio = args.required_audio.read_bytes()
+        multi_pin = sha256(multi_archive).hexdigest()
+        extra_inputs = [str(args.required_assets_project.resolve()), str(args.required_audio.resolve()), multi_pin]
+        for name, supplied in (
+            ("missingBoth", {}),
+            ("presetOnly", {"required-preset": preset}),
+            ("audioOnly", {"required-audio": audio}),
+            ("wrongAudio", {"required-preset": preset, "required-audio": preset}),
+            ("recovered", {"required-audio": audio, "required-preset": preset}),
+        ):
+            # Keep the asset buffers alive until both ABI calls have returned.
+            snapshots = [(key.encode("ascii"), c.create_string_buffer(blob), len(blob))
+                         for key, blob in supplied.items()]
+            rows = (Asset * len(snapshots))(*(
+                Asset(key, len(key), c.addressof(buffer), count) for key, buffer, count in snapshots
+            ))
+            native_report = read(reviewed, (multi_archive, len(multi_archive), rows, len(rows), c.byref(limit),
+                                            multi_pin.encode("ascii"), 64))
+            script_report = preflight_edition_ostfp(
+                multi_archive, script_limits, external_assets=supplied,
+                include_score_overview=True, expected_archive_sha256=multi_pin,
+            )
+            multi[name] = (native_report, script_report)
+
     encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]
                         for kind, (blob, pin, _, _) in (embedded | opaque).items()}
     javascript = json.loads(subprocess.check_output([
         "node", str(Path(__file__).with_name("reviewed-opening-js.mjs")), str(args.javascript_sdk.resolve()),
-        str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(),
+        str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(), *extra_inputs,
     ], input=json.dumps(encoded_archives).encode("utf-8")))
 
     def shared(report):
@@ -297,6 +329,61 @@ def main():
         projected["operations"] = {**projected["operations"], "read": script_report["operations"]["read"]}
         assert projected == shared(script_report) == shared(javascript_report), case
 
+    multi_evidence = {}
+    for name, (native_report, script_report) in multi.items():
+        js_report = javascript["multipleAssets"][name]
+        assert shared(script_report) == shared(js_report), (name, script_report, js_report)
+        native_result = shared(native_report)
+        script_result = shared(script_report)
+        if name == "recovered":
+            assert native_result["operations"]["read"] == {
+                "status": "requires-check", "reason": "edition-companion-validation-required",
+            }
+            assert script_result["operations"]["read"] == {"status": "ready", "reason": "bounded-edition-read"}
+            native_result["operations"] = {**native_result["operations"], "read": script_result["operations"]["read"]}
+            # The scripting readers inspect the Production resource links. C requires a separate
+            # companion pass and does not infer that external-wave has no local binding.
+            assert native_result["findings"] == []
+            assert script_report["findings"] == js_report["findings"] == [{
+                "code": "unbound-resource", "cause": "The document resource has no local package binding.",
+                "memberPath": "production.json", "targetId": "external-wave",
+            }]
+            native_result["findings"] = script_result["findings"]
+        else:
+            expected_findings = {
+                "missingBoth": [
+                    ("SDK.UNRESOLVED_RESOURCE", "required-preset", "/externalAssets/0"),
+                    ("SDK.UNRESOLVED_RESOURCE", "required-audio", "/externalAssets/1"),
+                ],
+                "presetOnly": [("SDK.UNRESOLVED_RESOURCE", "required-audio", "/externalAssets/1")],
+                "audioOnly": [("SDK.UNRESOLVED_RESOURCE", "required-preset", "/externalAssets/0")],
+                "wrongAudio": [("SDK.STALE_ARTIFACT", "required-audio", "/externalAssets/1/sha256")],
+            }
+            for report in (native_report, script_report, js_report):
+                assert all(row["memberPath"] == "manifest.json" for row in report["findings"])
+                assert [(row["code"], row["targetId"], row["pointer"]) for row in report["findings"]] == (
+                    expected_findings[name]
+                ), report
+        assert native_result == script_result, (name, native_result, script_result)
+        assert script_result["operations"]["preserve"]["status"] == "ready"
+        assert script_result["operations"]["preview"]["status"] == (
+            "requires-check" if name == "recovered" else "blocked"
+        )
+        assert script_result["operations"]["offlineRender"]["status"] == (
+            "requires-check" if name == "recovered" else "blocked"
+        )
+        if name == "recovered":
+            assert {row["id"]: row["identity"]["sha256"] for row in script_result["verifiedExternalAssets"]} == {
+                "required-audio": sha256(audio).hexdigest(), "required-preset": sha256(preset).hexdigest(),
+            }
+        else:
+            assert not script_result["verifiedExternalAssets"]
+        multi_evidence[name] = {
+            **script_result,
+            "nativeRead": native_report["operations"]["read"],
+            "nativeFindings": native_report["findings"],
+        }
+
     playback_evidence = {}
     if args.playback_receipt is not None:
         playback_evidence["checkpointRecovery"] = check_playback_recovery(
@@ -325,6 +412,7 @@ def main():
         "opaqueCompanions": {case: shared(report) for case, (_, _, report, _) in opaque.items()},
         "embeddedSizeFailures": {case: shared(embedded[case][2]) for case in ("asset-size", "asset-size-and-digest")},
         **playback_evidence,
+        **({"multipleAssets": multi_evidence} if multi_evidence else {}),
         "noWriteControls": ["invalid-pin", "pin-overlap"],
     }))
 

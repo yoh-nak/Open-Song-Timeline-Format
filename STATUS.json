@@ -1,4 +1,14 @@
 {
+  "sdkNativeMultipleRequiredAssetRecovery": {
+    "baseCommit": "7a5404b9773bfa418afc4118a17fbb271f827334",
+    "status": "verified-reference-preview",
+    "verification": [
+      "Windows: native Package C ABI 1, Python and JavaScript compared missing both, preset only, audio only, wrong audio and recovered. Partial recovery preserved the source identity and blocked preview and offline render. Full recovery reported both verified identities and required further operation checks.",
+      "The C ABI reports a separate companion validation requirement. The scripting readers report the unbound Production document resource under that subsequent validation scope."
+    ],
+    "pending": "The installed-package CI invokes the same cases. Production DAW recovery is outside the reference replay.",
+    "next": "Compare external-asset recovery after repackaging and reopening, including a preserved prior output after refusal."
+  },
   "portableDspLoudnessRates": {
     "branch": "develop",
     "verifiedCommit": "978f9a9224239a77157579dfedf4feeeb70b5cfb",

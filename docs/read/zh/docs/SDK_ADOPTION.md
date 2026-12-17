@@ -5784,6 +5784,8 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 
 原生 Package C 验收测试可使用同一份保留试听凭证。运行开封复核测试时，通过 --playback-receipt 传入凭证 JSON。测试在重新打开和撤销后，将 C ABI 的诊断及操作判定与 Python 检查点的结果比对，并在两个阶段核验已保存 WAV 的字节。
 
+对于同时需要预设和音频的 OSTFP，可在同一验收命令中添加 --required-assets-project 和 --required-audio。测试覆盖两项缺失、分别只提供一项、音频不匹配及两项恢复。部分恢复时保留原始数据，并阻止试听和离线渲染。两项都通过核验后，试听仍需检查已保留音频，离线渲染仍需检查调用条件和资源。C 的开封检查还要求验证附属文档才能读取完整工程。
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

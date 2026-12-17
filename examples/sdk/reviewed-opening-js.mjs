@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-const [entry, archivePath, presetPath, pin, replacementHex] = process.argv.slice(2);
+const [entry, archivePath, presetPath, pin, replacementHex, multiPath, audioPath, multiPin] = process.argv.slice(2);
 const { preflightEditionOstfp } = await import(pathToFileURL(entry));
 const archive = await readFile(archivePath);
 const preset = await readFile(presetPath);
@@ -23,7 +23,24 @@ for (const [kind, [encoded, expectedArchiveSha256]] of Object.entries(embeddedIn
     { includeScoreOverview: true, expectedArchiveSha256 });
 }
 
+const multipleAssets = {};
+if (multiPath !== undefined) {
+  const multiArchive = await readFile(multiPath);
+  const audio = await readFile(audioPath);
+  for (const [name, supplied] of Object.entries({
+    missingBoth: [],
+    presetOnly: [["required-preset", preset]],
+    audioOnly: [["required-audio", audio]],
+    wrongAudio: [["required-preset", preset], ["required-audio", preset]],
+    recovered: [["required-audio", audio], ["required-preset", preset]],
+  })) {
+    multipleAssets[name] = await preflightEditionOstfp(multiArchive, limits, new Map(supplied),
+      { includeScoreOverview: true, expectedArchiveSha256: multiPin });
+  }
+}
+
 console.log(JSON.stringify({
+  ...(multiPath !== undefined ? { multipleAssets } : {}),
   embedded,
   recovered: await preflightEditionOstfp(archive, limits, assets, options),
   missing: await preflightEditionOstfp(archive, limits, undefined, options),

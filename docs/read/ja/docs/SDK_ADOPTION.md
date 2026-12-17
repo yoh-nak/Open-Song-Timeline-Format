@@ -5784,6 +5784,8 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 
 ネイティブPackage Cの受入試験でも、同じ試聴確認結果を使えます。開封を再検査するテストコマンドに --playback-receipt と確認結果のJSONを渡します。再読込とUndo後に、C ABIの診断と操作判定をPythonの保存済み試聴設定で得た結果と比較し、両時点で保存済みWAVのバイトを照合します。
 
+必須プリセットと必須WAVを含むOSTFPを試すには、同じ受入試験に --required-assets-project と --required-audio を追加します。両方が欠落、片方ずつ供給、WAV不一致、両方復旧の5ケースを確認します。一部だけ復旧したときは原本を保持し、試聴とオフラインレンダーを止めます。両方が一致した後も、試聴では保存済み音声の検査が、オフラインレンダーでは実行条件と資源の検査が必要です。Cの開封検査でパッケージ全体を読み取るには、付随文書の検証も必要です。
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```
