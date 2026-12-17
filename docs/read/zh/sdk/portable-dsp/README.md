@@ -5641,3 +5641,26 @@ fixed        15600      0.50000
 reverse      13199      0.24984
              17999      0.25016
 ```
+
+## Spectral Freeze
+
+比较 dry.wav、freeze.wav 和 blend.wav（持续音占 55%）。在 0.3 秒捕捉第一个和弦并延长至 4.3 秒。每个声道用之前的 1280 帧估计相位变化。持续音通过交叉淡化替换选定区间，必要时延长文件。起始淡化必须位于原音范围内，每次淡化不超过持续时间的一半。请使用新输出路径。以下命令用于在 Windows 上构建辅助程序。
+
+[freeze_synth.cpp](../../../../../sdk/portable-dsp/examples/c-api/freeze_synth.cpp) · [freeze_demo.py](../../../../../sdk/portable-dsp/examples/c-api/freeze_demo.py) · [portable_dsp_freeze_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_freeze_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include freeze_synth.cpp -o freeze_synth.exe
+python freeze_demo.py freeze_synth.exe freeze
+python portable_dsp_freeze_wav.py freeze_synth.exe freeze/dry.wav check.wav --start-frame 14400 --hold-ms 4000 --fade-ms 150
+```
+
+在 48 kHz PCM24 下，原音于 0.5 秒结束，从 0.25 秒开始保持两秒，测得以下振幅。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
+--hold-ms 10…30000   --fade-ms 1…15000   --mix 0…1
+             0.1–0.2 s    1.0–1.1 s    2.0–2.1 s
+ 440 Hz       0.25000      0.24999      0.24998
+1230 Hz       0.12500      0.12499      0.12497
+```

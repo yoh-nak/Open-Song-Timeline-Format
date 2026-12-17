@@ -5641,3 +5641,26 @@ fixed        15600      0.50000
 reverse      13199      0.24984
              17999      0.25016
 ```
+
+## Spectral Freeze
+
+dry.wav、freeze.wav、blend.wav（持続音55%）を聴き比べます。最初の和音を0.3秒で取り込み、4.3秒まで伸ばします。各チャンネルで直前1280フレームから位相の進み方を推定します。指定区間の前後で原音と持続音を滑らかに切り替え、必要に応じて末尾を延長します。開始時のフェードは原音の範囲内に収め、各フェードの長さは持続時間の半分以下にします。新しい出力先を指定してください。以下はWindows用のビルド手順です。
+
+[freeze_synth.cpp](../../../../../sdk/portable-dsp/examples/c-api/freeze_synth.cpp) · [freeze_demo.py](../../../../../sdk/portable-dsp/examples/c-api/freeze_demo.py) · [portable_dsp_freeze_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_freeze_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include freeze_synth.cpp -o freeze_synth.exe
+python freeze_demo.py freeze_synth.exe freeze
+python portable_dsp_freeze_wav.py freeze_synth.exe freeze/dry.wav check.wav --start-frame 14400 --hold-ms 4000 --fade-ms 150
+```
+
+48 kHzのPCM24で0.5秒で終わる音を0.25秒の位置から2秒間持続させ、各成分の振幅を測りました。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
+--hold-ms 10…30000   --fade-ms 1…15000   --mix 0…1
+             0.1–0.2 s    1.0–1.1 s    2.0–2.1 s
+ 440 Hz       0.25000      0.24999      0.24998
+1230 Hz       0.12500      0.12499      0.12497
+```

@@ -2729,3 +2729,5 @@ The offline Python Frequency Shifter uses C ABI 1 FIR and delay to translate mon
 Offline Python Vocoder transfers 18 linked band envelopes between synchronized WAVs using C ABI 1 biquads.
 
 Offline Python Granular Delay overlaps forward or reversed grains with stereo-linked random delays and a bounded tail. No C ABI change.
+
+Offline Spectral Freeze combines a C++17 SpectrumAnalyzer helper and Python WAV handling for a hold of up to 30 seconds. No ABI change.

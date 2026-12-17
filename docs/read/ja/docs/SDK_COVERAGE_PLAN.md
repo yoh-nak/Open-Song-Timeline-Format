@@ -2754,3 +2754,5 @@ Python のオフライン Frequency Shifter は C ABI 1 の FIR とディレイ�
 Python のオフライン Vocoder は C ABI 1 のバイクアッドで、同期したWAV間で18帯域の音量変化を左右連動で移す。
 
 Python のオフライン Granular Delay は順方向または逆方向の粒を重ね、遅れのばらつきを左右で共有し、最大遅延分の余韻を書き出す。C ABI の変更はない。
+
+オフラインの Spectral Freeze は C++17 の SpectrumAnalyzer と Python のWAV処理を組み合わせ、最大30秒間響きを持続させる。ABI の変更はない。

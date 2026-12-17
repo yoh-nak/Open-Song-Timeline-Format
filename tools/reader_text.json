@@ -1,4 +1,16 @@
 {
+  "Spectral Freeze を追加し、Windows で関連テスト89件に合格した。2音テストでは2秒時点の440 Hzと1230 Hzの振幅変化はいずれも0.00003未満だった。": {
+    "en": "Spectral Freeze passed 89 related Windows tests. The 440 and 1230 Hz amplitudes changed by less than 0.00003 at two seconds in the two-tone probe.",
+    "ja": "Spectral Freeze を追加し、Windows で関連テスト89件に合格した。2音テストでは2秒時点の440 Hzと1230 Hzの振幅変化はいずれも0.00003未満だった。",
+    "es": "Spectral Freeze superó 89 pruebas relacionadas en Windows. A los dos segundos, las amplitudes de 440 y 1230 Hz variaron menos de 0,00003 en la prueba de dos tonos.",
+    "zh": "Spectral Freeze 通过了 Windows 上的 89 项相关测试。双音测试在两秒时测得 440 Hz 和 1230 Hz 的振幅变化均小于 0.00003。"
+  },
+  "Offline Spectral Freeze combines a C++17 SpectrumAnalyzer helper and Python WAV handling for a hold of up to 30 seconds. No ABI change.": {
+    "en": "Offline Spectral Freeze combines a C++17 SpectrumAnalyzer helper and Python WAV handling for a hold of up to 30 seconds. No ABI change.",
+    "ja": "オフラインの Spectral Freeze は C++17 の SpectrumAnalyzer と Python のWAV処理を組み合わせ、最大30秒間響きを持続させる。ABI の変更はない。",
+    "es": "Spectral Freeze combina SpectrumAnalyzer en C++17 con el procesamiento WAV en Python para sostener el sonido hasta 30 segundos sin conexión. Sin cambios en la ABI.",
+    "zh": "离线 Spectral Freeze 结合 C++17 的 SpectrumAnalyzer 与 Python WAV 处理，最多可保持 30 秒。ABI 未更改。"
+  },
   "Granular Delay を追加し、Windows で関連テスト85件に合格した。固定遅延では全PCMサンプルが保たれ、逆再生の出力は試聴例とバイト単位で一致した。": {
     "en": "Granular Delay passed 85 related Windows tests. The fixed delay preserved every PCM sample and the reverse render matched the demo byte for byte.",
     "ja": "Granular Delay を追加し、Windows で関連テスト85件に合格した。固定遅延では全PCMサンプルが保たれ、逆再生の出力は試聴例とバイト単位で一致した。",

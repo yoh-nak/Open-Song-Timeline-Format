@@ -1175,3 +1175,5 @@ Vocoder de 18 bandas superó 79 pruebas relacionadas en Windows. Al cambiar el c
 La prueba del espectro C++17 pasó en Windows. El error frente a la DFT directa fue inferior a 4e-12 en las 513 celdas. El ejemplo instalado dio cinco ventanas.
 
 Granular Delay superó 85 pruebas relacionadas en Windows. El retardo fijo conservó todas las muestras PCM y la salida inversa coincidió byte por byte con el ejemplo.
+
+Spectral Freeze superó 89 pruebas relacionadas en Windows. A los dos segundos, las amplitudes de 440 y 1230 Hz variaron menos de 0,00003 en la prueba de dos tonos.

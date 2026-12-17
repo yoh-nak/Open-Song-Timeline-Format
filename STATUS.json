@@ -1,4 +1,12 @@
 {
+  "portableDspSpectralFreeze": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "9733c41046139de72fad32ad8a055e38b427d034",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_freeze_wav.py",
+    "verified": "Windows x64, 89 related tests, C++17 helper build, two-tone measurements and byte-identical CLI output.",
+    "pending": "Offline Python with C++17 helper. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_freeze_wav.py with PORTABLE_DSP_FREEZE_HELPER set to the built executable"
+  },
   "portableDspGranularDelay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "711e91be0fcf5255d6569d0013d6021ab6eddab5",

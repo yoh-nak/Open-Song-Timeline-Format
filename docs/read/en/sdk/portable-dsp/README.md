@@ -5445,3 +5445,26 @@ fixed        15600      0.50000
 reverse      13199      0.24984
              17999      0.25016
 ```
+
+## Spectral Freeze
+
+Compare dry.wav with freeze.wav and blend.wav (55% frozen). The first chord is captured at 0.3 s and sustained until 4.3 s. Each channel uses the preceding 1280 frames to estimate phase advances. The hold replaces the selected interval with crossfades and can extend past the end. Keep the first fade inside the source and each fade within half the hold. Use new paths. The commands build the helper for Windows.
+
+[freeze_synth.cpp](../../../../../sdk/portable-dsp/examples/c-api/freeze_synth.cpp) · [freeze_demo.py](../../../../../sdk/portable-dsp/examples/c-api/freeze_demo.py) · [portable_dsp_freeze_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_freeze_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include freeze_synth.cpp -o freeze_synth.exe
+python freeze_demo.py freeze_synth.exe freeze
+python portable_dsp_freeze_wav.py freeze_synth.exe freeze/dry.wav check.wav --start-frame 14400 --hold-ms 4000 --fade-ms 150
+```
+
+Measured amplitudes for a 48 kHz PCM24 source ending at 0.5 s, frozen at 0.25 s for two seconds.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
+--hold-ms 10…30000   --fade-ms 1…15000   --mix 0…1
+             0.1–0.2 s    1.0–1.1 s    2.0–2.1 s
+ 440 Hz       0.25000      0.24999      0.24998
+1230 Hz       0.12500      0.12499      0.12497
+```
