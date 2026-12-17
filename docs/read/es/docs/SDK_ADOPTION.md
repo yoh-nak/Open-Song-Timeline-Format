@@ -5603,6 +5603,8 @@ Usa --assess-only --assess-native para revisar el estado nativo sin escribirlo. 
 
 El receptor de desarrollo ofrece `--assess-routes` para informar `nativeState` y `retainedAudio` a partir del mismo archivo, registro, inventario y recursos suministrados. El comando no crea archivos de salida. Sin el preset obligatorio se bloquean ambas rutas. Al entregar los bytes autorizados, un efecto ausente puede usar el WAV conservado y aprobado, y un efecto disponible con mapeo puede entregar su estado guardado. El anfitrión receptor carga y enruta ese estado. Un mapa de automatización nativa ilegible solo produce un diagnóstico para la entrega del estado nativo.
 
+La ruta de estado nativo comprueba el audio fuente revisado, el estado guardado y el mapa de automatización del host por separado de la comparación del render de sustitución. Si una edición de automatización revisada hace que el WAV guardado difiera de un nuevo render de Portable DSP, `retainedAudio` lo rechaza con `HANDOFF_PORTABLE_RENDER_MISMATCH`. Tras recuperar el preset obligatorio, un efecto nativo detectado aún puede devolver `native-state-ready` con el intervalo de entrada comprobado y el plan actualizado de ganancia. El host debe cargar el estado, aplicar el plan y verificar la reproducción.
+
 ```sh
 python examples/sdk/receive-retained-effect.py SONG.ostfp REVIEW.json \
   --expected-archive-sha256 ARCHIVE_SHA256 --receipt-sha256 REVIEW_SHA256 \

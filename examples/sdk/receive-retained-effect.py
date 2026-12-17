@@ -89,7 +89,7 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
     reviewed_receipt = receipt_bytes if expected_archive_sha256 is not None and not select_native else None
     preview, payload, project = inspect_preview(source, subjects, subjects["coverage"], check_portable_render=True,
                                                 external_preset=external_preset, external_assets=external_assets,
-                                                reviewed_receipt_bytes=reviewed_receipt)
+                                                reviewed_receipt_bytes=reviewed_receipt, native_input=select_native)
     if payload is None:
         return preview, None
     slot, = project.inspect_production_device_chain(subjects["coverage"]["sourceChannelId"])
@@ -119,7 +119,7 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
         start, end = preview["sourceClockBoundaries"][0], preview["sourceClockBoundaries"][-1]
         plan = {}
         if production.get("automation") or automation_mapping is not None:
-            lane = preview["portableRender"].get("automation", {})
+            lane = preview.get("inputGainPlan", {})
             target = production["automation"][0]["target"] if production.get("automation") else {}
             try:
                 mapped = native_gain_plan(renderer, target, lane, automation_mapping,
@@ -137,7 +137,7 @@ def prepare(source, receipt_bytes, expected_receipt_sha256, inventory_bytes, *, 
         return {**location, "status": "native-state-ready", "pointer": f"/devices/{index}/stateAssetId",
                 "archiveIdentity": preview["archiveIdentity"], "receiptSha256": expected_receipt_sha256,
                 "savedState": slot.state_bytes.identify().as_dict(),
-                "inputIdentity": subjects["input"], "inputAssetFrameRange": preview["portableRender"]["inputAssetFrameRange"],
+                "inputIdentity": subjects["input"], "inputAssetFrameRange": preview["inputAssetFrameRange"],
                 "targetFrameRange": [start["sampleFrame"], end["sampleFrame"]],
                 "sampleRateHz": preview.get("sampleRateHz", 48000), "sourceAudioChannels": 1,
                 "coverage": preview["coverage"],

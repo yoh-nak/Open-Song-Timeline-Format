@@ -1,4 +1,16 @@
 {
+  "retainedNativeRouteIndependence": {
+    "branch": "develop",
+    "baseCommit": "7d7042e6938ad9f2b2bfedadb23b7f5e9b51b37e",
+    "sources": [
+      "examples/sdk/ostfp_handoff_preview.py",
+      "examples/sdk/receive-retained-effect.py"
+    ],
+    "verified": "Windows x64 PREVIEW receiver: 47 distinct regression cases passed across runs. Four JavaScript no-replace publication checks were rerun on NTFS after exFAT rejected hard links. Four native checks passed with the rebuilt MSVC CLAP host and gain module. A reviewed gain edit plus valid required preset returns native-state-ready with current input frames and gain, while retained replay reports HANDOFF_PORTABLE_RENDER_MISMATCH.",
+    "pending": "The native-ready example does not mean the edited project was loaded and played in an independent DAW; the cached original reference host did not support the current restore protocol and was replaced for testing.",
+    "next": "Send the exact authorized, edited automation plan and native state to an independent OSTFP receiving host, save and reopen, then compare the rendered audio.",
+    "artifactCleanup": "Removed 7053806 bytes of regenerable local CLAP object files on E:. Temporary input/output directories were removed by the tests; retained the host and module."
+  },
   "portableDspTempoEcho": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "8e7e9ed2e3eac53c661d6f7fd681c65eac404aa0",
