@@ -445,6 +445,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+> SDK 1.1.23 已正式发布。Windows、Ubuntu 和 macOS 上的分发与原生验收均已通过，重新下载的十项发布文件的字节数和 SHA-256 全部一致。根据用户要求，发布核验后暂停自动开发。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.23) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50043687368) · [发布记录](../../../releases/receipts/SDK-1.1.23.json)
+
 为释放 C 盘空间，删除了 native-media-check 与 overview-proof 中 656 个过期的 Rust 增量编译缓存文件，共 98,404,036 字节。保留了已链接的二进制文件和验证记录。
 
 两个 Edge 进程分别从不同路径重新打开已保存的 DAWproject，生成的 WAV 字节完全一致。44.1 kHz 的 88,200 帧单声道 PCM16 全部匹配已审核窗口。29 项参考测试全部通过。

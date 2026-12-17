@@ -1,4 +1,34 @@
 {
+  "SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。": {
+    "ja": "SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。",
+    "en": "SDK 1.1.23 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and the sizes and SHA-256 digests of all ten public downloads matched. Automatic development pauses after publication verification, as requested.",
+    "es": "Se publicó SDK 1.1.23. Pasaron las pruebas de distribución y compatibilidad nativa en Windows, Ubuntu y macOS. Coincidieron los tamaños y los SHA-256 de las diez descargas públicas. Tras verificar la publicación, se pausa el desarrollo automático por indicación del usuario.",
+    "zh": "SDK 1.1.23 已正式发布。Windows、Ubuntu 和 macOS 上的分发与原生验收均已通过，重新下载的十项发布文件的字节数和 SHA-256 全部一致。根据用户要求，发布核验后暂停自动开发。"
+  },
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All ten public downloads matched their verified byte lengths and SHA-256 digests.": {
+    "en": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All ten public downloads matched their verified byte lengths and SHA-256 digests.",
+    "ja": "タグのコミットでWindows・Ubuntu・macOSの配布とネイティブ受入試験が通過しました。公開物10点を再取得し、確認済みのバイト数とSHA-256に一致することを確認しました。",
+    "es": "Las pruebas de distribución y de aceptación nativa pasaron en Windows, Ubuntu y macOS en el commit etiquetado. Las diez descargas públicas coincidieron con los tamaños y SHA-256 verificados.",
+    "zh": "标签指向的提交通过了 Windows、Ubuntu 和 macOS 上的分发和原生验收。公开下载的十个文件与已核验的字节数和 SHA-256 一致。"
+  },
+  "SDK 1.1.23 is a compatible SDK release for OSTF 6.0.0. The scope retains the nine stable SDK 1.0 operations and existing native ABI revisions.": {
+    "en": "SDK 1.1.23 is a compatible SDK release for OSTF 6.0.0. The scope retains the nine stable SDK 1.0 operations and existing native ABI revisions.",
+    "ja": "SDK 1.1.23はOSTF 6.0.0に対応する互換リリースです。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持しています。",
+    "es": "SDK 1.1.23 es una versión compatible con OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.23 是兼容 OSTF 6.0.0 的正式版本，保留 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "正式版のSDK 1.1.23はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.23 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.23はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.23 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.23。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
+  "SDK 1.1.23リリースノート": {
+    "en": "SDK 1.1.23 release notes",
+    "ja": "SDK 1.1.23リリースノート",
+    "es": "Notas de la versión SDK 1.1.23",
+    "zh": "SDK 1.1.23 发布说明"
+  },
   "Cドライブの空きを確保するため、過去の native-media-check と overview-proof のRust増分コンパイルキャッシュ656件を削除した。削除対象は合計98,404,036バイトで、ビルド済みの実行ファイルと検証記録は保持した。": {
     "ja": "Cドライブの空きを確保するため、過去の native-media-check と overview-proof のRust増分コンパイルキャッシュ656件を削除した。削除対象は合計98,404,036バイトで、ビルド済みの実行ファイルと検証記録は保持した。",
     "en": "Removed 656 obsolete Rust incremental compiler cache files from native-media-check and overview-proof to free space on the C drive. The removed files totaled 98,404,036 bytes. Linked binaries and verification records were retained.",

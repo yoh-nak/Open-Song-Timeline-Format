@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+> Se publicó SDK 1.1.23. Pasaron las pruebas de distribución y compatibilidad nativa en Windows, Ubuntu y macOS. Coincidieron los tamaños y los SHA-256 de las diez descargas públicas. Tras verificar la publicación, se pausa el desarrollo automático por indicación del usuario. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.23) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50043687368) · [Registro de publicación](../../../releases/receipts/SDK-1.1.23.json)
+
 Se eliminaron 656 archivos obsoletos de la caché de compilación incremental de Rust en native-media-check y overview-proof para liberar espacio en la unidad C. Los archivos sumaban 98 404 036 bytes. Se conservaron los binarios y los registros de verificación.
 
 Dos procesos de Edge reabrieron el DAWproject guardado desde rutas distintas y produjeron WAV idénticos. Las 88 200 muestras mono PCM16 coincidieron con la ventana revisada a 44,1 kHz. Pasaron las 29 pruebas de referencia.

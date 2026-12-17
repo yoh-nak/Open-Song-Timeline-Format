@@ -29,13 +29,19 @@
     "next": "Bind the same trusted report reference to a save and reopen receipt from an independent receiving host."
   },
   "sdk1123DistributionCandidate": {
-    "status": "built-and-installed-locally-hosted-verification-pending",
+    "status": "published-and-download-verified",
+    "sourceCommit": "d464e46041a2a788f324fa5e4cbdc0c1e96b989a",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50043687368",
+    "tag": "sdk-v1.1.23",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.23",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.23.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All ten public downloads matched their verified byte lengths and SHA-256 digests.",
     "baseCommit": "247bedabe586202fcafb6667c4c404302eadc491",
     "previousRelease": "docs/releases/receipts/SDK-1.1.22.json",
     "sdkVersion": "1.1.23",
     "specificationVersion": "6.0.0",
     "scope": "External asset recovery and receipts, Notation editing previews, and independent CLAP sidechain playback evidence. General real-time conformance remains unverified.",
-    "next": "Verify the candidate itself in the SDK distribution and native reader matrices on three platforms, and compare artifact bytes before tagging or publishing.",
+    "next": "User requested the active goal to pause after the verified release. Resume remaining interoperability development only when requested.",
     "localArtifacts": {
       "ostf_sdk_development-1.1.23-py3-none-any.whl": {
         "byteLength": 441224,

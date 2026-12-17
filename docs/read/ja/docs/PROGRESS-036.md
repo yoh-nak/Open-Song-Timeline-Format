@@ -444,6 +444,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+> SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.23) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50043687368) · [公開証跡](../../../releases/receipts/SDK-1.1.23.json)
+
 Cドライブの空きを確保するため、過去の native-media-check と overview-proof のRust増分コンパイルキャッシュ656件を削除した。削除対象は合計98,404,036バイトで、ビルド済みの実行ファイルと検証記録は保持した。
 
 保存したDAWprojectを別々の場所からEdgeの個別プロセスで再読込し、WAVのバイト一致を確認した。44.1 kHzのモノラルPCM16は全88,200フレームが確認済みウィンドウと一致した。参照試験29件が通過した。
