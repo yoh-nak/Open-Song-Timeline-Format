@@ -1129,6 +1129,7 @@ jobs:
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
           sha256sum "$host" "$module" | tee "$work/foreign-replay.txt"
+          python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py "$host" "$module" | tee -a "$work/foreign-replay.txt"
           for platform in macos windows; do
             echo "Reopening ${platform} automation on Linux" | tee -a "$work/foreign-replay.txt"
             python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py "$host" "$module" \
@@ -1194,6 +1195,7 @@ jobs:
           Get-FileHash -LiteralPath $probe, $module | ForEach-Object {
             '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf)
           } | Tee-Object -FilePath $log
+          python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py $probe $module | Tee-Object -FilePath $log -Append
           foreach ($platform in 'linux', 'macos') {
             "Reopening $platform automation on Windows" | Tee-Object -FilePath $log -Append
             $automation = Join-Path $work "$platform/sidechain-automation"
@@ -1302,6 +1304,7 @@ jobs:
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
           shasum -a 256 "$host" "$module" | tee "$work/foreign-replay.txt"
+          python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py "$host" "$module" | tee -a "$work/foreign-replay.txt"
           for platform in linux windows; do
             echo "Reopening ${platform} automation on macOS" | tee -a "$work/foreign-replay.txt"
             python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py "$host" "$module" \

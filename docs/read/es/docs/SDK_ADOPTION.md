@@ -6230,6 +6230,13 @@ El paquete de conformidad independiente de la ABI de C incluye la prueba tempora
 python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
 ```
 
+La vista previa CLAP de cadena lateral tiene ataque cero y liberación de 50 ms. El anfitrión de referencia cambia el umbral a los 20 ms y silencia la entrada de detección a los 30 ms. A 44,1, 48 y 96 kHz compara una llamada con llamadas de tamaños desiguales y verifica cada fotograma estéreo frente a una envolvente analítica. Un comando separado de depuración de Windows mide el uso de memoria dinámica y la E/S dentro de la llamada, con controles positivos.
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SIDECHAIN_MODULE
+CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
+```
+
 El flujo de distribución del SDK genera y comprueba este ZIP por separado en Linux, macOS y Windows. Cada tarea que termina correctamente sube el ZIP y registra su SHA-256, el inventario verificado del entorno de ejecución y los resultados de CTest. El registro abarca la instalación reubicada de la ABI de C, el PCM sin conexión y los casos de rechazo. Las pruebas en hosts de tiempo real se registran por separado.
 
 La comparación requiere recibos de los tres sistemas operativos para la misma revisión. Verifica que los archivos coincidan con los recibos de reproducción y que concuerden el hash de los datos de prueba, los símbolos C públicos, los identificadores de capacidad, la revisión ABI, el PCM sin conexión y los rechazos. Cada plataforma conserva la arquitectura y el hash de su biblioteca.

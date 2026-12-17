@@ -51,6 +51,7 @@
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
 | [stageNotationMelody](#stagenotationmelody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音を指定できる。 |
+| [stagePianoScore](#stagepianoscore) | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -163,7 +164,7 @@ CoreNotePlacement
 | `endTickExclusive: number` | — |
 | `pitch: number` | — |
 
-**この型を使う操作** [stageCoreNotePlacements](score.md#stagecorenoteplacements) · [stageNotationMelody](score.md#stagenotationmelody)
+**この型を使う操作** [stageCoreNotePlacements](score.md#stagecorenoteplacements) · [stageNotationMelody](score.md#stagenotationmelody) · [stagePianoScore](score.md#stagepianoscore)
 
 [宣言](../../../../../../sdk/typescript/src/note-staging.ts#L7) · [操作の契約](../../API_REFERENCE.md#native-melody-editing)
 
@@ -1015,7 +1016,29 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L113) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L156) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
+## stagePianoScore
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagepianoscore) · [ES](../../../../es/sdk/reference/typescript/score.md#stagepianoscore) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagepianoscore)
+
+**使う場面**　ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい。
+
+**得られるもの**　ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ト音記号とヘ音記号の五線を使ってピアノパートを作る。指定したノートIDについては、譜面上の五線だけを変える。
+
+~~~typescript
+stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array): ByteSequence
+~~~
+
+**呼び出し方** `stagePianoScore(measureCount, right, left, crossStaffNoteIds, source)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L162) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

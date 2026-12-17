@@ -431,6 +431,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El anfitrión CLAP de referencia en Windows x64 comprobó el cambio de umbral a los 20 ms y el cese de la entrada de detección a los 30 ms a 44,1, 48 y 96 kHz. Una llamada y varias de tamaños desiguales produjeron los mismos bytes a cada frecuencia, con un error máximo de aproximadamente 1,42e-8 frente a la envolvente analítica. Una prueba Debug separada detectó sus controles positivos y no observó asignaciones, liberaciones ni E/S síncrona en 512 llamadas por frecuencia.
+
 La ABI de C del SDK 1.1.22 publicado para Windows x64 verificó la compresión con cadena lateral a 44,1, 48 y 96 kHz. El ataque de 10 ms y la liberación de 20 ms se expresaron en fotogramas a cada frecuencia. En bloques divididos, el cambio de curva a los 20 ms quedó al comienzo de un bloque. El PCM coincidió byte a byte entre particiones y todos los fotogramas cumplieron la tolerancia de la envolvente analítica.
 
 Web Audio convirtió la misma fuente a 44,1 kHz en Windows x64, redondeó el final hacia abajo a [11025,38587) y no produjo cola. Se comprobaron sus límites y los 88 200 fotogramas PCM por separado del final redondeado hacia arriba y la cola de 41 fotogramas del DAW.

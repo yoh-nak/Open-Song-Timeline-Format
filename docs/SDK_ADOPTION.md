@@ -6014,6 +6014,13 @@ The detached C ABI acceptance bundle also includes the compressor timing test. W
 python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
 ```
 
+The CLAP sidechain preview has zero attack and a 50 ms release. This reference-host check schedules a threshold change at 20 ms and removes the detector input at 30 ms. At 44.1, 48 and 96 kHz it compares a single callback with uneven callbacks and verifies every stereo frame against an analytic envelope. A separate Windows Debug command measures heap and I/O activity in the callback with positive controls.
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SIDECHAIN_MODULE
+CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
+```
+
 The SDK distribution workflow builds and checks this ZIP independently on Linux, macOS and Windows. Each successful job uploads the ZIP and reports its SHA-256, selected runtime inventory and CTest results. The receipt covers the relocated C ABI installation, offline PCM and refusal controls. Real-time host evidence is recorded separately.
 
 The comparison job requires receipts from all three operating systems for the same checkout. It checks that their archives match the replay receipts and that the fixture hash, public C symbol names, capability IDs, ABI revision, offline PCM and refusal results agree. Each platform retains its own architecture and library hash.

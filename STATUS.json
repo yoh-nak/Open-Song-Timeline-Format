@@ -1,4 +1,39 @@
 {
+  "sdkPreparedClapSidechainCallbackTiming": {
+    "status": "verified-reference-preview",
+    "baseCommit": "623745480793141270450569d524696d39d446c0",
+    "measurement": {
+      "system": "Windows x64",
+      "configuration": "MSVC Debug",
+      "sampleRatesHz": [
+        44100,
+        48000,
+        96000
+      ],
+      "curveChangeMs": 20,
+      "detectorReleaseMs": 30,
+      "releaseTimeMs": 50,
+      "maximumAbsoluteError": 1.415631800671946e-08,
+      "pcmMatchesAcrossCallbackPartitions": true,
+      "separateActivityCheck": {
+        "callbacksPerRate": 512,
+        "callbackFrames": 256,
+        "crtAllocations": 0,
+        "crtFrees": 0,
+        "ioOperations": 0,
+        "controlAllocations": 6,
+        "controlFrees": 6,
+        "controlReads": 1
+      }
+    },
+    "verification": [
+      "Built both binaries from the current source using the existing local CLAP headers. Each PCM capture matched the analytic envelope, and rate 0 was refused.",
+      "The former Windows Release reference host also passed the 44.1 kHz PCM capture. The expanded Linux and macOS CI jobs are configured; runs not observed yet."
+    ],
+    "diskCleanup": {"directory":"artifacts","kind":"obsolete regenerable translation inventory","files":["reader-pending-2f07cc3a.json","reader-pending-sibling.json","reader-pending-portable-authored.json","reader-pending-after-020.json","reader-pending-api-ci.json","reader-pending-grouped.json"],"bytes":14319450},
+    "pending": "The activity check runs on a prepared reference host and does not measure an external DAW, kernel blocking, or real device scheduling.",
+    "next": "Reuse the declared release envelope in a separate DAW's native sidechain path and bind the automation frame and host block traces to the retained PCM."
+  },
   "notationPiano": {
     "verifiedCommit": "c6092c3c3cb16e1bdc37ed95560abc683c16923b",
     "branch": "develop",
