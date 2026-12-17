@@ -139,8 +139,9 @@ def select_raw_kernel(raw, selection):
             raise ValueError("Raw kernel events are outside the observed interval or out of order.")
         previous = tick
         if kind in lifetime_kinds:
-            pid, tid = thread_key(row)
+            tid = key(row["threadId"], 2**32, "lifecycle thread ID")
             if tid in selected:
+                pid, _ = thread_key(row)
                 ownership[tid].append((pid, kind, tick))
             continue
         if kind in ("thread-waiting", "thread-ready"):

@@ -123,6 +123,15 @@ class SidechainWaitTraceTests(TestCase):
         raw["events"].sort(key=lambda row: row["qpc"])
         self.assertEqual(normalize(select_raw_kernel(raw, scope)), expected)
 
+    def test_unselected_idle_thread_does_not_require_a_user_process_id(self):
+        raw, scope = self.raw_kernel_capture()
+        expected = normalize(select_raw_kernel(raw, scope))
+        raw["events"].insert(0, {"kind": "thread-rundown-start", "qpc": 1, "threadId": 42})
+        self.assertEqual(normalize(select_raw_kernel(raw, scope)), expected)
+        scope["threads"].append({"processId": 20, "threadId": 42})
+        with self.assertRaisesRegex(ValueError, "Invalid process or thread identity"):
+            select_raw_kernel(raw, scope)
+
     def test_native_raw_selection_refuses_incomplete_and_misattributed_input(self):
         raw, scope = self.raw_kernel_capture()
         for changes, detail in (
