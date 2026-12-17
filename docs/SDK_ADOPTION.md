@@ -5571,6 +5571,12 @@ The checkpoint also preserves the opening API identities of checked external ass
 python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
 ```
 
+The JavaScript reference reader rechecks a Python playback checkpoint through a read-only SQLite connection. It verifies the saved archive and WAV, reports the clip range, and compares the newly verified external asset identities with the saved review. Pass --expected-checkpoint-revision with the previously read revision to reject a later save or Undo.
+
+```sh
+node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

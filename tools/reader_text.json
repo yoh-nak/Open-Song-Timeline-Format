@@ -1,4 +1,22 @@
 {
+  "The JavaScript reference reader rechecks a Python playback checkpoint through a read-only SQLite connection. It verifies the saved archive and WAV, reports the clip range, and compares the newly verified external asset identities with the saved review. Pass --expected-checkpoint-revision with the previously read revision to reject a later save or Undo.": {
+    "en": "The JavaScript reference reader rechecks a Python playback checkpoint through a read-only SQLite connection. It verifies the saved archive and WAV, reports the clip range, and compares the newly verified external asset identities with the saved review. Pass --expected-checkpoint-revision with the previously read revision to reject a later save or Undo.",
+    "ja": "JavaScriptの参照リーダーは、Pythonで保存した試聴設定をSQLiteの読み取り専用接続で再検査します。保存済みアーカイブとWAVを照合し、クリップ範囲を返し、今回照合した外部素材の識別情報を保存済みの確認結果と比較します。以前に読み取った改訂番号を --expected-checkpoint-revision に渡すと、その後の保存やUndoによる変更を検出できます。",
+    "es": "El lector de referencia JavaScript vuelve a comprobar el punto de control de reproducción de Python mediante una conexión SQLite de solo lectura. Verifica el archivo y el WAV guardados, devuelve el intervalo del clip y compara las identidades recién verificadas de los recursos externos con la revisión guardada. Pasa la revisión leída previamente a --expected-checkpoint-revision para rechazar un guardado o una operación de deshacer posterior.",
+    "zh": "JavaScript 参考读取器通过只读 SQLite 连接重新检查 Python 保存的试听检查点。它核验已保存的归档与 WAV、返回片段范围，并将重新核验的外部素材标识与已保存的审核结果比对。将之前读取的修订号传给 --expected-checkpoint-revision，可拒绝后续保存或撤销后的结果。"
+  },
+  "Pythonで保存した試聴設定をJavaScriptからSQLiteの読み取り専用接続で再検査した。正常なプリセット、欠落、不一致、古い改訂、Undo後の再読込を比較し、検査によってSQLiteと保存済みWAVが変わらないことを確認した。": {
+    "en": "Rechecked a Python playback checkpoint in JavaScript over read-only SQLite. Compared the correct, missing and mismatched preset, stale revision, and reopening after Undo. Verification preserved the SQLite and saved WAV bytes.",
+    "ja": "Pythonで保存した試聴設定をJavaScriptからSQLiteの読み取り専用接続で再検査した。正常なプリセット、欠落、不一致、古い改訂、Undo後の再読込を比較し、検査によってSQLiteと保存済みWAVが変わらないことを確認した。",
+    "es": "Se verificó en JavaScript un punto de control de reproducción de Python mediante SQLite en modo de solo lectura. Se compararon el preset correcto, el ausente y el discrepante, la revisión obsoleta y la reapertura tras deshacer. Se conservaron los bytes de SQLite y del WAV guardado.",
+    "zh": "通过只读 SQLite 在 JavaScript 中重新核验了 Python 保存的试听检查点。比较了正确、缺失、不匹配的预设、过期修订和撤销后重新打开的情况。核验保留了 SQLite 和已保存 WAV 的字节。"
+  },
+  "Cドライブでは再生成可能な古いCLAP検証のPDB 4件を削除し、36,986,880バイトを確保した。今回の検証はEドライブで実施した。": {
+    "en": "Removed four regenerable CLAP test debug symbol files and reclaimed 36,986,880 bytes on the C drive. Ran the checks on the E drive.",
+    "ja": "Cドライブでは再生成可能な古いCLAP検証のPDB 4件を削除し、36,986,880バイトを確保した。今回の検証はEドライブで実施した。",
+    "es": "Se eliminaron cuatro archivos regenerables de símbolos de depuración de pruebas CLAP y se recuperaron 36 986 880 bytes en la unidad C. Las pruebas se ejecutaron en la unidad E.",
+    "zh": "删除了四个可重新生成的 CLAP 测试调试符号文件，在 C 盘释放了 36,986,880 字节。核验在 E 盘进行。"
+  },
   "EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 LUに収まった。実番組の2音源は4.97822 LUと15.01113 LUだった。WindowsでC++試験5件とWAV試験4件を通過した。": {
     "en": "All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±1 LU. The two programmes measured 4.97822 and 15.01113 LU. Windows passed five C++ and four WAV tests.",
     "ja": "EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 LUに収まった。実番組の2音源は4.97822 LUと15.01113 LUだった。WindowsでC++試験5件とWAV試験4件を通過した。",

@@ -5776,6 +5776,12 @@ Windowsの実測素材には、受信DAWのマスターコールバックで取�
 python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
 ```
 
+JavaScriptの参照リーダーは、Pythonで保存した試聴設定をSQLiteの読み取り専用接続で再検査します。保存済みアーカイブとWAVを照合し、クリップ範囲を返し、今回照合した外部素材の識別情報を保存済みの確認結果と比較します。以前に読み取った改訂番号を --expected-checkpoint-revision に渡すと、その後の保存やUndoによる変更を検出できます。
+
+```sh
+node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

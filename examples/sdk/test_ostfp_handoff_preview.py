@@ -887,6 +887,65 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(refusal.exception.report["pointer"], "/project/playback/verifiedOpeningAssets")
         self.assertEqual(source.read_bytes(), archive)
 
+    def test_javascript_rechecks_python_playback_checkpoint(self):
+        from retained_playback_host import RetainedPlaybackHost, receiver
+
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        archive = source.read_bytes()
+        preset_path = self.fixtures / "external-preset.bin"
+        assets = {"required-preset": preset_path.read_bytes()}
+        receipt = source.with_name(f"{source.stem}-report.json").read_bytes()
+        pin = sha256(receipt).hexdigest()
+        inventory = {"format": receiver.inventory_contract.INVENTORY_FORMAT, "rendererKind": "clap", "rendererIds": []}
+        database = self.root / "cross-language-playback.sqlite"
+        host = RetainedPlaybackHost(database)
+        host.open(archive)
+
+        def apply(indent=None):
+            scan_bytes = json.dumps(inventory, indent=indent).encode()
+            approval = host.review(receipt, pin, scan_bytes, assets=assets)
+            return host.apply(approval, receipt, pin, scan_bytes, assets=assets)
+
+        first = apply()
+        second = apply(indent=2)
+        expected = host.recheck_external_assets(second, assets)
+        wav = host.copy_playback(second)
+        original_db = database.read_bytes()
+        command = ["node", str(HERE / "check-retained-playback.mjs"), str(database)]
+        correct = ["--external-asset", f"required-preset={preset_path}"]
+
+        def js(*args):
+            process = subprocess.run(command + list(args), capture_output=True, check=False, timeout=30)
+            self.assertTrue(process.stdout, process.stderr)
+            return process.returncode, json.loads(process.stdout)
+
+        def check(revision):
+            code, report = js("--expected-checkpoint-revision", revision.rsplit(":", 1)[1], *correct)
+            self.assertEqual(code, 0, report)
+            for key in ("archiveIdentity", "targetId", "previewAssessment", "verifiedExternalAssets"):
+                self.assertEqual(report[key], expected[key])
+            self.assertEqual(report["targetFrameRange"], host.read()["playback"]["targetFrameRange"])
+            self.assertEqual(report["wavSha256"], sha256(wav).hexdigest())
+
+        check(second)
+        code, stale = js("--expected-checkpoint-revision", first.rsplit(":", 1)[1], *correct)
+        self.assertEqual((code, stale["code"], stale["pointer"]),
+                         (1, "SDK.STALE_ARTIFACT", "/project/revision"))
+        wrong = self.root / "different-preset.bin"
+        wrong.write_bytes(b"wrong")
+        for args, diagnostic in (([], "SDK.UNRESOLVED_RESOURCE"),
+                                 (["--external-asset", f"required-preset={wrong}"], "SDK.STALE_ARTIFACT")):
+            code, refused = js(*args)
+            self.assertEqual((code, refused["findings"][0]["code"]), (1, diagnostic))
+            self.assertEqual(refused["findings"][0]["targetId"], "required-preset")
+        self.assertEqual(database.read_bytes(), original_db)
+        undone = host.undo(second)
+        after_undo = database.read_bytes()
+        check(undone)
+        self.assertEqual(database.read_bytes(), after_undo)
+        self.assertEqual(host.copy_playback(undone), wav)
+        self.assertEqual(source.read_bytes(), archive)
+
     def test_required_receipt_handoff_survives_checkpoint_reload_and_undo(self):
         from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY
         from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver

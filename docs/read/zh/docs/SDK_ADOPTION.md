@@ -5776,6 +5776,12 @@ Windows 实测样本包含从接收 DAW 主通道回调采集的 48 kHz、43000 
 python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
 ```
 
+JavaScript 参考读取器通过只读 SQLite 连接重新检查 Python 保存的试听检查点。它核验已保存的归档与 WAV、返回片段范围，并将重新核验的外部素材标识与已保存的审核结果比对。将之前读取的修订号传给 --expected-checkpoint-revision，可拒绝后续保存或撤销后的结果。
+
+```sh
+node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

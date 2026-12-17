@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: MIT
+import { DatabaseSync } from "node:sqlite";
+import { TextDecoder, parseArgs, isDeepStrictEqual } from "node:util";
+import { asciiJson, captureAssets, diagnostic, digest, identity } from "./retained-delivery-wire.mjs";
+import { sdkModule } from "./tools-editing/reference-sdk.mjs";
+
+const { preflightEditionOstfp } = await import(sdkModule("validation-entry.js"));
+const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 32 };
+const proofPointer = "/project/playback/verifiedOpeningAssets";
+
+function readCheckpoint(path) {
+  const database = new DatabaseSync(path, { readOnly: true });
+  try {
+    const row = database.prepare("SELECT CAST(revision AS TEXT) AS revision, "
+      + "CASE WHEN length(data) <= ? THEN data END AS data FROM ostf_checkpoints WHERE namespace = ?")
+      .get(8_000_000, "retained-playback");
+    if (row === undefined) {
+      throw diagnostic("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The trial playback checkpoint is absent.");
+    }
+    if (row.data === null) {
+      throw diagnostic("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the reader's byte limit.");
+    }
+    return { checkpointRevision: row.revision, state: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(row.data)) };
+  } finally {
+    database.close();
+  }
+}
+
+function snapshot(encoded, pointer) {
+  if (typeof encoded !== "string" || encoded.length > 4 * Math.ceil(limits.maxArchiveBytes / 3)) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", "project", pointer, "Expected a bounded Base64 byte snapshot.");
+  }
+  const bytes = Buffer.from(encoded, "base64");
+  if (bytes.length > limits.maxArchiveBytes || bytes.toString("base64") !== encoded) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", "project", pointer, "Expected exact Base64 snapshot bytes.");
+  }
+  return bytes;
+}
+
+function checkPlayback(playback, archiveIdentity) {
+  const route = playback?.route;
+  const targetId = route?.targetId ?? "project";
+  const assessment = route?.reviewedDelivery;
+  if (playback?.format !== "OSTF-RetainedPlaybackSelection-1" || !assessment ||
+      digest(asciiJson(route)) !== playback.routeSha256) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", targetId, "/project/playback/reviewedDelivery",
+      "Expected an intact versioned playback selection.");
+  }
+  if (!isDeepStrictEqual(archiveIdentity, assessment.archive)) {
+    throw diagnostic("SDK.STALE_ARTIFACT", targetId, "/originalIdentity/sha256",
+      "The saved playback review belongs to a different archive.");
+  }
+  const wav = snapshot(playback.wav, "/project/playback/wav");
+  if (route.wavSha256 !== assessment.payload?.sha256 || !isDeepStrictEqual(identity(wav), assessment.payload)) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", targetId, "/project/playback/reviewedDelivery",
+      "The selected WAV differs from the saved delivery.");
+  }
+  if (!Array.isArray(route.verifiedOpeningAssets) || route.verifiedOpeningAssets.length === 0) {
+    throw diagnostic("HANDOFF_SOURCE_REVIEW_REQUIRED", targetId, proofPointer,
+      "Review the playback route with verified external assets first.");
+  }
+  return route;
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: {
+    "external-asset": { type: "string", multiple: true },
+    "expected-checkpoint-revision": { type: "string" },
+  } });
+  if (positionals.length !== 1) {
+    throw diagnostic("HANDOFF_INVALID_ARGUMENT", "project", "/project",
+      "Pass a checkpoint and each authorized asset as --external-asset ID=FILE.");
+  }
+  const { checkpointRevision, state } = readCheckpoint(positionals[0]);
+  if (values["expected-checkpoint-revision"] !== undefined &&
+      values["expected-checkpoint-revision"] !== checkpointRevision) {
+    throw diagnostic("SDK.STALE_ARTIFACT", "project", "/project/revision",
+      "The checkpoint changed since the previous assessment.");
+  }
+  const source = snapshot(state.archive, "/project/archive");
+  const archiveIdentity = identity(source);
+  const route = checkPlayback(state.playback, archiveIdentity);
+  const supplied = await captureAssets(values["external-asset"] ?? []);
+  const opening = await preflightEditionOstfp(source, limits, supplied, {
+    expectedArchiveSha256: archiveIdentity.sha256,
+  });
+  if (opening.operations.preview.status === "blocked") {
+    return { status: "refused", code: "HANDOFF_PREVIEW_BLOCKED", findings: opening.findings,
+      previewAssessment: opening.operations.preview };
+  }
+  if (!isDeepStrictEqual(opening.verifiedExternalAssets, route.verifiedOpeningAssets)) {
+    throw diagnostic("SDK.STALE_ARTIFACT", route.targetId, proofPointer,
+      "The supplied asset identities differ from the saved playback review.");
+  }
+  const reviewed = { ...route.reviewedDelivery.externalAssets };
+  let preset = route.reviewedDelivery.preset;
+  for (const asset of opening.verifiedExternalAssets) {
+    if (Object.hasOwn(reviewed, asset.id) && isDeepStrictEqual(asset.identity, reviewed[asset.id])) {
+      delete reviewed[asset.id];
+    } else if (!Object.hasOwn(reviewed, asset.id) && isDeepStrictEqual(asset.identity, preset)) {
+      preset = null;
+    } else {
+      throw diagnostic("SDK.INVALID_STRUCTURE", route.targetId, proofPointer,
+        "The saved asset proof does not match the reviewed delivery.");
+    }
+  }
+  if (Object.keys(reviewed).length) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", route.targetId, proofPointer,
+      "The saved asset proof omits a reviewed external input.");
+  }
+  return { checkpointRevision, archiveIdentity, targetId: route.targetId, wavSha256: route.wavSha256,
+    targetFrameRange: route.targetFrameRange, previewAssessment: opening.operations.preview,
+    verifiedExternalAssets: opening.verifiedExternalAssets };
+}
+
+try {
+  const result = await main();
+  if (result.status === "refused") process.exitCode = 1;
+  console.log(JSON.stringify(result));
+} catch (error) {
+  console.log(JSON.stringify({ status: "refused",
+    code: error.targetId === undefined ? "HANDOFF_RECEIVE_REFUSED" : error.code,
+    targetId: error.targetId ?? "project", pointer: error.pointer ?? "/project",
+    cause: error.message }));
+  process.exitCode = 1;
+}

@@ -5776,6 +5776,12 @@ El punto de control conserva también las identidades de los recursos externos c
 python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
 ```
 
+El lector de referencia JavaScript vuelve a comprobar el punto de control de reproducción de Python mediante una conexión SQLite de solo lectura. Verifica el archivo y el WAV guardados, devuelve el intervalo del clip y compara las identidades recién verificadas de los recursos externos con la revisión guardada. Pasa la revisión leída previamente a --expected-checkpoint-revision para rechazar un guardado o una operación de deshacer posterior.
+
+```sh
+node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

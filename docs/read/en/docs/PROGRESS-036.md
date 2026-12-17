@@ -425,6 +425,10 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Rechecked a Python playback checkpoint in JavaScript over read-only SQLite. Compared the correct, missing and mismatched preset, stale revision, and reopening after Undo. Verification preserved the SQLite and saved WAV bytes.
+
+Removed four regenerable CLAP test debug symbol files and reclaimed 36,986,880 bytes on the C drive. Ran the checks on the E drive.
+
 The SQLite playback checkpoint now saves external asset identities verified at opening. The same assets were rechecked after reopen and Undo. Missing or mismatched inputs left the selection, PCM and project revision intact.
 
 JavaScript rechecks the captured OSTFP and supplied assets in the SDK before writing retained audio or native state reviewed in Python. Missing or mismatched required presets report their Manifest locations. The approved delivery assessment and successful WAV bytes remained identical.

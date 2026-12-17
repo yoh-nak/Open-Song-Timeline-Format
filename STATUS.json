@@ -1,4 +1,18 @@
 {
+  "sdkCrossLanguageSavedPlaybackProof": {
+    "baseCommit": "0467974b4239d9a2d8e9dc027066f640481c7259",
+    "status": "verified-reference-preview",
+    "verification": [
+      "Windows: three focused development SDK tests and one published SDK 1.1.21 regression.",
+      "The Node reader verifies Python checkpoint, archive, reviewed WAV and external assets. Rejected missing and mismatched preset and stale revision. Verified after Undo and compared original SQLite and WAV bytes."
+    ],
+    "cleanup": {
+      "regenerableClapTestDebugFiles": 4,
+      "bytesReclaimed": 36986880
+    },
+    "pending": "Independent production DAW and native C checkpoint paths are outside this check. Distribution CI and formal publication are tracked separately.",
+    "next": "Exercise the same external asset recovery fixture through a native C consumer and compare operation results and diagnostic locations."
+  },
   "portableDspLoudnessRange": {
     "branch": "develop",
     "verifiedCommit": "a84f014e446c0b4ab505dd010f49cbd2d7564a12",
