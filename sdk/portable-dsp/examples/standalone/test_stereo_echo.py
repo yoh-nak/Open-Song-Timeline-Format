@@ -67,6 +67,7 @@ def check(executable, directory):
     check_chorus(executable, directory)
     check_flanger(executable, directory)
     check_phaser(executable, directory)
+    check_modulation(executable, directory)
 
     invalid = [("stereo", bpm, "1/8") for bpm in
                ("", "19.999", "400.001", "120.", "120.0001", "NaN", "1e2", "-120", "9" * 30)]
@@ -85,6 +86,9 @@ def check(executable, directory):
         "3 30 24 90 25 50", "10 30 24 90 25 50", "4 0 24 90 25 50",
         "4 30 37 90 25 50", "4 30 24 181 25 50", "4 30 24 90 -91 50",
         "4 30 24 90 91 50", "4 30 24 90 25 101", "4 30 24 90 25")]
+    invalid += [(mode, *args.split()) for mode in ("tremolo", "auto-pan") for args in (
+        "square 50 100", "sine 101 100", "sine 50 0", "sine 50 -1", "sine 50",
+        "triangle 40 120 1/0", "sine 50 400.001 1/8", "sine 50 1000")]
     path = directory / "invalid.wav"
     for mode, *args in invalid:
         result = subprocess.run([executable, mode, path, *args], capture_output=True)
@@ -248,6 +252,42 @@ def check_phaser(executable, directory):
         # all-pass cascade and feedback mix do not increase total signal energy.
         if rms > 1.01 or pcm[::2] == pcm[1::2]:
             raise ValueError((count, rms))
+
+
+def check_modulation(executable, directory):
+    dry = read(directory / "chords.wav")
+    for mode in ("tremolo", "auto-pan"):
+        pan = mode == "auto-pan"
+        for suffix, args in (("", []), ("-sync", ["triangle", "85", "123.456", "1/8."]),
+                             ("-dry", ["sine", "0", "50"])):
+            path = directory / (mode + suffix + ".wav")
+            subprocess.run([executable, mode, path, *args], check=True)
+            pcm = read(path)
+            if suffix == "-dry":
+                if pcm != dry:
+                    raise ValueError("Zero depth changed the original")
+                continue
+            # Use absolute time and the analytic triangle wave (arcsin of sine).
+            sync = suffix == "-sync"
+            hz = 123.456 / 60 / 0.75 if sync else (0.5 if pan else 4)
+            depth = 0.85 if sync else (1 if pan else 0.75)
+            worst = 0
+            for i in range(0, len(pcm), 2):
+                angle = math.tau * hz * (i // 2) / 48000
+                wave = math.sin(angle) if pan else math.cos(angle)
+                if sync:
+                    wave = 2 * math.asin(wave) / math.pi
+                if pan:
+                    theta = math.acos(-depth * wave) / 2
+                    gains = (math.sqrt(2) * math.cos(theta), math.sqrt(2) * math.sin(theta))
+                else:
+                    gains = (1 - depth * (1 - wave) / 2,) * 2
+                for ch, gain in enumerate(gains):
+                    worst = max(worst, abs(pcm[i+ch] - dry[i+ch] * gain))
+            print(mode + suffix, "maximum PCM16 residual", worst)
+            # Input rounding can be amplified by sqrt(2) at a hard pan.
+            if worst > (1.22 if pan else 1.01):
+                raise ValueError((mode, suffix, worst))
 
 
 if __name__ == "__main__":

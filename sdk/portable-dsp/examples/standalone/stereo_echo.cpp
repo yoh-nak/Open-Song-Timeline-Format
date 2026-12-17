@@ -37,16 +37,25 @@ unsigned milli_bpm(std::string_view text) {
     return value >= 20000 && value <= 400000 ? value : 0;
 }
 
-std::size_t interval(unsigned tempo, std::string_view note) {
-    if (!tempo || note.empty()) return 0;
+struct Period {
+    std::uint64_t numerator = 0, denominator = 1;
+};
+
+Period note_period(unsigned tempo, std::string_view note) {
+    if (!tempo || note.empty()) return {};
     // A dotted note lasts 3/2 of the base value, a triplet note 2/3.
     const bool dotted = note.back() == '.';
     const bool triplet = note.back() == 't';
     if (dotted || triplet) note.remove_suffix(1);
     const unsigned divisor = note == "1/4" ? 4 : note == "1/8" ? 8 : note == "1/16" ? 16 : 0;
-    if (!divisor) return 0;
+    if (!divisor) return {};
     const auto numerator = std::uint64_t{rate} * 60000 * 4 * (dotted ? 3 : triplet ? 2 : 1);
     const auto denominator = tempo * divisor * (dotted ? 2 : triplet ? 3 : 1);
+    return {numerator, denominator};
+}
+
+std::size_t interval(unsigned tempo, std::string_view note) {
+    const auto [numerator, denominator] = note_period(tempo, note);
     return static_cast<std::size_t>((numerator + denominator / 2) / denominator);
 }
 
@@ -60,6 +69,9 @@ int usage() {
                "Flanger: 1..500, 0..24, 0..180, -95..95, 0..100 (integers; defaults 25 20 90 55 50).\n"
                "       portable_dsp_stereo_echo phaser NEW.wav [STAGES RATE_CENTIHZ DEPTH_SEMITONES PHASE_DEG FEEDBACK_PERCENT WET_PERCENT]\n"
                "Phaser: 2/4/6/8, 1..500, 0..36, 0..180, -90..90, 0..100 (defaults 4 30 24 90 25 50).\n"
+               "       portable_dsp_stereo_echo tremolo|auto-pan NEW.wav [sine|triangle DEPTH_PERCENT RATE_CENTIHZ]\n"
+               "       portable_dsp_stereo_echo tremolo|auto-pan NEW.wav sine|triangle DEPTH_PERCENT BPM NOTE\n"
+               "Depth 0..100, rate 1..999. Defaults: sine 75 400 (tremolo), sine 100 50 (auto-pan).\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
     return 2;
@@ -308,10 +320,75 @@ public:
     }
 };
 
+class LevelModulation {
+    Period period{};
+    std::uint64_t phase = 0;
+    double depth = 0;
+    bool pan = false, triangle = false;
+
+public:
+    bool prepare(bool panning, std::string_view shape, int amount, Period length) {
+        if ((shape != "sine" && shape != "triangle") || amount < 0 || amount > 100 ||
+            !length.denominator || length.numerator <= length.denominator) return false;
+        period = length;
+        phase = 0;
+        depth = amount / 100.0;
+        pan = panning;
+        triangle = shape == "triangle";
+        return true;
+    }
+
+    bool process(Frame* audio, std::size_t frames) noexcept {
+        if (!period.numerator || frames > capacity || (!audio && frames)) return false;
+        for (std::size_t i = 0; i < frames; ++i)
+            for (float x : audio[i])
+                if (!(std::abs(x) <= 1)) return false;
+
+        // Advance by an exact fraction of a cycle, even for non-integral beat lengths.
+        for (std::size_t i = 0; i < frames; ++i) {
+            const double t = double(phase) / period.numerator;
+            if (pan) {
+                // Center first, then right. Preserve power for identical L/R input.
+                const double wave = triangle ? (t < 0.25 ? 4*t : t < 0.75 ? 2 - 4*t : 4*t - 4)
+                                             : std::sin(6.283185307179586 * t);
+                audio[i][0] *= static_cast<float>(std::sqrt(1 - depth * wave));
+                audio[i][1] *= static_cast<float>(std::sqrt(1 + depth * wave));
+            } else {
+                // Start at unity. Both channels reach 1 - depth half a cycle later.
+                const double wave = triangle ? 4 * std::abs(t - 0.5) - 1 : std::cos(6.283185307179586 * t);
+                const float gain = static_cast<float>(1 - depth * (1 - wave) * 0.5);
+                for (float& x : audio[i]) x *= gain;
+            }
+            phase += period.denominator;
+            if (phase >= period.numerator) phase -= period.numerator;
+        }
+        return true;
+    }
+};
+
 template <typename Processor>
 bool run(Processor& echo, Audio& audio, std::size_t block) {
     for (std::size_t i = 0; i < audio.size(); i += block)
         if (!echo.process(audio.data() + i, std::min(block, audio.size() - i))) return false;
+    return true;
+}
+
+bool check_modulation() {
+    LevelModulation fx;
+    for (bool pan : {false, true}) {
+        for (auto shape : {"sine", "triangle"}) {
+            Audio a(rate, Frame{0.5f, 0.5f}), b = a;
+            const auto beat = note_period(120000, "1/4");
+            if (!fx.prepare(pan, shape, 100, beat) || !run(fx, a, 37) ||
+                !fx.prepare(pan, shape, 100, beat) || !run(fx, b, 512) || a != b) return false;
+            if (a[0] != Frame{0.5f, 0.5f} || a[24000] != a[0]) return false;
+            if (pan) {
+                if (a[6000][0] != 0 || a[18000][1] != 0) return false;
+                for (const auto& f : a)
+                    if (std::abs(f[0]*f[0] + f[1]*f[1] - 0.5f) > 2e-7f) return false;
+            } else if (a[12000] != Frame{} || a[6000] != Frame{0.25f, 0.25f}) return false;
+        }
+    }
     return true;
 }
 
@@ -506,9 +583,27 @@ int save(const char* path, const Audio& audio) {
 int main(int argc, char** argv) {
     if (argc == 1)
         return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() &&
-               check_chorus() && check_flanger() && check_phaser() ? 0 : 1;
+               check_chorus() && check_flanger() && check_phaser() && check_modulation() ? 0 : 1;
     if (argc < 3) return usage();
     const std::string_view name(argv[1]);
+    if (name == "tremolo" || name == "auto-pan") {
+        if (argc != 3 && argc != 6 && argc != 7) return usage();
+        const bool pan = name == "auto-pan";
+        Period period;
+        if (argc == 7) {
+            period = note_period(milli_bpm(argv[5]), argv[6]);
+        } else {
+            const int speed = argc == 3 ? (pan ? 50 : 400) : unsigned_setting(argv[5]);
+            if (speed < 1) return usage();
+            period = {100 * rate, static_cast<unsigned>(speed)};
+        }
+        LevelModulation fx;
+        if (!fx.prepare(pan, argc == 3 ? "sine" : argv[3],
+                        argc == 3 ? (pan ? 100 : 75) : unsigned_setting(argv[4]), period)) return usage();
+        Audio audio = chords();
+        if (!run(fx, audio, 256)) return 1;
+        return save(argv[2], audio);
+    }
     if (name == "phaser") {
         if (argc != 3 && argc != 9) return usage();
         Phaser fx;
