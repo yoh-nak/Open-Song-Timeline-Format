@@ -5897,8 +5897,12 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 El muestreador independiente Wait Chain Traversal se puede compilar con MSVC y Advapi32. Indica el ID de proceso del host de prueba aislado y la duración en milisegundos. La repetición solo atribuye muestras cuya consulta completa cabe dentro de un callback en el mismo hilo. Usa el modo de eventos externos para comprobar la cobertura continua.
 
+Añade `THREAD_ID` tras el ID de proceso y la duración para muestrear solo el hilo de callback identificado en ese mismo host en ejecución. El observador comprueba a qué proceso pertenece el hilo y que siga activo. La reproducción coteja `targetThreadId` con las callbacks seleccionadas y rechaza las filas de otro hilo. El control nativo de abajo crea un hilo bloqueado real en un proceso dedicado y comprueba ambos modos.
+
 ```text
 cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_callback_wct.py callback-wct.exe
+callback-wct.exe PROCESS_ID DURATION_MS THREAD_ID
 callback-wct.exe PROCESS_ID 1850
 ```
 

@@ -202,6 +202,9 @@ def callback_wait_samples(trace, *, target_id="sidechain"):
     windows_by_thread = defaultdict(list)
     for window in windows:
         windows_by_thread[window[2]].append(window)
+    target_thread = receipt.get("targetThreadId")
+    if "targetThreadId" in receipt and (type(target_thread) is not int or target_thread not in windows_by_thread):
+        raise ValueError("The targeted wait observation must identify a selected callback thread.")
     first_start, last_end = binding["captureRangeQpc"]
     prior_end = 0
     counts = {"running": 0, "blocked": 0, "unknown": 0, "unattributed": 0}
@@ -216,6 +219,8 @@ def callback_wait_samples(trace, *, target_id="sidechain"):
         thread, start, end, state = row
         if not 0 < thread < 2**32 or not prior_end <= start < end < 2**63:
             raise ValueError("Invalid wait-chain sample thread or QPC interval.")
+        if target_thread is not None and thread != target_thread:
+            raise ValueError("A targeted wait sample names a different thread.")
         prior_end = end
         thread_windows = windows_by_thread.get(thread, ())
         next_index = bisect_right(thread_windows, start, key=lambda window: window[4])
@@ -253,6 +258,7 @@ def callback_wait_samples(trace, *, target_id="sidechain"):
             **({"highResolutionTimer": receipt["highResolutionTimer"]} if "highResolutionTimer" in receipt else {}),
             "totalCallbacks": len(windows), "callbacksSampled": len(covered), "states": counts,
             "unattributedByReason": unattributed,
+            **({"targetThreadId": target_thread} if target_thread is not None else {}),
             "findings": [] if first_wait is None else [first_wait]}
 
 

@@ -94,10 +94,13 @@ bool list_threads(DWORD pid, std::array<DWORD, capacity>& ids, std::size_t& coun
 } // namespace
 
 int main(int argc, char** argv) {
-    const DWORD pid = argc == 3 ? parse(argv[1]) : 0;
-    const unsigned milliseconds = argc == 3 ? parse(argv[2]) : 0;
-    if (!pid || !milliseconds || milliseconds > 10000 || pid == GetCurrentProcessId()) {
-        std::fputs("Usage: callback-wct PROCESS_ID DURATION_MS (1..10000)\n", stderr);
+    const bool target_thread = argc == 4;
+    const DWORD pid = argc >= 3 ? parse(argv[1]) : 0;
+    const unsigned milliseconds = argc >= 3 ? parse(argv[2]) : 0;
+    const DWORD thread = target_thread ? parse(argv[3]) : 0;
+    if ((argc != 3 && !target_thread) || !pid || !milliseconds || milliseconds > 10000
+        || pid == GetCurrentProcessId() || (target_thread && !thread)) {
+        std::fputs("Usage: callback-wct PROCESS_ID DURATION_MS (1..10000) [THREAD_ID]\n", stderr);
         return 2;
     }
     HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, pid);
@@ -108,11 +111,25 @@ int main(int argc, char** argv) {
         std::fputs("Could not open the target process or wait-chain session.\n", stderr);
         return 1;
     }
+    HANDLE watched_thread = target_thread ? OpenThread(THREAD_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
+                                                        FALSE, thread) : nullptr;
+    if (target_thread && (!watched_thread || GetProcessIdOfThread(watched_thread) != pid
+                         || WaitForSingleObject(watched_thread, 0) != WAIT_TIMEOUT)) {
+        if (watched_thread) CloseHandle(watched_thread);
+        CloseThreadWaitChainSession(session);
+        CloseHandle(process);
+        std::fputs("Expected a live thread from the target process.\n", stderr);
+        return 1;
+    }
     LARGE_INTEGER frequency{};
     const bool calibrated = QueryPerformanceFrequency(&frequency) && calibrate(session);
     std::array<Sample, 8192> samples{};
     std::array<DWORD, 512> threads{};
     std::size_t used = 0, omitted = 0, thread_count = 0;
+    if (watched_thread) {
+        threads[0] = thread;
+        thread_count = 1;
+    }
     const auto deadline = GetTickCount64() + milliseconds;
     HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                          TIMER_MODIFY_STATE | SYNCHRONIZE);
@@ -121,7 +138,7 @@ int main(int argc, char** argv) {
     interval.QuadPart = -2500;
     auto refresh = GetTickCount64();
     while (calibrated && GetTickCount64() < deadline && WaitForSingleObject(process, 0) == WAIT_TIMEOUT) {
-        if (GetTickCount64() >= refresh) {
+        if (!watched_thread && GetTickCount64() >= refresh) {
             if (!list_threads(pid, threads, thread_count)) {
                 ++omitted;
                 break;
@@ -129,6 +146,7 @@ int main(int argc, char** argv) {
             refresh = GetTickCount64() + 50;
         }
         for (std::size_t i = 0; i < thread_count && GetTickCount64() < deadline; ++i) {
+            if (watched_thread && WaitForSingleObject(watched_thread, 0) != WAIT_TIMEOUT) break;
             WAITCHAIN_NODE_INFO nodes[WCT_MAX_NODE_COUNT]{};
             DWORD count = WCT_MAX_NODE_COUNT;
             BOOL cycle = FALSE;
@@ -145,21 +163,27 @@ int main(int argc, char** argv) {
             if (used == samples.size()) break;
         }
         if (used == samples.size()) { ++omitted; break; }
+        if (watched_thread && WaitForSingleObject(watched_thread, 0) != WAIT_TIMEOUT) break;
         if (timer && SetWaitableTimer(timer, &interval, 0, nullptr, nullptr, FALSE))
             WaitForSingleObject(timer, INFINITE);
         else { high_resolution = false; Sleep(1); }
     }
+    const bool thread_lost = watched_thread && WaitForSingleObject(watched_thread, 0) != WAIT_TIMEOUT;
+    if (thread_lost) ++omitted;
+    if (watched_thread) CloseHandle(watched_thread);
     if (timer) CloseHandle(timer);
     CloseThreadWaitChainSession(session);
     CloseHandle(process);
     std::printf("{\"method\":\"windows-wct-sampled\",\"processId\":%lu,\"observerProcessId\":%lu,"
-                "\"frequencyHz\":%lld,\"mutexControlObserved\":%s,\"highResolutionTimer\":%s,\"omitted\":%zu,\"samples\":[",
+                "\"frequencyHz\":%lld,\"mutexControlObserved\":%s,\"highResolutionTimer\":%s,\"omitted\":%zu",
                 pid, GetCurrentProcessId(), frequency.QuadPart, calibrated ? "true" : "false",
                 high_resolution ? "true" : "false", omitted);
+    if (target_thread) std::printf(",\"targetThreadId\":%lu", thread);
+    std::fputs(",\"samples\":[", stdout);
     for (std::size_t i = 0; i < used; ++i) {
         const auto& row = samples[i];
         std::printf("%s[%lu,%lld,%lld,\"%s\"]", i ? "," : "", row.thread, row.begin, row.end, row.state);
     }
     std::puts("]}");
-    return calibrated && used ? 0 : 1;
+    return calibrated && used && !thread_lost ? 0 : 1;
 }

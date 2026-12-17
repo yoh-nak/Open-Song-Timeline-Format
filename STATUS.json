@@ -1,4 +1,21 @@
 {
+  "targetedWindowsWaitObserver": {
+    "branch": "develop",
+    "baseCommit": "3d7279986bb5552d9b5a1c19f7b1c4ce9214c468",
+    "source": "examples/sdk/tools-editing/windows_callback_wct.cpp",
+    "verified": "Windows x64 MSVC /W4 /WX build. Native controls detected a real blocked thread under targeted sampling, preserved process scope, and refused foreign, invalid and terminated threads. 30 Python regressions passed. The two retained host queries on the callback thread took 41.2 and 38.4 ms, versus longest callback durations of 133.1 and 155.2 us.",
+    "pending": "No targeted capture from an audio device host or callback wait-free claim. Sampling duration prevents complete attribution in the retained live callback windows.",
+    "next": "Evaluate an independently captured, clock-bound event observation with controlled wait and file I/O in a reference host.",
+    "nativeControlEvidence": {
+      "selectedQueries": 15,
+      "observedBlocked": 15,
+      "processScopeQueries": 18,
+      "mismatchedProcessRefused": true,
+      "invalidThreadRefused": true,
+      "exitedThreadRefused": true
+    },
+    "artifactCleanup": "Removed the 47,117-byte regenerable MSVC object on E:. Retained the executable and native control result."
+  },
   "sampledWaitAttributionReasons": {
     "branch": "develop",
     "baseCommit": "5c456b12a5fd8f2f36b0838cb18b59ef065589e9",

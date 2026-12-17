@@ -5897,8 +5897,12 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 独立 Wait Chain Traversal 采样器可用 MSVC 和 Advapi32 构建。指定专用测试宿主的进程 ID 及毫秒时长。只有整个查询区间位于同一线程的已记录回调内时，才会归因。连续事件覆盖请用外部事件模式检查。
 
+在进程 ID 和持续时间之后传入 `THREAD_ID`，即可只对同一个运行中宿主的指定回调线程采样。观察器会确认线程属于目标进程且仍在运行。重放时会将 `targetThreadId` 与所选回调核对，并拒绝来自其他线程的采样行。下面的原生对照试验在专用进程中创建实际阻塞的线程，并检查两种观察模式。
+
 ```text
 cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_callback_wct.py callback-wct.exe
+callback-wct.exe PROCESS_ID DURATION_MS THREAD_ID
 callback-wct.exe PROCESS_ID 1850
 ```
 

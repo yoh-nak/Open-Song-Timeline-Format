@@ -417,6 +417,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+Windowsの独立観測ツールに対象スレッドの指定を追加した。MSVCの警告をエラーとしてビルドし、専用プロセスの待機検出、従来の全スレッド観測、別プロセスと終了済みスレッドの拒否を確認した。回帰試験30件が通過した。保存済み実ホストの対象スレッドへの問い合わせは初回41.2 ms、再読込38.4 msで、コールバックの最長はそれぞれ133.1 µsと155.2 µsだった。次は短いコールバックに適したイベント計測を別途検証する。
+
 Windowsの独立待機観測に、問い合わせをコールバックへ関連付けられなかった理由を追加した。保存済み素材の89コールバックに対する44件は、別スレッド43件、再生範囲外1件だった。時計・待機観測の回帰試験29件が通過した。次は実ホストのコールバックを担当するスレッドを絞って独立観測を行う。
 
 SDK 1.1.20を正式公開した。公開した配布物9点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.20) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49936672818) · [公開証跡](releases/receipts/SDK-1.1.20.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-external-asset-acceptance.json) · [オフラインのプリセット復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-offline-preset-acceptance.zip)

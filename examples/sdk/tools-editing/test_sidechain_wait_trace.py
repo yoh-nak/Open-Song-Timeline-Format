@@ -163,6 +163,18 @@ class PlaybackWaitTraceTests(TestCase):
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "independent samples"):
                 playback(self.raw, self.raw_pcm, self.samples | changes, sampled=True)
 
+    def test_targeted_wait_observation_verifies_the_declared_thread(self):
+        samples = {**self.samples, "targetThreadId": 22, "samples": [[22, 42, 44, "blocked"]]}
+        result = playback(self.raw, self.raw_pcm, samples, sampled=True)
+        self.assertEqual(result["targetThreadId"], 22)
+        self.assertEqual(result["status"], "wait-observed")
+        self.assertEqual(result["realTime"], "requires-check")
+        with self.assertRaisesRegex(ValueError, "different thread"):
+            playback(self.raw, self.raw_pcm, samples | {"samples": self.samples["samples"]}, sampled=True)
+        for thread in (None, False, 99):
+            with self.subTest(thread=thread), self.assertRaisesRegex(ValueError, "selected callback thread"):
+                playback(self.raw, self.raw_pcm, samples | {"targetThreadId": thread}, sampled=True)
+
     def test_pinned_independent_wct_trace_cannot_claim_wait_free_playback(self):
         fixture = Path(__file__).resolve().parents[1] / "fixtures" / "retained-preset-independent-wct.zip"
         self.assertEqual(sha256(fixture.read_bytes()).hexdigest(),

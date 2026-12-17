@@ -5897,8 +5897,12 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 独立したWait Chain TraversalサンプラーはMSVCとAdvapi32でビルドできます。専用テストホストのプロセスIDとミリ秒単位の測定時間を指定します。問い合わせの開始から終了までが同じスレッドのコールバック内に収まったときだけ、状態を対応付けます。イベントの連続収録の照合には外部イベントモードを使います。
 
+同じ実行中のホストで特定したコールバックスレッドだけを観測するには、プロセスIDと観測時間の後に `THREAD_ID` を渡します。観測側はスレッドの所属と生存を確認します。再検査では `targetThreadId` を対象コールバックと照合し、別スレッドの観測行を拒否します。以下のネイティブ試験では専用のプロセスで実際に待機するスレッドを作り、2つの観測モードを確認します。
+
 ```text
 cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_callback_wct.py callback-wct.exe
+callback-wct.exe PROCESS_ID DURATION_MS THREAD_ID
 callback-wct.exe PROCESS_ID 1850
 ```
 

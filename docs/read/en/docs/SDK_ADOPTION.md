@@ -5694,8 +5694,12 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EX
 
 An independent Wait Chain Traversal sampler can be built with MSVC and Advapi32. Give it the process ID of the dedicated test host and a duration in milliseconds. The replay attributes a state only when the entire sampling query fits within a recorded callback on the same thread. Use the external events mode to check continuous event coverage.
 
+Pass `THREAD_ID` after the process ID and duration to sample only the callback thread identified in that same running host. The observer checks thread ownership and liveness. Replay checks `targetThreadId` against the selected callbacks and refuses sample rows from a different thread. The native control below creates a real blocked thread in a dedicated process and checks both observer modes.
+
 ```text
 cl /std:c++17 /EHsc examples/sdk/tools-editing/windows_callback_wct.cpp /Fe:callback-wct.exe advapi32.lib
+python examples/sdk/tools-editing/check_windows_callback_wct.py callback-wct.exe
+callback-wct.exe PROCESS_ID DURATION_MS THREAD_ID
 callback-wct.exe PROCESS_ID 1850
 ```
 
