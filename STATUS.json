@@ -1,4 +1,28 @@
 {
+  "sdk1122CandidateReaderIndexCorrection": {
+    "baseCommit": "d935ce958155eca9d29932874122849dfe410686",
+    "failedCiRun": 49999622059,
+    "cause": "Ubuntu package verification passed; the full documentation check required four regenerated repository landing pages.",
+    "localVerification": [
+      "TypeScript build, Python import, package metadata and public API index on Windows",
+      "Installed wheel and unpacked npm archive: two reference checkpoint and retained delivery tests on NTFS",
+      "Installed packages: retained delivery on exFAT with the Windows publisher",
+      "Unconfigured hard-link publication on exFAT returned HANDOFF_OUTPUT_UNAVAILABLE",
+      "Four-language release notes and reader link check"
+    ],
+    "localCandidateAssets": {
+      "ostf-sdk-development-1.1.22.tgz": {
+        "sha256": "d6c081768118bb87530b06fe735a67e8ca696b47f7787b5b1657bca87782d289",
+        "byteLength": 698451
+      },
+      "ostf_sdk_development-1.1.22-py3-none-any.whl": {
+        "sha256": "c1185107fdfd2c5daf8a5fcfcfb350abde64b96ec8d1791bece4ef48bd927e76",
+        "byteLength": 434545
+      }
+    },
+    "verification": "Regenerated all readers from the exact candidate checkout on E. Full renderer check and link check passed.",
+    "next": "Verify the corrected candidate commit in distribution CI before publication."
+  },
   "sdk1122DistributionCandidate": {
     "status": "candidate-preparation",
     "baseCommit": "1534f3ef8e4b3db1674265e9c07423b0c48339af",
