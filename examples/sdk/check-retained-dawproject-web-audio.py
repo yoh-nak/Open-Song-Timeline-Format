@@ -189,6 +189,29 @@ def write_pcm16_outputs(output, report, samples):
             audio.writeframes(data)
 
 
+def preflight_reviewed_window(observation, window_path, checkpoint_sha256, window_sha256):
+    if not isinstance(observation, dict):
+        refuse("SDK.INVALID_STRUCTURE", "source-observation", "", "Expected an OSTFP observation object.")
+    archive = observation.get("archiveIdentity")
+    if (not isinstance(archive, dict) or not isinstance(archive.get("sha256"), str)
+            or re.fullmatch(r"[a-f0-9]{64}", archive["sha256"]) is None
+            or type(archive.get("byteLength")) is not int or archive["byteLength"] <= 0):
+        refuse("SDK.INVALID_STRUCTURE", "source-observation", "/archiveIdentity",
+               "A reviewed window requires the full OSTFP archive identity.")
+    read_window = import_module("check-retained-host-pcm-window").read_window
+    (first, end, clip_start, clip_end, rate, _), _ = read_window(
+        window_path, checkpoint_sha256, window_sha256, archive)
+    if rate != observation.get("sampleRateHz"):
+        refuse("SDK.STALE_ARTIFACT", "window-report", "/pcmWindow/sampleRateHz",
+               "The reviewed sample rate differs from the verified OSTFP observation.")
+    if [clip_start, clip_end] != observation.get("sourceFrameRange"):
+        refuse("SDK.STALE_ARTIFACT", "window-report", "/targetFrameRange",
+               "The reviewed clip placement differs from the verified OSTFP observation.")
+    if (first, end) != (0, 2 * rate):
+        refuse("SDK.INVALID_STRUCTURE", "window-report", "/pcmWindow/frameRange",
+               "The offline receiving example requires a two-second window starting at frame zero.")
+
+
 def verify_reviewed_window(directory, report, window_path, checkpoint_sha256, window_sha256):
     comparison = import_module("check-retained-host-pcm-window").compare_window
     conversion = None
@@ -227,7 +250,11 @@ def main():
             observation = stream.read(65537)
         if len(observation) > 65536:
             raise ValueError("The OSTFP observation exceeds the acceptance limit.")
-        report, pcm = check(args.browser.resolve(strict=True), args.dawproject, json.loads(observation),
+        observation = json.loads(observation)
+        if args.reviewed_window is not None:
+            preflight_reviewed_window(observation, args.reviewed_window, args.expected_checkpoint_sha256,
+                                      args.expected_window_report_sha256)
+        report, pcm = check(args.browser.resolve(strict=True), args.dawproject, observation,
                             args.output_rate, full_window=args.pcm16_window,
                             expected_project_sha256=args.expected_project_sha256)
         with TemporaryDirectory(prefix="ostf-web-pcm-", dir=args.output.parent) as folder:

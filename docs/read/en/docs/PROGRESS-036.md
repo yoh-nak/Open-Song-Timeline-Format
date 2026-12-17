@@ -440,7 +440,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3515
+[All entries](PROGRESS.md) · 3501–3516
+
+<a id="2026-12-18--保存した音声の再読込"></a>
+## 2026-12-18 — Reopening saved audio
+
+Development resumed from SDK 1.1.23. The web receiver checks the PCM report, original OSTFP, sample rate and clip placement before starting the browser. All 30 tests and the 44.1 kHz and 48 kHz Edge comparisons passed with the isolated public Python wheel.
 
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
