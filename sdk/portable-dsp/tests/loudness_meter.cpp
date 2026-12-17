@@ -34,6 +34,8 @@ int main() {
         CHECK(meter.push(mono.data()+i, std::min(317u, n-i)));
     }
     auto split = *meter.read();
+    CHECK(split.max_momentary_lufs == ref.max_momentary_lufs && split.max_short_term_lufs == ref.max_short_term_lufs);
+    CHECK(split.max_momentary_start_frame == ref.max_momentary_start_frame && split.max_short_term_start_frame == 0);
     CHECK(split.integrated_lufs == ref.integrated_lufs && split.true_peak == ref.true_peak);
     CHECK(split.short_term_lufs == ref.short_term_lufs && split.momentary_lufs == ref.momentary_lufs);
 
@@ -61,7 +63,30 @@ int main() {
     CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
     auto zero = *meter.read();
     CHECK(!zero.integrated_lufs && !zero.short_term_lufs && !zero.momentary_lufs);
+    CHECK(!zero.max_momentary_lufs && !zero.max_short_term_lufs);
+    CHECK(!zero.max_momentary_start_frame && !zero.max_short_term_start_frame);
     CHECK(!zero.true_peak_dbtp && zero.sample_peak == 0 && zero.true_peak == 0);
+
+    // Shift stereo bursts between 100 ms readings, including after ring wrap.
+    for (unsigned length : {19200u, 144000u}) {
+        for (unsigned offset : {0u, 480u, 1920u, 151200u}) {
+            const unsigned total = offset + length + 4800;
+            pair.assign(2 * total, 0);
+            for (unsigned i = 0; i < length; ++i)
+                pair[2*(offset+i)] = pair[2*(offset+i)+1] =
+                    static_cast<float>(std::pow(10.0, -23.0/20) * std::sin(tau*(i%48)/48));
+            CHECK(meter.reset(48000, 2, total));
+            CHECK(meter.push(pair.data(), offset + length - 1));
+            if (offset == 0) {
+                CHECK(length == 19200 ? !meter.read()->max_momentary_lufs : !meter.read()->max_short_term_lufs);
+            }
+            CHECK(meter.push(pair.data()+2*(offset+length-1), 4801));
+            const auto r = *meter.read();
+            const auto peak = length == 19200 ? r.max_momentary_lufs : r.max_short_term_lufs;
+            CHECK(peak && std::abs(*peak + 23) < 0.1);
+            CHECK((length == 19200 ? r.max_momentary_start_frame : r.max_short_term_start_frame) == offset);
+        }
+    }
 
     // Last-frame impulse exercises the FIR tail without inventing a loudness block.
     float impulse[] = {0, -1.25f};

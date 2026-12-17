@@ -19,6 +19,9 @@ public:
         std::optional<double> momentary_lufs, short_term_lufs, integrated_lufs;
         double sample_peak{}, true_peak{};
         std::optional<double> true_peak_dbtp;
+        // Complete windows on a 10 ms grid. Frame offsets are relative to reset().
+        std::optional<double> max_momentary_lufs, max_short_term_lufs;
+        std::optional<std::uint32_t> max_momentary_start_frame, max_short_term_start_frame;
     };
 
     // Preallocate one power value per 100 ms. Allocation failure propagates.
@@ -29,6 +32,9 @@ public:
         limit_ = max_frames;
         frames_ = 0;
         states_ = {};
+        ticks_ = {};
+        tick_energy_ = max_m_ = max_s_ = 0;
+        max_m_start_ = max_s_start_ = 0;
         sample_peak_ = energy_ = 0;
         return true;
     }
@@ -47,8 +53,11 @@ public:
                 state.interpolate(x);
                 const double weighted = state.weight(x);
                 energy_ += weighted * weighted;
+                tick_energy_ += weighted * weighted;
             }
-            if (++frames_ % step == 0) {
+            ++frames_;
+            if (frames_ % tick == 0) update_maxima();
+            if (frames_ % step == 0) {
                 powers_[frames_ / step - 1] = energy_ / step;
                 energy_ = 0;
             }
@@ -68,6 +77,10 @@ public:
             result.true_peak = std::max(result.true_peak, tail.peak);
         }
         if (result.true_peak > 0) result.true_peak_dbtp = 20 * std::log10(result.true_peak);
+        result.max_momentary_lufs = loudness(max_m_);
+        result.max_short_term_lufs = loudness(max_s_);
+        if (result.max_momentary_lufs) result.max_momentary_start_frame = max_m_start_;
+        if (result.max_short_term_lufs) result.max_short_term_start_frame = max_s_start_;
         const auto count = frames_ / step;
         result.loudness_end_frame = count * step;
         if (count < 4) return result;
@@ -97,6 +110,33 @@ public:
 
 private:
     static constexpr std::uint32_t step = 4800;
+    static constexpr std::uint32_t tick = step / 10;
+    std::array<double, 300> ticks_{};
+    double tick_energy_{}, max_m_{}, max_s_{};
+    std::uint32_t max_m_start_{}, max_s_start_{};
+
+    void update_maxima() noexcept {
+        const auto count = frames_ / tick;
+        ticks_[(count - 1) % ticks_.size()] = tick_energy_;
+        tick_energy_ = 0;
+        if (count < 40) return;
+        // Re-sum bounded history so subtracting loud ticks cannot erase quiet passages.
+        double sum = 0;
+        for (unsigned i = 0; i < 40; ++i) sum += ticks_[(count-1-i) % ticks_.size()];
+        const double m = sum / (40 * tick);
+        if (m > max_m_) {
+            max_m_ = m;
+            max_m_start_ = frames_ - 40 * tick;
+        }
+        if (count < ticks_.size()) return;
+        for (unsigned i = 40; i < ticks_.size(); ++i) sum += ticks_[(count-1-i) % ticks_.size()];
+        const double s = sum / (300 * tick);
+        if (s > max_s_) {
+            max_s_ = s;
+            max_s_start_ = frames_ - 300 * tick;
+        }
+    }
+
     struct Filter {
         double z1{}, z2{};
         double apply(double x, double b0, double b1, double b2, double a1, double a2) noexcept {

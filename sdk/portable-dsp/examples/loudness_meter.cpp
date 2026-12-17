@@ -18,7 +18,7 @@ void field(const char* name, std::optional<double> value) {
 }
 
 // Native float pipe for the companion WAV reader on this machine.
-int from_pipe(const char* channels, const char* frames) {
+int from_pipe(const char* channels, const char* frames, bool trace) {
     if (std::strcmp(channels, "1") && std::strcmp(channels, "2")) return 2;
     const unsigned count = channels[0] - '0';
     std::uint32_t length{};
@@ -30,11 +30,15 @@ int from_pipe(const char* channels, const char* frames) {
     if (_setmode(_fileno(stdin), _O_BINARY) == -1) return 2;
 #endif
     std::array<float, 8192> buffer{};
+    std::vector<portable_dsp::LoudnessMeter::Reading> history;
+    if (trace && length > 120 * 48000) return 2;
     for (std::uint32_t left = length; left;) {
-        const auto n = std::min<std::uint32_t>(4096, left);
+        auto n = std::min<std::uint32_t>(4096, left);
+        if (trace) n = std::min(n, 4800 - (length-left) % 4800);
         if (std::fread(buffer.data(), sizeof(float), n*count, stdin) != n*count ||
             !meter.push(buffer.data(), n)) return 2;
         left -= n;
+        if (trace && (length-left) % 4800 == 0) history.push_back(*meter.read());
     }
     if (std::fgetc(stdin) != EOF || std::ferror(stdin)) return 2;
     const auto r = meter.read();
@@ -46,14 +50,36 @@ int from_pipe(const char* channels, const char* frames) {
     field("momentaryLufs", r->momentary_lufs);
     field("shortTermLufs", r->short_term_lufs);
     field("integratedLufs", r->integrated_lufs);
+    field("maxMomentaryLufs", r->max_momentary_lufs);
+    field("maxMomentaryStartFrame", r->max_momentary_start_frame);
+    field("maxShortTermLufs", r->max_short_term_lufs);
+    field("maxShortTermStartFrame", r->max_short_term_start_frame);
     field("truePeakDbtp", r->true_peak_dbtp);
+    if (trace) {
+        std::cout << R"(,"trace":[)";
+        bool first = true;
+        for (const auto& row : history) {
+            std::cout << (first ? "[" : ",[");
+            first = false;
+            bool comma = false;
+            for (auto v : {row.momentary_lufs, row.short_term_lufs, row.max_momentary_lufs, row.max_short_term_lufs}) {
+                if (comma) std::cout << ',';
+                comma = true;
+                if (v) std::cout << *v;
+                else std::cout << "null";
+            }
+            std::cout << ']';
+        }
+        std::cout << ']';
+    }
     std::cout << "}\n";
     return 0;
 }
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 4 && std::strcmp(argv[1], "--native-float") == 0) return from_pipe(argv[2], argv[3]);
+    if (argc == 4 && std::strcmp(argv[1], "--native-float") == 0) return from_pipe(argv[2], argv[3], false);
+    if (argc == 4 && std::strcmp(argv[1], "--trace") == 0) return from_pipe(argv[2], argv[3], true);
     if (argc != 1) return 2;
     portable_dsp::LoudnessMeter meter;
     constexpr double tau = 6.2831853071795864769;
