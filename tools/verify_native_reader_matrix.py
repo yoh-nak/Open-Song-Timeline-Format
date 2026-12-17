@@ -417,17 +417,51 @@ def verify_portable_preset_recovery(recovery, runner):
         raise ValueError(f"{runner}: the withdrawn preset did not block the reviewed invocation.")
 
 
+def verify_package_c_local_recovery(package_c, runner):
+    recovery = package_c.get("localRecovery") or {}
+    fixtures = package_c["fixtures"]
+    expected_assets = [
+        {"id": "required-preset", "identity": fixtures["external-preset.bin"], "pointer": "/externalAssets/0"},
+        {"id": "required-audio", "identity": fixtures["external-audio.wav"], "pointer": "/externalAssets/1"},
+    ]
+    if (recovery.get("status") != "matched" or recovery.get("archiveIdentity") != fixtures["required-assets.ostfp"]
+            or recovery.get("verifiedAssets") != expected_assets
+            or recovery.get("staleArchiveRefusedBeforeAssetRead") is not True):
+        raise ValueError(f"{runner}: missing or unbound Package C local asset recovery.")
+    pending_reasons = {
+        "read": "edition-companion-validation-required",
+        "edit": "edit-scope-and-dependencies-required",
+        "preview": "retained-audio-subjects-and-decoder-required",
+        "offlineRender": "render-invocation-and-resources-required",
+        "realTime": "runtime-abi-and-host-evidence-required",
+    }
+    ready = {
+        "preserve": {"status": "ready", "reason": "exact-original-bytes"},
+        "readScore": {"status": "ready", "reason": "bounded-score-overview"},
+    }
+    blocked = {"status": "blocked", "reason": "edition-unreadable"}
+    if (recovery.get("operationsBefore") != ready | dict.fromkeys(pending_reasons, blocked)
+            or recovery.get("operationsAfter") != ready | {
+                operation: {"status": "requires-check", "reason": reason}
+                for operation, reason in pending_reasons.items()
+            }):
+        raise ValueError(f"{runner}: Package C local recovery has inconsistent operation readiness.")
+    return recovery
+
+
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
                   require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
                   require_member_opening=False, require_opening_boundaries=False, require_portable_recovery=False,
-                  require_reviewed_opening=False, require_saved_comp_opening=False):
+                  require_reviewed_opening=False, require_saved_comp_opening=False,
+                  require_package_c_local_recovery=False):
     require_retained_preview = (
         require_retained_preview or require_javascript_preview or require_member_opening or require_opening_boundaries
         or require_saved_comp_opening
     )
     require_tools_recovery = require_tools_recovery or require_retained_preview or require_portable_recovery or require_reviewed_opening
     reviewed_opening = None
-    require_package_c = require_package_c or require_package_c_overlap
+    local_recovery = None
+    require_package_c = require_package_c or require_package_c_overlap or require_package_c_local_recovery
     expected = {ARTIFACT_PREFIX + runner for runner in RUNNERS}
     actual = {child.name for child in directory.iterdir() if child.is_dir()}
     if expected != actual:
@@ -462,6 +496,12 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 package_c_fixtures = package_c["fixtures"]
             elif package_c["fixtures"] != package_c_fixtures:
                 raise ValueError(f"{runner}: Package C fixtures differ from the other runners.")
+            if require_package_c_local_recovery:
+                verified_recovery = verify_package_c_local_recovery(package_c, runner)
+                if local_recovery is None:
+                    local_recovery = verified_recovery
+                elif local_recovery != verified_recovery:
+                    raise ValueError(f"{runner}: Package C local recovery differs from the other runners.")
             platforms[runner]["packageC"] = package_c
 
         if require_tools_recovery:
@@ -500,6 +540,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
                 raise ValueError(f"{runner}: Package C reviewed opening differs from the other runners.")
 
     result = {"format": "OSTF-Native-Reader-Matrix-1", "sourceCommit": commit, **common, "platforms": platforms}
+    if local_recovery is not None:
+        result["packageCLocalRecovery"] = local_recovery
     if reviewed_opening is not None:
         result["packageCReviewedOpening"] = reviewed_opening
     if tools_recovery is not None:
@@ -515,6 +557,8 @@ def main():
     parser.add_argument("--require-package-c", action="store_true", help="verify the Package C receipt from each runner")
     parser.add_argument("--require-package-c-overlap", action="store_true",
                         help="require both Package C output overlap controls on each runner")
+    parser.add_argument("--require-package-c-local-recovery", action="store_true",
+                        help="require identical guarded external asset recovery in every runner's Package C receipt")
     parser.add_argument("--require-tools-recovery", action="store_true",
                         help="compare the Package C and Tools recovery results across runners")
     parser.add_argument("--require-retained-preview", action="store_true",
@@ -547,7 +591,8 @@ def main():
                            require_opening_boundaries=args.require_opening_boundaries,
                            require_portable_recovery=args.require_portable_recovery,
                            require_reviewed_opening=args.require_reviewed_opening,
-                           require_saved_comp_opening=args.require_saved_comp_opening)
+                           require_saved_comp_opening=args.require_saved_comp_opening,
+                           require_package_c_local_recovery=args.require_package_c_local_recovery)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

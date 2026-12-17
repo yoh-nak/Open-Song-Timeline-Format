@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The Ubuntu distribution job passed the two-asset local recovery replay. The subsequent preview handoff test expected the older diagnostic shape, so it was updated to compare the new field with the initial assessment without local inputs. Distribution verification now requires all three runners to agree on archive and asset identities and on operation decisions.
+
 The packaged Package C acceptance can now verify a required audio file and preset after relocating them. It was replayed on Windows outside the source tree. Archive and Score identities stayed the same and operations that depend on the assets moved from blocked to requiring their own checks. Distribution CI now includes the same replay.
 
 The Package C reference host now returns the archive identity, Score overview and operation decisions when a local recovery file cannot be read. Windows C, Python and JavaScript agreed for a missing first or second file and an oversized file. A changed archive hash refused recovery before opening any supplied inputs.

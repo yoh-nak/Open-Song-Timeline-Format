@@ -492,6 +492,8 @@ The Package C reference command returns the same host-input refusal and a baseli
 
 With a current Windows x64 Package C consumer in the adoption bundle, the following command replays missing local audio, rejection of an outdated archive hash, and successful verification of both required assets from a separate folder. It compares the original package and Score identities and reports which operations still need their own checks.
 
+For distribution verification, the native-reader matrix requires all three runners to report the same guarded local recovery. The matrix checks the archive and both asset identities against the recorded fixture inventory and compares the operation decisions before and after recovery.
+
 ```sh
 python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
 ```

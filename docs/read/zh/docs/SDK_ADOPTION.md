@@ -506,6 +506,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 如果验收包包含新版 Windows x64 Package C 参考宿主，以下命令可重放本地音频缺失、拒绝过期归档哈希以及从其他目录核验两项必需素材的过程。它会核对原始归档和乐谱的标识，并报告哪些操作仍需单独检查。
 
+发布验证要求三个原生运行环境报告相同的带保护的本地恢复结果。矩阵将归档与两项素材的标识同记录的测试素材清单核对，并比较恢复前后的各项操作判定。
+
 ```sh
 python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
 ```

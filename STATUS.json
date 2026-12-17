@@ -1,4 +1,12 @@
 {
+  "sdkPackageCLocalRecoveryMatrix": {
+    "status": "local-repair-verified-hosted-matrix-pending",
+    "baseCommit": "53f0ad394e634ed5e1e91f8bc0e25396d5b0d354",
+    "failedJob": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50038048722/job/154252703719",
+    "verification": "Ubuntu CI logged a matching Package C local recovery before the preview handoff assertion rejected the added baseline assessment field. The repaired acceptance check compares that field to the initial report. A measured Windows receipt, five malformed or inconsistent cases, matrix opt-in and rejection of a single divergent platform exercised the new matrix checks locally.",
+    "pending": "The repaired distribution run must produce a matching localRecovery receipt on Windows, Linux and macOS. The verifier controls did not stand in for actual runner evidence.",
+    "next": "Inspect the new native candidate jobs and the native-reader matrix artifact at the pushed commit."
+  },
   "sdkDetachedLocalAssetRecovery": {
     "status": "verified-detached-windows-replay",
     "baseCommit": "2b4808ade1c36c0c390fc7215d5bd14ca0d49312",

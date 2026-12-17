@@ -554,6 +554,7 @@ if (report.requiredAssetsPreflight) {
           code: "SDK.UNRESOLVED_RESOURCE", targetId: "required-audio", pointer: "/suppliedAssets/0",
           cause: "The host-supplied file could not be read.",
         }],
+        assessmentWithoutSuppliedAssets: initial,
       });
       assert.deepEqual(check(["--expected-archive-sha256", "0".repeat(64), ...absent], 1), {
         status: "host-input-refused", findings: [{

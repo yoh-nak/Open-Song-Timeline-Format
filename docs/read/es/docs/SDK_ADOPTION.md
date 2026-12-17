@@ -506,6 +506,8 @@ El comando de referencia de Package C con --opening devuelve el mismo rechazo de
 
 Con un consumidor actualizado de Package C para Windows x64 incluido en el paquete, el siguiente comando reproduce un audio local ausente, el rechazo de un hash desactualizado y la verificación de ambos recursos obligatorios desde otra carpeta. Compara las identidades del archivo original y de la partitura e indica qué operaciones requieren comprobaciones adicionales.
 
+La verificación de la distribución exige que los tres entornos nativos presenten el mismo resultado de recuperación local protegida. La matriz coteja el archivo y las identidades de ambos recursos con el inventario del material de prueba y compara las decisiones por operación antes y después de la recuperación.
+
 ```sh
 python -B examples/sdk/replay-adoption-bundle.py --live-package-c --require-package-c-local-recovery
 ```

@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+La prueba de recuperación local de dos recursos pasó en la CI de Ubuntu. La prueba posterior de entrega de preescucha esperaba el diagnóstico anterior, por lo que se actualizó para cotejar el nuevo campo con la evaluación inicial sin archivos locales. La verificación de distribución ahora exige que los tres entornos coincidan en las identidades y en las decisiones por operación.
+
 La prueba de aceptación distribuible de Package C verifica un archivo de audio y un preset obligatorios después de moverlos. Se reprodujo en Windows fuera del árbol de código. Se conservaron las identidades del archivo y la partitura, y las operaciones dependientes pasaron de bloqueadas a pendientes de comprobaciones propias. La CI de distribución incorpora la misma prueba.
 
 El host de referencia de Package C devuelve la identidad del archivo, el resumen de la partitura y las decisiones por operación cuando no se puede leer un recurso local. C, Python y JavaScript en Windows coincidieron si faltaba el primer o el segundo archivo, o si un archivo excedía el límite. Si el hash del archivo cambió, se rechazó la recuperación antes de abrir los recursos.

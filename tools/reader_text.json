@@ -1,4 +1,16 @@
 {
+  "For distribution verification, the native-reader matrix requires all three runners to report the same guarded local recovery. The matrix checks the archive and both asset identities against the recorded fixture inventory and compares the operation decisions before and after recovery.": {
+    "en": "For distribution verification, the native-reader matrix requires all three runners to report the same guarded local recovery. The matrix checks the archive and both asset identities against the recorded fixture inventory and compares the operation decisions before and after recovery.",
+    "ja": "配布の検証では、ネイティブリーダーのジョブを集約し、3環境から同じローカル素材の復旧結果を得られたことを確認します。原本と両素材の識別情報を収録済みの試験素材の一覧と照合し、復旧前後の操作別の判定を比較します。",
+    "es": "La verificación de la distribución exige que los tres entornos nativos presenten el mismo resultado de recuperación local protegida. La matriz coteja el archivo y las identidades de ambos recursos con el inventario del material de prueba y compara las decisiones por operación antes y después de la recuperación.",
+    "zh": "发布验证要求三个原生运行环境报告相同的带保护的本地恢复结果。矩阵将归档与两项素材的标识同记录的测试素材清单核对，并比较恢复前后的各项操作判定。"
+  },
+  "配布CIのUbuntuで外部素材2点の復旧試験は通過した。その後、試聴引き継ぎ試験が追加診断を想定しておらず失敗したため、ローカル素材なしの初回診断と一致することも検査するよう修正した。配布結果の集約では、3環境の素材・原本の照合と、操作ごとの判定が揃うことを必須にした。": {
+    "ja": "配布CIのUbuntuで外部素材2点の復旧試験は通過した。その後、試聴引き継ぎ試験が追加診断を想定しておらず失敗したため、ローカル素材なしの初回診断と一致することも検査するよう修正した。配布結果の集約では、3環境の素材・原本の照合と、操作ごとの判定が揃うことを必須にした。",
+    "en": "The Ubuntu distribution job passed the two-asset local recovery replay. The subsequent preview handoff test expected the older diagnostic shape, so it was updated to compare the new field with the initial assessment without local inputs. Distribution verification now requires all three runners to agree on archive and asset identities and on operation decisions.",
+    "es": "La prueba de recuperación local de dos recursos pasó en la CI de Ubuntu. La prueba posterior de entrega de preescucha esperaba el diagnóstico anterior, por lo que se actualizó para cotejar el nuevo campo con la evaluación inicial sin archivos locales. La verificación de distribución ahora exige que los tres entornos coincidan en las identidades y en las decisiones por operación.",
+    "zh": "Ubuntu 分发任务通过了两项素材的本地恢复测试。后续试听交接测试仍要求旧版诊断结构，因此更新为将新增字段与未提供本地素材时的初始评估比较。分发验证现在要求三个运行环境的归档标识、素材标识和各项操作判定一致。"
+  },
   "With a current Windows x64 Package C consumer in the adoption bundle, the following command replays missing local audio, rejection of an outdated archive hash, and successful verification of both required assets from a separate folder. It compares the original package and Score identities and reports which operations still need their own checks.": {
     "en": "With a current Windows x64 Package C consumer in the adoption bundle, the following command replays missing local audio, rejection of an outdated archive hash, and successful verification of both required assets from a separate folder. It compares the original package and Score identities and reports which operations still need their own checks.",
     "ja": "新しいWindows x64向けPackage C参照ホストを含む受入試験パッケージでは、次のコマンドで、ローカル音声が見つからない場合、原本ハッシュが古い場合の拒否、必須素材2点を別フォルダで照合する手順を再現できます。原本とスコアの識別情報を照合し、操作ごとに追加検査が必要かを示します。",
