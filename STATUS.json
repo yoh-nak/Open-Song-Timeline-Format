@@ -37,6 +37,15 @@
       }
     },
     "localCandidatePackageVerification": "Windows npm and wheel both reported 1.1.24 and exposed the notation phrasing preview after isolated loading.",
+    "readerEditionRepair": "Regenerated the four language landing pages and public API indexes after the complete reader check identified stale files.",
+    "priorCandidateCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50169905621",
+    "releaseBranch": "codex/sdk-1.1.24-release",
+    "playbackEvidence": {
+      "name": "OSTFP-repacked-sidechain-two-host-callbacks.zip",
+      "byteLength": 140493,
+      "sha256": "65c4830d3c981a91996f28d9a23be4cce55e4bb6efa9b168defc5082ce9111c4",
+      "verification": "Retained captures from two independent Windows hosts matched the same 48000 frames before and after reopening. Detached replay passed for both pairs."
+    },
     "pending": "Build and verify the committed distribution candidate on Windows, macOS and Linux. Publish and verify the artifacts only after the candidate matrix passes."
   },
   "sdkRepackedCallbackComparison": {
