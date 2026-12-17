@@ -1,0 +1,56 @@
+{
+  "sdkVersion": "1.1.20",
+  "specificationVersion": "6.0.0",
+  "tag": "sdk-v1.1.20",
+  "sourceCommit": "7cd16f917ed61a3f563cc2cf59920502d4366372",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.20",
+  "publishedAt": "2026-12-17T00:19:01Z",
+  "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49936672818",
+  "assets": {
+    "OSTFP-external-asset-acceptance.json": {
+      "byteLength": 98924,
+      "sha256": "30aad3e232f62d28f0e3315023362026a051b14ef05e59fb2d01837b08179abc",
+      "assetId": 893142643
+    },
+    "OSTFP-offline-preset-acceptance.zip": {
+      "byteLength": 65102,
+      "sha256": "585027a728f3109d7aa4829a3923ebb256430f61b1168d38cfeda179597fe284",
+      "assetId": 893142685
+    },
+    "Open-Song-Timeline-Format-6.0.0-source-7cd16f917ed6.zip": {
+      "byteLength": 47982053,
+      "sha256": "14308b8ff42cea61122671a0e387e0133441f8ac2418986b3cd04190b6c53868",
+      "assetId": 893141578
+    },
+    "SDK-1.1.20-verification.json": {
+      "byteLength": 17834,
+      "sha256": "743383b11c6d340b0fe67ac6c173b34cdb1c8877a8abe3e8f5eeb1438adfd086",
+      "assetId": 893142422
+    },
+    "SHA256SUMS.txt": {
+      "byteLength": 830,
+      "sha256": "1252d6092c33347e940cf75f01fa8364a3b324c5f2e014082296f793864c19ec",
+      "assetId": 893142736
+    },
+    "ostf-sdk-development-1.1.20.tgz": {
+      "byteLength": 698477,
+      "sha256": "4c3ce195498ae9ce8d971bfe3665386334c5750e9fc37da2e3cab5283a7e4831",
+      "assetId": 893141453
+    },
+    "ostf_sdk_development-1.1.20-py3-none-any.whl": {
+      "byteLength": 434432,
+      "sha256": "ff88a5a1cb11674a49301fde64ef502c29775ea4dd3bcb956d658c2a4ac5f05a",
+      "assetId": 893141527
+    },
+    "retained-preset-host-acceptance.zip": {
+      "byteLength": 870628,
+      "sha256": "4a16c4ec6209204a32ccb5f41ed6cfa70c12cdffa88a67480458a3a746ade5b9",
+      "assetId": 893142498
+    },
+    "retained-revision-host-pcm.zip": {
+      "byteLength": 147944,
+      "sha256": "37ceaf3408ddfcf6429de40b78299c4e10e55b4b452f8b90f02564aac8aabc24",
+      "assetId": 893142596
+    }
+  }
+}

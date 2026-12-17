@@ -1,4 +1,58 @@
 {
+  "Offline preset recovery fixtures": {
+    "en": "Offline preset recovery fixtures",
+    "ja": "オフラインのプリセット復旧素材",
+    "es": "Material de recuperación de presets sin conexión",
+    "zh": "离线预设恢复素材"
+  },
+  "オフラインのプリセット復旧素材": {
+    "en": "Offline preset recovery fixtures",
+    "ja": "オフラインのプリセット復旧素材",
+    "es": "Material de recuperación de presets sin conexión",
+    "zh": "离线预设恢复素材"
+  },
+  "The standalone Portable DSP WAV example applies up to eight fixed parametric EQ bands. The preview covers mono and stereo PCM16 and PCM24.": {
+    "en": "The standalone Portable DSP WAV example applies up to eight fixed parametric EQ bands. The preview covers mono and stereo PCM16 and PCM24.",
+    "ja": "単体のPortable DSP WAVサンプルは、固定のパラメトリックEQを最大8バンド適用します。プレビューの対象はモノラルとステレオのPCM16・PCM24です。",
+    "es": "El ejemplo WAV independiente de Portable DSP aplica hasta ocho bandas fijas de ecualización paramétrica. La vista previa cubre PCM16 y PCM24 mono y estéreo.",
+    "zh": "独立的 Portable DSP WAV 示例可应用最多八段固定参数均衡。预览范围为单声道或立体声 PCM16 和 PCM24。"
+  },
+  "SDK 1.1.20 is a compatible SDK release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.20 is a compatible SDK release for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.20はOSTF 6.0.0向けの正式リリースです。SDK 1.0の安定操作9件と既存のネイティブABI版を引き継ぎます。",
+    "es": "SDK 1.1.20 es una versión compatible para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.20 是面向 OSTF 6.0.0 的正式版本，沿用 SDK 1.0 的九项稳定操作和现有原生 ABI 版本。"
+  },
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All nine public downloads matched their verified sizes and SHA-256 digests.": {
+    "en": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All nine public downloads matched their verified sizes and SHA-256 digests.",
+    "ja": "タグ付けしたコミットで、Windows・Ubuntu・macOSの配布とネイティブ受入が通過しました。公開配布物9点のサイズとSHA-256は検証結果と一致しました。",
+    "es": "La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS para el commit etiquetado. Los nueve archivos públicos coincidieron en tamaño y SHA-256 con los resultados verificados.",
+    "zh": "带标签的提交在 Windows、Ubuntu 和 macOS 上通过分发及原生验收。9 个公开下载文件的大小和 SHA-256 均与验证记录一致。"
+  },
+  "SDK 1.1.20を正式公開した。公開した配布物9点を再取得し、公開候補の検証結果と一致することを確認した。": {
+    "en": "SDK 1.1.20 was published. The nine public downloads match the verified release candidate.",
+    "ja": "SDK 1.1.20を正式公開した。公開した配布物9点を再取得し、公開候補の検証結果と一致することを確認した。",
+    "es": "Se publicó SDK 1.1.20. Los nueve archivos públicos descargados coinciden con el candidato verificado.",
+    "zh": "SDK 1.1.20 已正式发布。重新下载的 9 个公开文件与已验证的候选版本一致。"
+  },
+  "SDK 1.1.20リリースノート": {
+    "en": "SDK 1.1.20 release notes",
+    "ja": "SDK 1.1.20リリースノート",
+    "es": "Notas de la versión SDK 1.1.20",
+    "zh": "SDK 1.1.20 发布说明"
+  },
+  "正式版のSDK 1.1.20はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.20 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.20はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.20 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.20。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
+  "Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Release notes](docs/releases/SDK-1.1.20.md)": {
+    "en": "Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Release notes](docs/releases/SDK-1.1.20.md)",
+    "ja": "必須外部プリセットの複数OSでの復旧試験、実ホストでのCLAP再生の記録、単体のパラメトリックEQ WAVサンプルを追加します。 [リリースノート](docs/releases/SDK-1.1.20.md)",
+    "es": "Añade recuperación de presets obligatorios en varias plataformas, evidencia de reproducción CLAP y un ejemplo WAV independiente de ecualización paramétrica. [Notas de lanzamiento](docs/releases/SDK-1.1.20.md)",
+    "zh": "新增必需预设的跨平台恢复验证、原生宿主中的 CLAP 播放证据及独立的参数均衡 WAV 示例。 [发布说明](docs/releases/SDK-1.1.20.md)"
+  },
   "C++のEQ切り替えをWindows x64で検証し、37フレームと512フレームの分割でステレオ192,000フレームの出力が一致しました。実機再生は未検証です。": {
     "en": "The C++ EQ crossfade matched across 37- and 512-frame blocks for 192,000 stereo frames on Windows x64. Hardware playback remains untested.",
     "ja": "C++のEQ切り替えをWindows x64で検証し、37フレームと512フレームの分割でステレオ192,000フレームの出力が一致しました。実機再生は未検証です。",

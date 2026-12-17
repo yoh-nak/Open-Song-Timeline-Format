@@ -4,7 +4,7 @@
 
 ## SDK 1.1.20
 
-Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Candidate notes](docs/releases/SDK-1.1.20.md)
+Adds cross-platform required-preset recovery, real-host CLAP playback evidence and a standalone parametric EQ WAV example. [Release notes](docs/releases/SDK-1.1.20.md)
 
 ## SDK 1.1.19
 

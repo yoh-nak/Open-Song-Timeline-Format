@@ -425,6 +425,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+SDK 1.1.20 已正式发布。重新下载的 9 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.20) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49936672818) · [发布记录](../../../releases/receipts/SDK-1.1.20.json) · [外部素材验收证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-external-asset-acceptance.json) · [离线预设恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-offline-preset-acceptance.zip)
+
 SDK 1.1.20 的首次候选检查因记录版本不同而拒绝了 1.1.19 的侧链录制。复验现保留原始记录版本，并对兼容记录校验归档、预设、素材及 PCM。已发布的 CLAP 和 VST3 素材在隔离安装的 1.1.20 wheel 中复验通过。
 
 已准备 SDK 1.1.20。两种本地软件包在隔离环境中均报告了候选版号。安装后的 wheel 通过七项接收器回归测试。macOS 原生 AU 恢复测试也通过。发布需核对该候选提交在三个操作系统上的分发和兼容性结果。

@@ -417,6 +417,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+SDK 1.1.20を正式公開した。公開した配布物9点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.20) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49936672818) · [公開証跡](releases/receipts/SDK-1.1.20.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-external-asset-acceptance.json) · [オフラインのプリセット復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-offline-preset-acceptance.zip)
+
 SDK 1.1.20の最初の候補CIで、1.1.19の収録済みサイドチェイン試験を版番号の違いで拒否した。記録の版は保持し、互換範囲であれば原本、プリセット、素材、PCMを照合するよう修正した。隔離した1.1.20のwheelで公開済みのCLAPとVST3素材の再検証を通過した。
 
 SDK 1.1.20候補を準備した。ローカルのwheelとnpmアーカイブを隔離して読み込み、版番号を照合した。候補wheelで受信の回帰試験7件が通過。macOSのAU復旧試験も通過した。公開判定は候補コミットの3 OS配布・互換性結果を使う。

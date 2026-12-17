@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+SDK 1.1.20 was published. The nine public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.20) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49936672818) · [Publication receipt](../../../releases/receipts/SDK-1.1.20.json) · [External asset acceptance evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-external-asset-acceptance.json) · [Offline preset recovery fixtures](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-offline-preset-acceptance.zip)
+
 The first SDK 1.1.20 candidate run rejected the retained 1.1.19 sidechain tests because the recorder versions differed. Replay now preserves the recorded version and verifies the archive, preset, media and PCM for compatible receipts. The published CLAP and VST3 fixtures passed with an isolated 1.1.20 wheel.
 
 Prepared SDK 1.1.20. Both local packages reported the candidate version when loaded in isolation. Seven receiver regressions passed with the installed wheel. Native AU recovery also passed on macOS. Publication requires the distribution and compatibility results from the candidate commit on all three operating systems.
