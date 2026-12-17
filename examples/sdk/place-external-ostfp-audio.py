@@ -2,6 +2,7 @@
 """Prepare a bounded native audio placement for an independent receiving host."""
 
 import argparse
+from importlib import import_module
 from io import BytesIO
 import json
 from pathlib import Path
@@ -10,7 +11,9 @@ import struct
 import wave
 
 from ostf_sdk import SdkError, inspect_edition_ostfp, inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
-from ostfp_handoff_preview import LIMITS, PRESET_LIMIT, digest, mono_pcm16, retained_source_clock
+from ostfp_handoff_preview import (
+    LIMITS, PRESET_LIMIT, digest, encode_mono_pcm16, mono_pcm16, retained_source_clock, write_new_handoff_file,
+)
 
 
 GAIN_PLUGIN = "org.ostf.portable-dsp.gain-preview"
@@ -129,6 +132,28 @@ def inspect_effect(project, inventory, channel_id, preset_bytes, effect_format):
     return {**report, "expectedLinearGain": struct.unpack_from(scalar, state, len(header))[0]}
 
 
+def export_dawproject(report, source_wave, destination):
+    if "effect" in report:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The selected-region export requires an unprocessed unity route.")
+    if digest(source_wave) != report["waveSha256"]:
+        raise SdkError("SDK.STALE_ARTIFACT", "The authorized audio changed since placement inspection.",
+                       pointer="/waveSha256")
+    _, pcm = mono_pcm16(source_wave)
+    start, end = report["targetFrameRange"]
+    offset, stop = report["sourceFrameRange"]
+    crop = encode_mono_pcm16(pcm[offset * 2:stop * 2])
+    path = "audio/external.wav"
+    writer = import_module("export-retained-dawproject")
+    package = writer.audio_dawproject(
+        [("external", "Authorized external audio", path, start, end - start, crop)],
+        application="OSTF SDK external audio example", title="OSTF authorized audio placement",
+        comment="Selected audio region at its saved timeline position. Keep the OSTFP for other tracks and settings.",
+    )
+    write_new_handoff_file(destination, package)
+    return {"scope": "selected-unity-audio-region", "sha256": digest(package), "wavePath": path,
+            "croppedWaveSha256": digest(crop)}
+
+
 def verify_capture(report, source_wave, rendered_wave, *, stereo_left=False):
     if stereo_left:
         with wave.open(BytesIO(rendered_wave)) as reader:
@@ -174,12 +199,15 @@ def main():
     parser.add_argument("wave", type=Path)
     parser.add_argument("preset", type=Path)
     parser.add_argument("--region", default="external-region")
+    parser.add_argument("--dawproject", type=Path, help="New DAWproject with the selected authorized audio region")
     parser.add_argument("--render", type=Path, help="Compare a receiving host's exported mono PCM16 timeline")
     parser.add_argument("--render-stereo-left", action="store_true", help="Compare left PCM16 and require a silent right channel")
     parser.add_argument("--preset-playback", action="store_true", help="Require the reference effect preset and state")
     parser.add_argument("--effect-format", choices=("clap", "vst3"), help="Preset representation, defaults to clap")
     parser.add_argument("--reopened-state", type=Path, help="Verify state bytes exported by the receiving host")
     args = parser.parse_args()
+    if args.dawproject and args.preset_playback:
+        parser.error("--dawproject requires the reference unity route.")
     if args.reopened_state and not args.preset_playback:
         parser.error("--reopened-state requires --preset-playback")
     if args.effect_format and not args.preset_playback:
@@ -203,6 +231,8 @@ def main():
             report["capture"] = verify_capture(report, supplied["required-audio"],
                                                read_bounded(args.render, LIMITS.max_expanded_bytes),
                                                stereo_left=args.render_stereo_left)
+        if args.dawproject is not None:
+            report["dawproject"] = export_dawproject(report, supplied["required-audio"], args.dawproject)
         print(json.dumps(report, indent=2))
     except SdkError as error:
         parser.exit(1, json.dumps({"code": error.diagnostic.code, "cause": error.diagnostic.message,

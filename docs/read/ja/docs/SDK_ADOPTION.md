@@ -6509,6 +6509,14 @@ python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected
 
 --native-reader PACKAGE_C_CONSUMER を追加すると、同じ保存バイト列と承認済み素材をPackage Cの参照コンシューマーでも照合できます。レポートにはネイティブ側とEdition検証の判定を記録します。Package Cが付随文書の検証を求めた場合は、スクリプト側が同じアーカイブと素材の範囲限定Edition検証を完了したときに保存します。試聴、レンダー、リアルタイム実行には個別の検査が必要です。
 
+--dawproject を指定すると、照合済みの外部音声リージョンを新しい受け取り用プロジェクトに書き出せます。許可された切り出し範囲を保存済みの位置に配置します。結果には新しいDAWprojectと切り出したWAVのSHA-256が含まれます。別のプロセスで保存済みセッションを開き直し、各WAVを --render で比較すると配置と無音区間を確認できます。他のトラック、デバイス、設定は元のOSTFPで保持します。
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
+```
+
+Windows x64のTransit 0.7.6は同じDAWprojectを直接開けました。移動後のUndoでフレーム12,000から23,999の配置が戻りました。初回と別プロセスで開き直したFloat32出力は全36,000フレームで一致しました。パン則を考慮した期待値との差は各チャンネルで最大2.5e-8でした。
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 受け側DAWで書き出したWAVを照合
 
