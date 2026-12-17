@@ -2728,3 +2728,5 @@ El ejemplo independiente de C++ mezcla dos ajustes fijos de ocho bandas a 48 kHz
 El ejemplo de C++ usa retardos fijos en estéreo o ping-pong a 48 kHz. No incluye automatización de tempo ni complemento.
 
 El ejemplo de eco en C++ admite tempo constante y figuras simples, con puntillo o en tresillo. No lee el reloj del anfitrión ni mapas de tempo.
+
+El retardo de cinta combina fluctuaciones compartidas, saturación, filtro de paso bajo y controles de realimentación y mezcla. Es una demostración de tempo fijo sin equivalencia verificada con equipos físicos.

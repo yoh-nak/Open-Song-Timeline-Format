@@ -5033,3 +5033,25 @@ ctest --test-dir example-build -R stereo_echo --output-on-failure
 ./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
 ./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
 ```
+
+<a id="tape-delay"></a>
+## テープディレイ
+
+同じ6秒のフレーズを120 BPMで聴き比べます。最初の2例は8分音符で、原音と反響が半分ずつです。テープモードは音符の長さを中心に反響の間隔を揺らし、繰り返すたびに飽和処理とローパスフィルターで音を丸くします。左右の揺れは共通で、音声の履歴は別々です。最後の例は付点8分音符で反響を長く残します。
+
+```text
+          0.7 Hz ±48 frames + 6.1 Hz ±4 frames
+                         ↓
+in ──┬── (+) ── delay ── tanh ── LP 3.2 kHz ──┬── × wet ──┐
+     │    ↑                                   │           │
+     │    └──────────── × feedback ────────────┘           (+) ── out
+     └──────────────────── × (1 − wet) ───────────────────┘
+```
+
+BPMと音符の後に、フィードバック（0～95%）と反響の割合（0～100%）を整数で順に指定します。両方を省略すると各50%です。反響を0%にすると原音のサンプルがそのまま残ります。新しいファイル名を使ってください。48 kHzのWAVは反響が残っていても6秒で終了します。
+
+```sh
+./example-build/portable_dsp_stereo_echo stereo clean.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
+```

@@ -1125,3 +1125,5 @@ The C++ EQ crossfade matched across 37- and 512-frame blocks for 192,000 stereo 
 Stereo and ping-pong delay passed impulse and PCM16 checks on Windows x64. Both six-second exports had a maximum residual of 0.75 PCM16 units.
 
 Nine tempo and note combinations passed PCM checks on Windows x64. Thirteen invalid commands produced no WAV.
+
+Two tape echo renders on Windows x64 matched an independent calculation to within one PCM16 code. Zero wet preserved the source samples.

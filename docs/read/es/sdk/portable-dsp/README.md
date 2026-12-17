@@ -5033,3 +5033,25 @@ Tras la ruta del nuevo WAV, indica un tempo fijo de negra (20–400 BPM, hasta t
 ./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
 ./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
 ```
+
+<a id="tape-delay"></a>
+## Retardo de cinta
+
+Compara la misma frase de seis segundos a 120 BPM. Los dos primeros ejemplos usan corcheas y partes iguales de señal original y efecto. El modo cinta modula el retardo alrededor del intervalo y suaviza cada eco con saturación y un filtro de paso bajo. Ambos canales comparten la modulación y conservan historiales separados. El último ejemplo usa una corchea con puntillo y más realimentación.
+
+```text
+          0.7 Hz ±48 frames + 6.1 Hz ±4 frames
+                         ↓
+in ──┬── (+) ── delay ── tanh ── LP 3.2 kHz ──┬── × wet ──┐
+     │    ↑                                   │           │
+     │    └──────────── × feedback ────────────┘           (+) ── out
+     └──────────────────── × (1 − wet) ───────────────────┘
+```
+
+Tras el tempo y la figura, indica dos porcentajes enteros o ninguno. La realimentación admite 0–95 y la señal procesada 0–100. Ambos valores son 50 por defecto. Con 0 de señal procesada se conservan las muestras originales. Usa archivos nuevos. El WAV de 48 kHz termina a los seis segundos aunque quede eco.
+
+```sh
+./example-build/portable_dsp_stereo_echo stereo clean.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
+```

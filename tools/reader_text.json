@@ -1,4 +1,16 @@
 {
+  "Windows x64でテープディレイの2設定を独立した計算と照合し、誤差はPCM16の1段階未満でした。反響0%で原音のサンプルが一致しました。": {
+    "en": "Two tape echo renders on Windows x64 matched an independent calculation to within one PCM16 code. Zero wet preserved the source samples.",
+    "ja": "Windows x64でテープディレイの2設定を独立した計算と照合し、誤差はPCM16の1段階未満でした。反響0%で原音のサンプルが一致しました。",
+    "es": "En Windows x64, dos versiones con eco de cinta difirieron del cálculo independiente en menos de una unidad PCM16. Sin señal procesada se conservaron las muestras originales.",
+    "zh": "Windows x64 上两组磁带延迟输出与独立计算的误差均小于一个 PCM16 单位。零湿声保留原始采样。"
+  },
+  "The standalone tape delay combines shared wow and flutter, saturation, low-pass filtering and adjustable feedback and mix. It is a fixed-tempo demonstration without a hardware emulation claim.": {
+    "en": "The standalone tape delay combines shared wow and flutter, saturation, low-pass filtering and adjustable feedback and mix. It is a fixed-tempo demonstration without a hardware emulation claim.",
+    "ja": "単体テープディレイ例は左右共通のワウとフラッター、飽和処理、ローパスフィルターを組み合わせ、フィードバックと混合比を調整できます。固定テンポの実行例で、特定の実機の再現性は評価していません。",
+    "es": "El retardo de cinta combina fluctuaciones compartidas, saturación, filtro de paso bajo y controles de realimentación y mezcla. Es una demostración de tempo fijo sin equivalencia verificada con equipos físicos.",
+    "zh": "独立磁带延迟示例结合双声道共享的慢速与快速抖动、饱和、低通滤波以及可调反馈与混合比例。示例采用固定速度，未验证与实体设备的等效性。"
+  },
   "OSTFPの受信例で、ネイティブ状態の準備と代替WAVの波形照合を独立させた。必須プリセットを復旧し、更新後のゲイン計画で状態を準備できる一方、古い代替WAVは拒否することを確認した。47件の回帰試験は、JavaScriptの公開処理をNTFSで、ネイティブ復元を新しくビルドしたCLAP参照ホストで確認して通過した。別のDAWでの状態読込と実再生は次の検証とする。": {
     "ja": "OSTFPの受信例で、ネイティブ状態の準備と代替WAVの波形照合を独立させた。必須プリセットを復旧し、更新後のゲイン計画で状態を準備できる一方、古い代替WAVは拒否することを確認した。47件の回帰試験は、JavaScriptの公開処理をNTFSで、ネイティブ復元を新しくビルドしたCLAP参照ホストで確認して通過した。別のDAWでの状態読込と実再生は次の検証とする。",
     "en": "The OSTFP receiving example now assesses native-state preparation and retained WAV comparison independently. After required preset recovery, it prepares native state with the updated gain plan and refuses the old retained WAV. All 47 regression cases passed across runs, with JavaScript publishing on NTFS and native restoration using a rebuilt CLAP reference host. State loading and playback in an independent DAW remain to be checked.",

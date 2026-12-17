@@ -5033,3 +5033,25 @@ ctest --test-dir example-build -R stereo_echo --output-on-failure
 ./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
 ./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
 ```
+
+<a id="tape-delay"></a>
+## 磁带延迟
+
+以 120 BPM 对比相同的六秒乐句。前两例使用八分音符，原声和回声各占一半。磁带模式围绕音符时值调制延迟，通过饱和处理和低通滤波让每次回声更柔和。左右声道共享调制，各自保存音频历史。最后一例使用附点八分音符并增加反馈。
+
+```text
+          0.7 Hz ±48 frames + 6.1 Hz ±4 frames
+                         ↓
+in ──┬── (+) ── delay ── tanh ── LP 3.2 kHz ──┬── × wet ──┐
+     │    ↑                                   │           │
+     │    └──────────── × feedback ────────────┘           (+) ── out
+     └──────────────────── × (1 − wet) ───────────────────┘
+```
+
+在速度与时值后依次输入两个整数百分比，或同时省略。反馈范围为 0 至 95，湿声为 0 至 100，默认均为 50。湿声为零时保留原始采样。请使用新文件名。48 kHz WAV 在六秒时结束，即使还有回声。
+
+```sh
+./example-build/portable_dsp_stereo_echo stereo clean.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
+```

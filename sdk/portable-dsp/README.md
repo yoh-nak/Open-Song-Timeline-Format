@@ -4887,3 +4887,24 @@ After the new WAV path, enter a constant quarter-note tempo (20–400 BPM, up to
 ./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
 ./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
 ```
+
+## Tape delay
+
+Compare the same six-second phrase at 120 BPM. The first two commands use eighth notes and equal dry and wet levels. Tape mode varies the delay around the note interval and softens each repeat with saturation and a low-pass filter. Both channels share the modulation but keep separate audio histories. The last command uses a dotted eighth with more feedback.
+
+```text
+          0.7 Hz ±48 frames + 6.1 Hz ±4 frames
+                         ↓
+in ──┬── (+) ── delay ── tanh ── LP 3.2 kHz ──┬── × wet ──┐
+     │    ↑                                   │           │
+     │    └──────────── × feedback ────────────┘           (+) ── out
+     └──────────────────── × (1 − wet) ───────────────────┘
+```
+
+After BPM and note, supply both integer percentages or neither. Feedback accepts 0–95 and wet accepts 0–100. Both default to 50. Wet at zero preserves the dry samples. Use new filenames. The 48 kHz WAV ends after six seconds, including any remaining echoes.
+
+```sh
+./example-build/portable_dsp_stereo_echo stereo clean.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
+./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
+```

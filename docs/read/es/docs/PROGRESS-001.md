@@ -1125,3 +1125,5 @@ El fundido de EQ en C++ produjo 192 000 tramas estéreo idénticas con bloques d
 Los retardos estéreo y ping-pong superaron las pruebas de impulso y PCM16 en Windows x64. El error máximo fue de 0,75 unidades PCM16 en ambas versiones de seis segundos.
 
 En Windows x64 se verificaron nueve combinaciones de tempo y figura en PCM. Trece órdenes inválidas no generaron WAV.
+
+En Windows x64, dos versiones con eco de cinta difirieron del cálculo independiente en menos de una unidad PCM16. Sin señal procesada se conservaron las muestras originales.

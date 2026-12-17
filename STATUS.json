@@ -1,4 +1,12 @@
 {
+  "portableDspTapeEcho": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "b2133754f779ff3c76c6e73a8ad793f389c4ccbc",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 48 kHz, 37/512-frame blocks matched across the 10 s LFO cycle. test_stereo_echo.py measured max PCM16 residuals 0.762 and 0.851 (rounded) at 120 and 97.5 BPM. Zero wet preserved source PCM.",
+    "pending": "Hardware playback, other platforms and host tempo changes unverified. No ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "retainedNativeRouteIndependence": {
     "branch": "develop",
     "baseCommit": "7d7042e6938ad9f2b2bfedadb23b7f5e9b51b37e",
