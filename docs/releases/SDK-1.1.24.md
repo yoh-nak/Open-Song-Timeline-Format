@@ -8,6 +8,8 @@ The OSTFP preview verifies required assets before repacking and checks the new a
 
 The Python and TypeScript Notation previews cover closing measures and barlines, written repeats and alternate endings, D.C. and D.S. jumps with Fine and Coda, and note-level dynamics, articulations, hairpins, slurs, ornaments and pauses.
 
+The previews also retain ordered grace notes at their anchors.
+
 Windows x64 callback captures from two independent hosts matched all 48000 stereo Float32 frames before and after reopening. The captures establish sample equality for the tested device and route. Blocking and physical output on the second host remain unverified.
 
 Final platform verification and artifact hashes will be recorded against the release commit.

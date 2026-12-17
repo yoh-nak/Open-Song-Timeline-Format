@@ -7578,3 +7578,37 @@ test("notation melody slurs follow tied releases across staves and reject stale 
   }
   assert.throws(() => piano(upper.slice(1),part), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody grace order, pitch and canonical anchors", async () => {
+  const load = name => readFile(new URL("../../../examples/sdk/notation-melody/" + name + ".ostf", import.meta.url));
+  const file = await load("grace"), base = await load("phrasing");
+  const grace = sdk.stageNotationGraceNotes;
+  assert.deepEqual(Buffer.from(grace(file, []).copyBytes()), base);
+  const score = JSON.parse(file), events = score.notation.events.slice(-4);
+  assert.deepEqual(events.map(e => e.grace.order), [0,0,1,0]);
+  for (const e of events) assert.deepEqual(e.durationQuarter, {numerator:0,denominator:1});
+  const keyed = sdk.stageNotationSpelling(file, [[0,1]], []).copyBytes();
+  const part = sdk.stageNotationTransposition(keyed, -1, -2).copyBytes();
+  assert.equal(JSON.parse(Buffer.from(part)).notation.events.at(-1).soundingPitch.step, "B");
+  assert.deepEqual(sdk.stageNotationTransposition(part, 0, 0).copyBytes(), keyed);
+  events[2].grace.order = 0;
+  assert.throws(() => grace(Buffer.from(JSON.stringify(score)), []), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  const row = ["id","n0","before",60,"quarter",false];
+  for (const rows of [[row,row], ...["","missing","bad",128,"64th",1].map((x,i) =>
+    [row.map((v,j) => i === j ? x : v)])]) {
+    assert.throws(() => grace(base, rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody grace follows a cross-staff release", () => {
+  const piano = (end, source) => sdk.stagePianoScore(2,
+    [{id:"held:x",startTick:1680,endTickExclusive:end,pitch:60}],
+    [{id:"low",startTick:0,endTickExclusive:480,pitch:48}], ["held:x"], source).copyBytes();
+  const part = sdk.stageNotationGraceNotes(piano(2400), [["g:0","held:x","after",61,"16th",true]]).copyBytes();
+  const last = b => JSON.parse(Buffer.from(b)).notation.events.at(-1);
+  assert.equal(last(part).grace.anchorEventId, "event:held:x:1");
+  assert.equal(last(part).staffId, "bass");
+  const shorter = piano(1920,part);
+  assert.equal(last(shorter).grace.anchorEventId, "event:held:x:0");
+  assert.deepEqual(piano(2400,shorter),part);
+});

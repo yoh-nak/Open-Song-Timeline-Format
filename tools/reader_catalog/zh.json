@@ -1,4 +1,10 @@
 {
+  "Grace notes before and after a note": "前倚音与后倚音",
+  "Use Core note IDs to place grace notes before the first or after the last tied segment. Input order sets the order on each side of each note. Each grace note inherits the staff, voice and offset of its anchor.": "使用 Core 音符 ID 在延音线连接的首个音符前或末个音符后添加倚音。每个主音前后分别按输入顺序排列，沿用所依附音符的谱表、声部和小节内位置。",
+  "Replace the entire grace list or clear it with an empty list. The displayed value and slash do not consume beats. Core playback notes remain unchanged. The host decides how to time grace notes.": "整体替换倚音列表，或用空列表清除。显示时值和斜线不占用节拍。Core 播放音符保持不变，倚音的演奏时间由宿主决定。",
+  "両SDKで7音の再生音符を保ったまま装飾音を4つ加え、同じスコアのバイト列を再現しました。": "两个 SDK 都添加了四个倚音，保留七个播放音符，生成了相同的乐谱字节。",
+  "`stageNotationGraceNotes`": "`stageNotationGraceNotes`",
+  "`stage_notation_grace_notes`": "`stage_notation_grace_notes`",
   "Slurs, ornaments and pauses": "连奏线、装饰音与停顿记号",
   "Use Core note IDs in an exact SDK melody or piano score. Each named slur runs from the first attack to the release of a later note in the same voice. Slurs may be nested or cross staves. Ties remain separate. Choose automatic placement or place each slur above or below.": "在 SDK 创建的旋律或钢琴谱中使用 Core 音符 ID。每条连奏线具有独立 ID，从首音起点延伸至同一声部后一个音符的终点。可嵌套或跨谱表，延音线单独保留。位置可选自动、上方或下方。",
   "Ornaments attach to the attack. Fermatas, breaths and caesuras follow the last tied segment. Replace both lists together. Two empty lists clear only phrasing. Dynamics, hairpins and playback notes remain intact. The host determines ornament playback and pause length.": "装饰记号附着于起音处。延长记号、换气和休止记号附着于延音线连接的最后一段末尾。同时替换两份列表，传入两个空列表仅清除本操作的记号和连奏线。保留力度记号、渐强渐弱线及演奏音符。装饰音的演奏方式和停顿时长由宿主决定。",

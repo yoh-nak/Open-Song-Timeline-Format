@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Check capabilities and reproducibility](evidence.md) | 28 |
 | [Read Lite and convert formats](migrate.md) | 83 |
 | [Open packages and resolve resources](archive.md) | 146 |
-| [Read scores, notes, timing and history](score.md) | 55 |
+| [Read scores, notes, timing and history](score.md) | 56 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
 
@@ -281,6 +281,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
 | [stageNotationBeams](score.md#stagenotationbeams) | Group beams by beat and split them before selected notes | Records beams and partial beams per voice and returns a score candidate with playback preserved. |
 | [stageNotationEnding](score.md#stagenotationending) | Shorten the last measure to complement a pickup and add a final barline | Return a candidate with the final measure, right barline, clip ends and song end updated while keeping playback notes intact. |
+| [stageNotationGraceNotes](score.md#stagenotationgracenotes) | Place grace notes before or after a note and choose their slash and displayed value | Return a candidate score with ordered grace notes, preserving principal note timing and duration. |
 | [stageNotationJump](score.md#stagenotationjump) | Return to the beginning or Segno, then stop at Fine or continue to the Coda | Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats. |
 | [stageNotationMarks](score.md#stagenotationmarks) | Attach dynamics and articulations to notes and show changes in intensity | Return a candidate with updated note markings and hairpins while preserving playback notes. |
 | [stageNotationMelody](score.md#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
@@ -1350,6 +1351,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageMusicXmlRepeat](migrate.md#stagemusicxmlrepeat) | Apply a reviewed MusicXML repeat to Core playback order | Checks all three inputs and returns a candidate containing the new repeat plan and the original score data. |
 | [stageNotationBeams](score.md#stagenotationbeams) | Group beams by beat and split them before selected notes | Records beams and partial beams per voice and returns a score candidate with playback preserved. |
 | [stageNotationEnding](score.md#stagenotationending) | Shorten the last measure to complement a pickup and add a final barline | Return a candidate with the final measure, right barline, clip ends and song end updated while keeping playback notes intact. |
+| [stageNotationGraceNotes](score.md#stagenotationgracenotes) | Place grace notes before or after a note and choose their slash and displayed value | Return a candidate score with ordered grace notes, preserving principal note timing and duration. |
 | [stageNotationJump](score.md#stagenotationjump) | Return to the beginning or Segno, then stop at Fine or continue to the Coda | Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats. |
 | [stageNotationMarks](score.md#stagenotationmarks) | Attach dynamics and articulations to notes and show changes in intensity | Return a candidate with updated note markings and hairpins while preserving playback notes. |
 | [stageNotationMelody](score.md#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |

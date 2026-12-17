@@ -1,4 +1,7 @@
 {
+  "両SDKで7音の再生音符を保ったまま装飾音を4つ加え、同じスコアのバイト列を再現しました。": "Both SDKs reproduced the same score bytes with four grace notes and seven unchanged playback notes.",
+  "`stageNotationGraceNotes`": "`stageNotationGraceNotes`",
+  "`stage_notation_grace_notes`": "`stage_notation_grace_notes`",
   "両SDKで強弱記号付きの7音の旋律にスラー2本と記号4個を付けた。解除するとヘアピンを含む元のスコアとバイト単位で一致した。": "Both SDKs added two slurs and four symbols to the seven-note dynamics study. Removing them restored the original bytes, including hairpins.",
   "`stageNotationPhrasing`": "`stageNotationPhrasing`",
   "`stage_notation_phrasing`": "`stage_notation_phrasing`",

@@ -1,4 +1,34 @@
 {
+  "The previews also retain ordered grace notes at their anchors.": {
+    "en": "The previews also retain ordered grace notes at their anchors.",
+    "ja": "装飾音とは別に、前打音の並びを基準音に結び付けて保持できます。",
+    "es": "La vista previa también conserva el orden de las apoyaturas asociadas a su nota de anclaje.",
+    "zh": "预览还会保留锚定于主音符的倚音顺序。"
+  },
+  "主音の前後に装飾音を並べ、斜線と表示音価を指定したい": {
+    "ja": "主音の前後に装飾音を並べ、斜線と表示音価を指定したい",
+    "en": "Place grace notes before or after a note and choose their slash and displayed value",
+    "es": "Colocar adornos antes o después de una nota y elegir su barra y figura",
+    "zh": "在主音前后排列倚音并指定斜线和显示时值"
+  },
+  "主音の前後に装飾音を並べ、斜線と表示音価を指定したい。": {
+    "ja": "主音の前後に装飾音を並べ、斜線と表示音価を指定したい。",
+    "en": "Place grace notes before or after a note and choose their slash and displayed value.",
+    "es": "Colocar adornos antes o después de una nota y elegir su barra y figura.",
+    "zh": "在主音前后排列倚音并指定斜线和显示时值。"
+  },
+  "主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。": {
+    "ja": "主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。",
+    "en": "Return a candidate score with ordered grace notes, preserving principal note timing and duration.",
+    "es": "Devuelve una partitura candidata con adornos ordenados y conserva el inicio y la duración de la nota principal.",
+    "zh": "返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。"
+  },
+  "Replace ordered grace notes without moving or shortening the principal notes.": {
+    "en": "Replace ordered grace notes without moving or shortening the principal notes.",
+    "ja": "主音を移動したり短くしたりせず、装飾音を指定順に置き換えます。",
+    "es": "Sustituye los adornos en orden sin mover ni acortar las notas principales.",
+    "zh": "按顺序替换倚音，不移动或缩短主音。"
+  },
   "SDK 1.1.23 publication receipt": {
     "en": "SDK 1.1.23 publication receipt",
     "ja": "SDK 1.1.23の公開照合記録",

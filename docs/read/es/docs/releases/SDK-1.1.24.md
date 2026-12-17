@@ -12,6 +12,8 @@ La vista previa de OSTFP verifica los recursos obligatorios antes de volver a em
 
 Las funciones de Notation en vista previa para Python y TypeScript abarcan el compás final y sus barras, las repeticiones y casillas, los saltos D.C. y D.S. con Fine y Coda, y dinámicas, articulaciones, reguladores, ligaduras, adornos y pausas asociados a notas.
 
+La vista previa también conserva el orden de las apoyaturas asociadas a su nota de anclaje.
+
 Las capturas de dos hosts independientes en Windows x64 coincidieron en los 48 000 cuadros estéreo Float32 antes y después de reabrir. La igualdad de muestras corresponde al dispositivo y a la ruta ensayados. Siguen pendientes la comprobación de bloqueos y de la salida física del segundo host.
 
 La verificación final por plataforma y los hashes de los archivos se registrarán para el commit de publicación.

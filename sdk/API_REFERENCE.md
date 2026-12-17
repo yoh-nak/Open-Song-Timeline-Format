@@ -2331,6 +2331,41 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Grace notes before and after a note
+
+Use Core note IDs to place grace notes before the first or after the last tied segment. Input order sets the order on each side of each note. Each grace note inherits the staff, voice and offset of its anchor.
+
+Replace the entire grace list or clear it with an empty list. The displayed value and slash do not consume beats. Core playback notes remain unchanged. The host decides how to time grace notes.
+
+[`stageNotationGraceNotes`](../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../examples/sdk/notation-melody/grace.py)
+
+~~~javascript
+const graces = [["lead","n0","before",62,"eighth",false], ["run1","n3","before",64,"16th",true],
+  ["run2","n3","before",66,"16th",true], ["tail","n6","after",59,"32nd",false]];
+const part = stageNotationGraceNotes(source, graces).copyBytes();
+~~~
+
+~~~python
+graces = [["lead","n0","before",62,"eighth",False], ["run1","n3","before",64,"16th",True],
+  ["run2","n3","before",66,"16th",True], ["tail","n6","after",59,"32nd",False]]
+part = stage_notation_grace_notes(source, graces).copy_bytes()
+~~~
+
+~~~text
+grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+order         0              0  1                        0
+source = exact SDK notation melody or piano score bytes
+graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   placement = before | after
+soundingMidi = integer 0..127    slash = boolean
+value = quarter | eighth | 16th | 32nd    durationQuarter = 0/1
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing principal, duplicate grace ID, invalid fields or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/grace.mjs
+python examples/sdk/notation-melody/grace.py
+~~~
+
 ## Slurs, ornaments and pauses
 
 Use Core note IDs in an exact SDK melody or piano score. Each named slur runs from the first attack to the release of a later note in the same voice. Slurs may be nested or cross staves. Ties remain separate. Choose automatic placement or place each slur above or below.

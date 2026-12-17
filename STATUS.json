@@ -1,4 +1,20 @@
 {
+  "notationGrace": {
+    "verifiedCommit": "2bf46ec4840a676030ab519a198fbc7e7a0ea9ac",
+    "branch": "develop",
+    "base": "7b352e39534c4a392a246d61da76c6f5d1e4b410",
+    "scope": "OSTF 6.0.0 exact SDK melody and piano scores. Replace up to 512 ordered grace notes on stable Core anchors, with placement, pitch, slash and displayed duration.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/grace.ostf",
+      "examples/sdk/notation-melody/grace.mjs",
+      "examples/sdk/notation-melody/grace.py"
+    ],
+    "verification": "TypeScript compiled. 28 Node and 28 Python notation tests passed including tied cross-staff reanchoring, invalid input and transposition. JS and Python reproduced identical score bytes and opened the same OSTFP. Public API index and four-language reader checks passed (180 pages, 195 figures).",
+    "limits": "Zero-duration Notation events. No grace performance scheduling, host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/grace.mjs after compiling sdk/typescript. Extend explicit accidental display for grace groups."
+  },
   "sdk1124Candidate": {
     "status": "prepared-for-distribution-verification",
     "sdkVersion": "1.1.24",

@@ -2443,6 +2443,42 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="grace-notes-before-and-after-a-note"></a>
+## 前打音と後打音
+
+Coreの音符IDを指定すると、タイでつないだ最初の音符の前、または最後の音符の後に装飾音を置けます。主音の前後それぞれで入力順に並び、基準の音符と同じ譜表、声部、小節内位置を使います。
+
+装飾音を一括で置き換え、空のリストですべて外せます。表示音価や斜線にかかわらず拍を消費せず、Coreの再生音符も変わりません。演奏時の時間配分はホストが決めます。
+
+[`stageNotationGraceNotes`](../../../../examples/sdk/notation-melody/grace.mjs) · [`stage_notation_grace_notes`](../../../../examples/sdk/notation-melody/grace.py)
+
+~~~javascript
+const graces = [["lead","n0","before",62,"eighth",false], ["run1","n3","before",64,"16th",true],
+  ["run2","n3","before",66,"16th",true], ["tail","n6","after",59,"32nd",false]];
+const part = stageNotationGraceNotes(source, graces).copyBytes();
+~~~
+
+~~~python
+graces = [["lead","n0","before",62,"eighth",False], ["run1","n3","before",64,"16th",True],
+  ["run2","n3","before",66,"16th",True], ["tail","n6","after",59,"32nd",False]]
+part = stage_notation_grace_notes(source, graces).copy_bytes()
+~~~
+
+~~~text
+grace.ostf    D4 → C4(n0)    E4 F♯4 → G4(n3)    C4(n6) → B3
+order         0              0  1                        0
+source = exact SDK notation melody or piano score bytes
+graces = [(id, principalCoreNoteId, placement, soundingMidi, value, slash), ...]  0..512
+id = [A-Za-z0-9][A-Za-z0-9._:-]{0,95}   placement = before | after
+soundingMidi = integer 0..127    slash = boolean
+value = quarter | eighth | 16th | 32nd    durationQuarter = 0/1
+result = ByteSequence
+SDK.INVALID_ARGUMENT = missing principal, duplicate grace ID, invalid fields or list size
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/grace.mjs
+python examples/sdk/notation-melody/grace.py
+~~~
+
 <a id="slurs-ornaments-and-pauses"></a>
 ## スラー、装飾記号と休止記号
 

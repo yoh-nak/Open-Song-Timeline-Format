@@ -5054,6 +5054,48 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
         self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
 
+    def test_notation_melody_grace(self):
+        root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
+        file = (root / "grace.ostf").read_bytes()
+        base = (root / "phrasing.ostf").read_bytes()
+        grace = ostf_sdk.stage_notation_grace_notes
+        self.assertEqual(grace(file, []).copy_bytes(), base)
+        score = json.loads(file)
+        events = score["notation"]["events"][-4:]
+        self.assertEqual([e["grace"]["order"] for e in events], [0, 0, 1, 0])
+        for event in events:
+            self.assertEqual(event["durationQuarter"], {"numerator": 0, "denominator": 1})
+        keyed = ostf_sdk.stage_notation_spelling(file, [(0, 1)], []).copy_bytes()
+        transpose = ostf_sdk.stage_notation_transposition
+        part = transpose(keyed, -1, -2).copy_bytes()
+        self.assertEqual(json.loads(part)["notation"]["events"][-1]["soundingPitch"]["step"], "B")
+        self.assertEqual(transpose(part, 0, 0).copy_bytes(), keyed)
+        events[2]["grace"]["order"] = 0
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            grace(json.dumps(score, separators=(",", ":")).encode(), [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        row = ["id", "n0", "before", 60, "quarter", False]
+        bad = ["", "missing", "bad", 128, "64th", 1]
+        for rows in [[row, row]] + [[row[:i] + [v] + row[i+1:]] for i, v in enumerate(bad)]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                grace(base, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
+    def test_notation_melody_grace_release(self):
+        note = ostf_sdk.CoreNotePlacement
+
+        def piano(end, source=None):
+            return ostf_sdk.stage_piano_score(2, [note("held:x", 1680, end, 60)],
+                [note("low", 0, 480, 48)], ["held:x"], source).copy_bytes()
+
+        part = ostf_sdk.stage_notation_grace_notes(piano(2400), [("g:0", "held:x", "after", 61, "16th", True)]).copy_bytes()
+        last = json.loads(part)["notation"]["events"][-1]
+        self.assertEqual(last["grace"]["anchorEventId"], "event:held:x:1")
+        self.assertEqual(last["staffId"], "bass")
+        shorter = piano(1920, part)
+        self.assertEqual(json.loads(shorter)["notation"]["events"][-1]["grace"]["anchorEventId"], "event:held:x:0")
+        self.assertEqual(piano(2400, shorter), part)
+
     def test_notation_melody_phrasing(self):
         root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
         file = (root / "phrasing.ostf").read_bytes()
