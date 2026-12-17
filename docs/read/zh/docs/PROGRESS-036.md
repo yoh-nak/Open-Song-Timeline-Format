@@ -7,8 +7,6 @@
 
 
 
-SDK 1.1.21 候选版本包含两个独立宿主的重新打开与离线 PCM 对比、Windows 等待诊断和独立 Portable DSP 效果。发行 CI 将在三个平台对确切提交验证与 SDK 1.1.20 的兼容性。
-
 SDK 1.1.17 已正式发布。重新下载的 7 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [发布记录](../../../releases/receipts/SDK-1.1.17.json)
 
 打开诊断现在区分外部素材 ID 重复和与内嵌素材 ID 冲突。Windows 上的 C、Python 与 JavaScript 对原因、目标及位置的判断一致，并确认保留原始 OSTFP 和已验证的乐谱。
@@ -426,6 +424,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
+
+SDK 1.1.21 候选版本包含两个独立宿主的重新打开与离线 PCM 对比、Windows 等待诊断和独立 Portable DSP 效果。发行 CI 将在三个平台对确切提交验证与 SDK 1.1.20 的兼容性。
 
 第二个独立 DAW 保存并重新打开了恢复必需预设的同一编辑后 OSTFP，在 48 kHz 下进行核对。30,000 个增益值和自动化后的状态一致。每个宿主重开前后的 PCM 字节完全一致。比较全部 42,128 帧的 PCM24 和 Float32 输出，最大差异为一个 PCM24 码。检查拒绝重复使用同一宿主，以及修改预设、增益或波形的输入。
 

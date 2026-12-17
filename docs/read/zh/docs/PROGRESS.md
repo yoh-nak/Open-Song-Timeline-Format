@@ -7,8 +7,6 @@
 
 
 
-SDK 1.1.21 候选版本包含两个独立宿主的重新打开与离线 PCM 对比、Windows 等待诊断和独立 Portable DSP 效果。发行 CI 将在三个平台对确切提交验证与 SDK 1.1.20 的兼容性。
-
 SDK 1.1.17 已正式发布。重新下载的 7 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [发布记录](../../../releases/receipts/SDK-1.1.17.json)
 
 打开诊断现在区分外部素材 ID 重复和与内嵌素材 ID 冲突。Windows 上的 C、Python 与 JavaScript 对原因、目标及位置的判断一致，并确认保留原始 OSTFP 和已验证的乐谱。

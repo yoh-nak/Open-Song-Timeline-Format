@@ -29,11 +29,11 @@
     "es": "Dos hosts de referencia independientes de Windows reabren el mismo OSTFP tras recuperar un preset obligatorio. Se comparan el estado nativo y la automatización de ganancia ordenada por separado del audio conservado. Los renderizados sin conexión a 48 kHz coinciden dentro de un paso de PCM24.",
     "zh": "两个独立的 Windows 参考宿主在恢复必需预设后重新打开同一个 OSTFP。测试分别比较原生状态、有序增益自动化和保留音频。以 48 kHz 重新离线渲染的结果相差不超过一个 PCM24 量化单位。"
   },
-  "Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging and stereo phasing. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.": {
-    "en": "Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging and stereo phasing. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.",
-    "ja": "単体のPortable DSP WAVプレビューにEQモーフィング、固定テンポのステレオ／ピンポンエコー、テープエコー、コーラス、フランジャー、ステレオフェイザーを追加します。Windowsの待機診断には対象スレッドの観測と制御されたETW試験を追加します。独立ホストでの連続リアルタイム処理の安全性は未検証です。",
-    "es": "Los ejemplos WAV independientes de Portable DSP añaden transiciones de EQ, ecos estéreo y ping-pong a tempo fijo, eco de cinta, chorus, flanger y phaser estéreo. El diagnóstico de esperas de Windows añade observaciones dirigidas y pruebas ETW controladas. La seguridad en tiempo real continuo en hosts independientes sigue sin verificarse.",
-    "zh": "独立的 Portable DSP WAV 预览新增均衡过渡、固定速度的立体声与乒乓回声、磁带回声、合唱、镶边和立体声移相效果。Windows 等待诊断新增目标线程观察和受控 ETW 测试。独立宿主中的连续实时安全性仍待验证。"
+  "Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging, stereo phasing, tremolo and auto-pan. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.": {
+    "en": "Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging, stereo phasing, tremolo and auto-pan. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.",
+    "ja": "単体のPortable DSP WAVプレビューにEQモーフィング、固定テンポのステレオ／ピンポンエコー、テープエコー、コーラス、フランジャー、ステレオフェイザー、トレモロ、オートパンを追加します。Windowsの待機診断には対象スレッドの観測と制御されたETW試験を追加します。独立ホストでの連続リアルタイム処理の安全性は未検証です。",
+    "es": "Los ejemplos WAV independientes de Portable DSP añaden transiciones de EQ, ecos estéreo y ping-pong a tempo fijo, eco de cinta, chorus, flanger phaser estéreo, trémolo y panoramización automática. El diagnóstico de esperas de Windows añade observaciones dirigidas y pruebas ETW controladas. La seguridad en tiempo real continuo en hosts independientes sigue sin verificarse.",
+    "zh": "独立的 Portable DSP WAV 预览新增均衡过渡、固定速度的立体声与乒乓回声、磁带回声、合唱、镶边、立体声移相、颤音和自动声像效果。Windows 等待诊断新增目标线程观察和受控 ETW 测试。独立宿主中的连续实时安全性仍待验证。"
   },
   "Release distribution and compatibility verification are pending on the exact candidate commit.": {
     "en": "Release distribution and compatibility verification are pending on the exact candidate commit.",

@@ -7,8 +7,6 @@
 
 
 
-SDK 1.1.21公開候補を準備した。必須プリセット復旧後の独立した2ホストでの再読込・オフラインPCM比較、Windowsの待機診断、単体Portable DSPのエフェクト例を収録する。公開済みの1.1.20を直近の互換性基準とし、候補コミットの配布CIで3環境を検証する。
-
 SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [公開証跡](../../../releases/receipts/SDK-1.1.17.json)
 
 外部素材IDが重複する場合と同梱素材IDに衝突する場合を開封診断で区別した。WindowsのC・Python・JavaScriptで原因・対象ID・位置を照合し、元のOSTFPと検証済みスコアの保持を確認した。
