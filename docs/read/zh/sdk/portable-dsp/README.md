@@ -5502,3 +5502,25 @@ PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
 Hz          250        750       1000       1250
 Peak     <0.000001    0.250    <0.000001    0.250
 ```
+
+## Frequency Shifter
+
+比较 dry.wav、up.wav（+75 Hz）、down.wav（−75 Hz）和 ring.wav（双向环形调制）。每个分量移动相同的赫兹数，因此谐波频率比会改变。导出时补偿希尔伯特 FIR 的 10 ms 延迟。接近零频和奈奎斯特频率时反向分量抑制减弱，越界时会产生频率折叠。请使用 Portable DSP C ABI 1 库和新的输出路径。若因削波停止导出，请调低 trim。
+
+[frequency_shift_demo.py](../../../../../sdk/portable-dsp/examples/c-api/frequency_shift_demo.py) · [portable_dsp_frequency_shift_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_frequency_shift_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python frequency_shift_demo.py LIBRARY shift
+python portable_dsp_frequency_shift_wav.py LIBRARY shift/dry.wav check.wav --shift-hz 75
+```
+
+在 48 kHz PCM24 下同时输入振幅均为 0.2 的 1000 Hz 和 1600 Hz 正弦波，测量 50 至 150 ms 内的峰值振幅。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   |--shift-hz| < Fs/2
+--mix 0…1    --trim-db −36…0
+Hz           800        1200        1400        1800
+−200        0.200     <0.000001    0.200     <0.000001
++200      <0.000001    0.200     <0.000001    0.200
+```

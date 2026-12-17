@@ -2768,3 +2768,5 @@ Auto Pan en Python genera WAV estéreo a partir de audio mono o estéreo con Hz 
 Auto Wah en Python aplica sin conexión un filtro de paso de banda con barrido en ambos sentidos y detección de envolvente enlazada. No cambia la ABI de C.
 
 Ring Modulator en Python admite una portadora sinusoidal o WAV sincronizada y mezcla con el original. Sin sobremuestreo ni cambios en la ABI de C.
+
+Frequency Shifter en Python usa FIR y retardo de C ABI 1 para desplazar los componentes de WAV mono o estéreo una cantidad fija de Hz.

@@ -5502,3 +5502,25 @@ PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
 Hz          250        750       1000       1250
 Peak     <0.000001    0.250    <0.000001    0.250
 ```
+
+## Frequency Shifter
+
+Compare dry.wav con up.wav (+75 Hz), down.wav (−75 Hz) y ring.wav (ambos sentidos). Cada componente se desplaza la misma cantidad de Hz, cambiando las proporciones armónicas. Se compensan los 10 ms de retardo del FIR de Hilbert. Cerca de cero y de Nyquist aumenta la señal residual en sentido opuesto. Al cruzar estos límites se produce plegamiento. Use una biblioteca Portable DSP C ABI 1 y rutas nuevas. Reduzca trim si se detecta saturación.
+
+[frequency_shift_demo.py](../../../../../sdk/portable-dsp/examples/c-api/frequency_shift_demo.py) · [portable_dsp_frequency_shift_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_frequency_shift_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python frequency_shift_demo.py LIBRARY shift
+python portable_dsp_frequency_shift_wav.py LIBRARY shift/dry.wav check.wav --shift-hz 75
+```
+
+Amplitudes de pico medidas entre 50 y 150 ms con tonos simultáneos de 1000 y 1600 Hz de amplitud 0,2 cada uno en PCM24 a 48 kHz.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   |--shift-hz| < Fs/2
+--mix 0…1    --trim-db −36…0
+Hz           800        1200        1400        1800
+−200        0.200     <0.000001    0.200     <0.000001
++200      <0.000001    0.200     <0.000001    0.200
+```

@@ -1165,3 +1165,5 @@ Auto Wah passed 63 related Windows tests. Reversing the sweep swapped the 400 an
 Ring Modulator passed 69 related Windows tests. The 1000 Hz × 250 Hz probe produced 750 and 1250 Hz sidebands at 0.25 peak each.
 
 On Windows, 12 Python tests passed for PCM analysis, WAV pitch and transposition. A 440 Hz tone measured 440.108 Hz. Next, bind results to source audio before reuse.
+
+Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.

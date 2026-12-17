@@ -1165,3 +1165,5 @@ Auto Wah superó 63 pruebas relacionadas en Windows. Invertir el barrido interca
 Ring Modulator superó 69 pruebas relacionadas en Windows. La prueba de 1000 Hz × 250 Hz produjo bandas laterales de 750 y 1250 Hz con amplitud de pico de 0,25 cada una.
 
 En Windows pasaron 12 pruebas de Python de análisis PCM, tono WAV y transposición. Se estimaron 440.108 Hz para un tono de 440 Hz. El siguiente paso es vincular los resultados al audio original antes de reutilizarlos.
+
+Frequency Shifter superó 74 pruebas relacionadas en Windows. El desplazamiento de ±200 Hz conservó la separación de 600 Hz entre dos tonos.

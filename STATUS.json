@@ -1,4 +1,12 @@
 {
+  "portableDspFrequencyShifter": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "e7b0d1268d87cfaa4b3dc877cfc094acf792398a",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_frequency_shift_wav.py",
+    "verified": "Windows x64, 74 related tests, two-tone measurements, byte-identical CLI up output and five focused tests after integration.",
+    "pending": "Offline Python with C ABI 1. Folding possible across DC or Nyquist. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_frequency_shift_wav.py with PORTABLE_DSP_EQ_LIBRARY set to the C ABI 1 library"
+  },
   "audioAnalysisWindow": {
     "branch": "develop",
     "verifiedCommit": "4dcfe65ca8218e507decd890d8d231d72f7af857",

@@ -2719,3 +2719,5 @@ Offline Python Auto Pan renders mono or stereo WAV to stereo at fixed Hz or BPM.
 The offline Python Auto Wah uses linked envelope detection to sweep a band-pass filter in either direction without changing the C ABI.
 
 Offline Python Ring Modulator supports a sine or synchronized WAV carrier with dry/wet mixing. No oversampling or C ABI change.
+
+The offline Python Frequency Shifter uses C ABI 1 FIR and delay to translate mono or stereo WAV components by a fixed Hz offset.

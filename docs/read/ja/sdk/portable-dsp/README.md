@@ -5502,3 +5502,25 @@ PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
 Hz          250        750       1000       1250
 Peak     <0.000001    0.250    <0.000001    0.250
 ```
+
+## Frequency Shifter
+
+dry.wav を基準に up.wav（+75 Hz）、down.wav（−75 Hz）、ring.wav（両方向のリング変調）を聴き比べます。各成分を同じHz数だけ動かすため、倍音の周波数比が変わります。ヒルベルト変換用FIRの遅延10 msを補正します。0 Hzとナイキスト周波数の付近では逆方向の成分が残りやすく、境界を越えると折り返しが生じます。Portable DSP C ABI 1 ライブラリと新しい出力先を指定してください。クリッピングで書き出せないときは trim を下げます。
+
+[frequency_shift_demo.py](../../../../../sdk/portable-dsp/examples/c-api/frequency_shift_demo.py) · [portable_dsp_frequency_shift_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_frequency_shift_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python frequency_shift_demo.py LIBRARY shift
+python portable_dsp_frequency_shift_wav.py LIBRARY shift/dry.wav check.wav --shift-hz 75
+```
+
+48 kHzのPCM24で1000 Hzと1600 Hzをそれぞれ振幅0.2で同時に鳴らし、開始後50〜150 msのピーク振幅を測定しました。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   |--shift-hz| < Fs/2
+--mix 0…1    --trim-db −36…0
+Hz           800        1200        1400        1800
+−200        0.200     <0.000001    0.200     <0.000001
++200      <0.000001    0.200     <0.000001    0.200
+```

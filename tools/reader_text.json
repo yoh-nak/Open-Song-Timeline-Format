@@ -1,4 +1,16 @@
 {
+  "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。": {
+    "en": "Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved the 600 Hz spacing of two tones.",
+    "ja": "Frequency Shifter を追加し、Windows で関連テスト74件に合格した。±200 Hzの移動後も2音の周波数差は600 Hzだった。",
+    "es": "Frequency Shifter superó 74 pruebas relacionadas en Windows. El desplazamiento de ±200 Hz conservó la separación de 600 Hz entre dos tonos.",
+    "zh": "Frequency Shifter 通过了 Windows 上的 74 项相关测试。平移 ±200 Hz 后两个音的频率差仍为 600 Hz。"
+  },
+  "The offline Python Frequency Shifter uses C ABI 1 FIR and delay to translate mono or stereo WAV components by a fixed Hz offset.": {
+    "en": "The offline Python Frequency Shifter uses C ABI 1 FIR and delay to translate mono or stereo WAV components by a fixed Hz offset.",
+    "ja": "Python のオフライン Frequency Shifter は C ABI 1 の FIR とディレイを使い、モノラルまたはステレオのWAVの各成分を一定のHz数だけ移動する。",
+    "es": "Frequency Shifter en Python usa FIR y retardo de C ABI 1 para desplazar los componentes de WAV mono o estéreo una cantidad fija de Hz.",
+    "zh": "Python 离线 Frequency Shifter 使用 C ABI 1 的 FIR 和延迟，将单声道或立体声 WAV 的各分量平移固定的赫兹数。"
+  },
   "Audio AnalysisをSDKの共通機能として開発する。まずPCMの解析範囲、時間軸、推定不能の扱いを定める。ピッチ編集と音源分離は、それぞれに必要な解析と並行して開発する。解析結果の再利用時には元音声の同一性を確認する。": {
     "en": "Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.",
     "ja": "Audio AnalysisをSDKの共通機能として開発する。まずPCMの解析範囲、時間軸、推定不能の扱いを定める。ピッチ編集と音源分離は、それぞれに必要な解析と並行して開発する。解析結果の再利用時には元音声の同一性を確認する。",

@@ -2744,3 +2744,5 @@ Python のオフライン Auto Pan は固定Hzまたは固定BPMでモノラル�
 Python のオフライン Auto Wah は左右共通の音量検出でバンドパスフィルターの中心周波数を上下に動かす。C ABI の変更はない。
 
 Python のオフライン Ring Modulator は正弦波または同期したWAVで変調し、原音と混ぜられる。オーバーサンプリングは未対応で、C ABI の変更はない。
+
+Python のオフライン Frequency Shifter は C ABI 1 の FIR とディレイを使い、モノラルまたはステレオのWAVの各成分を一定のHz数だけ移動する。
