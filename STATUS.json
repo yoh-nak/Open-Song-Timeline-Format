@@ -1,5 +1,6 @@
 {
   "notationChords": {
+    "verifiedCommit": "e9cffd04611273126fceafddb67105fdb6fd822f",
     "branch": "develop",
     "base": "a4a376a5775f297afebf82608d565e2214d085f1",
     "status": "Development only. Additive opt-in for synchronized chords on OSTF 6.0.0 Notation 1.0.0. Default rejection of overlaps and previous single-note bytes retained.",
@@ -12,6 +13,31 @@
     "verification": "TypeScript build, two focused tests in each SDK, edit.py cross-language sample and 4-language reader check. Node created an eight-bar OSTFP with 35 playback notes and six cross-bar ties. Python reopened it and reproduced all 23766 score bytes. Node candidate inspection at 512 notes.",
     "limits": "No independent voices, partial overlap, in-place OSTFP editing, engraving or DAW audio test. Full suite not run.",
     "next": "node examples/sdk/notation-melody/study.mjs after compiling sdk/typescript. Add explicit independent voice assignment and per-voice rests."
+  },
+  "sdkRetainedHostCrossRateTail": {
+    "status": "verified-reference-preview",
+    "baseCommit": "a4a376a5775f297afebf82608d565e2214d085f1",
+    "verification": [
+      "Windows x64 offline receiving capture. Converted media matched within the clip. With no declared tail the comparator refused absolute frame 38588. Separate converted media including the 41-frame tail reproduced all 88200 frames of the 44100 Hz mixdown. All 27 receiving timeline tests passed, including legacy rounding, stale converted media and a wrong or omitted tail."
+    ],
+    "measurement": {
+      "sourceRateHz": 48000,
+      "outputRateHz": 44100,
+      "sourceClip": [
+        12000,
+        42000
+      ],
+      "convertedClip": [
+        11025,
+        38588
+      ],
+      "declaredTailFrames": 41,
+      "firstUndeclaredTailFrame": 38588,
+      "renderFrames": 88200,
+      "renderPcmSha256": "ef87f9d53f6e53687c35e237d06908b4e160ac517bfe08e005b531c36e6c66de"
+    },
+    "pending": "Only one offline receiving converter was measured in this run. Equivalence across converters and real-time latency/tail qualification are separate.",
+    "next": "Compare explicitly reviewed conversion from another receiver and audit rate and chunk boundaries in the prepared real-time path."
   },
   "sdkRetainedHostPcmWindowComparison": {
     "status": "verified-reference-preview",

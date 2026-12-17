@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Check declarative receiver snapshots without claiming a live DAW capture."""
 
+from base64 import b64encode
 from copy import deepcopy
 from importlib import import_module
 from io import BytesIO
@@ -20,6 +21,7 @@ evidence = import_module("check-retained-dawproject-evidence")
 exporter = import_module("export-retained-dawproject")
 web_audio = import_module("check-retained-dawproject-web-audio")
 rate_conversion = import_module("check-retained-rate-conversion")
+pcm_window = import_module("check-retained-host-pcm-window")
 lane_upgrade = import_module("upgrade-retained-dawproject")
 IDENTITY = {
     "dawprojectSha256": "a" * 64, "savedHostProjectSha256": "b" * 64,
@@ -278,6 +280,42 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
         self.assertEqual(rate_conversion.output_range(12000, 42000, 96000, "up"), (24000, 84000))
         with self.assertRaisesRegex(ValueError, "whole frame"):
             rate_conversion.output_range(12001, 42001, 44100, "up")
+
+    def test_converted_pcm_window_requires_exact_media_and_explicit_tail(self):
+        checkpoint = "c" * 64
+        source = struct.pack("<16h", 0, 0, 0, 0, 10, 20, 30, 40, 50, 0, 0, 0, 0, 0, 0, 0)
+        converted = struct.pack("<5h", 10, 30, 50, 7, 3)
+        mix = bytes(4) + converted + bytes(2)
+        report = {
+            "checkpointIdentity": {"sha256": checkpoint},
+            "targetFrameRange": [4, 9],
+            "playbackAudio": {"sampleRateHz": 48000, "frameCount": 5},
+            "pcmWindow": {"frameRange": [0, 16], "sampleRateHz": 48000,
+                          "pcm16leBase64": b64encode(source).decode("ascii"),
+                          "pcmIdentity": pcm_window.byte_identity(source)},
+        }
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            report_path, media, mixdown = (root / name for name in ("window.json", "converted.wav", "mix.wav"))
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            media.write_bytes(receiver.encode_mono_pcm16(converted, 24000))
+            mixdown.write_bytes(receiver.encode_mono_pcm16(mix, 24000))
+            verified = pcm_window.compare_window(report_path, mixdown, checkpoint,
+                convert=(media, receiver.digest(media.read_bytes()), "up", 2))
+            self.assertEqual(verified["frameRange"], [0, 8])
+            self.assertEqual(verified["conversion"]["convertedClipFrameRange"], [2, 5])
+            self.assertEqual(verified["conversion"]["tailFrames"], 2)
+            with self.assertRaises(pcm_window.PlaybackRefused) as stale:
+                pcm_window.compare_window(report_path, mixdown, checkpoint, convert=(media, "0" * 64, "up", 2))
+            self.assertEqual(stale.exception.report["code"], "SDK.STALE_ARTIFACT")
+            media.write_bytes(receiver.encode_mono_pcm16(converted[:6], 24000))
+            with self.assertRaises(pcm_window.PlaybackRefused) as missing_tail:
+                pcm_window.compare_window(report_path, mixdown, checkpoint,
+                    convert=(media, receiver.digest(media.read_bytes()), "up", 0))
+            failure = missing_tail.exception.report
+            self.assertEqual((failure["code"], failure["frame"], failure["zone"]),
+                             ("HANDOFF_PCM_MISMATCH", 5, "outside-clip"))
+            self.assertEqual(mixdown.read_bytes(), receiver.encode_mono_pcm16(mix, 24000))
 
     def test_web_audio_frame_range_cross_rate_keeps_start_and_floors_end(self):
         self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 48000), (12000, 42000))

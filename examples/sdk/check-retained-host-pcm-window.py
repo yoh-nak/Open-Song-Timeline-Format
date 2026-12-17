@@ -3,6 +3,8 @@
 
 from argparse import ArgumentParser
 from base64 import b64decode
+from importlib import import_module
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -46,8 +48,62 @@ def read_window(path, checkpoint_sha256):
     return first, end, clip_start, clip_end, rate, expected
 
 
-def compare_window(report_path, wave_path, checkpoint_sha256):
-    first, end, clip_start, clip_end, rate, expected = read_window(report_path, checkpoint_sha256)
+def converted_window(source, path, digest, rounding, tail_frames):
+    first, end, clip_start, clip_end, source_rate, _ = source
+    if re.fullmatch(r"[a-f0-9]{64}", digest) is None:
+        refuse("SDK.INVALID_ARGUMENT", "converted-media", "/conversion/sha256", "Expected an exact SHA-256 digest.")
+    try:
+        with path.open("rb") as stream:
+            wav = stream.read(2_000_001)
+    except OSError:
+        refuse("SDK.UNRESOLVED_RESOURCE", "converted-media", "/conversion/wav", "The converted WAV could not be read.")
+    if len(wav) > 2_000_000:
+        refuse("SDK.RESOURCE_LIMIT", "converted-media", "/conversion/wav", "The converted WAV exceeds the byte limit.")
+    identity = byte_identity(wav)
+    if identity["sha256"] != digest:
+        refuse("SDK.STALE_ARTIFACT", "converted-media", "/conversion/sha256", "The converted WAV changed since review.")
+    try:
+        with wave.open(BytesIO(wav), "rb") as audio:
+            rate = audio.getframerate()
+            if (audio.getnchannels(), audio.getsampwidth()) != (1, 2) or not 1 <= rate <= 384_000:
+                raise ValueError("Expected mono PCM16 at a supported rate.")
+            frames = audio.getnframes()
+            pcm = audio.readframes(frames)
+        if len(pcm) != frames * 2:
+            raise ValueError("Incomplete converted WAV.")
+    except (EOFError, ValueError, wave.Error):
+        refuse("SDK.INVALID_STRUCTURE", "converted-media", "/conversion/wav", "Expected a complete mono PCM16 WAV.")
+    if rate == source_rate or not first <= clip_start < clip_end <= end:
+        refuse("SDK.INVALID_ARGUMENT", "converted-media", "/conversion/frameRange",
+               "Review the full retained clip and provide a converted WAV at a different rate.")
+    output_range = import_module("check-retained-rate-conversion").output_range
+    try:
+        start, stop = output_range(clip_start, clip_end, rate, rounding, source_rate=source_rate)
+        begin, finish = output_range(first, end, rate, rounding, source_rate=source_rate)
+    except ValueError:
+        refuse("SDK.INVALID_ARGUMENT", "timeline", "/conversion/frameRange",
+               "The receiving rate must map each start to a whole output frame.")
+    if finish - begin > 1_000_000:
+        refuse("SDK.RESOURCE_LIMIT", "timeline", "/conversion/frameRange", "The converted window exceeds the frame limit.")
+    if frames != stop - start + tail_frames or stop + tail_frames > finish:
+        refuse("SDK.INVALID_STRUCTURE", "converted-media", "/conversion/frameRange",
+               "The converted PCM must cover the rounded clip and declared tail within the requested window.")
+    output = bytearray((finish - begin) * 2)
+    offset = (start - begin) * 2
+    output[offset:offset + len(pcm)] = pcm
+    comparison = (begin, finish, start, stop, rate, output)
+    conversion = {"sourceRateHz": source_rate, "sourceClipFrameRange": [clip_start, clip_end],
+                  "convertedClipFrameRange": [start, stop], "convertedMedia": identity,
+                  "endRounding": rounding, "tailFrames": tail_frames}
+    return comparison, conversion
+
+
+def compare_window(report_path, wave_path, checkpoint_sha256, *, convert=None):
+    window = read_window(report_path, checkpoint_sha256)
+    conversion = None
+    if convert is not None:
+        window, conversion = converted_window(window, *convert)
+    first, end, clip_start, clip_end, rate, expected = window
     try:
         with wave.open(str(wave_path), "rb") as audio:
             if (audio.getnchannels(), audio.getsampwidth()) != (1, 2):
@@ -68,11 +124,16 @@ def compare_window(report_path, wave_path, checkpoint_sha256):
         offset = next(i for i in range(0, len(expected), 2) if measured[i:i + 2] != expected[i:i + 2])
         frame = first + offset // 2
         zone = "retained-clip" if clip_start <= frame < clip_end else "outside-clip"
+        if conversion and clip_end <= frame < clip_end + conversion["tailFrames"]:
+            zone = "declared-tail"
         raise PlaybackRefused({"status": "refused", "code": "HANDOFF_PCM_MISMATCH", "targetId": "mixdown",
                                "pointer": "/pcmWindow", "frame": frame, "zone": zone,
                                "cause": "The measured PCM differs at the indicated absolute frame."})
-    return {"status": "matched", "checkpointSha256": checkpoint_sha256, "sampleRateHz": rate,
-            "frameRange": [first, end], "pcmIdentity": byte_identity(measured)}
+    result = {"status": "matched", "checkpointSha256": checkpoint_sha256, "sampleRateHz": rate,
+              "frameRange": [first, end], "pcmIdentity": byte_identity(measured)}
+    if conversion is not None:
+        result["conversion"] = conversion
+    return result
 
 
 def main():
@@ -80,9 +141,18 @@ def main():
     parser.add_argument("window_report", type=Path)
     parser.add_argument("mixdown", type=Path)
     parser.add_argument("--expected-checkpoint-sha256", required=True)
+    parser.add_argument("--converted-media", type=Path)
+    parser.add_argument("--expected-converted-sha256")
+    parser.add_argument("--end-rounding", choices=("up", "down"))
+    parser.add_argument("--tail-frames", type=int, default=0)
     args = parser.parse_args()
+    conversion = (args.converted_media, args.expected_converted_sha256, args.end_rounding)
+    if (any(v is not None for v in conversion) != all(v is not None for v in conversion)
+            or args.tail_frames < 0 or (args.tail_frames and args.converted_media is None)):
+        parser.error("Pass converted media, its SHA-256 and end rounding together. A declared tail must be nonnegative.")
     try:
-        result = compare_window(args.window_report, args.mixdown, args.expected_checkpoint_sha256)
+        result = compare_window(args.window_report, args.mixdown, args.expected_checkpoint_sha256,
+                                convert=(*conversion, args.tail_frames) if args.converted_media is not None else None)
     except PlaybackRefused as error:
         parser.exit(1, json.dumps(error.report) + "\n")
     print(json.dumps(result))
