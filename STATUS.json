@@ -1,4 +1,80 @@
 {
+  "sdkRetainedDawprojectExtractedWaveResave": {
+    "baseCommit": "6aa00e350d94727926624697d6e6a1796f6bfb8b",
+    "status": "verified-reference-preview",
+    "sdkBaseline": "1.1.21",
+    "verification": [
+      "Windows: 26 receiving timeline tests.",
+      "REAPER 7.86 x64 imported the exact WAV extracted from the retained DAWproject. Native saves before moving, after moving and after Undo were opened in separate processes. Reference checker refused the move and wrong input WAV SHA-256 and reverified the Undo binding.",
+      "All 96000 mono PCM16 frames at 48000 Hz after Undo matched the initial render. Earlier Transit verification used direct DAWproject import with stereo Float32 render."
+    ],
+    "measurement": {
+      "version": "7.86/x64",
+      "binarySha256": "1d3befc95395b722d16647dc92b9fc6ba35b8f67037227fe1f6dbb12e35a7c1d",
+      "rate": 48000,
+      "before": {
+        "projectSha256": "a83958dd592d03e9b473737af489d6e19c15920dd541422cb642e69a2299105f",
+        "pcmSha256": "98eee352c58e041536e263d49bf501de0cecdaaefcc0ab6ac0c31fa604071d7d",
+        "frames": 96000,
+        "range": [
+          12000,
+          42000
+        ]
+      },
+      "moved": {
+        "projectSha256": "29ec2715c1764a4f16a2519daf3370ad807fb7ce1e890d856f4d986193d14322",
+        "pcmSha256": "46f08c0ddb6d7d22c7903949c71ecf4031fb1171877022194f354dea1dd40b02",
+        "frames": 96000,
+        "range": [
+          24000,
+          54000
+        ]
+      },
+      "recovered": {
+        "projectSha256": "860af40e83f9a2c690bf6a8283f3526a73e9cba9e7b539034fbd9988a782c3f3",
+        "pcmSha256": "98eee352c58e041536e263d49bf501de0cecdaaefcc0ab6ac0c31fa604071d7d",
+        "frames": 96000,
+        "range": [
+          12000,
+          42000
+        ]
+      }
+    },
+    "diagnostics": {
+      "assetSha256": "25d8629c9fe626e6f094534eb75cb2880805044d7b84711b8d81dbd76d6fb9a4",
+      "route": "audio-media",
+      "moveRefusal": {
+        "code": "HANDOFF_CLIP_RANGE_CHANGED",
+        "cause": "The receiving host's edit stage has a different clip range.",
+        "memberPath": "receiving-timeline.json",
+        "targetId": "retained-clip",
+        "pointer": "/stages/1/clipFrameRange"
+      },
+      "assetRefusal": {
+        "code": "SDK.STALE_ARTIFACT",
+        "cause": "The imported WAV does not identify the verified embedded retained audio.",
+        "memberPath": "receiving-timeline.json",
+        "targetId": "retained-clip",
+        "pointer": "/inputWaveSha256"
+      },
+      "afterUndo": {
+        "status": "verified",
+        "savedProject": {
+          "sha256": "860af40e83f9a2c690bf6a8283f3526a73e9cba9e7b539034fbd9988a782c3f3",
+          "byteLength": 4071
+        }
+      },
+      "beforeBindingUnchanged": true
+    },
+    "cleanup": {
+      "removed": "Six re-creatable REAPER runtime copies from failed or superseded runs on E. Original installed binary, final isolated runtime, logs and capture evidence retained.",
+      "removedFileBytes": 230699605,
+      "observedFreeC": 2486579200,
+      "observedFreeE": 275956629504
+    },
+    "pending": "Independent REAPER evidence covers WAV import and native resave. Native DAWproject import and the authorization of an intentionally changed render are separate checks.",
+    "next": "Make these captures reproducible from a product-neutral saved evidence fixture, then extend the public SDK decision surface for reauthorizing changed arrangements."
+  },
   "sdkRetainedDawprojectMoveUndo": {
     "baseCommit": "9b8989ee771cd5838edf3c8b7e87e7661c8bc053",
     "status": "verified-reference-preview",

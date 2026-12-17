@@ -62,11 +62,21 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "distinct receiving host"):
                     evidence.verify_pair(Path("primary"), Path("peer"))
 
-    def test_native_resave_is_not_a_direct_import_for_peer_comparison(self):
-        first = ({}, {"receiving-timeline.json": b'{"inputMode":"native-resave"}'})
-        with patch.object(evidence, "verify", side_effect=[first, first]):
-            with self.assertRaisesRegex(ValueError, "second direct import"):
-                evidence.verify_pair(Path("primary"), Path("peer"))
+    def test_audio_import_requires_the_exact_embedded_wave(self):
+        wave = b"embedded WAV"
+        for declared in (None, receiver.digest(b"another WAV")):
+            with self.subTest(declared=declared), self.assertRaises(receiver.ReceivingHandoffError) as stale:
+                evidence.check_import_mode({"inputMode": "audio-media", "inputWaveSha256": declared}, wave, "f" * 64)
+            self.assertEqual(stale.exception.report["findings"][0]["pointer"], "/inputWaveSha256")
+        host = {"inputMode": "audio-media", "inputWaveSha256": receiver.digest(wave)}
+        self.assertEqual(evidence.check_import_mode(host, wave, "f" * 64), "audio-media")
+
+    def test_peer_comparison_requires_a_direct_dawproject_import(self):
+        for mode in ("native-resave", "audio-media"):
+            capture = ({}, {"receiving-timeline.json": json.dumps({"inputMode": mode}).encode()})
+            with self.subTest(mode=mode), patch.object(evidence, "verify", side_effect=[capture, capture]):
+                with self.assertRaisesRegex(ValueError, "second direct import"):
+                    evidence.verify_pair(Path("primary"), Path("peer"))
 
     def test_saved_binding_requires_review_and_matches_exact_project_and_frame_types(self):
         files = {"saved.project": b"native save"}

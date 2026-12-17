@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Imported the same WAV extracted from DAWproject into REAPER 7.86, saved the moved and undone states, and reopened both in separate processes. The moved save was refused. After Undo all 96,000 mono PCM frames at 48 kHz matched the initial export. The receiver now also checks the imported WAV SHA-256.
+
 The receiver refused a Transit save after the clip moved from frame 12,000 to 24,000. Replacing only the declared placement still failed on the mixdown at frame 12,005. After Undo and resave, all 96,000 stereo frames matched at 48 kHz and the binding was verified in a separate process.
 
 Added an empty MIDI track in Transit 0.7.6, saved as a new project, and reopened it in a separate process. The new track persisted, and all 96,000 stereo PCM frames at 48 kHz and the clip placement matched. A new binding required the previous save and its binding. A mismatched parent was refused.

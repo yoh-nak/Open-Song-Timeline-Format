@@ -63,6 +63,18 @@ def replay_application_version(project):
     return version
 
 
+def check_import_mode(host, embedded_wave, project_sha256):
+    mode = host.get("inputMode")
+    if mode not in ("dawproject", "audio-media", "native-resave"):
+        raise ValueError("Expected a DAWproject import, checked audio import or native resave.")
+    if mode == "audio-media" and host.get("inputWaveSha256") != EXPORT.digest(embedded_wave):
+        raise CAPTURE.ReceivingHandoffError(
+            "SDK.STALE_ARTIFACT", "The imported WAV does not identify the verified embedded retained audio.",
+            project_sha256, member_path="receiving-timeline.json", target_id="retained-clip", pointer="/inputWaveSha256",
+        )
+    return mode
+
+
 def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=None):
     if (expected_archive_sha256 is None) != (expected_receipt_sha256 is None):
         raise ValueError("Supply both the reviewed archive and receipt SHA-256 values.")
@@ -113,7 +125,7 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
         original, files["project-timeline.json"], files.get("source-reader.json"),
         reviewed_export=expected_export if reviewed_source else None,
     )
-    _, _, (first, end), _, pcm = checked
+    _, _, (first, end), reference, pcm = checked
     if profile["mediaEncoding"] == "pcm16":
         frames, saved_media = mono_pcm16(files["saved-media.wav"])
         identical = saved_media == pcm
@@ -126,9 +138,9 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
     receiving = files["receiving-timeline.json"]
     host = json.loads(receiving)
     extent = host.get("exportFrameRange")
-    if (host.get("inputMode") not in ("dawproject", "native-resave") or not isinstance(extent, list)
-            or len(extent) != 2 or extent[0] != 0):
-        raise ValueError("Expected a DAWproject import or native resave with a mixdown starting at frame zero.")
+    mode = check_import_mode(host, reference, expected_export["dawprojectSha256"])
+    if not isinstance(extent, list) or len(extent) != 2 or extent[0] != 0:
+        raise ValueError("Expected a receiving mixdown starting at frame zero.")
     results = {}
     for channel, gain, float_channel in channels:
         result = CAPTURE.check_saved_capture(
@@ -146,8 +158,11 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
             )
         results[channel] = result
 
-    report = {"scope": "direct-dawproject-retained-pcm-evidence-replay", "targetFrameRange": [first, end],
+    scope = "direct-dawproject-retained-pcm-evidence-replay" if mode == "dawproject" else "retained-pcm-evidence-replay"
+    report = {"scope": scope, "targetFrameRange": [first, end],
               "savedMediaSha256": EXPORT.digest(files["saved-media.wav"]), "channels": results}
+    if mode == "audio-media":
+        report["inputWaveSha256"] = host["inputWaveSha256"]
     if reviewed_source:
         report["sourceVerification"] = "reviewed-ostfp-and-receipt-replay"
         report["reviewedSource"] = {"archiveSha256": expected_archive_sha256, "receiptSha256": expected_receipt_sha256}
@@ -241,8 +256,8 @@ def verify_pair(primary, peer, **source_review):
     subjects = {}
     for role, (result, files) in captures.items():
         timeline = json.loads(files["receiving-timeline.json"])
-        if timeline.get("inputMode") == "native-resave":
-            raise ValueError("Compare a native resave with its previous binding, not as a second direct import.")
+        if timeline.get("inputMode", "dawproject") != "dawproject":
+            raise ValueError("A second direct import needs a DAWproject import capture.")
         host = timeline["hostBuildDeclared"]
         if not isinstance(host, str) or not host.strip() or host in hosts:
             raise ValueError("Supply two distinct receiving host identities.")

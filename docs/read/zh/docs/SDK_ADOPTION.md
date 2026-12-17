@@ -6316,6 +6316,8 @@ python examples/sdk/check-retained-dawproject-evidence.py NEW --expected-archive
 
 如果重新保存原生工程时移动了保留片段，HANDOFF_CLIP_RANGE_CHANGED 会指出发生变化的阶段与帧范围字段。如果声明的范围一致但重新打开后的混音不同，HANDOFF_RENDER_CHANGED 会指出时间线中首个不同的帧。保留先前的关联记录，使用撤销恢复已核验的位置，再重新保存并打开。再次提供先前的关联记录，以核验新存档与音频。
 
+如果 DAW 接收的是提取出的 WAV，请将 inputMode 设为 audio-media，并在 inputWaveSha256 中记录实际导入 WAV 的 SHA-256。依次记录 import、place、undo、redo 和 reopen。核验程序先将导入的 WAV 与 DAWproject 内的文件精确比对，再检查片段位置和混音。后续原生工程编辑与重新保存使用已核验的初始关联记录。
+
 导出时在编排的 Lanes 节点上设置保留音轨的引用，并在其下保存片段列表。架构和浏览器检查也可读取在 Clips 上设置引用的旧文件。两种布局的内嵌 WAV 和片段的绝对范围完全一致。
 
 如果接收端遗漏早期单区段交接文件中的片段，此示例会将轨道引用从 Clips 移到外层 Lanes。先将输入与保存的时间线和 OSTFP 音频观测记录核对，再写入新档案。保留内嵌 WAV、元数据和片段位置。已采用当前结构的档案按原字节复制。Windows 接收 DAW 能打开转换后的结构、通过撤销恢复片段位置，并在原生保存和重开后重现所核验的波形。即便上一会话运行在 44.1 kHz，直接导入也会使用 48 kHz。
