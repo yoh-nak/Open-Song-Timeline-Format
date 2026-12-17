@@ -58,7 +58,7 @@ Read scores, notes, timing and history
 | [replace_core_title](#replace_core_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stage_core_note_placements](#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
-| [stage_notation_melody](#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Derives rests and ties from the complete monophonic note list and returns an editable standalone score candidate. |
+| [stage_notation_melody](#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and per-note ties from the full note list and returns a standalone score candidate. Enabling chords lets you group up to eight notes of the same duration. |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validate_core_interchange](#validate_core_interchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validate_core_resource_structure](#validate_core_resource_structure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -1262,21 +1262,21 @@ stage_core_note_placements(source: bytes | bytearray, notes: Sequence[CoreNotePl
 
 **When to use**　Enter a melody that crosses barlines and save both its performance and notation.
 
-**What you get**　Derives rests and ties from the complete monophonic note list and returns an editable standalone score candidate.
+**What you get**　Adds rests and per-note ties from the full note list and returns a standalone score candidate. Enabling chords lets you group up to eight notes of the same duration.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid.
+Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Opt in to 2–8 simultaneous pitches of equal duration.
 
 ~~~python
-stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None) -> ByteSequence
+stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None, *, allow_chords: bool=False) -> ByteSequence
 ~~~
 
-**Call** `stage_notation_melody(measure_count, notes, source)`
+**Call** `stage_notation_melody(measure_count, notes, source, allow_chords=allow_chords)`
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L107) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L114) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## validate_candidate_core_take_groups
 

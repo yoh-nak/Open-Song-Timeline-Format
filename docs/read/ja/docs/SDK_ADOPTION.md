@@ -6398,6 +6398,13 @@ python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE a
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE artifacts/retained-offset.dawproject artifacts/offset-media-observation/report.json artifacts/offset-web-audio-44100 --output-rate 44100
 ```
 
+もう一つの受信経路で照合するには、Web Audioの例を --pcm16-window 付きで実行します。フレーム0から2秒をレンダーし、最も近い整数に丸め、中間値は偶数に丸めて、PCM16の mixdown.wav と clip.wav を出力します。--output-rate 44100 の場合は、元のチェックポイントに対して --end-rounding down で照合します。Windows x64での実測では、48 kHzの [12000,42000) が末尾なしの [11025,38587) に対応しました。DAWの例では [11025,38588) と41フレームの末尾を観測しました。それぞれの受信側が変換した音声を基準に再生結果を照合します。
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json WEB_CAPTURE --output-rate 44100 --pcm16-window
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 受け側DAWで書き出したWAVを照合
 

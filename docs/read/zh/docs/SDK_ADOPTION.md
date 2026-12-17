@@ -6398,6 +6398,13 @@ python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE a
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE artifacts/retained-offset.dawproject artifacts/offset-media-observation/report.json artifacts/offset-web-audio-44100 --output-rate 44100
 ```
 
+要比较另一条接收路径，请为 Web Audio 示例指定 --pcm16-window。它从第 0 帧渲染两秒，输出 PCM16 的 mixdown.wav 和 clip.wav，采用就近舍入，中点取偶数。使用 --output-rate 44100 时，请用 --end-rounding down 与原始检查点窗口核验。Windows x64 实测中，48 kHz 的 [12000,42000) 对应无尾音的 [11025,38587)。DAW 示例观测到 [11025,38588) 和 41 帧尾音。两次比较分别以各接收端转换后的音频为回放核验依据。
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json WEB_CAPTURE --output-rate 44100 --pcm16-window
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 比较接收 DAW 导出的 WAV
 

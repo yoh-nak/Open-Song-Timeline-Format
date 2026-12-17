@@ -56,10 +56,10 @@ try {
   const exactCount = sourceCount * rate / sourceRate;
   const count = Math.floor(exactCount);
   const end = first + count;
-  const tail = 128;
+  const tail = projectMembers.fullWindow ? 2 * rate - end : 128;
   requireValue(sourceRate === 48000 && [44100, 48000].includes(rate) && audio.getAttribute("channels") === "1" &&
     channel.getAttribute("audioChannels") === "1" && master.getAttribute("audioChannels") === "1" &&
-    Number.isInteger(first) && Number.isInteger(end) && first >= 0 && count > 0 && end + tail <= rate * 10 &&
+    Number.isInteger(first) && Number.isInteger(end) && first >= 0 && count > 0 && tail >= 0 && end + tail <= rate * 10 &&
     Math.abs(sourceFirst - start * sourceRate) <= 1e-6 && Math.abs(sourceCount - duration * sourceRate) <= 1e-6 &&
     clip.getAttribute("playStart") === "0" && Number(clip.getAttribute("playStop")) === duration &&
     Number(audio.getAttribute("duration")) === duration,

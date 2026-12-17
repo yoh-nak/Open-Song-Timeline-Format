@@ -6182,6 +6182,13 @@ Use the optional output rate to test resampling in the receiving browser. Verify
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE artifacts/retained-offset.dawproject artifacts/offset-media-observation/report.json artifacts/offset-web-audio-44100 --output-rate 44100
 ```
 
+To compare a second receiving path, run the Web Audio example with --pcm16-window. It renders two seconds from frame zero and writes mixdown.wav and clip.wav using round-to-nearest-even PCM16 quantization. With --output-rate 44100, use --end-rounding down against the original checkpoint window. In the observed Windows x64 run, [12000,42000) at 48 kHz mapped to [11025,38587) with no tail. The DAW exercise used [11025,38588) and a 41-frame tail. Each comparison verifies playback against that receiver's converted audio.
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json WEB_CAPTURE --output-rate 44100 --pcm16-window
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
+```
+
 #### Compare a WAV export from a receiving DAW
 
 Save and reopen the receiving DAW project, then export the timeline as mono PCM16 at 48 kHz, with silence on both sides of the clip. Provide the absolute frame at which the export starts. The checker binds the DAWproject archive to the reopened timeline report and the original OSTFP observation, then reports the first differing absolute frame. It records the saved project hash and the operator's host declaration.

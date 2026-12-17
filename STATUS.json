@@ -1,4 +1,30 @@
 {
+  "sdkRetainedWebPcmWindow": {
+    "status": "verified-reference-preview",
+    "baseCommit": "9c70ecb0dbee024d8f15cb01a4082f085364477e",
+    "scope": "Reference CLI. Windows x64 Edge Chromium 159 OfflineAudioContext, same source and checkpoint as sdkRetainedHostCrossRateTail.",
+    "measurement": {
+      "sampleRateHz": 44100,
+      "sourceClip": [
+        12000,
+        42000
+      ],
+      "convertedClip": [
+        11025,
+        38587
+      ],
+      "tailFrames": 0,
+      "renderFrames": 88200,
+      "renderPcmSha256": "2d6a3e2b8e23a36d1dc9aa4636269264dda452eb205df27cd55029919bce4f2d",
+      "convertedWavSha256": "2d3924b61ae69a28a8dfa5d0b02d642abb594a92806b3b8293bfc8cd68891635"
+    },
+    "verification": [
+      "The unchanged PCM checker matched the full measured mix with floor rounding and no tail.",
+      "The default 48 kHz browser capture and the receiving timeline tests were rerun."
+    ],
+    "pending": "Offline placement evidence only. Resampling equivalence and real-time safety are not qualified.",
+    "next": "Audit the prepared realtime runner's rate and chunk boundaries against offline observations."
+  },
   "notationChords": {
     "verifiedCommit": "e9cffd04611273126fceafddb67105fdb6fd822f",
     "branch": "develop",
