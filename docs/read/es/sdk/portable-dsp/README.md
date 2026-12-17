@@ -4810,6 +4810,42 @@ El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="compare-a-take-with-background-noise"></a>
+## Comparar una toma con el ruido de fondo
+
+Selecciona un pasaje de ambiente y otro con el instrumento. Usa un perfil por pasaje y canal. Incluye solo ventanas completas dentro de la selección. Mantén la ganancia y la frecuencia de muestreo. Compara las mismas bandas antes y después de un efecto o localiza la primera ventana con la potencia máxima de una celda. La música presente en la referencia también entra en la media.
+
+```text
+#include <portable_dsp/spectral_profile.hpp>
+portable_dsp::SpectralProfile
+  bool add(const SpectrumAnalyzer::Frame&)    ready frames, hop 256
+  void reset()                              discard the entire selection
+  uint64_t windows(), start_frame(), end_frame_exclusive()
+  double bin_hz()
+  optional<Bin> bin(size_t index)            0..512
+    mean_power, max_power, max_start_frame
+  optional<Band> compare(const SpectralProfile& measured,
+                         size_t first_bin, size_t end_bin)
+    reference_power, measured_power         sum of means over [first_bin,end_bin)
+    change_db                               10 log10(measured / reference)
+
+add -> false, unchanged: invalid power, wrong grid, gap or duplicate
+bin / compare -> nullopt: empty, incompatible grid or invalid range
+change_db -> nullopt: either power is zero
+
+48 kHz       noise        noise + 750 Hz       change
+[15,18)    1.6880e-7  ->    7.8079e-3        +46.6515 dB
+[63,66)    1.9058e-7  ->    1.9058e-7         +0.0000 dB
+```
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
+./noise_profile
+```
+
+El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
+
 <a id="monitor-a-continuous-audio-spectrum"></a>
 ## Medir el espectro de audio continuo
 

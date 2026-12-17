@@ -9,6 +9,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 Portable DSP provides a C++17 streaming spectrum analyzer for one channel with 1024 samples per window and a 256-sample hop. Host timing and multichannel synchronization remain unverified.
 
+The C++17 spectral profile tracks mean and maximum power per bin and compares bands across selected passages. Noise removal and automatic classification remain outside this measurement.
+
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.

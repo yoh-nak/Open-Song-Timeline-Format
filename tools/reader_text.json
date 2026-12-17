@@ -11,6 +11,24 @@
     "es": "Spectral Freeze combina SpectrumAnalyzer en C++17 con el procesamiento WAV en Python para sostener el sonido hasta 30 segundos sin conexión. Sin cambios en la ABI.",
     "zh": "离线 Spectral Freeze 结合 C++17 的 SpectrumAnalyzer 与 Python WAV 处理，最多可保持 30 秒。ABI 未更改。"
   },
+  "Windowsでスペクトル関連の2試験を通過した。合成ノイズに750 Hzの音を加えると周辺3ビンの合計パワーは46.6515 dB上昇し、3000 Hz付近の変化は小数第4位まで0 dBだった。": {
+    "en": "Both Windows spectrum tests passed. Adding a 750 Hz tone to synthetic noise raised its three-bin band by 46.6515 dB. The 3000 Hz band remained unchanged to four decimal places.",
+    "ja": "Windowsでスペクトル関連の2試験を通過した。合成ノイズに750 Hzの音を加えると周辺3ビンの合計パワーは46.6515 dB上昇し、3000 Hz付近の変化は小数第4位まで0 dBだった。",
+    "es": "Pasaron las dos pruebas de espectro en Windows. Añadir 750 Hz al ruido sintético elevó su banda de tres celdas en 46.6515 dB. A 3000 Hz el cambio fue cero con cuatro decimales.",
+    "zh": "Windows 两项频谱测试通过。向合成噪声加入 750 Hz 单音后，附近三个频点的总功率上升 46.6515 dB，3000 Hz 附近的变化保留四位小数为零。"
+  },
+  "The C++17 spectral profile tracks mean and maximum power per bin and compares bands across selected passages. Noise removal and automatic classification remain outside this measurement.": {
+    "en": "The C++17 spectral profile tracks mean and maximum power per bin and compares bands across selected passages. Noise removal and automatic classification remain outside this measurement.",
+    "ja": "C++17のSpectralProfileで周波数ごとの平均と最大パワーを記録し、選択区間の帯域差を測れる。ノイズの自動判別と除去は対象外。",
+    "es": "El perfil espectral C++17 mide potencia media y máxima por celda y compara bandas entre pasajes. No clasifica ni elimina ruido.",
+    "zh": "C++17 频谱配置记录各频点平均和最大功率，比较所选片段的频带差异。暂不自动分类或去除噪声。"
+  },
+  "修復、録音診断、エフェクト比較で基準区間の測定値を共有する。ハム、クリック、クリッピング、歯擦音、ステレオのモノ互換性、帯域マスキングの検出は補正処理と分けて評価する。": {
+    "en": "Use reference measurements for restoration, recording diagnostics and effect comparisons. Evaluate hum, clicks, clipping, sibilance, stereo compatibility and masking separately from corrective processing.",
+    "ja": "修復、録音診断、エフェクト比較で基準区間の測定値を共有する。ハム、クリック、クリッピング、歯擦音、ステレオのモノ互換性、帯域マスキングの検出は補正処理と分けて評価する。",
+    "es": "Compartir mediciones de referencia para restauración, diagnóstico y comparación de efectos. Evaluar por separado zumbidos, clics, recortes, sibilancia, compatibilidad mono y enmascaramiento antes de corregirlos.",
+    "zh": "修复、录音诊断和效果比较共用参考测量。分别评估交流嗡声、爆点、削波、齿音、单声道兼容性和频带掩蔽，独立验证修复处理。"
+  },
   "Granular Delay を追加し、Windows で関連テスト85件に合格した。固定遅延では全PCMサンプルが保たれ、逆再生の出力は試聴例とバイト単位で一致した。": {
     "en": "Granular Delay passed 85 related Windows tests. The fixed delay preserved every PCM sample and the reverse render matched the demo byte for byte.",
     "ja": "Granular Delay を追加し、Windows で関連テスト85件に合格した。固定遅延では全PCMサンプルが保たれ、逆再生の出力は試聴例とバイト単位で一致した。",

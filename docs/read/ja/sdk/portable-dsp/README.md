@@ -4810,6 +4810,42 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="compare-a-take-with-background-noise"></a>
+## 録音と背景ノイズの帯域差を測る
+
+環境音だけの区間と演奏を含む区間を選びます。区間とチャンネルごとに別のプロファイルを作り、選択範囲に収まる解析窓だけを追加します。ゲインとサンプルレートをそろえると、エフェクト前後の同じ帯域を比較したり、特定の周波数でパワーが最大になった最初の窓を探したりできます。基準区間に演奏音が混ざると、その音も平均に含まれます。
+
+```text
+#include <portable_dsp/spectral_profile.hpp>
+portable_dsp::SpectralProfile
+  bool add(const SpectrumAnalyzer::Frame&)    ready frames, hop 256
+  void reset()                              discard the entire selection
+  uint64_t windows(), start_frame(), end_frame_exclusive()
+  double bin_hz()
+  optional<Bin> bin(size_t index)            0..512
+    mean_power, max_power, max_start_frame
+  optional<Band> compare(const SpectralProfile& measured,
+                         size_t first_bin, size_t end_bin)
+    reference_power, measured_power         sum of means over [first_bin,end_bin)
+    change_db                               10 log10(measured / reference)
+
+add -> false, unchanged: invalid power, wrong grid, gap or duplicate
+bin / compare -> nullopt: empty, incompatible grid or invalid range
+change_db -> nullopt: either power is zero
+
+48 kHz       noise        noise + 750 Hz       change
+[15,18)    1.6880e-7  ->    7.8079e-3        +46.6515 dB
+[63,66)    1.9058e-7  ->    1.9058e-7         +0.0000 dB
+```
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
+./noise_profile
+```
+
+例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
+
 <a id="monitor-a-continuous-audio-spectrum"></a>
 ## 連続する音声のスペクトルを測る
 

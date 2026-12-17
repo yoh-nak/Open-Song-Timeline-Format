@@ -1176,4 +1176,6 @@ The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT wit
 
 Granular Delay passed 85 related Windows tests. The fixed delay preserved every PCM sample and the reverse render matched the demo byte for byte.
 
+Both Windows spectrum tests passed. Adding a 750 Hz tone to synthetic noise raised its three-bin band by 46.6515 dB. The 3000 Hz band remained unchanged to four decimal places.
+
 Spectral Freeze passed 89 related Windows tests. The 440 and 1230 Hz amplitudes changed by less than 0.00003 at two seconds in the two-tone probe.

@@ -1176,4 +1176,6 @@ La prueba del espectro C++17 pasó en Windows. El error frente a la DFT directa 
 
 Granular Delay superó 85 pruebas relacionadas en Windows. El retardo fijo conservó todas las muestras PCM y la salida inversa coincidió byte por byte con el ejemplo.
 
+Pasaron las dos pruebas de espectro en Windows. Añadir 750 Hz al ruido sintético elevó su banda de tres celdas en 46.6515 dB. A 3000 Hz el cambio fue cero con cuatro decimales.
+
 Spectral Freeze superó 89 pruebas relacionadas en Windows. A los dos segundos, las amplitudes de 440 y 1230 Hz variaron menos de 0,00003 en la prueba de dos tonos.
