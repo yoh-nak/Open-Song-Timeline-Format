@@ -1175,3 +1175,5 @@ The 18-band Vocoder passed 79 related Windows tests. Switching the modulator fro
 The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT within 4e-12. The installed two-band example reported five windows.
 
 Granular Delay passed 85 related Windows tests. The fixed delay preserved every PCM sample and the reverse render matched the demo byte for byte.
+
+Both Windows spectrum tests passed. Adding a 750 Hz tone to synthetic noise raised its three-bin band by 46.6515 dB. The 3000 Hz band remained unchanged to four decimal places.

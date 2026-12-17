@@ -26,6 +26,8 @@ One synchronization interoperability suite remains on a third-party DAW. The che
 
 Support effects, analysis plug-ins, tracks, mixers and instruments with independent level and spectrum measurements. Keep pitch detection and source separation optional.
 
+Use reference measurements for restoration, recording diagnostics and effect comparisons. Evaluate hum, clicks, clipping, sibilance, stereo compatibility and masking separately from corrective processing.
+
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
 <a id="portable-dspを独立して開発配布する"></a>

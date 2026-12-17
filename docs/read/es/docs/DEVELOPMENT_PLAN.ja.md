@@ -27,6 +27,8 @@ Queda una prueba de interoperabilidad de sincronización en una DAW de terceros.
 
 Ofrecer medidas independientes de nivel y espectro para efectos, complementos de análisis, pistas, mezcladores e instrumentos. La detección de tono y la separación de fuentes son opcionales.
 
+Compartir mediciones de referencia para restauración, diagnóstico y comparación de efectos. Evaluar por separado zumbidos, clics, recortes, sibilancia, compatibilidad mono y enmascaramiento antes de corregirlos.
+
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
 <a id="portable-dspを独立して開発配布する"></a>

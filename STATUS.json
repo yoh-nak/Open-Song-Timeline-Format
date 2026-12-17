@@ -1,4 +1,13 @@
 {
+  "portableDspSpectralProfile": {
+    "branch": "develop",
+    "verifiedCommit": "f74e641316f8b8c1f5f1ef515508c1f9e5d16431",
+    "source": "sdk/portable-dsp/include/portable_dsp/spectral_profile.hpp",
+    "scope": "The C++17 spectral profile tracks mean and maximum power per bin and compares bands across selected passages. Noise removal and automatic classification remain outside this measurement.",
+    "verified": "Both Windows spectrum tests passed. Adding a 750 Hz tone to synthetic noise raised its three-bin band by 46.6515 dB. The 3000 Hz band remained unchanged to four decimal places. Clang 23.1.6 x64 Release. Installed examples/noise_profile.cpp verified.",
+    "notRun": "Other platforms, host deadlines, multi-channel synchronization and full suite.",
+    "next": "Measure transient outliers against a selected reference. Run ctest --test-dir build -R portable_dsp_spect -V after building."
+  },
   "portableDspGranularDelay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "711e91be0fcf5255d6569d0013d6021ab6eddab5",
