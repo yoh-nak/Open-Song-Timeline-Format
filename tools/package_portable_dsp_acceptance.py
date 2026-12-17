@@ -20,7 +20,7 @@ CONSUMER = (
     "runtime_inventory_control.c", "check_runtime_inventory_controls.py",
     "portable_dsp_runtime_inventory.py", "check_wasapi_observation.py", "check_adoption_native.py",
     "test_portable_dsp_exports.py", "portable_dsp_native.py", "portable_dsp_gain.py", "portable_dsp_delay.py",
-    "portable_dsp_biquad.py", "portable_dsp_compressor.py",
+    "portable_dsp_biquad.py", "portable_dsp_compressor.py", "test_portable_dsp_compressor.py",
 )
 LIBRARY_NAMES = {"portable_dsp_c.dll", "libportable_dsp_c.so", "libportable_dsp_c.dylib",
                  "libportable_dsp_c.dll"}
@@ -40,6 +40,13 @@ SDK adoption fixtures. The two OSTFP files show their graph definitions. The thi
 case processes stereo program material with a separate mono sidechain. The replay
 checks Float32 samples at 44.1 and 48 kHz, block partitioning, reset, and refusal of
 oversized or aliased buffers. These checks use the installed C ABI.
+
+Run the compressor timing test with LIBRARY set to the installed shared library:
+
+    python -B consumer/test_portable_dsp_compressor.py LIBRARY
+
+The test checks an analytic sidechain envelope at 44.1, 48 and 96 kHz and
+requires byte-identical output across block partitions within each sample rate.
 
 With CMake 3.20 or newer and a C compiler, build the detached C consumer and loader
 refusal controls. Replace INSTALL and BUILD with absolute paths. Use the install

@@ -1,5 +1,6 @@
 {
   "notationPiano": {
+    "verifiedCommit": "c6092c3c3cb16e1bdc37ed95560abc683c16923b",
     "branch": "develop",
     "base": "c0f9694857837838cd5e7755b5bdff494d2c9f28",
     "scope": "Development only. OSTF 6.0.0, Notation 1.0.0. One piano part, treble and bass staves, one voice per hand. Explicit full cross-staff ID list. No change to existing melody and chord calls.",
@@ -13,6 +14,30 @@
     "verification": "TypeScript build, four focused tests per SDK, 12-note cross-staff study with unchanged playback notes. Fresh OSTFP written by JavaScript and reopened by Python, byte-exact undo and reapplication. Four translated reader editions checked.",
     "limits": "Only exact staging outputs. No in-place OSTFP changes, notation rendering, external DAW audio or full test suite.",
     "next": "node examples/sdk/notation-melody/piano.mjs after compiling sdk/typescript. Extend written values to dotted rhythms."
+  },
+  "sdkPreparedSidechainEnvelopeRates": {
+    "status": "verified-reference-preview",
+    "baseCommit": "ee1399d4fe293017184da59435b479df6d40365f",
+    "next": "Compare the physical-time sidechain fixture through an independent plugin host callback and capture runtime observations separately.",
+    "verification": [
+      "SDK 1.1.22 ABI 1 Windows x64 published compiler output. The new timing test and 10 existing compressor tests passed. Four optional older-library tests skipped.",
+      "Within each tested rate, stereo Float32 PCM matched byte for byte between one and uneven blocks. All samples matched the analytic reference within 5e-8 on the left and linked gain on the right."
+    ],
+    "measurement": {
+      "sampleRatesHz": [
+        44100,
+        48000,
+        96000
+      ],
+      "attackMs": 10,
+      "releaseMs": 20,
+      "curveChangeMs": 20,
+      "detectorReleaseStartMs": 30,
+      "durationMs": 60,
+      "librarySha256": "996161d03469b75d7ea0cb4a96221b61830135e53eac9536e758c7ede0c8a96c"
+    },
+    "detachedAcceptance": "Fresh local package on Windows x64. Repackaged 57 members and replayed 11 compressor tests from the extracted files. Four older-library controls skipped.",
+    "pending": "Linux and macOS timing checks, and real-time host callback timing and allocations for this fixture."
   },
   "notationTwoVoices": {
     "verifiedCommit": "181f9f69ce83c24e27f7dafdcab651e7f2b6d97a",

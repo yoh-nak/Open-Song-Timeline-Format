@@ -6224,6 +6224,12 @@ python -B tools/package_portable_dsp_acceptance.py INSTALL_PREFIX INSTALLED_LIBR
 python -B tools/verify_portable_dsp_acceptance.py Portable-DSP-C-ABI-Acceptance.zip
 ```
 
+独立したC ABI適合試験パッケージには、コンプレッサーの時間検証も同梱します。同梱の共有ライブラリを指定し、44.1、48、96 kHzのステレオ出力を検証できます。ホストはアタック10 msとリリース20 msを各レートの整数フレーム数に換算し、20 msでカーブを変更します。各レートで一括処理と不均等な分割処理のFloat32バイトが一致し、全フレームがエンベロープの解析解と合うことを確認します。事前準備済みC ABIのオフライン試験です。
+
+```sh
+python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
+```
+
 SDKの配布ワークフローはLinux、macOS、WindowsでこのZIPを個別に作成・検証します。成功したジョブはZIPを保存し、SHA-256、確認したランタイムの機能一覧、CTestの結果を記録します。対象は展開先のC ABI、オフラインPCM、非互換入力の拒否です。リアルタイムホストの検証結果は別途記録します。
 
 比較ジョブは同じソースを使った3つのOSの検証記録を必要とします。各ZIPと再実行記録の対応を確認し、試験素材のハッシュ、公開Cシンボル名、能力ID、ABI版、オフラインPCM、拒否結果を照合します。アーキテクチャとライブラリのハッシュはOSごとに記録します。

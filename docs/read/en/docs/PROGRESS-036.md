@@ -431,6 +431,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The published SDK 1.1.22 Windows x64 C ABI verified sidechain compression at 44.1, 48 and 96 kHz. The 10 ms attack and 20 ms release were expressed in frames for each rate. In the split run the curve change at 20 ms was at block offset zero. At each rate PCM matched byte for byte across partitions and all frames met the analytic envelope tolerance.
+
 An offline Web Audio run on Windows x64 converted the same source to 44.1 kHz, rounded the clip end down to get [11025,38587), and had no tail. Its boundaries and all 88,200 PCM frames were checked separately from the DAW's rounded-up clip and 41-frame tail.
 
 Checked a 44.1 kHz receiving export. The 48 kHz range [12000,42000) mapped to [11025,38588) with end rounding up. Without a declared tail, the comparison refused frame 38588. Supplying a separately rendered 41-frame tail matched the full 88,200-frame PCM output.
