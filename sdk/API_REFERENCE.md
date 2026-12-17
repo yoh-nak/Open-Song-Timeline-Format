@@ -2083,7 +2083,7 @@ At the emptied tick, playback holds the previous point until the next one. If th
 
 Create a standalone OSTF 6.0.0 score or replace the complete melody in an exact previous output. Omitted notes are deleted. Keep the original bytes for Undo and check freshness before saving. Other scores, reformatted JSON and manual changes are rejected.
 
-One treble staff, 1–64 bars of 4/4, 120 BPM, 480 PPQ. Each voice accepts up to 512 MIDI notes (0–127) on a 240-tick grid. Enable chords on creation and reopening for 2–8 distinct pitches with identical endpoints within a voice. Supply a lower voice to overlap independent rhythms on two tracks. Submit both complete lists on every edit. Omitting an existing lower voice is rejected. An empty lower list writes rests. In-place OSTFP editing is unsupported.
+One treble staff, 1–64 bars (default 4/4), 120 BPM, 480 PPQ. Each voice accepts up to 512 MIDI notes (0–127) on a 240-tick grid. Enable chords on creation and reopening for 2–8 distinct pitches with identical endpoints within a voice. Supply a lower voice to overlap independent rhythms on two tracks. Submit both complete lists on every edit. Omitting an existing lower voice is rejected. An empty lower list writes rests. In-place OSTFP editing is unsupported.
 
 [`stageNotationMelody`](../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../examples/sdk/notation-melody/edit.py)
 
@@ -2172,7 +2172,7 @@ G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
      inner:c    |       C4----- ⌒ C4---         |  left / lower
 F4   left       | C3--- G2----- ⌒ G2--- C3----- |
 
-measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+measureCount / measure_count = 1..64  (default 4/4, 120 BPM, 480 PPQ)
 right / left = CoreNotePlacement[]   0..512 per hand, 240 / 120 ticks, 1..8 pitches
 crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
 source? = exact previous score bytes, 1 MiB limit
@@ -2275,9 +2275,36 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+## Meter changes in notation
+
+For melody and piano, pass ordered triples of measure index, numerator and denominator starting at measure zero. Omit meters to create in 4/4 or retain the previous map. Notes keep their absolute ticks. Shortening the score past a note fails. Tuplets require a quarter beat in 3/4 or 4/4. Run automatic beaming again after changing meter.
+
+[`stageNotationMelody`](../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../examples/sdk/notation-melody/meters.py)
+
+~~~javascript
+const meters = [[0, 3, 4], [1, 6, 8]];
+const score = stageNotationMelody(2, notes, undefined, false, undefined, false, [], meters);
+~~~
+
+~~~python
+score = stage_notation_melody(2, notes, meters=[(0, 3, 4), (1, 6, 8)])
+~~~
+
+~~~text
+meters.ostf   3/4        6/8       9/8          12/8            4/4
+tick          0          1440      2880         5040            7920       9840
+1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
+meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
+stageNotationMelody / stagePianoScore  final argument
+stage_notation_melody / stage_piano_score  keyword argument
+SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
+node examples/sdk/notation-melody/meters.mjs
+python examples/sdk/notation-melody/meters.py
+~~~
+
 ## Beams by beat
 
-Group eighths and sixteenths by quarter-note beat in an exact SDK 4/4 score. Rests and voice changes end a group. Chords share one stem position. Supply unique notation event IDs to split before those positions. An empty list restores automatic grouping. Core notes stay unchanged.
+Group eighths and sixteenths by quarter beat in 3/4 and 4/4 or dotted-quarter beat in 6/8, 9/8 and 12/8. Rests and voice changes end a group. Chords share one stem position. Supply unique notation event IDs to split before those positions. An empty list restores automatic grouping. Core notes stay unchanged.
 
 [`stageNotationBeams`](../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../examples/sdk/notation-melody/beams.py)
 

@@ -544,7 +544,7 @@ await stageCoreNotePlacements(source, notes, options)
 
 **Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
 
-Reagrupa por pulso de negra y permite separar antes de los eventos de notación indicados.
+Reagrupa por negras o negras con puntillo y permite separar antes de los eventos indicados.
 
 ~~~js
 stageNotationBeams(source, breakBefore)
@@ -552,7 +552,7 @@ stageNotationBeams(source, breakBefore)
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L467) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L521) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationMelody
 
@@ -564,15 +564,15 @@ stageNotationBeams(source, breakBefore)
 
 **Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
 
-Crea una melodía en 4/4 o sustituye toda la lista de notas de una salida anterior idéntica. PPQ 480, cuadrícula de corcheas o semicorcheas con puntillo. Admite acordes, una voz inferior y tresillos o quintillos dentro de un tiempo.
+Crea una melodía con cambios de compás opcionales o sustituye toda la lista de notas de una salida anterior idéntica. PPQ 480, cuadrícula de corcheas o semicorcheas con puntillo. Admite acordes, una voz inferior y tresillos o quintillos dentro de un tiempo.
 
 ~~~js
-stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets)
+stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets, meters)
 ~~~
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L424) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L476) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -592,7 +592,7 @@ stageNotationSpelling(source, keys, names)
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L442) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L496) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -612,7 +612,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L451) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L505) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -627,12 +627,12 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 Escribe una parte de piano con pentagramas en clave de sol y de fa. Los ID de notas cruzadas cambian solo el pentagrama donde se muestran. Admite valores con puntillo y tresillos o quintillos dentro de un tiempo.
 
 ~~~js
-stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets)
+stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets, meters)
 ~~~
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L431) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L484) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

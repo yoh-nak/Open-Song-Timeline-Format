@@ -2201,7 +2201,7 @@ En el tick liberado se mantiene el valor anterior hasta el siguiente punto. Si s
 
 Crea un archivo OSTF 6.0.0 o sustituye la melodía completa de un resultado anterior idéntico byte a byte. Se eliminan las notas omitidas. Conserva el original para deshacer y comprueba los conflictos antes de guardar. Se rechazan otros archivos, JSON reformateado y cambios manuales.
 
-Un pentagrama en clave de sol, de 1 a 64 compases de 4/4, 120 BPM y 480 PPQ. Cada voz admite hasta 512 notas MIDI (0–127) en una rejilla de 240 ticks. Activa los acordes al crear y volver a abrir para agrupar de 2 a 8 alturas distintas con idénticos extremos en una voz. Añade la voz inferior para superponer ritmos independientes en dos pistas. Entrega ambas listas completas en cada edición. Omitir la voz inferior existente da error. Una lista inferior vacía escribe silencios. No se admite la edición directa de OSTFP.
+Un pentagrama en clave de sol, de 1 a 64 compases de 4/4 por defecto, 120 BPM y 480 PPQ. Cada voz admite hasta 512 notas MIDI (0–127) en una rejilla de 240 ticks. Activa los acordes al crear y volver a abrir para agrupar de 2 a 8 alturas distintas con idénticos extremos en una voz. Añade la voz inferior para superponer ritmos independientes en dos pistas. Entrega ambas listas completas en cada edición. Omitir la voz inferior existente da error. Una lista inferior vacía escribe silencios. No se admite la edición directa de OSTFP.
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
@@ -2291,7 +2291,7 @@ G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
      inner:c    |       C4----- ⌒ C4---         |  left / lower
 F4   left       | C3--- G2----- ⌒ G2--- C3----- |
 
-measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+measureCount / measure_count = 1..64  (default 4/4, 120 BPM, 480 PPQ)
 right / left = CoreNotePlacement[]   0..512 per hand, 240 / 120 ticks, 1..8 pitches
 crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
 source? = exact previous score bytes, 1 MiB limit
@@ -2397,10 +2397,38 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+<a id="meter-changes-in-notation"></a>
+## Cambios de compás en la partitura
+
+Para melodía y piano, indica ternas ordenadas de índice de compás, numerador y denominador desde el compás cero. Sin meters, se usa 4/4 al crear o se conserva el mapa anterior al editar. Las notas mantienen sus ticks absolutos. Se rechaza acortar la partitura si queda alguna nota fuera. Los grupos irregulares requieren pulsos de negra en 3/4 o 4/4. Vuelve a generar las barras tras cambiar el compás.
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/meters.py)
+
+~~~javascript
+const meters = [[0, 3, 4], [1, 6, 8]];
+const score = stageNotationMelody(2, notes, undefined, false, undefined, false, [], meters);
+~~~
+
+~~~python
+score = stage_notation_melody(2, notes, meters=[(0, 3, 4), (1, 6, 8)])
+~~~
+
+~~~text
+meters.ostf   3/4        6/8       9/8          12/8            4/4
+tick          0          1440      2880         5040            7920       9840
+1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
+meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
+stageNotationMelody / stagePianoScore  final argument
+stage_notation_melody / stage_piano_score  keyword argument
+SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
+node examples/sdk/notation-melody/meters.mjs
+python examples/sdk/notation-melody/meters.py
+~~~
+
 <a id="beams-by-beat"></a>
 ## Barras por pulso
 
-Agrupa corcheas y semicorcheas por pulsos de negra en una partitura de 4/4 generada por el SDK. Los silencios y cambios de voz cortan el grupo. Cada acorde ocupa una posición. Indica los ID de eventos de notación sin repetir para cortar antes de esas posiciones. Una lista vacía restablece los grupos automáticos. Las notas de Core se conservan.
+Agrupa corcheas y semicorcheas por negras en 3/4 y 4/4 o por negras con puntillo en 6/8, 9/8 y 12/8. Los silencios y cambios de voz cortan el grupo. Cada acorde ocupa una posición. Indica los ID de eventos de notación sin repetir para cortar antes de esas posiciones. Una lista vacía restablece los grupos automáticos. Las notas de Core se conservan.
 
 [`stageNotationBeams`](../../../../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../../../../examples/sdk/notation-melody/beams.py)
 

@@ -1,4 +1,19 @@
 {
+  "notationMeters": {
+    "branch": "develop",
+    "base": "dc8c7e501c1dfefe462ce466c7f4080de27331f3",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Optional measure-indexed meters for melody and piano. Synchronize Core meter changes, both staves, local offsets, ties, rests, key lookup and automatic beams. Existing calls default to 4/4 or retain the prior map.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/meters.ostf",
+      "examples/sdk/notation-melody/meters.mjs",
+      "examples/sdk/notation-melody/meters.py"
+    ],
+    "verification": "TypeScript build. 14 focused tests per SDK. JavaScript archive opened and recreated byte-for-byte in Python. All 25 ordered meter pairs matched for sixteenth notes and beam sizes. API index and four reader editions checked.",
+    "limits": "Exact SDK notation scores. 3/4, 4/4, 6/8, 9/8 and 12/8 at barlines only. Quarter-beat tuplets in simple meters only. Reapply automatic beams after meter edits. No external host, visual rendering or full suite.",
+    "next": "node examples/sdk/notation-melody/meters.mjs after compiling sdk/typescript. Extend asymmetric beat grouping."
+  },
   "sdkIndependentClapSidechainPeer": {
     "status": "verified-two-offline-hosts-and-one-silent-device-playback",
     "baseCommit": "97aebbf8ce736eaeab11fdb108a4c466642ad434",

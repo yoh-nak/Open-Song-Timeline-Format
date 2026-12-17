@@ -491,7 +491,7 @@ await stageCoreNotePlacements(source, notes, options)
 
 **仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
-Regroup by quarter beat, optionally breaking before the specified notation events.
+Regroup by quarter or dotted-quarter beat, optionally breaking before the specified notation events.
 
 ~~~js
 stageNotationBeams(source, breakBefore)
@@ -499,7 +499,7 @@ stageNotationBeams(source, breakBefore)
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L467) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L11)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L521) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationMelody
 
@@ -509,15 +509,15 @@ stageNotationBeams(source, breakBefore)
 
 **仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
-Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.
+Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.
 
 ~~~js
-stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets)
+stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets, meters)
 ~~~
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L424) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L476) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -535,7 +535,7 @@ stageNotationSpelling(source, keys, names)
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L442) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L496) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -553,7 +553,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L451) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L505) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -566,12 +566,12 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets.
 
 ~~~js
-stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets)
+stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets, meters)
 ~~~
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L431) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.mjs#L18)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L484) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

@@ -1009,7 +1009,7 @@ stageCoreNotePlacements(source: Uint8Array, notes: readonly CoreNotePlacement[],
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
 
-按四分音符拍重新组合符杠，并可在指定记谱事件前断开。
+按四分音符拍或附点四分音符拍组合符杠，可在指定记谱事件前断开。
 
 ~~~typescript
 stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): ByteSequence
@@ -1019,7 +1019,7 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L467) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L521) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationMelody
 
@@ -1031,17 +1031,17 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
 
-创建 4/4 拍旋律，或在与先前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，采用八分音符或附点十六分音符网格。可选用和弦、下声部以及拍内三连音或五连音。
+创建 可按小节指定拍号的旋律，或在与先前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，采用八分音符或附点十六分音符网格。可选用和弦、下声部以及拍内三连音或五连音。
 
 ~~~typescript
-stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[], dotted?: boolean, tuplets?: readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[]): ByteSequence
+stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[], dotted?: boolean, tuplets?: readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[], meters?: readonly (readonly [measure: number, numerator: number, denominator: number])[]): ByteSequence
 ~~~
 
-**调用方式** `stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets)`
+**调用方式** `stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets, meters)`
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L424) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L476) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -1063,7 +1063,7 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L442) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L496) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -1085,7 +1085,7 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L451) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L505) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1100,14 +1100,14 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 写入包含高音和低音谱表的钢琴声部。跨谱表音符 ID 只改变显示谱表。支持附点音值以及拍内三连音或五连音。
 
 ~~~typescript
-stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array, dotted?: boolean, tuplets?: readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[]): ByteSequence
+stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array, dotted?: boolean, tuplets?: readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[], meters?: readonly (readonly [measure: number, numerator: number, denominator: number])[]): ByteSequence
 ~~~
 
-**调用方式** `stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets)`
+**调用方式** `stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets, meters)`
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L431) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L484) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

@@ -1,4 +1,16 @@
 {
+  "Regroup by quarter or dotted-quarter beat, optionally breaking before the specified notation events.": {
+    "en": "Regroup by quarter or dotted-quarter beat, optionally breaking before the specified notation events.",
+    "ja": "四分音符または付点四分音符の拍ごとに連桁をまとめ、指定した記譜イベントの直前で分ける。",
+    "es": "Reagrupa por negras o negras con puntillo y permite separar antes de los eventos indicados.",
+    "zh": "按四分音符拍或附点四分音符拍组合符杠，可在指定记谱事件前断开。"
+  },
+  "Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.": {
+    "en": "Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.",
+    "ja": "小節ごとに拍子を指定できるメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符または付点16分音符のグリッドを使用する。和音、下声、拍内の三連符と五連符を指定できる。",
+    "es": "Crea una melodía con cambios de compás opcionales o sustituye toda la lista de notas de una salida anterior idéntica. PPQ 480, cuadrícula de corcheas o semicorcheas con puntillo. Admite acordes, una voz inferior y tresillos o quintillos dentro de un tiempo.",
+    "zh": "创建 可按小节指定拍号的旋律，或在与先前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，采用八分音符或附点十六分音符网格。可选用和弦、下声部以及拍内三连音或五连音。"
+  },
   "Regroup by quarter beat, optionally breaking before the specified notation events.": {
     "en": "Regroup by quarter beat, optionally breaking before the specified notation events.",
     "ja": "四分音符の拍単位で連桁をまとめ直し、必要に応じて指定した記譜イベントの直前で分ける。",

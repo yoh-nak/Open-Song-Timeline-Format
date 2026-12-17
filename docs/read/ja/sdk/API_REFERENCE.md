@@ -2189,7 +2189,7 @@ TypeScriptではpreviewDraftGlobalMixBatch、Pythonではpreview_draft_global_mi
 
 OSTF 6.0.0の単体スコアを作成するか、前回の出力とバイト単位で一致するスコアの旋律全体を置き換えます。省いた音は削除されます。Undo用に原本を保持し、保存前に競合を確認してください。他のスコア、JSONの整形、手動変更は受け付けません。
 
-ト音記号の五線1段、4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。各声部にMIDI音高0〜127の音を240 tick刻みで最大512音入力できます。作成時と再読込時に和音を有効にすると、同じ声部で開始と終了が一致する異なる高さの2〜8音をまとめます。下声を指定すると独立したリズムを2トラックで重ねられます。毎回、両声部の全音を渡してください。既存の下声を省略するとエラーになり、空の配列を渡すと下声を休符に置き換えます。既存OSTFPの直接編集は対象外です。
+ト音記号の五線1段、初期設定は4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。各声部にMIDI音高0〜127の音を240 tick刻みで最大512音入力できます。作成時と再読込時に和音を有効にすると、同じ声部で開始と終了が一致する異なる高さの2〜8音をまとめます。下声を指定すると独立したリズムを2トラックで重ねられます。毎回、両声部の全音を渡してください。既存の下声を省略するとエラーになり、空の配列を渡すと下声を休符に置き換えます。既存OSTFPの直接編集は対象外です。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
@@ -2279,7 +2279,7 @@ G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
      inner:c    |       C4----- ⌒ C4---         |  left / lower
 F4   left       | C3--- G2----- ⌒ G2--- C3----- |
 
-measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+measureCount / measure_count = 1..64  (default 4/4, 120 BPM, 480 PPQ)
 right / left = CoreNotePlacement[]   0..512 per hand, 240 / 120 ticks, 1..8 pitches
 crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
 source? = exact previous score bytes, 1 MiB limit
@@ -2385,10 +2385,38 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+<a id="meter-changes-in-notation"></a>
+## 楽譜の拍子変更
+
+旋律とピアノの編集では、小節番号・分子・分母の組を第0小節から昇順に指定します。metersを省くと新規作成時は4/4、再編集時は元の拍子を使います。音符の位置は絶対tickで維持し、音符が収まらない短縮は拒否します。連符は3/4と4/4の四分音符の拍に指定できます。拍子変更後は連桁を自動生成し直してください。
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/meters.py)
+
+~~~javascript
+const meters = [[0, 3, 4], [1, 6, 8]];
+const score = stageNotationMelody(2, notes, undefined, false, undefined, false, [], meters);
+~~~
+
+~~~python
+score = stage_notation_melody(2, notes, meters=[(0, 3, 4), (1, 6, 8)])
+~~~
+
+~~~text
+meters.ostf   3/4        6/8       9/8          12/8            4/4
+tick          0          1440      2880         5040            7920       9840
+1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
+meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
+stageNotationMelody / stagePianoScore  final argument
+stage_notation_melody / stage_piano_score  keyword argument
+SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
+node examples/sdk/notation-melody/meters.mjs
+python examples/sdk/notation-melody/meters.py
+~~~
+
 <a id="beams-by-beat"></a>
 ## 拍ごとの連桁
 
-SDKで生成した4/4拍子のスコアで、8分音符と16分音符を四分音符1拍ごとにまとめます。休符と声部の境界で連桁を切り、和音は一つの位置として扱います。分割したい位置の先頭の記譜イベントIDを重複なく指定します。空のリストで自動生成に戻せます。Coreの演奏ノートは変わりません。
+3/4と4/4では四分音符、6/8・9/8・12/8では付点四分音符を1拍として、8分音符と16分音符をまとめます。休符と声部の境界で連桁を切り、和音は一つの位置として扱います。分割したい位置の先頭の記譜イベントIDを重複なく指定します。空のリストで自動生成に戻せます。Coreの演奏ノートは変わりません。
 
 [`stageNotationBeams`](../../../../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../../../../examples/sdk/notation-melody/beams.py)
 

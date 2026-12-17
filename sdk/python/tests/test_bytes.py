@@ -5039,6 +5039,40 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_mixed_meters(self):
+        meters = [(0, 9, 8), (1, 3, 4), (2, 6, 8)]
+        note = ostf_sdk.CoreNotePlacement
+        notes = [note("held", 1920, 2320, 61), note("next", 2320, 2640, 63)]
+        piano = ostf_sdk.stage_piano_score
+        base = piano(3, notes, [], [], tuplets=[("melody", 2160, 3)], meters=meters).copy_bytes()
+        keyed = ostf_sdk.stage_notation_spelling(base, [(0, 0), (1, -2)], []).copy_bytes()
+        transpose = ostf_sdk.stage_notation_transposition
+        part = transpose(keyed, -1, -2).copy_bytes()
+        score = json.loads(part)
+        self.assertEqual([m["at"] for m in score["timeline"]["meterChanges"]], [0, 2160, 3600])
+        self.assertEqual(score["notation"]["measures"][0]["durationQuarter"], {"numerator": 9, "denominator": 2})
+        self.assertEqual(sum(bool(e.get("fullMeasureRest")) for e in score["notation"]["events"]), 4)
+        self.assertEqual([s["end"]["eventId"] for s in score["notation"]["spans"] if s["kind"] == "tie"],
+                         ["event:held:1", "event:next:1"])
+        self.assertEqual(piano(3, notes, [], [], part).copy_bytes(), part)
+        self.assertEqual(transpose(part, 0, 0).copy_bytes(), keyed)
+
+    def test_notation_melody_meter_replacement(self):
+        stage = ostf_sdk.stage_notation_melody
+        old = stage(2, []).copy_bytes()
+        self.assertEqual(stage(2, [], meters=[(0, 4, 4)]).copy_bytes(), old)
+        changed = stage(2, [], old, meters=[(0, 6, 8), (1, 9, 8)]).copy_bytes()
+        self.assertEqual(stage(2, [], changed, meters=[(0, 4, 4)]).copy_bytes(), old)
+        for meters in ([], [(1, 3, 4)], [(0, 5, 8)], [(0, 4, 4), (0, 6, 8)], [(0, 9, 8), (2, 3, 4)]):
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                stage(2, [], meters=meters)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError):
+            stage(2, [], old, meters=[(0, 6, 8)], tuplets=[("melody", 0, 3)])
+        late = [ostf_sdk.CoreNotePlacement("late", 3360, 3840, 60)]
+        with self.assertRaises(ostf_sdk.SdkError):
+            stage(2, late, stage(2, late).copy_bytes(), meters=[(0, 3, 4)])
+
     def test_notation_melody_beams(self):
         beam = ostf_sdk.stage_notation_beams
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/beams.ostf").read_bytes()

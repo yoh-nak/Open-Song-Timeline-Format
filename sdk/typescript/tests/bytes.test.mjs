@@ -7317,3 +7317,36 @@ test("notation melody beams group chords, rests and independent tuplets", () => 
   assert.deepEqual(spans.filter(s => s.beamLevel).map(s => s.eventIds.length), [3, 5, 5]);
   assert.deepEqual(sdk.stagePianoScore(1, upper, lower, ["b"], result).copyBytes(), result);
 });
+
+test("notation melody mixed meters preserve ties, local tuplets, keys and whole-bar rests", () => {
+  const meters = [[0,9,8], [1,3,4], [2,6,8]];
+  const notes = [{ id: "held", startTick: 1920, endTickExclusive: 2320, pitch: 61 },
+    { id: "next", startTick: 2320, endTickExclusive: 2640, pitch: 63 }];
+  const base = sdk.stagePianoScore(3, notes, [], [], undefined, false, [["melody",2160,3]], meters).copyBytes();
+  const keyed = sdk.stageNotationSpelling(base, [[0,0],[1,-2]], []).copyBytes();
+  const part = sdk.stageNotationTransposition(keyed, -1, -2).copyBytes();
+  const score = JSON.parse(new TextDecoder().decode(part));
+  assert.deepEqual(score.timeline.meterChanges.map(m => m.at), [0,2160,3600]);
+  assert.deepEqual(score.notation.measures[0].durationQuarter, {numerator:9, denominator:2});
+  assert.equal(score.notation.events.filter(e => e.fullMeasureRest).length, 4);
+  assert.deepEqual(score.notation.spans.filter(s => s.kind === "tie").map(s => s.end.eventId),
+    ["event:held:1", "event:next:1"]);
+  assert.equal(score.notation.events.find(e => e.id === "event:held:1").measureId, "bar:1");
+  assert.deepEqual(sdk.stagePianoScore(3, notes, [], [], part).copyBytes(), part);
+  assert.deepEqual(sdk.stageNotationTransposition(part, 0, 0).copyBytes(), keyed);
+});
+
+test("notation melody validates meter replacements and old 4/4 bytes", () => {
+  const stage = (meters, notes = [], source, tuplets) =>
+    sdk.stageNotationMelody(2, notes, source, false, undefined, false, tuplets, meters).copyBytes();
+  const old = stage(undefined);
+  assert.deepEqual(stage([[0,4,4]]), old);
+  const changed = stage([[0,6,8],[1,9,8]], [], old);
+  assert.deepEqual(stage([[0,4,4]], [], changed), old);
+  for (const map of [[], [[1,3,4]], [[0,5,8]], [[0,4,4],[0,6,8]], [[0,9,8],[2,3,4]]]) {
+    assert.throws(() => stage(map), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => stage([[0,6,8]], [], old, [["melody",0,3]]), errorCode("SDK.INVALID_ARGUMENT"));
+  const late = [{id:"late", startTick:3360, endTickExclusive:3840, pitch:60}];
+  assert.throws(() => stage([[0,3,4]], late, stage(undefined, late)), errorCode("SDK.INVALID_ARGUMENT"));
+});

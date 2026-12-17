@@ -2201,7 +2201,7 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 
 新建 OSTF 6.0.0 单文件工程，或替换与上次输出逐字节一致的完整旋律。未列出的音符将被删除。请保留原始字节以便撤销，并在保存前检查冲突。不接受其他工程、重新排版的 JSON 或手工修改。
 
-单行高音谱表，4/4 拍，1 至 64 小节，120 BPM，480 PPQ。每个声部按 240 tick 网格最多输入 512 个 MIDI 音符（0 至 127）。创建和重新打开时启用和弦，可将同一声部中起止时间相同的 2 至 8 个不同音高组成和弦。指定下声部后，两条音轨可以使用独立的节奏。每次编辑都需提交两个声部的完整音符列表。省略已有的下声部会报错，传入空列表则将下声部改为休止符。不支持直接编辑现有 OSTFP。
+单行高音谱表，默认为 4/4 拍，1 至 64 小节，120 BPM，480 PPQ。每个声部按 240 tick 网格最多输入 512 个 MIDI 音符（0 至 127）。创建和重新打开时启用和弦，可将同一声部中起止时间相同的 2 至 8 个不同音高组成和弦。指定下声部后，两条音轨可以使用独立的节奏。每次编辑都需提交两个声部的完整音符列表。省略已有的下声部会报错，传入空列表则将下声部改为休止符。不支持直接编辑现有 OSTFP。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
@@ -2291,7 +2291,7 @@ G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
      inner:c    |       C4----- ⌒ C4---         |  left / lower
 F4   left       | C3--- G2----- ⌒ G2--- C3----- |
 
-measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+measureCount / measure_count = 1..64  (default 4/4, 120 BPM, 480 PPQ)
 right / left = CoreNotePlacement[]   0..512 per hand, 240 / 120 ticks, 1..8 pitches
 crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
 source? = exact previous score bytes, 1 MiB limit
@@ -2397,10 +2397,38 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+<a id="meter-changes-in-notation"></a>
+## 乐谱中的拍号变化
+
+编辑旋律和钢琴谱时，从第 0 小节开始按顺序提供小节索引、分子和分母。省略 meters 时，新建使用 4/4，再编辑保留原拍号。音符的绝对 tick 不变。缩短后若有音符超出范围，操作将被拒绝。连音仅支持 3/4 或 4/4 的四分音符拍。更改拍号后请重新自动生成符杠。
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/meters.py)
+
+~~~javascript
+const meters = [[0, 3, 4], [1, 6, 8]];
+const score = stageNotationMelody(2, notes, undefined, false, undefined, false, [], meters);
+~~~
+
+~~~python
+score = stage_notation_melody(2, notes, meters=[(0, 3, 4), (1, 6, 8)])
+~~~
+
+~~~text
+meters.ostf   3/4        6/8       9/8          12/8            4/4
+tick          0          1440      2880         5040            7920       9840
+1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
+meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
+stageNotationMelody / stagePianoScore  final argument
+stage_notation_melody / stage_piano_score  keyword argument
+SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
+node examples/sdk/notation-melody/meters.mjs
+python examples/sdk/notation-melody/meters.py
+~~~
+
 <a id="beams-by-beat"></a>
 ## 按拍分组的符杠
 
-在 SDK 生成的 4/4 拍乐谱中，每四分音符一拍，连接八分音符和十六分音符。休止符或声部变化会断开符杠。和弦算一个位置。指定不重复的记谱事件 ID，在这些位置前断开。空列表恢复自动分组。Core 演奏音符保持不变。
+在 3/4 和 4/4 中按四分音符拍，在 6/8、9/8 和 12/8 中按附点四分音符拍连接八分音符和十六分音符。休止符或声部变化会断开符杠。和弦算一个位置。指定不重复的记谱事件 ID，在这些位置前断开。空列表恢复自动分组。Core 演奏音符保持不变。
 
 [`stageNotationBeams`](../../../../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../../../../examples/sdk/notation-melody/beams.py)
 
