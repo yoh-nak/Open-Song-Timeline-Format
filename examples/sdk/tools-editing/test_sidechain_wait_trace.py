@@ -8,7 +8,10 @@ from pathlib import Path
 from unittest import TestCase, main
 from zipfile import ZipFile
 
-from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, match_playback_observation, playback
+from check_sidechain_callback_clock import callback_clock
+from check_sidechain_wait_trace import (
+    CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, match_playback_observation, match_windows, playback,
+)
 from check_windows_wait_etw_control import verify as verify_etw_control
 from normalize_windows_kernel_qpc import KERNEL_FORMAT, normalize, select_raw_kernel
 
@@ -107,6 +110,23 @@ class SidechainWaitTraceTests(TestCase):
                      {"processId": row["processId"], "threadId": row["threadId"]} for row in capture["threads"]
                  ]}
         return raw, scope
+
+    def test_replay_measured_windows_kernel_callback(self):
+        path = Path(__file__).resolve().parents[1] / "fixtures/windows-kernel-callback-control.json"
+        raw = path.read_bytes()
+        self.assertEqual(sha256(raw.replace(b"\r\n", b"\n")).hexdigest(), "eb076ee6b48915621129e9e1317eb35e06d2fb7629a0333703773620782d8038")
+        fixture = json.loads(raw)
+        self.assertEqual(fixture["recordedLoss"], {"events": 0, "buffers": 0})
+        measured = fixture["observation"]
+        plugin = {"callbackClock": {**measured["callbackClock"], "windows": fixture["callbackWindows"]},
+                  "callbackWindows": [row[:2] for row in fixture["callbackWindows"]]}
+        identity = callback_clock(plugin)
+        result = match_windows(identity, fixture["callbackWindows"], fixture["normalized"],
+                               fixture["controls"], measured["format"])
+        self.assertEqual(result, measured)
+        self.assertEqual(result["matchedEvents"], {"wait": 2, "file-io": 1})
+        self.assertEqual(result["otherThreadsInHost"]["events"], {"wait": 1, "file-io": 1})
+        self.assertEqual(result["realTime"], "requires-check")
 
     def test_native_raw_selection_replays_wait_reads_and_controls(self):
         raw, scope = self.raw_kernel_capture()

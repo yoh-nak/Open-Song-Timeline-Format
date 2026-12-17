@@ -1895,6 +1895,20 @@ cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.
 python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
 ```
 
+###### Capture the controlled callback with Windows kernel events
+
+The Windows acceptance harness records one test callback and a separate worker using a short WPR profile. It checks independently recorded scheduler and file events against the application markers. Run it from a Windows account authorized to record system performance.
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+python examples/sdk/tools-editing/check_windows_kernel_callback.py windows-wait-etw.exe windows-kernel-etl.exe --scratch SCRATCH_DIRECTORY
+```
+
+The hosted Windows capture retained 5,913 decoded facts with zero recorded loss. Two waits and one read overlapped the test callback on its own thread. One wait and one read were concurrent on another thread. This fixture measures the controlled callback. A live DAW and continuous real-time safety remain to be verified.
+
+[Controlled kernel evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49966961983) · [Measured replay fixture](../../../../examples/sdk/fixtures/windows-kernel-callback-control.json)
+
 ##### Run the sidechain fixture continuously
 
 Prepare consecutive copies of the verified stereo program and mono detector. The adapter allows up to 32 copies at 48 kHz. Set the same count in `OSTF_SIDECHAIN_REPEAT_COUNT`, place both WAVs at project frame 4,096 and route the detector to the sidechain input. The compressor keeps its state across copies. Replay rebuilds the repeated input and checks continuity across the full capture.

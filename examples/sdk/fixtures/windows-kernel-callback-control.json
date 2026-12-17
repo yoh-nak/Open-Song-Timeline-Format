@@ -1,0 +1,168 @@
+{
+  "scope": "controlled-windows-kernel-callback",
+  "rawFactCount": 5913,
+  "recordedLoss": {
+    "events": 0,
+    "buffers": 0
+  },
+  "callbackWindows": [
+    [
+      0,
+      1,
+      6292,
+      1812448197,
+      1812609693
+    ]
+  ],
+  "controls": {
+    "clock": "windows-qpc",
+    "frequencyHz": 10000000,
+    "processId": 5416,
+    "captureId": "ostf-kernel-control-68e421f8-81d7-47c3-bd30-5a300b91ec33",
+    "format": "OSTF-Windows-QPC-Controls-1",
+    "markers": {
+      "wait": {
+        "kind": "wait",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812302766,
+        "endQpc": 1812447460
+      },
+      "file-io": {
+        "kind": "file-io",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812447460,
+        "endQpc": 1812448195
+      }
+    }
+  },
+  "normalized": {
+    "format": "OSTF-Windows-QPC-Spans-1",
+    "clock": "windows-qpc",
+    "frequencyHz": 10000000,
+    "captureId": "ostf-kernel-control-68e421f8-81d7-47c3-bd30-5a300b91ec33",
+    "startQpc": 1812302715,
+    "endQpc": 1812609717,
+    "lostEvents": 0,
+    "collectedKinds": [
+      "wait",
+      "file-io"
+    ],
+    "collectedProcesses": [
+      5416
+    ],
+    "eventScope": "kernel-scheduler-wait-and-file-read",
+    "threadCoverage": [
+      {
+        "processId": 5416,
+        "threadId": 196,
+        "startQpc": 1812604661,
+        "endQpc": 1812609268
+      },
+      {
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812302715,
+        "endQpc": 1812609717
+      }
+    ],
+    "events": [
+      {
+        "kind": "wait",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812302818,
+        "endQpc": 1812447419
+      },
+      {
+        "kind": "file-io",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812447927,
+        "endQpc": 1812448037
+      },
+      {
+        "kind": "wait",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812448212,
+        "endQpc": 1812603838
+      },
+      {
+        "kind": "file-io",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812604099,
+        "endQpc": 1812604125
+      },
+      {
+        "kind": "wait",
+        "processId": 5416,
+        "threadId": 6292,
+        "startQpc": 1812604801,
+        "endQpc": 1812609584
+      },
+      {
+        "kind": "wait",
+        "processId": 5416,
+        "threadId": 196,
+        "startQpc": 1812605670,
+        "endQpc": 1812606015
+      },
+      {
+        "kind": "file-io",
+        "processId": 5416,
+        "threadId": 196,
+        "startQpc": 1812609004,
+        "endQpc": 1812609046
+      }
+    ]
+  },
+  "observation": {
+    "format": "OSTF-Controlled-Kernel-Callback-Observation-1",
+    "captureId": "ostf-kernel-control-68e421f8-81d7-47c3-bd30-5a300b91ec33",
+    "callbackClock": {
+      "clock": "windows-qpc",
+      "frequencyHz": 10000000,
+      "processId": 5416,
+      "threadIds": [
+        6292
+      ],
+      "callbacks": 1,
+      "captureRangeQpc": [
+        1812448197,
+        1812609693
+      ]
+    },
+    "matchedEvents": {
+      "wait": 2,
+      "file-io": 1
+    },
+    "affectedProjectFrames": {
+      "wait": [
+        0
+      ],
+      "file-io": [
+        0
+      ]
+    },
+    "otherThreadsInHost": {
+      "events": {
+        "wait": 1,
+        "file-io": 1
+      },
+      "concurrentProjectFrames": {
+        "wait": [
+          0
+        ],
+        "file-io": [
+          0
+        ]
+      }
+    },
+    "scope": "normalized-windows-events-on-recorded-callback-threads",
+    "eventScope": "kernel-scheduler-wait-and-file-read",
+    "realTime": "requires-check"
+  }
+}

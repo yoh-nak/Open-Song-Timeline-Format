@@ -1,4 +1,40 @@
 {
+  "Capture the controlled callback with Windows kernel events": {
+    "en": "Capture the controlled callback with Windows kernel events",
+    "ja": "Windowsカーネルイベントで対照用コールバックを記録する",
+    "es": "Capturar el callback de control con eventos del núcleo de Windows",
+    "zh": "使用 Windows 内核事件采集对照回调"
+  },
+  "The Windows acceptance harness records one test callback and a separate worker using a short WPR profile. It checks independently recorded scheduler and file events against the application markers. Run it from a Windows account authorized to record system performance.": {
+    "en": "The Windows acceptance harness records one test callback and a separate worker using a short WPR profile. It checks independently recorded scheduler and file events against the application markers. Run it from a Windows account authorized to record system performance.",
+    "ja": "Windowsの受入試験は、短時間のWPRプロファイルで試験用コールバック1回と別のワーカースレッドを記録します。独立して記録したスケジューラとファイルのイベントを、アプリケーション側のマーカーと照合します。システム性能の記録が許可されたWindowsアカウントで実行してください。",
+    "es": "La prueba de aceptación de Windows registra un callback de prueba y un trabajador separado con un perfil WPR breve. Compara los eventos de planificación y de archivos capturados de forma independiente con los marcadores de la aplicación. Ejecútala desde una cuenta de Windows autorizada para registrar el rendimiento del sistema.",
+    "zh": "Windows 验收工具使用短时 WPR 配置记录一次测试回调和一个独立工作线程，并把独立记录的调度和文件事件与应用标记核对。请在获准记录系统性能的 Windows 账户中运行。"
+  },
+  "The hosted Windows capture retained 5,913 decoded facts with zero recorded loss. Two waits and one read overlapped the test callback on its own thread. One wait and one read were concurrent on another thread. This fixture measures the controlled callback. A live DAW and continuous real-time safety remain to be verified.": {
+    "en": "The hosted Windows capture retained 5,913 decoded facts with zero recorded loss. Two waits and one read overlapped the test callback on its own thread. One wait and one read were concurrent on another thread. This fixture measures the controlled callback. A live DAW and continuous real-time safety remain to be verified.",
+    "ja": "ホストされたWindowsで、記録の欠損ゼロで5,913件の情報を取得しました。試験用コールバックのスレッドでは待機2件と読み込み1件が範囲に重なり、別のスレッドでは待機1件と読み込み1件が同時に発生しました。この素材は対照用コールバックの実測です。実DAWと連続リアルタイム処理の安全性は引き続き検証が必要です。",
+    "es": "La captura de Windows en el entorno alojado conservó 5.913 hechos descodificados sin pérdidas registradas. Dos esperas y una lectura coincidieron con el callback de prueba en su propio hilo. Otra espera y otra lectura fueron concurrentes en otro hilo. Este material mide el callback controlado. Queda por verificar un DAW real y la seguridad en tiempo real continuo.",
+    "zh": "托管 Windows 环境记录了 5,913 条解码事件，记录丢失为零。测试回调线程中有两次等待和一次读取与回调重叠，另一线程中各有一次等待和读取同时发生。该素材衡量的是对照回调。真实 DAW 和连续实时安全性仍待验证。"
+  },
+  "Controlled kernel evidence": {
+    "en": "Controlled kernel evidence",
+    "ja": "対照試験のカーネル証跡",
+    "es": "Evidencia del núcleo en la prueba controlada",
+    "zh": "对照试验的内核证据"
+  },
+  "Measured replay fixture": {
+    "en": "Measured replay fixture",
+    "ja": "実測の再現素材",
+    "es": "Material de reproducción medido",
+    "zh": "实测重放素材"
+  },
+  "Windowsの対照試験で5,913件のネイティブカーネル情報を欠損なく取得した。コールバックと別スレッドの待機・読み込みを区別し、保存したJSONを既存の検証器で再現できるようにした。実DAWでの帰属は引き続き試験が必要。": {
+    "en": "The hosted Windows control passed with 5,913 native kernel facts and zero recorded loss. The callback and another thread reported separate waits and reads. The retained JSON replays against the shared verifier. Real DAW callback attribution remains to be tested.",
+    "ja": "Windowsの対照試験で5,913件のネイティブカーネル情報を欠損なく取得した。コールバックと別スレッドの待機・読み込みを区別し、保存したJSONを既存の検証器で再現できるようにした。実DAWでの帰属は引き続き試験が必要。",
+    "es": "La prueba controlada de Windows pasó con 5.913 hechos nativos del núcleo y sin pérdidas registradas. Distinguió las esperas y lecturas del callback y de otro hilo. El JSON conservado se puede reproducir con el verificador común. Falta probar la atribución en un DAW real.",
+    "zh": "Windows 对照试验通过，共记录 5,913 条原生内核事件且无丢失。回调线程与另一线程的等待和读取得以区分，保留的 JSON 可用公共校验器重放。实际 DAW 的回调归属仍待测试。"
+  },
   "Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。": {
     "ja": "Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。",
     "en": "Added a Windows acceptance job to compare independently captured kernel waits and reads with their controls and the callback window. Hosted verification is pending.",

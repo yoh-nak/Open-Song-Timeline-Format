@@ -1967,6 +1967,21 @@ cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.
 python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
 ```
 
+<a id="capture-the-controlled-callback-with-windows-kernel-events"></a>
+###### Capturar el callback de control con eventos del núcleo de Windows
+
+La prueba de aceptación de Windows registra un callback de prueba y un trabajador separado con un perfil WPR breve. Compara los eventos de planificación y de archivos capturados de forma independiente con los marcadores de la aplicación. Ejecútala desde una cuenta de Windows autorizada para registrar el rendimiento del sistema.
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+python examples/sdk/tools-editing/check_windows_kernel_callback.py windows-wait-etw.exe windows-kernel-etl.exe --scratch SCRATCH_DIRECTORY
+```
+
+La captura de Windows en el entorno alojado conservó 5.913 hechos descodificados sin pérdidas registradas. Dos esperas y una lectura coincidieron con el callback de prueba en su propio hilo. Otra espera y otra lectura fueron concurrentes en otro hilo. Este material mide el callback controlado. Queda por verificar un DAW real y la seguridad en tiempo real continuo.
+
+[Evidencia del núcleo en la prueba controlada](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49966961983) · [Material de reproducción medido](../../../../examples/sdk/fixtures/windows-kernel-callback-control.json)
+
 <a id="run-the-sidechain-fixture-continuously"></a>
 ##### Ejecutar de forma continua la muestra de cadena lateral
 

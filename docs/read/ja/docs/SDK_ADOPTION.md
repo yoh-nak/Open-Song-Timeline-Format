@@ -1967,6 +1967,21 @@ cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.
 python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
 ```
 
+<a id="capture-the-controlled-callback-with-windows-kernel-events"></a>
+###### Windowsカーネルイベントで対照用コールバックを記録する
+
+Windowsの受入試験は、短時間のWPRプロファイルで試験用コールバック1回と別のワーカースレッドを記録します。独立して記録したスケジューラとファイルのイベントを、アプリケーション側のマーカーと照合します。システム性能の記録が許可されたWindowsアカウントで実行してください。
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+python examples/sdk/tools-editing/check_windows_kernel_callback.py windows-wait-etw.exe windows-kernel-etl.exe --scratch SCRATCH_DIRECTORY
+```
+
+ホストされたWindowsで、記録の欠損ゼロで5,913件の情報を取得しました。試験用コールバックのスレッドでは待機2件と読み込み1件が範囲に重なり、別のスレッドでは待機1件と読み込み1件が同時に発生しました。この素材は対照用コールバックの実測です。実DAWと連続リアルタイム処理の安全性は引き続き検証が必要です。
+
+[対照試験のカーネル証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49966961983) · [実測の再現素材](../../../../examples/sdk/fixtures/windows-kernel-callback-control.json)
+
 <a id="run-the-sidechain-fixture-continuously"></a>
 ##### サイドチェイン素材を連続処理する
 

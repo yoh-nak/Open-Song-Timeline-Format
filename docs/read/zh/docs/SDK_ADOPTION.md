@@ -1967,6 +1967,21 @@ cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.
 python examples/sdk/tools-editing/check_windows_wait_etw_control.py windows-wait-etw.exe --scratch SCRATCH_DIRECTORY
 ```
 
+<a id="capture-the-controlled-callback-with-windows-kernel-events"></a>
+###### 使用 Windows 内核事件采集对照回调
+
+Windows 验收工具使用短时 WPR 配置记录一次测试回调和一个独立工作线程，并把独立记录的调度和文件事件与应用标记核对。请在获准记录系统性能的 Windows 账户中运行。
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_wait_etw_control.cpp /Fe:windows-wait-etw.exe advapi32.lib
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+python examples/sdk/tools-editing/check_windows_kernel_callback.py windows-wait-etw.exe windows-kernel-etl.exe --scratch SCRATCH_DIRECTORY
+```
+
+托管 Windows 环境记录了 5,913 条解码事件，记录丢失为零。测试回调线程中有两次等待和一次读取与回调重叠，另一线程中各有一次等待和读取同时发生。该素材衡量的是对照回调。真实 DAW 和连续实时安全性仍待验证。
+
+[对照试验的内核证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49966961983) · [实测重放素材](../../../../examples/sdk/fixtures/windows-kernel-callback-control.json)
+
 <a id="run-the-sidechain-fixture-continuously"></a>
 ##### 连续运行侧链试验样本
 

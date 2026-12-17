@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The hosted Windows control passed with 5,913 native kernel facts and zero recorded loss. The callback and another thread reported separate waits and reads. The retained JSON replays against the shared verifier. Real DAW callback attribution remains to be tested.
+
 Added a Windows acceptance job to compare independently captured kernel waits and reads with their controls and the callback window. Hosted verification is pending.
 
 Added a native raw Windows ETL decoder and bounded thread selection before callback attribution. An MSVC build decoded 1,342 thread lifecycle facts from a public QPC ETL, the partial trace was rejected, and 37 Python checks passed. Windows denied live system capture in this account.
