@@ -1,5 +1,6 @@
 {
   "notationTwoVoices": {
+    "verifiedCommit": "181f9f69ce83c24e27f7dafdcab651e7f2b6d97a",
     "branch": "develop",
     "base": "9168530eb34de3102374c99001e3c906b6c5f644",
     "scope": "Development only. OSTF 6.0.0 and Notation 1.0.0. Optional lower voice on one staff with separate Core track, rests, ties, chord groups and stem directions. Supply both complete voice lists when replacing a duet.",
@@ -13,6 +14,32 @@
     "verified": "TypeScript build, 3 focused SDK tests per language, previous samples, two-voice OSTFP cross-read and exact regeneration, 64 bars with 512 notes per voice reopened in each SDK. Public API index and four reader editions checked.",
     "limits": "Exact prior outputs only. Full suite, real DAW audio and engraving not tested. No grand staff or existing OSTFP mutation.",
     "next": "node examples/sdk/notation-melody/voices.mjs after compiling sdk/typescript. Extend the example to a piano grand staff with explicit staff assignments."
+  },
+  "sdkRetainedWebPcmWindow": {
+    "status": "verified-reference-preview",
+    "baseCommit": "9c70ecb0dbee024d8f15cb01a4082f085364477e",
+    "scope": "Reference CLI. Windows x64 Edge Chromium 159 OfflineAudioContext, same source and checkpoint as sdkRetainedHostCrossRateTail.",
+    "measurement": {
+      "sampleRateHz": 44100,
+      "sourceClip": [
+        12000,
+        42000
+      ],
+      "convertedClip": [
+        11025,
+        38587
+      ],
+      "tailFrames": 0,
+      "renderFrames": 88200,
+      "renderPcmSha256": "2d6a3e2b8e23a36d1dc9aa4636269264dda452eb205df27cd55029919bce4f2d",
+      "convertedWavSha256": "2d3924b61ae69a28a8dfa5d0b02d642abb594a92806b3b8293bfc8cd68891635"
+    },
+    "verification": [
+      "The unchanged PCM checker matched the full measured mix with floor rounding and no tail.",
+      "The default 48 kHz browser capture and the receiving timeline tests were rerun."
+    ],
+    "pending": "Offline placement evidence only. Resampling equivalence and real-time safety are not qualified.",
+    "next": "Audit the prepared realtime runner's rate and chunk boundaries against offline observations."
   },
   "notationChords": {
     "verifiedCommit": "e9cffd04611273126fceafddb67105fdb6fd822f",

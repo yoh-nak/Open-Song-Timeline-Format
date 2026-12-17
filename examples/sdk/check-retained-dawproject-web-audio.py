@@ -13,6 +13,7 @@ from queue import Empty, Queue
 from secrets import token_urlsafe
 import struct
 import subprocess
+import wave as wave_file
 from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import BadZipFile, ZipFile
@@ -28,9 +29,10 @@ def read_entry(archive, name, limit):
     return data
 
 
-def browser_capture(browser, xml, wave, rate):
+def browser_capture(browser, xml, wave, rate, *, full_window=False):
     return browser_capture_members(browser, {
         "xml": b64encode(xml).decode("ascii"), "wav": b64encode(wave).decode("ascii"), "outputRate": rate,
+        "fullWindow": full_window,
     }, "retained-dawproject-web-audio.js")
 
 
@@ -105,7 +107,7 @@ def target_frame_range(first, end, source_rate, output_rate):
     return start_frame, end_frame
 
 
-def check(browser, dawproject, expected, output_rate=48000):
+def check(browser, dawproject, expected, output_rate=48000, *, full_window=False):
     with dawproject.open("rb") as stream:
         package = stream.read(2_000_001)
     if len(package) > 2_000_000:
@@ -122,8 +124,11 @@ def check(browser, dawproject, expected, output_rate=48000):
             or frames != source_end - source_first or source_rate != 48000):
         raise ValueError("The embedded audio differs from the verified OSTFP observation.")
     first, end = target_frame_range(source_first, source_end, source_rate, output_rate)
-    capture = browser_capture(browser, xml, wave, output_rate)
-    if (capture["rate"], capture["first"], capture["end"], capture["tail"]) != (output_rate, first, end, 128):
+    tail = 2 * output_rate - end if full_window else 128
+    if tail < 0:
+        raise ValueError("The retained clip must fit within the two-second PCM16 window.")
+    capture = browser_capture(browser, xml, wave, output_rate, full_window=full_window)
+    if (capture["rate"], capture["first"], capture["end"], capture["tail"]) != (output_rate, first, end, tail):
         raise ValueError("The browser clip boundaries differ from the verified OSTFP observation.")
     actual = b64decode(capture["float32"], validate=True)
     if len(actual) != (end + capture["tail"]) * 4:
@@ -163,6 +168,18 @@ def check(browser, dawproject, expected, output_rate=48000):
     return report, actual
 
 
+def write_pcm16_outputs(output, report, samples):
+    """Write the measured capture and retained clip as mono PCM16 WAVs."""
+    rate = report["sampleRateHz"]
+    first, end = report["targetFrameRange"]
+    pcm = b"".join(struct.pack("<h", max(-32768, min(32767, round(value * 32768))))
+                   for value, in struct.iter_unpack("<f", samples))
+    for name, data in (("mixdown.wav", pcm), ("clip.wav", pcm[first * 2:end * 2])):
+        with wave_file.open(str(output / name), "wb") as audio:
+            audio.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+            audio.writeframes(data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", type=Path, help="Trusted local Chromium executable")
@@ -170,15 +187,20 @@ def main():
     parser.add_argument("observation", type=Path, help="Trusted native reader observation of the original OSTFP")
     parser.add_argument("output", type=Path, help="New capture directory")
     parser.add_argument("--output-rate", type=int, choices=(44100, 48000), default=48000)
+    parser.add_argument("--pcm16-window", action="store_true",
+                        help="Also write a two-second PCM16 mixdown and its clip")
     args = parser.parse_args()
     try:
         with args.observation.open("rb") as stream:
             observation = stream.read(65537)
         if len(observation) > 65536:
             raise ValueError("The OSTFP observation exceeds the acceptance limit.")
-        report, pcm = check(args.browser.resolve(strict=True), args.dawproject, json.loads(observation), args.output_rate)
+        report, pcm = check(args.browser.resolve(strict=True), args.dawproject, json.loads(observation),
+                            args.output_rate, full_window=args.pcm16_window)
         args.output.mkdir()
         (args.output / "capture.f32le").write_bytes(pcm)
+        if args.pcm16_window:
+            write_pcm16_outputs(args.output, report, pcm)
         (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     except (OSError, ValueError, KeyError, BadZipFile, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")

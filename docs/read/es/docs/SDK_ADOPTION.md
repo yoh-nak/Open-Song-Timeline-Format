@@ -6398,6 +6398,13 @@ La frecuencia de salida opcional permite probar el remuestreo en el navegador re
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE artifacts/retained-offset.dawproject artifacts/offset-media-observation/report.json artifacts/offset-web-audio-44100 --output-rate 44100
 ```
 
+Para comparar otra ruta de recepción, ejecuta el ejemplo de Web Audio con --pcm16-window. Renderiza dos segundos desde el fotograma cero y escribe mixdown.wav y clip.wav en PCM16, con redondeo al más cercano y al par en empates. Con --output-rate 44100, compara con el punto de control original mediante --end-rounding down. En Windows x64 se observó que [12000,42000) a 48 kHz pasó a [11025,38587) sin cola. En el DAW se observó [11025,38588) con 41 fotogramas de cola. Cada comparación verifica la reproducción contra el audio convertido por su receptor.
+
+```sh
+python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json WEB_CAPTURE --output-rate 44100 --pcm16-window
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mixdown.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --converted-media WEB_CAPTURE/clip.wav --expected-converted-sha256 CLIP_SHA256 --end-rounding down
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 

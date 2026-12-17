@@ -36,7 +36,7 @@
 | [replaceCoreTitle](#replacecoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
-| [stageNotationMelody](#stagenotationmelody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。 |
+| [stageNotationMelody](#stagenotationmelody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 全ノートから休符と音ごとのタイを補い、単体スコア候補を返す。和音を有効にすると同じ長さの最大8音をまとめられる。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -536,19 +536,19 @@ await stageCoreNotePlacements(source, notes, options)
 
 **使う場面**　小節をまたぐ旋律を入力して演奏と楽譜を保存したい。
 
-**得られるもの**　単旋律の全ノートから休符とタイを補い、再編集可能な単体スコア候補を返す。
+**得られるもの**　全ノートから休符と音ごとのタイを補い、単体スコア候補を返す。和音を有効にすると同じ長さの最大8音をまとめられる。
 
 **関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
 
-4/4の旋律を作成するか、前回出力と完全に一致するスコアで全ノートを差し替えます。PPQ 480、8分音符のグリッドです。
+4/4拍子のメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符単位。明示的に有効にすると、同じ長さの2〜8音を同時に指定できる。
 
 ~~~js
-stageNotationMelody(measureCount, notes, source)
+stageNotationMelody(measureCount, notes, source, allowChords)
 ~~~
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L82) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L91) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
 
 ## validateCandidateCoreTakeGroups
 
