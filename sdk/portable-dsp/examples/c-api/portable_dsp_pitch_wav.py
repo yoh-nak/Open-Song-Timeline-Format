@@ -13,31 +13,31 @@ from portable_dsp_analysis import MAX_WINDOW_FRAMES, analyze_pcm_window
 MAX_WINDOWS = 64
 
 
-def analyze_pitch_wav(source, *, start_frame, frame_count, channel=0, min_hz=80.0, max_hz=1000.0):
+def analyze_pitch_wav(source, *, start_frame, frame_count, channel=0, min_hz=80.0, max_hz=1000.0, cache=None):
     """Estimate one dominant period in an explicit window. Channel indices are zero-based."""
-    return _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, 0, 1)[0]
+    return _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, 0, 1, cache)[0]
 
 
 def analyze_pitch_contour_wav(source, *, start_frame, window_frames, hop_frames, window_count,
-                              channel=0, min_hz=80.0, max_hz=1000.0):
+                              channel=0, min_hz=80.0, max_hz=1000.0, cache=None):
     """Analyze a bounded sequence of full windows, retaining unvoiced windows."""
     if type(hop_frames) is not int or hop_frames < 1:
         raise ValueError("hop_frames must be a positive integer.")
     if type(window_count) is not int or not 1 <= window_count <= MAX_WINDOWS:
         raise ValueError(f"window_count must be an integer from 1 to {MAX_WINDOWS}.")
     windows = _analyze_windows(source, start_frame, window_frames, channel, min_hz, max_hz,
-                               hop_frames, window_count)
+                               hop_frames, window_count, cache)
     return {"resultVersion": 1, "hopFrames": hop_frames, "windows": windows}
 
 
 def analyze_note_candidates_wav(source, *, start_frame, window_frames, window_count,
-                                channel=0, min_hz=80.0, max_hz=1000.0, min_note_windows=2):
+                                channel=0, min_hz=80.0, max_hz=1000.0, min_note_windows=2, cache=None):
     """Group adjacent windows around the same A440 MIDI pitch on the source frame grid."""
     if type(min_note_windows) is not int or not 1 <= min_note_windows <= MAX_WINDOWS:
         raise ValueError(f"min_note_windows must be an integer from 1 to {MAX_WINDOWS}.")
     contour = analyze_pitch_contour_wav(
         source, start_frame=start_frame, window_frames=window_frames, hop_frames=window_frames,
-        window_count=window_count, channel=channel, min_hz=min_hz, max_hz=max_hz,
+        window_count=window_count, channel=channel, min_hz=min_hz, max_hz=max_hz, cache=cache,
     )
     candidates = []
     for midi_pitch, same_pitch in groupby(contour["windows"], key=_nearest_midi_pitch):
@@ -60,7 +60,7 @@ def _nearest_midi_pitch(window):
     return pitch if 0 <= pitch <= 127 else None
 
 
-def _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, hop_frames, window_count):
+def _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, hop_frames, window_count, cache):
     if type(frame_count) is not int or not 1 <= frame_count <= MAX_WINDOW_FRAMES:
         raise ValueError(f"frame_count must be an integer from 1 to {MAX_WINDOW_FRAMES}.")
     if type(start_frame) is not int:
@@ -81,7 +81,7 @@ def _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, 
             block = next(_read_pcm_blocks(original, frame_count, width, channels, frame_count))
             result = analyze_pcm_window(
                 block[channel::channels], sample_rate_hz=rate, start_frame=start,
-                channel=channel, min_hz=min_hz, max_hz=max_hz,
+                channel=channel, min_hz=min_hz, max_hz=max_hz, cache=cache,
             )
             # Keep the WAV v1 wire shape unchanged.
             windows.append({

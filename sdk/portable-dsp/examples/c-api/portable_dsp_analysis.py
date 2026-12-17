@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: MIT
 """Offline Audio Analysis preview for one selected channel of normalized PCM."""
 
+from collections import OrderedDict
+import hashlib
 import math
+import struct
 
+ENGINE = "yin-cmnd-v1"
 MAX_WINDOW_FRAMES = 4096
 MAX_LAG_FRAMES = 1024
 PERIODICITY_THRESHOLD = 0.15
@@ -36,8 +40,33 @@ def _estimate(samples, first_lag, last_lag):
     return None, None, "no-periodic-candidate"
 
 
+class PcmWindowCache:
+    """Caller-owned offline LRU for a single worker. Never retains source samples."""
+
+    def __init__(self, capacity=64):
+        if type(capacity) is not int or not 1 <= capacity <= 4096:
+            raise ValueError("capacity must be an integer from 1 to 4096.")
+        self._capacity = capacity
+        self._entries = OrderedDict()
+        self.hits = self.misses = 0
+
+    def _lookup(self, key):
+        if key not in self._entries:
+            self.misses += 1
+            return None
+        self._entries.move_to_end(key)
+        self.hits += 1
+        return self._entries[key].copy()
+
+    def _store(self, key, result):
+        # All fields in the v1 window report are scalars.
+        self._entries[key] = result.copy()
+        if len(self._entries) > self._capacity:
+            self._entries.popitem(last=False)
+
+
 def analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
-                       min_hz=80.0, max_hz=1000.0):
+                       min_hz=80.0, max_hz=1000.0, cache=None):
     """Measure levels and dominant pitch. The caller slices one channel before calling."""
     if type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 2**32 - 1:
         raise ValueError("Expected a positive uint32 sample rate in Hz.")
@@ -54,13 +83,24 @@ def analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
     if any(type(x) not in (int, float) or not -1 <= x <= 1 for x in values):
         raise ValueError("Expected finite PCM samples in [-1, 1].")
 
+    if cache is not None:
+        if not isinstance(cache, PcmWindowCache):
+            raise TypeError("cache must be a PcmWindowCache or None.")
+        # Hash the same snapshot used by the estimator, independent of WAV packing.
+        digest = hashlib.sha256(struct.pack(f"<{len(values)}d", *values)).digest()
+        key = (ENGINE, sample_rate_hz, start_frame, channel, len(values),
+               type(min_hz), min_hz, type(max_hz), max_hz, digest)
+        cached = cache._lookup(key)
+        if cached is not None:
+            return cached
+
     lag, periodicity, reason = _estimate(values, first_lag, last_lag)
     pitch = sample_rate_hz / lag if lag is not None else None
     if pitch is not None and not min_hz <= pitch <= max_hz:
         pitch, periodicity, reason = None, None, "outside-pitch-range"
-    return {
+    result = {
         "resultVersion": 1,
-        "engine": "yin-cmnd-v1",
+        "engine": ENGINE,
         "sampleRateHz": sample_rate_hz,
         "channel": channel,
         "startFrame": start_frame,
@@ -73,3 +113,6 @@ def analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
         "periodicity": periodicity,
         "reason": reason,
     }
+    if cache is not None:
+        cache._store(key, result)
+    return result

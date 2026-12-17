@@ -7,9 +7,10 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 import wave
 
-from portable_dsp_analysis import analyze_pcm_window
+from portable_dsp_analysis import PcmWindowCache, analyze_pcm_window
 from portable_dsp_pitch_wav import analyze_note_candidates_wav, analyze_pitch_contour_wav, analyze_pitch_wav
 
 RATE = 16000
@@ -37,6 +38,57 @@ class PitchWindowTest(unittest.TestCase):
 
     def analyze(self, **options):
         return analyze_pitch_wav(self.source, **({"start_frame": 0, "frame_count": FRAMES} | options))
+
+    def test_cache_isolates_reports_and_skips_estimation_on_hit(self):
+        cache = PcmWindowCache()
+        pcm = [0.0] * FRAMES
+        options = dict(sample_rate_hz=RATE, start_frame=0, cache=cache)
+        result = analyze_pcm_window(pcm, **options)
+        result["pitchHz"] = 440
+        with patch("portable_dsp_analysis._estimate", side_effect=AssertionError):
+            hit = analyze_pcm_window(pcm.copy(), **options)
+            self.assertIsNone(hit["pitchHz"])
+            hit["reason"] = None
+            self.assertEqual(analyze_pcm_window(pcm, **options)["reason"], "below-level-floor")
+        pcm[-1] = 2 ** -30
+        self.assertEqual(analyze_pcm_window(pcm, **options)["peak"], 2 ** -30)
+        self.assertEqual((cache.hits, cache.misses), (2, 2))
+
+    def test_cache_binds_clock_selection_and_search_limits(self):
+        cache = PcmWindowCache()
+        options = dict(samples=[0] * FRAMES, sample_rate_hz=RATE, start_frame=0, cache=cache)
+        for change in ({}, {"channel": 1}, {"start_frame": 1}, {"sample_rate_hz": 22050},
+                       {"min_hz": 90}, {"max_hz": 900}, {"samples": [0] * (FRAMES - 1)}):
+            request = options | change
+            self.assertEqual(analyze_pcm_window(**request), analyze_pcm_window(**(request | {"cache": None})))
+        with self.assertRaises(ValueError):
+            analyze_pcm_window(**(options | {"channel": False}))
+        self.assertEqual((cache.hits, cache.misses), (0, 7))
+
+    def test_cache_evicts_least_recently_used(self):
+        for capacity in (True, 0, 4097):
+            with self.assertRaises(ValueError):
+                PcmWindowCache(capacity)
+        cache = PcmWindowCache(2)
+        for start in (0, 1, 0, 2, 0, 1):
+            analyze_pcm_window([0] * FRAMES, sample_rate_hz=RATE, start_frame=start, cache=cache)
+        self.assertEqual((cache.hits, cache.misses), (2, 4))
+
+    def test_same_path_edit_recomputes_only_changed_window(self):
+        cache = PcmWindowCache()
+        options = dict(start_frame=0, window_frames=FRAMES, window_count=3, cache=cache)
+        note = [tone(i, 440) for i in range(FRAMES)]
+        self.write(note * 3)
+        before = analyze_pitch_contour_wav(self.source, hop_frames=FRAMES, **options)
+        self.assertEqual((cache.hits, cache.misses), (0, 3))
+        self.write(note + [0] * FRAMES + note)
+        after = analyze_note_candidates_wav(self.source, **options)
+        self.assertEqual((cache.hits, cache.misses), (2, 4))
+        self.assertEqual(after["noteCandidates"], [])
+        self.assertEqual(after["windows"][1]["reason"], "below-level-floor")
+        self.assertEqual(self.analyze(cache=cache), before["windows"][0])
+        self.assertEqual((cache.hits, cache.misses), (3, 4))
+        self.assertEqual(after, analyze_note_candidates_wav(self.source, **(options | {"cache": None})))
 
     def test_pcm_window_matches_selected_wav_channel(self):
         pcm = [round(tone(i, 440) * 32768) / 32768 for i in range(FRAMES)]
