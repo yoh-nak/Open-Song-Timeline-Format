@@ -4120,23 +4120,26 @@ int main(int argc, char** argv) {
     const bool dense_gain = argc == 5 && std::strcmp(argv[2], "--gain-dense-process-check") == 0 &&
         (std::strcmp(argv[3], "48000") == 0 || std::strcmp(argv[3], "96000") == 0) &&
         (std::strcmp(argv[4], "256") == 0 || std::strcmp(argv[4], "480") == 0);
-    const bool sidechain_44100 = argc == 4 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0 &&
-        std::strcmp(argv[3], "44100") == 0;
-    const bool sidechain_session = sidechain_44100 || (argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0);
+    const bool sidechain_session = (argc == 3 || argc == 4) &&
+        std::strcmp(argv[2], "--sidechain-parameter-session") == 0;
     const bool sidechain_observed = argc >= 3 && std::strcmp(argv[2], "--sidechain-process-check") == 0;
     const bool sidechain_automated = sidechain_observed ||
         (argc >= 3 && std::strcmp(argv[2], "--sidechain-automation-benchmark") == 0);
     const bool sidechain_denormals = argc >= 3 && std::strcmp(argv[2], "--sidechain-denormal-benchmark") == 0;
     const bool sidechain_block_test = sidechain_automated || sidechain_denormals ||
         (argc >= 3 && std::strcmp(argv[2], "--sidechain-benchmark") == 0);
-    uint32_t sidechain_rate = sidechain_44100 ? 44100 : 48000;
+    const auto read_positive = [](const char* text, uint32_t maximum, uint32_t& value) {
+        const auto* end = text + std::strlen(text);
+        const auto parsed = std::from_chars(text, end, value);
+        return parsed.ec == std::errc{} && parsed.ptr == end && value > 0 && value <= maximum;
+    };
+    uint32_t sidechain_rate = 48000;
+    if (sidechain_session && argc == 4 && !read_positive(argv[3], 768000, sidechain_rate)) {
+        std::fputs("Use --sidechain-parameter-session [RATE_HZ] with 1 to 768000 Hz.\n", stderr);
+        return 1;
+    }
     uint32_t benchmark_frames = sidechain_block_test ? sidechain_benchmark_frames : 0;
     if (sidechain_block_test && argc != 3) {
-        const auto read_positive = [](const char* text, uint32_t maximum, uint32_t& value) {
-            const auto* end = text + std::strlen(text);
-            const auto parsed = std::from_chars(text, end, value);
-            return parsed.ec == std::errc{} && parsed.ptr == end && value > 0 && value <= maximum;
-        };
         if (argc != 5 || !read_positive(argv[3], 768000, sidechain_rate) ||
             !read_positive(argv[4], sidechain_session_max_frames, benchmark_frames)) {
             std::fprintf(stderr, "Use %s [RATE_HZ BLOCK_FRAMES] with 1 to 768000 Hz and 1 to 8192 frames.\n", argv[2]);

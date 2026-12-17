@@ -1,4 +1,40 @@
 {
+  "Write one piano part with treble and bass staves. Crossed note IDs change display staff only.": {
+    "en": "Write one piano part with treble and bass staves. Crossed note IDs change display staff only.",
+    "ja": "ト音記号とヘ音記号の五線を使ってピアノパートを作る。指定したノートIDについては、譜面上の五線だけを変える。",
+    "es": "Escribe una parte de piano con pentagramas en clave de sol y de fa. Los ID de notas cruzadas cambian solo el pentagrama donde se muestran.",
+    "zh": "写入包含高音和低音谱表的钢琴声部。指定跨谱表音符 ID 后，仅改变其显示谱表。"
+  },
+  "ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。": {
+    "ja": "ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。",
+    "en": "Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes.",
+    "es": "Reúne los pentagramas en clave de sol y de fa en una parte y devuelve una partitura candidata que cambia únicamente dónde se muestran las notas seleccionadas.",
+    "zh": "将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。"
+  },
+  "ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい": {
+    "ja": "ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい",
+    "en": "Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand",
+    "es": "Escribir ambas manos del piano en un sistema de dos pentagramas y mover notas al otro pentagrama conservando la mano que las toca",
+    "zh": "在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表"
+  },
+  "ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい。": {
+    "ja": "ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい。",
+    "en": "Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand.",
+    "es": "Escribir ambas manos del piano en un sistema de dos pentagramas y mover notas al otro pentagrama conservando la mano que las toca.",
+    "zh": "在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表。"
+  },
+  "The CLAP sidechain preview has zero attack and a 50 ms release. This reference-host check schedules a threshold change at 20 ms and removes the detector input at 30 ms. At 44.1, 48 and 96 kHz it compares a single callback with uneven callbacks and verifies every stereo frame against an analytic envelope. A separate Windows Debug command measures heap and I/O activity in the callback with positive controls.": {
+    "en": "The CLAP sidechain preview has zero attack and a 50 ms release. This reference-host check schedules a threshold change at 20 ms and removes the detector input at 30 ms. At 44.1, 48 and 96 kHz it compares a single callback with uneven callbacks and verifies every stereo frame against an analytic envelope. A separate Windows Debug command measures heap and I/O activity in the callback with positive controls.",
+    "ja": "CLAPサイドチェーンのプレビューは、アタック0 ms、リリース50 msです。参照ホストは20 msでしきい値を変え、30 msで検出入力を無音にします。44.1、48、96 kHzで一括コールバックと不均等なコールバックを比較し、全ステレオフレームをエンベロープの解析解で照合します。WindowsのDebugビルドでは、別のコマンドでコールバックのヒープとI/Oを計測でき、既知の操作を検出できることも確かめます。",
+    "es": "La vista previa CLAP de cadena lateral tiene ataque cero y liberación de 50 ms. El anfitrión de referencia cambia el umbral a los 20 ms y silencia la entrada de detección a los 30 ms. A 44,1, 48 y 96 kHz compara una llamada con llamadas de tamaños desiguales y verifica cada fotograma estéreo frente a una envolvente analítica. Un comando separado de depuración de Windows mide el uso de memoria dinámica y la E/S dentro de la llamada, con controles positivos.",
+    "zh": "CLAP 侧链预览的起音为 0 ms，释放为 50 ms。参考宿主在 20 ms 改变阈值，在 30 ms 将检测输入静音。测试在 44.1、48 和 96 kHz 下比较单次回调和不等长回调，并逐帧核对立体声输出与包络解析解。Windows Debug 构建另有命令测量回调的堆内存和 I/O，并用阳性对照验证检测能力。"
+  },
+  "Windows x64のCLAP参照ホストでは、44.1、48、96 kHzで20 msのしきい値変更と30 msの検出入力の停止を照合した。各レートで一括処理と不均等なコールバックのPCMはバイト単位で一致し、解析解との最大誤差は約1.42e-8だった。別のDebug計測では各レート512回のコールバック中にCRTの確保・解放および同期I/Oは観測されず、計測用の対照操作は検出された。": {
+    "ja": "Windows x64のCLAP参照ホストでは、44.1、48、96 kHzで20 msのしきい値変更と30 msの検出入力の停止を照合した。各レートで一括処理と不均等なコールバックのPCMはバイト単位で一致し、解析解との最大誤差は約1.42e-8だった。別のDebug計測では各レート512回のコールバック中にCRTの確保・解放および同期I/Oは観測されず、計測用の対照操作は検出された。",
+    "en": "The Windows x64 CLAP reference host verified the threshold change at 20 ms and detector release at 30 ms at 44.1, 48 and 96 kHz. One callback and uneven callbacks matched byte for byte at each rate, with a maximum error of about 1.42e-8 against the analytic envelope. A separate Debug run detected its positive controls and observed no CRT allocations, frees or synchronous I/O in 512 callbacks per rate.",
+    "es": "El anfitrión CLAP de referencia en Windows x64 comprobó el cambio de umbral a los 20 ms y el cese de la entrada de detección a los 30 ms a 44,1, 48 y 96 kHz. Una llamada y varias de tamaños desiguales produjeron los mismos bytes a cada frecuencia, con un error máximo de aproximadamente 1,42e-8 frente a la envolvente analítica. Una prueba Debug separada detectó sus controles positivos y no observó asignaciones, liberaciones ni E/S síncrona en 512 llamadas por frecuencia.",
+    "zh": "Windows x64 的 CLAP 参考宿主在 44.1、48 和 96 kHz 下验证了 20 ms 的阈值变化和 30 ms 的检测输入关闭。各采样率下，单次回调与不等长回调逐字节一致，与包络解析解的最大误差约为 1.42e-8。另一次 Debug 测试检测到阳性对照，各采样率的 512 次回调内均未观察到 CRT 分配、释放或同步 I/O。"
+  },
   "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.": {
     "en": "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.",
     "ja": "4/4拍子のメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符単位。和音と、同じ五線の独立した下声を指定できる。",

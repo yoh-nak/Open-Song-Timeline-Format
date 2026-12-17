@@ -59,6 +59,7 @@ Read scores, notes, timing and history
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stage_core_note_placements](#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stage_notation_melody](#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes. |
+| [stage_piano_score](#stage_piano_score) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validate_core_interchange](#validate_core_interchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validate_core_resource_structure](#validate_core_resource_structure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -230,7 +231,7 @@ CoreNotePlacement
 | `end_tick_exclusive: int` | — |
 | `pitch: int` | — |
 
-**Used by** [stage_core_note_placements](score.md#stage_core_note_placements) · [stage_notation_melody](score.md#stage_notation_melody)
+**Used by** [stage_core_note_placements](score.md#stage_core_note_placements) · [stage_notation_melody](score.md#stage_notation_melody) · [stage_piano_score](score.md#stage_piano_score)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_note_staging.py#L13) · [Operation contract](../../API_REFERENCE.md#native-melody-editing)
 
@@ -1276,7 +1277,29 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L133) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L179) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+
+## stage_piano_score
+
+[JA](../../../../ja/sdk/reference/python/score.md#stage_piano_score) · [ES](../../../../es/sdk/reference/python/score.md#stage_piano_score) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_piano_score)
+
+**When to use**　Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand.
+
+**What you get**　Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Write one piano part with treble and bass staves. Crossed note IDs change display staff only.
+
+~~~python
+stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement], cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None=None) -> ByteSequence
+~~~
+
+**Call** `stage_piano_score(measure_count, right, left, cross_staff_note_ids, source)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L186) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.py#L22)
 
 ## validate_candidate_core_take_groups
 

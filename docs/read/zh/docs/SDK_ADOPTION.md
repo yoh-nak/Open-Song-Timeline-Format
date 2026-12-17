@@ -6230,6 +6230,13 @@ python -B tools/verify_portable_dsp_acceptance.py Portable-DSP-C-ABI-Acceptance.
 python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
 ```
 
+CLAP 侧链预览的起音为 0 ms，释放为 50 ms。参考宿主在 20 ms 改变阈值，在 30 ms 将检测输入静音。测试在 44.1、48 和 96 kHz 下比较单次回调和不等长回调，并逐帧核对立体声输出与包络解析解。Windows Debug 构建另有命令测量回调的堆内存和 I/O，并用阳性对照验证检测能力。
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SIDECHAIN_MODULE
+CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
+```
+
 SDK 分发工作流在 Linux、macOS 和 Windows 上分别构建并验证此 ZIP。每项成功的作业上传 ZIP，并记录其 SHA-256、已检查的运行时功能清单和 CTest 结果。记录涵盖迁移后的 C ABI 安装、离线 PCM 和拒绝用例。实时宿主的验证结果单独记录。
 
 比较任务要求三个操作系统使用同一源码提交。任务核对各归档与重放记录，并检查测试素材哈希、公共 C 符号名、能力 ID、ABI 修订版、离线 PCM 和拒绝结果是否一致。各平台分别保留其架构和库哈希。

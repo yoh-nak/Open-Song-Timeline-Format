@@ -6230,6 +6230,13 @@ python -B tools/verify_portable_dsp_acceptance.py Portable-DSP-C-ABI-Acceptance.
 python -B consumer/test_portable_dsp_compressor.py INSTALLED_LIBRARY
 ```
 
+CLAPサイドチェーンのプレビューは、アタック0 ms、リリース50 msです。参照ホストは20 msでしきい値を変え、30 msで検出入力を無音にします。44.1、48、96 kHzで一括コールバックと不均等なコールバックを比較し、全ステレオフレームをエンベロープの解析解で照合します。WindowsのDebugビルドでは、別のコマンドでコールバックのヒープとI/Oを計測でき、既知の操作を検出できることも確かめます。
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SIDECHAIN_MODULE
+CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
+```
+
 SDKの配布ワークフローはLinux、macOS、WindowsでこのZIPを個別に作成・検証します。成功したジョブはZIPを保存し、SHA-256、確認したランタイムの機能一覧、CTestの結果を記録します。対象は展開先のC ABI、オフラインPCM、非互換入力の拒否です。リアルタイムホストの検証結果は別途記録します。
 
 比較ジョブは同じソースを使った3つのOSの検証記録を必要とします。各ZIPと再実行記録の対応を確認し、試験素材のハッシュ、公開Cシンボル名、能力ID、ABI版、オフラインPCM、拒否結果を照合します。アーキテクチャとライブラリのハッシュはOSごとに記録します。
