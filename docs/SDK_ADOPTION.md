@@ -6287,6 +6287,8 @@ The reference saver checks the source archive and the explicitly supplied files 
 python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected-archive-sha256 SOURCE_SHA256 --external-asset required-preset PRESET.bin
 ```
 
+Add --native-reader PACKAGE_C_CONSUMER to check the same saved bytes and authorized files with the native Package C reference consumer. The report keeps the native and full edition decisions visible. The saver accepts the native requirement for companion validation only after the scripting reader has completed the bounded edition check for the same archive and assets. Preview, render and real-time readiness require their own checks.
+
 #### Compare a WAV export from a receiving DAW
 
 Save and reopen the receiving DAW project, then export the timeline as mono PCM16 at 48 kHz, with silence on both sides of the clip. Provide the absolute frame at which the export starts. The checker binds the DAWproject archive to the reopened timeline report and the original OSTFP observation, then reports the first differing absolute frame. It records the saved project hash and the operator's host declaration.

@@ -2,19 +2,48 @@
 """Exercise authorized OSTFP saving and a refused retry with retained handoff data."""
 
 from hashlib import sha256
+from importlib import import_module
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 
 HERE = Path(__file__).resolve().parent
+saver = import_module("repack-reviewed-ostfp")
 
 
 class ReviewedRepackTests(unittest.TestCase):
+    def test_native_review_refuses_different_asset_or_archive_identity(self):
+        archive = b"saved bytes"
+        asset = {"id": "required-preset", "identity": saver.byte_identity(b"test")}
+        opening = {"originalIdentity": saver.byte_identity(archive), "verifiedExternalAssets": [asset],
+                   "declaredVersions": {"package": "2.0.0", "score": "6.0.0"}}
+        native = {**opening, "packageAbiVersion": 1, "findings": [], "operations": {"read": {
+            "status": "requires-check", "reason": "edition-companion-validation-required",
+        }}}
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for report, code in (
+                (native, None),
+                ({**native, "originalIdentity": saver.byte_identity(b"another")}, "HANDOFF_REPACK_MISMATCH"),
+                ({**native, "verifiedExternalAssets": []}, "HANDOFF_REPACK_MISMATCH"),
+                ({**native, "operations": {}}, "HANDOFF_NATIVE_REVIEW_FAILED"),
+            ):
+                result = subprocess.CompletedProcess([], 0, json.dumps(report).encode(), b"")
+                with self.subTest(code=code), patch.object(saver.subprocess, "run", return_value=result):
+                    args = (root / "native", root, archive, {"required-preset": b"test"}, opening)
+                    if code is None:
+                        self.assertEqual(saver.check_native_opening(*args), native)
+                    else:
+                        with self.assertRaises(saver.PlaybackRefused) as refused:
+                            saver.check_native_opening(*args)
+                        self.assertEqual(refused.exception.report["code"], code)
+
     def test_authorized_repack_keeps_members_and_refusal_keeps_previous_save(self):
         with TemporaryDirectory() as directory, ZipFile(HERE / "fixtures/retained-preset-host-acceptance.zip") as fixture:
             root = Path(directory)

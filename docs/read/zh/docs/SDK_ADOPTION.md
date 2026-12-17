@@ -6507,6 +6507,8 @@ python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE P
 python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected-archive-sha256 SOURCE_SHA256 --external-asset required-preset PRESET.bin
 ```
 
+添加 --native-reader PACKAGE_C_CONSUMER 可通过 Package C 参考程序核验相同的保存字节和已授权文件。报告同时保留原生检查与完整版本检查的结果。如果原生检查要求验证附属文档，保存前必须由脚本读取器对同一个归档和素材完成限定范围的版本检查。预听、渲染和实时执行各有独立检查。
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 比较接收 DAW 导出的 WAV
 

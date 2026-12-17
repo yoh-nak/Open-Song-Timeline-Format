@@ -1,4 +1,17 @@
 {
+  "sdkRepackNativeCompanionCheck": {
+    "baseCommit": "7067239c214e353b5dc94699dbe2430a3d162bda",
+    "status": "verified-reference-saver-native-check",
+    "verification": "The reference saver now combines Package C with scripting validation. For an OSTFP requiring external audio and a preset, Python and Package C agreed on the new ZIP hash and both assets. Retrying without audio kept the previous save intact. Six old Rust libraries were copied and hash-verified on E, increasing free space on C by 49,319,936 bytes.",
+    "tests": "Two focused Python tests passed. A retained Windows Package C build from 99e593604 matched the exact repacked archive and supplied identities for one and two required assets. A missing audio retry left both source and saved output unchanged.",
+    "scope": "The Windows reference combines Package C ABI 1 and SDK 1.1.23 Python edition validation. Native-only companion semantics, independent DAW playback and real-time execution remain separate.",
+    "cleanup": {
+      "files": 6,
+      "verifiedArchivedBytes": 49375796,
+      "freeBytesIncrease": 49319936
+    },
+    "next": "Exercise the missing and mismatched asset cases with the complete native runtime distribution and compare the same verified artifact in a second real host."
+  },
   "sdkReviewedOstfpRepack": {
     "status": "verified-reference-saver",
     "baseCommit": "ba998c3477d7182808a713d4b2b1925821964632",

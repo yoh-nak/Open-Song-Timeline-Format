@@ -6507,6 +6507,8 @@ El ejemplo comprueba el OSTFP original y los archivos indicados antes de guardar
 python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected-archive-sha256 SOURCE_SHA256 --external-asset required-preset PRESET.bin
 ```
 
+Añade --native-reader PACKAGE_C_CONSUMER para verificar los mismos bytes guardados y los archivos autorizados con el consumidor de referencia de Package C. El informe muestra la decisión nativa y la de la edición. Si el consumidor nativo exige verificar documentos complementarios, el guardado requiere que el lector de scripts complete la verificación acotada de la misma edición y los mismos recursos. La preescucha, la renderización y el tiempo real tienen comprobaciones propias.
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 
