@@ -6,9 +6,12 @@ import type { CoreNotePlacement } from "./note-staging.js";
 
 const limit = 1024 * 1024;
 const bar = 1920;
-const values = [[1920, "whole"], [960, "half"], [480, "quarter"], [240, "eighth"]] as const;
+const values = [[1920, "whole"], [960, "half"], [480, "quarter"], [240, "eighth"], [120, "16th"]] as const;
+// [duration, base value, dots, onset alignment] in Source Ticks.
+const dottedValues = [[1680, "half", 2, 480], [1440, "half", 1, 480],
+  [840, "quarter", 2, 480], [720, "quarter", 1, 480], [360, "eighth", 1, 240]] as const;
 const rational = (numerator: number, denominator = 1) => ({ numerator, denominator });
-const quarters = (ticks: number) => ticks % 480 ? rational(ticks / 240, 2) : rational(ticks / 480);
+const quarters = (ticks: number) => ticks % 240 ? rational(ticks / 120, 4) : ticks % 480 ? rational(ticks / 240, 2) : rational(ticks / 480);
 
 function spelling(pitch: number) {
   const name = "CCDDEFFGGAAB"[pitch % 12]!;
@@ -17,11 +20,12 @@ function spelling(pitch: number) {
 }
 
 function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  ids: Set<string>, voiceId: string, stem?: "up" | "down", cross?: ReadonlySet<string>) {
+  ids: Set<string>, voiceId: string, dotted: boolean, stem?: "up" | "down", cross?: ReadonlySet<string>) {
   if (!Number.isInteger(count) || count < 1 || count > 64 || !Array.isArray(notes) || notes.length > 512) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.");
   }
   const duration = count * bar;
+  const grid = dotted ? 120 : 240;
   const bass = cross !== undefined && voiceId === "lower-voice";
   const prefix = voiceId === "voice" ? "" : voiceId + ":";
   const playback = Array.from(notes, n => {
@@ -29,8 +33,8 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
         ids.has(n.id) || !Number.isInteger(n.pitch) || n.pitch < 0 || n.pitch > 127 ||
         !Number.isInteger(n.startTick) || !Number.isInteger(n.endTickExclusive) ||
         n.startTick < 0 || n.endTickExclusive > duration || n.startTick >= n.endTickExclusive ||
-        n.startTick % 240 || n.endTickExclusive % 240) {
-      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique IDs and pitched eighth-grid ranges inside the score.");
+        n.startTick % grid || n.endTickExclusive % grid) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique IDs and pitched ranges on the selected grid inside the score.");
     }
     ids.add(n.id);
     return { id: n.id, start: n.startTick, duration: n.endTickExclusive - n.startTick, pitch: n.pitch };
@@ -42,14 +46,18 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
   function fill(end: number, group: typeof playback = []) {
     let segment = 0;
     while (cursor < end) {
-      const [length, type] = values.find(([size]) => cursor % size === 0 && cursor + size <= end)!;
+      // Spell an exact remainder within this bar. Do not dot rests or bridge a barline.
+      const remaining = Math.min(end - cursor, bar - cursor % bar);
+      const match = dotted && group.length ? dottedValues.find(([size, , , alignment]) =>
+        size === remaining && cursor % alignment === 0) : undefined;
+      const [length, type, dots = 0] = match ?? values.find(([size]) => cursor % size === 0 && size <= remaining)!;
       for (const note of group.length ? group : [undefined]) {
         const id = note ? "event:" + note.id + ":" + segment : prefix + "rest:" + cursor;
         const swap = note !== undefined && cross?.has(note.id) === true;
         const staffId = bass !== swap ? "bass" : "staff";
         events.push({ id, kind: note ? "note" : "rest", partId: "part", staffId, voiceId,
           measureId: "bar:" + Math.floor(cursor / bar), offsetQuarter: quarters(cursor % bar),
-          durationQuarter: quarters(length), value: { type, dots: 0 },
+          durationQuarter: quarters(length), value: { type, dots },
           ...(group.length > 1 ? { chordGroup: prefix + "chord:" + cursor } : {}),
           ...(stem && note && length < bar ? { stem } : {}),
           ...(note ? { writtenPitch: spelling(note.pitch) } : length === bar ? { fullMeasureRest: true } : {}) });
@@ -78,18 +86,18 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const ids = new Set(dual ? ["melody", "clip", "lower", "lower-clip"] : ["melody", "clip"]);
-  const upper = writeVoice(count, notes, allowChords, ids, "voice", dual && !piano ? "up" : undefined, cross);
+  const upper = writeVoice(count, notes, allowChords, ids, "voice", dotted, dual && !piano ? "up" : undefined, cross);
   const duration = count * bar;
   const voices = [{ id: "voice", partId: "part", defaultStaffId: "staff" }];
   const tracks = [{ id: "melody", name: "Melody", trackType: "melodic",
     clips: [{ id: "clip", start: 0, duration, notes: upper.playback }] }];
   const { events, spans } = upper;
   if (dual) {
-    const lower = writeVoice(count, lowerVoice, allowChords, ids, "lower-voice", piano ? undefined : "down", cross);
+    const lower = writeVoice(count, lowerVoice, allowChords, ids, "lower-voice", dotted, piano ? undefined : "down", cross);
     voices.push({ id: "lower-voice", partId: "part", defaultStaffId: piano ? "bass" : "staff" });
     tracks.push({ id: "lower", name: "Lower", trackType: "melodic",
       clips: [{ id: "lower-clip", start: 0, duration, notes: lower.playback }] });
@@ -120,11 +128,12 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
 }
 
 function stage(measureCount: number, notes: readonly CoreNotePlacement[], source: Uint8Array | undefined,
-  allowChords: boolean, lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>): ByteSequence {
+  allowChords: boolean, lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted?: boolean): ByteSequence {
+  if (dotted !== undefined && typeof dotted !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.");
   if (typeof allowChords !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.");
   if (source !== undefined) {
     const bytes = ByteSequence.capture(source, limit).copyBytes();
-    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[]; staves: unknown[]; events: { id: string; kind: string; staffId: string; voiceId: string }[] } };
+    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[]; staves: unknown[]; events: { id: string; kind: string; staffId: string; voiceId: string; value: { dots: number; type: string } }[] } };
     try {
       if (!Array.isArray(score.tracks) || score.tracks.length > (lowerVoice === undefined ? 1 : 2)) throw new Error();
       const prior = score.tracks.map(track => {
@@ -143,27 +152,29 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
           }
         }
       }
-      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross);
+      const priorDots = score.notation.events.some(e => e.value.dots > 0 || e.value.type === "16th");
+      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots);
+      dotted ??= priorDots;
       if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
     } catch {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted), limit);
 }
 
-/** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff. */
+/** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords and a separate lower voice on the same staff. */
 export function stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[],
-  source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[]): ByteSequence {
-  return stage(measureCount, notes, source, allowChords, lowerVoice);
+  source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[], dotted?: boolean): ByteSequence {
+  return stage(measureCount, notes, source, allowChords, lowerVoice, undefined, dotted);
 }
 
-/** Write one piano part with treble and bass staves. Crossed note IDs change display staff only. */
+/** Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Enable dotted spelling for a sixteenth grid. */
 export function stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[],
-  left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array): ByteSequence {
+  left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array, dotted?: boolean): ByteSequence {
   if (!Array.isArray(left) || !Array.isArray(crossStaffNoteIds) || crossStaffNoteIds.length > 1024 ||
       new Set(crossStaffNoteIds).size !== crossStaffNoteIds.length) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.");
   }
-  return stage(measureCount, right, source, true, left, new Set(crossStaffNoteIds));
+  return stage(measureCount, right, source, true, left, new Set(crossStaffNoteIds), dotted);
 }

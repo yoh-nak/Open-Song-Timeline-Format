@@ -7134,3 +7134,39 @@ test("notation melody grand staff separates hand assignment from staff placement
   const old = sdk.stageNotationMelody(2, right, undefined, true, left).copyBytes();
   assert.deepEqual(Buffer.from(stage(["inner:c"], old)), file);
 });
+
+test("notation melody dotted values preserve playback and stop at barlines", async () => {
+  const stage = (end, dotted, source, start = 0) => sdk.stageNotationMelody(2,
+    [{ id: "n", startTick: start, endTickExclusive: end, pitch: 60 }], source, false, undefined, dotted).copyBytes();
+  const decode = data => JSON.parse(new TextDecoder().decode(data));
+  for (const [ticks, type, dots, numerator, denominator] of [
+    [120, "16th", 0, 1, 4], [360, "eighth", 1, 3, 4], [720, "quarter", 1, 3, 2],
+    [840, "quarter", 2, 7, 4], [1440, "half", 1, 3, 1], [1680, "half", 2, 7, 2]
+  ]) {
+    const data = stage(ticks, true);
+    const { events, spans } = decode(data).notation;
+    assert.deepEqual(events[0].value, { type, dots });
+    assert.deepEqual(events[0].durationQuarter, { numerator, denominator });
+    assert.ok(events.slice(1).every(e => e.kind === "rest" && e.value.dots === 0));
+    assert.deepEqual(spans, []);
+    assert.deepEqual(stage(ticks, undefined, data), data);
+  }
+  const original = stage(1440);
+  const dotted = stage(1440, true, original);
+  assert.deepEqual(decode(dotted).tracks, decode(original).tracks);
+  assert.equal(decode(original).notation.spans.length, 1);
+  assert.deepEqual(stage(1440, false, dotted), original);
+  const split = decode(stage(2640, true, undefined, 1440)).notation;
+  assert.deepEqual(split.events.filter(e => e.kind === "note").map(e => e.value.dots), [0, 1]);
+  assert.equal(split.spans.length, 1);
+  for (const [ticks, option] of [[120, false], [60, true], [720, 1]]) {
+    assert.throws(() => stage(ticks, option), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  const edited = new TextEncoder().encode(JSON.stringify(decode(dotted)).replace('"dots":1', '"dots":2'));
+  assert.throws(() => stage(1440, true, edited), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/rhythm.ostf", import.meta.url));
+  const [right, left] = JSON.parse(file).tracks.map(t => t.clips[0].notes.map(n => ({
+    id: n.id, pitch: n.pitch, startTick: n.start, endTickExclusive: n.start + n.duration
+  })));
+  assert.deepEqual(Buffer.from(sdk.stagePianoScore(2, right, left, ["inner"], file).copyBytes()), file);
+});

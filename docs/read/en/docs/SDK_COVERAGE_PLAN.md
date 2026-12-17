@@ -33,6 +33,8 @@ One treble staff, 1–64 bars of 4/4, 120 BPM, 480 PPQ. Each voice accepts up to
 
 Write a piano grand staff with one voice per hand. Supply both complete note lists and the full list of note IDs to display on the opposite staff. An empty list restores the default staves. Moving a note moves all tied segments and preserves its hand, track, pitch and timing. Each hand supports chords on the same grid as melody editing. Only exact SDK melody and piano outputs can be reopened. The result is a standalone score. Rendering and in-place OSTFP edits are outside this operation.
 
+Both melody and piano editing accept a dotted option. Set it to true for 120-tick steps. Within each bar the remaining note length must match a dotted value exactly. Dotted eighths start on eighth boundaries. Dotted and double-dotted quarters and halves start on beats. Rests stay plain. On reopening, dots or sixteenths select this mode unless overridden. Otherwise the default is 240 ticks. Set false to restore tied spelling for notes on the original grid. Off-grid input is rejected.
+
 The standalone C ABI preview ostf_hpss_v1 splits offline mono or stereo PCM into two estimates. A Windows x64 C test measured peak reconstruction error 2.98e-8 for a 440 Hz tone with eight impulses. Music quality, streaming and other platforms remain unverified.
 
 The offline Python example shifts a steady mono PCM16 selection by up to ±600 cents at 16–48 kHz. Select 50 ms to one second with a stable 80–1000 Hz fundamental. It rejects unreliable windows and variation above 15 cents from the median. It preserves frame count and unselected PCM samples. It does not copy ancillary chunks, preserve formants or execute Audio Model plans. [WAV](../sdk/portable-dsp/README.md#shift-a-steady-note-in-a-wav)

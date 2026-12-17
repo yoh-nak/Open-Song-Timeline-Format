@@ -2292,7 +2292,7 @@ G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
 F4   left       | C3--- G2----- ⌒ G2--- C3----- |
 
 measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
-right / left = CoreNotePlacement[]   0..512 per hand, 240 ticks, 1..8 pitches
+right / left = CoreNotePlacement[]   0..512 per hand, 240 / 120 ticks, 1..8 pitches
 crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
 source? = exact previous score bytes, 1 MiB limit
 -> ByteSequence
@@ -2301,4 +2301,37 @@ SDK.UNSUPPORTED_FORMAT = nonmatching source
 
 node examples/sdk/notation-melody/piano.mjs
 python examples/sdk/notation-melody/piano.py
+~~~
+
+<a id="dotted-rhythms"></a>
+## 附点与复附点
+
+旋律和钢琴编辑启用附点后，可按 120 tick 输入。仅当小节内剩余音长与附点时值完全相符时才合并。附点八分音符从八分音符边界开始，附点和复附点四分及二分音符从拍头开始。休止符不加附点。重新打开时如有附点或十六分音符则沿用此模式，否则默认使用 240 tick。关闭后，符合原网格的音符恢复延音线写法，不符合的输入将被拒绝。
+
+~~~javascript
+const notes = [{ id: "held", startTick: 0, endTickExclusive: 1440, pitch: 60 }];
+const tied = stageNotationMelody(1, notes).copyBytes();
+const dotted = stageNotationMelody(1, notes, tied, false, undefined, true).copyBytes();
+const piano = stagePianoScore(1, notes, [], [], undefined, true).copyBytes();
+~~~
+
+~~~python
+notes = [CoreNotePlacement("held", 0, 1440, 60)]
+tied = stage_notation_melody(1, notes).copy_bytes()
+dotted = stage_notation_melody(1, notes, tied, dotted=True).copy_bytes()
+piano = stage_piano_score(1, notes, [], [], dotted=True).copy_bytes()
+~~~
+
+~~~text
+Source Tick    0          480         960       1440
+dotted=false   [        half         ]⌒[quarter  )
+dotted=true    [             half ·              )
+Core           [             C4                  )
+
+dots     eighth    quarter     half
+1           360        720     1440
+2             —        840     1680
+
+node examples/sdk/notation-melody/rhythm.mjs
+python examples/sdk/notation-melody/rhythm.py
 ~~~

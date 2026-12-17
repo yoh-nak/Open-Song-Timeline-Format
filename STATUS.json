@@ -1,4 +1,19 @@
 {
+  "notationDottedRhythms": {
+    "branch": "develop",
+    "base": "673513fd1b3748c0a596ecb49272e999d422ab25",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Opt-in sixteenth grid and automatic single dots on eighths, quarters and halves, double dots on quarters and halves. Reopen by exact bytes, infer mode only from observable dots or sixteenths.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/rhythm.ostf",
+      "examples/sdk/notation-melody/rhythm.mjs",
+      "examples/sdk/notation-melody/rhythm.py"
+    ],
+    "verification": "TypeScript build, 5 focused tests in each SDK, 136 Python start/end ranges, prior samples, 10-note piano study with 3 ties, fresh OSTFP and byte-identical Python reproduction. Public API regeneration and check, four reader editions checked.",
+    "limits": "No dotted rests, double-dotted eighths, tuplets, engraving or DAW audio verification. Full suite not run.",
+    "next": "node examples/sdk/notation-melody/rhythm.mjs after compiling sdk/typescript. Add explicit triplet groups with exact rational durations."
+  },
   "notationPiano": {
     "verifiedCommit": "c6092c3c3cb16e1bdc37ed95560abc683c16923b",
     "branch": "develop",

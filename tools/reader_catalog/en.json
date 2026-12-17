@@ -1,4 +1,5 @@
 {
+  "両SDKで演奏ノート10音とタイ3本を含む付点のピアノ例を再現した。タイと付点を切り替えても演奏ノートは変わらなかった。": "Both SDKs reproduced a dotted piano study with ten playback notes and three ties. Switching between ties and dots preserved playback.",
   "ピアノ大譜表でタイ付きの中央のドを上段に移し、両SDKで演奏ノート12音が変わらないことを確認した。編集を戻して再適用すると保存バイト列が一致した。": "Both SDKs moved a tied middle C to the treble staff without changing any of the 12 playback notes. Reapplying the edit reproduced the same bytes.",
   "同じ五線の2声を別トラックに保存し、OSTFPを両SDKで再読込した。下声の持続音を変更しても上声の7音は変わらなかった。": "The two SDKs reopened a two-voice OSTFP and changed a sustained lower note while preserving all seven upper notes.",
   "両SDKで小節線をまたぐ三和音を同じバイト列で保存し、各音のタイ、第三音の変更、新規OSTFPの再読込を確認した。既定では従来どおり重なる音を拒否する。": "Both SDKs saved the same triad across a barline, tied each pitch, changed the third and reopened a fresh OSTFP. The default still rejects overlaps.",

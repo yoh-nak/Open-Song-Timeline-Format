@@ -1,4 +1,4 @@
-"""Bounded single-voice score authoring with exact re-entry."""
+"""Bounded two-voice score authoring with exact re-entry."""
 
 from collections.abc import Sequence
 from itertools import groupby
@@ -12,7 +12,10 @@ from ._note_staging import CoreNotePlacement
 
 _LIMIT = 1024 * 1024
 _BAR = 1920
-_VALUES = ((1920, "whole"), (960, "half"), (480, "quarter"), (240, "eighth"))
+_VALUES = ((1920, "whole"), (960, "half"), (480, "quarter"), (240, "eighth"), (120, "16th"))
+# Duration in Source Ticks -> base value, dot count, onset alignment.
+_DOTTED = {1680: ("half", 2, 480), 1440: ("half", 1, 480), 840: ("quarter", 2, 480),
+           720: ("quarter", 1, 480), 360: ("eighth", 1, 240)}
 
 
 def _rational(numerator, denominator=1):
@@ -20,6 +23,8 @@ def _rational(numerator, denominator=1):
 
 
 def _quarters(ticks):
+    if ticks % 240:
+        return _rational(ticks // 120, 4)
     return _rational(ticks // 240, 2) if ticks % 480 else _rational(ticks // 480)
 
 
@@ -29,11 +34,12 @@ def _spelling(pitch):
     return {"step": step, "alter": _rational(int(sharp)), "octave": pitch // 12 - 1}
 
 
-def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None, cross=None):
+def _write_voice(count, notes, allow_chords, ids, voice_id, dotted, stem=None, cross=None):
     if (type(count) is not int or not 1 <= count <= 64 or not isinstance(notes, Sequence)
             or isinstance(notes, (str, bytes, bytearray)) or len(notes) > 512):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.")
     duration = count * _BAR
+    grid = 120 if dotted else 240
     bass = cross is not None and voice_id == "lower-voice"
     prefix = "" if voice_id == "voice" else voice_id + ":"
     playback = []
@@ -42,8 +48,8 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None, cross=Non
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,95}", n.id) or n.id in ids
                 or any(type(x) is not int for x in (n.pitch, n.start_tick, n.end_tick_exclusive))
                 or not 0 <= n.pitch <= 127 or not 0 <= n.start_tick < n.end_tick_exclusive <= duration
-                or n.start_tick % 240 or n.end_tick_exclusive % 240):
-            raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique IDs and pitched eighth-grid ranges inside the score.")
+                or n.start_tick % grid or n.end_tick_exclusive % grid):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique IDs and pitched ranges on the selected grid inside the score.")
         ids.add(n.id)
         playback.append({"id": n.id, "start": n.start_tick,
                          "duration": n.end_tick_exclusive - n.start_tick, "pitch": n.pitch})
@@ -55,14 +61,20 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None, cross=Non
         nonlocal cursor
         segment = 0
         while cursor < end:
-            length, value = next((size, name) for size, name in _VALUES if cursor % size == 0 and cursor + size <= end)
+            remaining = min(end - cursor, _BAR - cursor % _BAR)
+            match = _DOTTED.get(remaining) if dotted and group else None
+            if match and cursor % match[2] == 0:
+                length, value, dots = remaining, match[0], match[1]
+            else:
+                length, value = next((size, name) for size, name in _VALUES if cursor % size == 0 and size <= remaining)
+                dots = 0
             for note in group or (None,):
                 identity = f"event:{note['id']}:{segment}" if note else f"{prefix}rest:{cursor}"
                 swap = note is not None and cross is not None and note["id"] in cross
                 staff_id = "bass" if bass != swap else "staff"
                 event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": staff_id,
                          "voiceId": voice_id, "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
-                         "durationQuarter": _quarters(length), "value": {"type": value, "dots": 0}}
+                         "durationQuarter": _quarters(length), "value": {"type": value, "dots": dots}}
                 if len(group) > 1:
                     event["chordGroup"] = f"{prefix}chord:{cursor}"
                 if note and stem and length < _BAR:
@@ -93,17 +105,17 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None, cross=Non
     return playback, events, spans
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False):
     piano = cross is not None
     dual = lower_voice is not None
     ids = {"melody", "clip", "lower", "lower-clip"} if dual else {"melody", "clip"}
-    playback, events, spans = _write_voice(count, notes, allow_chords, ids, "voice", "up" if dual and not piano else None, cross)
+    playback, events, spans = _write_voice(count, notes, allow_chords, ids, "voice", dotted, "up" if dual and not piano else None, cross)
     duration = count * _BAR
     voices = [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}]
     tracks = [{"id": "melody", "name": "Melody", "trackType": "melodic",
                "clips": [{"id": "clip", "start": 0, "duration": duration, "notes": playback}]}]
     if dual:
-        lower, written, ties = _write_voice(count, lower_voice, allow_chords, ids, "lower-voice", None if piano else "down", cross)
+        lower, written, ties = _write_voice(count, lower_voice, allow_chords, ids, "lower-voice", dotted, None if piano else "down", cross)
         voices.append({"id": "lower-voice", "partId": "part", "defaultStaffId": "bass" if piano else "staff"})
         tracks.append({"id": "lower", "name": "Lower", "trackType": "melodic",
                        "clips": [{"id": "lower-clip", "start": 0, "duration": duration, "notes": lower}]})
@@ -141,7 +153,9 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None):
     return data
 
 
-def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None):
+def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, dotted=None):
+    if dotted is not None and type(dotted) is not bool:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.")
     if type(allow_chords) is not bool:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.")
     if source is not None:
@@ -168,27 +182,32 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None):
                     if (event["kind"] == "note" and isinstance(event["id"], str)
                             and event["id"].endswith(":0") and event["staffId"] != default):
                         previous_cross.add(event["id"][len("event:"):-2])
+            prior_dots = any(e["value"]["dots"] > 0 or e["value"]["type"] == "16th"
+                             for e in score["notation"]["events"])
+            if dotted is None:
+                dotted = prior_dots
             if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                      prior[1] if len(prior) == 2 else None, previous_cross) != data:
+                      prior[1] if len(prior) == 2 else None, previous_cross, prior_dots) != data:
                 raise ValueError
         except (KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted), _LIMIT)
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
                           source: bytes | bytearray | None = None, *, allow_chords: bool = False,
-                          lower_voice: Sequence[CoreNotePlacement] | None = None) -> ByteSequence:
-    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff."""
-    return _stage(measure_count, notes, source, allow_chords, lower_voice)
+                          lower_voice: Sequence[CoreNotePlacement] | None = None, dotted: bool | None = None) -> ByteSequence:
+    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords and a separate lower voice on the same staff."""
+    return _stage(measure_count, notes, source, allow_chords, lower_voice, dotted=dotted)
 
 
 def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement],
-                      cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None = None) -> ByteSequence:
-    """Write one piano part with treble and bass staves. Crossed note IDs change display staff only."""
+                      cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None = None, *,
+                      dotted: bool | None = None) -> ByteSequence:
+    """Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Enable dotted spelling for a sixteenth grid."""
     if (left is None or not isinstance(cross_staff_note_ids, Sequence)
             or isinstance(cross_staff_note_ids, (str, bytes, bytearray)) or len(cross_staff_note_ids) > 1024
             or any(not isinstance(key, str) for key in cross_staff_note_ids)
             or len(set(cross_staff_note_ids)) != len(cross_staff_note_ids)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.")
-    return _stage(measure_count, right, source, True, left, set(cross_staff_note_ids))
+    return _stage(measure_count, right, source, True, left, set(cross_staff_note_ids), dotted)

@@ -5039,6 +5039,43 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_dotted(self):
+        from fractions import Fraction
+
+        def stage(end, dotted=None, source=None, start=0):
+            note = ostf_sdk.CoreNotePlacement("n", start, end, 60)
+            return ostf_sdk.stage_notation_melody(2, [note], source, dotted=dotted).copy_bytes()
+
+        base = {"whole": 1920, "half": 960, "quarter": 480, "eighth": 240, "16th": 120}
+        for start in range(0, 1920, 120):
+            for end in range(start + 120, 1921, 120):
+                notation = json.loads(stage(end, True, start=start))["notation"]
+                cursor = 0
+                for event in notation["events"]:
+                    value = event["value"]
+                    length = base[value["type"]] * [Fraction(1), Fraction(3, 2), Fraction(7, 4)][value["dots"]]
+                    self.assertEqual(Fraction(**event["offsetQuarter"]) * 480, cursor % 1920)
+                    self.assertEqual(Fraction(**event["durationQuarter"]) * 480, length)
+                    self.assertEqual(event["kind"], "note" if start <= cursor < end else "rest")
+                    self.assertLessEqual(cursor % 1920 + length, 1920)
+                    cursor += length
+                self.assertEqual(cursor, 3840)
+        for ticks, name, dots in [(360, "eighth", 1), (720, "quarter", 1), (840, "quarter", 2),
+                                  (1440, "half", 1), (1680, "half", 2)]:
+            data = stage(ticks, True)
+            self.assertEqual(json.loads(data)["notation"]["events"][0]["value"], {"type": name, "dots": dots})
+            self.assertEqual(stage(ticks, source=data), data)
+        original = stage(1440)
+        edited = stage(1440, True, original)
+        self.assertEqual(json.loads(original)["tracks"], json.loads(edited)["tracks"])
+        self.assertEqual(stage(1440, False, edited), original)
+        for end, option in [(120, False), (60, True), (720, 1)]:
+            with self.assertRaises(ostf_sdk.SdkError):
+                stage(end, option)
+        with self.assertRaises(ostf_sdk.SdkError):
+            stage(1440, True, edited.replace(b'"dots":1', b'"dots":2'))
+
+
     def test_notation_melody_grand_staff(self):
         stage = ostf_sdk.stage_piano_score
         place = ostf_sdk.CoreNotePlacement

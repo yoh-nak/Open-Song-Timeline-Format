@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs reproduced a dotted piano study with ten playback notes and three ties. Switching between ties and dots preserved playback.
+
 Both SDKs moved a tied middle C to the treble staff without changing any of the 12 playback notes. Reapplying the edit reproduced the same bytes.
 
 The two SDKs reopened a two-voice OSTFP and changed a sustained lower note while preserving all seven upper notes.
