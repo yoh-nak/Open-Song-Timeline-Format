@@ -5198,3 +5198,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
 ./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
 ```
+
+<a id="overdrive-distortion-and-fuzz"></a>
+## Overdrive, distorsión y fuzz
+
+Usa la biblioteca C ABI independiente con un WAV PCM16 o PCM24 mono o estéreo de 16 a 96 kHz. La demostración crea una carpeta nueva con cuatro archivos de igual nivel RMS. El segundo comando procesa tu archivo. Se rechazan destinos existentes y recortes. Se conserva la duración sin copiar metadatos. La entrada de 24 bits en 32 se guarda en tres bytes.
+
+[`drive_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/drive_demo.py) · [`portable_dsp_drive_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_drive_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python drive_demo.py LIBRARY drive-demo
+python portable_dsp_drive_wav.py LIBRARY input.wav output.wav fuzz --drive 24 --tone-hz 6000 --level 0.22 --mix 1
+```
+
+La señal procesada se interpola a cuatro veces la frecuencia, se distorsiona y se filtra para eliminar la continua y atenuar agudos antes de reducir la frecuencia. La señal original no compensa la fase. Drive es la ganancia de entrada, tone-hz el corte por debajo de Nyquist, level la ganancia procesada y mix su proporción. Se indica el tercer armónico relativo a la fundamental de 500 Hz con pico de 0,25 a 48 kHz y ajustes predeterminados.
+
+```text
+                drive (0,64]    H3 (dBc)       −30                      0
+overdrive       4               −23.50         ██████
+distortion      10              −11.57         ██████████████████
+fuzz            24               −9.78         ████████████████████
+
+tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
+```

@@ -5198,3 +5198,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
 ./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
 ```
+
+<a id="overdrive-distortion-and-fuzz"></a>
+## 过载、失真与法兹
+
+使用独立 C ABI 库处理 16 至 96 kHz 的单声道或立体声 PCM16、PCM24 WAV。第一个命令在新目录中生成四个均方根电平匹配的文件。第二个命令处理自己的音频。拒绝覆盖已有文件或导出削波结果。保留帧数，不复制元数据。32 位容器内的 24 位音频按三字节保存。
+
+[`drive_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/drive_demo.py) · [`portable_dsp_drive_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_drive_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python drive_demo.py LIBRARY drive-demo
+python portable_dsp_drive_wav.py LIBRARY input.wav output.wav fuzz --drive 24 --tone-hz 6000 --level 0.22 --mix 1
+```
+
+湿声路径先插值至四倍采样率，施加失真，去除直流并衰减高频，再降采样。干声不做相位补偿。drive 为输入增益，tone-hz 为低于奈奎斯特频率的截止频率，level 为湿声增益，mix 为湿声比例。下图为默认设置下 48 kHz、峰值 0.25 的 500 Hz 正弦波的三次谐波相对基频的电平。
+
+```text
+                drive (0,64]    H3 (dBc)       −30                      0
+overdrive       4               −23.50         ██████
+distortion      10              −11.57         ██████████████████
+fuzz            24               −9.78         ████████████████████
+
+tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
+```

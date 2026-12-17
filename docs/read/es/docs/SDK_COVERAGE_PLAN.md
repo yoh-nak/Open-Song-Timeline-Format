@@ -2742,3 +2742,5 @@ El trémolo y la panoramización modulan acordes generados con ondas sinusoidale
 Los ejemplos de sala y auditorio en C++ a 48 kHz procesan una frase o un impulso con retardo inicial y caída ajustables. Sin entrada WAV externa ni integración con un anfitrión.
 
 El ejemplo de placa en C++ a 48 kHz difunde una frase o un impulso con filtros pasa todo estéreo. No incluye entrada externa ni reproducción de una placa física.
+
+El ejemplo de Python sin conexión usa C ABI 1 para recorte suave, duro y asimétrico en WAV PCM. Sin integración en tiempo real.

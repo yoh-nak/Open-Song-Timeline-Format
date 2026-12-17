@@ -1,4 +1,16 @@
 {
+  "Windows x64で歪み処理とEQの7件のテストが通りました。歪み3種類の試聴用音源は原音との実効値の差が0.001 dB未満でした。": {
+    "en": "Seven Windows x64 drive and EQ tests passed. The drive demos matched dry RMS within 0.001 dB.",
+    "ja": "Windows x64で歪み処理とEQの7件のテストが通りました。歪み3種類の試聴用音源は原音との実効値の差が0.001 dB未満でした。",
+    "es": "Se superaron siete pruebas de distorsión y EQ en Windows x64. Las muestras de distorsión coincidieron con el RMS original dentro de 0,001 dB.",
+    "zh": "Windows x64 上七项失真与均衡测试通过。三种失真试听文件与原声的均方根电平差小于 0.001 dB。"
+  },
+  "The offline Python drive example uses C ABI 1 for soft, hard and asymmetric clipping on PCM WAV files. No real-time host integration.": {
+    "en": "The offline Python drive example uses C ABI 1 for soft, hard and asymmetric clipping on PCM WAV files. No real-time host integration.",
+    "ja": "Pythonのオフライン例はC ABI 1を使い、PCM WAVにソフトクリップ、ハードクリップ、非対称クリップを適用します。リアルタイムのホスト連携は未対応です。",
+    "es": "El ejemplo de Python sin conexión usa C ABI 1 para recorte suave, duro y asimétrico en WAV PCM. Sin integración en tiempo real.",
+    "zh": "Python 离线示例使用 C ABI 1 对 PCM WAV 实施软削波、硬削波及非对称削波。不含实时宿主集成。"
+  },
   "Windows x64でプレートリバーブの初期50区間すべてが−60 dBFSに達しました。ルームとホールのWAVは変更前とバイト単位で一致しました。": {
     "en": "Plate reverb reached −60 dBFS in all 50 early windows on Windows x64. The room and hall WAV exports remained byte-identical.",
     "ja": "Windows x64でプレートリバーブの初期50区間すべてが−60 dBFSに達しました。ルームとホールのWAVは変更前とバイト単位で一致しました。",

@@ -5045,3 +5045,26 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
 ./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
 ```
+
+## Overdrive, distortion and fuzz
+
+Use the standalone C ABI library with a mono or stereo PCM16 or PCM24 WAV at 16–96 kHz. The demo creates a new directory with four RMS-matched files. The second command processes your own file. Existing destinations and clipped exports are refused. The original frame count is retained. Metadata is not copied and 24-in-32 input becomes packed PCM24.
+
+[`drive_demo.py`](examples/c-api/drive_demo.py) · [`portable_dsp_drive_wav.py`](examples/c-api/portable_dsp_drive_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python drive_demo.py LIBRARY drive-demo
+python portable_dsp_drive_wav.py LIBRARY input.wav output.wav fuzz --drive 24 --tone-hz 6000 --level 0.22 --mix 1
+```
+
+The wet path interpolates to four times the rate, shapes the waveform, removes DC and filters before downsampling. The dry path has no phase compensation. Drive is linear, tone is the cutoff in Hz below Nyquist, level scales the wet signal and mix sets its proportion. The chart shows the third harmonic relative to a 500 Hz sine at 0.25 peak, 48 kHz, using default settings.
+
+```text
+                drive (0,64]    H3 (dBc)       −30                      0
+overdrive       4               −23.50         ██████
+distortion      10              −11.57         ██████████████████
+fuzz            24               −9.78         ████████████████████
+
+tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
+```

@@ -1,4 +1,12 @@
 {
+  "portableDspDriveWav": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "16ebbfe0e2747ed4004e92ebe6da35ada967f096",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_drive_wav.py",
+    "verified": "Windows x64 local C ABI 1, seven Python drive and EQ tests. PCM16 and PCM24, 37/512 frame identity, tone and mix, clipping and overwrite rejection. drive_demo.py H3 at 500 Hz: -23.50/-11.57/-9.78 dBc.",
+    "pending": "Offline only. Other platforms and alias rejection unverified. No ABI change.",
+    "next": "Set PORTABLE_DSP_EQ_LIBRARY to the C ABI library and run python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_drive_wav.py"
+  },
   "portableDspPlateReverb": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "14e452184e9c6a62884779c2ecad29e6306a5fbd",

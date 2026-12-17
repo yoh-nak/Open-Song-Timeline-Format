@@ -1139,3 +1139,5 @@ En Windows x64 se verificaron el trémolo y la panoramización predeterminados y
 En Windows x64 se estimaron caídas de 60 dB en 0,58 s y 1,75 s. Se verificaron retardo inicial, amortiguación, anchura y señal original.
 
 En Windows x64 la placa alcanzó −60 dBFS en las 50 ventanas iniciales. Los WAV de sala y auditorio conservaron todos sus bytes.
+
+Se superaron siete pruebas de distorsión y EQ en Windows x64. Las muestras de distorsión coincidieron con el RMS original dentro de 0,001 dB.

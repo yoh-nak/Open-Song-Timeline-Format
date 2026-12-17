@@ -5198,3 +5198,27 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
 ./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
 ```
+
+<a id="overdrive-distortion-and-fuzz"></a>
+## オーバードライブ、ディストーション、ファズ
+
+単体のC ABIライブラリと16～96 kHzのモノラルまたはステレオPCM16・PCM24 WAVを使います。最初のコマンドは新規フォルダーに実効値を揃えた4音源を作り、次のコマンドは手持ちの音源を処理します。既存ファイルへの上書きとクリッピングを伴う書き出しは拒否します。元のフレーム数を維持し、メタデータは複製しません。32ビット容器の24ビット音声は3バイト詰めで保存します。
+
+[`drive_demo.py`](../../../../../sdk/portable-dsp/examples/c-api/drive_demo.py) · [`portable_dsp_drive_wav.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_drive_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python drive_demo.py LIBRARY drive-demo
+python portable_dsp_drive_wav.py LIBRARY input.wav output.wav fuzz --drive 24 --tone-hz 6000 --level 0.22 --mix 1
+```
+
+加工音は4倍のレートに補間し、歪みを加え、直流成分を除去して高域を抑えてから元のレートに戻します。原音の位相補償はありません。driveは入力倍率、tone-hzはナイキスト周波数未満のカットオフ、levelは加工音の倍率、mixは加工音の割合です。図は48 kHz、振幅0.25の500 Hz正弦波を各標準設定で処理したときの基本波に対する第3倍音です。
+
+```text
+                drive (0,64]    H3 (dBc)       −30                      0
+overdrive       4               −23.50         ██████
+distortion      10              −11.57         ██████████████████
+fuzz            24               −9.78         ████████████████████
+
+tone-hz [20, Fs/2)     level [0,1]     mix [0,1]     block-frames [1,65536]
+```
