@@ -2331,6 +2331,38 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Closing measures and barlines
+
+Shorten the final measure of an exact SDK melody or piano score from its first beat. Enter a positive multiple of 240 ticks below the full measure length, or zero for the full meter. The pickup and closing measure must be separate. The default draws a final barline. Both clips and the timeline follow the new end. Notes keep their original ticks.
+
+Use a complete simple beat for each tuplet. A note or tuplet extending beyond the new end rejects the edit. Later edits retain the closing length and barline. Existing scores require no migration.
+
+[`stageNotationEnding`](../examples/sdk/notation-melody/ending.mjs) · [`stage_notation_ending`](../examples/sdk/notation-melody/ending.py)
+
+~~~javascript
+const closed = stageNotationEnding(source, 720).copyBytes();
+const restored = stageNotationEnding(closed, 0, "regular").copyBytes();
+~~~
+
+~~~python
+closed = stage_notation_ending(source, 720).copy_bytes()
+restored = stage_notation_ending(closed, 0, "regular").copy_bytes()
+~~~
+
+~~~text
+ending.ostf   5/8 (3+2)   PPQ 480
+tick          0       480          1680    2400
+1/8           [••]  | [•••][••]  | [•••]  ║
+source = exact SDK notation bytes
+finalBarTicks / final_bar_ticks = 0 | 240 × k
+rightBarline / right_barline = regular | light-light | light-heavy (default)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid length, barline, overlapping pickup, note or tuplet beyond end
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/ending.mjs
+python examples/sdk/notation-melody/ending.py
+~~~
+
 ## Beams by beat
 
 Group eighths and sixteenths by quarter beat in 3/4 and 4/4 or dotted-quarter beat in 6/8, 9/8 and 12/8. Rests and voice changes end a group. Chords share one stem position. Supply unique notation event IDs to split before those positions. An empty list restores automatic grouping. Core notes stay unchanged.

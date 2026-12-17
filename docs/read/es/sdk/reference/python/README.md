@@ -61,7 +61,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
 | [Abrir proyectos y resolver recursos](archive.md) | 164 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 59 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 60 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
 
@@ -288,6 +288,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [stage_notation_beams](score.md#stage_notation_beams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
+| [stage_notation_ending](score.md#stage_notation_ending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |
@@ -1555,6 +1556,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_musicxml_ostfp_repeat](migrate.md#stage_musicxml_ostfp_repeat) | Aplicar a OSTFP una repetición de MusicXML revisada | Registrar los valores SHA-256 de las entradas aprobadas y la salida y devolver un candidato con los recursos intactos. |
 | [stage_musicxml_repeat](migrate.md#stage_musicxml_repeat) | Aplicar una repetición de MusicXML revisada al orden de reproducción de Core | Comprueba las tres entradas y devuelve un candidato con el nuevo plan de repetición y los datos originales de la partitura. |
 | [stage_notation_beams](score.md#stage_notation_beams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
+| [stage_notation_ending](score.md#stage_notation_ending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |

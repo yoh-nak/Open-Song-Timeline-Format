@@ -37,6 +37,7 @@
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
 | [stageNotationBeams](#stagenotationbeams) | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 |
+| [stageNotationEnding](#stagenotationending) | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 |
 | [stageNotationMelody](#stagenotationmelody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 |
 | [stageNotationSpelling](#stagenotationspelling) | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 |
 | [stageNotationTransposition](#stagenotationtransposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
@@ -552,7 +553,27 @@ stageNotationBeams(source, breakBefore)
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L540) · [操作の契約](../../API_REFERENCE.md#beams-by-beat) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L560) · [操作の契約](../../API_REFERENCE.md#beams-by-beat) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+
+## stageNotationEnding
+
+[EN](../../../../en/sdk/reference/javascript/score.md#stagenotationending) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationending) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationending)
+
+**使う場面**　弱起に合わせて最後の小節を短くし、終止線を引きたい。
+
+**得られるもの**　演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+終止小節の長さと右側の小節線を指定します。0で現在の拍子の長さに戻します。
+
+~~~js
+stageNotationEnding(source, finalBarTicks, rightBarline)
+~~~
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L570) · [操作の契約](../../API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationMelody
 
@@ -572,7 +593,7 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L493) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L513) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -592,7 +613,7 @@ stageNotationSpelling(source, keys, names)
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L515) · [操作の契約](../../API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L535) · [操作の契約](../../API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -612,7 +633,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L524) · [操作の契約](../../API_REFERENCE.md#transposing-instruments) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L544) · [操作の契約](../../API_REFERENCE.md#transposing-instruments) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -632,7 +653,7 @@ stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tu
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L502) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L522) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

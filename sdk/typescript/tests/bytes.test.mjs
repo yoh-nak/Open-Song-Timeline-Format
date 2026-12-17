@@ -7387,3 +7387,39 @@ test("notation melody pickup is a short measure with a timed downbeat", () => {
   }
   assert.throws(() => stage(480, undefined, [[0,4,4]], [["melody",0,3]]), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody ending preserves piano notes, ties, spelling and both clip limits", () => {
+  const upper = [{ id:"held", startTick:1680, endTickExclusive:2640, pitch:61 }];
+  const piano = source => sdk.stagePianoScore(2, upper, [], [], source).copyBytes();
+  const original = piano();
+  const end = sdk.stageNotationEnding;
+  const closed = end(original, 720, "light-light").copyBytes();
+  const score = JSON.parse(new TextDecoder().decode(closed));
+  assert.equal(score.timeline.duration, 2640);
+  assert.deepEqual(score.tracks.map(t => t.clips[0].duration), [2640,2640]);
+  assert.deepEqual(score.notation.measures[1].durationQuarter, {numerator:3, denominator:2});
+  assert.equal(score.notation.measures[1].rightBarline, "light-light");
+  assert.equal(score.notation.spans[0].end.eventId, "event:held:1");
+  assert.equal(score.notation.events.at(-1).fullMeasureRest, true);
+  assert.deepEqual(piano(closed), closed);
+  const keyed = sdk.stageNotationSpelling(closed, [[0,1]], []).copyBytes();
+  const part = sdk.stageNotationTransposition(keyed, -1, -2).copyBytes();
+  assert.deepEqual(sdk.stageNotationTransposition(part, 0, 0).copyBytes(), keyed);
+  assert.deepEqual(end(closed, 0, "regular").copyBytes(), original);
+  for (const ticks of [-240, 120, 480, 1920, 2160]) {
+    assert.throws(() => end(original, ticks), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => end(original, 720, "bad"), errorCode("SDK.INVALID_ARGUMENT"));
+});
+
+test("notation melody ending respects complete tuplets and the first beats of an additive bar", async () => {
+  const end = sdk.stageNotationEnding;
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/ending.ostf", import.meta.url));
+  assert.deepEqual(Buffer.from(end(end(file, 0, "regular").copyBytes(), 720).copyBytes()), file);
+  assert.deepEqual(Buffer.from(sdk.stageNotationBeams(file).copyBytes()), file);
+  const triplet = sdk.stageNotationMelody(1, [], undefined, false, undefined, false, [["melody",480,3]]).copyBytes();
+  assert.throws(() => end(triplet, 720), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.deepEqual(end(end(triplet, 960).copyBytes(), 0, "regular").copyBytes(), triplet);
+  const pickup = sdk.stageNotationMelody(1, [], undefined, false, undefined, false, [], undefined, 480).copyBytes();
+  assert.throws(() => end(pickup, 240), errorCode("SDK.INVALID_ARGUMENT"));
+});

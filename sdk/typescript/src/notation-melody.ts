@@ -8,7 +8,13 @@ const limit = 1024 * 1024;
 type Meters = readonly (readonly [measure: number, numerator: number, denominator: number, groups?: readonly number[]])[];
 type Measure = { start: number; end: number; order: number; ends: number[]; simple: boolean };
 
-function meterMap(count: number, meters: Meters, pickup: number) {
+type Ending = { ticks: number; barline: string };
+
+function meterMap(count: number, meters: Meters, pickup: number, ending: Ending) {
+  if (!Number.isSafeInteger(ending.ticks) || ending.ticks < 0 || ending.ticks % 240 ||
+      !["regular", "light-light", "light-heavy"].includes(ending.barline)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an eighth-grid ending and a supported right barline.");
+  }
   function invalid(): never {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 measures, ordered meters from bar zero, valid beat groups and a shorter eighth-grid pickup.");
   }
@@ -35,11 +41,16 @@ function meterMap(count: number, meters: Meters, pickup: number) {
     for (let j = order; j < (changes[i + 1]?.order ?? count); j++) {
       const full = numerator * 1920 / denominator;
       if (!j && pickup >= full) invalid();
-      const length = !j && pickup ? pickup : full;
+      const closing = j === count - 1 ? ending.ticks : 0;
+      if (closing && (closing >= full || (!j && pickup))) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a final measure shorter than its meter and separate from the pickup.");
+      }
+      const length = !j && pickup ? pickup : closing || full;
       // Align the short first measure with the final beats of a full bar.
-      let offset = length - full;
-      const ends = widths.map(w => offset += w * 240).filter(x => x > 0);
-      bars.push({ start, end: start + length, order: j, ends, simple: denominator === 4 && length === full });
+      let offset = closing ? 0 : length - full;
+      const ends = widths.map(w => offset += w * 240).filter(x => x > 0 && x < length);
+      ends.push(length);
+      bars.push({ start, end: start + length, order: j, ends, simple: denominator === 4 && (length === full || closing > 0) });
       start += length;
     }
   }
@@ -71,7 +82,7 @@ function tupletGrid(bars: Measure[], dual: boolean, tuplets: Tuplets) {
     const track: unknown = row[0];
     const [, tick, actual] = row;
     if ((track !== "melody" && !(dual && track === "lower")) || !Number.isSafeInteger(tick) ||
-        !bars.some(b => b.simple && tick >= b.start && tick < b.end && (tick - b.start) % 480 === 0) || (actual !== 3 && actual !== 5) || grids[track].has(tick)) {
+        !bars.some(b => b.simple && tick >= b.start && tick + 480 <= b.end && (tick - b.start) % 480 === 0) || (actual !== 3 && actual !== 5) || grids[track].has(tick)) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one triplet or quintuplet per selected track beat.");
     }
     grids[track].set(tick, actual);
@@ -229,10 +240,10 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
-  const { bars, timeline } = meterMap(count, meters, pickupTicks);
+  const { bars, timeline } = meterMap(count, meters, pickupTicks, ending);
   const grids = tupletGrid(bars, dual, tuplets);
   const ids = new Set(dual ? ["melody", "clip", "lower", "lower-clip"] : ["melody", "clip"]);
   const upper = writeVoice(bars, notes, allowChords, ids, "voice", dotted, grids.melody, dual && !piano ? "up" : undefined, cross);
@@ -259,7 +270,8 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
       initialAttributes: { clef: { sign: "G", line: 2 }, meter: printedMeter(meters[0]![1], meters[0]![2], meters[0]![3]) } }],
     voices,
     measures: Array.from({ length: count }, (_, order) => ({ id: "bar:" + order, partId: "part", order,
-      label: String(pickupTicks ? order : order + 1), ...(pickupTicks && !order ? { implicit: true } : {}), durationQuarter: quarters(bars[order]!.end - bars[order]!.start) })), events, spans };
+      label: String(pickupTicks ? order : order + 1), ...(pickupTicks && !order ? { implicit: true } : {}), durationQuarter: quarters(bars[order]!.end - bars[order]!.start),
+      ...(order === count - 1 && ending.barline !== "regular" ? { rightBarline: ending.barline } : {}) })), events, spans };
   if (piano) notation.staves.push({ id: "bass", partId: "part", number: 2, kind: "standard",
     initialAttributes: { clef: { sign: "F", line: 4 }, meter: printedMeter(meters[0]![1], meters[0]![2], meters[0]![3]) } });
   const score = { format: "OSTF", version: "6.0.0", ppq: 480, song: { title: "Melody" },
@@ -418,7 +430,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
 
 function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: boolean) {
   const bytes = ByteSequence.capture(source, limit).copyBytes();
-  const score = parseJson(bytes) as { timeline: { barOrigin: number; meterChanges: { numerator: number; denominator: number }[] }; tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { measures: unknown[]; staves: unknown[]; spans: { id: string; kind: string; beamLevel?: number; eventIds: string[]; tuplet: { actual: 3 | 5 } }[] } };
+  const score = parseJson(bytes) as { timeline: { barOrigin: number; meterChanges: { numerator: number; denominator: number }[] }; tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { measures: { durationQuarter: ReturnType<typeof rational>; rightBarline?: string }[]; staves: unknown[]; spans: { id: string; kind: string; beamLevel?: number; eventIds: string[]; tuplet: { actual: 3 | 5 } }[] } };
   try {
     if (!Array.isArray(score.tracks) || score.tracks.length > (dual ? 2 : 1)) throw new Error();
     const prior = score.tracks.map(track => {
@@ -457,9 +469,15 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
       const beats = meter.groups[0]!.beats;
       return beats.length > 1 ? [order, c.numerator, c.denominator, beats] : [order, c.numerator, c.denominator];
     });
-    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks);
+    const last = score.notation.measures.at(-1)!;
+    const q = last.durationQuarter;
+    const ticks = q.numerator * 480 / q.denominator;
+    const [, n, d] = meters.at(-1)!;
+    const ending = { ticks: ticks === n * 1920 / d || (pickupTicks && score.notation.measures.length === 1) ? 0 : ticks,
+      barline: last.rightBarline ?? "regular" };
+    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending);
     if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
-    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks };
+    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
   }
@@ -472,9 +490,11 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
   if (typeof allowChords !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.");
   let plan: SpellingPlan | undefined;
   let beams: BeamPlan | undefined;
+  let ending: Ending | undefined;
   if (source !== undefined) {
     const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords);
     beams = old.beams;
+    ending = old.ending;
     tuplets ??= old.previous;
     if (pickupTicks === undefined) pickupTicks = old.pickupTicks;
     if (meters === undefined) meters = old.meters.filter(([m]) => m < measureCount);
@@ -486,7 +506,7 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
       plan = { interval: old.plan.interval, keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams, meters, pickupTicks), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams, meters, pickupTicks, ending), limit);
 }
 
 /** Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets. */
@@ -517,7 +537,7 @@ export function stageNotationSpelling(source: Uint8Array,
   names: readonly (readonly [noteId: string, step: string])[]): ByteSequence {
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams, old.meters, old.pickupTicks), limit);
+    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams, old.meters, old.pickupTicks, old.ending), limit);
 }
 
 /** Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged. */
@@ -533,7 +553,7 @@ export function stageNotationTransposition(source: Uint8Array, diatonic: number,
   const transposed = diatonic !== 0 || chromatic !== 0 || octaveChange !== 0;
   const plan = transposed ? { keys, names, interval } : keys.length ? { keys, names } : undefined;
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, plan, old.beams, old.meters, old.pickupTicks), limit);
+    old.priorDots, old.previous, plan, old.beams, old.meters, old.pickupTicks, old.ending), limit);
 }
 
 /** Regroup by quarter or dotted-quarter beat, optionally breaking before the specified notation events. */
@@ -543,5 +563,14 @@ export function stageNotationBeams(source: Uint8Array, breakBefore: readonly str
   }
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, old.plan, { breaks: breakBefore }, old.meters, old.pickupTicks), limit);
+    old.priorDots, old.previous, old.plan, { breaks: breakBefore }, old.meters, old.pickupTicks, old.ending), limit);
+}
+
+/** Set the final measure length and right barline. Zero restores the active meter length. */
+export function stageNotationEnding(source: Uint8Array, finalBarTicks: number,
+  rightBarline: "regular" | "light-light" | "light-heavy" = "light-heavy"): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks,
+    { ticks: finalBarTicks, barline: rightBarline }), limit);
 }

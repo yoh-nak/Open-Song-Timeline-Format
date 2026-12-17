@@ -1,4 +1,10 @@
 {
+  "Closing measures and barlines": "末小节与小节线",
+  "Shorten the final measure of an exact SDK melody or piano score from its first beat. Enter a positive multiple of 240 ticks below the full measure length, or zero for the full meter. The pickup and closing measure must be separate. The default draws a final barline. Both clips and the timeline follow the new end. Notes keep their original ticks.": "对于 SDK 创建的旋律或钢琴谱，从末小节第一拍起指定长度。输入短于完整小节的 240 tick 正整数倍，或输入零恢复完整小节。弱起和末小节必须分开。默认使用终止线。片段和时间线的终点同步更新，音符位置和时长不变。",
+  "Use a complete simple beat for each tuplet. A note or tuplet extending beyond the new end rejects the edit. Later edits retain the closing length and barline. Existing scores require no migration.": "连音须位于单拍子的完整拍内。若音符或连音超出新终点，编辑将被拒绝。后续编辑保留末小节的长度和小节线。现有乐谱无需迁移。",
+  "両SDKで5/8拍子の弱起480 tickと終止小節720 tickを組み合わせた。終止小節を元に戻すとスコアのバイト列が一致した。": "两个 SDK 在 5/8 拍中组合了 480 tick 的弱起和 720 tick 的末小节。恢复原结尾后，乐谱字节与原始数据一致。",
+  "`stageNotationEnding`": "`stageNotationEnding`",
+  "`stage_notation_ending`": "`stage_notation_ending`",
   "Pickups and additive meters": "弱起小节与加法节拍",
   "In melody and piano scores, 5/8 defaults to 3+2 and 7/8 to 2+2+3. For 5/8, 6/8, 7/8, 9/8 or 12/8, append groups of two or three eighths that sum to the numerator. These groups appear in the printed meter and guide automatic beams.": "旋律和钢琴谱中，5/8 默认分为 3+2，7/8 默认为 2+2+3。对于 5/8、6/8、7/8、9/8 或 12/8，可按两个或三个八分音符一组指定顺序，总和须等于分子。分组会显示在拍号中，并用于自动连接符杠。",
   "Count the pickup as measure zero. Its length in ticks must be a positive multiple of 240 shorter than the opening bar. It uses the last beats of that bar. The first full measure is labeled 1. Omit the length to retain it, or pass zero to remove it. Tuplets are unavailable in the pickup.": "弱起计为第 0 小节。其长度须为 240 tick 的正整数倍，且短于首个完整小节，按该小节末尾的拍位对齐。首个完整小节标为 1。再次编辑时省略长度可保留弱起，传入零可取消。弱起内不支持连音。",

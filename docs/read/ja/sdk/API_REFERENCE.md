@@ -2443,6 +2443,39 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="closing-measures-and-barlines"></a>
+## 終止小節と小節線
+
+SDKで作成した旋律またはピアノのスコアで、終止小節の頭からの長さを指定します。完全な小節より短い240 tickの正の倍数を指定し、0で拍子どおりの長さに戻します。弱起と終止小節は別の小節にします。既定の小節線は終止線です。各クリップとタイムラインの終端を更新し、音符の位置と長さは維持します。
+
+連符は単純拍子の完全な拍に配置します。音符や連符が新しい終端を越える編集は拒否します。以後の編集でも終止小節の長さと小節線は維持されます。既存のスコアに移行作業は不要です。
+
+[`stageNotationEnding`](../../../../examples/sdk/notation-melody/ending.mjs) · [`stage_notation_ending`](../../../../examples/sdk/notation-melody/ending.py)
+
+~~~javascript
+const closed = stageNotationEnding(source, 720).copyBytes();
+const restored = stageNotationEnding(closed, 0, "regular").copyBytes();
+~~~
+
+~~~python
+closed = stage_notation_ending(source, 720).copy_bytes()
+restored = stage_notation_ending(closed, 0, "regular").copy_bytes()
+~~~
+
+~~~text
+ending.ostf   5/8 (3+2)   PPQ 480
+tick          0       480          1680    2400
+1/8           [••]  | [•••][••]  | [•••]  ║
+source = exact SDK notation bytes
+finalBarTicks / final_bar_ticks = 0 | 240 × k
+rightBarline / right_barline = regular | light-light | light-heavy (default)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid length, barline, overlapping pickup, note or tuplet beyond end
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/ending.mjs
+python examples/sdk/notation-melody/ending.py
+~~~
+
 <a id="beams-by-beat"></a>
 ## 拍ごとの連桁
 

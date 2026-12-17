@@ -1,4 +1,9 @@
 {
+  "Closing measures and barlines": "終止小節と小節線",
+  "Shorten the final measure of an exact SDK melody or piano score from its first beat. Enter a positive multiple of 240 ticks below the full measure length, or zero for the full meter. The pickup and closing measure must be separate. The default draws a final barline. Both clips and the timeline follow the new end. Notes keep their original ticks.": "SDKで作成した旋律またはピアノのスコアで、終止小節の頭からの長さを指定します。完全な小節より短い240 tickの正の倍数を指定し、0で拍子どおりの長さに戻します。弱起と終止小節は別の小節にします。既定の小節線は終止線です。各クリップとタイムラインの終端を更新し、音符の位置と長さは維持します。",
+  "Use a complete simple beat for each tuplet. A note or tuplet extending beyond the new end rejects the edit. Later edits retain the closing length and barline. Existing scores require no migration.": "連符は単純拍子の完全な拍に配置します。音符や連符が新しい終端を越える編集は拒否します。以後の編集でも終止小節の長さと小節線は維持されます。既存のスコアに移行作業は不要です。",
+  "`stageNotationEnding`": "`stageNotationEnding`",
+  "`stage_notation_ending`": "`stage_notation_ending`",
   "Pickups and additive meters": "弱起小節と変拍子のグループ指定",
   "In melody and piano scores, 5/8 defaults to 3+2 and 7/8 to 2+2+3. For 5/8, 6/8, 7/8, 9/8 or 12/8, append groups of two or three eighths that sum to the numerator. These groups appear in the printed meter and guide automatic beams.": "旋律とピアノのスコアでは、5/8を3＋2、7/8を2＋2＋3にまとめます。5/8・6/8・7/8・9/8・12/8では、分子と合計が一致するように8分音符を2個または3個ずつに分け、その並びを指定できます。指定した並びを拍子記号と連桁の自動生成に使います。",
   "Count the pickup as measure zero. Its length in ticks must be a positive multiple of 240 shorter than the opening bar. It uses the last beats of that bar. The first full measure is labeled 1. Omit the length to retain it, or pass zero to remove it. Tuplets are unavailable in the pickup.": "弱起を小節数に含め、先頭を第0小節とします。長さは冒頭の完全な小節より短い240 tickの正の倍数で指定し、拍の末尾に合わせます。次の完全な小節を第1小節と表示します。再編集時に長さを省くと弱起を維持し、0を指定すると解除します。弱起内に連符は指定できません。",
