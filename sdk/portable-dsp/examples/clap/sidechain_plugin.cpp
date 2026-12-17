@@ -180,7 +180,7 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
         const auto status = self.trace.measure(block->frames_count, [&]() noexcept {
             return process_sidechain(self, block);
         });
-        if (status == CLAP_PROCESS_CONTINUE) self.trace.observe_stereo_block(*block);
+        if (status == CLAP_PROCESS_CONTINUE) self.trace.observe_stereo_block(*block, true);
         return status;
     }
 #endif

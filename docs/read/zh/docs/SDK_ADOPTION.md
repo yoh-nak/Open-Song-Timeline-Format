@@ -6237,6 +6237,15 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SI
 CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
 ```
 
+要复现独立宿主测试，在 48 kHz 下将生成的立体声主输入 WAV 和单声道检测输入 WAV 从工程第 0 帧导入。检测输入仅送至侧链。将压缩比设为 3:1，并在第 10560 帧将阈值从 -12 阶跃至 -24 dBFS。设置 OSTF_CLAP_NOTE_TRACE_DIR，并启用 OSTF_CLAP_CALLBACK_TIMING、OSTF_CLAP_CALLBACK_PCM 和 OSTF_CLAP_PARAMETER_TRACE。播放至第 14400 帧，在另一个进程中重新打开已保存的会话并再次录制。核验程序读取宿主播放位置和参数事件，并将 Float32 PCM 与检测输入在第 11040 帧静音后的解析释放曲线进行比较。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXTURE_DIRECTORY
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json
+```
+
+独立 Windows 宿主在重新打开会话前后，均在 144 帧回调块的偏移 48 处送达阈值阶跃。所比较的 7200 帧立体声 PCM 逐字节一致。重新打开后，在实测 DSP 时段内，回调线程的 Debug CRT 分配与释放以及进程的 I/O 操作均为零。跟踪采集开销、内核等待和更长时间的播放需要另行测试。
+
 SDK 分发工作流在 Linux、macOS 和 Windows 上分别构建并验证此 ZIP。每项成功的作业上传 ZIP，并记录其 SHA-256、已检查的运行时功能清单和 CTest 结果。记录涵盖迁移后的 C ABI 安装、离线 PCM 和拒绝用例。实时宿主的验证结果单独记录。
 
 比较任务要求三个操作系统使用同一源码提交。任务核对各归档与重放记录，并检查测试素材哈希、公共 C 符号名、能力 ID、ABI 修订版、离线 PCM 和拒绝结果是否一致。各平台分别保留其架构和库哈希。

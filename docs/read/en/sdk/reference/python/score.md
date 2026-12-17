@@ -58,8 +58,8 @@ Read scores, notes, timing and history
 | [replace_core_title](#replace_core_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stage_core_note_placements](#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
-| [stage_notation_melody](#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes. |
-| [stage_piano_score](#stage_piano_score) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. |
+| [stage_notation_melody](#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stage_piano_score](#stage_piano_score) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validate_core_interchange](#validate_core_interchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validate_core_resource_structure](#validate_core_resource_structure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -1263,21 +1263,21 @@ stage_core_note_placements(source: bytes | bytearray, notes: Sequence[CoreNotePl
 
 **When to use**　Enter a melody that crosses barlines and save both its performance and notation.
 
-**What you get**　Adds rests and ties separately for each voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes.
+**What you get**　Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff.
+Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.
 
 ~~~python
-stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None, *, allow_chords: bool=False, lower_voice: Sequence[CoreNotePlacement] | None=None) -> ByteSequence
+stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None, *, allow_chords: bool=False, lower_voice: Sequence[CoreNotePlacement] | None=None, dotted: bool | None=None, tuplets: Sequence[tuple[str, int, int]] | None=None) -> ByteSequence
 ~~~
 
-**Call** `stage_notation_melody(measure_count, notes, source, allow_chords=allow_chords, lower_voice=lower_voice)`
+**Call** `stage_notation_melody(measure_count, notes, source, allow_chords=allow_chords, lower_voice=lower_voice, dotted=dotted, tuplets=tuplets)`
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L179) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L251) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_piano_score
 
@@ -1285,21 +1285,21 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **When to use**　Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand.
 
-**What you get**　Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes.
+**What you get**　Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets.
 
 **Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
 
-Write one piano part with treble and bass staves. Crossed note IDs change display staff only.
+Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets.
 
 ~~~python
-stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement], cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None=None) -> ByteSequence
+stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement], cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None=None, *, dotted: bool | None=None, tuplets: Sequence[tuple[str, int, int]] | None=None) -> ByteSequence
 ~~~
 
-**Call** `stage_piano_score(measure_count, right, left, cross_staff_note_ids, source)`
+**Call** `stage_piano_score(measure_count, right, left, cross_staff_note_ids, source, dotted=dotted, tuplets=tuplets)`
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L186) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.py#L22)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L259) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.py#L22)
 
 ## validate_candidate_core_take_groups
 

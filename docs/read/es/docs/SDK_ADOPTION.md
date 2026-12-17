@@ -6237,6 +6237,15 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SI
 CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
 ```
 
+Para reproducir la prueba en un anfitrión independiente, importa a 48 kHz los WAV generados de programa estéreo y detector mono desde el fotograma cero del proyecto. Envía el detector solo a la entrada de cadena lateral. Ajusta la relación a 3:1 y un escalón de umbral de -12 a -24 dBFS en el fotograma 10560. Define OSTF_CLAP_NOTE_TRACE_DIR y habilita OSTF_CLAP_CALLBACK_TIMING, OSTF_CLAP_CALLBACK_PCM y OSTF_CLAP_PARAMETER_TRACE. Reproduce hasta el fotograma 14400, reabre la sesión guardada en otro proceso y vuelve a capturar. El verificador lee el transporte y el evento, y compara el PCM Float32 con la liberación analítica después del silencio del detector en el fotograma 11040.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXTURE_DIRECTORY
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json
+```
+
+El anfitrión independiente de Windows entregó el escalón en el desplazamiento 48 de un bloque de 144 fotogramas, antes y después de reabrir la sesión. Los 7200 fotogramas estéreo comparados coincidieron byte a byte. Tras reabrir, no se observaron asignaciones ni liberaciones de la CRT de depuración en el hilo de audio, ni operaciones de E/S del proceso en los intervalos DSP medidos. La adquisición de trazas, las esperas del núcleo y las reproducciones más largas requieren pruebas adicionales.
+
 El flujo de distribución del SDK genera y comprueba este ZIP por separado en Linux, macOS y Windows. Cada tarea que termina correctamente sube el ZIP y registra su SHA-256, el inventario verificado del entorno de ejecución y los resultados de CTest. El registro abarca la instalación reubicada de la ABI de C, el PCM sin conexión y los casos de rechazo. Las pruebas en hosts de tiempo real se registran por separado.
 
 La comparación requiere recibos de los tres sistemas operativos para la misma revisión. Verifica que los archivos coincidan con los recibos de reproducción y que concuerden el hash de los datos de prueba, los símbolos C públicos, los identificadores de capacidad, la revisión ABI, el PCM sin conexión y los rechazos. Cada plataforma conserva la arquitectura y el hash de su biblioteca.

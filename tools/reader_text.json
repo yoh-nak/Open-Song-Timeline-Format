@@ -1,4 +1,46 @@
 {
+  "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.": {
+    "en": "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.",
+    "ja": "4/4拍子のメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符または付点16分音符のグリッドを使用する。和音、下声、拍内の三連符と五連符を指定できる。",
+    "es": "Crea una melodía en 4/4 o sustituye toda la lista de notas de una salida anterior idéntica. PPQ 480, cuadrícula de corcheas o semicorcheas con puntillo. Admite acordes, una voz inferior y tresillos o quintillos dentro de un tiempo.",
+    "zh": "创建 4/4 拍旋律，或在与先前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，采用八分音符或附点十六分音符网格。可选用和弦、下声部以及拍内三连音或五连音。"
+  },
+  "Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets.": {
+    "en": "Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets.",
+    "ja": "ト音記号とヘ音記号の五線でピアノパートを作る。指定したノートIDについては譜面上の五線だけを変える。付点音価と拍内の三連符・五連符を扱える。",
+    "es": "Escribe una parte de piano con pentagramas en clave de sol y de fa. Los ID de notas cruzadas cambian solo el pentagrama donde se muestran. Admite valores con puntillo y tresillos o quintillos dentro de un tiempo.",
+    "zh": "写入包含高音和低音谱表的钢琴声部。跨谱表音符 ID 只改变显示谱表。支持附点音值以及拍内三连音或五连音。"
+  },
+  "声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。": {
+    "ja": "声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。",
+    "en": "Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat.",
+    "es": "Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo.",
+    "zh": "按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。"
+  },
+  "ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。": {
+    "ja": "ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。",
+    "en": "Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets.",
+    "es": "Reúne los pentagramas en clave de sol y de fa en una parte y devuelve una partitura candidata que cambia únicamente el pentagrama de las notas seleccionadas. Cada mano puede usar puntillos simples o dobles y distintos grupos irregulares.",
+    "zh": "将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。"
+  },
+  "To reproduce the independent host check, import the generated stereo program and mono detector WAVs from project frame zero at 48 kHz. Route the detector to the sidechain input only. Set ratio 3:1 and a hold-style threshold step from -12 to -24 dBFS at frame 10560. Enable OSTF_CLAP_CALLBACK_TIMING, OSTF_CLAP_CALLBACK_PCM and OSTF_CLAP_PARAMETER_TRACE with OSTF_CLAP_NOTE_TRACE_DIR set. Play through frame 14400, reopen the saved session in another process and capture again. The verifier reads the host transport and parameter event and checks the resulting Float32 PCM against the analytic release after detector silence at frame 11040.": {
+    "en": "To reproduce the independent host check, import the generated stereo program and mono detector WAVs from project frame zero at 48 kHz. Route the detector to the sidechain input only. Set ratio 3:1 and a hold-style threshold step from -12 to -24 dBFS at frame 10560. Enable OSTF_CLAP_CALLBACK_TIMING, OSTF_CLAP_CALLBACK_PCM and OSTF_CLAP_PARAMETER_TRACE with OSTF_CLAP_NOTE_TRACE_DIR set. Play through frame 14400, reopen the saved session in another process and capture again. The verifier reads the host transport and parameter event and checks the resulting Float32 PCM against the analytic release after detector silence at frame 11040.",
+    "ja": "独立ホスト試験を再現するには、生成したステレオの主入力WAVとモノの検出入力WAVを48 kHzでプロジェクトのフレーム0に配置します。検出入力はサイドチェーンにだけ送ります。比率を3:1に設定し、しきい値をフレーム10560で -12 から -24 dBFS に段階的に切り替えます。OSTF_CLAP_NOTE_TRACE_DIR を指定し、OSTF_CLAP_CALLBACK_TIMING、OSTF_CLAP_CALLBACK_PCM、OSTF_CLAP_PARAMETER_TRACE を有効にします。フレーム14400まで再生し、保存したセッションを別プロセスで開き直して再収録します。検証器はホストの再生位置とパラメーターイベントを読み、フレーム11040で検出入力が無音になった後も含めて、Float32 PCMとリリースの解析解を照合します。",
+    "es": "Para reproducir la prueba en un anfitrión independiente, importa a 48 kHz los WAV generados de programa estéreo y detector mono desde el fotograma cero del proyecto. Envía el detector solo a la entrada de cadena lateral. Ajusta la relación a 3:1 y un escalón de umbral de -12 a -24 dBFS en el fotograma 10560. Define OSTF_CLAP_NOTE_TRACE_DIR y habilita OSTF_CLAP_CALLBACK_TIMING, OSTF_CLAP_CALLBACK_PCM y OSTF_CLAP_PARAMETER_TRACE. Reproduce hasta el fotograma 14400, reabre la sesión guardada en otro proceso y vuelve a capturar. El verificador lee el transporte y el evento, y compara el PCM Float32 con la liberación analítica después del silencio del detector en el fotograma 11040.",
+    "zh": "要复现独立宿主测试，在 48 kHz 下将生成的立体声主输入 WAV 和单声道检测输入 WAV 从工程第 0 帧导入。检测输入仅送至侧链。将压缩比设为 3:1，并在第 10560 帧将阈值从 -12 阶跃至 -24 dBFS。设置 OSTF_CLAP_NOTE_TRACE_DIR，并启用 OSTF_CLAP_CALLBACK_TIMING、OSTF_CLAP_CALLBACK_PCM 和 OSTF_CLAP_PARAMETER_TRACE。播放至第 14400 帧，在另一个进程中重新打开已保存的会话并再次录制。核验程序读取宿主播放位置和参数事件，并将 Float32 PCM 与检测输入在第 11040 帧静音后的解析释放曲线进行比较。"
+  },
+  "The independent Windows host delivered the step at callback offset 48 of a 144-frame block before and after reopening. The compared 7200 stereo frames matched byte for byte. The reopened capture observed zero Debug CRT allocations or frees on the callback thread and zero process I/O operations during the measured DSP spans. Trace collection, kernel waits and longer playback runs require separate observations.": {
+    "en": "The independent Windows host delivered the step at callback offset 48 of a 144-frame block before and after reopening. The compared 7200 stereo frames matched byte for byte. The reopened capture observed zero Debug CRT allocations or frees on the callback thread and zero process I/O operations during the measured DSP spans. Trace collection, kernel waits and longer playback runs require separate observations.",
+    "ja": "独立したWindowsホストでは、初回再生と再読込後の両方で、144フレームのコールバック内のオフセット48に段差が届きました。比較したステレオ7,200フレームはバイト単位で一致しました。再読込後に測定したDSP区間では、コールバックスレッドのDebug CRTの確保・解放とプロセスのI/O操作は0件でした。トレース収集処理、カーネル待機、より長時間の再生は別途測定が必要です。",
+    "es": "El anfitrión independiente de Windows entregó el escalón en el desplazamiento 48 de un bloque de 144 fotogramas, antes y después de reabrir la sesión. Los 7200 fotogramas estéreo comparados coincidieron byte a byte. Tras reabrir, no se observaron asignaciones ni liberaciones de la CRT de depuración en el hilo de audio, ni operaciones de E/S del proceso en los intervalos DSP medidos. La adquisición de trazas, las esperas del núcleo y las reproducciones más largas requieren pruebas adicionales.",
+    "zh": "独立 Windows 宿主在重新打开会话前后，均在 144 帧回调块的偏移 48 处送达阈值阶跃。所比较的 7200 帧立体声 PCM 逐字节一致。重新打开后，在实测 DSP 时段内，回调线程的 Debug CRT 分配与释放以及进程的 I/O 操作均为零。跟踪采集开销、内核等待和更长时间的播放需要另行测试。"
+  },
+  "独立DAWの48 kHz再生で、フレーム10560のしきい値変更が144フレームのコールバック内のオフセット48に届いた。保存して別プロセスで再読込しても、位置と7,200フレームのPCMが一致した。検出入力はフレーム11040で無音になり、解析解との最大誤差は約1.49e-8だった。イベントを1フレーム遅らせた資料と、PCMを改変した資料をそれぞれ拒否した。": {
+    "ja": "独立DAWの48 kHz再生で、フレーム10560のしきい値変更が144フレームのコールバック内のオフセット48に届いた。保存して別プロセスで再読込しても、位置と7,200フレームのPCMが一致した。検出入力はフレーム11040で無音になり、解析解との最大誤差は約1.49e-8だった。イベントを1フレーム遅らせた資料と、PCMを改変した資料をそれぞれ拒否した。",
+    "en": "An independent DAW at 48 kHz delivered the threshold step at frame 10560, offset 48 inside a 144-frame callback. Reopening the saved project in another process reproduced the event position and all 7200 PCM frames. The detector fell silent at frame 11040 and the maximum error against the analytic envelope was about 1.49e-8. The checker refused a one-frame event delay and altered PCM separately.",
+    "es": "Un DAW independiente a 48 kHz entregó el escalón en el fotograma 10560, desplazamiento 48 dentro de una llamada de 144 fotogramas. Al abrir el proyecto guardado en otro proceso se reprodujeron la posición del evento y los 7200 fotogramas PCM. El detector quedó en silencio en el fotograma 11040 y el error máximo respecto a la envolvente analítica fue de unos 1,49e-8. La prueba rechazó por separado un retraso de un fotograma y el PCM alterado.",
+    "zh": "独立 DAW 在 48 kHz 下于第 10560 帧送达阈值阶跃，即 144 帧回调块内的偏移 48。在另一进程重新打开保存的工程后，事件位置和全部 7200 帧 PCM 得以重现。检测输入在第 11040 帧静音，解析包络最大误差约为 1.49e-8。验证器分别拒绝了延迟一帧的事件和被改动的 PCM。"
+  },
   "Write one piano part with treble and bass staves. Crossed note IDs change display staff only.": {
     "en": "Write one piano part with treble and bass staves. Crossed note IDs change display staff only.",
     "ja": "ト音記号とヘ音記号の五線を使ってピアノパートを作る。指定したノートIDについては、譜面上の五線だけを変える。",

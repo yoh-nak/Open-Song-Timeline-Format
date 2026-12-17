@@ -1,4 +1,31 @@
 {
+  "sdkIndependentClapSidechainAutomationPlayback": {
+    "status": "verified-one-independent-host",
+    "baseCommit": "12cda11d3709e32e5014a98ed7300e8f58932ddd",
+    "measurement": {
+      "host": "REAPER 7.86/x64 on Windows x64",
+      "sampleRateHz": 48000,
+      "nativeProjectSha256": "bd59b81d11711ec00f3f5e6c544a745751fad1cfb81a4755427880d02b29eec0",
+      "projectFrameRange": [
+        7200,
+        14400
+      ],
+      "thresholdChangeFrame": 10560,
+      "detectorReleaseFrame": 11040,
+      "callbackOffset": 48,
+      "blockFrames": 144,
+      "comparedCallbacksPerRun": 50,
+      "maximumAbsoluteError": 1.4886996413387976e-08,
+      "pcmSha256": "5e5770f97aecf880949badc15e22a287c1545ced5f783aff1486e0280b459742"
+    },
+    "verification": [
+      "The saved project was reopened in a separate process without changing its bytes. Both runs matched event position and PCM.",
+      "The verifier accepted the generated WAV fixture and refused a delayed event and damaged callback PCM. The reference host timing check was rerun at 44.1, 48 and 96 kHz.",
+      "Reopened playback had zero Debug CRT allocations, frees and process I/O operations during the 50 measured DSP callbacks. Positive controls observed each allocation, free and read."
+    ],
+    "pending": "This one independent host observation does not measure kernel waits, event recorder overhead, longer playback or other hosts and sample rates for this stimulus.",
+    "next": "Repeat the independent callback capture with another host or sample rate, preserving the reviewed event and detector clocks."
+  },
   "notationTuplets": {
     "branch": "develop",
     "base": "f23cc8f86e66906b33412d4adfe03b8c9bfe6b2f",

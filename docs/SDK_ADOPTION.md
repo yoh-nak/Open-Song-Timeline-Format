@@ -6021,6 +6021,15 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_timing.py CLAP_HOST SI
 CLAP_HOST SIDECHAIN_MODULE --sidechain-process-check 48000 256
 ```
 
+To reproduce the independent host check, import the generated stereo program and mono detector WAVs from project frame zero at 48 kHz. Route the detector to the sidechain input only. Set ratio 3:1 and a hold-style threshold step from -12 to -24 dBFS at frame 10560. Enable OSTF_CLAP_CALLBACK_TIMING, OSTF_CLAP_CALLBACK_PCM and OSTF_CLAP_PARAMETER_TRACE with OSTF_CLAP_NOTE_TRACE_DIR set. Play through frame 14400, reopen the saved session in another process and capture again. The verifier reads the host transport and parameter event and checks the resulting Float32 PCM against the analytic release after detector silence at frame 11040.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXTURE_DIRECTORY
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json
+```
+
+The independent Windows host delivered the step at callback offset 48 of a 144-frame block before and after reopening. The compared 7200 stereo frames matched byte for byte. The reopened capture observed zero Debug CRT allocations or frees on the callback thread and zero process I/O operations during the measured DSP spans. Trace collection, kernel waits and longer playback runs require separate observations.
+
 The SDK distribution workflow builds and checks this ZIP independently on Linux, macOS and Windows. Each successful job uploads the ZIP and reports its SHA-256, selected runtime inventory and CTest results. The receipt covers the relocated C ABI installation, offline PCM and refusal controls. Real-time host evidence is recorded separately.
 
 The comparison job requires receipts from all three operating systems for the same checkout. It checks that their archives match the replay receipts and that the fixture hash, public C symbol names, capability IDs, ABI revision, offline PCM and refusal results agree. Each platform retains its own architecture and library hash.

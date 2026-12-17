@@ -36,8 +36,8 @@
 | [replaceCoreTitle](#replacecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
-| [stageNotationMelody](#stagenotationmelody) | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部最多可指定八音和弦。 |
-| [stagePianoScore](#stagepianoscore) | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。 |
+| [stageNotationMelody](#stagenotationmelody) | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 |
+| [stagePianoScore](#stagepianoscore) | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validateCoreInterchange](#validatecoreinterchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validateCoreResourceStructure](#validatecoreresourcestructure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -537,19 +537,19 @@ await stageCoreNotePlacements(source, notes, options)
 
 **使用场景**　输入跨小节的旋律并保存演奏与乐谱。
 
-**可以获得什么**　按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部最多可指定八音和弦。
+**可以获得什么**　按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
 
-创建 4/4 拍旋律，或在与此前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，按八分音符划分网格。可选用和弦，并在同一谱表上设置独立的下声部。
+创建 4/4 拍旋律，或在与先前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，采用八分音符或附点十六分音符网格。可选用和弦、下声部以及拍内三连音或五连音。
 
 ~~~js
-stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice)
+stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets)
 ~~~
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L156) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L216) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
 
 ## stagePianoScore
 
@@ -557,19 +557,19 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice)
 
 **使用场景**　在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表。
 
-**可以获得什么**　将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。
+**可以获得什么**　将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。
 
 **所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
 
-写入包含高音和低音谱表的钢琴声部。指定跨谱表音符 ID 后，仅改变其显示谱表。
+写入包含高音和低音谱表的钢琴声部。跨谱表音符 ID 只改变显示谱表。支持附点音值以及拍内三连音或五连音。
 
 ~~~js
-stagePianoScore(measureCount, right, left, crossStaffNoteIds, source)
+stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets)
 ~~~
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L162) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L223) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 
