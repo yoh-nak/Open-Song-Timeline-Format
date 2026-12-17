@@ -11,6 +11,24 @@
     "es": "Granular Delay en Python solapa granos hacia delante o atrás con retardos aleatorios enlazados en estéreo y cola limitada. Sin cambios en la ABI de C.",
     "zh": "Python 离线 Granular Delay 叠加正向或反向颗粒，双声道共享随机延迟并保留有限尾音。C ABI 未更改。"
   },
+  "Keep the reviewed report as the reference. To check a new capture directly, supply the project snapshot, trace-enabled CLAP binary, callback JSON and raw PCM from the new playback. The verifier checks the project, media and binary hashes, complete playback windows, exact insertion PCM and silence outside the insertion.": {
+    "en": "Keep the reviewed report as the reference. To check a new capture directly, supply the project snapshot, trace-enabled CLAP binary, callback JSON and raw PCM from the new playback. The verifier checks the project, media and binary hashes, complete playback windows, exact insertion PCM and silence outside the insertion.",
+    "ja": "検証済みレポートを照合元にします。新しい再生を直接確認するには、プロジェクトのスナップショット、記録対応のCLAPバイナリ、コールバックJSON、同じ再生のPCMを指定します。プロジェクト・素材・バイナリのハッシュ、再生区間の完全性、挿入PCMの一致と区間外の無音を検査します。",
+    "es": "Conserva el informe verificado como referencia. Para comprobar una captura nueva, indica la instantánea del proyecto, el binario CLAP con trazas, el JSON de callbacks y el PCM crudo de la nueva reproducción. Se comprueban los hashes del proyecto, los medios y el binario, las ventanas completas, el PCM exacto de inserción y el silencio fuera de la inserción.",
+    "zh": "将已验证报告保留为参照。直接验证新采集时，请传入项目快照、启用追踪的 CLAP 二进制文件，以及新一轮播放的回调 JSON 和原始 PCM。验证器检查项目、媒体与二进制文件的散列、完整回放窗口、插入 PCM 的精确一致性及插入区间外的静音。"
+  },
+  "When raw kernel facts are supplied with new playback files, the recorder metadata binds the process, executable and QPC range to the playback. The default interval is the intersection of the recorder bounds and the observed raw timestamps. Leave out the raw events to verify just the new PCM and obtain the time range required for kernel matching.": {
+    "en": "When raw kernel facts are supplied with new playback files, the recorder metadata binds the process, executable and QPC range to the playback. The default interval is the intersection of the recorder bounds and the observed raw timestamps. Leave out the raw events to verify just the new PCM and obtain the time range required for kernel matching.",
+    "ja": "新しい再生ファイルとカーネルイベントを渡すと、採取時のプロセスID・実行ファイル・QPC区間を再生記録と照合します。既定の照合区間は、記録ツールの区間と実測タイムスタンプが重なる範囲です。イベントを省略すると、新しいPCMを照合し、カーネル照合に必要な時間範囲を表示します。",
+    "es": "Con los eventos crudos del núcleo y los archivos de la nueva reproducción, los metadatos vinculan el proceso, el ejecutable y el intervalo QPC. El intervalo predeterminado es la intersección de los límites de grabación y las marcas crudas observadas. Omite los eventos para comprobar el nuevo PCM y obtener el intervalo requerido para correlacionar el núcleo.",
+    "zh": "同时传入新回放文件与原始内核事件时，采集元数据会将进程、可执行文件及 QPC 区间与回放记录关联。默认区间是采集范围与实测原始时间戳的交集。省略内核事件可仅验证新 PCM，并输出内核比对所需的时间范围。"
+  },
+  "実DAWのコールバックJSONとPCMを検証済みOSTFPへ直接照合できるようにした。2ホストの48 kHz再生3件で挿入PCMが一致し、変更したPCMと別の再生回の記録を拒否した。自動QPC区間は試験用イベントで確認した。": {
+    "en": "The verifier now compares DAW callback JSON and PCM directly with the reviewed OSTFP. Insertion PCM matched across three 48 kHz playbacks from two hosts. Modified PCM and a recording from an earlier run were rejected. Authored events exercised automatic QPC bounds.",
+    "ja": "実DAWのコールバックJSONとPCMを検証済みOSTFPへ直接照合できるようにした。2ホストの48 kHz再生3件で挿入PCMが一致し、変更したPCMと別の再生回の記録を拒否した。自動QPC区間は試験用イベントで確認した。",
+    "es": "Se comprueban directamente el JSON de callbacks y el PCM del DAW frente al OSTFP revisado. El PCM de inserción coincidió en tres reproducciones a 48 kHz de dos hosts. Se rechazaron un PCM modificado y una grabación de otra ejecución. Se probaron los límites QPC automáticos con eventos preparados.",
+    "zh": "验证器可将 DAW 的回调 JSON 和 PCM 直接与已审查的 OSTFP 对照。两个宿主的三次 48 kHz 回放具有相同插入 PCM。已拒绝修改的 PCM 及早先运行的录制，并通过人工事件验证了自动 QPC 区间。"
+  },
   "WindowsでC++17のスペクトル試験を通過した。全513ビンで直接計算したDFTとの差は4e-12未満だった。インストール済みヘッダーで2帯域の例を実行し、5区間の結果を得た。": {
     "en": "The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT within 4e-12. The installed two-band example reported five windows.",
     "ja": "WindowsでC++17のスペクトル試験を通過した。全513ビンで直接計算したDFTとの差は4e-12未満だった。インストール済みヘッダーで2帯域の例を実行し、5区間の結果を得た。",

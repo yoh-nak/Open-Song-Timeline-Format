@@ -5568,6 +5568,14 @@ python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.os
 python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
 ```
 
+検証済みレポートを照合元にします。新しい再生を直接確認するには、プロジェクトのスナップショット、記録対応のCLAPバイナリ、コールバックJSON、同じ再生のPCMを指定します。プロジェクト・素材・バイナリのハッシュ、再生区間の完全性、挿入PCMの一致と区間外の無音を検査します。
+
+```cmd
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run 256 --live-project PLAYBACK_PROJECT --live-plugin TRACED_PLUGIN.clap --live-trace CALLBACK.json --live-pcm CALLBACK.f32
+```
+
+新しい再生ファイルとカーネルイベントを渡すと、採取時のプロセスID・実行ファイル・QPC区間を再生記録と照合します。既定の照合区間は、記録ツールの区間と実測タイムスタンプが重なる範囲です。イベントを省略すると、新しいPCMを照合し、カーネル照合に必要な時間範囲を表示します。
+
 比較では検証済みレポートと元のアーカイブを照合し、コールバックスレッドと同じプロセスの指定済みバックグラウンドスレッドの活動を区別します。独立した2つのDAWの既存記録で、区間選択とPCMの同一性を確認しました。カーネルイベントの帰属試験は、その記録に合わせた試験用イベントで実施しました。実DAWを動かした同じセッションのシステムイベントと、連続リアルタイムの安全性は引き続き検証が必要です。
 
 96 kHzでは、試験素材の生成時にゲインの期待波形をステレオFloat32で用意します。この参照を使って、DAWのコールバックと再読込前後の書き出しを照合します。期待波形の対象はネイティブゲイン単体です。代替PCM16の試験素材ではゲイン・フィルター・ディレイを含むグラフを別に検証します。

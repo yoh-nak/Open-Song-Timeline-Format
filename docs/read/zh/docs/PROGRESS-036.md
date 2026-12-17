@@ -425,6 +425,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+验证器可将 DAW 的回调 JSON 和 PCM 直接与已审查的 OSTFP 对照。两个宿主的三次 48 kHz 回放具有相同插入 PCM。已拒绝修改的 PCM 及早先运行的录制，并通过人工事件验证了自动 QPC 区间。
+
 共用录制流程通过了 GitHub Actions 上的 Windows 对照测试。真实 DAW 在 48 kHz、256 帧下记录了 211 次回调及两项 QPC 对照。插入 PCM 与以前的验证结果一致。仍未获得该次 DAW 运行的内核事件。 [Windows 内核回调证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49971580154)
 
 将 Windows 内核归属绑定到已固定散列的原生增益回放报告及原始 OSTFP。两个独立 DAW 保留的四次 48 kHz 回放具有相同的已验证插入 PCM。人工事件测试区分回调等待和后台读取，并拒绝过期报告、覆盖不全和外部进程线程。

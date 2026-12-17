@@ -5568,6 +5568,14 @@ python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.os
 python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
 ```
 
+Conserva el informe verificado como referencia. Para comprobar una captura nueva, indica la instantánea del proyecto, el binario CLAP con trazas, el JSON de callbacks y el PCM crudo de la nueva reproducción. Se comprueban los hashes del proyecto, los medios y el binario, las ventanas completas, el PCM exacto de inserción y el silencio fuera de la inserción.
+
+```cmd
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run 256 --live-project PLAYBACK_PROJECT --live-plugin TRACED_PLUGIN.clap --live-trace CALLBACK.json --live-pcm CALLBACK.f32
+```
+
+Con los eventos crudos del núcleo y los archivos de la nueva reproducción, los metadatos vinculan el proceso, el ejecutable y el intervalo QPC. El intervalo predeterminado es la intersección de los límites de grabación y las marcas crudas observadas. Omite los eventos para comprobar el nuevo PCM y obtener el intervalo requerido para correlacionar el núcleo.
+
 La comparación vincula el informe verificado con el archivo original y distingue la actividad del hilo de callback de la de los hilos de fondo seleccionados en el mismo proceso. Las grabaciones existentes de dos DAW independientes confirmaron la selección y la identidad del PCM. La atribución del núcleo se probó con controles construidos sobre esas grabaciones. Queda por verificar la captura del sistema en la misma sesión del DAW y la seguridad en tiempo real continuo.
 
 A 96 kHz, el generador del caso de prueba escribe una referencia estéreo de ganancia en Float32. Úsela para comparar los callbacks del DAW y las exportaciones antes y después de reabrir. La referencia representa únicamente la ganancia nativa. El caso de PCM16 retenido cubre por separado el grafo de ganancia, filtro y retardo.
