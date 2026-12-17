@@ -105,3 +105,12 @@ endif()
 add_executable(portable_dsp_eq_morph eq_morph.cpp)
 target_link_libraries(portable_dsp_eq_morph PRIVATE PortableDSP::portable_dsp)
 add_test(NAME portable_dsp_eq_morph COMMAND portable_dsp_eq_morph)
+
+add_executable(portable_dsp_stereo_echo stereo_echo.cpp)
+target_link_libraries(portable_dsp_stereo_echo PRIVATE PortableDSP::portable_dsp)
+add_test(NAME portable_dsp_stereo_echo COMMAND portable_dsp_stereo_echo)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME portable_dsp_stereo_echo_wav
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_stereo_echo.py"
+                $<TARGET_FILE:portable_dsp_stereo_echo>)
+endif()
