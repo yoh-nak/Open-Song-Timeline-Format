@@ -1,4 +1,16 @@
 {
+  "Before publishing the approved payload, the JavaScript receiver checks the captured OSTFP and supplied assets again with the opening API. A missing or mismatched preset returns the Manifest diagnostic before the receiver writes a file. When the SDK exposes verifiedExternalAssets, the delivery result reports the checked asset identities alongside the unchanged delivery assessment. The host still uses the previously reviewed render or native-state payload.": {
+    "en": "Before publishing the approved payload, the JavaScript receiver checks the captured OSTFP and supplied assets again with the opening API. A missing or mismatched preset returns the Manifest diagnostic before the receiver writes a file. When the SDK exposes verifiedExternalAssets, the delivery result reports the checked asset identities alongside the unchanged delivery assessment. The host still uses the previously reviewed render or native-state payload.",
+    "ja": "JavaScriptの受信側は、承認済みのデータを保存する直前に、読み込んだOSTFPと外部素材を開封APIで再照合します。プリセットの欠落や不一致がある場合は、書き込み前にManifestの該当箇所を示す診断を返します。SDKが verifiedExternalAssets を返す場合、保存結果には照合済みの素材の識別情報が従来の受け渡し確認結果とともに入ります。ホストは事前に確認したレンダーまたはネイティブ状態を使います。",
+    "es": "Antes de publicar la carga aprobada, el receptor de JavaScript vuelve a comprobar el OSTFP capturado y los recursos suministrados con la API de apertura. Si falta un preajuste o no coincide, devuelve el diagnóstico del Manifest antes de escribir. Cuando el SDK expone verifiedExternalAssets, el resultado incluye las identidades comprobadas junto a la misma evaluación de entrega. El host conserva el render o el estado nativo revisado previamente.",
+    "zh": "JavaScript 接收端在发布已批准的数据前，会使用打开 API 重新核验已读取的 OSTFP 和外部素材。若预设缺失或不匹配，会在写文件前返回 Manifest 诊断。如果 SDK 提供 verifiedExternalAssets，交付结果会同时给出已核验素材的标识和原有的交付评估。宿主仍使用此前审核的渲染或原生状态数据。"
+  },
+  "Pythonで確認した保存済み音声やネイティブ状態をJavaScriptで受け渡す際、保存直前に同じOSTFPと素材をSDKで再照合するようにした。必須プリセットの欠落・不一致をManifest上の位置付きで返し、正常時のWAVと従来の照合記録が一致することを確認した。": {
+    "en": "JavaScript rechecks the captured OSTFP and supplied assets in the SDK before writing retained audio or native state reviewed in Python. Missing or mismatched required presets report their Manifest locations. The approved delivery assessment and successful WAV bytes remained identical.",
+    "ja": "Pythonで確認した保存済み音声やネイティブ状態をJavaScriptで受け渡す際、保存直前に同じOSTFPと素材をSDKで再照合するようにした。必須プリセットの欠落・不一致をManifest上の位置付きで返し、正常時のWAVと従来の照合記録が一致することを確認した。",
+    "es": "JavaScript comprueba nuevamente el OSTFP capturado y los recursos en el SDK antes de escribir audio conservado o estado nativo revisado en Python. Un preajuste obligatorio ausente o incorrecto se señala en el Manifest. La evaluación aprobada y los bytes del WAV guardado se conservaron íntegros.",
+    "zh": "JavaScript 在写入经 Python 审核的保留音频或原生状态前，会用 SDK 重新核验同一 OSTFP 和素材。必需预设缺失或不匹配时返回 Manifest 中的位置。成功保存的 WAV 字节与原有的交付评估保持一致。"
+  },
   "Assets whose supplied bytes matched a Manifest declaration, in declaration order.": {
     "en": "Assets whose supplied bytes matched a Manifest declaration, in declaration order.",
     "ja": "提供されたバイト列がManifestの宣言に一致した素材。Manifestの記載順です。",

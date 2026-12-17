@@ -5722,6 +5722,8 @@ JavaScript CLIは、一時ファイルからハードリンクを作成して、
 
 開発版SDKのPython版 ostf-convert は、WindowsのexFATにも新規出力できます。出力先と同じディレクトリに完全なファイルを一時保存し、既存の宛先を拒否するWindowsの名前変更で確定します。Windowsの試験では、OSTFスコアの保存と再読込、既存ファイルのバイト単位の保持、2プロセスによる同時保存で片方だけが成功することを確認しました。JavaScript CLIにはハードリンク対応の出力先が必要です。
 
+JavaScriptの受信側は、承認済みのデータを保存する直前に、読み込んだOSTFPと外部素材を開封APIで再照合します。プリセットの欠落や不一致がある場合は、書き込み前にManifestの該当箇所を示す診断を返します。SDKが verifiedExternalAssets を返す場合、保存結果には照合済みの素材の識別情報が従来の受け渡し確認結果とともに入ります。ホストは事前に確認したレンダーまたはネイティブ状態を使います。
+
 ```sh
 node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav \
   --inventory SCAN.json --external-preset PRESET.bin \
