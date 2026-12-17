@@ -1,4 +1,13 @@
 {
+  "audioLyricTrackPreview": {
+    "branch": "develop",
+    "verifiedCommit": "f2304d9f9cf45bc1d182476018162894f73b31df",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_lyrics.py",
+    "scope": "The WAV lyric preview accepts speech estimates or supplied lines aligned to separated regions. JSON retains source frames. Basic LRC omits word timing and ends. Singing recognition and Core adoption remain unverified.",
+    "verified": "Windows passed 28 Python tests and two spectrum tests. Repeated phrases retained distinct starts at 0.15 and 0.90 seconds. Continuous accompaniment failed the two-line check. Python 3.12.14 and System.Speech, ja-JP, 22050 Hz.",
+    "notRun": "Real-world recordings, other languages, singing, other platforms or full suite.",
+    "next": "Evaluate reviewed isolated singing and line boundary errors. Run python -m unittest test_portable_dsp_lyrics test_portable_dsp_transcribe in sdk/portable-dsp/examples/c-api."
+  },
   "sdkRetainedPlaybackProvenance": {
     "status": "retained-route-provenance-verified-on-reference-reopen",
     "branch": "develop",

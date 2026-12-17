@@ -4662,6 +4662,30 @@ The preview writes the archived source to `source.wav`. The bars in `levels.svg`
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+## Preview a timed lyric track from a WAV
+
+Choose a vocal channel and one text source. Without a text file the Windows speech example below supplies provisional phrases and word estimates. Singing accuracy is untested. With a UTF-8 file, enter one line per separated passage. This mode requires no recognizer. It assigns lines in order using 10 ms RMS windows. It cannot check the words. Continuous accompaniment can obscure gaps.
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lines lyrics.txt --lrc guide.lrc
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lrc recognized.lrc
+python -m unittest test_portable_dsp_lyrics
+```
+
+```text
+lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+lyric_lrc(track) -> str
+
+16 kHz     [2400,9600)      [14400,21600)
+              220+330 Hz        220+330 Hz
+lyrics.txt    空                空
+LRC           [00:00.15]空      [00:00.90]空
+```
+
+Use mono or stereo PCM16 at 8–48 kHz for up to 60 seconds. Supply either a provider or lines. Threshold is linear RMS in (0,1] and gap_ms is an integer from 10 to 60000. A count mismatch raises ValueError. Check the line boundaries even if counts match. Keep the candidate JSON for source frames, ends, repeated lines, word confidence and PCM hash. LRC retains starts rounded to centiseconds and text only. Duplicate timestamps, brackets and starts at 100 minutes or later are refused. Existing files remain untouched. No score is written.
+
 ## Locate spoken words in a WAV
 
 Find a spoken cue on a narration track. Build this optional local provider with Windows PowerShell and .NET Framework, then run Python 3.11 or later. Install the matching dictation language beforehand. Select one channel of mono or stereo PCM16 WAV, 8–48 kHz, up to 60 seconds. Supply a layer label for each take. The example reads the file without a microphone or network service.

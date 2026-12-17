@@ -1183,3 +1183,5 @@ Spectral Freeze 通过了 Windows 上的 89 项相关测试。双音测试在两
 Windows 上的 WAV 转写通过六项测试。本地日语识别器定位了两段合成语音，静音时无识别结果。
 
 Spectral Delay 通过了含 Spectral Freeze 在内的 94 项 Windows 相关测试。三个同时发声的音被依次错开 150 ms。
+
+Windows 上通过 28 项 Python 测试和两项频谱测试。重复行分别始于 0.15 秒和 0.90 秒，持续伴奏声道拒绝分配两行。

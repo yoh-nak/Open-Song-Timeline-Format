@@ -1183,3 +1183,5 @@ Spectral Freeze superó 89 pruebas relacionadas en Windows. A los dos segundos, 
 Seis pruebas de transcripción WAV pasaron en Windows. El reconocedor japonés local ubicó dos frases sintéticas y no detectó texto en el silencio.
 
 Spectral Delay superó 94 pruebas relacionadas en Windows, incluidas las de Spectral Freeze. Tres tonos simultáneos se separaron 150 ms.
+
+En Windows pasaron 28 pruebas de Python y dos de espectro. Las repeticiones empezaron a 0.15 y 0.90 segundos. El acompañamiento continuo impidió asignar dos líneas.

@@ -13,6 +13,8 @@ El perfil espectral C++17 mide potencia media y máxima por celda y compara band
 
 El ejemplo WAV de Python sitúa candidatos de voz en fotogramas originales con un proveedor local de Windows. Quedan fuera la separación de hablantes, las letras cantadas y la incorporación a la partitura.
 
+La vista de letras WAV acepta estimaciones de habla o líneas asignadas a regiones separadas. JSON conserva posiciones. LRC omite finales y palabras temporizadas. Falta validar canto y adopción en Core.
+
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 
 El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.

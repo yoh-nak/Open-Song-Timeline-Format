@@ -4810,6 +4810,31 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="preview-a-timed-lyric-track-from-a-wav"></a>
+## WAVから時間付きの歌詞トラック候補を作る
+
+ボーカルのチャンネルと歌詞の取得方法を選びます。テキストなしの場合は次節のWindows音声認識を使い、発話と単語の候補を得ます。歌唱時の精度は未検証です。歌詞がある場合は休止で分かれた区間ごとにUTF-8で1行ずつ用意します。認識器なしで10ミリ秒ごとの実効値から区間を検出し、順番に行を当てます。歌詞の内容は照合しません。伴奏が続くと休止を判別できないことがあります。
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lines lyrics.txt --lrc guide.lrc
+python portable_dsp_lyrics.py vocal.wav --layer-id lead --language ja-JP --lrc recognized.lrc
+python -m unittest test_portable_dsp_lyrics
+```
+
+```text
+lyric_candidates_wav(source, *, layer_id, language, provider=None, lines=None,
+    channel=0, start_frame=0, frame_count=None, threshold=0.01, gap_ms=300) -> dict
+lyric_lrc(track) -> str
+
+16 kHz     [2400,9600)      [14400,21600)
+              220+330 Hz        220+330 Hz
+lyrics.txt    空                空
+LRC           [00:00.15]空      [00:00.90]空
+```
+
+対象は8〜48 kHz、最長60秒のモノまたはステレオPCM16です。providerとlinesのいずれかを指定します。thresholdは0より大きく1以下の実効値、gap_msは10〜60000の整数です。区間数と行数が違うとValueErrorになります。一致しても境界は確認してください。元のフレーム位置、終端、繰り返しの行、単語の信頼度、PCMハッシュは候補JSONで保持します。LRCは百分の一秒に丸めた開始時刻と本文だけです。時刻の重複、角括弧、100分以降の開始は拒否します。既存ファイルやスコアを変更しません。
+
 <a id="locate-spoken-words-in-a-wav"></a>
 ## 録音中の発話と単語の位置を調べる
 

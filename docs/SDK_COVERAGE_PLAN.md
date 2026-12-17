@@ -8,6 +8,8 @@ The C++17 spectral profile tracks mean and maximum power per bin and compares ba
 
 The Python WAV example maps speech candidates to source frames using an optional local Windows provider. Speaker separation, singing transcription and score adoption are outside this preview.
 
+The WAV lyric preview accepts speech estimates or supplied lines aligned to separated regions. JSON retains source frames. Basic LRC omits word timing and ends. Singing recognition and Core adoption remain unverified.
+
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.

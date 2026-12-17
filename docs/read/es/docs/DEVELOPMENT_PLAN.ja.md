@@ -33,6 +33,21 @@ Conservar el canal y la capa originales de cada frase. Evaluar por separado la i
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
+<a id="オーディオ解析の分類と開発順の根拠"></a>
+### Orden y evidencia del análisis de audio
+
+Fuente y tiempo. Compartir la validación PCM, el canal, los intervalos y los hashes. Reutilizar la caché solo si coinciden muestras y ajustes. Conservar el original por separado.
+
+Mediciones. Pico, valor eficaz y espectro complejo sirven para instrumentos, efectos y medidores. Desarrollar correlación estéreo, sonoridad y transitorios con ventanas sincronizadas. Verificar nivel y fase con señales independientes.
+
+Regiones y reparación. Compartir actividad y espectros de referencia para letras, navegación y ruido. Una diferencia de banda no identifica zumbidos ni clics. Medir falsos positivos en respiraciones, percusión y consonantes suaves.
+
+Música y lenguaje avanzan en paralelo. Ampliar tono y notas a vibrato, pulso y acordes. Crear letras temporizadas con voces aisladas. Medir errores de caracteres, líneas omitidas y errores de límites en canto revisado. El habla no valida el canto.
+
+Separar cuando se necesiten fuentes aisladas. HPSS estima componentes armónicos y percusivos. El acompañamiento puede ocultar las pausas. Comparar la misma voz aislada, mezclada y separada para medir fugas y errores de reconocimiento.
+
+Revisión y partitura. Conservar posiciones y líneas repetidas. El ejemplo Core vincula una sílaba con dos notas. Exigir una correspondencia temporal explícita y sílabas revisadas. Probar repeticiones, cambios de tempo y melismas antes de guardar.
+
 <a id="portable-dspを独立して開発配布する"></a>
 ## Desarrollo y distribución independientes de Portable DSP
 

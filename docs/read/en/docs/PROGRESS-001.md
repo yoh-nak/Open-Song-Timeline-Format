@@ -1183,3 +1183,5 @@ Spectral Freeze passed 89 related Windows tests. The 440 and 1230 Hz amplitudes 
 Six tests passed for the WAV speech example on Windows. The local Japanese recognizer located two synthetic phrases and returned no recognition for silence.
 
 Spectral Delay passed 94 related Windows tests including Spectral Freeze. Three concurrent tones were separated by 150 ms.
+
+Windows passed 28 Python tests and two spectrum tests. Repeated phrases retained distinct starts at 0.15 and 0.90 seconds. Continuous accompaniment failed the two-line check.

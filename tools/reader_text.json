@@ -1,4 +1,58 @@
 {
+  "WindowsでPython試験28件とスペクトル試験2件を通過した。繰り返しの歌詞候補を0.15秒と0.90秒に分けて保持し、連続音のチャンネルでは2行の割り当てを拒否した。": {
+    "en": "Windows passed 28 Python tests and two spectrum tests. Repeated phrases retained distinct starts at 0.15 and 0.90 seconds. Continuous accompaniment failed the two-line check.",
+    "ja": "WindowsでPython試験28件とスペクトル試験2件を通過した。繰り返しの歌詞候補を0.15秒と0.90秒に分けて保持し、連続音のチャンネルでは2行の割り当てを拒否した。",
+    "es": "En Windows pasaron 28 pruebas de Python y dos de espectro. Las repeticiones empezaron a 0.15 y 0.90 segundos. El acompañamiento continuo impidió asignar dos líneas.",
+    "zh": "Windows 上通过 28 项 Python 测试和两项频谱测试。重复行分别始于 0.15 秒和 0.90 秒，持续伴奏声道拒绝分配两行。"
+  },
+  "The WAV lyric preview accepts speech estimates or supplied lines aligned to separated regions. JSON retains source frames. Basic LRC omits word timing and ends. Singing recognition and Core adoption remain unverified.": {
+    "en": "The WAV lyric preview accepts speech estimates or supplied lines aligned to separated regions. JSON retains source frames. Basic LRC omits word timing and ends. Singing recognition and Core adoption remain unverified.",
+    "ja": "WAVの歌詞候補は発話推定または休止で分けた区間への既知歌詞の割り当てに対応する。JSONで元のフレームを保ち、簡易LRCでは単語時刻と終端を省く。歌唱認識とCoreへの採用は未検証。",
+    "es": "La vista de letras WAV acepta estimaciones de habla o líneas asignadas a regiones separadas. JSON conserva posiciones. LRC omite finales y palabras temporizadas. Falta validar canto y adopción en Core.",
+    "zh": "WAV 歌词候选支持语音估计或按停顿分配已有歌词。JSON 保留源帧，简易 LRC 省略词时间及结束位置。尚未验证歌唱识别及 Core 采纳。"
+  },
+  "オーディオ解析の分類と開発順の根拠": {
+    "en": "Audio Analysis delivery order and evidence",
+    "ja": "オーディオ解析の分類と開発順の根拠",
+    "es": "Orden y evidencia del análisis de audio",
+    "zh": "音频分析的开发顺序与依据"
+  },
+  "入力と時間軸。PCM検査、チャンネル選択、フレーム範囲、ハッシュを全解析で共有する。キャッシュはサンプルと解析条件の一致を確認して再利用する。原音は解析結果と別に保持する。": {
+    "en": "Source and timing. Reuse PCM validation, channel selection, exact frame ranges and hashes across all analyses. A cache hit requires matching samples and settings. Keep the original recording independent of its analysis.",
+    "ja": "入力と時間軸。PCM検査、チャンネル選択、フレーム範囲、ハッシュを全解析で共有する。キャッシュはサンプルと解析条件の一致を確認して再利用する。原音は解析結果と別に保持する。",
+    "es": "Fuente y tiempo. Compartir la validación PCM, el canal, los intervalos y los hashes. Reutilizar la caché solo si coinciden muestras y ajustes. Conservar el original por separado.",
+    "zh": "输入与时间轴。共用 PCM 检查、声道选择、帧范围及哈希。仅在采样和参数一致时复用缓存。原音独立保存。"
+  },
+  "音響測定。実装済みのピーク、実効値、複素スペクトルは音源、エフェクト、メーターで共有できる。同期した窓で左右相関、ラウドネス、過渡音の検出を進める。自動編集に使う前に独立した信号でレベルと位相を照合する。": {
+    "en": "Measurements. Peak, RMS and the complex spectrum serve instruments, effects and meters. Build stereo correlation, loudness and transient detection on synchronized windows. Check level and phase against independent signals before using them for automatic edits.",
+    "ja": "音響測定。実装済みのピーク、実効値、複素スペクトルは音源、エフェクト、メーターで共有できる。同期した窓で左右相関、ラウドネス、過渡音の検出を進める。自動編集に使う前に独立した信号でレベルと位相を照合する。",
+    "es": "Mediciones. Pico, valor eficaz y espectro complejo sirven para instrumentos, efectos y medidores. Desarrollar correlación estéreo, sonoridad y transitorios con ventanas sincronizadas. Verificar nivel y fase con señales independientes.",
+    "zh": "声学测量。乐器、效果器和电平表共用峰值、均方根及复数频谱。利用同步窗口开发立体声相关性、响度和瞬态检测。自动编辑前用独立信号验证电平与相位。"
+  },
+  "区間検出と修復。音の有無と基準スペクトルを歌詞の位置合わせ、クリップ内の移動、ノイズ診断に活用する。帯域差だけでハムやクリックと断定しない。抑制の前に息継ぎ、打楽器、小さな子音の誤検出を測る。": {
+    "en": "Regions and repair. Reuse activity boundaries and reference spectra for lyric cues, clip navigation and noise inspection. A band difference cannot identify hum or clicks. Test false detections on breaths, drums and quiet consonants before suppression.",
+    "ja": "区間検出と修復。音の有無と基準スペクトルを歌詞の位置合わせ、クリップ内の移動、ノイズ診断に活用する。帯域差だけでハムやクリックと断定しない。抑制の前に息継ぎ、打楽器、小さな子音の誤検出を測る。",
+    "es": "Regiones y reparación. Compartir actividad y espectros de referencia para letras, navegación y ruido. Una diferencia de banda no identifica zumbidos ni clics. Medir falsos positivos en respiraciones, percusión y consonantes suaves.",
+    "zh": "区间与修复。将活动边界和参考频谱用于歌词定位、片段导航与噪声诊断。频带差值不能判定嗡声或爆点。抑制前评估呼吸、鼓声和轻辅音的误检。"
+  },
+  "音楽解析と言語解析は並行できる。単音の音程とノート候補からビブラート、拍、コードへ対象を広げる。歌詞は独立したボーカル録音で時間付き候補を作る。歌唱認識の評価には確認済み歌詞を用い、文字誤り率、行の欠落、境界のずれを別々に測る。発話試験では歌唱精度を判定できない。": {
+    "en": "Musical analysis and language can proceed independently. Extend dominant pitch and note candidates to vibrato, beat and chord analysis. In parallel, use isolated vocals for timed lyric candidates. Test a singing recognizer against reviewed lyrics using character errors, missed lines and boundary errors. A speech test cannot establish singing accuracy.",
+    "ja": "音楽解析と言語解析は並行できる。単音の音程とノート候補からビブラート、拍、コードへ対象を広げる。歌詞は独立したボーカル録音で時間付き候補を作る。歌唱認識の評価には確認済み歌詞を用い、文字誤り率、行の欠落、境界のずれを別々に測る。発話試験では歌唱精度を判定できない。",
+    "es": "Música y lenguaje avanzan en paralelo. Ampliar tono y notas a vibrato, pulso y acordes. Crear letras temporizadas con voces aisladas. Medir errores de caracteres, líneas omitidas y errores de límites en canto revisado. El habla no valida el canto.",
+    "zh": "音乐与语言分析可并行。由单音音高和候选音符扩展至颤音、节拍与和弦。先用独立人声生成带时间的歌词候选。用核对过的歌词分别测量字错率、漏行和边界误差。语音测试无法验证演唱识别精度。"
+  },
+  "分離は独立音源が必要な経路で進める。現状のHPSSは調波成分と打撃成分の推定まで。伴奏が連続すると行間の休止が消える。同じ歌唱の独唱、伴奏入り、分離後を比較し、音漏れと認識精度の低下を分けて測る。": {
+    "en": "Separation is needed only for workflows that require isolated sources. HPSS separates harmonic and percussive estimates. Compare a clean vocal with the same performance in a mix and after separation to measure leakage and recognition loss separately. Continuous accompaniment can hide every lyric gap.",
+    "ja": "分離は独立音源が必要な経路で進める。現状のHPSSは調波成分と打撃成分の推定まで。伴奏が連続すると行間の休止が消える。同じ歌唱の独唱、伴奏入り、分離後を比較し、音漏れと認識精度の低下を分けて測る。",
+    "es": "Separar cuando se necesiten fuentes aisladas. HPSS estima componentes armónicos y percusivos. El acompañamiento puede ocultar las pausas. Comparar la misma voz aislada, mezclada y separada para medir fugas y errores de reconocimiento.",
+    "zh": "按需分离音源。现有 HPSS 估计谐波与打击成分。持续伴奏会掩盖歌词间隙。比较同一演唱的独唱、混音和分离版本，分别测量串音与识别损失。"
+  },
+  "確認とスコア連携。原音のフレームと繰り返しの行を残す。Coreの既存例では1音節が2音にまたがる。音声とスコアの時間対応、確認済みの音節グループを指定してから対応候補を作る。保存前に反復、テンポ変化、1音節に複数音の例を検証する。": {
+    "en": "Review and score alignment. Retain exact source frames and repeated lines. The Core lyric example maps one syllable to two notes. Require an explicit frame-to-score map and reviewed syllable groups before proposing alignments. Test repeats, tempo changes and multiple notes per syllable before saving.",
+    "ja": "確認とスコア連携。原音のフレームと繰り返しの行を残す。Coreの既存例では1音節が2音にまたがる。音声とスコアの時間対応、確認済みの音節グループを指定してから対応候補を作る。保存前に反復、テンポ変化、1音節に複数音の例を検証する。",
+    "es": "Revisión y partitura. Conservar posiciones y líneas repetidas. El ejemplo Core vincula una sílaba con dos notas. Exigir una correspondencia temporal explícita y sílabas revisadas. Probar repeticiones, cambios de tempo y melismas antes de guardar.",
+    "zh": "审核与乐曲对齐。保留源帧和重复歌词。Core 示例的一个音节对应两个音符。先指定音频与乐曲的时间映射并审核音节分组。保存前验证反复、变速和一字多音。"
+  },
   "When the reference host saves a retained playback selection, it records the OSTFP and approved delivery identities with the score, production, DSP, input, settings and retained WAV identities. Reopening checks that the current archive, selected route and playback bytes still match the saved review. Existing checkpoints without this information can still play using their earlier checks.": {
     "en": "When the reference host saves a retained playback selection, it records the OSTFP and approved delivery identities with the score, production, DSP, input, settings and retained WAV identities. Reopening checks that the current archive, selected route and playback bytes still match the saved review. Existing checkpoints without this information can still play using their earlier checks.",
     "ja": "参照ホストは保存済み音声の再生選択を保存する際、元のOSTFP、承認済みの受け渡し、スコア、制作文書、DSP、入力、設定、保存済みWAVの識別情報を記録します。再読込ではアーカイブ・再生経路・音声バイトを記録と照合します。識別情報を持たない旧チェックポイントも、従来の検査で再生できます。",
