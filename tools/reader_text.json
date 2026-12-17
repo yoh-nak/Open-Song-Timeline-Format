@@ -1,4 +1,10 @@
 {
+  "配布CIでずれが見つかったJavaScriptとTypeScriptのアーカイブAPIリファレンスを再生成した。OSTFP引き継ぎ例の行が変わった箇所を修正し、4言語の参照リンクも更新した。過去のビルドのデバッグシンボル9件をEドライブへ退避し、コピーのSHA-256を照合してからCドライブ側の重複を削除した。76,001,280バイトを確保した。": {
+    "ja": "配布CIでずれが見つかったJavaScriptとTypeScriptのアーカイブAPIリファレンスを再生成した。OSTFP引き継ぎ例の行が変わった箇所を修正し、4言語の参照リンクも更新した。過去のビルドのデバッグシンボル9件をEドライブへ退避し、コピーのSHA-256を照合してからCドライブ側の重複を削除した。76,001,280バイトを確保した。",
+    "en": "Regenerated the JavaScript and TypeScript archive API references after distribution CI caught outdated links. The OSTFP handoff sample line links were corrected in all four languages. Nine generated debug symbol files were copied to drive E and their SHA-256 digests verified before the redundant copies were removed from C, freeing 76,001,280 bytes.",
+    "es": "Tras detectar enlaces anticuados en la CI de distribución, se regeneraron las referencias de la API de archivos de JavaScript y TypeScript. Se actualizaron en los cuatro idiomas los enlaces a líneas del ejemplo de entrega de OSTFP. Se copiaron nueve archivos de símbolos de depuración generados a la unidad E y se verificaron sus SHA-256 antes de eliminar los duplicados de C, liberando 76.001.280 bytes.",
+    "zh": "分发 CI 检出过时链接后，重新生成了 JavaScript 和 TypeScript 归档 API 参考，并更新了四种语言中指向 OSTFP 交接示例行的链接。将九个生成的调试符号文件复制到 E 盘，核对 SHA-256 后删除 C 盘上的重复副本，释放 76,001,280 字节。"
+  },
   "For distribution verification, the native-reader matrix requires all three runners to report the same guarded local recovery. The matrix checks the archive and both asset identities against the recorded fixture inventory and compares the operation decisions before and after recovery.": {
     "en": "For distribution verification, the native-reader matrix requires all three runners to report the same guarded local recovery. The matrix checks the archive and both asset identities against the recorded fixture inventory and compares the operation decisions before and after recovery.",
     "ja": "配布の検証では、ネイティブリーダーのジョブを集約し、3環境から同じローカル素材の復旧結果を得られたことを確認します。原本と両素材の識別情報を収録済みの試験素材の一覧と照合し、復旧前後の操作別の判定を比較します。",

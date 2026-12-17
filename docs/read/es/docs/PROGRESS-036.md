@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Tras detectar enlaces anticuados en la CI de distribución, se regeneraron las referencias de la API de archivos de JavaScript y TypeScript. Se actualizaron en los cuatro idiomas los enlaces a líneas del ejemplo de entrega de OSTFP. Se copiaron nueve archivos de símbolos de depuración generados a la unidad E y se verificaron sus SHA-256 antes de eliminar los duplicados de C, liberando 76.001.280 bytes.
+
 La prueba de recuperación local de dos recursos pasó en la CI de Ubuntu. La prueba posterior de entrega de preescucha esperaba el diagnóstico anterior, por lo que se actualizó para cotejar el nuevo campo con la evaluación inicial sin archivos locales. La verificación de distribución ahora exige que los tres entornos coincidan en las identidades y en las decisiones por operación.
 
 La prueba de aceptación distribuible de Package C verifica un archivo de audio y un preset obligatorios después de moverlos. Se reprodujo en Windows fuera del árbol de código. Se conservaron las identidades del archivo y la partitura, y las operaciones dependientes pasaron de bloqueadas a pendientes de comprobaciones propias. La CI de distribución incorpora la misma prueba.

@@ -1,4 +1,66 @@
 {
+  "sdkArchiveReferenceLinkRepair": {
+    "status": "generated-reference-repair-hosted-rerun-pending",
+    "baseCommit": "1df3abbb23e9abc06c21b78b285aec0764bd00cc",
+    "failedJobs": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50038987799/job/154255937442",
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50038987799/job/154255937829"
+    ],
+    "cause": "The generated archive API references retained old example line numbers after check-ostfp-handoff.mjs changed.",
+    "diskCleanup": {
+      "files": [
+        {
+          "path": "artifacts/sdk-adoption-native/saved-gain-clap-build/portable_dsp_clap_test.pdb",
+          "sha256": "e6b921b5bd2b45f528b0255990dab94a3334eee15bd40203143c1a496562d599",
+          "bytes": 10334208
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/saved-gain-segment-untraced-build/portable_dsp_clap_test.pdb",
+          "sha256": "939b58184c1d7c1bd1bb9b20aa0f319c4c37e547a4bd89ec44397160bb1e343e",
+          "bytes": 9883648
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/native-isolated-gain-debug-01/portable_dsp_clap_test.pdb",
+          "sha256": "b9319609783e74805f81dd1af7a5b47606d2451b3ecd26f84e7ea020d5c1c258",
+          "bytes": 9850880
+        },
+        {
+          "path": "artifacts/portable-dsp-live-planar/clap-build/portable_dsp_clap_test.pdb",
+          "sha256": "ab59515b41fa3d83fef43b04a66e62738f5e657ad0c2c28ea3a1f86acad4d673",
+          "bytes": 9842688
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/clap-sidechain-device-trace-debug-01/portable_dsp_clap_test.pdb",
+          "sha256": "b96f644ffcca1ca42da1456066610392ee3d758f21b4d9e17956f7bffaefa284",
+          "bytes": 7254016
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/two-region-gain-activity-build-01/portable_dsp_clap_test.pdb",
+          "sha256": "5bec4cb2a034e6805b8a73fc2fe67016536311a795c2c927f7e495794ee1cf1c",
+          "bytes": 7254016
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/two-region-gain-qpc-build-01/portable_dsp_clap_test.pdb",
+          "sha256": "190188f650ee38ca7f3efd6b3494d246a9209a09832556dd1a0b3e77a3d34fbc",
+          "bytes": 7254016
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/two-region-gain-resource-reference-02/build/portable_dsp_clap_test.pdb",
+          "sha256": "3944a6450f26bc1d3bff6575f6c4263d68dc610d684c7ba5878418baa12cfdd1",
+          "bytes": 7254016
+        },
+        {
+          "path": "artifacts/sdk-adoption-native/saved-gain-clap-44100-build-01/portable_dsp_clap_test.pdb",
+          "sha256": "f70a8f493a17b3eca675ea9e131f84ece435fe40a7a534c8b51e56aa24000c86",
+          "bytes": 7073792
+        }
+      ],
+      "totalBytes": 76001280.0,
+      "beforeBytes": 98762752,
+      "afterBytes": 174764032
+    },
+    "next": "Confirm the generated reference check and the three native recovery receipts in the hosted run against the repaired commit."
+  },
   "sdkPackageCLocalRecoveryMatrix": {
     "status": "local-repair-verified-hosted-matrix-pending",
     "baseCommit": "53f0ad394e634ed5e1e91f8bc0e25396d5b0d354",
