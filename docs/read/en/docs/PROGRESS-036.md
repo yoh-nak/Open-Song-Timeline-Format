@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+SDK 1.1.21 was published. The ten public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107) · [Publication receipt](../../../releases/receipts/SDK-1.1.21.json) · [External asset acceptance evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-external-asset-acceptance.json) · [Offline preset recovery fixtures](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-offline-preset-acceptance.zip) · [Cross-host native recall fixture](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-cross-host-native-recall.zip)
+
 Prepared SDK 1.1.21 with independent two-host recall and offline PCM comparison after required preset recovery, Windows wait diagnostics, and standalone Portable DSP effects. Distribution CI checks the exact candidate on three platforms against SDK 1.1.20.
 
 A second independent DAW saved and reopened the same edited OSTFP with its required preset restored at 48 kHz. All 30,000 gain values and the post-automation state matched. Each host produced byte-identical PCM before and after reopening. The PCM24 and Float32 outputs differed by at most one PCM24 code across all 42,128 frames. The checker refused the same host reused as its peer and changes to the preset, gain or waveform.

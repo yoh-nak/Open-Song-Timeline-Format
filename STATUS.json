@@ -74,14 +74,27 @@
   "sdk1121Candidate": {
     "branch": "develop",
     "baseCommit": "5baae50a9f3bc440a1f923fcda6b2b358827394f",
-    "status": "candidate",
+    "status": "published-and-download-verified",
     "specificationEdition": "6.0.0",
     "previousCompatibilityBaseline": "docs/releases/receipts/SDK-1.1.20.json",
     "verified": "Built TypeScript and the npm and wheel archives on Windows. Installed both archives in isolation and confirmed 1.1.21. Replayed independent Windows host offline reopen and PCM evidence with the installed Python candidate. API index and reader checks passed (780 pages, 6480 localized API entries, 105287 local links, 195 illustrations). Standalone previews and Windows diagnostics have separate milestone evidence.",
-    "pending": "Distribution and compatibility CI on the exact candidate, public artifact verification, and continuous real-time safety in independent hosts.",
     "supersededCandidateCi": "Run 49954202047 passed Ubuntu 1.0.0 and 1.1.20 package compatibility. Ubuntu stopped on stale localized progress indexes created by inserting an entry outside its milestone. Regenerated all reader editions from the corrected progress source.",
-    "localCleanup": {"kind": "Historical MSVC linker intermediates", "files": 4, "bytesRemoved": 11109492},
-    "next": "Check the SDK distribution conformance run on develop for this candidate."
+    "localCleanup": {
+      "kind": "Historical MSVC linker and compiler intermediates",
+      "files": 193,
+      "bytesRemoved": 260362517,
+      "freeAfterCriticalCleanup": 251899904
+    },
+    "next": "Continue the calibrated callback safety and wait attribution acceptance with an independent real host.",
+    "followUpVerification": "Detached fixture reproduced missing, mismatched and recovered preset diagnostics without mutating any input.",
+    "nextMilestoneBaseline": "On Windows x64 with exact develop sources, the wait-attribution suite passed 19 tests and the corresponding callback clock suite passed 16. Live system-provider attribution still requires a suitable authorized Windows recorder.",
+    "version": "1.1.21",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21",
+    "sourceCommit": "c66e75c6dee89464612208455368f28b7c9a79ff",
+    "tag": "sdk-v1.1.21",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107",
+    "releaseReceipt": "docs/releases/receipts/SDK-1.1.21.json",
+    "distributionEvidence": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All ten public downloads matched their verified sizes and SHA-256 digests."
   },
   "portableDspStereoPhaser": {
     "branch": "codex/portable-dsp-effects",

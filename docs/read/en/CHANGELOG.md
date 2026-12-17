@@ -9,7 +9,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 ## SDK 1.1.21
 
-Adds independent OSTFP preset recall evidence, Windows wait diagnostics and standalone Portable DSP effects previews. [Candidate notes](docs/releases/SDK-1.1.21.md)
+Adds independent OSTFP preset recall evidence, Windows wait diagnostics and standalone Portable DSP effects previews. [Release notes](docs/releases/SDK-1.1.21.md)
 
 ## SDK 1.1.20
 

@@ -9,7 +9,7 @@
 
 ## SDK 1.1.21
 
-新增独立宿主之间的 OSTFP 预设恢复验证、Windows 等待诊断和独立 Portable DSP 效果预览。 [候选版本说明](docs/releases/SDK-1.1.21.md)
+新增独立宿主之间的 OSTFP 预设恢复验证、Windows 等待诊断和独立 Portable DSP 效果预览。 [发布说明](docs/releases/SDK-1.1.21.md)
 
 ## SDK 1.1.20
 

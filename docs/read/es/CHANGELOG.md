@@ -9,7 +9,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 ## SDK 1.1.21
 
-Añade comprobaciones independientes de recuperación de presets OSTFP, diagnóstico de esperas en Windows y ejemplos preliminares de efectos Portable DSP. [Notas del candidato](docs/releases/SDK-1.1.21.md)
+Añade comprobaciones independientes de recuperación de presets OSTFP, diagnóstico de esperas en Windows y ejemplos preliminares de efectos Portable DSP. [Notas de lanzamiento](docs/releases/SDK-1.1.21.md)
 
 ## SDK 1.1.20
 

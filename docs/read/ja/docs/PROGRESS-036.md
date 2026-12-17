@@ -424,6 +424,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+SDK 1.1.21を正式公開した。公開した配布物10点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107) · [公開証跡](../../../releases/receipts/SDK-1.1.21.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-external-asset-acceptance.json) · [オフラインのプリセット復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-offline-preset-acceptance.zip) · [独立ホスト間のネイティブ復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-cross-host-native-recall.zip)
+
 SDK 1.1.21公開候補を準備した。必須プリセット復旧後の独立した2ホストでの再読込・オフラインPCM比較、Windowsの待機診断、単体Portable DSPのエフェクト例を収録する。公開済みの1.1.20を直近の互換性基準とし、候補コミットの配布CIで3環境を検証する。
 
 必須プリセットを復旧した同じ編集済みOSTFPを別の独立DAWでも保存・再読込し、48 kHzで照合した。30,000点のゲインと適用後の状態が一致した。各ホストは再読込前後のPCMがバイト一致し、PCM24とFloat32の全42,128フレームを比べた差は最大1 PCM24コードだった。同一ホストの再利用と、プリセット・ゲイン・波形の改変を拒否した。

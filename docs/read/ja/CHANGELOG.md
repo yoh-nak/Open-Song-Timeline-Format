@@ -9,7 +9,7 @@
 
 ## SDK 1.1.21
 
-OSTFPプリセット復旧の独立ホスト間試験、Windowsの待機診断、単体のPortable DSPエフェクトのプレビューを追加します。 [公開候補ノート](docs/releases/SDK-1.1.21.md)
+OSTFPプリセット復旧の独立ホスト間試験、Windowsの待機診断、単体のPortable DSPエフェクトのプレビューを追加します。 [リリースノート](docs/releases/SDK-1.1.21.md)
 
 ## SDK 1.1.20
 
