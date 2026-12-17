@@ -53,7 +53,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 106 |
 | [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 164 |
-| [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 67 |
+| [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 68 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -287,6 +287,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_melody](score.md#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 |
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
+| [stage_notation_rests](score.md#stage_notation_rests) | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 |
 | [stage_notation_splits](score.md#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
@@ -1554,6 +1555,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_melody](score.md#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 |
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
+| [stage_notation_rests](score.md#stage_notation_rests) | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 |
 | [stage_notation_splits](score.md#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |

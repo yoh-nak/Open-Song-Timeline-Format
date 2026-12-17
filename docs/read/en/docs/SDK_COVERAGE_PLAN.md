@@ -45,6 +45,10 @@ Replace all repeats in an exact SDK melody or piano score. Use zero-based measur
 
 Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. Nested repeats are unsupported.
 
+Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.
+
+Replace all manual rests together. An empty list restores automatic grouping and full-measure rests. Clear affected rows before inserting notes or tuplets into their space. Existing scores need no conversion. Older SDK editors may reject manual rest groups.
+
 Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.
 
 Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.

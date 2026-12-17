@@ -60,7 +60,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 83 |
 | [Abrir proyectos y resolver recursos](archive.md) | 146 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 58 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 59 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
 
@@ -290,6 +290,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageNotationMelody](score.md#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stageNotationPhrasing](score.md#stagenotationphrasing) | Marcar el fraseo con ligaduras y añadir trinos o calderones | Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción. |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
+| [stageNotationRests](score.md#stagenotationrests) | Dividir o unir silencios en cada voz | Devuelve una partitura candidata con silencios en las posiciones y duraciones elegidas y conserva las notas de reproducción. |
 | [stageNotationSpelling](score.md#stagenotationspelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
 | [stageNotationSplits](score.md#stagenotationsplits) | Dividir y ligar notas escritas sin cambiar la reproducción | Devuelve una partitura candidata con notas o acordes divididos y ligados en las posiciones elegidas. |
 | [stageNotationTransposition](score.md#stagenotationtransposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |
@@ -1369,6 +1370,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageNotationMelody](score.md#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stageNotationPhrasing](score.md#stagenotationphrasing) | Marcar el fraseo con ligaduras y añadir trinos o calderones | Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción. |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
+| [stageNotationRests](score.md#stagenotationrests) | Dividir o unir silencios en cada voz | Devuelve una partitura candidata con silencios en las posiciones y duraciones elegidas y conserva las notas de reproducción. |
 | [stageNotationSpelling](score.md#stagenotationspelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
 | [stageNotationSplits](score.md#stagenotationsplits) | Dividir y ligar notas escritas sin cambiar la reproducción | Devuelve una partitura candidata con notas o acordes divididos y ligados en las posiciones elegidas. |
 | [stageNotationTransposition](score.md#stagenotationtransposition) | Crear una parte para un instrumento transpositor conservando las alturas reales en la reproducción | Fija el intervalo de la nota escrita a la real y devuelve una partitura candidata con la notación actualizada, incluidas las armaduras y las notas ligadas. |

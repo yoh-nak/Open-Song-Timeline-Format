@@ -1,4 +1,10 @@
 {
+  "Split and combine rests": "拆分与合并休止符",
+  "Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.": "选择声部和从零开始的小节编号，再用 tick 指定小节内的起点和长度。每行写入一个休止符。用相邻的多行拆分休止符，或用较长的一行合并。分母为八的拍号要求每个休止符都位于同一拍组内。",
+  "Replace all manual rests together. An empty list restores automatic grouping and full-measure rests. Clear affected rows before inserting notes or tuplets into their space. Existing scores need no conversion. Older SDK editors may reject manual rest groups.": "整体替换手动指定的休止符。空列表恢复自动分组和全小节休止符。插入音符或连音组前先清除相应区间的指定。已有乐谱无需转换。旧版 SDK 编辑器可能拒绝含手动休止符的乐谱。",
+  "両SDKで6/8拍子の下声部を付点四分休符2つに分け、再生音符を維持しました。": "两个 SDK 均在 6/8 拍的下声部写入两个附点四分休止符，播放音符保持不变。",
+  "`stageNotationRests`": "`stageNotationRests`",
+  "`stage_notation_rests`": "`stage_notation_rests`",
   "Split a written note without another attack": "拆分记谱音符而不再次起音",
   "Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.": "指定 Core 音符 ID 和从起音算起的 tick 数，每四分音符 480 tick。在音符内部选择十六分音符网格点或现有连音组的分界点。同一声部的整个和弦一起拆分。SDK 可按拍号补充延音线。",
   "Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.": "整体替换手动拆分位置。空列表恢复自动分组。移除延续音位置之前请先取消对应的提示性临时记号。已有乐谱无需转换。旧版 SDK 编辑器可能拒绝含手动拆分的乐谱。",

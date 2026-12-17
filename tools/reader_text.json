@@ -11,6 +11,30 @@
     "es": "El verificador de saltos acepta una observación independiente de esperas de Windows. En Null Audio, el PCM posterior coincidió con la referencia. Ninguna de las 35 muestras quedó dentro de un callback seleccionado en su propio hilo. El informe muestra la cobertura y los motivos de las muestras sin atribuir. Falta verificar las esperas del planificador.",
     "zh": "播放中跳转验证器现在可接收独立的 Windows 等待观测。Null Audio 测试中跳转后的 PCM 与参考一致。35 个样本中没有一个完全落在目标线程的回调内。报告提供覆盖情况和无法归属的原因。调度等待仍待验证。"
   },
+  "声部ごとに休符を分割したり、まとめたりしたい": {
+    "ja": "声部ごとに休符を分割したり、まとめたりしたい",
+    "en": "Split or combine rests in each voice",
+    "es": "Dividir o unir silencios en cada voz",
+    "zh": "按声部拆分或合并休止符"
+  },
+  "声部ごとに休符を分割したり、まとめたりしたい。": {
+    "ja": "声部ごとに休符を分割したり、まとめたりしたい。",
+    "en": "Split or combine rests in each voice.",
+    "es": "Dividir o unir silencios en cada voz.",
+    "zh": "按声部拆分或合并休止符。"
+  },
+  "再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。": {
+    "ja": "再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。",
+    "en": "Return a candidate score with rests at the chosen positions and durations while preserving playback notes.",
+    "es": "Devuelve una partitura candidata con silencios en las posiciones y duraciones elegidas y conserva las notas de reproducción.",
+    "zh": "返回按指定位置和时值放置休止符的候选乐谱，保留播放音符。"
+  },
+  "Replace written rest groups without changing playback notes.": {
+    "en": "Replace written rest groups without changing playback notes.",
+    "ja": "再生音符を変えずに、楽譜上の休符のまとまりを置き換えます。",
+    "es": "Sustituye los grupos de silencios sin cambiar las notas de reproducción.",
+    "zh": "替换记谱休止符分组，保持播放音符不变。"
+  },
   "For resource observations, set `OSTF_CLAP_CALLBACK_ACTIVITY_MODULE` to the instrumented CLAP module path and set `OSTF_CLAP_CALLBACK_QPC_SPANS=1`. Add `--require-activity` to reject traces without calibrated counters. The report separates the last callback before the seek and the first callback after it from each full playback phase. The host log can record `seekTarget` separately from the optional `seekAfter` position displayed by the host. The CLAP timeline confirms the actual jump. The QPC gap measures elapsed time between callback calls. I/O counts cover the host process, and scheduler waits and device output require their own capture.": {
     "en": "For resource observations, set `OSTF_CLAP_CALLBACK_ACTIVITY_MODULE` to the instrumented CLAP module path and set `OSTF_CLAP_CALLBACK_QPC_SPANS=1`. Add `--require-activity` to reject traces without calibrated counters. The report separates the last callback before the seek and the first callback after it from each full playback phase. The host log can record `seekTarget` separately from the optional `seekAfter` position displayed by the host. The CLAP timeline confirms the actual jump. The QPC gap measures elapsed time between callback calls. I/O counts cover the host process, and scheduler waits and device output require their own capture.",
     "ja": "負荷を計測する場合は `OSTF_CLAP_CALLBACK_ACTIVITY_MODULE` に計測用CLAPモジュールのパスを指定し、`OSTF_CLAP_CALLBACK_QPC_SPANS=1` を設定します。`--require-activity` を付けると、校正済みカウンターのないトレースを拒否します。シーク前の最後とシーク後の最初のコールバックについて、両側の全再生区間とは別に集計します。ホストのログでは要求した `seekTarget` と、ホストが示す任意の `seekAfter` を個別に記録できます。実際に戻った位置はCLAPのタイムラインで確認します。QPCの差はコールバック間の経過時間です。I/Oはホストプロセス全体の計数で、スケジューラーの待機と機器出力には個別の計測が必要です。",

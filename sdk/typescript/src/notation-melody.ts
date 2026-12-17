@@ -116,8 +116,32 @@ function splitMap(rows: SplitRows) {
   return result;
 }
 
+type RestRows = readonly (readonly [track: "melody" | "lower", measure: number, offsetTicks: number, durationTicks: number])[];
+type RestPlan = { start: number; length: number }[];
+
+function invalidRest(): never {
+  throw new SdkError("SDK.INVALID_ARGUMENT", "Expected separate rests in silent ranges on the selected meter grid.");
+}
+
+function restPlans(rows: RestRows, bars: Measure[], dual: boolean) {
+  if (!Array.isArray(rows) || rows.length > 1024) invalidRest();
+  const result: { melody: RestPlan; lower: RestPlan } = { melody: [], lower: [] };
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 4) invalidRest();
+    const [track, index, offset, length] = row;
+    const bar = bars[index];
+    if ((track !== "melody" && !(dual && track === "lower")) || !Number.isInteger(index) || !bar ||
+        !Number.isInteger(offset) || offset < 0 || offset % 120 || !Number.isInteger(length) || length <= 0 ||
+        bar.start + offset + length > bar.end) invalidRest();
+    const plan = track === "melody" ? result.melody : result.lower;
+    plan.push({ start: bar.start + offset, length });
+  }
+  for (const plan of [result.melody, result.lower]) plan.sort((a, b) => b.start - a.start);
+  return result;
+}
+
 function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowChords: boolean,
-  ids: Set<string>, voiceId: string, dotted: boolean, beats: Map<number, number>, splits: Map<string, Set<number>>, stem?: "up" | "down", cross?: ReadonlySet<string>) {
+  ids: Set<string>, voiceId: string, dotted: boolean, beats: Map<number, number>, splits: Map<string, Set<number>>, rests: RestPlan, stem?: "up" | "down", cross?: ReadonlySet<string>) {
   if (!Array.isArray(notes) || notes.length > 512) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.");
   }
@@ -170,19 +194,28 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
       const offset = cursor - measure.start;
       const beat = cursor - offset % 480;
       const actual = beats.get(beat);
-      const remaining = Math.min((pending.at(-1) ?? end) - cursor, measure.end - cursor, (starts[index] ?? duration) - cursor);
+      // A requested rest must fit completely in a silent gap outside tuplet beats.
+      if (rests.length && rests.at(-1)!.start < cursor) invalidRest();
+      const rest = rests.at(-1)?.start === cursor ? rests.pop() : undefined;
+      if (rest && (group.length || actual)) invalidRest();
+      const nextRest = group.length ? end : rests.at(-1)?.start ?? end;
+      const remaining = Math.min(nextRest - cursor, (pending.at(-1) ?? end) - cursor, measure.end - cursor, (starts[index] ?? duration) - cursor);
       const indexInBar = measure.ends.findIndex(end => offset < end);
       const local = measure.simple ? offset : offset - (measure.ends[indexInBar - 1] ?? 0);
       const available = measure.simple ? remaining : Math.min(remaining, measure.ends[indexInBar]! - offset);
       const match = dotted && group.length ? dottedValues.find(([size, , , alignment]) =>
         size === available && local % alignment === 0) : undefined;
-      const fullRest = !group.length && !offset && remaining === measure.end - measure.start && !actual;
-      const [length, type, dots = 0] = fullRest ? [remaining, "whole", 0] as const : actual
+      const manual = rest && (values.find(([size]) => size === rest.length) ??
+        dottedValues.find(([size]) => size === rest.length));
+      if (rest && (!manual || rest.length > available)) invalidRest();
+      const fullRest = !rest && !group.length && !offset && remaining === measure.end - measure.start && !actual;
+      const [length, type, dots = 0] = manual ?? (fullRest ? [remaining, "whole", 0] as const : actual
         ? [480 / actual, actual === 3 ? "eighth" : "16th", 0] as const
-        : match ?? values.find(([size]) => local % size === 0 && size <= available)!;
+        : match ?? values.find(([size]) => local % size === 0 && size <= available)!);
       const ratio = actual ? { actual, normal: actual - 1 } : undefined;
       for (const note of group.length ? group : [undefined]) {
-        const id = note ? "event:" + note.id + ":" + segment : prefix + "rest:" + cursor;
+        const restId = rest ? (dotted ? "rest-groupd:" : "rest-group:") : "rest:";
+        const id = note ? "event:" + note.id + ":" + segment : prefix + restId + cursor;
         if (actual) members.push(id);
         const swap = note !== undefined && cross?.has(note.id) === true;
         const staffId = bass !== swap ? "bass" : "staff";
@@ -222,6 +255,7 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
     i = next;
   }
   fill(duration);
+  if (rests.length) invalidRest();
   return { playback, events, spans };
 }
 
@@ -486,6 +520,7 @@ function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
 }
 
 type Directions = {
+  rests: RestRows;
   splits: SplitRows;
   courtesy: CourtesyRows;
   graces: GraceRows;
@@ -497,10 +532,10 @@ type Directions = {
 type MarkSource = { marks?: { kind: string; anchor: { eventId: string }; code: string }[];
   spans: { id: string; placement: string; kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
 
-function readDirections(n: MarkSource, graces: GraceRows, courtesy: CourtesyRows): Directions {
+function readDirections(n: MarkSource, graces: GraceRows, courtesy: CourtesyRows, rests: RestRows): Directions {
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
-    graces, courtesy,
+    graces, courtesy, rests,
     splits: n.spans.filter(s => s.kind === "tie" && /^splitd?:/.test(s.id))
       .map(s => [noteId(s.end.eventId), Number(s.id.split(":")[1])]),
     marks: (n.marks ?? []).filter(m => ["dynamic", "articulation"].includes(m.kind))
@@ -605,14 +640,15 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
   const grids = tupletGrid(bars, dual, tuplets);
   const ids = new Set(dual ? ["melody", "clip", "lower", "lower-clip"] : ["melody", "clip"]);
   const splits = splitMap(directions ? directions.splits : []);
-  const upper = writeVoice(bars, notes, allowChords, ids, "voice", dotted, grids.melody, splits, dual && !piano ? "up" : undefined, cross);
+  const rests = restPlans(directions ? directions.rests : [], bars, dual);
+  const upper = writeVoice(bars, notes, allowChords, ids, "voice", dotted, grids.melody, splits, rests.melody, dual && !piano ? "up" : undefined, cross);
   const duration = bars.at(-1)!.end;
   const voices = [{ id: "voice", partId: "part", defaultStaffId: "staff" }];
   const tracks = [{ id: "melody", name: "Melody", trackType: "melodic",
     clips: [{ id: "clip", start: 0, duration, notes: upper.playback }] }];
   const { events, spans } = upper;
   if (dual) {
-    const lower = writeVoice(bars, lowerVoice, allowChords, ids, "lower-voice", dotted, grids.lower, splits, piano ? undefined : "down", cross);
+    const lower = writeVoice(bars, lowerVoice, allowChords, ids, "lower-voice", dotted, grids.lower, splits, rests.lower, piano ? undefined : "down", cross);
     voices.push({ id: "lower-voice", partId: "part", defaultStaffId: piano ? "bass" : "staff" });
     tracks.push({ id: "lower", name: "Lower", trackType: "melodic",
       clips: [{ id: "lower-clip", start: 0, duration, notes: lower.playback }] });
@@ -686,7 +722,7 @@ function sounding(w: ReturnType<typeof spelling>, midi: number, interval: Interv
   if (Math.abs(alter) > 2) invalidSpelling();
   return { step: letters[step]!, alter: rational(alter), octave };
 }
-type WrittenEvent = { offsetQuarter: ReturnType<typeof rational>;
+type WrittenEvent = { durationQuarter: ReturnType<typeof rational>; offsetQuarter: ReturnType<typeof rational>;
   grace?: { order: number; anchorEventId: string; placement: string; slash: boolean }; id: string; kind: string; staffId: string; measureId: string;
   voiceId: string; value: { dots: number; type: string; timeModification?: unknown };
   writtenPitch?: ReturnType<typeof spelling>; soundingPitch?: ReturnType<typeof spelling>; accidental?: { code: string; cautionary?: boolean; parentheses?: boolean; bracket?: boolean } };
@@ -849,7 +885,11 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
       }
     }
     const manual = score.notation.spans.find(s => s.kind === "tie" && /^splitd?:/.test(s.id));
-    const priorDots = manual ? manual.id.startsWith("splitd:") : score.notation.events.some(e => e.value.dots > 0 || (e.value.type === "16th" && !e.value.timeModification));
+    const grouped = score.notation.events.filter(e => e.kind === "rest" && /^(lower-voice:)?rest-groupd?:/.test(e.id));
+    const rests: RestRows = grouped.map(e => [e.voiceId === "voice" ? "melody" : "lower", Number(e.measureId.slice(4)),
+      e.offsetQuarter.numerator * 480 / e.offsetQuarter.denominator, e.durationQuarter.numerator * 480 / e.durationQuarter.denominator]);
+    const priorDots = manual ? manual.id.startsWith("splitd:") : grouped.length ? grouped[0]!.id.includes("rest-groupd:") :
+      score.notation.events.some(e => e.value.dots > 0 || (e.value.type === "16th" && !e.value.timeModification));
     const previous: Tuplets = score.notation.spans.filter(s => s.kind === "tuplet").map(s => {
       const [, track, start] = s.id.split(":");
       if (track !== "melody" && track !== "lower") throw new Error();
@@ -879,7 +919,7 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     if (!Array.isArray(marks) || marks.length > 260) throw new Error();
     const jump = readJump(marks);
     const repeats = readRepeats(marks.filter(m => ["repeat-start", "repeat-end", "ending"].includes(m.kind)));
-    const directions = readDirections(score.notation as unknown as MarkSource, graces, courtesy);
+    const directions = readDirections(score.notation as unknown as MarkSource, graces, courtesy, rests);
     const matches = (legacy: boolean) => {
       const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy);
       return expected.length === bytes.length && expected.every((b, i) => b === bytes[i]);
@@ -1054,4 +1094,12 @@ export function stageNotationSplits(source: Uint8Array, splits: readonly (readon
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
     { ...old.directions, splits }), limit);
+}
+
+/** Replace written rest groups without changing playback notes. */
+export function stageNotationRests(source: Uint8Array, rests: readonly (readonly [track: "melody" | "lower", measure: number, offsetTicks: number, durationTicks: number])[]): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    { ...old.directions, rests }), limit);
 }
