@@ -1,4 +1,16 @@
 {
+  "Auto Wah を追加し、Windows で関連テスト63件に合格した。2音テストで動作方向を反転すると400 Hzと2400 Hzの通過特性が入れ替わった。": {
+    "en": "Auto Wah passed 63 related Windows tests. Reversing the sweep swapped the 400 and 2400 Hz responses in the two-tone probe.",
+    "ja": "Auto Wah を追加し、Windows で関連テスト63件に合格した。2音テストで動作方向を反転すると400 Hzと2400 Hzの通過特性が入れ替わった。",
+    "es": "Auto Wah superó 63 pruebas relacionadas en Windows. Invertir el barrido intercambió las respuestas a 400 y 2400 Hz en la prueba de dos tonos.",
+    "zh": "Auto Wah 通过了 Windows 上的 63 项相关测试。反转扫频方向后，双音测试中 400 Hz 和 2400 Hz 的响应互换。"
+  },
+  "The offline Python Auto Wah uses linked envelope detection to sweep a band-pass filter in either direction without changing the C ABI.": {
+    "en": "The offline Python Auto Wah uses linked envelope detection to sweep a band-pass filter in either direction without changing the C ABI.",
+    "ja": "Python のオフライン Auto Wah は左右共通の音量検出でバンドパスフィルターの中心周波数を上下に動かす。C ABI の変更はない。",
+    "es": "Auto Wah en Python aplica sin conexión un filtro de paso de banda con barrido en ambos sentidos y detección de envolvente enlazada. No cambia la ABI de C.",
+    "zh": "Python 离线 Auto Wah 使用联动包络检测来控制带通滤波器双向扫频。C ABI 未更改。"
+  },
   "WAV に適用できる Auto Pan を追加し、Windows で関連テスト58件に合格した。120 BPMで4拍ごとに一往復する出力は試聴例とバイト単位で一致した。": {
     "en": "WAV Auto Pan passed 58 related Windows tests. The 120 BPM four-beat render matched the demo byte for byte.",
     "ja": "WAV に適用できる Auto Pan を追加し、Windows で関連テスト58件に合格した。120 BPMで4拍ごとに一往復する出力は試聴例とバイト単位で一致した。",

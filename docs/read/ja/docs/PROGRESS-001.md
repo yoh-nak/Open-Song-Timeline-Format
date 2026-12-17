@@ -1055,3 +1055,5 @@ Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰
 Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に合格した。左右の差分の変化は60 Hzで −46.15 dB、2 kHzで +3.52 dBだった。
 
 WAV に適用できる Auto Pan を追加し、Windows で関連テスト58件に合格した。120 BPMで4拍ごとに一往復する出力は試聴例とバイト単位で一致した。
+
+Auto Wah を追加し、Windows で関連テスト63件に合格した。2音テストで動作方向を反転すると400 Hzと2400 Hzの通過特性が入れ替わった。

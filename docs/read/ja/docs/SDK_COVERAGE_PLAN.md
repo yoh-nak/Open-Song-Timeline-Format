@@ -2738,3 +2738,5 @@ Python のオフライン Ducker は同期したサイドチェインWAVの入�
 Python のオフライン Stereo Imager は C ABI 1 の FIR とディレイで遅延を補正し、2帯域のステレオ幅を調整する。
 
 Python のオフライン Auto Pan は固定Hzまたは固定BPMでモノラルとステレオのWAVをステレオ出力する。片側だけの音も反対側へ移動できる。
+
+Python のオフライン Auto Wah は左右共通の音量検出でバンドパスフィルターの中心周波数を上下に動かす。C ABI の変更はない。

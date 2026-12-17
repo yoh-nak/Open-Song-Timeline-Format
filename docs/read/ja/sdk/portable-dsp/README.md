@@ -5429,3 +5429,29 @@ s       0.0      0.5      1.0      1.5      2.0
 L     0.35355   0.000   0.35355   0.500   0.35355
 R     0.35355   0.500   0.35355   0.000   0.35355
 ```
+
+## Auto Wah
+
+弦をはじく音を合成した dry.wav、up.wav、down.wav を聴き比べます。up では音量の検出値が −36 から −15 dBFS に上がると、通過帯域の中心が400 Hzから2400 Hzへ移ります。down は逆向きです。左右の大きい方の音に合わせ、立ち上がり5 ms、戻り65 msで両側を制御します。Qを上げると帯域が狭まります。初期設定では処理音を75%混ぜます。新しい出力先を指定してください。クリッピング時は書き出しを中止します。
+
+[wah_demo.py](../../../../../sdk/portable-dsp/examples/c-api/wah_demo.py) · [portable_dsp_wah_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_wah_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python wah_demo.py wah
+python portable_dsp_wah_wav.py wah/dry.wav check.wav --direction down
+```
+
+48 kHzのPCM24で2音を同時に鳴らし、0.5秒で両方の振幅を0.004から0.32に上げたときの音量変化を測りました。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz
+20 Hz ≤ --low-hz < --high-hz ≤ 0.45 × Fs
+−120 ≤ --floor-dbfs < --ceiling-dbfs ≤ 0
+--q 0.5…20   --mix 0…1   --attack-ms / --release-ms 0.1…5000
+
+             0.30–0.40 s             0.80–0.90 s
+          400 Hz     2400 Hz      400 Hz     2400 Hz
+up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
+down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
+```

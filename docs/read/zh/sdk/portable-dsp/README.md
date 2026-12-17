@@ -5429,3 +5429,29 @@ s       0.0      0.5      1.0      1.5      2.0
 L     0.35355   0.000   0.35355   0.500   0.35355
 R     0.35355   0.500   0.35355   0.000   0.35355
 ```
+
+## Auto Wah
+
+比较合成拨弦音 dry.wav、up.wav 和 down.wav。在 up 模式下，包络从 −36 升到 −15 dBFS 时，通带中心从 400 Hz 升到 2400 Hz。down 模式方向相反。两个声道跟随较强的输入，起动时间为 5 ms，释放时间为 65 ms。增大 Q 可缩窄频带。默认混入 75% 的滤波信号。请使用新输出路径，发生削波时停止导出。
+
+[wah_demo.py](../../../../../sdk/portable-dsp/examples/c-api/wah_demo.py) · [portable_dsp_wah_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_wah_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python wah_demo.py wah
+python portable_dsp_wah_wav.py wah/dry.wav check.wav --direction down
+```
+
+在 48 kHz PCM24 下测量两个同时发声的测试音的增益。两者振幅在 0.5 秒时从 0.004 升到 0.32。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz
+20 Hz ≤ --low-hz < --high-hz ≤ 0.45 × Fs
+−120 ≤ --floor-dbfs < --ceiling-dbfs ≤ 0
+--q 0.5…20   --mix 0…1   --attack-ms / --release-ms 0.1…5000
+
+             0.30–0.40 s             0.80–0.90 s
+          400 Hz     2400 Hz      400 Hz     2400 Hz
+up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
+down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
+```

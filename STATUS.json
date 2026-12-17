@@ -1,4 +1,12 @@
 {
+  "portableDspAutoWah": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "0732697c84c899cdfa934150ae14c1e8709f0b19",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_wah_wav.py",
+    "verified": "Windows x64, 63 related tests, two-tone probe and byte-identical CLI down sweep output.",
+    "pending": "Offline Python. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_wah_wav.py"
+  },
   "portableDspAutoPan": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "c43eb266d3522ad38340e8d9b0c7136431325bd6",

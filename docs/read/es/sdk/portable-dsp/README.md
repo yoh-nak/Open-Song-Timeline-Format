@@ -5429,3 +5429,29 @@ s       0.0      0.5      1.0      1.5      2.0
 L     0.35355   0.000   0.35355   0.500   0.35355
 R     0.35355   0.500   0.35355   0.000   0.35355
 ```
+
+## Auto Wah
+
+Compare las notas pulsadas de dry.wav, up.wav y down.wav. En up, el centro de la banda pasa de 400 a 2400 Hz al subir la envolvente de −36 a −15 dBFS. Down invierte el recorrido. Ambos canales siguen la entrada más fuerte con ataque de 5 ms y recuperación de 65 ms. Un Q mayor estrecha la banda. La mezcla inicial contiene un 75 % de señal filtrada. Use rutas nuevas. La saturación detiene la exportación.
+
+[wah_demo.py](../../../../../sdk/portable-dsp/examples/c-api/wah_demo.py) · [portable_dsp_wah_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_wah_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python wah_demo.py wah
+python portable_dsp_wah_wav.py wah/dry.wav check.wav --direction down
+```
+
+Ganancia medida con dos tonos simultáneos en PCM24 a 48 kHz. Ambas amplitudes suben de 0,004 a 0,32 a los 0,5 s.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz
+20 Hz ≤ --low-hz < --high-hz ≤ 0.45 × Fs
+−120 ≤ --floor-dbfs < --ceiling-dbfs ≤ 0
+--q 0.5…20   --mix 0…1   --attack-ms / --release-ms 0.1…5000
+
+             0.30–0.40 s             0.80–0.90 s
+          400 Hz     2400 Hz      400 Hz     2400 Hz
+up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
+down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
+```

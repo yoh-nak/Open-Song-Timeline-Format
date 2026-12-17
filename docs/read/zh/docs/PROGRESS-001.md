@@ -1159,3 +1159,5 @@ Portable DSP 的 Ducker 在音符间隙保持 12 dB 衰减，乐句后恢复原�
 Portable DSP 的 Stereo Imager 通过了 Windows 上的 52 项相关测试。差分增益在 60 Hz 为 −46.15 dB，在 2 kHz 为 +3.52 dB。
 
 WAV Auto Pan 通过了 Windows 上的 58 项相关测试。120 BPM 每四拍往返一次的输出与示例逐字节一致。
+
+Auto Wah 通过了 Windows 上的 63 项相关测试。反转扫频方向后，双音测试中 400 Hz 和 2400 Hz 的响应互换。
