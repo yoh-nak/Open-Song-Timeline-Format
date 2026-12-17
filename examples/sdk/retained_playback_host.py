@@ -17,6 +17,7 @@ from ostfp_handoff_preview import mono_pcm16
 
 receiver = import_module("receive-retained-effect")
 MAX_CHECKPOINT_BYTES = 8_000_000
+PLAYBACK_FORMAT = "OSTF-RetainedPlaybackSelection-1"
 
 
 class PlaybackRefused(Exception):
@@ -28,6 +29,15 @@ class PlaybackRefused(Exception):
 def refuse(code, target, pointer, cause):
     raise PlaybackRefused({"status": "refused", "code": code, "targetId": target,
                            "pointer": pointer, "cause": cause})
+
+
+def byte_identity(data):
+    return {"sha256": receiver.digest(data), "byteLength": len(data)}
+
+
+def route_digest(route):
+    wire = json.dumps(route, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    return receiver.digest(wire)
 
 
 @dataclass(frozen=True)
@@ -100,25 +110,48 @@ class RetainedPlaybackHost:
 
     def read(self):
         revision, state = self._read()
-        playback = state["playback"]
-        return {"revision": self._token(revision, state), "archiveSha256": receiver.digest(b64decode(state["archive"])),
-                "playback": playback["route"] if playback else None, "undoDepth": len(state["undo"])}
+        archive = b64decode(state["archive"], validate=True)
+        archive_identity = byte_identity(archive)
+        route, _ = self._validated_playback(state["playback"], archive_identity)
+        return {"revision": self._token(revision, state), "archiveSha256": archive_identity["sha256"],
+                "playback": route, "undoDepth": len(state["undo"])}
 
     def _read_playback(self, expected_revision):
         revision, state = self._read()
         self._require_revision(expected_revision, revision, state)
-        playback = state["playback"]
+        archive = b64decode(state["archive"], validate=True)
+        return self._validated_playback(state["playback"], byte_identity(archive))
+
+    def _validated_playback(self, playback, archive_identity):
         if playback is None:
             return None, None
         route = playback["route"]
+        target = route["targetId"]
         companion_review = route.get("requiredCompanionReview")
-        if companion_review is not None and companion_review["archiveSha256"] != receiver.digest(b64decode(state["archive"])):
-            refuse("SDK.STALE_ARTIFACT", route["targetId"], "/originalIdentity/sha256",
+        if companion_review is not None and companion_review["archiveSha256"] != archive_identity["sha256"]:
+            refuse("SDK.STALE_ARTIFACT", target, "/originalIdentity/sha256",
                    "The saved companion review belongs to a different archive.")
-        payload = b64decode(playback["wav"], validate=True)
-        if receiver.digest(payload) != route["wavSha256"]:
-            refuse("SDK.INVALID_STRUCTURE", route["targetId"], "/project/playback",
+        try:
+            payload = b64decode(playback["wav"], validate=True)
+        except (TypeError, ValueError):
+            refuse("SDK.INVALID_STRUCTURE", target, "/project/playback",
+                   "The saved playback bytes are not valid Base64.")
+        payload_identity = byte_identity(payload)
+        if payload_identity["sha256"] != route["wavSha256"]:
+            refuse("SDK.INVALID_STRUCTURE", target, "/project/playback",
                    "The saved playback bytes differ from the selected route.")
+        # Legacy selections have no versioned binding and retain their existing checks.
+        if "format" in playback or "routeSha256" in playback or "reviewedDelivery" in route:
+            assessment = route.get("reviewedDelivery")
+            if playback.get("format") != PLAYBACK_FORMAT or not isinstance(assessment, dict):
+                refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/reviewedDelivery",
+                       "The saved playback review is missing or unsupported.")
+            if assessment.get("archive") != archive_identity:
+                refuse("SDK.STALE_ARTIFACT", target, "/originalIdentity/sha256",
+                       "The saved playback review belongs to a different archive.")
+            if (assessment.get("payload") != payload_identity or playback.get("routeSha256") != route_digest(route)):
+                refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/reviewedDelivery",
+                       "The saved playback review, route or payload changed after approval.")
         return route, payload
 
     def copy_playback(self, expected_revision):
@@ -169,12 +202,12 @@ class RetainedPlaybackHost:
             raise PlaybackRefused(report)
         assessment = receiver.delivery_assessment(archive, receipt, inventory, preset, assets, None,
                                                   native=False, payload=payload)
-        return report, payload, assessment["sha256"]
+        return report, payload, assessment
 
     def review(self, receipt, receipt_sha256, inventory, *, preset=None, assets=None, archive_sha256=None):
         revision, state = self._read()
         report, _, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets, archive_sha256)
-        return PlaybackApproval(self._token(revision, state), assessment, report["targetId"])
+        return PlaybackApproval(self._token(revision, state), assessment["sha256"], report["targetId"])
 
     def _require_revision(self, requested, actual, state):
         if requested != self._token(actual, state):
@@ -185,7 +218,7 @@ class RetainedPlaybackHost:
         revision, state = self._read()
         self._require_revision(approval.revision, revision, state)
         report, payload, assessment = self._prepare(state, receipt, receipt_sha256, inventory, preset, assets, archive_sha256)
-        if assessment != approval.assessment_sha256 or report["targetId"] != approval.target_id:
+        if assessment["sha256"] != approval.assessment_sha256 or report["targetId"] != approval.target_id:
             refuse("SDK.STALE_ARTIFACT", approval.target_id, "/assessment/sha256",
                    "The playback inputs changed since approval.")
         route = {key: report[key] for key in ("targetId", "coverage", "targetFrameRange", "wavSha256")}
@@ -195,11 +228,14 @@ class RetainedPlaybackHost:
                 "receiptSha256": report["receiptSha256"],
                 "documents": report["reviewedRequiredCompanions"],
             }
+        route["reviewedDelivery"] = assessment
+        route["retainedRenderSubjects"] = report["retainedRenderSubjects"]
         if state["playback"] and state["playback"]["route"] == route:
             refuse("SDK.INVALID_ARGUMENT", approval.target_id, "/project/playback",
                    "The approved playback is already selected.")
         state["undo"].append(state["playback"])
-        state["playback"] = {"route": route, "wav": b64encode(payload).decode("ascii")}
+        state["playback"] = {"format": PLAYBACK_FORMAT, "route": route, "routeSha256": route_digest(route),
+                             "wav": b64encode(payload).decode("ascii")}
         return self._save(revision, state)
 
     def undo(self, expected_revision):
@@ -207,6 +243,8 @@ class RetainedPlaybackHost:
         self._require_revision(expected_revision, revision, state)
         if not state["undo"]:
             refuse("SDK.INVALID_ARGUMENT", "project", "/project/undo", "There is no playback change to undo.")
+        archive = b64decode(state["archive"], validate=True)
+        self._validated_playback(state["undo"][-1], byte_identity(archive))
         state["playback"] = state["undo"].pop()
         return self._save(revision, state)
 

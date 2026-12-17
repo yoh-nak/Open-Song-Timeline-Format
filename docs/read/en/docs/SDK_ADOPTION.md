@@ -5559,6 +5559,8 @@ The measured Windows fixture captures 43000 stereo frames at the receiving DAW m
 
 The replay reconstructs the approved OSTFP route with the installed SDK and compares nonzero samples exactly. The tolerance of 1e-12 applies only to expected silence. This fixture covers the master callback and one channel layout. Device output and timing guarantees require separate observations.
 
+When the reference host saves a retained playback selection, it records the OSTFP and approved delivery identities with the score, production, DSP, input, settings and retained WAV identities. Reopening checks that the current archive, selected route and playback bytes still match the saved review. Existing checkpoints without this information can still play using their earlier checks.
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

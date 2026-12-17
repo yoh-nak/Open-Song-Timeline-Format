@@ -715,6 +715,72 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(), archive)
             self.assertEqual(other.read()["archiveSha256"], sha256(archive).hexdigest())
 
+    def test_saved_retained_playback_binds_archive_and_render_subjects(self):
+        from base64 import b64encode
+        from copy import deepcopy
+
+        from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
+
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        archive = source.read_bytes()
+        receipt = source.with_name(f"{source.stem}-report.json").read_bytes()
+        pin = sha256(receipt).hexdigest()
+        inventory = json.dumps({"format": receiver.inventory_contract.INVENTORY_FORMAT,
+                                "rendererKind": "clap", "rendererIds": []}).encode()
+        preset = (self.fixtures / "external-preset.bin").read_bytes()
+        expected, wav = receiver.prepare(archive, receipt, pin, inventory, external_preset=preset)
+        database = self.root / "retained-provenance.sqlite"
+        host = RetainedPlaybackHost(database)
+        host.open(archive)
+        approval = host.review(receipt, pin, inventory, preset=preset)
+        saved = host.apply(approval, receipt, pin, inventory, preset=preset)
+        reopened = RetainedPlaybackHost(database)
+        route = reopened.read()["playback"]
+        self.assertEqual(route["retainedRenderSubjects"], expected["retainedRenderSubjects"])
+        self.assertEqual(route["reviewedDelivery"]["archive"], expected["archiveIdentity"])
+        self.assertEqual(route["reviewedDelivery"]["receipt"]["sha256"], pin)
+        self.assertEqual(route["reviewedDelivery"]["preset"]["sha256"], sha256(preset).hexdigest())
+        self.assertEqual(route["reviewedDelivery"]["sha256"], approval.assessment_sha256)
+        self.assertEqual(reopened.copy_playback(saved), wav)
+
+        raw, original = reopened._read()
+        changed = deepcopy(original)
+        alternate = BytesIO(archive)
+        with ZipFile(alternate, "a") as package:
+            package.comment = b"Same media and render, different original bytes"
+        alternate_bytes = alternate.getvalue()
+        _, same_wav = receiver.prepare(alternate_bytes, receipt, pin, inventory, external_preset=preset)
+        self.assertEqual(same_wav, wav)
+        changed["archive"] = b64encode(alternate_bytes).decode("ascii")
+        swapped = reopened._save(raw, changed)
+        with self.assertRaises(PlaybackRefused) as stale:
+            reopened.copy_playback(swapped)
+        self.assertEqual((stale.exception.report["code"], stale.exception.report["pointer"]),
+                         ("SDK.STALE_ARTIFACT", "/originalIdentity/sha256"))
+
+        raw, _ = reopened._read()
+        changed = deepcopy(original)
+        changed["undo"][-1] = deepcopy(changed["playback"])
+        changed["undo"][-1]["route"]["retainedRenderSubjects"]["settings"]["sha256"] = "0" * 64
+        refused_revision = reopened._save(raw, changed)
+        with self.assertRaises(PlaybackRefused) as invalid:
+            reopened.undo(refused_revision)
+        self.assertEqual((invalid.exception.report["code"], invalid.exception.report["pointer"]),
+                         ("SDK.INVALID_STRUCTURE", "/project/playback/reviewedDelivery"))
+        self.assertEqual(reopened.read()["revision"], refused_revision)
+        self.assertEqual(reopened.copy_playback(refused_revision), wav)
+
+        raw, _ = reopened._read()
+        legacy = deepcopy(original)
+        selection = legacy["playback"]
+        for key in ("format", "routeSha256"):
+            del selection[key]
+        for key in ("reviewedDelivery", "retainedRenderSubjects"):
+            del selection["route"][key]
+        legacy_token = reopened._save(raw, legacy)
+        self.assertEqual(reopened.copy_playback(legacy_token), wav)
+        self.assertNotIn("reviewedDelivery", reopened.read()["playback"])
+
     def test_required_receipt_handoff_survives_checkpoint_reload_and_undo(self):
         from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY
         from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
