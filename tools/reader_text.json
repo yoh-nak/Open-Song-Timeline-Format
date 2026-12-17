@@ -1,4 +1,28 @@
 {
+  "弱起に合わせて最後の小節を短くし、終止線を引きたい": {
+    "ja": "弱起に合わせて最後の小節を短くし、終止線を引きたい",
+    "en": "Shorten the last measure to complement a pickup and add a final barline",
+    "es": "Acortar el último compás para completar la anacrusa y añadir una barra final",
+    "zh": "缩短末小节以补足弱起，并添加终止线"
+  },
+  "弱起に合わせて最後の小節を短くし、終止線を引きたい。": {
+    "ja": "弱起に合わせて最後の小節を短くし、終止線を引きたい。",
+    "en": "Shorten the last measure to complement a pickup and add a final barline.",
+    "es": "Acortar el último compás para completar la anacrusa y añadir una barra final.",
+    "zh": "缩短末小节以补足弱起，并添加终止线。"
+  },
+  "演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。": {
+    "ja": "演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。",
+    "en": "Return a candidate with the final measure, right barline, clip ends and song end updated while keeping playback notes intact.",
+    "es": "Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas.",
+    "zh": "更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。"
+  },
+  "Set the final measure length and right barline. Zero restores the active meter length.": {
+    "en": "Set the final measure length and right barline. Zero restores the active meter length.",
+    "ja": "終止小節の長さと右側の小節線を指定します。0で現在の拍子の長さに戻します。",
+    "es": "Define la duración del último compás y su barra derecha. Cero restaura la duración del compás vigente.",
+    "zh": "设置末小节时长和右侧小节线。零表示恢复当前拍号的完整时长。"
+  },
   "SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。": {
     "ja": "SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。",
     "en": "SDK 1.1.23 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and the sizes and SHA-256 digests of all ten public downloads matched. Automatic development pauses after publication verification, as requested.",

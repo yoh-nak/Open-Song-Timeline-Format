@@ -5054,6 +5054,44 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
         self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
 
+    def test_notation_melody_ending(self):
+        notes = [ostf_sdk.CoreNotePlacement("held", 1680, 2640, 61)]
+        piano = ostf_sdk.stage_piano_score
+        original = piano(2, notes, [], []).copy_bytes()
+        end = ostf_sdk.stage_notation_ending
+        closed = end(original, 720, "light-light").copy_bytes()
+        score = json.loads(closed)
+        self.assertEqual(score["timeline"]["duration"], 2640)
+        self.assertEqual([t["clips"][0]["duration"] for t in score["tracks"]], [2640, 2640])
+        self.assertEqual(score["notation"]["measures"][1]["durationQuarter"], {"numerator": 3, "denominator": 2})
+        self.assertEqual(score["notation"]["measures"][1]["rightBarline"], "light-light")
+        self.assertEqual(score["notation"]["spans"][0]["end"]["eventId"], "event:held:1")
+        self.assertTrue(score["notation"]["events"][-1]["fullMeasureRest"])
+        self.assertEqual(piano(2, notes, [], [], closed).copy_bytes(), closed)
+        keyed = ostf_sdk.stage_notation_spelling(closed, [(0, 1)], []).copy_bytes()
+        transpose = ostf_sdk.stage_notation_transposition
+        self.assertEqual(transpose(transpose(keyed, -1, -2).copy_bytes(), 0, 0).copy_bytes(), keyed)
+        self.assertEqual(end(closed, 0, "regular").copy_bytes(), original)
+        for ticks in (-240, 120, 480, 1920, 2160, False):
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                end(original, ticks)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError):
+            end(original, 720, "bad")
+
+    def test_notation_melody_closing_tuplets(self):
+        end = ostf_sdk.stage_notation_ending
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/ending.ostf").read_bytes()
+        self.assertEqual(end(end(file, 0, "regular").copy_bytes(), 720).copy_bytes(), file)
+        self.assertEqual(ostf_sdk.stage_notation_beams(file).copy_bytes(), file)
+        triplet = ostf_sdk.stage_notation_melody(1, [], tuplets=[("melody", 480, 3)]).copy_bytes()
+        with self.assertRaises(ostf_sdk.SdkError):
+            end(triplet, 720)
+        self.assertEqual(end(end(triplet, 960).copy_bytes(), 0, "regular").copy_bytes(), triplet)
+        pickup = ostf_sdk.stage_notation_melody(1, [], pickup_ticks=480).copy_bytes()
+        with self.assertRaises(ostf_sdk.SdkError):
+            end(pickup, 240)
+
     def test_notation_melody_pickup(self):
         notes = [ostf_sdk.CoreNotePlacement("held", 0, 720, 60)]
         piano = ostf_sdk.stage_piano_score

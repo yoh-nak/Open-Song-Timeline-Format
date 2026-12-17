@@ -2455,6 +2455,39 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="closing-measures-and-barlines"></a>
+## 末小节与小节线
+
+对于 SDK 创建的旋律或钢琴谱，从末小节第一拍起指定长度。输入短于完整小节的 240 tick 正整数倍，或输入零恢复完整小节。弱起和末小节必须分开。默认使用终止线。片段和时间线的终点同步更新，音符位置和时长不变。
+
+连音须位于单拍子的完整拍内。若音符或连音超出新终点，编辑将被拒绝。后续编辑保留末小节的长度和小节线。现有乐谱无需迁移。
+
+[`stageNotationEnding`](../../../../examples/sdk/notation-melody/ending.mjs) · [`stage_notation_ending`](../../../../examples/sdk/notation-melody/ending.py)
+
+~~~javascript
+const closed = stageNotationEnding(source, 720).copyBytes();
+const restored = stageNotationEnding(closed, 0, "regular").copyBytes();
+~~~
+
+~~~python
+closed = stage_notation_ending(source, 720).copy_bytes()
+restored = stage_notation_ending(closed, 0, "regular").copy_bytes()
+~~~
+
+~~~text
+ending.ostf   5/8 (3+2)   PPQ 480
+tick          0       480          1680    2400
+1/8           [••]  | [•••][••]  | [•••]  ║
+source = exact SDK notation bytes
+finalBarTicks / final_bar_ticks = 0 | 240 × k
+rightBarline / right_barline = regular | light-light | light-heavy (default)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid length, barline, overlapping pickup, note or tuplet beyond end
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/ending.mjs
+python examples/sdk/notation-melody/ending.py
+~~~
+
 <a id="beams-by-beat"></a>
 ## 按拍分组的符杠
 

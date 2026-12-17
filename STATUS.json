@@ -1,4 +1,19 @@
 {
+  "notationEnding": {
+    "branch": "develop",
+    "base": "bac8938a922832af1a25b2e42118d227d2e2a047",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Edit the final measure extent and right barline for melody and piano. Preserve attack and release ticks, update clip and timeline duration. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/ending.ostf",
+      "examples/sdk/notation-melody/ending.mjs",
+      "examples/sdk/notation-melody/ending.py"
+    ],
+    "verification": "TypeScript build, 18 focused tests per SDK. JS archive opened and recreated in Python. 46 pickup and ending pairs across seven meters reproduced byte-for-byte and restored. Public API index and four reader editions checked.",
+    "limits": "Exact SDK scores. Shorten in 240-tick steps at PPQ 480. Reject a pickup and shortened ending in one measure, out-of-range notes, clipped tuplets and unsupported barlines. No DAW host, visual engraving or full suite.",
+    "next": "node examples/sdk/notation-melody/ending.mjs after compiling sdk/typescript. Review repeat signs and playback visits."
+  },
   "sdk1123ReleaseDiskCleanup": {
     "status": "verified-cache-cleanup",
     "paths": [

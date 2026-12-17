@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs paired a 480-tick pickup with a 720-tick closing measure in 5/8. Restoring the original ending reproduced the source bytes.
+
 Both SDKs reproduced a two-eighth pickup followed by 2+3 and 3+2+2 in 3360 ticks.
 
 Both SDKs reproduced 41 eighth notes and 16 beam groups across five meters in 9840 ticks.

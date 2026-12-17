@@ -1,4 +1,7 @@
 {
+  "両SDKで5/8拍子の弱起480 tickと終止小節720 tickを組み合わせた。終止小節を元に戻すとスコアのバイト列が一致した。": "Both SDKs paired a 480-tick pickup with a 720-tick closing measure in 5/8. Restoring the original ending reproduced the source bytes.",
+  "`stageNotationEnding`": "`stageNotationEnding`",
+  "`stage_notation_ending`": "`stage_notation_ending`",
   "両SDKで8分音符2個の弱起と、2＋3、3＋2＋2の連桁を含む3360 tickのスコアを再現した。": "Both SDKs reproduced a two-eighth pickup followed by 2+3 and 3+2+2 in 3360 ticks.",
   "両SDKで5種類の拍子を含む9840 tickのスコアを再現し、8分音符41個と連桁16組を確認した。": "Both SDKs reproduced 41 eighth notes and 16 beam groups across five meters in 9840 ticks.",
   "両SDKで16分音符4つを2つずつに分けた。アーカイブを開き、自動生成に戻してから再分割すると元のスコアとバイト単位で一致した。": "Both SDKs split four sixteenths into two pairs. Reopening the archive and repeating the split after automatic regrouping restored the original score bytes.",

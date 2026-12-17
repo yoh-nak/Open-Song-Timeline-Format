@@ -41,6 +41,10 @@ Reemplaza las armaduras y los nombres de notas en un archivo exacto del editor d
 
 Para melodía y piano, indica ternas ordenadas de índice de compás, numerador y denominador desde el compás cero. Sin meters, se usa 4/4 al crear o se conserva el mapa anterior al editar. Las notas mantienen sus ticks absolutos. Se rechaza acortar la partitura si queda alguna nota fuera. Los grupos irregulares requieren pulsos de negra en 3/4 o 4/4. Vuelve a generar las barras tras cambiar el compás.
 
+Acorta el último compás de una melodía o partitura de piano creada por el SDK desde su primer pulso. Indica un múltiplo positivo de 240 ticks inferior al compás completo o cero para restaurarlo. La anacrusa y el compás final deben ser distintos. Por defecto se dibuja una barra final. Los clips y la línea de tiempo terminan en el nuevo punto. Las notas conservan sus ticks.
+
+Coloca los grupos irregulares en pulsos completos de compás simple. Se rechaza el cambio si una nota o un grupo irregular sobrepasa el nuevo final. Las ediciones posteriores conservan la duración y la barra final. No hace falta migrar partituras existentes.
+
 En melodías y partituras de piano, 5/8 se agrupa por defecto en 3+2 y 7/8 en 2+2+3. Para 5/8, 6/8, 7/8, 9/8 o 12/8, añade grupos de dos o tres corcheas que sumen el numerador. Se muestran en la indicación de compás y guían las barras automáticas.
 
 Cuenta la anacrusa como compás cero. Su duración debe ser un múltiplo positivo de 240 ticks menor que el compás inicial completo. Ocupa los últimos pulsos de ese compás. El primer compás completo lleva el número 1. Omite la duración para conservarla o indica cero para quitarla. No se admiten grupos irregulares en la anacrusa.

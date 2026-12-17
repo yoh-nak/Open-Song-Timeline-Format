@@ -2455,6 +2455,39 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="closing-measures-and-barlines"></a>
+## Compases finales y barras de compás
+
+Acorta el último compás de una melodía o partitura de piano creada por el SDK desde su primer pulso. Indica un múltiplo positivo de 240 ticks inferior al compás completo o cero para restaurarlo. La anacrusa y el compás final deben ser distintos. Por defecto se dibuja una barra final. Los clips y la línea de tiempo terminan en el nuevo punto. Las notas conservan sus ticks.
+
+Coloca los grupos irregulares en pulsos completos de compás simple. Se rechaza el cambio si una nota o un grupo irregular sobrepasa el nuevo final. Las ediciones posteriores conservan la duración y la barra final. No hace falta migrar partituras existentes.
+
+[`stageNotationEnding`](../../../../examples/sdk/notation-melody/ending.mjs) · [`stage_notation_ending`](../../../../examples/sdk/notation-melody/ending.py)
+
+~~~javascript
+const closed = stageNotationEnding(source, 720).copyBytes();
+const restored = stageNotationEnding(closed, 0, "regular").copyBytes();
+~~~
+
+~~~python
+closed = stage_notation_ending(source, 720).copy_bytes()
+restored = stage_notation_ending(closed, 0, "regular").copy_bytes()
+~~~
+
+~~~text
+ending.ostf   5/8 (3+2)   PPQ 480
+tick          0       480          1680    2400
+1/8           [••]  | [•••][••]  | [•••]  ║
+source = exact SDK notation bytes
+finalBarTicks / final_bar_ticks = 0 | 240 × k
+rightBarline / right_barline = regular | light-light | light-heavy (default)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid length, barline, overlapping pickup, note or tuplet beyond end
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/ending.mjs
+python examples/sdk/notation-melody/ending.py
+~~~
+
 <a id="beams-by-beat"></a>
 ## Barras por pulso
 
