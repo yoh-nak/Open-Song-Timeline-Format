@@ -132,16 +132,20 @@ def inspect_effect(project, inventory, channel_id, preset_bytes, effect_format):
     return {**report, "expectedLinearGain": struct.unpack_from(scalar, state, len(header))[0]}
 
 
-def export_dawproject(report, source_wave, destination):
+def authorized_clip_pcm(report, source_wave):
     if "effect" in report:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The selected-region export requires an unprocessed unity route.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The selected-clip handoff requires an unprocessed unity route.")
     if digest(source_wave) != report["waveSha256"]:
         raise SdkError("SDK.STALE_ARTIFACT", "The authorized audio changed since placement inspection.",
                        pointer="/waveSha256")
     _, pcm = mono_pcm16(source_wave)
-    start, end = report["targetFrameRange"]
     offset, stop = report["sourceFrameRange"]
-    crop = encode_mono_pcm16(pcm[offset * 2:stop * 2])
+    return pcm[offset * 2:stop * 2]
+
+
+def export_dawproject(report, source_wave, destination):
+    crop = encode_mono_pcm16(authorized_clip_pcm(report, source_wave))
+    start, end = report["targetFrameRange"]
     path = "audio/external.wav"
     writer = import_module("export-retained-dawproject")
     package = writer.audio_dawproject(
@@ -152,6 +156,30 @@ def export_dawproject(report, source_wave, destination):
     write_new_handoff_file(destination, package)
     return {"scope": "selected-unity-audio-region", "sha256": digest(package), "wavePath": path,
             "croppedWaveSha256": digest(crop)}
+
+
+def inspect_native_media(report, source_wave, media):
+    expected = authorized_clip_pcm(report, source_wave)
+    expected_frames = len(expected) // 2
+    encoding = "pcm16"
+    try:
+        frames, actual = mono_pcm16(media)
+    except (ValueError, EOFError, wave.Error):
+        reader = import_module("check-retained-dawproject-capture")
+        frames, actual = reader.float32_wave(media, 1)
+        encoding = "float32"
+    if frames != expected_frames:
+        raise SdkError("SDK.STALE_ARTIFACT", "The saved media frame count differs from the authorized clip.",
+                       pointer="/nativeMedia/frameCount")
+    if encoding == "pcm16":
+        matches = actual == expected
+    else:
+        matches = reader.compare_float_render(actual, expected, 0, 0, frames, 0) == (None, 0.0)
+    if not matches:
+        raise SdkError("SDK.STALE_ARTIFACT", "The saved media samples differ from the authorized clip.",
+                       pointer="/nativeMedia/pcm")
+    return {"status": "exact-samples", "encoding": encoding, "sampleRateHz": 48000, "frameCount": frames,
+            "sha256": digest(media), "authorizedPcm16Sha256": digest(expected)}
 
 
 def verify_capture(report, source_wave, rendered_wave, *, stereo_left=False):
@@ -200,14 +228,15 @@ def main():
     parser.add_argument("preset", type=Path)
     parser.add_argument("--region", default="external-region")
     parser.add_argument("--dawproject", type=Path, help="New DAWproject with the selected authorized audio region")
+    parser.add_argument("--native-media", type=Path, help="Check the native session's saved pre-mix WAV")
     parser.add_argument("--render", type=Path, help="Compare a receiving host's exported mono PCM16 timeline")
     parser.add_argument("--render-stereo-left", action="store_true", help="Compare left PCM16 and require a silent right channel")
     parser.add_argument("--preset-playback", action="store_true", help="Require the reference effect preset and state")
     parser.add_argument("--effect-format", choices=("clap", "vst3"), help="Preset representation, defaults to clap")
     parser.add_argument("--reopened-state", type=Path, help="Verify state bytes exported by the receiving host")
     args = parser.parse_args()
-    if args.dawproject and args.preset_playback:
-        parser.error("--dawproject requires the reference unity route.")
+    if (args.dawproject or args.native_media) and args.preset_playback:
+        parser.error("--dawproject and --native-media require the reference unity route.")
     if args.reopened_state and not args.preset_playback:
         parser.error("--reopened-state requires --preset-playback")
     if args.effect_format and not args.preset_playback:
@@ -231,6 +260,13 @@ def main():
             report["capture"] = verify_capture(report, supplied["required-audio"],
                                                read_bounded(args.render, LIMITS.max_expanded_bytes),
                                                stereo_left=args.render_stereo_left)
+        if args.native_media is not None:
+            try:
+                media = read_bounded(args.native_media, LIMITS.max_expanded_bytes)
+            except FileNotFoundError:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved native media is missing.",
+                               pointer="/nativeMedia") from None
+            report["nativeMedia"] = inspect_native_media(report, supplied["required-audio"], media)
         if args.dawproject is not None:
             report["dawproject"] = export_dawproject(report, supplied["required-audio"], args.dawproject)
         print(json.dumps(report, indent=2))

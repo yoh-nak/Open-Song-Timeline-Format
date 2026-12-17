@@ -1,4 +1,14 @@
 {
+  "sdkExternalAudioRelocatedNativeMedia": {
+    "baseCommit": "4465af770ca7fcb60bafbede83eeea5e976519a6",
+    "status": "verified-offline-native-relocation",
+    "verification": "The saved Transit session and its media were relocated and reopened with the original WAV temporarily withheld. All 36000 Float32 frames at 48 kHz matched the earlier output. The reference rejects a missing saved WAV or a changed sample. All 32 regression tests passed. Five old verification or Rust files were copied to E and hash-verified, increasing free space on C by 89,710,592 bytes.",
+    "pcmSha256": "fd158655a540b24b07544ad72b676d74f34773beff0bf2ea524a0f6a7a0beea5",
+    "limits": "Transit missing-media open did not return within the control timeout. The reference checker independently verified the missing and changed media refusals. Real-time scheduling and native plug-in restore remain outside this test.",
+    "cleanupFiles": 5,
+    "freeBytesIncrease": 89710592,
+    "next": "Test restored audio with native plug-in state in a bounded real-time preparation and process lifecycle, preserving the verified offline clip as a reference."
+  },
   "sdkExternalAudioTransitDirectReopen": {
     "baseCommit": "a074afdbac71d75b5d7d7fb2f3f223549b934aae",
     "status": "verified-second-independent-daw-offline",

@@ -6517,6 +6517,12 @@ python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOU
 
 Windows x64のTransit 0.7.6は同じDAWprojectを直接開けました。移動後のUndoでフレーム12,000から23,999の配置が戻りました。初回と別プロセスで開き直したFloat32出力は全36,000フレームで一致しました。パン則を考慮した期待値との差は各チャンネルで最大2.5e-8でした。
 
+移動したセッションを開く前に、ミックス前の保存用WAVを --native-media で指定します。参照ツールは48 kHzモノラルのPCM16またはFloat32サンプルを、承認済みOSTFP音声の切り出し範囲と厳密に照合します。ファイルの欠落、サンプルの変更、フレーム数の違いを検出した場合は、新しいDAWprojectを書き出す前に診断を返します。
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --native-media SAVED_REGION.wav
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 受け側DAWで書き出したWAVを照合
 

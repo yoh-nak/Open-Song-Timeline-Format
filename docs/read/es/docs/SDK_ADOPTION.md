@@ -6517,6 +6517,12 @@ python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOU
 
 Transit 0.7.6 en Windows x64 abrió directamente el mismo DAWproject. Al mover y deshacer se restauraron los cuadros 12 000 a 23 999. Las mezclas Float32 inicial y reabierta coincidieron en los 36 000 cuadros. Tras aplicar la ley de panorama, el error máximo por canal frente a la mezcla esperada fue de 2,5e-8.
 
+Antes de reabrir una sesión trasladada, indica su WAV previo a la mezcla con --native-media. El ejemplo compara los valores PCM16 o Float32 mono a 48 kHz con el recorte exacto del audio OSTFP autorizado. Devuelve un diagnóstico por archivo ausente, muestra modificada o recuento de cuadros diferente antes de escribir un nuevo DAWproject.
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --native-media SAVED_REGION.wav
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 

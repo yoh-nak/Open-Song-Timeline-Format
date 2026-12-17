@@ -6517,6 +6517,12 @@ python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOU
 
 Windows x64 上的 Transit 0.7.6 直接打开了同一 DAWproject。移动后撤销操作恢复了第 12,000 至 23,999 帧的位置。首次与新进程重新打开后的 Float32 混音，在全部 36,000 帧上完全一致。计入宿主声像规律后，每个声道与预期混音的最大误差为 2.5e-8。
 
+重新打开已移动的会话前，请通过 --native-media 指定保存的混音前 WAV。参考工具将 48 kHz 单声道 PCM16 或 Float32 样本与已授权 OSTFP 音频的准确裁剪范围进行核验。文件缺失、样本更改或帧数变化时，会先返回诊断，再决定是否写入新的 DAWproject。
+
+```sh
+python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --native-media SAVED_REGION.wav
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 比较接收 DAW 导出的 WAV
 

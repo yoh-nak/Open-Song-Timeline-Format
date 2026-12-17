@@ -436,6 +436,29 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                     web_audio.check(Path("browser"), project, observation, 44100)
                 capture.assert_not_called()
 
+    def test_relocated_native_media_requires_exact_authorized_samples(self):
+        placement = import_module("place-external-ostfp-audio")
+        wave = receiver.encode_mono_pcm16(struct.pack("<5h", 0, 128, -256, 512, 0))
+        report = {"waveSha256": receiver.digest(wave), "sourceFrameRange": [1, 4]}
+
+        def float_wave(samples):
+            pcm = struct.pack(f"<{len(samples)}f", *(sample / 32768 for sample in samples))
+            fmt = struct.pack("<HHIIHH", 3, 1, 48000, 48000 * 4, 4, 32)
+            body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm
+            return b"RIFF" + struct.pack("<I", len(body)) + body
+
+        pcm16 = receiver.encode_mono_pcm16(struct.pack("<3h", 128, -256, 512))
+        for wav, encoding in ((pcm16, "pcm16"), (float_wave([128, -256, 512]), "float32")):
+            checked = placement.inspect_native_media(report, wave, wav)
+            self.assertEqual((checked["status"], checked["encoding"], checked["frameCount"]),
+                             ("exact-samples", encoding, 3))
+        for wav, pointer in ((float_wave([128, -255, 512]), "/nativeMedia/pcm"),
+                             (float_wave([128, -256]), "/nativeMedia/frameCount")):
+            with self.assertRaises(placement.SdkError) as refused:
+                placement.inspect_native_media(report, wave, wav)
+            self.assertEqual((refused.exception.diagnostic.code, refused.exception.pointer),
+                             ("SDK.STALE_ARTIFACT", pointer))
+
     def test_external_placement_exports_only_the_authorized_crop(self):
         placement = import_module("place-external-ostfp-audio")
         pcm = struct.pack("<6h", 0, 100, 200, 300, 400, 0)

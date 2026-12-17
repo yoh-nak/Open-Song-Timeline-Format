@@ -449,6 +449,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+La sesión guardada de Transit y su audio se trasladaron y reabrieron con el WAV original apartado temporalmente. Los 36 000 cuadros Float32 a 48 kHz coincidieron con la salida anterior. El ejemplo rechaza un WAV ausente o una muestra alterada. Pasaron 32 pruebas de regresión. Se trasladaron cinco archivos antiguos de verificación o de Rust a E con revisión de hashes. El espacio libre en C aumentó 89 710 592 bytes.
+
 Transit 0.7.6 abrió el mismo DAWproject directamente. Mover y deshacer restauró el intervalo de 12 000 a 24 000 cuadros, y la sesión guardada conservó la posición al reabrir en otro proceso. Coincidieron los 36 000 cuadros de ambas salidas Float32. Con la ley de panorama, el error máximo frente a la referencia fue de 2,5e-8 en ambos canales.
 
 El audio externo del OSTFP reconstruido se exportó como DAWproject, se guardó en REAPER 7.86 y se reabrió en otro proceso. Ambas exportaciones coincidieron en los 36 000 cuadros mono PCM16 a 48 kHz, incluido el audio entre los cuadros 12 000 y 24 000 y el silencio a ambos lados. Pasaron las 31 pruebas de referencia.
