@@ -1,4 +1,16 @@
 {
+  "Reverse Reverb を追加し、Windows で関連テスト104件に合格した。48 kHzのインパルス試験で残響は原音の1200フレーム前に終了した。": {
+    "en": "Reverse Reverb passed 104 related Windows tests. The impulse response ended 1200 frames before the dry hit at 48 kHz.",
+    "ja": "Reverse Reverb を追加し、Windows で関連テスト104件に合格した。48 kHzのインパルス試験で残響は原音の1200フレーム前に終了した。",
+    "es": "Reverse Reverb superó 104 pruebas relacionadas en Windows. La respuesta al impulso terminó 1200 tramas antes del golpe original a 48 kHz.",
+    "zh": "Reverse Reverb 通过了 Windows 上的 104 项相关测试。在 48 kHz 脉冲测试中，混响在原声前 1200 帧结束。"
+  },
+  "Offline Reverse Reverb reuses the 48 kHz hall and shimmer send. It reports the added lead or preserves the original timeline. No ABI change.": {
+    "en": "Offline Reverse Reverb reuses the 48 kHz hall and shimmer send. It reports the added lead or preserves the original timeline. No ABI change.",
+    "ja": "オフラインの Reverse Reverb は48 kHzのホールと Shimmer を再利用する。追加した先頭フレーム数を返し、元の長さを保つ設定にも対応する。ABI の変更はない。",
+    "es": "Reverse Reverb reutiliza la sala y el envío de octava a 48 kHz. Informa de las tramas añadidas al inicio o conserva la duración original. Sin cambios en la ABI.",
+    "zh": "离线 Reverse Reverb 复用 48 kHz 大厅和升八度发送，可报告开头新增帧数或保留原始时间线。ABI 未更改。"
+  },
   "On Windows, use `--python-publisher PYTHON_EXE` on the delivery command or `--python-reader PYTHON_EXE` on the preview command to publish on a volume such as exFAT. The selected Python moves the completed file within the destination directory without replacing an existing file. Without this option, the JavaScript examples use a hard link.": {
     "en": "On Windows, use `--python-publisher PYTHON_EXE` on the delivery command or `--python-reader PYTHON_EXE` on the preview command to publish on a volume such as exFAT. The selected Python moves the completed file within the destination directory without replacing an existing file. Without this option, the JavaScript examples use a hard link.",
     "ja": "Windowsでは、受け渡しコマンドに `--python-publisher PYTHON_EXE`、試聴コマンドに `--python-reader PYTHON_EXE` を指定すると、exFATなどにも保存できます。指定したPythonは完成したファイルを同じ保存先ディレクトリ内で移動し、既存ファイルの上書きを拒否します。オプションを省略した場合はハードリンクを使います。",

@@ -1187,3 +1187,5 @@ Spectral Delay superó 94 pruebas relacionadas en Windows, incluidas las de Spec
 En Windows pasaron 28 pruebas de Python y dos de espectro. Las repeticiones empezaron a 0.15 y 0.90 segundos. El acompañamiento continuo impidió asignar dos líneas.
 
 Shimmer Reverb superó 99 pruebas relacionadas en Windows. Con una entrada de 400 Hz y envío de octava al 100 %, predominó la cola de 800 Hz.
+
+Reverse Reverb superó 104 pruebas relacionadas en Windows. La respuesta al impulso terminó 1200 tramas antes del golpe original a 48 kHz.

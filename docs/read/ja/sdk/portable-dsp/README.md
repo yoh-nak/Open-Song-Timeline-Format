@@ -5807,3 +5807,23 @@ PCM16/24   48 kHz   1–2 ch → 2 ch
   0 %          0.033261     0.000027
 100 %          0.000064     0.040530
 ```
+
+## Reverse Reverb
+
+dry.wav、hall.wav、reverse.wav、rise.wav（ホールに送る音の65%を1オクターブ上げる）を聴き比べます。上の Shimmer Reverb 用プログラムを使います。逆向きに膨らむのは残響だけです。原音は順方向に再生され、開始位置は leadFrames（試聴例では78030フレーム）だけ後ろに移ります。--keep-length を加えると元の発音位置と長さを保ち、先頭より前の残響は切り落とします。プリディレイは単発音の直前に空ける間隔です。新しい出力先を指定してください。
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [reverse_reverb_demo.py](../../../../../sdk/portable-dsp/examples/c-api/reverse_reverb_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python reverse_reverb_demo.py shimmer.exe reverse
+python portable_dsp_shimmer_wav.py shimmer.exe reverse/dry.wav check.wav --reverse --shimmer 0 --decay-cs 150 --mix .65
+```
+
+振幅0.5のインパルスを使い、残響のみ、残響時間1.5秒、発音直前の間隔25 msで左チャンネルのRMSを測定しました。負の時刻は原音の発音前を示します。
+
+```text
+48 kHz   PCM16/24    1–2 ch → 2 ch    --reverse [--keep-length]
+ms         −1000…−900     −500…−400     −125…−25
+RMS dBFS      −99.52         −77.22       −51.43
+```

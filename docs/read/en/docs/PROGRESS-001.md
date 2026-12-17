@@ -1187,3 +1187,5 @@ Spectral Delay passed 94 related Windows tests including Spectral Freeze. Three 
 Windows passed 28 Python tests and two spectrum tests. Repeated phrases retained distinct starts at 0.15 and 0.90 seconds. Continuous accompaniment failed the two-line check.
 
 Shimmer Reverb passed 99 related Windows tests. A 400 Hz input produced a dominant 800 Hz tail with the octave send at 100%.
+
+Reverse Reverb passed 104 related Windows tests. The impulse response ended 1200 frames before the dry hit at 48 kHz.

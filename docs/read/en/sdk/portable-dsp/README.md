@@ -5611,3 +5611,23 @@ PCM16/24   48 kHz   1–2 ch → 2 ch
   0 %          0.033261     0.000027
 100 %          0.000064     0.040530
 ```
+
+## Reverse Reverb
+
+Compare dry.wav, hall.wav, reverse.wav and rise.wav (65% octave-up send). Use the Shimmer Reverb helper above. Only the reverb swells backward. The dry performance plays forward, offset by leadFrames (78030 frames in the demo). Add --keep-length to preserve timing and discard any swell before frame zero. The pre-delay sets the gap before each isolated hit. Use new output paths.
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [reverse_reverb_demo.py](../../../../../sdk/portable-dsp/examples/c-api/reverse_reverb_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python reverse_reverb_demo.py shimmer.exe reverse
+python portable_dsp_shimmer_wav.py shimmer.exe reverse/dry.wav check.wav --reverse --shimmer 0 --decay-cs 150 --mix .65
+```
+
+Measured left-channel RMS for a 0.5 impulse, 100% wet hall, 1.5 s decay and 25 ms gap. Negative times precede the dry hit.
+
+```text
+48 kHz   PCM16/24    1–2 ch → 2 ch    --reverse [--keep-length]
+ms         −1000…−900     −500…−400     −125…−25
+RMS dBFS      −99.52         −77.22       −51.43
+```

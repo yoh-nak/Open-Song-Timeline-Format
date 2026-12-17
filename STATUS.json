@@ -1,4 +1,12 @@
 {
+  "portableDspReverseReverb": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "5a347d15986f53d961faa4681ac8b938bf247bf7",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py",
+    "verified": "Windows x64, 104 related tests, reversed stereo reference, 1200-frame gap and byte-identical CLI output.",
+    "pending": "Offline Python with C++17 helper at 48 kHz only. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_reverse_reverb_wav.py with PORTABLE_DSP_SHIMMER_HELPER set to the built executable"
+  },
   "sdkReferenceOstfpAtomicOutput": {
     "status": "windows-exfat-and-ntfs-reference-publishing-verified",
     "branch": "develop",

@@ -5807,3 +5807,23 @@ PCM16/24   48 kHz   1–2 ch → 2 ch
   0 %          0.033261     0.000027
 100 %          0.000064     0.040530
 ```
+
+## Reverse Reverb
+
+比较 dry.wav、hall.wav、reverse.wav 和 rise.wav（送入大厅的信号中 65% 升高一个八度）。使用上面的 Shimmer Reverb 辅助程序。仅混响反向渐强，原声正向播放并后移 leadFrames 帧（示例为 78030 帧）。添加 --keep-length 可保留原始时间位置和长度，并截去零帧之前的混响。预延迟决定单次发声前的间隔。请使用新输出路径。
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [reverse_reverb_demo.py](../../../../../sdk/portable-dsp/examples/c-api/reverse_reverb_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python reverse_reverb_demo.py shimmer.exe reverse
+python portable_dsp_shimmer_wav.py shimmer.exe reverse/dry.wav check.wav --reverse --shimmer 0 --decay-cs 150 --mix .65
+```
+
+以振幅 0.5 的脉冲、全湿声、1.5 秒衰减和 25 ms 间隔测量左声道 RMS。负时间表示原声起音之前。
+
+```text
+48 kHz   PCM16/24    1–2 ch → 2 ch    --reverse [--keep-length]
+ms         −1000…−900     −500…−400     −125…−25
+RMS dBFS      −99.52         −77.22       −51.43
+```

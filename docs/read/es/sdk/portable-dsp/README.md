@@ -5807,3 +5807,23 @@ PCM16/24   48 kHz   1–2 ch → 2 ch
   0 %          0.033261     0.000027
 100 %          0.000064     0.040530
 ```
+
+## Reverse Reverb
+
+Compare dry.wav, hall.wav, reverse.wav y rise.wav (65 % del envío una octava arriba). Use el programa auxiliar de Shimmer Reverb anterior. Solo la reverberación crece al revés. La señal original avanza con un desplazamiento de leadFrames (78030 tramas en el ejemplo). Añada --keep-length para mantener la posición y duración y descartar la cola anterior al inicio. El retardo previo fija el intervalo antes de cada golpe aislado. Use rutas nuevas.
+
+[shimmer.cpp](../../../../../sdk/portable-dsp/examples/c-api/shimmer.cpp) · [reverse_reverb_demo.py](../../../../../sdk/portable-dsp/examples/c-api/reverse_reverb_demo.py) · [portable_dsp_shimmer_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_shimmer_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python reverse_reverb_demo.py shimmer.exe reverse
+python portable_dsp_shimmer_wav.py shimmer.exe reverse/dry.wav check.wav --reverse --shimmer 0 --decay-cs 150 --mix .65
+```
+
+RMS del canal izquierdo con impulso de 0,5, solo reverberación, caída de 1,5 s e intervalo de 25 ms. Los tiempos negativos preceden al golpe.
+
+```text
+48 kHz   PCM16/24    1–2 ch → 2 ch    --reverse [--keep-length]
+ms         −1000…−900     −500…−400     −125…−25
+RMS dBFS      −99.52         −77.22       −51.43
+```

@@ -2769,3 +2769,5 @@ Offline Spectral Freeze combines a C++17 SpectrumAnalyzer helper and Python WAV 
 Offline Spectral Delay uses a C++17 helper and Python WAV handling for three independently delayed FFT bands. No ABI change.
 
 Offline Shimmer Reverb uses the existing 48 kHz stereo hall with a single octave-up send, C++17 and Python WAV handling. No ABI change.
+
+Offline Reverse Reverb reuses the 48 kHz hall and shimmer send. It reports the added lead or preserves the original timeline. No ABI change.

@@ -2766,3 +2766,5 @@ Python のオフライン Granular Delay は順方向または逆方向の粒を
 オフラインの Spectral Delay は C++17 と Python のWAV処理を組み合わせ、FFTで分けた3帯域に独立した遅延を設定する。ABI の変更はない。
 
 オフラインの Shimmer Reverb は既存の48 kHzステレオホールに1オクターブ上げた音を送り、C++17 と Python でWAVを処理する。ABI の変更はない。
+
+オフラインの Reverse Reverb は48 kHzのホールと Shimmer を再利用する。追加した先頭フレーム数を返し、元の長さを保つ設定にも対応する。ABI の変更はない。
