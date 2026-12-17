@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
+import { publishNewOutput } from "./atomic-reference-output.mjs";
 import { sdkModule } from "./tools-editing/reference-sdk.mjs";
 
 const { SDK_VERSION } = await import(sdkModule("index.js"));
@@ -68,34 +67,6 @@ async function assetIdentities(entries) {
   return assets;
 }
 
-async function commit(destination, payload) {
-  let stage;
-  let staged;
-  let cleanupPending = false;
-  try {
-    stage = await mkdtemp(join(dirname(destination), ".ostf-delivery-"));
-    staged = join(stage, "payload");
-    await writeFile(staged, payload, { flag: "wx" });
-    await link(staged, destination);
-  } catch (error) {
-    if (error.code === "EEXIST") {
-      throw diagnostic("HANDOFF_OUTPUT_EXISTS", "delivery", "/output", "The destination already exists.");
-    }
-    throw diagnostic("HANDOFF_OUTPUT_UNAVAILABLE", "delivery", "/output",
-                     "The destination could not atomically accept a new file.");
-  } finally {
-    if (stage !== undefined) {
-      try {
-        await unlink(staged).catch(error => { if (error.code !== "ENOENT") throw error; });
-        await rmdir(stage);
-      } catch {
-        cleanupPending = true;
-      }
-    }
-  }
-  return cleanupPending;
-}
-
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -108,6 +79,7 @@ async function main() {
       "expected-assessment-sha256": { type: "string" },
       "expected-archive-sha256": { type: "string" },
       output: { type: "string" },
+      "python-publisher": { type: "string" },
     },
   });
   const [archive, receipt, prepared] = positionals;
@@ -118,6 +90,11 @@ async function main() {
       (operation !== "native-state" && values["native-automation-map"] !== undefined)) {
     throw diagnostic("HANDOFF_INVALID_ARGUMENT", "delivery", "",
                      "Supply the archive, receipt, prepared payload, inventory, approved digest and new destination.");
+  }
+  const pythonPublisher = values["python-publisher"];
+  if (pythonPublisher !== undefined && (process.platform !== "win32" || !pythonPublisher)) {
+    throw diagnostic("HANDOFF_INVALID_ARGUMENT", "delivery", "/output",
+                     "An explicit Python publisher is supported only on Windows.");
   }
   const archivePin = values["expected-archive-sha256"];
   let archiveIdentity;
@@ -150,8 +127,15 @@ async function main() {
     throw diagnostic("SDK.STALE_ARTIFACT", "delivery", "/assessment/sha256",
                      "The checked delivery changed since the previous assessment.");
   }
-  const cleanupPending = await commit(values.output, payload);
-  console.log(JSON.stringify({ status: "delivered", assessment: { ...record, sha256 }, cleanupPending }));
+  const published = await publishNewOutput(values.output, payload, { pythonPublisher });
+  if (published.status === "refused") {
+    console.log(JSON.stringify(published));
+    process.exitCode = 1;
+    return;
+  }
+  console.log(JSON.stringify({
+    status: "delivered", assessment: { ...record, sha256 }, cleanupPending: published.cleanupPending,
+  }));
 }
 
 try {

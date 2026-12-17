@@ -5727,6 +5727,10 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 
+Windowsでは、受け渡しコマンドに `--python-publisher PYTHON_EXE`、試聴コマンドに `--python-reader PYTHON_EXE` を指定すると、exFATなどにも保存できます。指定したPythonは完成したファイルを同じ保存先ディレクトリ内で移動し、既存ファイルの上書きを拒否します。オプションを省略した場合はハードリンクを使います。
+
+どちらのコマンドも、保存先にファイルがある場合は `HANDOFF_OUTPUT_EXISTS`、原子的に保存できない場合は `HANDOFF_OUTPUT_UNAVAILABLE` を返します。作業用ファイルの移動後に応答を確認できなかった場合は `HANDOFF_OUTPUT_UNCERTAIN` を返します。再試行前に、保存先のバイト列と承認済みのバイト列を照合します。
+
 この例では評価時と同じSDK版を使い、ファイルの受け渡しを確認します。プロジェクトに取り込むホストは、承認と最新リビジョンの照合およびUndoを管理します。ネイティブ状態では --operation native-state を指定し、評価で対応表を使った場合は同じものを渡します。
 
 <a id="apply-retained-playback-to-a-host-revision-and-undo-it"></a>

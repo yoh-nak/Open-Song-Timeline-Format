@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { writeSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { link, lstat, mkdtemp, open, rmdir, unlink, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { lstat, open } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
+import { publishNewOutput } from "./atomic-reference-output.mjs";
 
 const { positionals: [directory, exportedWave, portableMeasurement, suppliedReplayArchive], values: options } = parseArgs({
   allowPositionals: true,
@@ -282,39 +283,7 @@ async function inspectPreviewSubjects(project, retained) {
 }
 
 async function writeNewPreview(destination, bytes) {
-  const stage = await mkdtemp(join(dirname(resolve(destination)), ".ostf-preview-"));
-  const staged = join(stage, "preview.wav");
-  try {
-    await writeFile(staged, bytes, { flag: "wx" });
-    const pythonReader = options["python-reader"];
-    if (process.platform === "win32" && pythonReader) {
-      // The explicitly selected Python reader can publish without hard links on Windows.
-      const rename = [
-        "import os, sys",
-        "try:",
-        "    os.rename(sys.argv[1], sys.argv[2])",
-        "except FileExistsError:",
-        "    sys.exit(3)",
-      ].join("\n");
-      const written = spawnSync(pythonReader, ["-I", "-B", "-c", rename, staged, resolve(destination)],
-        { encoding: "utf8", timeout: 30_000, windowsHide: true });
-      if (written.error) throw written.error;
-      if (written.status === 3) {
-        throw Object.assign(new Error("The preview destination already exists."), { code: "EEXIST" });
-      }
-      if (written.status !== 0) throw new Error(written.stderr.trim() || "Could not publish the WAV preview.");
-    } else {
-      await link(staged, destination);
-    }
-  } finally {
-    try {
-      await unlink(staged);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    } finally {
-      await rmdir(stage);
-    }
-  }
+  return publishNewOutput(destination, bytes, { pythonPublisher: options["python-reader"] });
 }
 
 async function reviewCompanionPreview() {
@@ -366,15 +335,10 @@ async function reviewCompanionPreview() {
   const pcm = output.subarray(wave.dataOffset, wave.dataOffset + wave.frameCount * wave.alignment);
   const pcmIdentity = await sdk.identifyBytes(pcm, limits.maxExpandedBytes);
   const destination = options["export-reviewed-companion-preview"];
-  if (destination !== undefined) {
-    try {
-      await writeNewPreview(destination, output);
-    } catch (error) {
-      if (error.code === "EEXIST") return refused("HANDOFF_OUTPUT_EXISTS", { archiveIdentity });
-      throw error;
-    }
-  }
+  const publication = destination === undefined ? null : await writeNewPreview(destination, output);
+  if (publication?.status === "refused") return { ...publication, archiveIdentity };
   return { status: "retained-audio", archiveIdentity, receiptSha256: receiptPin, reviewedRequiredCompanions,
+    ...(publication?.cleanupPending ? { cleanupPending: true } : {}),
     coverage: report.subjects.coverage, sourceClockBoundaries: clock.boundaries, frames: wave.frameCount,
     wavSha256: report.subjects.retainedWav.sha256, pcmSha256: pcmIdentity.sha256 };
 }
@@ -1093,7 +1057,11 @@ if (exportedWave) {
 }
 if (requiredPreviewOutput !== undefined) {
   assert.ok(verifiedRequiredPreview, "The required-preset preview must pass before export");
-  await writeNewPreview(requiredPreviewOutput, verifiedRequiredPreview);
+  const publication = await writeNewPreview(requiredPreviewOutput, verifiedRequiredPreview);
+  if (publication.status === "refused") {
+    writeSync(1, JSON.stringify(publication) + "\n");
+    process.exit(2);
+  }
   console.log("Exported the independently reopened required-preset preview.");
 }
 console.log("Verified the retained WAV, settings, optional preset and three changed dependency cases.");

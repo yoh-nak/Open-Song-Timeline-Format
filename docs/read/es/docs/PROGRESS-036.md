@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Los ejemplos de vista previa y entrega OSTFP comparten diagnósticos de guardado. En Windows se puede indicar Python para publicar en exFAT sin reemplazar archivos. Se comprobó el enlace en NTFS y la publicación, los rechazos y la concurrencia en exFAT.
+
 El host de referencia guarda el OSTFP original y las identidades aprobadas de medios, DSP y ajustes con la selección de audio conservado. Al reabrir, rechaza otro archivo con el mismo PCM. Se verificó la reproducción de los puntos de control anteriores.
 
 El host de referencia de OSTF Tools rechaza Apply, Undo y la recarga antes de escribir si no puede obtener los bytes de estado. Comprueba todos los dispositivos capturados al terminar Undo o la reversión para detectar una restauración incompleta.

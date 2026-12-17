@@ -5727,6 +5727,10 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 
+En Windows, usa `--python-publisher PYTHON_EXE` para la entrega o `--python-reader PYTHON_EXE` para la vista previa si el volumen es exFAT u otro similar. El Python indicado mueve el archivo completo dentro del directorio de destino y rechaza reemplazar un archivo existente. Sin la opción, los ejemplos JavaScript usan un enlace fijo.
+
+Los dos comandos devuelven `HANDOFF_OUTPUT_EXISTS` cuando el destino está ocupado y `HANDOFF_OUTPUT_UNAVAILABLE` cuando no admite un guardado atómico. Si se pierde la respuesta del publicador tras mover el archivo preparado, `HANDOFF_OUTPUT_UNCERTAIN` indica que se comparen los bytes del destino con los aprobados antes de reintentar.
+
 El ejemplo usa la misma versión del SDK que la evaluación y verifica la entrega del archivo. El host que importa los bytes en un proyecto debe gestionar su propia aprobación, la revisión actual del proyecto y la operación Deshacer. Para el estado nativo, indica --operation native-state y proporciona el mismo mapa de automatización si se usó uno.
 
 <a id="apply-retained-playback-to-a-host-revision-and-undo-it"></a>

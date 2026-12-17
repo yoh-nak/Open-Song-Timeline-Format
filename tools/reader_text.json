@@ -1,4 +1,22 @@
 {
+  "On Windows, use `--python-publisher PYTHON_EXE` on the delivery command or `--python-reader PYTHON_EXE` on the preview command to publish on a volume such as exFAT. The selected Python moves the completed file within the destination directory without replacing an existing file. Without this option, the JavaScript examples use a hard link.": {
+    "en": "On Windows, use `--python-publisher PYTHON_EXE` on the delivery command or `--python-reader PYTHON_EXE` on the preview command to publish on a volume such as exFAT. The selected Python moves the completed file within the destination directory without replacing an existing file. Without this option, the JavaScript examples use a hard link.",
+    "ja": "Windowsでは、受け渡しコマンドに `--python-publisher PYTHON_EXE`、試聴コマンドに `--python-reader PYTHON_EXE` を指定すると、exFATなどにも保存できます。指定したPythonは完成したファイルを同じ保存先ディレクトリ内で移動し、既存ファイルの上書きを拒否します。オプションを省略した場合はハードリンクを使います。",
+    "es": "En Windows, usa `--python-publisher PYTHON_EXE` para la entrega o `--python-reader PYTHON_EXE` para la vista previa si el volumen es exFAT u otro similar. El Python indicado mueve el archivo completo dentro del directorio de destino y rechaza reemplazar un archivo existente. Sin la opción, los ejemplos JavaScript usan un enlace fijo.",
+    "zh": "在 Windows 上，若要保存到 exFAT 等卷，可为交付命令指定 `--python-publisher PYTHON_EXE`，或为预览命令指定 `--python-reader PYTHON_EXE`。所选 Python 会在同一目标目录内移动已写完的文件，并拒绝替换现有文件。省略选项时，JavaScript 示例使用硬链接。"
+  },
+  "Both commands report `HANDOFF_OUTPUT_EXISTS` for an occupied destination and `HANDOFF_OUTPUT_UNAVAILABLE` when the destination cannot accept an atomic save. If a publisher reply is lost after the staged file moves, `HANDOFF_OUTPUT_UNCERTAIN` asks the host to compare the destination with the approved bytes before retrying.": {
+    "en": "Both commands report `HANDOFF_OUTPUT_EXISTS` for an occupied destination and `HANDOFF_OUTPUT_UNAVAILABLE` when the destination cannot accept an atomic save. If a publisher reply is lost after the staged file moves, `HANDOFF_OUTPUT_UNCERTAIN` asks the host to compare the destination with the approved bytes before retrying.",
+    "ja": "どちらのコマンドも、保存先にファイルがある場合は `HANDOFF_OUTPUT_EXISTS`、原子的に保存できない場合は `HANDOFF_OUTPUT_UNAVAILABLE` を返します。作業用ファイルの移動後に応答を確認できなかった場合は `HANDOFF_OUTPUT_UNCERTAIN` を返します。再試行前に、保存先のバイト列と承認済みのバイト列を照合します。",
+    "es": "Los dos comandos devuelven `HANDOFF_OUTPUT_EXISTS` cuando el destino está ocupado y `HANDOFF_OUTPUT_UNAVAILABLE` cuando no admite un guardado atómico. Si se pierde la respuesta del publicador tras mover el archivo preparado, `HANDOFF_OUTPUT_UNCERTAIN` indica que se comparen los bytes del destino con los aprobados antes de reintentar.",
+    "zh": "目标已存在时，两个命令都返回 `HANDOFF_OUTPUT_EXISTS`；目标无法接受原子保存时返回 `HANDOFF_OUTPUT_UNAVAILABLE`。暂存文件移动后若未能确认结果，会返回 `HANDOFF_OUTPUT_UNCERTAIN`，要求重试前将目标字节与已批准的字节进行比对。"
+  },
+  "OSTFPの試聴と受け渡しで保存失敗の診断を揃えた。Windowsでは明示指定したPythonでexFATにも上書きせず保存できる。NTFSの従来経路とexFATの保存・拒否・競合を照合した。": {
+    "en": "The OSTFP preview and delivery examples now share save-failure diagnostics. On Windows an explicitly selected Python can publish to exFAT without replacing a file. Tested the NTFS link path and exFAT publication, refusals and a competing save.",
+    "ja": "OSTFPの試聴と受け渡しで保存失敗の診断を揃えた。Windowsでは明示指定したPythonでexFATにも上書きせず保存できる。NTFSの従来経路とexFATの保存・拒否・競合を照合した。",
+    "es": "Los ejemplos de vista previa y entrega OSTFP comparten diagnósticos de guardado. En Windows se puede indicar Python para publicar en exFAT sin reemplazar archivos. Se comprobó el enlace en NTFS y la publicación, los rechazos y la concurrencia en exFAT.",
+    "zh": "OSTFP 预览与交付示例现共用保存失败诊断。在 Windows 上可明确指定 Python，以免覆盖的方式发布到 exFAT。已检查 NTFS 的链接路径及 exFAT 的发布、拒绝和并发保存。"
+  },
   "Shimmer Reverb を追加し、Windows で関連テスト99件に合格した。400 Hzの入力でオクターブ成分を100%にすると残響の800 Hz成分が優勢になった。": {
     "en": "Shimmer Reverb passed 99 related Windows tests. A 400 Hz input produced a dominant 800 Hz tail with the octave send at 100%.",
     "ja": "Shimmer Reverb を追加し、Windows で関連テスト99件に合格した。400 Hzの入力でオクターブ成分を100%にすると残響の800 Hz成分が優勢になった。",

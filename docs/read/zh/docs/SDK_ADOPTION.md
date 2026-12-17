@@ -5727,6 +5727,10 @@ node examples/sdk/commit-retained-delivery.mjs SONG.ostfp REVIEW.json STAGED.wav
   --expected-assessment-sha256 ASSESSMENT_SHA256 --output RECOVERED.wav
 ```
 
+在 Windows 上，若要保存到 exFAT 等卷，可为交付命令指定 `--python-publisher PYTHON_EXE`，或为预览命令指定 `--python-reader PYTHON_EXE`。所选 Python 会在同一目标目录内移动已写完的文件，并拒绝替换现有文件。省略选项时，JavaScript 示例使用硬链接。
+
+目标已存在时，两个命令都返回 `HANDOFF_OUTPUT_EXISTS`；目标无法接受原子保存时返回 `HANDOFF_OUTPUT_UNAVAILABLE`。暂存文件移动后若未能确认结果，会返回 `HANDOFF_OUTPUT_UNCERTAIN`，要求重试前将目标字节与已批准的字节进行比对。
+
 示例使用与评估相同的 SDK 版本，核对文件交付。将字节导入项目的宿主须管理自身的批准、项目当前修订和撤销。处理原生状态时请指定 --operation native-state，如果评估使用了自动化映射，也要提供同一映射。
 
 <a id="apply-retained-playback-to-a-host-revision-and-undo-it"></a>
