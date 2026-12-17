@@ -2,6 +2,8 @@
 """Verify sidechain audio against processor spans recorded during host playback."""
 
 import argparse
+from bisect import bisect_right
+from collections import defaultdict
 from itertools import accumulate, groupby, islice
 import json
 from math import isfinite
@@ -197,9 +199,14 @@ def callback_wait_samples(trace, *, target_id="sidechain"):
             or not isinstance(receipt.get("samples"), list) or len(receipt["samples"]) > 8192):
         raise ValueError("Invalid or unbounded Windows wait-chain observation.")
     windows = trace["callbackClock"]["windows"]
-    window_index = 0
+    windows_by_thread = defaultdict(list)
+    for window in windows:
+        windows_by_thread[window[2]].append(window)
+    first_start, last_end = binding["captureRangeQpc"]
     prior_end = 0
     counts = {"running": 0, "blocked": 0, "unknown": 0, "unattributed": 0}
+    unattributed = dict.fromkeys(("other-thread", "outside-playback", "crosses-callback-boundary",
+                                 "between-callbacks"), 0)
     covered = set()
     first_wait = None
     for index, row in enumerate(receipt["samples"]):
@@ -210,18 +217,29 @@ def callback_wait_samples(trace, *, target_id="sidechain"):
         if not 0 < thread < 2**32 or not prior_end <= start < end < 2**63:
             raise ValueError("Invalid wait-chain sample thread or QPC interval.")
         prior_end = end
-        while window_index < len(windows) and windows[window_index][4] <= start:
-            window_index += 1
-        if (window_index == len(windows) or windows[window_index][2] != thread
-                or not windows[window_index][3] <= start < end <= windows[window_index][4]):
+        thread_windows = windows_by_thread.get(thread, ())
+        next_index = bisect_right(thread_windows, start, key=lambda window: window[4])
+        window = thread_windows[next_index] if next_index < len(thread_windows) else None
+        if not thread_windows:
+            reason = "other-thread"
+        elif end <= first_start or start >= last_end:
+            reason = "outside-playback"
+        elif window and window[3] <= start < end <= window[4]:
+            reason = None
+        elif window and window[3] < end:
+            reason = "crosses-callback-boundary"
+        else:
+            reason = "between-callbacks"
+        if reason:
             counts["unattributed"] += 1
+            unattributed[reason] += 1
             continue
-        covered.add(window_index)
+        covered.add(window[3])
         counts[state] += 1
         if state == "blocked" and first_wait is None:
             first_wait = {"code": f"{target_id}-callback-wait-sampled", "targetId": target_id,
                           "pointer": f"/callbackWaitSamples/samples/{index}", "threadId": thread,
-                          "qpc": [start, end], "projectFrame": windows[window_index][0],
+                          "qpc": [start, end], "projectFrame": window[0],
                           "cause": "Windows reported a blocked thread inside the measured callback."}
     if first_wait is not None and receipt["mutexControlObserved"]:
         status = "wait-observed"
@@ -234,6 +252,7 @@ def callback_wait_samples(trace, *, target_id="sidechain"):
             "mutexControlObserved": receipt["mutexControlObserved"], "omitted": receipt["omitted"],
             **({"highResolutionTimer": receipt["highResolutionTimer"]} if "highResolutionTimer" in receipt else {}),
             "totalCallbacks": len(windows), "callbacksSampled": len(covered), "states": counts,
+            "unattributedByReason": unattributed,
             "findings": [] if first_wait is None else [first_wait]}
 
 

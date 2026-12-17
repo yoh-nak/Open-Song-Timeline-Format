@@ -5908,6 +5908,8 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json sa
 
 Windows x64の受入試験では、外部サンプラーでブロックされたミューテックスを校正し、ホストプロセスから44件の問い合わせ結果を取得しました。89回の再生コールバックの内側に完全に収まったものはありませんでした。リプレイは対応付け可能なサンプルがないと報告し、リアルタイム適合は未判定のままです。Windows Performance Recorderはこのアカウントでのカーネル収録を拒否したため、独立したカーネルイベントは含まれていません。 [独立サンプリングのフィクスチャ](../../../../examples/sdk/fixtures/retained-preset-independent-wct.zip)
 
+サンプリングで判定に使えなかった問い合わせは `unattributedByReason` に理由別の件数が出ます。`other-thread` は選んだコールバックを実行していないスレッドです。実行スレッドでは、`outside-playback` は選択時間範囲の外、`crosses-callback-boundary` はコールバックと一部だけ重なる場合、`between-callbacks` は範囲内で同じスレッドのどのコールバックとも重ならない場合です。保存済み素材の再検査では別スレッドが43件、再生範囲外が1件でした。待機の判定結果とリアルタイム確認の条件は従来どおりです。
+
 <a id="compare-restored-gain-across-two-native-hosts"></a>
 ###### 2つのホストで復元したゲインを比較する
 

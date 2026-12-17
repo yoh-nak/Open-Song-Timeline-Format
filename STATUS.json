@@ -1,4 +1,12 @@
 {
+  "sampledWaitAttributionReasons": {
+    "branch": "develop",
+    "baseCommit": "5c456b12a5fd8f2f36b0838cb18b59ef065589e9",
+    "source": "examples/sdk/tools-editing/check_sidechain_callback_clock.py",
+    "verified": "Windows x64 replay: 29 clock and external wait tests passed. The retained independent sample fixture has 89 callbacks, 43 queries on other threads and one outside playback. Original status, counts and findings match the retained report.",
+    "pending": "Real-host callback wait and file I/O attribution remain unverified. Sampled evidence never qualifies continuous real-time behavior.",
+    "next": "Target the callback thread in the Windows independent sampler example and verify it by replaying the same OSTFP in an independent host."
+  },
   "portableDspEqMorph": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "21d2a7012051711b51048217d4f4090c32c96cf8",

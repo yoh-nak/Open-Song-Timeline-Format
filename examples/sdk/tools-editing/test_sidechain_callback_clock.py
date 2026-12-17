@@ -224,20 +224,23 @@ class CallbackWaitSampleTests(unittest.TestCase):
                  "callbackClock": {"clock": "windows-qpc", "frequencyHz": 10_000_000, "processId": 42,
                                    "windows": [[4096, 144, 12, 100, 150], [4240, 144, 13, 200, 250]]},
                  "callbackWaitSamples": {"method": "windows-wct-sampled", "mutexControlObserved": True, "omitted": 0,
-                                         "samples": [[12, 110, 120, "running"], [13, 130, 140, "blocked"],
-                                                     [13, 190, 210, "blocked"], [13, 220, 230, "blocked"]]}}
+                                         "samples": [[13, 99, 100, "blocked"], [12, 100, 120, "running"],
+                                                     [13, 130, 140, "blocked"], [99, 160, 170, "blocked"],
+                                                     [13, 190, 210, "blocked"], [13, 220, 250, "blocked"]]}}
         report = validator.callback_wait_samples(trace)
         self.assertEqual(report["status"], "wait-observed")
-        self.assertEqual(report["states"], {"running": 1, "blocked": 1, "unknown": 0, "unattributed": 2})
+        self.assertEqual(report["states"], {"running": 1, "blocked": 1, "unknown": 0, "unattributed": 4})
         self.assertEqual(report["callbacksSampled"], 2)
+        self.assertEqual(report["unattributedByReason"], {"other-thread": 1, "outside-playback": 1,
+                                                          "crosses-callback-boundary": 1, "between-callbacks": 1})
         finding, = report["findings"]
-        self.assertEqual(finding["pointer"], "/callbackWaitSamples/samples/3")
+        self.assertEqual(finding["pointer"], "/callbackWaitSamples/samples/5")
         self.assertEqual(finding["projectFrame"], 4240)
 
         samples = trace["callbackWaitSamples"]
         samples["samples"].pop()
         self.assertEqual(validator.callback_wait_samples(trace)["status"], "no-wait-in-sampled-windows")
-        samples["samples"].pop(0)
+        del samples["samples"][1]
         self.assertEqual(validator.callback_wait_samples(trace)["status"], "no-attributed-samples")
         samples["mutexControlObserved"] = False
         self.assertEqual(validator.callback_wait_samples(trace)["status"], "inconclusive")

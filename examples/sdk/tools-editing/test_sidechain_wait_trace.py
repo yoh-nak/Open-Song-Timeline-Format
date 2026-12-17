@@ -172,6 +172,9 @@ class PlaybackWaitTraceTests(TestCase):
             expected = {key: value for key, value in observed.items() if key != "inputs"}
             result = playback(json.loads(bundle.read("callback.json")), bundle.read("callback.f32"),
                               json.loads(bundle.read("samples.json")), sampled=True)
+        reasons = result.pop("unattributedByReason")
+        self.assertEqual(reasons, {"other-thread": 43, "outside-playback": 1,
+                                   "crosses-callback-boundary": 0, "between-callbacks": 0})
         self.assertEqual(result, expected)
         self.assertEqual(result["status"], "no-attributed-samples")
         self.assertEqual(result["totalCallbacks"], 89)

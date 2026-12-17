@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El informe independiente de esperas de Windows ahora explica por qué una consulta no pudo asociarse con una callback. De 44 consultas para 89 callbacks del material conservado, 43 correspondieron a otros hilos y una quedó fuera de la reproducción. Pasaron las 29 pruebas de regresión de reloj y observación de esperas. La siguiente ejecución centrará el muestreo independiente en el hilo de las callbacks del host.
+
 Se publicó SDK 1.1.20. Los nueve archivos públicos descargados coinciden con el candidato verificado. [Versión oficial](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.20) · [Distribución CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49936672818) · [Registro de publicación](../../../releases/receipts/SDK-1.1.20.json) · [Evidencia de aceptación de recursos externos](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-external-asset-acceptance.json) · [Material de recuperación de presets sin conexión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.20/OSTFP-offline-preset-acceptance.zip)
 
 La primera ejecución candidata de SDK 1.1.20 rechazó las capturas de sidechain de 1.1.19 por la diferencia de versión. La comprobación conserva la versión registrada y verifica archivo, preset, medios y PCM para recibos compatibles. Las pruebas publicadas de CLAP y VST3 pasaron con el wheel 1.1.20 aislado.

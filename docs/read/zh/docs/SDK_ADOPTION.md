@@ -5908,6 +5908,8 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json sa
 
 Windows x64 验收运行中，外部观察器校准了被阻塞的互斥体，并对宿主进程取得 44 次查询。89 次播放回调中没有任何一次完整包含查询区间。重放报告没有可归因样本，实时资格仍待确认。Windows Performance Recorder 拒绝该账号执行内核分析，此次无独立内核事件。 [独立采样素材](../../../../examples/sdk/fixtures/retained-preset-independent-wct.zip)
 
+采样报告在 `unattributedByReason` 中按原因统计无法归属的查询。`other-thread` 表示该线程没有选定的回调。对于回调线程，`outside-playback` 表示查询完全位于所选时间范围之外，`crosses-callback-boundary` 表示查询只与回调部分重叠，`between-callbacks` 表示查询处于所选时间范围内，但与该线程的所有回调都不重叠。重放保留的测试素材时，43 次查询来自其他线程，1 次在播放范围之外。等待判定和实时验证要求保持原样。
+
 <a id="compare-restored-gain-across-two-native-hosts"></a>
 ###### 比较两个原生宿主恢复后的增益
 

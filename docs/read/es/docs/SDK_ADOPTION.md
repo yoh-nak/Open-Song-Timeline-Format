@@ -5908,6 +5908,8 @@ python examples/sdk/tools-editing/check_sidechain_wait_trace.py callback.json sa
 
 En la prueba Windows x64, el observador externo calibró un mutex bloqueado y obtuvo 44 consultas en el proceso anfitrión. Ninguna quedó íntegramente dentro de los 89 callbacks de reproducción. La repetición no atribuye muestras y mantiene pendiente la calificación de tiempo real. Windows Performance Recorder denegó la captura de kernel para esa cuenta, por lo que la prueba carece de eventos independientes de kernel. [Material de muestreo independiente](../../../../examples/sdk/fixtures/retained-preset-independent-wct.zip)
 
+El informe de muestreo agrupa las consultas sin atribución en `unattributedByReason`. `other-thread` indica un hilo sin callbacks seleccionadas. Para los hilos de audio, `outside-playback` indica una consulta completamente fuera del intervalo, `crosses-callback-boundary` indica un solapamiento parcial y `between-callbacks` indica que la consulta no coincide con ninguna callback del mismo hilo dentro del intervalo. Al reproducir la evidencia conservada, 43 consultas corresponden a otros hilos y una queda fuera de la reproducción. Se mantienen el resultado de espera y el requisito de verificación en tiempo real.
+
 <a id="compare-restored-gain-across-two-native-hosts"></a>
 ###### Compara la ganancia restaurada entre dos anfitriones nativos
 
