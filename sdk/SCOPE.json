@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.20",
-  "pythonPackageVersion": "1.1.20",
+  "sdkVersion": "1.1.21",
+  "pythonPackageVersion": "1.1.21",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.20.md",
+    "notes": "docs/releases/SDK-1.1.21.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Required preset recovery in CLAP, AU and VST3 reference hosts, measured Windows CLAP playback, and standalone offline EQ example"
+    "previewScope": "Independent Windows OSTFP required-preset recall and PCM comparison, Windows wait diagnostics, and standalone Portable DSP EQ, echo and modulation examples"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

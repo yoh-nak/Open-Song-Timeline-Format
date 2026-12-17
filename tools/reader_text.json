@@ -1,4 +1,46 @@
 {
+  "SDK 1.1.20 publication receipt": {
+    "en": "SDK 1.1.20 publication receipt",
+    "ja": "SDK 1.1.20の公開証跡",
+    "es": "Constancia de publicación de SDK 1.1.20",
+    "zh": "SDK 1.1.20 发布凭证"
+  },
+  "SDK 1.1.21 is a release candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.21 is a release candidate for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.21はOSTF 6.0.0向けの公開候補です。SDK 1.0の安定操作9件と既存のネイティブABI版を引き継ぎます。",
+    "es": "SDK 1.1.21 es un candidato para OSTF 6.0.0. Conserva las nueve operaciones estables de SDK 1.0 y las revisiones existentes de la ABI nativa.",
+    "zh": "SDK 1.1.21 是面向 OSTF 6.0.0 的候选版本，沿用 SDK 1.0 的九项稳定操作和现有原生 ABI 版本。"
+  },
+  "Two independent Windows reference hosts reopen the same OSTFP after required preset recovery. The comparison checks native state and ordered gain automation separately from retained audio. Fresh offline renders agreed within one PCM24 code at 48 kHz.": {
+    "en": "Two independent Windows reference hosts reopen the same OSTFP after required preset recovery. The comparison checks native state and ordered gain automation separately from retained audio. Fresh offline renders agreed within one PCM24 code at 48 kHz.",
+    "ja": "Windowsの独立した2つの参照ホストで、必須プリセットの復旧後に同じOSTFPを開き直しました。ネイティブ状態と順序付きゲインオートメーションを、保存済み音声とは別に比較しました。48 kHzで再レンダーした音声の差はPCM24の1段階以内でした。",
+    "es": "Dos hosts de referencia independientes de Windows reabren el mismo OSTFP tras recuperar un preset obligatorio. Se comparan el estado nativo y la automatización de ganancia ordenada por separado del audio conservado. Los renderizados sin conexión a 48 kHz coinciden dentro de un paso de PCM24.",
+    "zh": "两个独立的 Windows 参考宿主在恢复必需预设后重新打开同一个 OSTFP。测试分别比较原生状态、有序增益自动化和保留音频。以 48 kHz 重新离线渲染的结果相差不超过一个 PCM24 量化单位。"
+  },
+  "Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging and stereo phasing. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.": {
+    "en": "Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging and stereo phasing. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.",
+    "ja": "単体のPortable DSP WAVプレビューにEQモーフィング、固定テンポのステレオ／ピンポンエコー、テープエコー、コーラス、フランジャー、ステレオフェイザーを追加します。Windowsの待機診断には対象スレッドの観測と制御されたETW試験を追加します。独立ホストでの連続リアルタイム処理の安全性は未検証です。",
+    "es": "Los ejemplos WAV independientes de Portable DSP añaden transiciones de EQ, ecos estéreo y ping-pong a tempo fijo, eco de cinta, chorus, flanger y phaser estéreo. El diagnóstico de esperas de Windows añade observaciones dirigidas y pruebas ETW controladas. La seguridad en tiempo real continuo en hosts independientes sigue sin verificarse.",
+    "zh": "独立的 Portable DSP WAV 预览新增均衡过渡、固定速度的立体声与乒乓回声、磁带回声、合唱、镶边和立体声移相效果。Windows 等待诊断新增目标线程观察和受控 ETW 测试。独立宿主中的连续实时安全性仍待验证。"
+  },
+  "Release distribution and compatibility verification are pending on the exact candidate commit.": {
+    "en": "Release distribution and compatibility verification are pending on the exact candidate commit.",
+    "ja": "正確な候補コミットでの配布と互換性の検証を待っています。",
+    "es": "La verificación de distribución y compatibilidad está pendiente en el commit exacto del candidato.",
+    "zh": "发行与兼容性验证将在确切的候选提交上完成。"
+  },
+  "Adds independent OSTFP preset recall evidence, Windows wait diagnostics and standalone Portable DSP effects previews. [Candidate notes](docs/releases/SDK-1.1.21.md)": {
+    "en": "Adds independent OSTFP preset recall evidence, Windows wait diagnostics and standalone Portable DSP effects previews. [Candidate notes](docs/releases/SDK-1.1.21.md)",
+    "ja": "OSTFPプリセット復旧の独立ホスト間試験、Windowsの待機診断、単体のPortable DSPエフェクトのプレビューを追加します。 [公開候補ノート](docs/releases/SDK-1.1.21.md)",
+    "es": "Añade comprobaciones independientes de recuperación de presets OSTFP, diagnóstico de esperas en Windows y ejemplos preliminares de efectos Portable DSP. [Notas del candidato](docs/releases/SDK-1.1.21.md)",
+    "zh": "新增独立宿主之间的 OSTFP 预设恢复验证、Windows 等待诊断和独立 Portable DSP 效果预览。 [候选版本说明](docs/releases/SDK-1.1.21.md)"
+  },
+  "SDK 1.1.21公開候補を準備した。必須プリセット復旧後の独立した2ホストでの再読込・オフラインPCM比較、Windowsの待機診断、単体Portable DSPのエフェクト例を収録する。公開済みの1.1.20を直近の互換性基準とし、候補コミットの配布CIで3環境を検証する。": {
+    "en": "Prepared SDK 1.1.21 with independent two-host recall and offline PCM comparison after required preset recovery, Windows wait diagnostics, and standalone Portable DSP effects. Distribution CI checks the exact candidate on three platforms against SDK 1.1.20.",
+    "ja": "SDK 1.1.21公開候補を準備した。必須プリセット復旧後の独立した2ホストでの再読込・オフラインPCM比較、Windowsの待機診断、単体Portable DSPのエフェクト例を収録する。公開済みの1.1.20を直近の互換性基準とし、候補コミットの配布CIで3環境を検証する。",
+    "es": "Se preparó SDK 1.1.21 con reapertura y comparación PCM sin conexión en dos hosts, diagnóstico de esperas en Windows y efectos Portable DSP independientes. La CI comprueba el candidato exacto en tres plataformas frente a SDK 1.1.20.",
+    "zh": "SDK 1.1.21 候选版本包含两个独立宿主的重新打开与离线 PCM 对比、Windows 等待诊断和独立 Portable DSP 效果。发行 CI 将在三个平台对确切提交验证与 SDK 1.1.20 的兼容性。"
+  },
   "Windows x64でフェイザーの固定時の1 kHz応答と変調時の4設定を検証しました。独立計算との差の実効値はPCM16の最小単位の0.37倍未満でした。": {
     "en": "Windows x64 phaser tests checked the static 1 kHz response and four modulated renders. The RMS error against an independent calculation was below 0.37 PCM16 units.",
     "ja": "Windows x64でフェイザーの固定時の1 kHz応答と変調時の4設定を検証しました。独立計算との差の実効値はPCM16の最小単位の0.37倍未満でした。",

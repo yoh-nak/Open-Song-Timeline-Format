@@ -1,4 +1,14 @@
 {
+  "sdk1121Candidate": {
+    "branch": "develop",
+    "baseCommit": "5baae50a9f3bc440a1f923fcda6b2b358827394f",
+    "status": "candidate",
+    "specificationEdition": "6.0.0",
+    "previousCompatibilityBaseline": "docs/releases/receipts/SDK-1.1.20.json",
+    "verified": "Built TypeScript and the npm and wheel archives on Windows. Installed both archives in isolation and confirmed 1.1.21. Replayed independent Windows host offline reopen and PCM evidence with the installed Python candidate. API index and reader checks passed (780 pages, 6480 localized API entries, 105287 local links, 195 illustrations). Standalone previews and Windows diagnostics have separate milestone evidence.",
+    "pending": "Distribution and compatibility CI on the exact candidate, public artifact verification, and continuous real-time safety in independent hosts.",
+    "next": "Check the SDK distribution conformance run on develop for this candidate."
+  },
   "portableDspStereoPhaser": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "34f92a886b5a061317cbc7a060c34f1ccc1ec3bf",
