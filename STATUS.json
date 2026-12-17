@@ -1,5 +1,6 @@
 {
   "notationMeters": {
+    "verifiedCommit": "5e6bcc1b5e8461ac981e6bf66a5cf9a0520dad69",
     "branch": "develop",
     "base": "dc8c7e501c1dfefe462ce466c7f4080de27331f3",
     "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Optional measure-indexed meters for melody and piano. Synchronize Core meter changes, both staves, local offsets, ties, rests, key lookup and automatic beams. Existing calls default to 4/4 or retain the prior map.",
@@ -13,6 +14,56 @@
     "verification": "TypeScript build. 14 focused tests per SDK. JavaScript archive opened and recreated byte-for-byte in Python. All 25 ordered meter pairs matched for sixteenth notes and beam sizes. API index and four reader editions checked.",
     "limits": "Exact SDK notation scores. 3/4, 4/4, 6/8, 9/8 and 12/8 at barlines only. Quarter-beat tuplets in simple meters only. Reapply automatic beams after meter edits. No external host, visual rendering or full suite.",
     "next": "node examples/sdk/notation-melody/meters.mjs after compiling sdk/typescript. Extend asymmetric beat grouping."
+  },
+  "sdkIndependentClapSustainedAutomation": {
+    "status": "verified-silent-device-sustained-playback",
+    "baseCommit": "99f4666a3690ab203950fec4c7a7f448883a4d08",
+    "measurement": {
+      "host": "Transit 0.7.6 Windows x64 silent device",
+      "sampleRateHz": 48000,
+      "cycles": 8,
+      "projectFrameRange": [
+        0,
+        384000
+      ],
+      "callbacksPerRun": 750,
+      "blockFrames": 512,
+      "maxCallbackNs": [
+        573300,
+        266000
+      ],
+      "callbacksExceedingPeriod": [
+        0,
+        0
+      ],
+      "processOtherIoOperations": [
+        19,
+        45
+      ],
+      "pcmSha256": "0441e814d9c2d92b22446ce9861bba36cb0455479045121da32be13e856831d2"
+    },
+    "verification": [
+      "The two isolated processes opened identical project and audio bytes. The full stereo PCM window, eight steps and seven threshold resets passed. The generated WAV fixtures matched the input media exactly.",
+      "The verifier refused a missing eighth threshold change and replayed the unchanged 96 kHz capture bundle. Both runs had zero observed Debug CRT allocations and frees in the measured callback thread and zero process read/write operations."
+    ],
+    "pending": "Process other-I/O counts cannot identify the originating thread or show blocking. No physical device or operating-system driver deadline is qualified by this silent-device exercise.",
+    "next": "Use per-thread timing evidence to investigate process activity or repeat the same case through an available hardware audio path without treating process counts as callback blocking."
+  },
+  "sdkClapSidechainAutomationDetachedReplay": {
+    "status": "verified-detached-evidence",
+    "baseCommit": "dc8c7e501c1dfefe462ce466c7f4080de27331f3",
+    "archive": {
+      "path": "examples/sdk/fixtures/clap-sidechain-automation-captures.zip",
+      "sha256": "973a44bc2821b0f0e0c1afb248221f06721d2b6db5fc56976a987314b44a995f",
+      "byteLength": 674474,
+      "members": 15
+    },
+    "verification": [
+      "Replayed two offline captures per host and a second-host silent-device capture at 96 kHz. All five PCM windows matched and all four retained Float32 mixes matched their corresponding callbacks.",
+      "The checker refused an incorrect external digest, unexpected ZIP member, one-bit WAV alteration at project frame 14400 and an altered receipt."
+    ],
+    "pending": "Detached replay verifies retained evidence. It does not reopen native sessions or qualify real-device scheduling.",
+    "next": "Compare the same timed threshold steps in a sustained device playback run and retain the callback and endpoint evidence separately."
   },
   "sdkIndependentClapSidechainPeer": {
     "status": "verified-two-offline-hosts-and-one-silent-device-playback",

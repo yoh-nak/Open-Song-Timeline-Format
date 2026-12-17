@@ -6257,6 +6257,23 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 -
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+使用 --rate 48000 和 --cycles 8 检查八秒连续播放。在每个整秒之后 220 ms 重复切换阈值，并在下一个整秒恢复至 -12 dBFS。生成的检测输入在各整秒之后 230 ms 静音。从第 0 帧起比较完整回调区间，包括释放和下一次起音。报告列出事件偏移、回调实测最长耗时和耗时超过块周期的回调数量。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare SUSTAINED_FIXTURE --rate 48000 --cycles 8
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json --rate 48000 --cycles 8
+```
+
+Windows x64 静音设备的两次测试中，每次 750 个回调均未超过块周期，重新打开后全部 384,000 帧立体声 PCM 一致。Debug CRT 在回调线程上观察到零次分配和释放。实测区间内，宿主进程分别记录了 19 和 45 次其他 I/O 操作。这些计数覆盖整个进程。操作所属线程和是否阻塞需另行测量。
+
+使用收录 ZIP 复核保留的 96 kHz 实测结果。ZIP 包含五份回调记录和四份 Float32 混音。命令核对独立提供的归档摘要、事件位置以及精确的 PCM 区间。记录标识了原始宿主构建、插件和工程。复核只需要 ZIP 中保留的观测数据。
+
+```sh
+python -B examples/sdk/replay-clap-sidechain-automation-bundle.py examples/sdk/fixtures/clap-sidechain-automation-captures.zip --expected-sha256 973a44bc2821b0f0e0c1afb248221f06721d2b6db5fc56976a987314b44a995f
+```
+
+[回调收录 ZIP](../../../../examples/sdk/fixtures/clap-sidechain-automation-captures.zip)
+
 独立 Windows 宿主在重新打开会话前后，均在 144 帧回调块的偏移 48 处送达阈值阶跃。所比较的 7200 帧立体声 PCM 逐字节一致。重新打开后，在实测 DSP 时段内，回调线程的 Debug CRT 分配与释放以及进程的 I/O 操作均为零。跟踪采集开销、内核等待和更长时间的播放需要另行测试。
 
 SDK 分发工作流在 Linux、macOS 和 Windows 上分别构建并验证此 ZIP。每项成功的作业上传 ZIP，并记录其 SHA-256、已检查的运行时功能清单和 CTest 结果。记录涵盖迁移后的 C ABI 安装、离线 PCM 和拒绝用例。实时宿主的验证结果单独记录。

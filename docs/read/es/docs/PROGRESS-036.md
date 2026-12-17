@@ -443,6 +443,10 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Un DAW independiente a 48 kHz reprodujo los ocho cambios de umbral y 384 000 fotogramas estéreo durante ocho segundos después de reabrir en un proceso separado. Las 750 llamadas de cada ejecución estuvieron dentro de los períodos de sus bloques. El hilo de audio registró cero asignaciones y liberaciones de la CRT de depuración, mientras el proceso registró 19 y 45 operaciones de E/S de otro tipo. No se midieron la E/S ni las esperas por hilo.
+
+La comparación conservada a 96 kHz reúne cinco registros de llamadas y cuatro mezclas Float32 en un ZIP. La repetición desde otro directorio verificó las posiciones de los eventos y el PCM sin cargar los anfitriones ni el complemento. Rechazó un resumen incorrecto, un archivo adicional y las modificaciones del PCM o del registro de mediciones.
+
 Un segundo DAW recibió el material de 96 kHz y el umbral en dBFS, y los conservó al reabrir la sesión guardada en otro proceso. Sus llamadas sin conexión de 1024 fotogramas y las de 144 fotogramas del primer anfitrión entregaron el cambio en el fotograma 21120 y coincidieron en los 14 400 fotogramas comparados. La reproducción en tiempo real con dispositivo silencioso del segundo DAW reprodujo el mismo PCM en llamadas de 512 fotogramas.
 
 La misma prueba de umbral y liberación se ejecutó en renderizados sin conexión de un DAW independiente a 44,1 y 96 kHz. A cada frecuencia coincidieron el evento de los 220 ms y el PCM de la llamada tras volver a abrir la sesión guardada en otro proceso. El intervalo WAV Float32 de cada renderizado coincidió con la llamada. La reproducción por dispositivo permaneció a 48 kHz y su traza se rechazó como prueba para otra frecuencia.
