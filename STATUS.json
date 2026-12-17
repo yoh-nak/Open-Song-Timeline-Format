@@ -1,4 +1,15 @@
 {
+  "sdkRepackedCallbackComparison": {
+    "baseCommit": "dd7509ef115a69aec414839c1de4e4b815481a24",
+    "storage": "Archived four ignored Rust standard-library files (23481390 bytes) to E after SHA-256 verification. C free space rose from zero to 4063232 bytes during the operation.",
+    "status": "verified-in-two-independent-windows-hosts",
+    "source": "examples/sdk/check-restored-sidechain-callback.py",
+    "archiveSha256": "568b05fcfb226b2cb0e2086203dc6bb745748aee8dc87178d43589a2fda98897",
+    "referencePcm": "1a2007475a56e69f0669281c97fb25a0e1039e9b1c84ae2bf811a7e86a767a2c",
+    "verification": "On Windows x64, REAPER 7.86 with WASAPI and Transit 0.7.6 with Null Audio used the same repacked OSTFP and verified CLAP preset. All 48000 stereo Float32 frames at 48 kHz matched the reference bytes on initial playback and after reopening in a new process. Each REAPER run covered 334 callbacks of 144 frames. Each Transit run covered 94 callbacks of 512 frames. No callback exceeded its block duration. Transit host-process counters recorded one other I/O event initially and twelve after reopening. Blocking and Transit's physical output were outside the measurement. Six CLI checks passed, including rejection of a duplicate trace and a one-frame offset.",
+    "scope": "The same instrumented Windows x64 CLAP build and staged WAVs were used in both hosts. Zero callback-thread Debug CRT allocations and frees were observed. I/O counters are host-process scoped. Transit used null audio. The verifier compares captured PCM and timings, while host identity is recorded independently.",
+    "next": "Run tools/check_sidechain_wait_trace.py against a normalized lossless QPC capture with matched controls when the Windows file provider is available. Attribute waits and file I/O before making a broader realtime-safety claim."
+  },
   "sdkRepackedRestoredCallback": {
     "baseCommit": "ca97e7660fa235c1b6400c82725bf2de14070474",
     "status": "verified-offline-and-reaper-callback-reopen",

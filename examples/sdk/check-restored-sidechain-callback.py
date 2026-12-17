@@ -125,10 +125,26 @@ def main():
     wait = parser.add_mutually_exclusive_group()
     wait.add_argument("--wait-trace", type=Path, help="Normalized wait and file I/O intervals with controls.")
     wait.add_argument("--wait-samples", type=Path, help="Independent Windows wait-chain sampling receipt.")
+    parser.add_argument("--peer-trace", type=Path, help="Compare a second callback trace against the same PCM.")
+    parser.add_argument("--peer-start", type=int, help="Project start frame in the second trace.")
+    args = parser.parse_args()
+    if args.peer_start is not None and args.peer_trace is None:
+        parser.error("--peer-start requires --peer-trace")
     try:
-        result = verify(**vars(parser.parse_args()))
+        result = verify(args.trace_path, args.reference_path, args.rate, args.start,
+                        args.wasapi, args.wait_trace, args.wait_samples)
+        deadline_misses = result["callsExceedingBlockDuration"]
+        if args.peer_trace is not None:
+            if args.trace_path.samefile(args.peer_trace):
+                raise ValueError("Expected a distinct peer callback trace.")
+            peer_start = args.start if args.peer_start is None else args.peer_start
+            peer = verify(args.peer_trace, args.reference_path, args.rate, peer_start)
+            if result["pcmSha256"] != peer["pcmSha256"]:
+                raise ValueError("Callback traces differ.")
+            deadline_misses += peer["callsExceedingBlockDuration"]
+            result = {"scope": "processor-callback-pcm-pair", "primary": result, "peer": peer}
         print(json.dumps(result, indent=2))
-        return int(result["callsExceedingBlockDuration"] > 0)
+        return int(deadline_misses > 0)
     except (KeyError, OSError, TypeError, ValueError) as error:
         parser.exit(1, f"Could not verify the restored sidechain callbacks: {error}\n")
 

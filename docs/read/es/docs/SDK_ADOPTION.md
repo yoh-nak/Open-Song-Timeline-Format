@@ -2770,6 +2770,12 @@ python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REF
 
 En un host Windows x64 con WASAPI, el PCM de los fotogramas 0 a 47 999 coincidió exactamente. Las 334 llamadas que abarcaron ese intervalo procesaron bloques de 144 fotogramas y duraron como máximo 305,1 µs. Los contadores calibrados del CRT de depuración registraron cero asignaciones y liberaciones. El proceso del host registró una escritura y otra operación de E/S. La traza cubre la salida del procesador. Quedan por verificar la atribución y el bloqueo de E/S.
 
+Usa --peer-trace para comprobar dos trazas de host frente a un PCM de referencia. Indica --peer-start si el segundo host coloca los clips en otro cuadro del proyecto. Cada traza debe cubrir todo el intervalo. La orden falla si algún callback supera la duración de su bloque. El informe mide los tiempos y recursos por separado. Guarda la identidad de la compilación del host, el proyecto nativo y el módulo junto a cada traza.
+
+```sh
+python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE_PCM --rate 48000 --start 0 --peer-trace PEER_TRACE --peer-start 4096
+```
+
 Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.
 
 ```sh

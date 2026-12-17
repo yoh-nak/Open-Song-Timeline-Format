@@ -2662,6 +2662,12 @@ python examples/sdk/tools-editing/replay_restored_sidechain_callback.py CLAP_REF
 
 A Windows x64 host using WASAPI produced identical PCM over frames 0–47,999. The 334 overlapping callbacks used 144-frame blocks and took at most 305.1 µs each. The calibrated Debug CRT counters showed zero allocations and frees. Host-process counters recorded one write and one other I/O operation. This run measured processor output only. I/O attribution and blocking remain unverified.
 
+Use --peer-trace to check two host traces against one reference PCM. Set --peer-start when the second host places its clips at a different project frame. Each trace must cover the whole comparison window, and a callback over its block duration in either trace fails the command. The pair report contains separate timing and resource measurements. Keep the host build, native project and module identities with each trace.
+
+```sh
+python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE_PCM --rate 48000 --start 0 --peer-trace PEER_TRACE --peer-start 4096
+```
+
 For the output comparison, place both clips at project frame 4,096 to leave silence before the signal and record isolated WASAPI process and endpoint loopbacks. Enable `OSTF_CLAP_CALLBACK_QPC_SPANS=1` and capture with packet-clock metadata and playback-level observations. Run the command below once for the initial playback and again after opening the saved project in a fresh host process. The process output must match the reference bytes. The endpoint comparison uses the observed device volume, and the report records QPC anchors at both ends of each capture.
 
 ```sh
