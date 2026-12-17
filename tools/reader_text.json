@@ -1,4 +1,16 @@
 {
+  "Spectral Delay を追加し、Spectral Freeze を含むWindows の関連テスト94件に合格した。同時に鳴らした3音を150 msずつずらした。": {
+    "en": "Spectral Delay passed 94 related Windows tests including Spectral Freeze. Three concurrent tones were separated by 150 ms.",
+    "ja": "Spectral Delay を追加し、Spectral Freeze を含むWindows の関連テスト94件に合格した。同時に鳴らした3音を150 msずつずらした。",
+    "es": "Spectral Delay superó 94 pruebas relacionadas en Windows, incluidas las de Spectral Freeze. Tres tonos simultáneos se separaron 150 ms.",
+    "zh": "Spectral Delay 通过了含 Spectral Freeze 在内的 94 项 Windows 相关测试。三个同时发声的音被依次错开 150 ms。"
+  },
+  "Offline Spectral Delay uses a C++17 helper and Python WAV handling for three independently delayed FFT bands. No ABI change.": {
+    "en": "Offline Spectral Delay uses a C++17 helper and Python WAV handling for three independently delayed FFT bands. No ABI change.",
+    "ja": "オフラインの Spectral Delay は C++17 と Python のWAV処理を組み合わせ、FFTで分けた3帯域に独立した遅延を設定する。ABI の変更はない。",
+    "es": "Spectral Delay combina C++17 y WAV en Python para aplicar retardos independientes a tres bandas de la FFT sin conexión. Sin cambios en la ABI.",
+    "zh": "离线 Spectral Delay 结合 C++17 和 Python WAV 处理，对三个 FFT 频段独立设置延迟。ABI 未更改。"
+  },
   "WindowsでWAV文字起こしの試験6件を通過した。ローカルの日本語音声認識で合成音声の2発話を元の位置に対応付け、無音では認識結果が空になることを確認した。": {
     "en": "Six tests passed for the WAV speech example on Windows. The local Japanese recognizer located two synthetic phrases and returned no recognition for silence.",
     "ja": "WindowsでWAV文字起こしの試験6件を通過した。ローカルの日本語音声認識で合成音声の2発話を元の位置に対応付け、無音では認識結果が空になることを確認した。",

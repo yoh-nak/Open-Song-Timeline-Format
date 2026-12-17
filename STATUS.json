@@ -1,4 +1,12 @@
 {
+  "portableDspSpectralDelay": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "27b6d036c334aa5766b97dc8d1e9515ece8f74d3",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_spectral_delay_wav.py",
+    "verified": "Windows x64, 94 related tests, both C++17 helpers rebuilt, three-tone measurements and byte-identical CLI output.",
+    "pending": "Offline Python with C++17 helper. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_spectral_delay_wav.py with PORTABLE_DSP_SPECTRAL_DELAY_HELPER set to the built executable"
+  },
   "audioSpeechCandidates": {
     "branch": "develop",
     "verifiedCommit": "c65f1a3f0368660446f81fc6dcd9621daeea6f6e",

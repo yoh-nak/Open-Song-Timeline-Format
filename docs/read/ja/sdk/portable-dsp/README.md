@@ -5734,3 +5734,27 @@ PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
  440 Hz       0.25000      0.24999      0.24998
 1230 Hz       0.12500      0.12499      0.12497
 ```
+
+## Spectral Delay
+
+dry.wav、rising.wav（低音から）、falling.wav（ベルから）を聴き比べます。遅延は低域、中域、高域の順に指定します。初期設定ではFFTの周波数成分を500 Hzと3000 Hzで分けます。遅延が異なるときは最長の遅延に加えて末尾に1023フレーム分の余韻を確保します。境界付近では音の立ち上がりがにじむことがあります。新しい出力先を指定し、クリッピング時は trim を下げてください。以下はWindows用のビルド手順です。
+
+[spectral_delay.cpp](../../../../../sdk/portable-dsp/examples/c-api/spectral_delay.cpp) · [spectral_delay_demo.py](../../../../../sdk/portable-dsp/examples/c-api/spectral_delay_demo.py) · [portable_dsp_spectral_delay_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_spectral_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include spectral_delay.cpp -o spectral_delay.exe
+python spectral_delay_demo.py spectral_delay.exe spectral
+python portable_dsp_spectral_delay_wav.py spectral_delay.exe spectral/dry.wav check.wav --delays-ms 300 150 0
+```
+
+48 kHzのPCM24で150 msの3音を同時に鳴らし、遅延を0、150、300 msに設定して各成分のピーク振幅を測りました。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   FFT 1024   hop 256
+--delays-ms 0…3000 × 3   --crossovers 500 3000   --mix 0…1   --trim-db −36…0
+ms               200 Hz       1200 Hz       4800 Hz
+ 25–125          0.150       <0.000001     <0.000001
+175–275         <0.000001     0.150        <0.000001
+325–425         <0.000001    <0.000001      0.150
+```

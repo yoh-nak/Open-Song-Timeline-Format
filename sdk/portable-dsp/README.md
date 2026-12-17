@@ -5571,3 +5571,27 @@ PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
  440 Hz       0.25000      0.24999      0.24998
 1230 Hz       0.12500      0.12499      0.12497
 ```
+
+## Spectral Delay
+
+Compare dry.wav, rising.wav (bass first) and falling.wav (bell first). Enter delays in low, mid, high order. FFT bins split at 500 and 3000 Hz by default. Different delays reserve 1023 extra tail frames beyond the longest delay. Attacks near a crossover may smear. Use new paths and reduce trim if clipping stops export. Windows build commands follow.
+
+[spectral_delay.cpp](examples/c-api/spectral_delay.cpp) · [spectral_delay_demo.py](examples/c-api/spectral_delay_demo.py) · [portable_dsp_spectral_delay_wav.py](examples/c-api/portable_dsp_spectral_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include spectral_delay.cpp -o spectral_delay.exe
+python spectral_delay_demo.py spectral_delay.exe spectral
+python portable_dsp_spectral_delay_wav.py spectral_delay.exe spectral/dry.wav check.wav --delays-ms 300 150 0
+```
+
+Measured peak amplitudes for three simultaneous 150 ms tones at 48 kHz PCM24 with delays of 0, 150 and 300 ms.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   FFT 1024   hop 256
+--delays-ms 0…3000 × 3   --crossovers 500 3000   --mix 0…1   --trim-db −36…0
+ms               200 Hz       1200 Hz       4800 Hz
+ 25–125          0.150       <0.000001     <0.000001
+175–275         <0.000001     0.150        <0.000001
+325–425         <0.000001    <0.000001      0.150
+```

@@ -5734,3 +5734,27 @@ PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
  440 Hz       0.25000      0.24999      0.24998
 1230 Hz       0.12500      0.12499      0.12497
 ```
+
+## Spectral Delay
+
+比较 dry.wav、rising.wav（低音先响）和 falling.wav（铃声先响）。按低、中、高频顺序指定延迟。默认以 500 和 3000 Hz 划分 FFT 频点。延迟不同时，在最长延迟之外再保留 1023 帧尾音。分频点附近的起音可能变得模糊。请使用新输出路径，发生削波时调低 trim。以下为 Windows 构建命令。
+
+[spectral_delay.cpp](../../../../../sdk/portable-dsp/examples/c-api/spectral_delay.cpp) · [spectral_delay_demo.py](../../../../../sdk/portable-dsp/examples/c-api/spectral_delay_demo.py) · [portable_dsp_spectral_delay_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_spectral_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include spectral_delay.cpp -o spectral_delay.exe
+python spectral_delay_demo.py spectral_delay.exe spectral
+python portable_dsp_spectral_delay_wav.py spectral_delay.exe spectral/dry.wav check.wav --delays-ms 300 150 0
+```
+
+在 48 kHz PCM24 下同时播放三个 150 ms 的音，延迟分别设为 0、150 和 300 ms，测得各分量的峰值振幅。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   FFT 1024   hop 256
+--delays-ms 0…3000 × 3   --crossovers 500 3000   --mix 0…1   --trim-db −36…0
+ms               200 Hz       1200 Hz       4800 Hz
+ 25–125          0.150       <0.000001     <0.000001
+175–275         <0.000001     0.150        <0.000001
+325–425         <0.000001    <0.000001      0.150
+```

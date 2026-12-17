@@ -2783,3 +2783,5 @@ Python 离线 Vocoder 通过 C ABI 1 双二阶滤波器在同步 WAV 之间传�
 Python 离线 Granular Delay 叠加正向或反向颗粒，双声道共享随机延迟并保留有限尾音。C ABI 未更改。
 
 离线 Spectral Freeze 结合 C++17 的 SpectrumAnalyzer 与 Python WAV 处理，最多可保持 30 秒。ABI 未更改。
+
+离线 Spectral Delay 结合 C++17 和 Python WAV 处理，对三个 FFT 频段独立设置延迟。ABI 未更改。

@@ -1181,3 +1181,5 @@ Windows 两项频谱测试通过。向合成噪声加入 750 Hz 单音后，附�
 Spectral Freeze 通过了 Windows 上的 89 项相关测试。双音测试在两秒时测得 440 Hz 和 1230 Hz 的振幅变化均小于 0.00003。
 
 Windows 上的 WAV 转写通过六项测试。本地日语识别器定位了两段合成语音，静音时无识别结果。
+
+Spectral Delay 通过了含 Spectral Freeze 在内的 94 项 Windows 相关测试。三个同时发声的音被依次错开 150 ms。

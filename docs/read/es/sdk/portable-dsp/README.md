@@ -5734,3 +5734,27 @@ PCM16/24   1–2 ch   16–96 kHz   --start-frame ≥ 1280
  440 Hz       0.25000      0.24999      0.24998
 1230 Hz       0.12500      0.12499      0.12497
 ```
+
+## Spectral Delay
+
+Compare dry.wav, rising.wav (primero el bajo) y falling.wav (primero la campana). Indique los retardos en orden de graves, medios y agudos. Por defecto los grupos de la FFT se separan a 500 y 3000 Hz. Con retardos distintos se reservan 1023 tramas de cola adicionales al mayor retardo. Los ataques cerca de los cruces pueden difuminarse. Use rutas nuevas y reduzca trim si hay saturación. Los comandos son para Windows.
+
+[spectral_delay.cpp](../../../../../sdk/portable-dsp/examples/c-api/spectral_delay.cpp) · [spectral_delay_demo.py](../../../../../sdk/portable-dsp/examples/c-api/spectral_delay_demo.py) · [portable_dsp_spectral_delay_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_spectral_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+clang++ -std=c++17 -O2 -static -I../../include spectral_delay.cpp -o spectral_delay.exe
+python spectral_delay_demo.py spectral_delay.exe spectral
+python portable_dsp_spectral_delay_wav.py spectral_delay.exe spectral/dry.wav check.wav --delays-ms 300 150 0
+```
+
+Amplitudes de pico medidas con tres tonos simultáneos de 150 ms a 48 kHz PCM24 y retardos de 0, 150 y 300 ms.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   FFT 1024   hop 256
+--delays-ms 0…3000 × 3   --crossovers 500 3000   --mix 0…1   --trim-db −36…0
+ms               200 Hz       1200 Hz       4800 Hz
+ 25–125          0.150       <0.000001     <0.000001
+175–275         <0.000001     0.150        <0.000001
+325–425         <0.000001    <0.000001      0.150
+```
