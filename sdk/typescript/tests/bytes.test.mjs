@@ -7170,3 +7170,43 @@ test("notation melody dotted values preserve playback and stop at barlines", asy
   })));
   assert.deepEqual(Buffer.from(sdk.stagePianoScore(2, right, left, ["inner"], file).copyBytes()), file);
 });
+
+test("notation melody tuplets: exact ratios, rests, tied holds and staff placement", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/tuplets.ostf", import.meta.url));
+  const { tracks, notation } = JSON.parse(file);
+  const [right, left] = tracks.map(t => t.clips[0].notes.map(n => ({
+    id: n.id, pitch: n.pitch, startTick: n.start, endTickExclusive: n.start + n.duration
+  })));
+  const piano = (source, beats) => sdk.stagePianoScore(1, right, left, [], source, false, beats).copyBytes();
+  assert.deepEqual(Buffer.from(piano(undefined, [["lower", 0, 5], ["melody", 0, 3]])), file);
+  assert.deepEqual(Buffer.from(piano(file)), file);
+  assert.deepEqual(notation.spans.map(s => s.eventIds.length), [4, 5]);
+  const [triplet, quintuplet] = notation.spans;
+  assert.deepEqual(triplet.eventIds, ["event:c:0", "event:e:0", "rest:160", "event:g:0"]);
+  for (const span of [triplet, quintuplet]) {
+    const actual = span === triplet ? 3 : 5;
+    assert.equal(span.tuplet.normal, actual - 1);
+    assert.equal(span.start.eventId, span.eventIds[0]);
+    assert.equal(span.end.eventId, span.eventIds.at(-1));
+    for (const id of span.eventIds) {
+      const event = notation.events.find(e => e.id === id);
+      assert.deepEqual(event.durationQuarter, { numerator: 1, denominator: actual });
+      assert.deepEqual(event.value.timeModification, { actual, normal: actual - 1 });
+    }
+  }
+  const held = [{ id: "held", startTick: 0, endTickExclusive: 1920, pitch: 60 }];
+  const stage = (groups, source) => sdk.stageNotationMelody(1, held, source, false, undefined, false, groups).copyBytes();
+  const original = stage([]);
+  const split = stage([["melody", 480, 3], ["melody", 960, 5]], original);
+  const score = JSON.parse(new TextDecoder().decode(split));
+  assert.equal(score.notation.spans.filter(s => s.kind === "tie").length, 9);
+  assert.equal(sdk.readCoreNoteWindow(split, 0, 1920, 200000, 100000).length, 1);
+  assert.deepEqual(stage([], split), original);
+  for (const bad of [[["lower", 0, 3]], [["melody", 240, 3]], [["melody", 0, 7]],
+    [["melody", 0, 3], ["melody", 0, 5]], [["melody", 1920, 5]]]) {
+    assert.throws(() => stage(bad), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => piano(file, []), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => piano(Buffer.from(file.toString().replace('"normal":2', '"normal":1'))),
+    errorCode("SDK.UNSUPPORTED_FORMAT"));
+});

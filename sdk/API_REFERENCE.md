@@ -2215,3 +2215,32 @@ dots     eighth    quarter     half
 node examples/sdk/notation-melody/rhythm.mjs
 python examples/sdk/notation-melody/rhythm.py
 ~~~
+
+## Triplets and quintuplets
+
+Each selected beat spans 480 ticks on one track. Divide it into three eighths in the time of two or five sixteenths in the time of four. Use 160 or 96 ticks per slot respectively. Gaps become rests. Chord tones share a slot. Sustained notes tie across slots without new attacks. Omit the group list to keep existing groups or supply the complete replacement list. An empty list removes all groups. Replacements must fit the resulting grid. Duplicate beats, nested groups and other ratios are rejected.
+
+~~~javascript
+const beats = [["melody", 0, 3], ["lower", 0, 5]];
+const data = stagePianoScore(1, right, left, [], undefined, false, beats).copyBytes();
+~~~
+
+~~~python
+beats = [("melody", 0, 3), ("lower", 0, 5)]
+data = stage_piano_score(1, right, left, [], tuplets=beats).copy_bytes()
+~~~
+
+~~~text
+tuplets = [(track, startTick, actual), ...]   0..512
+track = melody (upper / right) | lower (lower / left)
+startTick = 480 × beatIndex    actual = 3 | 5
+SDK.INVALID_ARGUMENT = track / beat / duplicate / ratio / off-grid
+SDK.UNSUPPORTED_FORMAT = changed source
+
+tuplets.ostf        0                             480
+melody    3:2       | C5+E5   | rest    | G5      | E5
+lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
+
+node examples/sdk/notation-melody/tuplets.mjs
+python examples/sdk/notation-melody/tuplets.py
+~~~

@@ -5039,6 +5039,42 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_tuplets(self):
+        from fractions import Fraction
+
+        stage = ostf_sdk.stage_notation_melody
+        place = ostf_sdk.CoreNotePlacement
+        for actual in (3, 5):
+            step = 480 // actual
+            for beat in (0, 480, 960, 1440):
+                groups = [("melody", beat, actual)]
+                for start in range(actual):
+                    for end in range(start + 1, actual + 1):
+                        note = place("n", beat + step * start, beat + step * end, 60)
+                        data = stage(1, [note], tuplets=groups).copy_bytes()
+                        self.assertEqual(stage(1, [note], data).copy_bytes(), data)
+                        notation = json.loads(data)["notation"]
+                        span, = [s for s in notation["spans"] if s["kind"] == "tuplet"]
+                        members = [e for e in notation["events"] if e["id"] in span["eventIds"]]
+                        self.assertEqual(len(members), actual)
+                        for i, event in enumerate(members):
+                            self.assertEqual(event["kind"], "note" if start <= i < end else "rest")
+                            self.assertEqual(Fraction(**event["offsetQuarter"]), Fraction(beat, 480) + Fraction(i, actual))
+                            self.assertEqual(Fraction(**event["durationQuarter"]), Fraction(1, actual))
+                            self.assertEqual(event["value"]["timeModification"], {"actual": actual, "normal": actual - 1})
+                        self.assertEqual(len(notation["spans"]), end - start)
+        for bad in [[("lower", 0, 3)], [("melody", 0, 7)], [("melody", 0, 3)] * 2, [("melody", True, 3)]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                stage(1, [], tuplets=bad)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError):
+            stage(1, [place("n", 0, 240, 60)], tuplets=[("melody", 0, 3)])
+        empty = stage(1, [], tuplets=[("melody", 0, 5)]).copy_bytes()
+        with self.assertRaises(ostf_sdk.SdkError):
+            stage(1, [place("n", 480, 600, 60)], empty)
+        self.assertEqual(stage(1, [], empty, tuplets=[]).copy_bytes(), stage(1, []).copy_bytes())
+
+
     def test_notation_melody_dotted(self):
         from fractions import Fraction
 

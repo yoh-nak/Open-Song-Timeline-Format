@@ -2335,3 +2335,33 @@ dots     eighth    quarter     half
 node examples/sdk/notation-melody/rhythm.mjs
 python examples/sdk/notation-melody/rhythm.py
 ~~~
+
+<a id="triplets-and-quintuplets"></a>
+## Tresillos y quintillos
+
+Cada pulso seleccionado abarca 480 ticks en una pista. Escribe tres corcheas en lugar de dos o cinco semicorcheas en lugar de cuatro. Cada división dura 160 o 96 ticks, respectivamente. Los huecos se rellenan con silencios. Las notas de un acorde comparten posición y las sostenidas se ligan sin nuevos ataques. Omite la lista para mantener los grupos o entrega la lista completa para sustituirlos. Una lista vacía los elimina. Se rechazan notas fuera de la nueva rejilla, pulsos duplicados en una pista, grupos anidados y otras proporciones.
+
+~~~javascript
+const beats = [["melody", 0, 3], ["lower", 0, 5]];
+const data = stagePianoScore(1, right, left, [], undefined, false, beats).copyBytes();
+~~~
+
+~~~python
+beats = [("melody", 0, 3), ("lower", 0, 5)]
+data = stage_piano_score(1, right, left, [], tuplets=beats).copy_bytes()
+~~~
+
+~~~text
+tuplets = [(track, startTick, actual), ...]   0..512
+track = melody (upper / right) | lower (lower / left)
+startTick = 480 × beatIndex    actual = 3 | 5
+SDK.INVALID_ARGUMENT = track / beat / duplicate / ratio / off-grid
+SDK.UNSUPPORTED_FORMAT = changed source
+
+tuplets.ostf        0                             480
+melody    3:2       | C5+E5   | rest    | G5      | E5
+lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
+
+node examples/sdk/notation-melody/tuplets.mjs
+python examples/sdk/notation-melody/tuplets.py
+~~~

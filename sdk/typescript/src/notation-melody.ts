@@ -11,7 +11,29 @@ const values = [[1920, "whole"], [960, "half"], [480, "quarter"], [240, "eighth"
 const dottedValues = [[1680, "half", 2, 480], [1440, "half", 1, 480],
   [840, "quarter", 2, 480], [720, "quarter", 1, 480], [360, "eighth", 1, 240]] as const;
 const rational = (numerator: number, denominator = 1) => ({ numerator, denominator });
-const quarters = (ticks: number) => ticks % 240 ? rational(ticks / 120, 4) : ticks % 480 ? rational(ticks / 240, 2) : rational(ticks / 480);
+function quarters(ticks: number) {
+  let a = ticks, b = 480;
+  while (b) [a, b] = [b, a % b];
+  return rational(ticks / a, 480 / a);
+}
+
+type Tuplets = readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[];
+
+function tupletGrid(count: number, dual: boolean, tuplets: Tuplets) {
+  const grids = { melody: new Map<number, number>(), lower: new Map<number, number>() };
+  if (!Number.isInteger(count) || !Array.isArray(tuplets) || tuplets.length > 512) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected tuplet beats.");
+  for (const row of tuplets) {
+    if (!Array.isArray(row) || row.length !== 3) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected track, tick and division.");
+    const track: unknown = row[0];
+    const [, tick, actual] = row;
+    if ((track !== "melody" && !(dual && track === "lower")) || !Number.isSafeInteger(tick) ||
+        tick < 0 || tick >= count * bar || tick % 480 || (actual !== 3 && actual !== 5) || grids[track].has(tick)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one triplet or quintuplet per selected track beat.");
+    }
+    grids[track].set(tick, actual);
+  }
+  return grids;
+}
 
 function spelling(pitch: number) {
   const name = "CCDDEFFGGAAB"[pitch % 12]!;
@@ -20,12 +42,19 @@ function spelling(pitch: number) {
 }
 
 function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  ids: Set<string>, voiceId: string, dotted: boolean, stem?: "up" | "down", cross?: ReadonlySet<string>) {
+  ids: Set<string>, voiceId: string, dotted: boolean, beats: Map<number, number>, stem?: "up" | "down", cross?: ReadonlySet<string>) {
   if (!Number.isInteger(count) || count < 1 || count > 64 || !Array.isArray(notes) || notes.length > 512) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.");
   }
   const duration = count * bar;
   const grid = dotted ? 120 : 240;
+  const aligned = (tick: number) => {
+    const actual = beats.get(tick - tick % 480);
+    return tick % (actual ? 480 / actual : grid) === 0;
+  };
+  const starts = [...beats.keys()].sort((a, b) => a - b);
+  let index = 0;
+  let members: string[] = [];
   const bass = cross !== undefined && voiceId === "lower-voice";
   const prefix = voiceId === "voice" ? "" : voiceId + ":";
   const playback = Array.from(notes, n => {
@@ -33,7 +62,7 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
         ids.has(n.id) || !Number.isInteger(n.pitch) || n.pitch < 0 || n.pitch > 127 ||
         !Number.isInteger(n.startTick) || !Number.isInteger(n.endTickExclusive) ||
         n.startTick < 0 || n.endTickExclusive > duration || n.startTick >= n.endTickExclusive ||
-        n.startTick % grid || n.endTickExclusive % grid) {
+        !aligned(n.startTick) || !aligned(n.endTickExclusive)) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique IDs and pitched ranges on the selected grid inside the score.");
     }
     ids.add(n.id);
@@ -46,18 +75,23 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
   function fill(end: number, group: typeof playback = []) {
     let segment = 0;
     while (cursor < end) {
-      // Spell an exact remainder within this bar. Do not dot rests or bridge a barline.
-      const remaining = Math.min(end - cursor, bar - cursor % bar);
+      const beat = cursor - cursor % 480;
+      const actual = beats.get(beat);
+      const remaining = Math.min(end - cursor, bar - cursor % bar, (starts[index] ?? duration) - cursor);
       const match = dotted && group.length ? dottedValues.find(([size, , , alignment]) =>
         size === remaining && cursor % alignment === 0) : undefined;
-      const [length, type, dots = 0] = match ?? values.find(([size]) => cursor % size === 0 && size <= remaining)!;
+      const [length, type, dots = 0] = actual
+        ? [480 / actual, actual === 3 ? "eighth" : "16th", 0] as const
+        : match ?? values.find(([size]) => cursor % size === 0 && size <= remaining)!;
+      const ratio = actual ? { actual, normal: actual - 1 } : undefined;
       for (const note of group.length ? group : [undefined]) {
         const id = note ? "event:" + note.id + ":" + segment : prefix + "rest:" + cursor;
+        if (actual) members.push(id);
         const swap = note !== undefined && cross?.has(note.id) === true;
         const staffId = bass !== swap ? "bass" : "staff";
         events.push({ id, kind: note ? "note" : "rest", partId: "part", staffId, voiceId,
           measureId: "bar:" + Math.floor(cursor / bar), offsetQuarter: quarters(cursor % bar),
-          durationQuarter: quarters(length), value: { type, dots },
+          durationQuarter: quarters(length), value: { type, dots, ...(ratio ? { timeModification: ratio } : {}) },
           ...(group.length > 1 ? { chordGroup: prefix + "chord:" + cursor } : {}),
           ...(stem && note && length < bar ? { stem } : {}),
           ...(note ? { writtenPitch: spelling(note.pitch) } : length === bar ? { fullMeasureRest: true } : {}) });
@@ -66,6 +100,14 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
       }
       segment++;
       cursor += length;
+      if (ratio && cursor === beat + 480) {
+        const track = voiceId === "voice" ? "melody" : "lower";
+        spans.push({ id: "tuplet:" + track + ":" + beat, kind: "tuplet",
+          start: { eventId: members[0], edge: "start" }, end: { eventId: members.at(-1), edge: "end" },
+          eventIds: members, tuplet: { ...ratio, actualType: type, normalType: type, bracket: true, showNumber: "actual" } });
+        members = [];
+        index++;
+      }
     }
   }
   for (let i = 0; i < playback.length;) {
@@ -86,18 +128,19 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = []) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
+  const grids = tupletGrid(count, dual, tuplets);
   const ids = new Set(dual ? ["melody", "clip", "lower", "lower-clip"] : ["melody", "clip"]);
-  const upper = writeVoice(count, notes, allowChords, ids, "voice", dotted, dual && !piano ? "up" : undefined, cross);
+  const upper = writeVoice(count, notes, allowChords, ids, "voice", dotted, grids.melody, dual && !piano ? "up" : undefined, cross);
   const duration = count * bar;
   const voices = [{ id: "voice", partId: "part", defaultStaffId: "staff" }];
   const tracks = [{ id: "melody", name: "Melody", trackType: "melodic",
     clips: [{ id: "clip", start: 0, duration, notes: upper.playback }] }];
   const { events, spans } = upper;
   if (dual) {
-    const lower = writeVoice(count, lowerVoice, allowChords, ids, "lower-voice", dotted, piano ? undefined : "down", cross);
+    const lower = writeVoice(count, lowerVoice, allowChords, ids, "lower-voice", dotted, grids.lower, piano ? undefined : "down", cross);
     voices.push({ id: "lower-voice", partId: "part", defaultStaffId: piano ? "bass" : "staff" });
     tracks.push({ id: "lower", name: "Lower", trackType: "melodic",
       clips: [{ id: "lower-clip", start: 0, duration, notes: lower.playback }] });
@@ -128,12 +171,12 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
 }
 
 function stage(measureCount: number, notes: readonly CoreNotePlacement[], source: Uint8Array | undefined,
-  allowChords: boolean, lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted?: boolean): ByteSequence {
+  allowChords: boolean, lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted?: boolean, tuplets?: Tuplets): ByteSequence {
   if (dotted !== undefined && typeof dotted !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.");
   if (typeof allowChords !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.");
   if (source !== undefined) {
     const bytes = ByteSequence.capture(source, limit).copyBytes();
-    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[]; staves: unknown[]; events: { id: string; kind: string; staffId: string; voiceId: string; value: { dots: number; type: string } }[] } };
+    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[]; staves: unknown[]; spans: { id: string; kind: string; tuplet: { actual: 3 | 5 } }[]; events: { id: string; kind: string; staffId: string; voiceId: string; value: { dots: number; type: string; timeModification?: unknown } }[] } };
     try {
       if (!Array.isArray(score.tracks) || score.tracks.length > (lowerVoice === undefined ? 1 : 2)) throw new Error();
       const prior = score.tracks.map(track => {
@@ -152,29 +195,37 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
           }
         }
       }
-      const priorDots = score.notation.events.some(e => e.value.dots > 0 || e.value.type === "16th");
-      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots);
+      const priorDots = score.notation.events.some(e => e.value.dots > 0 || (e.value.type === "16th" && !e.value.timeModification));
+      const previous: Tuplets = score.notation.spans.filter(s => s.kind === "tuplet").map(s => {
+        const [, track, start] = s.id.split(":");
+        if (track !== "melody" && track !== "lower") throw new Error();
+        return [track, Number(start), s.tuplet.actual] as const;
+      });
+      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous);
+      tuplets ??= previous;
       dotted ??= priorDots;
       if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
     } catch {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets), limit);
 }
 
-/** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords and a separate lower voice on the same staff. */
+/** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets. */
 export function stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[],
-  source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[], dotted?: boolean): ByteSequence {
-  return stage(measureCount, notes, source, allowChords, lowerVoice, undefined, dotted);
+  source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[], dotted?: boolean,
+  tuplets?: readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[]): ByteSequence {
+  return stage(measureCount, notes, source, allowChords, lowerVoice, undefined, dotted, tuplets);
 }
 
-/** Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Enable dotted spelling for a sixteenth grid. */
+/** Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets. */
 export function stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[],
-  left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array, dotted?: boolean): ByteSequence {
+  left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array, dotted?: boolean,
+  tuplets?: readonly (readonly [track: "melody" | "lower", startTick: number, actual: 3 | 5])[]): ByteSequence {
   if (!Array.isArray(left) || !Array.isArray(crossStaffNoteIds) || crossStaffNoteIds.length > 1024 ||
       new Set(crossStaffNoteIds).size !== crossStaffNoteIds.length) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.");
   }
-  return stage(measureCount, right, source, true, left, new Set(crossStaffNoteIds), dotted);
+  return stage(measureCount, right, source, true, left, new Set(crossStaffNoteIds), dotted, tuplets);
 }

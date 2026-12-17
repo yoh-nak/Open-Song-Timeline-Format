@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+The triplet and quintuplet in the piano study both reach tick 480. Filling and clearing the rest restored the original bytes.
+
 Both SDKs reproduced a dotted piano study with ten playback notes and three ties. Switching between ties and dots preserved playback.
 
 Both SDKs moved a tied middle C to the treble staff without changing any of the 12 playback notes. Reapplying the edit reproduced the same bytes.

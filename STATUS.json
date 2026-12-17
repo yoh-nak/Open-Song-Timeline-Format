@@ -1,4 +1,19 @@
 {
+  "notationTuplets": {
+    "branch": "develop",
+    "base": "f23cc8f86e66906b33412d4adfe03b8c9bfe6b2f",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0, explicit triplet and quintuplet beats on melody or lower track. One quarter per group. Exact rational event durations, rests, chord members, per-note ties and unchanged Core onsets.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/tuplets.ostf",
+      "examples/sdk/notation-melody/tuplets.mjs",
+      "examples/sdk/notation-melody/tuplets.py"
+    ],
+    "verification": "TypeScript build, six focused tests per SDK, 84 Python beat and slot ranges, prior samples, SDK Core candidate inspection and cross-language OSTFP study. Three against five at tick 0 resolves at tick 480. Python recreated the score and restored identical bytes after the rest edit. API index regenerated and checked.",
+    "limits": "No nested, multi-beat or seven-way groups. No DAW audio measurement, engraving or full suite.",
+    "next": "node examples/sdk/notation-melody/tuplets.mjs after compiling sdk/typescript. Extend explicit written pitch spelling independently of playback."
+  },
   "notationDottedRhythms": {
     "verifiedCommit": "d67addce78dc40df8c503b31a8ec7ca2930bb221",
     "branch": "develop",

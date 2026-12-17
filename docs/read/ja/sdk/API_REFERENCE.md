@@ -2323,3 +2323,33 @@ dots     eighth    quarter     half
 node examples/sdk/notation-melody/rhythm.mjs
 python examples/sdk/notation-melody/rhythm.py
 ~~~
+
+<a id="triplets-and-quintuplets"></a>
+## 三連符と五連符
+
+トラックごとに指定した1拍（480 tick）を、八分音符2個分の三連符または十六分音符4個分の五連符に分けます。1音分の長さはそれぞれ160 tickと96 tickです。空きは休符で埋め、和音は同じ位置にまとめます。持続音はタイで結び、再発音させません。連符一覧を省略すると既存の指定を維持します。変更時は全指定を渡し、すべて外す場合は空の一覧を渡します。変更後のグリッドに合わない音、同じトラックの同一拍への重複指定、入れ子、その他の比率は拒否します。
+
+~~~javascript
+const beats = [["melody", 0, 3], ["lower", 0, 5]];
+const data = stagePianoScore(1, right, left, [], undefined, false, beats).copyBytes();
+~~~
+
+~~~python
+beats = [("melody", 0, 3), ("lower", 0, 5)]
+data = stage_piano_score(1, right, left, [], tuplets=beats).copy_bytes()
+~~~
+
+~~~text
+tuplets = [(track, startTick, actual), ...]   0..512
+track = melody (upper / right) | lower (lower / left)
+startTick = 480 × beatIndex    actual = 3 | 5
+SDK.INVALID_ARGUMENT = track / beat / duplicate / ratio / off-grid
+SDK.UNSUPPORTED_FORMAT = changed source
+
+tuplets.ostf        0                             480
+melody    3:2       | C5+E5   | rest    | G5      | E5
+lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
+
+node examples/sdk/notation-melody/tuplets.mjs
+python examples/sdk/notation-melody/tuplets.py
+~~~

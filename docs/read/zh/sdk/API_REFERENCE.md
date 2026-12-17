@@ -2335,3 +2335,33 @@ dots     eighth    quarter     half
 node examples/sdk/notation-melody/rhythm.mjs
 python examples/sdk/notation-melody/rhythm.py
 ~~~
+
+<a id="triplets-and-quintuplets"></a>
+## 三连音和五连音
+
+每条音轨所选的一拍为 480 tick。八分音符三连音以三个代替两个，十六分音符五连音以五个代替四个，每格分别为 160 或 96 tick。空格自动补休止符，和弦各音共用同一格。持续音以延音线连接，不重复发音。省略连音组列表会保留已有设置。修改时提交完整列表，空列表表示全部移除。不接受偏离新网格的音符、同轨同拍重复设置、嵌套或其他比例。
+
+~~~javascript
+const beats = [["melody", 0, 3], ["lower", 0, 5]];
+const data = stagePianoScore(1, right, left, [], undefined, false, beats).copyBytes();
+~~~
+
+~~~python
+beats = [("melody", 0, 3), ("lower", 0, 5)]
+data = stage_piano_score(1, right, left, [], tuplets=beats).copy_bytes()
+~~~
+
+~~~text
+tuplets = [(track, startTick, actual), ...]   0..512
+track = melody (upper / right) | lower (lower / left)
+startTick = 480 × beatIndex    actual = 3 | 5
+SDK.INVALID_ARGUMENT = track / beat / duplicate / ratio / off-grid
+SDK.UNSUPPORTED_FORMAT = changed source
+
+tuplets.ostf        0                             480
+melody    3:2       | C5+E5   | rest    | G5      | E5
+lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
+
+node examples/sdk/notation-melody/tuplets.mjs
+python examples/sdk/notation-melody/tuplets.py
+~~~
