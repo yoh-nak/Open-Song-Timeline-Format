@@ -1,4 +1,16 @@
 {
+  "Ring Modulator を追加し、Windows で関連テスト69件に合格した。1000 Hzと250 Hzの変調で750 Hzと1250 Hzの側波帯のピーク振幅はそれぞれ0.25だった。": {
+    "en": "Ring Modulator passed 69 related Windows tests. The 1000 Hz × 250 Hz probe produced 750 and 1250 Hz sidebands at 0.25 peak each.",
+    "ja": "Ring Modulator を追加し、Windows で関連テスト69件に合格した。1000 Hzと250 Hzの変調で750 Hzと1250 Hzの側波帯のピーク振幅はそれぞれ0.25だった。",
+    "es": "Ring Modulator superó 69 pruebas relacionadas en Windows. La prueba de 1000 Hz × 250 Hz produjo bandas laterales de 750 y 1250 Hz con amplitud de pico de 0,25 cada una.",
+    "zh": "Ring Modulator 通过了 Windows 上的 69 项相关测试。1000 Hz 与 250 Hz 相乘后，750 Hz 和 1250 Hz 边带的峰值振幅均为 0.25。"
+  },
+  "Offline Python Ring Modulator supports a sine or synchronized WAV carrier with dry/wet mixing. No oversampling or C ABI change.": {
+    "en": "Offline Python Ring Modulator supports a sine or synchronized WAV carrier with dry/wet mixing. No oversampling or C ABI change.",
+    "ja": "Python のオフライン Ring Modulator は正弦波または同期したWAVで変調し、原音と混ぜられる。オーバーサンプリングは未対応で、C ABI の変更はない。",
+    "es": "Ring Modulator en Python admite una portadora sinusoidal o WAV sincronizada y mezcla con el original. Sin sobremuestreo ni cambios en la ABI de C.",
+    "zh": "Python 离线 Ring Modulator 支持正弦波或同步 WAV 载波及干湿混合。未使用过采样，C ABI 未更改。"
+  },
   "Match kernel events to reviewed native gain playback": {
     "en": "Match kernel events to reviewed native gain playback",
     "ja": "カーネルイベントを検証済みのネイティブゲイン再生と照合する",

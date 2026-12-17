@@ -1057,3 +1057,5 @@ Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に
 WAV に適用できる Auto Pan を追加し、Windows で関連テスト58件に合格した。120 BPMで4拍ごとに一往復する出力は試聴例とバイト単位で一致した。
 
 Auto Wah を追加し、Windows で関連テスト63件に合格した。2音テストで動作方向を反転すると400 Hzと2400 Hzの通過特性が入れ替わった。
+
+Ring Modulator を追加し、Windows で関連テスト69件に合格した。1000 Hzと250 Hzの変調で750 Hzと1250 Hzの側波帯のピーク振幅はそれぞれ0.25だった。

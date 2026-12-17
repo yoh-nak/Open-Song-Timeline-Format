@@ -5455,3 +5455,24 @@ PCM16/24   1–2 ch   16–96 kHz
 up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
 down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
 ```
+
+## Ring Modulator
+
+比较 dry.wav、metal.wav（317 Hz）、blend.wav（50% 原声）和 sweep.wav（外部载波从 40 Hz 扫至 640 Hz）。使用新输出路径。外部载波必须与输入的采样率和帧数一致。单声道载波用于两个声道。立体声载波要求立体声输入，按对应声道相乘。和频超过奈奎斯特频率时会产生混叠。
+
+[ringmod_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ringmod_demo.py) · [portable_dsp_ringmod_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ringmod_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ringmod_demo.py ringmod
+python portable_dsp_ringmod_wav.py ringmod/dry.wav check.wav --carrier-wav ringmod/carrier.wav
+```
+
+在 48 kHz PCM24 下，将振幅为 0.5 的 1000 Hz 正弦波与 250 Hz 正弦波相乘，不混入原声，测得各频率的峰值振幅。
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
+0 < --carrier-hz < Fs/2    --phase-deg −360…360
+Hz          250        750       1000       1250
+Peak     <0.000001    0.250    <0.000001    0.250
+```

@@ -5455,3 +5455,24 @@ PCM16/24   1–2 ch   16–96 kHz
 up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
 down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
 ```
+
+## Ring Modulator
+
+Compare dry.wav con metal.wav (317 Hz), blend.wav (50 % original) y sweep.wav (portadora externa de 40 a 640 Hz). Use rutas nuevas. La portadora externa debe coincidir en frecuencia de muestreo y número de tramas. Una portadora mono actúa en ambos canales. Una estéreo requiere entrada estéreo y multiplica cada canal por su equivalente. Las sumas por encima de Nyquist se pliegan en la banda de audio.
+
+[ringmod_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ringmod_demo.py) · [portable_dsp_ringmod_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ringmod_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ringmod_demo.py ringmod
+python portable_dsp_ringmod_wav.py ringmod/dry.wav check.wav --carrier-wav ringmod/carrier.wav
+```
+
+Amplitudes de pico medidas al multiplicar una senoide de 1000 Hz y amplitud 0,5 por otra de 250 Hz sin mezclar la señal original, en PCM24 a 48 kHz.
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
+0 < --carrier-hz < Fs/2    --phase-deg −360…360
+Hz          250        750       1000       1250
+Peak     <0.000001    0.250    <0.000001    0.250
+```

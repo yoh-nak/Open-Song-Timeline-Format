@@ -1161,3 +1161,5 @@ Stereo Imager de Portable DSP superó 52 pruebas relacionadas en Windows. La gan
 Auto Pan para WAV superó 58 pruebas relacionadas en Windows. La salida a 120 BPM con cuatro negras por ciclo coincidió byte por byte con el ejemplo.
 
 Auto Wah superó 63 pruebas relacionadas en Windows. Invertir el barrido intercambió las respuestas a 400 y 2400 Hz en la prueba de dos tonos.
+
+Ring Modulator superó 69 pruebas relacionadas en Windows. La prueba de 1000 Hz × 250 Hz produjo bandas laterales de 750 y 1250 Hz con amplitud de pico de 0,25 cada una.

@@ -1161,3 +1161,5 @@ Portable DSP 的 Stereo Imager 通过了 Windows 上的 52 项相关测试。差
 WAV Auto Pan 通过了 Windows 上的 58 项相关测试。120 BPM 每四拍往返一次的输出与示例逐字节一致。
 
 Auto Wah 通过了 Windows 上的 63 项相关测试。反转扫频方向后，双音测试中 400 Hz 和 2400 Hz 的响应互换。
+
+Ring Modulator 通过了 Windows 上的 69 项相关测试。1000 Hz 与 250 Hz 相乘后，750 Hz 和 1250 Hz 边带的峰值振幅均为 0.25。

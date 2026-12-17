@@ -5455,3 +5455,24 @@ PCM16/24   1–2 ch   16–96 kHz
 up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
 down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
 ```
+
+## Ring Modulator
+
+dry.wav を基準に、metal.wav（317 Hz）、blend.wav（原音50%）、sweep.wav（外部WAVで40 Hzから640 Hzへ変化）を聴き比べます。出力先は新しいパスにします。外部WAVは入力とサンプルレートとフレーム数をそろえます。モノラルの変調信号は左右共通です。ステレオの変調信号はステレオ入力の左右それぞれに掛けます。周波数の和がナイキスト周波数を超えると折り返しが生じます。
+
+[ringmod_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ringmod_demo.py) · [portable_dsp_ringmod_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ringmod_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ringmod_demo.py ringmod
+python portable_dsp_ringmod_wav.py ringmod/dry.wav check.wav --carrier-wav ringmod/carrier.wav
+```
+
+48 kHzのPCM24で振幅0.5の1000 Hzの音に250 Hzの正弦波を掛け、原音を混ぜずに各周波数のピーク振幅を測りました。
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
+0 < --carrier-hz < Fs/2    --phase-deg −360…360
+Hz          250        750       1000       1250
+Peak     <0.000001    0.250    <0.000001    0.250
+```

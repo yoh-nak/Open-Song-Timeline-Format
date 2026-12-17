@@ -1,4 +1,12 @@
 {
+  "portableDspRingModulator": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "56940da2e73a9df333396a37a8796b9dbc53026f",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_ringmod_wav.py",
+    "verified": "Windows x64, 69 related tests, sideband measurements and byte-identical external carrier CLI output.",
+    "pending": "Offline Python without oversampling. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_ringmod_wav.py"
+  },
   "reviewedGainKernelPlayback": {
     "branch": "develop",
     "baseCommit": "2c62aff17a4f99e5cd9c4da2467e34b03a55bfe1",

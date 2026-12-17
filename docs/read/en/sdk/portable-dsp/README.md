@@ -5259,3 +5259,24 @@ PCM16/24   1–2 ch   16–96 kHz
 up        0.00 dB   −11.84 dB   −11.84 dB     0.00 dB
 down    −11.84 dB     0.00 dB     0.00 dB   −11.84 dB
 ```
+
+## Ring Modulator
+
+Compare dry.wav with metal.wav (317 Hz), blend.wav (50% dry) and sweep.wav (external carrier from 40 to 640 Hz). Use new paths. An external carrier must match the sample rate and frame count. A mono carrier drives both channels. A stereo carrier requires stereo input and multiplies corresponding channels. Sums above Nyquist fold back into the audio band.
+
+[ringmod_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ringmod_demo.py) · [portable_dsp_ringmod_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ringmod_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ringmod_demo.py ringmod
+python portable_dsp_ringmod_wav.py ringmod/dry.wav check.wav --carrier-wav ringmod/carrier.wav
+```
+
+Measured peak amplitudes for a 1000 Hz sine at 0.5 amplitude multiplied by a 250 Hz sine at full mix, 48 kHz PCM24.
+
+```text
+PCM16/24    1–2 ch    16–96 kHz    --mix 0…1
+0 < --carrier-hz < Fs/2    --phase-deg −360…360
+Hz          250        750       1000       1250
+Peak     <0.000001    0.250    <0.000001    0.250
+```

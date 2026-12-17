@@ -2743,3 +2743,5 @@ The offline Python Stereo Imager uses C ABI 1 FIR and delay for two-band width c
 Offline Python Auto Pan renders mono or stereo WAV to stereo at fixed Hz or BPM. Stereo crossfeed can move a one-sided source across the field.
 
 The offline Python Auto Wah uses linked envelope detection to sweep a band-pass filter in either direction without changing the C ABI.
+
+Offline Python Ring Modulator supports a sine or synchronized WAV carrier with dry/wet mixing. No oversampling or C ABI change.

@@ -2763,3 +2763,5 @@ Python 离线 Stereo Imager 使用 C ABI 1 的 FIR 和延迟实现延迟补偿�
 Python 离线 Auto Pan 按固定 Hz 或 BPM 将单声道或立体声 WAV 输出为立体声，可将仅在一侧的声音移到另一侧。
 
 Python 离线 Auto Wah 使用联动包络检测来控制带通滤波器双向扫频。C ABI 未更改。
+
+Python 离线 Ring Modulator 支持正弦波或同步 WAV 载波及干湿混合。未使用过采样，C ABI 未更改。

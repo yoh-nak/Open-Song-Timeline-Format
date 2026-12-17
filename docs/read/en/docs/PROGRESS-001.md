@@ -1161,3 +1161,5 @@ Portable DSP Stereo Imager passed 52 related Windows tests. Side gain measured â
 WAV Auto Pan passed 58 related Windows tests. The 120 BPM four-beat render matched the demo byte for byte.
 
 Auto Wah passed 63 related Windows tests. Reversing the sweep swapped the 400 and 2400 Hz responses in the two-tone probe.
+
+Ring Modulator passed 69 related Windows tests. The 1000 Hz Ã— 250 Hz probe produced 750 and 1250 Hz sidebands at 0.25 peak each.
