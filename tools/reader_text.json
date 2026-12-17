@@ -1,4 +1,40 @@
 {
+  "Replace printed key signatures and pitch spellings without changing any playback note.": {
+    "en": "Replace printed key signatures and pitch spellings without changing any playback note.",
+    "ja": "再生されるノートを保ったまま、譜面に表示する調号と音名表記を置き換える。",
+    "es": "Sustituye las armaduras y la escritura de las alturas en la partitura sin cambiar las notas reproducidas.",
+    "zh": "保留所有播放音符，仅替换乐谱上显示的调号和音高拼写。"
+  },
+  "調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。": {
+    "ja": "調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。",
+    "en": "Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate.",
+    "es": "Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable.",
+    "zh": "根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。"
+  },
+  "演奏を変えずに小節ごとの調号と音名を編集したい": {
+    "ja": "演奏を変えずに小節ごとの調号と音名を編集したい",
+    "en": "Edit the key signature and note spelling in each measure while preserving playback",
+    "es": "Editar la armadura y la escritura de las notas por compás conservando la reproducción",
+    "zh": "在保持播放不变的情况下按小节编辑调号和音名拼写"
+  },
+  "演奏を変えずに小節ごとの調号と音名を編集したい。": {
+    "ja": "演奏を変えずに小節ごとの調号と音名を編集したい。",
+    "en": "Edit the key signature and note spelling in each measure while preserving playback.",
+    "es": "Editar la armadura y la escritura de las notas por compás conservando la reproducción.",
+    "zh": "在保持播放不变的情况下按小节编辑调号和音名拼写。"
+  },
+  "Use --rate 44100 or --rate 96000 when preparing and verifying an alternate-rate fixture. Keep the same times in seconds. The comparison runs from 150 to 300 ms, the threshold changes at 220 ms and the detector falls silent at 230 ms. For an offline render from frame zero, pass --rendered-wav with the stereo Float32 WAV to compare that window byte for byte with the callback. The tool requires the measured callback rate and rejects a trace at a different rate.": {
+    "en": "Use --rate 44100 or --rate 96000 when preparing and verifying an alternate-rate fixture. Keep the same times in seconds. The comparison runs from 150 to 300 ms, the threshold changes at 220 ms and the detector falls silent at 230 ms. For an offline render from frame zero, pass --rendered-wav with the stereo Float32 WAV to compare that window byte for byte with the callback. The tool requires the measured callback rate and rejects a trace at a different rate.",
+    "ja": "別レートの試験素材を生成して検証するときは、両方のコマンドに --rate 44100 または --rate 96000 を指定します。秒単位の位置は共通です。比較区間は150〜300 ms、しきい値の変更は220 ms、検出入力が無音になるのは230 msです。フレーム0からオフラインで書き出したステレオFloat32 WAVを --rendered-wav に渡すと、同じ区間をコールバックPCMとバイト単位で照合します。指定レートはコールバックで実測したレートと一致する必要があります。",
+    "es": "Usa --rate 44100 o --rate 96000 al preparar y verificar la prueba a otra frecuencia. Conserva los tiempos en segundos. Se comparan los 150 a 300 ms, el umbral cambia a los 220 ms y el detector queda en silencio a los 230 ms. Para un render sin conexión desde el fotograma cero, pasa el WAV estéreo Float32 con --rendered-wav para comparar el intervalo byte a byte con el PCM de la llamada. La herramienta comprueba la frecuencia medida y rechaza una traza a otra frecuencia.",
+    "zh": "准备和验证其他采样率的素材时，在两条命令中均指定 --rate 44100 或 --rate 96000。秒制时刻保持一致。比较区间为 150 到 300 ms，阈值于 220 ms 改变，检测输入于 230 ms 静音。若从第 0 帧离线导出立体声 Float32 WAV，请通过 --rendered-wav 提供它，以便与回调 PCM 的对应区间逐字节比较。工具要求实测回调采样率与指定值一致，并拒绝其他采样率的跟踪记录。"
+  },
+  "同じしきい値とリリースの試験を44.1 kHzと96 kHzの独立DAWのオフライン書き出しに広げた。両レートで220 msのイベント位置と、保存後に別プロセスで開き直したコールバックのPCMが一致した。各書き出しの比較区間のFloat32 WAVもコールバックと一致した。音声デバイスでの再生は48 kHzだったため、別レートとしての受理を拒否した。": {
+    "ja": "同じしきい値とリリースの試験を44.1 kHzと96 kHzの独立DAWのオフライン書き出しに広げた。両レートで220 msのイベント位置と、保存後に別プロセスで開き直したコールバックのPCMが一致した。各書き出しの比較区間のFloat32 WAVもコールバックと一致した。音声デバイスでの再生は48 kHzだったため、別レートとしての受理を拒否した。",
+    "en": "The same threshold and release exercise ran in an independent DAW's 44.1 and 96 kHz offline renders. At each rate the event at 220 ms and callback PCM matched after reopening the saved session in another process. The Float32 WAV window from each render matched the callback. Device playback remained at 48 kHz and its trace was refused as evidence for a different rate.",
+    "es": "La misma prueba de umbral y liberación se ejecutó en renderizados sin conexión de un DAW independiente a 44,1 y 96 kHz. A cada frecuencia coincidieron el evento de los 220 ms y el PCM de la llamada tras volver a abrir la sesión guardada en otro proceso. El intervalo WAV Float32 de cada renderizado coincidió con la llamada. La reproducción por dispositivo permaneció a 48 kHz y su traza se rechazó como prueba para otra frecuencia.",
+    "zh": "同一阈值和释放测试在独立 DAW 的 44.1 和 96 kHz 离线导出中运行。在每种采样率下，另一进程重新打开保存的会话后，220 ms 的事件位置和回调 PCM 均一致。各次导出的 Float32 WAV 对应区间也与回调一致。音频设备播放仍为 48 kHz，其跟踪记录无法作为其他采样率的证据。"
+  },
   "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.": {
     "en": "Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.",
     "ja": "4/4拍子のメロディーを作るか、以前の出力と完全に一致するスコアのノート一覧を置き換える。PPQは480で、8分音符または付点16分音符のグリッドを使用する。和音、下声、拍内の三連符と五連符を指定できる。",

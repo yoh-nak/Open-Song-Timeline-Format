@@ -1,4 +1,41 @@
 {
+  "sdkIndependentClapSidechainRateRender": {
+    "status": "verified-offline-one-independent-host",
+    "baseCommit": "d0134dae1fe2b25cd050389f41ccd77d1d21afe1",
+    "host": "REAPER 7.86/x64 on Windows x64",
+    "verification": [
+      "The threshold remained at 220 ms and detector release at 230 ms. Reopening in another process matched the selected callback PCM byte for byte at both rates. Each callback window also matched its rendered Float32 WAV. The 48 kHz live acceptance case still passed.",
+      "Rejected a request to validate a 48 kHz device trace as 44.1 kHz and detected modified mixdown PCM at frame 6615."
+    ],
+    "measurements": [
+      {
+        "sampleRateHz": 44100,
+        "window": [
+          6615,
+          13230
+        ],
+        "curveChangeFrame": 9702,
+        "curveChangeCallbackOffset": 54,
+        "detectorReleaseFrame": 10143,
+        "maxAbsoluteError": 1.4898552169739787e-08,
+        "pcmSha256": "e85fceacc651beb53648ecb5e33c1494af8ea5ee5ccbb1e36a8b29257a933397"
+      },
+      {
+        "sampleRateHz": 96000,
+        "window": [
+          14400,
+          28800
+        ],
+        "curveChangeFrame": 21120,
+        "curveChangeCallbackOffset": 96,
+        "detectorReleaseFrame": 22080,
+        "maxAbsoluteError": 1.48992785886648e-08,
+        "pcmSha256": "aceb5e89f36e88d053d4cad2466cca6fa3c9942dd492847db1bfbb457d8aeb1f"
+      }
+    ],
+    "pending": "Shared-device playback actually used 48 kHz. Alternate-rate realtime callbacks and a distinct independent host for this fixture remain open.",
+    "next": "Exercise the shared fixture in a second independent host, preserving requested versus observed rate and separating device playback from offline exports."
+  },
   "notationSpelling": {
     "verifiedCommit": "6530321c4a9a916b0fe145e7572f3ef8826b8e5a",
     "branch": "develop",

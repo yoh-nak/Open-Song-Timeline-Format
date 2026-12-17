@@ -6244,6 +6244,13 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXT
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json
 ```
 
+別レートの試験素材を生成して検証するときは、両方のコマンドに --rate 44100 または --rate 96000 を指定します。秒単位の位置は共通です。比較区間は150〜300 ms、しきい値の変更は220 ms、検出入力が無音になるのは230 msです。フレーム0からオフラインで書き出したステレオFloat32 WAVを --rendered-wav に渡すと、同じ区間をコールバックPCMとバイト単位で照合します。指定レートはコールバックで実測したレートと一致する必要があります。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXTURE_44100 --rate 44100
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 --trace RENDER_TRACE.json --reopened REOPENED_RENDER_TRACE.json --rendered-wav RENDER.wav
+```
+
 独立したWindowsホストでは、初回再生と再読込後の両方で、144フレームのコールバック内のオフセット48に段差が届きました。比較したステレオ7,200フレームはバイト単位で一致しました。再読込後に測定したDSP区間では、コールバックスレッドのDebug CRTの確保・解放とプロセスのI/O操作は0件でした。トレース収集処理、カーネル待機、より長時間の再生は別途測定が必要です。
 
 SDKの配布ワークフローはLinux、macOS、WindowsでこのZIPを個別に作成・検証します。成功したジョブはZIPを保存し、SHA-256、確認したランタイムの機能一覧、CTestの結果を記録します。対象は展開先のC ABI、オフラインPCM、非互換入力の拒否です。リアルタイムホストの検証結果は別途記録します。
