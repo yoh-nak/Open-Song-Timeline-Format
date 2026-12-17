@@ -1,4 +1,22 @@
 {
+  "Replay the retained 96 kHz measurements from the capture ZIP. It contains five callback recordings and four Float32 mixdowns. The command checks the independently supplied archive digest, event positions and exact PCM windows. The receipt records the identities of the original host builds, plug-in and projects. Replay uses the observations included in the ZIP.": {
+    "en": "Replay the retained 96 kHz measurements from the capture ZIP. It contains five callback recordings and four Float32 mixdowns. The command checks the independently supplied archive digest, event positions and exact PCM windows. The receipt records the identities of the original host builds, plug-in and projects. Replay uses the observations included in the ZIP.",
+    "ja": "96 kHzの実測結果はコールバック収録ZIPから再検証できます。コールバック収録5件とFloat32書き出し4件を収めています。コマンドは別途取得したZIPのSHA-256、イベント位置、比較区間のPCMを照合します。記録には元のホストビルド、プラグイン、プロジェクトの識別情報が入っています。ZIPの収録データだけで再検証できます。",
+    "es": "Repite las mediciones de 96 kHz desde el ZIP de capturas. Contiene cinco registros de las llamadas de audio y cuatro mezclas Float32. El comando comprueba el resumen del archivo obtenido por separado, las posiciones de los eventos y las ventanas PCM exactas. El registro identifica las compilaciones originales de los anfitriones, el complemento y los proyectos. La repetición usa las observaciones incluidas en el ZIP.",
+    "zh": "使用收录 ZIP 复核保留的 96 kHz 实测结果。ZIP 包含五份回调记录和四份 Float32 混音。命令核对独立提供的归档摘要、事件位置以及精确的 PCM 区间。记录标识了原始宿主构建、插件和工程。复核只需要 ZIP 中保留的观测数据。"
+  },
+  "Capture ZIP": {
+    "en": "Capture ZIP",
+    "ja": "コールバック収録ZIP",
+    "es": "ZIP de capturas",
+    "zh": "回调收录 ZIP"
+  },
+  "96 kHzの2ホスト比較を、コールバック収録5件とFloat32書き出し4件のZIPにまとめた。別フォルダーへ展開して、イベント位置とPCMを元のホストやプラグインを起動せずに再照合した。ZIPのハッシュ不一致、余分なファイル、PCMと測定記録の改変をそれぞれ拒否した。": {
+    "ja": "96 kHzの2ホスト比較を、コールバック収録5件とFloat32書き出し4件のZIPにまとめた。別フォルダーへ展開して、イベント位置とPCMを元のホストやプラグインを起動せずに再照合した。ZIPのハッシュ不一致、余分なファイル、PCMと測定記録の改変をそれぞれ拒否した。",
+    "en": "The retained 96 kHz host comparison combines five callback recordings and four Float32 mixdowns in a ZIP. Replay from another directory checked event positions and PCM without loading the original hosts or plug-in. It rejected a digest mismatch, an extra member, and changes to the PCM and measurement receipt.",
+    "es": "La comparación conservada a 96 kHz reúne cinco registros de llamadas y cuatro mezclas Float32 en un ZIP. La repetición desde otro directorio verificó las posiciones de los eventos y el PCM sin cargar los anfitriones ni el complemento. Rechazó un resumen incorrecto, un archivo adicional y las modificaciones del PCM o del registro de mediciones.",
+    "zh": "保留的 96 kHz 宿主比对将五份回调记录和四份 Float32 混音汇集在一个 ZIP 中。从另一目录复核了事件位置和 PCM，无需加载原宿主或插件。复核拒绝了不匹配的摘要、额外成员以及对 PCM 或测量记录的更改。"
+  },
   "Regroup by quarter beat, optionally breaking before the specified notation events.": {
     "en": "Regroup by quarter beat, optionally breaking before the specified notation events.",
     "ja": "四分音符の拍単位で連桁をまとめ直し、必要に応じて指定した記譜イベントの直前で分ける。",

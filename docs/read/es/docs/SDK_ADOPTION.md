@@ -6257,6 +6257,14 @@ Usa --peer-trace para comparar otro receptor a la misma frecuencia observada. Lo
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+Repite las mediciones de 96 kHz desde el ZIP de capturas. Contiene cinco registros de las llamadas de audio y cuatro mezclas Float32. El comando comprueba el resumen del archivo obtenido por separado, las posiciones de los eventos y las ventanas PCM exactas. El registro identifica las compilaciones originales de los anfitriones, el complemento y los proyectos. La repetición usa las observaciones incluidas en el ZIP.
+
+```sh
+python -B examples/sdk/replay-clap-sidechain-automation-bundle.py examples/sdk/fixtures/clap-sidechain-automation-captures.zip --expected-sha256 973a44bc2821b0f0e0c1afb248221f06721d2b6db5fc56976a987314b44a995f
+```
+
+[ZIP de capturas](../../../../examples/sdk/fixtures/clap-sidechain-automation-captures.zip)
+
 El anfitrión independiente de Windows entregó el escalón en el desplazamiento 48 de un bloque de 144 fotogramas, antes y después de reabrir la sesión. Los 7200 fotogramas estéreo comparados coincidieron byte a byte. Tras reabrir, no se observaron asignaciones ni liberaciones de la CRT de depuración en el hilo de audio, ni operaciones de E/S del proceso en los intervalos DSP medidos. La adquisición de trazas, las esperas del núcleo y las reproducciones más largas requieren pruebas adicionales.
 
 El flujo de distribución del SDK genera y comprueba este ZIP por separado en Linux, macOS y Windows. Cada tarea que termina correctamente sube el ZIP y registra su SHA-256, el inventario verificado del entorno de ejecución y los resultados de CTest. El registro abarca la instalación reubicada de la ABI de C, el PCM sin conexión y los casos de rechazo. Las pruebas en hosts de tiempo real se registran por separado.

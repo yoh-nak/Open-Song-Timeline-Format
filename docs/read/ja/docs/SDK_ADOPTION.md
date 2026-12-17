@@ -6257,6 +6257,14 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 -
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+96 kHzの実測結果はコールバック収録ZIPから再検証できます。コールバック収録5件とFloat32書き出し4件を収めています。コマンドは別途取得したZIPのSHA-256、イベント位置、比較区間のPCMを照合します。記録には元のホストビルド、プラグイン、プロジェクトの識別情報が入っています。ZIPの収録データだけで再検証できます。
+
+```sh
+python -B examples/sdk/replay-clap-sidechain-automation-bundle.py examples/sdk/fixtures/clap-sidechain-automation-captures.zip --expected-sha256 973a44bc2821b0f0e0c1afb248221f06721d2b6db5fc56976a987314b44a995f
+```
+
+[コールバック収録ZIP](../../../../examples/sdk/fixtures/clap-sidechain-automation-captures.zip)
+
 独立したWindowsホストでは、初回再生と再読込後の両方で、144フレームのコールバック内のオフセット48に段差が届きました。比較したステレオ7,200フレームはバイト単位で一致しました。再読込後に測定したDSP区間では、コールバックスレッドのDebug CRTの確保・解放とプロセスのI/O操作は0件でした。トレース収集処理、カーネル待機、より長時間の再生は別途測定が必要です。
 
 SDKの配布ワークフローはLinux、macOS、WindowsでこのZIPを個別に作成・検証します。成功したジョブはZIPを保存し、SHA-256、確認したランタイムの機能一覧、CTestの結果を記録します。対象は展開先のC ABI、オフラインPCM、非互換入力の拒否です。リアルタイムホストの検証結果は別途記録します。

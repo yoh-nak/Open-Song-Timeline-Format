@@ -6045,6 +6045,14 @@ Use --peer-trace to compare a second receiver at the same observed rate. The thr
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+Replay the retained 96 kHz measurements from the capture ZIP. It contains five callback recordings and four Float32 mixdowns. The command checks the independently supplied archive digest, event positions and exact PCM windows. The receipt records the identities of the original host builds, plug-in and projects. Replay uses the observations included in the ZIP.
+
+```sh
+python -B examples/sdk/replay-clap-sidechain-automation-bundle.py examples/sdk/fixtures/clap-sidechain-automation-captures.zip --expected-sha256 973a44bc2821b0f0e0c1afb248221f06721d2b6db5fc56976a987314b44a995f
+```
+
+[Capture ZIP](../../../../examples/sdk/fixtures/clap-sidechain-automation-captures.zip)
+
 The independent Windows host delivered the step at callback offset 48 of a 144-frame block before and after reopening. The compared 7200 stereo frames matched byte for byte. The reopened capture observed zero Debug CRT allocations or frees on the callback thread and zero process I/O operations during the measured DSP spans. Trace collection, kernel waits and longer playback runs require separate observations.
 
 The SDK distribution workflow builds and checks this ZIP independently on Linux, macOS and Windows. Each successful job uploads the ZIP and reports its SHA-256, selected runtime inventory and CTest results. The receipt covers the relocated C ABI installation, offline PCM and refusal controls. Real-time host evidence is recorded separately.

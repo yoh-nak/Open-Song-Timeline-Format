@@ -2447,6 +2447,7 @@ jobs:
           python tools/bootstrap_baseline.py
           python tools/check_edition_manuals.py .
           python tools/check_song_library.py
+          PYTHONPATH="$sdk_distribution/python-site" python -B examples/sdk/replay-clap-sidechain-automation-bundle.py examples/sdk/fixtures/clap-sidechain-automation-captures.zip --expected-sha256 973a44bc2821b0f0e0c1afb248221f06721d2b6db5fc56976a987314b44a995f
           acceptance="$unpacked/sdk-adoption"
           python -B examples/sdk/check-sdk-adoption.py "$acceptance" --source-commit "$GITHUB_SHA" \
             --distribution "$sdk_distribution" \
