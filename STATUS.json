@@ -1,4 +1,17 @@
 {
+  "sdkReviewedOstfpRepack": {
+    "status": "verified-reference-saver",
+    "baseCommit": "ba998c3477d7182808a713d4b2b1925821964632",
+    "verification": "The new reference saver verifies an external preset and rebuilds the OSTFP. Using SDK 1.1.23, Python saved ten members matching the original bytes and JavaScript returned the same opening assessment with the new hash. The checks refused the old hash, missing or wrong assets and an occupied destination. Removing four obsolete Rust intermediates totaling 69,233,450 bytes increased free space on C by 51,748,864 bytes.",
+    "cleanupPaths": [
+      "artifacts/sdk-native-detached-api-surface/rust-target/debug/deps/libostf_sdk_development-c466ee07f235e719.rlib",
+      "artifacts/sdk-native-detached-api-surface/rust-target/debug/deps/libostf_sdk_development-edff539bb053c3f8.rlib",
+      "artifacts/native-media-check/target/debug/deps/libostf_sdk_development-d374115d76a6829e.rlib",
+      "artifacts/overview-proof/target/debug/deps/libostf_sdk_development-d374115d76a6829e.rlib"
+    ],
+    "pending": "The tested second host is the independent JavaScript reader. Native DAW playback after resaving and the multi-asset portable-save path were not run. The Windows Package C consumer from the native-reader evidence failed to start with 0xC0000135 because the evidence archive does not contain its runtime DLLs.",
+    "next": "Use the same new archive in the native Package C replay, including independently supplied audio and preset."
+  },
   "sdkReviewedWindowPreflight": {
     "status": "verified-reference-1.1.23-resume",
     "baseCommit": "bac8938a922832af1a25b2e42118d227d2e2a047",

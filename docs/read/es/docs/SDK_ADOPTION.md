@@ -6501,6 +6501,12 @@ Antes de iniciar el navegador, el receptor comprueba las huellas del informe y d
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
 ```
 
+El ejemplo comprueba el OSTFP original y los archivos indicados antes de guardar un OSTFP nuevo. Conserva cada miembro ZIP byte por byte y mantiene las referencias externas en el manifiesto. Envía al host receptor el nuevo opening.originalIdentity.sha256 para una nueva revisión. El receptor aporta sus archivos locales autorizados y repite la comprobación. Un preset incorrecto o un destino ocupado dejan intactos el original y los datos guardados.
+
+```sh
+python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected-archive-sha256 SOURCE_SHA256 --external-asset required-preset PRESET.bin
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 

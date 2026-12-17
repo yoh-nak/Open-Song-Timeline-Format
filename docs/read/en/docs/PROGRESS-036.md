@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+The new reference saver verifies an external preset and rebuilds the OSTFP. Using SDK 1.1.23, Python saved ten members matching the original bytes and JavaScript returned the same opening assessment with the new hash. The checks refused the old hash, missing or wrong assets and an occupied destination. Removing four obsolete Rust intermediates totaling 69,233,450 bytes increased free space on C by 51,748,864 bytes.
+
 Development resumed from SDK 1.1.23. The web receiver checks the PCM report, original OSTFP, sample rate and clip placement before starting the browser. All 30 tests and the 44.1 kHz and 48 kHz Edge comparisons passed with the isolated public Python wheel.
 
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>

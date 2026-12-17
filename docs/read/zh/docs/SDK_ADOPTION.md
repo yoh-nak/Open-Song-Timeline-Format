@@ -6501,6 +6501,12 @@ python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mi
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
 ```
 
+参考保存工具在写入新的 OSTFP 前核验原始归档和明确提供的文件。它逐字节保留所有 ZIP 成员，并保留清单中的外部引用。将新的 opening.originalIdentity.sha256 提供给接收宿主以便重新审核。接收端应提供自己批准的本地文件并重新预检。预设不匹配或目标已存在时，原始文件和之前的保存均保持不变。
+
+```sh
+python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected-archive-sha256 SOURCE_SHA256 --external-asset required-preset PRESET.bin
+```
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 比较接收 DAW 导出的 WAV
 

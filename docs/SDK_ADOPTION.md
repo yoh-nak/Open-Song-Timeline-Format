@@ -6281,6 +6281,12 @@ Before launching the browser, the receiver checks the report and checkpoint dige
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
 ```
 
+The reference saver checks the source archive and the explicitly supplied files before writing a new OSTFP. It keeps every ZIP member byte-for-byte and leaves external references in the Manifest. Share the new opening.originalIdentity.sha256 with the receiving host for a fresh review. The receiving host supplies its own approved local files and reruns preflight. A mismatched preset or an occupied destination leaves the source and any prior save intact.
+
+```sh
+python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected-archive-sha256 SOURCE_SHA256 --external-asset required-preset PRESET.bin
+```
+
 #### Compare a WAV export from a receiving DAW
 
 Save and reopen the receiving DAW project, then export the timeline as mono PCM16 at 48 kHz, with silence on both sides of the clip. Provide the absolute frame at which the export starts. The checker binds the DAWproject archive to the reopened timeline report and the original OSTFP observation, then reports the first differing absolute frame. It records the saved project hash and the operator's host declaration.
