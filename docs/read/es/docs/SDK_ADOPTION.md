@@ -2798,6 +2798,8 @@ Para comprobar un salto hacia atrás durante la reproducción, coloca un proyect
 python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 0 --live-seek-log TRANSPORT_LOG
 ```
 
+Un segundo host Windows x64 repitió el salto durante la reproducción con Null Audio y el mismo preset recuperado. En ese proyecto ambas entradas empiezan en el fotograma 4096. El comando de vuelta a cero devolvió el destino mientras el contador de posición del host seguía avanzando. La traza CLAP registró el salto de posición del proyecto y los offsets contiguos de los callbacks. Usa el mismo verificador con `--start 4096` para esa disposición. Ambos hosts reprodujeron los 48 000 fotogramas de referencia tras el salto.
+
 Un segundo host independiente de Windows x64 con WASAPI también coincidió con los 48 000 cuadros de referencia al reiniciar, con el material situado en el cuadro cero del proyecto. Registró 164 callbacks antes de detenerse y 374 tras reiniciar. No hubo llamadas de reinicio de CLAP ni incrementos de los contadores de asignación o E/S medidos durante la reproducción. El bloqueo y la salida física quedaron fuera de la captura.
 
 Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.

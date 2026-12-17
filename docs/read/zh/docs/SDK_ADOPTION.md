@@ -2798,6 +2798,8 @@ python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM
 python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 0 --live-seek-log TRANSPORT_LOG
 ```
 
+第二个 Windows x64 宿主使用 Null Audio 和同一个已恢复的预设，复验了播放中的跳转。该工程将两路输入放在第 4096 帧。回到起点的命令返回目标位置，宿主的位置计数仍继续递增。CLAP 跟踪记录了工程位置的跳转和相邻的回调偏移。验证这种布局时，在同一个验证器中使用 `--start 4096`。两个宿主在跳转后均重现了参考 PCM 的全部 48,000 帧。
+
 另一个独立的 Windows x64 宿主使用 WASAPI，将素材放在工程第零帧。重启后 48,000 帧参考音频全部匹配。停止前记录了 164 次回调，重启后记录了 374 次。未记录 CLAP 重置调用，实测回放期间分配和 I/O 计数均无增加。阻塞和物理输出不在采集范围内。
 
 对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。

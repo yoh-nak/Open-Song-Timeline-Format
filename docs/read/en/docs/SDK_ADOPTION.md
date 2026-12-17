@@ -2694,6 +2694,8 @@ To check a backward seek during playback, put a reviewed 48 kHz project named `r
 python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 0 --live-seek-log TRANSPORT_LOG
 ```
 
+A second Windows x64 host repeated the live seek with Null Audio and the same recovered preset. Its project places both inputs at frame 4096. The return-to-zero command reported its target while the host position counter continued increasing. The CLAP trace supplied the project-frame jump and the adjacent callback offsets. Run the same checker with `--start 4096` for that layout. Both hosts reproduced all 48,000 reference frames after the seek.
+
 A second independent Windows x64 host using WASAPI also matched the entire 48000-frame reference after restarting from zero, with the fixture placed at project frame zero. The trace recorded 164 callbacks before stopping and 374 after restarting. It recorded no CLAP reset call and no measured allocation or I/O counter increments during playback. Blocking and physical output were outside the capture.
 
 For the output comparison, place both clips at project frame 4,096 to leave silence before the signal and record isolated WASAPI process and endpoint loopbacks. Enable `OSTF_CLAP_CALLBACK_QPC_SPANS=1` and capture with packet-clock metadata and playback-level observations. Run the command below once for the initial playback and again after opening the saved project in a fresh host process. The process output must match the reference bytes. The endpoint comparison uses the observed device volume, and the report records QPC anchors at both ends of each capture.

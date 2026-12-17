@@ -1,4 +1,14 @@
 {
+  "sdkRestoredSidechainIndependentLiveSeek": {
+    "baseCommit": "26819d1c521464d3599acdefcd846e619de88a9c",
+    "status": "verified-two-independent-live-hosts",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "traceSha256": "a6fc463dbe912ac06ddc4440fa9a94e5191c52308358f3a0413c2081bcd3bdec",
+    "pcmSha256": "1a2007475a56e69f0669281c97fb25a0e1039e9b1c84ae2bf811a7e86a767a2c",
+    "verification": "Transit 0.7.6, Windows x64, Null Audio, 48000 Hz. Return to zero during playback yielded adjacent callback ranges; timeline jumped from project frame 28672 to zero. With the source at frame 4096, 24576 frames before the seek and 48000 frames after it matched reference PCM bytes. 56 and 169 callbacks met their own block deadlines. REAPER 7.86 WASAPI reached the same full result with the source at frame zero.",
+    "scope": "Both traces covered processor output. No explicit reset was delivered; device output, allocation and blocking were outside these seek captures.",
+    "next": "Finish cross-platform offline explicit-reset CI and test resource attribution during live seek separately."
+  },
   "sdkRestoredSidechainLiveSeek": {
     "baseCommit": "5d966e169bed2b16ac8d68cc3f19c67d0e8ba260",
     "status": "verified-one-live-host",
