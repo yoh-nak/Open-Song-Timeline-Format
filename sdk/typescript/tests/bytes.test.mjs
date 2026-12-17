@@ -7106,3 +7106,31 @@ test("notation melody keeps the lower voice independent on one staff", async () 
   assert.equal(new Set(notation.events.map(e => e.chordGroup).filter(Boolean)).size, 4);
   assert.equal(notation.spans.length, 4);
 });
+
+test("notation melody grand staff separates hand assignment from staff placement", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/piano.ostf", import.meta.url));
+  const { notation, tracks } = JSON.parse(file);
+  const [right, left] = tracks.map(t => t.clips[0].notes.map(n => ({
+    id: n.id, pitch: n.pitch, startTick: n.start, endTickExclusive: n.start + n.duration
+  })));
+  assert.deepEqual(notation.staves.map(s => [s.partId, s.initialAttributes.clef]),
+    [["part", { sign: "G", line: 2 }], ["part", { sign: "F", line: 4 }]]);
+  assert.deepEqual(notation.voices.map(v => v.defaultStaffId), ["staff", "bass"]);
+  const display = notation.events.filter(e => e.id.startsWith("event:inner:c:"));
+  assert.deepEqual(display.map(e => [e.voiceId, e.staffId]), [["lower-voice", "staff"], ["lower-voice", "staff"]]);
+  assert.deepEqual(notation.events.filter(e => e.id.startsWith("event:bass-g:")).map(e => e.staffId), ["bass", "bass"]);
+  const stage = (ids, source = file) => sdk.stagePianoScore(2, right, left, ids, source).copyBytes();
+  assert.deepEqual(Buffer.from(stage(["inner:c"])), file);
+  const swapped = JSON.parse(new TextDecoder().decode(stage(["r1"])));
+  assert.deepEqual(swapped.tracks, tracks);
+  assert.equal(swapped.notation.events.find(e => e.id === "event:r1:0").staffId, "bass");
+  assert.deepEqual(swapped.notation.spans, notation.spans);
+  for (const ids of [["missing"], ["inner:c", "inner:c"], ["clip"], [null]]) {
+    assert.throws(() => stage(ids), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  const edited = Buffer.from(file.toString().replace('"line":4', '"line":3'));
+  assert.throws(() => stage([], edited), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  assert.throws(() => sdk.stageNotationMelody(2, right, file, true, left), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  const old = sdk.stageNotationMelody(2, right, undefined, true, left).copyBytes();
+  assert.deepEqual(Buffer.from(stage(["inner:c"], old)), file);
+});

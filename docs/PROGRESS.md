@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+ピアノ大譜表でタイ付きの中央のドを上段に移し、両SDKで演奏ノート12音が変わらないことを確認した。編集を戻して再適用すると保存バイト列が一致した。
+
 同じ五線の2声を別トラックに保存し、OSTFPを両SDKで再読込した。下声の持続音を変更しても上声の7音は変わらなかった。
 
 両SDKで小節線をまたぐ三和音を同じバイト列で保存し、各音のタイ、第三音の変更、新規OSTFPの再読込を確認した。既定では従来どおり重なる音を拒否する。

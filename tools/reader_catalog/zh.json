@@ -1,4 +1,9 @@
 {
+  "Piano grand staff": "钢琴大谱表",
+  "Write a piano grand staff with one voice per hand. Supply both complete note lists and the full list of note IDs to display on the opposite staff. An empty list restores the default staves. Moving a note moves all tied segments and preserves its hand, track, pitch and timing. Each hand supports chords on the same grid as melody editing. Only exact SDK melody and piano outputs can be reopened. The result is a standalone score. Rendering and in-place OSTFP edits are outside this operation.": "在钢琴大谱表中为左右手各记录一个声部。每次都要传入双手的完整音符列表，以及需要显示在另一行谱表上的全部音符 ID。空 ID 列表可恢复默认位置。延音线连接的所有音符片段一起移动，演奏的手、音轨、音高和时间保持不变。双手均可按旋律编辑的时间网格输入和弦。仅支持重新打开与 SDK 旋律或钢琴功能输出逐字节一致的文件。返回独立文件，不渲染乐谱或直接编辑已有 OSTFP。",
+  "`stagePianoScore`": "`stagePianoScore`",
+  "`stage_piano_score`": "`stage_piano_score`",
+  "ピアノ大譜表でタイ付きの中央のドを上段に移し、両SDKで演奏ノート12音が変わらないことを確認した。編集を戻して再適用すると保存バイト列が一致した。": "两个 SDK 将延音线连接的中央 C 移到上方谱表，12 个演奏音符均保持不变。还原后再次编辑得到相同的字节。",
   "同じ五線の2声を別トラックに保存し、OSTFPを両SDKで再読込した。下声の持続音を変更しても上声の7音は変わらなかった。": "两个 SDK 均重新打开了双声部 OSTFP，修改下声部的持续音后，上声部的七个音符保持不变。",
   "両SDKで小節線をまたぐ三和音を同じバイト列で保存し、各音のタイ、第三音の変更、新規OSTFPの再読込を確認した。既定では従来どおり重なる音を拒否する。": "两个 SDK 保存的跨小节三和弦字节一致，已验证各音的延音线、修改三音和重新打开新建的 OSTFP。默认仍拒绝重叠的音符。",
   "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.": "在 Windows 上，JavaScript CLI 创建新输出时需要目标文件系统支持硬链接。1.1.15 分发包成功保存到 NTFS，而 exFAT 拒绝创建链接。",

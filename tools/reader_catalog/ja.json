@@ -1,4 +1,8 @@
 {
+  "Piano grand staff": "ピアノ大譜表",
+  "Write a piano grand staff with one voice per hand. Supply both complete note lists and the full list of note IDs to display on the opposite staff. An empty list restores the default staves. Moving a note moves all tied segments and preserves its hand, track, pitch and timing. Each hand supports chords on the same grid as melody editing. Only exact SDK melody and piano outputs can be reopened. The result is a standalone score. Rendering and in-place OSTFP edits are outside this operation.": "ピアノ大譜表に左右各1声を記録します。両手の全ノートと、反対の五線に表示する音のIDを毎回すべて指定します。空のID一覧で標準の配置に戻せます。タイで結ばれた音符はまとめて移り、担当する手、トラック、音高、演奏時刻は変わりません。各手で旋律編集と同じ時間単位の和音を扱えます。再読込できるのはSDKの旋律・大譜表編集で生成したバイト列と一致するスコアです。単体スコアを返します。描画と既存OSTFPの直接編集は対象外です。",
+  "`stagePianoScore`": "`stagePianoScore`",
+  "`stage_piano_score`": "`stage_piano_score`",
   "On Windows, the JavaScript CLI requires a destination filesystem that supports hard links for new output. The 1.1.15 package saved to NTFS. exFAT refused the link.": "WindowsでJavaScript CLIから新規出力するには、ハードリンクに対応したファイルシステムが必要です。1.1.15の配布物ではNTFSへの保存が成功し、exFATではリンクの作成が拒否されました。",
   "SDK 1.1.15 is a compatible patch for OSTF 6.0.0. It carries forward the nine stable SDK 1.0 operations, the OSTF schemas, and both native C ABI revisions.": "SDK 1.1.15はOSTF 6.0.0向けの互換パッチです。SDK 1.0で安定化した9操作、OSTFスキーマ、2つのネイティブC ABIの版を引き継ぎます。",
   "`stage_notation_melody`": "`stage_notation_melody`",

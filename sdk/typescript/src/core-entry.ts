@@ -28,4 +28,5 @@ export {
   readOstfpDocumentBytes,
   stageCoreNotePlacements,
   stageNotationMelody,
+  stagePianoScore,
 } from "./index.js";

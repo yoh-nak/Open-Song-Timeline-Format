@@ -1,4 +1,19 @@
 {
+  "notationPiano": {
+    "branch": "develop",
+    "base": "c0f9694857837838cd5e7755b5bdff494d2c9f28",
+    "scope": "Development only. OSTF 6.0.0, Notation 1.0.0. One piano part, treble and bass staves, one voice per hand. Explicit full cross-staff ID list. No change to existing melody and chord calls.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/piano.ostf",
+      "examples/sdk/notation-melody/piano.mjs",
+      "examples/sdk/notation-melody/piano.py"
+    ],
+    "verification": "TypeScript build, four focused tests per SDK, 12-note cross-staff study with unchanged playback notes. Fresh OSTFP written by JavaScript and reopened by Python, byte-exact undo and reapplication. Four translated reader editions checked.",
+    "limits": "Only exact staging outputs. No in-place OSTFP changes, notation rendering, external DAW audio or full test suite.",
+    "next": "node examples/sdk/notation-melody/piano.mjs after compiling sdk/typescript. Extend written values to dotted rhythms."
+  },
   "notationTwoVoices": {
     "verifiedCommit": "181f9f69ce83c24e27f7dafdcab651e7f2b6d97a",
     "branch": "develop",

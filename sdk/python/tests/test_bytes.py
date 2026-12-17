@@ -5039,6 +5039,34 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_grand_staff(self):
+        stage = ostf_sdk.stage_piano_score
+        place = ostf_sdk.CoreNotePlacement
+        right = [place("top", 0, 480, 64)]
+        left = [place("low", 960, 2880, 43), place("inner:0", 960, 2880, 60)]
+        single = ostf_sdk.stage_notation_melody(2, right).copy_bytes()
+        original = stage(2, right, left, [], single).copy_bytes()
+        crossed = stage(2, right, left, ["inner:0"], original).copy_bytes()
+        self.assertEqual(stage(2, right, left, [], crossed).copy_bytes(), original)
+        score = json.loads(crossed)
+        self.assertEqual(json.loads(original)["tracks"], score["tracks"])
+        notation = score["notation"]
+        self.assertEqual([s["initialAttributes"]["clef"] for s in notation["staves"]],
+                         [{"sign": "G", "line": 2}, {"sign": "F", "line": 4}])
+        self.assertEqual([e["staffId"] for e in notation["events"] if e["id"].startswith("event:inner:0:")],
+                         ["staff", "staff"])
+        self.assertTrue(all(e["staffId"] == "bass" for e in notation["events"]
+                            if e["kind"] == "rest" and e["voiceId"] == "lower-voice"))
+        for ids in [["missing"], ["inner:0", "inner:0"], ["clip"], [None], "top"]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                stage(2, right, left, ids, crossed)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        changed = crossed.replace(b'"line":4', b'"line":3')
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            stage(2, right, left, [], changed)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+
     def test_notation_melody_two_voices(self):
         place = ostf_sdk.CoreNotePlacement
         upper = [place(chr(97 + i), i * 480, (i + 1) * 480 if i < 6 else 3840, pitch)

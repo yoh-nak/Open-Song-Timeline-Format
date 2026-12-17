@@ -2168,3 +2168,35 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript
 python examples/sdk/notation-melody/edit.py
 ~~~
+
+## Piano grand staff
+
+Write a piano grand staff with one voice per hand. Supply both complete note lists and the full list of note IDs to display on the opposite staff. An empty list restores the default staves. Moving a note moves all tied segments and preserves its hand, track, pitch and timing. Each hand supports chords on the same grid as melody editing. Only exact SDK melody and piano outputs can be reopened. The result is a standalone score. Rendering and in-place OSTFP edits are outside this operation.
+
+[`stagePianoScore`](../../../../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../../../../examples/sdk/notation-melody/piano.py)
+
+~~~javascript
+const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
+~~~
+
+~~~python
+score = stage_piano_score(2, right, left, ["inner:c"], source).copy_bytes()
+~~~
+
+~~~text
+piano.ostf      0               1920            3840
+G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
+     inner:c    |       C4----- ⌒ C4---         |  left / lower
+F4   left       | C3--- G2----- ⌒ G2--- C3----- |
+
+measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+right / left = CoreNotePlacement[]   0..512 per hand, 240 ticks, 1..8 pitches
+crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
+source? = exact previous score bytes, 1 MiB limit
+-> ByteSequence
+SDK.INVALID_ARGUMENT = duplicate or unknown ID, overlap within a hand, range or grid
+SDK.UNSUPPORTED_FORMAT = nonmatching source
+
+node examples/sdk/notation-melody/piano.mjs
+python examples/sdk/notation-melody/piano.py
+~~~

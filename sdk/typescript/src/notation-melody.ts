@@ -17,11 +17,12 @@ function spelling(pitch: number) {
 }
 
 function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  ids: Set<string>, voiceId: string, stem?: "up" | "down") {
+  ids: Set<string>, voiceId: string, stem?: "up" | "down", cross?: ReadonlySet<string>) {
   if (!Number.isInteger(count) || count < 1 || count > 64 || !Array.isArray(notes) || notes.length > 512) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.");
   }
   const duration = count * bar;
+  const bass = cross !== undefined && voiceId === "lower-voice";
   const prefix = voiceId === "voice" ? "" : voiceId + ":";
   const playback = Array.from(notes, n => {
     if (!n || typeof n.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$(?![\s\S])/u.test(n.id) ||
@@ -44,7 +45,9 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
       const [length, type] = values.find(([size]) => cursor % size === 0 && cursor + size <= end)!;
       for (const note of group.length ? group : [undefined]) {
         const id = note ? "event:" + note.id + ":" + segment : prefix + "rest:" + cursor;
-        events.push({ id, kind: note ? "note" : "rest", partId: "part", staffId: "staff", voiceId,
+        const swap = note !== undefined && cross?.has(note.id) === true;
+        const staffId = bass !== swap ? "bass" : "staff";
+        events.push({ id, kind: note ? "note" : "rest", partId: "part", staffId, voiceId,
           measureId: "bar:" + Math.floor(cursor / bar), offsetQuarter: quarters(cursor % bar),
           durationQuarter: quarters(length), value: { type, dots: 0 },
           ...(group.length > 1 ? { chordGroup: prefix + "chord:" + cursor } : {}),
@@ -75,30 +78,37 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[]) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>) {
+  const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const ids = new Set(dual ? ["melody", "clip", "lower", "lower-clip"] : ["melody", "clip"]);
-  const upper = writeVoice(count, notes, allowChords, ids, "voice", dual ? "up" : undefined);
+  const upper = writeVoice(count, notes, allowChords, ids, "voice", dual && !piano ? "up" : undefined, cross);
   const duration = count * bar;
   const voices = [{ id: "voice", partId: "part", defaultStaffId: "staff" }];
   const tracks = [{ id: "melody", name: "Melody", trackType: "melodic",
     clips: [{ id: "clip", start: 0, duration, notes: upper.playback }] }];
   const { events, spans } = upper;
   if (dual) {
-    const lower = writeVoice(count, lowerVoice, allowChords, ids, "lower-voice", "down");
-    voices.push({ id: "lower-voice", partId: "part", defaultStaffId: "staff" });
+    const lower = writeVoice(count, lowerVoice, allowChords, ids, "lower-voice", piano ? undefined : "down", cross);
+    voices.push({ id: "lower-voice", partId: "part", defaultStaffId: piano ? "bass" : "staff" });
     tracks.push({ id: "lower", name: "Lower", trackType: "melodic",
       clips: [{ id: "lower-clip", start: 0, duration, notes: lower.playback }] });
     events.push(...lower.events);
     spans.push(...lower.spans);
   }
+  if (cross) {
+    const placed = new Set([...notes, ...lowerVoice!].map(n => n.id));
+    for (const id of cross) if (!placed.has(id)) throw new SdkError("SDK.INVALID_ARGUMENT", "Unknown cross-staff note ID.");
+  }
   const notation = { profileVersion: "1.0.0", id: "notation",
-    parts: [{ id: "part", name: "Melody", order: 0 }],
+    parts: [{ id: "part", name: piano ? "Piano" : "Melody", order: 0 }],
     staves: [{ id: "staff", partId: "part", number: 1, kind: "standard",
       initialAttributes: { clef: { sign: "G", line: 2 }, meter: { kind: "measured", groups: [{ beats: [4], beatType: 4 }] } } }],
     voices,
     measures: Array.from({ length: count }, (_, order) => ({ id: "bar:" + order, partId: "part", order,
       label: String(order + 1), durationQuarter: rational(4) })), events, spans };
+  if (piano) notation.staves.push({ id: "bass", partId: "part", number: 2, kind: "standard",
+    initialAttributes: { clef: { sign: "F", line: 4 }, meter: { kind: "measured", groups: [{ beats: [4], beatType: 4 }] } } });
   const score = { format: "OSTF", version: "6.0.0", ppq: 480, song: { title: "Melody" },
     timeline: { sections: [], tempoChanges: [{ at: 0, bpm: 120 }],
       meterChanges: [{ at: 0, numerator: 4, denominator: 4 }], duration, barOrigin: 0 },
@@ -109,13 +119,12 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
   return new TextEncoder().encode(JSON.stringify(score));
 }
 
-/** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff. */
-export function stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[],
-  source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[]): ByteSequence {
+function stage(measureCount: number, notes: readonly CoreNotePlacement[], source: Uint8Array | undefined,
+  allowChords: boolean, lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>): ByteSequence {
   if (typeof allowChords !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.");
   if (source !== undefined) {
     const bytes = ByteSequence.capture(source, limit).copyBytes();
-    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[] } };
+    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[]; staves: unknown[]; events: { id: string; kind: string; staffId: string; voiceId: string }[] } };
     try {
       if (!Array.isArray(score.tracks) || score.tracks.length > (lowerVoice === undefined ? 1 : 2)) throw new Error();
       const prior = score.tracks.map(track => {
@@ -123,11 +132,38 @@ export function stageNotationMelody(measureCount: number, notes: readonly CoreNo
         if (!Array.isArray(old) || old.length > 512) throw new Error();
         return old.map(n => ({ id: n.id, startTick: n.start, endTickExclusive: n.start + n.duration, pitch: n.pitch }));
       });
-      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1]);
+      let previousCross: Set<string> | undefined;
+      if (cross && score.notation.staves.length === 2) {
+        if (prior.length !== 2) throw new Error();
+        previousCross = new Set();
+        for (const event of score.notation.events) {
+          if (event.kind === "note" && event.id.endsWith(":0") &&
+              event.staffId !== (event.voiceId === "voice" ? "staff" : "bass")) {
+            previousCross.add(event.id.slice("event:".length, -2));
+          }
+        }
+      }
+      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross);
       if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
     } catch {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross), limit);
+}
+
+/** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff. */
+export function stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[],
+  source?: Uint8Array, allowChords = false, lowerVoice?: readonly CoreNotePlacement[]): ByteSequence {
+  return stage(measureCount, notes, source, allowChords, lowerVoice);
+}
+
+/** Write one piano part with treble and bass staves. Crossed note IDs change display staff only. */
+export function stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[],
+  left: readonly CoreNotePlacement[], crossStaffNoteIds: readonly string[], source?: Uint8Array): ByteSequence {
+  if (!Array.isArray(left) || !Array.isArray(crossStaffNoteIds) || crossStaffNoteIds.length > 1024 ||
+      new Set(crossStaffNoteIds).size !== crossStaffNoteIds.length) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.");
+  }
+  return stage(measureCount, right, source, true, left, new Set(crossStaffNoteIds));
 }

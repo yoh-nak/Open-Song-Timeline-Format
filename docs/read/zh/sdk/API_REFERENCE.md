@@ -2269,3 +2269,36 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript
 python examples/sdk/notation-melody/edit.py
 ~~~
+
+<a id="piano-grand-staff"></a>
+## 钢琴大谱表
+
+在钢琴大谱表中为左右手各记录一个声部。每次都要传入双手的完整音符列表，以及需要显示在另一行谱表上的全部音符 ID。空 ID 列表可恢复默认位置。延音线连接的所有音符片段一起移动，演奏的手、音轨、音高和时间保持不变。双手均可按旋律编辑的时间网格输入和弦。仅支持重新打开与 SDK 旋律或钢琴功能输出逐字节一致的文件。返回独立文件，不渲染乐谱或直接编辑已有 OSTFP。
+
+[`stagePianoScore`](../../../../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../../../../examples/sdk/notation-melody/piano.py)
+
+~~~javascript
+const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
+~~~
+
+~~~python
+score = stage_piano_score(2, right, left, ["inner:c"], source).copy_bytes()
+~~~
+
+~~~text
+piano.ostf      0               1920            3840
+G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
+     inner:c    |       C4----- ⌒ C4---         |  left / lower
+F4   left       | C3--- G2----- ⌒ G2--- C3----- |
+
+measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+right / left = CoreNotePlacement[]   0..512 per hand, 240 ticks, 1..8 pitches
+crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
+source? = exact previous score bytes, 1 MiB limit
+-> ByteSequence
+SDK.INVALID_ARGUMENT = duplicate or unknown ID, overlap within a hand, range or grid
+SDK.UNSUPPORTED_FORMAT = nonmatching source
+
+node examples/sdk/notation-melody/piano.mjs
+python examples/sdk/notation-melody/piano.py
+~~~

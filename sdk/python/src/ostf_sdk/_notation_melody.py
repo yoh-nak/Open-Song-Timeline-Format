@@ -29,11 +29,12 @@ def _spelling(pitch):
     return {"step": step, "alter": _rational(int(sharp)), "octave": pitch // 12 - 1}
 
 
-def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None):
+def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None, cross=None):
     if (type(count) is not int or not 1 <= count <= 64 or not isinstance(notes, Sequence)
             or isinstance(notes, (str, bytes, bytearray)) or len(notes) > 512):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.")
     duration = count * _BAR
+    bass = cross is not None and voice_id == "lower-voice"
     prefix = "" if voice_id == "voice" else voice_id + ":"
     playback = []
     for n in notes:
@@ -57,7 +58,9 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None):
             length, value = next((size, name) for size, name in _VALUES if cursor % size == 0 and cursor + size <= end)
             for note in group or (None,):
                 identity = f"event:{note['id']}:{segment}" if note else f"{prefix}rest:{cursor}"
-                event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": "staff",
+                swap = note is not None and cross is not None and note["id"] in cross
+                staff_id = "bass" if bass != swap else "staff"
+                event = {"id": identity, "kind": "note" if note else "rest", "partId": "part", "staffId": staff_id,
                          "voiceId": voice_id, "measureId": f"bar:{cursor // _BAR}", "offsetQuarter": _quarters(cursor % _BAR),
                          "durationQuarter": _quarters(length), "value": {"type": value, "dots": 0}}
                 if len(group) > 1:
@@ -90,24 +93,27 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, stem=None):
     return playback, events, spans
 
 
-def _build(count, notes, allow_chords, lower_voice=None):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None):
+    piano = cross is not None
     dual = lower_voice is not None
     ids = {"melody", "clip", "lower", "lower-clip"} if dual else {"melody", "clip"}
-    playback, events, spans = _write_voice(count, notes, allow_chords, ids, "voice", "up" if dual else None)
+    playback, events, spans = _write_voice(count, notes, allow_chords, ids, "voice", "up" if dual and not piano else None, cross)
     duration = count * _BAR
     voices = [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}]
     tracks = [{"id": "melody", "name": "Melody", "trackType": "melodic",
                "clips": [{"id": "clip", "start": 0, "duration": duration, "notes": playback}]}]
     if dual:
-        lower, written, ties = _write_voice(count, lower_voice, allow_chords, ids, "lower-voice", "down")
-        voices.append({"id": "lower-voice", "partId": "part", "defaultStaffId": "staff"})
+        lower, written, ties = _write_voice(count, lower_voice, allow_chords, ids, "lower-voice", None if piano else "down", cross)
+        voices.append({"id": "lower-voice", "partId": "part", "defaultStaffId": "bass" if piano else "staff"})
         tracks.append({"id": "lower", "name": "Lower", "trackType": "melodic",
                        "clips": [{"id": "lower-clip", "start": 0, "duration": duration, "notes": lower}]})
         events.extend(written)
         spans.extend(ties)
+    if cross and not cross.issubset({n.id for n in (*notes, *lower_voice)}):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Unknown cross-staff note ID.")
     notation = {
         "profileVersion": "1.0.0", "id": "notation",
-        "parts": [{"id": "part", "name": "Melody", "order": 0}],
+        "parts": [{"id": "part", "name": "Piano" if piano else "Melody", "order": 0}],
         "staves": [{"id": "staff", "partId": "part", "number": 1, "kind": "standard",
                     "initialAttributes": {"clef": {"sign": "G", "line": 2},
                                           "meter": {"kind": "measured", "groups": [{"beats": [4], "beatType": 4}]}}}],
@@ -116,6 +122,11 @@ def _build(count, notes, allow_chords, lower_voice=None):
                       "durationQuarter": _rational(4)} for i in range(count)],
         "events": events, "spans": spans,
     }
+    if piano:
+        notation["staves"].append({
+            "id": "bass", "partId": "part", "number": 2, "kind": "standard",
+            "initialAttributes": {"clef": {"sign": "F", "line": 4},
+                                  "meter": {"kind": "measured", "groups": [{"beats": [4], "beatType": 4}]}}})
     score = {
         "format": "OSTF", "version": "6.0.0", "ppq": 480, "song": {"title": "Melody"},
         "timeline": {"sections": [], "tempoChanges": [{"at": 0, "bpm": 120}],
@@ -130,10 +141,7 @@ def _build(count, notes, allow_chords, lower_voice=None):
     return data
 
 
-def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
-                          source: bytes | bytearray | None = None, *, allow_chords: bool = False,
-                          lower_voice: Sequence[CoreNotePlacement] | None = None) -> ByteSequence:
-    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff."""
+def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None):
     if type(allow_chords) is not bool:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.")
     if source is not None:
@@ -150,9 +158,37 @@ def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement]
                     raise ValueError
                 prior.append([CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]),
                                                 int(n["pitch"])) for n in old])
+            previous_cross = None
+            if cross is not None and len(score["notation"]["staves"]) == 2:
+                if len(prior) != 2:
+                    raise ValueError
+                previous_cross = set()
+                for event in score["notation"]["events"]:
+                    default = "staff" if event["voiceId"] == "voice" else "bass"
+                    if (event["kind"] == "note" and isinstance(event["id"], str)
+                            and event["id"].endswith(":0") and event["staffId"] != default):
+                        previous_cross.add(event["id"][len("event:"):-2])
             if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                      prior[1] if len(prior) == 2 else None) != data:
+                      prior[1] if len(prior) == 2 else None, previous_cross) != data:
                 raise ValueError
         except (KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross), _LIMIT)
+
+
+def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
+                          source: bytes | bytearray | None = None, *, allow_chords: bool = False,
+                          lower_voice: Sequence[CoreNotePlacement] | None = None) -> ByteSequence:
+    """Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid. Optional chords and a separate lower voice on the same staff."""
+    return _stage(measure_count, notes, source, allow_chords, lower_voice)
+
+
+def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement],
+                      cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None = None) -> ByteSequence:
+    """Write one piano part with treble and bass staves. Crossed note IDs change display staff only."""
+    if (left is None or not isinstance(cross_staff_note_ids, Sequence)
+            or isinstance(cross_staff_note_ids, (str, bytes, bytearray)) or len(cross_staff_note_ids) > 1024
+            or any(not isinstance(key, str) for key in cross_staff_note_ids)
+            or len(set(cross_staff_note_ids)) != len(cross_staff_note_ids)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.")
+    return _stage(measure_count, right, source, True, left, set(cross_staff_note_ids))

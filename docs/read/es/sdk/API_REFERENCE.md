@@ -2269,3 +2269,36 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript
 python examples/sdk/notation-melody/edit.py
 ~~~
+
+<a id="piano-grand-staff"></a>
+## Doble pentagrama de piano
+
+Escribe un sistema de piano con una voz por mano. Indica todas las notas de ambas manos y la lista completa de identificadores que se mostrarán en el pentagrama opuesto. Una lista vacía restablece la posición original. Se mueven todos los segmentos ligados sin cambiar la mano, la pista, la altura ni el tiempo. Cada mano admite acordes en la misma rejilla que la melodía. Solo se reabren resultados exactos de las funciones de melodía y piano del SDK. Se devuelve un archivo independiente. No se dibuja la partitura ni se modifica un OSTFP existente.
+
+[`stagePianoScore`](../../../../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../../../../examples/sdk/notation-melody/piano.py)
+
+~~~javascript
+const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
+~~~
+
+~~~python
+score = stage_piano_score(2, right, left, ["inner:c"], source).copy_bytes()
+~~~
+
+~~~text
+piano.ostf      0               1920            3840
+G2   right      | E4 G4 C5 B4   | A4 G4 [E4 G4] |
+     inner:c    |       C4----- ⌒ C4---         |  left / lower
+F4   left       | C3--- G2----- ⌒ G2--- C3----- |
+
+measureCount / measure_count = 1..64  (4/4, 120 BPM, 480 PPQ)
+right / left = CoreNotePlacement[]   0..512 per hand, 240 ticks, 1..8 pitches
+crossStaffNoteIds / cross_staff_note_ids = string[]   unique, 0..1024
+source? = exact previous score bytes, 1 MiB limit
+-> ByteSequence
+SDK.INVALID_ARGUMENT = duplicate or unknown ID, overlap within a hand, range or grid
+SDK.UNSUPPORTED_FORMAT = nonmatching source
+
+node examples/sdk/notation-melody/piano.mjs
+python examples/sdk/notation-melody/piano.py
+~~~
