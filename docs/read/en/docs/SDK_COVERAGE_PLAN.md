@@ -2711,3 +2711,5 @@ The C++ echo example accepts a constant tempo and straight, dotted or triplet no
 The standalone tape delay combines shared wow and flutter, saturation, low-pass filtering and adjustable feedback and mix. It is a fixed-tempo demonstration without a hardware emulation claim.
 
 The standalone stereo chorus renders generated chords at 48 kHz with adjustable modulation speed, depth, channel phase offset and wet mix. It has no external audio input or host automation.
+
+The C++ flanger example renders generated chords with signed feedback and a modulated 2.5 ms delay. No external WAV input or host automation.

@@ -1,4 +1,16 @@
 {
+  "Windows x64でフランジャーの揺れとフィードバックを止め、200 Hzの打ち消しと400 Hzの振幅維持を確認しました。正負のフィードバックとも独立計算との誤差はPCM16の1段階未満でした。": {
+    "en": "The Windows x64 flanger check measured a 200 Hz null and unity peak at 400 Hz with modulation and feedback off. Both feedback signs matched independent PCM calculations within one code.",
+    "ja": "Windows x64でフランジャーの揺れとフィードバックを止め、200 Hzの打ち消しと400 Hzの振幅維持を確認しました。正負のフィードバックとも独立計算との誤差はPCM16の1段階未満でした。",
+    "es": "En Windows x64, sin modulación ni realimentación, el flanger anuló 200 Hz y mantuvo la amplitud a 400 Hz. Con ambos signos de realimentación el error fue inferior a una unidad PCM16.",
+    "zh": "在 Windows x64 上关闭调制与反馈后，镶边效果抵消了 200 Hz 并保留了 400 Hz 的振幅。正负反馈输出与独立计算的误差均小于一个 PCM16 单位。"
+  },
+  "The C++ flanger example renders generated chords with signed feedback and a modulated 2.5 ms delay. No external WAV input or host automation.": {
+    "en": "The C++ flanger example renders generated chords with signed feedback and a modulated 2.5 ms delay. No external WAV input or host automation.",
+    "ja": "C++のフランジャー例は生成した和音に正負のフィードバックと2.5ミリ秒を中心とする可変遅延を適用します。外部WAV入力とホストの自動制御は未対応です。",
+    "es": "El flanger de C++ aplica realimentación positiva o negativa y un retardo modulado de 2,5 ms a acordes generados. Sin entrada WAV externa ni automatización del anfitrión.",
+    "zh": "C++ 镶边示例对生成的和弦施加正负反馈与围绕 2.5 毫秒变化的延迟。尚不支持外部 WAV 输入和宿主自动化。"
+  },
   "Windows x64でステレオコーラスの3設定を独立した補間計算と照合し、誤差はPCM16の1段階未満でした。標準設定の和音をモノラルに合成すると実効値はステレオ比で0.71 dB下がりました。": {
     "en": "Three stereo chorus renders on Windows x64 matched independent interpolation within one PCM16 code. Mono fold-down of the default chords measured −0.71 dB relative to stereo RMS.",
     "ja": "Windows x64でステレオコーラスの3設定を独立した補間計算と照合し、誤差はPCM16の1段階未満でした。標準設定の和音をモノラルに合成すると実効値はステレオ比で0.71 dB下がりました。",

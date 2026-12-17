@@ -5079,3 +5079,26 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ```
 
 この6秒の和音（48 kHz、PCM16）で左右を平均すると、ステレオ両チャンネルの実効値に比べて標準で0.71 dB、広がりを強めた設定で0.98 dB下がりました。変化量は素材によって異なります。
+
+<a id="stereo-flanger"></a>
+## ステレオフランジャー
+
+同じ6秒の和音でフィードバックの正負を聴き比べます。遅延時間は2.5ミリ秒を中心に揺れ、負の設定では戻す信号の極性が反転します。ループに入れる原音の倍率は1からフィードバック係数の絶対値を引いた値です。直接出力する原音にはこの補正をかけません。
+
+新しいファイル名を使い、5つの整数をすべて指定するか、省略して下記の標準値を使います。深さとフィードバックを0、混合比を50%にすると、48 kHzで最初の120フレームを過ぎてから200 Hzの音が打ち消され、400 Hzの音は元の振幅で残ります。
+
+```text
+          rate (0.01 Hz)   depth (0.1 ms)   phase (°)   feedback (%)   wet (%)
+          1–500            0–24             0–180       −95…95         0–100
+default   25               20               90          55             50
+
+L delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms
+R delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms   (+90°)
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo flanger dry-chords.wav 25 20 90 55 0
+./example-build/portable_dsp_stereo_echo flanger flanger.wav
+./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
+```

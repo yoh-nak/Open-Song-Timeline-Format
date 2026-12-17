@@ -5079,3 +5079,26 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ```
 
 将这六秒和弦（48 kHz、PCM16）的左右声道取平均后，与立体声双声道均方根电平相比，默认设置降低 0.71 dB，加宽设置降低 0.98 dB。实际变化取决于音源。
+
+<a id="stereo-flanger"></a>
+## 立体声镶边效果
+
+用同一段六秒和弦对比正反馈与负反馈。延迟时间围绕 2.5 毫秒变化，负反馈会反转返回信号的极性。进入回路的原声乘以一减反馈系数绝对值，直达原声不受该调整影响。
+
+请使用新文件名。输入全部五个整数，或全部省略以使用下列默认值。深度和反馈均为零、湿声为 50% 时，在 48 kHz 下经过前 120 帧后，200 Hz 音被抵消，400 Hz 音保持原振幅。
+
+```text
+          rate (0.01 Hz)   depth (0.1 ms)   phase (°)   feedback (%)   wet (%)
+          1–500            0–24             0–180       −95…95         0–100
+default   25               20               90          55             50
+
+L delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms
+R delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms   (+90°)
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo flanger dry-chords.wav 25 20 90 55 0
+./example-build/portable_dsp_stereo_echo flanger flanger.wav
+./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
+```

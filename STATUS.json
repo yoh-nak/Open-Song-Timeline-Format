@@ -1,4 +1,12 @@
 {
+  "portableDspStereoFlanger": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "716546d65a0ff706212f606ef4b61d1fc72ff02d",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 48 kHz. CTest passed 3/3. Static 200/400 Hz peaks 1.65e-13 and 1. test_stereo_echo.py measured maximum PCM16 residuals 0.909 and 0.894 at +55% and -55%. Prior default chorus and 120 BPM eighth-note tape WAV hashes matched.",
+    "pending": "Generated chords only. External input, device timing and other platforms unverified. No ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "portableDspStereoChorus": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "98c13f4ecc6d887d1c2171ab686b9c6d74b03f75",

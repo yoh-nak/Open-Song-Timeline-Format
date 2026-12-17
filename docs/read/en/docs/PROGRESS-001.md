@@ -1129,3 +1129,5 @@ Nine tempo and note combinations passed PCM checks on Windows x64. Thirteen inva
 Two tape echo renders on Windows x64 matched an independent calculation to within one PCM16 code. Zero wet preserved the source samples.
 
 Three stereo chorus renders on Windows x64 matched independent interpolation within one PCM16 code. Mono fold-down of the default chords measured −0.71 dB relative to stereo RMS.
+
+The Windows x64 flanger check measured a 200 Hz null and unity peak at 400 Hz with modulation and feedback off. Both feedback signs matched independent PCM calculations within one code.

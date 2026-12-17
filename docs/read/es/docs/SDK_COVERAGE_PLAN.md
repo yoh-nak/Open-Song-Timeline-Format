@@ -2732,3 +2732,5 @@ El ejemplo de eco en C++ admite tempo constante y figuras simples, con puntillo 
 El retardo de cinta combina fluctuaciones compartidas, saturación, filtro de paso bajo y controles de realimentación y mezcla. Es una demostración de tempo fijo sin equivalencia verificada con equipos físicos.
 
 El coro estéreo independiente procesa acordes generados a 48 kHz con velocidad, profundidad, desfase y mezcla ajustables. No admite entrada externa ni automatización del anfitrión.
+
+El flanger de C++ aplica realimentación positiva o negativa y un retardo modulado de 2,5 ms a acordes generados. Sin entrada WAV externa ni automatización del anfitrión.

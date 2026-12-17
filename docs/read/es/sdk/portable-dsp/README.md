@@ -5079,3 +5079,26 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ```
 
 Al promediar ambos canales de estos seis segundos de acordes a 48 kHz en PCM16, el nivel RMS bajó 0,71 dB con el ajuste predeterminado y 0,98 dB con el amplio respecto al RMS estéreo. El resultado depende de la señal.
+
+<a id="stereo-flanger"></a>
+## Flanger estéreo
+
+Compara los mismos seis segundos de acordes con realimentación positiva y negativa. El retardo oscila alrededor de 2,5 ms. Los valores negativos invierten la polaridad del retorno. La entrada al bucle se multiplica por uno menos el valor absoluto de la realimentación. La señal directa queda fuera de este ajuste.
+
+Usa archivos nuevos. Indica los cinco enteros u omítelos para usar los valores predeterminados. Con profundidad y realimentación a cero y mezcla al 50 %, tras las primeras 120 tramas a 48 kHz se cancela el tono de 200 Hz y pasa el de 400 Hz.
+
+```text
+          rate (0.01 Hz)   depth (0.1 ms)   phase (°)   feedback (%)   wet (%)
+          1–500            0–24             0–180       −95…95         0–100
+default   25               20               90          55             50
+
+L delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms
+R delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms   (+90°)
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo flanger dry-chords.wav 25 20 90 55 0
+./example-build/portable_dsp_stereo_echo flanger flanger.wav
+./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
+```

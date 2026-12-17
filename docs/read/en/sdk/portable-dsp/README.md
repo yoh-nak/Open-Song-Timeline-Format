@@ -4893,3 +4893,25 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ```
 
 For this six-second 48 kHz PCM16 phrase, averaging left and right changed RMS by −0.71 dB for the default and −0.98 dB for the wide setting relative to the combined stereo RMS. Other material can differ.
+
+## Stereo flanger
+
+Compare the same six-second chords with positive and negative feedback. The short delay sweeps around 2.5 ms. Negative feedback inverts the returning signal. The input to the loop is scaled by one minus the absolute feedback gain. The dry path remains independent.
+
+Use new filenames. Supply all five integers or omit them for the defaults below. With depth and feedback at zero and wet at 50%, a 200 Hz tone cancels and a 400 Hz tone passes after the first 120 frames at 48 kHz.
+
+```text
+          rate (0.01 Hz)   depth (0.1 ms)   phase (°)   feedback (%)   wet (%)
+          1–500            0–24             0–180       −95…95         0–100
+default   25               20               90          55             50
+
+L delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms
+R delay   0.5 ms ←──── 2.5 ms ────→ 4.5 ms   (+90°)
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo flanger dry-chords.wav 25 20 90 55 0
+./example-build/portable_dsp_stereo_echo flanger flanger.wav
+./example-build/portable_dsp_stereo_echo flanger negative.wav 25 20 90 -55 50
+```
