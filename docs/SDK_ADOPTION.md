@@ -6060,6 +6060,12 @@ For event-based verification of the same playback, pass --kernel-events with nor
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --kernel-events NORMALIZED_KERNEL.json
 ```
 
+For a fresh recording, pass --raw-kernel with the JSON emitted by record_windows_kernel_playback.py. The verifier derives the selection from the process and time bounds of that recording and the callback and control threads. Use --observe-thread for a proven background thread in the same process. The raw input hash is retained. Starting a kernel recording requires a Windows account authorized to collect WPR system events.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --raw-kernel RAW_KERNEL.json
+```
+
 In two Windows x64 silent-device runs, 750 callbacks per run were within their block periods and all 384,000 stereo PCM frames matched after reopening. The Debug CRT observed zero allocations and frees on the callback thread. The host process recorded 19 and 45 other I/O operations during the measured spans. Those counters cover the whole process. Thread attribution and blocking require separate measurement.
 
 Replay the retained 96 kHz measurements from the capture ZIP. It contains five callback recordings and four Float32 mixdowns. The command checks the independently supplied archive digest, event positions and exact PCM windows. The receipt records the identities of the original host builds, plug-in and projects. Replay uses the observations included in the ZIP.

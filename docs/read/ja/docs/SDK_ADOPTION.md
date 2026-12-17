@@ -6276,6 +6276,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --kernel-events NORMALIZED_KERNEL.json
 ```
 
+新規収録では、record_windows_kernel_playback.py が出力したJSONを --raw-kernel に渡します。収録したプロセスと時刻範囲、コールバックと対照試験のスレッドから対象範囲を決めます。同じプロセスに属することを確認済みのバックグラウンドスレッドは --observe-thread で追加できます。生入力のハッシュを結果に残します。カーネル収録にはWindowsでWPRのシステムイベント収集を許可されたアカウントを使います。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --raw-kernel RAW_KERNEL.json
+```
+
 Windows x64の無音デバイスで2回測定しました。各回750コールバックはブロック周期内で、再読込前後でステレオ384,000フレームすべてのPCMが一致しました。コールバックスレッドのDebug CRTで観測した確保・解放は0件でした。計測区間中、ホストプロセス全体ではその他のI/Oを19件と45件観測しました。どのスレッドで生じたか、処理を待たせたかは別途測定が必要です。
 
 96 kHzの実測結果はコールバック収録ZIPから再検証できます。コールバック収録5件とFloat32書き出し4件を収めています。コマンドは別途取得したZIPのSHA-256、イベント位置、比較区間のPCMを照合します。記録には元のホストビルド、プラグイン、プロジェクトの識別情報が入っています。ZIPの収録データだけで再検証できます。

@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El verificador de cadena lateral acepta eventos brutos del núcleo de Windows de la misma grabación. Comprueba el proceso, la frecuencia QPC y el intervalo registrado y selecciona automáticamente los hilos de las llamadas y de los controles positivos. WPR rechazó el inicio de la captura por falta de acceso (0x80070005). Se comprobó la conversión con datos de prueba. Queda por verificar la captura nativa durante la reproducción sostenida en el host independiente.
+
 El ejemplo de reproducción de cadena lateral correlaciona las esperas y lecturas de archivo del núcleo de Windows con los intervalos de las llamadas cotejadas con el PCM. Excluye los eventos fuera de las llamadas seleccionadas y rechaza pérdidas, cobertura incompleta y registros que solo contienen marcadores. Queda por verificar la captura del núcleo durante la reproducción sostenida en el host independiente.
 
 Se cotejaron observaciones independientes de espera de Windows con ocho segundos de reproducción de cadena lateral. El control de espera funcionó, pero ninguna de las 185 muestras pudo atribuirse al hilo dentro de una llamada. El resultado deja sin determinar las esperas de las llamadas. El intervalo completo de reproducción pudo verificarse cuando el PCM llegó a su límite después de detenerse. Se rechazaron una captura de reproducción parcial y muestras de otro proceso.

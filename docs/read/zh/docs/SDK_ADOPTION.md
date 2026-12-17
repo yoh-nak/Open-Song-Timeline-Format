@@ -6276,6 +6276,12 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --kernel-events NORMALIZED_KERNEL.json
 ```
 
+新采集时，请通过 --raw-kernel 提供 record_windows_kernel_playback.py 输出的 JSON。核验器根据记录的进程、时间范围以及回调和对照线程选择事件。已确认属于同一进程的后台线程可用 --observe-thread 添加。结果保留原始输入的哈希。启动内核采集需要使用获准通过 WPR 收集系统事件的 Windows 帐户。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --raw-kernel RAW_KERNEL.json
+```
+
 Windows x64 静音设备的两次测试中，每次 750 个回调均未超过块周期，重新打开后全部 384,000 帧立体声 PCM 一致。Debug CRT 在回调线程上观察到零次分配和释放。实测区间内，宿主进程分别记录了 19 和 45 次其他 I/O 操作。这些计数覆盖整个进程。操作所属线程和是否阻塞需另行测量。
 
 使用收录 ZIP 复核保留的 96 kHz 实测结果。ZIP 包含五份回调记录和四份 Float32 混音。命令核对独立提供的归档摘要、事件位置以及精确的 PCM 区间。记录标识了原始宿主构建、插件和工程。复核只需要 ZIP 中保留的观测数据。

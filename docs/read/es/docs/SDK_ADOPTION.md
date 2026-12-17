@@ -6276,6 +6276,12 @@ Para verificar la misma reproducción con eventos, pasa mediante --kernel-events
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --kernel-events NORMALIZED_KERNEL.json
 ```
 
+Para una nueva captura, pasa mediante --raw-kernel el JSON emitido por record_windows_kernel_playback.py. El verificador selecciona los intervalos usando el proceso y los límites de la captura y los hilos de las llamadas y de los controles. Usa --observe-thread para incluir un hilo de fondo confirmado del mismo proceso. El resultado conserva el hash de la entrada bruta. Para iniciar una captura del núcleo se requiere una cuenta de Windows autorizada para recopilar eventos del sistema mediante WPR.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --raw-kernel RAW_KERNEL.json
+```
+
 En dos ejecuciones con dispositivo silencioso en Windows x64, las 750 llamadas de cada ejecución duraron menos que sus períodos de bloque y los 384 000 fotogramas PCM estéreo coincidieron después de reabrir. La CRT de depuración observó cero asignaciones y liberaciones en el hilo de la llamada. El proceso anfitrión registró 19 y 45 operaciones de E/S de otro tipo durante los intervalos medidos. Estos contadores abarcan todo el proceso. La atribución a un hilo y el bloqueo requieren mediciones separadas.
 
 Repite las mediciones de 96 kHz desde el ZIP de capturas. Contiene cinco registros de las llamadas de audio y cuatro mezclas Float32. El comando comprueba el resumen del archivo obtenido por separado, las posiciones de los eventos y las ventanas PCM exactas. El registro identifica las compilaciones originales de los anfitriones, el complemento y los proyectos. La repetición usa las observaciones incluidas en el ZIP.

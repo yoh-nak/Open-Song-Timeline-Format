@@ -329,6 +329,48 @@ class PlaybackWaitTraceTests(TestCase):
                 with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                     check.verify_callback_observation(self.raw, selected, path, sampled=False)
 
+    def test_automation_normalizes_raw_kernel_for_the_recorded_process(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        check = import_module("check-clap-sidechain-automation-capture")
+        events = [
+            {"kind": "thread-start", "qpc": 1, "processId": 20, "threadId": tid}
+            for tid in (21, 22, 23, 24)
+        ] + [
+            {"kind": "read-start", "qpc": 3, "threadId": 23, "requestId": 1},
+            {"kind": "read-complete", "qpc": 4, "requestId": 1},
+            {"kind": "thread-waiting", "qpc": 8, "threadId": 23},
+            {"kind": "thread-ready", "qpc": 9, "threadId": 23},
+            {"kind": "thread-waiting", "qpc": 22, "threadId": 21},
+            {"kind": "thread-ready", "qpc": 24, "threadId": 21},
+            {"kind": "read-start", "qpc": 42, "threadId": 22, "requestId": 2},
+            {"kind": "read-start", "qpc": 43, "threadId": 24, "requestId": 3},
+            {"kind": "read-complete", "qpc": 44, "requestId": 2},
+            {"kind": "read-complete", "qpc": 45, "requestId": 3},
+        ] + [
+            {"kind": "thread-end", "qpc": 75, "processId": 20, "threadId": tid}
+            for tid in (21, 22, 23, 24)
+        ]
+        raw = {**self.clock, "format": "OSTF-Windows-Raw-Kernel-QPC-1", "firstQpc": 1, "lastQpc": 80,
+               "lostEvents": 0, "lostBuffers": 0, "events": events,
+               "recording": {"captureId": "full-playback", "processId": 20, "fromQpc": 1, "toQpc": 79}}
+        with TemporaryDirectory() as directory:
+            path = Path(directory, "raw-kernel.json")
+            path.write_text(json.dumps(raw), encoding="utf-8")
+            selected = [(64, 64, 128, 100, 1)]
+            result = check.verify_callback_observation(
+                self.raw, selected, path, sampled=False, raw_kernel=True, background_threads=[24])
+            self.assertEqual(result["affectedProjectFrames"], {"wait": [], "file-io": [64]})
+            self.assertEqual(result["otherThreadsInHost"]["events"], {"wait": 0, "file-io": 1})
+            for changes, message in (
+                ({"recording": None}, "Expected a kernel export"),
+                ({"recording": raw["recording"] | {"processId": 25}}, "identify the playback process"),
+                ({"recording": raw["recording"] | {"toQpc": 49}}, "does not cover"),
+                ({"lostBuffers": 1}, "zero recorded loss"),
+            ):
+                path.write_text(json.dumps(raw | changes), encoding="utf-8")
+                with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                    check.verify_callback_observation(self.raw, selected, path, sampled=False, raw_kernel=True)
+
     def test_sample_is_attributed_only_inside_a_callback_on_its_thread(self):
         result = playback(self.raw, self.raw_pcm, self.samples, sampled=True)
         self.assertEqual(result["status"], "wait-observed")

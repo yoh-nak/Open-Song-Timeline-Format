@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The sidechain verifier now accepts raw Windows kernel events from the same recording. It checks the process, QPC frequency and recording interval, then selects callback and positive-control threads automatically. Local WPR refused to start collection with access denied (0x80070005). Test data exercised raw conversion. Native collection from sustained playback in the independent host remains unverified.
+
 The sidechain playback example can correlate Windows kernel waits and file reads with the callback intervals verified against PCM. It excludes events outside the selected callbacks and rejects lost events, missing thread coverage and marker-only data. Kernel recording of sustained playback in the independent host remains unverified.
 
 Matched independent Windows wait observations to eight seconds of sidechain playback. The wait control succeeded, but none of the 185 samples could be attributed to the callback thread inside a callback. The result leaves callback waiting unqualified. The complete playing window remained verifiable when the PCM limit was reached after stop. A partial playing capture and samples from another process were refused.

@@ -1,4 +1,12 @@
 {
+  "sdkClapRawKernelReplay": {
+    "status": "raw-replay-verified-local-wpr-access-denied",
+    "baseCommit": "ce71c2ea9adcbc646e7eddb63897e5785c0e12a7",
+    "source": "examples/sdk/check-clap-sidechain-automation-capture.py",
+    "verification": "26 Windows Python correlation tests passed. Raw export fixtures verify automatic callback/control thread selection, optional observed background thread attribution, rejection of another process or insufficient time coverage and rejection of lost buffers.",
+    "pending": "Local wpr.exe refused to start the named OSTFKernel.Verbose.Memory profile with 0x80070005. No ETL from the sustained host run was collected.",
+    "next": "Use record_windows_kernel_playback.py on an authorized Windows host and pass the raw JSON to check-clap-sidechain-automation-capture.py --raw-kernel. Continue independent capability and recovery work while host access is unavailable."
+  },
   "sdkClapSustainedKernelReplay": {
     "status": "verified-correlation-path-real-host-capture-pending",
     "baseCommit": "22eb02557b5a1b2e6256585a77dd1fd7e94e8208",

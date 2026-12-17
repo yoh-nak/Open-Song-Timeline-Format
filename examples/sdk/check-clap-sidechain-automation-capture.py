@@ -46,26 +46,63 @@ def prepare(output, rate=48000, cycles=1):
             stream.writeframes(samples)
 
 
-def verify_callback_observation(trace, blocks, path, *, sampled):
+def normalize_recorded_kernel(qpc, external, *, background_threads=()):
+    normalizer = import_module("normalize_windows_kernel_qpc")
+    recording = external.get("recording")
+    if not isinstance(recording, dict):
+        raise ValueError("Expected a kernel export from record_windows_kernel_playback.py.")
+    pid = qpc["processId"]
+    capture_id = recording.get("captureId")
+    if (type(recording.get("processId")) is not int or recording["processId"] != pid
+            or type(external.get("frequencyHz")) is not int or external["frequencyHz"] != qpc["frequencyHz"]
+            or not isinstance(capture_id, str) or not capture_id):
+        raise ValueError("The kernel recording must identify the playback process and QPC clock.")
+    endpoints = (external.get("firstQpc"), external.get("lastQpc"),
+                 recording.get("fromQpc"), recording.get("toQpc"))
+    if any(type(tick) is not int or not 0 < tick < 2**63 for tick in endpoints):
+        raise ValueError("Expected QPC bounds for both the kernel capture and recorded host.")
+    first, last, host_start, host_end = endpoints
+    start, end = max(first, host_start), min(last, host_end)
+    controls = [qpc["readControl"], qpc["waitControl"]]
+    intervals = [row[-3:] for row in qpc["windows"]] + controls
+    if any(not start <= left < right <= end for _, left, right in intervals):
+        raise ValueError("The recorded host interval does not cover the complete playback and controls.")
+    thread_ids = {tid for tid, _, _ in intervals}
+    thread_ids.update(background_threads)
+    selection = {
+        "format": "OSTF-Windows-Kernel-Selection-1", "captureId": capture_id,
+        "startQpc": start, "endQpc": end,
+        "threads": [{"processId": pid, "threadId": tid} for tid in sorted(thread_ids)],
+    }
+    return normalizer.normalize(normalizer.select_raw_kernel(external, selection))
+
+
+def verify_callback_observation(trace, blocks, path, *, sampled, raw_kernel=False, background_threads=()):
     qpc = DEVICE.CALLBACK.callback_qpc_spans(trace, blocks)
     if qpc is None:
         raise ValueError("Wait and file-read observations require complete callback QPC windows.")
     sys.path.insert(0, str(Path(__file__).resolve().with_name("tools-editing")))
     matcher = import_module("check_sidechain_wait_trace")
-    limit = (2 if sampled else 4) * 1024 * 1024
+    size_mib = 16 if raw_kernel else (2 if sampled else 4)
+    limit = size_mib * 1024 * 1024
     raw = DEVICE.PACKETS.read_bounded(path, limit)
     external = json.loads(raw)
     if not isinstance(external, dict):
         raise ValueError("Expected a JSON object for the external callback observation.")
+    if raw_kernel:
+        external = normalize_recorded_kernel(qpc, external, background_threads=background_threads)
     result = matcher.match_playback_observation(qpc, blocks, external, sampled=sampled)
     if not sampled and result.get("eventScope") != "kernel-scheduler-wait-and-file-read":
         raise ValueError("Playback event evidence requires normalized kernel scheduler waits and file reads.")
     return {**result, "externalSha256": sha256(raw).hexdigest()}
 
 
-def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None, kernel_events=None):
-    if wait_samples is not None and kernel_events is not None:
+def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None, kernel_events=None,
+                 raw_kernel=None, background_threads=()):
+    if sum(source is not None for source in (wait_samples, kernel_events, raw_kernel)) > 1:
         raise ValueError("Choose one independent observation per playback trace.")
+    if background_threads and raw_kernel is None:
+        raise ValueError("Background thread selection requires a raw kernel recording.")
     start, end = capture_range(rate, cycles)
     _, change, release, _ = fixture_frames(rate)
     trace, _, blocks, pcm = DEVICE.read_playback_window(
@@ -138,6 +175,9 @@ def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None, kernel_
         report["callbackWaits"] = verify_callback_observation(trace, blocks, wait_samples, sampled=True)
     if kernel_events is not None:
         report["callbackKernelEvents"] = verify_callback_observation(trace, blocks, kernel_events, sampled=False)
+    if raw_kernel is not None:
+        report["callbackKernelEvents"] = verify_callback_observation(
+            trace, blocks, raw_kernel, sampled=False, raw_kernel=True, background_threads=background_threads)
     return report, pcm
 
 
@@ -171,16 +211,22 @@ def main():
     observer = parser.add_mutually_exclusive_group()
     observer.add_argument("--wait-samples", type=Path, help="Independent Windows WCT observations of the first trace")
     observer.add_argument("--kernel-events", type=Path, help="Normalized Windows kernel events for the first trace")
+    observer.add_argument("--raw-kernel", type=Path, help="Raw Windows kernel export from the foreground recorder")
+    parser.add_argument("--observe-thread", type=int, action="append", default=[],
+                        help="Include a background thread owned by the recorded host. Requires --raw-kernel.")
     args = parser.parse_args()
+    if args.observe_thread and (args.raw_kernel is None or not all(0 < tid < 2**32 for tid in args.observe_thread)):
+        parser.error("--observe-thread requires --raw-kernel and a valid Windows thread ID")
     if args.trace is None and any((args.reopened, args.peer_trace, args.rendered_wav,
-                                   args.wait_samples, args.kernel_events)):
+                                   args.wait_samples, args.kernel_events, args.raw_kernel)):
         parser.error("Playback comparisons and external observations require --trace")
     try:
         if args.prepare is not None:
             prepare(args.prepare, args.rate, args.cycles)
             return
         original, pcm = verify_trace(args.trace, args.rate, args.cycles,
-                                     wait_samples=args.wait_samples, kernel_events=args.kernel_events)
+                                     wait_samples=args.wait_samples, kernel_events=args.kernel_events,
+                                     raw_kernel=args.raw_kernel, background_threads=args.observe_thread)
         result = {"scope": "native-host-sidechain-automation-callback-pcm", "original": original}
         if args.reopened is not None:
             if args.trace.samefile(args.reopened):
