@@ -1,4 +1,14 @@
 {
+  "sdk1123ReleaseDiskCleanup": {
+    "status": "verified-cache-cleanup",
+    "paths": [
+      "artifacts/native-media-check/target/debug/incremental",
+      "artifacts/overview-proof/target/debug/incremental"
+    ],
+    "removedFiles": 656,
+    "removedBytes": 98404036,
+    "scope": "Regenerable Rust compiler cache only. Linked binaries and verification records retained."
+  },
   "sdkReviewedDawprojectReopen": {
     "status": "verified-reference-web-reopen-post-1123-candidate",
     "baseCommit": "791175cf998cd31309f756683dfcb305e594f554",

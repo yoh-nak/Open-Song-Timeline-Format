@@ -1,4 +1,10 @@
 {
+  "Cドライブの空きを確保するため、過去の native-media-check と overview-proof のRust増分コンパイルキャッシュ656件を削除した。削除対象は合計98,404,036バイトで、ビルド済みの実行ファイルと検証記録は保持した。": {
+    "ja": "Cドライブの空きを確保するため、過去の native-media-check と overview-proof のRust増分コンパイルキャッシュ656件を削除した。削除対象は合計98,404,036バイトで、ビルド済みの実行ファイルと検証記録は保持した。",
+    "en": "Removed 656 obsolete Rust incremental compiler cache files from native-media-check and overview-proof to free space on the C drive. The removed files totaled 98,404,036 bytes. Linked binaries and verification records were retained.",
+    "es": "Se eliminaron 656 archivos obsoletos de la caché de compilación incremental de Rust en native-media-check y overview-proof para liberar espacio en la unidad C. Los archivos sumaban 98 404 036 bytes. Se conservaron los binarios y los registros de verificación.",
+    "zh": "为释放 C 盘空间，删除了 native-media-check 与 overview-proof 中 656 个过期的 Rust 增量编译缓存文件，共 98,404,036 字节。保留了已链接的二进制文件和验证记录。"
+  },
   "To verify a saved DAWproject on another machine, pass the trusted SHA-256 digests of the project, the PCM window report and the checkpoint. The receiver checks the project before opening it and compares the offline PCM against the reviewed window from the same OSTFP archive. The report records the result in reviewedWindow.": {
     "en": "To verify a saved DAWproject on another machine, pass the trusted SHA-256 digests of the project, the PCM window report and the checkpoint. The receiver checks the project before opening it and compares the offline PCM against the reviewed window from the same OSTFP archive. The report records the result in reviewedWindow.",
     "es": "Para verificar un DAWproject guardado en otro equipo, proporciona los SHA-256 de confianza del proyecto, el informe PCM y el punto de control. El receptor verifica el proyecto antes de abrirlo y compara el PCM sin conexión con la ventana revisada del mismo OSTFP. El resultado se registra en reviewedWindow.",

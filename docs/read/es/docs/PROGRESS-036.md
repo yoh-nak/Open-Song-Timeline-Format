@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se eliminaron 656 archivos obsoletos de la caché de compilación incremental de Rust en native-media-check y overview-proof para liberar espacio en la unidad C. Los archivos sumaban 98 404 036 bytes. Se conservaron los binarios y los registros de verificación.
+
 Dos procesos de Edge reabrieron el DAWproject guardado desde rutas distintas y produjeron WAV idénticos. Las 88 200 muestras mono PCM16 coincidieron con la ventana revisada a 44,1 kHz. Pasaron las 29 pruebas de referencia.
 
 El comparador PCM del host receptor admite el SHA-256 del informe de ventana. Rechaza un informe sustituido antes de abrir el audio, incluso si se sustituyen tanto el PCM incrustado como su huella. El mismo informe coincidió con las salidas guardadas del DAW independiente a 48 kHz y del receptor web a 44,1 kHz.
