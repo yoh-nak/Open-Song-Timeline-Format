@@ -3,10 +3,12 @@
 
 import argparse
 from importlib import import_module
+from io import BytesIO
 import json
 from pathlib import Path
-from xml.etree.ElementTree import ParseError
-from zipfile import BadZipFile
+import re
+from xml.etree.ElementTree import ParseError, fromstring
+from zipfile import BadZipFile, ZipFile
 
 from ostfp_handoff_preview import LIMITS, PRESET_LIMIT, mono_pcm16
 
@@ -46,6 +48,21 @@ def audio_profile(raw):
                           for channel, gain in zip(channels, gains, strict=True))
 
 
+def replay_application_version(project):
+    with ZipFile(BytesIO(project)) as archive:
+        if archive.namelist().count("project.xml") != 1:
+            raise ValueError("Expected one saved DAWproject XML member.")
+        xml = UPGRADE.read_member(archive, "project.xml", 65536)
+    if b"<!DOCTYPE" in xml or b"<!ENTITY" in xml:
+        raise ValueError("Unsupported declarations in the saved project XML.")
+    application, = fromstring(xml.decode("utf-8-sig")).findall("Application")
+    version = application.get("version", "")
+    if (application.get("name") != "OSTF SDK retained audio example" or len(version) > 64
+            or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+.][0-9A-Za-z.+-]+)?", version)):
+        raise ValueError("Expected the recorded version of the retained DAWproject exporter.")
+    return version
+
+
 def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=None):
     if (expected_archive_sha256 is None) != (expected_receipt_sha256 is None):
         raise ValueError("Supply both the reviewed archive and receipt SHA-256 values.")
@@ -68,8 +85,12 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
     elif companions:
         pins = {"expected_archive_sha256": recorded_export["archiveIdentity"]["sha256"],
                 "expected_receipt_sha256": recorded_export["receiptSha256"]}
-    export, bundle = EXPORT.prepare_handoff(files["source.ostfp"], files["receipt.json"], files.get("preset.bin"),
-                                            review=has_review, **pins)
+    original = files["handoff.dawproject"]
+    export, bundle = EXPORT.prepare_handoff(
+        files["source.ostfp"], files["receipt.json"], files.get("preset.bin"), review=has_review,
+        include_render_subjects="retainedRenderSubjects" in recorded_export,
+        application_version=replay_application_version(original), **pins,
+    )
     if bundle is None:
         raise ValueError(f"The original OSTFP cannot reproduce the handoff: {export['code']}.")
     if has_review:
@@ -77,7 +98,6 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
             raise ValueError("The saved conversion review differs from the regenerated preview.")
         review_sha256 = export["reviewSha256"]
         export = export["export"]
-    original = files["handoff.dawproject"]
     legacy_layout = original != bundle
     if legacy_layout:
         upgraded, _ = UPGRADE.upgrade(original)
@@ -85,6 +105,8 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
             raise ValueError("The captured DAWproject differs from the regenerated handoff after track binding normalization.")
     expected_export = {**export, "dawprojectSha256": EXPORT.digest(original)}
     if expected_export != recorded_export:
+        CAPTURE.verify_export_handoff(recorded_export, {**expected_export, "coverage": export["sourceTickCoverage"]},
+                                      expected_export["dawprojectSha256"], export["targetFrameRange"])
         raise ValueError("The reported DAWproject differs from the regenerated handoff.")
 
     project = directory / "handoff.dawproject"
@@ -111,7 +133,8 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
     for channel, gain, float_channel in channels:
         result = CAPTURE.check(project, timeline, source, directory / "saved.project", directory / "reopened.wav",
                                0, host["hostBuildDeclared"], receiving, float_render_gain_db=gain,
-                               float_render_channel=float_channel, handoff_report_path=handoff, **reference)
+                               float_render_channel=float_channel, handoff_report_path=handoff,
+                               verified_render_subjects=expected_export.get("retainedRenderSubjects"), **reference)
         if not result["matches"]:
             raise ValueError(f"The reopened {channel} channel differs at frame {result['firstDifferentTimelineFrame']}.")
         results[channel] = result
@@ -134,18 +157,25 @@ def verify_pair(primary, peer, **source_review):
     captures = {"primary": verify(primary, **source_review), "peer": verify(peer, **source_review)}
     hosts = {}
     identity = None
+    subjects = {}
     for role, (result, files) in captures.items():
         host = json.loads(files["receiving-timeline.json"])["hostBuildDeclared"]
         if not isinstance(host, str) or not host.strip() or host in hosts:
             raise ValueError("Supply two distinct receiving host identities.")
         export = json.loads(files["export.json"])
         project_digest = export.pop("dawprojectSha256")
+        if "retainedRenderSubjects" in export:
+            subjects[role] = export.pop("retainedRenderSubjects")
         normalized, _ = UPGRADE.upgrade(files["handoff.dawproject"])
         common = {**export, "normalizedDawprojectSha256": EXPORT.digest(normalized)}
         if identity is not None and common != identity:
             raise ValueError("The receiving hosts did not use the same source, rendered audio and normalized arrangement.")
         identity = common
         hosts[host] = {"role": role, "openedDawprojectSha256": project_digest, **result}
+    if len(subjects) == len(captures):
+        if subjects["primary"] != subjects["peer"]:
+            raise ValueError("The retained render subjects differ between receiving hosts.")
+        identity["retainedRenderSubjects"] = subjects["primary"]
     report = {"scope": "same-retained-dawproject-arrangement-two-hosts", "handoff": identity, "hosts": hosts}
     reviewed = captures["primary"][0].get("reviewedSource")
     if reviewed is not None:
@@ -174,6 +204,8 @@ def main():
                 destination.parent.mkdir(exist_ok=True)
                 destination.write_bytes(data)
         print(json.dumps(report, indent=2))
+    except CAPTURE.ReceivingHandoffError as error:
+        parser.exit(1, json.dumps(error.report) + "\n")
     except (BadZipFile, KeyError, OSError, ParseError, TypeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

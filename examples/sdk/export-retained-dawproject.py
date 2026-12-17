@@ -10,7 +10,9 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from zipfile import ZipFile, ZipInfo
 
 from ostf_sdk import SDK_VERSION
-from ostfp_handoff_preview import LIMITS, PRESET_LIMIT, digest, inspect_preview, write_new_handoff_file
+from ostfp_handoff_preview import (
+    LIMITS, PRESET_LIMIT, RETAINED_RENDER_SUBJECT_NAMES, digest, inspect_preview, write_new_handoff_file,
+)
 
 
 WAVE_PATH = "audio/retained.wav"
@@ -50,10 +52,10 @@ def check_saved_route(project, measured_automation):
     return baked_lanes
 
 
-def audio_dawproject(tracks, *, application, title, comment):
+def audio_dawproject(tracks, *, application, title, comment, application_version=SDK_VERSION):
     """Write checked 48 kHz mono media as unity routes at absolute frame positions."""
     root = Element("Project", version="1.0")
-    SubElement(root, "Application", name=application, version=SDK_VERSION)
+    SubElement(root, "Application", name=application, version=application_version)
     structure = SubElement(root, "Structure")
     arrangement = SubElement(root, "Arrangement")
     lanes = SubElement(arrangement, "Lanes", timeUnit="seconds")
@@ -87,16 +89,18 @@ def audio_dawproject(tracks, *, application, title, comment):
     return output.getvalue()
 
 
-def dawproject_payload(wav, first_frame, frames):
+def dawproject_payload(wav, first_frame, frames, *, application_version=SDK_VERSION):
     return audio_dawproject(
         [("retained", "Retained audio", WAVE_PATH, first_frame, frames, wav)],
         application="OSTF SDK retained audio example", title="OSTF retained audio handoff",
         comment="One rendered region at its original absolute time. Keep the source OSTFP.",
+        application_version=application_version,
     )
 
 
 def prepare_handoff(source, receipt, preset=None, *, review=False,
-                    expected_archive_sha256=None, expected_receipt_sha256=None):
+                    expected_archive_sha256=None, expected_receipt_sha256=None, include_render_subjects=True,
+                    application_version=SDK_VERSION):
     if len(source) > LIMITS.max_archive_bytes or len(receipt) > 65_536:
         return {"status": "refused", "code": "SDK.RESOURCE_LIMIT", "cause": "Handoff input exceeds the byte limit."}, None
     source, receipt = bytes(source), bytes(receipt)
@@ -122,7 +126,7 @@ def prepare_handoff(source, receipt, preset=None, *, review=False,
     baked_lanes = check_saved_route(project, comparison.get("automation"))
     clock = comparison["sourceClockBoundaries"]
     first, end = clock[0]["sampleFrame"], clock[-1]["sampleFrame"]
-    bundle = dawproject_payload(wav, first, end - first)
+    bundle = dawproject_payload(wav, first, end - first, application_version=application_version)
     report = {
         "format": "OSTF-RetainedDawprojectHandoff-1",
         "archiveIdentity": project.original.identify().as_dict(),
@@ -131,6 +135,9 @@ def prepare_handoff(source, receipt, preset=None, *, review=False,
         "sourceTickCoverage": preview["coverage"], "targetFrameRange": [first, end], "sampleRateHz": RATE,
         "omitted": ["muted-source-route", "native-devices-and-presets", "score-and-tempo-map"],
     }
+    if include_render_subjects:
+        # inspect_preview has already compared every receipt subject with the opened OSTFP.
+        report["retainedRenderSubjects"] = {name: subjects[name] for name in RETAINED_RENDER_SUBJECT_NAMES}
     if "suppliedPreset" in preview:
         report["suppliedPreset"] = preview["suppliedPreset"]
     if "reviewedRequiredCompanions" in preview:

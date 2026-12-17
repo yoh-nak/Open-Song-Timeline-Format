@@ -7,12 +7,13 @@ from io import BytesIO
 import json
 from math import isfinite
 from pathlib import Path
+import re
 import struct
 import sys
 from wave import Error as WaveError
 from zipfile import BadZipFile, ZipFile
 
-from ostfp_handoff_preview import digest, encode_mono_pcm16, mono_pcm16
+from ostfp_handoff_preview import RETAINED_RENDER_SUBJECT_NAMES, digest, encode_mono_pcm16, mono_pcm16
 
 
 WAVE_PATH = "audio/retained.wav"
@@ -23,11 +24,15 @@ FLOAT_WAVE_SUBTYPE = bytes.fromhex("0300000000001000800000aa00389b71")
 
 
 class ReceivingHandoffError(ValueError):
-    def __init__(self, code, cause, project_digest, *, member_path=None):
+    def __init__(self, code, cause, project_digest, *, member_path=None, target_id=None, pointer=None):
         super().__init__(cause)
         finding = {"code": code, "cause": cause}
         if member_path is not None:
             finding["memberPath"] = member_path
+        if target_id is not None:
+            finding["targetId"] = target_id
+        if pointer is not None:
+            finding["pointer"] = pointer
         self.report = {"status": "refused", "dawprojectSha256": project_digest, "findings": [finding]}
 
 
@@ -144,6 +149,10 @@ def checked_handoff(project_path, timeline_path, source_path, *, reviewed_export
     timeline = json.loads(read_bounded(timeline_path, 65536))
     if reviewed_export is None:
         source = json.loads(read_bounded(source_path, 65536))
+        if not isinstance(source, dict):
+            raise ValueError("Expected the native reader observation of the retained audio.")
+        # Only a reviewed OSTFP replay can establish render subjects in this check.
+        source.pop("retainedRenderSubjects", None)
     else:
         # The evidence caller supplies the regenerated export, after verifying both reviewed pins.
         source = {**reviewed_export, "sourceFrameRange": reviewed_export["targetFrameRange"],
@@ -215,14 +224,17 @@ def prepare_receiving_media(project_path, timeline_path, source_path, output):
 
 def check(project_path, timeline_path, source_path, saved_path, export_path, export_start, host_build,
           receiving_timeline_path=None, *, float_render_gain_db=None, float_render_channel=None,
-          handoff_report_path=None, reviewed_export=None):
+          handoff_report_path=None, reviewed_export=None, verified_render_subjects=None):
     project, source, (first, end), reference, pcm = checked_handoff(
         project_path, timeline_path, source_path, reviewed_export=reviewed_export
     )
     handoff_identity = None
+    render_review = None
     if handoff_report_path is not None:
         handoff_bytes = read_bounded(handoff_report_path, 65536)
-        verify_export_handoff(json.loads(handoff_bytes), source, digest(project), [first, end])
+        if verified_render_subjects is not None:
+            source = {**source, "retainedRenderSubjects": verified_render_subjects}
+        render_review = verify_export_handoff(json.loads(handoff_bytes), source, digest(project), [first, end])
         handoff_identity = digest(handoff_bytes)
     saved = read_bounded(saved_path, 64 * 1024 * 1024)
     captured = read_bounded(export_path, 2_000_000)
@@ -271,6 +283,8 @@ def check(project_path, timeline_path, source_path, saved_path, export_path, exp
         }
     if handoff_identity is not None:
         report["dawprojectHandoffReportSha256"] = handoff_identity
+        if render_review is not None:
+            report["retainedRenderReview"] = render_review
         for field in ("suppliedPreset", "bakedAutomationLaneIds"):
             if field in source:
                 report[field] = source[field]
@@ -278,6 +292,9 @@ def check(project_path, timeline_path, source_path, saved_path, export_path, exp
 
 
 def verify_export_handoff(handoff, source, project_digest, frame_range):
+    if not isinstance(handoff, dict):
+        raise ReceivingHandoffError("SDK.INVALID_STRUCTURE", "Expected a DAWproject handoff record.",
+                                    project_digest, target_id="handoff", pointer="")
     expected = {"format": "OSTF-RetainedDawprojectHandoff-1", "dawprojectSha256": project_digest,
                 "targetFrameRange": frame_range, "sampleRateHz": RATE, "wavePath": WAVE_PATH,
                 "archiveIdentity": source["archiveIdentity"], "receiptSha256": source["receiptSha256"],
@@ -289,6 +306,25 @@ def verify_export_handoff(handoff, source, project_digest, frame_range):
             changed.append(field)
     if changed:
         raise ValueError(f"The DAWproject handoff report differs from the observed source: {', '.join(changed)}.")
+    field = "retainedRenderSubjects"
+    if field not in handoff and field not in source:
+        return None
+    subjects = handoff.get(field)
+    if (not isinstance(subjects, dict) or set(subjects) != set(RETAINED_RENDER_SUBJECT_NAMES)
+            or any(not isinstance(identity, dict) or set(identity) != {"sha256", "byteLength"}
+                   or not isinstance(identity["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", identity["sha256"])
+                   or type(identity["byteLength"]) is not int or not 0 <= identity["byteLength"] <= 2_000_000
+                   for identity in subjects.values())):
+        raise ReceivingHandoffError("SDK.INVALID_STRUCTURE", "The DAWproject handoff must identify all retainedRenderSubjects.",
+                                    project_digest, target_id="handoff", pointer="/retainedRenderSubjects")
+    if field not in source:
+        return {"status": "source-review-required"}
+    for name, identity in subjects.items():
+        if identity != source[field].get(name):
+            raise ReceivingHandoffError("SDK.STALE_ARTIFACT", "A retained render subject differs from the reviewed source.",
+                                        project_digest, target_id="handoff", pointer=f"/retainedRenderSubjects/{name}")
+    return {"status": "verified", "subjects": subjects}
+
 
 
 def check_process_playback(reference, export_path, pcm_path, receipt_path, capture_start):

@@ -1,4 +1,16 @@
 {
+  "The export report records the SHA-256 and byte length of the score, production document, DSP graph, original input, effect settings and retained WAV. The receiving evidence checker reconstructs those identities from the original OSTFP and receipt and checks the saved project and captured PCM. A native reader report alone leaves the render subjects awaiting source review. Replay uses the exporter version recorded in the archived DAWproject.": {
+    "en": "The export report records the SHA-256 and byte length of the score, production document, DSP graph, original input, effect settings and retained WAV. The receiving evidence checker reconstructs those identities from the original OSTFP and receipt and checks the saved project and captured PCM. A native reader report alone leaves the render subjects awaiting source review. Replay uses the exporter version recorded in the archived DAWproject.",
+    "ja": "書き出し記録には、スコア、制作文書、DSPグラフ、元の入力、エフェクト設定、保存済みWAVのSHA-256とバイト数が入ります。受信記録の検査では、元のOSTFPと照合記録からこれらの識別情報を再計算し、保存済みプロジェクトと録音PCMも照合します。ネイティブの読み取り報告だけで検査した場合、レンダー元の照合は保留になります。再検証時には、保存済みDAWprojectに記録された書き出し側の版を使います。",
+    "es": "El informe de exportación registra el SHA-256 y el tamaño en bytes de la partitura, el documento de producción, el grafo DSP, la entrada original, los ajustes del efecto y el WAV conservado. La verificación reconstruye esas identidades a partir del OSTFP original y su comprobante, y comprueba el proyecto guardado y el PCM capturado. Con solo el informe del lector nativo queda pendiente cotejar los elementos del renderizado con el original. La repetición usa la versión del exportador registrada en el DAWproject archivado.",
+    "zh": "导出报告记录乐谱、制作文档、DSP 图、原始输入、效果设置和保留的 WAV 的 SHA-256 及字节数。接收证据检查程序根据原始 OSTFP 和回执重建这些标识，并核对已保存的工程和录制的 PCM。仅凭原生读取报告时，渲染来源仍待核验。复核使用归档 DAWproject 中记录的导出器版本。"
+  },
+  "DAWprojectの受け渡し記録に、元のOSTFPのスコア、制作文書、DSP、入力、設定、保存済みWAVの識別情報を追加した。Windowsで2つの実DAWの保存済み記録を再検証し、PCMとプロジェクトを保持したままDSPの不一致を拒否した。": {
+    "en": "The DAWproject handoff record now identifies the original OSTFP score, production document, DSP, input, settings and retained WAV. Rechecked two saved DAW captures on Windows, preserving PCM and project bytes and rejecting a DSP mismatch.",
+    "ja": "DAWprojectの受け渡し記録に、元のOSTFPのスコア、制作文書、DSP、入力、設定、保存済みWAVの識別情報を追加した。Windowsで2つの実DAWの保存済み記録を再検証し、PCMとプロジェクトを保持したままDSPの不一致を拒否した。",
+    "es": "El registro de entrega de DAWproject identifica los elementos del OSTFP original: partitura, documento de producción, DSP, entrada, ajustes y WAV conservado. Se volvieron a comprobar dos capturas guardadas de DAW en Windows, conservando los bytes del proyecto y el PCM y rechazando un DSP que no coincidía.",
+    "zh": "DAWproject 交付记录现在标识原始 OSTFP 的乐谱、制作文档、DSP、输入、设置及保留的 WAV。已在 Windows 上重新核对两份实际 DAW 的保存记录，确认工程与 PCM 的字节保持一致，并拒绝了不匹配的 DSP。"
+  },
   "合成ドラム8打の立ち上がり候補が5ミリ秒刻みで全打点と一致した。短いクリックを歌詞区間から除外し、立ち上がり候補には残せた。Windowsで2回の実行を合わせて対象のPython試験23件を通過した。": {
     "en": "All eight synthetic drum hits matched the 5 ms attack grid. A brief click remained an attack while the lyric gate excluded it. All 23 targeted Python tests passed across two runs on Windows.",
     "ja": "合成ドラム8打の立ち上がり候補が5ミリ秒刻みで全打点と一致した。短いクリックを歌詞区間から除外し、立ち上がり候補には残せた。Windowsで2回の実行を合わせて対象のPython試験23件を通過した。",

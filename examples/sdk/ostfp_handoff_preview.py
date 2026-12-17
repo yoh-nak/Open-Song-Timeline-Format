@@ -25,7 +25,8 @@ from preset_map_inputs import read_bounded
 LIMITS = OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=32)
 COVERAGE = {"sourceChannelId": "source", "startTick": 0, "durationTicks": 960}
 EXPECTED_PCM = "0483456cc860f634d341e9a1cffa99f80b1561370f5e7a09bf6bf2b24ac1e638"
-SUBJECT_NAMES = {"score", "production", "dsp", "input", "settings", "retainedWav", "externalPreset", "coverage"}
+RETAINED_RENDER_SUBJECT_NAMES = ("score", "production", "dsp", "input", "settings", "retainedWav")
+SUBJECT_NAMES = {*RETAINED_RENDER_SUBJECT_NAMES, "externalPreset", "coverage"}
 PRESET_LIMIT = 4096
 REFERENCE_RECEIPT_FAMILY = "org.example.ostf.handoff-receipt"
 PORTABLE_REPLAY_TAIL_LIMIT = 4096

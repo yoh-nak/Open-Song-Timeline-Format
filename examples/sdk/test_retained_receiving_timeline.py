@@ -62,6 +62,13 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "distinct receiving host"):
                     evidence.verify_pair(Path("primary"), Path("peer"))
 
+    def test_evidence_reuses_only_the_saved_exporter_version(self):
+        payload = exporter.dawproject_payload(b"fixture", 12000, 30000, application_version="1.0.0")
+        self.assertEqual(evidence.replay_application_version(payload), "1.0.0")
+        invalid = exporter.dawproject_payload(b"fixture", 12000, 30000, application_version="metadata")
+        with self.assertRaisesRegex(ValueError, "recorded version"):
+            evidence.replay_application_version(invalid)
+
     def test_retained_evidence_declares_mixdown_encoding_and_channel_gains(self):
         profile = {"mediaEncoding": "pcm16", "mixdownEncoding": "float32", "gainsDb": [-3]}
         _, mono = evidence.audio_profile(json.dumps(profile))
@@ -89,6 +96,24 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                        targetFrameRange=route, sampleRateHz=48000, wavePath=receiver.WAVE_PATH,
                        sourceTickCoverage=coverage)
         receiver.verify_export_handoff(handoff, source, handoff["dawprojectSha256"], route)
+        project_pin = handoff["dawprojectSha256"]
+        subjects = {name: {"sha256": "a" * 64, "byteLength": 100}
+                    for name in receiver.RETAINED_RENDER_SUBJECT_NAMES}
+        authored = {**handoff, "retainedRenderSubjects": subjects}
+        verified_source = {**source, "retainedRenderSubjects": subjects}
+        self.assertEqual(receiver.verify_export_handoff(authored, source, project_pin, route),
+                         {"status": "source-review-required"})
+        self.assertEqual(receiver.verify_export_handoff(authored, verified_source, project_pin, route),
+                         {"status": "verified", "subjects": subjects})
+        changed_dsp = {**subjects, "dsp": {"sha256": "b" * 64, "byteLength": 100}}
+        with self.assertRaises(receiver.ReceivingHandoffError) as stale:
+            receiver.verify_export_handoff({**authored, "retainedRenderSubjects": changed_dsp},
+                                           verified_source, project_pin, route)
+        self.assertEqual(stale.exception.report["findings"][0]["code"], "SDK.STALE_ARTIFACT")
+        self.assertEqual(stale.exception.report["findings"][0]["pointer"], "/retainedRenderSubjects/dsp")
+        with self.assertRaises(receiver.ReceivingHandoffError) as absent:
+            receiver.verify_export_handoff(handoff, verified_source, project_pin, route)
+        self.assertEqual(absent.exception.report["findings"][0]["code"], "SDK.INVALID_STRUCTURE")
         for changed, field in (({**source, "archiveIdentity": {"sha256": "0" * 64}}, "archiveIdentity"),
                                ({**source, "receiptSha256": "0" * 64}, "receiptSha256"),
                                ({**source, "suppliedPreset": None}, "suppliedPreset")):

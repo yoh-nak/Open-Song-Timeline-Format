@@ -1,4 +1,24 @@
 {
+  "sdkRetainedDawprojectRenderSubjects": {
+    "baseCommit": "ba60bfdbcc1261902bb6397de5c0314c2b8399ba",
+    "status": "verified-reference-preview",
+    "sdkBaseline": "1.1.21",
+    "sources": [
+      "examples/sdk/ostfp_handoff_preview.py",
+      "examples/sdk/export-retained-dawproject.py",
+      "examples/sdk/check-retained-dawproject-capture.py",
+      "examples/sdk/check-retained-dawproject-evidence.py",
+      "examples/sdk/test_retained_receiving_timeline.py"
+    ],
+    "verification": [
+      "Windows: 21 receiving timeline tests, 4 existing DAWproject preview tests",
+      "Replayed archived Fender Studio Pro and Transit native saves and recorded PCM. Same target frames [12000, 42000) at 48000 Hz and identical source role bindings. Native save and PCM bytes preserved.",
+      "Replayed archived required-preset recovery; altered DSP digest rejected with SDK.STALE_ARTIFACT at /retainedRenderSubjects/dsp.",
+      "Earlier reports without retainedRenderSubjects still replay using the archived DAWproject exporter version."
+    ],
+    "pending": "Native DAW persistence of the render subject identities has not been verified.",
+    "next": "Exercise an independent host adapter that round-trips render subject identities through a live project save and reload, including a receiver that cannot verify the source."
+  },
   "audioActivityAttacks": {
     "branch": "develop",
     "verifiedCommit": "37a7a7f3c440a053c6f29b64847b81a6188f1b5c",

@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El registro de entrega de DAWproject identifica los elementos del OSTFP original: partitura, documento de producción, DSP, entrada, ajustes y WAV conservado. Se volvieron a comprobar dos capturas guardadas de DAW en Windows, conservando los bytes del proyecto y el PCM y rechazando un DSP que no coincidía.
+
 Los ejemplos de vista previa y entrega OSTFP comparten diagnósticos de guardado. En Windows se puede indicar Python para publicar en exFAT sin reemplazar archivos. Se comprobó el enlace en NTFS y la publicación, los rechazos y la concurrencia en exFAT.
 
 El host de referencia guarda el OSTFP original y las identidades aprobadas de medios, DSP y ajustes con la selección de audio conservado. Al reabrir, rechaza otro archivo con el mismo PCM. Se verificó la reproducción de los puntos de control anteriores.
