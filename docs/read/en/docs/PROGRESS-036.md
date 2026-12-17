@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Switched the Python playback reader to read-only SQLite. Compared Python and JavaScript diagnostics for a missing path, unrelated SQLite, non-SQLite data, a missing playback row and invalid UTF-8. No files were created and source bytes stayed identical.
+
 The JavaScript reference reader now returns PCM16 for an absolute frame window from saved playback. It matched Python byte for byte at clip boundaries, in silent windows and for zero frames before and after Undo.
 
 SDK 1.1.22 was published. The ten public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927) · [Publication receipt](../../../releases/receipts/SDK-1.1.22.json) · [External asset acceptance evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-external-asset-acceptance.json) · [Offline preset recovery fixtures](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-offline-preset-acceptance.zip) · [Cross-host native recall fixture](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-cross-host-native-recall.zip)

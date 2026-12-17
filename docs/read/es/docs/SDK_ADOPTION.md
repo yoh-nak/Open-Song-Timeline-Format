@@ -5786,6 +5786,8 @@ Para volver a comprobar el mismo guardado, conserva checkpointIdentity.sha256 de
 
 Ambos lectores devuelven en playbackAudio la frecuencia de muestreo, el número de fotogramas y el SHA-256 de los bytes PCM16 mono. Rechazan un intervalo guardado cuya longitud difiera de los fotogramas del WAV verificado, aunque coincida el hash de la ruta. El host de referencia usa la misma comprobación al preparar el clip en la línea de tiempo.
 
+Los lectores de Python y JavaScript abren SQLite en modo de solo lectura. Si falta la base de datos o la fila de reproducción, devuelven SDK.UNRESOLVED_RESOURCE en /project. Otra base SQLite, una base inválida o un punto de control inválido devuelven SDK.INVALID_STRUCTURE en la misma ubicación. La revisión no inicializa una base de datos.
+
 Para reproducir un intervalo del punto de control verificado, añade --pcm-window FIRST:COUNT y --sample-rate-hz HZ. pcmWindow incluye el intervalo semiabierto de fotogramas, la identidad de los bytes y el PCM16 mono little-endian en Base64. Rellena con silencio los fotogramas fuera del clip y admite hasta 96 000. La frecuencia de muestreo debe coincidir con la del clip.
 
 ```sh

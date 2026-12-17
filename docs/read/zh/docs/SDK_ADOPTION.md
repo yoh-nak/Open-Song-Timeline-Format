@@ -5786,6 +5786,8 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 
 两个检查点读取器都会通过 playbackAudio 返回单声道 PCM16 的采样率、帧数和 PCM 字节的 SHA-256。即使保存的路径哈希匹配，帧范围长度与已核验 WAV 的帧数不一致也会被拒绝。参考宿主在时间线上准备片段时复用同一检查。
 
+Python 和 JavaScript 检查点读取器以只读方式打开 SQLite。数据库或已保存的试听记录缺失时，在 /project 返回 SDK.UNRESOLVED_RESOURCE。无关或无效的 SQLite 数据库、无效的检查点载荷在同一位置返回 SDK.INVALID_STRUCTURE。复核不会初始化数据库。
+
 若要从已核验的检查点复现指定区间，请添加 --pcm-window FIRST:COUNT 和 --sample-rate-hz HZ。pcmWindow 返回半开帧范围、字节标识和 Base64 编码的单声道小端 PCM16。片段之外的帧以静音填充，最多可请求 96,000 帧。请求的采样率须与片段一致。
 
 ```sh

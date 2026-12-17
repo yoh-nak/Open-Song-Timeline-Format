@@ -887,6 +887,44 @@ class RetainedPreviewTests(unittest.TestCase):
         self.assertEqual(refusal.exception.report["pointer"], "/project/playback/verifiedOpeningAssets")
         self.assertEqual(source.read_bytes(), archive)
 
+    def test_reference_checkpoint_readers_refuse_without_writing(self):
+        from contextlib import closing
+        import sqlite3
+
+        missing = self.root / "absent %3F checkpoint.sqlite"
+        unrelated = self.root / "unrelated # database.sqlite"
+        wrong = self.root / "not-a-database.sqlite"
+        absent_namespace = self.root / "empty-checkpoint.sqlite"
+        invalid_data = self.root / "invalid-checkpoint.sqlite"
+        wrong.write_bytes(b"not a SQLite database")
+        with closing(sqlite3.connect(unrelated)) as db:
+            db.execute("CREATE TABLE unrelated (value TEXT NOT NULL)")
+        for db_path in (absent_namespace, invalid_data):
+            with closing(sqlite3.connect(db_path)) as db:
+                db.execute("CREATE TABLE ostf_checkpoints (namespace TEXT, revision INTEGER, data BLOB)")
+                if db_path == invalid_data:
+                    db.execute("INSERT INTO ostf_checkpoints VALUES (?, ?, ?)", ("retained-playback", 1, b"\xff"))
+                    db.commit()
+        cases = ((missing, "SDK.UNRESOLVED_RESOURCE"), (unrelated, "SDK.INVALID_STRUCTURE"),
+                 (wrong, "SDK.INVALID_STRUCTURE"), (absent_namespace, "SDK.UNRESOLVED_RESOURCE"),
+                 (invalid_data, "SDK.INVALID_STRUCTURE"))
+        for path, code in cases:
+            with self.subTest(path=path.name):
+                before = path.read_bytes() if path.exists() else None
+                for command in (
+                    [sys.executable, "-B", str(HERE / "retained_playback_host.py"), str(path), "--recheck-assets"],
+                    ["node", str(HERE / "check-retained-playback.mjs"), str(path)],
+                ):
+                    process = subprocess.run(command, check=False, capture_output=True, timeout=30)
+                    self.assertEqual(process.returncode, 1)
+                    result = json.loads(process.stdout or process.stderr)
+                    self.assertEqual((result["code"], result["targetId"], result["pointer"]),
+                                     (code, "project", "/project"))
+                    if before is None:
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(path.read_bytes(), before)
+
     def test_javascript_rechecks_python_playback_checkpoint(self):
         from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver, route_digest
 

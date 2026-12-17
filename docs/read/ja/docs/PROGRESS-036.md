@@ -424,6 +424,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+Pythonの試聴設定の読取をSQLiteの読み取り専用接続に切り替えた。存在しないパス、別のSQLite、SQLiteではないデータ、試聴行のないDB、不正なUTF-8についてPythonとJavaScriptの診断を比較し、ファイル作成も元のバイトの変更も起きないことを確認した。
+
 JavaScriptの参照リーダーに、保存した試聴音声から絶対フレーム区間のPCM16を読み出す手順を追加した。先頭と末尾の境界、無音区間、0フレームをUndo前後でPythonとバイト照合した。
 
 SDK 1.1.22を正式公開した。公開した配布物10点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927) · [公開証跡](../../../releases/receipts/SDK-1.1.22.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-external-asset-acceptance.json) · [オフラインのプリセット復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-offline-preset-acceptance.zip) · [独立ホスト間のネイティブ復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-cross-host-native-recall.zip)

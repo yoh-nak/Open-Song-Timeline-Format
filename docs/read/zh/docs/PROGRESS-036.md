@@ -425,6 +425,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — 外部预设恢复与复验
 
+Python 试听读取器改为使用只读 SQLite。对比了 Python 与 JavaScript 在路径缺失、无关 SQLite、非 SQLite 数据、试听记录缺失和无效 UTF-8 时的诊断。未创建文件，源字节保持一致。
+
 JavaScript 参考读取器可从已保存的试听结果返回绝对帧区间的 PCM16。撤销前后，片段边界、静音区间和零帧区间均与 Python 结果逐字节一致。
 
 SDK 1.1.22 已正式发布。重新下载的 10 个公开文件与已验证的候选版本一致。 [正式版本](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.22) · [分配CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50003029927) · [发布记录](../../../releases/receipts/SDK-1.1.22.json) · [外部素材验收证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-external-asset-acceptance.json) · [离线预设恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-offline-preset-acceptance.zip) · [跨宿主原生状态恢复素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.22/OSTFP-cross-host-native-recall.zip)

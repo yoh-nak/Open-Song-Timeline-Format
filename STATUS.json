@@ -1,4 +1,13 @@
 {
+  "sdkRetainedReadOnlyCheckpoint": {
+    "status": "verified-reference-preview",
+    "baseCommit": "2eae178b0cdb507a418fe9ef712b8449dff8d0c0",
+    "verification": [
+      "Windows: three reference tests passed with the public SDK 1.1.22. Five invalid or absent database cases produced matching diagnostics without creating or modifying the file. Saved assets, PCM windows and Undo still passed."
+    ],
+    "pending": "The offline reference readers were exercised. Recovery from host-specific database corruption and real-time DAW execution are outside this check.",
+    "next": "Replay the same retained audio placement in an independent receiving host using the verified asset and PCM identities."
+  },
   "sdkRetainedPlaybackPcmWindow": {
     "status": "verified-reference-preview",
     "baseCommit": "157ddd9c4ecdb8314310721cea1fc9a31a3d5d73",

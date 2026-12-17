@@ -10,6 +10,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
+import sqlite3
 from uuid import uuid4
 import wave
 
@@ -141,11 +142,35 @@ class RetainedPlaybackHost:
         return f"{self.location}:{state['projectId']}:{revision}"
 
     def _read(self):
-        with closing(SqliteEfficientCheckpointStorage(self.database, MAX_CHECKPOINT_BYTES)) as store:
-            record = store.read("retained-playback")
-        if record is None:
-            refuse("SDK.INVALID_ARGUMENT", "project", "/project", "Open a project first.")
-        return record.revision, json.loads(record.bytes.copy_bytes())
+        try:
+            with closing(sqlite3.connect(f"{self.database.as_uri()}?mode=ro", uri=True, timeout=5)) as database:
+                row = database.execute(
+                    """SELECT CASE WHEN typeof(revision) = 'integer' AND revision > 0 THEN CAST(revision AS TEXT) END,
+                              typeof(data), CASE WHEN typeof(data) = 'blob' AND length(data) <= ? THEN data END
+                       FROM ostf_checkpoints WHERE namespace = ?""",
+                    (MAX_CHECKPOINT_BYTES, "retained-playback"),
+                ).fetchone()
+        except sqlite3.Error as error:
+            code = getattr(error, "sqlite_errorcode", 0) & 0xFF
+            if code == sqlite3.SQLITE_CANTOPEN:
+                refuse("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The checkpoint database could not be opened.")
+            if code in (sqlite3.SQLITE_ERROR, sqlite3.SQLITE_NOTADB, sqlite3.SQLITE_CORRUPT):
+                refuse("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a retained playback database.")
+            refuse("HANDOFF_CHECKPOINT_UNAVAILABLE", "project", "/project", "The checkpoint database could not be read.")
+        if row is None:
+            refuse("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The retained playback checkpoint is absent.")
+        revision, storage_type, data = row
+        if revision is None or storage_type != "blob":
+            refuse("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a saved revision and binary checkpoint.")
+        if data is None:
+            refuse("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the reader's byte limit.")
+        try:
+            state = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            refuse("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a UTF-8 checkpoint object.")
+        if not isinstance(state, dict) or not isinstance(state.get("projectId"), str) or not state["projectId"]:
+            refuse("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a retained playback project ID.")
+        return revision, state
 
     def _save(self, expected, state):
         wire = json.dumps(state, separators=(",", ":")).encode("utf-8")
@@ -334,8 +359,6 @@ if __name__ == "__main__":
     parser.add_argument("--recheck-assets", action="store_true", help="Recheck supplied local source assets")
     parser.add_argument("--external-asset", action="append", nargs=2, default=[], metavar=("ID", "FILE"))
     args = parser.parse_args()
-    if not args.database.is_file():
-        parser.error("Pass an existing reference host checkpoint.")
     if args.external_asset and not args.recheck_assets:
         parser.error("--external-asset requires --recheck-assets.")
     paths = receiver.external_asset_paths(parser, args.external_asset)

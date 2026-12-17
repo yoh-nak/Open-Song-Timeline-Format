@@ -5786,6 +5786,8 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 
 両方のチェックポイントリーダーは、モノラルPCM16のサンプルレート、フレーム数、PCMバイト列のSHA-256を playbackAudio で返します。ルートのハッシュが一致していても、保存した配置範囲の長さとWAVのフレーム数が異なれば拒否します。参照ホストでクリップをタイムラインに配置する際も、同じ検査を使います。
 
+PythonとJavaScriptのチェックポイントリーダーは、SQLiteを読み取り専用で開きます。DBまたは保存済み試聴行が欠落していれば、/project に SDK.UNRESOLVED_RESOURCE を返します。別のSQLite、SQLiteとして開けないデータ、壊れたチェックポイントには、同じ位置で SDK.INVALID_STRUCTURE を返します。再検査時に新しいDBやテーブルは作成しません。
+
 照合済みのチェックポイントから区間を再現するには、--pcm-window FIRST:COUNT と --sample-rate-hz HZ を加えます。pcmWindow は末尾を含まないフレーム範囲、バイト列の識別情報、Base64で表したモノラルのリトルエンディアンPCM16を返します。クリップ外のフレームは無音で、指定できる上限は96,000フレームです。サンプルレートはクリップと一致させます。
 
 ```sh

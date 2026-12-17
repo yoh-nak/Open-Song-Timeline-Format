@@ -5581,6 +5581,8 @@ For a later handoff check, persist checkpointIdentity.sha256 from the successful
 
 Both checkpoint readers report playbackAudio with the sample rate, frame count and SHA-256 of the mono PCM16 bytes. The readers reject a saved frame range whose length differs from the verified WAV, even when the saved route digest matches. The reference host uses the same check when preparing that clip on a timeline.
 
+The Python and JavaScript checkpoint readers open SQLite in read-only mode. A missing database or missing retained playback row returns SDK.UNRESOLVED_RESOURCE at /project. An unrelated or invalid SQLite database or invalid checkpoint payload returns SDK.INVALID_STRUCTURE at the same location. Neither reader initializes a database during a recheck.
+
 To reproduce a window from the verified checkpoint, add --pcm-window FIRST:COUNT and --sample-rate-hz HZ. pcmWindow contains the half-open frame range, a byte identity and mono little-endian PCM16 as Base64. It fills frames outside the retained clip with silence and accepts up to 96,000 frames. The requested sample rate must match the clip.
 
 ```sh

@@ -11,21 +11,51 @@ const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMem
 const proofPointer = "/project/playback/verifiedOpeningAssets";
 
 function readCheckpoint(path) {
-  const database = new DatabaseSync(path, { readOnly: true });
+  let database;
+  let row;
   try {
-    const row = database.prepare("SELECT CAST(revision AS TEXT) AS revision, "
-      + "CASE WHEN length(data) <= ? THEN data END AS data FROM ostf_checkpoints WHERE namespace = ?")
+    database = new DatabaseSync(path, { readOnly: true });
+    // Give concurrent commits the same short grace period as the Python reader.
+    database.exec("PRAGMA busy_timeout = 5000");
+    row = database.prepare("SELECT CASE WHEN typeof(revision) = 'integer' AND revision > 0 THEN CAST(revision AS TEXT) END AS revision, "
+      + "typeof(data) AS storageType, CASE WHEN typeof(data) = 'blob' AND length(data) <= ? THEN data END AS data "
+      + "FROM ostf_checkpoints WHERE namespace = ?")
       .get(8_000_000, "retained-playback");
-    if (row === undefined) {
-      throw diagnostic("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The retained playback checkpoint is absent.");
+  } catch (error) {
+    const code = error.errcode & 0xff;
+    if (code === 14) { // SQLITE_CANTOPEN
+      throw diagnostic("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The checkpoint database could not be opened.");
     }
-    if (row.data === null) {
-      throw diagnostic("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the reader's byte limit.");
+    if ([1, 11, 26].includes(code)) { // SQLITE_ERROR, SQLITE_CORRUPT, SQLITE_NOTADB
+      throw diagnostic("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a retained playback database.");
     }
-    return { checkpointRevision: row.revision, bytes: row.data };
+    throw diagnostic("HANDOFF_CHECKPOINT_UNAVAILABLE", "project", "/project", "The checkpoint database could not be read.");
   } finally {
-    database.close();
+    database?.close();
   }
+  if (row === undefined) {
+    throw diagnostic("SDK.UNRESOLVED_RESOURCE", "project", "/project", "The retained playback checkpoint is absent.");
+  }
+  if (row.revision === null || row.storageType !== "blob") {
+    throw diagnostic("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a saved revision and binary checkpoint.");
+  }
+  if (row.data === null) {
+    throw diagnostic("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the reader's byte limit.");
+  }
+  return { checkpointRevision: row.revision, bytes: row.data };
+}
+
+function decodeCheckpoint(bytes) {
+  let state;
+  try {
+    state = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw diagnostic("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a UTF-8 checkpoint object.");
+  }
+  if (typeof state?.projectId !== "string" || !state.projectId.length) {
+    throw diagnostic("SDK.INVALID_STRUCTURE", "project", "/project", "Expected a retained playback project ID.");
+  }
+  return state;
 }
 
 function snapshot(encoded, pointer) {
@@ -141,7 +171,7 @@ async function main() {
     throw diagnostic("SDK.STALE_ARTIFACT", "project", checkpointPointer,
       "The saved checkpoint bytes differ from the previous assessment.");
   }
-  const state = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  const state = decodeCheckpoint(bytes);
   const source = snapshot(state.archive, "/project/archive");
   const archiveIdentity = identity(source);
   const { route, pcm, playbackAudio } = checkPlayback(state.playback, archiveIdentity);
