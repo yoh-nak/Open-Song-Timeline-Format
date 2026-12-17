@@ -2365,3 +2365,34 @@ lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
 node examples/sdk/notation-melody/tuplets.mjs
 python examples/sdk/notation-melody/tuplets.py
 ~~~
+
+<a id="key-signatures-and-spelling"></a>
+## 调号与音名编辑
+
+在 SDK 乐谱编辑功能生成的原始文件中整体替换调号和音名。从第 0 小节开始，按升序列出调号变化。正数表示升号数量，负数表示降号数量。只为需要指定写法的音符提供字母。八度和变化量由 MIDI 音高确定。临时记号在同一小节、谱表、八度和音名内跨声部生效。延音线连接的后续音符保留音名，不重复临时记号。以后编辑音符时，ID 和音高均未改变的音符保留原写法。传入两个空列表可恢复原始规则。
+
+[`stageNotationSpelling`](../../../../examples/sdk/notation-melody/spelling.mjs) · [`stage_notation_spelling`](../../../../examples/sdk/notation-melody/spelling.py)
+
+~~~javascript
+const score = stageNotationSpelling(source, [[0, 1], [1, -1]], [["held", "D"]]).copyBytes();
+~~~
+
+~~~python
+score = stage_notation_spelling(source, [(0, 1), (1, -1)], [("held", "D")]).copy_bytes()
+~~~
+
+~~~text
+spelling.ostf        0     480   960   1440   1920   2400   2880   3360
+fifths               +1                     | -1
+written              F♯    F♮    F     D♭   ⌒ D      D♭     B♭     B♮
+MIDI                 66    65    65    61─────────   61     70     71
+
+source = SDK .ostf bytes (<= 1 MiB)
+keys = [(measure, fifths)]  0-based, -7..7
+names = [(noteId, step)]  A..G, single flat / natural / single sharp
+-> ByteSequence
+SDK.INVALID_ARGUMENT = unknown ID, duplicate, impossible spelling or invalid key order
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+node examples/sdk/notation-melody/spelling.mjs
+python examples/sdk/notation-melody/spelling.py
+~~~

@@ -1,4 +1,19 @@
 {
+  "notationSpelling": {
+    "branch": "develop",
+    "base": "edfcb2f187c35740ec46fdaa0df471d65208c6ef",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Traditional printed key signatures at measure boundaries, explicit enharmonic note letters and staff-scoped accidentals. Applies to exact notation editing outputs only.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/spelling.ostf",
+      "examples/sdk/notation-melody/spelling.mjs",
+      "examples/sdk/notation-melody/spelling.py"
+    ],
+    "verification": "TypeScript build, 8 focused tests per SDK. Python checked 128 pitches x 15 signatures. JavaScript inspected seven edited scores and restored six previous examples exactly. The new nine-note OSTFP study reproduced the score bytes in Python. Four reader editions and links checked.",
+    "limits": "Natural or single sharp/flat only. No transposing instruments, mid-bar signatures, courtesy accidentals, audio rendering or full suite.",
+    "next": "node examples/sdk/notation-melody/spelling.mjs after compiling sdk/typescript. Add independent sounding and written pitch for transposing instruments."
+  },
   "notationTuplets": {
     "branch": "develop",
     "base": "f23cc8f86e66906b33412d4adfe03b8c9bfe6b2f",

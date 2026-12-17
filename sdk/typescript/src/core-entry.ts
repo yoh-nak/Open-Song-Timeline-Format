@@ -29,4 +29,5 @@ export {
   stageCoreNotePlacements,
   stageNotationMelody,
   stagePianoScore,
+  stageNotationSpelling,
 } from "./index.js";

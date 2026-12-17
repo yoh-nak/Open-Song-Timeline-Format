@@ -7210,3 +7210,40 @@ test("notation melody tuplets: exact ratios, rests, tied holds and staff placeme
   assert.throws(() => piano(Buffer.from(file.toString().replace('"normal":2', '"normal":1'))),
     errorCode("SDK.UNSUPPORTED_FORMAT"));
 });
+
+test("notation melody key changes preserve tied spellings and reset accidentals", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/spelling.ostf", import.meta.url));
+  const spell = sdk.stageNotationSpelling;
+  const keys = [[0, 1], [1, -1]];
+  const original = spell(file, [], []).copyBytes();
+  const score = JSON.parse(file);
+  assert.deepEqual(score.notation.staves.map(s => s.initialAttributes.key.fifths), [1, 1]);
+  assert.deepEqual(score.notation.attributeChanges.map(c => [c.measureId, c.attributes.key.fifths]), [["bar:1", -1]]);
+  assert.deepEqual(score.notation.events.slice(0, 8).map(e => e.accidental?.code ?? "-"),
+    ["-", "natural", "-", "flat", "-", "flat", "-", "natural"]);
+  assert.deepEqual(score.notation.events.slice(3, 5).map(e => e.writtenPitch.step), ["D", "D"]);
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(original)).tracks, score.tracks);
+  assert.deepEqual(Buffer.from(spell(original, keys, [["held", "D"]]).copyBytes()), file);
+  for (const [k, names] of [[[[1, 0]], []], [[[0, 8]], []], [[[0, 0], [0, 1]], []], [keys, [["held", "G"]]],
+    [keys, [["absent", "C"]]], [keys, [["held", "C"], ["held", "D"]]], [[], [["held", "D"]]]]) {
+    assert.throws(() => spell(file, k, names), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  const tampered = Buffer.from(file.toString().replace('"code":"natural"', '"code":"sharp"'));
+  assert.throws(() => spell(tampered, keys, []), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
+test("notation melody accidentals follow staff time across voices and octaves", () => {
+  const note = (id, startTick, pitch) => ({ id, startTick, endTickExclusive: startTick + 240, pitch });
+  const upper = [note("high", 240, 61), note("octave", 480, 73), note("cancel", 720, 60)];
+  const lower = [note("early", 0, 61), note("back", 960, 61)];
+  const marks = source => Object.fromEntries(JSON.parse(new TextDecoder().decode(
+    sdk.stageNotationSpelling(source, [[0, 0]], []).copyBytes())).notation.events
+    .filter(e => e.kind === "note").map(e => [e.id, e.accidental?.code ?? "-"]));
+  assert.deepEqual(marks(sdk.stageNotationMelody(1, upper, undefined, false, lower).copyBytes()), {
+    "event:early:0": "sharp", "event:high:0": "-", "event:octave:0": "sharp",
+    "event:cancel:0": "natural", "event:back:0": "sharp"
+  });
+  const piano = marks(sdk.stagePianoScore(1, upper, lower, []).copyBytes());
+  assert.equal(piano["event:high:0"], "sharp");
+  assert.equal(piano["event:back:0"], "-");
+});

@@ -2365,3 +2365,34 @@ lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
 node examples/sdk/notation-melody/tuplets.mjs
 python examples/sdk/notation-melody/tuplets.py
 ~~~
+
+<a id="key-signatures-and-spelling"></a>
+## Armaduras y escritura de notas
+
+Reemplaza las armaduras y los nombres de notas en un archivo exacto del editor del SDK. Empieza en el compás cero y ordena los cambios de forma ascendente. Los valores positivos indican sostenidos y los negativos bemoles. Indica una letra solo para las notas que quieras escribir de una forma concreta. La altura MIDI determina la octava y la alteración. Las alteraciones se comparten entre voces en el mismo compás, pentagrama, octava y letra. Una ligadura conserva la escritura sin repetir la alteración. Las ediciones posteriores conservan el nombre si se mantienen el identificador y la altura. Dos listas vacías restauran las reglas originales.
+
+[`stageNotationSpelling`](../../../../examples/sdk/notation-melody/spelling.mjs) · [`stage_notation_spelling`](../../../../examples/sdk/notation-melody/spelling.py)
+
+~~~javascript
+const score = stageNotationSpelling(source, [[0, 1], [1, -1]], [["held", "D"]]).copyBytes();
+~~~
+
+~~~python
+score = stage_notation_spelling(source, [(0, 1), (1, -1)], [("held", "D")]).copy_bytes()
+~~~
+
+~~~text
+spelling.ostf        0     480   960   1440   1920   2400   2880   3360
+fifths               +1                     | -1
+written              F♯    F♮    F     D♭   ⌒ D      D♭     B♭     B♮
+MIDI                 66    65    65    61─────────   61     70     71
+
+source = SDK .ostf bytes (<= 1 MiB)
+keys = [(measure, fifths)]  0-based, -7..7
+names = [(noteId, step)]  A..G, single flat / natural / single sharp
+-> ByteSequence
+SDK.INVALID_ARGUMENT = unknown ID, duplicate, impossible spelling or invalid key order
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+node examples/sdk/notation-melody/spelling.mjs
+python examples/sdk/notation-melody/spelling.py
+~~~

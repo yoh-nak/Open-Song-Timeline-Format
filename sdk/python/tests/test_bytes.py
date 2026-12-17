@@ -5039,6 +5039,41 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_spelling(self):
+        spell = ostf_sdk.stage_notation_spelling
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/spelling.ostf").read_bytes()
+        keys = [(0, 1), (1, -1)]
+        plain = spell(file, [], []).copy_bytes()
+        self.assertEqual(spell(plain, keys, [("held", "D")]).copy_bytes(), file)
+        score = json.loads(file)
+        self.assertEqual(json.loads(plain)["tracks"], score["tracks"])
+        self.assertEqual([e.get("accidental", {}).get("code") for e in score["notation"]["events"][:8]],
+                         [None, "natural", None, "flat", None, "flat", None, "natural"])
+        for k, names in [([(0, True)], []), ([(0, -8)], []), ([(1, 0)], []), ([(0, 0), (0, 1)], []),
+                         (keys, [("held", "C"), ("held", "D")]), (keys, [("held", "G")]), (keys, [("x", "A")])]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                spell(file, k, names)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            spell(file.replace(b'"code":"natural"', b'"code":"sharp"'), keys, [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+    def test_notation_melody_pitch_range(self):
+        notes = [ostf_sdk.CoreNotePlacement(f"n{p}", 240 * p, 240 * (p + 1), p) for p in range(128)]
+        data = ostf_sdk.stage_notation_melody(16, notes).copy_bytes()
+        for fifths in range(-7, 8):
+            marked = ostf_sdk.stage_notation_spelling(data, [(0, fifths)], []).copy_bytes()
+            self.assertEqual(ostf_sdk.stage_notation_melody(16, notes, marked).copy_bytes(), marked)
+            for midi, event in enumerate(json.loads(marked)["notation"]["events"]):
+                pitch = event["writtenPitch"]
+                natural = dict(zip("CDEFGAB", [0, 2, 4, 5, 7, 9, 11]))[pitch["step"]]
+                self.assertEqual(12 * (pitch["octave"] + 1) + natural + pitch["alter"]["numerator"], midi)
+        changed = ostf_sdk.stage_notation_spelling(data, [(0, 0)], [("n60", "B"), ("n59", "C")]).copy_bytes()
+        events = json.loads(changed)["notation"]["events"]
+        self.assertEqual([(e["writtenPitch"]["step"], e["writtenPitch"]["octave"]) for e in events[59:61]],
+                         [("C", 4), ("B", 3)])
+
+
     def test_notation_melody_tuplets(self):
         from fractions import Fraction
 

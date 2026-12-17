@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs respelled a tied C sharp as D flat across a key signature change. All nine playback notes remained identical.
+
 The triplet and quintuplet in the piano study both reach tick 480. Filling and clearing the rest restored the original bytes.
 
 Both SDKs reproduced a dotted piano study with ten playback notes and three ties. Switching between ties and dots preserved playback.

@@ -2353,3 +2353,34 @@ lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
 node examples/sdk/notation-melody/tuplets.mjs
 python examples/sdk/notation-melody/tuplets.py
 ~~~
+
+<a id="key-signatures-and-spelling"></a>
+## 調号と音名の編集
+
+SDKの楽譜編集で生成したスコアに、調号と音名をまとめて指定します。最初の小節を0とし、調号を変更する小節を昇順に並べます。正の数はシャープ、負の数はフラットの個数です。音名を指定したい音だけ英字を渡すと、MIDI音高からオクターブと変化量が決まります。臨時記号は同じ小節・五線・オクターブ・音名の中で声部を越えて有効です。タイの継続音は音名を保ち、臨時記号を繰り返しません。その後のノート編集ではIDと音高が変わらない音の表記を保ちます。両方の一覧を空にすると元の表記規則に戻ります。
+
+[`stageNotationSpelling`](../../../../examples/sdk/notation-melody/spelling.mjs) · [`stage_notation_spelling`](../../../../examples/sdk/notation-melody/spelling.py)
+
+~~~javascript
+const score = stageNotationSpelling(source, [[0, 1], [1, -1]], [["held", "D"]]).copyBytes();
+~~~
+
+~~~python
+score = stage_notation_spelling(source, [(0, 1), (1, -1)], [("held", "D")]).copy_bytes()
+~~~
+
+~~~text
+spelling.ostf        0     480   960   1440   1920   2400   2880   3360
+fifths               +1                     | -1
+written              F♯    F♮    F     D♭   ⌒ D      D♭     B♭     B♮
+MIDI                 66    65    65    61─────────   61     70     71
+
+source = SDK .ostf bytes (<= 1 MiB)
+keys = [(measure, fifths)]  0-based, -7..7
+names = [(noteId, step)]  A..G, single flat / natural / single sharp
+-> ByteSequence
+SDK.INVALID_ARGUMENT = unknown ID, duplicate, impossible spelling or invalid key order
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+node examples/sdk/notation-melody/spelling.mjs
+python examples/sdk/notation-melody/spelling.py
+~~~

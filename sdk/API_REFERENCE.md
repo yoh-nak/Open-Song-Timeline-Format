@@ -2244,3 +2244,33 @@ lower     5:4       | C3  | E3  | G3  | B3  | C4  | C3
 node examples/sdk/notation-melody/tuplets.mjs
 python examples/sdk/notation-melody/tuplets.py
 ~~~
+
+## Key signatures and spelling
+
+Replace printed signatures and note names in an exact SDK notation score. Start at measure zero and list changes in increasing order. Positive fifths add sharps and negative fifths add flats. Give a letter only for notes that need a specific spelling. MIDI pitch determines the octave and alteration. One accidental per letter, octave and staff carries through the measure across voices. A tie keeps its spelling without repeating the accidental. Later note edits retain names for unchanged IDs and pitches. Pass two empty lists to restore the original spelling rules.
+
+[`stageNotationSpelling`](../examples/sdk/notation-melody/spelling.mjs) · [`stage_notation_spelling`](../examples/sdk/notation-melody/spelling.py)
+
+~~~javascript
+const score = stageNotationSpelling(source, [[0, 1], [1, -1]], [["held", "D"]]).copyBytes();
+~~~
+
+~~~python
+score = stage_notation_spelling(source, [(0, 1), (1, -1)], [("held", "D")]).copy_bytes()
+~~~
+
+~~~text
+spelling.ostf        0     480   960   1440   1920   2400   2880   3360
+fifths               +1                     | -1
+written              F♯    F♮    F     D♭   ⌒ D      D♭     B♭     B♮
+MIDI                 66    65    65    61─────────   61     70     71
+
+source = SDK .ostf bytes (<= 1 MiB)
+keys = [(measure, fifths)]  0-based, -7..7
+names = [(noteId, step)]  A..G, single flat / natural / single sharp
+-> ByteSequence
+SDK.INVALID_ARGUMENT = unknown ID, duplicate, impossible spelling or invalid key order
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+node examples/sdk/notation-melody/spelling.mjs
+python examples/sdk/notation-melody/spelling.py
+~~~

@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+調号変更をまたぐタイ付きのド♯をレ♭に書き換え、両SDKで演奏ノート9音が変わらないことを確認した。
+
 大譜表の右手の三連符と左手の五連符が480 tickでそろうことを確認した。休符に音を入れ、取り消すと元のバイト列に戻った。
 
 両SDKで演奏ノート10音とタイ3本を含む付点のピアノ例を再現した。タイと付点を切り替えても演奏ノートは変わらなかった。

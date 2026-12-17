@@ -149,7 +149,7 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, dotted, beats, stem=
     return playback, events, spans
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None):
     piano = cross is not None
     dual = lower_voice is not None
     grids = _tuplet_grid(count, dual, tuplets)
@@ -193,9 +193,153 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         "soundSlots": [], "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
         "resources": [], "notation": notation,
     }
+    if plan is not None:
+        _apply_spelling(notation, count, [*notes, *(lower_voice or ())], plan)
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
+
+
+
+def _read_spelling(notation):
+    key = notation["staves"][0]["initialAttributes"].get("key")
+    if key is None:
+        return None
+    keys = [(0, int(key["fifths"]))]
+    for change in notation.get("attributeChanges", []):
+        keys.append((int(change["measureId"][4:]), int(change["attributes"]["key"]["fifths"])))
+    names = [(e["id"][6:-2], e["writtenPitch"]["step"]) for e in notation["events"]
+             if e["kind"] == "note" and e["id"].endswith(":0")]
+    return keys, names
+
+
+def _key_alter(step, fifths):
+    order = "BEADGCF" if fifths < 0 else "FCGDAEB"
+    return (-1 if fifths < 0 else 1) if step in order[:abs(fifths)] else 0
+
+
+def _apply_spelling(notation, count, notes, plan):
+    keys, names = plan
+
+    def invalid():
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected ordered keys from bar zero and unique, playable note spellings.")
+
+    if (not isinstance(keys, (list, tuple)) or not isinstance(names, (list, tuple))
+            or len(keys) > count or len(names) > len(notes)):
+        invalid()
+    if not keys and not names:
+        return
+    if not keys:
+        invalid()
+    fifths = [0] * count
+    last = -1
+    for row in keys:
+        if not isinstance(row, (tuple, list)) or len(row) != 2:
+            invalid()
+        measure, value = row
+        if (type(measure) is not int or not last < measure < count or (last < 0 and measure != 0)
+                or type(value) is not int or abs(value) > 7):
+            invalid()
+        last = measure
+        fifths[measure:] = [value] * (count - measure)
+        key = {"kind": "traditional", "fifths": value}
+        if not measure:
+            for staff in notation["staves"]:
+                staff["initialAttributes"]["key"] = key
+        else:
+            notation.setdefault("attributeChanges", []).append({
+                "id": f"key:{measure}", "partId": "part", "measureId": f"bar:{measure}",
+                "offsetQuarter": _rational(0), "attributes": {"key": key}})
+    selected = {}
+    for row in names:
+        if (not isinstance(row, (tuple, list)) or len(row) != 2 or not isinstance(row[0], str)
+                or not isinstance(row[1], str) or not re.fullmatch("[A-G]", row[1]) or row[0] in selected):
+            invalid()
+        selected[row[0]] = row[1]
+    by_id = {n.id: n for n in notes}
+    written, attacks = {}, {}
+    for event in notation["events"]:
+        if event["kind"] != "note":
+            continue
+        identity, segment = event["id"][6:].rsplit(":", 1)
+        if segment != "0":
+            event["writtenPitch"] = written[identity]
+            continue
+        note = by_id[identity]
+        f = fifths[note.start_tick // _BAR]
+        wanted = selected.pop(identity, None)
+        best = 4
+        for step, semitone in zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11)):
+            if wanted and step != wanted:
+                continue
+            distance = note.pitch - semitone
+            alter = (distance + 1) % 12 - 1
+            if alter > 1:
+                continue
+            rank = (0 if alter == _key_alter(step, f) else 1 if alter == 0
+                    else 2 if (alter < 0) == (f < 0) else 3)
+            if rank < best:
+                best = rank
+                event["writtenPitch"] = {"step": step, "alter": _rational(alter),
+                                         "octave": (distance - alter) // 12 - 1}
+        if best == 4:
+            invalid()
+        pitch = written[identity] = event["writtenPitch"]
+        position = event["measureId"], event["staffId"], pitch["step"], pitch["octave"]
+        attacks.setdefault(position, {}).setdefault(note.start_tick, []).append(event)
+    if selected:
+        invalid()
+    for (measure, _, step, _octave), times in attacks.items():
+        active = _key_alter(step, fifths[int(measure[4:])])
+        for _, group in sorted(times.items()):
+            alterations = {e["writtenPitch"]["alter"]["numerator"] for e in group}
+            for event in group:
+                alter = event["writtenPitch"]["alter"]["numerator"]
+                if len(alterations) > 1 or active != alter:
+                    event["accidental"] = {"code": ("flat", "natural", "sharp")[alter + 1]}
+            active = next(iter(alterations)) if len(alterations) == 1 else None
+
+
+def _review(source, dual, piano, allow_chords):
+    data = ByteSequence.capture(source, _LIMIT).copy_bytes()
+    score = parse_json(data)
+    try:
+        tracks = score["tracks"]
+        if not isinstance(tracks, list) or not 1 <= len(tracks) <= (2 if dual else 1):
+            raise ValueError
+        prior = []
+        for track in tracks:
+            old = track["clips"][0]["notes"]
+            if not isinstance(old, list) or len(old) > 512:
+                raise ValueError
+            prior.append([CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]),
+                                            int(n["pitch"])) for n in old])
+        previous_cross = None
+        if piano and len(score["notation"]["staves"]) == 2:
+            if len(prior) != 2:
+                raise ValueError
+            previous_cross = set()
+            for event in score["notation"]["events"]:
+                default = "staff" if event["voiceId"] == "voice" else "bass"
+                if (event["kind"] == "note" and isinstance(event["id"], str)
+                        and event["id"].endswith(":0") and event["staffId"] != default):
+                    previous_cross.add(event["id"][len("event:"):-2])
+        prior_dots = any(e["value"]["dots"] > 0 or (e["value"]["type"] == "16th" and "timeModification" not in e["value"])
+                         for e in score["notation"]["events"])
+        previous = []
+        for span in score["notation"]["spans"]:
+            if span["kind"] == "tuplet":
+                if not isinstance(span["id"], str):
+                    raise ValueError
+                _, track_id, tick = span["id"].split(":")
+                previous.append((track_id, int(tick), int(span["tuplet"]["actual"])))
+        plan = _read_spelling(score["notation"])
+        if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
+                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan) != data:
+            raise ValueError
+        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
 
 
 def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, dotted=None, tuplets=None):
@@ -203,49 +347,21 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.")
     if type(allow_chords) is not bool:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.")
+    plan = None
     if source is not None:
-        data = ByteSequence.capture(source, _LIMIT).copy_bytes()
-        score = parse_json(data)
-        try:
-            tracks = score["tracks"]
-            if not isinstance(tracks, list) or not 1 <= len(tracks) <= (1 if lower_voice is None else 2):
-                raise ValueError
-            prior = []
-            for track in tracks:
-                old = track["clips"][0]["notes"]
-                if not isinstance(old, list) or len(old) > 512:
-                    raise ValueError
-                prior.append([CoreNotePlacement(n["id"], int(n["start"]), int(n["start"] + n["duration"]),
-                                                int(n["pitch"])) for n in old])
-            previous_cross = None
-            if cross is not None and len(score["notation"]["staves"]) == 2:
-                if len(prior) != 2:
-                    raise ValueError
-                previous_cross = set()
-                for event in score["notation"]["events"]:
-                    default = "staff" if event["voiceId"] == "voice" else "bass"
-                    if (event["kind"] == "note" and isinstance(event["id"], str)
-                            and event["id"].endswith(":0") and event["staffId"] != default):
-                        previous_cross.add(event["id"][len("event:"):-2])
-            prior_dots = any(e["value"]["dots"] > 0 or (e["value"]["type"] == "16th" and "timeModification" not in e["value"])
-                             for e in score["notation"]["events"])
-            previous = []
-            for span in score["notation"]["spans"]:
-                if span["kind"] == "tuplet":
-                    if not isinstance(span["id"], str):
-                        raise ValueError
-                    _, track_id, tick = span["id"].split(":")
-                    previous.append((track_id, int(tick), int(span["tuplet"]["actual"])))
-            if tuplets is None:
-                tuplets = previous
-            if dotted is None:
-                dotted = prior_dots
-            if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                      prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous) != data:
-                raise ValueError
-        except (KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets), _LIMIT)
+        _, prior, _, prior_dots, previous, saved = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        if dotted is None:
+            dotted = prior_dots
+        if tuplets is None:
+            tuplets = previous
+        if (saved and type(measure_count) is int and isinstance(notes, Sequence) and len(notes) <= 512
+                and (lower_voice is None or (isinstance(lower_voice, Sequence) and len(lower_voice) <= 512))):
+            keys, names = saved
+            pitches = {n.id: n.pitch for track in prior for n in track}
+            keep = {n.id for n in (*notes, *(lower_voice or ())) if isinstance(n, CoreNotePlacement)
+                    and isinstance(n.id, str) and pitches.get(n.id) == n.pitch}
+            plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep]
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan), _LIMIT)
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
@@ -267,3 +383,11 @@ def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], le
             or len(set(cross_staff_note_ids)) != len(cross_staff_note_ids)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.")
     return _stage(measure_count, right, source, True, left, set(cross_staff_note_ids), dotted, tuplets)
+
+
+def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
+                            names: Sequence[tuple[str, str]]) -> ByteSequence:
+    """Replace printed key signatures and pitch spellings without changing any playback note."""
+    count, prior, cross, dotted, groups, _ = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names)), _LIMIT)

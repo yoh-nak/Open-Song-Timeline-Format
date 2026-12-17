@@ -508,5 +508,5 @@ __all__ += ["EditionOstfpValidationReport", "preflight_edition_ostfp", "validate
 from ._note_staging import CoreNotePlacement, stage_core_note_placements
 __all__ += ["CoreNotePlacement", "stage_core_note_placements"]
 
-from ._notation_melody import stage_notation_melody, stage_piano_score
-__all__ += ["stage_notation_melody", "stage_piano_score"]
+from ._notation_melody import stage_notation_melody, stage_piano_score, stage_notation_spelling
+__all__ += ["stage_notation_melody", "stage_piano_score", "stage_notation_spelling"]

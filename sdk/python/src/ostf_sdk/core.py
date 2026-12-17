@@ -30,6 +30,7 @@ from . import (
     stage_core_note_placements,
     stage_notation_melody,
     stage_piano_score,
+    stage_notation_spelling,
 )
 
 __all__ = [
@@ -62,4 +63,5 @@ __all__ = [
     "stage_core_note_placements",
     "stage_notation_melody",
     "stage_piano_score",
+    "stage_notation_spelling",
 ]

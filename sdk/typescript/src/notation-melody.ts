@@ -128,7 +128,7 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = []) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const grids = tupletGrid(count, dual, tuplets);
@@ -166,50 +166,170 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
     harmony: { chords: [], scales: [] },
     tracks,
     soundSlots: [], lyrics: { documents: [], phrases: [], units: [], alignments: [] }, resources: [], notation };
+  if (plan) applySpelling(notation as unknown as WrittenScore, count, [...notes, ...(lowerVoice ?? [])], plan);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
+}
+
+
+type KeyPlan = readonly (readonly [measure: number, fifths: number])[];
+type Names = readonly (readonly [noteId: string, step: string])[];
+type SpellingPlan = { keys: KeyPlan; names: Names };
+type WrittenEvent = { id: string; kind: string; staffId: string; measureId: string;
+  voiceId: string; value: { dots: number; type: string; timeModification?: unknown };
+  writtenPitch?: ReturnType<typeof spelling>; accidental?: { code: string } };
+type WrittenScore = { staves: { initialAttributes: { key?: { fifths: number } } }[];
+  attributeChanges?: { measureId: string; attributes: { key: { fifths: number } } }[];
+  events: WrittenEvent[] };
+
+function invalidSpelling(): never {
+  throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered keys from bar zero and unique, playable note spellings.");
+}
+
+function readSpelling(n: WrittenScore): SpellingPlan | undefined {
+  const key = n.staves[0]?.initialAttributes.key;
+  if (!key) return undefined;
+  return {
+    keys: [[0, key.fifths], ...(n.attributeChanges ?? []).map(c =>
+      [Number(c.measureId.slice(4)), c.attributes.key.fifths] as const)],
+    names: n.events.filter(e => e.kind === "note" && e.id.endsWith(":0"))
+      .map(e => [e.id.slice(6, -2), e.writtenPitch!.step] as const)
+  };
+}
+
+function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNotePlacement[], plan: SpellingPlan) {
+  const { keys, names } = plan;
+  if (!Array.isArray(keys) || !Array.isArray(names) || keys.length > count || names.length > notes.length) invalidSpelling();
+  if (!keys.length && !names.length) return;
+  const fifths: number[] = [];
+  let last = -1;
+  const changes = [];
+  for (const row of keys) {
+    if (!Array.isArray(row) || row.length !== 2) invalidSpelling();
+    const [measure, value] = row;
+    if (!Number.isInteger(measure) || measure <= last || measure >= count || (last < 0 && measure !== 0) ||
+        !Number.isInteger(value) || Math.abs(value) > 7) invalidSpelling();
+    last = measure;
+    for (let i = measure; i < count; i++) fifths[i] = value;
+    const key = { kind: "traditional", fifths: value };
+    if (!measure) for (const staff of n.staves) staff.initialAttributes.key = key;
+    else changes.push({ id: "key:" + measure, partId: "part", measureId: "bar:" + measure,
+      offsetQuarter: rational(0), attributes: { key } });
+  }
+  if (!keys.length) invalidSpelling();
+  if (changes.length) n.attributeChanges = changes;
+  const selected = new Map<string, string>();
+  for (const row of names) {
+    if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== "string" || typeof row[1] !== "string" ||
+        !/^[A-G]$/.test(row[1]) || selected.has(row[0])) invalidSpelling();
+    selected.set(row[0], row[1]);
+  }
+  const keyAlter = (step: string, f: number) =>
+    (f < 0 ? "BEADGCF" : "FCGDAEB").slice(0, Math.abs(f)).includes(step) ? Math.sign(f) : 0;
+  const byId = new Map(notes.map(note => [note.id, note]));
+  const written = new Map<string, ReturnType<typeof spelling>>();
+  const attacks = new Map<string, Map<number, WrittenEvent[]>>();
+  for (const event of n.events) {
+    if (event.kind !== "note") continue;
+    const id = event.id.slice(6, event.id.lastIndexOf(":"));
+    const note = byId.get(id)!;
+    if (!event.id.endsWith(":0")) {
+      event.writtenPitch = written.get(id)!;
+      continue;
+    }
+    const f = fifths[Math.floor(note.startTick / bar)]!;
+    const wanted = selected.get(id);
+    selected.delete(id);
+    let best = Infinity;
+    for (const [i, step] of [..."CDEFGAB"].entries()) {
+      if (wanted && step !== wanted) continue;
+      const distance = note.pitch - [0, 2, 4, 5, 7, 9, 11][i]!;
+      const alter = (distance + 13) % 12 - 1;
+      if (alter > 1) continue;
+      const rank = alter === keyAlter(step, f) ? 0 : alter === 0 ? 1 : (alter < 0) === (f < 0) ? 2 : 3;
+      if (rank < best) {
+        best = rank;
+        event.writtenPitch = { step, alter: rational(alter), octave: (distance - alter) / 12 - 1 };
+      }
+    }
+    if (best === Infinity) invalidSpelling();
+    const pitch = event.writtenPitch!;
+    written.set(id, pitch);
+    const key = [event.measureId, event.staffId, pitch.step, pitch.octave].join("/");
+    const times = attacks.get(key) ?? new Map<number, WrittenEvent[]>();
+    times.set(note.startTick, [...(times.get(note.startTick) ?? []), event]);
+    attacks.set(key, times);
+  }
+  if (selected.size) invalidSpelling();
+  for (const times of attacks.values()) {
+    let active: number | undefined;
+    for (const [tick, group] of [...times].sort(([a], [b]) => a - b)) {
+      const pitch = group[0]!.writtenPitch!;
+      active ??= keyAlter(pitch.step, fifths[Math.floor(tick / bar)]!);
+      const conflict = group.some(e => e.writtenPitch!.alter.numerator !== pitch.alter.numerator);
+      for (const event of group) {
+        const alter = event.writtenPitch!.alter.numerator;
+        if (conflict || active !== alter) event.accidental = { code: ["flat", "natural", "sharp"][alter + 1]! };
+      }
+      active = conflict ? NaN : pitch.alter.numerator;
+    }
+  }
+}
+
+function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: boolean) {
+  const bytes = ByteSequence.capture(source, limit).copyBytes();
+  const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { measures: unknown[]; staves: unknown[]; spans: { id: string; kind: string; tuplet: { actual: 3 | 5 } }[] } };
+  try {
+    if (!Array.isArray(score.tracks) || score.tracks.length > (dual ? 2 : 1)) throw new Error();
+    const prior = score.tracks.map(track => {
+      const old = track.clips[0]!.notes;
+      if (!Array.isArray(old) || old.length > 512) throw new Error();
+      return old.map(n => ({ id: n.id, startTick: n.start, endTickExclusive: n.start + n.duration, pitch: n.pitch }));
+    });
+    let previousCross: Set<string> | undefined;
+    if (piano && score.notation.staves.length === 2) {
+      if (prior.length !== 2) throw new Error();
+      previousCross = new Set();
+      for (const event of score.notation.events) {
+        if (event.kind === "note" && event.id.endsWith(":0") &&
+            event.staffId !== (event.voiceId === "voice" ? "staff" : "bass")) {
+          previousCross.add(event.id.slice("event:".length, -2));
+        }
+      }
+    }
+    const priorDots = score.notation.events.some(e => e.value.dots > 0 || (e.value.type === "16th" && !e.value.timeModification));
+    const previous: Tuplets = score.notation.spans.filter(s => s.kind === "tuplet").map(s => {
+      const [, track, start] = s.id.split(":");
+      if (track !== "melody" && track !== "lower") throw new Error();
+      return [track, Number(start), s.tuplet.actual] as const;
+    });
+    const plan = readSpelling(score.notation);
+    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan);
+    if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
+    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan };
+  } catch {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
+  }
+
 }
 
 function stage(measureCount: number, notes: readonly CoreNotePlacement[], source: Uint8Array | undefined,
   allowChords: boolean, lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted?: boolean, tuplets?: Tuplets): ByteSequence {
   if (dotted !== undefined && typeof dotted !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.");
   if (typeof allowChords !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.");
+  let plan: SpellingPlan | undefined;
   if (source !== undefined) {
-    const bytes = ByteSequence.capture(source, limit).copyBytes();
-    const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: { measures: unknown[]; staves: unknown[]; spans: { id: string; kind: string; tuplet: { actual: 3 | 5 } }[]; events: { id: string; kind: string; staffId: string; voiceId: string; value: { dots: number; type: string; timeModification?: unknown } }[] } };
-    try {
-      if (!Array.isArray(score.tracks) || score.tracks.length > (lowerVoice === undefined ? 1 : 2)) throw new Error();
-      const prior = score.tracks.map(track => {
-        const old = track.clips[0]!.notes;
-        if (!Array.isArray(old) || old.length > 512) throw new Error();
-        return old.map(n => ({ id: n.id, startTick: n.start, endTickExclusive: n.start + n.duration, pitch: n.pitch }));
-      });
-      let previousCross: Set<string> | undefined;
-      if (cross && score.notation.staves.length === 2) {
-        if (prior.length !== 2) throw new Error();
-        previousCross = new Set();
-        for (const event of score.notation.events) {
-          if (event.kind === "note" && event.id.endsWith(":0") &&
-              event.staffId !== (event.voiceId === "voice" ? "staff" : "bass")) {
-            previousCross.add(event.id.slice("event:".length, -2));
-          }
-        }
-      }
-      const priorDots = score.notation.events.some(e => e.value.dots > 0 || (e.value.type === "16th" && !e.value.timeModification));
-      const previous: Tuplets = score.notation.spans.filter(s => s.kind === "tuplet").map(s => {
-        const [, track, start] = s.id.split(":");
-        if (track !== "melody" && track !== "lower") throw new Error();
-        return [track, Number(start), s.tuplet.actual] as const;
-      });
-      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous);
-      tuplets ??= previous;
-      dotted ??= priorDots;
-      if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
-    } catch {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
+    const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords);
+    tuplets ??= old.previous;
+    dotted ??= old.priorDots;
+    if (old.plan && Number.isInteger(measureCount) && Array.isArray(notes) && notes.length <= 512 &&
+        (lowerVoice === undefined || (Array.isArray(lowerVoice) && lowerVoice.length <= 512))) {
+      const pitches = new Map(old.prior.flat().map(n => [n.id, n.pitch]));
+      const keep = new Set([...notes, ...(lowerVoice ?? [])].filter(n => n && pitches.get(n.id) === n.pitch).map(n => n.id));
+      plan = { keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan), limit);
 }
 
 /** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets. */
@@ -228,4 +348,13 @@ export function stagePianoScore(measureCount: number, right: readonly CoreNotePl
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.");
   }
   return stage(measureCount, right, source, true, left, new Set(crossStaffNoteIds), dotted, tuplets);
+}
+
+/** Replace printed key signatures and pitch spellings without changing any playback note. */
+export function stageNotationSpelling(source: Uint8Array,
+  keys: readonly (readonly [measure: number, fifths: number])[],
+  names: readonly (readonly [noteId: string, step: string])[]): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, { keys, names }), limit);
 }
