@@ -33,7 +33,7 @@ Conservar el canal y la capa originales de cada frase. Evaluar por separado la i
 
 Evaluar los ataques sobre fondos sostenidos aparte de los silencios. Comparar con marcas revisadas de percusión, respiración y consonantes antes de editar.
 
-En buses estéreo, comprobar la cancelación mono por frecuencia junto con la correlación global. Evaluar después los niveles por banda y la retención de picos entre ventanas.
+En buses estéreo comprobar la cancelación mono por banda y seguir los niveles suavizados. Evaluar sonoridad y pico verdadero por separado con señales de referencia.
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 

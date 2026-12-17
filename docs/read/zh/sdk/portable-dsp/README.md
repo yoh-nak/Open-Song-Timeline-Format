@@ -4935,6 +4935,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="track-a-frequency-band-over-time"></a>
+## 跟踪频带电平与峰值保持
+
+每个频带使用一个电平表。单声道传入 SpectrumAnalyzer 的连续 ready 帧，中、侧和立体声使用 StereoAnalyzer。立体声功率为中侧功率之和，等于左右声道功率的平均值。按频点中心选择频带，两端分别除以 bin_hz 后向上取整，不含上界。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/band_meter.cpp -o band_meter
+./band_meter
+```
+
+```text
+#include <portable_dsp/band_meter.hpp>
+portable_dsp::BandMeter
+  bool reset(uint32_t rate_hz, Source source, size_t first_bin, size_t end_bin,
+             double attack_ms=10, double release_ms=150, uint32_t hold_ms=500)
+  bool push(const SpectrumAnalyzer::Frame&, Reading&)
+  bool push(const StereoAnalyzer::Frame&, Reading&)
+  Reading: start_frame, end_frame_exclusive, peak_start_frame, rms, smoothed_rms, held_rms
+  Source: mono | mid | side | stereo
+  rate_hz > 0, 0 <= first_bin < end_bin <= 513, 0..60000 ms
+  false -> invalid settings, clock, sequence, source or selected power
+           state and output unchanged
+
+48 kHz   Side [63,66)   3000 Hz   attack 0 ms   release 40 ms   hold 30 ms
+start_frame    rms       smoothed_rms    held_rms
+       1024    0.176777      0.176777    0.176777
+       2048    0.000000      0.148304    0.176777
+       2560    0.000000      0.129792    0.000000
+```
+
+![侧声道频带的均方根、平滑值与保持值](../../../../../sdk/portable-dsp/examples/band_meter.svg)
+
+首帧初始化显示。先按上升和下降时间常数平滑功率，再开平方。设为零可关闭对应方向的平滑。保持的是未平滑的频带均方根。相同或更高的值会重新计时。到期后用当前读数替换，即使低于平滑值。跳转后请重置。此功能不测量真峰值。
+
 <a id="check-stereo-cancellation-in-mono"></a>
 ## 检查单声道混合时的抵消
 

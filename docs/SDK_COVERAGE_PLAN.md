@@ -14,6 +14,8 @@ The offline Python PCM16 activity example measures regions and rapid level rises
 
 The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correlation, Mid and Side RMS, bin powers and phase differences. Host deadlines and synchronization of independent devices remain untested.
 
+The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.
+
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.

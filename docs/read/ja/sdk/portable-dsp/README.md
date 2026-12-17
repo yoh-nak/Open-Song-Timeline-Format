@@ -4935,6 +4935,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="track-a-frequency-band-over-time"></a>
+## 帯域レベルの変化とピーク保持を確認する
+
+帯域ごとにメーターを用意します。モノはSpectrumAnalyzer、Mid、Side、ステレオはStereoAnalyzerのreadyフレームを順番に渡します。ステレオのパワーはMidとSideの合計で、左右のパワーの平均に相当します。ビンの中心周波数で帯域を選びます。上端を含まない周波数範囲では、両端をbin_hzで割ってそれぞれ切り上げます。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/band_meter.cpp -o band_meter
+./band_meter
+```
+
+```text
+#include <portable_dsp/band_meter.hpp>
+portable_dsp::BandMeter
+  bool reset(uint32_t rate_hz, Source source, size_t first_bin, size_t end_bin,
+             double attack_ms=10, double release_ms=150, uint32_t hold_ms=500)
+  bool push(const SpectrumAnalyzer::Frame&, Reading&)
+  bool push(const StereoAnalyzer::Frame&, Reading&)
+  Reading: start_frame, end_frame_exclusive, peak_start_frame, rms, smoothed_rms, held_rms
+  Source: mono | mid | side | stereo
+  rate_hz > 0, 0 <= first_bin < end_bin <= 513, 0..60000 ms
+  false -> invalid settings, clock, sequence, source or selected power
+           state and output unchanged
+
+48 kHz   Side [63,66)   3000 Hz   attack 0 ms   release 40 ms   hold 30 ms
+start_frame    rms       smoothed_rms    held_rms
+       1024    0.176777      0.176777    0.176777
+       2048    0.000000      0.148304    0.176777
+       2560    0.000000      0.129792    0.000000
+```
+
+![Side帯域の実効値、平滑値、保持値](../../../../../sdk/portable-dsp/examples/band_meter.svg)
+
+初回の測定値で表示を初期化します。パワーの上昇時と下降時に別々の時定数で平滑化してから平方根を取ります。0を指定した方向は平滑化しません。保持するのは平滑化前の帯域実効値です。同じ値以上になると保持時間が更新されます。期限に達した最初の測定値で置き換えるため、保持値が平滑値を下回ることもあります。シーク後はリセットしてください。True Peakの測定には使えません。
+
 <a id="check-stereo-cancellation-in-mono"></a>
 ## モノ再生で消える成分を調べる
 

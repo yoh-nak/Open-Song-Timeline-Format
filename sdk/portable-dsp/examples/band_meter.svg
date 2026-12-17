@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 332" width="780" height="332" font-family="sans-serif" font-size="14" fill="#23405a" role="img" aria-label="3000 Hz Side RMS over 13 windows">
+<rect width="780" height="332" rx="12" fill="#f7fafc"/>
+<text x="24" y="32" font-weight="bold" font-size="18">3000 Hz · Side</text>
+<path d="M74 264H734" stroke="#d3dee5"/><text text-anchor="end" x="62" y="269">0.00</text>
+<path d="M74 216H734" stroke="#d3dee5"/><text text-anchor="end" x="62" y="221">0.05</text>
+<path d="M74 168H734" stroke="#d3dee5"/><text text-anchor="end" x="62" y="173">0.10</text>
+<path d="M74 120H734" stroke="#d3dee5"/><text text-anchor="end" x="62" y="125">0.15</text>
+<path d="M74 72H734" stroke="#d3dee5"/><text text-anchor="end" x="62" y="77">0.20</text>
+<text x="74" text-anchor="middle" y="287">0</text>
+<text x="184" text-anchor="middle" y="287">512</text>
+<text x="294" text-anchor="middle" y="287">1024</text>
+<text x="404" text-anchor="middle" y="287">1536</text>
+<text x="514" text-anchor="middle" y="287">2048</text>
+<text x="624" text-anchor="middle" y="287">2560</text>
+<text x="734" text-anchor="middle" y="287">3072</text>
+<text x="404" y="316" text-anchor="middle">start_frame · 48 kHz</text>
+<path d="M74,94.29H129V94.29H184V94.29H239V94.29H294V94.29H349V94.29H404V94.29H459V94.29H514V94.29H569V94.29H624V264.00H679V264.00H734V264.00 M590 27h32" fill="none" stroke="#a54900" stroke-width="3" stroke-dasharray="7 4"/><text x="630" y="32" fill="#a54900">held_rms</text>
+<circle cx="74" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="129" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="184" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="239" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="294" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="349" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="404" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="459" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="514" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="569" cy="94.29" r="3" fill="#a54900"/>
+<circle cx="624" cy="264.00" r="3" fill="#a54900"/>
+<circle cx="679" cy="264.00" r="3" fill="#a54900"/>
+<circle cx="734" cy="264.00" r="3" fill="#a54900"/>
+<path d="M74,94.29 129,94.29 184,94.29 239,94.29 294,94.29 349,94.93 404,101.52 459,111.81 514,121.63 569,130.81 624,139.40 679,147.44 734,154.95 M389 27h32" fill="none" stroke="#663fba" stroke-width="3"/><text x="429" y="32" fill="#663fba">smoothed_rms</text>
+<circle cx="74" cy="94.29" r="3" fill="#663fba"/>
+<circle cx="129" cy="94.29" r="3" fill="#663fba"/>
+<circle cx="184" cy="94.29" r="3" fill="#663fba"/>
+<circle cx="239" cy="94.29" r="3" fill="#663fba"/>
+<circle cx="294" cy="94.29" r="3" fill="#663fba"/>
+<circle cx="349" cy="94.93" r="3" fill="#663fba"/>
+<circle cx="404" cy="101.52" r="3" fill="#663fba"/>
+<circle cx="459" cy="111.81" r="3" fill="#663fba"/>
+<circle cx="514" cy="121.63" r="3" fill="#663fba"/>
+<circle cx="569" cy="130.81" r="3" fill="#663fba"/>
+<circle cx="624" cy="139.40" r="3" fill="#663fba"/>
+<circle cx="679" cy="147.44" r="3" fill="#663fba"/>
+<circle cx="734" cy="154.95" r="3" fill="#663fba"/>
+<path d="M74,94.29 129,94.29 184,94.29 239,94.29 294,94.29 349,99.47 404,158.68 459,242.87 514,264.00 569,264.00 624,264.00 679,264.00 734,264.00 M272 27h32" fill="none" stroke="#007870" stroke-width="3"/><text x="312" y="32" fill="#007870">rms</text>
+<circle cx="74" cy="94.29" r="3" fill="#007870"/>
+<circle cx="129" cy="94.29" r="3" fill="#007870"/>
+<circle cx="184" cy="94.29" r="3" fill="#007870"/>
+<circle cx="239" cy="94.29" r="3" fill="#007870"/>
+<circle cx="294" cy="94.29" r="3" fill="#007870"/>
+<circle cx="349" cy="99.47" r="3" fill="#007870"/>
+<circle cx="404" cy="158.68" r="3" fill="#007870"/>
+<circle cx="459" cy="242.87" r="3" fill="#007870"/>
+<circle cx="514" cy="264.00" r="3" fill="#007870"/>
+<circle cx="569" cy="264.00" r="3" fill="#007870"/>
+<circle cx="624" cy="264.00" r="3" fill="#007870"/>
+<circle cx="679" cy="264.00" r="3" fill="#007870"/>
+<circle cx="734" cy="264.00" r="3" fill="#007870"/>
+</svg>

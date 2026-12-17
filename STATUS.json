@@ -1,4 +1,13 @@
 {
+  "portableDspBandMeter": {
+    "branch": "develop",
+    "verifiedCommit": "6c01fd63bb71e68a4df44ccb9c032752506816bb",
+    "source": "sdk/portable-dsp/include/portable_dsp/band_meter.hpp",
+    "scope": "The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.",
+    "verified": "Four Windows C++ tests passed. When the 3000 Hz Side tone stopped, the first silent window measured zero, with smoothed RMS 0.148304 and held RMS 0.176777. Clang 23.1.6 Release, installed band_meter.cpp, 13 consecutive readings.",
+    "notRun": "Real host deadlines, other platforms or full suite.",
+    "next": "Compare reference loudness and true peak fixtures. Run ctest --test-dir build -R portable_dsp_band -V after building."
+  },
   "sdkRetainedDawprojectExtractedWaveResave": {
     "baseCommit": "6aa00e350d94727926624697d6e6a1796f6bfb8b",
     "status": "verified-reference-preview",

@@ -4760,6 +4760,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+<a id="track-a-frequency-band-over-time"></a>
+## Track a frequency band over time
+
+Use one meter per band. Feed consecutive ready frames from SpectrumAnalyzer for mono or StereoAnalyzer for Mid, Side and stereo. Stereo power is the sum of Mid and Side power, equal to the average of left and right power. Select bins by their centers in Hz. For a half-open frequency range, round both edges up after dividing by bin_hz.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/band_meter.cpp -o band_meter
+./band_meter
+```
+
+```text
+#include <portable_dsp/band_meter.hpp>
+portable_dsp::BandMeter
+  bool reset(uint32_t rate_hz, Source source, size_t first_bin, size_t end_bin,
+             double attack_ms=10, double release_ms=150, uint32_t hold_ms=500)
+  bool push(const SpectrumAnalyzer::Frame&, Reading&)
+  bool push(const StereoAnalyzer::Frame&, Reading&)
+  Reading: start_frame, end_frame_exclusive, peak_start_frame, rms, smoothed_rms, held_rms
+  Source: mono | mid | side | stereo
+  rate_hz > 0, 0 <= first_bin < end_bin <= 513, 0..60000 ms
+  false -> invalid settings, clock, sequence, source or selected power
+           state and output unchanged
+
+48 kHz   Side [63,66)   3000 Hz   attack 0 ms   release 40 ms   hold 30 ms
+start_frame    rms       smoothed_rms    held_rms
+       1024    0.176777      0.176777    0.176777
+       2048    0.000000      0.148304    0.176777
+       2560    0.000000      0.129792    0.000000
+```
+
+![Side band RMS, smoothed level and held peak](../../../../../sdk/portable-dsp/examples/band_meter.svg)
+
+The first reading initializes the display. Attack and release smooth power before taking the square root. Zero disables that direction of smoothing. Hold tracks the unsmoothed band RMS. An equal or higher level restarts the timer. At expiry the next reading replaces the held value, even below the smoothed display. Reset after a seek. This measures band energy, not true peak.
+
 <a id="check-stereo-cancellation-in-mono"></a>
 ## Check stereo cancellation in mono
 

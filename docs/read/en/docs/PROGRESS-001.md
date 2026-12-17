@@ -1193,3 +1193,5 @@ Reverse Reverb passed 104 related Windows tests. The impulse response ended 1200
 All eight synthetic drum hits matched the 5 ms attack grid. A brief click remained an attack while the lyric gate excluded it. All 23 targeted Python tests passed across two runs on Windows.
 
 Three Windows C++ tests passed. The stereo example measured correlation 0.60. Averaging the channels retained 750 Hz and cancelled 3000 Hz.
+
+Four Windows C++ tests passed. When the 3000 Hz Side tone stopped, the first silent window measured zero, with smoothed RMS 0.148304 and held RMS 0.176777.

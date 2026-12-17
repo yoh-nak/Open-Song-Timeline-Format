@@ -32,7 +32,7 @@ Keep spoken cues tied to their source channel and layer. Evaluate speaker attrib
 
 Test attacks on sustained backgrounds separately from silence boundaries. Compare the detected windows with reviewed drum, breath and consonant markers before using them as edit points.
 
-For stereo buses, check mono cancellation by frequency alongside overall correlation. Next evaluate band levels and peak hold across successive windows.
+For stereo buses compare mono cancellation by band and track smoothed levels over time. Evaluate loudness and true peak separately with reference signals.
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 

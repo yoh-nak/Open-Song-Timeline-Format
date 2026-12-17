@@ -4935,6 +4935,41 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="track-a-frequency-band-over-time"></a>
+## Seguir una banda de frecuencia en el tiempo
+
+Usa un medidor por banda. Pasa cuadros ready consecutivos de SpectrumAnalyzer para mono o de StereoAnalyzer para Mid, Side y estéreo. La potencia estéreo suma Mid y Side y equivale a la media de ambos canales. Selecciona las frecuencias centrales dividiendo ambos límites por bin_hz y redondeando hacia arriba. Se excluye el límite superior.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/band_meter.cpp -o band_meter
+./band_meter
+```
+
+```text
+#include <portable_dsp/band_meter.hpp>
+portable_dsp::BandMeter
+  bool reset(uint32_t rate_hz, Source source, size_t first_bin, size_t end_bin,
+             double attack_ms=10, double release_ms=150, uint32_t hold_ms=500)
+  bool push(const SpectrumAnalyzer::Frame&, Reading&)
+  bool push(const StereoAnalyzer::Frame&, Reading&)
+  Reading: start_frame, end_frame_exclusive, peak_start_frame, rms, smoothed_rms, held_rms
+  Source: mono | mid | side | stereo
+  rate_hz > 0, 0 <= first_bin < end_bin <= 513, 0..60000 ms
+  false -> invalid settings, clock, sequence, source or selected power
+           state and output unchanged
+
+48 kHz   Side [63,66)   3000 Hz   attack 0 ms   release 40 ms   hold 30 ms
+start_frame    rms       smoothed_rms    held_rms
+       1024    0.176777      0.176777    0.176777
+       2048    0.000000      0.148304    0.176777
+       2560    0.000000      0.129792    0.000000
+```
+
+![Nivel eficaz Side, suavizado y retenido](../../../../../sdk/portable-dsp/examples/band_meter.svg)
+
+La primera lectura inicializa la pantalla. El ataque y la caída suavizan la potencia antes de extraer la raíz. Cero desactiva el suavizado en esa dirección. Se retiene el valor eficaz sin suavizar. Un valor igual o superior reinicia el plazo. Al vencer se adopta la lectura actual aunque sea inferior al valor suavizado. Reinicia al saltar. No mide el pico verdadero.
+
 <a id="check-stereo-cancellation-in-mono"></a>
 ## Comprobar cancelaciones al pasar a mono
 

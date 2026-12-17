@@ -1193,3 +1193,5 @@ Reverse Reverb superó 104 pruebas relacionadas en Windows. La respuesta al impu
 Los ocho golpes sintéticos coincidieron con la cuadrícula de 5 ms. Un clic breve se mantuvo como ataque y se excluyó de la letra. Pasaron 23 pruebas de Python en dos ejecuciones en Windows.
 
 Pasaron tres pruebas C++ en Windows. El ejemplo midió una correlación de 0.60. El promedio conservó 750 Hz y canceló 3000 Hz.
+
+Pasaron cuatro pruebas C++ en Windows. Al cesar el tono Side de 3000 Hz, la primera ventana en silencio dio cero, un valor suavizado de 0.148304 y uno retenido de 0.176777.

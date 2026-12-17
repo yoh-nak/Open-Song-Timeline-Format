@@ -1,4 +1,22 @@
 {
+  "WindowsでC++試験4件を通過した。3000 HzのSide成分が止まった後の最初の無音窓で、実効値は0、平滑値は0.148304、保持値は0.176777だった。": {
+    "en": "Four Windows C++ tests passed. When the 3000 Hz Side tone stopped, the first silent window measured zero, with smoothed RMS 0.148304 and held RMS 0.176777.",
+    "ja": "WindowsでC++試験4件を通過した。3000 HzのSide成分が止まった後の最初の無音窓で、実効値は0、平滑値は0.148304、保持値は0.176777だった。",
+    "es": "Pasaron cuatro pruebas C++ en Windows. Al cesar el tono Side de 3000 Hz, la primera ventana en silencio dio cero, un valor suavizado de 0.148304 y uno retenido de 0.176777.",
+    "zh": "Windows 上四项 C++ 测试通过。3000 Hz 侧声道音停止后的首个静音窗口实测值为零，平滑值为 0.148304，保持值为 0.176777。"
+  },
+  "The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.": {
+    "en": "The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.",
+    "ja": "C++17の帯域メーターはモノ、Mid、Side、ステレオで連続するビンのパワーを合算する。上昇、下降、実効値のピーク保持を個別に設定し、256フレームごとに更新する。",
+    "es": "El medidor C++17 suma potencias de celdas contiguas en mono, Mid, Side o estéreo. Ajusta ataque, caída y retención del máximo eficaz cada 256 muestras.",
+    "zh": "C++17 频带表汇总单声道、中、侧或立体声的连续频点功率，独立设置上升、下降与均方根峰值保持，每 256 帧更新。"
+  },
+  "ステレオバスでは帯域別にモノ再生時の打ち消しと平滑化したレベルの推移を確認する。ラウドネスとTrue Peakは基準信号を使い別々に評価する。": {
+    "en": "For stereo buses compare mono cancellation by band and track smoothed levels over time. Evaluate loudness and true peak separately with reference signals.",
+    "ja": "ステレオバスでは帯域別にモノ再生時の打ち消しと平滑化したレベルの推移を確認する。ラウドネスとTrue Peakは基準信号を使い別々に評価する。",
+    "es": "En buses estéreo comprobar la cancelación mono por banda y seguir los niveles suavizados. Evaluar sonoridad y pico verdadero por separado con señales de referencia.",
+    "zh": "在立体声总线上按频带检查单声道抵消及平滑电平变化。分别使用参考信号评估响度和真峰值。"
+  },
   "For a DAW that receives the extracted WAV, set inputMode to audio-media and record the SHA-256 of the WAV actually imported in inputWaveSha256. Record import, place, undo, redo and reopen in that order. The verifier checks the imported WAV against the exact DAWproject member before checking placement and mixdown. Use the verified initial binding for subsequent native edits and resaves.": {
     "en": "For a DAW that receives the extracted WAV, set inputMode to audio-media and record the SHA-256 of the WAV actually imported in inputWaveSha256. Record import, place, undo, redo and reopen in that order. The verifier checks the imported WAV against the exact DAWproject member before checking placement and mixdown. Use the verified initial binding for subsequent native edits and resaves.",
     "ja": "DAWに取り出したWAVを渡す場合は、inputMode を audio-media にし、実際に取り込んだWAVのSHA-256を inputWaveSha256 に記録します。import、place、undo、redo、reopen の順に記録します。検証では、取り込んだWAVをDAWproject内のWAVと照合してから、配置とミックスダウンを確認します。以後のDAW内での編集と再保存には、最初に検証した照合記録を使います。",
