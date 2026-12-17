@@ -1171,3 +1171,5 @@ Frequency Shifter passed 74 related Windows tests. The ±200 Hz probe preserved 
 All 16 Python tests passed on Windows. After silencing the middle of three WAV windows, the cache reused both neighbors and recomputed the middle. Results matched uncached analysis.
 
 The 18-band Vocoder passed 79 related Windows tests. Switching the modulator from 500 to 2000 Hz reversed the dominant carrier tone.
+
+The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT within 4e-12. The installed two-band example reported five windows.

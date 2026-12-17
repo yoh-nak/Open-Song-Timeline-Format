@@ -1,4 +1,13 @@
 {
+  "portableDspSpectrum": {
+    "branch": "develop",
+    "verifiedCommit": "ba6239cf017c6e6033b503a949b74f291ee3f452",
+    "source": "sdk/portable-dsp/include/portable_dsp/spectrum_analyzer.hpp",
+    "scope": "Portable DSP provides a C++17 streaming spectrum analyzer for one channel with 1024 samples per window and a 256-sample hop. Host timing and multichannel synchronization remain unverified.",
+    "verified": "The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT within 4e-12. The installed two-band example reported five windows. Clang 23.1.6 x64 Release. Band RMS 0.353553 and 0.176777.",
+    "notRun": "Other platforms, host deadlines, multi-channel synchronization and full suite.",
+    "next": "Measure stereo correlation on matched windows. Run ctest --test-dir build -R portable_dsp_spectrum -V after building."
+  },
   "portableDspVocoder": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "60b2c8a46bef57c931220570a9ab095fdc49dc7c",

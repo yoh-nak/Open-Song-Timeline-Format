@@ -25,6 +25,8 @@ Queda una prueba de interoperabilidad de sincronización en una DAW de terceros.
 <a id="audio-analysis"></a>
 ## Análisis de audio
 
+Ofrecer medidas independientes de nivel y espectro para efectos, complementos de análisis, pistas, mezcladores e instrumentos. La detección de tono y la separación de fuentes son opcionales.
+
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
 <a id="portable-dspを独立して開発配布する"></a>

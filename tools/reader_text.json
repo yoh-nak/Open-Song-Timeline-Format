@@ -1,4 +1,22 @@
 {
+  "WindowsでC++17のスペクトル試験を通過した。全513ビンで直接計算したDFTとの差は4e-12未満だった。インストール済みヘッダーで2帯域の例を実行し、5区間の結果を得た。": {
+    "en": "The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT within 4e-12. The installed two-band example reported five windows.",
+    "ja": "WindowsでC++17のスペクトル試験を通過した。全513ビンで直接計算したDFTとの差は4e-12未満だった。インストール済みヘッダーで2帯域の例を実行し、5区間の結果を得た。",
+    "es": "La prueba del espectro C++17 pasó en Windows. El error frente a la DFT directa fue inferior a 4e-12 en las 513 celdas. El ejemplo instalado dio cinco ventanas.",
+    "zh": "C++17 频谱测试在 Windows 上通过。全部 513 个频点与直接 DFT 的误差均小于 4e-12。使用已安装头文件的双频带示例输出了五个窗口。"
+  },
+  "Portable DSP provides a C++17 streaming spectrum analyzer for one channel with 1024 samples per window and a 256-sample hop. Host timing and multichannel synchronization remain unverified.": {
+    "en": "Portable DSP provides a C++17 streaming spectrum analyzer for one channel with 1024 samples per window and a 256-sample hop. Host timing and multichannel synchronization remain unverified.",
+    "ja": "Portable DSPのC++17スペクトル解析器は1チャンネルの連続音声を1024サンプルの窓で256サンプルごとに解析する。ホスト上の処理時間と多チャンネル同期は未検証。",
+    "es": "El analizador C++17 de Portable DSP procesa un canal en ventanas de 1024 muestras con salto de 256. Quedan por verificar los tiempos en el host y la sincronización multicanal.",
+    "zh": "Portable DSP 的 C++17 频谱分析器以 1024 个样本为窗口、256 个样本为步长处理单声道连续音频。尚未验证宿主内的处理时间及多声道同步。"
+  },
+  "エフェクト、解析プラグイン、トラック、ミキサー、インストラメントで音量と周波数分布を測れるようにする。ピッチ検出や音源分離を前提とせず、解析だけでも利用できる設計にする。": {
+    "en": "Support effects, analysis plug-ins, tracks, mixers and instruments with independent level and spectrum measurements. Keep pitch detection and source separation optional.",
+    "ja": "エフェクト、解析プラグイン、トラック、ミキサー、インストラメントで音量と周波数分布を測れるようにする。ピッチ検出や音源分離を前提とせず、解析だけでも利用できる設計にする。",
+    "es": "Ofrecer medidas independientes de nivel y espectro para efectos, complementos de análisis, pistas, mezcladores e instrumentos. La detección de tono y la separación de fuentes son opcionales.",
+    "zh": "为效果器、分析插件、轨道、混音器和乐器提供独立的电平和频谱测量。音高检测和音源分离均为可选功能。"
+  },
   "18帯域の Vocoder を追加し、Windows で関連テスト79件に合格した。制御音を500 Hzから2000 Hzへ切り替えると、出力で優勢な成分も入れ替わった。": {
     "en": "The 18-band Vocoder passed 79 related Windows tests. Switching the modulator from 500 to 2000 Hz reversed the dominant carrier tone.",
     "ja": "18帯域の Vocoder を追加し、Windows で関連テスト79件に合格した。制御音を500 Hzから2000 Hzへ切り替えると、出力で優勢な成分も入れ替わった。",

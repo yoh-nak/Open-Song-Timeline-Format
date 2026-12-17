@@ -4662,6 +4662,49 @@ The preview writes the archived source to `source.wav`. The bars in `levels.svg`
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+## Monitor a continuous audio spectrum
+
+Use one C++17 analyzer per channel to compare an effect input and output, display a track or bus spectrum, or inspect oscillator harmonics. Construct it before processing. Keep it across blocks and reset on seeks. The first complete window needs 1024 samples. Every 256 samples after that, copy the needed values to a separate display buffer. Only ready updates the frame.
+
+```cpp
+#include <portable_dsp/spectrum_analyzer.hpp>
+using Meter = portable_dsp::SpectrumAnalyzer;
+Meter meter;
+Meter::Frame frame;
+if (!meter.reset(48000, 0)) return 1;
+for (float sample : samples) {
+    const auto state = meter.push(sample, frame);
+    if (state == Meter::Status::invalid) return 1;
+    if (state == Meter::Status::ready) consume(frame);
+}
+```
+
+```text
+bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+  false -> rate == 0 or first_frame > UINT64_MAX - 1024 (state unchanged)
+Status push(float sample, Frame& output)
+  invalid -> no reset, nonfinite input or clock overflow (no advance)
+  collecting -> incomplete window or hop
+  ready -> [start_frame, end_frame_exclusive), peak, rms, bin_hz,
+           spectrum[513], amplitude[513], power[513]
+
+48 kHz   750 Hz       3000 Hz
+           |             |
+        0.500000      0.250000      amplitude
+           |             |
+        0.353553      0.176777      band RMS
+           +---sqrt(a²+b²)---+
+                0.395285            RMS
+```
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/spectrum_meter.cpp -o spectrum_meter
+./spectrum_meter
+```
+
+Peak and RMS use the original samples. The complex FFT uses a periodic Hann window. Multiply the bin index by bin_hz for frequency. Amplitude estimates the peak of an isolated bin-centered sine. Sum power over a band and take its square root for a window-weighted level. The example splits at 1500 Hz. No pitch or note detection is required.
+
 ## Measure pitch and level in a PCM window
 
 Run this Python preview in the c-api example directory. Pass one channel of normalized samples. The channel and first frame label the selection on the original recording.
