@@ -363,6 +363,48 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                              ("SDK.STALE_ARTIFACT", "window-report", "/windowReportIdentity/sha256"))
             self.assertEqual(mixdown.read_bytes(), mix)
 
+    def test_web_audio_preflights_reviewed_window_before_opening_project(self):
+        checkpoint = "c" * 64
+        archive = {"sha256": "a" * 64, "byteLength": 100}
+        observation = {"archiveIdentity": archive, "sampleRateHz": 4, "sourceFrameRange": [1, 3]}
+        source = struct.pack("<8h", 0, 10, 20, 0, 0, 0, 0, 0)
+        report = {
+            "archiveIdentity": archive, "checkpointIdentity": {"sha256": checkpoint},
+            "targetFrameRange": [1, 3], "playbackAudio": {"sampleRateHz": 4, "frameCount": 2},
+            "pcmWindow": {"frameRange": [0, 8], "sampleRateHz": 4,
+                          "pcm16leBase64": b64encode(source).decode("ascii"),
+                          "pcmIdentity": pcm_window.byte_identity(source)},
+        }
+        encoded = json.dumps(report).encode()
+        pin = receiver.digest(encoded)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            window, source_report = root / "window.json", root / "source.json"
+            output = root / "capture"
+            window.write_bytes(encoded)
+            web_audio.preflight_reviewed_window(observation, window, checkpoint, pin)
+            for changed, digest, pointer in (
+                (observation, "0" * 64, "/windowReportIdentity/sha256"),
+                ({**observation, "archiveIdentity": None}, pin, "/archiveIdentity"),
+                ({**observation, "archiveIdentity": {**archive, "sha256": "b" * 64}}, pin, "/archiveIdentity"),
+                ([], pin, ""),
+                ({**observation, "sampleRateHz": 8}, pin, "/pcmWindow/sampleRateHz"),
+                ({**observation, "sourceFrameRange": [2, 4]}, pin, "/targetFrameRange"),
+            ):
+                with self.subTest(pointer=pointer, observation=changed):
+                    source_report.write_text(json.dumps(changed), encoding="utf-8")
+                    args = ["receiver", str(root / "unavailable-browser"), str(root / "unavailable-project"),
+                            str(source_report), str(output), "--pcm16-window", "--reviewed-window", str(window),
+                            "--expected-project-sha256", "a" * 64, "--expected-window-report-sha256", digest,
+                            "--expected-checkpoint-sha256", checkpoint]
+                    with patch.object(sys, "argv", args), patch.object(web_audio, "check") as opened, \
+                            patch.object(sys, "stderr") as diagnostic, self.assertRaises(SystemExit) as stopped:
+                        web_audio.main()
+                    self.assertEqual(stopped.exception.code, 1)
+                    opened.assert_not_called()
+                    self.assertEqual(json.loads(diagnostic.write.call_args.args[0])["pointer"], pointer)
+                    self.assertFalse(output.exists())
+
     def test_web_audio_frame_range_cross_rate_keeps_start_and_floors_end(self):
         self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 48000), (12000, 42000))
         self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 44100), (11025, 38587))

@@ -6275,6 +6275,8 @@ python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mi
 
 To verify a saved DAWproject on another machine, pass the trusted SHA-256 digests of the project, the PCM window report and the checkpoint. The receiver checks the project before opening it and compares the offline PCM against the reviewed window from the same OSTFP archive. The report records the result in reviewedWindow.
 
+Before launching the browser, the receiver checks the report and checkpoint digests, the original OSTFP archive identity, the source sample rate and the clip boundaries. A mismatch returns a diagnostic with the affected field and leaves the capture directory absent. The receiver checks the pinned report again when comparing the rendered PCM.
+
 ```sh
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
 ```

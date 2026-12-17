@@ -1,5 +1,6 @@
 {
   "notationEnding": {
+    "verifiedCommit": "63a358f2c15f3dfdc72bf9208f1248875527b947",
     "branch": "develop",
     "base": "bac8938a922832af1a25b2e42118d227d2e2a047",
     "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Edit the final measure extent and right barline for melody and piano. Preserve attack and release ticks, update clip and timeline duration. No schema change.",
@@ -13,6 +14,14 @@
     "verification": "TypeScript build, 18 focused tests per SDK. JS archive opened and recreated in Python. 46 pickup and ending pairs across seven meters reproduced byte-for-byte and restored. Public API index and four reader editions checked.",
     "limits": "Exact SDK scores. Shorten in 240-tick steps at PPQ 480. Reject a pickup and shortened ending in one measure, out-of-range notes, clipped tuplets and unsupported barlines. No DAW host, visual engraving or full suite.",
     "next": "node examples/sdk/notation-melody/ending.mjs after compiling sdk/typescript. Review repeat signs and playback visits."
+  },
+  "sdkReviewedWindowPreflight": {
+    "status": "verified-reference-1.1.23-resume",
+    "baseCommit": "bac8938a922832af1a25b2e42118d227d2e2a047",
+    "source": "examples/sdk/check-retained-dawproject-web-audio.py",
+    "verification": "Development resumed from SDK 1.1.23. The web receiver checks the PCM report, original OSTFP, sample rate and clip placement before starting the browser. All 30 tests and the 44.1 kHz and 48 kHz Edge comparisons passed with the isolated public Python wheel.",
+    "scope": "Offline Windows Edge only. This changes the reference example after SDK 1.1.23.",
+    "next": "Run asset-recovery acceptance with a full rebuilt OSTFP reopened by a second independent consumer and verify preservation on refused retry."
   },
   "sdk1123ReleaseDiskCleanup": {
     "status": "verified-cache-cleanup",

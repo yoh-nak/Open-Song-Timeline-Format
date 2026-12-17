@@ -23,6 +23,24 @@
     "es": "Define la duración del último compás y su barra derecha. Cero restaura la duración del compás vigente.",
     "zh": "设置末小节时长和右侧小节线。零表示恢复当前拍号的完整时长。"
   },
+  "保存した音声の再読込": {
+    "ja": "保存した音声の再読込",
+    "en": "Reopening saved audio",
+    "es": "Reapertura del audio guardado",
+    "zh": "重新打开已保存的音频"
+  },
+  "Before launching the browser, the receiver checks the report and checkpoint digests, the original OSTFP archive identity, the source sample rate and the clip boundaries. A mismatch returns a diagnostic with the affected field and leaves the capture directory absent. The receiver checks the pinned report again when comparing the rendered PCM.": {
+    "en": "Before launching the browser, the receiver checks the report and checkpoint digests, the original OSTFP archive identity, the source sample rate and the clip boundaries. A mismatch returns a diagnostic with the affected field and leaves the capture directory absent. The receiver checks the pinned report again when comparing the rendered PCM.",
+    "ja": "受け取り側はブラウザー起動前に、報告書とチェックポイントのハッシュ、元のOSTFPの識別情報、素材のサンプルレートとクリップの配置範囲を照合します。不一致の場合は対象項目を示す診断を返し、出力ディレクトリを作りません。レンダーしたPCMの比較時に報告書を再照合します。",
+    "es": "Antes de iniciar el navegador, el receptor comprueba las huellas del informe y del punto de control, la identidad del OSTFP original, la frecuencia de muestreo y los límites del clip. Si hay una discrepancia, devuelve un diagnóstico con el campo afectado y deja sin crear la carpeta de captura. Al comparar el PCM renderizado vuelve a comprobar el informe.",
+    "zh": "接收方在启动浏览器前核验报告和检查点的哈希、原始 OSTFP 归档的标识、源采样率及片段范围。如果不匹配，将返回指明相关字段的诊断，且不会创建捕获目录。比较渲染后的 PCM 时会再次核验报告。"
+  },
+  "開発をSDK 1.1.23から再開した。Web受け取り例ではPCM報告書、元のOSTFP、サンプルレート、配置範囲をブラウザー起動前に照合する。公開済みPython wheelを隔離インストールし、試験30件とEdgeの44.1 kHz・48 kHzの実測照合が通過した。": {
+    "ja": "開発をSDK 1.1.23から再開した。Web受け取り例ではPCM報告書、元のOSTFP、サンプルレート、配置範囲をブラウザー起動前に照合する。公開済みPython wheelを隔離インストールし、試験30件とEdgeの44.1 kHz・48 kHzの実測照合が通過した。",
+    "en": "Development resumed from SDK 1.1.23. The web receiver checks the PCM report, original OSTFP, sample rate and clip placement before starting the browser. All 30 tests and the 44.1 kHz and 48 kHz Edge comparisons passed with the isolated public Python wheel.",
+    "es": "El desarrollo se reanudó desde SDK 1.1.23. El receptor web comprueba el informe PCM, el OSTFP original, la frecuencia de muestreo y la colocación del clip antes de abrir el navegador. Las 30 pruebas y las comparaciones de Edge a 44,1 kHz y 48 kHz pasaron con el wheel público de Python instalado de forma aislada.",
+    "zh": "开发从 SDK 1.1.23 恢复。Web 接收方在启动浏览器前核验 PCM 报告、原始 OSTFP、采样率和片段位置。使用隔离安装的公开 Python wheel，30 项测试以及 Edge 中 44.1 kHz 和 48 kHz 的比较全部通过。"
+  },
   "SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。": {
     "ja": "SDK 1.1.23を正式公開した。Windows・Ubuntu・macOSの配布・ネイティブ検証が通過し、GitHub Releasesから再取得した10点のサイズとSHA-256が一致した。公開照合の完了を区切りに、ユーザーの指示どおり自動開発を一時停止する。",
     "en": "SDK 1.1.23 was published. Distribution and native acceptance passed on Windows, Ubuntu and macOS, and the sizes and SHA-256 digests of all ten public downloads matched. Automatic development pauses after publication verification, as requested.",

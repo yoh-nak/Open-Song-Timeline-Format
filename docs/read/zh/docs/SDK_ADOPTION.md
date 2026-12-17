@@ -6495,6 +6495,8 @@ python examples/sdk/check-retained-host-pcm-window.py WINDOW.json WEB_CAPTURE/mi
 
 要在另一台计算机上验证已保存的 DAWproject，请提供项目、PCM 窗口报告及检查点的可信 SHA-256。接收方先验证项目，再将离线 PCM 与同一 OSTFP 中已审核的窗口进行比较。结果记录在 reviewedWindow 中。
 
+接收方在启动浏览器前核验报告和检查点的哈希、原始 OSTFP 归档的标识、源采样率及片段范围。如果不匹配，将返回指明相关字段的诊断，且不会创建捕获目录。比较渲染后的 PCM 时会再次核验报告。
+
 ```sh
 python examples/sdk/check-retained-dawproject-web-audio.py CHROMIUM_EXECUTABLE PROJECT.dawproject SOURCE_OBSERVATION.json VERIFIED_CAPTURE --output-rate 44100 --pcm16-window --reviewed-window WINDOW.json --expected-project-sha256 PROJECT_SHA256 --expected-window-report-sha256 WINDOW_SHA256 --expected-checkpoint-sha256 CHECKPOINT_SHA256
 ```
