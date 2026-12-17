@@ -1153,3 +1153,5 @@ Portable DSP 离线噪声门和扩展器通过了 Windows 上的 31 项相关测
 Portable DSP 的 De-esser 通过了 Windows 上的 36 项相关测试。双音测试中 6500 Hz 衰减了 7.07 dB，250 Hz 变化小于 0.01 dB。
 
 Portable DSP 的 Transient Shaper 通过了 Windows 上的 41 项相关测试。分别处理合成鼓声后，起音 RMS 提高 4.69 dB，余音 RMS 降低 6.47 dB。
+
+Portable DSP 的 Ducker 在音符间隙保持 12 dB 衰减，乐句后恢复原音量。Windows 上的 46 项相关测试通过。

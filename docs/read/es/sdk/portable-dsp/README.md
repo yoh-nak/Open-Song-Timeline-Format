@@ -5364,3 +5364,24 @@ punch              +6         0     +4.69 dB       0.00 dB
 short               0        −9      0.00 dB      −6.47 dB
 soft-long          −6        +6     −4.50 dB      +4.34 dB
 ```
+
+## Sidechain Ducker
+
+Compare before.wav y after.wav con la misma melodía. El comando solo exporta el acompañamiento. Use rutas nuevas y dos WAV mono o estéreo con igual frecuencia de muestreo y número de tramas. Si cualquier canal de control alcanza −30 dBFS, ambos canales bajan hasta 12 dB. Cada detección reinicia la espera de 100 ms. El ataque y la recuperación completos duran 5 y 250 ms con rampas lineales en dB.
+
+[ducker_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ducker_demo.py) · [portable_dsp_ducker_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ducker_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ducker_demo.py ducker
+python portable_dsp_ducker_wav.py ducker/bed.wav ducker/key.wav check.wav --depth-db 12
+```
+
+Cambio de RMS del acompañamiento en cuatro frases sintéticas de dos segundos a 48 kHz. Se mantiene la atenuación entre notas a los 760–790 ms.
+
+```text
+PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
+--attack-ms / --hold-ms / --release-ms 0…10000
+ms      100–200   400–600   760–790   1400–1450   1700–1900
+dB         0.00    −12.00    −12.00       −8.24        0.00
+```

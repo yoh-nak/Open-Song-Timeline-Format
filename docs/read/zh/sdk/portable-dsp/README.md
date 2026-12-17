@@ -5364,3 +5364,24 @@ punch              +6         0     +4.69 dB       0.00 dB
 short               0        −9      0.00 dB      −6.47 dB
 soft-long          −6        +6     −4.50 dB      +4.34 dB
 ```
+
+## Sidechain Ducker
+
+比较带有相同旋律的 before.wav 和 after.wav。处理命令只导出伴奏。使用新输出路径和两个采样率及帧数相同的单声道或立体声 WAV。控制信号任一声道达到 −30 dBFS 时，伴奏双声道最多衰减 12 dB。每次触发重新计时保持 100 ms。完整衰减和恢复分别用时 5 和 250 ms，按分贝线性变化。
+
+[ducker_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ducker_demo.py) · [portable_dsp_ducker_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ducker_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ducker_demo.py ducker
+python portable_dsp_ducker_wav.py ducker/bed.wav ducker/key.wav check.wav --depth-db 12
+```
+
+合并四段 48 kHz、每段两秒的合成乐句，测量伴奏 RMS 变化。在 760–790 ms 的音符间隙仍保持衰减。
+
+```text
+PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
+--attack-ms / --hold-ms / --release-ms 0…10000
+ms      100–200   400–600   760–790   1400–1450   1700–1900
+dB         0.00    −12.00    −12.00       −8.24        0.00
+```

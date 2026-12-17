@@ -5168,3 +5168,24 @@ punch              +6         0     +4.69 dB       0.00 dB
 short               0        −9      0.00 dB      −6.47 dB
 soft-long          −6        +6     −4.50 dB      +4.34 dB
 ```
+
+## Sidechain Ducker
+
+Compare before.wav and after.wav with the same melody. The command writes only the backing track. Use new paths and two mono or stereo WAVs with identical rates and frame counts. A peak on either key channel at or above −30 dBFS lowers both backing channels by up to 12 dB. Each trigger restarts the 100 ms hold. Full attack and release take 5 and 250 ms with linear ramps in dB.
+
+[ducker_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ducker_demo.py) · [portable_dsp_ducker_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ducker_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ducker_demo.py ducker
+python portable_dsp_ducker_wav.py ducker/bed.wav ducker/key.wav check.wav --depth-db 12
+```
+
+Backing RMS change within each two-second phrase, pooled over four synthetic phrases at 48 kHz. The 760–790 ms gap stays quiet.
+
+```text
+PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
+--attack-ms / --hold-ms / --release-ms 0…10000
+ms      100–200   400–600   760–790   1400–1450   1700–1900
+dB         0.00    −12.00    −12.00       −8.24        0.00
+```

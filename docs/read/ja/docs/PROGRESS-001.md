@@ -1049,3 +1049,5 @@ Portable DSP のオフライン Gate と Expander を追加し、Windows で関�
 Portable DSP に De-esser を追加し、Windows で関連テスト36件に合格した。2音テストで6500 Hzを7.07 dB抑えた区間でも250 Hzの変化は0.01 dB未満だった。
 
 Portable DSP の Transient Shaper を追加し、Windows で関連テスト41件に合格した。合成ドラムで個別に調整したところ、立ち上がりのRMSは4.69 dB上がり、余韻のRMSは6.47 dB下がった。
+
+Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰を保ち、フレーズ後に元の音量に戻った。Windows で関連テスト46件に合格した。

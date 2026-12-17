@@ -1,4 +1,12 @@
 {
+  "portableDspDucker": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "f839b0f68293d0d7542d0b76abb804b1c2d339cb",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_ducker_wav.py",
+    "verified": "Windows x64, 46 related tests, compressor WAV suite with DLL, synthetic mix and identical CLI backing output.",
+    "pending": "Offline Python. Recorded speech, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_ducker_wav.py"
+  },
   "portableDspTransientShaper": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "33de1d0944944ddf76017171164866d95ce91abf",

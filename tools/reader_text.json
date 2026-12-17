@@ -1,4 +1,16 @@
 {
+  "Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰を保ち、フレーズ後に元の音量に戻った。Windows で関連テスト46件に合格した。": {
+    "en": "The Portable DSP Ducker held a 12 dB cut between notes and recovered to unity. All 46 related Windows tests passed.",
+    "ja": "Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰を保ち、フレーズ後に元の音量に戻った。Windows で関連テスト46件に合格した。",
+    "es": "Ducker de Portable DSP mantuvo una reducción de 12 dB entre notas y recuperó la ganancia unitaria. Pasaron 46 pruebas relacionadas en Windows.",
+    "zh": "Portable DSP 的 Ducker 在音符间隙保持 12 dB 衰减，乐句后恢复原音量。Windows 上的 46 项相关测试通过。"
+  },
+  "The offline Python Ducker reuses synchronized sidechain WAV input for fixed-depth attenuation with retriggerable hold. No C ABI change.": {
+    "en": "The offline Python Ducker reuses synchronized sidechain WAV input for fixed-depth attenuation with retriggerable hold. No C ABI change.",
+    "ja": "Python のオフライン Ducker は同期したサイドチェインWAVの入力処理を再利用し、一定量の減衰と再検出による保持時間の延長に対応した。C ABI の変更はない。",
+    "es": "Ducker en Python reutiliza la entrada WAV sincronizada de cadena lateral para atenuar una cantidad fija y reiniciar la espera. Sin cambios en la ABI de C.",
+    "zh": "Python 离线 Ducker 复用同步侧链 WAV 输入，支持固定衰减量和重新触发保持时间。C ABI 未更改。"
+  },
   "Portable DSP の Transient Shaper を追加し、Windows で関連テスト41件に合格した。合成ドラムで個別に調整したところ、立ち上がりのRMSは4.69 dB上がり、余韻のRMSは6.47 dB下がった。": {
     "en": "Portable DSP Transient Shaper passed 41 related Windows tests. Separate drum renders changed onset RMS by +4.69 dB and decay RMS by −6.47 dB.",
     "ja": "Portable DSP の Transient Shaper を追加し、Windows で関連テスト41件に合格した。合成ドラムで個別に調整したところ、立ち上がりのRMSは4.69 dB上がり、余韻のRMSは6.47 dB下がった。",

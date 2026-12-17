@@ -1153,3 +1153,5 @@ La puerta y el expansor sin conexión de Portable DSP superaron 31 pruebas relac
 De-esser de Portable DSP superó 36 pruebas relacionadas en Windows. La prueba de dos tonos midió −7,07 dB a 6500 Hz y menos de 0,01 dB de cambio a 250 Hz.
 
 Transient Shaper de Portable DSP superó 41 pruebas relacionadas en Windows. En dos versiones de batería, el RMS del ataque subió 4,69 dB y el de la cola bajó 6,47 dB respectivamente.
+
+Ducker de Portable DSP mantuvo una reducción de 12 dB entre notas y recuperó la ganancia unitaria. Pasaron 46 pruebas relacionadas en Windows.

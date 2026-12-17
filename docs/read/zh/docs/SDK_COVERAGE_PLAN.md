@@ -2755,3 +2755,5 @@ Python 离线 PCM16/24 WAV 示例支持声道联动的噪声门和向下扩展�
 Python 离线 De-esser 使用 C ABI 1 的 FIR 和延迟进行立体声联动频段衰减，可单独导出被移除的信号。
 
 Python 离线 Transient Shaper 以立体声联动增益调整起音与余音，发生削波时拒绝导出。C ABI 未更改。
+
+Python 离线 Ducker 复用同步侧链 WAV 输入，支持固定衰减量和重新触发保持时间。C ABI 未更改。

@@ -5364,3 +5364,24 @@ punch              +6         0     +4.69 dB       0.00 dB
 short               0        −9      0.00 dB      −6.47 dB
 soft-long          −6        +6     −4.50 dB      +4.34 dB
 ```
+
+## Sidechain Ducker
+
+同じメロディーを重ねた before.wav と after.wav を聴き比べます。処理コマンドは伴奏だけを書き出します。サンプルレートとフレーム数が一致するモノラルまたはステレオのWAVを2つ用意し、新しい出力先を指定します。合図の左右どちらかが −30 dBFS に達すると伴奏の両側を最大12 dB下げ、検出するたびに100 msの保持時間を数え直します。最大まで下げる時間は5 ms、戻す時間は250 msで、dB単位で直線的に変化します。
+
+[ducker_demo.py](../../../../../sdk/portable-dsp/examples/c-api/ducker_demo.py) · [portable_dsp_ducker_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_ducker_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python ducker_demo.py ducker
+python portable_dsp_ducker_wav.py ducker/bed.wav ducker/key.wav check.wav --depth-db 12
+```
+
+48 kHzで合成した2秒のフレーズ4つについて、各区間の伴奏のRMS変化をまとめて測定しました。音符の切れ目（760〜790 ms）でも伴奏は下がったままです。
+
+```text
+PCM16/24    --threshold-dbfs −120…0    --depth-db 0…96
+--attack-ms / --hold-ms / --release-ms 0…10000
+ms      100–200   400–600   760–790   1400–1450   1700–1900
+dB         0.00    −12.00    −12.00       −8.24        0.00
+```

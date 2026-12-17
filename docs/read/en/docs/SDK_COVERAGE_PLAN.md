@@ -2735,3 +2735,5 @@ The offline Python PCM16/24 WAV example supports a linked noise gate and downwar
 The offline Python De-esser uses C ABI 1 FIR and delay for stereo-linked band reduction and isolated monitoring of the removed signal.
 
 The offline Python Transient Shaper adjusts attack and decay with linked stereo gain and rejects clipping. No C ABI change.
+
+The offline Python Ducker reuses synchronized sidechain WAV input for fixed-depth attenuation with retriggerable hold. No C ABI change.
