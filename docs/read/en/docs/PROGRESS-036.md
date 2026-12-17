@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The DAWproject receiver saves the link between the original OSTFP and the native project in a separate file for verification in a new process. Saving without reviewed source, replacing an existing record, and reusing it with a different DAW save were refused.
+
 The DAWproject handoff record now identifies the original OSTFP score, production document, DSP, input, settings and retained WAV. Rechecked two saved DAW captures on Windows, preserving PCM and project bytes and rejecting a DSP mismatch.
 
 The OSTFP preview and delivery examples now share save-failure diagnostics. On Windows an explicitly selected Python can publish to exFAT without replacing a file. Tested the NTFS link path and exFAT publication, refusals and a competing save.

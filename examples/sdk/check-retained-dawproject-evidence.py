@@ -10,7 +10,7 @@ import re
 from xml.etree.ElementTree import ParseError, fromstring
 from zipfile import BadZipFile, ZipFile
 
-from ostfp_handoff_preview import LIMITS, PRESET_LIMIT, mono_pcm16
+from ostfp_handoff_preview import LIMITS, PRESET_LIMIT, mono_pcm16, write_new_handoff_file
 
 
 EXPORT = import_module("export-retained-dawproject")
@@ -19,13 +19,13 @@ UPGRADE = import_module("upgrade-retained-dawproject")
 EVIDENCE = {
     "source.ostfp": LIMITS.max_archive_bytes,
     "receipt.json": 65536,
-    "handoff.dawproject": LIMITS.max_archive_bytes,
+    "handoff.dawproject": 2_000_000,
     "export.json": 65536,
     "project-timeline.json": 65536,
     "receiving-timeline.json": 65536,
     "saved.project": LIMITS.max_expanded_bytes,
     "saved-media.wav": LIMITS.max_expanded_bytes,
-    "reopened.wav": LIMITS.max_expanded_bytes,
+    "reopened.wav": 2_000_000,
 }
 DEFAULT_AUDIO_PROFILE = b'{"mediaEncoding":"float32","mixdownEncoding":"float32","gainsDb":[-3,-3]}'
 
@@ -109,12 +109,11 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
                                       expected_export["dawprojectSha256"], export["targetFrameRange"])
         raise ValueError("The reported DAWproject differs from the regenerated handoff.")
 
-    project = directory / "handoff.dawproject"
-    timeline = directory / "project-timeline.json"
-    source = directory / "source-reader.json"
-    handoff = directory / "export.json"
-    reference = {"reviewed_export": expected_export} if reviewed_source else {}
-    _, _, (first, end), _, pcm = CAPTURE.checked_handoff(project, timeline, source, **reference)
+    checked = CAPTURE.checked_handoff_bytes(
+        original, files["project-timeline.json"], files.get("source-reader.json"),
+        reviewed_export=expected_export if reviewed_source else None,
+    )
+    _, _, (first, end), _, pcm = checked
     if profile["mediaEncoding"] == "pcm16":
         frames, saved_media = mono_pcm16(files["saved-media.wav"])
         identical = saved_media == pcm
@@ -124,17 +123,19 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
     if frames != end - first or not identical:
         raise ValueError("The host's saved media differs from the original clip PCM.")
 
-    receiving = directory / "receiving-timeline.json"
-    host = json.loads(files[receiving.name])
+    receiving = files["receiving-timeline.json"]
+    host = json.loads(receiving)
     extent = host.get("exportFrameRange")
     if host.get("inputMode") != "dawproject" or not isinstance(extent, list) or len(extent) != 2 or extent[0] != 0:
         raise ValueError("Expected a direct DAWproject import and a mixdown starting at frame zero.")
     results = {}
     for channel, gain, float_channel in channels:
-        result = CAPTURE.check(project, timeline, source, directory / "saved.project", directory / "reopened.wav",
-                               0, host["hostBuildDeclared"], receiving, float_render_gain_db=gain,
-                               float_render_channel=float_channel, handoff_report_path=handoff,
-                               verified_render_subjects=expected_export.get("retainedRenderSubjects"), **reference)
+        result = CAPTURE.check_saved_capture(
+            checked, files["saved.project"], files["reopened.wav"], 0, host["hostBuildDeclared"],
+            receiving_timeline=receiving, handoff_bytes=files["export.json"], reviewed_source=reviewed_source,
+            float_render_gain_db=gain, float_render_channel=float_channel,
+            verified_render_subjects=expected_export.get("retainedRenderSubjects"),
+        )
         if not result["matches"]:
             raise ValueError(f"The reopened {channel} channel differs at frame {result['firstDifferentTimelineFrame']}.")
         results[channel] = result
@@ -151,6 +152,45 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
     if legacy_layout:
         report["projectLayout"] = "legacy-clips-track-binding"
     return report, files
+
+
+def saved_binding(report, files):
+    project_sha = EXPORT.digest(files["saved.project"])
+    channels = report["channels"]
+    capture = next(iter(channels.values()))
+    review = capture.get("retainedRenderReview", {})
+    if "reviewedSource" not in report or review.get("status") != "verified":
+        raise CAPTURE.ReceivingHandoffError(
+            "HANDOFF_SOURCE_REVIEW_REQUIRED", "Supply the reviewed OSTFP, receipt and render subject identities.",
+            capture["dawprojectSha256"], target_id="saved-project", pointer="/retainedRenderSubjects",
+        )
+    return {
+        "format": "OSTF-RetainedDawprojectSavedBinding-1",
+        "savedProject": {"sha256": project_sha, "byteLength": len(files["saved.project"])},
+        "receivingTimelineSha256": capture["receivingTimeline"]["receiptSha256"],
+        "dawprojectSha256": capture["dawprojectSha256"],
+        "source": report["reviewedSource"],
+        "sampleRateHz": capture["sampleRateHz"],
+        "targetFrameRange": report["targetFrameRange"],
+        "savedMediaSha256": report["savedMediaSha256"],
+        "reopenedWaveSha256": capture["exportWaveSha256"],
+        "retainedRenderSubjects": review["subjects"],
+    }
+
+
+def check_saved_binding(record, expected):
+    if not isinstance(record, dict) or record.keys() != expected.keys() or record.get("format") != expected["format"]:
+        raise CAPTURE.ReceivingHandoffError(
+            "SDK.INVALID_STRUCTURE", "Expected a saved receiving project binding.",
+            expected["dawprojectSha256"], target_id="saved-project", pointer="",
+        )
+    # Canonical JSON also distinguishes booleans or floats from exact frame integers.
+    for field in expected:
+        if json.dumps(record[field], sort_keys=True) != json.dumps(expected[field], sort_keys=True):
+            raise CAPTURE.ReceivingHandoffError(
+                "SDK.STALE_ARTIFACT", "The saved binding differs from the verified receiving project.",
+                expected["dawprojectSha256"], target_id="saved-project", pointer=f"/{field}",
+            )
 
 
 def verify_pair(primary, peer, **source_review):
@@ -187,16 +227,35 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--peer", type=Path, help="Compare another host's verified direct import")
-    parser.add_argument("--retain", type=Path)
     parser.add_argument("--expected-archive-sha256", help="Previously reviewed source OSTFP SHA-256")
     parser.add_argument("--receipt-sha256", help="Previously reviewed receipt SHA-256")
+    binding = parser.add_mutually_exclusive_group()
+    binding.add_argument("--retain", type=Path)
+    binding.add_argument("--save-binding", type=Path, help="Save a new binding for the verified native project")
+    binding.add_argument("--reopen-binding", type=Path, help="Verify a saved binding against the replayed evidence")
     args = parser.parse_args()
+    if (args.save_binding is not None or args.reopen_binding is not None) and args.peer is not None:
+        parser.error("A saved binding applies to a single receiving project.")
     review = {}
     if args.expected_archive_sha256 is not None or args.receipt_sha256 is not None:
         review = {"expected_archive_sha256": args.expected_archive_sha256, "expected_receipt_sha256": args.receipt_sha256}
     try:
         report, files = (verify_pair(args.directory, args.peer, **review) if args.peer
                          else verify(args.directory, **review))
+        if args.save_binding is not None or args.reopen_binding is not None:
+            record = saved_binding(report, files)
+            if args.save_binding is not None:
+                try:
+                    write_new_handoff_file(args.save_binding, (json.dumps(record, indent=2) + "\n").encode("utf-8"))
+                except FileExistsError as error:
+                    raise CAPTURE.ReceivingHandoffError(
+                        "HANDOFF_OUTPUT_EXISTS", "Choose a new path for the saved binding.",
+                        record["dawprojectSha256"], target_id="saved-project",
+                    ) from error
+            else:
+                check_saved_binding(json.loads(EXPORT.read_bounded(args.reopen_binding, 65536)), record)
+            report["savedBinding"] = {"status": "saved" if args.save_binding is not None else "verified",
+                                      "savedProject": record["savedProject"]}
         if args.retain is not None:
             args.retain.mkdir()
             for name, data in files.items():

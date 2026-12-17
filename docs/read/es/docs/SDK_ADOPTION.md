@@ -6299,6 +6299,13 @@ python examples/sdk/check-sdk-adoption.py MATRIX --verify
 
 El informe de exportación registra el SHA-256 y el tamaño en bytes de la partitura, el documento de producción, el grafo DSP, la entrada original, los ajustes del efecto y el WAV conservado. La verificación reconstruye esas identidades a partir del OSTFP original y su comprobante, y comprueba el proyecto guardado y el PCM capturado. Con solo el informe del lector nativo queda pendiente cotejar los elementos del renderizado con el original. La repetición usa la versión del exportador registrada en el DAWproject archivado.
 
+Usa el vínculo guardado para volver a comprobar en otro proceso las pruebas del proyecto receptor. Indica los SHA-256 del archivo y del comprobante que revisaste por separado. El vínculo identifica el guardado nativo exacto, el audio conservado, la mezcla y el origen. Consérvalo junto al proyecto. Revisa cada guardado nativo distinto.
+
+```sh
+python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding BINDING.json
+python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --reopen-binding BINDING.json
+```
+
 El exportador coloca la referencia a la pista retenida en el nodo Lanes del arreglo y anida dentro la lista de clips. Las comprobaciones de esquema y navegador también leen archivos anteriores con la referencia en Clips. El WAV integrado y el intervalo absoluto del clip son iguales en las dos estructuras.
 
 Si un receptor omite un clip de un intercambio anterior con una sola región, el ejemplo mueve la referencia de pista de Clips a su elemento contenedor Lanes. Primero coteja la entrada con la línea de tiempo guardada y la observación del audio OSTFP. Después escribe un archivo aparte. Conserva el WAV incrustado, los metadatos y la posición del clip. Si el diseño ya es el actual, copia el archivo byte a byte. El DAW receptor de Windows abrió el diseño actualizado, restauró la posición con Deshacer y reprodujo la forma de onda verificada tras guardar y reabrir. Su importador directo eligió 48 kHz aun cuando la sesión anterior usaba 44,1 kHz.

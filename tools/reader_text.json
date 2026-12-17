@@ -1,4 +1,16 @@
 {
+  "Use the saved binding to reopen the receiving project evidence in a new process. Supply the archive and receipt SHA-256 values you reviewed separately. The binding identifies the exact native save, retained media, mixdown, and source. Keep it alongside the project. A different native save requires its own review.": {
+    "en": "Use the saved binding to reopen the receiving project evidence in a new process. Supply the archive and receipt SHA-256 values you reviewed separately. The binding identifies the exact native save, retained media, mixdown, and source. Keep it alongside the project. A different native save requires its own review.",
+    "ja": "保存した照合記録を使うと、別のプロセスで受信側プロジェクトの検証をやり直せます。別途確認した元のOSTFPと照合記録のSHA-256を指定します。保存した照合記録は、DAWの保存ファイル、保存済み音声、ミックスダウン、原本を特定します。プロジェクトに添えて保管し、別の保存ファイルを使う場合は改めて検証します。",
+    "es": "Usa el vínculo guardado para volver a comprobar en otro proceso las pruebas del proyecto receptor. Indica los SHA-256 del archivo y del comprobante que revisaste por separado. El vínculo identifica el guardado nativo exacto, el audio conservado, la mezcla y el origen. Consérvalo junto al proyecto. Revisa cada guardado nativo distinto.",
+    "zh": "使用已保存的关联记录，可在新进程中重新核验接收端工程的证据。请提供先前单独核验过的 OSTFP 归档和回执的 SHA-256。关联记录标识确切的原生工程、保留音频、混音导出和来源。请将其与工程一起保存。使用其他原生工程存档时需重新核验。"
+  },
+  "DAWprojectの受信側で、元のOSTFPと保存済みプロジェクトの対応を別ファイルに保存し、新しいプロセスで再照合できるようにした。確認済みの原本なしでの保存、既存記録の上書き、別のDAW保存への流用を拒否した。": {
+    "en": "The DAWproject receiver saves the link between the original OSTFP and the native project in a separate file for verification in a new process. Saving without reviewed source, replacing an existing record, and reusing it with a different DAW save were refused.",
+    "ja": "DAWprojectの受信側で、元のOSTFPと保存済みプロジェクトの対応を別ファイルに保存し、新しいプロセスで再照合できるようにした。確認済みの原本なしでの保存、既存記録の上書き、別のDAW保存への流用を拒否した。",
+    "es": "El receptor de DAWproject guarda en un archivo separado el vínculo entre el OSTFP original y el proyecto nativo para verificarlo en otro proceso. Se rechazó guardar sin revisar el origen, reemplazar un registro existente y reutilizarlo con otro guardado de DAW.",
+    "zh": "DAWproject 接收端在独立文件中保存原始 OSTFP 与原生工程的关联，供新进程复核。测试确认会拒绝使用未核验的来源保存记录、覆盖现有记录或将记录用于其他 DAW 工程存档。"
+  },
   "WindowsでC++試験3件を通過した。ステレオ解析例の相関は0.60で、左右の平均では750 Hzが残り、3000 Hzが打ち消された。": {
     "en": "Three Windows C++ tests passed. The stereo example measured correlation 0.60. Averaging the channels retained 750 Hz and cancelled 3000 Hz.",
     "ja": "WindowsでC++試験3件を通過した。ステレオ解析例の相関は0.60で、左右の平均では750 Hzが残り、3000 Hzが打ち消された。",

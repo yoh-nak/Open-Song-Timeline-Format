@@ -145,10 +145,17 @@ def check_host_timeline(receipt, report):
 
 
 def checked_handoff(project_path, timeline_path, source_path, *, reviewed_export=None):
-    project = read_bounded(project_path, 2_000_000)
-    timeline = json.loads(read_bounded(timeline_path, 65536))
+    return checked_handoff_bytes(
+        read_bounded(project_path, 2_000_000), read_bounded(timeline_path, 65536),
+        read_bounded(source_path, 65536) if reviewed_export is None else None,
+        reviewed_export=reviewed_export,
+    )
+
+
+def checked_handoff_bytes(project, timeline_bytes, source_bytes, *, reviewed_export=None):
+    timeline = json.loads(timeline_bytes)
     if reviewed_export is None:
-        source = json.loads(read_bounded(source_path, 65536))
+        source = json.loads(source_bytes)
         if not isinstance(source, dict):
             raise ValueError("Expected the native reader observation of the retained audio.")
         # Only a reviewed OSTFP replay can establish render subjects in this check.
@@ -225,19 +232,28 @@ def prepare_receiving_media(project_path, timeline_path, source_path, output):
 def check(project_path, timeline_path, source_path, saved_path, export_path, export_start, host_build,
           receiving_timeline_path=None, *, float_render_gain_db=None, float_render_channel=None,
           handoff_report_path=None, reviewed_export=None, verified_render_subjects=None):
-    project, source, (first, end), reference, pcm = checked_handoff(
-        project_path, timeline_path, source_path, reviewed_export=reviewed_export
+    handoff = checked_handoff(project_path, timeline_path, source_path, reviewed_export=reviewed_export)
+    return check_saved_capture(
+        handoff, read_bounded(saved_path, 64 * 1024 * 1024), read_bounded(export_path, 2_000_000),
+        export_start, host_build,
+        receiving_timeline=read_bounded(receiving_timeline_path, 65536) if receiving_timeline_path is not None else None,
+        handoff_bytes=read_bounded(handoff_report_path, 65536) if handoff_report_path is not None else None,
+        reviewed_source=reviewed_export is not None, verified_render_subjects=verified_render_subjects,
+        float_render_gain_db=float_render_gain_db, float_render_channel=float_render_channel,
     )
+
+
+def check_saved_capture(handoff, saved, captured, export_start, host_build, *,
+                        receiving_timeline=None, handoff_bytes=None, reviewed_source=False,
+                        verified_render_subjects=None, float_render_gain_db=None, float_render_channel=None):
+    project, source, (first, end), reference, pcm = handoff
     handoff_identity = None
     render_review = None
-    if handoff_report_path is not None:
-        handoff_bytes = read_bounded(handoff_report_path, 65536)
+    if handoff_bytes is not None:
         if verified_render_subjects is not None:
             source = {**source, "retainedRenderSubjects": verified_render_subjects}
         render_review = verify_export_handoff(json.loads(handoff_bytes), source, digest(project), [first, end])
         handoff_identity = digest(handoff_bytes)
-    saved = read_bounded(saved_path, 64 * 1024 * 1024)
-    captured = read_bounded(export_path, 2_000_000)
     if saved in (project, captured, reference):
         raise ValueError("Provide the receiving DAW's saved project as a separate artifact.")
     if float_render_channel is not None and (float_render_gain_db is None or float_render_channel not in ("left", "right")):
@@ -274,12 +290,11 @@ def check(project_path, timeline_path, source_path, saved_path, export_path, exp
         }
         if float_render_channel is not None:
             report["comparison"]["channel"] = float_render_channel
-    if reviewed_export is not None:
+    if reviewed_source:
         report["sourceVerification"] = "reviewed-ostfp-and-receipt-replay"
-    if receiving_timeline_path is not None:
-        payload = read_bounded(receiving_timeline_path, 65536)
+    if receiving_timeline is not None:
         report["receivingTimeline"] = {
-            **check_host_timeline(json.loads(payload), report), "receiptSha256": digest(payload),
+            **check_host_timeline(json.loads(receiving_timeline), report), "receiptSha256": digest(receiving_timeline),
         }
     if handoff_identity is not None:
         report["dawprojectHandoffReportSha256"] = handoff_identity

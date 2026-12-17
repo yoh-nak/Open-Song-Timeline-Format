@@ -62,6 +62,28 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "distinct receiving host"):
                     evidence.verify_pair(Path("primary"), Path("peer"))
 
+    def test_saved_binding_requires_review_and_matches_exact_project_and_frame_types(self):
+        files = {"saved.project": b"native save"}
+        capture = {"dawprojectSha256": "a" * 64, "receivingTimeline": {"receiptSha256": "b" * 64},
+                   "sampleRateHz": 48000, "exportWaveSha256": "c" * 64}
+        report = {"channels": {"mono": capture}, "targetFrameRange": [0, 100], "savedMediaSha256": "d" * 64}
+        with self.assertRaises(receiver.ReceivingHandoffError) as missing:
+            evidence.saved_binding(report, files)
+        self.assertEqual(missing.exception.report["findings"][0]["code"], "HANDOFF_SOURCE_REVIEW_REQUIRED")
+        report["reviewedSource"] = {"archiveSha256": "e" * 64, "receiptSha256": "f" * 64}
+        capture["retainedRenderReview"] = {
+            "status": "verified",
+            "subjects": {name: {"sha256": "1" * 64, "byteLength": 32}
+                         for name in receiver.RETAINED_RENDER_SUBJECT_NAMES},
+        }
+        record = evidence.saved_binding(report, files)
+        evidence.check_saved_binding(json.loads(json.dumps(record)), record)
+        for field, replacement in (("targetFrameRange", [False, 100]),
+                                   ("savedProject", {"sha256": "2" * 64, "byteLength": 11})):
+            with self.subTest(field=field), self.assertRaises(receiver.ReceivingHandoffError) as stale:
+                evidence.check_saved_binding({**record, field: replacement}, record)
+            self.assertEqual(stale.exception.report["findings"][0]["pointer"], f"/{field}")
+
     def test_evidence_reuses_only_the_saved_exporter_version(self):
         payload = exporter.dawproject_payload(b"fixture", 12000, 30000, application_version="1.0.0")
         self.assertEqual(evidence.replay_application_version(payload), "1.0.0")

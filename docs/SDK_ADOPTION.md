@@ -6080,6 +6080,13 @@ python examples/sdk/check-sdk-adoption.py MATRIX --verify
 
 The export report records the SHA-256 and byte length of the score, production document, DSP graph, original input, effect settings and retained WAV. The receiving evidence checker reconstructs those identities from the original OSTFP and receipt and checks the saved project and captured PCM. A native reader report alone leaves the render subjects awaiting source review. Replay uses the exporter version recorded in the archived DAWproject.
 
+Use the saved binding to reopen the receiving project evidence in a new process. Supply the archive and receipt SHA-256 values you reviewed separately. The binding identifies the exact native save, retained media, mixdown, and source. Keep it alongside the project. A different native save requires its own review.
+
+```sh
+python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding BINDING.json
+python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --reopen-binding BINDING.json
+```
+
 The exporter puts the retained track reference on its arrangement Lanes node and nests the clip list inside it. The schema and browser checks also read earlier archives with the reference on Clips. The embedded WAV and absolute clip range are identical across the two layouts.
 
 If a receiver omits a clip from an earlier single-region handoff, the upgrade example moves the track reference from Clips to a containing Lanes element. It verifies the input against the saved timeline and OSTFP audio observation first, then writes a new archive. The embedded WAV, metadata and clip placement are preserved. The already-current layout passes through byte for byte. The Windows receiving DAW opened the upgraded layout, restored the clip position after Undo, and reproduced the checked waveform after native save and reopen. Its direct importer chooses 48 kHz even when the previous session ran at 44.1 kHz.

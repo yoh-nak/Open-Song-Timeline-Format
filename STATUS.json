@@ -1,4 +1,21 @@
 {
+  "sdkRetainedDawprojectSavedBinding": {
+    "baseCommit": "cbb16d571420d3cb56c5069e2b2ae0c5e1eb8308",
+    "status": "verified-reference-preview",
+    "sdkBaseline": "1.1.21",
+    "sources": [
+      "examples/sdk/check-retained-dawproject-capture.py",
+      "examples/sdk/check-retained-dawproject-evidence.py",
+      "examples/sdk/test_retained_receiving_timeline.py"
+    ],
+    "verification": [
+      "Windows: 22 receiving timeline tests. Capture replay checks the same byte snapshot that the reference host retains.",
+      "Used separate CLI processes to save and reopen a binding with archived real DAW saves; checked refusal without externally reviewed pins, an occupied destination, and reuse against a different native save.",
+      "Saved and reopened the separate archived capture that required a recovered preset."
+    ],
+    "pending": "DAW-native storage of the association and subsequent editing/resaving by a third-party DAW have not been verified. No SDK API or format version change.",
+    "next": "Add independent live host or adapter evidence for persistence through edits and resaves, rechecking source and placement before authorizing playback."
+  },
   "portableDspStereoAnalysis": {
     "branch": "develop",
     "verifiedCommit": "bb683129c744b67c4f42cc531cf9d2a16fdf86e6",

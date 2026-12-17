@@ -6299,6 +6299,13 @@ python examples/sdk/check-sdk-adoption.py MATRIX --verify
 
 导出报告记录乐谱、制作文档、DSP 图、原始输入、效果设置和保留的 WAV 的 SHA-256 及字节数。接收证据检查程序根据原始 OSTFP 和回执重建这些标识，并核对已保存的工程和录制的 PCM。仅凭原生读取报告时，渲染来源仍待核验。复核使用归档 DAWproject 中记录的导出器版本。
 
+使用已保存的关联记录，可在新进程中重新核验接收端工程的证据。请提供先前单独核验过的 OSTFP 归档和回执的 SHA-256。关联记录标识确切的原生工程、保留音频、混音导出和来源。请将其与工程一起保存。使用其他原生工程存档时需重新核验。
+
+```sh
+python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --save-binding BINDING.json
+python examples/sdk/check-retained-dawproject-evidence.py PRIMARY --expected-archive-sha256 ARCHIVE_SHA --receipt-sha256 RECEIPT_SHA --reopen-binding BINDING.json
+```
+
 导出时在编排的 Lanes 节点上设置保留音轨的引用，并在其下保存片段列表。架构和浏览器检查也可读取在 Clips 上设置引用的旧文件。两种布局的内嵌 WAV 和片段的绝对范围完全一致。
 
 如果接收端遗漏早期单区段交接文件中的片段，此示例会将轨道引用从 Clips 移到外层 Lanes。先将输入与保存的时间线和 OSTFP 音频观测记录核对，再写入新档案。保留内嵌 WAV、元数据和片段位置。已采用当前结构的档案按原字节复制。Windows 接收 DAW 能打开转换后的结构、通过撤销恢复片段位置，并在原生保存和重开后重现所核验的波形。即便上一会话运行在 44.1 kHz，直接导入也会使用 48 kHz。
