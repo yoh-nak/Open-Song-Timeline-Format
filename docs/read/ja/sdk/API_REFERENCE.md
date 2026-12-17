@@ -2443,12 +2443,50 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="dc-ds-fine-and-coda"></a>
+## ダ・カーポ、ダル・セーニョ、フィーネとコーダ
+
+SDKで作成した旋律やピアノのスコアで、小節線に戻りの指示を1か所設定します。弱起を含めて小節を0から数えます。戻る指示と復帰後の停止位置には直後の小節番号を、セーニョとコーダには移動先の小節番号を指定します。セーニョを省くと曲頭に戻ります。停止位置を省くと最後まで演奏し、停止位置だけならフィーネ、コーダも指定するとTo Codaになります。
+
+反復は戻る指示の位置までに完了させます。戻った後は反復を行わず、1番括弧を飛ばします。フィーネとTo Codaは戻った後だけ有効です。戻る指示を解除しても反復は残り、反復を解除しても戻る指示は残ります。
+
+[`stageNotationJump`](../../../../examples/sdk/notation-melody/jump.mjs) · [`stage_notation_jump`](../../../../examples/sdk/notation-melody/jump.py)
+
+~~~javascript
+const part = stageNotationJump(source, 5, 3, 1, 5).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 15360, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_jump(source, 5, 3, 1, 5).copy_bytes()
+fine = stage_notation_jump(part, 6, 2).copy_bytes()
+original = stage_notation_jump(part, 0).copy_bytes()
+~~~
+
+~~~text
+jump.ostf       1    2       3        4    5             6
+index           0    1       2        3    4             5
+                     Segno   To Coda       D.S. al Coda  Coda
+notation-repeat 1 → 2 → 3 → 4 → 5 → 2 → 3 → 6
+
+source = exact SDK notation bytes
+jumpAfter / jump_after = 1..measureCount   (0 alone clears)
+returnStop / return_stop = 0 | segno < stop < jumpAfter
+segno = null / None (D.C.) | 0..jumpAfter-1 (D.S.)
+coda = null / None | jumpAfter..measureCount-1 (requires stop)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid bounds, repeat after jump or return point in skipped ending
+SDK.UNSUPPORTED_FORMAT = noncanonical navigation or playback plan
+node examples/sdk/notation-melody/jump.mjs
+python examples/sdk/notation-melody/jump.py
+~~~
+
 <a id="repeats-and-alternate-endings"></a>
 ## 反復記号と1番・2番括弧
 
 SDKで作成した旋律やピアノのスコアで反復区間をまとめて置き換えます。小節番号は0から数え、終了位置の小節は範囲に含めません。重ならない区間を昇順に指定し、演奏回数は合計2〜8回とします。括弧を使う場合は、1回目に1番括弧まで演奏し、2回目は共通部分から2番括弧に進みます。
 
-反復を再生するには有限の演奏プランを使います。元の音符は楽譜の順に保持されます。連続する小節を一つのVisitにまとめ、跳躍時に持続音を切ります。移動先より前に始まった音は鳴らし直しません。空のリストで反復記号とプランを削除できます。反復の入れ子や他の跳躍記号には未対応です。
+反復を再生するには有限の演奏プランを使います。元の音符は楽譜の順に保持されます。連続する小節を一つのVisitにまとめ、跳躍時に持続音を切ります。移動先より前に始まった音は鳴らし直しません。反復の入れ子には未対応です。
 
 [`stageNotationRepeats`](../../../../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../../../../examples/sdk/notation-melody/repeats.py)
 

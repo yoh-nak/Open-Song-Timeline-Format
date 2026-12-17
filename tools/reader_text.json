@@ -11,6 +11,36 @@
     "es": "La sesión guardada de Transit y su audio se trasladaron y reabrieron con el WAV original apartado temporalmente. Los 36 000 cuadros Float32 a 48 kHz coincidieron con la salida anterior. El ejemplo rechaza un WAV ausente o una muestra alterada. Pasaron 32 pruebas de regresión. Se trasladaron cinco archivos antiguos de verificación o de Rust a E con revisión de hashes. El espacio libre en C aumentó 89 710 592 bytes.",
     "zh": "将 Transit 会话和素材移动到新目录，并在临时移开原目录的 WAV 后重新打开。48 kHz 的 36,000 帧 Float32 输出与移动前完全一致。参考工具拒绝缺失的保存 WAV 或更改后的单个样本。32 项回归测试通过。五项旧验证文件或 Rust 文件经哈希核验转移到 E 盘，C 盘可用空间增加了 89,710,592 字节。"
   },
+  "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい": {
+    "ja": "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい",
+    "en": "Return to the beginning or Segno, then stop at Fine or continue to the Coda",
+    "es": "Volver al inicio o al Segno y terminar en Fine o continuar en la Coda",
+    "zh": "返回曲首或 Segno，再于 Fine 结束或跳至 Coda"
+  },
+  "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい。": {
+    "ja": "曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい。",
+    "en": "Return to the beginning or Segno, then stop at Fine or continue to the Coda.",
+    "es": "Volver al inicio o al Segno y terminar en Fine o continuar en la Coda.",
+    "zh": "返回曲首或 Segno，再于 Fine 结束或跳至 Coda。"
+  },
+  "D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。": {
+    "ja": "D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。",
+    "en": "Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats.",
+    "es": "Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones.",
+    "zh": "返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。"
+  },
+  "Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump.": {
+    "en": "Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump.",
+    "ja": "D.C.またはD.S.を1か所に設定し、フィーネやコーダを指定できます。0で解除します。",
+    "es": "Indica un retorno D.C. o D.S. con Fine o Coda opcional. Cero elimina el salto.",
+    "zh": "设置一次 D.C. 或 D.S. 返回，可选 Fine 或 Coda。零清除跳转。"
+  },
+  "Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump.": {
+    "en": "Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump.",
+    "ja": "反復記号と演奏プランを置き換えます。空のリストは跳躍を残し、反復だけを解除します。",
+    "es": "Sustituye las repeticiones y el plan finito. Una lista vacía elimina las repeticiones y conserva el salto.",
+    "zh": "替换反复记号及有限演奏计划。空列表清除反复并保留跳转。"
+  },
   "In Transit 0.7.6 on Windows x64, the same DAWproject opened directly. Move and Undo restored frames 12000 through 23999. The first and fresh-process reopened Float32 mixes matched across all 36000 frames. The maximum per-channel error against the expected mix with the host pan law was 2.5e-8.": {
     "en": "In Transit 0.7.6 on Windows x64, the same DAWproject opened directly. Move and Undo restored frames 12000 through 23999. The first and fresh-process reopened Float32 mixes matched across all 36000 frames. The maximum per-channel error against the expected mix with the host pan law was 2.5e-8.",
     "ja": "Windows x64のTransit 0.7.6は同じDAWprojectを直接開けました。移動後のUndoでフレーム12,000から23,999の配置が戻りました。初回と別プロセスで開き直したFloat32出力は全36,000フレームで一致しました。パン則を考慮した期待値との差は各チャンネルで最大2.5e-8でした。",

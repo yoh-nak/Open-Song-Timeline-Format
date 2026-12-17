@@ -292,6 +292,20 @@ def _add_beams(events, spans, beams, bars):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.")
 
 
+def _read_jump(marks):
+    def position(mark):
+        return int(mark["anchor"]["measureId"][4:])
+
+    by_kind = {m["kind"]: m for m in marks}
+    back = by_kind.get("da-capo") or by_kind.get("dal-segno")
+    if back is None:
+        return None
+    stop = by_kind.get("fine") or by_kind.get("to-coda")
+    return (position(back) + 1, position(stop) + 1 if stop else 0,
+            position(by_kind["segno"]) if "segno" in by_kind else None,
+            position(by_kind["coda"]) if "coda" in by_kind else None)
+
+
 def _read_repeats(marks):
     # Re-encoding checks all other navigation fields and the complete playback plan.
     if not isinstance(marks, list) or len(marks) > 256:
@@ -313,13 +327,13 @@ def _read_repeats(marks):
     return rows
 
 
-def _apply_repeats(score, bars, repeats):
+def _apply_repeats(score, bars, repeats, jump):
     def invalid():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint repeat ranges, 2–8 passes and optional paired endings.")
 
     if not isinstance(repeats, (tuple, list)) or len(repeats) > len(bars):
         invalid()
-    if not repeats:
+    if not repeats and jump is None:
         return
     navigation, visits = [], []
 
@@ -359,14 +373,53 @@ def _apply_repeats(score, bars, repeats):
                                    "endingType": "closed" if number == 1 else "open", "status": "resolved"})
             visit(start, first)
             cursor, occupied = stop, after
-    visit(cursor, len(bars))
+    if jump is None:
+        visit(cursor, len(bars))
+    else:
+        after, stop, segno, coda = jump
+        begin = 0 if segno is None else segno
+        until = stop or len(bars)
+        if (any(type(x) is not int for x in (after, stop, begin)) or not 1 <= after <= len(bars)
+                or occupied > after or not 0 <= begin < after or begin >= until
+                or (stop and stop >= after)
+                or (coda is not None and (type(coda) is not int or not stop or not after <= coda < len(bars)))):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Invalid jump, Segno, Fine or Coda position.")
+        if segno is not None:
+            navigation.append({"id": "jump:segno", "kind": "segno", "anchor": anchor(segno), "status": "resolved"})
+        label = ("D.C." if segno is None else "D.S.") + (" al Coda" if coda is not None else " al Fine" if stop else "")
+        navigation.append({"id": "jump:back", "kind": "da-capo" if segno is None else "dal-segno",
+                           "anchor": anchor(after - 1, True), **({} if segno is None else {"targetId": "jump:segno"}),
+                           "text": label, "status": "resolved"})
+        if coda is not None:
+            navigation.append({"id": "jump:to", "kind": "to-coda", "anchor": anchor(stop - 1, True),
+                               "targetId": "jump:coda", "text": "To Coda", "status": "resolved"})
+            navigation.append({"id": "jump:coda", "kind": "coda", "anchor": anchor(coda), "status": "resolved"})
+        elif stop:
+            navigation.append({"id": "jump:fine", "kind": "fine", "anchor": anchor(stop - 1, True),
+                               "text": "Fine", "status": "resolved"})
+        visit(cursor, after)
+        # On return skip first endings and do not repeat any section again.
+        resume = begin
+        for row in repeats:
+            if len(row) != 5:
+                continue
+            second, first = row[1], row[3]
+            if second <= begin or first >= until:
+                continue
+            if begin >= first or until <= second:
+                raise SdkError("SDK.INVALID_ARGUMENT", "The return cannot start or stop inside a skipped first ending.")
+            visit(resume, first)
+            resume = second
+        visit(resume, until)
+        if coda is not None:
+            visit(coda, len(bars))
     score["notation"]["navigation"] = navigation
     score["notation"]["performancePlanRefs"] = [{"domain": "core", "type": "performancePlan", "id": "notation-repeat"}]
     score["performancePlans"] = [{"id": "notation-repeat", "mode": "orderedFinite",
                                   "defaultRealization": "fixed", "visits": visits}]
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=()):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None):
     piano = cross is not None
     dual = lower_voice is not None
     if meters is None:
@@ -424,7 +477,7 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
             "offsetQuarter": _rational(0), "attributes": {"meter": _printed_meter(*signature)}})
     if beams is not None:
         _add_beams(events, spans, beams, bars)
-    _apply_repeats(score, bars, repeats)
+    _apply_repeats(score, bars, repeats, jump)
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -624,11 +677,15 @@ def _review(source, dual, piano, allow_chords):
         if ticks == n * 1920 // d or (pickup_ticks and len(measures) == 1):
             ticks = 0
         ending = ticks, measures[-1].get("rightBarline", "regular")
-        repeats = _read_repeats(score["notation"].get("navigation", []))
-        if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats) != data:
+        marks = score["notation"].get("navigation", [])
+        if not isinstance(marks, list) or len(marks) > 260:
             raise ValueError
-        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats
+        jump = _read_jump(marks)
+        repeats = _read_repeats([m for m in marks if m["kind"] in ("repeat-start", "repeat-end", "ending")])
+        if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
+                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump) != data:
+            raise ValueError
+        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, ZeroDivisionError, SdkError):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
 
@@ -642,8 +699,9 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
     beams = None
     ending = (0, "regular")
     repeats = ()
+    jump = None
     if source is not None:
-        _, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        _, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump = _review(source, lower_voice is not None, cross is not None, allow_chords)
         if pickup_ticks is None:
             pickup_ticks = old_pickup
         if meters is None and type(measure_count) is int:
@@ -661,7 +719,7 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
             plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep], interval
     if pickup_ticks is None:
         pickup_ticks = 0
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams, meters, pickup_ticks, ending, repeats), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams, meters, pickup_ticks, ending, repeats, jump), _LIMIT)
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
@@ -692,15 +750,15 @@ def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], le
 def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
                             names: Sequence[tuple[str, str]]) -> ByteSequence:
     """Replace printed key signatures and pitch spellings without changing any playback note."""
-    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters, pickup_ticks, ending, repeats), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters, pickup_ticks, ending, repeats, jump), _LIMIT)
 
 
 def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic: int,
                                  octave_change: int = 0) -> ByteSequence:
     """Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged."""
-    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump = _review(source, True, True, True)
     interval = diatonic, chromatic, octave_change
     previous = saved[2] if saved else None
     shift = _fifth_shift(previous) - _fifth_shift(interval)
@@ -710,7 +768,7 @@ def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chrom
     names = [(i, _LETTERS[(_LETTERS.index(step) + delta) % 7]) for i, step in prior_names]
     plan = (keys, names, interval) if any(interval) else (keys, names, None) if keys else None
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams, meters, pickup_ticks, ending, repeats), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams, meters, pickup_ticks, ending, repeats, jump), _LIMIT)
 
 
 def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] = ()) -> ByteSequence:
@@ -719,24 +777,36 @@ def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] 
             or len(break_before) > 4096 or any(not isinstance(i, str) for i in break_before)
             or len(set(break_before)) != len(break_before)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique notation event IDs.")
-    count, prior, cross, dotted, groups, plan, _, meters, pickup_ticks, ending, repeats = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, _, meters, pickup_ticks, ending, repeats, jump = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before), meters, pickup_ticks, ending, repeats), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before), meters, pickup_ticks, ending, repeats, jump), _LIMIT)
 
 
 def stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int,
                           right_barline: str = "light-heavy") -> ByteSequence:
     """Set the final measure length and right barline. Zero restores the active meter length."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, _, repeats = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, _, repeats, jump = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, (final_bar_ticks, right_barline), repeats), _LIMIT)
+                                       meters, pickup, (final_bar_ticks, right_barline), repeats, jump), _LIMIT)
 
 
 def stage_notation_repeats(source: bytes | bytearray,
                            repeats: Sequence[tuple[int, int, int] | tuple[int, int, int, int, int]]) -> ByteSequence:
-    """Replace written repeats and their finite playback plan. An empty list restores linear playback."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, _ = _review(source, True, True, True)
+    """Replace written repeats and their finite playback plan. An empty list removes repeats and retains any jump."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, _, jump = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats), _LIMIT)
+                                       meters, pickup, ending, repeats, jump), _LIMIT)
+
+
+def stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int = 0,
+                        segno: int | None = None, coda: int | None = None) -> ByteSequence:
+    """Set one D.C. or D.S. return with optional Fine or Coda. Zero clears the jump."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, _ = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    jump = (jump_after, return_stop, segno, coda)
+    if type(jump_after) is int and type(return_stop) is int and jump == (0, 0, None, None):
+        jump = None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump), _LIMIT)

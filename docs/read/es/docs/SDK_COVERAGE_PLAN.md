@@ -43,7 +43,11 @@ Para melodía y piano, indica ternas ordenadas de índice de compás, numerador 
 
 Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera desde cero y excluye el compás de fin. Ordena los intervalos sin solaparlos y elige de dos a ocho pasadas. Con casillas, la primera pasada incluye la primera casilla y la segunda salta de la parte común a la segunda casilla.
 
-Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. Una lista vacía elimina las marcas y el plan. No se admiten repeticiones anidadas ni otros saltos.
+Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. No se admiten repeticiones anidadas.
+
+Indica un retorno en una barra de compás de una melodía o partitura de piano del SDK. Cuenta desde cero, incluida la anacrusa. El salto y la parada indican límites exclusivos. Segno y Coda indican compases de destino. Sin Segno se vuelve al inicio. Sin parada se continúa hasta el final. Una parada sola indica Fine y con Coda indica To Coda.
+
+Completa las repeticiones antes del salto. Al volver, omite las primeras casillas y no repitas de nuevo. Fine y To Coda solo se aplican al volver. Eliminar un salto conserva las repeticiones y viceversa.
 
 Acorta el último compás de una melodía o partitura de piano creada por el SDK desde su primer pulso. Indica un múltiplo positivo de 240 ticks inferior al compás completo o cero para restaurarlo. La anacrusa y el compás final deben ser distintos. Por defecto se dibuja una barra final. Los clips y la línea de tiempo terminan en el nuevo punto. Las notas conservan sus ticks.
 

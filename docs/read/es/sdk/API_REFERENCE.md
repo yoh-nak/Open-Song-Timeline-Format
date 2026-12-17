@@ -2455,12 +2455,50 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="dc-ds-fine-and-coda"></a>
+## D.C., D.S., Fine y Coda
+
+Indica un retorno en una barra de compás de una melodía o partitura de piano del SDK. Cuenta desde cero, incluida la anacrusa. El salto y la parada indican límites exclusivos. Segno y Coda indican compases de destino. Sin Segno se vuelve al inicio. Sin parada se continúa hasta el final. Una parada sola indica Fine y con Coda indica To Coda.
+
+Completa las repeticiones antes del salto. Al volver, omite las primeras casillas y no repitas de nuevo. Fine y To Coda solo se aplican al volver. Eliminar un salto conserva las repeticiones y viceversa.
+
+[`stageNotationJump`](../../../../examples/sdk/notation-melody/jump.mjs) · [`stage_notation_jump`](../../../../examples/sdk/notation-melody/jump.py)
+
+~~~javascript
+const part = stageNotationJump(source, 5, 3, 1, 5).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 15360, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_jump(source, 5, 3, 1, 5).copy_bytes()
+fine = stage_notation_jump(part, 6, 2).copy_bytes()
+original = stage_notation_jump(part, 0).copy_bytes()
+~~~
+
+~~~text
+jump.ostf       1    2       3        4    5             6
+index           0    1       2        3    4             5
+                     Segno   To Coda       D.S. al Coda  Coda
+notation-repeat 1 → 2 → 3 → 4 → 5 → 2 → 3 → 6
+
+source = exact SDK notation bytes
+jumpAfter / jump_after = 1..measureCount   (0 alone clears)
+returnStop / return_stop = 0 | segno < stop < jumpAfter
+segno = null / None (D.C.) | 0..jumpAfter-1 (D.S.)
+coda = null / None | jumpAfter..measureCount-1 (requires stop)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid bounds, repeat after jump or return point in skipped ending
+SDK.UNSUPPORTED_FORMAT = noncanonical navigation or playback plan
+node examples/sdk/notation-melody/jump.mjs
+python examples/sdk/notation-melody/jump.py
+~~~
+
 <a id="repeats-and-alternate-endings"></a>
 ## Repeticiones y casillas de primera y segunda vez
 
 Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera desde cero y excluye el compás de fin. Ordena los intervalos sin solaparlos y elige de dos a ocho pasadas. Con casillas, la primera pasada incluye la primera casilla y la segunda salta de la parte común a la segunda casilla.
 
-Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. Una lista vacía elimina las marcas y el plan. No se admiten repeticiones anidadas ni otros saltos.
+Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. No se admiten repeticiones anidadas.
 
 [`stageNotationRepeats`](../../../../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../../../../examples/sdk/notation-melody/repeats.py)
 

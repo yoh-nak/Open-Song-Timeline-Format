@@ -5054,6 +5054,46 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
         self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
 
+    def test_notation_melody_jump(self):
+        jump = ostf_sdk.stage_notation_jump
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/jump.ostf").read_bytes()
+        base = jump(file, 0).copy_bytes()
+        self.assertEqual(jump(base, 5, 3, 1, 5).copy_bytes(), file)
+
+        def order(data):
+            gates = ostf_sdk.read_core_visit_note_window(data, "notation-repeat", 0, 50000, 200000, 10000)
+            return [int(g.note.id[1:]) for g in gates]
+
+        self.assertEqual(order(file), [0, 1, 2, 3, 4, 1, 2, 5])
+        self.assertEqual(order(jump(file, 6, 2).copy_bytes()), [0, 1, 2, 3, 4, 5, 0, 1])
+        self.assertEqual(order(jump(file, 4, 0, 2).copy_bytes()), [0, 1, 2, 3, 2, 3, 4, 5])
+        score = json.loads(file)
+        marks = score["notation"]["navigation"]
+        self.assertEqual(marks[1]["targetId"], marks[0]["id"])
+        self.assertEqual(marks[2]["targetId"], marks[3]["id"])
+        marks[2]["targetId"] = marks[0]["id"]
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            jump(json.dumps(score, separators=(",", ":")).encode(), 0)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        for args in [(0, 1), (7,), (False,), (5, 5), (5, 2, 2), (5, 1, -1), (5, 0, None, 5), (5, 2, None, 4), (5, 2, 1, 6)]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                jump(file, *args)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
+    def test_notation_melody_jump_with_endings(self):
+        jump, repeat = ostf_sdk.stage_notation_jump, ostf_sdk.stage_notation_repeats
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/repeats.ostf").read_bytes()
+        part = jump(file, 5).copy_bytes()
+        gates = ostf_sdk.read_core_visit_note_window(part, "notation-repeat", 0, 40000, 200000, 10000)
+        self.assertEqual([g.note.id for g in gates], ["n0", "n1", "n2", "n1", "n3", "n4", "n0", "n1", "n3", "n4"])
+        self.assertEqual(jump(part, 0).copy_bytes(), file)
+        self.assertEqual(repeat(part, []).copy_bytes(), jump(repeat(file, []).copy_bytes(), 5).copy_bytes())
+        end = ostf_sdk.stage_notation_ending
+        self.assertEqual(end(end(part, 960).copy_bytes(), 0, "regular").copy_bytes(), part)
+        for args in [(3,), (5, 0, 2), (5, 3)]:
+            with self.assertRaises(ostf_sdk.SdkError):
+                jump(file, *args)
+
     def test_notation_melody_repeats(self):
         repeat = ostf_sdk.stage_notation_repeats
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/repeats.ostf").read_bytes()

@@ -9,6 +9,22 @@
     "freeBytesIncrease": 89710592,
     "next": "Test restored audio with native plug-in state in a bounded real-time preparation and process lifecycle, preserving the verified offline clip as a reference."
   },
+  "notationJump": {
+    "verifiedCommit": "65facefa4e4ec2012e1950e0ffad5e0448965ccd",
+    "branch": "develop",
+    "base": "7f76690f8bf20a2de59d8175ae0b3bdc1d7c3656",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Stage a single D.C. or D.S. return, optionally al Fine or al Coda. Resolve navigation targets and rebuild the linked notation-repeat plan. Preserve independent repeat edits and skip first endings on return.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/jump.ostf",
+      "examples/sdk/notation-melody/jump.mjs",
+      "examples/sdk/notation-melody/jump.py"
+    ],
+    "verification": "TypeScript build and 22 focused tests per SDK. JavaScript archive opened and reproduced in Python. 132 mixed-meter pickup cases checked for attack order, JavaScript performance ticks, byte identity across SDKs and exact jump removal. Public API index and four reader editions checked.",
+    "limits": "Exact SDK melody and piano scores only. One return. Complete repeats before the jump. No nesting or repeat traversal after returning. No external host playback, visual rendering or full suite.",
+    "next": "node examples/sdk/notation-melody/jump.mjs after compiling sdk/typescript. Consider editing dynamics and articulations."
+  },
   "sdkExternalAudioTransitDirectReopen": {
     "baseCommit": "a074afdbac71d75b5d7d7fb2f3f223549b934aae",
     "status": "verified-second-independent-daw-offline",

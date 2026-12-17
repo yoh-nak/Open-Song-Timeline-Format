@@ -7457,3 +7457,39 @@ test("notation melody repeated piano gates cut only on jumps and rebuild after a
   assert.deepEqual(sdk.stageNotationEnding(short, 0, "regular").copyBytes(), part);
   assert.throws(() => sdk.stagePianoScore(3, held, [], [], part), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody D.S. al Coda resolves targets and replaces a jump with D.C. al Fine", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/jump.ostf", import.meta.url));
+  const jump = sdk.stageNotationJump;
+  const base = jump(file, 0).copyBytes();
+  assert.deepEqual(Buffer.from(jump(base, 5, 3, 1, 5).copyBytes()), file);
+  const order = b => sdk.readCoreVisitNoteWindow(b, "notation-repeat", 0, 50000, 200000, 10000)
+    .map(g => Number(g.note.id.slice(1)));
+  assert.deepEqual(order(file), [0,1,2,3,4,1,2,5]);
+  assert.deepEqual(order(jump(file, 6, 2).copyBytes()), [0,1,2,3,4,5,0,1]);
+  assert.deepEqual(order(jump(file, 4, 0, 2).copyBytes()), [0,1,2,3,2,3,4,5]);
+  const score = JSON.parse(file);
+  const marks = score.notation.navigation;
+  assert.equal(marks[1].targetId, marks[0].id);
+  assert.equal(marks[2].targetId, marks[3].id);
+  marks[2].targetId = marks[0].id;
+  assert.throws(() => jump(Buffer.from(JSON.stringify(score)), 0), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  for (const args of [[0,1],[7],[5,5],[5,2,2],[5,1,-1],[5,0,null,5],[5,2,null,4],[5,2,1,6]]) {
+    assert.throws(() => jump(file, ...args), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody jump returns through second endings and retains independent edits", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/repeats.ostf", import.meta.url));
+  const jump = sdk.stageNotationJump;
+  const part = jump(file, 5).copyBytes();
+  const gates = sdk.readCoreVisitNoteWindow(part, "notation-repeat", 0, 40000, 200000, 10000);
+  assert.deepEqual(gates.map(g => g.note.id), ["n0","n1","n2","n1","n3","n4","n0","n1","n3","n4"]);
+  assert.deepEqual(Buffer.from(jump(part, 0).copyBytes()), file);
+  assert.deepEqual(sdk.stageNotationRepeats(part, []).copyBytes(), jump(sdk.stageNotationRepeats(file, []).copyBytes(), 5).copyBytes());
+  const shortened = sdk.stageNotationEnding(part, 960).copyBytes();
+  assert.deepEqual(sdk.stageNotationEnding(shortened, 0, "regular").copyBytes(), part);
+  assert.throws(() => jump(file, 3), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => jump(file, 5, 0, 2), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => jump(file, 5, 3), errorCode("SDK.INVALID_ARGUMENT"));
+});

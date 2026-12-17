@@ -2455,12 +2455,50 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="dc-ds-fine-and-coda"></a>
+## D.C.、D.S.、Fine 与 Coda
+
+在 SDK 创建的旋律或钢琴谱中设置一次小节线处的跳转。小节从零开始编号，包含弱起。跳转与返回后的停止位置使用不含终点的边界，Segno 和 Coda 使用目标小节索引。省略 Segno 则回到曲首，省略停止位置则奏到结尾。仅指定停止位置表示 Fine，同时指定 Coda 表示 To Coda。
+
+跳转前须结束所有反复。返回后跳过第一结尾，不再反复。Fine 和 To Coda 仅在返回后生效。清除跳转会保留反复，清除反复也会保留跳转。
+
+[`stageNotationJump`](../../../../examples/sdk/notation-melody/jump.mjs) · [`stage_notation_jump`](../../../../examples/sdk/notation-melody/jump.py)
+
+~~~javascript
+const part = stageNotationJump(source, 5, 3, 1, 5).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 15360, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_jump(source, 5, 3, 1, 5).copy_bytes()
+fine = stage_notation_jump(part, 6, 2).copy_bytes()
+original = stage_notation_jump(part, 0).copy_bytes()
+~~~
+
+~~~text
+jump.ostf       1    2       3        4    5             6
+index           0    1       2        3    4             5
+                     Segno   To Coda       D.S. al Coda  Coda
+notation-repeat 1 → 2 → 3 → 4 → 5 → 2 → 3 → 6
+
+source = exact SDK notation bytes
+jumpAfter / jump_after = 1..measureCount   (0 alone clears)
+returnStop / return_stop = 0 | segno < stop < jumpAfter
+segno = null / None (D.C.) | 0..jumpAfter-1 (D.S.)
+coda = null / None | jumpAfter..measureCount-1 (requires stop)
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid bounds, repeat after jump or return point in skipped ending
+SDK.UNSUPPORTED_FORMAT = noncanonical navigation or playback plan
+node examples/sdk/notation-melody/jump.mjs
+python examples/sdk/notation-melody/jump.py
+~~~
+
 <a id="repeats-and-alternate-endings"></a>
 ## 反复记号与第一、第二结尾
 
 替换 SDK 旋律或钢琴谱中的全部反复段。小节从零编号，不包含结束索引对应的小节。按顺序指定互不重叠的区间，共演奏两至八遍。使用两个结尾时，第一遍演奏至第一结尾，第二遍从共同部分跳到第二结尾。
 
-使用有限演奏计划播放反复段。源音符按谱面顺序保留。连续小节共用一次 Visit。跳转会截断延音，不会重新触发跳转目标之前的起音。空列表移除反复记号和计划。不支持嵌套反复和其他跳转。
+使用有限演奏计划播放反复段。源音符按谱面顺序保留。连续小节共用一次 Visit。跳转会截断延音，不会重新触发跳转目标之前的起音。不支持嵌套反复。
 
 [`stageNotationRepeats`](../../../../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../../../../examples/sdk/notation-melody/repeats.py)
 
