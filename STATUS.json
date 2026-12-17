@@ -1,4 +1,38 @@
 {
+  "sdkIndependentClapSustainedAutomation": {
+    "status": "verified-silent-device-sustained-playback",
+    "baseCommit": "99f4666a3690ab203950fec4c7a7f448883a4d08",
+    "measurement": {
+      "host": "Transit 0.7.6 Windows x64 silent device",
+      "sampleRateHz": 48000,
+      "cycles": 8,
+      "projectFrameRange": [
+        0,
+        384000
+      ],
+      "callbacksPerRun": 750,
+      "blockFrames": 512,
+      "maxCallbackNs": [
+        573300,
+        266000
+      ],
+      "callbacksExceedingPeriod": [
+        0,
+        0
+      ],
+      "processOtherIoOperations": [
+        19,
+        45
+      ],
+      "pcmSha256": "0441e814d9c2d92b22446ce9861bba36cb0455479045121da32be13e856831d2"
+    },
+    "verification": [
+      "The two isolated processes opened identical project and audio bytes. The full stereo PCM window, eight steps and seven threshold resets passed. The generated WAV fixtures matched the input media exactly.",
+      "The verifier refused a missing eighth threshold change and replayed the unchanged 96 kHz capture bundle. Both runs had zero observed Debug CRT allocations and frees in the measured callback thread and zero process read/write operations."
+    ],
+    "pending": "Process other-I/O counts cannot identify the originating thread or show blocking. No physical device or operating-system driver deadline is qualified by this silent-device exercise.",
+    "next": "Use per-thread timing evidence to investigate process activity or repeat the same case through an available hardware audio path without treating process counts as callback blocking."
+  },
   "sdkClapSidechainAutomationDetachedReplay": {
     "status": "verified-detached-evidence",
     "baseCommit": "dc8c7e501c1dfefe462ce466c7f4080de27331f3",

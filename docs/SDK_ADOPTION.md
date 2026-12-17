@@ -6041,6 +6041,15 @@ Use --peer-trace to compare a second receiver at the same observed rate. The thr
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+Use --cycles 8 with --rate 48000 to exercise eight seconds of continuous playback. Repeat the threshold step 220 ms after each second boundary and restore -12 dBFS at the next boundary. The generated detector falls silent 230 ms after each boundary. Compare the complete callback interval from project frame zero, including the release and the next attack. The report lists event offsets, maximum measured callback duration, and the number of measured callbacks longer than their block period.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare SUSTAINED_FIXTURE --rate 48000 --cycles 8
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json --rate 48000 --cycles 8
+```
+
+In two Windows x64 silent-device runs, 750 callbacks per run were within their block periods and all 384,000 stereo PCM frames matched after reopening. The Debug CRT observed zero allocations and frees on the callback thread. The host process recorded 19 and 45 other I/O operations during the measured spans. Those counters cover the whole process. Thread attribution and blocking require separate measurement.
+
 Replay the retained 96 kHz measurements from the capture ZIP. It contains five callback recordings and four Float32 mixdowns. The command checks the independently supplied archive digest, event positions and exact PCM windows. The receipt records the identities of the original host builds, plug-in and projects. Replay uses the observations included in the ZIP.
 
 ```sh

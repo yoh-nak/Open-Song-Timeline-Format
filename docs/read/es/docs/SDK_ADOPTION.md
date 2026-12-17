@@ -6257,6 +6257,15 @@ Usa --peer-trace para comparar otro receptor a la misma frecuencia observada. Lo
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+Usa --cycles 8 con --rate 48000 para probar ocho segundos de reproducción continua. Repite el cambio de umbral a los 220 ms de cada segundo y restaura -12 dBFS al inicio del siguiente. El detector generado queda en silencio a los 230 ms de cada segundo. Compara el intervalo de llamadas completo desde el fotograma cero, incluida la liberación y el ataque siguiente. El informe enumera los desplazamientos de los eventos, la duración máxima medida y cuántas llamadas superaron el período de su bloque.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare SUSTAINED_FIXTURE --rate 48000 --cycles 8
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json --rate 48000 --cycles 8
+```
+
+En dos ejecuciones con dispositivo silencioso en Windows x64, las 750 llamadas de cada ejecución duraron menos que sus períodos de bloque y los 384 000 fotogramas PCM estéreo coincidieron después de reabrir. La CRT de depuración observó cero asignaciones y liberaciones en el hilo de la llamada. El proceso anfitrión registró 19 y 45 operaciones de E/S de otro tipo durante los intervalos medidos. Estos contadores abarcan todo el proceso. La atribución a un hilo y el bloqueo requieren mediciones separadas.
+
 Repite las mediciones de 96 kHz desde el ZIP de capturas. Contiene cinco registros de las llamadas de audio y cuatro mezclas Float32. El comando comprueba el resumen del archivo obtenido por separado, las posiciones de los eventos y las ventanas PCM exactas. El registro identifica las compilaciones originales de los anfitriones, el complemento y los proyectos. La repetición usa las observaciones incluidas en el ZIP.
 
 ```sh

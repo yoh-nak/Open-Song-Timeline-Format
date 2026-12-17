@@ -6257,6 +6257,15 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 -
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 96000 --trace FIRST_HOST.json --reopened REOPENED_TRACE.json --peer-trace SECOND_HOST.json
 ```
 
+48 kHzで8秒の連続再生を検証するには --rate 48000 と --cycles 8 を指定します。毎秒の境界から220 ms後にしきい値を切り替え、次の秒の境界で -12 dBFS に戻します。生成した検出入力は、各境界から230 ms後に無音になります。フレーム0からの全区間を照合し、リリースと次の立ち上がりも確認します。結果にはイベントのオフセット、コールバックの最大実測時間、ブロック周期を超えた実測回数を出力します。
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare SUSTAINED_FIXTURE --rate 48000 --cycles 8
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json --rate 48000 --cycles 8
+```
+
+Windows x64の無音デバイスで2回測定しました。各回750コールバックはブロック周期内で、再読込前後でステレオ384,000フレームすべてのPCMが一致しました。コールバックスレッドのDebug CRTで観測した確保・解放は0件でした。計測区間中、ホストプロセス全体ではその他のI/Oを19件と45件観測しました。どのスレッドで生じたか、処理を待たせたかは別途測定が必要です。
+
 96 kHzの実測結果はコールバック収録ZIPから再検証できます。コールバック収録5件とFloat32書き出し4件を収めています。コマンドは別途取得したZIPのSHA-256、イベント位置、比較区間のPCMを照合します。記録には元のホストビルド、プラグイン、プロジェクトの識別情報が入っています。ZIPの収録データだけで再検証できます。
 
 ```sh

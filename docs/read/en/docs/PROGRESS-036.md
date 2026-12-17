@@ -441,6 +441,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+An independent DAW at 48 kHz reproduced all eight threshold changes and 384,000 stereo frames during eight seconds of playback after reopening in a separate process. All 750 callbacks per run were within their block periods. The callback thread recorded zero Debug CRT allocations and frees, while process-wide counters recorded 19 and 45 other I/O operations. Per-thread I/O and waits were not measured.
+
 The retained 96 kHz host comparison combines five callback recordings and four Float32 mixdowns in a ZIP. Replay from another directory checked event positions and PCM without loading the original hosts or plug-in. It rejected a digest mismatch, an extra member, and changes to the PCM and measurement receipt.
 
 A second DAW accepted the 96 kHz fixture and dBFS threshold values and preserved both when the saved session was reopened in another process. Its 1024-frame offline callbacks and the other host's 144-frame callbacks delivered the change at frame 21120 and matched all 14,400 frames in the compared window. Silent-device realtime playback in the second DAW reproduced the same PCM in 512-frame callbacks.
