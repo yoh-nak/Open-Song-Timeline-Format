@@ -47,7 +47,9 @@ local function pump()
   elseif phase==1 and r.GetPlayState()==1 and r.GetPlayPosition2()>=0.56 then
     log("seekBefore",r.GetPlayPosition2())
     log("stateBefore",r.GetPlayState())
-    r.SetEditCurPos(0,false,true)
+    local target=0
+    r.SetEditCurPos(target,false,true)
+    log("seekTarget",target)
     log("stateAfter",r.GetPlayState())
     log("seekAfter",r.GetPlayPosition2())
     phase=2

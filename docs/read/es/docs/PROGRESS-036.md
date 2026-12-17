@@ -467,6 +467,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+Se repitió el salto durante la reproducción en ambos hosts con contadores calibrados. Los dos callbacks del límite registraron cero asignaciones, liberaciones e incrementos de E/S observados. En un callback posterior, Transit registró un incremento de otra E/S del proceso del host. La salida de ambos procesadores coincidió con la referencia. QPC midió el tiempo entre callbacks. Falta comprobar las causas de espera y la salida del dispositivo.
+
 Un segundo host Windows x64 volvió a cero durante la reproducción y reprodujo los 48 000 fotogramas byte por byte con el mismo preset recuperado. La sesión de Null Audio situó los medios en el fotograma 4096. Se registraron por separado el estado del host y el reloj de proyecto del plugin. No se observó un reinicio explícito.
 
 Un host WASAPI de Windows x64 volvió al fotograma cero durante la reproducción. Los 28 800 fotogramas anteriores y los 48 000 posteriores coincidieron byte por byte con el PCM de referencia. La traza no registró un reinicio explícito del procesador. La captura no midió asignaciones, bloqueo ni salida del dispositivo. El verificador y la guía distinguen el salto en reproducción de la parada y el reinicio.

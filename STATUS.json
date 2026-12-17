@@ -1,4 +1,16 @@
 {
+  "sdkRestoredSidechainSeekActivity": {
+    "baseCommit": "fa8675bade8b6360f5fe20cd0698609a0869c40f",
+    "status": "verified-two-live-hosts-with-calibrated-counters",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "verification": "Windows x64, 48000 Hz, REAPER 7.86 WASAPI (197 and 370 callbacks), Transit 0.7.6 Null Audio (56 and 169 callbacks). Both matched all 48000 post-seek PCM frames and stayed within measured call duration budgets. At the two boundary callbacks in both hosts, calibrated Debug CRT allocation and host-process I/O counters recorded zero increments. Transit showed one other host-process I/O increment in a later callback. QPC gaps were 19.8453 ms and 10.1655 ms respectively; the REAPER boundary changed callback thread. The prior uninstrumented log, a nonzero readback after a zero seek, and four negative evidence controls were checked.",
+    "traceSha256": [
+      "b6291be4078e4dbbd9f89241ea732dcbcd5e013343d714ff83f04690b76a1a5d",
+      "08bae55a86e9a43a701b8a42100b84ae9b39361203327efe144dcb494d9ace48"
+    ],
+    "scope": "Counters distinguish callback-thread Debug CRT from process-wide I/O. Neither a callback gap nor the I/O counter identifies blocking or confirms device delivery. REAPER required forced termination after successful trace emission.",
+    "next": "Correlate independently captured scheduler waits with the boundary callback QPC windows and verify device output separately. Check distribution CI run 50182281884."
+  },
   "sdkRestoredSidechainIndependentLiveSeek": {
     "baseCommit": "26819d1c521464d3599acdefcd846e619de88a9c",
     "status": "verified-two-independent-live-hosts",
