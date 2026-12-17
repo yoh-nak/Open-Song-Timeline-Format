@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WindowsPerformanceRecorder Version="1.0" Author="Open Song Timeline Format">
+  <Profiles>
+    <SystemCollector Id="KernelCollector" Name="OSTF Kernel QPC">
+      <BufferSize Value="256"/>
+      <Buffers Value="96"/>
+    </SystemCollector>
+    <SystemProvider Id="CallbackEvents">
+      <Keywords>
+        <Keyword Value="ProcessThread"/>
+        <Keyword Value="CSwitch"/>
+        <Keyword Value="ReadyThread"/>
+        <Keyword Value="FileIO"/>
+        <Keyword Value="FileIOInit"/>
+      </Keywords>
+    </SystemProvider>
+    <Profile Id="OSTFKernel.Verbose.Memory" Name="OSTFKernel" Description="Short callback wait and read attribution capture" LoggingMode="Memory" DetailLevel="Verbose">
+      <Collectors>
+        <SystemCollectorId Value="KernelCollector">
+          <SystemProviderId Value="CallbackEvents"/>
+        </SystemCollectorId>
+      </Collectors>
+    </Profile>
+  </Profiles>
+</WindowsPerformanceRecorder>

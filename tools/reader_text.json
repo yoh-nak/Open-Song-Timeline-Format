@@ -1,4 +1,10 @@
 {
+  "Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。": {
+    "ja": "Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。",
+    "en": "Added a Windows acceptance job to compare independently captured kernel waits and reads with their controls and the callback window. Hosted verification is pending.",
+    "es": "Se añadió una prueba de aceptación en Windows para comparar las esperas y lecturas capturadas por el núcleo con sus controles y la ventana del callback. La verificación está pendiente.",
+    "zh": "新增 Windows 验收任务，将独立采集的内核等待和读取与对照及回调时间窗进行比较。托管环境验证待完成。"
+  },
   "Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に合格した。左右の差分の変化は60 Hzで −46.15 dB、2 kHzで +3.52 dBだった。": {
     "en": "Portable DSP Stereo Imager passed 52 related Windows tests. Side gain measured −46.15 dB at 60 Hz and +3.52 dB at 2 kHz.",
     "ja": "Portable DSP に Stereo Imager を追加し、Windows で関連テスト52件に合格した。左右の差分の変化は60 Hzで −46.15 dB、2 kHzで +3.52 dBだった。",

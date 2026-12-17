@@ -1,0 +1,49 @@
+name: Windows kernel callback evidence
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - .github/workflows/windows-kernel-callback.yml
+      - examples/sdk/tools-editing/check_windows_kernel_callback.py
+      - examples/sdk/tools-editing/normalize_windows_kernel_qpc.py
+      - examples/sdk/tools-editing/windows_callback_kernel.wprp
+      - examples/sdk/tools-editing/windows_kernel_etl.cpp
+      - examples/sdk/tools-editing/windows_wait_etw_control.cpp
+
+permissions:
+  contents: read
+
+jobs:
+  controlled-kernel-callback:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the observer and ETL decoder
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          cd /d "%RUNNER_TEMP%"
+          cl /nologo /W4 /WX /std:c++17 /EHsc "%GITHUB_WORKSPACE%\examples\sdk\tools-editing\windows_wait_etw_control.cpp" /Fe:windows-wait-etw.exe advapi32.lib
+          if errorlevel 1 exit /b 1
+          cl /nologo /W4 /WX /std:c++17 /EHsc "%GITHUB_WORKSPACE%\examples\sdk\tools-editing\windows_kernel_etl.cpp" /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+          if errorlevel 1 exit /b 1
+      - name: Confirm controlled activity using native system events
+        shell: pwsh
+        run: |
+          $result = python -B examples/sdk/tools-editing/check_windows_kernel_callback.py "$env:RUNNER_TEMP/windows-wait-etw.exe" "$env:RUNNER_TEMP/windows-kernel-etl.exe" --scratch $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $result | Set-Content -Encoding utf8 -LiteralPath "$env:RUNNER_TEMP/kernel-callback.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-controlled-kernel-callback
+          path: ${{ runner.temp }}/kernel-callback.json
+          if-no-files-found: error

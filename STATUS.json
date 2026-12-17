@@ -1,4 +1,16 @@
 {
+  "windowsKernelCallbackAcceptance": {
+    "branch": "develop",
+    "baseCommit": "91c10fa9a73ab5b06d148967967027b6986d3978",
+    "source": [
+      "examples/sdk/tools-editing/check_windows_kernel_callback.py",
+      "examples/sdk/tools-editing/windows_callback_kernel.wprp"
+    ],
+    "workflow": ".github/workflows/windows-kernel-callback.yml",
+    "verified": "Local WPR accepted the profile and listed ProcessThread, CSwitch, ReadyThread, FileIO and FileIOInit.",
+    "pending": "Privileged system capture and host evidence are not verified. Only controlled acceptance is requested in this job.",
+    "next": "Check the Windows kernel callback evidence workflow for the exact commit and inspect the event attribution or failure."
+  },
   "portableDspStereoImager": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "1efd52271ab01c4009964841de4c7ad25e8a02b5",

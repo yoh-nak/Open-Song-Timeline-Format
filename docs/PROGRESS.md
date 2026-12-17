@@ -417,6 +417,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。
+
 WindowsのETLから生のQPCを読み、選択したスレッドの記録をコールバック照合へ渡せるようにした。MSVCビルドで公開ETLのスレッド情報1,342件を読み取り、必要な種別がない記録を拒否した。Pythonの37件を確認した。この環境ではWindowsのシステム記録を開始できなかった。
 
 SDK 1.1.21を正式公開した。公開した配布物10点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107) · [公開証跡](releases/receipts/SDK-1.1.21.json) · [外部素材の受入証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-external-asset-acceptance.json) · [オフラインのプリセット復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-offline-preset-acceptance.zip) · [独立ホスト間のネイティブ復旧素材](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-cross-host-native-recall.zip)
