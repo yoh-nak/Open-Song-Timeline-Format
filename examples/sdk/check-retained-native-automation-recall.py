@@ -11,7 +11,7 @@ import struct
 import wave
 
 from ostf_sdk import SDK_VERSION
-from ostfp_handoff_preview import LIMITS, PCM_FRAME_LIMIT, digest, mono_pcm16
+from ostfp_handoff_preview import LIMITS, PCM_FRAME_LIMIT, PRESET_LIMIT, digest, mono_pcm16
 from preset_map_inputs import read_bounded
 
 
@@ -85,11 +85,23 @@ def verify(directory, retain=None):
 
     receipt = read("receipt.json", 65536)
     mapping = RECEIVER.inventory_contract.load_json(read("automation-map.json", 4096))
-    report, state = RECEIVER.prepare(read("source.ostfp", LIMITS.max_archive_bytes), receipt, digest(receipt),
+    archive = read("source.ostfp", LIMITS.max_archive_bytes)
+    preset = read("preset.bin", PRESET_LIMIT) if (directory / "preset.bin").exists() else None
+    report, state = RECEIVER.prepare(archive, receipt, digest(receipt),
                                      read("scan.json", RECEIVER.inventory_contract.INVENTORY_LIMIT),
+                                     external_preset=preset, expected_archive_sha256=digest(archive),
                                      select_native=True, automation_mapping=mapping)
     if state is None or report != json.loads(read("plan.json", 65536)):
         raise ValueError("The native automation plan differs from the reviewed inputs.")
+    initial_state = None
+    if preset is not None:
+        restored = read("restored-state.bin", LIMITS.max_expanded_bytes)
+        initial_project = read("restored.project", LIMITS.max_expanded_bytes)
+        initial_state = json.loads(read("restored-observation.json", 65536))
+        if restored != state or initial_state != {
+            "projectSha256": digest(initial_project), "stateSha256": digest(state),
+        }:
+            raise ValueError("The initial host state differs from the approved native state.")
     dry = read("dry.wav", LIMITS.max_expanded_bytes)
     if {"sha256": digest(dry), "byteLength": len(dry)} != report["inputIdentity"]:
         raise ValueError("The dry WAV differs from the reviewed input.")
@@ -119,6 +131,7 @@ def verify(directory, retain=None):
     rendered.extend(bytes(128 * 6))
     result = {}
     previous = None
+    previous_state = None
     for phase in ("before", "after"):
         observed = json.loads(read(f"{phase}-observation.json", PCM_FRAME_LIMIT * 160 if linear else 65536))
         project = read(f"{phase}.project", PCM_FRAME_LIMIT * 64 + 131072 if linear else 131072)
@@ -143,12 +156,22 @@ def verify(directory, retain=None):
             raise ValueError(f"{phase}: native PCM exceeds its reference tolerance or changed after reopening.")
         previous = actual
         result[phase] = {"nativeProjectSha256": digest(project), "pcmSha256": digest(actual)}
+        if preset is not None:
+            saved_state = read(f"{phase}-state.bin", LIMITS.max_expanded_bytes)
+            state_sha256 = digest(saved_state)
+            if observed.get("stateSha256") != state_sha256 or (previous_state is not None and saved_state != previous_state):
+                raise ValueError(f"{phase}: the observed post-automation state changed on reopen or does not match its receipt.")
+            previous_state = saved_state
+            result[phase]["stateSha256"] = state_sha256
         if linear:
             result[phase]["maximumPcm24Error"] = max_error
     mode = "linear" if linear else "step"
     proof = {"scope": f"offline-native-{mode}-gain-recall", "sdkVersion": SDK_VERSION,
              "archiveIdentity": report["archiveIdentity"],
              "automationPlan": plan, "phases": result}
+    if preset is not None:
+        proof["verifiedPreset"] = report["suppliedPreset"]
+        proof["initialRestore"] = initial_state
     if (directory / "blocks").exists():
         if not linear:
             raise ValueError("This block partition capture requires the linear gain fixture.")

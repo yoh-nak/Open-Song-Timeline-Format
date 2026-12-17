@@ -5529,6 +5529,8 @@ python examples/sdk/check-retained-native-automation-recall.py EVIDENCE
 
 For linear gain across a tempo change, declare linear interpolation with sample-hold-per-frame delivery and a maximum event count. The plan retains compact frame segments, and the receiving adapter emits one value per frame up to its declared limit. The REAPER test required 30,000 events. Its reopened PCM24 differed from the reference by at most one code. Applying the same control points as an ordinary native linear envelope produced a larger difference, so that delivery does not qualify for this reference.
 
+For a recall capture with a required external preset, include the authorized bytes as `preset.bin`. Export the initial saved project as `restored.project` and the native state it contains as `restored-state.bin`. Record their SHA-256 digests in `restored-observation.json` under `projectSha256` and `stateSha256`. For the other two phases, export `before-state.bin` and `after-state.bin` and include `stateSha256` in their observations. The initial state must match the approved input. Automation may update the plug-in's saved state. The two post-automation states must match each other, and the saved gain points and decoded PCM are still checked.
+
 Include two offline block captures to check that the linear automation survives a different callback partition. In each capture, retain the playing callback trace, interleaved Float32 output and PCM24 render. The verifier checks the observed project clock and callback sizes, exact equality between the two renders, and the reference gain. The reference capture observed 256- and 480-frame callbacks. Real-time safety has its own acceptance tests.
 
 ```text

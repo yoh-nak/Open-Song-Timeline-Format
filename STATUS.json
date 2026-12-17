@@ -1,4 +1,12 @@
 {
+  "requiredPresetNativeRecall": {
+    "branch": "develop",
+    "baseCommit": "8dab732aeefff579cddb0bd33fe34d0af1740b20",
+    "source": "examples/sdk/check-retained-native-automation-recall.py",
+    "verified": "Windows x64, independent REAPER 7.86 offline at 48 kHz: edited OSTFP required preset checked; initial restored state exact. All 30000 saved gain values and post-automation state matched on fresh-process reopen. Decoded stereo PCM24 SHA-256 843592526aec877aebc7f6aec54538d74edc533a0db49b31ab3ebd4d7006aafa matched across both renders; maximum reference difference one PCM24 code. Wrong preset, changed initial and post-reopen states, changed PCM and outdated retained WAV were refused. Older two-partition linear evidence replay passed.",
+    "pending": "This run covers the reviewed offline CLAP route in one independent DAW. Continuous device callback safety and another DAW for the edited native route remain unverified.",
+    "next": "Replay the exact edited archive and gain plan in a second independent host, while keeping native-state and retained-WAV readiness separate."
+  },
   "portableDspTapeEcho": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "b2133754f779ff3c76c6e73a8ad793f389c4ccbc",
