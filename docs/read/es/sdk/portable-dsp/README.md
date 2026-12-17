@@ -4810,6 +4810,32 @@ El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="measure-pitch-and-level-in-a-pcm-window"></a>
+## Medir el tono y el nivel en una ventana PCM
+
+Ejecuta este prototipo de Python en el directorio de ejemplos c-api. Pasa muestras normalizadas de un canal. El canal y el primer fotograma identifican la selección en la grabación original.
+
+```python
+from portable_dsp_analysis import analyze_pcm_window
+import math
+
+pcm = [0.5 * math.sin(math.tau * 440 * i / 16000) for i in range(1600)]
+result = analyze_pcm_window(pcm, sample_rate_hz=16000, start_frame=3200)
+print(result["pitchHz"], result["peak"], result["rms"])
+```
+
+```text
+analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
+                   min_hz=80.0, max_hz=1000.0) -> dict
+ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
+            L = ceil(sample_rate_hz / min_hz) <= 1024
+            3L + 1 <= len(samples) <= 4096
+PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
+                  +-> pitchHz 440.108   peak 0.5   rms 0.353553
+```
+
+Usa muestras finitas de −1 a 1 y posiciones enteras desde cero. El pico y el valor eficaz incluyen la componente continua. El análisis de tono la elimina. Un tono nulo indica el motivo. La periodicidad no demuestra el aislamiento de una fuente.
+
 <a id="estimate-a-pitch-contour-from-a-pcm-wav"></a>
 ## Estimar el contorno de altura y previsualizar notas candidatas
 

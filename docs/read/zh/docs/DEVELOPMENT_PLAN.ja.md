@@ -22,6 +22,11 @@ Windows WAL 模式参考测试覆盖了保存力度后重新打开、VST3 重连
 
 同步还剩一组第三方 DAW 互操作测试。检查器可将真实 DAW 中两组订阅的通知和读取结果与保存并重新打开的 OSTFP 比对。当前环境没有兼容适配器，运行需要 DAW 侧集成。如发现问题，修复后复测相关项目。 [在外部 DAW 中验证同步](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+<a id="audio-analysis"></a>
+## 音频分析
+
+将 Audio Analysis 开发为 SDK 的共用组件。先定义 PCM 窗口、时间基准和缺失估计的处理方式。音高编辑和音源分离分别与所需的专用分析同步开发。复用结果前核对源音频的身份。
+
 <a id="portable-dspを独立して開発配布する"></a>
 ## 独立开发与分发 Portable DSP
 

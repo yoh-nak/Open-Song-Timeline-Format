@@ -9,7 +9,7 @@ import struct
 import wave
 
 from pcm16_wav import _open_pcm_wav, new_pcm16_wav, resolve_pcm_frame_range
-from portable_dsp_pitch_wav import _estimate
+from portable_dsp_analysis import _estimate
 
 
 def _period(samples, rate):

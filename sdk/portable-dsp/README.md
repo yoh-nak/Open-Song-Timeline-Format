@@ -4662,6 +4662,31 @@ The preview writes the archived source to `source.wav`. The bars in `levels.svg`
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+## Measure pitch and level in a PCM window
+
+Run this Python preview in the c-api example directory. Pass one channel of normalized samples. The channel and first frame label the selection on the original recording.
+
+```python
+from portable_dsp_analysis import analyze_pcm_window
+import math
+
+pcm = [0.5 * math.sin(math.tau * 440 * i / 16000) for i in range(1600)]
+result = analyze_pcm_window(pcm, sample_rate_hz=16000, start_frame=3200)
+print(result["pitchHz"], result["peak"], result["rms"])
+```
+
+```text
+analyze_pcm_window(samples, *, sample_rate_hz, start_frame, channel=0,
+                   min_hz=80.0, max_hz=1000.0) -> dict
+ValueError: 1 <= min_hz < max_hz <= sample_rate_hz / 4  (required)
+            L = ceil(sample_rate_hz / min_hz) <= 1024
+            3L + 1 <= len(samples) <= 4096
+PCM 16 kHz   3200 |~~~~ 440 Hz ~~~~| 4800 (exclusive)
+                  +-> pitchHz 440.108   peak 0.5   rms 0.353553
+```
+
+Use finite samples from −1 to 1 and zero-based integer positions. Peak and RMS include DC. Pitch estimation removes DC. A null pitch carries a reason. Periodicity measures repetition and cannot establish isolation.
+
 ## Estimate a pitch contour from a PCM WAV
 
 Use the [Python analysis example](examples/c-api/portable_dsp_pitch_wav.py) to inspect one channel of a sustained voice or instrument. Call `analyze_pitch_wav` for one window or `analyze_pitch_contour_wav` for multiple full windows. Both run offline and require only Python and the example files.

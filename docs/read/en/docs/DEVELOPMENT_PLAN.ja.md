@@ -22,6 +22,10 @@ The Windows WAL reference test covered reopening after saving velocity, reconnec
 
 One synchronization interoperability suite remains on a third-party DAW. The checker compares notifications and reads for two real DAW subscriptions against the saved and reopened OSTFP. Running it requires a DAW-side integration because the current environment has no compatible adapter. If it reveals a defect, rerun the relevant checks after fixing it. [Verify synchronization in an external DAW](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+## Audio Analysis
+
+Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
+
 <a id="portable-dspを独立して開発配布する"></a>
 ## Develop and distribute Portable DSP independently
 
