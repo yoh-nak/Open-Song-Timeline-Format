@@ -49,6 +49,8 @@ Seleccione el ID de nota de Core para el primer segmento ligado o el ID de un ad
 
 Para una ligadura de prolongación entre compases, indique el ID de nota de Core y el índice del compás de llegada desde cero. La anacrusa cuenta como cero. El signo permanece al inicio de ese compás aunque cambien las divisiones anteriores. Quite el signo antes de eliminar la continuación. Las filas de tres campos siguen siendo válidas.
 
+Para marcar una continuación ligada dentro del compás, añada su posición en ticks desde el inicio del compás. Una negra equivale a 480 ticks. Si omite la posición, se usa el inicio del compás. Debe existir una continuación de esa nota en dicha posición. Quite el signo antes de reagrupar si la continuación va a desaparecer.
+
 Sustituya todos los signos de cortesía a la vez. Una lista vacía restaura la visualización automática. Quite el signo antes de eliminar su nota. No hace falta convertir las partituras existentes.
 
 Use los ID de nota de Core para colocar adornos antes del primer segmento ligado o después del último. Se respeta el orden de entrada a cada lado de cada nota. Cada adorno hereda el pentagrama, la voz y la posición de su ancla.

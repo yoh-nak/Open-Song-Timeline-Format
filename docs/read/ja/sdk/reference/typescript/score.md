@@ -1026,7 +1026,7 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L926) · [操作の契約](../../API_REFERENCE.md#beams-by-beat) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L934) · [操作の契約](../../API_REFERENCE.md#beams-by-beat) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationCourtesyAccidentals
 
@@ -1041,14 +1041,14 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 主音と装飾音の音高を変えずに注意喚起の臨時記号を置き換えます。
 
 ~~~typescript
-stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: readonly ( readonly [target: "note" | "grace", id: string, enclosure: "plain" | "parentheses" | "bracket"] | readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number])[]): ByteSequence
+stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: readonly ( readonly [target: "note" | "grace", id: string, enclosure: "plain" | "parentheses" | "bracket"] | readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number] | readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number, offsetTicks: number])[]): ByteSequence
 ~~~
 
 **呼び出し方** `stageNotationCourtesyAccidentals(source, courtesy)`
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L992) · [操作の契約](../../API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L1000) · [操作の契約](../../API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
 
 ## stageNotationEnding
 
@@ -1070,7 +1070,7 @@ stageNotationEnding(source: Uint8Array, finalBarTicks: number, rightBarline: "re
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L936) · [操作の契約](../../API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L944) · [操作の契約](../../API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationGraceNotes
 
@@ -1092,7 +1092,7 @@ stageNotationGraceNotes(source: Uint8Array, graces: readonly (readonly [id: stri
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L983) · [操作の契約](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L991) · [操作の契約](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
 
 ## stageNotationJump
 
@@ -1114,7 +1114,7 @@ stageNotationJump(source: Uint8Array, jumpAfter: number, returnStop = 0, segno: 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L955) · [操作の契約](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L963) · [操作の契約](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -1136,7 +1136,7 @@ stageNotationMarks(source: Uint8Array, marks: readonly (readonly [noteId: string
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L965) · [操作の契約](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L973) · [操作の契約](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
 
 ## stageNotationMelody
 
@@ -1158,7 +1158,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L879) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L887) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationPhrasing
 
@@ -1180,7 +1180,7 @@ stageNotationPhrasing(source: Uint8Array, symbols: readonly (readonly [noteId: s
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L974) · [操作の契約](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L982) · [操作の契約](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -1202,7 +1202,7 @@ stageNotationRepeats(source: Uint8Array, repeats: readonly (readonly [start: num
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L945) · [操作の契約](../../API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L953) · [操作の契約](../../API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
 
 ## stageNotationSpelling
 
@@ -1224,7 +1224,7 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L901) · [操作の契約](../../API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L909) · [操作の契約](../../API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -1246,7 +1246,7 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L910) · [操作の契約](../../API_REFERENCE.md#transposing-instruments) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L918) · [操作の契約](../../API_REFERENCE.md#transposing-instruments) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1268,7 +1268,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L888) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[宣言](../../../../../../sdk/typescript/src/notation-melody.ts#L896) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

@@ -2337,6 +2337,8 @@ Select a Core note ID for the first tied segment or a grace ID for an individual
 
 For a tie crossing a barline, specify the Core note ID and the zero-based index of the receiving measure. The pickup counts as measure zero. The sign stays at the start of that measure even if earlier segments change. Clear the sign before an edit that removes the continuation. The original three-field rows still work.
 
+To mark a tied continuation inside a measure, add its offset in ticks from the measure start. A quarter note is 480 ticks. Omitting the offset selects the barline. The position must already be a tied continuation of that note. If regrouping removes the position, clear its sign first.
+
 Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
 
 [`stageNotationCourtesyAccidentals`](../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../examples/sdk/notation-melody/courtesy.py)
@@ -2360,8 +2362,14 @@ measure                0     | 1          | 2
 courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
 node examples/sdk/notation-melody/tied-courtesy.mjs
 python examples/sdk/notation-melody/tied-courtesy.py
-courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure), ...]  0..1536
-measure = 1..63, existing tied continuation at offset 0/1
+within-bar-courtesy.ostf   F♯4 ─── (♯)F4 ─── [♯]F4
+offsetQuarter              0/1      1/3       2/3
+offsetTicks                0        160       320
+courtesy = [["tie","held:0","parentheses",0,160], ["tie","held:0","bracket",0,320]]
+node examples/sdk/notation-melody/within-bar-courtesy.mjs
+python examples/sdk/notation-melody/within-bar-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure[, offsetTicks]), ...]  0..1536
+measure = 0..63, offsetTicks = nonnegative integer (default 0), existing tied continuation only
 target = note | grace     enclosure = plain | parentheses | bracket
 result = ByteSequence
 SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size

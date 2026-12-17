@@ -486,38 +486,45 @@ def _read_courtesy(events):
                 if segment == "0":
                     rows.append(("note", identity, enclosure))
                 else:
-                    rows.append(("tie", identity, enclosure, int(event["measureId"][4:])))
+                    q = event["offsetQuarter"]
+                    tick, remainder = divmod(int(q["numerator"]) * 480, int(q["denominator"]))
+                    if remainder:
+                        raise ValueError
+                    rows.append(("tie", identity, enclosure, int(event["measureId"][4:]), tick))
     return rows
 
 
 def _apply_courtesy(events, rows):
     def invalid():
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing notes, grace notes or barline ties and valid courtesy enclosures.")
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing notes, grace notes or tied continuations and valid courtesy enclosures.")
 
     if not isinstance(rows, (list, tuple)) or len(rows) > 1536:
         invalid()
     if not rows:
         return
-    # Segment numbers change when durations are regrouped. Bind to the bar and Core ID.
+    # Segment numbers change when durations are regrouped. Bind to the bar, offset and Core ID.
     targets = {}
     for event in events:
         if event["kind"] != "note":
             continue
         if "grace" in event or event["id"].endswith(":0"):
             targets[event["id"]] = event
-        elif event["offsetQuarter"]["numerator"] == 0:
-            targets[event["measureId"] + "/" + event["id"][6:].rsplit(":", 1)[0]] = event
+        else:
+            q = event["offsetQuarter"]
+            tick = q["numerator"] * 480 // q["denominator"]
+            targets[(event["measureId"], tick, event["id"][6:].rsplit(":", 1)[0])] = event
     for row in rows:
-        if not isinstance(row, (list, tuple)) or not row or len(row) != (4 if row[0] == "tie" else 3):
+        if not isinstance(row, (list, tuple)) or not row or len(row) not in ((4, 5) if row[0] == "tie" else (3,)):
             invalid()
         kind, identity, enclosure = row[:3]
         if (kind not in ("note", "grace", "tie") or not isinstance(identity, str)
                 or enclosure not in ("plain", "parentheses", "bracket")):
             invalid()
         if kind == "tie":
-            if type(row[3]) is not int or not 1 <= row[3] < 64:
+            tick = row[4] if len(row) == 5 else 0
+            if type(row[3]) is not int or not 0 <= row[3] < 64 or type(tick) is not int or tick < 0:
                 invalid()
-            key = f"bar:{row[3]}/{identity}"
+            key = (f"bar:{row[3]}", tick, identity)
         else:
             key = f"event:{identity}:0" if kind == "note" else f"grace:{identity}"
         event = targets.pop(key, None)
@@ -1096,7 +1103,8 @@ def stage_notation_grace_notes(source: bytes | bytearray,
 
 
 def stage_notation_courtesy_accidentals(source: bytes | bytearray,
-                                        courtesy: Sequence[tuple[str, str, str] | tuple[str, str, str, int]]) -> ByteSequence:
+                                        courtesy: Sequence[tuple[str, str, str] | tuple[str, str, str, int] |
+                                                           tuple[str, str, str, int, int]]) -> ByteSequence:
     """Replace courtesy accidentals on principal and grace notes without changing pitch."""
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None

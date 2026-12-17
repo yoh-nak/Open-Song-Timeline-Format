@@ -1,4 +1,19 @@
 {
+  "notationWithinBarCourtesy": {
+    "branch": "develop",
+    "base": "6783f331057075afea3d51a041193d8b066d5311",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Optional measure-relative offsetTicks at 480 PPQ in tie rows of stageNotationCourtesyAccidentals and stage_notation_courtesy_accidentals. Exact rational positions in the score. Four-field rows retain barline behavior.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/within-bar-courtesy.mjs",
+      "examples/sdk/notation-melody/within-bar-courtesy.py",
+      "examples/sdk/notation-melody/within-bar-courtesy.ostf"
+    ],
+    "verification": "TypeScript compiled. 32 Node and 32 Python notation tests passed. Both SDK examples reproduced the same triplet score with one playback note and opened the same OSTFP. Additional Node check for quintuplets in bar two passed. Public API and four-language guide checks passed (180 pages, 195 figures).",
+    "limits": "Only existing tied continuations. Clear the assignment before removing the targeted split. No host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/within-bar-courtesy.mjs after compiling sdk/typescript. Consider explicit rhythmic splitting without reattacks."
+  },
   "notationTiedCourtesy": {
     "branch": "develop",
     "base": "678333c20dea144a0ef165fc23c8b08f8d37db7b",

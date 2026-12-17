@@ -7684,3 +7684,28 @@ test("notation melody barline courtesy stays on its measure across tie regroupin
   assert.throws(() => sdk.stageNotationMelody(3,[note(1680)],file,false,undefined,undefined,undefined,[[0,3,4]]),
     errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody within-bar courtesy uses exact local ticks across regrouping", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/within-bar-courtesy.ostf", import.meta.url));
+  const set = sdk.stageNotationCourtesyAccidentals;
+  const signs = b => JSON.parse(Buffer.from(b)).notation.events.filter(e => e.accidental?.cautionary);
+  assert.deepEqual(signs(file).map(e => [e.offsetQuarter,e.accidental]), [
+    [{numerator:1,denominator:3},{code:"sharp",cautionary:true,parentheses:true}],
+    [{numerator:2,denominator:3},{code:"sharp",cautionary:true,bracket:true}]
+  ]);
+  const flat = sdk.stageNotationSpelling(file,[[0,-1]],[["held:0","G"]]).copyBytes();
+  assert.deepEqual(signs(flat).map(e => e.accidental.code),["flat","flat"]);
+  const melody = (startTick,source,dotted=false) => sdk.stageNotationMelody(2,
+    [{id:"a:0",startTick,endTickExclusive:2640,pitch:62}],source,false,undefined,dotted).copyBytes();
+  const base = melody(240), bar = ["tie","a:0","plain",1], inside = [...bar,480];
+  const part = set(base,[bar,inside]).copyBytes();
+  const changed = melody(1680,part);
+  assert.notEqual(signs(part)[1].id,signs(changed)[1].id);
+  assert.deepEqual(signs(changed).map(e => [e.measureId,e.offsetQuarter.numerator]), [["bar:1",0],["bar:1",1]]);
+  assert.deepEqual(melody(240,changed),part);
+  assert.deepEqual(set(base,[[...bar,0],inside]).copyBytes(),part);
+  assert.throws(() => melody(240,part,true), errorCode("SDK.INVALID_ARGUMENT"));
+  for (const rows of [[bar,[...bar,0]],[inside,inside], ...[-1,0.5,1,481,true,"480",null].map(x => [[...bar,x]])]) {
+    assert.throws(() => set(base,rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});

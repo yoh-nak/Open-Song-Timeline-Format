@@ -398,7 +398,8 @@ function invalidGrace(): never {
 
 type CourtesyRows = readonly (
   readonly [target: "note" | "grace", id: string, enclosure: "plain" | "parentheses" | "bracket"] |
-  readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number])[];
+  readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number] |
+  readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number, offsetTicks: number])[];
 const accidentalCodes = ["flat-flat", "flat", "natural", "sharp", "double-sharp"];
 
 function readCourtesy(events: WrittenEvent[]): CourtesyRows {
@@ -407,32 +408,39 @@ function readCourtesy(events: WrittenEvent[]): CourtesyRows {
     const enclosure = sign.parentheses ? "parentheses" : sign.bracket ? "bracket" : "plain";
     if (e.grace) return ["grace", e.id.slice(6), enclosure];
     const id = e.id.slice(6, e.id.lastIndexOf(":"));
-    return e.id.endsWith(":0") ? ["note", id, enclosure] : ["tie", id, enclosure, Number(e.measureId.slice(4))];
+    if (e.id.endsWith(":0")) return ["note", id, enclosure];
+    const q = e.offsetQuarter;
+    return ["tie", id, enclosure, Number(e.measureId.slice(4)), q.numerator * 480 / q.denominator];
   });
 }
 
 function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
   function invalid(): never {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing notes, grace notes or barline ties and valid courtesy enclosures.");
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing notes, grace notes or tied continuations and valid courtesy enclosures.");
   }
   if (!Array.isArray(rows) || rows.length > 1536) invalid();
   if (!rows.length) return;
-  // Segment numbers change when durations are regrouped. Bind to the bar and Core ID.
+  // Segment numbers change when durations are regrouped. Bind to the bar, offset and Core ID.
   const targets = new Map<string, WrittenEvent>();
   for (const e of events) {
     if (e.kind !== "note") continue;
     if (e.grace || e.id.endsWith(":0")) targets.set(e.id, e);
-    else if (e.offsetQuarter.numerator === 0) {
-      targets.set(e.measureId + "/" + e.id.slice(6, e.id.lastIndexOf(":")), e);
+    else {
+      const q = e.offsetQuarter;
+      const tick = q.numerator * 480 / q.denominator;
+      targets.set(e.measureId + "/" + tick + "/" + e.id.slice(6, e.id.lastIndexOf(":")), e);
     }
   }
   for (const row of rows) {
-    if (!Array.isArray(row) || row.length !== (row[0] === "tie" ? 4 : 3)) invalid();
-    const [kind, id, enclosure, measure] = row;
+    if (!Array.isArray(row)) invalid();
+    const [kind, id, enclosure, measure, offset] = row;
     if ((kind !== "note" && kind !== "grace" && kind !== "tie") || typeof id !== "string" ||
         !["plain", "parentheses", "bracket"].includes(enclosure)) invalid();
-    if (kind === "tie" && (!Number.isInteger(measure) || measure < 1 || measure >= 64)) invalid();
-    const key = kind === "tie" ? "bar:" + measure + "/" + id :
+    if (kind === "tie") {
+      if ((row.length !== 4 && row.length !== 5) || !Number.isInteger(measure) || measure < 0 || measure >= 64 ||
+          (row.length === 5 && (!Number.isSafeInteger(row[4]) || row[4] < 0))) invalid();
+    } else if (row.length !== 3) invalid();
+    const key = kind === "tie" ? "bar:" + measure + "/" + (offset ?? 0) + "/" + id :
       kind === "note" ? "event:" + id + ":0" : "grace:" + id;
     const event = targets.get(key);
     if (!event) invalid();
@@ -991,7 +999,8 @@ export function stageNotationGraceNotes(source: Uint8Array, graces: readonly (re
 /** Replace courtesy accidentals on principal and grace notes without changing pitch. */
 export function stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: readonly (
   readonly [target: "note" | "grace", id: string, enclosure: "plain" | "parentheses" | "bracket"] |
-  readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number])[]): ByteSequence {
+  readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number] |
+  readonly [target: "tie", id: string, enclosure: "plain" | "parentheses" | "bracket", measure: number, offsetTicks: number])[]): ByteSequence {
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,

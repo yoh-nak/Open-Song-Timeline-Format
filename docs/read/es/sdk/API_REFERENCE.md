@@ -2462,6 +2462,8 @@ Seleccione el ID de nota de Core para el primer segmento ligado o el ID de un ad
 
 Para una ligadura de prolongación entre compases, indique el ID de nota de Core y el índice del compás de llegada desde cero. La anacrusa cuenta como cero. El signo permanece al inicio de ese compás aunque cambien las divisiones anteriores. Quite el signo antes de eliminar la continuación. Las filas de tres campos siguen siendo válidas.
 
+Para marcar una continuación ligada dentro del compás, añada su posición en ticks desde el inicio del compás. Una negra equivale a 480 ticks. Si omite la posición, se usa el inicio del compás. Debe existir una continuación de esa nota en dicha posición. Quite el signo antes de reagrupar si la continuación va a desaparecer.
+
 Sustituya todos los signos de cortesía a la vez. Una lista vacía restaura la visualización automática. Quite el signo antes de eliminar su nota. No hace falta convertir las partituras existentes.
 
 [`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
@@ -2485,8 +2487,14 @@ measure                0     | 1          | 2
 courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
 node examples/sdk/notation-melody/tied-courtesy.mjs
 python examples/sdk/notation-melody/tied-courtesy.py
-courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure), ...]  0..1536
-measure = 1..63, existing tied continuation at offset 0/1
+within-bar-courtesy.ostf   F♯4 ─── (♯)F4 ─── [♯]F4
+offsetQuarter              0/1      1/3       2/3
+offsetTicks                0        160       320
+courtesy = [["tie","held:0","parentheses",0,160], ["tie","held:0","bracket",0,320]]
+node examples/sdk/notation-melody/within-bar-courtesy.mjs
+python examples/sdk/notation-melody/within-bar-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure[, offsetTicks]), ...]  0..1536
+measure = 0..63, offsetTicks = nonnegative integer (default 0), existing tied continuation only
 target = note | grace     enclosure = plain | parentheses | bracket
 result = ByteSequence
 SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size

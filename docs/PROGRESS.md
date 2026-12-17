@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+両SDKでタイでつないだ3連符の2音目と3音目に臨時記号を付け、四分音符の3分の1と3分の2の位置を保ち、再生時の発音は1回のままでした。
+
 両SDKで3小節にまたがるファ♯を再生上の1音に保ち、2か所の小節線の直後に丸括弧と角括弧の臨時記号を付けました。
 
 両SDKで注意喚起の臨時記号を3つ付け、解除すると元のスコアとバイト単位で一致しました。

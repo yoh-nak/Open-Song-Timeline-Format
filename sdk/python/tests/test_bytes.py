@@ -5079,6 +5079,41 @@ class NotationMelodyTests(unittest.TestCase):
             grace(json.dumps(bad, separators=(",", ":")).encode(), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_within_bar_courtesy(self):
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/within-bar-courtesy.ostf").read_bytes()
+        apply = ostf_sdk.stage_notation_courtesy_accidentals
+
+        def signs(data):
+            return [e for e in json.loads(data)["notation"]["events"] if e.get("accidental", {}).get("cautionary")]
+
+        self.assertEqual([(e["offsetQuarter"], e["accidental"]) for e in signs(file)], [
+            (dict(numerator=1, denominator=3), dict(code="sharp", cautionary=True, parentheses=True)),
+            (dict(numerator=2, denominator=3), dict(code="sharp", cautionary=True, bracket=True))])
+        flat = ostf_sdk.stage_notation_spelling(file, [(0, -1)], [("held:0", "G")]).copy_bytes()
+        self.assertEqual([e["accidental"]["code"] for e in signs(flat)], ["flat", "flat"])
+
+        def melody(start, source=None, dotted=False):
+            notes = [ostf_sdk.CoreNotePlacement("a:0", start, 2640, 62)]
+            return ostf_sdk.stage_notation_melody(2, notes, source, dotted=dotted).copy_bytes()
+
+        base = melody(240)
+        bar = ("tie", "a:0", "plain", 1)
+        inside = (*bar, 480)
+        part = apply(base, [bar, inside]).copy_bytes()
+        changed = melody(1680, part)
+        self.assertNotEqual(signs(part)[1]["id"], signs(changed)[1]["id"])
+        self.assertEqual([(e["measureId"], e["offsetQuarter"]["numerator"]) for e in signs(changed)],
+                         [("bar:1", 0), ("bar:1", 1)])
+        self.assertEqual(melody(240, changed), part)
+        self.assertEqual(apply(base, [(*bar, 0), inside]).copy_bytes(), part)
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            melody(240, part, True)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        for rows in [[bar, (*bar, 0)], [inside, inside]] + [[(*bar, x)] for x in (-1, 0.5, 1, 481, True, "480", None)]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                apply(base, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
     def test_notation_melody_barline_courtesy(self):
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/tied-courtesy.ostf").read_bytes()
         apply = ostf_sdk.stage_notation_courtesy_accidentals
