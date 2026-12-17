@@ -5794,6 +5794,12 @@ Para reproducir un intervalo del punto de control verificado, añade --pcm-windo
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin --pcm-window 11998:7 --sample-rate-hz 48000
 ```
 
+Para comprobar el renderizado de la aplicación receptora, guarda el informe del intervalo verificado y proporciona un WAV PCM16 mono exportado sin conexión desde el fotograma cero. Indica como identidad esperada el SHA-256 registrado previamente. La comparación devuelve el primer fotograma absoluto diferente y si cae dentro del clip conservado. Una comparación exacta requiere la misma frecuencia de muestreo y un WAV que cubra todo el intervalo solicitado.
+
+```sh
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256
+```
+
 La prueba de aceptación nativa de Package C puede usar el mismo comprobante de reproducción conservada. Añade --playback-receipt con el JSON del comprobante al comando de reapertura verificada. La prueba compara los diagnósticos y las decisiones de operación de la ABI de C con el punto de control de Python tras la reapertura y después de deshacer. Verifica los bytes del WAV guardado en ambas etapas.
 
 Para probar un OSTFP con un preajuste y un audio obligatorios, añade --required-assets-project y --required-audio al mismo comando de aceptación. Se comprueban cinco casos: faltan ambos, se entrega solo uno de los dos, el audio no coincide y se recuperan ambos. Una recuperación parcial conserva el original y mantiene bloqueadas la preescucha y la renderización sin conexión. Con ambos recursos verificados, la preescucha aún requiere verificar el audio conservado y la renderización necesita comprobar la invocación y los recursos. La lectura completa en C requiere validar los documentos complementarios.

@@ -1,4 +1,24 @@
 {
+  "sdkRetainedHostPcmWindowComparison": {
+    "status": "verified-reference-preview",
+    "baseCommit": "741d4cc885c1a206b12419ce35f321d65cf3fa2d",
+    "verification": [
+      "Windows x64: REAPER 7.86 reopened a local saved project containing the checked WAV. All 96,000 mono PCM16 frames at 48 kHz matched the JavaScript checkpoint window, including absolute clip range [12000,42000) and silence outside it.",
+      "A one-sample change in the silent prefix reported absolute frame 0. The isolated SDK 1.1.22 regression exercised a matching render, stale checkpoint identity and a controlled mismatch."
+    ],
+    "measurement": {
+      "frames": 96000,
+      "sampleRateHz": 48000,
+      "clipFrameRange": [
+        12000,
+        42000
+      ],
+      "archiveSha256": "327f5ee24b2449683a97847a77da3bd92fea6b5fdc77333bb39059885cc0e3d1",
+      "pcmSha256": "4a03221dfab770c2b1eddee18419c8eb276fd63c7a9f7b36b3ed2fdb9540b199"
+    },
+    "pending": "Independent host evidence is one Windows offline render of a checked WAV import. It does not exercise native OSTFP opening, real-time safety or other platforms.",
+    "next": "Use the same checkpoint window in another independent consumer and verify explicit conversion behavior when its output sample rate differs."
+  },
   "sdkRetainedReadOnlyCheckpoint": {
     "status": "verified-reference-preview",
     "baseCommit": "2eae178b0cdb507a418fe9ef712b8449dff8d0c0",

@@ -985,6 +985,32 @@ class RetainedPreviewTests(unittest.TestCase):
 
         original = check(second)
         check_windows(second)
+        from ostfp_handoff_preview import encode_mono_pcm16
+        timeline = host.prepare_timeline(second, 48000)
+        pcm = timeline.render_pcm16(0, 20)
+        code, comparison_window = js("--pcm-window", "0:20", "--sample-rate-hz", "48000", *correct)
+        self.assertEqual(code, 0, comparison_window)
+        report_path = self.root / "pcm-comparison-window.json"
+        report_path.write_text(json.dumps(comparison_window), encoding="utf-8")
+        mixdown_path = self.root / "receiving-mixdown.wav"
+        checkpoint_pin = original["checkpointIdentity"]["sha256"]
+        comparator = [sys.executable, "-B", str(HERE / "check-retained-host-pcm-window.py"),
+                      str(report_path), str(mixdown_path), "--expected-checkpoint-sha256"]
+        expected_wav = encode_mono_pcm16(pcm, 48000)
+        mixdown_path.write_bytes(expected_wav)
+        completed = subprocess.run(comparator + [checkpoint_pin], check=True, capture_output=True, timeout=30)
+        self.assertEqual(json.loads(completed.stdout)["pcmIdentity"], comparison_window["pcmWindow"]["pcmIdentity"])
+        stale = subprocess.run(comparator + ["0" * 64], check=False, capture_output=True, timeout=30)
+        self.assertEqual((stale.returncode, json.loads(stale.stderr)["code"]), (1, "SDK.STALE_ARTIFACT"))
+        difference = bytearray(pcm)
+        difference[6] ^= 1
+        changed_mixdown = encode_mono_pcm16(bytes(difference), 48000)
+        mixdown_path.write_bytes(changed_mixdown)
+        refused = subprocess.run(comparator + [checkpoint_pin], check=False, capture_output=True, timeout=30)
+        result = json.loads(refused.stderr)
+        self.assertEqual((refused.returncode, result["code"], result["frame"], result["zone"]),
+                         (1, "HANDOFF_PCM_MISMATCH", 3, "outside-clip"))
+        self.assertEqual(mixdown_path.read_bytes(), changed_mixdown)
         for window, rate, expected_code in (
             ("12000:2", "44100", "HANDOFF_PLAYBACK_RATE_MISMATCH"),
             ("0:96001", "48000", "SDK.RESOURCE_LIMIT"),

@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Loaded the retained WAV in an independent receiving host and compared its 96,000-frame, 48 kHz render byte for byte with the JavaScript checkpoint window. Changing one sample in the silent region reported the absolute mismatching frame.
+
 Switched the Python playback reader to read-only SQLite. Compared Python and JavaScript diagnostics for a missing path, unrelated SQLite, non-SQLite data, a missing playback row and invalid UTF-8. No files were created and source bytes stayed identical.
 
 The JavaScript reference reader now returns PCM16 for an absolute frame window from saved playback. It matched Python byte for byte at clip boundaries, in silent windows and for zero frames before and after Undo.

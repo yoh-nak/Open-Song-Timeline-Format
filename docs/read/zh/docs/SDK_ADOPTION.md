@@ -5794,6 +5794,12 @@ Python 和 JavaScript 检查点读取器以只读方式打开 SQLite。数据库
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin --pcm-window 11998:7 --sample-rate-hz 48000
 ```
 
+检查接收应用的渲染时，请保存已核验的检查点区间报告，并提供从第 0 帧开始离线导出的单声道 PCM16 WAV。使用先前记录的检查点 SHA-256 作为预期标识。比较会返回第一个不同的绝对帧及它是否落在保留片段内。精确 PCM 比较要求采样率相同，且 WAV 覆盖完整的请求区间。
+
+```sh
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256
+```
+
 原生 Package C 验收测试可使用同一份保留试听凭证。运行开封复核测试时，通过 --playback-receipt 传入凭证 JSON。测试在重新打开和撤销后，将 C ABI 的诊断及操作判定与 Python 检查点的结果比对，并在两个阶段核验已保存 WAV 的字节。
 
 对于同时需要预设和音频的 OSTFP，可在同一验收命令中添加 --required-assets-project 和 --required-audio。测试覆盖两项缺失、分别只提供一项、音频不匹配及两项恢复。部分恢复时保留原始数据，并阻止试听和离线渲染。两项都通过核验后，试听仍需检查已保留音频，离线渲染仍需检查调用条件和资源。C 的开封检查还要求验证附属文档才能读取完整工程。

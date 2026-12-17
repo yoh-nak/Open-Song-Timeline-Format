@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se cargó el WAV conservado en un host receptor independiente y se comparó su renderizado de 96 000 fotogramas a 48 kHz, byte a byte, con el intervalo del punto de control de JavaScript. Cambiar una muestra en silencio devolvió el fotograma absoluto discrepante.
+
 Se cambió el lector de Python a SQLite de solo lectura. Se compararon los diagnósticos de Python y JavaScript para una ruta ausente, una base SQLite ajena, datos no SQLite, una fila ausente y UTF-8 inválido. No se crearon archivos y los bytes originales permanecieron intactos.
 
 El lector de referencia JavaScript devuelve PCM16 para un intervalo absoluto de la reproducción guardada. Coincidió byte a byte con Python en los límites del clip, el silencio y los intervalos vacíos antes y después de deshacer.
