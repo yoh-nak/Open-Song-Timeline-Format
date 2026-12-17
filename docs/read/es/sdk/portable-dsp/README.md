@@ -4810,6 +4810,50 @@ El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="monitor-a-continuous-audio-spectrum"></a>
+## Medir el espectro de audio continuo
+
+Usa un analizador C++17 por canal para comparar la entrada y salida de un efecto, visualizar pistas y buses o examinar armónicos de un oscilador. Créalo antes del procesamiento, conserva el estado entre bloques y reinicia al saltar. Tras las primeras 1024 muestras hay un resultado cada 256. Solo ready actualiza el cuadro. Copia los valores para la pantalla a otro búfer.
+
+```cpp
+#include <portable_dsp/spectrum_analyzer.hpp>
+using Meter = portable_dsp::SpectrumAnalyzer;
+Meter meter;
+Meter::Frame frame;
+if (!meter.reset(48000, 0)) return 1;
+for (float sample : samples) {
+    const auto state = meter.push(sample, frame);
+    if (state == Meter::Status::invalid) return 1;
+    if (state == Meter::Status::ready) consume(frame);
+}
+```
+
+```text
+bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+  false -> rate == 0 or first_frame > UINT64_MAX - 1024 (state unchanged)
+Status push(float sample, Frame& output)
+  invalid -> no reset, nonfinite input or clock overflow (no advance)
+  collecting -> incomplete window or hop
+  ready -> [start_frame, end_frame_exclusive), peak, rms, bin_hz,
+           spectrum[513], amplitude[513], power[513]
+
+48 kHz   750 Hz       3000 Hz
+           |             |
+        0.500000      0.250000      amplitude
+           |             |
+        0.353553      0.176777      band RMS
+           +---sqrt(a²+b²)---+
+                0.395285            RMS
+```
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/spectrum_meter.cpp -o spectrum_meter
+./spectrum_meter
+```
+
+El pico y el valor eficaz usan las muestras originales. La FFT compleja usa una ventana de Hann periódica. Multiplica el índice por bin_hz para obtener la frecuencia. Amplitude estima el pico de una senoide aislada centrada en una celda. La raíz de la suma de power por banda da el nivel ponderado por la ventana. El ejemplo divide en 1500 Hz. No requiere detectar notas.
+
 <a id="measure-pitch-and-level-in-a-pcm-window"></a>
 ## Medir el tono y el nivel en una ventana PCM
 

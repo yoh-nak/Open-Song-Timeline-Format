@@ -4810,6 +4810,50 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="monitor-a-continuous-audio-spectrum"></a>
+## 测量连续音频的频谱
+
+为每个声道预先创建一个 C++17 分析器，用于比较效果器输入输出、显示轨道或总线频谱，以及检查振荡器谐波。跨块保留状态，跳转后重置。收满 1024 个样本后每 256 个样本输出一次。仅 ready 更新结果。将显示所需的值复制到独立缓冲区。
+
+```cpp
+#include <portable_dsp/spectrum_analyzer.hpp>
+using Meter = portable_dsp::SpectrumAnalyzer;
+Meter meter;
+Meter::Frame frame;
+if (!meter.reset(48000, 0)) return 1;
+for (float sample : samples) {
+    const auto state = meter.push(sample, frame);
+    if (state == Meter::Status::invalid) return 1;
+    if (state == Meter::Status::ready) consume(frame);
+}
+```
+
+```text
+bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+  false -> rate == 0 or first_frame > UINT64_MAX - 1024 (state unchanged)
+Status push(float sample, Frame& output)
+  invalid -> no reset, nonfinite input or clock overflow (no advance)
+  collecting -> incomplete window or hop
+  ready -> [start_frame, end_frame_exclusive), peak, rms, bin_hz,
+           spectrum[513], amplitude[513], power[513]
+
+48 kHz   750 Hz       3000 Hz
+           |             |
+        0.500000      0.250000      amplitude
+           |             |
+        0.353553      0.176777      band RMS
+           +---sqrt(a²+b²)---+
+                0.395285            RMS
+```
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/spectrum_meter.cpp -o spectrum_meter
+./spectrum_meter
+```
+
+峰值和均方根取自原始样本。复数 FFT 使用周期 Hann 窗。频率为频点编号乘以 bin_hz。amplitude 估计位于频点中心的单一正弦波峰值。将频带内的 power 相加后开方即可得到加窗电平。示例以 1500 Hz 分频，无需先检测音高或音符。
+
 <a id="measure-pitch-and-level-in-a-pcm-window"></a>
 ## 测量 PCM 窗口的音高和电平
 

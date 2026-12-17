@@ -4810,6 +4810,50 @@ python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="monitor-a-continuous-audio-spectrum"></a>
+## 連続する音声のスペクトルを測る
+
+エフェクトの入出力比較、トラックやバスのスペクトル表示、音源の倍音の確認に使えます。処理前にチャンネルごとにC++17の解析器を作り、ブロックをまたいで使います。シーク時はリセットします。最初の1024サンプル以降は256サンプルごとに結果を取得できます。フレームが更新されるのはreadyのときだけです。表示に必要な値を別のバッファにコピーします。
+
+```cpp
+#include <portable_dsp/spectrum_analyzer.hpp>
+using Meter = portable_dsp::SpectrumAnalyzer;
+Meter meter;
+Meter::Frame frame;
+if (!meter.reset(48000, 0)) return 1;
+for (float sample : samples) {
+    const auto state = meter.push(sample, frame);
+    if (state == Meter::Status::invalid) return 1;
+    if (state == Meter::Status::ready) consume(frame);
+}
+```
+
+```text
+bool reset(uint32_t sample_rate_hz, uint64_t first_frame = 0)
+  false -> rate == 0 or first_frame > UINT64_MAX - 1024 (state unchanged)
+Status push(float sample, Frame& output)
+  invalid -> no reset, nonfinite input or clock overflow (no advance)
+  collecting -> incomplete window or hop
+  ready -> [start_frame, end_frame_exclusive), peak, rms, bin_hz,
+           spectrum[513], amplitude[513], power[513]
+
+48 kHz   750 Hz       3000 Hz
+           |             |
+        0.500000      0.250000      amplitude
+           |             |
+        0.353553      0.176777      band RMS
+           +---sqrt(a²+b²)---+
+                0.395285            RMS
+```
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/spectrum_meter.cpp -o spectrum_meter
+./spectrum_meter
+```
+
+ピークと実効値は元のサンプルから計算します。複素FFTには周期的なHann窓を使います。周波数はビン番号にbin_hzを掛けた値です。amplitudeはビン中心にある単独の正弦波のピーク振幅を示します。帯域内のpowerの合計の平方根が窓で重み付けしたレベルです。例では1500 Hzで分けています。音程やノートの検出は不要です。
+
 <a id="measure-pitch-and-level-in-a-pcm-window"></a>
 ## PCMの一区間で音程と音量を調べる
 
