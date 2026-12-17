@@ -5340,3 +5340,27 @@ PCM16/24    1–2 ch    16–96 kHz    FIR 2 ms
  250 Hz            0.00 dB       0.00 dB
 6500 Hz            0.00 dB      −7.07 dB
 ```
+
+## Transient Shaper
+
+听 punch.wav 可比较增强的起音，short.wav 缩短余音，soft-long.wav 柔化起音并增强余音。快慢峰值包络之差决定两个声道共用的增益。所有控制默认均为 0 dB。请使用新输出路径，若因削波无法导出，请调低 trim。
+
+[transient_demo.py](../../../../../sdk/portable-dsp/examples/c-api/transient_demo.py) · [portable_dsp_transient_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_transient_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python transient_demo.py transient
+python portable_dsp_transient_wav.py transient/dry.wav check.wav --attack-db -6 --sustain-db 6
+```
+
+在 48 kHz 下合并八次合成鼓声从起音开始的相同区间，测量相对于 dry.wav 的 RMS 变化。
+
+```text
+PCM16/24    1–2 ch    16–96 kHz
+--attack-db / --sustain-db −18…+18    --trim-db −36…0
+
+                attack   sustain     0–10 ms    120–220 ms
+punch              +6         0     +4.69 dB       0.00 dB
+short               0        −9      0.00 dB      −6.47 dB
+soft-long          −6        +6     −4.50 dB      +4.34 dB
+```

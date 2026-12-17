@@ -5144,3 +5144,27 @@ PCM16/24    1–2 ch    16–96 kHz    FIR 2 ms
  250 Hz            0.00 dB       0.00 dB
 6500 Hz            0.00 dB      −7.07 dB
 ```
+
+## Transient Shaper
+
+Use punch.wav to emphasize the hit, short.wav to tighten its tail, or soft-long.wav to soften the hit and bring out the decay. The difference between fast and slow peak envelopes sets how much of each control applies. Both channels share one gain. All controls default to zero. Use new paths. If peaks would clip, lower trim and retry.
+
+[transient_demo.py](../../../../../sdk/portable-dsp/examples/c-api/transient_demo.py) · [portable_dsp_transient_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_transient_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python transient_demo.py transient
+python portable_dsp_transient_wav.py transient/dry.wav check.wav --attack-db -6 --sustain-db 6
+```
+
+RMS change from dry.wav across eight synthetic drum hits at 48 kHz, measured from each onset.
+
+```text
+PCM16/24    1–2 ch    16–96 kHz
+--attack-db / --sustain-db −18…+18    --trim-db −36…0
+
+                attack   sustain     0–10 ms    120–220 ms
+punch              +6         0     +4.69 dB       0.00 dB
+short               0        −9      0.00 dB      −6.47 dB
+soft-long          −6        +6     −4.50 dB      +4.34 dB
+```

@@ -5340,3 +5340,27 @@ PCM16/24    1–2 ch    16–96 kHz    FIR 2 ms
  250 Hz            0.00 dB       0.00 dB
 6500 Hz            0.00 dB      −7.07 dB
 ```
+
+## Transient Shaper
+
+打音の輪郭を強めるには punch.wav、余韻を短くするには short.wav、立ち上がりを柔らかくして余韻を強めるには soft-long.wav を参考にしてください。ピークを速く追うカーブとゆっくり追うカーブの差に応じて、左右に同じゲインを適用します。初期値はすべて0 dBです。新しい出力先を指定し、クリッピングで書き出せない場合は trim を下げてください。
+
+[transient_demo.py](../../../../../sdk/portable-dsp/examples/c-api/transient_demo.py) · [portable_dsp_transient_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_transient_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python transient_demo.py transient
+python portable_dsp_transient_wav.py transient/dry.wav check.wav --attack-db -6 --sustain-db 6
+```
+
+48 kHzの合成ドラム8打で、各打音の開始から同じ区間をまとめて測った dry.wav に対するRMSの変化です。
+
+```text
+PCM16/24    1–2 ch    16–96 kHz
+--attack-db / --sustain-db −18…+18    --trim-db −36…0
+
+                attack   sustain     0–10 ms    120–220 ms
+punch              +6         0     +4.69 dB       0.00 dB
+short               0        −9      0.00 dB      −6.47 dB
+soft-long          −6        +6     −4.50 dB      +4.34 dB
+```

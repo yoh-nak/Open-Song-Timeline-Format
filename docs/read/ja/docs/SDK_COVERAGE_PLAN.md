@@ -2730,3 +2730,5 @@ PythonのWAV例はC ABI 1で3帯域独立のステレオ連動ピーク圧縮と
 Python のオフライン PCM16/24 WAV 例で左右連動の Noise Gate と下方 Expander に対応した。C ABI の変更はなく、ホストのオートメーションは対象外。
 
 Python のオフライン De-esser は C ABI 1 の FIR とディレイを使い、左右連動で帯域を抑え、取り除いた音だけを書き出せる。
+
+Python のオフライン Transient Shaper は左右連動で立ち上がりと余韻を調整し、クリッピング時は書き出しを中止する。C ABI の変更はない。

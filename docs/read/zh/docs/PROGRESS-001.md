@@ -1151,3 +1151,5 @@ Windows x64 上验证了三频段压缩的原声重建、延迟补偿和立体�
 Portable DSP 离线噪声门和扩展器通过了 Windows 上的 31 项相关测试。gate_demo.py 中停顿区间的 RMS 分别下降了 44.24 和 6.27 dB。
 
 Portable DSP 的 De-esser 通过了 Windows 上的 36 项相关测试。双音测试中 6500 Hz 衰减了 7.07 dB，250 Hz 变化小于 0.01 dB。
+
+Portable DSP 的 Transient Shaper 通过了 Windows 上的 41 项相关测试。分别处理合成鼓声后，起音 RMS 提高 4.69 dB，余音 RMS 降低 6.47 dB。

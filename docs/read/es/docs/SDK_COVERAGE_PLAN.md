@@ -2754,3 +2754,5 @@ El ejemplo WAV de Python usa C ABI 1 para tres compresores de pico enlazados ind
 El ejemplo WAV PCM16/24 en Python sin conexión incluye una puerta y un expansor descendente con canales enlazados. Sin cambios en la ABI de C ni automatización del anfitrión.
 
 De-esser en Python usa FIR y retardo de C ABI 1 para reducir una banda en estéreo enlazado y escuchar la señal eliminada sin conexión.
+
+Transient Shaper en Python ajusta el ataque y la caída sin conexión con ganancia estéreo enlazada y rechaza la saturación. No cambia la ABI de C.

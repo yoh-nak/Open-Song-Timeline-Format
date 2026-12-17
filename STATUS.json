@@ -1,4 +1,12 @@
 {
+  "portableDspTransientShaper": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "33de1d0944944ddf76017171164866d95ce91abf",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_transient_wav.py",
+    "verified": "Windows x64, 41 related tests, synthetic drums and identical CLI soft-long output.",
+    "pending": "Offline Python. Recorded drums, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_transient_wav.py"
+  },
   "portableDspDeEsser": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "c6e692ea67be6f6852b8a5e1af7d2e2b7238ed76",

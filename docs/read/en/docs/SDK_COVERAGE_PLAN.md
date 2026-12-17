@@ -2733,3 +2733,5 @@ The Python WAV example uses C ABI 1 for three independent linked peak compressor
 The offline Python PCM16/24 WAV example supports a linked noise gate and downward expander. No C ABI change or host automation.
 
 The offline Python De-esser uses C ABI 1 FIR and delay for stereo-linked band reduction and isolated monitoring of the removed signal.
+
+The offline Python Transient Shaper adjusts attack and decay with linked stereo gain and rejects clipping. No C ABI change.

@@ -1,4 +1,16 @@
 {
+  "Portable DSP の Transient Shaper を追加し、Windows で関連テスト41件に合格した。合成ドラムで個別に調整したところ、立ち上がりのRMSは4.69 dB上がり、余韻のRMSは6.47 dB下がった。": {
+    "en": "Portable DSP Transient Shaper passed 41 related Windows tests. Separate drum renders changed onset RMS by +4.69 dB and decay RMS by −6.47 dB.",
+    "ja": "Portable DSP の Transient Shaper を追加し、Windows で関連テスト41件に合格した。合成ドラムで個別に調整したところ、立ち上がりのRMSは4.69 dB上がり、余韻のRMSは6.47 dB下がった。",
+    "es": "Transient Shaper de Portable DSP superó 41 pruebas relacionadas en Windows. En dos versiones de batería, el RMS del ataque subió 4,69 dB y el de la cola bajó 6,47 dB respectivamente.",
+    "zh": "Portable DSP 的 Transient Shaper 通过了 Windows 上的 41 项相关测试。分别处理合成鼓声后，起音 RMS 提高 4.69 dB，余音 RMS 降低 6.47 dB。"
+  },
+  "The offline Python Transient Shaper adjusts attack and decay with linked stereo gain and rejects clipping. No C ABI change.": {
+    "en": "The offline Python Transient Shaper adjusts attack and decay with linked stereo gain and rejects clipping. No C ABI change.",
+    "ja": "Python のオフライン Transient Shaper は左右連動で立ち上がりと余韻を調整し、クリッピング時は書き出しを中止する。C ABI の変更はない。",
+    "es": "Transient Shaper en Python ajusta el ataque y la caída sin conexión con ganancia estéreo enlazada y rechaza la saturación. No cambia la ABI de C.",
+    "zh": "Python 离线 Transient Shaper 以立体声联动增益调整起音与余音，发生削波时拒绝导出。C ABI 未更改。"
+  },
   "独立ホスト間のネイティブ復旧素材": {
     "en": "Cross-host native recall fixture",
     "ja": "独立ホスト間のネイティブ復旧素材",

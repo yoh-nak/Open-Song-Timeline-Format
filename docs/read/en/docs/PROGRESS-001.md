@@ -1151,3 +1151,5 @@ Windows x64 three-band compression passed unity reconstruction, latency and ster
 Portable DSP offline gate and expander passed 31 related Windows tests. Gap RMS fell by 44.24 and 6.27 dB respectively in gate_demo.py.
 
 Portable DSP De-esser passed 36 related Windows tests. The two-tone probe measured −7.07 dB at 6500 Hz with less than 0.01 dB change at 250 Hz.
+
+Portable DSP Transient Shaper passed 41 related Windows tests. Separate drum renders changed onset RMS by +4.69 dB and decay RMS by −6.47 dB.
