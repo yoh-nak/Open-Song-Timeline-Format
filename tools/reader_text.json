@@ -1,4 +1,16 @@
 {
+  "Windows x64でステレオコーラスの3設定を独立した補間計算と照合し、誤差はPCM16の1段階未満でした。標準設定の和音をモノラルに合成すると実効値はステレオ比で0.71 dB下がりました。": {
+    "en": "Three stereo chorus renders on Windows x64 matched independent interpolation within one PCM16 code. Mono fold-down of the default chords measured −0.71 dB relative to stereo RMS.",
+    "ja": "Windows x64でステレオコーラスの3設定を独立した補間計算と照合し、誤差はPCM16の1段階未満でした。標準設定の和音をモノラルに合成すると実効値はステレオ比で0.71 dB下がりました。",
+    "es": "Tres versiones del coro estéreo en Windows x64 coincidieron con una interpolación independiente con un error inferior a una unidad PCM16. En mono los acordes predeterminados bajaron 0,71 dB respecto al RMS estéreo.",
+    "zh": "Windows x64 上三组合唱输出与独立插值计算的误差均小于一个 PCM16 单位。默认和弦合并为单声道后均方根电平降低 0.71 dB。"
+  },
+  "The standalone stereo chorus renders generated chords at 48 kHz with adjustable modulation speed, depth, channel phase offset and wet mix. It has no external audio input or host automation.": {
+    "en": "The standalone stereo chorus renders generated chords at 48 kHz with adjustable modulation speed, depth, channel phase offset and wet mix. It has no external audio input or host automation.",
+    "ja": "単体ステレオコーラス例は生成した和音を48 kHzで処理し、揺れの速さ、深さ、左右の位相差、混合比を指定できます。外部音声の入力とホストの自動制御は未対応です。",
+    "es": "El coro estéreo independiente procesa acordes generados a 48 kHz con velocidad, profundidad, desfase y mezcla ajustables. No admite entrada externa ni automatización del anfitrión.",
+    "zh": "独立立体声合唱示例以 48 kHz 处理生成的和弦，可调制速度、深度、左右相位差与混合比例。尚不支持外部音频输入和宿主自动化。"
+  },
   "For a recall capture with a required external preset, include the authorized bytes as `preset.bin`. Export the initial saved project as `restored.project` and the native state it contains as `restored-state.bin`. Record their SHA-256 digests in `restored-observation.json` under `projectSha256` and `stateSha256`. For the other two phases, export `before-state.bin` and `after-state.bin` and include `stateSha256` in their observations. The initial state must match the approved input. Automation may update the plug-in's saved state. The two post-automation states must match each other, and the saved gain points and decoded PCM are still checked.": {
     "en": "For a recall capture with a required external preset, include the authorized bytes as `preset.bin`. Export the initial saved project as `restored.project` and the native state it contains as `restored-state.bin`. Record their SHA-256 digests in `restored-observation.json` under `projectSha256` and `stateSha256`. For the other two phases, export `before-state.bin` and `after-state.bin` and include `stateSha256` in their observations. The initial state must match the approved input. Automation may update the plug-in's saved state. The two post-automation states must match each other, and the saved gain points and decoded PCM are still checked.",
     "ja": "必須の外部プリセットを含む再読込記録では、許可したバイト列を `preset.bin` として添えます。最初に保存したプロジェクトを `restored.project`、そこから取り出したネイティブ状態を `restored-state.bin` として出力し、両方のSHA-256を `restored-observation.json` の `projectSha256` と `stateSha256` に記録します。ゲイン適用後と再読込後は `before-state.bin`、`after-state.bin` を出力し、それぞれの観測記録に `stateSha256` を入れます。初回の状態は承認済み入力と一致する必要があります。オートメーションを適用すると、プラグインの保存状態が変わる場合があります。適用後の2つの状態を照合し、保存したゲイン値とPCMも検証します。",

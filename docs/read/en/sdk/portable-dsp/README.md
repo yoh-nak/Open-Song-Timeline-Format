@@ -4870,3 +4870,26 @@ After BPM and note, supply both integer percentages or neither. Feedback accepts
 ./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
 ./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
 ```
+
+## Stereo chorus
+
+Listen to the same centered chords dry, with the default chorus and with wider modulation. Each channel mixes its own dry signal with a voice delayed around 15 ms. The right oscillator leads by the specified angle. Use new filenames. Supply all four integers or omit all four. A speed of 40 means 0.40 Hz.
+
+```text
+L ── dry + delay (15 ms ± depth, 0°)    ── L
+R ── dry + delay (15 ms ± depth, phase) ── R
+
+          rate (0.01 Hz)   depth (ms)   phase (°)   wet (%)
+          1–500            0–10         0–180       0–100
+chorus    40               3            90          40
+wide      65               5            180         45
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo chorus chords.wav 40 3 90 0
+./example-build/portable_dsp_stereo_echo chorus chorus.wav
+./example-build/portable_dsp_stereo_echo chorus wide.wav 65 5 180 45
+```
+
+For this six-second 48 kHz PCM16 phrase, averaging left and right changed RMS by −0.71 dB for the default and −0.98 dB for the wide setting relative to the combined stereo RMS. Other material can differ.

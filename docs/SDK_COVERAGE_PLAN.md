@@ -2681,3 +2681,5 @@ The standalone C++ delay example uses fixed stereo or ping-pong feedback at 48 k
 The C++ echo example accepts a constant tempo and straight, dotted or triplet note values. No host clock or tempo map is read.
 
 The standalone tape delay combines shared wow and flutter, saturation, low-pass filtering and adjustable feedback and mix. It is a fixed-tempo demonstration without a hardware emulation claim.
+
+The standalone stereo chorus renders generated chords at 48 kHz with adjustable modulation speed, depth, channel phase offset and wet mix. It has no external audio input or host automation.

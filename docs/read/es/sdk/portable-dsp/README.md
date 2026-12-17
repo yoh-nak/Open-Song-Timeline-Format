@@ -5055,3 +5055,27 @@ Tras el tempo y la figura, indica dos porcentajes enteros o ninguno. La realimen
 ./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
 ./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
 ```
+
+<a id="stereo-chorus"></a>
+## Coro estéreo
+
+Compara los mismos acordes centrados sin efecto, con el coro predeterminado y con mayor amplitud estéreo. Cada canal mezcla la señal original con una voz retardada alrededor de 15 ms. El oscilador derecho se adelanta el ángulo indicado. Usa nombres nuevos. Indica los cuatro enteros u omítelos todos. Una velocidad de 40 equivale a 0,40 Hz.
+
+```text
+L ── dry + delay (15 ms ± depth, 0°)    ── L
+R ── dry + delay (15 ms ± depth, phase) ── R
+
+          rate (0.01 Hz)   depth (ms)   phase (°)   wet (%)
+          1–500            0–10         0–180       0–100
+chorus    40               3            90          40
+wide      65               5            180         45
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo chorus chords.wav 40 3 90 0
+./example-build/portable_dsp_stereo_echo chorus chorus.wav
+./example-build/portable_dsp_stereo_echo chorus wide.wav 65 5 180 45
+```
+
+Al promediar ambos canales de estos seis segundos de acordes a 48 kHz en PCM16, el nivel RMS bajó 0,71 dB con el ajuste predeterminado y 0,98 dB con el amplio respecto al RMS estéreo. El resultado depende de la señal.

@@ -5055,3 +5055,27 @@ BPMと音符の後に、フィードバック（0～95%）と反響の割合（0
 ./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
 ./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
 ```
+
+<a id="stereo-chorus"></a>
+## ステレオコーラス
+
+中央に定位する同じ和音を原音、標準、広がりを強めた設定で聴き比べます。各チャンネルで原音に15ミリ秒を中心に揺れる遅延音を混ぜ、右の揺れを指定した角度だけ進めます。新しい保存先を使い、4つの整数をすべて指定するか、すべて省略します。速さの40は0.40 Hzです。
+
+```text
+L ── dry + delay (15 ms ± depth, 0°)    ── L
+R ── dry + delay (15 ms ± depth, phase) ── R
+
+          rate (0.01 Hz)   depth (ms)   phase (°)   wet (%)
+          1–500            0–10         0–180       0–100
+chorus    40               3            90          40
+wide      65               5            180         45
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo chorus chords.wav 40 3 90 0
+./example-build/portable_dsp_stereo_echo chorus chorus.wav
+./example-build/portable_dsp_stereo_echo chorus wide.wav 65 5 180 45
+```
+
+この6秒の和音（48 kHz、PCM16）で左右を平均すると、ステレオ両チャンネルの実効値に比べて標準で0.71 dB、広がりを強めた設定で0.98 dB下がりました。変化量は素材によって異なります。

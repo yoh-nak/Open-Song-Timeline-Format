@@ -1127,3 +1127,5 @@ Los retardos estéreo y ping-pong superaron las pruebas de impulso y PCM16 en Wi
 En Windows x64 se verificaron nueve combinaciones de tempo y figura en PCM. Trece órdenes inválidas no generaron WAV.
 
 En Windows x64, dos versiones con eco de cinta difirieron del cálculo independiente en menos de una unidad PCM16. Sin señal procesada se conservaron las muestras originales.
+
+Tres versiones del coro estéreo en Windows x64 coincidieron con una interpolación independiente con un error inferior a una unidad PCM16. En mono los acordes predeterminados bajaron 0,71 dB respecto al RMS estéreo.

@@ -5055,3 +5055,27 @@ in ──┬── (+) ── delay ── tanh ── LP 3.2 kHz ──┬─�
 ./example-build/portable_dsp_stereo_echo tape tape.wav 120 1/8
 ./example-build/portable_dsp_stereo_echo tape long.wav 120 1/8. 75 65
 ```
+
+<a id="stereo-chorus"></a>
+## 立体声合唱
+
+对比同一段居中的和弦原声、默认合唱和加宽效果。每个声道将原声与围绕 15 毫秒变化的延迟声混合，右侧振荡器按指定角度超前。请使用新文件名，四个整数参数必须全部指定或全部省略。速度 40 表示 0.40 Hz。
+
+```text
+L ── dry + delay (15 ms ± depth, 0°)    ── L
+R ── dry + delay (15 ms ± depth, phase) ── R
+
+          rate (0.01 Hz)   depth (ms)   phase (°)   wet (%)
+          1–500            0–10         0–180       0–100
+chorus    40               3            90          40
+wide      65               5            180         45
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo chorus chords.wav 40 3 90 0
+./example-build/portable_dsp_stereo_echo chorus chorus.wav
+./example-build/portable_dsp_stereo_echo chorus wide.wav 65 5 180 45
+```
+
+将这六秒和弦（48 kHz、PCM16）的左右声道取平均后，与立体声双声道均方根电平相比，默认设置降低 0.71 dB，加宽设置降低 0.98 dB。实际变化取决于音源。

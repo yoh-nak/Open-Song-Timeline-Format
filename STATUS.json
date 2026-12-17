@@ -1,4 +1,12 @@
 {
+  "portableDspStereoChorus": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "98c13f4ecc6d887d1c2171ab686b9c6d74b03f75",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 48 kHz CTest including EQ and echo regressions. 37/512-frame blocks matched. test_stereo_echo.py checked three chorus settings within one PCM16 code. Mono fold-down vs stereo RMS for the demo was -0.71 dB default and -0.98 dB wide.",
+    "pending": "Generated chords only. External WAV input, host automation and hardware timing unverified. No ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "requiredPresetNativeRecall": {
     "branch": "develop",
     "baseCommit": "8dab732aeefff579cddb0bd33fe34d0af1740b20",

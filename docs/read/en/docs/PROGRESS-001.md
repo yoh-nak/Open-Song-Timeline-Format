@@ -1127,3 +1127,5 @@ Stereo and ping-pong delay passed impulse and PCM16 checks on Windows x64. Both 
 Nine tempo and note combinations passed PCM checks on Windows x64. Thirteen invalid commands produced no WAV.
 
 Two tape echo renders on Windows x64 matched an independent calculation to within one PCM16 code. Zero wet preserved the source samples.
+
+Three stereo chorus renders on Windows x64 matched independent interpolation within one PCM16 code. Mono fold-down of the default chords measured −0.71 dB relative to stereo RMS.
