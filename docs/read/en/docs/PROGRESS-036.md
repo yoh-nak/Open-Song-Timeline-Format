@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The reference host now saves the original OSTFP and approved media, DSP and settings identities with the retained playback selection. Reopening rejects a different archive with the same PCM. Existing checkpoints were verified to remain playable.
+
 The OSTF Tools reference batch host refuses Apply, Undo and reload before writing if device state bytes are unavailable. It checks every captured device again after Undo or rollback to detect incomplete restoration.
 
 The verifier now compares DAW callback JSON and PCM directly with the reviewed OSTFP. Insertion PCM matched across three 48 kHz playbacks from two hosts. Modified PCM and a recording from an earlier run were rejected. Authored events exercised automatic QPC bounds.

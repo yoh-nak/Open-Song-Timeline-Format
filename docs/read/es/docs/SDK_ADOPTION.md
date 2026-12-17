@@ -5760,6 +5760,8 @@ La muestra medida en Windows contiene 43 000 cuadros estéreo a 48 kHz capturado
 
 La reproducción reconstruye la ruta OSTFP aprobada con el SDK instalado y compara exactamente las muestras no nulas. La tolerancia de 1e-12 se aplica solo al silencio esperado. La muestra cubre la función de audio del maestro y una configuración de canales. La salida al dispositivo y las garantías temporales requieren otras observaciones.
 
+Al guardar una selección de audio conservado, el host de referencia registra las identidades del OSTFP y de la entrega aprobada, junto con las de la partitura, la producción, el DSP, la entrada, los ajustes y el WAV conservado. Al reabrir, comprueba el archivo, la ruta y los bytes de audio frente a la revisión guardada. Los puntos anteriores siguen siendo reproducibles con sus comprobaciones originales.
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```
