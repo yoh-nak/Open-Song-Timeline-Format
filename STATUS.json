@@ -15,6 +15,8 @@
     "previousCompatibilityBaseline": "docs/releases/receipts/SDK-1.1.20.json",
     "verified": "Built TypeScript and the npm and wheel archives on Windows. Installed both archives in isolation and confirmed 1.1.21. Replayed independent Windows host offline reopen and PCM evidence with the installed Python candidate. API index and reader checks passed (780 pages, 6480 localized API entries, 105287 local links, 195 illustrations). Standalone previews and Windows diagnostics have separate milestone evidence.",
     "pending": "Distribution and compatibility CI on the exact candidate, public artifact verification, and continuous real-time safety in independent hosts.",
+    "supersededCandidateCi": "Run 49954202047 passed Ubuntu 1.0.0 and 1.1.20 package compatibility. Ubuntu stopped on stale localized progress indexes created by inserting an entry outside its milestone. Regenerated all reader editions from the corrected progress source.",
+    "localCleanup": {"kind": "Historical MSVC linker intermediates", "files": 4, "bytesRemoved": 11109492},
     "next": "Check the SDK distribution conformance run on develop for this candidate."
   },
   "portableDspStereoPhaser": {

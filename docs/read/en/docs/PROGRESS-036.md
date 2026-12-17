@@ -7,8 +7,6 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-Prepared SDK 1.1.21 with independent two-host recall and offline PCM comparison after required preset recovery, Windows wait diagnostics, and standalone Portable DSP effects. Distribution CI checks the exact candidate on three platforms against SDK 1.1.20.
-
 SDK 1.1.17 was published. The seven public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [Publication receipt](../../../releases/receipts/SDK-1.1.17.json)
 
 Opening diagnostics now distinguish repeated external asset IDs from collisions with embedded asset IDs. Windows C, Python and JavaScript agreed on the cause, target and location and verified original OSTFP and Score preservation.
@@ -426,6 +424,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
+
+Prepared SDK 1.1.21 with independent two-host recall and offline PCM comparison after required preset recovery, Windows wait diagnostics, and standalone Portable DSP effects. Distribution CI checks the exact candidate on three platforms against SDK 1.1.20.
 
 A second independent DAW saved and reopened the same edited OSTFP with its required preset restored at 48 kHz. All 30,000 gain values and the post-automation state matched. Each host produced byte-identical PCM before and after reopening. The PCM24 and Float32 outputs differed by at most one PCM24 code across all 42,128 frames. The checker refused the same host reused as its peer and changes to the preset, gain or waveform.
 

@@ -6,7 +6,7 @@ SDK 1.1.21 is a release candidate for OSTF 6.0.0. It carries forward the nine st
 
 Two independent Windows reference hosts reopen the same OSTFP after required preset recovery. The comparison checks native state and ordered gain automation separately from retained audio. Fresh offline renders agreed within one PCM24 code at 48 kHz.
 
-Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging and stereo phasing. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.
+Standalone Portable DSP WAV previews add EQ morphing, fixed-tempo stereo and ping-pong echoes, tape echo, chorus, flanging, stereo phasing, tremolo and auto-pan. Windows wait diagnostics add targeted observations and controlled ETW tests. Continuous real-time safety in independent hosts remains unverified.
 
 Release distribution and compatibility verification are pending on the exact candidate commit.
 

@@ -2,8 +2,6 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
-SDK 1.1.21公開候補を準備した。必須プリセット復旧後の独立した2ホストでの再読込・オフラインPCM比較、Windowsの待機診断、単体Portable DSPのエフェクト例を収録する。公開済みの1.1.20を直近の互換性基準とし、候補コミットの配布CIで3環境を検証する。
-
 SDK 1.1.17を正式公開した。公開した配布物7点を再取得し、公開候補の検証結果と一致することを確認した。 [正式リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.17) · [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49853159393) · [公開証跡](releases/receipts/SDK-1.1.17.json)
 
 外部素材IDが重複する場合と同梱素材IDに衝突する場合を開封診断で区別した。WindowsのC・Python・JavaScriptで原因・対象ID・位置を照合し、元のOSTFPと検証済みスコアの保持を確認した。
@@ -418,6 +416,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 48 kHzで同じ再生のVST3出力とWASAPIプロセスループバックを照合した。Transitでは32,765フレームの左右のサンプル値が一致し、右のバイト差はゼロの符号だけだった。REAPERではマスター出力の左右のサンプル値がVST3出力に一致したが、ループバックは先行の測定で信号範囲が928フレーム短く、マスターも収録した再測定では先頭512フレームの線形ゲインに一致した。どちらも照合区間にパケット異常フラグはなかった。45ファイルのZIPを別の場所へ展開して照合結果を再現し、厳格な照合ではREAPERを不合格とした。プロセスIDと収録準備時刻の改変も拒否した。
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
+
+SDK 1.1.21公開候補を準備した。必須プリセット復旧後の独立した2ホストでの再読込・オフラインPCM比較、Windowsの待機診断、単体Portable DSPのエフェクト例を収録する。公開済みの1.1.20を直近の互換性基準とし、候補コミットの配布CIで3環境を検証する。
 
 必須プリセットを復旧した同じ編集済みOSTFPを別の独立DAWでも保存・再読込し、48 kHzで照合した。30,000点のゲインと適用後の状態が一致した。各ホストは再読込前後のPCMがバイト一致し、PCM24とFloat32の全42,128フレームを比べた差は最大1 PCM24コードだった。同一ホストの再利用と、プリセット・ゲイン・波形の改変を拒否した。
 

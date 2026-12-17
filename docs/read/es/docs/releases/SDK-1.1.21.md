@@ -10,7 +10,7 @@ SDK 1.1.21 es un candidato para OSTF 6.0.0. Conserva las nueve operaciones estab
 
 Dos hosts de referencia independientes de Windows reabren el mismo OSTFP tras recuperar un preset obligatorio. Se comparan el estado nativo y la automatización de ganancia ordenada por separado del audio conservado. Los renderizados sin conexión a 48 kHz coinciden dentro de un paso de PCM24.
 
-Los ejemplos WAV independientes de Portable DSP añaden transiciones de EQ, ecos estéreo y ping-pong a tempo fijo, eco de cinta, chorus, flanger y phaser estéreo. El diagnóstico de esperas de Windows añade observaciones dirigidas y pruebas ETW controladas. La seguridad en tiempo real continuo en hosts independientes sigue sin verificarse.
+Los ejemplos WAV independientes de Portable DSP añaden transiciones de EQ, ecos estéreo y ping-pong a tempo fijo, eco de cinta, chorus, flanger phaser estéreo, trémolo y panoramización automática. El diagnóstico de esperas de Windows añade observaciones dirigidas y pruebas ETW controladas. La seguridad en tiempo real continuo en hosts independientes sigue sin verificarse.
 
 La verificación de distribución y compatibilidad está pendiente en el commit exacto del candidato.
 
