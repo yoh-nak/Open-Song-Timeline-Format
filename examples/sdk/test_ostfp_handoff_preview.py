@@ -901,21 +901,21 @@ class RetainedPreviewTests(unittest.TestCase):
         host = RetainedPlaybackHost(database)
         host.open(archive)
 
-        def apply(indent=None):
+        def apply(indent=None, *, target=host):
             scan_bytes = json.dumps(inventory, indent=indent).encode()
-            approval = host.review(receipt, pin, scan_bytes, assets=assets)
-            return host.apply(approval, receipt, pin, scan_bytes, assets=assets)
+            approval = target.review(receipt, pin, scan_bytes, assets=assets)
+            return target.apply(approval, receipt, pin, scan_bytes, assets=assets)
 
         first = apply()
         second = apply(indent=2)
         expected = host.recheck_external_assets(second, assets)
         wav = host.copy_playback(second)
         original_db = database.read_bytes()
-        command = ["node", str(HERE / "check-retained-playback.mjs"), str(database)]
+        command = ["node", str(HERE / "check-retained-playback.mjs")]
         correct = ["--external-asset", f"required-preset={preset_path}"]
 
-        def js(*args):
-            process = subprocess.run(command + list(args), capture_output=True, check=False, timeout=30)
+        def js(*args, path=database):
+            process = subprocess.run(command + [str(path), *args], capture_output=True, check=False, timeout=30)
             self.assertTrue(process.stdout, process.stderr)
             return process.returncode, json.loads(process.stdout)
 
@@ -927,7 +927,39 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(report["targetFrameRange"], host.read()["playback"]["targetFrameRange"])
             self.assertEqual(report["wavSha256"], sha256(wav).hexdigest())
 
-        check(second)
+            return report
+
+        original = check(second)
+        same_number = ["--expected-checkpoint-revision", original["checkpointRevision"]]
+        expected_checkpoint = ["--expected-checkpoint-sha256", original["checkpointIdentity"]["sha256"]]
+        code, pinned = js(*same_number, *expected_checkpoint, *correct)
+        self.assertEqual((code, pinned), (0, original))
+
+        # Repack the identical members without changing the receipt, ranges or saved PCM.
+        repacked_stream = BytesIO(archive)
+        with ZipFile(repacked_stream, "a") as container:
+            container.comment = b"Different physical archive, identical project members"
+        repacked = repacked_stream.getvalue()
+        self.assertNotEqual(sha256(repacked).hexdigest(), original["archiveIdentity"]["sha256"])
+        replacement_db = self.root / "repacked-cross-language-playback.sqlite"
+        replacement = RetainedPlaybackHost(replacement_db)
+        replacement.open(repacked)
+        apply(target=replacement)
+        replacement_revision = apply(indent=2, target=replacement)
+        self.assertEqual(replacement.copy_playback(replacement_revision), wav)
+        replacement_bytes = replacement_db.read_bytes()
+
+        code, independently_reviewed = js(*same_number, *correct, path=replacement_db)
+        self.assertEqual(code, 0, independently_reviewed)
+        self.assertEqual(independently_reviewed["verifiedExternalAssets"], original["verifiedExternalAssets"])
+        self.assertNotEqual(independently_reviewed["checkpointIdentity"], original["checkpointIdentity"])
+        unread_asset = ["--external-asset", f"required-preset={self.root / 'must-not-read.bin'}"]
+        code, rejected = js(*same_number, *expected_checkpoint, *unread_asset, path=replacement_db)
+        self.assertEqual((code, rejected["code"], rejected["pointer"]),
+                         (1, "SDK.STALE_ARTIFACT", "/project/checkpointIdentity/sha256"))
+        code, invalid = js("--expected-checkpoint-sha256", "invalid", *unread_asset)
+        self.assertEqual((code, invalid["code"]), (1, "SDK.INVALID_ARGUMENT"))
+        self.assertEqual(replacement_db.read_bytes(), replacement_bytes)
         code, stale = js("--expected-checkpoint-revision", first.rsplit(":", 1)[1], *correct)
         self.assertEqual((code, stale["code"], stale["pointer"]),
                          (1, "SDK.STALE_ARTIFACT", "/project/revision"))

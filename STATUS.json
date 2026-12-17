@@ -1,4 +1,13 @@
 {
+  "sdkRetainedCheckpointByteIdentity": {
+    "baseCommit": "a7b9062eb75e66a13f050c2cea4dfcadbf6578a8",
+    "status": "verified-reference-preview",
+    "verification": [
+      "Windows: two targeted tests passed. Matching SHA-256 and revision rechecked the original. Different archive bytes with identical ZIP members, verified assets, WAV and checkpoint revision were rejected before external input reads when pinned to the original checkpoint. Existing unpinned and Undo behavior passed."
+    ],
+    "pending": "Reference-host CLI only. Installed-package CI tracks this path separately.",
+    "next": "Check the distribution results for the pinned checkpoint and re-evaluate the next SDK release scope against 1.1.21."
+  },
   "sdkNativeMultipleRequiredAssetRecovery": {
     "baseCommit": "7a5404b9773bfa418afc4118a17fbb271f827334",
     "status": "verified-reference-preview",

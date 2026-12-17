@@ -20,7 +20,7 @@ function readCheckpoint(path) {
     if (row.data === null) {
       throw diagnostic("SDK.RESOURCE_LIMIT", "project", "/project", "The checkpoint exceeds the reader's byte limit.");
     }
-    return { checkpointRevision: row.revision, state: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(row.data)) };
+    return { checkpointRevision: row.revision, bytes: row.data };
   } finally {
     database.close();
   }
@@ -66,17 +66,29 @@ async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     "external-asset": { type: "string", multiple: true },
     "expected-checkpoint-revision": { type: "string" },
+    "expected-checkpoint-sha256": { type: "string" },
   } });
   if (positionals.length !== 1) {
     throw diagnostic("HANDOFF_INVALID_ARGUMENT", "project", "/project",
       "Pass a checkpoint and each authorized asset as --external-asset ID=FILE.");
   }
-  const { checkpointRevision, state } = readCheckpoint(positionals[0]);
+  const expectedCheckpointSha256 = values["expected-checkpoint-sha256"];
+  const checkpointPointer = "/project/checkpointIdentity/sha256";
+  if (expectedCheckpointSha256 !== undefined && !/^[a-f0-9]{64}$/.test(expectedCheckpointSha256)) {
+    throw diagnostic("SDK.INVALID_ARGUMENT", "project", checkpointPointer, "Expected a lowercase SHA-256 digest.");
+  }
+  const { checkpointRevision, bytes } = readCheckpoint(positionals[0]);
   if (values["expected-checkpoint-revision"] !== undefined &&
       values["expected-checkpoint-revision"] !== checkpointRevision) {
     throw diagnostic("SDK.STALE_ARTIFACT", "project", "/project/revision",
       "The checkpoint changed since the previous assessment.");
   }
+  const checkpointIdentity = identity(bytes);
+  if (expectedCheckpointSha256 !== undefined && expectedCheckpointSha256 !== checkpointIdentity.sha256) {
+    throw diagnostic("SDK.STALE_ARTIFACT", "project", checkpointPointer,
+      "The saved checkpoint bytes differ from the previous assessment.");
+  }
+  const state = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   const source = snapshot(state.archive, "/project/archive");
   const archiveIdentity = identity(source);
   const route = checkPlayback(state.playback, archiveIdentity);
@@ -108,7 +120,7 @@ async function main() {
     throw diagnostic("SDK.INVALID_STRUCTURE", route.targetId, proofPointer,
       "The saved asset proof omits a reviewed external input.");
   }
-  return { checkpointRevision, archiveIdentity, targetId: route.targetId, wavSha256: route.wavSha256,
+  return { checkpointRevision, checkpointIdentity, archiveIdentity, targetId: route.targetId, wavSha256: route.wavSha256,
     targetFrameRange: route.targetFrameRange, previewAssessment: opening.operations.preview,
     verifiedExternalAssets: opening.verifiedExternalAssets };
 }

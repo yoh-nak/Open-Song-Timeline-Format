@@ -5581,6 +5581,8 @@ The JavaScript reference reader rechecks a Python playback checkpoint through a 
 node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin
 ```
 
+For a later handoff check, persist checkpointIdentity.sha256 from the successful read and pass it as --expected-checkpoint-sha256. Pass the saved checkpointRevision as --expected-checkpoint-revision to identify a later save or Undo. The digest binds the exact checkpoint payload, including its project ID, source archive and selected WAV. The reader checks it before reading the external asset files. A separately reviewed, repacked OSTFP can use the same assets and PCM while having a different checkpoint identity.
+
 The native Package C acceptance replay can use the same retained playback receipt. Add --playback-receipt with the receipt JSON to the reviewed-opening test command. It compares the C ABI findings and operation decisions with the Python checkpoint after reopening and after Undo. It checks the saved WAV bytes at both stages.
 
 For an OSTFP with both a required preset and required audio, add --required-assets-project and --required-audio to the same acceptance command. The fixture covers both missing, either supplied alone, wrong audio, and both recovered. A partial recovery preserves the original and keeps preview and offline render blocked. When both assets match, preview still needs its retained-audio checks and offline render needs its invocation and resources. The C preflight additionally requires companion document validation for full reading.
