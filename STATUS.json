@@ -1,4 +1,14 @@
 {
+  "sdkDetachedRepackedSidechainReplay": {
+    "baseCommit": "1a42cd05968f872d777ee0f3041ba2e7432f299f",
+    "status": "locally-verified-detached-replay",
+    "source": "examples/sdk/replay-restored-sidechain-bundle.py",
+    "captureSha256": "65c4830d3c981a91996f28d9a23be4cce55e4bb6efa9b168defc5082ce9111c4",
+    "verification": "Four saved processor captures matched 48000 stereo Float32 frames each. The reader rejected stale ZIP digest, changed WAV, duplicate members, incorrect project timing and a preset not bound to the reviewed OSTFP.",
+    "scope": "Replay of saved Windows observations, not a new hardware or blocking measurement.",
+    "storage": "Archived 11 older debug-symbol files (65449984 bytes) by SHA-256 verification before removing the C copies.",
+    "next": "Use the verified bundle with separately collected kernel wait evidence before claiming callback blocking safety. SDK 1.1.24 remains on the separate release branch pending its macOS distribution run."
+  },
   "notationGrace": {
     "verifiedCommit": "2bf46ec4840a676030ab519a198fbc7e7a0ea9ac",
     "branch": "develop",

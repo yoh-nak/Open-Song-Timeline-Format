@@ -1,4 +1,16 @@
 {
+  "検証用ZIPを展開して手作業で照合する代わりに、外部で照合済みのZIPハッシュを渡して一括検証できるようにした。初回と再読込後の4記録が参照音声と一致し、改変WAV、重複メンバー、誤った開始フレーム、OSTFPで宣言されていないプリセットを拒否した。": {
+    "ja": "検証用ZIPを展開して手作業で照合する代わりに、外部で照合済みのZIPハッシュを渡して一括検証できるようにした。初回と再読込後の4記録が参照音声と一致し、改変WAV、重複メンバー、誤った開始フレーム、OSTFPで宣言されていないプリセットを拒否した。",
+    "en": "The reference command verifies the capture archive using its independently reviewed digest. All four initial and reopened captures matched the reference. It rejected a changed WAV, a duplicate member, an incorrect start frame and a preset missing from the OSTFP declaration.",
+    "es": "El comando de referencia verifica el archivo mediante su huella revisada de forma independiente. Las cuatro capturas coincidieron con la referencia. Rechazó un WAV modificado, un miembro duplicado, un cuadro inicial incorrecto y un preset ausente de la declaración OSTFP.",
+    "zh": "参考命令使用独立核验过的哈希检查回调 ZIP。首次回放和重新打开后的四份捕获均匹配参考音频。命令拒绝了被修改的 WAV、重复成员、错误的起始帧以及 OSTFP 未声明的预设。"
+  },
+  "The detached callback bundle replay checks both hosts before and after reopening against the same stereo Float32 reference. It verifies the archived WAV identities, sample clock and required preset binding. It reports each host's callback window and resource observations.": {
+    "en": "The detached callback bundle replay checks both hosts before and after reopening against the same stereo Float32 reference. It verifies the archived WAV identities, sample clock and required preset binding. It reports each host's callback window and resource observations.",
+    "ja": "コールバックZIPの再検証では、2つのホストの初回と再読込後を、同じステレオFloat32の参照音声と比較します。ZIP内のWAVの識別情報、サンプルクロック、必須プリセットの紐付けも照合します。ホストごとのコールバック区間と資源の観測値を取得できます。",
+    "es": "La verificación del ZIP de callbacks compara los dos hosts, antes y después de reabrir, con el mismo audio de referencia estéreo Float32. Comprueba las identidades de los WAV, el reloj de muestras y la vinculación del preset obligatorio. El informe muestra por host el intervalo de callbacks y las observaciones de recursos.",
+    "zh": "回调 ZIP 的离线核验使用同一段立体声 Float32 参考音频，对比两个宿主首次回放和重新打开后的结果。它会核对归档内 WAV 的标识、采样时钟及必需预设的绑定，并分别报告各宿主的回调区间和资源观测结果。"
+  },
   "The previews also retain ordered grace notes at their anchors.": {
     "en": "The previews also retain ordered grace notes at their anchors.",
     "ja": "装飾音とは別に、前打音の並びを基準音に結び付けて保持できます。",

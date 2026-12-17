@@ -2776,6 +2776,12 @@ Usa --peer-trace para comprobar dos trazas de host frente a un PCM de referencia
 python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE_PCM --rate 48000 --start 0 --peer-trace PEER_TRACE --peer-start 4096
 ```
 
+La verificación del ZIP de callbacks compara los dos hosts, antes y después de reabrir, con el mismo audio de referencia estéreo Float32. Comprueba las identidades de los WAV, el reloj de muestras y la vinculación del preset obligatorio. El informe muestra por host el intervalo de callbacks y las observaciones de recursos.
+
+```sh
+python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
+```
+
 Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.
 
 ```sh

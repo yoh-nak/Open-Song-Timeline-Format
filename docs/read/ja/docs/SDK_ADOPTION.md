@@ -2776,6 +2776,12 @@ Windows x64のWASAPIホストでは、フレーム0〜47,999のPCMが完全に�
 python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE_PCM --rate 48000 --start 0 --peer-trace PEER_TRACE --peer-start 4096
 ```
 
+コールバックZIPの再検証では、2つのホストの初回と再読込後を、同じステレオFloat32の参照音声と比較します。ZIP内のWAVの識別情報、サンプルクロック、必須プリセットの紐付けも照合します。ホストごとのコールバック区間と資源の観測値を取得できます。
+
+```sh
+python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
+```
+
 出力を照合するときは、冒頭に無音を確保するため両方のクリップをプロジェクトのフレーム4,096に置きます。`OSTF_CLAP_CALLBACK_QPC_SPANS=1` を有効にし、WASAPIで対象プロセスとデジタル出力を個別に取得します。パケットの時計情報と音量の観測値も記録します。保存前後の結果を比較できるよう、初回の再生と、保存したプロジェクトを別プロセスで開き直した後の再生で、以下をそれぞれ実行します。プロセス出力は参照PCMとバイト単位で照合します。デジタル出力は観測されたデバイス音量を反映して比較し、両端のQPC時刻を記録します。
 
 ```sh

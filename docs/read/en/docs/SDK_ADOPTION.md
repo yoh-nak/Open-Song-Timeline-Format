@@ -2672,6 +2672,12 @@ Use --peer-trace to check two host traces against one reference PCM. Set --peer-
 python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE_PCM --rate 48000 --start 0 --peer-trace PEER_TRACE --peer-start 4096
 ```
 
+The detached callback bundle replay checks both hosts before and after reopening against the same stereo Float32 reference. It verifies the archived WAV identities, sample clock and required preset binding. It reports each host's callback window and resource observations.
+
+```sh
+python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
+```
+
 For the output comparison, place both clips at project frame 4,096 to leave silence before the signal and record isolated WASAPI process and endpoint loopbacks. Enable `OSTF_CLAP_CALLBACK_QPC_SPANS=1` and capture with packet-clock metadata and playback-level observations. Run the command below once for the initial playback and again after opening the saved project in a fresh host process. The process output must match the reference bytes. The endpoint comparison uses the observed device volume, and the report records QPC anchors at both ends of each capture.
 
 ```sh

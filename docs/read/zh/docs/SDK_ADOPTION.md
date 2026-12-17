@@ -2776,6 +2776,12 @@ Windows x64 的 WASAPI 宿主在第 0 至 47,999 帧输出了完全一致的 PCM
 python examples/sdk/check-restored-sidechain-callback.py PRIMARY_TRACE REFERENCE_PCM --rate 48000 --start 0 --peer-trace PEER_TRACE --peer-start 4096
 ```
 
+回调 ZIP 的离线核验使用同一段立体声 Float32 参考音频，对比两个宿主首次回放和重新打开后的结果。它会核对归档内 WAV 的标识、采样时钟及必需预设的绑定，并分别报告各宿主的回调区间和资源观测结果。
+
+```sh
+python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-sha256 REVIEWED_SHA256
+```
+
 对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。
 
 ```sh
