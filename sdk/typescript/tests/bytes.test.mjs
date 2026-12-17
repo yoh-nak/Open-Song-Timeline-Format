@@ -7493,3 +7493,45 @@ test("notation melody jump returns through second endings and retains independen
   assert.throws(() => jump(file, 5, 0, 2), errorCode("SDK.INVALID_ARGUMENT"));
   assert.throws(() => jump(file, 5, 3), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody marks round trip, validate chords and preserve playback plans", async () => {
+  const marks = sdk.stageNotationMarks;
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/marks.ostf", import.meta.url));
+  const n = JSON.parse(file).notation;
+  assert.deepEqual(n.marks.map(m => m.code), ["ostf:p","ostf:staccato","ostf:f","ostf:accent","ostf:mp","ostf:tenuto"]);
+  assert.deepEqual(n.spans.map(s => s.hairpinType), ["crescendo","diminuendo"]);
+  assert.deepEqual(n.spans[0].end, n.spans[1].start);
+  const repeat = sdk.stageNotationRepeats(file, [[0,2,2]]).copyBytes();
+  const jumped = sdk.stageNotationJump(repeat, 2, 1).copyBytes();
+  const linear = sdk.stageNotationJump(jumped, 0).copyBytes();
+  assert.deepEqual(Buffer.from(sdk.stageNotationRepeats(linear, []).copyBytes()), file);
+  const base = marks(file, [], []).copyBytes();
+  assert.deepEqual(JSON.parse(Buffer.from(base)).tracks, JSON.parse(file).tracks);
+  const bad = JSON.parse(file);
+  bad.notation.marks[0].anchor.edge = "end";
+  assert.throws(() => marks(Buffer.from(JSON.stringify(bad)), [], []), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  for (const points of [[["n0","f"],["n0","p"]], [["n0","accent"],["n0","accent"]], [["missing","f"]], [["n0","loud"]]]) {
+    assert.throws(() => marks(file, points, []), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  for (const spans of [[["n1","n0","crescendo"]], [["n0","n2","crescendo"],["n1","n3","diminuendo"]], [["n0","n1","bad"]]]) {
+    assert.throws(() => marks(file, [], spans), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody marks follow ties and cross-staff edits without losing anchors", () => {
+  const a = {id:"a:x", pitch:60, startTick:1680, endTickExclusive:2400};
+  const b = {...a, id:"b", pitch:64};
+  const lower = [{...a, id:"l", pitch:48}];
+  const base = sdk.stagePianoScore(2, [a,b], lower, []).copyBytes();
+  const mark = sdk.stageNotationMarks;
+  const part = mark(base, [["a:x","mp"],["l","f"]], [["a:x","a:x","crescendo"],["l","l","diminuendo"]]).copyBytes();
+  const moved = sdk.stagePianoScore(2, [{...a, endTickExclusive:1920}], lower, ["a:x"], part).copyBytes();
+  const notation = bytes => JSON.parse(Buffer.from(bytes)).notation;
+  const pin = bytes => notation(bytes).spans.find(s => s.id === "hairpin:a:x");
+  assert.deepEqual(pin(part).end, {eventId:"event:a:x:1",edge:"end"});
+  assert.deepEqual(pin(moved).end, {eventId:"event:a:x:0",edge:"end"});
+  assert.equal(notation(moved).marks[0].staffId, "bass");
+  assert.throws(() => mark(base, [["a:x","p"],["b","f"]], []), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => mark(base, [], [["a:x","l","crescendo"]]), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => sdk.stagePianoScore(2, [b], lower, [], part), errorCode("SDK.INVALID_ARGUMENT"));
+});

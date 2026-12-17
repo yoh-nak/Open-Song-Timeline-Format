@@ -61,7 +61,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
 | [Abrir proyectos y resolver recursos](archive.md) | 164 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 62 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 63 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
 
@@ -290,6 +290,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_notation_beams](score.md#stage_notation_beams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
 | [stage_notation_ending](score.md#stage_notation_ending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stage_notation_jump](score.md#stage_notation_jump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
+| [stage_notation_marks](score.md#stage_notation_marks) | Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad | Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
@@ -1560,6 +1561,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_notation_beams](score.md#stage_notation_beams) | Agrupar las barras por pulso y separarlas antes de las notas seleccionadas | Registra barras y barras parciales por voz y devuelve una partitura candidata que conserva la reproducción. |
 | [stage_notation_ending](score.md#stage_notation_ending) | Acortar el último compás para completar la anacrusa y añadir una barra final | Devuelve una partitura candidata con el último compás, la barra derecha y los finales de los clips y de la canción actualizados sin cambiar las notas. |
 | [stage_notation_jump](score.md#stage_notation_jump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
+| [stage_notation_marks](score.md#stage_notation_marks) | Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad | Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |

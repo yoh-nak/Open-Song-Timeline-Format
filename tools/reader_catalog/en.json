@@ -1,4 +1,7 @@
 {
+  "両SDKで7音の旋律に記号6個とヘアピン2本を付けた。すべて解除すると元のスコアとバイト単位で一致した。": "Both SDKs reproduced six marks and two hairpins on seven notes. Removing the marks and hairpins restored the original score bytes.",
+  "`stageNotationMarks`": "`stageNotationMarks`",
+  "`stage_notation_marks`": "`stage_notation_marks`",
   "両SDKで6小節のD.S. al Codaのスコアから1、2、3、4、5、2、3、6の順に発音を取得した。跳躍を解除すると元のバイト列に戻った。": "Both SDKs performed bars 1, 2, 3, 4, 5, 2, 3, 6 from a six-bar D.S. al Coda score. Removing the jump restored the original bytes.",
   "`stageNotationJump`": "`stageNotationJump`",
   "`stage_notation_jump`": "`stage_notation_jump`",

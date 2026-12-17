@@ -2443,6 +2443,43 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="dynamics-articulations-and-hairpins"></a>
+## 強弱記号、アーティキュレーションとヘアピン
+
+SDKで作成した旋律やピアノのスコアで、Coreの音符IDを使って記号とヘアピンの一覧を置き換えます。強弱記号とアーティキュレーションは音符の最初の発音位置に付きます。ヘアピンは同じ声部で指定した後の音符の開始位置まで伸びます。両端に同じIDを指定すると、タイの継続音を含む1音の終わりまで伸びます。
+
+同じ声部の同時刻には強弱記号を1つ指定できます。ヘアピンは端点を共有できますが、同じ声部では重ねられません。音符を削除する前に、その音符に付けた記号を外します。空のリストを2つ渡すと記号とヘアピンをすべて解除できます。ベロシティと発音時間は変わりません。演奏への反映方法はホストが選びます。
+
+[`stageNotationMarks`](../../../../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../../../../examples/sdk/notation-melody/marks.py)
+
+~~~javascript
+const part = stageNotationMarks(source, [["n0", "p"], ["n3", "f"], ["n3", "accent"]],
+  [["n0", "n3", "crescendo"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_marks(source, [("n0", "p"), ("n3", "f"), ("n3", "accent")],
+                            [("n0", "n3", "crescendo")]).copy_bytes()
+~~~
+
+~~~text
+marks.ostf     n0    n1    n2    n3  | n4    n5    n6
+                      ·           >  |              —
+               C4    D4    E4    G4  | F4    E4    C4
+               p     <────────── f   ──────>       mp
+tick           0     480   960   1440  1920  2400  2880
+source = exact SDK notation bytes
+marks = [(noteId, code), ...]   0..2048
+dynamic = pppp ppp pp p mp mf f ff fff ffff sfz fp
+articulation = staccato staccatissimo tenuto accent strong-accent detached-legato
+hairpins = [(from, to, crescendo | diminuendo), ...]   0..1024
+result = ByteSequence
+SDK.INVALID_ARGUMENT = unknown note or code, duplicate, reversed, cross-voice or overlapping span
+SDK.UNSUPPORTED_FORMAT = noncanonical source
+node examples/sdk/notation-melody/marks.mjs
+python examples/sdk/notation-melody/marks.py
+~~~
+
 <a id="dc-ds-fine-and-coda"></a>
 ## ダ・カーポ、ダル・セーニョ、フィーネとコーダ
 

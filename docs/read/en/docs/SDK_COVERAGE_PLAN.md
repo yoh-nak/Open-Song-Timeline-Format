@@ -45,6 +45,10 @@ Replace all repeats in an exact SDK melody or piano score. Use zero-based measur
 
 Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. Nested repeats are unsupported.
 
+Replace both lists in an exact SDK melody or piano score using Core note IDs. Dynamics and articulations attach to the first written attack. A hairpin runs to the next specified attack in the same voice. Repeat the same ID to reach the release of a single note, including all tied segments.
+
+Use one dynamic per voice at each onset. Hairpins in the same voice may meet but cannot overlap. Remove affected marks before deleting their notes. Two empty lists clear all marks and hairpins. The SDK preserves playback velocity and timing. The host chooses how to interpret the notation.
+
 Set one return at a barline in an exact SDK melody or piano score. Count measures from zero, including a pickup. The jump and return stop are exclusive boundaries. Segno and Coda are destination indices. Without a Segno, return to the beginning. Without a stop, continue to the end. A stop alone means Fine. With a Coda it means To Coda.
 
 Finish all repeats before the jump. On return, skip first endings and do not repeat again. Fine and To Coda apply only on return. Clearing a jump keeps the repeats. Clearing repeats keeps the jump.

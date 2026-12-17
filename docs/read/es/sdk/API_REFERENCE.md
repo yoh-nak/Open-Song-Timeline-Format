@@ -2455,6 +2455,43 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="dynamics-articulations-and-hairpins"></a>
+## Dinámicas, articulaciones y reguladores
+
+Sustituye ambas listas en una melodía o partitura de piano del SDK mediante los ID de notas de Core. Las dinámicas y articulaciones se anclan al primer ataque escrito. El regulador llega hasta el ataque posterior indicado en la misma voz. Repite el mismo ID para llegar al final de una nota con todas sus ligaduras de prolongación.
+
+Usa una dinámica por voz en cada inicio. Los reguladores de una voz pueden compartir extremos sin solaparse. Quita las marcas antes de eliminar sus notas. Dos listas vacías eliminan todas las marcas y reguladores. El SDK conserva la velocidad y los tiempos de las notas. La aplicación decide cómo interpretar la notación.
+
+[`stageNotationMarks`](../../../../examples/sdk/notation-melody/marks.mjs) · [`stage_notation_marks`](../../../../examples/sdk/notation-melody/marks.py)
+
+~~~javascript
+const part = stageNotationMarks(source, [["n0", "p"], ["n3", "f"], ["n3", "accent"]],
+  [["n0", "n3", "crescendo"]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_marks(source, [("n0", "p"), ("n3", "f"), ("n3", "accent")],
+                            [("n0", "n3", "crescendo")]).copy_bytes()
+~~~
+
+~~~text
+marks.ostf     n0    n1    n2    n3  | n4    n5    n6
+                      ·           >  |              —
+               C4    D4    E4    G4  | F4    E4    C4
+               p     <────────── f   ──────>       mp
+tick           0     480   960   1440  1920  2400  2880
+source = exact SDK notation bytes
+marks = [(noteId, code), ...]   0..2048
+dynamic = pppp ppp pp p mp mf f ff fff ffff sfz fp
+articulation = staccato staccatissimo tenuto accent strong-accent detached-legato
+hairpins = [(from, to, crescendo | diminuendo), ...]   0..1024
+result = ByteSequence
+SDK.INVALID_ARGUMENT = unknown note or code, duplicate, reversed, cross-voice or overlapping span
+SDK.UNSUPPORTED_FORMAT = noncanonical source
+node examples/sdk/notation-melody/marks.mjs
+python examples/sdk/notation-melody/marks.py
+~~~
+
 <a id="dc-ds-fine-and-coda"></a>
 ## D.C., D.S., Fine y Coda
 
