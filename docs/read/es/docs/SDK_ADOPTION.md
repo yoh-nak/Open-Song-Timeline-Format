@@ -500,6 +500,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 Ejecute cualquiera de los anfitriones de referencia sin argumentos de recursos para obtener el informe inicial. Copie `originalIdentity.sha256` en el segundo comando. Indique el ID de recurso del manifiesto para cada archivo local autorizado. Antes de abrirlos se comprueba el hash del proyecto.
 
+Si no se puede leer un archivo local o supera el límite del host, ambos comandos de referencia devuelven host-input-refused e identifican el recurso mediante su ID y su posición de entrada. assessmentWithoutSuppliedAssets contiene la evaluación independiente del archivo sin recursos locales, incluida la identidad del original, las decisiones por operación y el resumen de la partitura si se solicitó. Corrige el archivo local y repite el intento con el hash original.
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

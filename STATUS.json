@@ -1,4 +1,15 @@
 {
+  "sdkExternalAssetHostInputAssessment": {
+    "status": "verified-reference-host-recovery",
+    "baseCommit": "2808a0f9b973c8503d60c528d33c6da1b3092b02",
+    "source": [
+      "examples/sdk/read-ostfp-preflight.py",
+      "examples/sdk/read-ostfp-preflight.mjs"
+    ],
+    "verification": "Windows with published 1.1.22 Python and npm: absent and oversized local files preserve the initial archive assessment under assessmentWithoutSuppliedAssets. Reopening with the correct preset reports a verified asset and ready read on the same archive SHA-256. The project is unchanged byte for byte.",
+    "pending": "Reference CLI scope. Native Package C consumer, other OSes and third-party DAWs were not exercised in this change.",
+    "next": "Compare the corresponding local file refusal and subsequent retry in the Package C reference consumer."
+  },
   "sdkClapRawKernelReplay": {
     "status": "raw-replay-verified-local-wpr-access-denied",
     "baseCommit": "ce71c2ea9adcbc646e7eddb63897e5785c0e12a7",

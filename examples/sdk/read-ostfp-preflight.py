@@ -15,10 +15,13 @@ from ostf_sdk.validation import OstfpLimits, preflight_edition_ostfp
 CLAP_CALLBACK_CASES = ("timeline", "seek", "loop", "bypass")
 
 
-def refuse_input(code, target_id, pointer, cause):
-    print(json.dumps({"status": "host-input-refused", "findings": [
+def refuse_input(code, target_id, pointer, cause, *, assessment_without_assets=None):
+    result = {"status": "host-input-refused", "findings": [
         {"code": code, "targetId": target_id, "pointer": pointer, "cause": cause},
-    ]}))
+    ]}
+    if assessment_without_assets is not None:
+        result["assessmentWithoutSuppliedAssets"] = assessment_without_assets
+    print(json.dumps(result))
     raise SystemExit(1)
 
 
@@ -364,19 +367,23 @@ if __name__ == "__main__":
         if args.expected_archive_sha256 is not None and sha256(source).hexdigest() != args.expected_archive_sha256:
             refuse_input("SDK.STALE_ARTIFACT", "archive", "/originalIdentity/sha256",
                          "The archive changed since the previous assessment.")
+        def refuse_asset(code, target_id, pointer, cause):
+            assessment = preflight_edition_ostfp(source, limits, include_score_overview=args.score_overview)
+            refuse_input(code, target_id, pointer, cause, assessment_without_assets=assessment)
+
         remaining = limits.max_expanded_bytes
         for asset_id, file_path in asset_paths.items():
             pointer = f"/suppliedAssets/{len(assets)}"
             if len(assets) == limits.max_members:
-                refuse_input("SDK.RESOURCE_LIMIT", asset_id, pointer,
+                refuse_asset("SDK.RESOURCE_LIMIT", asset_id, pointer,
                              "The host-supplied files exceed the assessment limits.")
             try:
                 with file_path.open("rb") as file:
                     payload = file.read(remaining + 1)
             except OSError:
-                refuse_input("SDK.UNRESOLVED_RESOURCE", asset_id, pointer, "The host-supplied file could not be read.")
+                refuse_asset("SDK.UNRESOLVED_RESOURCE", asset_id, pointer, "The host-supplied file could not be read.")
             if len(payload) > remaining:
-                refuse_input("SDK.RESOURCE_LIMIT", asset_id, pointer,
+                refuse_asset("SDK.RESOURCE_LIMIT", asset_id, pointer,
                              "The host-supplied files exceed the assessment limits.")
             remaining -= len(payload)
             assets[asset_id] = payload

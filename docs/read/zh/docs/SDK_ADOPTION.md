@@ -500,6 +500,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 运行任一参考宿主，先省略素材参数，以获取初始操作报告。将其中的 `originalIdentity.sha256` 复制到第二条命令。为每个已授权的本地文件指定清单中的素材 ID。打开本地文件前会核对项目哈希。
 
+如果指定的本地文件无法读取或超过宿主的容量上限，两个参考命令都会返回 host-input-refused，并指出素材 ID 和输入位置。assessmentWithoutSuppliedAssets 包含未提供本地素材时对归档的独立评估，包括原始归档标识、各项操作判定以及按请求提供的乐谱概要。更正本地文件后，使用相同的原始归档哈希重试。
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

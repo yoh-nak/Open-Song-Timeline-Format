@@ -500,6 +500,8 @@ node examples/sdk/check-ostfp-handoff.mjs artifacts/handoff --cpp-reader PATH_TO
 
 いずれかの参照ホストを素材指定なしで起動し、最初の操作判定を取得します。出力の `originalIdentity.sha256` を2番目のコマンドに指定します。許可されたローカルファイルはManifestの素材IDを付けて渡します。ファイルを開く前にプロジェクトのハッシュを照合します。
 
+指定したファイルを読めない場合やホストの容量上限を超える場合、両方の参照コマンドは host-input-refused を返し、素材IDと入力位置を示します。assessmentWithoutSuppliedAssets には、ローカル素材を指定しない状態での原本の識別情報と操作別の判定が入ります。スコア概要を要求した場合は概要も入ります。ファイルを指定し直し、同じ原本のハッシュで再検査できます。
+
 ```sh
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp
 node examples/sdk/read-ostfp-preflight.mjs artifacts/handoff/required-assets.ostfp --expected-archive-sha256 ARCHIVE_SHA256 --asset required-preset=artifacts/handoff/external-preset.bin --asset required-audio=artifacts/handoff/external-audio.wav

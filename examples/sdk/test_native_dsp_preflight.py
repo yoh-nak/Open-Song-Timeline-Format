@@ -211,6 +211,51 @@ class PreparedPathGraphTests(unittest.TestCase):
             self.assertEqual(policy["findings"][0]["targetId"], "selected-compressor")
             self.assertEqual(project.read_bytes(), source)
 
+    @unittest.skipUnless(os.environ.get("OSTF_TEST_INSTALLED_NPM"), "requires the installed Node.js SDK")
+    def test_failed_local_recovery_keeps_the_archive_assessment_in_both_hosts(self):
+        here = Path(__file__).resolve().parent
+        with patch.object(sys, "path", [str(here / "tools-editing"), *sys.path]):
+            write_required_preset_package = import_module("companion_edit_fixtures").write_required_preset_package
+        preset_bytes = b"Reviewed preset bytes"
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = root / "needs-preset.ostfp"
+            write_required_preset_package(project, preset_bytes)
+            source = project.read_bytes()
+            pin = sha256(source).hexdigest()
+            args = [str(project), "--score-overview", "--expected-archive-sha256", pin]
+            local = root / "relocated-preset.bin"
+            large = root / "oversized-preset.bin"
+            with large.open("wb") as file:
+                file.truncate(2_000_001)
+            commands = ([sys.executable, "-B", str(here / "read-ostfp-preflight.py")],
+                        ["node", str(here / "read-ostfp-preflight.mjs")])
+            for command in commands:
+                with self.subTest(command=command[0]):
+                    initial = json.loads(subprocess.check_output([*command, *args], timeout=20))
+                    self.assertEqual(initial["operations"]["preserve"]["status"], "ready")
+                    self.assertEqual(initial["operations"]["read"]["status"], "blocked")
+                    self.assertEqual(initial["originalIdentity"]["sha256"], pin)
+                    self.assertEqual(initial["scoreOverview"]["version"], "6.0.0")
+                    for file, code in ((local, "SDK.UNRESOLVED_RESOURCE"), (large, "SDK.RESOURCE_LIMIT")):
+                        result = subprocess.run([*command, *args, "--asset", f"required-preset={file}"],
+                                                capture_output=True, timeout=20, check=False)
+                        self.assertEqual(result.returncode, 1, result.stderr)
+                        refusal = json.loads(result.stdout)
+                        self.assertEqual(refusal["status"], "host-input-refused")
+                        finding, = refusal["findings"]
+                        self.assertEqual((finding["code"], finding["targetId"], finding["pointer"]),
+                                         (code, "required-preset", "/suppliedAssets/0"))
+                        self.assertEqual(refusal["assessmentWithoutSuppliedAssets"], initial)
+            local.write_bytes(preset_bytes)
+            for command in commands:
+                recovered = json.loads(subprocess.check_output(
+                    [*command, *args, "--asset", f"required-preset={local}"], timeout=20))
+                self.assertEqual(recovered["operations"]["read"]["status"], "ready")
+                self.assertEqual(recovered["originalIdentity"]["sha256"], pin)
+                self.assertEqual(recovered["verifiedExternalAssets"][0]["id"], "required-preset")
+            self.assertEqual(project.read_bytes(), source)
+
     def test_identifier_names_and_list_order_do_not_change_the_configuration(self):
         graph = reference_graph("gain-filter-delay", 44100, 2)
         renamed = deepcopy(graph)

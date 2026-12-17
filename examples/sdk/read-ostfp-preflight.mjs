@@ -17,8 +17,10 @@ async function readLimited(path, limit) {
   return Buffer.concat(chunks);
 }
 
-function refuseInput(code, targetId, pointer, cause) {
-  console.log(JSON.stringify({ status: "host-input-refused", findings: [{ code, targetId, pointer, cause }] }));
+function refuseInput(code, targetId, pointer, cause, assessmentWithoutSuppliedAssets) {
+  const result = { status: "host-input-refused", findings: [{ code, targetId, pointer, cause }] };
+  if (assessmentWithoutSuppliedAssets !== undefined) result.assessmentWithoutSuppliedAssets = assessmentWithoutSuppliedAssets;
+  console.log(JSON.stringify(result));
   process.exit(1);
 }
 
@@ -153,28 +155,33 @@ if (expectedSha256 !== undefined && source.length <= limits.maxArchiveBytes &&
   refuseInput("SDK.STALE_ARTIFACT", "archive", "/originalIdentity/sha256",
               "The archive changed since the previous assessment.");
 }
+const options = { includeScoreOverview: values["score-overview"] === true };
 const assets = new Map();
 if (source.length <= limits.maxArchiveBytes) {
+  async function refuseAsset(code, id, pointer, cause) {
+    const assessment = await preflightEditionOstfp(source, limits, undefined, options);
+    refuseInput(code, id, pointer, cause, assessment);
+  }
   let remaining = limits.maxExpandedBytes;
   for (const [id, assetPath] of assetPaths) {
     const pointer = `/suppliedAssets/${assets.size}`;
     if (assets.size === limits.maxMembers) {
-      refuseInput("SDK.RESOURCE_LIMIT", id, pointer, "The host-supplied files exceed the assessment limits.");
+      await refuseAsset("SDK.RESOURCE_LIMIT", id, pointer, "The host-supplied files exceed the assessment limits.");
     }
     let bytes;
     try {
       bytes = await readLimited(assetPath, remaining);
     } catch {
-      refuseInput("SDK.UNRESOLVED_RESOURCE", id, pointer, "The host-supplied file could not be read.");
+      await refuseAsset("SDK.UNRESOLVED_RESOURCE", id, pointer, "The host-supplied file could not be read.");
     }
     if (bytes.length > remaining) {
-      refuseInput("SDK.RESOURCE_LIMIT", id, pointer, "The host-supplied files exceed the assessment limits.");
+      await refuseAsset("SDK.RESOURCE_LIMIT", id, pointer, "The host-supplied files exceed the assessment limits.");
     }
     remaining -= bytes.length;
     assets.set(id, bytes);
   }
 }
-const opening = await preflightEditionOstfp(source, limits, assets, { includeScoreOverview: values["score-overview"] === true });
+const opening = await preflightEditionOstfp(source, limits, assets, options);
 let result = opening;
 if (capture || policy) {
   let replay = { status: "not-supplied" };
