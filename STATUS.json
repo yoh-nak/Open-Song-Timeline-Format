@@ -1,4 +1,19 @@
 {
+  "notationRests": {
+    "branch": "develop",
+    "base": "fa8675bade8b6360f5fe20cd0698609a0869c40f",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. stageNotationRests and stage_notation_rests replace manually grouped rests by voice, measure, local offset and duration at 480 PPQ. Standard rest events with SDK rest-group: or rest-groupd: identifiers. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/rests.mjs",
+      "examples/sdk/notation-melody/rests.py",
+      "examples/sdk/notation-melody/rests.ostf"
+    ],
+    "verification": "TypeScript compiled. 36 Node and 36 Python notation tests passed. Both examples reproduced two dotted quarter rests in the lower voice of 6/8 and opened one OSTFP. Additional 97 valid 4/4 position and duration cases matched byte for byte and restored the original. Public API and four-language guide checks passed (180 pages, 195 figures).",
+    "limits": "Exact SDK melody and piano scores. Sixteenth grid outside tuplets. Older SDK editors may reject manual rest groups. No DAW rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/rests.mjs after compiling sdk/typescript. Consider multi-measure rest display."
+  },
   "sdkRestoredSidechainIndependentLiveSeek": {
     "baseCommit": "26819d1c521464d3599acdefcd846e619de88a9c",
     "status": "verified-two-independent-live-hosts",

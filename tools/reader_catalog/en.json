@@ -1,4 +1,7 @@
 {
+  "両SDKで6/8拍子の下声部を付点四分休符2つに分け、再生音符を維持しました。": "Both SDKs divided the lower voice of a 6/8 measure into two dotted quarter rests with no change to playback.",
+  "`stageNotationRests`": "`stageNotationRests`",
+  "`stage_notation_rests`": "`stage_notation_rests`",
   "両SDKで全音符をタイでつないだ四分音符4つに分割しました。発音は1回のままで、分割を解除すると元のスコアとバイト単位で一致しました。": "Both SDKs split a whole note into four tied quarters, kept one playback attack and restored the original bytes on clearing the splits.",
   "`stageNotationSplits`": "`stageNotationSplits`",
   "`stage_notation_splits`": "`stage_notation_splits`",

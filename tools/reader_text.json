@@ -1,4 +1,28 @@
 {
+  "声部ごとに休符を分割したり、まとめたりしたい": {
+    "ja": "声部ごとに休符を分割したり、まとめたりしたい",
+    "en": "Split or combine rests in each voice",
+    "es": "Dividir o unir silencios en cada voz",
+    "zh": "按声部拆分或合并休止符"
+  },
+  "声部ごとに休符を分割したり、まとめたりしたい。": {
+    "ja": "声部ごとに休符を分割したり、まとめたりしたい。",
+    "en": "Split or combine rests in each voice.",
+    "es": "Dividir o unir silencios en cada voz.",
+    "zh": "按声部拆分或合并休止符。"
+  },
+  "再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。": {
+    "ja": "再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。",
+    "en": "Return a candidate score with rests at the chosen positions and durations while preserving playback notes.",
+    "es": "Devuelve una partitura candidata con silencios en las posiciones y duraciones elegidas y conserva las notas de reproducción.",
+    "zh": "返回按指定位置和时值放置休止符的候选乐谱，保留播放音符。"
+  },
+  "Replace written rest groups without changing playback notes.": {
+    "en": "Replace written rest groups without changing playback notes.",
+    "ja": "再生音符を変えずに、楽譜上の休符のまとまりを置き換えます。",
+    "es": "Sustituye los grupos de silencios sin cambiar las notas de reproducción.",
+    "zh": "替换记谱休止符分组，保持播放音符不变。"
+  },
   "A second Windows x64 host repeated the live seek with Null Audio and the same recovered preset. Its project places both inputs at frame 4096. The return-to-zero command reported its target while the host position counter continued increasing. The CLAP trace supplied the project-frame jump and the adjacent callback offsets. Run the same checker with `--start 4096` for that layout. Both hosts reproduced all 48,000 reference frames after the seek.": {
     "en": "A second Windows x64 host repeated the live seek with Null Audio and the same recovered preset. Its project places both inputs at frame 4096. The return-to-zero command reported its target while the host position counter continued increasing. The CLAP trace supplied the project-frame jump and the adjacent callback offsets. Run the same checker with `--start 4096` for that layout. Both hosts reproduced all 48,000 reference frames after the seek.",
     "ja": "別のWindows x64ホストでも、Null Audioと同じ復旧済みプリセットで再生中のシークを再現しました。このプロジェクトでは両方の入力をフレーム4096から配置しています。先頭に戻る操作は移動先を返し、ホストの位置カウンターは進み続けました。プロジェクト時刻が先頭へ戻ったこととコールバックが隣接していたことは、CLAPトレースで確認しました。この配置では同じ検証器に `--start 4096` を指定します。両ホストでシーク後の48,000フレームが参照と一致しました。",

@@ -2331,6 +2331,38 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Split and combine rests
+
+Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.
+
+Replace all manual rests together. An empty list restores automatic grouping and full-measure rests. Clear affected rows before inserting notes or tuplets into their space. Existing scores need no conversion. Older SDK editors may reject manual rest groups.
+
+[`stageNotationRests`](../examples/sdk/notation-melody/rests.mjs) · [`stage_notation_rests`](../examples/sdk/notation-melody/rests.py)
+
+~~~javascript
+const part = stageNotationRests(source, [["lower",0,0,720], ["lower",0,720,720]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_rests(source, [("lower", 0, 0, 720), ("lower", 0, 720, 720)]).copy_bytes()
+~~~
+
+~~~text
+rests.ostf    6/8   1   2   3   4   5   6
+lower               𝄽·          𝄽·
+offsetTicks         0           720         1440
+source = exact SDK notation melody or piano score bytes
+rests = [(track, measure, offsetTicks, durationTicks), ...]  0..1024
+track = melody | lower     measure = 0..63
+offsetTicks = 0, 120, 240, ...   480 PPQ
+durationTicks = 120 | 240 | 360 | 480 | 720 | 840 | 960 | 1440 | 1680 | 1920
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid row, duration, grid, target, overlap, tuplet or group crossing
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/rests.mjs
+python examples/sdk/notation-melody/rests.py
+~~~
+
 ## Split a written note without another attack
 
 Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.

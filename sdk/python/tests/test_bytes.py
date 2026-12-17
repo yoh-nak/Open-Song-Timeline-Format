@@ -5079,6 +5079,46 @@ class NotationMelodyTests(unittest.TestCase):
             grace(json.dumps(bad, separators=(",", ":")).encode(), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_rests(self):
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/rests.ostf").read_bytes()
+        rests = ostf_sdk.stage_notation_rests
+
+        def lower(data):
+            return [e for e in json.loads(data)["notation"]["events"] if e["voiceId"] == "lower-voice"]
+
+        base = rests(file, []).copy_bytes()
+        self.assertEqual(len(lower(base)), 1)
+        self.assertTrue(lower(base)[0]["fullMeasureRest"])
+        self.assertEqual([e["value"] for e in lower(file)], [dict(type="quarter", dots=1)] * 2)
+        divided = rests(file, [("lower", 0, 720, 720), ("lower", 0, 0, 480), ("lower", 0, 480, 240)]).copy_bytes()
+        self.assertEqual([e["value"]["type"] for e in lower(divided)], ["quarter", "eighth", "quarter"])
+        self.assertEqual(rests(divided, [("lower", 0, 0, 720), ("lower", 0, 720, 720)]).copy_bytes(), file)
+        split = ostf_sdk.stage_notation_splits(file, [("lead", 120)]).copy_bytes()
+        self.assertEqual(lower(split), lower(file))
+        self.assertEqual(ostf_sdk.stage_notation_splits(split, []).copy_bytes(), file)
+        for rows in [[("melody", 0, 0, 240)], [("lower", 0, 480, 480)], [("lower", 0, 1200, 480)],
+                     [("lower", 0, 0, 480), ("lower", 0, 240, 240)], [("lower", 0, 0, 600)],
+                     [("lower", 0, 1, 120)], [("lower", 1, 0, 120)]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                rests(file, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
+    def test_notation_melody_rest_positions(self):
+        rests = ostf_sdk.stage_notation_rests
+        base = ostf_sdk.stage_notation_melody(2, [], tuplets=[("melody", 480, 3)], pickup_ticks=480).copy_bytes()
+        part = rests(base, [("melody", 0, 120, 360), ("melody", 1, 480, 960)]).copy_bytes()
+        self.assertEqual(rests(part, []).copy_bytes(), base)
+        for bad in [("melody", 0, 0, 720), ("melody", 1, 0, 240), ("lower", 0, 0, 240), ("melody", 0, 0, True)]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                rests(base, [bad])
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            ostf_sdk.stage_notation_melody(2, [ostf_sdk.CoreNotePlacement("new", 0, 240, 60)], part)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            rests(part.replace(b"rest-group:120", b"rest-group:121"), [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_notation_melody_splits(self):
         def chord(start, source=None):
             notes = [ostf_sdk.CoreNotePlacement(f"n:{pitch}", start, start + 960, pitch) for pitch in (60, 64)]

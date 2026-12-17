@@ -7745,3 +7745,38 @@ test("notation melody splits retain dotted grouping, tuplets and dependent signs
   const stale = Buffer.from(Buffer.from(part).toString().replace("splitd:480:","splitd:240:"));
   assert.throws(() => split(stale,[]),errorCode("SDK.UNSUPPORTED_FORMAT"));
 });
+
+test("notation melody rests divide, merge and restore each voice independently", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/rests.ostf", import.meta.url));
+  const rests = sdk.stageNotationRests;
+  const lower = b => JSON.parse(Buffer.from(b)).notation.events.filter(e => e.voiceId === "lower-voice");
+  const base = rests(file,[]).copyBytes();
+  assert.equal(lower(base).length,1);
+  assert.equal(lower(base)[0].fullMeasureRest,true);
+  assert.deepEqual(lower(file).map(e => e.value),Array(2).fill({type:"quarter",dots:1}));
+  const divided = rests(file,[["lower",0,720,720],["lower",0,0,480],["lower",0,480,240]]).copyBytes();
+  assert.deepEqual(lower(divided).map(e => e.value.type),["quarter","eighth","quarter"]);
+  assert.deepEqual(Buffer.from(rests(divided,[["lower",0,0,720],["lower",0,720,720]]).copyBytes()),file);
+  const split = sdk.stageNotationSplits(file,[["lead",120]]).copyBytes();
+  assert.deepEqual(lower(split),lower(file));
+  assert.deepEqual(Buffer.from(sdk.stageNotationSplits(split,[]).copyBytes()),file);
+  for (const rows of [[["melody",0,0,240]],[["lower",0,480,480]],[["lower",0,1200,480]],
+    [["lower",0,0,480],["lower",0,240,240]],[["lower",0,0,600]],[["lower",0,1,120]],[["lower",1,0,120]]]) {
+    assert.throws(() => rests(file,rows),errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody rest positions reject notes and tuplets and respect pickups", () => {
+  const rests = sdk.stageNotationRests;
+  const base = sdk.stageNotationMelody(2,[],undefined,false,undefined,false,[["melody",480,3]],[[0,4,4]],480).copyBytes();
+  const row = ["melody",0,120,360];
+  const part = rests(base,[row,["melody",1,480,960]]).copyBytes();
+  assert.deepEqual(rests(part,[]).copyBytes(),base);
+  for (const bad of [["melody",0,0,720],["melody",1,0,240],["lower",0,0,240],["melody",0,0,true]]) {
+    assert.throws(() => rests(base,[bad]),errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  const note = {id:"new",startTick:0,endTickExclusive:240,pitch:60};
+  assert.throws(() => sdk.stageNotationMelody(2,[note],part),errorCode("SDK.INVALID_ARGUMENT"));
+  const stale = Buffer.from(Buffer.from(part).toString().replace("rest-group:120","rest-group:121"));
+  assert.throws(() => rests(stale,[]),errorCode("SDK.UNSUPPORTED_FORMAT"));
+});

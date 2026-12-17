@@ -2455,6 +2455,39 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="split-and-combine-rests"></a>
+## Dividir y combinar silencios
+
+Elija una voz y un compás contado desde cero. Indique la posición dentro del compás y la duración en ticks. Cada fila escribe un silencio. Use filas contiguas para dividirlo o una fila más larga para unir varios. En compases con denominador ocho cada silencio debe caber en un grupo de pulsos.
+
+Sustituya todos los silencios manuales a la vez. Una lista vacía restaura la agrupación automática y los silencios de compás completo. Quite las filas afectadas antes de insertar notas o grupos irregulares. No hace falta convertir las partituras existentes. Los editores anteriores pueden rechazar silencios manuales.
+
+[`stageNotationRests`](../../../../examples/sdk/notation-melody/rests.mjs) · [`stage_notation_rests`](../../../../examples/sdk/notation-melody/rests.py)
+
+~~~javascript
+const part = stageNotationRests(source, [["lower",0,0,720], ["lower",0,720,720]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_rests(source, [("lower", 0, 0, 720), ("lower", 0, 720, 720)]).copy_bytes()
+~~~
+
+~~~text
+rests.ostf    6/8   1   2   3   4   5   6
+lower               𝄽·          𝄽·
+offsetTicks         0           720         1440
+source = exact SDK notation melody or piano score bytes
+rests = [(track, measure, offsetTicks, durationTicks), ...]  0..1024
+track = melody | lower     measure = 0..63
+offsetTicks = 0, 120, 240, ...   480 PPQ
+durationTicks = 120 | 240 | 360 | 480 | 720 | 840 | 960 | 1440 | 1680 | 1920
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid row, duration, grid, target, overlap, tuplet or group crossing
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/rests.mjs
+python examples/sdk/notation-melody/rests.py
+~~~
+
 <a id="split-a-written-note-without-another-attack"></a>
 ## Dividir una nota escrita sin repetir el ataque
 

@@ -1,4 +1,9 @@
 {
+  "Split and combine rests": "休符の分割と結合",
+  "Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.": "声部と0から数えた小節番号を選び、小節先頭からの位置と長さをティックで指定します。1行が休符1つです。隣り合う区間を別々の行にすると休符を分割でき、長い休符1つにまとめることもできます。分母が8の拍子では、各休符を拍のまとまりの中に収めます。",
+  "Replace all manual rests together. An empty list restores automatic grouping and full-measure rests. Clear affected rows before inserting notes or tuplets into their space. Existing scores need no conversion. Older SDK editors may reject manual rest groups.": "手動指定は一括で置き換えます。空のリストで自動配置と全小節休符に戻ります。指定区間に音符や連符を入れる前に該当する指定を外してください。既存のスコアは変換不要です。旧版のSDKでは手動配置した休符を含むスコアを編集できない場合があります。",
+  "`stageNotationRests`": "`stageNotationRests`",
+  "`stage_notation_rests`": "`stage_notation_rests`",
   "Split a written note without another attack": "再発音せずに楽譜上の音符を分割する",
   "Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.": "Coreの音符IDと音符の開始からのティック数を指定します。四分音符を480ティックとし、音符の内側にある十六分音符の刻みか、既存の連符の区切りを選びます。同じ声部の和音は一緒に分割します。拍子に合わせて追加のタイが付くことがあります。",
   "Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.": "手動の分割位置は一括で置き換えます。空のリストで自動分割に戻ります。継続音の位置をなくす前に、その位置の注意喚起の臨時記号を外してください。既存スコアの変換は不要です。旧版のSDKでは手動分割を含むスコアを編集できない場合があります。",

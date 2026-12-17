@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs divided the lower voice of a 6/8 measure into two dotted quarter rests with no change to playback.
+
 Both SDKs split a whole note into four tied quarters, kept one playback attack and restored the original bytes on clearing the splits.
 
 Both SDKs marked the second and third tied notes of a triplet at one third and two thirds of a quarter note while preserving a single playback attack.

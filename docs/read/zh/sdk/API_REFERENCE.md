@@ -2455,6 +2455,39 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="split-and-combine-rests"></a>
+## 拆分与合并休止符
+
+选择声部和从零开始的小节编号，再用 tick 指定小节内的起点和长度。每行写入一个休止符。用相邻的多行拆分休止符，或用较长的一行合并。分母为八的拍号要求每个休止符都位于同一拍组内。
+
+整体替换手动指定的休止符。空列表恢复自动分组和全小节休止符。插入音符或连音组前先清除相应区间的指定。已有乐谱无需转换。旧版 SDK 编辑器可能拒绝含手动休止符的乐谱。
+
+[`stageNotationRests`](../../../../examples/sdk/notation-melody/rests.mjs) · [`stage_notation_rests`](../../../../examples/sdk/notation-melody/rests.py)
+
+~~~javascript
+const part = stageNotationRests(source, [["lower",0,0,720], ["lower",0,720,720]]).copyBytes();
+~~~
+
+~~~python
+part = stage_notation_rests(source, [("lower", 0, 0, 720), ("lower", 0, 720, 720)]).copy_bytes()
+~~~
+
+~~~text
+rests.ostf    6/8   1   2   3   4   5   6
+lower               𝄽·          𝄽·
+offsetTicks         0           720         1440
+source = exact SDK notation melody or piano score bytes
+rests = [(track, measure, offsetTicks, durationTicks), ...]  0..1024
+track = melody | lower     measure = 0..63
+offsetTicks = 0, 120, 240, ...   480 PPQ
+durationTicks = 120 | 240 | 360 | 480 | 720 | 840 | 960 | 1440 | 1680 | 1920
+result = ByteSequence
+SDK.INVALID_ARGUMENT = invalid row, duration, grid, target, overlap, tuplet or group crossing
+SDK.UNSUPPORTED_FORMAT = noncanonical score
+node examples/sdk/notation-melody/rests.mjs
+python examples/sdk/notation-melody/rests.py
+~~~
+
 <a id="split-a-written-note-without-another-attack"></a>
 ## 拆分记谱音符而不再次起音
 
