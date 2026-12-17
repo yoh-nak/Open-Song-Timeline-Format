@@ -929,7 +929,35 @@ class RetainedPreviewTests(unittest.TestCase):
 
             return report
 
+        from base64 import b64decode
+
+        def check_windows(revision):
+            timeline = host.prepare_timeline(revision, 48000)
+            clip_start = timeline.first_frame
+            clip_end = clip_start + len(timeline.pcm) // 2
+            for first, count in ((clip_start - 2, 7), (clip_end - 2, 5), (3, 4), (clip_end + 2, 4), (clip_start, 0)):
+                process_code, result = js("--pcm-window", f"{first}:{count}", "--sample-rate-hz", "48000", *correct)
+                self.assertEqual(process_code, 0, result)
+                observed = result["pcmWindow"]
+                pcm = timeline.render_pcm16(first, count)
+                self.assertEqual(observed["frameRange"], [first, first + count])
+                self.assertEqual(observed["sampleRateHz"], 48000)
+                self.assertEqual(b64decode(observed["pcm16leBase64"], validate=True), pcm)
+                self.assertEqual(observed["pcmIdentity"], {"byteLength": len(pcm), "sha256": sha256(pcm).hexdigest()})
+
         original = check(second)
+        check_windows(second)
+        for window, rate, expected_code in (
+            ("12000:2", "44100", "HANDOFF_PLAYBACK_RATE_MISMATCH"),
+            ("0:96001", "48000", "SDK.RESOURCE_LIMIT"),
+            ("9007199254740991:1", "48000", "SDK.INVALID_ARGUMENT"),
+        ):
+            code, denied = js("--pcm-window", window, "--sample-rate-hz", rate, *correct)
+            self.assertEqual((code, denied["code"]), (1, expected_code))
+            self.assertNotIn("pcmWindow", denied)
+        code, denied = js("--pcm-window", "12000:2", "--sample-rate-hz", "48000")
+        self.assertEqual((code, denied["findings"][0]["code"]), (1, "SDK.UNRESOLVED_RESOURCE"))
+        self.assertNotIn("pcmWindow", denied)
         same_number = ["--expected-checkpoint-revision", original["checkpointRevision"]]
         expected_checkpoint = ["--expected-checkpoint-sha256", original["checkpointIdentity"]["sha256"]]
         code, pinned = js(*same_number, *expected_checkpoint, *correct)
@@ -974,6 +1002,7 @@ class RetainedPreviewTests(unittest.TestCase):
         undone = host.undo(second)
         after_undo = database.read_bytes()
         check(undone)
+        check_windows(undone)
         self.assertEqual(database.read_bytes(), after_undo)
         self.assertEqual(host.copy_playback(undone), wav)
         with wave.open(BytesIO(wav)) as audio:

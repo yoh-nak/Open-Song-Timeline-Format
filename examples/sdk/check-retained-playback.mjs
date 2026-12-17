@@ -75,8 +75,41 @@ function checkPlayback(playback, archiveIdentity) {
       "The saved range must match the complete PCM frame count.");
   }
   const pcm = wav.subarray(wave.dataOffset, wave.dataOffset + wave.frameCount * wave.alignment);
-  return { route, playbackAudio: { sampleRateHz: wave.sampleRate, frameCount: wave.frameCount,
+  return { route, pcm, playbackAudio: { sampleRateHz: wave.sampleRate, frameCount: wave.frameCount,
     pcmIdentity: identity(pcm) } };
+}
+
+function requestedPcmWindow(window, rate) {
+  if (window === undefined && rate === undefined) return undefined;
+  const match = typeof window === "string" && /^([0-9]+):([0-9]+)$/.exec(window);
+  const sampleRateHz = typeof rate === "string" && /^[0-9]+$/.test(rate) ? Number(rate) : NaN;
+  if (!match || !Number.isSafeInteger(sampleRateHz) || sampleRateHz < 1 || sampleRateHz > 384_000) {
+    throw diagnostic("SDK.INVALID_ARGUMENT", "timeline", "/timeline/frameRange",
+      "Pass --pcm-window FIRST:COUNT with --sample-rate-hz HZ.");
+  }
+  const firstFrame = Number(match[1]), frameCount = Number(match[2]);
+  const endFrame = firstFrame + frameCount;
+  if (!Number.isSafeInteger(firstFrame) || !Number.isSafeInteger(frameCount) || !Number.isSafeInteger(endFrame)) {
+    throw diagnostic("SDK.INVALID_ARGUMENT", "timeline", "/timeline/frameRange",
+      "The window must use nonnegative safe-integer frame coordinates.");
+  }
+  if (frameCount > maxPcmFrames) {
+    throw diagnostic("SDK.RESOURCE_LIMIT", "timeline", "/timeline/frameRange",
+      "The render window exceeds the host limit.");
+  }
+  return { sampleRateHz, firstFrame, frameCount, endFrame };
+}
+
+function renderPcmWindow(window, range, pcm) {
+  const { firstFrame, endFrame, frameCount, sampleRateHz } = window;
+  const result = Buffer.alloc(frameCount * 2);
+  const begin = Math.max(firstFrame, range[0]);
+  const end = Math.min(endFrame, range[1]);
+  if (begin < end) {
+    pcm.copy(result, (begin - firstFrame) * 2, (begin - range[0]) * 2, (end - range[0]) * 2);
+  }
+  return { sampleRateHz, frameRange: [firstFrame, endFrame], pcmIdentity: identity(result),
+    pcm16leBase64: result.toString("base64") };
 }
 
 async function main() {
@@ -84,11 +117,14 @@ async function main() {
     "external-asset": { type: "string", multiple: true },
     "expected-checkpoint-revision": { type: "string" },
     "expected-checkpoint-sha256": { type: "string" },
+    "pcm-window": { type: "string" },
+    "sample-rate-hz": { type: "string" },
   } });
   if (positionals.length !== 1) {
     throw diagnostic("HANDOFF_INVALID_ARGUMENT", "project", "/project",
       "Pass a checkpoint and each authorized asset as --external-asset ID=FILE.");
   }
+  const window = requestedPcmWindow(values["pcm-window"], values["sample-rate-hz"]);
   const expectedCheckpointSha256 = values["expected-checkpoint-sha256"];
   const checkpointPointer = "/project/checkpointIdentity/sha256";
   if (expectedCheckpointSha256 !== undefined && !/^[a-f0-9]{64}$/.test(expectedCheckpointSha256)) {
@@ -108,7 +144,11 @@ async function main() {
   const state = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   const source = snapshot(state.archive, "/project/archive");
   const archiveIdentity = identity(source);
-  const { route, playbackAudio } = checkPlayback(state.playback, archiveIdentity);
+  const { route, pcm, playbackAudio } = checkPlayback(state.playback, archiveIdentity);
+  if (window && window.sampleRateHz !== playbackAudio.sampleRateHz) {
+    throw diagnostic("HANDOFF_PLAYBACK_RATE_MISMATCH", route.targetId, "/timeline/sampleRateHz",
+      "The playback window must use the saved audio sample rate.");
+  }
   const supplied = await captureAssets(values["external-asset"] ?? []);
   const opening = await preflightEditionOstfp(source, limits, supplied, {
     expectedArchiveSha256: archiveIdentity.sha256,
@@ -139,7 +179,8 @@ async function main() {
   }
   return { checkpointRevision, checkpointIdentity, archiveIdentity, targetId: route.targetId, wavSha256: route.wavSha256,
     targetFrameRange: route.targetFrameRange, playbackAudio, previewAssessment: opening.operations.preview,
-    verifiedExternalAssets: opening.verifiedExternalAssets };
+    verifiedExternalAssets: opening.verifiedExternalAssets,
+    ...(window ? { pcmWindow: renderPcmWindow(window, route.targetFrameRange, pcm) } : {}) };
 }
 
 try {

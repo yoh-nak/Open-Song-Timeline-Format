@@ -1,4 +1,13 @@
 {
+  "sdkRetainedPlaybackPcmWindow": {
+    "status": "verified-reference-preview",
+    "baseCommit": "157ddd9c4ecdb8314310721cea1fc9a31a3d5d73",
+    "verification": [
+      "Windows: two reference tests passed with the published 1.1.22 npm and wheel bytes. JavaScript matched the Python timeline PCM at both clip boundaries, in silence and for zero frames before and after Undo. Wrong rates, resource limits, integer overflow and missing required assets were refused without returning window bytes."
+    ],
+    "pending": "The reference reader exposes decoded saved PCM. Real DAW callback timing or independent native output was outside this check.",
+    "next": "Run the retained playback window and resource recovery in an independent host and compare the measured sample clock."
+  },
   "sdkRetainedPlaybackFrameConsistency": {
     "status": "verified-reference-preview",
     "baseCommit": "d24293ab7377d1c9a41cfecb4d50a812e7844ddb",

@@ -5585,6 +5585,12 @@ For a later handoff check, persist checkpointIdentity.sha256 from the successful
 
 Both checkpoint readers report playbackAudio with the sample rate, frame count and SHA-256 of the mono PCM16 bytes. The readers reject a saved frame range whose length differs from the verified WAV, even when the saved route digest matches. The reference host uses the same check when preparing that clip on a timeline.
 
+To reproduce a window from the verified checkpoint, add --pcm-window FIRST:COUNT and --sample-rate-hz HZ. pcmWindow contains the half-open frame range, a byte identity and mono little-endian PCM16 as Base64. It fills frames outside the retained clip with silence and accepts up to 96,000 frames. The requested sample rate must match the clip.
+
+```sh
+node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin --pcm-window 11998:7 --sample-rate-hz 48000
+```
+
 The native Package C acceptance replay can use the same retained playback receipt. Add --playback-receipt with the receipt JSON to the reviewed-opening test command. It compares the C ABI findings and operation decisions with the Python checkpoint after reopening and after Undo. It checks the saved WAV bytes at both stages.
 
 For an OSTFP with both a required preset and required audio, add --required-assets-project and --required-audio to the same acceptance command. The fixture covers both missing, either supplied alone, wrong audio, and both recovered. A partial recovery preserves the original and keeps preview and offline render blocked. When both assets match, preview still needs its retained-audio checks and offline render needs its invocation and resources. The C preflight additionally requires companion document validation for full reading.

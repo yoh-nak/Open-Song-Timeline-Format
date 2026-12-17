@@ -5786,6 +5786,12 @@ Para volver a comprobar el mismo guardado, conserva checkpointIdentity.sha256 de
 
 Ambos lectores devuelven en playbackAudio la frecuencia de muestreo, el número de fotogramas y el SHA-256 de los bytes PCM16 mono. Rechazan un intervalo guardado cuya longitud difiera de los fotogramas del WAV verificado, aunque coincida el hash de la ruta. El host de referencia usa la misma comprobación al preparar el clip en la línea de tiempo.
 
+Para reproducir un intervalo del punto de control verificado, añade --pcm-window FIRST:COUNT y --sample-rate-hz HZ. pcmWindow incluye el intervalo semiabierto de fotogramas, la identidad de los bytes y el PCM16 mono little-endian en Base64. Rellena con silencio los fotogramas fuera del clip y admite hasta 96 000. La frecuencia de muestreo debe coincidir con la del clip.
+
+```sh
+node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset required-preset=PRESET.bin --pcm-window 11998:7 --sample-rate-hz 48000
+```
+
 La prueba de aceptación nativa de Package C puede usar el mismo comprobante de reproducción conservada. Añade --playback-receipt con el JSON del comprobante al comando de reapertura verificada. La prueba compara los diagnósticos y las decisiones de operación de la ABI de C con el punto de control de Python tras la reapertura y después de deshacer. Verifica los bytes del WAV guardado en ambas etapas.
 
 Para probar un OSTFP con un preajuste y un audio obligatorios, añade --required-assets-project y --required-audio al mismo comando de aceptación. Se comprueban cinco casos: faltan ambos, se entrega solo uno de los dos, el audio no coincide y se recuperan ambos. Una recuperación parcial conserva el original y mantiene bloqueadas la preescucha y la renderización sin conexión. Con ambos recursos verificados, la preescucha aún requiere verificar el audio conservado y la renderización necesita comprobar la invocación y los recursos. La lectura completa en C requiere validar los documentos complementarios.

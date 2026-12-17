@@ -1,4 +1,16 @@
 {
+  "To reproduce a window from the verified checkpoint, add --pcm-window FIRST:COUNT and --sample-rate-hz HZ. pcmWindow contains the half-open frame range, a byte identity and mono little-endian PCM16 as Base64. It fills frames outside the retained clip with silence and accepts up to 96,000 frames. The requested sample rate must match the clip.": {
+    "en": "To reproduce a window from the verified checkpoint, add --pcm-window FIRST:COUNT and --sample-rate-hz HZ. pcmWindow contains the half-open frame range, a byte identity and mono little-endian PCM16 as Base64. It fills frames outside the retained clip with silence and accepts up to 96,000 frames. The requested sample rate must match the clip.",
+    "ja": "照合済みのチェックポイントから区間を再現するには、--pcm-window FIRST:COUNT と --sample-rate-hz HZ を加えます。pcmWindow は末尾を含まないフレーム範囲、バイト列の識別情報、Base64で表したモノラルのリトルエンディアンPCM16を返します。クリップ外のフレームは無音で、指定できる上限は96,000フレームです。サンプルレートはクリップと一致させます。",
+    "es": "Para reproducir un intervalo del punto de control verificado, añade --pcm-window FIRST:COUNT y --sample-rate-hz HZ. pcmWindow incluye el intervalo semiabierto de fotogramas, la identidad de los bytes y el PCM16 mono little-endian en Base64. Rellena con silencio los fotogramas fuera del clip y admite hasta 96 000. La frecuencia de muestreo debe coincidir con la del clip.",
+    "zh": "若要从已核验的检查点复现指定区间，请添加 --pcm-window FIRST:COUNT 和 --sample-rate-hz HZ。pcmWindow 返回半开帧范围、字节标识和 Base64 编码的单声道小端 PCM16。片段之外的帧以静音填充，最多可请求 96,000 帧。请求的采样率须与片段一致。"
+  },
+  "JavaScriptの参照リーダーに、保存した試聴音声から絶対フレーム区間のPCM16を読み出す手順を追加した。先頭と末尾の境界、無音区間、0フレームをUndo前後でPythonとバイト照合した。": {
+    "en": "The JavaScript reference reader now returns PCM16 for an absolute frame window from saved playback. It matched Python byte for byte at clip boundaries, in silent windows and for zero frames before and after Undo.",
+    "ja": "JavaScriptの参照リーダーに、保存した試聴音声から絶対フレーム区間のPCM16を読み出す手順を追加した。先頭と末尾の境界、無音区間、0フレームをUndo前後でPythonとバイト照合した。",
+    "es": "El lector de referencia JavaScript devuelve PCM16 para un intervalo absoluto de la reproducción guardada. Coincidió byte a byte con Python en los límites del clip, el silencio y los intervalos vacíos antes y después de deshacer.",
+    "zh": "JavaScript 参考读取器可从已保存的试听结果返回绝对帧区间的 PCM16。撤销前后，片段边界、静音区间和零帧区间均与 Python 结果逐字节一致。"
+  },
   "SDK 1.1.22 is a compatible SDK release for OSTF 6.0.0. The candidate keeps the nine stable SDK 1.0 operations and existing native ABI revisions.": {
     "en": "SDK 1.1.22 is a compatible SDK release for OSTF 6.0.0. The candidate keeps the nine stable SDK 1.0 operations and existing native ABI revisions.",
     "ja": "SDK 1.1.22はOSTF 6.0.0向けの正式リリースです。SDK 1.0で安定化した9操作と既存のネイティブABIの版を維持します。",
