@@ -1157,3 +1157,5 @@ Transient Shaper de Portable DSP superó 41 pruebas relacionadas en Windows. En 
 Ducker de Portable DSP mantuvo una reducción de 12 dB entre notas y recuperó la ganancia unitaria. Pasaron 46 pruebas relacionadas en Windows.
 
 Stereo Imager de Portable DSP superó 52 pruebas relacionadas en Windows. La ganancia lateral fue de −46,15 dB a 60 Hz y +3,52 dB a 2 kHz.
+
+Auto Pan para WAV superó 58 pruebas relacionadas en Windows. La salida a 120 BPM con cuatro negras por ciclo coincidió byte por byte con el ejemplo.

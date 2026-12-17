@@ -2736,3 +2736,5 @@ Python のオフライン Transient Shaper は左右連動で立ち上がりと�
 Python のオフライン Ducker は同期したサイドチェインWAVの入力処理を再利用し、一定量の減衰と再検出による保持時間の延長に対応した。C ABI の変更はない。
 
 Python のオフライン Stereo Imager は C ABI 1 の FIR とディレイで遅延を補正し、2帯域のステレオ幅を調整する。
+
+Python のオフライン Auto Pan は固定Hzまたは固定BPMでモノラルとステレオのWAVをステレオ出力する。片側だけの音も反対側へ移動できる。

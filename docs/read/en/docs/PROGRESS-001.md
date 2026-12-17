@@ -1157,3 +1157,5 @@ Portable DSP Transient Shaper passed 41 related Windows tests. Separate drum ren
 The Portable DSP Ducker held a 12 dB cut between notes and recovered to unity. All 46 related Windows tests passed.
 
 Portable DSP Stereo Imager passed 52 related Windows tests. Side gain measured −46.15 dB at 60 Hz and +3.52 dB at 2 kHz.
+
+WAV Auto Pan passed 58 related Windows tests. The 120 BPM four-beat render matched the demo byte for byte.

@@ -5210,3 +5210,26 @@ Stereo PCM16/24    16–96 kHz    100 Hz ≤ --crossover-hz ≤ Nyquist − 200 
 Side = (L − R) / 2       60 Hz       2000 Hz
 wide (0 / 1.5)        −46.15 dB     +3.52 dB
 ```
+
+## WAV Auto Pan
+
+Compare center.wav, sweep.wav (four beats, full depth) and pulse.wav (one beat, 55%) on headphones. Choose Hz or fixed BPM with quarter notes per cycle. The sine starts at center moving right by default. Mono uses equal-power panning. Stereo moves the opposite channel into the nearer one, so correlated signals can add or cancel. If clipping stops export, reduce trim. Use new paths.
+
+[autopan_demo.py](../../../../../sdk/portable-dsp/examples/c-api/autopan_demo.py) · [portable_dsp_autopan_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_autopan_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python autopan_demo.py autopan
+python portable_dsp_autopan_wav.py autopan/arp.wav check.wav --bpm 120 --beats 4
+```
+
+Measured stereo samples from a constant 0.5 mono input at 48 kHz PCM24, 120 BPM and four beats per cycle.
+
+```text
+PCM16/24   1–2 ch → 2 ch
+--rate-hz 0.005…60    |    --bpm 20…400   --beats 0.125…64
+--depth 0…1     --phase-deg −360…360     --trim-db −36…0
+s       0.0      0.5      1.0      1.5      2.0
+L     0.35355   0.000   0.35355   0.500   0.35355
+R     0.35355   0.500   0.35355   0.000   0.35355
+```

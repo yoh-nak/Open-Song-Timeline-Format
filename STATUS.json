@@ -1,4 +1,12 @@
 {
+  "portableDspAutoPan": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "c43eb266d3522ad38340e8d9b0c7136431325bd6",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_autopan_wav.py",
+    "verified": "Windows x64, 58 related tests, PCM24 mono power probe and byte-identical CLI sweep output.",
+    "pending": "Offline Python. Tempo maps unsupported. Recorded mixes, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_autopan_wav.py"
+  },
   "windowsKernelCallbackAcceptance": {
     "branch": "develop",
     "baseCommit": "91c10fa9a73ab5b06d148967967027b6986d3978",

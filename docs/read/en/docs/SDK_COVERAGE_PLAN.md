@@ -2739,3 +2739,5 @@ The offline Python Transient Shaper adjusts attack and decay with linked stereo 
 The offline Python Ducker reuses synchronized sidechain WAV input for fixed-depth attenuation with retriggerable hold. No C ABI change.
 
 The offline Python Stereo Imager uses C ABI 1 FIR and delay for two-band width control with latency compensation.
+
+Offline Python Auto Pan renders mono or stereo WAV to stereo at fixed Hz or BPM. Stereo crossfeed can move a one-sided source across the field.

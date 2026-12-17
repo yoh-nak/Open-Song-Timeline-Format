@@ -5406,3 +5406,26 @@ Stereo PCM16/24    16–96 kHz    100 Hz ≤ --crossover-hz ≤ Nyquist − 200 
 Side = (L − R) / 2       60 Hz       2000 Hz
 wide (0 / 1.5)        −46.15 dB     +3.52 dB
 ```
+
+## WAV Auto Pan
+
+用耳机比较 center.wav（居中）、sweep.wav（四拍往返，深度 100%）和 pulse.wav（一拍往返，深度 55%）。用 Hz 或固定 BPM 和每周期四分音符数指定速度。正弦运动默认从中央向右开始。单声道输入采用等功率声像调节。立体声输入将另一侧信号混入目标声道，可能增强或抵消。若因削波停止导出，请调低 trim。请使用新路径。
+
+[autopan_demo.py](../../../../../sdk/portable-dsp/examples/c-api/autopan_demo.py) · [portable_dsp_autopan_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_autopan_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python autopan_demo.py autopan
+python portable_dsp_autopan_wav.py autopan/arp.wav check.wav --bpm 120 --beats 4
+```
+
+以 48 kHz PCM24 输入恒定值 0.5 的单声道信号，在 120 BPM 下每四拍往返一次，测得以下左右声道采样值。
+
+```text
+PCM16/24   1–2 ch → 2 ch
+--rate-hz 0.005…60    |    --bpm 20…400   --beats 0.125…64
+--depth 0…1     --phase-deg −360…360     --trim-db −36…0
+s       0.0      0.5      1.0      1.5      2.0
+L     0.35355   0.000   0.35355   0.500   0.35355
+R     0.35355   0.500   0.35355   0.000   0.35355
+```

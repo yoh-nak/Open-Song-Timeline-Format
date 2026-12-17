@@ -1,4 +1,16 @@
 {
+  "WAV に適用できる Auto Pan を追加し、Windows で関連テスト58件に合格した。120 BPMで4拍ごとに一往復する出力は試聴例とバイト単位で一致した。": {
+    "en": "WAV Auto Pan passed 58 related Windows tests. The 120 BPM four-beat render matched the demo byte for byte.",
+    "ja": "WAV に適用できる Auto Pan を追加し、Windows で関連テスト58件に合格した。120 BPMで4拍ごとに一往復する出力は試聴例とバイト単位で一致した。",
+    "es": "Auto Pan para WAV superó 58 pruebas relacionadas en Windows. La salida a 120 BPM con cuatro negras por ciclo coincidió byte por byte con el ejemplo.",
+    "zh": "WAV Auto Pan 通过了 Windows 上的 58 项相关测试。120 BPM 每四拍往返一次的输出与示例逐字节一致。"
+  },
+  "Offline Python Auto Pan renders mono or stereo WAV to stereo at fixed Hz or BPM. Stereo crossfeed can move a one-sided source across the field.": {
+    "en": "Offline Python Auto Pan renders mono or stereo WAV to stereo at fixed Hz or BPM. Stereo crossfeed can move a one-sided source across the field.",
+    "ja": "Python のオフライン Auto Pan は固定Hzまたは固定BPMでモノラルとステレオのWAVをステレオ出力する。片側だけの音も反対側へ移動できる。",
+    "es": "Auto Pan en Python genera WAV estéreo a partir de audio mono o estéreo con Hz o BPM fijos. Puede mover al lado opuesto un sonido de un solo canal.",
+    "zh": "Python 离线 Auto Pan 按固定 Hz 或 BPM 将单声道或立体声 WAV 输出为立体声，可将仅在一侧的声音移到另一侧。"
+  },
   "Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。": {
     "ja": "Windowsの独立したカーネル記録で、対照用の待機・読み込みとコールバック範囲の突合せを実行できる検証ジョブを追加した。Windows実行環境での検証結果は確認中。",
     "en": "Added a Windows acceptance job to compare independently captured kernel waits and reads with their controls and the callback window. Hosted verification is pending.",
