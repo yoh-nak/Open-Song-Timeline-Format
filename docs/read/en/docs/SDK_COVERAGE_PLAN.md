@@ -47,6 +47,8 @@ Use the finite plan to hear repeats. The source notes stay in written order. Con
 
 Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.
 
+For a tie crossing a barline, specify the Core note ID and the zero-based index of the receiving measure. The pickup counts as measure zero. The sign stays at the start of that measure even if earlier segments change. Clear the sign before an edit that removes the continuation. The original three-field rows still work.
+
 Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
 
 Use Core note IDs to place grace notes before the first or after the last tied segment. Input order sets the order on each side of each note. Each grace note inherits the staff, voice and offset of its anchor.

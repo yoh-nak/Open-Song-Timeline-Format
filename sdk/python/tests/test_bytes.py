@@ -5079,6 +5079,38 @@ class NotationMelodyTests(unittest.TestCase):
             grace(json.dumps(bad, separators=(",", ":")).encode(), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_barline_courtesy(self):
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/tied-courtesy.ostf").read_bytes()
+        apply = ostf_sdk.stage_notation_courtesy_accidentals
+        melody = ostf_sdk.stage_notation_melody
+
+        def note(start, end=4320):
+            return ostf_sdk.CoreNotePlacement("held:0", start, end, 66)
+
+        def signs(data):
+            return [e for e in json.loads(data)["notation"]["events"] if e.get("accidental", {}).get("cautionary")]
+
+        base = melody(3, [note(1680)]).copy_bytes()
+        self.assertEqual(apply(file, []).copy_bytes(), base)
+        changed = melody(3, [note(240)], file).copy_bytes()
+        self.assertNotEqual(signs(changed)[0]["id"], signs(file)[0]["id"])
+        self.assertEqual([(e["measureId"], e["offsetQuarter"]["numerator"], e["accidental"]) for e in signs(changed)], [
+            ("bar:1", 0, dict(code="sharp", cautionary=True, parentheses=True)),
+            ("bar:2", 0, dict(code="sharp", cautionary=True, bracket=True))])
+        self.assertEqual(melody(3, [note(1680)], changed).copy_bytes(), file)
+        flat = ostf_sdk.stage_notation_spelling(file, [(0, -1)], [("held:0", "G")]).copy_bytes()
+        self.assertEqual([e["accidental"]["code"] for e in signs(flat)], ["flat", "flat"])
+        row = ("tie", "held:0", "plain", 1)
+        for rows in [[row, row], [row[:3]], [("note", "held:0", "plain", 1)]] + [
+                [("tie", "held:0", "plain", m)] for m in (0, 3, True, 1.5, "1")]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                apply(base, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        for end, meters in [(3840, None), (4320, [(0, 3, 4)])]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                melody(3, [note(1680, end)], file, meters=meters)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
     def test_notation_melody_courtesy(self):
         root = Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody"
         file = (root / "courtesy.ostf").read_bytes()

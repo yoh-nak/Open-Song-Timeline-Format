@@ -1,4 +1,6 @@
 {
+  "For a tie crossing a barline, specify the Core note ID and the zero-based index of the receiving measure. The pickup counts as measure zero. The sign stays at the start of that measure even if earlier segments change. Clear the sign before an edit that removes the continuation. The original three-field rows still work.": "跨小节延音线使用 Core 音符 ID 和延续音所在小节的索引，从零开始计数，弱起小节也计为零。即使前面的音符重新拆分，记号仍保留在指定小节开头。删除延续音前请先取消指定。原有的三字段写法仍然有效。",
+  "両SDKで3小節にまたがるファ♯を再生上の1音に保ち、2か所の小節線の直後に丸括弧と角括弧の臨時記号を付けました。": "两个 SDK 均保留了跨三个小节的一个升 F 播放音，并在后两个小节开头分别添加了圆括号和方括号提示记号。",
   "Courtesy accidentals": "提示性临时记号",
   "Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.": "使用 Core 音符 ID 指定延音线的首音，或使用倚音 ID 指定单个倚音。临时记号可不带括号、带圆括号或带方括号。记号随音名拼写和移调更新，播放音高不变。",
   "Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.": "整体替换提示性记号，空列表恢复自动显示。删除音符前请先取消其指定。已有乐谱无需转换。",

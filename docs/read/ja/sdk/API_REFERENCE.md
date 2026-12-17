@@ -2448,6 +2448,8 @@ python examples/sdk/notation-melody/pickup.py
 
 Coreの音符IDでタイの先頭、装飾音IDで個々の装飾音を指定します。臨時記号は括弧なし、丸括弧、角括弧から選べます。異名同音の書き換えや移調に合わせて記号が変わり、再生音は変わりません。
 
+小節線をまたぐタイには、Coreの音符IDと継続先の小節番号を指定します。先頭の小節を0とし、弱起があれば弱起を0と数えます。手前の音符の分割が変わっても指定した小節の先頭に記号が残ります。継続音がなくなる編集の前には指定を外してください。従来の3項目の指定も使えます。
+
 注意喚起の指定は一括で置き換えます。空のリストで自動表示に戻ります。対象音を削除する前にその指定を外してください。既存のスコアは変換不要です。
 
 [`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
@@ -2466,7 +2468,13 @@ part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
 courtesy.ostf    n0        run2 → n3    | n4
                  ♮C4       (♯)F4 → G4   | [♮]F4
 source = exact SDK notation melody or piano score bytes
-courtesy = [(target, id, enclosure), ...]  0..1536
+tied-courtesy.ostf    F♯4 ── | (♯)F4 ──── | [♯]F4
+measure                0     | 1          | 2
+courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
+node examples/sdk/notation-melody/tied-courtesy.mjs
+python examples/sdk/notation-melody/tied-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure), ...]  0..1536
+measure = 1..63, existing tied continuation at offset 0/1
 target = note | grace     enclosure = plain | parentheses | bracket
 result = ByteSequence
 SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size

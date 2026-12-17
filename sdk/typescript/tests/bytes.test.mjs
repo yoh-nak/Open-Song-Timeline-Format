@@ -7658,3 +7658,29 @@ test("notation melody courtesy signs survive respelling and reject stale targets
   bad.notation.events.at(-2).accidental.code = "natural";
   assert.throws(() => set(Buffer.from(JSON.stringify(bad)),[]), errorCode("SDK.UNSUPPORTED_FORMAT"));
 });
+
+test("notation melody barline courtesy stays on its measure across tie regrouping", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/tied-courtesy.ostf", import.meta.url));
+  const note = (startTick, endTickExclusive = 4320) => ({id:"held:0", startTick, endTickExclusive, pitch:66});
+  const set = sdk.stageNotationCourtesyAccidentals;
+  const base = sdk.stageNotationMelody(3,[note(1680)]).copyBytes();
+  assert.deepEqual(set(file,[]).copyBytes(),base);
+  const changed = sdk.stageNotationMelody(3,[note(240)],file).copyBytes();
+  const signs = b => JSON.parse(Buffer.from(b)).notation.events.filter(e => e.accidental?.cautionary);
+  assert.notEqual(signs(changed)[0].id,signs(file)[0].id);
+  assert.deepEqual(signs(changed).map(e => [e.measureId,e.offsetQuarter.numerator,e.accidental]), [
+    ["bar:1",0,{code:"sharp",cautionary:true,parentheses:true}],
+    ["bar:2",0,{code:"sharp",cautionary:true,bracket:true}]
+  ]);
+  assert.deepEqual(Buffer.from(sdk.stageNotationMelody(3,[note(1680)],changed).copyBytes()),file);
+  const flat = sdk.stageNotationSpelling(file,[[0,-1]],[["held:0","G"]]).copyBytes();
+  assert.deepEqual(signs(flat).map(e => e.accidental.code),["flat","flat"]);
+  const row = ["tie","held:0","plain",1];
+  for (const rows of [[row,row],[row.slice(0,3)],[["note","held:0","plain",1]],
+    ...[0,3,true,1.5,"1"].map(m => [["tie","held:0","plain",m]])]) {
+    assert.throws(() => set(base,rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => sdk.stageNotationMelody(3,[note(1680,3840)],file), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => sdk.stageNotationMelody(3,[note(1680)],file,false,undefined,undefined,undefined,[[0,3,4]]),
+    errorCode("SDK.INVALID_ARGUMENT"));
+});

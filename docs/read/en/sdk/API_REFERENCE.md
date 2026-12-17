@@ -2352,6 +2352,8 @@ python examples/sdk/notation-melody/pickup.py
 
 Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.
 
+For a tie crossing a barline, specify the Core note ID and the zero-based index of the receiving measure. The pickup counts as measure zero. The sign stays at the start of that measure even if earlier segments change. Clear the sign before an edit that removes the continuation. The original three-field rows still work.
+
 Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
 
 [`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
@@ -2370,7 +2372,13 @@ part = stage_notation_courtesy_accidentals(source, courtesy).copy_bytes()
 courtesy.ostf    n0        run2 → n3    | n4
                  ♮C4       (♯)F4 → G4   | [♮]F4
 source = exact SDK notation melody or piano score bytes
-courtesy = [(target, id, enclosure), ...]  0..1536
+tied-courtesy.ostf    F♯4 ── | (♯)F4 ──── | [♯]F4
+measure                0     | 1          | 2
+courtesy = [["tie","held:0","parentheses",1], ["tie","held:0","bracket",2]]
+node examples/sdk/notation-melody/tied-courtesy.mjs
+python examples/sdk/notation-melody/tied-courtesy.py
+courtesy = [(target, id, enclosure) | ("tie", coreNoteId, enclosure, measure), ...]  0..1536
+measure = 1..63, existing tied continuation at offset 0/1
 target = note | grace     enclosure = plain | parentheses | bracket
 result = ByteSequence
 SDK.INVALID_ARGUMENT = missing or duplicate target, invalid row, enclosure or list size

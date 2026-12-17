@@ -1,4 +1,19 @@
 {
+  "notationTiedCourtesy": {
+    "branch": "develop",
+    "base": "678333c20dea144a0ef165fc23c8b08f8d37db7b",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Extend stageNotationCourtesyAccidentals and stage_notation_courtesy_accidentals with a tie target keyed by Core note ID and zero-based receiving measure. Existing note and grace rows unchanged. No schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/tied-courtesy.mjs",
+      "examples/sdk/notation-melody/tied-courtesy.py",
+      "examples/sdk/notation-melody/tied-courtesy.ostf"
+    ],
+    "verification": "TypeScript rebuilt after NTFS compression of ignored build artifacts freed space. 31 Node and 31 Python notation tests passed. Both examples reproduced identical bytes for three bars with one playback attack and opened the same OSTFP. Extra Node pickup test passed. Public API index and four-language guides verified (180 pages, 195 figures).",
+    "limits": "Only continuations at bar starts. Clear assignments before removing a continuation. No host rendering or full SDK suite tested.",
+    "next": "node examples/sdk/notation-melody/tied-courtesy.mjs after compiling sdk/typescript. Consider explicit placement on within-bar tied events."
+  },
   "notationCourtesyAccidentals": {
     "branch": "develop",
     "base": "6b2fff82c2ed9caba72c827ce1d8d25258fa4eb8",

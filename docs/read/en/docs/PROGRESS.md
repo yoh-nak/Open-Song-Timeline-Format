@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs kept one F sharp sounding across three bars and added courtesy signs in parentheses and square brackets at the two barlines.
+
 Both SDKs added three courtesy accidentals and restored the original score bytes on clearing them.
 
 Both SDKs added a sharp to the second grace note before G4 while preserving the seven playback notes.
