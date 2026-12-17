@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+Se comprueban directamente el JSON de callbacks y el PCM del DAW frente al OSTFP revisado. El PCM de inserción coincidió en tres reproducciones a 48 kHz de dos hosts. Se rechazaron un PCM modificado y una grabación de otra ejecución. Se probaron los límites QPC automáticos con eventos preparados.
+
 El grabador compartido superó el control de Windows en GitHub Actions. En un DAW real se capturaron 211 callbacks y ambos controles QPC a 48 kHz y 256 tramas. El PCM de inserción coincidió con la verificación anterior. Los eventos del núcleo de esa ejecución siguen sin estar disponibles. [Evidencia de callbacks del núcleo de Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49971580154)
 
 Se vinculó la atribución del núcleo de Windows al informe de reproducción de ganancia y al OSTFP original mediante hashes. Cuatro capturas conservadas a 48 kHz de dos DAW compartieron el mismo PCM de inserción. Con eventos construidos se distinguieron esperas y lecturas de fondo y se rechazaron informes antiguos, cobertura incompleta e hilos ajenos.

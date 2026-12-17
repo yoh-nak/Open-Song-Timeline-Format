@@ -5370,6 +5370,14 @@ python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.os
 python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
 ```
 
+Keep the reviewed report as the reference. To check a new capture directly, supply the project snapshot, trace-enabled CLAP binary, callback JSON and raw PCM from the new playback. The verifier checks the project, media and binary hashes, complete playback windows, exact insertion PCM and silence outside the insertion.
+
+```cmd
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run 256 --live-project PLAYBACK_PROJECT --live-plugin TRACED_PLUGIN.clap --live-trace CALLBACK.json --live-pcm CALLBACK.f32
+```
+
+When raw kernel facts are supplied with new playback files, the recorder metadata binds the process, executable and QPC range to the playback. The default interval is the intersection of the recorder bounds and the observed raw timestamps. Leave out the raw events to verify just the new PCM and obtain the time range required for kernel matching.
+
 The comparison binds the reviewed report to the original archive and keeps callback-thread activity separate from selected same-process background activity. Existing recordings from two independent DAWs verified selection and PCM identity. The kernel attribution checks used authored controls on those recordings. Same-run system events from a live DAW and continuous real-time safety still need verification.
 
 At 96 kHz the fixture generator writes an authored stereo Float32 gain reference. Use that reference to compare the DAW callback and the before-and-after exports. The authored reference covers the native gain alone. The retained PCM16 fixture separately covers the gain, filter and delay graph.

@@ -2,8 +2,11 @@
 """Check kernel waits and reads against a pinned, verified OSTFP native gain replay."""
 
 from argparse import ArgumentParser
+from importlib import import_module
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import struct
+import sys
 
 from check_sidechain_callback_clock import bounded_file, callback_clock, identity
 from check_sidechain_wait_trace import KINDS, match_playback_windows
@@ -12,6 +15,8 @@ from normalize_windows_kernel_qpc import normalize, select_raw_kernel
 MAX_REPORT = 4 * 1024 * 1024
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_RAW_KERNEL = 16 * 1024 * 1024
+MAX_PCM = 16 * 1024 * 1024
+MAX_TRACE = 1024 * 1024
 
 
 def reviewed_run(report, pick, archive):
@@ -52,8 +57,76 @@ def reviewed_run(report, pick, archive):
     return host, run, clock, owner_ids, run[fingerprint_field]
 
 
+def review_live_playback(report, pick, reviewed, project_path, plugin_path, trace_path, pcm_path):
+    """Compare one new playback with the bytes pinned by the reviewed OSTFP report."""
+    host, baseline, _, _, expected_pcm = reviewed
+    peer = pick in ("saved", "reopened")
+    restored = report["restoredGain"]
+    project_ref = baseline if peer else restored["runs"]["reopened"]
+    expected_plugin = host["tracedPluginSha256"] if peer else baseline["tracedPluginSha256"]
+    project = identity(bounded_file(project_path, 1024 * 1024))
+    plugin = identity(bounded_file(plugin_path, MAX_ARCHIVE))
+    if project["sha256"] != project_ref["projectSha256"] or plugin["sha256"] != expected_plugin:
+        raise ValueError("The playback project or traced CLAP binary differs from the reviewed identity.")
+
+    directory = project_path.resolve(strict=True).parent
+    media_identities = []
+    for item in project_ref["media"]:
+        relative = PurePosixPath(item["path"])
+        if relative.is_absolute() or ".." in relative.parts or any(":" in part or "\\" in part for part in relative.parts):
+            raise ValueError("Expected relative media paths in the reviewed project.")
+        media_path = directory.joinpath(*relative.parts).resolve(strict=True)
+        if not media_path.is_relative_to(directory):
+            raise ValueError("Playback media must stay within the reviewed project directory.")
+        media = identity(bounded_file(media_path, MAX_ARCHIVE))
+        if media["sha256"] != item["waveSha256"]:
+            raise ValueError("Playback media differs from the reviewed identity.")
+        media_identities.append(media)
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    playback = import_module("check-native-linear-gain-playback")
+    rate = host["sampleRateHz"]
+    trace_bytes = bounded_file(trace_path, MAX_TRACE)
+    pcm = bounded_file(pcm_path, MAX_PCM)
+    trace = json.loads(trace_bytes)
+    if not isinstance(trace, dict):
+        raise ValueError("Expected a native playback trace object.")
+    blocks = playback.playing_callbacks(trace, pcm, rate)
+    played = blocks[-1][0] + blocks[-1][2]
+    start, end = project_ref["media"][0]["targetFrameRange"]
+    required_end = max(item["targetFrameRange"][1] for item in project_ref["media"])
+    if (not 0 <= start < end <= required_end <= played
+            or peer and played <= baseline["offlineMasterComparedFrames"]
+            or any(type(status) is not int or status != 1 or ns * rate > size * 10**9
+                   or (not peer and size != int(pick)) for _, _, size, ns, status in blocks)):
+        raise ValueError("The fresh playback did not reproduce the selected run and its full frame range.")
+    base = blocks[0][1]
+    left, right = (base + start) * 8, (base + end) * 8
+    active = identity(pcm[left:right])
+    outside = pcm[base * 8:left] + pcm[right:(base + played) * 8]
+    if active["sha256"] != expected_pcm or any(a or b for a, b in struct.iter_unpack("<ff", outside)):
+        raise ValueError("The fresh insertion PCM differs from the verified insertion or its surrounding silence.")
+    qpc = playback.callback_qpc_spans(trace, blocks)
+    if qpc is None:
+        raise ValueError("The fresh playback does not have complete QPC callback windows.")
+    clock = callback_clock({"callbackClock": qpc, "callbackWindows": [row[:2] for row in qpc["windows"]]})
+    owner_ids = {row[2] for row in qpc["windows"]}
+    owner_ids.update(qpc[name][0] for name in ("waitControl", "readControl"))
+    result = {"projectCoverage": [0, played], "qpc": qpc}
+    evidence = {"projectIdentity": project, "mediaIdentities": media_identities, "pluginIdentity": plugin,
+                "traceIdentity": identity(trace_bytes), "callbackPcmIdentity": identity(pcm),
+                "playingCallbacks": len(blocks), "blockSizes": sorted({row[2] for row in blocks}),
+                "maxCallbackNanoseconds": max(row[3] for row in blocks)}
+    return (host, result, clock, owner_ids, expected_pcm), evidence
+
+
 def verify(report, pick, archive, kernel, capture_id, first, last, background_threads=()):
-    host, run, clock, owner_ids, pcm = reviewed_run(report, pick, archive)
+    return match_reviewed_run(reviewed_run(report, pick, archive), pick, archive, kernel,
+                              capture_id, first, last, background_threads)
+
+
+def match_reviewed_run(reviewed, pick, archive, kernel, capture_id, first, last, background_threads):
+    host, run, clock, owner_ids, pcm = reviewed
     qpc = run["qpc"]
     if kernel.get("frequencyHz") != clock["frequencyHz"]:
         raise ValueError("The raw kernel recording and the playback use different QPC frequencies.")
@@ -88,11 +161,21 @@ def main():
     parser.add_argument("--to-qpc", type=int)
     parser.add_argument("--observe-thread", type=int, action="append", default=[],
                         help="Include a proven background thread from the same playback process. Repeat to add threads.")
+    parser.add_argument("--live-project", type=Path, help="Reviewed native project or peer project snapshot.")
+    parser.add_argument("--live-plugin", type=Path, help="Trace-enabled CLAP used for the playback.")
+    parser.add_argument("--live-trace", type=Path, help="New plug-in callback JSON from the foreground host.")
+    parser.add_argument("--live-pcm", type=Path, help="New raw stereo float32 callback PCM from the same run.")
     args = parser.parse_args()
+    fresh = (args.live_project, args.live_plugin, args.live_trace, args.live_pcm)
+    live = all(item is not None for item in fresh)
+    if not live and any(item is not None for item in fresh):
+        parser.error("Provide all four live playback inputs together.")
     bounds = (args.capture_id, args.from_qpc, args.to_qpc)
-    if (args.raw_kernel is not None and any(value is None for value in bounds)
-            or args.raw_kernel is None and (any(value is not None for value in bounds) or args.observe_thread)):
-        parser.error("Supply raw ETL facts with the capture ID and the bounded QPC interval.")
+    explicit_bounds = all(value is not None for value in bounds)
+    if (args.raw_kernel is None and (any(value is not None for value in bounds) or args.observe_thread)
+            or args.raw_kernel is not None and not explicit_bounds
+            and (not live or any(value is not None for value in bounds))):
+        parser.error("Supply raw ETL facts with the capture ID and bounds, or use live inputs for automatic bounds.")
     try:
         report_bytes = bounded_file(args.reviewed_report, MAX_REPORT)
         report_id = identity(report_bytes)
@@ -102,8 +185,11 @@ def main():
         report = json.loads(report_bytes)
         if not isinstance(report, dict):
             raise ValueError("Expected a reviewed playback report object.")
+        reviewed = reviewed_run(report, args.run, archive)
+        if live:
+            reviewed, live_evidence = review_live_playback(report, args.run, reviewed, *fresh)
         if args.raw_kernel is None:
-            host, run, clock, tids, pcm = reviewed_run(report, args.run, archive)
+            host, run, clock, tids, pcm = reviewed
             result = {"status": "recording-required", "scope": host["scope"], "archiveIdentity": archive,
                       "run": args.run, "callbackClock": clock, "projectCoverage": run["projectCoverage"],
                       "verifiedInsertionFloat32Sha256": pcm, "requiredThreads": sorted(tids),
@@ -114,9 +200,17 @@ def main():
             raw = json.loads(kernel_bytes)
             if not isinstance(raw, dict):
                 raise ValueError("Expected a raw kernel recording object.")
-            result = verify(report, args.run, archive, raw,
-                            args.capture_id, args.from_qpc, args.to_qpc, args.observe_thread)
+            if live:
+                recording = raw.get("recording")
+                if not isinstance(recording, dict):
+                    raise ValueError("Fresh playback requires raw events from the foreground recorder.")
+                if not explicit_bounds:
+                    bounds = (recording["captureId"], max(raw["firstQpc"], recording["fromQpc"]),
+                              min(raw["lastQpc"], recording["toQpc"]))
+            result = match_reviewed_run(reviewed, args.run, archive, raw, *bounds, args.observe_thread)
             result["rawKernelIdentity"] = identity(kernel_bytes)
+        if live:
+            result["freshPlayback"] = live_evidence
         result["reviewedReportIdentity"] = report_id
         print(json.dumps(result, indent=2, allow_nan=False))
     except (KeyError, OSError, TypeError, ValueError) as error:

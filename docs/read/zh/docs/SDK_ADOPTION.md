@@ -5568,6 +5568,14 @@ python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.os
 python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run reopened --capture-id CAPTURE_ID --from-qpc START --to-qpc END
 ```
 
+将已验证报告保留为参照。直接验证新采集时，请传入项目快照、启用追踪的 CLAP 二进制文件，以及新一轮播放的回调 JSON 和原始 PCM。验证器检查项目、媒体与二进制文件的散列、完整回放窗口、插入 PCM 的精确一致性及插入区间外的静音。
+
+```cmd
+python examples/sdk/tools-editing/check_restored_gain_kernel_playback.py SONG.ostfp REVIEWED_PLAYBACK.json RAW_KERNEL.json --report-sha256 APPROVED_SHA256 --run 256 --live-project PLAYBACK_PROJECT --live-plugin TRACED_PLUGIN.clap --live-trace CALLBACK.json --live-pcm CALLBACK.f32
+```
+
+同时传入新回放文件与原始内核事件时，采集元数据会将进程、可执行文件及 QPC 区间与回放记录关联。默认区间是采集范围与实测原始时间戳的交集。省略内核事件可仅验证新 PCM，并输出内核比对所需的时间范围。
+
 比较会将已验证的报告与原始归档绑定，并区分回调线程与同一进程所选后台线程的活动。两个独立 DAW 的既有录制验证了区间选择及 PCM 一致性。内核归属检查使用与这些录制匹配的人工对照。同一次真实 DAW 运行中的系统事件和连续实时安全性仍待验证。
 
 在 96 kHz 下，测试用例生成器会写出事先计算的立体声 Float32 增益参考。使用该参考比对 DAW 回调和重新打开项目之前与之后的导出。该参考覆盖原生增益，增益、滤波及延迟图则由保留的 PCM16 测试用例单独覆盖。

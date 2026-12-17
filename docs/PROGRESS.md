@@ -417,6 +417,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-17 — 外部プリセットの復旧・再検査
 
+実DAWのコールバックJSONとPCMを検証済みOSTFPへ直接照合できるようにした。2ホストの48 kHz再生3件で挿入PCMが一致し、変更したPCMと別の再生回の記録を拒否した。自動QPC区間は試験用イベントで確認した。
+
 Windowsの共通記録手順がGitHub Actionsの対照試験を通過した。実DAWでは48 kHz・256フレームで211回のコールバックと両方のQPC対照を収録し、挿入PCMが以前の検証結果と一致した。同じ実行回のカーネル記録は引き続き未取得。 [Windows kernel callback evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49971580154)
 
 Windowsカーネルの帰属を、ハッシュを固定したネイティブゲイン再生レポートと元のOSTFPに結び付けた。独立した2つのDAWで保存した48 kHzの再生4件は同じ検証済み挿入PCMに一致した。試験用イベントで待機とバックグラウンド読み込みを区別し、古いレポート、記録不足、別プロセスのスレッドを拒否した。

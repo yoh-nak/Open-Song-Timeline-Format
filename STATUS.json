@@ -1,4 +1,17 @@
 {
+  "sdkWindowsLiveGainEvidence": {
+    "status": "live-pcm-and-qpc-verified-across-two-hosts",
+    "branch": "develop",
+    "baseCommit": "7d666219e685b7076fa8213b3a6dac4705b210c7",
+    "source": [
+      "examples/sdk/tools-editing/check_restored_gain_kernel_playback.py",
+      "docs/SDK_ADOPTION.md"
+    ],
+    "verification": "The playback CLI matched the verified OSTFP insertion PCM and outside silence for two hosts at 48 kHz: 211 256-frame live callbacks, 137 480-frame saved callbacks and 124 480-frame reopened callbacks. Authored events verified the recorder-derived bounds on the measured playback. The CLI rejected changed PCM, missing recorder metadata, an earlier run and a changed project.",
+    "pending": "Kernel capture from the same live DAW run remains unavailable under the local Windows profiling permissions. Current checks prove playback evidence and the matching path with authored kernel events. No SDK API or ABI change.",
+    "next": "On a Windows DAW machine with authorized WPR access, collect foreground recorder JSON and raw CLAP callback files in one run. Pass them together to check_restored_gain_kernel_playback.py using the reviewed OSTFP report SHA-256.",
+    "cleanup": "Removed 21 obsolete compiler objects and incremental-link files from C, totaling 20837487 bytes. Sources, linked binaries and retained measurements remain."
+  },
   "portableDspSpectrum": {
     "branch": "develop",
     "verifiedCommit": "ba6239cf017c6e6033b503a949b74f291ee3f452",
