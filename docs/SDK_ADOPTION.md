@@ -6028,6 +6028,13 @@ python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXT
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace FIRST_TRACE.json --reopened REOPENED_TRACE.json
 ```
 
+Use --rate 44100 or --rate 96000 when preparing and verifying an alternate-rate fixture. Keep the same times in seconds. The comparison runs from 150 to 300 ms, the threshold changes at 220 ms and the detector falls silent at 230 ms. For an offline render from frame zero, pass --rendered-wav with the stereo Float32 WAV to compare that window byte for byte with the callback. The tool requires the measured callback rate and rejects a trace at a different rate.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --prepare FIXTURE_44100 --rate 44100
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --rate 44100 --trace RENDER_TRACE.json --reopened REOPENED_RENDER_TRACE.json --rendered-wav RENDER.wav
+```
+
 The independent Windows host delivered the step at callback offset 48 of a 144-frame block before and after reopening. The compared 7200 stereo frames matched byte for byte. The reopened capture observed zero Debug CRT allocations or frees on the callback thread and zero process I/O operations during the measured DSP spans. Trace collection, kernel waits and longer playback runs require separate observations.
 
 The SDK distribution workflow builds and checks this ZIP independently on Linux, macOS and Windows. Each successful job uploads the ZIP and reports its SHA-256, selected runtime inventory and CTest results. The receipt covers the relocated C ABI installation, offline PCM and refusal controls. Real-time host evidence is recorded separately.

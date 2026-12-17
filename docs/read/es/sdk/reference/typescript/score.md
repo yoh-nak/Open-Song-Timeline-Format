@@ -51,6 +51,7 @@ Consultar partituras, notas, tiempos e historial
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Preparar alturas y tiempos revisados en un clip melódico vacío | Comprueba el destino y el origen, rechaza solapamientos y devuelve un candidato que solo modifica la lista de notas. |
 | [stageNotationMelody](#stagenotationmelody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
+| [stageNotationSpelling](#stagenotationspelling) | Editar la armadura y la escritura de las notas por compás conservando la reproducción | Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable. |
 | [stagePianoScore](#stagepianoscore) | Escribir ambas manos del piano en un sistema de dos pentagramas y mover notas al otro pentagrama conservando la mano que las toca | Reúne los pentagramas en clave de sol y de fa en una parte y devuelve una partitura candidata que cambia únicamente el pentagrama de las notas seleccionadas. Cada mano puede usar puntillos simples o dobles y distintos grupos irregulares. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
 | [validateCoreInterchange](#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
@@ -1016,7 +1017,29 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L216) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L336) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
+## stageNotationSpelling
+
+[EN](../../../../en/sdk/reference/typescript/score.md#stagenotationspelling) · [JA](../../../../ja/sdk/reference/typescript/score.md#stagenotationspelling) · [ZH](../../../../zh/sdk/reference/typescript/score.md#stagenotationspelling)
+
+**Cuándo usarla**　Editar la armadura y la escritura de las notas por compás conservando la reproducción.
+
+**Qué se obtiene**　Calcula las alteraciones de cada pentagrama según la armadura y la escritura de las alturas solicitadas, y devuelve una partitura candidata editable.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Sustituye las armaduras y la escritura de las alturas en la partitura sin cambiar las notas reproducidas.
+
+~~~typescript
+stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: number, fifths: number])[], names: readonly (readonly [noteId: string, step: string])[]): ByteSequence
+~~~
+
+**Llamada** `stageNotationSpelling(source, keys, names)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L354) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stagePianoScore
 
@@ -1038,7 +1061,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L223) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L343) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

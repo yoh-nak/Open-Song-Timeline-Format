@@ -36,6 +36,7 @@ Read scores, notes, timing and history
 | [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [stageCoreNotePlacements](#stagecorenoteplacements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stageNotationSpelling](#stagenotationspelling) | Edit the key signature and note spelling in each measure while preserving playback | Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate. |
 | [stagePianoScore](#stagepianoscore) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
 | [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validateCoreInterchange](#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
@@ -548,7 +549,27 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L216) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L336) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.mjs#L5)
+
+## stageNotationSpelling
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationspelling) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationspelling) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationspelling)
+
+**When to use**　Edit the key signature and note spelling in each measure while preserving playback.
+
+**What you get**　Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Replace printed key signatures and pitch spellings without changing any playback note.
+
+~~~js
+stageNotationSpelling(source, keys, names)
+~~~
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L354) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stagePianoScore
 
@@ -568,7 +589,7 @@ stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tu
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L223) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L343) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 
