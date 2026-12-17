@@ -445,6 +445,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El comparador PCM del host receptor admite el SHA-256 del informe de ventana. Rechaza un informe sustituido antes de abrir el audio, incluso si se sustituyen tanto el PCM incrustado como su huella. El mismo informe coincidió con las salidas guardadas del DAW independiente a 48 kHz y del receptor web a 44,1 kHz.
+
 El candidato SDK 1.1.23 incluye recuperación de recursos externos, edición de notación y verificación de cadena lateral CLAP. La especificación sigue en 6.0.0. Las pruebas de compatibilidad abarcan las nueve operaciones estables del SDK 1.0 y la ABI existente.
 
 Tras detectar enlaces anticuados en la CI de distribución, se regeneraron las referencias de la API de archivos de JavaScript y TypeScript. Se actualizaron en los cuatro idiomas los enlaces a líneas del ejemplo de entrega de OSTFP. Se copiaron nueve archivos de símbolos de depuración generados a la unidad E y se verificaron sus SHA-256 antes de eliminar los duplicados de C, liberando 76.001.280 bytes.

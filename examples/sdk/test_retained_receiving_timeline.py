@@ -317,6 +317,43 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                              ("HANDOFF_PCM_MISMATCH", 5, "outside-clip"))
             self.assertEqual(mixdown.read_bytes(), receiver.encode_mono_pcm16(mix, 24000))
 
+    def test_window_report_pin_refuses_changed_pcm_before_reading_media(self):
+        checkpoint = "c" * 64
+        source = struct.pack("<4h", 0, 10, 20, 0)
+        report = {
+            "checkpointIdentity": {"sha256": checkpoint},
+            "targetFrameRange": [1, 3],
+            "playbackAudio": {"sampleRateHz": 48000, "frameCount": 2},
+            "pcmWindow": {"frameRange": [0, 4], "sampleRateHz": 48000,
+                          "pcm16leBase64": b64encode(source).decode("ascii"),
+                          "pcmIdentity": pcm_window.byte_identity(source)},
+        }
+        encoded = json.dumps(report).encode()
+        pin = receiver.digest(encoded)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            report_path, mixdown = root / "window.json", root / "mix.wav"
+            report_path.write_bytes(encoded)
+            mix = receiver.encode_mono_pcm16(source, 48000)
+            mixdown.write_bytes(mix)
+            verified = pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256=pin)
+            self.assertEqual(verified["windowReportIdentity"], pcm_window.byte_identity(encoded))
+            with self.assertRaises(pcm_window.PlaybackRefused) as invalid:
+                pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256="invalid")
+            self.assertEqual(invalid.exception.report["code"], "SDK.INVALID_ARGUMENT")
+
+            altered = struct.pack("<4h", 0, 100, 200, 0)
+            report["pcmWindow"]["pcm16leBase64"] = b64encode(altered).decode("ascii")
+            report["pcmWindow"]["pcmIdentity"] = pcm_window.byte_identity(altered)
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            with patch.object(pcm_window.wave, "open", side_effect=AssertionError("opened the mixdown")):
+                with self.assertRaises(pcm_window.PlaybackRefused) as stale:
+                    pcm_window.compare_window(report_path, mixdown, checkpoint, report_sha256=pin)
+            failure = stale.exception.report
+            self.assertEqual((failure["code"], failure["targetId"], failure["pointer"]),
+                             ("SDK.STALE_ARTIFACT", "window-report", "/windowReportIdentity/sha256"))
+            self.assertEqual(mixdown.read_bytes(), mix)
+
     def test_web_audio_frame_range_cross_rate_keeps_start_and_floors_end(self):
         self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 48000), (12000, 42000))
         self.assertEqual(web_audio.target_frame_range(12000, 42000, 48000, 44100), (11025, 38587))

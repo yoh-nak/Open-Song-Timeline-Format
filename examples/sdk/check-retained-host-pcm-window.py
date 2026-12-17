@@ -14,9 +14,11 @@ from ostfp_handoff_preview import PCM_FRAME_LIMIT
 from retained_playback_host import PlaybackRefused, byte_identity, refuse
 
 
-def read_window(path, checkpoint_sha256):
+def read_window(path, checkpoint_sha256, report_sha256):
     if re.fullmatch(r"[a-f0-9]{64}", checkpoint_sha256) is None:
         refuse("SDK.INVALID_ARGUMENT", "project", "/checkpointIdentity/sha256", "Expected an exact SHA-256 digest.")
+    if report_sha256 is not None and re.fullmatch(r"[a-f0-9]{64}", report_sha256) is None:
+        refuse("SDK.INVALID_ARGUMENT", "window-report", "/windowReportIdentity/sha256", "Expected an exact SHA-256 digest.")
     try:
         with path.open("rb") as stream:
             data = stream.read(512_001)
@@ -24,6 +26,10 @@ def read_window(path, checkpoint_sha256):
         refuse("SDK.UNRESOLVED_RESOURCE", "project", "/pcmWindow", "The checkpoint window report could not be read.")
     if len(data) > 512_000:
         refuse("SDK.RESOURCE_LIMIT", "project", "/pcmWindow", "The checkpoint window report exceeds the byte limit.")
+    report_identity = byte_identity(data) if report_sha256 is not None else None
+    if report_identity is not None and report_identity["sha256"] != report_sha256:
+        refuse("SDK.STALE_ARTIFACT", "window-report", "/windowReportIdentity/sha256",
+               "The PCM window report changed since review.")
     try:
         report = json.loads(data.decode("utf-8"))
         checkpoint = report["checkpointIdentity"]
@@ -45,7 +51,7 @@ def read_window(path, checkpoint_sha256):
     if saved_sha256 != checkpoint_sha256:
         refuse("SDK.STALE_ARTIFACT", "project", "/checkpointIdentity/sha256",
                "The PCM window belongs to a different checkpoint.")
-    return first, end, clip_start, clip_end, rate, expected
+    return (first, end, clip_start, clip_end, rate, expected), report_identity
 
 
 def converted_window(source, path, digest, rounding, tail_frames):
@@ -98,8 +104,8 @@ def converted_window(source, path, digest, rounding, tail_frames):
     return comparison, conversion
 
 
-def compare_window(report_path, wave_path, checkpoint_sha256, *, convert=None):
-    window = read_window(report_path, checkpoint_sha256)
+def compare_window(report_path, wave_path, checkpoint_sha256, *, convert=None, report_sha256=None):
+    window, report_identity = read_window(report_path, checkpoint_sha256, report_sha256)
     conversion = None
     if convert is not None:
         window, conversion = converted_window(window, *convert)
@@ -131,6 +137,8 @@ def compare_window(report_path, wave_path, checkpoint_sha256, *, convert=None):
                                "cause": "The measured PCM differs at the indicated absolute frame."})
     result = {"status": "matched", "checkpointSha256": checkpoint_sha256, "sampleRateHz": rate,
               "frameRange": [first, end], "pcmIdentity": byte_identity(measured)}
+    if report_identity is not None:
+        result["windowReportIdentity"] = report_identity
     if conversion is not None:
         result["conversion"] = conversion
     return result
@@ -141,6 +149,8 @@ def main():
     parser.add_argument("window_report", type=Path)
     parser.add_argument("mixdown", type=Path)
     parser.add_argument("--expected-checkpoint-sha256", required=True)
+    parser.add_argument("--expected-window-report-sha256",
+                        help="Require the exact reviewed bytes before opening the mixdown or converted media")
     parser.add_argument("--converted-media", type=Path)
     parser.add_argument("--expected-converted-sha256")
     parser.add_argument("--end-rounding", choices=("up", "down"))
@@ -152,7 +162,8 @@ def main():
         parser.error("Pass converted media, its SHA-256 and end rounding together. A declared tail must be nonnegative.")
     try:
         result = compare_window(args.window_report, args.mixdown, args.expected_checkpoint_sha256,
-                                convert=(*conversion, args.tail_frames) if args.converted_media is not None else None)
+                                convert=(*conversion, args.tail_frames) if args.converted_media is not None else None,
+                                report_sha256=args.expected_window_report_sha256)
     except PlaybackRefused as error:
         parser.exit(1, json.dumps(error.report) + "\n")
     print(json.dumps(result))

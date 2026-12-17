@@ -1,4 +1,16 @@
 {
+  "When sending the window report to another host, record its file SHA-256 at approval time and supply it with --expected-window-report-sha256. The comparator checks the report before reading the mixdown or the converted media and returns windowReportIdentity when the comparison succeeds. This binds the exact report bytes as well as the reviewed checkpoint.": {
+    "en": "When sending the window report to another host, record its file SHA-256 at approval time and supply it with --expected-window-report-sha256. The comparator checks the report before reading the mixdown or the converted media and returns windowReportIdentity when the comparison succeeds. This binds the exact report bytes as well as the reviewed checkpoint.",
+    "ja": "ウィンドウ報告書を別のホストに渡す場合は、承認時にファイルのSHA-256を記録し、--expected-window-report-sha256 に指定します。比較器はミックスダウンや変換済み素材を読む前に報告書を照合し、比較が成功すると windowReportIdentity を返します。確認済みチェックポイントと報告書の正確なバイト列の両方を固定できます。",
+    "es": "Al enviar el informe de ventana a otro host, registra el SHA-256 del archivo al aprobarlo y pásalo mediante --expected-window-report-sha256. El comparador verifica el informe antes de leer la mezcla o el medio convertido. Si la comparación es correcta devuelve windowReportIdentity. Así quedan vinculados los bytes exactos del informe y el punto de control revisado.",
+    "zh": "将窗口报告发送到其他宿主时，请记录批准时该文件的 SHA-256，并通过 --expected-window-report-sha256 提供。比较器在读取混音或转换后的音频之前核验报告，比较成功后返回 windowReportIdentity。这样即可同时绑定已审核的检查点和报告的确切字节。"
+  },
+  "受け取り側のPCM比較にウィンドウ報告書のSHA-256指定を追加した。報告書自体を固定し、埋め込みPCMとそのハッシュを同時に差し替えた場合にも、出力音声を開く前に拒否した。同じ報告書で48 kHzの独立DAWと44.1 kHzのWeb受け取り側の保存済み出力を再照合した。": {
+    "ja": "受け取り側のPCM比較にウィンドウ報告書のSHA-256指定を追加した。報告書自体を固定し、埋め込みPCMとそのハッシュを同時に差し替えた場合にも、出力音声を開く前に拒否した。同じ報告書で48 kHzの独立DAWと44.1 kHzのWeb受け取り側の保存済み出力を再照合した。",
+    "en": "The receiving-host PCM comparator accepts the window report SHA-256. It refuses a replaced report before opening audio even when both the embedded PCM and its digest are replaced. The same report matched the retained 48 kHz independent DAW render and 44.1 kHz web receiver output.",
+    "es": "El comparador PCM del host receptor admite el SHA-256 del informe de ventana. Rechaza un informe sustituido antes de abrir el audio, incluso si se sustituyen tanto el PCM incrustado como su huella. El mismo informe coincidió con las salidas guardadas del DAW independiente a 48 kHz y del receptor web a 44,1 kHz.",
+    "zh": "接收方宿主的 PCM 比较器支持指定窗口报告的 SHA-256。即使嵌入的 PCM 及其哈希同时被替换，它也会在打开音频前拒绝该报告。同一报告通过了独立 DAW 的 48 kHz 保存输出和 Web 接收方的 44.1 kHz 输出核验。"
+  },
   "SDK 1.1.22 publication receipt": {
     "en": "SDK 1.1.22 publication receipt",
     "ja": "SDK 1.1.22の公開照合記録",

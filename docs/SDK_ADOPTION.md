@@ -5607,6 +5607,12 @@ To check a receiving application's render, save the verified checkpoint window r
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256
 ```
 
+When sending the window report to another host, record its file SHA-256 at approval time and supply it with --expected-window-report-sha256. The comparator checks the report before reading the mixdown or the converted media and returns windowReportIdentity when the comparison succeeds. This binds the exact report bytes as well as the reviewed checkpoint.
+
+```sh
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --expected-window-report-sha256 REPORT_SHA256
+```
+
 For a receiver that changes the sample rate, provide its separately rendered converted clip as --converted-media, pin its SHA-256 with --expected-converted-sha256, and declare --end-rounding up or down. Start positions must map to whole frames. If the receiver emits audio beyond the rounded clip end, include those samples in the converted WAV and give the exact count with --tail-frames. The check compares the declared clip and tail against the receiving mixdown, including silence outside that extent.
 
 ```sh

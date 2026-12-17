@@ -5812,6 +5812,12 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256
 ```
 
+ウィンドウ報告書を別のホストに渡す場合は、承認時にファイルのSHA-256を記録し、--expected-window-report-sha256 に指定します。比較器はミックスダウンや変換済み素材を読む前に報告書を照合し、比較が成功すると windowReportIdentity を返します。確認済みチェックポイントと報告書の正確なバイト列の両方を固定できます。
+
+```sh
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 CHECKPOINT_SHA256 --expected-window-report-sha256 REPORT_SHA256
+```
+
 サンプルレートを変える受信アプリでは、変換したクリップを別に書き出し、--converted-media に渡します。--expected-converted-sha256 でそのWAVのSHA-256を指定し、--end-rounding に up または down を指定します。開始位置は受信側の整数フレームに一致させます。丸めたクリップ末尾より後にも出力があれば、そのサンプルを変換WAVに含めて --tail-frames で正確な長さを指定します。クリップと末尾の実測PCM、およびその外側の無音を受信側の全体書き出しと比較します。
 
 ```sh

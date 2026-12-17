@@ -1,4 +1,16 @@
 {
+  "sdkRetainedWindowReportIdentity": {
+    "status": "verified-reference-cli-post-1123-candidate",
+    "baseCommit": "d464e46041a2a788f324fa5e4cbdc0c1e96b989a",
+    "source": [
+      "examples/sdk/check-retained-host-pcm-window.py",
+      "examples/sdk/test_retained_receiving_timeline.py"
+    ],
+    "verification": "28 Windows reference tests passed. The SHA-256-pinned report matched 96000 mono PCM16 frames at 48 kHz from the retained independent host and 88200 at 44.1 kHz from the converted Web receiver. A report with replacement PCM and a recomputed local digest was refused before reading audio.",
+    "windowReportSha256": "efeeebc46cceaa1b5b94ac060e225dd9c36bca584e8307921d33726b38ca04f8",
+    "pending": "The measurement replays previously retained outputs. It is outside the immutable 1.1.23 release candidate and does not add a new native host measurement.",
+    "next": "Bind the same trusted report reference to a save and reopen receipt from an independent receiving host."
+  },
   "sdk1123DistributionCandidate": {
     "status": "built-and-installed-locally-hosted-verification-pending",
     "baseCommit": "247bedabe586202fcafb6667c4c404302eadc491",
