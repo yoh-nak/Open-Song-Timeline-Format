@@ -2406,11 +2406,41 @@ meters.ostf   3/4        6/8       9/8          12/8            4/4
 tick          0          1440      2880         5040            7920       9840
 1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
 meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
-stageNotationMelody / stagePianoScore  final argument
+stageNotationMelody / stagePianoScore  meters?, pickupTicks?
 stage_notation_melody / stage_piano_score  keyword argument
 SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
 node examples/sdk/notation-melody/meters.mjs
 python examples/sdk/notation-melody/meters.py
+~~~
+
+<a id="pickups-and-additive-meters"></a>
+## 弱起小節と変拍子のグループ指定
+
+旋律とピアノのスコアでは、5/8を3＋2、7/8を2＋2＋3にまとめます。5/8・6/8・7/8・9/8・12/8では、分子と合計が一致するように8分音符を2個または3個ずつに分け、その並びを指定できます。指定した並びを拍子記号と連桁の自動生成に使います。
+
+弱起を小節数に含め、先頭を第0小節とします。長さは冒頭の完全な小節より短い240 tickの正の倍数で指定し、拍の末尾に合わせます。次の完全な小節を第1小節と表示します。再編集時に長さを省くと弱起を維持し、0を指定すると解除します。弱起内に連符は指定できません。
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/pickup.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/pickup.py)
+
+~~~javascript
+const meters = [[0, 5, 8, [2, 3]], [2, 7, 8, [3, 2, 2]]];
+const score = stageNotationMelody(3, notes, undefined, false, undefined, false, [], meters, 480);
+~~~
+
+~~~python
+meters = [(0, 5, 8, [2, 3]), (2, 7, 8, [3, 2, 2])]
+score = stage_notation_melody(3, notes, meters=meters, pickup_ticks=480)
+~~~
+
+~~~text
+pickup.ostf   0      1            2
+tick          0      480          1680           3360
+1/8           [••] | [••][•••]  | [•••][••][••] |
+meters = [(measure, numerator, denominator, groups?), ...]
+pickupTicks / pickup_ticks = 0 | 240 × k
+SDK.INVALID_ARGUMENT = invalid groups, pickup length or tuplet in pickup
+node examples/sdk/notation-melody/pickup.mjs
+python examples/sdk/notation-melody/pickup.py
 ~~~
 
 <a id="beams-by-beat"></a>

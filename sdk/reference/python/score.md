@@ -1182,7 +1182,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L584) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L618) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_melody
 
@@ -1195,14 +1195,14 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets.
 
 ~~~python
-stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None, *, allow_chords: bool=False, lower_voice: Sequence[CoreNotePlacement] | None=None, dotted: bool | None=None, tuplets: Sequence[tuple[str, int, int]] | None=None, meters: Sequence[tuple[int, int, int]] | None=None) -> ByteSequence
+stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], source: bytes | bytearray | None=None, *, allow_chords: bool=False, lower_voice: Sequence[CoreNotePlacement] | None=None, dotted: bool | None=None, tuplets: Sequence[tuple[str, int, int]] | None=None, meters: Sequence[tuple[int, int, int] | tuple[int, int, int, Sequence[int]]] | None=None, pickup_ticks: int | None=None) -> ByteSequence
 ~~~
 
-**呼び出し方 / Call** `stage_notation_melody(measure_count, notes, source, allow_chords=allow_chords, lower_voice=lower_voice, dotted=dotted, tuplets=tuplets, meters=meters)`
+**呼び出し方 / Call** `stage_notation_melody(measure_count, notes, source, allow_chords=allow_chords, lower_voice=lower_voice, dotted=dotted, tuplets=tuplets, meters=meters, pickup_ticks=pickup_ticks)`
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L537) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L569) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_spelling
 
@@ -1222,7 +1222,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L560) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.py#L15)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L594) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.py#L15)
 
 ## stage_notation_transposition
 
@@ -1242,7 +1242,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L568) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L602) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.py#L14)
 
 ## stage_piano_score
 
@@ -1255,14 +1255,14 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets.
 
 ~~~python
-stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement], cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None=None, *, dotted: bool | None=None, tuplets: Sequence[tuple[str, int, int]] | None=None, meters: Sequence[tuple[int, int, int]] | None=None) -> ByteSequence
+stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement], cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None=None, *, dotted: bool | None=None, tuplets: Sequence[tuple[str, int, int]] | None=None, meters: Sequence[tuple[int, int, int] | tuple[int, int, int, Sequence[int]]] | None=None, pickup_ticks: int | None=None) -> ByteSequence
 ~~~
 
-**呼び出し方 / Call** `stage_piano_score(measure_count, right, left, cross_staff_note_ids, source, dotted=dotted, tuplets=tuplets, meters=meters)`
+**呼び出し方 / Call** `stage_piano_score(measure_count, right, left, cross_staff_note_ids, source, dotted=dotted, tuplets=tuplets, meters=meters, pickup_ticks=pickup_ticks)`
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L546) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.py#L22)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L579) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.py#L22)
 
 ## validate_candidate_core_take_groups
 

@@ -552,7 +552,7 @@ stageNotationBeams(source, breakBefore)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L521) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L540) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationMelody
 
@@ -567,12 +567,12 @@ stageNotationBeams(source, breakBefore)
 创建 可按小节指定拍号的旋律，或在与先前输出完全一致的乐谱中替换完整音符列表。PPQ 为 480，采用八分音符或附点十六分音符网格。可选用和弦、下声部以及拍内三连音或五连音。
 
 ~~~js
-stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets, meters)
+stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted, tuplets, meters, pickupTicks)
 ~~~
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L476) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L493) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -592,7 +592,7 @@ stageNotationSpelling(source, keys, names)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L496) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L515) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationTransposition
 
@@ -612,7 +612,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L505) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L524) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -627,12 +627,12 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 写入包含高音和低音谱表的钢琴声部。跨谱表音符 ID 只改变显示谱表。支持附点音值以及拍内三连音或五连音。
 
 ~~~js
-stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets, meters)
+stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tuplets, meters, pickupTicks)
 ~~~
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L484) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L502) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

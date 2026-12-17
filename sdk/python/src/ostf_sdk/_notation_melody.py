@@ -32,40 +32,58 @@ class _Measure(NamedTuple):
     start: int
     end: int
     order: int
-    beat: int
+    ends: list[int]
+    simple: bool
 
 
-def _meter_map(count, meters):
+def _meter_map(count, meters, pickup):
     def invalid():
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 measures and ordered meters from bar zero (3/4, 4/4, 6/8, 9/8, 12/8).")
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 measures, ordered meters from bar zero, valid beat groups and a shorter eighth-grid pickup.")
 
-    if meters is None:
-        meters = [(0, 4, 4)]
     if (type(count) is not int or not 1 <= count <= 64 or not isinstance(meters, (list, tuple))
-            or not 1 <= len(meters) <= count):
+            or not 1 <= len(meters) <= count or type(pickup) is not int or pickup < 0 or pickup % 240):
         invalid()
     last = -1
+    widths = []
     for row in meters:
-        if not isinstance(row, (list, tuple)) or len(row) != 3 or any(type(x) is not int for x in row):
+        if not isinstance(row, (list, tuple)) or len(row) not in (3, 4) or any(type(x) is not int for x in row[:3]):
             invalid()
-        m, n, d = row
+        m, n, d = row[:3]
         if (not last < m < count or (last == -1 and m != 0)
-                or (n, d) not in ((3, 4), (4, 4), (6, 8), (9, 8), (12, 8))):
+                or (n, d) not in ((3, 4), (4, 4), (5, 8), (6, 8), (7, 8), (9, 8), (12, 8))):
             invalid()
+        if len(row) == 4:
+            groups = row[3]
+            if (d != 8 or not isinstance(groups, (list, tuple)) or len(groups) > 6
+                    or any(type(x) is not int or x not in (2, 3) for x in groups) or sum(groups) != n):
+                invalid()
+        else:
+            groups = [2] * n if d == 4 else {5: [3, 2], 7: [2, 2, 3]}.get(n, [3] * (n // 3))
+        widths.append(groups)
         last = m
     bars, timeline = [], []
     start = 0
-    for i, (m, n, d) in enumerate(meters):
+    for i, row in enumerate(meters):
+        m, n, d = row[:3]
         timeline.append({"at": start, "numerator": n, "denominator": d})
         for j in range(m, meters[i + 1][0] if i + 1 < len(meters) else count):
-            end = start + n * 1920 // d
-            bars.append(_Measure(start, end, j, 720 if d == 8 else 480))
-            start = end
+            full = n * 1920 // d
+            if not j and pickup >= full:
+                invalid()
+            length = pickup if not j and pickup else full
+            offset = length - full
+            ends = []
+            for width in widths[i]:
+                offset += width * 240
+                if offset > 0:
+                    ends.append(offset)
+            bars.append(_Measure(start, start + length, j, ends, d == 4 and length == full))
+            start += length
     return bars, timeline
 
 
-def _printed_meter(n, d):
-    return {"kind": "measured", "groups": [{"beats": [n], "beatType": d}]}
+def _printed_meter(n, d, groups=None):
+    return {"kind": "measured", "groups": [{"beats": groups or [n], "beatType": d}]}
 
 
 def _tuplet_grid(bars, dual, tuplets):
@@ -79,7 +97,7 @@ def _tuplet_grid(bars, dual, tuplets):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected track, tick and division.")
         track, tick, actual = row
         if ((track != "melody" and not (dual and track == "lower")) or type(tick) is not int
-                or not any(b.beat == 480 and b.start <= tick < b.end and (tick - b.start) % 480 == 0 for b in bars) or type(actual) is not int
+                or not any(b.simple and b.start <= tick < b.end and (tick - b.start) % 480 == 0 for b in bars) or type(actual) is not int
                 or actual not in (3, 5) or tick in grids[track]):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected one triplet or quintuplet per selected track beat.")
         grids[track][tick] = actual
@@ -136,8 +154,9 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, stem=N
             actual = beats.get(beat)
             boundary = starts[index] if index < len(starts) else duration
             remaining = min(end - cursor, measure.end - cursor, boundary - cursor)
-            local = offset % 720 if measure.beat == 720 else offset
-            available = min(remaining, 720 - local) if measure.beat == 720 else remaining
+            pos = next(i for i, stop in enumerate(measure.ends) if offset < stop)
+            local = offset if measure.simple or pos == 0 else offset - measure.ends[pos - 1]
+            available = remaining if measure.simple else min(remaining, measure.ends[pos] - offset)
             full_rest = not group and not offset and remaining == measure.end - measure.start and not actual
             match = _DOTTED.get(available) if dotted and group else None
             if full_rest:
@@ -243,7 +262,8 @@ def _add_beams(events, spans, beams, bars):
             flush()
             continue
         q = e["offsetQuarter"]
-        beat = e["voiceId"], e["measureId"], q["numerator"] * 480 // (q["denominator"] * bars[int(e["measureId"][4:])].beat)
+        ends = bars[int(e["measureId"][4:])].ends
+        beat = e["voiceId"], e["measureId"], next(stop for stop in ends if q["numerator"] * 480 < stop * q["denominator"])
         if beat != last_beat:
             flush()
         last_beat = beat
@@ -263,10 +283,12 @@ def _add_beams(events, spans, beams, bars):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.")
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0):
     piano = cross is not None
     dual = lower_voice is not None
-    bars, timeline = _meter_map(count, meters)
+    if meters is None:
+        meters = [(0, 4, 4)]
+    bars, timeline = _meter_map(count, meters, pickup_ticks)
     grids = _tuplet_grid(bars, dual, tuplets)
     ids = {"melody", "clip", "lower", "lower-clip"} if dual else {"melody", "clip"}
     playback, events, spans = _write_voice(bars, notes, allow_chords, ids, "voice", dotted, grids["melody"], "up" if dual and not piano else None, cross)
@@ -288,9 +310,10 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         "parts": [{"id": "part", "name": "Piano" if piano else "Melody", "order": 0}],
         "staves": [{"id": "staff", "partId": "part", "number": 1, "kind": "standard",
                     "initialAttributes": {"clef": {"sign": "G", "line": 2},
-                                          "meter": _printed_meter(timeline[0]["numerator"], timeline[0]["denominator"])}}],
+                                          "meter": _printed_meter(*meters[0][1:])}}],
         "voices": voices,
-        "measures": [{"id": f"bar:{i}", "partId": "part", "order": i, "label": str(i + 1),
+        "measures": [{"id": f"bar:{i}", "partId": "part", "order": i, "label": str(i if pickup_ticks else i + 1),
+                      **({"implicit": True} if pickup_ticks and not i else {}),
                       "durationQuarter": _quarters(bars[i].end - bars[i].start)} for i in range(count)],
         "events": events, "spans": spans,
     }
@@ -298,11 +321,11 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         notation["staves"].append({
             "id": "bass", "partId": "part", "number": 2, "kind": "standard",
             "initialAttributes": {"clef": {"sign": "F", "line": 4},
-                                  "meter": _printed_meter(timeline[0]["numerator"], timeline[0]["denominator"])}})
+                                  "meter": _printed_meter(*meters[0][1:])}})
     score = {
         "format": "OSTF", "version": "6.0.0", "ppq": 480, "song": {"title": "Melody"},
         "timeline": {"sections": [], "tempoChanges": [{"at": 0, "bpm": 120}],
-                     "meterChanges": timeline, "duration": duration, "barOrigin": 0},
+                     "meterChanges": timeline, "duration": duration, "barOrigin": pickup_ticks},
         "harmony": {"chords": [], "scales": []},
         "tracks": tracks,
         "soundSlots": [], "lyrics": {"documents": [], "phrases": [], "units": [], "alignments": []},
@@ -310,10 +333,10 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
     }
     if plan is not None:
         _apply_spelling(notation, count, [*notes, *(lower_voice or ())], plan)
-    for m, n, d in (meters or ())[1:]:
+    for m, *signature in meters[1:]:
         notation.setdefault("attributeChanges", []).append({
             "id": f"meter:{m}", "partId": "part", "measureId": f"bar:{m}",
-            "offsetQuarter": _rational(0), "attributes": {"meter": _printed_meter(n, d)}})
+            "offsetQuarter": _rational(0), "attributes": {"meter": _printed_meter(*signature)}})
     if beams is not None:
         _add_beams(events, spans, beams, bars)
     data = json.dumps(score, separators=(",", ":")).encode()
@@ -497,19 +520,24 @@ def _review(source, dual, piano, allow_chords):
         plan = _read_spelling(score["notation"])
         beams = {i: s["id"] for s in score["notation"]["spans"]
                  if s["kind"] == "beam" and s["beamLevel"] == 1 for i in s["eventIds"]}
-        orders = [0] + [int(c["measureId"][4:]) for c in score["notation"].get("attributeChanges", [])
-                        if "meter" in c["attributes"]]
-        meters = [(orders[i], int(c["numerator"]), int(c["denominator"]))
-                  for i, c in enumerate(score["timeline"]["meterChanges"])]
+        changes = [c for c in score["notation"].get("attributeChanges", []) if "meter" in c["attributes"]]
+        pickup_ticks = int(score["timeline"]["barOrigin"])
+        meters = []
+        for i, c in enumerate(score["timeline"]["meterChanges"]):
+            m = int(changes[i - 1]["measureId"][4:]) if i else 0
+            attrs = changes[i - 1]["attributes"] if i else score["notation"]["staves"][0]["initialAttributes"]
+            beats = attrs["meter"]["groups"][0]["beats"]
+            signature = (m, int(c["numerator"]), int(c["denominator"]))
+            meters.append((*signature, list(map(int, beats))) if len(beats) > 1 else signature)
         if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters) != data:
+                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks) != data:
             raise ValueError
-        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters
+        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
 
 
-def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, dotted=None, tuplets=None, meters=None):
+def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, dotted=None, tuplets=None, meters=None, pickup_ticks=None):
     if dotted is not None and type(dotted) is not bool:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.")
     if type(allow_chords) is not bool:
@@ -517,7 +545,9 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
     plan = None
     beams = None
     if source is not None:
-        _, prior, _, prior_dots, previous, saved, beams, saved_meters = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        _, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        if pickup_ticks is None:
+            pickup_ticks = old_pickup
         if meters is None and type(measure_count) is int:
             meters = [row for row in saved_meters if row[0] < measure_count]
         if dotted is None:
@@ -531,44 +561,48 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
             keep = {n.id for n in (*notes, *(lower_voice or ())) if isinstance(n, CoreNotePlacement)
                     and isinstance(n.id, str) and pitches.get(n.id) == n.pitch}
             plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep], interval
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams, meters), _LIMIT)
+    if pickup_ticks is None:
+        pickup_ticks = 0
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams, meters, pickup_ticks), _LIMIT)
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
                           source: bytes | bytearray | None = None, *, allow_chords: bool = False,
                           lower_voice: Sequence[CoreNotePlacement] | None = None, dotted: bool | None = None,
                           tuplets: Sequence[tuple[str, int, int]] | None = None,
-                          meters: Sequence[tuple[int, int, int]] | None = None) -> ByteSequence:
+                          meters: Sequence[tuple[int, int, int] | tuple[int, int, int, Sequence[int]]] | None = None,
+                          pickup_ticks: int | None = None) -> ByteSequence:
     """Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets."""
-    return _stage(measure_count, notes, source, allow_chords, lower_voice, dotted=dotted, tuplets=tuplets, meters=meters)
+    return _stage(measure_count, notes, source, allow_chords, lower_voice, dotted=dotted, tuplets=tuplets, meters=meters, pickup_ticks=pickup_ticks)
 
 
 def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: Sequence[CoreNotePlacement],
                       cross_staff_note_ids: Sequence[str], source: bytes | bytearray | None = None, *,
                       dotted: bool | None = None,
                       tuplets: Sequence[tuple[str, int, int]] | None = None,
-                      meters: Sequence[tuple[int, int, int]] | None = None) -> ByteSequence:
+                      meters: Sequence[tuple[int, int, int] | tuple[int, int, int, Sequence[int]]] | None = None,
+                      pickup_ticks: int | None = None) -> ByteSequence:
     """Write one piano part with treble and bass staves. Crossed note IDs change display staff only. Supports dotted values and beat-local triplets or quintuplets."""
     if (left is None or not isinstance(cross_staff_note_ids, Sequence)
             or isinstance(cross_staff_note_ids, (str, bytes, bytearray)) or len(cross_staff_note_ids) > 1024
             or any(not isinstance(key, str) for key in cross_staff_note_ids)
             or len(set(cross_staff_note_ids)) != len(cross_staff_note_ids)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected both hands and a list of unique cross-staff note IDs.")
-    return _stage(measure_count, right, source, True, left, set(cross_staff_note_ids), dotted, tuplets, meters)
+    return _stage(measure_count, right, source, True, left, set(cross_staff_note_ids), dotted, tuplets, meters, pickup_ticks)
 
 
 def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
                             names: Sequence[tuple[str, str]]) -> ByteSequence:
     """Replace printed key signatures and pitch spellings without changing any playback note."""
-    count, prior, cross, dotted, groups, saved, beams, meters = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters, pickup_ticks), _LIMIT)
 
 
 def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic: int,
                                  octave_change: int = 0) -> ByteSequence:
     """Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged."""
-    count, prior, cross, dotted, groups, saved, beams, meters = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks = _review(source, True, True, True)
     interval = diatonic, chromatic, octave_change
     previous = saved[2] if saved else None
     shift = _fifth_shift(previous) - _fifth_shift(interval)
@@ -578,7 +612,7 @@ def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chrom
     names = [(i, _LETTERS[(_LETTERS.index(step) + delta) % 7]) for i, step in prior_names]
     plan = (keys, names, interval) if any(interval) else (keys, names, None) if keys else None
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams, meters), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams, meters, pickup_ticks), _LIMIT)
 
 
 def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] = ()) -> ByteSequence:
@@ -587,6 +621,6 @@ def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] 
             or len(break_before) > 4096 or any(not isinstance(i, str) for i in break_before)
             or len(set(break_before)) != len(break_before)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique notation event IDs.")
-    count, prior, cross, dotted, groups, plan, _, meters = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, plan, _, meters, pickup_ticks = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before), meters), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before), meters, pickup_ticks), _LIMIT)

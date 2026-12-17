@@ -2418,11 +2418,41 @@ meters.ostf   3/4        6/8       9/8          12/8            4/4
 tick          0          1440      2880         5040            7920       9840
 1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
 meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
-stageNotationMelody / stagePianoScore  final argument
+stageNotationMelody / stagePianoScore  meters?, pickupTicks?
 stage_notation_melody / stage_piano_score  keyword argument
 SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
 node examples/sdk/notation-melody/meters.mjs
 python examples/sdk/notation-melody/meters.py
+~~~
+
+<a id="pickups-and-additive-meters"></a>
+## Anacrusas y compases aditivos
+
+En melodías y partituras de piano, 5/8 se agrupa por defecto en 3+2 y 7/8 en 2+2+3. Para 5/8, 6/8, 7/8, 9/8 o 12/8, añade grupos de dos o tres corcheas que sumen el numerador. Se muestran en la indicación de compás y guían las barras automáticas.
+
+Cuenta la anacrusa como compás cero. Su duración debe ser un múltiplo positivo de 240 ticks menor que el compás inicial completo. Ocupa los últimos pulsos de ese compás. El primer compás completo lleva el número 1. Omite la duración para conservarla o indica cero para quitarla. No se admiten grupos irregulares en la anacrusa.
+
+[`stageNotationMelody`](../../../../examples/sdk/notation-melody/pickup.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/pickup.py)
+
+~~~javascript
+const meters = [[0, 5, 8, [2, 3]], [2, 7, 8, [3, 2, 2]]];
+const score = stageNotationMelody(3, notes, undefined, false, undefined, false, [], meters, 480);
+~~~
+
+~~~python
+meters = [(0, 5, 8, [2, 3]), (2, 7, 8, [3, 2, 2])]
+score = stage_notation_melody(3, notes, meters=meters, pickup_ticks=480)
+~~~
+
+~~~text
+pickup.ostf   0      1            2
+tick          0      480          1680           3360
+1/8           [••] | [••][•••]  | [•••][••][••] |
+meters = [(measure, numerator, denominator, groups?), ...]
+pickupTicks / pickup_ticks = 0 | 240 × k
+SDK.INVALID_ARGUMENT = invalid groups, pickup length or tuplet in pickup
+node examples/sdk/notation-melody/pickup.mjs
+python examples/sdk/notation-melody/pickup.py
 ~~~
 
 <a id="beams-by-beat"></a>

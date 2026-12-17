@@ -7343,10 +7343,47 @@ test("notation melody validates meter replacements and old 4/4 bytes", () => {
   assert.deepEqual(stage([[0,4,4]]), old);
   const changed = stage([[0,6,8],[1,9,8]], [], old);
   assert.deepEqual(stage([[0,4,4]], [], changed), old);
-  for (const map of [[], [[1,3,4]], [[0,5,8]], [[0,4,4],[0,6,8]], [[0,9,8],[2,3,4]]]) {
+  for (const map of [[], [[1,3,4]], [[0,5,4]], [[0,4,4],[0,6,8]], [[0,9,8],[2,3,4]]]) {
     assert.throws(() => stage(map), errorCode("SDK.INVALID_ARGUMENT"));
   }
   assert.throws(() => stage([[0,6,8]], [], old, [["melody",0,3]]), errorCode("SDK.INVALID_ARGUMENT"));
   const late = [{id:"late", startTick:3360, endTickExclusive:3840, pitch:60}];
   assert.throws(() => stage([[0,3,4]], late, stage(undefined, late)), errorCode("SDK.INVALID_ARGUMENT"));
+});
+
+test("notation melody additive groups change beams without moving playback", () => {
+  const stage = meters => {
+    const notes = Array.from({ length: 12 }, (_, i) => ({
+      id: "p" + i, startTick: i * 240, endTickExclusive: (i + 1) * 240, pitch: 60
+    }));
+    const base = sdk.stageNotationMelody(2, notes, undefined, false, undefined, false, [], meters);
+    return JSON.parse(new TextDecoder().decode(sdk.stageNotationBeams(base.copyBytes()).copyBytes()));
+  };
+  const plain = stage([[0,5,8],[1,7,8]]);
+  const custom = stage([[0,5,8,[2,3]],[1,7,8,[2,3,2]]]);
+  assert.deepEqual(plain.tracks, custom.tracks);
+  assert.deepEqual(plain.timeline, custom.timeline);
+  assert.deepEqual(plain.notation.spans.map(s => s.eventIds.length), [3,2,2,2,3]);
+  assert.deepEqual(custom.notation.spans.map(s => s.eventIds.length), [2,3,2,3,2]);
+  assert.deepEqual(custom.notation.attributeChanges[0].attributes.meter.groups[0].beats, [2,3,2]);
+});
+
+test("notation melody pickup is a short measure with a timed downbeat", () => {
+  const notes = [{id:"held", startTick:0, endTickExclusive:720, pitch:60}];
+  const stage = (pickup, source, meters = [[0,5,8,[3,2]]], tuplets) =>
+    sdk.stagePianoScore(2, notes, [], [], source, false, tuplets, meters, pickup).copyBytes();
+  const part = stage(480);
+  const score = JSON.parse(new TextDecoder().decode(part));
+  assert.equal(score.timeline.barOrigin, 480);
+  assert.equal(score.timeline.duration, 1680);
+  assert.equal(score.notation.measures[0].implicit, true);
+  assert.deepEqual(score.notation.measures.map(m => m.label), ["0","1"]);
+  assert.equal(score.notation.spans[0].end.eventId, "event:held:1");
+  assert.deepEqual(sdk.stagePianoScore(2, notes, [], [], part).copyBytes(), part);
+  assert.deepEqual(stage(0, part), stage(0));
+  for (const p of [-240,120,1200,1440]) assert.throws(() => stage(p), errorCode("SDK.INVALID_ARGUMENT"));
+  for (const row of [[0,5,8,[2,2]], [0,5,8,[1,4]], [0,4,4,[2,2]], [0,7,8,[]]]) {
+    assert.throws(() => stage(0, undefined, [row]), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(() => stage(480, undefined, [[0,4,4]], [["melody",0,3]]), errorCode("SDK.INVALID_ARGUMENT"));
 });

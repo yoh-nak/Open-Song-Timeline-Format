@@ -1,4 +1,19 @@
 {
+  "notationPickup": {
+    "branch": "develop",
+    "base": "9258539cc53566c8d57bd08a60e27175d5660a39",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Add 5/8 and 7/8 to melody and piano. Optional additive groups of two or three eighths. Short implicit first measure aligned to the trailing beats, tick-zero attacks, full-bar numbering from the first downbeat. No schema migration.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/pickup.ostf",
+      "examples/sdk/notation-melody/pickup.mjs",
+      "examples/sdk/notation-melody/pickup.py"
+    ],
+    "verification": "TypeScript build, 16 focused tests per SDK. JavaScript archive opened and recreated in Python. 50 pickup lengths and group combinations checked for beam sizes and byte identity across SDKs. API index and four reader editions checked.",
+    "limits": "Exact SDK scores. Pickup in 240-tick steps at PPQ 480. No pickup tuplets or automatic shortening of the final measure. Reapply automatic beams after changing groups. No DAW host, engraving or full suite.",
+    "next": "node examples/sdk/notation-melody/pickup.mjs after compiling sdk/typescript. Support explicit shortened final measures."
+  },
   "notationMeters": {
     "verifiedCommit": "5e6bcc1b5e8461ac981e6bf66a5cf9a0520dad69",
     "branch": "develop",

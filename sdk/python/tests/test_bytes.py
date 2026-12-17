@@ -5039,6 +5039,46 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_additive_groups(self):
+        notes = [ostf_sdk.CoreNotePlacement(f"p{i}", i * 240, (i + 1) * 240, 60) for i in range(12)]
+
+        def stage(meters):
+            base = ostf_sdk.stage_notation_melody(2, notes, meters=meters)
+            return json.loads(ostf_sdk.stage_notation_beams(base.copy_bytes()).copy_bytes())
+
+        plain = stage([(0, 5, 8), (1, 7, 8)])
+        custom = stage([(0, 5, 8, [2, 3]), (1, 7, 8, [2, 3, 2])])
+        self.assertEqual(plain["tracks"], custom["tracks"])
+        self.assertEqual(plain["timeline"], custom["timeline"])
+        self.assertEqual([len(s["eventIds"]) for s in plain["notation"]["spans"]], [3, 2, 2, 2, 3])
+        self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
+        self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
+
+    def test_notation_melody_pickup(self):
+        notes = [ostf_sdk.CoreNotePlacement("held", 0, 720, 60)]
+        piano = ostf_sdk.stage_piano_score
+
+        def stage(pickup, source=None, meters=((0, 5, 8, (3, 2)),), tuplets=None):
+            return piano(2, notes, [], [], source, meters=meters, pickup_ticks=pickup, tuplets=tuplets).copy_bytes()
+
+        part = stage(480)
+        score = json.loads(part)
+        self.assertEqual(score["timeline"]["barOrigin"], 480)
+        self.assertEqual(score["timeline"]["duration"], 1680)
+        self.assertTrue(score["notation"]["measures"][0]["implicit"])
+        self.assertEqual([m["label"] for m in score["notation"]["measures"]], ["0", "1"])
+        self.assertEqual(score["notation"]["spans"][0]["end"]["eventId"], "event:held:1")
+        self.assertEqual(piano(2, notes, [], [], part).copy_bytes(), part)
+        self.assertEqual(stage(0, part), stage(0))
+        for pickup in (-240, 120, 1200, 1440, False):
+            with self.assertRaises(ostf_sdk.SdkError):
+                stage(pickup)
+        for row in [(0, 5, 8, [2, 2]), (0, 5, 8, [1, 4]), (0, 4, 4, [2, 2]), (0, 7, 8, [])]:
+            with self.assertRaises(ostf_sdk.SdkError):
+                stage(0, meters=[row])
+        with self.assertRaises(ostf_sdk.SdkError):
+            stage(480, meters=[(0, 4, 4)], tuplets=[("melody", 0, 3)])
+
     def test_notation_melody_mixed_meters(self):
         meters = [(0, 9, 8), (1, 3, 4), (2, 6, 8)]
         note = ostf_sdk.CoreNotePlacement
@@ -5063,7 +5103,7 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual(stage(2, [], meters=[(0, 4, 4)]).copy_bytes(), old)
         changed = stage(2, [], old, meters=[(0, 6, 8), (1, 9, 8)]).copy_bytes()
         self.assertEqual(stage(2, [], changed, meters=[(0, 4, 4)]).copy_bytes(), old)
-        for meters in ([], [(1, 3, 4)], [(0, 5, 8)], [(0, 4, 4), (0, 6, 8)], [(0, 9, 8), (2, 3, 4)]):
+        for meters in ([], [(1, 3, 4)], [(0, 5, 4)], [(0, 4, 4), (0, 6, 8)], [(0, 9, 8), (2, 3, 4)]):
             with self.assertRaises(ostf_sdk.SdkError) as caught:
                 stage(2, [], meters=meters)
             self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")

@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs reproduced a two-eighth pickup followed by 2+3 and 3+2+2 in 3360 ticks.
+
 Both SDKs reproduced 41 eighth notes and 16 beam groups across five meters in 9840 ticks.
 
 Both SDKs split four sixteenths into two pairs. Reopening the archive and repeating the split after automatic regrouping restored the original score bytes.

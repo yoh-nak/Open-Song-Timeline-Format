@@ -41,6 +41,10 @@ Replace printed signatures and note names in an exact SDK notation score. Start 
 
 For melody and piano, pass ordered triples of measure index, numerator and denominator starting at measure zero. Omit meters to create in 4/4 or retain the previous map. Notes keep their absolute ticks. Shortening the score past a note fails. Tuplets require a quarter beat in 3/4 or 4/4. Run automatic beaming again after changing meter.
 
+In melody and piano scores, 5/8 defaults to 3+2 and 7/8 to 2+2+3. For 5/8, 6/8, 7/8, 9/8 or 12/8, append groups of two or three eighths that sum to the numerator. These groups appear in the printed meter and guide automatic beams.
+
+Count the pickup as measure zero. Its length in ticks must be a positive multiple of 240 shorter than the opening bar. It uses the last beats of that bar. The first full measure is labeled 1. Omit the length to retain it, or pass zero to remove it. Tuplets are unavailable in the pickup.
+
 Group eighths and sixteenths by quarter beat in 3/4 and 4/4 or dotted-quarter beat in 6/8, 9/8 and 12/8. Rests and voice changes end a group. Chords share one stem position. Supply unique notation event IDs to split before those positions. An empty list restores automatic grouping. Core notes stay unchanged.
 
 Set the interval from written to sounding pitch for the whole part. The new interval replaces the previous one. Add diatonic steps and semitones separately from octaves. Existing signatures and tied notes follow the new spelling. No signature is inferred. Core playback stays fixed. Subsequent spelling edits use written names and keys. Zero resets concert pitch. Explicit spellings support double sharps and double flats. Reject keys beyond seven sharps or flats and pitches requiring more than two alterations.

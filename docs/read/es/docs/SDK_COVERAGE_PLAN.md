@@ -41,6 +41,10 @@ Reemplaza las armaduras y los nombres de notas en un archivo exacto del editor d
 
 Para melodía y piano, indica ternas ordenadas de índice de compás, numerador y denominador desde el compás cero. Sin meters, se usa 4/4 al crear o se conserva el mapa anterior al editar. Las notas mantienen sus ticks absolutos. Se rechaza acortar la partitura si queda alguna nota fuera. Los grupos irregulares requieren pulsos de negra en 3/4 o 4/4. Vuelve a generar las barras tras cambiar el compás.
 
+En melodías y partituras de piano, 5/8 se agrupa por defecto en 3+2 y 7/8 en 2+2+3. Para 5/8, 6/8, 7/8, 9/8 o 12/8, añade grupos de dos o tres corcheas que sumen el numerador. Se muestran en la indicación de compás y guían las barras automáticas.
+
+Cuenta la anacrusa como compás cero. Su duración debe ser un múltiplo positivo de 240 ticks menor que el compás inicial completo. Ocupa los últimos pulsos de ese compás. El primer compás completo lleva el número 1. Omite la duración para conservarla o indica cero para quitarla. No se admiten grupos irregulares en la anacrusa.
+
 Agrupa corcheas y semicorcheas por negras en 3/4 y 4/4 o por negras con puntillo en 6/8, 9/8 y 12/8. Los silencios y cambios de voz cortan el grupo. Cada acorde ocupa una posición. Indica los ID de eventos de notación sin repetir para cortar antes de esas posiciones. Una lista vacía restablece los grupos automáticos. Las notas de Core se conservan.
 
 Define para toda la parte el intervalo que se suma a la nota escrita para obtener el sonido real. El intervalo sustituye al anterior. Separa los pasos diatónicos y los semitonos de las octavas. Se actualizan las armaduras existentes y las notas ligadas sin deducir armaduras ausentes ni cambiar la reproducción. Las ediciones posteriores usan nombres y armaduras escritos. Los ceros restauran el sonido real. Se admiten dobles sostenidos y dobles bemoles. Se rechazan armaduras con más de siete alteraciones y notas que requieran alteraciones triples o mayores.

@@ -1,4 +1,8 @@
 {
+  "Pickups and additive meters": "弱起小节与加法节拍",
+  "In melody and piano scores, 5/8 defaults to 3+2 and 7/8 to 2+2+3. For 5/8, 6/8, 7/8, 9/8 or 12/8, append groups of two or three eighths that sum to the numerator. These groups appear in the printed meter and guide automatic beams.": "旋律和钢琴谱中，5/8 默认分为 3+2，7/8 默认为 2+2+3。对于 5/8、6/8、7/8、9/8 或 12/8，可按两个或三个八分音符一组指定顺序，总和须等于分子。分组会显示在拍号中，并用于自动连接符杠。",
+  "Count the pickup as measure zero. Its length in ticks must be a positive multiple of 240 shorter than the opening bar. It uses the last beats of that bar. The first full measure is labeled 1. Omit the length to retain it, or pass zero to remove it. Tuplets are unavailable in the pickup.": "弱起计为第 0 小节。其长度须为 240 tick 的正整数倍，且短于首个完整小节，按该小节末尾的拍位对齐。首个完整小节标为 1。再次编辑时省略长度可保留弱起，传入零可取消。弱起内不支持连音。",
+  "両SDKで8分音符2個の弱起と、2＋3、3＋2＋2の連桁を含む3360 tickのスコアを再現した。": "两个 SDK 均在 3360 tick 内重现了两个八分音符的弱起以及后续 2+3 和 3+2+2 分组。",
   "Meter changes in notation": "乐谱中的拍号变化",
   "For melody and piano, pass ordered triples of measure index, numerator and denominator starting at measure zero. Omit meters to create in 4/4 or retain the previous map. Notes keep their absolute ticks. Shortening the score past a note fails. Tuplets require a quarter beat in 3/4 or 4/4. Run automatic beaming again after changing meter.": "编辑旋律和钢琴谱时，从第 0 小节开始按顺序提供小节索引、分子和分母。省略 meters 时，新建使用 4/4，再编辑保留原拍号。音符的绝对 tick 不变。缩短后若有音符超出范围，操作将被拒绝。连音仅支持 3/4 或 4/4 的四分音符拍。更改拍号后请重新自动生成符杠。",
   "両SDKで5種類の拍子を含む9840 tickのスコアを再現し、8分音符41個と連桁16組を確認した。": "两个 SDK 均在 9840 tick 内重现了五种拍号、41 个八分音符和 16 组符杠。",

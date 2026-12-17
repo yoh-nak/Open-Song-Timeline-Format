@@ -2295,11 +2295,40 @@ meters.ostf   3/4        6/8       9/8          12/8            4/4
 tick          0          1440      2880         5040            7920       9840
 1/8           [••][••][••] [•••][•••] [•••][•••][•••] [•••][•••][•••][•••] [••][••][••][••]
 meters = [(measure, numerator, denominator), ...]  0 <= measure < measureCount
-stageNotationMelody / stagePianoScore  final argument
+stageNotationMelody / stagePianoScore  meters?, pickupTicks?
 stage_notation_melody / stage_piano_score  keyword argument
 SDK.INVALID_ARGUMENT = invalid order, unsupported meter, incompatible tuplet or note range
 node examples/sdk/notation-melody/meters.mjs
 python examples/sdk/notation-melody/meters.py
+~~~
+
+## Pickups and additive meters
+
+In melody and piano scores, 5/8 defaults to 3+2 and 7/8 to 2+2+3. For 5/8, 6/8, 7/8, 9/8 or 12/8, append groups of two or three eighths that sum to the numerator. These groups appear in the printed meter and guide automatic beams.
+
+Count the pickup as measure zero. Its length in ticks must be a positive multiple of 240 shorter than the opening bar. It uses the last beats of that bar. The first full measure is labeled 1. Omit the length to retain it, or pass zero to remove it. Tuplets are unavailable in the pickup.
+
+[`stageNotationMelody`](../examples/sdk/notation-melody/pickup.mjs) · [`stage_notation_melody`](../examples/sdk/notation-melody/pickup.py)
+
+~~~javascript
+const meters = [[0, 5, 8, [2, 3]], [2, 7, 8, [3, 2, 2]]];
+const score = stageNotationMelody(3, notes, undefined, false, undefined, false, [], meters, 480);
+~~~
+
+~~~python
+meters = [(0, 5, 8, [2, 3]), (2, 7, 8, [3, 2, 2])]
+score = stage_notation_melody(3, notes, meters=meters, pickup_ticks=480)
+~~~
+
+~~~text
+pickup.ostf   0      1            2
+tick          0      480          1680           3360
+1/8           [••] | [••][•••]  | [•••][••][••] |
+meters = [(measure, numerator, denominator, groups?), ...]
+pickupTicks / pickup_ticks = 0 | 240 × k
+SDK.INVALID_ARGUMENT = invalid groups, pickup length or tuplet in pickup
+node examples/sdk/notation-melody/pickup.mjs
+python examples/sdk/notation-melody/pickup.py
 ~~~
 
 ## Beams by beat
