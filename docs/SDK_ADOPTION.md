@@ -5595,6 +5595,12 @@ To check a receiving application's render, save the verified checkpoint window r
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256
 ```
 
+For a receiver that changes the sample rate, provide its separately rendered converted clip as --converted-media, pin its SHA-256 with --expected-converted-sha256, and declare --end-rounding up or down. Start positions must map to whole frames. If the receiver emits audio beyond the rounded clip end, include those samples in the converted WAV and give the exact count with --tail-frames. The check compares the declared clip and tail against the receiving mixdown, including silence outside that extent.
+
+```sh
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256 --converted-media CLIP_AND_TAIL.wav --expected-converted-sha256 SHA256 --end-rounding up --tail-frames 41
+```
+
 The native Package C acceptance replay can use the same retained playback receipt. Add --playback-receipt with the receipt JSON to the reviewed-opening test command. It compares the C ABI findings and operation decisions with the Python checkpoint after reopening and after Undo. It checks the saved WAV bytes at both stages.
 
 For an OSTFP with both a required preset and required audio, add --required-assets-project and --required-audio to the same acceptance command. The fixture covers both missing, either supplied alone, wrong audio, and both recovered. A partial recovery preserves the original and keeps preview and offline render blocked. When both assets match, preview still needs its retained-audio checks and offline render needs its invocation and resources. The C preflight additionally requires companion document validation for full reading.

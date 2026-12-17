@@ -15,9 +15,9 @@ capture = import_module("check-retained-dawproject-capture")
 DIGEST_LIMIT = 2_000_000
 
 
-def output_range(first, end, output_rate, rounding):
-    start, fractional_start = divmod(first * output_rate, capture.RATE)
-    stop, fractional_end = divmod(end * output_rate, capture.RATE)
+def output_range(first, end, output_rate, rounding, *, source_rate=capture.RATE):
+    start, fractional_start = divmod(first * output_rate, source_rate)
+    stop, fractional_end = divmod(end * output_rate, source_rate)
     if rounding == "up" and fractional_end:
         stop += 1
     if fractional_start or stop <= start:

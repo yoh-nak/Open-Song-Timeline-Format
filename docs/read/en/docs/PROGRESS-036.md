@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Checked a 44.1 kHz receiving export. The 48 kHz range [12000,42000) mapped to [11025,38588) with end rounding up. Without a declared tail, the comparison refused frame 38588. Supplying a separately rendered 41-frame tail matched the full 88,200-frame PCM output.
+
 Loaded the retained WAV in an independent receiving host and compared its 96,000-frame, 48 kHz render byte for byte with the JavaScript checkpoint window. Changing one sample in the silent region reported the absolute mismatching frame.
 
 Switched the Python playback reader to read-only SQLite. Compared Python and JavaScript diagnostics for a missing path, unrelated SQLite, non-SQLite data, a missing playback row and invalid UTF-8. No files were created and source bytes stayed identical.

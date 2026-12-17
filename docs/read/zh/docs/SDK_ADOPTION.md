@@ -5800,6 +5800,12 @@ node examples/sdk/check-retained-playback.mjs PLAYBACK.sqlite --external-asset r
 python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256
 ```
 
+接收端更改采样率时，请将单独导出的转换片段传给 --converted-media，用 --expected-converted-sha256 固定其 SHA-256，并通过 --end-rounding 声明 up 或 down。开始位置须对应接收端的整数帧。若取整后的片段末尾仍有输出，请将这些采样保留在转换 WAV 中，并用 --tail-frames 声明准确帧数。核验将已声明的片段、尾音及其范围之外的静音与接收端的完整混音比较。
+
+```sh
+python examples/sdk/check-retained-host-pcm-window.py WINDOW.json MIXDOWN.wav --expected-checkpoint-sha256 SHA256 --converted-media CLIP_AND_TAIL.wav --expected-converted-sha256 SHA256 --end-rounding up --tail-frames 41
+```
+
 原生 Package C 验收测试可使用同一份保留试听凭证。运行开封复核测试时，通过 --playback-receipt 传入凭证 JSON。测试在重新打开和撤销后，将 C ABI 的诊断及操作判定与 Python 检查点的结果比对，并在两个阶段核验已保存 WAV 的字节。
 
 对于同时需要预设和音频的 OSTFP，可在同一验收命令中添加 --required-assets-project 和 --required-audio。测试覆盖两项缺失、分别只提供一项、音频不匹配及两项恢复。部分恢复时保留原始数据，并阻止试听和离线渲染。两项都通过核验后，试听仍需检查已保留音频，离线渲染仍需检查调用条件和资源。C 的开封检查还要求验证附属文档才能读取完整工程。
