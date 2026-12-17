@@ -1,4 +1,14 @@
 {
+  "sdkRestoredSidechainSeekTargetedWait": {
+    "baseCommit": "947adbb46b0b025e419d05ba94aa4d16207676f3",
+    "status": "verified-target-thread-insufficient-time-resolution",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "callbackTraceSha256": "4e762fab6b881cca90940c2a12ccf2dfaf5787d165e198b487c399896ddf9304",
+    "waitReceiptSha256": "0da6416b8011d9c5418c1422bdcd940e7c82a18503f2b4d6137874cf6ed79b2a",
+    "verification": "Transit 0.7.6 Windows x64 Null Audio. A rehearsal in the same host process identified the callback thread. All 59 targeted WCT queries were on it. Shortest query: 289852 QPC ticks at 10 MHz (28.9852 ms). Longest observed callback: 2952 ticks (0.2952 ms), and longest boundary callback: 1262 ticks (0.1262 ms). No query fit a callback. The 48000 post-seek PCM frames matched the reference. Twenty-seven tests passed, including targeted observation across a synthetic callback thread change.",
+    "scope": "Scheduler waiting and endpoint delivery are still unverified. Windows denied start of OSTFKernel.Verbose.Memory with 0x80070005.",
+    "next": "Use a permitted kernel scheduler recording environment to correlate scheduler events. Resolve remaining macOS reset distribution jobs without waiting to advance other adoption work."
+  },
   "sdkRestoredSidechainSeekWaitSamples": {
     "baseCommit": "0f008b532c0ff38efbe373bb024edee92b631e01",
     "status": "verified-attribution-no-in-window-samples",

@@ -469,6 +469,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+Targeted wait sampling used the audio thread identified in a rehearsal in the same Transit process. The 59 queries took at least 28.9852 ms each, against a longest measured callback of 0.2952 ms. None fit the callback windows. Post-seek PCM matched the reference. Windows denied access to the finer-grained WPR profile in this environment.
+
 The live-seek verifier accepts an independent Windows wait observation. Post-seek PCM matched the reference in the Null Audio run. None of the 35 samples fit inside a selected callback on its thread. The report exposes coverage and reasons for unassigned samples; scheduler waits remain unverified.
 
 Calibrated counters measured a second live seek in both hosts. Neither boundary callback recorded tracked allocations, frees or I/O counter increments. Transit recorded one host-process other-I/O increment in a later callback. Both processors matched the reference, and QPC measured time between the calls. Wait causes and device output remain unverified.
