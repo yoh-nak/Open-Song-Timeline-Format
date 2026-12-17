@@ -2389,10 +2389,45 @@ MIDI                 66    65    65    61─────────   61     70
 
 source = SDK .ostf bytes (<= 1 MiB)
 keys = [(measure, fifths)]  0-based, -7..7
-names = [(noteId, step)]  A..G, single flat / natural / single sharp
+names = [(noteId, step)]  A..G, double flat .. natural .. double sharp
 -> ByteSequence
 SDK.INVALID_ARGUMENT = unknown ID, duplicate, impossible spelling or invalid key order
 SDK.UNSUPPORTED_FORMAT = nonmatching score
 node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
+~~~
+
+<a id="transposing-instruments"></a>
+## 移调乐器
+
+为整个声部设置从记谱音到实音的音程，新设置替换旧设置。音级数和半音数均不含另行指定的八度。已有调号与延音线连接的音符会一并更新，不推断缺失的调号，Core 演奏音符不变。后续音名编辑使用记谱音名和调号。全部设为零可恢复实音记谱。支持指定重升和重降。调号超过七个升号或降号，或需要三重及以上变音记号时会拒绝操作。
+
+[`stageNotationTransposition`](../../../../examples/sdk/notation-melody/transpose.mjs) · [`stage_notation_transposition`](../../../../examples/sdk/notation-melody/transpose.py)
+
+~~~javascript
+const bb = stageNotationTransposition(source, -1, -2).copyBytes();
+const concert = stageNotationTransposition(bb, 0, 0).copyBytes();
+~~~
+
+~~~python
+bb = stage_notation_transposition(source, -1, -2).copy_bytes()
+concert = stage_notation_transposition(bb, 0, 0).copy_bytes()
+~~~
+
+~~~text
+transpose.ostf   0     480   960   1440   1920   2400   2880   3360
+written          D4    F♯4   A4    B4    ⌒ B4     C5     A4     G4
+sounding         C4    E4    G4    A4    ⌒ A4     B♭4    G4     F4
+Core MIDI        60    64    67    69─────────    70     67     65
+
+source = exact SDK notation score bytes (<= 1 MiB)
+diatonic = -6..6    chromatic = -11..11    octaveChange / octave_change = -2..2 (0)
+sounding MIDI = written MIDI + chromatic + 12 × octaveChange
+abs(7 × chromatic - 12 × diatonic) <= 7
+B♭ = (-1, -2, 0)   E♭ alto = (-5, -9, 0)   B♭ tenor = (-1, -2, -1)
+-> ByteSequence
+SDK.INVALID_ARGUMENT = unsupported interval, signature or spelling
+SDK.UNSUPPORTED_FORMAT = nonmatching score
+node examples/sdk/notation-melody/transpose.mjs
+python examples/sdk/notation-melody/transpose.py
 ~~~

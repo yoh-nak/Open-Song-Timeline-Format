@@ -1,4 +1,9 @@
 {
+  "Transposing instruments": "移调乐器",
+  "Set the interval from written to sounding pitch for the whole part. The new interval replaces the previous one. Add diatonic steps and semitones separately from octaves. Existing signatures and tied notes follow the new spelling. No signature is inferred. Core playback stays fixed. Subsequent spelling edits use written names and keys. Zero resets concert pitch. Explicit spellings support double sharps and double flats. Reject keys beyond seven sharps or flats and pitches requiring more than two alterations.": "为整个声部设置从记谱音到实音的音程，新设置替换旧设置。音级数和半音数均不含另行指定的八度。已有调号与延音线连接的音符会一并更新，不推断缺失的调号，Core 演奏音符不变。后续音名编辑使用记谱音名和调号。全部设为零可恢复实音记谱。支持指定重升和重降。调号超过七个升号或降号，或需要三重及以上变音记号时会拒绝操作。",
+  "`stageNotationTransposition`": "`stageNotationTransposition`",
+  "`stage_notation_transposition`": "`stage_notation_transposition`",
+  "実音、B♭管、E♭管の表記を両SDKで切り替えた。演奏ノート7音は変わらず、B♭管に戻すと元のバイト列に一致した。": "两个 SDK 在实音、降 B 调和降 E 调记谱间切换，七个演奏音符保持不变，切回降 B 调后与原始字节一致。",
   "Key signatures and spelling": "调号与音名编辑",
   "Replace printed signatures and note names in an exact SDK notation score. Start at measure zero and list changes in increasing order. Positive fifths add sharps and negative fifths add flats. Give a letter only for notes that need a specific spelling. MIDI pitch determines the octave and alteration. One accidental per letter, octave and staff carries through the measure across voices. A tie keeps its spelling without repeating the accidental. Later note edits retain names for unchanged IDs and pitches. Pass two empty lists to restore the original spelling rules.": "在 SDK 乐谱编辑功能生成的原始文件中整体替换调号和音名。从第 0 小节开始，按升序列出调号变化。正数表示升号数量，负数表示降号数量。只为需要指定写法的音符提供字母。八度和变化量由 MIDI 音高确定。临时记号在同一小节、谱表、八度和音名内跨声部生效。延音线连接的后续音符保留音名，不重复临时记号。以后编辑音符时，ID 和音高均未改变的音符保留原写法。传入两个空列表可恢复原始规则。",
   "`stageNotationSpelling`": "`stageNotationSpelling`",

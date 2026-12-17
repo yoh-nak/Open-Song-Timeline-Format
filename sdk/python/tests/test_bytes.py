@@ -5039,6 +5039,45 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_transposition(self):
+        transpose = ostf_sdk.stage_notation_transposition
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/transpose.ostf").read_bytes()
+        concert = transpose(file, 0, 0).copy_bytes()
+        self.assertEqual(transpose(concert, -1, -2).copy_bytes(), file)
+        for d, c, o in [(-1, -2, -1), (-5, -9, 0), (-4, -7, 0), (2, 3, 0), (0, 0, 1)]:
+            part = transpose(file, d, c, o).copy_bytes()
+            self.assertEqual(json.loads(part)["tracks"], json.loads(file)["tracks"])
+            self.assertEqual(transpose(part, -1, -2).copy_bytes(), file)
+            events = json.loads(part)["notation"]["events"]
+            self.assertEqual(events[3]["writtenPitch"], events[4]["writtenPitch"])
+            self.assertEqual(events[3]["soundingPitch"], events[4]["soundingPitch"])
+        for bad in [(True, 2), (0, 1.5), (1, 0), (7, 12), (-1, -2, -3)]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                transpose(file, *bad)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        with self.assertRaises(ostf_sdk.SdkError):
+            transpose(file.replace(b'"diatonic":-1', b'"diatonic":0'), 0, 0)
+
+    def test_notation_melody_transposed_range(self):
+        notes = [ostf_sdk.CoreNotePlacement(f"p{p}", p * 240, (p + 1) * 240, p) for p in range(128)]
+        source = ostf_sdk.stage_notation_melody(16, notes).copy_bytes()
+        natural = dict(zip("CDEFGAB", [0, 2, 4, 5, 7, 9, 11]))
+
+        def number(p):
+            return 12 * (p["octave"] + 1) + natural[p["step"]] + p["alter"]["numerator"]
+
+        for d, c, o in [(-1, -2, 0), (-1, -2, -1), (-5, -9, 0), (-4, -7, 0), (2, 3, 0), (0, 0, 1)]:
+            part = ostf_sdk.stage_notation_transposition(source, d, c, o).copy_bytes()
+            self.assertEqual(ostf_sdk.stage_notation_melody(16, notes, part).copy_bytes(), part)
+            self.assertEqual(ostf_sdk.stage_notation_transposition(part, 0, 0).copy_bytes(), source)
+            for midi, event in enumerate(json.loads(part)["notation"]["events"]):
+                self.assertEqual(number(event["writtenPitch"]) + c + 12 * o, midi)
+                self.assertEqual(number(event["soundingPitch"]), midi)
+        for letter, code in [("C", "double-sharp"), ("E", "flat-flat")]:
+            data = ostf_sdk.stage_notation_spelling(source, [(0, 0)], [("p62", letter)]).copy_bytes()
+            self.assertEqual(json.loads(data)["notation"]["events"][62]["accidental"]["code"], code)
+
+
     def test_notation_melody_spelling(self):
         spell = ostf_sdk.stage_notation_spelling
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/spelling.ostf").read_bytes()

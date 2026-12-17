@@ -1,4 +1,5 @@
 {
+  "実音、B♭管、E♭管の表記を両SDKで切り替えた。演奏ノート7音は変わらず、B♭管に戻すと元のバイト列に一致した。": "Both SDKs converted a seven-note part between concert pitch, B-flat and E-flat. Playback stayed identical and the B-flat bytes were restored.",
   "調号変更をまたぐタイ付きのド♯をレ♭に書き換え、両SDKで演奏ノート9音が変わらないことを確認した。": "Both SDKs respelled a tied C sharp as D flat across a key signature change. All nine playback notes remained identical.",
   "大譜表の右手の三連符と左手の五連符が480 tickでそろうことを確認した。休符に音を入れ、取り消すと元のバイト列に戻った。": "The triplet and quintuplet in the piano study both reach tick 480. Filling and clearing the rest restored the original bytes.",
   "両SDKで演奏ノート10音とタイ3本を含む付点のピアノ例を再現した。タイと付点を切り替えても演奏ノートは変わらなかった。": "Both SDKs reproduced a dotted piano study with ten playback notes and three ties. Switching between ties and dots preserved playback.",

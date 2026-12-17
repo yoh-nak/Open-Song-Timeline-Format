@@ -174,11 +174,34 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
 
 type KeyPlan = readonly (readonly [measure: number, fifths: number])[];
 type Names = readonly (readonly [noteId: string, step: string])[];
-type SpellingPlan = { keys: KeyPlan; names: Names };
+type Interval = { diatonic: number; chromatic: ReturnType<typeof rational>; octaveChange: number };
+type SpellingPlan = { keys: KeyPlan; names: Names; interval?: Interval | undefined };
+const letters = "CDEFGAB";
+const natural = [0, 2, 4, 5, 7, 9, 11];
+
+function fifthShift(t?: Interval) {
+  if (!t) return 0;
+  const { diatonic: d, chromatic: { numerator: c, denominator }, octaveChange: o } = t;
+  const shift = 7 * c - 12 * d;
+  if (![d, c, o].every(Number.isInteger) || denominator !== 1 || Math.abs(d) > 6 ||
+      Math.abs(c) > 11 || Math.abs(o) > 2 || Math.abs(shift) > 7) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Unsupported written-to-sounding interval.");
+  }
+  return shift;
+}
+
+function sounding(w: ReturnType<typeof spelling>, midi: number, interval: Interval) {
+  const index = letters.indexOf(w.step) + interval.diatonic;
+  const step = (index + 7) % 7;
+  const octave = w.octave + Math.floor(index / 7) + interval.octaveChange;
+  const alter = midi - (octave + 1) * 12 - natural[step]!;
+  if (Math.abs(alter) > 2) invalidSpelling();
+  return { step: letters[step]!, alter: rational(alter), octave };
+}
 type WrittenEvent = { id: string; kind: string; staffId: string; measureId: string;
   voiceId: string; value: { dots: number; type: string; timeModification?: unknown };
-  writtenPitch?: ReturnType<typeof spelling>; accidental?: { code: string } };
-type WrittenScore = { staves: { initialAttributes: { key?: { fifths: number } } }[];
+  writtenPitch?: ReturnType<typeof spelling>; soundingPitch?: ReturnType<typeof spelling>; accidental?: { code: string } };
+type WrittenScore = { staves: { initialAttributes: { key?: { fifths: number }; transpose?: Interval } }[];
   attributeChanges?: { measureId: string; attributes: { key: { fifths: number } } }[];
   events: WrittenEvent[] };
 
@@ -188,20 +211,26 @@ function invalidSpelling(): never {
 
 function readSpelling(n: WrittenScore): SpellingPlan | undefined {
   const key = n.staves[0]?.initialAttributes.key;
-  if (!key) return undefined;
+  const t = n.staves[0]?.initialAttributes.transpose;
+  if (!key && !t) return undefined;
+  if (t) fifthShift(t);
   return {
-    keys: [[0, key.fifths], ...(n.attributeChanges ?? []).map(c =>
-      [Number(c.measureId.slice(4)), c.attributes.key.fifths] as const)],
+    interval: t && { diatonic: t.diatonic, chromatic: rational(t.chromatic.numerator), octaveChange: t.octaveChange },
+    keys: key ? [[0, key.fifths], ...(n.attributeChanges ?? []).map(c =>
+      [Number(c.measureId.slice(4)), c.attributes.key.fifths] as const)] : [],
     names: n.events.filter(e => e.kind === "note" && e.id.endsWith(":0"))
       .map(e => [e.id.slice(6, -2), e.writtenPitch!.step] as const)
   };
 }
 
 function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNotePlacement[], plan: SpellingPlan) {
-  const { keys, names } = plan;
+  const { keys, names, interval } = plan;
   if (!Array.isArray(keys) || !Array.isArray(names) || keys.length > count || names.length > notes.length) invalidSpelling();
-  if (!keys.length && !names.length) return;
-  const fifths: number[] = [];
+  if (!keys.length && !names.length && !interval) return;
+  fifthShift(interval);
+  if (interval) for (const staff of n.staves) staff.initialAttributes.transpose = interval;
+  const displacement = interval ? interval.chromatic.numerator + 12 * interval.octaveChange : 0;
+  const fifths = Array<number>(count).fill(0);
   let last = -1;
   const changes = [];
   for (const row of keys) {
@@ -216,7 +245,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
     else changes.push({ id: "key:" + measure, partId: "part", measureId: "bar:" + measure,
       offsetQuarter: rational(0), attributes: { key } });
   }
-  if (!keys.length) invalidSpelling();
+  if (!keys.length && !interval) invalidSpelling();
   if (changes.length) n.attributeChanges = changes;
   const selected = new Map<string, string>();
   for (const row of names) {
@@ -235,6 +264,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
     const note = byId.get(id)!;
     if (!event.id.endsWith(":0")) {
       event.writtenPitch = written.get(id)!;
+      if (interval) event.soundingPitch = sounding(event.writtenPitch, note.pitch, interval);
       continue;
     }
     const f = fifths[Math.floor(note.startTick / bar)]!;
@@ -243,9 +273,9 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
     let best = Infinity;
     for (const [i, step] of [..."CDEFGAB"].entries()) {
       if (wanted && step !== wanted) continue;
-      const distance = note.pitch - [0, 2, 4, 5, 7, 9, 11][i]!;
-      const alter = (distance + 13) % 12 - 1;
-      if (alter > 1) continue;
+      const distance = note.pitch - displacement - natural[i]!;
+      const alter = ((distance + 2) % 12 + 12) % 12 - 2;
+      if (Math.abs(alter) > (wanted ? 2 : 1)) continue;
       const rank = alter === keyAlter(step, f) ? 0 : alter === 0 ? 1 : (alter < 0) === (f < 0) ? 2 : 3;
       if (rank < best) {
         best = rank;
@@ -255,6 +285,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
     if (best === Infinity) invalidSpelling();
     const pitch = event.writtenPitch!;
     written.set(id, pitch);
+    if (interval) event.soundingPitch = sounding(pitch, note.pitch, interval);
     const key = [event.measureId, event.staffId, pitch.step, pitch.octave].join("/");
     const times = attacks.get(key) ?? new Map<number, WrittenEvent[]>();
     times.set(note.startTick, [...(times.get(note.startTick) ?? []), event]);
@@ -269,7 +300,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
       const conflict = group.some(e => e.writtenPitch!.alter.numerator !== pitch.alter.numerator);
       for (const event of group) {
         const alter = event.writtenPitch!.alter.numerator;
-        if (conflict || active !== alter) event.accidental = { code: ["flat", "natural", "sharp"][alter + 1]! };
+        if (conflict || active !== alter) event.accidental = { code: ["flat-flat", "flat", "natural", "sharp", "double-sharp"][alter + 2]! };
       }
       active = conflict ? NaN : pitch.alter.numerator;
     }
@@ -326,7 +357,7 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
         (lowerVoice === undefined || (Array.isArray(lowerVoice) && lowerVoice.length <= 512))) {
       const pitches = new Map(old.prior.flat().map(n => [n.id, n.pitch]));
       const keep = new Set([...notes, ...(lowerVoice ?? [])].filter(n => n && pitches.get(n.id) === n.pitch).map(n => n.id));
-      plan = { keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
+      plan = { interval: old.plan.interval, keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
     }
   }
   return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan), limit);
@@ -356,5 +387,21 @@ export function stageNotationSpelling(source: Uint8Array,
   names: readonly (readonly [noteId: string, step: string])[]): ByteSequence {
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, { keys, names }), limit);
+    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }), limit);
+}
+
+/** Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged. */
+export function stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: number,
+  octaveChange = 0): ByteSequence {
+  const old = review(source, true, true, true);
+  const interval = { diatonic, chromatic: rational(chromatic), octaveChange };
+  const shift = fifthShift(old.plan?.interval) - fifthShift(interval);
+  const keys: KeyPlan = (old.plan?.keys ?? []).map(([m, f]) => [m, f + shift]);
+  const delta = (old.plan?.interval?.diatonic ?? 0) - diatonic;
+  const priorNames: Names = old.plan?.names ?? old.prior.flat().map(n => [n.id, spelling(n.pitch).step]);
+  const names: Names = priorNames.map(([id, step]) => [id, letters[(letters.indexOf(step) + delta + 14) % 7]!]);
+  const transposed = diatonic !== 0 || chromatic !== 0 || octaveChange !== 0;
+  const plan = transposed ? { keys, names, interval } : keys.length ? { keys, names } : undefined;
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, plan), limit);
 }

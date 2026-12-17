@@ -201,16 +201,42 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
 
 
 
+_LETTERS = "CDEFGAB"
+_NATURAL = (0, 2, 4, 5, 7, 9, 11)
+
+
+def _fifth_shift(interval):
+    if interval is None:
+        return 0
+    d, c, o = interval
+    if (any(type(v) is not int for v in interval) or abs(d) > 6 or abs(c) > 11 or abs(o) > 2
+            or abs(7 * c - 12 * d) > 7):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Unsupported written-to-sounding interval.")
+    return 7 * c - 12 * d
+
+
+def _sounding(written, midi, interval):
+    steps, _, octaves = interval
+    carry, index = divmod(_LETTERS.index(written["step"]) + steps, 7)
+    octave = written["octave"] + carry + octaves
+    alter = midi - (octave + 1) * 12 - _NATURAL[index]
+    if abs(alter) > 2:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Unsupported sounding spelling.")
+    return {"step": _LETTERS[index], "alter": _rational(alter), "octave": octave}
+
+
 def _read_spelling(notation):
     key = notation["staves"][0]["initialAttributes"].get("key")
-    if key is None:
+    t = notation["staves"][0]["initialAttributes"].get("transpose")
+    if key is None and t is None:
         return None
-    keys = [(0, int(key["fifths"]))]
+    interval = (int(t["diatonic"]), int(t["chromatic"]["numerator"]), int(t["octaveChange"])) if t else None
+    keys = [(0, int(key["fifths"]))] if key else []
     for change in notation.get("attributeChanges", []):
         keys.append((int(change["measureId"][4:]), int(change["attributes"]["key"]["fifths"])))
     names = [(e["id"][6:-2], e["writtenPitch"]["step"]) for e in notation["events"]
              if e["kind"] == "note" and e["id"].endswith(":0")]
-    return keys, names
+    return keys, names, interval
 
 
 def _key_alter(step, fifths):
@@ -219,7 +245,7 @@ def _key_alter(step, fifths):
 
 
 def _apply_spelling(notation, count, notes, plan):
-    keys, names = plan
+    keys, names, interval = plan
 
     def invalid():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected ordered keys from bar zero and unique, playable note spellings.")
@@ -227,10 +253,18 @@ def _apply_spelling(notation, count, notes, plan):
     if (not isinstance(keys, (list, tuple)) or not isinstance(names, (list, tuple))
             or len(keys) > count or len(names) > len(notes)):
         invalid()
-    if not keys and not names:
+    if not keys and not names and interval is None:
         return
-    if not keys:
+    if not keys and interval is None:
         invalid()
+    _fifth_shift(interval)
+    displacement = 0
+    if interval:
+        d, c, o = interval
+        displacement = c + 12 * o
+        for staff in notation["staves"]:
+            staff["initialAttributes"]["transpose"] = {
+                "diatonic": d, "chromatic": _rational(c), "octaveChange": o}
     fifths = [0] * count
     last = -1
     for row in keys:
@@ -264,17 +298,19 @@ def _apply_spelling(notation, count, notes, plan):
         identity, segment = event["id"][6:].rsplit(":", 1)
         if segment != "0":
             event["writtenPitch"] = written[identity]
+            if interval:
+                event["soundingPitch"] = _sounding(written[identity], by_id[identity].pitch, interval)
             continue
         note = by_id[identity]
         f = fifths[note.start_tick // _BAR]
         wanted = selected.pop(identity, None)
         best = 4
-        for step, semitone in zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11)):
+        for step, semitone in zip(_LETTERS, _NATURAL):
             if wanted and step != wanted:
                 continue
-            distance = note.pitch - semitone
-            alter = (distance + 1) % 12 - 1
-            if alter > 1:
+            distance = note.pitch - displacement - semitone
+            alter = (distance + 2) % 12 - 2
+            if abs(alter) > (2 if wanted else 1):
                 continue
             rank = (0 if alter == _key_alter(step, f) else 1 if alter == 0
                     else 2 if (alter < 0) == (f < 0) else 3)
@@ -285,6 +321,8 @@ def _apply_spelling(notation, count, notes, plan):
         if best == 4:
             invalid()
         pitch = written[identity] = event["writtenPitch"]
+        if interval:
+            event["soundingPitch"] = _sounding(pitch, note.pitch, interval)
         position = event["measureId"], event["staffId"], pitch["step"], pitch["octave"]
         attacks.setdefault(position, {}).setdefault(note.start_tick, []).append(event)
     if selected:
@@ -296,7 +334,7 @@ def _apply_spelling(notation, count, notes, plan):
             for event in group:
                 alter = event["writtenPitch"]["alter"]["numerator"]
                 if len(alterations) > 1 or active != alter:
-                    event["accidental"] = {"code": ("flat", "natural", "sharp")[alter + 1]}
+                    event["accidental"] = {"code": ("flat-flat", "flat", "natural", "sharp", "double-sharp")[alter + 2]}
             active = next(iter(alterations)) if len(alterations) == 1 else None
 
 
@@ -356,11 +394,11 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
             tuplets = previous
         if (saved and type(measure_count) is int and isinstance(notes, Sequence) and len(notes) <= 512
                 and (lower_voice is None or (isinstance(lower_voice, Sequence) and len(lower_voice) <= 512))):
-            keys, names = saved
+            keys, names, interval = saved
             pitches = {n.id: n.pitch for track in prior for n in track}
             keep = {n.id for n in (*notes, *(lower_voice or ())) if isinstance(n, CoreNotePlacement)
                     and isinstance(n.id, str) and pitches.get(n.id) == n.pitch}
-            plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep]
+            plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep], interval
     return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan), _LIMIT)
 
 
@@ -388,6 +426,22 @@ def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], le
 def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
                             names: Sequence[tuple[str, str]]) -> ByteSequence:
     """Replace printed key signatures and pitch spellings without changing any playback note."""
-    count, prior, cross, dotted, groups, _ = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names)), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None)), _LIMIT)
+
+
+def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic: int,
+                                 octave_change: int = 0) -> ByteSequence:
+    """Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged."""
+    count, prior, cross, dotted, groups, saved = _review(source, True, True, True)
+    interval = diatonic, chromatic, octave_change
+    previous = saved[2] if saved else None
+    shift = _fifth_shift(previous) - _fifth_shift(interval)
+    keys = [(m, f + shift) for m, f in saved[0]] if saved else []
+    delta = (previous[0] if previous else 0) - diatonic
+    prior_names = saved[1] if saved else [(n.id, _spelling(n.pitch)["step"]) for track in prior for n in track]
+    names = [(i, _LETTERS[(_LETTERS.index(step) + delta) % 7]) for i, step in prior_names]
+    plan = (keys, names, interval) if any(interval) else (keys, names, None) if keys else None
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan), _LIMIT)

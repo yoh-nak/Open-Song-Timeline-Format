@@ -7247,3 +7247,45 @@ test("notation melody accidentals follow staff time across voices and octaves", 
   assert.equal(piano["event:high:0"], "sharp");
   assert.equal(piano["event:back:0"], "-");
 });
+
+test("notation melody transposition preserves playback and changes keys, octaves and ties", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/transpose.ostf", import.meta.url));
+  const transpose = sdk.stageNotationTransposition;
+  const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
+  const { notation, tracks } = decode(file);
+  assert.equal(notation.staves[0].initialAttributes.key.fifths, 2);
+  assert.equal(notation.attributeChanges[0].attributes.key.fifths, 1);
+  assert.deepEqual(notation.events.slice(3, 5).map(e => [e.writtenPitch.step, e.soundingPitch.step]),
+    [["B", "A"], ["B", "A"]]);
+  const tenor = transpose(file, -1, -2, -1).copyBytes();
+  const first = decode(tenor).notation.events[0];
+  assert.deepEqual([first.writtenPitch.step, first.writtenPitch.octave, first.soundingPitch.octave], ["D", 5, 4]);
+  assert.deepEqual(decode(tenor).tracks, tracks);
+  assert.deepEqual(Buffer.from(transpose(tenor, -1, -2).copyBytes()), file);
+  assert.deepEqual(Buffer.from(transpose(file, -1, -2).copyBytes()), file);
+  const concert = transpose(file, 0, 0).copyBytes();
+  assert.equal(decode(concert).notation.staves[0].initialAttributes.key.fifths, 0);
+  assert.deepEqual(Buffer.from(transpose(concert, -1, -2).copyBytes()), file);
+  for (const args of [[1, 0], [-1, -2.5], [-1, -2, 3], [7, 12]]) {
+    assert.throws(() => transpose(file, ...args), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  const extreme = sdk.stageNotationSpelling(concert, [[0, 7]], []).copyBytes();
+  assert.throws(() => transpose(extreme, -1, -2), errorCode("SDK.INVALID_ARGUMENT"));
+  const tampered = Buffer.from(file.toString().replace('"diatonic":-1', '"diatonic":0'));
+  assert.throws(() => transpose(tampered, 0, 0), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
+test("notation melody double accidentals and unkeyed piano transposition", async () => {
+  const source = sdk.stageNotationMelody(1, [{ id: "d", pitch: 62, startTick: 0, endTickExclusive: 480 }]).copyBytes();
+  for (const [step, code] of [["C", "double-sharp"], ["E", "flat-flat"]]) {
+    const data = sdk.stageNotationSpelling(source, [[0, 0]], [["d", step]]).copyBytes();
+    assert.equal(JSON.parse(new TextDecoder().decode(data)).notation.events[0].accidental.code, code);
+    assert.deepEqual(sdk.stageNotationSpelling(data, [], []).copyBytes(), source);
+  }
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/tuplets.ostf", import.meta.url));
+  const part = sdk.stageNotationTransposition(file, -1, -2).copyBytes();
+  const score = JSON.parse(new TextDecoder().decode(part));
+  assert.deepEqual(score.notation.staves.map(s => s.initialAttributes.transpose.chromatic.numerator), [-2, -2]);
+  assert.ok(score.notation.staves.every(s => !s.initialAttributes.key));
+  assert.deepEqual(Buffer.from(sdk.stageNotationTransposition(part, 0, 0).copyBytes()), file);
+});

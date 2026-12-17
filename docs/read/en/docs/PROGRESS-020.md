@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Both SDKs converted a seven-note part between concert pitch, B-flat and E-flat. Playback stayed identical and the B-flat bytes were restored.
+
 Both SDKs respelled a tied C sharp as D flat across a key signature change. All nine playback notes remained identical.
 
 The triplet and quintuplet in the piano study both reach tick 480. Filling and clearing the rest restored the original bytes.
