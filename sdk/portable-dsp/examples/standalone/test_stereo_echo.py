@@ -66,6 +66,7 @@ def check(executable, directory):
 
     check_chorus(executable, directory)
     check_flanger(executable, directory)
+    check_phaser(executable, directory)
 
     invalid = [("stereo", bpm, "1/8") for bpm in
                ("", "19.999", "400.001", "120.", "120.0001", "NaN", "1e2", "-120", "9" * 30)]
@@ -80,6 +81,10 @@ def check(executable, directory):
     invalid += [("flanger", *args.split()) for args in (
         "25 25 90 55 50", "25 20 90 -96 50", "25 20 90 96 50", "25 20 90 --1 50",
         "25 20 90 - 50", "25 20 90 55", "25 20 90 55 101", "25 20 90 x 50")]
+    invalid += [("phaser", *args.split()) for args in (
+        "3 30 24 90 25 50", "10 30 24 90 25 50", "4 0 24 90 25 50",
+        "4 30 37 90 25 50", "4 30 24 181 25 50", "4 30 24 90 -91 50",
+        "4 30 24 90 91 50", "4 30 24 90 25 101", "4 30 24 90 25")]
     path = directory / "invalid.wav"
     for mode, *args in invalid:
         result = subprocess.run([executable, mode, path, *args], capture_output=True)
@@ -207,6 +212,42 @@ def check_flanger(executable, directory):
         # Normalized feedback bounds propagated input quantization by half a code.
         if worst > 1.02 or pcm[::2] == pcm[1::2]:
             raise ValueError((name, worst))
+
+
+def check_phaser(executable, directory):
+    dry = read(directory / "chords.wav")
+    for count, gain in ((2, 25), (4, 25), (6, -35), (8, 25)):
+        path = directory / f"phaser-{count}.wav"
+        args = [] if count == 4 else [str(count), "30", "24", "90", str(gain), "50"]
+        subprocess.run([executable, "phaser", path, *args], check=True)
+        pcm = read(path)
+        # Independent direct form. Store x - a*y from the preceding sample,
+        # correcting for the change in normalization between successive frames.
+        error = 0
+        for ch in (0, 1):
+            previous = 0
+            old_scale = 1
+            memory = [0.0] * count
+            for i in range(ch, len(dry), 2):
+                angle = math.tau * 0.30 * (i // 2) / 48000 + ch * math.pi / 2
+                omega = math.tau * 1000 * 2 ** (2 * math.sin(angle)) / 48000
+                a = -math.cos(omega) / (1 + math.sin(omega))
+                scale = math.sqrt(1 - a*a)
+                ratio = scale / old_scale
+                old_scale = scale
+                x = ((100 - abs(gain)) * dry[i] + gain * previous) / 100
+                for stage in range(count):
+                    y = a * x + ratio * memory[stage]
+                    memory[stage] = x - a * y
+                    x = y
+                previous = x
+                error += (pcm[i] - (dry[i] + x) / 2) ** 2
+        rms = math.sqrt(error / len(pcm))
+        print("phaser", count, "PCM16 RMS residual", rms)
+        # Input and output each contribute at most 0.5 code RMS. The normalized
+        # all-pass cascade and feedback mix do not increase total signal energy.
+        if rms > 1.01 or pcm[::2] == pcm[1::2]:
+            raise ValueError((count, rms))
 
 
 if __name__ == "__main__":

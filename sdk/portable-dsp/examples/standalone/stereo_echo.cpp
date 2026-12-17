@@ -58,6 +58,8 @@ int usage() {
                "Chorus: 1..500, 0..10, 0..180, 0..100 (integers; defaults 40 3 90 40).\n"
                "       portable_dsp_stereo_echo flanger NEW.wav [RATE_CENTIHZ DEPTH_TENTH_MS PHASE_DEG FEEDBACK_PERCENT WET_PERCENT]\n"
                "Flanger: 1..500, 0..24, 0..180, -95..95, 0..100 (integers; defaults 25 20 90 55 50).\n"
+               "       portable_dsp_stereo_echo phaser NEW.wav [STAGES RATE_CENTIHZ DEPTH_SEMITONES PHASE_DEG FEEDBACK_PERCENT WET_PERCENT]\n"
+               "Phaser: 2/4/6/8, 1..500, 0..36, 0..180, -90..90, 0..100 (defaults 4 30 24 90 25 50).\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
     return 2;
@@ -246,10 +248,100 @@ struct Tape {
     }
 };
 
+// A normalized first-order all-pass lattice rotates the input and stored
+// sample together. Each stage preserves their combined energy during sweeps.
+class Phaser {
+    struct Channel {
+        std::array<double, 8> state{};
+        double previous = 0;
+    };
+    std::array<Channel, 2> channels{};
+    unsigned phase = 0, speed = 0;
+    int stages = 0;
+    double octaves = 0, offset = 0, feedback = 0, wet = 0;
+
+public:
+    bool prepare(int count, int centihz, int semitones, int degrees, int gain, int mix) {
+        if (count < 2 || count > 8 || count % 2 || centihz < 1 || centihz > 500 ||
+            semitones < 0 || semitones > 36 || degrees < 0 || degrees > 180 ||
+            gain < -90 || gain > 90 || mix < 0 || mix > 100) return false;
+        channels = {};
+        phase = 0;
+        stages = count;
+        speed = static_cast<unsigned>(centihz);
+        octaves = semitones / 12.0;
+        offset = degrees * 3.141592653589793 / 180;
+        feedback = gain / 100.0;
+        wet = mix / 100.0;
+        return true;
+    }
+
+    bool process(Frame* audio, std::size_t frames) noexcept {
+        if (!stages || frames > capacity || (!audio && frames)) return false;
+        for (std::size_t i = 0; i < frames; ++i)
+            for (float x : audio[i])
+                if (!(std::abs(x) <= 1)) return false;
+
+        constexpr unsigned cycle = 100 * rate;
+        constexpr double pi = 3.141592653589793;
+        for (std::size_t i = 0; i < frames; ++i) {
+            const double angle = 2 * pi * phase / cycle;
+            for (std::size_t ch = 0; ch < 2; ++ch) {
+                auto& channel = channels[ch];
+                const double hz = 1000 * std::exp2(octaves * std::sin(angle + ch * offset));
+                const double g = std::tan(pi * hz / rate);
+                const double a = (g - 1) / (g + 1);
+                const double b = std::sqrt(1 - a * a);
+                const double dry = audio[i][ch];
+                double x = (1 - std::abs(feedback)) * dry + feedback * channel.previous;
+                for (int j = 0; j < stages; ++j) {
+                    const double old = channel.state[j];
+                    channel.state[j] = b * x - a * old;
+                    x = a * x + b * old;
+                }
+                channel.previous = x;
+                audio[i][ch] = static_cast<float>((1 - wet) * dry + wet * x);
+            }
+            phase = (phase + speed) % cycle;
+        }
+        return true;
+    }
+};
+
 template <typename Processor>
 bool run(Processor& echo, Audio& audio, std::size_t block) {
     for (std::size_t i = 0; i < audio.size(); i += block)
         if (!echo.process(audio.data() + i, std::min(block, audio.size() - i))) return false;
+    return true;
+}
+
+bool check_phaser() {
+    Phaser fx;
+    Audio impulse(rate);
+    impulse[0][0] = 1;
+    for (int count : {2, 4, 6, 8}) {
+        Audio a = impulse, b = impulse;
+        if (!fx.prepare(count, 500, 36, 180, 0, 100) || !run(fx, a, 37) ||
+            !fx.prepare(count, 500, 36, 180, 0, 100) || !run(fx, b, 512) || a != b) return false;
+        double energy = 0;
+        for (const auto& frame : a) {
+            if (frame[1] != 0) return false;
+            energy += double(frame[0]) * frame[0];
+        }
+        if (!(std::abs(energy - 1) < 1e-6)) return false;
+    }
+    // Each stage shifts a 1 kHz sine by 90 degrees at the fixed 1 kHz setting.
+    for (int count : {2, 4, 6, 8}) {
+        Audio tone(rate);
+        for (std::size_t i = 0; i < tone.size(); ++i)
+            tone[i][0] = static_cast<float>(std::sin(6.283185307179586 * i / 48));
+        if (!fx.prepare(count, 30, 0, 0, 0, 50) || !run(fx, tone, 256)) return false;
+        double peak = 0;
+        for (std::size_t i = 4800; i < tone.size(); ++i)
+            peak = std::max(peak, std::abs(double(tone[i][0])));
+        std::printf("Static phaser %d stages: 1 kHz peak %.9g\n", count, peak);
+        if (!(std::abs(peak - (count % 4 == 0 ? 1 : 0)) < 1e-6)) return false;
+    }
     return true;
 }
 
@@ -412,9 +504,22 @@ int save(const char* path, const Audio& audio) {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() && check_chorus() && check_flanger() ? 0 : 1;
+    if (argc == 1)
+        return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() &&
+               check_chorus() && check_flanger() && check_phaser() ? 0 : 1;
     if (argc < 3) return usage();
     const std::string_view name(argv[1]);
+    if (name == "phaser") {
+        if (argc != 3 && argc != 9) return usage();
+        Phaser fx;
+        const bool ok = argc == 3 ? fx.prepare(4, 30, 24, 90, 25, 50)
+            : fx.prepare(unsigned_setting(argv[3]), unsigned_setting(argv[4]), unsigned_setting(argv[5]),
+                         unsigned_setting(argv[6]), feedback_setting(argv[7]), unsigned_setting(argv[8]));
+        if (!ok) return usage();
+        Audio audio = chords();
+        if (!run(fx, audio, 256)) return 1;
+        return save(argv[2], audio);
+    }
     if (name == "chorus" || name == "flanger") {
         ModulatedDelay fx;
         if (name == "flanger") {
