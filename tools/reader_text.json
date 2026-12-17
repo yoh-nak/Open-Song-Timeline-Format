@@ -1,4 +1,16 @@
 {
+  "Granular Delay を追加し、Windows で関連テスト85件に合格した。固定遅延では全PCMサンプルが保たれ、逆再生の出力は試聴例とバイト単位で一致した。": {
+    "en": "Granular Delay passed 85 related Windows tests. The fixed delay preserved every PCM sample and the reverse render matched the demo byte for byte.",
+    "ja": "Granular Delay を追加し、Windows で関連テスト85件に合格した。固定遅延では全PCMサンプルが保たれ、逆再生の出力は試聴例とバイト単位で一致した。",
+    "es": "Granular Delay superó 85 pruebas relacionadas en Windows. El retardo fijo conservó todas las muestras PCM y la salida inversa coincidió byte por byte con el ejemplo.",
+    "zh": "Granular Delay 通过了 Windows 上的 85 项相关测试。固定延迟保留了所有 PCM 采样，反向播放输出与示例逐字节一致。"
+  },
+  "Offline Python Granular Delay overlaps forward or reversed grains with stereo-linked random delays and a bounded tail. No C ABI change.": {
+    "en": "Offline Python Granular Delay overlaps forward or reversed grains with stereo-linked random delays and a bounded tail. No C ABI change.",
+    "ja": "Python のオフライン Granular Delay は順方向または逆方向の粒を重ね、遅れのばらつきを左右で共有し、最大遅延分の余韻を書き出す。C ABI の変更はない。",
+    "es": "Granular Delay en Python solapa granos hacia delante o atrás con retardos aleatorios enlazados en estéreo y cola limitada. Sin cambios en la ABI de C.",
+    "zh": "Python 离线 Granular Delay 叠加正向或反向颗粒，双声道共享随机延迟并保留有限尾音。C ABI 未更改。"
+  },
   "Keep the reviewed report as the reference. To check a new capture directly, supply the project snapshot, trace-enabled CLAP binary, callback JSON and raw PCM from the new playback. The verifier checks the project, media and binary hashes, complete playback windows, exact insertion PCM and silence outside the insertion.": {
     "en": "Keep the reviewed report as the reference. To check a new capture directly, supply the project snapshot, trace-enabled CLAP binary, callback JSON and raw PCM from the new playback. The verifier checks the project, media and binary hashes, complete playback windows, exact insertion PCM and silence outside the insertion.",
     "ja": "検証済みレポートを照合元にします。新しい再生を直接確認するには、プロジェクトのスナップショット、記録対応のCLAPバイナリ、コールバックJSON、同じ再生のPCMを指定します。プロジェクト・素材・バイナリのハッシュ、再生区間の完全性、挿入PCMの一致と区間外の無音を検査します。",

@@ -5456,3 +5456,27 @@ PCM16/24   1–2 ch   16–96 kHz   18 × 1/3 octave   125–6350 Hz
 0.30–0.40 s   500 Hz →   0.1676     0.0323
 0.80–0.90 s  2000 Hz →   0.0319     0.1661
 ```
+
+## Granular Delay
+
+Compare dry.wav with fixed.wav (300 ms), scatter.wav (up to 140 ms extra per grain) and reverse.wav (each grain plays backward). The 100 ms grains overlap by half. Both channels share the same seeded timing. For reverse playback set delay at least as long as the grain. Export includes the maximum delay tail, possibly ending in silence. Use new paths.
+
+[granular_delay_demo.py](examples/c-api/granular_delay_demo.py) · [portable_dsp_granular_delay_wav.py](examples/c-api/portable_dsp_granular_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python granular_delay_demo.py granular
+python portable_dsp_granular_delay_wav.py granular/dry.wav check.wav --reverse --scatter-ms 140 --seed 42 --mix .65
+```
+
+Measured impulse frames at 48 kHz PCM24 with a 300 ms delay, 100 ms grains, zero scatter and fully wet output.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   --seed 0…4294967295    --mix 0…1
+--delay-ms 0…3000    --grain-ms 5…500    --scatter-ms 0…1000
+             frame    amplitude
+dry           1200      0.50000
+fixed        15600      0.50000
+reverse      13199      0.24984
+             17999      0.25016
+```

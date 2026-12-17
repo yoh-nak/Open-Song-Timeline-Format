@@ -1,4 +1,12 @@
 {
+  "portableDspGranularDelay": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "711e91be0fcf5255d6569d0013d6021ab6eddab5",
+    "source": "sdk/portable-dsp/examples/c-api/portable_dsp_granular_delay_wav.py",
+    "verified": "Windows x64, 85 related tests, 48 kHz impulse positions and byte-identical CLI reverse output.",
+    "pending": "Offline Python. Recorded instruments, other platforms and host automation unverified.",
+    "next": "python -m unittest discover -s sdk/portable-dsp/examples/c-api -p test_portable_dsp_granular_delay_wav.py"
+  },
   "sdkWindowsLiveGainEvidence": {
     "status": "live-pcm-and-qpc-verified-across-two-hosts",
     "branch": "develop",

@@ -1173,3 +1173,5 @@ All 16 Python tests passed on Windows. After silencing the middle of three WAV w
 The 18-band Vocoder passed 79 related Windows tests. Switching the modulator from 500 to 2000 Hz reversed the dominant carrier tone.
 
 The C++17 spectrum test passed on Windows. All 513 bins matched a direct DFT within 4e-12. The installed two-band example reported five windows.
+
+Granular Delay passed 85 related Windows tests. The fixed delay preserved every PCM sample and the reverse render matched the demo byte for byte.

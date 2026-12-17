@@ -1173,3 +1173,5 @@ Las 16 pruebas de Python pasaron en Windows. Al silenciar la ventana central del
 Vocoder de 18 bandas superó 79 pruebas relacionadas en Windows. Al cambiar el control de 500 a 2000 Hz se invirtió el tono dominante de salida.
 
 La prueba del espectro C++17 pasó en Windows. El error frente a la DFT directa fue inferior a 4e-12 en las 513 celdas. El ejemplo instalado dio cinco ventanas.
+
+Granular Delay superó 85 pruebas relacionadas en Windows. El retardo fijo conservó todas las muestras PCM y la salida inversa coincidió byte por byte con el ejemplo.

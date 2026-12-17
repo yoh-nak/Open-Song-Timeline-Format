@@ -5617,3 +5617,27 @@ PCM16/24   1–2 ch   16–96 kHz   18 × 1/3 octave   125–6350 Hz
 0.30–0.40 s   500 Hz →   0.1676     0.0323
 0.80–0.90 s  2000 Hz →   0.0319     0.1661
 ```
+
+## Granular Delay
+
+Compare dry.wav con fixed.wav (300 ms), scatter.wav (hasta 140 ms adicionales por grano) y reverse.wav (cada grano se reproduce al revés). Los granos de 100 ms se solapan un 50 %. Ambos canales comparten la temporización de la misma semilla. En sentido inverso el retardo debe durar al menos un grano. La cola cubre el retardo máximo y puede terminar en silencio. Use rutas nuevas.
+
+[granular_delay_demo.py](../../../../../sdk/portable-dsp/examples/c-api/granular_delay_demo.py) · [portable_dsp_granular_delay_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_granular_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python granular_delay_demo.py granular
+python portable_dsp_granular_delay_wav.py granular/dry.wav check.wav --reverse --scatter-ms 140 --seed 42 --mix .65
+```
+
+Posiciones del impulso medidas en tramas a 48 kHz PCM24 con retardo de 300 ms, granos de 100 ms, dispersión nula y solo señal procesada.
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   --seed 0…4294967295    --mix 0…1
+--delay-ms 0…3000    --grain-ms 5…500    --scatter-ms 0…1000
+             frame    amplitude
+dry           1200      0.50000
+fixed        15600      0.50000
+reverse      13199      0.24984
+             17999      0.25016
+```
