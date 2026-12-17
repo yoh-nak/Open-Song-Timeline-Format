@@ -93,6 +93,8 @@ OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_a
    Reports the declared version pair, original byte identity and separately
    gated operations. When readScore is ready, scoreOverview contains the verified
    memberPath, version, title, ppq and identity (byteLength and SHA-256).
+   If supplied external assets are verified, verifiedExternalAssets lists their
+   IDs, Manifest pointers and byte identities in Manifest order.
    When the bounded reader can identify all retained audio alternatives,
    retainedAudioCandidates lists their IDs and references, including a
    saved active Comp's output if membership and mute flags are consistent.

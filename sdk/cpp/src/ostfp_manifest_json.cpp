@@ -427,9 +427,14 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
         } else if (asset.sha256.empty()) {
             result.findings.push_back({"SDK.UNRESOLVED_RESOURCE", asset.id, pointer + "/sha256",
                 "External asset lacks a declared SHA-256."});
-        } else if (selected->second->identify().sha256 != asset.sha256) {
-            result.findings.push_back({"SDK.STALE_ARTIFACT", asset.id, pointer + "/sha256",
-                "Supplied external asset does not match its declared SHA-256."});
+        } else {
+            auto identity = selected->second->identify();
+            if (identity.sha256 != asset.sha256) {
+                result.findings.push_back({"SDK.STALE_ARTIFACT", asset.id, pointer + "/sha256",
+                    "Supplied external asset does not match its declared SHA-256."});
+            } else if (opening) {
+                opening->verifiedExternalAssets.push_back({asset.id, pointer, std::move(identity)});
+            }
         }
     }
     for (const auto& asset : supplied) {

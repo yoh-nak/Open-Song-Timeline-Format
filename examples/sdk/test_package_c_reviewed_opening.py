@@ -94,6 +94,12 @@ def main():
     assert matched == expected
     assert matched["operations"]["readScore"]["status"] == "ready"
     assert matched["operations"]["preview"]["status"] == "requires-check"
+    with ZipFile(BytesIO(archive)) as project:
+        manifest = json.loads(project.read("manifest.json"))
+    index = next(index for index, row in enumerate(manifest["externalAssets"]) if row["id"] == "required-preset")
+    verified_recovery = [{"id": "required-preset", "pointer": f"/externalAssets/{index}",
+                          "identity": {"byteLength": len(preset), "sha256": sha256(preset).hexdigest()}}]
+    assert matched["verifiedExternalAssets"] == verified_recovery
 
     # These bytes are neither the reviewed archive nor a valid ZIP. The asset ID
     # has an invalid character that would fail if asset contents were inspected.
@@ -119,6 +125,8 @@ def main():
         "stale": stale,
         "damaged": read(unpinned, (replacement, len(replacement), None, 0, c.byref(limit))),
     }
+    for case in ("missing", "mismatch", "stale", "damaged"):
+        assert "verifiedExternalAssets" not in native[case], case
     script_limits = OstfpLimits(max_archive_bytes=limit.archive, max_expanded_bytes=limit.expanded,
                                 max_members=limit.members)
     options = {"include_score_overview": True, "expected_archive_sha256": pin.decode("ascii")}
@@ -207,6 +215,7 @@ def main():
             "declaredVersions": report["declaredVersions"],
             "scoreOverview": report.get("scoreOverview"),
             "operations": report["operations"],
+            "verifiedExternalAssets": report.get("verifiedExternalAssets", []),
             "findings": [{key: row[key] for key in ("code", "targetId", "memberPath", "pointer", "manifestPointer") if key in row}
                          for row in report["findings"]],
         }

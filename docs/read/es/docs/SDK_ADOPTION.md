@@ -383,6 +383,8 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 Las API de inspección y validación admiten la misma entrada. Un hash coincidente resuelve el recurso y permite la lectura dentro de los límites. La llamada de SDK 1.0 omite el mapa. El archivo y sus vínculos internos conservan sus bytes, y el SDK no accede a la red. Mantenga los bytes bajo control del host y compruebe el renderizado por separado.
 
+Si el informe de apertura incluye verifiedExternalAssets, cada entrada identifica un recurso suministrado cuyo resumen coincide con el Manifest. Se devuelve id, pointer y la identidad de los bytes (sha256 y byteLength) en el orden del Manifest. Tras proporcionar bytes autorizados, coteja las entradas y vuelve a comprobar la operación deseada. Los recursos ausentes o que no coinciden quedan fuera. Si no hay entradas verificadas, se omite el campo.
+
 Para un paquete de edición, pase las copias verificadas de los recursos a la comprobación del alcance de edición de Tools. Devuelve la identidad del archivo original y las revisiones requeridas del paquete y sus documentos complementarios. La comprobación puede continuar al resolver los bytes obligatorios. La revisión indicada se aplica antes de solicitar o confirmar una edición.
 
 ```ts

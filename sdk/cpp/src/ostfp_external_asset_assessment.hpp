@@ -35,6 +35,12 @@ struct OpeningCompanionFinding {
     const char* code = "SDK.INVALID_MANIFEST";
 };
 
+struct OpeningVerifiedExternalAsset {
+    std::string id;
+    std::string pointer;
+    ArtifactIdentity identity;
+};
+
 // Keep verified package facts for the opening report.
 struct OpeningAssetContext {
     std::string scorePath;
@@ -49,6 +55,7 @@ struct OpeningAssetContext {
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;
     std::vector<OstfpExternalAssetFinding> optionalFindings;
+    std::vector<OpeningVerifiedExternalAsset> verifiedExternalAssets;
 };
 OstfpExternalAssetAssessment assessExternalAssets(const OstfpStoredZipInspection& archive,
     const std::vector<OstfpSuppliedExternalAsset>& supplied, std::uint64_t maxManifestBytes,

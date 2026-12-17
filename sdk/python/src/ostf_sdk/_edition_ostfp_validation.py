@@ -132,6 +132,7 @@ def preflight_edition_ostfp(
         declared_versions = {"package": package, "score": score}
 
     alternatives = []
+    verified_external_assets = []
     snapshot = None
     report = None
     try:
@@ -177,11 +178,17 @@ def preflight_edition_ostfp(
                           for row in inventory["documents"]],
         }
         unresolved_assets = set(project.unresolved_external_asset_ids)
-        findings.extend({"code": "unresolved-external-asset", "cause": "The external asset was not supplied.",
-                         "targetId": descriptor["id"], "memberPath": "manifest.json",
-                         "pointer": f"/externalAssets/{index}"}
-                        for index, descriptor in enumerate(inventory["externalAssets"])
-                        if descriptor["id"] in unresolved_assets)
+        for index, descriptor in enumerate(inventory["externalAssets"]):
+            asset_id = descriptor["id"]
+            pointer = f"/externalAssets/{index}"
+            if asset_id in unresolved_assets:
+                findings.append({"code": "unresolved-external-asset", "cause": "The external asset was not supplied.",
+                                 "targetId": asset_id, "memberPath": "manifest.json", "pointer": pointer})
+            else:
+                verified_external_assets.append({
+                    "id": asset_id, "pointer": pointer,
+                    "identity": project.resolve_external_asset(asset_id).identify().as_dict(),
+                })
         required_opaque_paths = set(project.required_opaque_document_paths)
         findings.extend({"code": "opaque-required-document", "cause": "A required companion has no semantic reader.",
                          "memberPath": descriptor["path"], "manifestPointer": f"/documents/{index}/required",
@@ -231,5 +238,6 @@ def preflight_edition_ostfp(
             "realTime": later("runtime-abi-and-host-evidence-required"),
         },
         "retainedAudioCandidates": alternatives,
+        **({"verifiedExternalAssets": verified_external_assets} if verified_external_assets else {}),
         "findings": findings,
     }

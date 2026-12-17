@@ -121,6 +121,10 @@ export interface EditionOstfpPreflight {
     ppq: number;
     identity: Readonly<ArtifactIdentity>;
   }> | null;
+  /** Assets whose supplied bytes matched a Manifest declaration, in declaration order. */
+  readonly verifiedExternalAssets?: readonly Readonly<{
+    id: string; pointer: string; identity: Readonly<ArtifactIdentity>;
+  }>[];
   readonly operations: Readonly<Record<"read" | "preserve" | "edit" | "preview" | "offlineRender" | "realTime", Operation> &
     { readScore?: Operation }>;
   readonly retainedAudioCandidates: readonly Readonly<{
@@ -147,6 +151,7 @@ export async function preflightEditionOstfp(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lowercase SHA-256 archive pin.", "/expectedArchiveSha256");
   }
   const findings: Finding[] = [];
+  const verifiedExternalAssets: Array<NonNullable<EditionOstfpPreflight["verifiedExternalAssets"]>[number]> = [];
   let snapshot: ByteSequence | null = null;
   let report: EditionOstfpValidationReport | null = null;
   let declaredVersions: EditionOstfpPreflight["declaredVersions"] = null;
@@ -203,9 +208,13 @@ export async function preflightEditionOstfp(
     };
     const unresolvedAssets = new Set(project.unresolvedExternalAssetIds);
     for (const [index, { id: targetId }] of inventory.externalAssets.entries()) {
+      const pointer = `/externalAssets/${index}`;
       if (unresolvedAssets.has(targetId)) {
         findings.push({ code: "unresolved-external-asset", cause: "The external asset was not supplied.",
-          targetId, memberPath: "manifest.json", pointer: `/externalAssets/${index}` });
+          targetId, memberPath: "manifest.json", pointer });
+      } else if (project.resolveExternalAsset !== undefined) {
+        const identity = await project.resolveExternalAsset(targetId).identify();
+        verifiedExternalAssets.push({ id: targetId, pointer, identity });
       }
     }
     const requiredOpaquePaths = new Set(project.requiredOpaqueDocumentPaths);
@@ -252,6 +261,7 @@ export async function preflightEditionOstfp(
       realTime: later("runtime-abi-and-host-evidence-required"),
     },
     retainedAudioCandidates,
+    ...(verifiedExternalAssets.length ? { verifiedExternalAssets } : {}),
     findings,
   };
 }

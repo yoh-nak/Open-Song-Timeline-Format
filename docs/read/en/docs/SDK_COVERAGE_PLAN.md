@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+The C, Python and TypeScript opening reports expose verifiedExternalAssets when authorized asset bytes match the Manifest. Retained playback still requires the selected render and decoder checks.
+
 Portable DSP provides a C++17 streaming spectrum analyzer for one channel with 1024 samples per window and a 256-sample hop. Host timing and multichannel synchronization remain unverified.
 
 The C++17 spectral profile tracks mean and maximum power per bin and compares bands across selected passages. Noise removal and automatic classification remain outside this measurement.

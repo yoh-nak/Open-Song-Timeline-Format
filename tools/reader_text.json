@@ -1,4 +1,28 @@
 {
+  "Assets whose supplied bytes matched a Manifest declaration, in declaration order.": {
+    "en": "Assets whose supplied bytes matched a Manifest declaration, in declaration order.",
+    "ja": "提供されたバイト列がManifestの宣言に一致した素材。Manifestの記載順です。",
+    "es": "Recursos cuyos bytes suministrados coincidieron con una declaración del Manifest, en el orden de declaración.",
+    "zh": "所提供的字节与 Manifest 声明匹配的素材，按声明顺序排列。"
+  },
+  "When the opening report includes verifiedExternalAssets, each entry identifies a supplied asset that matched its Manifest digest. Entries follow Manifest order and include id, pointer, and the identity of the checked bytes (sha256 and byteLength). Compare these entries after supplying authorized bytes and check the relevant operation again. Missing or mismatched assets do not become verified entries. The report omits the field when no verified entries are available.": {
+    "en": "When the opening report includes verifiedExternalAssets, each entry identifies a supplied asset that matched its Manifest digest. Entries follow Manifest order and include id, pointer, and the identity of the checked bytes (sha256 and byteLength). Compare these entries after supplying authorized bytes and check the relevant operation again. Missing or mismatched assets do not become verified entries. The report omits the field when no verified entries are available.",
+    "ja": "開封結果の verifiedExternalAssets には、ManifestのSHA-256と一致した外部素材が入ります。項目はManifestの順に並び、id、pointer、照合したバイト列の sha256 と byteLength を返します。許可した素材を渡した後にこの情報を照合し、対象操作の可否を再確認してください。欠落や不一致の素材は一覧に入りません。検証済み素材がない場合は項目自体が省略されます。",
+    "es": "Si el informe de apertura incluye verifiedExternalAssets, cada entrada identifica un recurso suministrado cuyo resumen coincide con el Manifest. Se devuelve id, pointer y la identidad de los bytes (sha256 y byteLength) en el orden del Manifest. Tras proporcionar bytes autorizados, coteja las entradas y vuelve a comprobar la operación deseada. Los recursos ausentes o que no coinciden quedan fuera. Si no hay entradas verificadas, se omite el campo.",
+    "zh": "打开报告中的 verifiedExternalAssets 列出已提供且与 Manifest 摘要匹配的外部素材。条目按 Manifest 中的顺序排列，包含 id、pointer 及已核验字节的 sha256 和 byteLength。提供已授权的字节后，请比对这些条目并重新检查所需操作。缺失或不匹配的素材不会列入；没有已核验项时省略该字段。"
+  },
+  "C ABI・Python・JavaScriptの開封結果に、SHA-256が一致した外部素材のID・Manifest上の位置・ハッシュ・バイト数を追加した。Windowsで同一OSTFPのプリセット欠落、不一致、復旧、古い原本、破損を照合し、復旧後も操作ごとの判定を維持した。": {
+    "en": "C, Python and JavaScript now report the ID, Manifest location, digest and byte length of verified external assets. Windows tests compared missing, incorrect and recovered presets, stale source and damage for the same OSTFP. Operation checks still apply after recovery.",
+    "ja": "C ABI・Python・JavaScriptの開封結果に、SHA-256が一致した外部素材のID・Manifest上の位置・ハッシュ・バイト数を追加した。Windowsで同一OSTFPのプリセット欠落、不一致、復旧、古い原本、破損を照合し、復旧後も操作ごとの判定を維持した。",
+    "es": "C, Python y JavaScript informan ahora del ID, la ubicación en el Manifest, el resumen y el tamaño en bytes de los recursos verificados. En Windows se cotejaron con el mismo OSTFP el preajuste ausente, incorrecto y recuperado, el origen obsoleto y los daños. Tras recuperar los recursos siguen aplicándose las comprobaciones por operación.",
+    "zh": "C、Python 和 JavaScript 现在报告已核验外部素材的 ID、Manifest 位置、摘要及字节数。Windows 上用同一个 OSTFP 核对了预设缺失、不匹配、恢复、原始归档过期和损坏的情况。恢复后仍按操作分别判断。"
+  },
+  "The C, Python and TypeScript opening reports expose verifiedExternalAssets when authorized asset bytes match the Manifest. Retained playback still requires the selected render and decoder checks.": {
+    "en": "The C, Python and TypeScript opening reports expose verifiedExternalAssets when authorized asset bytes match the Manifest. Retained playback still requires the selected render and decoder checks.",
+    "ja": "C、Python、TypeScriptの開封結果は、許可した素材のバイト列がManifestと一致すると verifiedExternalAssets を返します。保存済み音声の試聴には、対象レンダーとデコーダーの検査も必要です。",
+    "es": "Los informes de apertura de C, Python y TypeScript devuelven verifiedExternalAssets si los bytes autorizados coinciden con el Manifest. Para escuchar el audio conservado se comprueban también el render seleccionado y el decodificador.",
+    "zh": "当已授权的素材字节与 Manifest 匹配时，C、Python 和 TypeScript 的打开报告返回 verifiedExternalAssets。试听保留音频还需要检查所选渲染及解码器。"
+  },
   "WindowsでC++試験5件とWAV試験4件を通過した。フルスケールの997 Hzモノ信号は−3.01026 LUFS、位相45度の12 kHz正弦波はサンプルピーク−3.0103 dBFS、補間後+0.0447 dBTPだった。": {
     "en": "Five C++ tests and four WAV tests passed on Windows. A 997 Hz full-scale mono tone measured −3.01026 LUFS. A 12 kHz sine at 45 degrees measured −3.0103 dBFS sample peak and +0.0447 dBTP after interpolation.",
     "ja": "WindowsでC++試験5件とWAV試験4件を通過した。フルスケールの997 Hzモノ信号は−3.01026 LUFS、位相45度の12 kHz正弦波はサンプルピーク−3.0103 dBFS、補間後+0.0447 dBTPだった。",

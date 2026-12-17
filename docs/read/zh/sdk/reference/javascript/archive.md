@@ -534,7 +534,7 @@ await inspectOstfpToolsEditScope(source, limits, options)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6279) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L651)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6279) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L615)
 
 ## inspectOstfpVelocityEditScope
 
@@ -554,7 +554,7 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 
 **返回值** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L6301) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L654)
+[声明](../../../../../../sdk/typescript/src/package.ts#L6301) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L618)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -716,7 +716,7 @@ await preflightEditionOstfp(source, limits, externalAssets, options)
 
 **返回值** `Promise<EditionOstfpPreflight>`
 
-[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L140) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
+[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L144) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -1416,7 +1416,7 @@ await validateEditionOstfp(source, limits, externalAssets)
 
 **返回值** `Promise<EditionOstfpValidationReport>`
 
-[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L559)
+[声明](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L523)
 
 ## validateOstfp
 

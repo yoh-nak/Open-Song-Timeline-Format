@@ -680,6 +680,7 @@ EditionOstfpPreflight
 | `declaredVersions: Readonly<{ package: string; score: string }> \| null` | Par de versiones declarado en el Manifest. Consulta el resultado de cada operación para conocer la compatibilidad y la verificación. |
 | `documentVersions: Readonly<{ package: string; score: string; documents: readonly Readonly<{ path: string; family: string; version: string }>[]; }> \| null` | — |
 | `scoreOverview?: Readonly<{ memberPath: string; version: "6.0.0"; title: string; ppq: number; identity: Readonly<ArtifactIdentity>; }> \| null` | Metadatos verificados de la partitura, incluidos solo si se solicitan explícitamente. |
+| `verifiedExternalAssets?: readonly Readonly<{ id: string; pointer: string; identity: Readonly<ArtifactIdentity>; }>[]` | Recursos cuyos bytes suministrados coincidieron con una declaración del Manifest, en el orden de declaración. |
 | `operations: Readonly<Record<"read" \| "preserve" \| "edit" \| "preview" \| "offlineRender" \| "realTime", Operation> & { readScore?: Operation }>` | — |
 | `retainedAudioCandidates: readonly Readonly<{ id: string; deviceId: string; graphId: string; assetId: string; assetStatus: string; savedRegionIds: readonly string[]; relationship: string \| null; issues: readonly string[]; }>[]` | — |
 | `findings: readonly Finding[]` | — |
@@ -1046,7 +1047,7 @@ inspectOstfpToolsEditScope(source: Uint8Array, limits: OstfpLimits, options: { r
 
 **Devuelve** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L6279) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L651)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L6279) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L615)
 
 ## inspectOstfpVelocityEditScope
 
@@ -1068,7 +1069,7 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 
 **Devuelve** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L6301) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L654)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L6301) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L618)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -2553,7 +2554,7 @@ preflightEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: 
 
 **Devuelve** `Promise<EditionOstfpPreflight>`
 
-[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L140) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
+[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L144) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -3374,7 +3375,7 @@ validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: R
 
 **Devuelve** `Promise<EditionOstfpValidationReport>`
 
-[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L559)
+[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L523)
 
 ## validateOstfp
 

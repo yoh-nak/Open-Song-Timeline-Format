@@ -534,7 +534,7 @@ await inspectOstfpToolsEditScope(source, limits, options)
 
 **Devuelve** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L6279) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L651)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L6279) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L615)
 
 ## inspectOstfpVelocityEditScope
 
@@ -554,7 +554,7 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 
 **Devuelve** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L6301) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L654)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L6301) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L618)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -716,7 +716,7 @@ await preflightEditionOstfp(source, limits, externalAssets, options)
 
 **Devuelve** `Promise<EditionOstfpPreflight>`
 
-[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L140) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
+[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L144) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -1416,7 +1416,7 @@ await validateEditionOstfp(source, limits, externalAssets)
 
 **Devuelve** `Promise<EditionOstfpValidationReport>`
 
-[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L559)
+[Declaración](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Ejemplo de uso](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L523)
 
 ## validateOstfp
 

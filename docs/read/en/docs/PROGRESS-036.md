@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+C, Python and JavaScript now report the ID, Manifest location, digest and byte length of verified external assets. Windows tests compared missing, incorrect and recovered presets, stale source and damage for the same OSTFP. Operation checks still apply after recovery.
+
 Added a DAW-independent acceptance test to distribution CI. It distinguishes missing and incorrect required presets, checks recovery with correct bytes, refuses a moved clip, and verifies the new binding and PCM after Undo.
 
 Imported the same WAV extracted from DAWproject into REAPER 7.86, saved the moved and undone states, and reopened both in separate processes. The moved save was refused. After Undo all 96,000 mono PCM frames at 48 kHz matched the initial export. The receiver now also checks the imported WAV SHA-256.

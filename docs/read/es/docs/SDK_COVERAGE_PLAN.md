@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Los informes de apertura de C, Python y TypeScript devuelven verifiedExternalAssets si los bytes autorizados coinciden con el Manifest. Para escuchar el audio conservado se comprueban también el render seleccionado y el decodificador.
+
 El analizador C++17 de Portable DSP procesa un canal en ventanas de 1024 muestras con salto de 256. Quedan por verificar los tiempos en el host y la sincronización multicanal.
 
 El perfil espectral C++17 mide potencia media y máxima por celda y compara bandas entre pasajes. No clasifica ni elimina ruido.

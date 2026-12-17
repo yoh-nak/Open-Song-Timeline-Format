@@ -275,6 +275,19 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             findings.push_back(std::move(finding));
         }
     }
+    if (!blocked && !opening.verifiedExternalAssets.empty()) {
+        Json assets(jsoncons::json_array_arg);
+        for (const auto& asset : opening.verifiedExternalAssets) {
+            Json row(jsoncons::json_object_arg), identity(jsoncons::json_object_arg);
+            identity["byteLength"] = asset.identity.byteLength;
+            identity["sha256"] = asset.identity.sha256;
+            row["id"] = asset.id;
+            row["pointer"] = asset.pointer;
+            row["identity"] = std::move(identity);
+            assets.push_back(std::move(row));
+        }
+        report["verifiedExternalAssets"] = std::move(assets);
+    }
     if (!blocked && opening.retainedAudioCandidates) {
         Json candidates(jsoncons::json_array_arg);
         for (const auto& candidate : *opening.retainedAudioCandidates) {

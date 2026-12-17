@@ -370,6 +370,8 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 The edition inspection and validation APIs accept the same input. A matching digest resolves the asset and allows bounded reading. The SDK 1.0 calling convention omits the map. The source archive and its internal bindings stay byte-identical, and the SDK performs no network access. Keep the authorized bytes under host control and check render capability separately.
 
+When the opening report includes verifiedExternalAssets, each entry identifies a supplied asset that matched its Manifest digest. Entries follow Manifest order and include id, pointer, and the identity of the checked bytes (sha256 and byteLength). Compare these entries after supplying authorized bytes and check the relevant operation again. Missing or mismatched assets do not become verified entries. The report omits the field when no verified entries are available.
+
 For an edition package, pass the verified asset snapshots into the Tools edit-scope check. It reports the original archive identity and the package and companion review requirements. Resolving required bytes allows this inspection to proceed. The reported review still applies before requesting or committing an edit.
 
 ```ts

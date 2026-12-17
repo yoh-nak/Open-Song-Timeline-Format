@@ -383,6 +383,8 @@ report = preflight_edition_ostfp(archive, limits, external_assets=assets)
 
 版本检查与验证 API 接收同样的输入。哈希匹配即可解析素材并继续受限读取。沿用 SDK 1.0 的调用方式时省略映射。原始归档和内部绑定保持字节不变，SDK 不访问网络。宿主继续管理已授权字节，并另行检查渲染能力。
 
+打开报告中的 verifiedExternalAssets 列出已提供且与 Manifest 摘要匹配的外部素材。条目按 Manifest 中的顺序排列，包含 id、pointer 及已核验字节的 sha256 和 byteLength。提供已授权的字节后，请比对这些条目并重新检查所需操作。缺失或不匹配的素材不会列入；没有已核验项时省略该字段。
+
 对于规范版包，将已核对的素材字节传给 Tools 编辑范围检查。检查会返回原始归档身份以及包和附属文档的审查要求。解析必需的素材后可继续检查。在请求或提交编辑之前，仍须完成报告列明的审查。
 
 ```ts

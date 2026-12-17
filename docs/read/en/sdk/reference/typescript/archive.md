@@ -679,6 +679,7 @@ EditionOstfpPreflight
 | `declaredVersions: Readonly<{ package: string; score: string }> \| null` | Version pair claimed by the Manifest. This does not imply support or verification. |
 | `documentVersions: Readonly<{ package: string; score: string; documents: readonly Readonly<{ path: string; family: string; version: string }>[]; }> \| null` | — |
 | `scoreOverview?: Readonly<{ memberPath: string; version: "6.0.0"; title: string; ppq: number; identity: Readonly<ArtifactIdentity>; }> \| null` | Separately verified Score metadata, present only when explicitly requested. |
+| `verifiedExternalAssets?: readonly Readonly<{ id: string; pointer: string; identity: Readonly<ArtifactIdentity>; }>[]` | Assets whose supplied bytes matched a Manifest declaration, in declaration order. |
 | `operations: Readonly<Record<"read" \| "preserve" \| "edit" \| "preview" \| "offlineRender" \| "realTime", Operation> & { readScore?: Operation }>` | — |
 | `retainedAudioCandidates: readonly Readonly<{ id: string; deviceId: string; graphId: string; assetId: string; assetStatus: string; savedRegionIds: readonly string[]; relationship: string \| null; issues: readonly string[]; }>[]` | — |
 | `findings: readonly Finding[]` | — |
@@ -1045,7 +1046,7 @@ inspectOstfpToolsEditScope(source: Uint8Array, limits: OstfpLimits, options: { r
 
 **Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L6279) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L651)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L6279) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L615)
 
 ## inspectOstfpVelocityEditScope
 
@@ -1067,7 +1068,7 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 
 **Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L6301) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L654)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L6301) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L618)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -2552,7 +2553,7 @@ preflightEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: 
 
 **Returns** `Promise<EditionOstfpPreflight>`
 
-[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L140) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
+[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L144) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -3373,7 +3374,7 @@ validateEditionOstfp(source: Uint8Array, limits: OstfpLimits, externalAssets?: R
 
 **Returns** `Promise<EditionOstfpValidationReport>`
 
-[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L559)
+[Declaration](../../../../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [Usage example](../../../../../../examples/sdk/check-ostfp-handoff.mjs#L523)
 
 ## validateOstfp
 

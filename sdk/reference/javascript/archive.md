@@ -485,7 +485,7 @@ await inspectOstfpToolsEditScope(source, limits, options)
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6279) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L651)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6279) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L615)
 
 ## inspectOstfpVelocityEditScope
 
@@ -503,7 +503,7 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 
 **戻り値 / Returns** `Promise<Readonly<{ archiveIdentity: Readonly<ArtifactIdentity>; packageReviewRequired: boolean; reviews: readonly OstfpVelocityEditReview[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L6301) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L654)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L6301) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L618)
 
 ## inspectSuppliedOstfpExternalAsset
 
@@ -649,7 +649,7 @@ await preflightEditionOstfp(source, limits, externalAssets, options)
 
 **戻り値 / Returns** `Promise<EditionOstfpPreflight>`
 
-[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L140) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L144) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check-instrument-preset-transfer.mjs#L161)
 
 ## previewOstfpScoreSubtitleAddition
 
@@ -1279,7 +1279,7 @@ await validateEditionOstfp(source, limits, externalAssets)
 
 **戻り値 / Returns** `Promise<EditionOstfpValidationReport>`
 
-[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L559)
+[宣言 / Source](../../../sdk/typescript/src/edition-ostfp-validation.ts#L25) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.mjs#L523)
 
 ## validateOstfp
 

@@ -1,4 +1,25 @@
 {
+  "sdkOpeningVerifiedExternalAssets": {
+    "baseCommit": "8c7734d0d13de3528a9a0875b7b4e0d1b4e02d51",
+    "status": "verified-development-preview",
+    "verification": [
+      "Windows x64: C ABI library and TypeScript compiled. C, Python and JavaScript report comparisons passed with the same archive and exact preset bytes.",
+      "Covered missing, mismatched, recovered, stale and damaged cases and existing companion controls. Preview still requires independent render checks."
+    ],
+    "recovered": [
+      {
+        "id": "required-preset",
+        "identity": {
+          "byteLength": 39,
+          "sha256": "036b95e191e18995f34329b3e0eb5be50809731b245be2f74825c7aba3c343c9"
+        },
+        "pointer": "/externalAssets/0"
+      }
+    ],
+    "compatibility": "Optional version 1 opening report property. Existing C ABI symbols and operation decisions are preserved.",
+    "pending": "Native and scripting distribution verification outside Windows remains open.",
+    "next": "Bind verified external asset identities to the shared delivery decision and reassess them before a write."
+  },
   "portableDspLoudness": {
     "branch": "develop",
     "verifiedCommit": "d608e97969b5995a442142aa69bd5a077f39dcb0",
