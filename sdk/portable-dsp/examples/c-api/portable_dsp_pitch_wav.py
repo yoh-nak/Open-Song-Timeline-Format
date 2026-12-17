@@ -8,39 +8,9 @@ import math
 import wave
 
 from pcm16_wav import _open_pcm_wav, _read_pcm_blocks, resolve_pcm_frame_range
+from portable_dsp_analysis import MAX_WINDOW_FRAMES, analyze_pcm_window
 
-MAX_WINDOW_FRAMES = 4096
-MAX_LAG_FRAMES = 1024
 MAX_WINDOWS = 64
-PERIODICITY_THRESHOLD = 0.15
-RMS_FLOOR = 0.001
-
-
-def _estimate(samples, first_lag, last_lag):
-    """Find the first sufficiently periodic trough in a normalized difference curve."""
-    mean = sum(samples) / len(samples)
-    rms = math.sqrt(sum((value - mean) ** 2 for value in samples) / len(samples))
-    if rms < RMS_FLOOR:
-        return None, None, "below-level-floor"
-
-    # Compare the same number of sample pairs at every lag, including neighbors
-    # of the search bounds needed for interpolation.
-    comparison_frames = len(samples) - last_lag - 1
-    reference = samples[:comparison_frames]
-    curve = [1.0]
-    total = 0.0
-    for lag in range(1, last_lag + 2):
-        shifted = samples[lag:lag + comparison_frames]
-        difference = sum((a - b) ** 2 for a, b in zip(reference, shifted, strict=True))
-        total += difference
-        curve.append(lag * difference / total if total else 1.0)
-
-    for lag in range(first_lag, last_lag + 1):
-        left, center, right = curve[lag - 1:lag + 2]
-        if center < PERIODICITY_THRESHOLD and center < left and center <= right:
-            offset = (left - right) / (2.0 * (left - 2.0 * center + right))
-            return lag + offset, 1.0 - center, None
-    return None, None, "no-periodic-candidate"
 
 
 def analyze_pitch_wav(source, *, start_frame, frame_count, channel=0, min_hz=80.0, max_hz=1000.0):
@@ -102,12 +72,6 @@ def _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, 
     with _open_pcm_wav(source, (2, 3, 4)) as (original, width, channels, rate):
         if type(channel) is not int or not 0 <= channel < channels:
             raise ValueError("channel must select an existing input channel.")
-        if max_hz > rate / 4:
-            raise ValueError("max_hz must be at most one quarter of the sample rate.")
-        first_lag = math.floor(rate / max_hz)
-        last_lag = math.ceil(rate / min_hz)
-        if last_lag > MAX_LAG_FRAMES or frame_count < 3 * last_lag + 1:
-            raise ValueError("Pitch range exceeds the lag budget or needs a longer window.")
         extent = frame_count + hop_frames * (window_count - 1)
         resolve_pcm_frame_range(original.getnframes(), start_frame, extent)
         windows = []
@@ -115,10 +79,11 @@ def _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, 
             start = start_frame + hop_frames * index
             original.setpos(start)
             block = next(_read_pcm_blocks(original, frame_count, width, channels, frame_count))
-            lag, periodicity, reason = _estimate(block[channel::channels], first_lag, last_lag)
-            pitch = rate / lag if lag is not None else None
-            if pitch is not None and not min_hz <= pitch <= max_hz:
-                pitch, periodicity, reason = None, None, "outside-pitch-range"
+            result = analyze_pcm_window(
+                block[channel::channels], sample_rate_hz=rate, start_frame=start,
+                channel=channel, min_hz=min_hz, max_hz=max_hz,
+            )
+            # Keep the WAV v1 wire shape unchanged.
             windows.append({
                 "resultVersion": 1,
                 "startFrame": start,
@@ -127,9 +92,9 @@ def _analyze_windows(source, start_frame, frame_count, channel, min_hz, max_hz, 
                 "sampleRateHz": rate,
                 "sampleBits": 8 * min(width, 3),
                 "containerBits": 8 * width,
-                "pitchHz": pitch,
-                "periodicity": periodicity,
-                "reason": reason,
+                "pitchHz": result["pitchHz"],
+                "periodicity": result["periodicity"],
+                "reason": result["reason"],
             })
         return windows
 

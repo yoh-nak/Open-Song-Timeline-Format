@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import wave
 
+from portable_dsp_analysis import analyze_pcm_window
 from portable_dsp_pitch_wav import analyze_note_candidates_wav, analyze_pitch_contour_wav, analyze_pitch_wav
 
 RATE = 16000
@@ -36,6 +37,38 @@ class PitchWindowTest(unittest.TestCase):
 
     def analyze(self, **options):
         return analyze_pitch_wav(self.source, **({"start_frame": 0, "frame_count": FRAMES} | options))
+
+    def test_pcm_window_matches_selected_wav_channel(self):
+        pcm = [round(tone(i, 440) * 32768) / 32768 for i in range(FRAMES)]
+        original = pcm.copy()
+        self.write([0] * 14 + [x for sample in pcm for x in (0, sample)], channels=2)
+        result = analyze_pcm_window(pcm, sample_rate_hz=RATE, start_frame=7, channel=1)
+        self.assertEqual(pcm, original)
+        self.assertEqual(result["endFrameExclusive"], 7 + FRAMES)
+        self.assertAlmostEqual(result["pitchHz"], 440, delta=0.5)
+        wav = self.analyze(start_frame=7, channel=1)
+        for key in ("pitchHz", "periodicity", "reason", "startFrame", "channel", "sampleRateHz"):
+            self.assertEqual(result[key], wav[key])
+
+    def test_pcm_levels_include_dc_but_dc_has_no_pitch(self):
+        for value in (0, -0.5):
+            result = analyze_pcm_window([value] * FRAMES, sample_rate_hz=RATE, start_frame=0)
+            self.assertEqual((result["peak"], result["rms"]), (abs(value), abs(value)))
+            self.assertIsNone(result["pitchHz"])
+            self.assertIsNone(result["periodicity"])
+            self.assertEqual(result["reason"], "below-level-floor")
+        result = analyze_pcm_window([0, -1] * 512, sample_rate_hz=RATE, start_frame=0)
+        self.assertEqual(result["peak"], 1)
+        self.assertAlmostEqual(result["rms"], math.sqrt(0.5))
+
+    def test_pcm_rejects_bad_samples_clocks_and_ranges(self):
+        defaults = dict(samples=[0] * FRAMES, sample_rate_hz=RATE, start_frame=0)
+        for change in ({"channel": -1}, {"start_frame": True}, {"sample_rate_hz": 0},
+                       {"min_hz": 1}, {"max_hz": 4001}, {"samples": [0] * 600},
+                       {"samples": [0] * 4097},
+                       *({"samples": [x] * FRAMES} for x in (math.nan, math.inf, -1.1, True))):
+            with self.subTest(change=list(change)), self.assertRaises(ValueError):
+                analyze_pcm_window(**(defaults | change))
 
     def test_stereo_source_seek_and_selected_channel(self):
         self.write(
