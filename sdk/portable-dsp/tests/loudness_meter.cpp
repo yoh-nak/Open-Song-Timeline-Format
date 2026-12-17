@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/loudness_meter.hpp>
+#include <cstdio>
+
+using Meter = portable_dsp::LoudnessMeter;
+constexpr double tau = 6.2831853071795864769;
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "failure at line %d: %s\n", __LINE__, #x); return 1; } } while (false)
+
+int main() {
+    Meter meter;
+    constexpr unsigned n = 48000 * 3;
+    std::vector<float> mono(n), pair(2*n);
+    for (unsigned i = 0; i < n; ++i) {
+        mono[i] = static_cast<float>(std::sin(tau*997*i/48000));
+        pair[2*i] = mono[i];
+        pair[2*i+1] = -mono[i];
+    }
+    CHECK(!meter.read() && !meter.push(mono.data(), 1));
+    CHECK(!meter.reset(44100, 1, n) && !meter.reset(48000, 3, n) && !meter.reset(48000, 1, 0));
+    CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
+    auto ref = *meter.read();
+    CHECK(ref.frames == n && ref.loudness_end_frame == n && ref.blocks == 27 && ref.gated_blocks == 27);
+    CHECK(ref.integrated_lufs && std::abs(*ref.integrated_lufs + 3.01) < 0.02);
+    CHECK(ref.short_term_lufs && std::abs(*ref.short_term_lufs + 3.01) < 0.02);
+    CHECK(ref.momentary_lufs && std::abs(*ref.momentary_lufs + 3.01) < 0.03);
+    CHECK(!meter.push(mono.data(), 1));
+
+    CHECK(meter.reset(48000, 1, n));
+    CHECK(meter.push(mono.data(), 19199));
+    CHECK(!meter.read()->momentary_lufs && !meter.read()->integrated_lufs);
+    CHECK(meter.push(mono.data()+19199, 1));
+    CHECK(meter.read()->momentary_lufs && !meter.read()->short_term_lufs);
+    for (unsigned i = 19200; i < n; i += 317) {
+        CHECK(meter.push(mono.data()+i, std::min(317u, n-i)));
+    }
+    auto split = *meter.read();
+    CHECK(split.integrated_lufs == ref.integrated_lufs && split.true_peak == ref.true_peak);
+    CHECK(split.short_term_lufs == ref.short_term_lufs && split.momentary_lufs == ref.momentary_lufs);
+
+    CHECK(meter.reset(48000, 2, n));
+    float broken[] = {1, 1, 0, NAN};
+    CHECK(!meter.push(broken, 2) && !meter.read());
+    CHECK(!meter.push(nullptr, 1) && !meter.push(broken, 0));
+    CHECK(meter.push(pair.data(), n));
+    CHECK(!meter.reset(48000, 0, 1));
+    auto stereo = *meter.read();
+    CHECK(stereo.integrated_lufs && std::abs(*stereo.integrated_lufs) < 0.02);
+    CHECK(std::abs(*stereo.integrated_lufs - *ref.integrated_lufs - 10*std::log10(2.0)) < 1e-9);
+
+    // Two seconds loud, one quiet but above the absolute gate. Only the 7
+    // wholly quiet blocks fail the relative gate, three straddling blocks pass.
+    for (unsigned i = 96000; i < n; ++i) mono[i] *= 0.01f;
+    CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
+    auto mixed = *meter.read();
+    CHECK(mixed.blocks == 27 && mixed.gated_blocks == 20);
+    CHECK(mixed.integrated_lufs && std::abs(*mixed.integrated_lufs + 3.35) < 0.03);
+    for (auto& x : mono) x *= 0.0001f;
+    CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
+    CHECK(!meter.read()->integrated_lufs && meter.read()->short_term_lufs);
+    std::fill(mono.begin(), mono.end(), 0);
+    CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
+    auto zero = *meter.read();
+    CHECK(!zero.integrated_lufs && !zero.short_term_lufs && !zero.momentary_lufs);
+    CHECK(!zero.true_peak_dbtp && zero.sample_peak == 0 && zero.true_peak == 0);
+
+    // Last-frame impulse exercises the FIR tail without inventing a loudness block.
+    float impulse[] = {0, -1.25f};
+    CHECK(meter.reset(48000, 2, 1) && meter.push(impulse, 1));
+    CHECK(meter.read()->sample_peak == 1.25 && meter.read()->true_peak == 1.25 * 0.97216796875);
+    CHECK(meter.read()->loudness_end_frame == 0);
+    // A 12 kHz sine shifted by 45 degrees has unit continuous peak.
+    for (unsigned i = 0; i < n; ++i) {
+        const double fade = std::min({1.0, i/4800.0, (n-1-i)/4800.0});
+        mono[i] = static_cast<float>((i%4 < 2 ? 1 : -1) * std::sqrt(0.5) * fade);
+    }
+    CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
+    const auto high = *meter.read();
+    CHECK(std::abs(high.sample_peak - std::sqrt(0.5)) < 1e-7);
+    CHECK(high.true_peak_dbtp && std::abs(*high.true_peak_dbtp) < 0.3);
+    std::printf("997 Hz mono %.5f, stereo %.5f, gated %.5f LUFS, 12 kHz %.5f dBTP\n",
+                *ref.integrated_lufs, *stereo.integrated_lufs, *mixed.integrated_lufs, *high.true_peak_dbtp);
+}
