@@ -5014,3 +5014,22 @@ ctest --test-dir example-build -R stereo_echo --output-on-failure
 ./example-build/portable_dsp_stereo_echo stereo stereo.wav
 ./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
 ```
+
+<a id="set-delay-time-by-note-value"></a>
+### Ajustar el retardo por figura musical
+
+Tras la ruta del nuevo WAV, indica un tempo fijo de negra (20–400 BPM, hasta tres decimales) y una figura. Usa 1/4, 1/8 o 1/16. Añade un punto para el puntillo o t para un tresillo. En estéreo puedes añadir otra figura para la derecha. El ping-pong comparte un intervalo. Se redondea a la trama más cercana a 48 kHz y los empates hacia arriba. Solo cambia el intervalo del eco. La frase original se conserva y la exportación termina a los seis segundos aunque quede eco.
+
+```text
+120 BPM     0 ms     166.67 ms     250 ms     333.33 ms     375 ms     500 ms
+1/8t        L          R                        L                        R
+1/8         L                        R                                   L
+1/8.        L                                                 R
+```
+
+```sh
+./example-build/portable_dsp_stereo_echo ping-pong eighth.wav 120 1/8
+./example-build/portable_dsp_stereo_echo ping-pong dotted.wav 120 1/8.
+./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
+./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
+```

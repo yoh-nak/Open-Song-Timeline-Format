@@ -2705,3 +2705,5 @@ The existing Audio Comp choices for the candidate OSTFP can be saved in TypeScri
 The standalone C++ EQ example crossfades two fixed eight-band settings at 48 kHz. The public SDK and C ABI are unchanged.
 
 The standalone C++ delay example uses fixed stereo or ping-pong feedback at 48 kHz. It does not implement tempo automation or a plug-in.
+
+The C++ echo example accepts a constant tempo and straight, dotted or triplet note values. No host clock or tempo map is read.

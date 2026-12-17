@@ -4831,3 +4831,21 @@ ctest --test-dir example-build -R stereo_echo --output-on-failure
 ./example-build/portable_dsp_stereo_echo stereo stereo.wav
 ./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
 ```
+
+### Set delay time by note value
+
+After the new WAV path, enter a constant quarter-note tempo (20–400 BPM, up to three decimal places) and a note. Use 1/4, 1/8 or 1/16. Append a period for dotted notes or t for triplets. Stereo accepts a second note for the right channel. Ping-pong uses one interval. Each interval rounds to the nearest 48 kHz frame, with ties up. Only the echoes follow the tempo. The six-second source stays fixed and the file ends even if repeats remain.
+
+```text
+120 BPM     0 ms     166.67 ms     250 ms     333.33 ms     375 ms     500 ms
+1/8t        L          R                        L                        R
+1/8         L                        R                                   L
+1/8.        L                                                 R
+```
+
+```sh
+./example-build/portable_dsp_stereo_echo ping-pong eighth.wav 120 1/8
+./example-build/portable_dsp_stereo_echo ping-pong dotted.wav 120 1/8.
+./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
+./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
+```

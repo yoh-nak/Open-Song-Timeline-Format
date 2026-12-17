@@ -2677,3 +2677,5 @@ TypeScript・PythonのCore参照検査は5.4.0、6.0.0-draft.1、候補6.0.0の�
 The standalone C++ EQ example crossfades two fixed eight-band settings at 48 kHz. The public SDK and C ABI are unchanged.
 
 The standalone C++ delay example uses fixed stereo or ping-pong feedback at 48 kHz. It does not implement tempo automation or a plug-in.
+
+The C++ echo example accepts a constant tempo and straight, dotted or triplet note values. No host clock or tempo map is read.

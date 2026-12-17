@@ -5014,3 +5014,22 @@ ctest --test-dir example-build -R stereo_echo --output-on-failure
 ./example-build/portable_dsp_stereo_echo stereo stereo.wav
 ./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
 ```
+
+<a id="set-delay-time-by-note-value"></a>
+### 按音符时值设置延迟
+
+在新 WAV 路径后输入以四分音符为一拍的固定速度（20 至 400 BPM，最多三位小数）和音符时值。使用 1/4、1/8 或 1/16，末尾加英文句点表示附点，加 t 表示三连音。立体声模式可为右声道追加一个时值，乒乓模式共用一个间隔。按 48 kHz 四舍五入到整帧。只有回声间隔随速度变化，原始乐句保持不变，即使仍有回声也会在六秒时结束导出。
+
+```text
+120 BPM     0 ms     166.67 ms     250 ms     333.33 ms     375 ms     500 ms
+1/8t        L          R                        L                        R
+1/8         L                        R                                   L
+1/8.        L                                                 R
+```
+
+```sh
+./example-build/portable_dsp_stereo_echo ping-pong eighth.wav 120 1/8
+./example-build/portable_dsp_stereo_echo ping-pong dotted.wav 120 1/8.
+./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
+./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
+```

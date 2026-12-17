@@ -2726,3 +2726,5 @@ Las opciones de audio comp existentes para el candidato OSTFP se pueden almacena
 El ejemplo independiente de C++ mezcla dos ajustes fijos de ocho bandas a 48 kHz. El SDK público y la ABI de C no cambian.
 
 El ejemplo de C++ usa retardos fijos en estéreo o ping-pong a 48 kHz. No incluye automatización de tempo ni complemento.
+
+El ejemplo de eco en C++ admite tempo constante y figuras simples, con puntillo o en tresillo. No lee el reloj del anfitrión ni mapas de tempo.

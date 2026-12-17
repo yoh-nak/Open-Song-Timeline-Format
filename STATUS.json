@@ -1,4 +1,12 @@
 {
+  "portableDspTempoEcho": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "8e7e9ed2e3eac53c661d6f7fd681c65eac404aa0",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 48 kHz, test_stereo_echo.py checked 9 timing cases, 13 invalid commands, 2 byte-identical default comparisons and maximum PCM16 residual 1.0. 256 BPM sixteenth rounded from 2812.5 to 2813 frames.",
+    "pending": "No host clock or tempo changes. Other platforms unverified.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "decodedWindowsKernelReplay": {
     "branch": "develop",
     "baseCommit": "56a06ba1e5d2105e9123cd8d713aaefe991b842b",

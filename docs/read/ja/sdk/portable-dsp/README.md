@@ -5014,3 +5014,22 @@ ctest --test-dir example-build -R stereo_echo --output-on-failure
 ./example-build/portable_dsp_stereo_echo stereo stereo.wav
 ./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
 ```
+
+<a id="set-delay-time-by-note-value"></a>
+### 音符の長さで反響の間隔を決める
+
+新しいWAVの保存先に続けて、四分音符を1拍とする固定テンポ（20～400 BPM、小数第3位まで）と音符を指定します。1/4、1/8、1/16の末尾にピリオドを付けると付点、tを付けると三連符になります。ステレオでは右用の音符を追加でき、ピンポンでは左右共通の間隔を使います。48 kHzのフレーム数に四捨五入します。テンポに合わせて変わるのは反響の間隔だけです。原音は同じで、反響が残っていても6秒で書き出しを終了します。
+
+```text
+120 BPM     0 ms     166.67 ms     250 ms     333.33 ms     375 ms     500 ms
+1/8t        L          R                        L                        R
+1/8         L                        R                                   L
+1/8.        L                                                 R
+```
+
+```sh
+./example-build/portable_dsp_stereo_echo ping-pong eighth.wav 120 1/8
+./example-build/portable_dsp_stereo_echo ping-pong dotted.wav 120 1/8.
+./example-build/portable_dsp_stereo_echo ping-pong triplet.wav 120 1/8t
+./example-build/portable_dsp_stereo_echo stereo split.wav 123.456 1/4t 1/16.
+```

@@ -1,4 +1,16 @@
 {
+  "Windows x64でテンポと音符の組み合わせ9通りのPCMを照合し、不正な指定13通りでWAVが作成されないことを確認しました。": {
+    "en": "Nine tempo and note combinations passed PCM checks on Windows x64. Thirteen invalid commands produced no WAV.",
+    "ja": "Windows x64でテンポと音符の組み合わせ9通りのPCMを照合し、不正な指定13通りでWAVが作成されないことを確認しました。",
+    "es": "En Windows x64 se verificaron nueve combinaciones de tempo y figura en PCM. Trece órdenes inválidas no generaron WAV.",
+    "zh": "在 Windows x64 上验证了九组速度与时值的 PCM 输出。十三条无效命令均未生成 WAV。"
+  },
+  "The C++ echo example accepts a constant tempo and straight, dotted or triplet note values. No host clock or tempo map is read.": {
+    "en": "The C++ echo example accepts a constant tempo and straight, dotted or triplet note values. No host clock or tempo map is read.",
+    "ja": "C++のディレイ例は固定テンポで通常音符、付点音符、三連符に対応します。ホストのクロックやテンポマップは読みません。",
+    "es": "El ejemplo de eco en C++ admite tempo constante y figuras simples, con puntillo o en tresillo. No lee el reloj del anfitrión ni mapas de tempo.",
+    "zh": "C++ 回声示例支持固定速度下的普通、附点和三连音时值。不读取宿主时钟或速度映射。"
+  },
   "For a decoded Windows kernel export, normalize scheduler waits and file reads before running the existing callback checker. Use `OSTF-Windows-Kernel-QPC-Events-1` with the raw QPC frequency, capture bounds, zero recorded losses, and unique thread lifetimes under `threads`. Supply ordered `events` with `qpc`; use `thread-waiting` and `thread-ready` with `threadId`, and `read-start` and `read-complete` with `requestId`. The read start also needs its initiating `threadId`. The end of a scheduler wait is the ready transition. The initiating thread owns the read even when completion executes elsewhere. Provide both positive controls and a complete lifetime for every selected callback. The input is decoded JSON. ETL collection and decoding are separate steps.": {
     "en": "For a decoded Windows kernel export, normalize scheduler waits and file reads before running the existing callback checker. Use `OSTF-Windows-Kernel-QPC-Events-1` with the raw QPC frequency, capture bounds, zero recorded losses, and unique thread lifetimes under `threads`. Supply ordered `events` with `qpc`; use `thread-waiting` and `thread-ready` with `threadId`, and `read-start` and `read-complete` with `requestId`. The read start also needs its initiating `threadId`. The end of a scheduler wait is the ready transition. The initiating thread owns the read even when completion executes elsewhere. Provide both positive controls and a complete lifetime for every selected callback. The input is decoded JSON. ETL collection and decoding are separate steps.",
     "ja": "デコード済みのWindowsカーネルイベントは、待機とファイル読込を区間に変換してから既存のコールバック検証に渡します。`OSTF-Windows-Kernel-QPC-Events-1` には、生のQPCの周波数、収集区間、欠落ゼロの記録、`threads` に重複しないスレッドの生存区間を入れます。`events` は `qpc` 順に並べ、`thread-waiting` と `thread-ready` に `threadId`、`read-start` と `read-complete` に `requestId` を指定します。読込開始には開始側の `threadId` も必要です。待機区間の終点は実行可能になった時刻です。読込は完了処理のスレッドにかかわらず、開始側に関連付けます。待機と読込の対照操作、および各コールバックを覆うスレッドの生存区間を用意します。入力はデコード済みJSONです。ETLの取得とデコードは別工程です。",
