@@ -1,4 +1,7 @@
 {
+  "両SDKで1番・2番括弧を含む5音のスコアから1、2、3、2、4、5の順に6回の発音を取得した。反復を解除すると元のバイト列に戻った。": "Both SDKs read six attacks from five written notes in the order 1, 2, 3, 2, 4, 5. Removing repeats restored the source bytes.",
+  "`stageNotationRepeats`": "`stageNotationRepeats`",
+  "`stage_notation_repeats`": "`stage_notation_repeats`",
   "両SDKで5/8拍子の弱起480 tickと終止小節720 tickを組み合わせた。終止小節を元に戻すとスコアのバイト列が一致した。": "Both SDKs paired a 480-tick pickup with a 720-tick closing measure in 5/8. Restoring the original ending reproduced the source bytes.",
   "`stageNotationEnding`": "`stageNotationEnding`",
   "`stage_notation_ending`": "`stage_notation_ending`",

@@ -57,6 +57,7 @@
 | [stage_notation_beams](#stage_notation_beams) | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 |
 | [stage_notation_ending](#stage_notation_ending) | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 |
 | [stage_notation_melody](#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 |
+| [stage_notation_repeats](#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
 | [stage_notation_spelling](#stage_notation_spelling) | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 |
 | [stage_notation_transposition](#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
 | [stage_piano_score](#stage_piano_score) | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 |
@@ -1183,7 +1184,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L639) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L716) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_ending
 
@@ -1203,7 +1204,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L650) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/ending.py#L18)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L727) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/ending.py#L18)
 
 ## stage_notation_melody
 
@@ -1223,7 +1224,27 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L590) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L667) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.py#L16)
+
+## stage_notation_repeats
+
+**使う場面 / When to use**　反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい。
+
+**得られるもの / Outcome**　元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Replace written repeats and their finite playback plan. An empty list restores linear playback.
+
+~~~python
+stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, int, int] | tuple[int, int, int, int, int]]) -> ByteSequence
+~~~
+
+**呼び出し方 / Call** `stage_notation_repeats(source, repeats)`
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L736) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_spelling
 
@@ -1243,7 +1264,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L615) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.py#L15)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L692) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.py#L15)
 
 ## stage_notation_transposition
 
@@ -1263,7 +1284,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L623) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L700) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.py#L14)
 
 ## stage_piano_score
 
@@ -1283,7 +1304,7 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L600) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.py#L22)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L677) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.py#L22)
 
 ## validate_candidate_core_take_groups
 

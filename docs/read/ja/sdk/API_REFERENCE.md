@@ -2443,6 +2443,41 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="repeats-and-alternate-endings"></a>
+## 反復記号と1番・2番括弧
+
+SDKで作成した旋律やピアノのスコアで反復区間をまとめて置き換えます。小節番号は0から数え、終了位置の小節は範囲に含めません。重ならない区間を昇順に指定し、演奏回数は合計2〜8回とします。括弧を使う場合は、1回目に1番括弧まで演奏し、2回目は共通部分から2番括弧に進みます。
+
+反復を再生するには有限の演奏プランを使います。元の音符は楽譜の順に保持されます。連続する小節を一つのVisitにまとめ、跳躍時に持続音を切ります。移動先より前に始まった音は鳴らし直しません。空のリストで反復記号とプランを削除できます。反復の入れ子や他の跳躍記号には未対応です。
+
+[`stageNotationRepeats`](../../../../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../../../../examples/sdk/notation-melody/repeats.py)
+
+~~~javascript
+const part = stageNotationRepeats(source, [[1, 3, 2, 2, 4]]).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 11520, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_repeats(source, [(1, 3, 2, 2, 4)]).copy_bytes()
+gates = read_core_visit_note_window(part, "notation-repeat", 0, 11520, 200000, 10000)
+~~~
+
+~~~text
+repeats.ostf       1  |: 2  [1. 3 :| [2. 4 ] 5
+source index       0     1      2        3   4
+notation-repeat    1 → 2 → 3 → 2 → 4 → 5
+performance tick   0  1920 3840 5760 7680 9600
+
+source = exact SDK notation bytes
+repeats = [(start, stop, passes), ...] | [(start, stop, 2, first, after), ...]
+common [start, first)   1. [first, stop)   2. [stop, after)
+result = ByteSequence   64 measures × 8 passes maximum
+SDK.INVALID_ARGUMENT = overlap, invalid bounds or pass count
+SDK.UNSUPPORTED_FORMAT = noncanonical score, inconsistent navigation or plan
+node examples/sdk/notation-melody/repeats.mjs
+python examples/sdk/notation-melody/repeats.py
+~~~
+
 <a id="closing-measures-and-barlines"></a>
 ## 終止小節と小節線
 

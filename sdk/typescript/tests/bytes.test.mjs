@@ -7423,3 +7423,37 @@ test("notation melody ending respects complete tuplets and the first beats of an
   const pickup = sdk.stageNotationMelody(1, [], undefined, false, undefined, false, [], undefined, 480).copyBytes();
   assert.throws(() => end(pickup, 240), errorCode("SDK.INVALID_ARGUMENT"));
 });
+
+test("notation melody repeats link alternate endings to an exact finite plan", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/repeats.ostf", import.meta.url));
+  const repeat = sdk.stageNotationRepeats;
+  const original = repeat(file, []).copyBytes();
+  assert.deepEqual(Buffer.from(repeat(original, [[1,3,2,2,4]]).copyBytes()), file);
+  const gates = sdk.readCoreVisitNoteWindow(file, "notation-repeat", 0, 11520, 200000, 10000);
+  assert.deepEqual(gates.map(g => g.note.id), ["n0","n1","n2","n1","n3","n4"]);
+  const score = JSON.parse(file);
+  assert.deepEqual(score.notation.navigation.slice(2).map(m => m.passes), [[1],[2]]);
+  assert.equal(score.notation.navigation[1].targetId, score.notation.navigation[0].id);
+  score.performancePlans[0].visits[0].sourceRange.duration--;
+  assert.throws(() => repeat(Buffer.from(JSON.stringify(score)), []), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  for (const rows of [[[0,2,1]], [[0,2,9]], [[0,6,2]], [[0,3,2],[2,4,2]], [[0,3,2,0,4]],
+    [[0,3,3,1,4]], [[0,3,2,2,3]], [[0,3,2,2,5],[4,5,2]]]) {
+    assert.throws(() => repeat(file, rows), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+});
+
+test("notation melody repeated piano gates cut only on jumps and rebuild after a closing edit", () => {
+  const held = [{ id:"held", pitch:60, startTick:1680, endTickExclusive:4080 }];
+  const base = sdk.stagePianoScore(4, held, [], []).copyBytes();
+  const part = sdk.stageNotationRepeats(base, [[0,2,3],[2,4,2]]).copyBytes();
+  const gates = sdk.readCoreVisitNoteWindow(part, "notation-repeat", 0, 19200, 200000, 10000);
+  assert.deepEqual(gates.map(g => [g.performanceStartTick,g.performanceEndTick]),
+    [[1680,3840],[5520,7680],[9360,11760]]);
+  assert.deepEqual(sdk.stagePianoScore(4, held, [], [], part).copyBytes(), part);
+  const short = sdk.stageNotationEnding(part, 960).copyBytes();
+  const score = JSON.parse(new TextDecoder().decode(short));
+  assert.equal(score.performancePlans[0].visits.at(-1).sourceRange.duration, 2880);
+  assert.equal(score.notation.navigation.at(-1).anchor.offsetQuarter.numerator, 2);
+  assert.deepEqual(sdk.stageNotationEnding(short, 0, "regular").copyBytes(), part);
+  assert.throws(() => sdk.stagePianoScore(3, held, [], [], part), errorCode("SDK.INVALID_ARGUMENT"));
+});
