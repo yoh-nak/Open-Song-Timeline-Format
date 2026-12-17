@@ -3,8 +3,11 @@
 
 from copy import deepcopy
 from hashlib import sha256
+from importlib import import_module
 import json
 from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from zipfile import ZipFile
 
@@ -298,6 +301,33 @@ class PlaybackWaitTraceTests(TestCase):
         self.assertEqual(result["format"], "OSTF-Playback-External-Callback-Trace-1")
         self.assertEqual(result["affectedProjectFrames"], {"wait": [], "file-io": [64]})
         self.assertEqual(result["realTime"], "requires-check")
+
+    def test_automation_attributes_kernel_events_only_to_selected_callbacks(self):
+        examples = str(Path(__file__).resolve().parents[1])
+        sys.path.insert(0, examples)
+        check = import_module("check-clap-sidechain-automation-capture")
+        selected = [(64, 64, 128, 100, 1)]
+        covered = self.events | {
+            "eventScope": "kernel-scheduler-wait-and-file-read",
+            "threadCoverage": [event("lifetime", 20, tid, 0, 80) for tid in (21, 22, 23)],
+            "events": self.events["events"] + [event("wait", 20, 21, 22, 24)],
+        }
+        with TemporaryDirectory() as directory:
+            path = Path(directory, "kernel.json")
+            raw = json.dumps(covered).encode()
+            path.write_bytes(raw)
+            result = check.verify_callback_observation(self.raw, selected, path, sampled=False)
+            self.assertEqual(result["affectedProjectFrames"], {"wait": [], "file-io": [64]})
+            self.assertEqual(result["externalSha256"], sha256(raw).hexdigest())
+            self.assertEqual(result["realTime"], "requires-check")
+            for bad, message in (
+                (self.events, "requires normalized kernel"),
+                (covered | {"threadCoverage": covered["threadCoverage"][2:]}, "complete callback"),
+                (covered | {"lostEvents": 1}, "lost or unaccounted"),
+            ):
+                path.write_text(json.dumps(bad), encoding="utf-8")
+                with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                    check.verify_callback_observation(self.raw, selected, path, sampled=False)
 
     def test_sample_is_attributed_only_inside_a_callback_on_its_thread(self):
         result = playback(self.raw, self.raw_pcm, self.samples, sampled=True)

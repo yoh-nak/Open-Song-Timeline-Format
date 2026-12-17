@@ -1,4 +1,12 @@
 {
+  "sdkClapSustainedKernelReplay": {
+    "status": "verified-correlation-path-real-host-capture-pending",
+    "baseCommit": "22eb02557b5a1b2e6256585a77dd1fd7e94e8208",
+    "source": "examples/sdk/check-clap-sidechain-automation-capture.py",
+    "verification": "25 Windows Python correlation tests passed. The kernel path checks selected thread coverage, loss, positive controls, project frames and source identity. A control-only event document is refused.",
+    "pending": "A loss-free scheduler and file-read export from sustained CLAP playback in the independent host has not been captured in this session.",
+    "next": "Capture the sustained host run with examples/sdk/tools-editing/record_windows_kernel_playback.py on a Windows runner permitted to collect WPR kernel events; normalize the capture and pass --kernel-events to the sidechain playback verifier."
+  },
   "sdkClapSustainedWaitSampling": {
     "status": "verified-replay-wait-coverage-inconclusive",
     "baseCommit": "795364c80476dcc48a10150a3a1ee9e860fb93e4",

@@ -6058,6 +6058,12 @@ Supply --wait-samples with an independently captured Windows wait-chain JSON fro
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --wait-samples WINDOWS_WAIT_SAMPLES.json
 ```
 
+For event-based verification of the same playback, pass --kernel-events with normalized Windows kernel scheduler wait and file-read events. The verifier requires both positive controls, full coverage of every selected callback thread and zero recorded event loss. It reports affected project frames and the SHA-256 of the event input. The observed event scope does not qualify general real-time execution.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --kernel-events NORMALIZED_KERNEL.json
+```
+
 In two Windows x64 silent-device runs, 750 callbacks per run were within their block periods and all 384,000 stereo PCM frames matched after reopening. The Debug CRT observed zero allocations and frees on the callback thread. The host process recorded 19 and 45 other I/O operations during the measured spans. Those counters cover the whole process. Thread attribution and blocking require separate measurement.
 
 Replay the retained 96 kHz measurements from the capture ZIP. It contains five callback recordings and four Float32 mixdowns. The command checks the independently supplied archive digest, event positions and exact PCM windows. The receipt records the identities of the original host builds, plug-in and projects. Replay uses the observations included in the ZIP.

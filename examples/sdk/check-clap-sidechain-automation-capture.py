@@ -46,7 +46,26 @@ def prepare(output, rate=48000, cycles=1):
             stream.writeframes(samples)
 
 
-def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None):
+def verify_callback_observation(trace, blocks, path, *, sampled):
+    qpc = DEVICE.CALLBACK.callback_qpc_spans(trace, blocks)
+    if qpc is None:
+        raise ValueError("Wait and file-read observations require complete callback QPC windows.")
+    sys.path.insert(0, str(Path(__file__).resolve().with_name("tools-editing")))
+    matcher = import_module("check_sidechain_wait_trace")
+    limit = (2 if sampled else 4) * 1024 * 1024
+    raw = DEVICE.PACKETS.read_bounded(path, limit)
+    external = json.loads(raw)
+    if not isinstance(external, dict):
+        raise ValueError("Expected a JSON object for the external callback observation.")
+    result = matcher.match_playback_observation(qpc, blocks, external, sampled=sampled)
+    if not sampled and result.get("eventScope") != "kernel-scheduler-wait-and-file-read":
+        raise ValueError("Playback event evidence requires normalized kernel scheduler waits and file reads.")
+    return {**result, "externalSha256": sha256(raw).hexdigest()}
+
+
+def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None, kernel_events=None):
+    if wait_samples is not None and kernel_events is not None:
+        raise ValueError("Choose one independent observation per playback trace.")
     start, end = capture_range(rate, cycles)
     _, change, release, _ = fixture_frames(rate)
     trace, _, blocks, pcm = DEVICE.read_playback_window(
@@ -116,13 +135,9 @@ def verify_trace(trace_path, rate=48000, cycles=1, *, wait_samples=None):
                                    for _, _, frames, duration, _ in blocks),
         }
     if wait_samples is not None:
-        qpc = DEVICE.CALLBACK.callback_qpc_spans(trace, blocks)
-        if qpc is None:
-            raise ValueError("Wait samples require complete callback QPC windows.")
-        sys.path.insert(0, str(Path(__file__).resolve().with_name("tools-editing")))
-        match = import_module("check_sidechain_wait_trace").match_playback_observation
-        external = json.loads(DEVICE.PACKETS.read_bounded(wait_samples, 2 * 1024 * 1024))
-        report["callbackWaits"] = match(qpc, blocks, external, sampled=True)
+        report["callbackWaits"] = verify_callback_observation(trace, blocks, wait_samples, sampled=True)
+    if kernel_events is not None:
+        report["callbackKernelEvents"] = verify_callback_observation(trace, blocks, kernel_events, sampled=False)
     return report, pcm
 
 
@@ -153,15 +168,19 @@ def main():
     parser.add_argument("--rate", type=int, choices=RATES, default=48000, help="Project and callback sample rate")
     parser.add_argument("--rendered-wav", type=Path, help="Optional frame-zero stereo Float32 mixdown")
     parser.add_argument("--cycles", type=int, default=1, help="Number of one-second detector cycles")
-    parser.add_argument("--wait-samples", type=Path, help="Independent Windows WCT observations of the first trace")
+    observer = parser.add_mutually_exclusive_group()
+    observer.add_argument("--wait-samples", type=Path, help="Independent Windows WCT observations of the first trace")
+    observer.add_argument("--kernel-events", type=Path, help="Normalized Windows kernel events for the first trace")
     args = parser.parse_args()
-    if args.trace is None and any((args.reopened, args.peer_trace, args.rendered_wav, args.wait_samples)):
-        parser.error("--reopened, --peer-trace, --rendered-wav and --wait-samples require --trace")
+    if args.trace is None and any((args.reopened, args.peer_trace, args.rendered_wav,
+                                   args.wait_samples, args.kernel_events)):
+        parser.error("Playback comparisons and external observations require --trace")
     try:
         if args.prepare is not None:
             prepare(args.prepare, args.rate, args.cycles)
             return
-        original, pcm = verify_trace(args.trace, args.rate, args.cycles, wait_samples=args.wait_samples)
+        original, pcm = verify_trace(args.trace, args.rate, args.cycles,
+                                     wait_samples=args.wait_samples, kernel_events=args.kernel_events)
         result = {"scope": "native-host-sidechain-automation-callback-pcm", "original": original}
         if args.reopened is not None:
             if args.trace.samefile(args.reopened):

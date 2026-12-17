@@ -445,6 +445,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+The sidechain playback example can correlate Windows kernel waits and file reads with the callback intervals verified against PCM. It excludes events outside the selected callbacks and rejects lost events, missing thread coverage and marker-only data. Kernel recording of sustained playback in the independent host remains unverified.
+
 Matched independent Windows wait observations to eight seconds of sidechain playback. The wait control succeeded, but none of the 185 samples could be attributed to the callback thread inside a callback. The result leaves callback waiting unqualified. The complete playing window remained verifiable when the PCM limit was reached after stop. A partial playing capture and samples from another process were refused.
 
 An independent DAW at 48 kHz reproduced all eight threshold changes and 384,000 stereo frames during eight seconds of playback after reopening in a separate process. All 750 callbacks per run were within their block periods. The callback thread recorded zero Debug CRT allocations and frees, while process-wide counters recorded 19 and 45 other I/O operations. Per-thread I/O and waits were not measured.

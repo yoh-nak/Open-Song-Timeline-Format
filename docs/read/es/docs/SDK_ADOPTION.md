@@ -6270,6 +6270,12 @@ Proporciona con --wait-samples el JSON de cadenas de espera de Windows, capturad
 python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --wait-samples WINDOWS_WAIT_SAMPLES.json
 ```
 
+Para verificar la misma reproducción con eventos, pasa mediante --kernel-events las esperas del planificador y las lecturas de archivo normalizadas del núcleo de Windows. El verificador exige ambos controles positivos, cobertura completa de todos los hilos de las llamadas seleccionadas y cero eventos perdidos. Devuelve los fotogramas del proyecto afectados y el SHA-256 de los eventos de entrada. La ejecución general en tiempo real requiere una verificación adicional.
+
+```sh
+python -B examples/sdk/check-clap-sidechain-automation-capture.py --trace TRACE_WITH_QPC.json --cycles 8 --kernel-events NORMALIZED_KERNEL.json
+```
+
 En dos ejecuciones con dispositivo silencioso en Windows x64, las 750 llamadas de cada ejecución duraron menos que sus períodos de bloque y los 384 000 fotogramas PCM estéreo coincidieron después de reabrir. La CRT de depuración observó cero asignaciones y liberaciones en el hilo de la llamada. El proceso anfitrión registró 19 y 45 operaciones de E/S de otro tipo durante los intervalos medidos. Estos contadores abarcan todo el proceso. La atribución a un hilo y el bloqueo requieren mediciones separadas.
 
 Repite las mediciones de 96 kHz desde el ZIP de capturas. Contiene cinco registros de las llamadas de audio y cuatro mezclas Float32. El comando comprueba el resumen del archivo obtenido por separado, las posiciones de los eventos y las ventanas PCM exactas. El registro identifica las compilaciones originales de los anfitriones, el complemento y los proyectos. La repetición usa las observaciones incluidas en el ZIP.
