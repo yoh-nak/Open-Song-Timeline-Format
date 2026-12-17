@@ -101,3 +101,7 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_wav_gain.py"
                 $<TARGET_FILE:portable_dsp_wav_gain>)
 endif()
+
+add_executable(portable_dsp_eq_morph eq_morph.cpp)
+target_link_libraries(portable_dsp_eq_morph PRIVATE PortableDSP::portable_dsp)
+add_test(NAME portable_dsp_eq_morph COMMAND portable_dsp_eq_morph)
