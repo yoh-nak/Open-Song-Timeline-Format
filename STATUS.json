@@ -1,4 +1,18 @@
 {
+  "sdkRepackedRestoredCallback": {
+    "baseCommit": "ca97e7660fa235c1b6400c82725bf2de14070474",
+    "status": "verified-offline-and-reaper-callback-reopen",
+    "source": "examples/sdk/tools-editing/replay_restored_sidechain_callback.py",
+    "verification": "The repacked OSTFP passed a fresh SHA-256 check and the required CLAP preset was restored. The offline 256- and 509-frame runs matched 48000 reference PCM frames at 48 kHz. REAPER 7.86 matched those frames in 334 callbacks in each of the initial and fresh-process reopen runs. The host used 144-frame callbacks, with no deadline overruns. Host I/O was observed during the initial run. Blocking was outside the measurement. Eight focused tests passed. The old archive pin was refused without changing the repacked OSTFP.",
+    "archiveSha256": "568b05fcfb226b2cb0e2086203dc6bb745748aee8dc87178d43589a2fda98897",
+    "referencePcm": "1a2007475a56e69f0669281c97fb25a0e1039e9b1c84ae2bf811a7e86a767a2c",
+    "callbackMaxNs": [
+      136400,
+      87500
+    ],
+    "scope": "Instrumented Windows x64 WASAPI CLAP insertion. Initial trace observed one write and two other I/O events at host-process scope, reopened trace observed none. Blocking I/O, uninstrumented host-wide allocations and physical playback were not verified. The first process required a forced shutdown after it stopped and persisted its trace.",
+    "next": "Capture the same repacked and reviewed preset in an independent host and use kernel interval tracing to locate host I/O around the restored callback."
+  },
   "sdkExternalAudioRelocatedNativeMedia": {
     "baseCommit": "4465af770ca7fcb60bafbede83eeea5e976519a6",
     "status": "verified-offline-native-relocation",

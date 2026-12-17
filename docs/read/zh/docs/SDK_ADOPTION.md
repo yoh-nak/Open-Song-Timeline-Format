@@ -5880,6 +5880,8 @@ python examples/sdk/check-retained-native-automation-recall.py EVIDENCE
 
 处理跨越速度变化的线性增益时，请声明线性插值、逐帧保持和最大事件数量。计划以紧凑的帧区段保存，接收适配器在声明的数量上限内逐帧发送数值。REAPER 测试使用了 30,000 个事件，重新打开后 PCM24 与参考信号最多相差一个码值。将相同的控制点用于普通原生线性包络产生了更大的差异，未通过此参考测试。
 
+要重现重新保存的 OSTFP，请添加 --saved-archive 和 --expected-saved-sha256。参考程序先核验新归档的标识，并将每个成员与已审核原件比较，再启动原生宿主。预设仍需从本地提供且必须匹配保存状态。离线重放核验 256 和 509 帧分块的 PCM。实时回调需在实际宿主中单独测量。
+
 对于包含必需外部预设的重开记录，把授权字节保存为 `preset.bin`。将首次保存的工程导出为 `restored.project`，将其中的原生状态导出为 `restored-state.bin`，并在 `restored-observation.json` 中以 `projectSha256` 和 `stateSha256` 记录两者的 SHA-256。其余两个阶段分别导出 `before-state.bin` 和 `after-state.bin`，并在各自观测中记录 `stateSha256`。初始状态必须与批准的输入一致。应用自动化后，效果器的保存状态可能更新。核对自动化后的两个状态，同时检查保存的增益点和解码后的 PCM。
 
 使用 `--peer`，比较另一宿主重新打开后采集的 Float32 输出与 PCM24 输出。两组记录必须使用相同的 OSTFP、回执、必需预设和自动化计划。每个目录提供含 `name` 和 `binarySha256` 的 `host.json`。若宿主以 Float32 保存增益，在 `audio-profile.json` 中将 `mixdownEncoding` 和 `automationValueEncoding` 都设为 `float32`。核对先验证每个宿主的保存状态、增益点和 PCM。将 Float32 输出量化后，宿主间最多相差一个 PCM24 码。同一宿主重开前后的渲染字节必须一致。

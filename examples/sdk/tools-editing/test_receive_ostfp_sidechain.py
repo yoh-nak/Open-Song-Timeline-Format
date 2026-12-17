@@ -96,6 +96,21 @@ class ReceiverTest(unittest.TestCase):
                         preset_asset_id="reviewed-preset", external_assets={"reviewed-preset": alternate})
             self.assertEqual(rejected.exception.diagnostic.code, code)
 
+    def test_repacked_archive_can_change_zip_bytes_but_not_reviewed_members(self):
+        from replay_restored_sidechain_callback import verify_saved_members
+
+        archive = with_external_preset(fixture(), STATE.data)
+        buffer = BytesIO(archive)
+        with ZipFile(buffer, "a") as rewritten:
+            rewritten.comment = b"Same reviewed members"
+        saved = buffer.getvalue()
+        self.assertNotEqual(identity(saved), identity(archive))
+        verify_saved_members(archive, saved, STATE.data)
+
+        disabled = with_external_preset(fixture(enabled=False), STATE.data)
+        with self.assertRaisesRegex(ValueError, "changed members"):
+            verify_saved_members(archive, disabled, STATE.data)
+
     def test_missing_asset_is_only_silent_when_the_route_is_disabled(self):
         report, _, _, detector = prepare(fixture(enabled=False, bound=False), "detector", PORT, 2, 48000, 4)
         self.assertEqual((report["detector"]["mode"], detector), ("disabled", (0.0,) * 4))
