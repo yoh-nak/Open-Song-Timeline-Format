@@ -21,6 +21,8 @@ El analizador estéreo C++17 recibe pares sincronizados y mide correlación sin 
 
 El medidor C++17 suma potencias de celdas contiguas en mono, Mid, Side o estéreo. Ajusta ataque, caída y retención del máximo eficaz cada 256 muestras.
 
+El medidor C++17 admite mono y estéreo a 48 kHz con ponderación K, dos umbrales e interpolación de cuatro fases. El ejemplo Python procesa WAV PCM16 y PCM24 localmente. Quedan pendientes las señales oficiales y otras frecuencias.
+
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 
 El prototipo de Audio Analysis en Python mide pico, valor eficaz y tono dominante en una ventana PCM. El análisis WAV y la transposición sin conexión comparten el estimador. Se mantienen la API instalada y el formato de archivo.

@@ -1,4 +1,22 @@
 {
+  "WindowsでC++試験5件とWAV試験4件を通過した。フルスケールの997 Hzモノ信号は−3.01026 LUFS、位相45度の12 kHz正弦波はサンプルピーク−3.0103 dBFS、補間後+0.0447 dBTPだった。": {
+    "en": "Five C++ tests and four WAV tests passed on Windows. A 997 Hz full-scale mono tone measured −3.01026 LUFS. A 12 kHz sine at 45 degrees measured −3.0103 dBFS sample peak and +0.0447 dBTP after interpolation.",
+    "ja": "WindowsでC++試験5件とWAV試験4件を通過した。フルスケールの997 Hzモノ信号は−3.01026 LUFS、位相45度の12 kHz正弦波はサンプルピーク−3.0103 dBFS、補間後+0.0447 dBTPだった。",
+    "es": "En Windows pasaron cinco pruebas C++ y cuatro de WAV. Un tono mono de 997 Hz a plena escala dio −3.01026 LUFS. Un seno de 12 kHz a 45 grados dio −3.0103 dBFS de pico de muestra y +0.0447 dBTP tras interpolar.",
+    "zh": "Windows 上通过五项 C++ 测试和四项 WAV 测试。满幅 997 Hz 单声道信号为 −3.01026 LUFS。相位 45 度的 12 kHz 正弦波采样峰值为 −3.0103 dBFS，插值后为 +0.0447 dBTP。"
+  },
+  "The C++17 loudness meter covers 48 kHz mono and stereo with K-weighting, two gates and a four-phase true peak estimate. The Python example streams PCM16 and PCM24 WAV to the local worker. Official test sets and other sample rates remain outside this verification.": {
+    "en": "The C++17 loudness meter covers 48 kHz mono and stereo with K-weighting, two gates and a four-phase true peak estimate. The Python example streams PCM16 and PCM24 WAV to the local worker. Official test sets and other sample rates remain outside this verification.",
+    "ja": "C++17のラウドネスメーターは48 kHzのモノとステレオでK特性補正、2段階のゲート、4相補間によるTrue Peak推定に対応する。Python例はPCM16とPCM24のWAVをローカルで測る。公式試験音源と他のサンプルレートは未検証。",
+    "es": "El medidor C++17 admite mono y estéreo a 48 kHz con ponderación K, dos umbrales e interpolación de cuatro fases. El ejemplo Python procesa WAV PCM16 y PCM24 localmente. Quedan pendientes las señales oficiales y otras frecuencias.",
+    "zh": "C++17 响度表支持 48 kHz 单声道和立体声，采用 K 加权、双门限及四相真峰值估计。Python 示例在本地测量 PCM16 和 PCM24 WAV。尚未验证官方测试集和其他采样率。"
+  },
+  "モノ再生での打ち消しと平滑値を帯域別に調べる。48 kHzのラウドネスとTrue Peakは対応レートを広げる前に公式試験音源と照合する。": {
+    "en": "Compare mono cancellation and smoothed levels by band. Check the 48 kHz loudness and true peak preview against official reference files before expanding rate support.",
+    "ja": "モノ再生での打ち消しと平滑値を帯域別に調べる。48 kHzのラウドネスとTrue Peakは対応レートを広げる前に公式試験音源と照合する。",
+    "es": "Comparar cancelación mono y niveles suavizados por banda. Verificar sonoridad y pico verdadero a 48 kHz con archivos oficiales antes de ampliar las frecuencias admitidas.",
+    "zh": "分频带比较单声道抵消与平滑电平。扩展采样率之前，先用官方信号核对 48 kHz 响度和真峰值。"
+  },
   "Run the acceptance test with an installed Python SDK and the repository baseline. The test creates the receiving project controls in a temporary directory. It checks missing and incorrect required presets, recovery, a moved clip, Undo, and reopening a new binding using the original OSTFP and PCM. The receiving project controls are authored fixtures. The SDK preflight, DSP replay and comparisons are executed.": {
     "en": "Run the acceptance test with an installed Python SDK and the repository baseline. The test creates the receiving project controls in a temporary directory. It checks missing and incorrect required presets, recovery, a moved clip, Undo, and reopening a new binding using the original OSTFP and PCM. The receiving project controls are authored fixtures. The SDK preflight, DSP replay and comparisons are executed.",
     "ja": "Python SDKをインストールし、リポジトリの基準ファイルを展開して受入試験を実行します。試験は作業用ディレクトリに受信プロジェクトの試験データを作成します。必須プリセットの欠落と不一致、復旧、クリップ移動、Undo、新しい照合記録の再読込を、元のOSTFPとPCMを使って確認します。受信プロジェクトには試験用に作成したデータを使います。SDKの事前検査、DSPの再実行、照合は実際に行います。",

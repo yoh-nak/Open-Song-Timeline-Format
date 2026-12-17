@@ -4935,6 +4935,44 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="measure-loudness-and-true-peak-at-48-khz"></a>
+## 测量 48 kHz 音频的响度和真峰值
+
+导出前检查单声道或立体声混音。运行 C++17 示例可测量两个合成信号。测量自己的 48 kHz PCM16 或 PCM24 WAV 时，将已编译程序的路径传给 Python 读取示例。Windows 下请加上 .exe 扩展名。分块读取，不改变原音或采样率。
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+./loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix.wav ./loudness_meter
+```
+
+```text
+#include <portable_dsp/loudness_meter.hpp>
+portable_dsp::LoudnessMeter
+  bool reset(uint32_t rate_hz, unsigned channels, uint32_t max_frames)
+  bool push(const float* pcm, size_t frames)
+  optional<Reading> read() const
+  reset: 48000 Hz, 1 or 2 channels, max_frames > 0, allocation may throw
+  push: finite interleaved floats, 1..remaining frames, headroom allowed
+  false -> invalid input, no samples consumed
+  read: nullopt before input
+  Reading: frames, loudness_end_frame, blocks, gated_blocks, sample_peak,
+           true_peak, true_peak_dbtp, momentary_lufs, short_term_lufs, integrated_lufs
+  measure_wav(source, executable) -> dict
+
+997 Hz mono    |---- -20 dBFS ----| -60 dBFS |
+               0 s               2 s        3 s
+M (400 ms)                         [--------]   -63.0107 LUFS
+S (3 s)        [----------------------------]   -24.7710 LUFS
+I (-70 LUFS, -10 LU)       20 / 27 blocks       -23.3489 LUFS
+12 kHz, 45 deg   sample -3.0103 dBFS   4x +0.0447 dBTP
+```
+
+[ITU-R BS.1770-5, Annexes 1–2](https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-5-202311-I%21%21PDF-E.pdf) · [EBU Tech 3341](https://tech.ebu.ch/loudness)
+
+以 100 毫秒为步长测量最近完整的 400 毫秒和 3 秒窗口。整体响度只计算通过两道门限的完整窗口。静音、没有合格窗口或时长不足时对应值为空。峰值包含尾段，并在插值器副本上补零计算尾部。理论峰值为 0 dB 的 12 kHz 正弦波测得 +0.0447 dBTP，差值来自插值误差。reset 分配内存，read 遍历全部历史，应在音频回调之外执行。尚未验证正式标准符合性。
+
 <a id="track-a-frequency-band-over-time"></a>
 ## 跟踪频带电平与峰值保持
 

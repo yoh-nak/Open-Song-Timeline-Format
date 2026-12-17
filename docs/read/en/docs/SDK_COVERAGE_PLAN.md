@@ -21,6 +21,8 @@ The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correla
 
 The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.
 
+The C++17 loudness meter covers 48 kHz mono and stereo with K-weighting, two gates and a four-phase true peak estimate. The Python example streams PCM16 and PCM24 WAV to the local worker. Official test sets and other sample rates remain outside this verification.
+
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 
 The Python Audio Analysis preview measures peak, RMS and dominant pitch in one PCM window. WAV pitch analysis and offline transposition share the estimator. The installed SDK API and file format are unchanged.

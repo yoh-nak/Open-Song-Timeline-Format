@@ -1,4 +1,13 @@
 {
+  "portableDspLoudness": {
+    "branch": "develop",
+    "verifiedCommit": "d608e97969b5995a442142aa69bd5a077f39dcb0",
+    "source": "sdk/portable-dsp/include/portable_dsp/loudness_meter.hpp",
+    "scope": "The C++17 loudness meter covers 48 kHz mono and stereo with K-weighting, two gates and a four-phase true peak estimate. The Python example streams PCM16 and PCM24 WAV to the local worker. Official test sets and other sample rates remain outside this verification.",
+    "verified": "Five C++ tests and four WAV tests passed on Windows. A 997 Hz full-scale mono tone measured −3.01026 LUFS. A 12 kHz sine at 45 degrees measured −3.0103 dBFS sample peak and +0.0447 dBTP after interpolation. Clang 23.1.6 Release, installed loudness_meter.cpp and local WAV reader.",
+    "notRun": "Official EBU test set, real host deadlines, other platforms or full suite.",
+    "next": "Compare official EBU measurement fixtures. Run ctest --test-dir build -R portable_dsp_loudness -V after building."
+  },
   "sdkRetainedBindingDistributionAcceptance": {
     "baseCommit": "d7f5379512c72514708d666405bbe9a244aa6e3b",
     "status": "verified-reference-acceptance",

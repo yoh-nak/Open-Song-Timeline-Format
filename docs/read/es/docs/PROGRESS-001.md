@@ -1195,3 +1195,5 @@ Los ocho golpes sintéticos coincidieron con la cuadrícula de 5 ms. Un clic bre
 Pasaron tres pruebas C++ en Windows. El ejemplo midió una correlación de 0.60. El promedio conservó 750 Hz y canceló 3000 Hz.
 
 Pasaron cuatro pruebas C++ en Windows. Al cesar el tono Side de 3000 Hz, la primera ventana en silencio dio cero, un valor suavizado de 0.148304 y uno retenido de 0.176777.
+
+En Windows pasaron cinco pruebas C++ y cuatro de WAV. Un tono mono de 997 Hz a plena escala dio −3.01026 LUFS. Un seno de 12 kHz a 45 grados dio −3.0103 dBFS de pico de muestra y +0.0447 dBTP tras interpolar.

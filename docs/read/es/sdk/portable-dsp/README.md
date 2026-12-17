@@ -4935,6 +4935,44 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="measure-loudness-and-true-peak-at-48-khz"></a>
+## Medir sonoridad y pico verdadero a 48 kHz
+
+Comprueba una mezcla mono o estéreo antes de exportarla. El ejemplo C++17 mide dos señales sintéticas. Para un WAV PCM16 o PCM24 de 48 kHz, pasa al lector de Python la ruta del ejemplo compilado. En Windows incluye la extensión .exe. Se conserva el audio y su frecuencia de muestreo.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+./loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix.wav ./loudness_meter
+```
+
+```text
+#include <portable_dsp/loudness_meter.hpp>
+portable_dsp::LoudnessMeter
+  bool reset(uint32_t rate_hz, unsigned channels, uint32_t max_frames)
+  bool push(const float* pcm, size_t frames)
+  optional<Reading> read() const
+  reset: 48000 Hz, 1 or 2 channels, max_frames > 0, allocation may throw
+  push: finite interleaved floats, 1..remaining frames, headroom allowed
+  false -> invalid input, no samples consumed
+  read: nullopt before input
+  Reading: frames, loudness_end_frame, blocks, gated_blocks, sample_peak,
+           true_peak, true_peak_dbtp, momentary_lufs, short_term_lufs, integrated_lufs
+  measure_wav(source, executable) -> dict
+
+997 Hz mono    |---- -20 dBFS ----| -60 dBFS |
+               0 s               2 s        3 s
+M (400 ms)                         [--------]   -63.0107 LUFS
+S (3 s)        [----------------------------]   -24.7710 LUFS
+I (-70 LUFS, -10 LU)       20 / 27 blocks       -23.3489 LUFS
+12 kHz, 45 deg   sample -3.0103 dBFS   4x +0.0447 dBTP
+```
+
+[ITU-R BS.1770-5, Annexes 1–2](https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-5-202311-I%21%21PDF-E.pdf) · [EBU Tech 3341](https://tech.ebu.ch/loudness)
+
+Se miden las últimas ventanas completas de 400 ms y 3 s cada 100 ms. La sonoridad integrada usa bloques completos que superan ambos umbrales. El silencio, la falta de bloques válidos o la duración insuficiente producen valores ausentes. Los picos incluyen el tramo final y se completa la interpolación con ceros sobre una copia. Los +0.0447 dBTP del seno de 12 kHz con pico teórico de 0 dB reflejan el error de interpolación. Reserva memoria con reset y ejecuta read fuera del procesamiento de audio, pues recorre todo el historial. La conformidad formal no está verificada.
+
 <a id="track-a-frequency-band-over-time"></a>
 ## Seguir una banda de frecuencia en el tiempo
 

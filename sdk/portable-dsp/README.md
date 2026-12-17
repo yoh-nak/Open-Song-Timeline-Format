@@ -4783,6 +4783,43 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+## Measure loudness and true peak at 48 kHz
+
+Check a mono or stereo mix before export. Run the C++17 example for two synthetic signals. For your own 48 kHz PCM16 or PCM24 WAV, give the Python reader the path to your compiled example. On Windows include the .exe extension. The file is read in blocks without changing its samples or rate.
+
+```sh
+cd sdk/portable-dsp
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+./loudness_meter
+python examples/c-api/portable_dsp_loudness_wav.py mix.wav ./loudness_meter
+```
+
+```text
+#include <portable_dsp/loudness_meter.hpp>
+portable_dsp::LoudnessMeter
+  bool reset(uint32_t rate_hz, unsigned channels, uint32_t max_frames)
+  bool push(const float* pcm, size_t frames)
+  optional<Reading> read() const
+  reset: 48000 Hz, 1 or 2 channels, max_frames > 0, allocation may throw
+  push: finite interleaved floats, 1..remaining frames, headroom allowed
+  false -> invalid input, no samples consumed
+  read: nullopt before input
+  Reading: frames, loudness_end_frame, blocks, gated_blocks, sample_peak,
+           true_peak, true_peak_dbtp, momentary_lufs, short_term_lufs, integrated_lufs
+  measure_wav(source, executable) -> dict
+
+997 Hz mono    |---- -20 dBFS ----| -60 dBFS |
+               0 s               2 s        3 s
+M (400 ms)                         [--------]   -63.0107 LUFS
+S (3 s)        [----------------------------]   -24.7710 LUFS
+I (-70 LUFS, -10 LU)       20 / 27 blocks       -23.3489 LUFS
+12 kHz, 45 deg   sample -3.0103 dBFS   4x +0.0447 dBTP
+```
+
+[ITU-R BS.1770-5, Annexes 1–2](https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-5-202311-I%21%21PDF-E.pdf) · [EBU Tech 3341](https://tech.ebu.ch/loudness)
+
+Read the latest complete 400 ms and 3 s windows on a 100 ms grid. Integrated loudness uses all complete 400 ms blocks above both gates. A missing value means silence, no qualifying blocks or insufficient duration. Peaks include the partial tail and the interpolator drains into zeros on a copy. The example estimates a 12 kHz sine with a known 0 dB peak at +0.0447 dBTP. The difference is interpolation error. Allocate at reset and run read outside the audio callback, as it scans the full history. No formal compliance claim.
+
 ## Track a frequency band over time
 
 Use one meter per band. Feed consecutive ready frames from SpectrumAnalyzer for mono or StereoAnalyzer for Mid, Side and stereo. Stereo power is the sum of Mid and Side power, equal to the average of left and right power. Select bins by their centers in Hz. For a half-open frequency range, round both edges up after dividing by bin_hz.
